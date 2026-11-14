@@ -66,7 +66,7 @@ M0 — foundations.
 
 ## Next slice
 
-M0.1: scaffold `crates/biomech`, the `reference/` and `models/` data layout with citation checking, and start research acquisition.
+M0.2: integrate the delegated research and book branches as they finish; in parallel build the deformable-tissue solver core (`crates/biomech/src/tissue/`) against analytic benchmarks.
 
 ## Milestones
 
