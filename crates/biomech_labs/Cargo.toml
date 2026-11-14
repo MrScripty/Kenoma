@@ -7,8 +7,10 @@ description = "Teaching laboratories built on the biomech crate: each lab descri
 
 [dependencies]
 biomech = { path = "../biomech" }
+biomech_arm = { path = "../biomech_arm" }
 nalgebra.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
