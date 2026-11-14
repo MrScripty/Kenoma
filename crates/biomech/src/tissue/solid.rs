@@ -222,7 +222,32 @@ impl Solid {
         &self,
         x: &[Vector3<f64>],
         activations: &[f64],
+        stiffness: Option<&mut BlockMatrix>,
+    ) -> Result<Assembly, SolidError> {
+        self.assemble_as(x, activations, stiffness, false)
+    }
+
+    /// As [`Self::assemble`], but each element's contribution to `stiffness`
+    /// has its negative curvature removed (its negative eigenvalues set to
+    /// zero), so the assembled matrix is positive semi-definite. Newton steps
+    /// computed with it always point downhill; the definiteness fix of Teran,
+    /// Sifakis, Irving & Fedkiw (2005), *Robust quasistatic finite elements
+    /// and flesh simulation*.
+    pub fn assemble_positive(
+        &self,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        stiffness: &mut BlockMatrix,
+    ) -> Result<Assembly, SolidError> {
+        self.assemble_as(x, activations, Some(stiffness), true)
+    }
+
+    fn assemble_as(
+        &self,
+        x: &[Vector3<f64>],
+        activations: &[f64],
         mut stiffness: Option<&mut BlockMatrix>,
+        positive: bool,
     ) -> Result<Assembly, SolidError> {
         if x.len() != self.reference.len() {
             return Err(SolidError::WrongLength {
@@ -278,12 +303,19 @@ impl Solid {
                 gradient[node] += response.gradient.fixed_rows::<3>(3 * a);
             }
             if let Some(matrix) = stiffness.as_deref_mut() {
+                let hessian = if positive {
+                    let eigen = response.hessian.symmetric_eigen();
+                    let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
+                    eigen.eigenvectors
+                        * nalgebra::SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
+                        * eigen.eigenvectors.transpose()
+                } else {
+                    response.hessian
+                };
                 for (a, &row) in element.nodes.iter().enumerate() {
                     for (b, &column) in element.nodes.iter().enumerate() {
-                        let block: Matrix3<f64> = response
-                            .hessian
-                            .fixed_view::<3, 3>(3 * a, 3 * b)
-                            .into_owned();
+                        let block: Matrix3<f64> =
+                            hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned();
                         matrix.add(row, column, &block);
                     }
                 }
@@ -319,6 +351,9 @@ pub struct NewtonReport {
     /// Stored energy at the final shape, in joules.
     pub energy: f64,
     pub linear_iterations: usize,
+    /// Iterations whose step had to be computed with the positive stiffness
+    /// because the exact one had negative curvature.
+    pub positive_steps: usize,
 }
 
 fn free_residual(
@@ -377,7 +412,9 @@ pub fn equilibrium(
                 .sum::<f64>()
     };
     let mut stiffness = solid.stiffness_pattern();
+    let mut positive_stiffness = solid.stiffness_pattern();
     let mut linear_iterations = 0;
+    let mut positive_steps = 0;
     let mut state = solid.assemble(x, activations, Some(&mut stiffness))?;
     for iteration in 0..=options.max_iterations {
         let (residual, largest) = free_residual(&state.gradient, loads, held);
@@ -388,10 +425,11 @@ pub fn equilibrium(
                 residual: largest,
                 energy: state.energy,
                 linear_iterations,
+                positive_steps,
             });
         }
         let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
-        let (mut step, report) = conjugate_gradient(
+        let (mut step, mut report) = conjugate_gradient(
             &stiffness,
             &downhill,
             held,
@@ -399,6 +437,21 @@ pub fn equilibrium(
             options.max_linear_iterations,
         );
         linear_iterations += report.iterations;
+        if report.truncated {
+            // The exact stiffness has negative curvature here, which happens
+            // away from equilibrium. Recompute the step with the positive
+            // stiffness, which gives a full-length downhill direction.
+            positive_steps += 1;
+            solid.assemble_positive(x, activations, &mut positive_stiffness)?;
+            (step, report) = conjugate_gradient(
+                &positive_stiffness,
+                &downhill,
+                held,
+                options.linear_tolerance,
+                options.max_linear_iterations,
+            );
+            linear_iterations += report.iterations;
+        }
         let mut slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
         if slope.is_nan() || slope >= 0.0 {
             // Not a descent direction: fall back to steepest descent.
@@ -431,6 +484,7 @@ pub fn equilibrium(
                 residual: largest,
                 energy: state.energy,
                 linear_iterations,
+                positive_steps,
             });
         };
         x.copy_from_slice(&next);
@@ -443,5 +497,6 @@ pub fn equilibrium(
         residual: f64::NAN,
         energy: state.energy,
         linear_iterations,
+        positive_steps,
     })
 }
