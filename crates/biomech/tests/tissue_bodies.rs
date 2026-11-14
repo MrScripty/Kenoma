@@ -10,6 +10,7 @@ use std::error::Error;
 use std::f64::consts::PI;
 
 use biomech::geometry::mesh::TriangleMesh;
+use biomech::tissue::fibre_field::{FibreField, FibreFieldError};
 use biomech::tissue::lattice::{
     CellTissue, Lattice, LatticeError, LatticeSettings, UNRESOLVED_FILL,
 };
@@ -704,5 +705,271 @@ fn unusable_lattice_requests_are_typed_errors() -> TestResult {
         lattice.embed_surface(&stray).err(),
         Some(LatticeError::PointOutside { index: 1 })
     );
+    Ok(())
+}
+
+// ---------------------------------------------------------------- item 3 ----
+
+#[test]
+fn a_straight_cylinder_has_axial_fibres_and_its_own_cross_section() -> TestResult {
+    // (a) Lattice lined up with the cylinder (every layer of cubes alike,
+    // attachments on the two end planes of nodes). The potential must be
+    // z / length and every fibre axial, to rounding: 1e-12 and 1e-9 rad.
+    let (radius, length, spacing) = (0.015, 0.06, 0.005);
+    let mut heights = vec![0.0];
+    heights.extend((0..12).map(|layer| (f64::from(layer) + 0.5) * spacing));
+    heights.push(length);
+    let mesh = tissue_shapes::revolved(&heights, |_| radius, 96)?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+    let origin = lattice.nodes_where(|p| p.z < 1e-9);
+    let insertion = lattice.nodes_where(|p| p.z > length - 1e-9);
+    let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
+    for (value, node) in field.potential().iter().zip(lattice.nodes()) {
+        assert!((value - node.z / length).abs() < 1e-12);
+    }
+    for direction in field.directions() {
+        assert!(direction.angle(&Vector3::z()) < 1e-9);
+    }
+    // Twelve stations are the twelve layers: each 5 mm thick, with the
+    // lattice's filled cross-section, which is the surface's to 0.2%.
+    let stations = field.stations(&lattice, 12)?;
+    let filled_section = lattice.filled_volume() / length;
+    let section = mesh.signed_volume() / length;
+    for k in 0..12 {
+        assert!((stations.thickness[k] / spacing - 1.0).abs() < 1e-9);
+        assert!((stations.area[k] / filled_section - 1.0).abs() < 1e-9);
+        assert!((stations.area[k] / section - 1.0).abs() < 2e-3);
+        assert!((stations.centroid[k].z - (k as f64 + 0.5) * spacing).abs() < 1e-9);
+    }
+    assert!((stations.length() / length - 1.0).abs() < 1e-9);
+    assert_eq!(stations.count(), 12);
+    assert_eq!(stations.station_of(0.49), 5);
+    assert_eq!(stations.station_of(1.0), 11);
+
+    // (b) Lattices that do not line up: the cylinder's ends cut through
+    // cubes and the attachments are the nodes within a spacing of the ends.
+    // Further than one radius from either end the fibres are axial within
+    // 0.01°; every station has the surface's cross-section within 0.2%; and
+    // the stations between the attachments are equally thick within 0.1%.
+    let (radius, length) = (0.012, 0.06);
+    let mesh = tissue_shapes::revolved(&tissue_shapes::evenly(0.0, length, 24), |_| radius, 96)?;
+    let section = mesh.signed_volume() / length;
+    for spacing in [0.0037, 0.0019] {
+        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+        let origin = lattice.nodes_where(|p| p.z < 0.5 * spacing);
+        let insertion = lattice.nodes_where(|p| p.z > length - spacing);
+        let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
+        for (index, direction) in field.directions().iter().enumerate() {
+            assert!((direction.norm() - 1.0).abs() < 1e-12);
+            let z = lattice.cell_corner(index).z + 0.5 * spacing;
+            if z > radius && z < length - radius {
+                assert!(
+                    direction.angle(&Vector3::z()).to_degrees() < 0.01,
+                    "spacing {spacing}: fibre {}° off the axis at z = {z}",
+                    direction.angle(&Vector3::z()).to_degrees()
+                );
+            } else {
+                // Near the ends, and in cubes wholly inside an attachment,
+                // within 0.1°.
+                assert!(direction.angle(&Vector3::z()).to_degrees() < 0.1);
+            }
+        }
+        let stations = field.stations(&lattice, 15)?;
+        for k in 0..15 {
+            assert!(
+                (stations.area[k] / section - 1.0).abs() < 2e-3,
+                "spacing {spacing}, station {k}: area {} of the section",
+                stations.area[k] / section
+            );
+        }
+        // The potential runs evenly from the first layer of nodes to the
+        // lowest insertion nodes, so each station but the last (which also
+        // holds the cubes inside the insertion) spans a fifteenth of that
+        // distance.
+        let first_insertion = insertion
+            .iter()
+            .map(|&node| lattice.nodes()[node].z)
+            .fold(f64::INFINITY, f64::min);
+        for k in 0..14 {
+            assert!(
+                (stations.thickness[k] * 15.0 / first_insertion - 1.0).abs() < 1e-3,
+                "spacing {spacing}, station {k}: thickness {} m",
+                stations.thickness[k]
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_bent_tube_has_fibres_along_its_centreline_and_its_own_cross_section() -> TestResult {
+    // A tube of radius 12 mm bent through 90° on an arc of radius 60 mm,
+    // attached at its two flat ends. The exact potential is the angle round
+    // the bend, so the exact fibre direction at any point is the tangent of
+    // the circle round the bend's axis through that point (the tangent of
+    // the centreline, carried to that point), and the exact cross-sections
+    // are the flat sections of area π r². Checked at 3.2 and 6.3 cubes
+    // across the radius: every cube's fibre within 2.5° of the tangent, the
+    // filled-fraction-weighted root-mean-square angle below 0.5°, every
+    // station's area within 0.5% of π r², and the length along the fibres
+    // within 0.2% of the centreline's.
+    let (bend, radius, angle) = (0.06, 0.012, 0.5 * PI);
+    let mesh = tissue_shapes::bent_tube(bend, radius, angle, 48, 96)?;
+    for spacing in [0.0037, 0.0019] {
+        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+        // The tube starts on the plane z = 0 and ends on the plane x = 0.
+        let origin = lattice.nodes_where(|p| p.z < 0.5 * spacing && p.x > 0.5 * bend);
+        let insertion = lattice.nodes_where(|p| p.x < 0.5 * spacing && p.z > 0.5 * bend);
+        let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
+        let (mut worst, mut squares, mut weight) = (0.0_f64, 0.0, 0.0);
+        for (index, direction) in field.directions().iter().enumerate() {
+            let centre = lattice.cell_corner(index) + Vector3::repeat(0.5 * spacing);
+            let round = centre.z.atan2(centre.x);
+            let tangent = Vector3::new(-round.sin(), 0.0, round.cos());
+            let off = direction.angle(&tangent);
+            let fill = lattice.cells()[index].fill;
+            worst = worst.max(off);
+            squares += fill * off * off;
+            weight += fill;
+        }
+        let rms = (squares / weight).sqrt();
+        assert!(
+            worst.to_degrees() < 2.5 && rms.to_degrees() < 0.5,
+            "spacing {spacing}: worst {}°, rms {}°",
+            worst.to_degrees(),
+            rms.to_degrees()
+        );
+        let stations = field.stations(&lattice, 15)?;
+        for k in 0..15 {
+            let ratio = stations.area[k] / (PI * radius * radius);
+            assert!(
+                (ratio - 1.0).abs() < 5e-3,
+                "spacing {spacing}, station {k}: area {ratio} of π r²"
+            );
+        }
+        assert!(
+            (stations.length() / (bend * angle) - 1.0).abs() < 2e-3,
+            "spacing {spacing}: length {} m",
+            stations.length()
+        );
+    }
+    Ok(())
+}
+
+/// The mean of `1 / area` over `from..to` along the axis of a body of
+/// revolution with radius `profile`, inverted: the harmonic mean area.
+fn harmonic_mean_area(profile: impl Fn(f64) -> f64, from: f64, to: f64) -> f64 {
+    let steps = 200;
+    let mut sum = 0.0;
+    for step in 0..steps {
+        let z = from + (to - from) * (f64::from(step) + 0.5) / f64::from(steps);
+        sum += 1.0 / (PI * profile(z).powi(2));
+    }
+    f64::from(steps) / sum
+}
+
+#[test]
+fn a_spindle_has_the_cross_sections_of_its_profile() -> TestResult {
+    // A spindle 120 mm long whose radius swells from 6 mm at the ends to
+    // 12 mm in the middle (slope at most 0.16). In a slender body the
+    // potential drops along the axis in proportion to length over area, so
+    // the mean area of a slab is the harmonic mean of π r² over the stretch
+    // of the axis the slab occupies. That stretch is known from the slabs
+    // themselves: slab k starts where the thicknesses of the slabs before
+    // it end. Each of 24 stations must agree within 4%, which is the size of
+    // the slender-body approximation itself (slope² ≈ 2.5%) plus the
+    // lattice's error at 3.2 to 6.3 cubes across the thin ends' diameter;
+    // the middle station, where the slope vanishes, within 2%.
+    let length = 0.12;
+    let profile = |z: f64| 0.006 + 0.006 * (PI * z / length).sin().powi(2);
+    let mesh = tissue_shapes::revolved(&tissue_shapes::evenly(0.0, length, 96), profile, 96)?;
+    for spacing in [0.0037, 0.0019] {
+        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+        let origin = lattice.nodes_where(|p| p.z < 0.5 * spacing);
+        let insertion = lattice.nodes_where(|p| p.z > length - 0.5 * spacing);
+        let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
+        let count = 24;
+        let stations = field.stations(&lattice, count)?;
+        let mut start = 0.0;
+        let mut worst: f64 = 0.0;
+        for k in 0..count {
+            let end = (start + stations.thickness[k]).min(length);
+            let expected = harmonic_mean_area(profile, start, end);
+            let error = stations.area[k] / expected - 1.0;
+            worst = worst.max(error.abs());
+            if k == count / 2 || k == count / 2 - 1 {
+                assert!(
+                    error.abs() < 0.02,
+                    "spacing {spacing}, middle station {k}: area off by {error}"
+                );
+            }
+            start = end;
+        }
+        assert!(
+            worst < 0.04,
+            "spacing {spacing}: a station's area is off by {worst}"
+        );
+        // Thin ends, thick middle: the middle slabs are four times the
+        // area of the end slabs and so about four times as thick.
+        let ratio = stations.thickness[count / 2] / stations.thickness[0];
+        assert!((3.0..5.0).contains(&ratio), "thickness ratio {ratio}");
+    }
+    Ok(())
+}
+
+#[test]
+fn unusable_fibre_field_requests_are_typed_errors() -> TestResult {
+    let mesh = tissue_shapes::revolved(&tissue_shapes::evenly(0.0, 0.03, 6), |_| 0.01, 24)?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(0.005))?;
+    let low = lattice.nodes_where(|p| p.z < 1e-9);
+    let high = lattice.nodes_where(|p| p.z > 0.03 - 1e-9);
+    let count = lattice.nodes().len();
+    let solve = |origin: &[usize], insertion: &[usize], min_fill: f64| {
+        FibreField::solve(&lattice, origin, insertion, min_fill).err()
+    };
+    assert_eq!(solve(&[], &high, 0.02), Some(FibreFieldError::NoOrigin));
+    assert_eq!(solve(&low, &[], 0.02), Some(FibreFieldError::NoInsertion));
+    assert_eq!(
+        solve(&[count], &high, 0.02),
+        Some(FibreFieldError::UnknownNode { node: count, count })
+    );
+    assert_eq!(
+        solve(&low, &[high[0], low[0]], 0.02),
+        Some(FibreFieldError::InBothAttachments { node: low[0] })
+    );
+    assert_eq!(
+        solve(&low, &high, 0.0),
+        Some(FibreFieldError::InvalidMinFill)
+    );
+    let field = FibreField::solve(&lattice, &low, &high, DEFAULT_MIN_FILL)?;
+    assert_eq!(
+        field.stations(&lattice, 0).err(),
+        Some(FibreFieldError::NoStations)
+    );
+    assert!((field.potential_at_centre(&lattice, 0) - 1.0 / 12.0).abs() < 1e-12);
+    assert_eq!(field.gradients().len(), lattice.cells().len());
+
+    // Two separate bodies in one surface, attached only on the first: the
+    // second floats. Nothing fixes the potential on it, so either the solve
+    // fails or the potential comes out constant there and no cube of that
+    // body has a direction; both are reported.
+    let second: Vec<Vector3<f64>> = mesh
+        .vertices()
+        .iter()
+        .map(|v| v + Vector3::new(0.05, 0.0, 0.0))
+        .collect();
+    let offset = mesh.vertices().len() as u32;
+    let mut vertices = mesh.vertices().to_vec();
+    vertices.extend(second);
+    let mut triangles = mesh.triangles().to_vec();
+    triangles.extend(mesh.triangles().iter().map(|t| t.map(|i| i + offset)));
+    let pair = TriangleMesh::new(vertices, triangles)?;
+    let lattice = Lattice::from_surface(&pair, &LatticeSettings::with_spacing(0.005))?;
+    let low = lattice.nodes_where(|p| p.z < 1e-9 && p.x < 0.02);
+    let high = lattice.nodes_where(|p| p.z > 0.03 - 1e-9 && p.x < 0.02);
+    assert!(matches!(
+        FibreField::solve(&lattice, &low, &high, DEFAULT_MIN_FILL),
+        Err(FibreFieldError::NotSolved { .. } | FibreFieldError::NoDirection { .. })
+    ));
     Ok(())
 }

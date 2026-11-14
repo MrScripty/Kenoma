@@ -409,7 +409,7 @@ impl Solid {
 /// The step that solves `K d = b` by direct factorisation, when the build has
 /// a direct solver and `K` is positive definite on the free coordinates.
 #[cfg(not(target_arch = "wasm32"))]
-fn direct_step(
+pub(super) fn direct_step(
     matrix: &BlockMatrix,
     rhs: &[Vector3<f64>],
     held: &[Held],
@@ -419,7 +419,7 @@ fn direct_step(
 
 /// The browser build has no direct solver; conjugate gradients are used.
 #[cfg(target_arch = "wasm32")]
-fn direct_step(
+pub(super) fn direct_step(
     _matrix: &BlockMatrix,
     _rhs: &[Vector3<f64>],
     _held: &[Held],

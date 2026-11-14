@@ -11,6 +11,7 @@ pub mod attached;
 pub mod direct;
 pub mod element;
 pub mod fibre;
+pub mod fibre_field;
 pub mod lattice;
 pub mod material;
 pub mod solid;
