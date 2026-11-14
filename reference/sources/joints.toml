@@ -745,15 +745,6 @@ verified = "2026-11-13"
 licence = "not stated in what was read"
 notes = "abstract has no numbers"
 
-[bottlang2000]
-citation = "Bottlang M, Madey SM, Steyers CM, Marsh JL, Brown TD. Assessment of elbow joint kinematics in passive motion by electromagnetic motion tracking. J Orthop Res 2000;18:195-202."
-doi = "10.1002/jor.1100180206"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10815819%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-13"
-licence = "not stated in what was read"
-notes = "not stated in what was read"
-
 [ericson2003]
 citation = "Ericson A, Arndt A, Stark A, Wretenberg P, Lundberg A. Variation in the position and orientation of the elbow flexion axis. J Bone Joint Surg Br 2003;85:538-544."
 doi = "10.1302/0301-620x.85b4.13925"

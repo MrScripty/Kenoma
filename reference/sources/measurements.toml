@@ -172,15 +172,6 @@ verified = "2026-11-13"
 licence = "not stated"
 notes = "not stated"
 
-[loren1996]
-citation = "Loren GJ, Shoemaker SD, Burkholder TJ, Jacobson MD, Friden J, Lieber RL (1996). Human wrist motors: biomechanical design and application to tendon transfers. Journal of Biomechanics 29(3):331-342."
-doi = "10.1016/0021-9290(95)00055-0"
-url = "none (OpenAlex record only: closed access; not on the UCSD laboratory publication page, which starts in 2002)"
-read = "not read"
-verified = "2026-11-13"
-licence = "not stated"
-notes = "not stated"
-
 [lieber1990]
 citation = "Lieber RL, Fazeli BM, Botte MJ (1990). Architecture of selected wrist flexor and extensor muscles. Journal of Hand Surgery 15A(2):244-250."
 doi = "10.1016/0363-5023(90)90103-X"
@@ -202,24 +193,6 @@ notes = "not stated"
 [jacobson1992]
 citation = "Jacobson MD, Raab R, Fazeli BM, Abrams RA, Botte MJ, Lieber RL (1992). Architectural design of the human intrinsic hand muscles. Journal of Hand Surgery 17A(5):804-809."
 doi = "10.1016/0363-5023(92)90446-V"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
-licence = "not stated"
-notes = "not stated"
-
-[langenderfer2004]
-citation = "Langenderfer J, Jerabek SA, Thangamani VB, Kuhn JE, Hughes RE (2004). Musculoskeletal parameters of muscles crossing the shoulder and elbow and the effect of sarcomere length sample size on estimation of optimal muscle length. Clinical Biomechanics 19(7):664-670."
-doi = "10.1016/j.clinbiomech.2004.04.009"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
-verified = "2026-11-13"
-licence = "not stated"
-notes = "not stated"
-
-[garner2001]
-citation = "Garner BA, Pandy MG (2001). Musculoskeletal model of the upper limb based on the Visible Human Male dataset. Computer Methods in Biomechanics and Biomedical Engineering 4(2):93-126."
-doi = "10.1080/10255840008908000"
 url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"

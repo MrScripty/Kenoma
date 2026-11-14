@@ -61,15 +61,3 @@ access = "book"
 verified = "2026-11-13"
 read = "registry"
 notes = "Chapter 2: spatial vector algebra. Chapter 5, Inverse Dynamics: the recursive Newton–Euler algorithm (outward pass for velocities and accelerations, inward pass for forces). Chapter 6, Forward Dynamics — Inertia Matrix Methods: the composite-rigid-body algorithm for the joint-space mass matrix. Only the bibliographic record and the chapter titles were confirmed, with the publisher's registry; the book's description of the algorithms is of the simulator's own code, which follows them."
-
-[bodyparts3d-2009]
-authors = "Mitsuhashi N., Fujieda K., Tamura T., Kawamoto S., Takagi T., Okubo K."
-title = "BodyParts3D: 3D structure database for anatomical concepts"
-year = 2009
-venue = "Nucleic Acids Research 37 (Database issue):D782–D785"
-doi = "10.1093/nar/gkn613"
-url = "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html"
-access = "open"
-verified = "2026-11-13"
-read = "registry"
-notes = "Surface shapes of the right humerus, radius and ulna (release 4.0, elements FJ3368, FJ3349 and FJ3391) drawn in the laboratories. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The article's bibliographic record was confirmed with the registry; the licence page was read in the copy kept in education/data/elbow-v1/sources, and the units and axes were taken from that package's README."
