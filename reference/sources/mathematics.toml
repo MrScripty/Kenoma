@@ -1,0 +1,52 @@
+# Sources for the mathematics-toolkit part of the book.
+# Format: see reference/sources/README.md.
+
+[strang-herman-calculus-1]
+authors = "Strang G., Herman E."
+title = "Calculus Volume 1"
+year = 2016
+venue = "OpenStax"
+url = "https://openstax.org/books/calculus-volume-1/pages/1-introduction"
+access = "open"
+verified = "2026-11-13"
+notes = "Section 3.1: the tangent slope and instantaneous velocity as limits of secant slopes. Sections 3.3, 3.5 and 3.6: the power, sum, product and chain rules and the derivatives of sine and cosine. Section 5.1: area under a curve as a limit of sums of rectangles. Section 5.3: the fundamental theorem of calculus."
+
+[strang-herman-calculus-2]
+authors = "Strang G., Herman E."
+title = "Calculus Volume 2"
+year = 2016
+venue = "OpenStax"
+url = "https://openstax.org/books/calculus-volume-2/pages/1-introduction"
+access = "open"
+verified = "2026-11-13"
+notes = "Section 3.6: the trapezoid rule, and theorem 3.5 bounding its error by a multiple of one over the square of the number of pieces."
+
+[strang-herman-calculus-3]
+authors = "Strang G., Herman E."
+title = "Calculus Volume 3"
+year = 2016
+venue = "OpenStax"
+url = "https://openstax.org/books/calculus-volume-3/pages/1-introduction"
+access = "open"
+verified = "2026-11-13"
+notes = "Section 2.2: right-handed coordinates, and adding, scaling and measuring vectors by components. Section 2.3: the dot product, the angle between vectors and projection. Section 2.4: the cross product, the right-hand rule, parallelogram area and the volume of a slanted box. Section 4.3: partial derivatives. Section 4.6: the gradient as the direction and rate of steepest increase."
+
+[margalit-rabinoff-ila]
+authors = "Margalit D., Rabinoff J., Williams B."
+title = "Interactive Linear Algebra, UBC edition"
+year = 2025
+venue = "University of British Columbia"
+url = "https://personal.math.ubc.ca/~tbjw/ila/index2.html"
+access = "open"
+verified = "2026-11-13"
+notes = "Section 4.1: a matrix as a transformation, with the product of a matrix and a vector as a combination of the columns. Section 4.4: the matrix product as one transformation after another, and that the order matters. Section 4.5: the inverse as the transformation that undoes another. Section 5.3: the determinant as the factor by which a transformation scales volume."
+
+[driscoll-braun-fnc]
+authors = "Driscoll T. A., Braun R. J."
+title = "Fundamentals of Numerical Computation, Julia edition"
+year = 2022
+venue = "SIAM"
+url = "https://tobydriscoll.net/fnc-julia/localapprox/fd-converge.html"
+access = "open"
+verified = "2026-11-13"
+notes = "Section 1.1: double-precision numbers carry about 16 decimal digits. Section 5.5: the error of the forward-difference slope estimate shrinks in proportion to the step, rounding error grows as the step shrinks, and the best step is near the square root of the rounding level."
