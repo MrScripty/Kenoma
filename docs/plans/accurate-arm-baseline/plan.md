@@ -93,6 +93,8 @@ Research and data acquisition run as delegated, read-mostly tasks. Each owns one
 | R2 OpenSim oracle tooling and upper-limb model sources | `.tools/` (ignored), `tools/oracles/`, `reference/_staging/opensim/` | `reports/r2-opensim-oracle.md` |
 | R3 joint, ligament and cartilage data and geometry sources | `reference/_staging/joints/` | `reports/r3-joint-ligament-cartilage.md` |
 | R4 full right-upper-limb atlas geometry | `models/_staging/atlas/` | `reports/r4-atlas-geometry.md` |
+| R5 inputs for the arm model: subject, joint ranges and axes, fibre operating lengths | `reference/measurements/h_*.csv`, `reference/sources/arm-model.toml` | `reports/r5-arm-model-inputs.md` |
+| R6 how the shoulder blade and collar bone move with the arm (for I21) | `reference/measurements/h_shoulder_rhythm_*.csv`, `reference/sources/shoulder-girdle.toml` | `reports/r6-shoulder-girdle.md` |
 
 ## Blockers
 
