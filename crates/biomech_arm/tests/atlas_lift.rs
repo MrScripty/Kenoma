@@ -33,7 +33,9 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
     let from = DVector::from_element(1, 20.0_f64.to_radians());
     let to = DVector::from_element(1, 110.0_f64.to_radians());
     let (duration, hold) = (1.0, 0.5);
-    let tracking = Tracking::critically_damped(20.0, 0.02);
+    // With rigid tendons the reckoning of tendons as stretched changes
+    // nothing.
+    let tracking = Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched();
     for tendon in [Tendon::Rigid, Tendon::Stretchy] {
         let arm = Arm::assemble(definition.clone(), tendon)?;
         assert_eq!(arm.coordinates.len(), 1);
@@ -51,8 +53,9 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
         };
         let resting = vec![0.02; count];
         let guess = model.pack(&from, &DVector::zeros(1), &resting, &balanced(&resting)?)?;
+        let still = Target::hold(from.clone());
         let holding = model
-            .track(&guess, &Target::hold(from.clone()), tracking)?
+            .track_ahead(&guess, &still, &still, tracking)?
             .wanted_activations;
         let start = model.pack(&from, &DVector::zeros(1), &holding, &balanced(&holding)?)?;
 
@@ -66,7 +69,8 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
         let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
             let state = y.rows(0, n).into_owned();
             let target = Target::minimum_jerk(&from, &to, duration, t);
-            let command = paths.track(&state, &target, tracking)?;
+            let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon);
+            let command = paths.track_ahead(&state, &target, &ahead, tracking)?;
             largest_shortfall = largest_shortfall.max(command.shortfall.amax());
             let evaluation = paths.evaluate(&state, &command.excitations)?;
             let mut dy = DVector::zeros(n + 2);
@@ -94,12 +98,17 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
             &mut observe,
         )?;
 
+        // Measured: strayed 0.014° with rigid tendons and 0.056° with
+        // stretching ones, and ended within 0.0001° of the target. Asked for
+        // the activations wanted at the present instant, and with tendons
+        // reckoned at slack length, the same runs strayed 0.166° and 0.253°,
+        // and the second ended 0.119° short.
         assert!(
-            largest_error.to_degrees() < 2.0,
+            largest_error.to_degrees() < 0.1,
             "{tendon:?}: strayed {:.2}° from the target motion",
             largest_error.to_degrees()
         );
-        assert!((end[0] - to[0]).abs().to_degrees() < 0.5, "{tendon:?}");
+        assert!((end[0] - to[0]).abs().to_degrees() < 0.01, "{tendon:?}");
         assert!(
             end[1].abs() < 0.02,
             "{tendon:?}: still moving at {} rad/s",
@@ -122,9 +131,11 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
             "{tendon:?}: gained {gained} J, fibre work {work} J, damping loss {lost} J"
         );
         println!(
-            "{tendon:?}: largest tracking error {:.3}°, fibre work {work:.3} J, damping loss \
-             {lost:.4} J, energy gained {gained:.3} J; {} steps in {:.1} s",
+            "{tendon:?}: largest tracking error {:.3}°, ended {:.4}° from the target, fibre work \
+             {work:.3} J, damping loss {lost:.4} J, energy gained {gained:.3} J; {} steps in \
+             {:.1} s",
             largest_error.to_degrees(),
+            (end[0] - to[0]).to_degrees(),
             work_done.accepted_steps,
             started.elapsed().as_secs_f64()
         );

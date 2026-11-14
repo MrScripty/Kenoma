@@ -177,9 +177,10 @@ impl ReachTaskLab {
             .arm
             .pack(&from, &still, &[RESTING; MUSCLES.len()], &[])
             .map_err(model_error)?;
+        let held = Target::hold(from.clone());
         let holding = self
             .arm
-            .track(&resting, &Target::hold(from.clone()), tracking())
+            .track_ahead(&resting, &held, &held, tracking())
             .map_err(model_error)?
             .wanted_activations;
         let start = self
@@ -573,7 +574,8 @@ impl Lab for ReachTaskLab {
         let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
             let state = y.rows(0, STATES).into_owned();
             let target = Target::minimum_jerk(&from, &to, duration, t);
-            let command = arm.track(&state, &target, tracking())?;
+            let ahead = Target::minimum_jerk(&from, &to, duration, t + ACTIVATION_HORIZON);
+            let command = arm.track_ahead(&state, &target, &ahead, tracking())?;
             shortfall = shortfall.max(command.shortfall.amax());
             let evaluation = arm.evaluate(&state, &command.excitations)?;
             let mut rate = DVector::zeros(STATES + 2);

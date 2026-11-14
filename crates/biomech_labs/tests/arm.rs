@@ -4,6 +4,8 @@
 //! Nothing here types in a force, torque or energy of the model. Expected
 //! values are worked out from the model file with `biomech_arm`, or come
 //! from the tables of published measurements in `reference/measurements`.
+//! The one exception holds the numbers a chapter quotes from a lab's runs,
+//! which are typed as the chapter prints them (`Quotes`).
 
 #![allow(clippy::indexing_slicing)] // see the biomech crate root
 
@@ -1297,8 +1299,9 @@ fn weight_curl_agrees_with_the_adaptive_integrator() -> TestResult {
     let tracking = Tracking::critically_damped(20.0, 0.02);
     let count = model.muscles().len();
     let guess = model.pack(&from, &DVector::zeros(1), &vec![0.02; count], &[])?;
+    let still = Target::hold(from.clone());
     let holding = model
-        .track(&guess, &Target::hold(from.clone()), tracking)?
+        .track_ahead(&guess, &still, &still, tracking)?
         .wanted_activations;
     let start = model.pack(&from, &DVector::zeros(1), &holding, &[])?;
     let n = start.len();
@@ -1306,7 +1309,9 @@ fn weight_curl_agrees_with_the_adaptive_integrator() -> TestResult {
     state.rows_mut(0, n).copy_from(&start);
     let mut rate = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let now = y.rows(0, n).into_owned();
-        let command = model.track(&now, &Target::minimum_jerk(&from, &to, 1.0, t), tracking)?;
+        let target = Target::minimum_jerk(&from, &to, 1.0, t);
+        let ahead = Target::minimum_jerk(&from, &to, 1.0, t + tracking.activation_horizon);
+        let command = model.track_ahead(&now, &target, &ahead, tracking)?;
         let evaluation = model.evaluate(&now, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
@@ -1329,8 +1334,10 @@ fn weight_curl_agrees_with_the_adaptive_integrator() -> TestResult {
         work - reference[n],
         lost - reference[n + 1]
     );
-    assert!((angle - reference[0].to_degrees()).abs() < 1e-3);
-    assert!((work - reference[n]).abs() < 1e-3 * reference[n]);
+    // The chapter says: within a millionth of a degree of the same angle
+    // and within 0.00001 J of the same work.
+    assert!((angle - reference[0].to_degrees()).abs() < 1e-6);
+    assert!((work - reference[n]).abs() < 1e-5);
     assert!((lost - reference[n + 1]).abs() < 1e-3 * reference[n + 1]);
     Ok(())
 }
@@ -1437,6 +1444,200 @@ fn elbow_strength_labels_stay_apart_at_every_angle_of_the_chapter() -> TestResul
     Ok(())
 }
 
+/// The numbers a chapter quotes from a lab's runs, each set beside what the
+/// lab shows, rounded to the digits quoted. Every number is printed, and
+/// every one that differs is reported together.
+#[derive(Default)]
+struct Quotes {
+    differ: Vec<String>,
+}
+
+impl Quotes {
+    fn check(&mut self, what: &str, found: f64, quoted: f64, decimals: usize) {
+        let finer = decimals + 2;
+        println!("{what}: {found:.finer$} (quoted {quoted:.decimals$})");
+        let (found, said) = (
+            format!("{found:.decimals$}"),
+            format!("{quoted:.decimals$}"),
+        );
+        if found != said {
+            self.differ.push(format!("{what}: {found} against {said}"));
+        }
+    }
+
+    fn result(self) -> TestResult {
+        if self.differ.is_empty() {
+            Ok(())
+        } else {
+            Err(self.differ.join("; ").into())
+        }
+    }
+}
+
+/// The activation curve of one muscle in the `activation` plot.
+fn activation_of<'a>(frame: &'a Frame, muscle: &str) -> Result<&'a Series, Failure> {
+    plot(frame, "activation")?
+        .series
+        .iter()
+        .find(|series| series.label == muscle)
+        .ok_or_else(|| format!("`{muscle}` is not plotted").into())
+}
+
+/// The largest value of a curve from `from` to `to` seconds.
+fn peak(series: &Series, from: f64, to: f64) -> f64 {
+    series
+        .points
+        .iter()
+        .filter(|point| point[0] >= from - 1e-9 && point[0] <= to + 1e-9)
+        .map(|point| point[1])
+        .fold(f64::NEG_INFINITY, f64::max)
+}
+
+/// The value of a curve at its first and at its last point.
+fn ends(series: &Series) -> Result<(f64, f64), Failure> {
+    match (series.points.first(), series.points.last()) {
+        (Some(first), Some(last)) => Ok((first[1], last[1])),
+        _ => Err(format!("`{}` has no points", series.label).into()),
+    }
+}
+
+/// Runs a lab to its end and prints how far the arm strayed from its
+/// target motion and how far from its target it ended.
+fn reported_run(lab: &mut dyn Lab) -> Result<Frame, Failure> {
+    let end = run_to_the_end(lab)?;
+    println!(
+        "{}: strayed {:.4}° at most, ended {:.4}° from the target",
+        lab.describe().name,
+        readout(&end, "Largest distance from the target so far")?,
+        readout(&end, "Elbow angle")? - readout(&end, "Target angle")?
+    );
+    Ok(end)
+}
+
+#[test]
+fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
+    // The steps of "Try it: raising a weight" in "Stage 3: the whole arm in
+    // one dimension", run as a reader runs them.
+    let mut quotes = Quotes::default();
+    let mut lab = create("weight-curl")?;
+
+    // Steps 1 to 3: the worked example.
+    let end = reported_run(lab.as_mut())?;
+    quotes.check(
+        "weight raised, m",
+        readout(&end, "Weight raised by")?,
+        0.383,
+        3,
+    );
+    quotes.check(
+        "elbow at the end, °",
+        readout(&end, "Elbow angle")?,
+        110.0,
+        1,
+    );
+    let strayed = readout(&end, "Largest distance from the target so far")?;
+    quotes.check("largest distance from the target, °", strayed, 0.01, 2);
+    quotes.check("height, J", readout(&end, "Gained as height")?, 10.54, 2);
+    let work = readout(&end, "Work done by the active fibres")?;
+    quotes.check("fibre work, J", work, 9.51, 2);
+    let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
+    quotes.check("stretch, J", stretch, -1.74, 2);
+    let gained = readout(&end, "Energy gained by the arm and the weight")?;
+    quotes.check("energy gained, J", gained, 8.80, 2);
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    quotes.check("damping loss, J", lost, 0.71, 2);
+    // The account, by the section "Check: the energy account".
+    assert!(
+        (work - gained - lost).abs() < 1e-5,
+        "{}",
+        work - gained - lost
+    );
+    let biceps = activation_of(&end, "biceps long")?;
+    let brachioradialis = activation_of(&end, "brachioradialis")?;
+    let brachialis = activation_of(&end, "brachialis")?;
+    let (biceps_start, biceps_end) = ends(biceps)?;
+    quotes.check("biceps long at 20°", biceps_start, 0.12, 2);
+    for series in &plot(&end, "activation")?.series {
+        if series.label != "biceps long" {
+            assert!(ends(series)?.0 < biceps_start, "{}", series.label);
+        }
+    }
+    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.29, 2);
+    let radial = peak(brachioradialis, 0.0, 1.0);
+    quotes.check("brachioradialis in the lift", radial, 0.28, 2);
+    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.28, 2);
+    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.22, 2);
+    quotes.check("biceps long at 110°", biceps_end, 0.09, 2);
+
+    // Step 4: no weight.
+    lab.set("weight", 0.0)?;
+    let end = reported_run(lab.as_mut())?;
+    let work = readout(&end, "Work done by the active fibres")?;
+    quotes.check("no weight: fibre work, J", work, 2.00, 2);
+    let height = readout(&end, "Gained as height")?;
+    quotes.check("no weight: height, J", height, 3.04, 2);
+    let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
+    quotes.check("no weight: stretch, J", stretch, -1.74, 2);
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    quotes.check("no weight: damping loss, J", lost, 0.70, 2);
+
+    // Step 5: faster.
+    lab.set("weight", 2.0)?;
+    lab.set("duration", 0.5)?;
+    let end = reported_run(lab.as_mut())?;
+    let work = readout(&end, "Work done by the active fibres")?;
+    quotes.check("fast: fibre work, J", work, 10.22, 2);
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    quotes.check("fast: damping loss, J", lost, 1.42, 2);
+    let strayed = readout(&end, "Largest distance from the target so far")?;
+    quotes.check("fast: largest distance, °", strayed, 0.16, 2);
+    let biceps = peak(activation_of(&end, "biceps long")?, 0.0, 1.0);
+    quotes.check("fast: biceps long", biceps, 0.71, 2);
+
+    // Step 6: stretching tendons.
+    lab.set("duration", 1.0)?;
+    choose(lab.as_mut(), "tendon", "stretching")?;
+    let end = reported_run(lab.as_mut())?;
+    let strayed = readout(&end, "Largest distance from the target so far")?;
+    quotes.check("stretching: largest distance, °", strayed, 0.06, 2);
+    let work = readout(&end, "Work done by the active fibres")?;
+    quotes.check("stretching: fibre work, J", work, 9.61, 2);
+    let gained = readout(&end, "Energy gained by the arm and the weight")?;
+    quotes.check("stretching: energy gained, J", gained, 8.91, 2);
+
+    // Step 7: the limit.
+    choose(lab.as_mut(), "tendon", "rigid")?;
+    lab.set("weight", 10.0)?;
+    let end = reported_run(lab.as_mut())?;
+    let work = readout(&end, "Work done by the active fibres")?;
+    quotes.check("10 kg: fibre work, J", work, 39.52, 2);
+    // The long head of biceps is fully on for a third of the lift, and
+    // brachioradialis for most of the hold, to its end.
+    let full = |series: &Series, from: f64, to: f64| -> f64 {
+        series
+            .points
+            .windows(2)
+            .filter(|pair| pair[0][0] >= from - 1e-9 && pair[1][0] <= to + 1e-9)
+            .filter(|pair| pair[0][1] > 0.999 && pair[1][1] > 0.999)
+            .map(|pair| pair[1][0] - pair[0][0])
+            .sum()
+    };
+    let biceps = full(activation_of(&end, "biceps long")?, 0.0, 1.0);
+    println!("10 kg: biceps long fully on for {biceps:.3} s of the lift");
+    assert!((biceps - 1.0 / 3.0).abs() < 0.05, "{biceps} s");
+    let held = full(activation_of(&end, "brachioradialis")?, 1.0, 1.5);
+    println!("10 kg: brachioradialis fully on for {held:.3} s of the hold");
+    assert!(held > 0.4, "{held} s");
+    let (_, last) = ends(activation_of(&end, "brachioradialis")?)?;
+    assert!(last > 0.999, "{last}");
+    lab.set("duration", 0.5)?;
+    let end = reported_run(lab.as_mut())?;
+    println!("10 kg in 0.5 s: {}", end.notice);
+    assert!(end.time < 0.1, "stopped at {}", end.time);
+    assert!(end.notice.contains("fall 9.0 N·m short"), "{}", end.notice);
+    quotes.result()
+}
+
 #[test]
 fn weight_curl_with_stretching_tendons_follows_the_same_motion() -> TestResult {
     let mut lab = create("weight-curl")?;
@@ -1447,7 +1648,7 @@ fn weight_curl_with_stretching_tendons_follows_the_same_motion() -> TestResult {
         0.0,
         "changing the tendons restarts the run"
     );
-    let end = run_to_the_end(lab.as_mut())?;
+    let end = reported_run(lab.as_mut())?;
     assert!((end.time - 1.5).abs() < 1e-9, "{}", end.notice);
     assert!((readout(&end, "Elbow angle")? - 110.0).abs() < 0.5);
     assert!(readout(&end, "Largest distance from the target so far")? < 2.0);

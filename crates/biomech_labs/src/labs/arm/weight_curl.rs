@@ -109,8 +109,11 @@ impl Run {
         )
     }
 
+    /// The controller, planning for the end of its activation horizon,
+    /// with each tendon reckoned as stretched as it is (which changes
+    /// nothing with rigid tendons).
     fn tracking() -> Tracking {
-        Tracking::critically_damped(TRACKING_RATE, ACTIVATION_HORIZON)
+        Tracking::critically_damped(TRACKING_RATE, ACTIVATION_HORIZON).with_tendons_as_stretched()
     }
 
     fn model_state(&self) -> DVector<f64> {
@@ -128,9 +131,10 @@ impl Run {
         let n = self.model.state_len();
         let mut state = y.rows(0, n).into_owned();
         self.keep_activations_in_range(&mut state);
-        let command = self
-            .model
-            .track(&state, &self.target(time), Self::tracking())?;
+        let ahead = self.target(time + ACTIVATION_HORIZON);
+        let command =
+            self.model
+                .track_ahead(&state, &self.target(time), &ahead, Self::tracking())?;
         short.set(short.get().max(command.shortfall.amax()));
         let evaluation = self.model.evaluate(&state, &command.excitations)?;
         let mut rate = DVector::zeros(n + 2);
@@ -408,8 +412,9 @@ impl WeightCurlLab {
         };
         let resting = vec![0.02; count];
         let guess = pack(&at(from), &still, &resting).map_err(model_error)?;
+        let held = Target::hold(at(from));
         let holding = model
-            .track(&guess, &Target::hold(at(from)), Run::tracking())
+            .track_ahead(&guess, &held, &held, Run::tracking())
             .map_err(model_error)?
             .wanted_activations;
         let start = pack(&at(from), &still, &holding).map_err(model_error)?;
@@ -421,10 +426,12 @@ impl WeightCurlLab {
         for step in 0..=4 {
             let time = duration * f64::from(step) / 4.0;
             let target = Target::minimum_jerk(&at(from), &at(to), duration, time);
+            let ahead =
+                Target::minimum_jerk(&at(from), &at(to), duration, time + ACTIVATION_HORIZON);
             let Ok(state) = pack(&target.q, &target.qd, &resting) else {
                 continue;
             };
-            if let Ok(command) = model.track(&state, &target, Run::tracking()) {
+            if let Ok(command) = model.track_ahead(&state, &target, &ahead, Run::tracking()) {
                 for (largest, wanted) in most.iter_mut().zip(&command.wanted_activations) {
                     *largest = largest.max(*wanted);
                 }

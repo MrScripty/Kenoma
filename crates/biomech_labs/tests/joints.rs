@@ -1005,13 +1005,15 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
 
     // Holding 2 kg still: the joint carries many times the weight. At 110°
     // it is the 213 N at which the curl of the arm's test ends. The chapter
-    // also reads the lab at 60° and at 24°, the bend at which the joint
+    // also reads the lab at 60° and at 25°, the bend at which the joint
     // force of that curl is greatest.
     let weight = 2.0 * 9.80665;
-    for (bend, force) in [(110.0, 212.8), (60.0, 243.6), (24.0, 254.1)] {
+    for (bend, force) in [(110.0, 212.8), (60.0, 243.6), (25.0, 254.6)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
+        // As the chapter prints it, to the newton.
+        assert_eq!(format!("{held:.0}"), format!("{force:.0}"), "at {bend}°");
     }
     // From 10° to 140° the force stays between 207 N and 256 N: more than
     // ten and no more than thirteen times the weight.

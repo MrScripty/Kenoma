@@ -4,6 +4,8 @@
 
 **Activation** — the share of a fibre's force-making machinery that is switched on, a number from 0 to 1 that multiplies its active force.
 
+**Activation horizon** — in computed muscle control, the time $T$ in which each activation is steered to close the gap to its wanted value; the controller asks for the activations wanted one horizon ahead, so that they arrive when they are wanted.
+
 **Active force–length curve** — the fraction of the maximum isometric force that a fully active fibre can hold at each normalised length; its value is the length factor.
 
 **Agonist** — for a wanted joint torque, a muscle whose own torque has the same direction: it helps.

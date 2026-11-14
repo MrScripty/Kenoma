@@ -253,7 +253,13 @@ impl RealElbowLab {
                 .pack(&q, &still, &activations, &[])
                 .map_err(model_error)?;
             activations = muscles
-                .track_coordinates(&state, &[model.coordinates.flexion], &target, tracking)
+                .track_coordinates_ahead(
+                    &state,
+                    &[model.coordinates.flexion],
+                    &target,
+                    &target,
+                    tracking,
+                )
                 .map_err(model_error)?
                 .wanted_activations;
         }

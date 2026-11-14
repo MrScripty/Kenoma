@@ -566,7 +566,8 @@ fn whole_arm(tendon: Tendon, tendons_as_stretched: bool) -> Result<WholeArmRun, 
     let mut holding = vec![0.02; count];
     for _ in 0..3 {
         let guess = model.pack(&from, &DVector::zeros(7), &holding, &balanced(&holding)?)?;
-        let first = model.track(&guess, &Target::hold(from.clone()), tracking)?;
+        let still = Target::hold(from.clone());
+        let first = model.track_ahead(&guess, &still, &still, tracking)?;
         println!(
             "holding the weight at the side: shortfall {:?} N·m",
             first.shortfall.as_slice()

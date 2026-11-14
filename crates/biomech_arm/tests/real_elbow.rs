@@ -797,8 +797,9 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let (duration, hold) = (1.0, 0.5);
     let resting = vec![0.02; model.muscles().len()];
     let guess = model.pack(&from, &DVector::zeros(1), &resting, &[])?;
+    let still = Target::hold(from.clone());
     let holding = model
-        .track(&guess, &Target::hold(from.clone()), tracking())?
+        .track_ahead(&guess, &still, &still, tracking())?
         .wanted_activations;
     let start = model.pack(&from, &DVector::zeros(1), &holding, &[])?;
     let n = start.len();
@@ -810,7 +811,8 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
         let target = Target::minimum_jerk(&from, &to, duration, t);
-        let command = paths.track(&state, &target, tracking())?;
+        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking().activation_horizon);
+        let command = paths.track_ahead(&state, &target, &ahead, tracking())?;
         let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
@@ -891,13 +893,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         };
         q = elbow.settle(&q, &c.loose(), &loads)?.q;
         let state = model.pack(&q, &rest, &activations, &[])?;
+        let still = Target::hold(from.clone());
         activations = model
-            .track_coordinates(
-                &state,
-                &[c.flexion],
-                &Target::hold(from.clone()),
-                tracking(),
-            )?
+            .track_coordinates_ahead(&state, &[c.flexion], &still, &still, tracking())?
             .wanted_activations;
     }
     let start = model.pack(&q, &rest, &activations, &[])?;
@@ -912,7 +910,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
         let target = Target::minimum_jerk(&from, &to, duration, t);
-        let command = paths.track_coordinates(&state, &[c.flexion], &target, tracking())?;
+        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking().activation_horizon);
+        let command =
+            paths.track_coordinates_ahead(&state, &[c.flexion], &target, &ahead, tracking())?;
         largest_shortfall = largest_shortfall.max(command.shortfall.amax());
         let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 3);
@@ -1018,6 +1018,69 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         measured / (2.3 * 9.80665),
         per_load / 100.0
     );
+
+    // The numbers the chapter "Stage 4: the real elbow" quotes of the two
+    // curls, each to the digits quoted.
+    let quoted = [
+        (
+            "hinged arm: largest departure from the wanted bend, °",
+            hinged.largest_error.to_degrees(),
+            0.014,
+            3,
+        ),
+        (
+            "real elbow: largest departure from the wanted bend, °",
+            real.largest_error.to_degrees(),
+            0.021,
+            3,
+        ),
+        (
+            "hinged arm: bend at the end, °",
+            hinged.final_angle.to_degrees(),
+            110.0,
+            2,
+        ),
+        (
+            "real elbow: bend at the end, °",
+            real.final_angle.to_degrees(),
+            110.0,
+            2,
+        ),
+        ("hinged arm: fibre work, J", hinged.work, 9.507, 3),
+        ("real elbow: fibre work, J", real.work, 9.593, 3),
+        ("hinged arm: time steps", hinged.steps as f64, 725.0, 0),
+        ("real elbow: time steps", real.steps as f64, 2410.0, 0),
+        ("largest slide, mm", 1e3 * slide, 1.00, 2),
+        ("largest tip or twist, °", turn.to_degrees(), 2.6, 1),
+        (
+            "deepest overlap, % of the cartilage",
+            100.0 * deepest,
+            9.9,
+            1,
+        ),
+        ("peak joint force, N", peak_force, 356.0, 0),
+        ("bend at the peak, °", peak_angle.to_degrees(), 25.0, 0),
+        ("ulna on humerus at the peak, N", peak_parts.0, 282.0, 0),
+        ("radius on humerus at the peak, N", peak_parts.1, 78.0, 0),
+        ("joint force holding at the end, N", last_force, 213.0, 0),
+        ("peak over the weight", peak_force / weight, 18.1, 1),
+        ("holding over the weight", last_force / weight, 10.8, 1),
+        ("damping loss, J", real.lost, 0.705, 3),
+        ("heat in ligaments and cartilage, J", real.heat, 0.001, 3),
+        ("left over, J", real.work - real.lost - real.heat, 8.887, 3),
+        ("energy gained, J", real.gained, 8.887, 3),
+        ("stored in the ligaments, mJ", 1e3 * after.ligament, 3.9, 1),
+        ("stored in the cartilage, mJ", 1e3 * after.contact, 9.3, 1),
+    ];
+    let mut differ = Vec::new();
+    for (what, found, said, decimals) in quoted {
+        let finer = decimals + 2;
+        println!("{what}: {found:.finer$} (quoted {said:.decimals$})");
+        if format!("{found:.decimals$}") != format!("{said:.decimals$}") {
+            differ.push(format!("{what}: {found} against {said}"));
+        }
+    }
+    assert!(differ.is_empty(), "{}", differ.join("; "));
 
     // The curl succeeds as on the hinged arm.
     assert!(real.largest_error.to_degrees() < 2.0);

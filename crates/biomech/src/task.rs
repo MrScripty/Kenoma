@@ -44,7 +44,15 @@
 //! [`Model::track`] keeps that lag. [`Model::track_ahead`] removes it for
 //! whatever changes steadily over `T`: it asks for the activations wanted
 //! at `t + T`. If `a*(t) = a₀ + c t`, then `ȧ = (a*(t + T) − a)/T` is
-//! solved by `a = a*(t)`, with no lag left.
+//! solved by `a = a*(t)`, with no lag left. [`Model::track_coordinates_ahead`]
+//! does the same for [`Model::track_coordinates`].
+//!
+//! Every run of the one-dimensional arm and its laboratories plans ahead.
+//! The forms that do not, [`Model::track`] and [`Model::track_coordinates`]
+//! (and their [`PathMemo`] forms), are kept for the tissue elbow
+//! (`biomech_arm::tissue_elbow`), which still uses [`Model::track`], and for
+//! the tests that measure the lag. On a target held still the two forms ask
+//! for the same.
 //!
 //! The joints' state at `t + T` is predicted by moving the present one on
 //! with the target: each joint moves by what its target moves over the
@@ -251,7 +259,10 @@ impl Model {
             })
     }
 
-    /// Excitations that steer the model in `state` towards `target`.
+    /// Excitations that steer the model in `state` towards `target`, asked
+    /// for the activations wanted at the present instant. They arrive one
+    /// activation horizon late (see the module's notes); everything but the
+    /// tissue elbow uses [`Model::track_ahead`].
     pub fn track(
         &self,
         state: &DVector<f64>,
@@ -290,25 +301,44 @@ impl Model {
         target: &Target,
         ahead: &Target,
     ) -> Result<DVector<f64>, ModelError> {
+        let all: Vec<usize> = (0..self.skeleton().coordinate_count()).collect();
+        self.predicted_coordinates(state, &all, target, ahead)
+    }
+
+    /// [`Model::predicted`] for the coordinates `tracked` alone, `target`
+    /// and `ahead` holding one value per tracked coordinate. The other
+    /// coordinates, which the muscles are not asked to control, are left as
+    /// they are.
+    fn predicted_coordinates(
+        &self,
+        state: &DVector<f64>,
+        tracked: &[usize],
+        target: &Target,
+        ahead: &Target,
+    ) -> Result<DVector<f64>, ModelError> {
         let StateParts { q, qd, .. } = self.unpack(state)?;
-        let n = q.len();
+        let (n, k) = (q.len(), tracked.len());
         for found in [
             target.q.len(),
             target.qd.len(),
             ahead.q.len(),
             ahead.qd.len(),
         ] {
-            if found != n {
-                return Err(ModelError::WrongLength { expected: n, found });
+            if found != k {
+                return Err(ModelError::WrongLength { expected: k, found });
             }
         }
         let mut predicted = state.clone();
-        predicted
-            .rows_mut(0, n)
-            .copy_from(&(&q + (&ahead.q - &target.q)));
-        predicted
-            .rows_mut(n, n)
-            .copy_from(&(&qd + (&ahead.qd - &target.qd)));
+        for (row, &index) in tracked.iter().enumerate() {
+            let (Some(&angle), Some(&speed)) = (q.get(index), qd.get(index)) else {
+                return Err(ModelError::WrongLength {
+                    expected: n,
+                    found: index + 1,
+                });
+            };
+            predicted[index] = angle + (ahead.q[row] - target.q[row]);
+            predicted[n + index] = speed + (ahead.qd[row] - target.qd[row]);
+        }
         Ok(predicted)
     }
 
@@ -413,6 +443,10 @@ impl Model {
     /// to resist, as cartilage resists the pull of the muscles across a
     /// joint. In the returned [`Command`] the joint forces and the shortfall
     /// have one entry per tracked coordinate.
+    ///
+    /// The activations asked for are those wanted at the present instant;
+    /// [`Model::track_coordinates_ahead`] plans for the end of the
+    /// activation horizon.
     pub fn track_coordinates(
         &self,
         state: &DVector<f64>,
@@ -421,6 +455,27 @@ impl Model {
         tracking: Tracking,
     ) -> Result<Command, ModelError> {
         self.track_coordinates_with(state, tracked, target, tracking, None)
+    }
+
+    /// [`Model::track_coordinates`], planned for the end of the activation
+    /// horizon as [`Model::track_ahead`] is: `ahead` is the target motion of
+    /// the tracked coordinates one activation horizon after `target`, and
+    /// the activations asked for are those wanted then, in the state
+    /// predicted for then. Only the tracked coordinates are moved on with
+    /// their target; the others are left where they are.
+    ///
+    /// The returned joint forces and shortfall are those asked for at the
+    /// end of the horizon.
+    pub fn track_coordinates_ahead(
+        &self,
+        state: &DVector<f64>,
+        tracked: &[usize],
+        target: &Target,
+        ahead: &Target,
+        tracking: Tracking,
+    ) -> Result<Command, ModelError> {
+        let predicted = self.predicted_coordinates(state, tracked, target, ahead)?;
+        self.track_coordinates_with(&predicted, tracked, ahead, tracking, None)
     }
 
     /// [`Model::track_coordinates`], with the muscles' paths in the state's
@@ -561,6 +616,22 @@ impl PathMemo<'_> {
         let model = self.model();
         let found = self.paths_of(state);
         model.track_coordinates_with(state, tracked, target, tracking, found)
+    }
+
+    /// [`Model::track_coordinates_ahead`], with the paths of the predicted
+    /// pose found once.
+    pub fn track_coordinates_ahead(
+        &mut self,
+        state: &DVector<f64>,
+        tracked: &[usize],
+        target: &Target,
+        ahead: &Target,
+        tracking: Tracking,
+    ) -> Result<Command, ModelError> {
+        let model = self.model();
+        let predicted = model.predicted_coordinates(state, tracked, target, ahead)?;
+        let found = self.paths_of(&predicted);
+        model.track_coordinates_with(&predicted, tracked, ahead, tracking, found)
     }
 }
 

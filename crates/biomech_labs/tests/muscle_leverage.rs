@@ -21,7 +21,7 @@ use biomech::integrate::{dopri5, Tolerance};
 use biomech::model::{Model, ModelError, Tendon};
 use biomech::multibody::{Joint, LinkSpec, Multibody};
 use biomech::task::{Target, Tracking};
-use biomech_labs::view::{Frame, SeriesKind};
+use biomech_labs::view::{Frame, Item, SeriesKind};
 use biomech_labs::{create, Lab};
 use nalgebra::{DVector, Matrix3, Vector3};
 
@@ -729,8 +729,9 @@ fn lift_from_the_opensim_description(
     let to = DVector::from_element(1, final_degrees.to_radians());
     let tracking = Tracking::critically_damped(25.0, 0.02);
     let resting = arm.pack(&from, &DVector::zeros(1), &[0.02; 6], &[])?;
+    let still = Target::hold(from.clone());
     let holding = arm
-        .track(&resting, &Target::hold(from.clone()), tracking)?
+        .track_ahead(&resting, &still, &still, tracking)?
         .wanted_activations;
     let start = arm.pack(&from, &DVector::zeros(1), &holding, &[])?;
     let n = start.len();
@@ -738,11 +739,9 @@ fn lift_from_the_opensim_description(
     augmented.rows_mut(0, n).copy_from(&start);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
-        let command = arm.track(
-            &state,
-            &Target::minimum_jerk(&from, &to, duration, t),
-            tracking,
-        )?;
+        let target = Target::minimum_jerk(&from, &to, duration, t);
+        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon);
+        let command = arm.track_ahead(&state, &target, &ahead, tracking)?;
         let evaluation = arm.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
@@ -815,6 +814,197 @@ fn reach_lab_conserves_energy_and_matches_the_arm_built_from_the_opensim_descrip
         );
     }
     Ok(())
+}
+
+/// The numbers a chapter quotes from a lab's runs, each set beside what the
+/// lab shows, rounded to the digits quoted. Every number is printed, and
+/// every one that differs is reported together.
+#[derive(Default)]
+struct Quotes {
+    differ: Vec<String>,
+}
+
+impl Quotes {
+    fn check(&mut self, what: &str, found: f64, quoted: f64, decimals: usize) {
+        let finer = decimals + 2;
+        println!("{what}: {found:.finer$} (quoted {quoted:.decimals$})");
+        let (found, said) = (
+            format!("{found:.decimals$}"),
+            format!("{quoted:.decimals$}"),
+        );
+        if found != said {
+            self.differ.push(format!("{what}: {found} against {said}"));
+        }
+    }
+
+    fn result(self) -> TestResult {
+        if self.differ.is_empty() {
+            Ok(())
+        } else {
+            Err(self.differ.join("; ").into())
+        }
+    }
+}
+
+/// The points of one curve of one of the lab's plots.
+fn curve(frame: &Frame, plot: &str, label: &str) -> Result<Vec<[f64; 2]>, String> {
+    frame
+        .plots
+        .iter()
+        .find(|found| found.name == plot)
+        .and_then(|found| found.series.iter().find(|series| series.label == label))
+        .map(|series| series.points.clone())
+        .ok_or_else(|| format!("no curve `{label}` in the plot `{plot}`"))
+}
+
+/// Prints how far the arm has strayed from its target motion so far and
+/// how far from the target it is now.
+fn report(lab: &dyn Lab) -> TestResult {
+    let frame = lab.frame();
+    println!(
+        "strayed {:.4}° at most, now {:.4}° from the target",
+        readout(&frame, "Largest distance from the target so far")?,
+        readout(&frame, "Elbow angle")? - readout(&frame, "Target elbow angle")?
+    );
+    Ok(())
+}
+
+#[test]
+fn reach_lab_gives_the_numbers_its_chapter_quotes() -> TestResult {
+    // The steps of "Try it: lifting a load along a target" in "Many
+    // muscles, one joint", run as a reader runs them.
+    let mut quotes = Quotes::default();
+    let mut lab = create("reach-task")?;
+    let flexors = ["biceps, long head", "biceps, short head", "brachialis"];
+    let triceps = "triceps, most active head";
+
+    // Steps 1 to 3: the worked example.
+    run(lab.as_mut(), 1.5)?;
+    report(lab.as_ref())?;
+    let frame = lab.frame();
+    quotes.check(
+        "elbow at the end, °",
+        readout(&frame, "Elbow angle")?,
+        100.0,
+        1,
+    );
+    let strayed = readout(&frame, "Largest distance from the target so far")?;
+    quotes.check("largest distance from the target, °", strayed, 0.01, 2);
+    let raised = readout(&frame, "Height gained by the load")?;
+    quotes.check("load raised, m", raised, 0.389, 3);
+    let load_energy = readout(&frame, "Energy the load gained with that height")?;
+    quotes.check("load's energy of height, J", load_energy, 7.63, 2);
+    let work = readout(&frame, "Work done by the active fibres")?;
+    quotes.check("fibre work, J", work, 11.58, 2);
+    let gained = readout(&frame, "Energy gained by arm, load and stretched fibres")?;
+    quotes.check("energy gained, J", gained, 11.02, 2);
+    let lost = readout(&frame, "Energy lost to damping at the joint")?;
+    quotes.check("damping loss, J", lost, 0.56, 2);
+    for (flexor, (start, end)) in flexors
+        .iter()
+        .zip([(0.14, 0.24), (0.13, 0.13), (0.07, 0.18)])
+    {
+        let points = curve(&frame, "activation", flexor)?;
+        let (first, last) = (points.first(), points.last());
+        let (first, last) = first.zip(last).ok_or("no activations")?;
+        quotes.check(&format!("{flexor} at 20°"), first[1], start, 2);
+        quotes.check(&format!("{flexor} at 100°"), last[1], end, 2);
+    }
+    let most = curve(&frame, "activation", triceps)?
+        .iter()
+        .map(|point| point[1])
+        .fold(0.0, f64::max);
+    quotes.check("triceps, most active head", most, 0.01, 2);
+    let pull = frame
+        .scene
+        .iter()
+        .find_map(|item| match item {
+            Item::Label { text, .. } => text.strip_prefix("triceps pulls "),
+            _ => None,
+        })
+        .ok_or("no label for triceps")?;
+    println!("triceps pulls {pull} (quoted 132 N)");
+    assert_eq!(pull, "132 N");
+
+    // Step 4: no load.
+    lab.set("load", 0.0)?;
+    run(lab.as_mut(), 1.5)?;
+    report(lab.as_ref())?;
+    let work = readout(&lab.frame(), "Work done by the active fibres")?;
+    quotes.check("no load: fibre work, J", work, 3.94, 2);
+
+    // Step 5: a fast lift.
+    set_all(lab.as_mut(), &[("load", 2.0), ("duration", 0.4)])?;
+    run(lab.as_mut(), 0.9)?;
+    report(lab.as_ref())?;
+    let frame = lab.frame();
+    let strayed = readout(&frame, "Largest distance from the target so far")?;
+    quotes.check("fast: largest distance, °", strayed, 0.34, 2);
+    // The muscles are never short of what stage 2 asks for.
+    let short = readout(&frame, "Largest torque the muscles fell short by")?;
+    assert_eq!(short, 0.0, "fast: the muscles fell {short} N·m short");
+    let work = curve(&frame, "energy", "work done by the active fibres")?;
+    let most = work.iter().map(|point| point[1]).fold(0.0, f64::max);
+    let last = work.last().ok_or("no work")?[1];
+    println!("fast: fibre work at most {most:.2} J, at the end {last:.2} J");
+    assert!(most > 13.0, "{most}");
+    quotes.check("fast: fibre work at the end, J", last, 12.4, 1);
+    // The flexors rise above 0.7 and fall almost to nothing, while triceps
+    // switches on.
+    let mut flexing: f64 = 0.0;
+    let mut least_after = f64::INFINITY;
+    for flexor in flexors {
+        let points = curve(&frame, "activation", flexor)?;
+        let (top, at_top) = points.iter().fold((0.0, 0.0), |(top, at), point| {
+            if point[1] > top {
+                (point[1], point[0])
+            } else {
+                (top, at)
+            }
+        });
+        flexing = flexing.max(top);
+        let after = points
+            .iter()
+            .filter(|point| point[0] > at_top)
+            .map(|point| point[1])
+            .fold(f64::INFINITY, f64::min);
+        least_after = least_after.min(after);
+    }
+    let braking = curve(&frame, "activation", triceps)?
+        .iter()
+        .map(|point| point[1])
+        .fold(0.0, f64::max);
+    println!(
+        "fast: flexors up to {flexing:.2}, then down to {least_after:.3}; triceps up to {braking:.2}"
+    );
+    assert!(flexing > 0.7 && least_after < 0.05 && braking > 0.1);
+
+    // Step 6: heavy loads, in a second.
+    for (load, short) in [(9.0, false), (10.0, true)] {
+        set_all(lab.as_mut(), &[("duration", 1.0), ("load", load)])?;
+        run(lab.as_mut(), 1.5)?;
+        report(lab.as_ref())?;
+        let frame = lab.frame();
+        let found = readout(&frame, "Largest torque the muscles fell short by")?;
+        let strayed = readout(&frame, "Largest distance from the target so far")?;
+        println!("{load} kg: shortfall {found:.3} N·m, largest distance {strayed:.2}°");
+        assert_eq!(found > 0.0, short, "{load} kg");
+        if !short {
+            assert!(strayed < 1.0, "{load} kg");
+        }
+    }
+    lab.set("load", 12.0)?;
+    run(lab.as_mut(), 1.5)?;
+    report(lab.as_ref())?;
+    let frame = lab.frame();
+    let strayed = readout(&frame, "Largest distance from the target so far")?;
+    quotes.check("12 kg: largest distance, °", strayed, 9.0, 0);
+    assert!(
+        frame.notice.starts_with("The lift is complete"),
+        "{}",
+        frame.notice
+    );
+    quotes.result()
 }
 
 #[test]
