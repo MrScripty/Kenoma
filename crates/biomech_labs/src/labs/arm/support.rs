@@ -6,9 +6,11 @@ use biomech::multibody::{Kinematics, MultibodyError};
 use biomech::path::PathState;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ArmError};
-use nalgebra::{DVector, Vector3};
+use nalgebra::{DVector, Rotation3, Unit, Vector3};
 
-use crate::view::{Item, PlotSpec, Readout, Role, Series, SeriesKind, Source};
+use crate::view::{
+    Camera, Item, PlotSpec, Readout, Role, Series, SeriesKind, Source, FIELD_OF_VIEW_DEGREES,
+};
 use crate::LabError;
 
 /// The coordinate every lab here bends the elbow with.
@@ -61,10 +63,20 @@ pub(super) fn landmark(
         .map_err(arm_error)
 }
 
+/// Radius of the arc drawn for the elbow angle, in metres.
+const ELBOW_ARC_RADIUS: f64 = 0.075;
+
 /// The arc of the elbow angle (`angle` degrees), from the line of the upper
-/// arm continued past the elbow round to the forearm, with the angle as its
-/// label. `arm` must have the elbow as a joint.
-pub(super) fn elbow_arc(arm: &Arm, kinematics: &Kinematics, angle: f64) -> Result<Item, LabError> {
+/// arm continued past the elbow round to the forearm, and the angle as a
+/// label for a column (see [`label_column`]) naming the middle of the arc.
+/// The arc carries no label of its own: beside the elbow it would be drawn
+/// over the column's labels in a small view. `arm` must have the elbow as a
+/// joint.
+pub(super) fn elbow_arc(
+    arm: &Arm,
+    kinematics: &Kinematics,
+    angle: f64,
+) -> Result<(Item, Tag), LabError> {
     let shoulder = landmark(arm, "shoulder_centre", kinematics)?;
     let elbow = landmark(arm, "elbow_centre", kinematics)?;
     // The body the elbow turns; its link's joint is the elbow.
@@ -81,14 +93,40 @@ pub(super) fn elbow_arc(arm: &Arm, kinematics: &Kinematics, angle: f64) -> Resul
         .joint_axis(kinematics, body.link)
         .map_err(skeleton_error)?
         .ok_or_else(|| LabError::Model("the elbow is held and has no axis".into()))?;
-    Ok(Item::Arc {
-        center: point(&elbow),
-        start: point(&(elbow - shoulder)),
-        axis: point(&axis),
-        angle: angle.to_radians(),
-        radius: 0.075,
-        label: format!("elbow {angle:.0}°"),
-    })
+    let start = elbow - shoulder;
+    let middle = Rotation3::from_axis_angle(&Unit::new_normalize(axis), angle.to_radians() / 2.0)
+        * start.normalize()
+        * ELBOW_ARC_RADIUS;
+    Ok((
+        Item::Arc {
+            center: point(&elbow),
+            start: point(&start),
+            axis: point(&axis),
+            angle: angle.to_radians(),
+            radius: ELBOW_ARC_RADIUS,
+            label: String::new(),
+        },
+        Tag {
+            text: format!("elbow {angle:.0}°"),
+            names: elbow + middle,
+        },
+    ))
+}
+
+/// Points that mark out the elbow's arc: its centre and a ball of its radius.
+pub(super) fn elbow_arc_bounds(arm: &Arm, kinematics: &Kinematics) -> Option<Vec<Vector3<f64>>> {
+    let elbow = landmark(arm, "elbow_centre", kinematics).ok()?;
+    Some(
+        [Vector3::x(), Vector3::y(), Vector3::z()]
+            .iter()
+            .flat_map(|axis| {
+                [
+                    elbow + axis * ELBOW_ARC_RADIUS,
+                    elbow - axis * ELBOW_ARC_RADIUS,
+                ]
+            })
+            .collect(),
+    )
 }
 
 /// The model file's name for a muscle or a coordinate as words:
@@ -170,6 +208,219 @@ pub(super) fn with_muscles(mut definition: ArmDefinition, keep: &[bool]) -> ArmD
 
 pub(super) fn point(v: &Vector3<f64>) -> [f64; 3] {
     [v.x, v.y, v.z]
+}
+
+/// Room left round a fitted scene, as a fraction of its size.
+const VIEW_MARGIN: f64 = 0.08;
+/// Least height between two labels of a column, as a fraction of the height
+/// of the view: a little more than a line of label text in a small view.
+const LABEL_SPACING: f64 = 0.075;
+
+/// Unit vectors to the right, up, and back towards the camera, as a camera
+/// looking from the direction of `home` sees them: the same construction both
+/// viewers use.
+fn view_axes(home: &Camera) -> [Vector3<f64>; 3] {
+    let (azimuth, elevation) = (home.azimuth.to_radians(), home.elevation.to_radians());
+    let back = Vector3::new(
+        elevation.cos() * azimuth.sin(),
+        elevation.sin(),
+        elevation.cos() * azimuth.cos(),
+    );
+    let right = Vector3::y().cross(&back).normalize();
+    let up = back.cross(&right);
+    [right, up, back]
+}
+
+/// The part of a scene that must stay in view, as a camera looking from a
+/// lab's home direction sees it.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Region {
+    /// The middle of the region.
+    pub(super) centre: Vector3<f64>,
+    /// Unit vectors to the right and up, as that camera sees them.
+    pub(super) right: Vector3<f64>,
+    pub(super) up: Vector3<f64>,
+    /// Half the region's width across the view.
+    pub(super) half_width: f64,
+    /// Width and height of the square view that holds the whole region with
+    /// the margin, at the depth of its middle.
+    extent: f64,
+}
+
+impl Region {
+    /// The region that `points` fill, seen from the direction of `home`.
+    /// `None` when there are no points.
+    pub(super) fn around(home: &Camera, points: &[Vector3<f64>]) -> Option<Self> {
+        let [right, up, back] = view_axes(home);
+        let seen = |found: &Vector3<f64>| {
+            Vector3::new(found.dot(&right), found.dot(&up), found.dot(&back))
+        };
+        let mut low = Vector3::repeat(f64::INFINITY);
+        let mut high = Vector3::repeat(f64::NEG_INFINITY);
+        for found in points {
+            low = low.inf(&seen(found));
+            high = high.sup(&seen(found));
+        }
+        if points.is_empty() {
+            return None;
+        }
+        let middle = (low + high) / 2.0;
+        // A point `toward` metres nearer the camera than the middle, and
+        // `aside` metres from it across or up the view, looks larger by the
+        // camera's distance over its own. The camera stands back
+        // `extent / (2 tan(field / 2))`, and the view is to hold such a
+        // point within `extent / (2 (1 + margin))` of the middle; both hold
+        // when half that inner size is at least `aside + toward / k`, with
+        // k = (1 + margin) / tan(field / 2).
+        let slope = (FIELD_OF_VIEW_DEGREES.to_radians() / 2.0).tan();
+        let k = (1.0 + VIEW_MARGIN) / slope;
+        let half = points
+            .iter()
+            .map(|found| {
+                let offset = seen(found) - middle;
+                offset.x.abs().max(offset.y.abs()) + offset.z / k
+            })
+            .fold(0.0, f64::max);
+        Some(Self {
+            centre: right * middle.x + up * middle.y + back * middle.z,
+            right,
+            up,
+            half_width: (high.x - low.x) / 2.0,
+            extent: 2.0 * half * (1.0 + VIEW_MARGIN),
+        })
+    }
+
+    /// The point `across` metres to the right of the region's middle and
+    /// `above` metres above it, at the middle's depth.
+    pub(super) fn at(&self, across: f64, above: f64) -> Vector3<f64> {
+        self.centre + self.right * across + self.up * above
+    }
+
+    /// How far `found` lies to the right of the region's middle and above it.
+    pub(super) fn seen(&self, found: &Vector3<f64>) -> (f64, f64) {
+        let offset = found - self.centre;
+        (offset.dot(&self.right), offset.dot(&self.up))
+    }
+
+    /// Width and height of the view that [`Self::camera`] asks for.
+    pub(super) fn extent(&self) -> f64 {
+        self.extent
+    }
+
+    /// The camera that keeps the whole region in view with a margin, looking
+    /// at the region's middle from the direction of `home`. The view is
+    /// fitted to the region as seen from there, so the arm fills it; a
+    /// reader who turns the view far round may need to zoom out.
+    pub(super) fn camera(&self, home: &Camera) -> Camera {
+        Camera {
+            target: point(&self.centre),
+            extent: [self.extent, self.extent],
+            azimuth: home.azimuth,
+            elevation: home.elevation,
+        }
+    }
+}
+
+/// One label of a column: its text and the thing in the scene it names.
+pub(super) struct Tag {
+    pub(super) text: String,
+    pub(super) names: Vector3<f64>,
+}
+
+/// The region that `points` fill with a strip added down its left side for
+/// a column of labels (see [`label_column`]). The strip is `share` of the
+/// width of the view the region asks for: labels are as many pixels wide in
+/// a view of any size, so they need the same share of it whether the scene
+/// is a folded arm or an outstretched one.
+pub(super) fn region_with_label_column(
+    home: &Camera,
+    points: &[Vector3<f64>],
+    share: f64,
+) -> Option<Region> {
+    let inner = Region::around(home, points)?;
+    let left = inner.at(-inner.half_width, 0.0);
+    let mut region = inner;
+    // The strip widens the view that it is a share of; a few rounds settle
+    // its width to well under a millimetre.
+    for _ in 0..4 {
+        let mut all = points.to_vec();
+        all.push(left - region.right * share * region.extent());
+        region = Region::around(home, &all)?;
+    }
+    Some(region)
+}
+
+/// Where each path point of the muscles marked in `drawn` lies in the pose
+/// `kinematics`: the attachments and the points the path is led through, but
+/// not the arcs it takes round its wrapping surfaces. A path is never far
+/// outside the space these points mark out, and finding them costs no search
+/// for the path's wrapped shape.
+pub(super) fn muscle_points(
+    arm: &Arm,
+    kinematics: &Kinematics,
+    drawn: impl Fn(usize) -> bool,
+) -> Result<Vec<Vector3<f64>>, LabError> {
+    let mut points = Vec::new();
+    for (index, muscle) in arm.definition.muscles.iter().enumerate() {
+        if !drawn(index) {
+            continue;
+        }
+        for found in &muscle.points {
+            let body = arm.body(&found.body).ok_or_else(|| {
+                LabError::Model(format!(
+                    "a point of {} is on the unknown body `{}`",
+                    words(&muscle.name),
+                    found.body
+                ))
+            })?;
+            points.push(
+                arm.carried(body, &Vector3::from(found.at), kinematics)
+                    .map_err(arm_error)?,
+            );
+        }
+    }
+    Ok(points)
+}
+
+/// Puts `tags` in order of the height of what they name, highest first, as
+/// [`label_column`] wants them.
+pub(super) fn highest_first(region: &Region, tags: &mut [Tag]) {
+    tags.sort_by(|a, b| region.seen(&b.names).1.total_cmp(&region.seen(&a.names).1));
+}
+
+/// Sets `tags` in a column down the left edge of `region`, in the order
+/// given from the top, each as near the height of the thing it names as the
+/// others allow, with a thin line from the label to that thing. Labels are
+/// kept a line of text apart and above the foot of the view. Returns where
+/// the labels were put.
+pub(super) fn label_column(
+    scene: &mut Vec<Item>,
+    region: &Region,
+    tags: Vec<Tag>,
+) -> Vec<Vector3<f64>> {
+    let spacing = LABEL_SPACING * region.extent();
+    let across = -region.half_width;
+    let mut heights: Vec<f64> = tags.iter().map(|tag| region.seen(&tag.names).1).collect();
+    // Push down whatever is too close to the label above it, then, if the
+    // column now reaches below the view, push up from the foot.
+    let mut above = f64::INFINITY;
+    for found in &mut heights {
+        *found = found.min(above - spacing);
+        above = *found;
+    }
+    let mut below = -region.extent() / (2.0 * (1.0 + VIEW_MARGIN)) - spacing;
+    for found in heights.iter_mut().rev() {
+        *found = found.max(below + spacing);
+        below = *found;
+    }
+    let mut placed = Vec::with_capacity(tags.len());
+    for (tag, above) in tags.into_iter().zip(heights) {
+        let at = region.at(across, above);
+        scene.push(line(&[at, tag.names], Role::Guide));
+        scene.push(label(&at, tag.text));
+        placed.push(at);
+    }
+    placed
 }
 
 /// A muscle drawn along its path as a chain of round bars.

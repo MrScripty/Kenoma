@@ -52,6 +52,7 @@ Design rules:
 - **Name what is left out** in the lab's summary sentence.
 - Labs start paused.
 - **Rigid surfaces are sent once.** A surface that only moves, such as a bone, is listed by the lab's `assets()` as a named `MeshAsset` in its own frame, and each frame places it with `Item::Asset` (origin, axes, scale and role). Both viewers build it once and move it. `Item::Mesh`, which carries every corner in every frame, is for surfaces that change shape.
+- **A scene that moves about keeps itself in view.** The description's camera suits a scene that stays in one place. A lab whose scene does not, such as a whole limb in any pose, returns from `view()` the camera that fits what it draws now, in the field of view `FIELD_OF_VIEW_DEGREES` of `view.rs`. Both viewers glide to that camera and keep whatever the reader has turned or zoomed. Most labs keep the default, `None`.
 
 Every lab has tests in `crates/biomech_labs/tests/`: one reproducing the chapter's worked example through the lab's readouts, and one checking the model against an independent result (a closed-form answer, a conservation law, or published data). The shared tests in `tests/labs.rs` already check that each lab describes itself consistently, rejects bad input and cites registered sources.
 

@@ -62,6 +62,12 @@ pub struct Source {
     pub used_for: String,
 }
 
+/// Vertical field of view, in degrees, of the perspective camera with which
+/// both viewers draw a scene. A lab that fits its own view
+/// ([`crate::Lab::view`]) needs it to allow for what lies nearer the camera
+/// than the target, which looks larger.
+pub const FIELD_OF_VIEW_DEGREES: f64 = 32.0;
+
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct Camera {
     /// The point the camera looks at.

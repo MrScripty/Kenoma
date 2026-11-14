@@ -4,7 +4,7 @@
 //! This holds no drawing code; the window and the headless path both drive a
 //! lab through it.
 
-use biomech_labs::view::{ControlKind, Description, Frame, MeshAsset};
+use biomech_labs::view::{Camera, ControlKind, Description, Frame, MeshAsset};
 use biomech_labs::{Lab, LabError};
 
 /// The most simulated time one rendered frame may add while playing, in
@@ -13,12 +13,39 @@ pub const MAX_SECONDS_PER_FRAME: f64 = 0.05;
 /// The Step button advances this many of the lab's frame intervals.
 pub const FRAMES_PER_STEP: f64 = 6.0;
 
+/// Why a control could not be set by name.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum SettingError {
+    #[error("the lab `{lab}` has no control named `{name}`; it has: {known}")]
+    UnknownControl {
+        lab: String,
+        name: String,
+        known: String,
+    },
+    #[error("`{value}` is not a number, which the slider `{name}` needs")]
+    NotANumber { name: String, value: String },
+    #[error("`{value}` is not one of the choices of `{name}`: {options}")]
+    NotAChoice {
+        name: String,
+        value: String,
+        options: String,
+    },
+    #[error("the lab refused `{name} = {value}`: {reason}")]
+    Refused {
+        name: String,
+        value: String,
+        reason: String,
+    },
+}
+
 pub struct Session {
     lab: Box<dyn Lab>,
     description: Description,
     /// The surfaces the lab's scene places by name, read once when it opened.
     assets: Vec<MeshAsset>,
     frame: Frame,
+    /// The view the lab asks for with that frame, if it asks for one.
+    view: Option<Camera>,
     /// Current value of each control, in the order of `description.controls`.
     values: Vec<f64>,
     playing: bool,
@@ -33,12 +60,14 @@ impl Session {
         let description = lab.describe();
         let assets = lab.assets();
         let frame = lab.frame();
+        let view = lab.view();
         let values = description.controls.iter().map(|c| c.default).collect();
         Ok(Self {
             lab,
             description,
             assets,
             frame,
+            view,
             values,
             playing: false,
             error: None,
@@ -58,6 +87,12 @@ impl Session {
     /// The lab's current time, readouts, scene and plot data.
     pub fn frame(&self) -> &Frame {
         &self.frame
+    }
+
+    /// The view to show the current frame in: the one the lab asks for as
+    /// its scene moves, or else the description's camera.
+    pub fn view(&self) -> &Camera {
+        self.view.as_ref().unwrap_or(&self.description.camera)
     }
 
     pub fn playing(&self) -> bool {
@@ -120,6 +155,50 @@ impl Session {
         self.refresh();
     }
 
+    /// Changes the control called `name` to the value written in `text`: a
+    /// number for a slider; for a choice, the text of one of its options or
+    /// the option's number, counted from 0.
+    pub fn set_named(&mut self, name: &str, text: &str) -> Result<(), SettingError> {
+        let controls = &self.description.controls;
+        let Some(index) = controls.iter().position(|control| control.name == name) else {
+            return Err(SettingError::UnknownControl {
+                lab: self.description.name.clone(),
+                name: name.into(),
+                known: controls
+                    .iter()
+                    .map(|control| control.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", "),
+            });
+        };
+        let number = text.trim().parse::<f64>().ok();
+        let value = match controls.get(index).map(|control| &control.kind) {
+            Some(ControlKind::Choice { options }) => options
+                .iter()
+                .position(|option| option == text)
+                .map(|option| option as f64)
+                .or(number)
+                .ok_or_else(|| SettingError::NotAChoice {
+                    name: name.into(),
+                    value: text.into(),
+                    options: options.join(", "),
+                })?,
+            _ => number.ok_or_else(|| SettingError::NotANumber {
+                name: name.into(),
+                value: text.into(),
+            })?,
+        };
+        self.set_control(index, value);
+        match self.error.take() {
+            Some(reason) => Err(SettingError::Refused {
+                name: name.into(),
+                value: text.into(),
+                reason,
+            }),
+            None => Ok(()),
+        }
+    }
+
     /// What the lab last refused to do, if the refusal still stands.
     pub fn error(&self) -> Option<&str> {
         self.error.as_deref()
@@ -144,6 +223,7 @@ impl Session {
 
     fn refresh(&mut self) {
         self.frame = self.lab.frame();
+        self.view = self.lab.view();
         if !self.frame.notice.is_empty() {
             self.playing = false;
         }
@@ -242,6 +322,50 @@ mod tests {
     }
 
     #[test]
+    fn a_control_is_set_by_name_from_text() {
+        let mut session = force_lab();
+        assert_eq!(session.set_named("mass", "4"), Ok(()));
+        assert_eq!(session.control_value(1), Some(4.0));
+        assert!(matches!(
+            session.set_named("weight", "4"),
+            Err(SettingError::UnknownControl { .. })
+        ));
+        assert!(matches!(
+            session.set_named("mass", "heavy"),
+            Err(SettingError::NotANumber { .. })
+        ));
+        // A value the lab refuses is an error, and is not left standing.
+        assert!(matches!(
+            session.set_named("mass", "99"),
+            Err(SettingError::Refused { .. })
+        ));
+        assert_eq!(session.control_value(1), Some(4.0));
+        assert_eq!(session.error(), None);
+    }
+
+    #[test]
+    fn a_choice_is_set_by_the_text_of_an_option_or_by_its_number() {
+        let Ok(mut session) = Session::open("whole-arm") else {
+            panic!("the whole-arm lab should open");
+        };
+        let muscle = session
+            .description()
+            .controls
+            .iter()
+            .position(|control| control.name == "muscle")
+            .unwrap_or_default();
+        assert_eq!(session.set_named("muscle", "triceps long"), Ok(()));
+        let by_text = session.control_value(muscle);
+        assert_eq!(session.set_named("muscle", "0"), Ok(()));
+        assert_eq!(session.control_value(muscle), Some(0.0));
+        assert_ne!(by_text, Some(0.0));
+        assert!(matches!(
+            session.set_named("muscle", "gluteus maximus"),
+            Err(SettingError::NotAChoice { .. })
+        ));
+    }
+
+    #[test]
     fn changing_a_restarting_control_restarts_the_run() {
         let mut session = force_lab();
         session.step();
@@ -251,6 +375,34 @@ mod tests {
         // Acceleration readout is force / mass = 6 / 2.
         let acceleration = session.frame().readouts.first().map(|r| r.value);
         assert_eq!(acceleration, Some(3.0));
+    }
+
+    #[test]
+    fn a_lab_without_a_view_of_its_own_is_shown_through_its_description() {
+        let session = force_lab();
+        let (shown, described) = (session.view(), &session.description().camera);
+        assert_eq!(shown.target, described.target);
+        assert_eq!(shown.extent, described.extent);
+    }
+
+    #[test]
+    fn the_whole_arm_asks_for_a_view_that_follows_its_pose() {
+        let Ok(mut session) = Session::open("whole-arm") else {
+            panic!("the whole-arm lab should open");
+        };
+        let before = *session.view();
+        // Raising the arm forward moves the hand up and forward, and the
+        // middle of the view with it.
+        let raise = session
+            .description()
+            .controls
+            .iter()
+            .position(|control| control.name == "shoulder_flexion");
+        assert!(raise.is_some());
+        session.set_control(raise.unwrap_or_default(), 90.0);
+        let after = *session.view();
+        assert!(after.target[1] > before.target[1] + 0.05);
+        assert_eq!(after.azimuth, before.azimuth);
     }
 
     #[test]

@@ -6,15 +6,17 @@ use std::cell::{Cell, RefCell};
 
 use biomech::integrate::{rk4_step, tr_bdf2, Tolerance};
 use biomech::model::{Energy, Model, ModelError, Tendon};
+use biomech::multibody::Kinematics;
 use biomech::task::{Target, Tracking};
 use biomech_arm::Arm;
 use nalgebra::{DVector, Vector3};
 
 use super::bones::{Bones, Layout};
 use super::support::{
-    arm_error, atlas_arm, cite, coordinate, elbow_arc, exact_series, label, landmark, midpoint,
-    model_series, model_sources, muscle_paths, muscles_crossing, plot_spec, readout, source,
-    sphere, tube, with_muscles, words, ELBOW,
+    arm_error, atlas_arm, cite, coordinate, elbow_arc, elbow_arc_bounds, exact_series, label,
+    label_column, landmark, midpoint, model_series, model_sources, muscle_paths, muscle_points,
+    muscles_crossing, plot_spec, readout, region_with_label_column, source, sphere, tube,
+    with_muscles, words, Region, Tag, ELBOW,
 };
 use crate::labs::{Panel, Trace};
 use crate::view::{Camera, Description, Frame, Item, MeshAsset, PlotData, Role, Series};
@@ -40,6 +42,22 @@ const PLOTTED: usize = 4;
 /// A muscle is drawn as active above this activation.
 const ACTIVE: f64 = 0.03;
 const TRACE_LIMIT: usize = 720;
+/// Height kept for half a line of label text below the weight, in metres.
+const WEIGHT_LABEL_ROOM: f64 = 0.035;
+/// Share of the view's width kept down the left of the arm for labels: a
+/// little less than half a label such as "brachioradialis 0.03" in the
+/// smallest view the book gives a lab, some 320 pixels across, where the
+/// longest labels then reach a few pixels over the arm. More would leave the
+/// raised arm small in every larger view.
+const LABEL_SHARE: f64 = 0.2;
+/// The direction the arm is seen from: from its outer side and a little in
+/// front. The view itself is fitted to the pose (see `view`).
+const HOME: Camera = Camera {
+    target: [0.2, 1.0, 0.2],
+    extent: [0.95, 0.9],
+    azimuth: 20.0,
+    elevation: 5.0,
+};
 
 /// One experiment: the arm with only its elbow free, holding the weight.
 struct Run {
@@ -62,6 +80,14 @@ struct Run {
     stopped: String,
     /// The muscles of `model` whose activations are plotted, most active first.
     plotted: Vec<usize>,
+    /// The same muscles as they are numbered in the whole arm, in the order
+    /// their labels are stacked: by the height of the middle of each path at
+    /// the start of the move, highest first. The order is kept for the whole
+    /// run, so that no label jumps over another as the arm moves.
+    labelled: Vec<usize>,
+    /// Where the label of the elbow's angle goes among those labels: after
+    /// this many of them, by its height at the start of the move.
+    elbow_rank: usize,
     angle: Trace,
     activations: Vec<Trace>,
     work: Trace,
@@ -411,6 +437,36 @@ impl WeightCurlLab {
         });
         order.truncate(PLOTTED);
 
+        let mut labelled: Vec<(usize, f64)> = Vec::new();
+        let pose = self.whole_arm_pose(from);
+        if let Ok(kinematics) = self.arm.model.skeleton().kinematics(&pose) {
+            let paths = muscle_paths(&self.arm, &pose, &kinematics);
+            for muscle in &order {
+                let Some(index) = whole_arm_index.get(*muscle) else {
+                    continue;
+                };
+                let height = paths
+                    .get(*index)
+                    .and_then(|path| path.as_ref().ok())
+                    .and_then(|path| midpoint(&path.points))
+                    .map_or(0.0, |middle| middle.y);
+                labelled.push((*index, height));
+            }
+        }
+        labelled.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let elbow_height = self
+            .arm
+            .model
+            .skeleton()
+            .kinematics(&pose)
+            .ok()
+            .and_then(|kinematics| elbow_arc(&self.arm, &kinematics, from.to_degrees()).ok())
+            .map_or(0.0, |(_, tag)| tag.names.y);
+        let elbow_rank = labelled
+            .iter()
+            .filter(|(_, height)| *height > elbow_height)
+            .count();
+
         let n = start.len();
         let mut state = DVector::zeros(n + 2);
         state.rows_mut(0, n).copy_from(&start);
@@ -427,6 +483,8 @@ impl WeightCurlLab {
             stopped: String::new(),
             activations: order.iter().map(|_| Trace::new(TRACE_LIMIT)).collect(),
             plotted: order,
+            labelled: labelled.into_iter().map(|(index, _)| index).collect(),
+            elbow_rank,
             angle: Trace::new(TRACE_LIMIT),
             work: Trace::new(TRACE_LIMIT),
             gained: Trace::new(TRACE_LIMIT),
@@ -444,6 +502,43 @@ impl WeightCurlLab {
             q[elbow] = angle;
         }
         q
+    }
+
+    /// The radius of the ball drawn for the held weight, in metres. A ball
+    /// of the density of iron would be smaller; this one is sized to be seen:
+    /// 3 cm at 2 kg, growing with the cube root of the mass.
+    fn weight_radius(&self) -> f64 {
+        0.03 * (self.panel.get("weight") / 2.0).cbrt()
+    }
+
+    /// The space taken by what is drawn in the pose `kinematics` of the run
+    /// `run`, with a strip down its left for labels: the bones, the muscles
+    /// that take part, the weight with its label, and the elbow's arc. The
+    /// view is fitted to the pose of the moment, so that the arm fills it at
+    /// the end of the move as at the start; the viewers glide from one such
+    /// view to the next.
+    fn region(&self, run: &Run, kinematics: &Kinematics) -> Option<Region> {
+        let mut points = self
+            .bones
+            .outline(&self.arm, kinematics, &Layout::life_size(), None)
+            .ok()?;
+        points.extend(
+            muscle_points(&self.arm, kinematics, |index| {
+                run.whole_arm_index.contains(&index)
+            })
+            .ok()?,
+        );
+        let grip = landmark(&self.arm, "grip", kinematics).ok()?;
+        let radius = self.weight_radius();
+        points.push(grip + Vector3::new(0.0, radius, 0.0));
+        points.push(self.weight_label_at(&grip) - Vector3::new(0.0, WEIGHT_LABEL_ROOM, 0.0));
+        points.extend(elbow_arc_bounds(&self.arm, kinematics)?);
+        region_with_label_column(&HOME, &points, LABEL_SHARE)
+    }
+
+    /// Where the label of the weight held at `grip` goes: beneath it.
+    fn weight_label_at(&self, grip: &Vector3<f64>) -> Vector3<f64> {
+        grip - Vector3::new(0.0, self.weight_radius() + WEIGHT_LABEL_ROOM, 0.0)
     }
 
     /// Height of the held weight above the floor with the elbow at `angle`.
@@ -489,8 +584,10 @@ impl WeightCurlLab {
         )?;
         let activations = self.whole_arm_activations(run);
         let paths = muscle_paths(&self.arm, &q, &kinematics);
-        // Where each plotted muscle's label would sit: beside the middle of its path.
-        let mut tags: Vec<(Vector3<f64>, String)> = Vec::new();
+        // A label for each plotted muscle, naming the middle of its path,
+        // each with its place in the column: the muscle ranked `n` is at
+        // `2n + 1`, so that the elbow's label can go between two of them.
+        let mut tags: Vec<(usize, Tag)> = Vec::new();
         for (index, (path, muscle)) in paths.iter().zip(self.arm.model.muscles()).enumerate() {
             // Only the muscles that cross the elbow take part in the curl.
             // The others neither move nor pull here, and drawing all of them
@@ -506,42 +603,38 @@ impl WeightCurlLab {
                 Role::Reference
             };
             tube(scene, &path.points, 0.002 + 0.007 * activation, role);
-            let plotted = run
-                .plotted
-                .iter()
-                .any(|muscle| run.whole_arm_index.get(*muscle) == Some(&index));
-            if plotted {
+            if let Some(rank) = run.labelled.iter().position(|found| *found == index) {
                 if let Some(middle) = midpoint(&path.points) {
-                    tags.push((middle, format!("{} {:.2}", words(&muscle.name), activation)));
+                    tags.push((
+                        2 * rank + 1,
+                        Tag {
+                            text: format!("{} {:.2}", words(&muscle.name), activation),
+                            names: middle,
+                        },
+                    ));
                 }
             }
         }
-        // Labels in a column in front of the arm, highest muscle first, kept
-        // far enough apart to read.
-        tags.sort_by(|a, b| b.0.y.total_cmp(&a.0.y));
-        let mut lowest = f64::INFINITY;
-        for (middle, text) in tags {
-            let height = middle.y.min(lowest - 0.055);
-            lowest = height;
-            scene.push(label(
-                &Vector3::new(middle.x - 0.17, height, middle.z),
-                text,
-            ));
+        // The elbow's angle, its label among the muscles' by the order of
+        // their heights at the start.
+        if let Ok((arc, tag)) = elbow_arc(&self.arm, &kinematics, run.angle().to_degrees()) {
+            scene.push(arc);
+            tags.push((2 * run.elbow_rank, tag));
+        }
+        if let Some(region) = self.region(run, &kinematics) {
+            tags.sort_by_key(|(place, _)| *place);
+            label_column(
+                scene,
+                &region,
+                tags.into_iter().map(|(_, tag)| tag).collect(),
+            );
         }
         let grip = landmark(&self.arm, "grip", &kinematics)?;
         let weight = self.panel.get("weight");
         if weight > 0.0 {
-            // A ball of the density of iron would be smaller; this one is
-            // sized to be seen: 3 cm radius at 2 kg, growing with the cube root.
-            let radius = 0.03 * (weight / 2.0).cbrt();
+            let radius = self.weight_radius();
             scene.push(sphere(&grip, radius, Role::Load));
-            scene.push(label(
-                &(grip + Vector3::new(0.0, -radius - 0.035, 0.0)),
-                format!("{weight} kg"),
-            ));
-        }
-        if let Ok(arc) = elbow_arc(&self.arm, &kinematics, run.angle().to_degrees()) {
-            scene.push(arc);
+            scene.push(label(&self.weight_label_at(&grip), format!("{weight} kg")));
         }
         Ok(())
     }
@@ -637,18 +730,25 @@ impl Lab for WeightCurlLab {
                 plot_spec("energy", "Energy account", "time (s)", "energy (J)"),
             ],
             sources,
-            camera: Camera {
-                target: [0.2, 1.0, 0.2],
-                extent: [0.95, 0.9],
-                azimuth: 20.0,
-                elevation: 5.0,
-            },
+            camera: HOME,
             frame_seconds: 1.0 / 60.0,
         }
     }
 
     fn assets(&self) -> Vec<MeshAsset> {
         self.bones.assets()
+    }
+
+    fn view(&self) -> Option<Camera> {
+        let run = self.run.as_ref().ok()?;
+        let kinematics = self
+            .arm
+            .model
+            .skeleton()
+            .kinematics(&self.whole_arm_pose(run.angle()))
+            .ok()?;
+        self.region(run, &kinematics)
+            .map(|region| region.camera(&HOME))
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {

@@ -12,7 +12,7 @@
 mod labs;
 pub mod view;
 
-use view::{Description, Frame, MeshAsset};
+use view::{Camera, Description, Frame, MeshAsset};
 
 /// Why a lab rejected a request.
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -41,6 +41,15 @@ pub trait Lab {
     /// front end asks for them once. Most labs have none.
     fn assets(&self) -> Vec<MeshAsset> {
         Vec::new()
+    }
+    /// The view the scene should be shown in now, when the description's
+    /// camera would not do: a lab whose scene moves about, such as a whole
+    /// limb in any pose, asks its viewers to keep it in view. A viewer moves
+    /// smoothly towards this view, keeps whatever the reader has turned or
+    /// zoomed, and returns to it on "Reset view". `None`, which most labs
+    /// give, keeps the description's camera.
+    fn view(&self) -> Option<Camera> {
+        None
     }
     /// Changes one control. The model keeps its current time and state unless
     /// the control's description says that changing it restarts the experiment.

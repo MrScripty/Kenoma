@@ -7,8 +7,9 @@
 
 use glam::{Mat4, Vec2, Vec3};
 
-/// Vertical field of view. The browser viewer uses the same value.
-pub const FOV_Y_DEGREES: f32 = 32.0;
+/// Vertical field of view, the one the labs' views are fitted for. The
+/// browser viewer uses the same value.
+pub const FOV_Y_DEGREES: f32 = biomech_labs::view::FIELD_OF_VIEW_DEGREES as f32;
 /// Near and far clip distances in metres.
 pub const NEAR: f32 = 0.01;
 pub const FAR: f32 = 200.0;
@@ -83,7 +84,12 @@ pub struct OrbitCamera {
     zoom: f32,
     /// Viewport width divided by height.
     aspect: f32,
+    /// Whether the user has slid the target away from the requested one.
+    panned: bool,
 }
+
+/// How far two framings may differ, in metres, and still count as the same.
+const SETTLED: f32 = 1e-4;
 
 impl OrbitCamera {
     pub fn new(home: Framing) -> Self {
@@ -94,6 +100,7 @@ impl OrbitCamera {
             elevation: home.elevation.clamp(-MAX_ELEVATION, MAX_ELEVATION),
             zoom: 1.0,
             aspect: 1.0,
+            panned: false,
         }
     }
 
@@ -109,6 +116,37 @@ impl OrbitCamera {
         self.azimuth = self.home.azimuth;
         self.elevation = self.home.elevation.clamp(-MAX_ELEVATION, MAX_ELEVATION);
         self.zoom = 1.0;
+        self.panned = false;
+    }
+
+    /// Moves the requested framing towards `wanted`, for a scene that asks
+    /// to be kept in view as it moves: the target and the extent go the
+    /// fraction `blend` of the way (1 goes there at once). The direction the
+    /// user has turned to and their zoom are kept, and so is a target they
+    /// have slid to; [`Self::reset`] returns to the moved framing. Returns
+    /// whether the framing has not yet arrived, so the caller knows to keep
+    /// drawing frames.
+    pub fn follow(&mut self, wanted: Framing, blend: f32) -> bool {
+        let blend = if blend.is_finite() {
+            blend.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        self.home.azimuth = wanted.azimuth;
+        self.home.elevation = wanted.elevation;
+        self.home.target = self.home.target.lerp(wanted.target, blend);
+        self.home.extent = self.home.extent.lerp(wanted.extent, blend);
+        let apart = (wanted.target - self.home.target)
+            .length()
+            .max((wanted.extent - self.home.extent).length());
+        if apart <= SETTLED {
+            self.home.target = wanted.target;
+            self.home.extent = wanted.extent;
+        }
+        if !self.panned {
+            self.target = self.home.target;
+        }
+        apart > SETTLED
     }
 
     /// Tells the camera the viewport shape. The fitted distance follows it;
@@ -205,6 +243,7 @@ impl OrbitCamera {
         let right = view.row(0).truncate();
         let up = view.row(1).truncate();
         self.target += (up * delta.y - right * delta.x) * metres_per_pixel;
+        self.panned = true;
     }
 }
 
@@ -394,6 +433,61 @@ mod tests {
         assert_eq!(camera.elevation(), 0.0);
         assert_eq!(camera.target(), Vec3::new(0.0, 0.5, 0.0));
         assert!(close(camera.distance(), camera.fit_distance()));
+    }
+
+    #[test]
+    fn follow_glides_to_the_wanted_framing_and_keeps_what_the_user_changed() {
+        let mut camera = OrbitCamera::new(force_lab_framing());
+        camera.set_aspect(1600.0, 400.0);
+        camera.orbit(0.4, 0.1);
+        camera.zoom_by(0.5);
+        let wanted = Framing {
+            target: Vec3::new(2.0, 1.5, 0.0),
+            extent: Vec2::new(11.5, 6.4),
+            azimuth: 0.0,
+            elevation: 0.0,
+        };
+        // Half way: the target is midway, and the fitted distance is that of
+        // an extent 4.8 m tall, 4.8 / (2 × 0.2867454) = 8.36979.
+        assert!(camera.follow(wanted, 0.5));
+        assert!((camera.target() - Vec3::new(1.0, 1.0, 0.0)).length() < 1e-5);
+        assert!(close(camera.fit_distance(), 8.369_79));
+        // The user's turn and zoom are untouched.
+        assert!(close(camera.azimuth(), 0.4));
+        assert!(close(camera.elevation(), 0.1));
+        assert!(close(camera.distance(), 0.5 * camera.fit_distance()));
+        // All the way: it has arrived, and says so.
+        assert!(!camera.follow(wanted, 1.0));
+        assert_eq!(camera.target(), wanted.target);
+        assert!(close(camera.fit_distance(), 6.4 / (2.0 * 0.286_745_4)));
+        // Reset returns to the framing that was followed, not the first one.
+        camera.reset();
+        assert_eq!(camera.target(), wanted.target);
+        assert_eq!(camera.azimuth(), 0.0);
+        assert!(close(camera.distance(), camera.fit_distance()));
+    }
+
+    #[test]
+    fn follow_leaves_a_target_the_user_slid_to_until_reset() {
+        let mut camera = OrbitCamera::new(force_lab_framing());
+        camera.set_aspect(1600.0, 800.0);
+        camera.pan(Vec2::new(100.0, 0.0), 800.0);
+        let slid_to = camera.target();
+        let wanted = Framing {
+            target: Vec3::new(3.0, 0.5, 0.0),
+            ..force_lab_framing()
+        };
+        assert!(!camera.follow(wanted, 1.0));
+        assert_eq!(camera.target(), slid_to);
+        camera.reset();
+        assert_eq!(camera.target(), wanted.target);
+        // After the reset the camera follows again.
+        let further = Framing {
+            target: Vec3::new(4.0, 0.5, 0.0),
+            ..wanted
+        };
+        camera.follow(further, 1.0);
+        assert_eq!(camera.target(), further.target);
     }
 
     #[test]

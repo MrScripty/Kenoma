@@ -176,6 +176,46 @@ pub(super) struct Bones {
     assets: Vec<MeshAsset>,
     /// Name of the body that carries each asset, in the same order.
     bodies: Vec<String>,
+    /// The outermost corners of each asset, in the asset's own frame, in the
+    /// same order (see [`outermost`]).
+    extremes: Vec<Vec<Vector3<f64>>>,
+}
+
+/// The corners of a surface that lie furthest out in each of 26 directions:
+/// along the three axes, the six diagonals of a square face and the four of a
+/// cube, both ways. Every corner of the surface lies within a few per cent of
+/// its size of the solid these mark out, however the surface is turned, and
+/// they are few enough to carry with the bone in every frame.
+fn outermost(asset: &MeshAsset) -> Vec<Vector3<f64>> {
+    let mut directions = Vec::new();
+    for x in -1..=1 {
+        for y in -1..=1 {
+            for z in -1..=1 {
+                if (x, y, z) != (0, 0, 0) {
+                    directions.push(Vector3::new(f64::from(x), f64::from(y), f64::from(z)));
+                }
+            }
+        }
+    }
+    let mut found: Vec<Vector3<f64>> = directions
+        .iter()
+        .filter_map(|direction| {
+            asset
+                .vertices
+                .iter()
+                .map(|vertex| Vector3::from(*vertex))
+                .max_by(|a, b| a.dot(direction).total_cmp(&b.dot(direction)))
+        })
+        .collect();
+    found.sort_by(|a, b| {
+        a.iter()
+            .zip(b.iter())
+            .map(|(a, b)| a.total_cmp(b))
+            .find(|order| order.is_ne())
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    found.dedup();
+    found
 }
 
 impl Bones {
@@ -201,7 +241,40 @@ impl Bones {
                 bodies.push(body.name.clone());
             }
         }
-        Ok(Self { assets, bodies })
+        let extremes = assets.iter().map(outermost).collect();
+        Ok(Self {
+            assets,
+            bodies,
+            extremes,
+        })
+    }
+
+    /// Points that mark out the space the bones fill where `arm` has them in
+    /// the pose `kinematics`: the outermost corners of each bone, carried
+    /// with the bone. With `only`, the bones of that body alone.
+    pub(super) fn outline(
+        &self,
+        arm: &Arm,
+        kinematics: &Kinematics,
+        layout: &Layout,
+        only: Option<&str>,
+    ) -> Result<Vec<Vector3<f64>>, LabError> {
+        let mut points = Vec::new();
+        for (body, extremes) in self.bodies.iter().zip(&self.extremes) {
+            if only.is_some_and(|wanted| wanted != body) {
+                continue;
+            }
+            let link = arm
+                .body(body)
+                .ok_or_else(|| LabError::Model(format!("the arm has no body `{body}`")))?
+                .link;
+            let rotation = kinematics.rotation(link).map_err(skeleton_error)?;
+            let origin = kinematics.origin(link).map_err(skeleton_error)?;
+            for local in extremes {
+                points.push(layout.point(&(origin + rotation * (local * layout.scale))));
+            }
+        }
+        Ok(points)
     }
 
     pub(super) fn assets(&self) -> Vec<MeshAsset> {

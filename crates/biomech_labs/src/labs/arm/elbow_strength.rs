@@ -36,17 +36,17 @@ const OWN_BAR_SHARE: f64 = 0.02;
 /// keeps its size however many muscles the model has.
 const MOST_BARS: usize = 4;
 /// The bar chart, in metres of the scene. It is laid out to be read in the
-/// book's view, about 420 pixels wide, where a metre of this scene is some
-/// 260 pixels: a column 195 pixels wide for the longest muscle name, bars up
-/// to 110 pixels long, room for a value after the longest bar, and rows 16
-/// pixels apart.
+/// book's view, about 460 pixels wide, where a metre of this scene is some
+/// 277 pixels: a column 195 pixels wide for the longest muscle name, bars up
+/// to 115 pixels long, room for a value after the longest bar, and rows 21
+/// pixels apart, a little more than a label is high.
 const NAME_COLUMN: f64 = 0.375;
 const BAR_START: f64 = 0.78;
 const LONGEST_BAR: f64 = 0.42;
 const VALUE_GAP: f64 = 0.2;
 const HEADING_COLUMN: f64 = 0.8;
 const TOP_ROW: f64 = 0.0;
-const ROW_SPACING: f64 = 0.063;
+const ROW_SPACING: f64 = 0.075;
 const BAR_HALF_HEIGHT: f64 = 0.016;
 /// The arm is drawn small above the chart to show the posture: this fraction
 /// of life size, with its shoulder at this point of the scene.
@@ -448,8 +448,8 @@ impl Lab for ElbowStrengthLab {
             ],
             sources,
             camera: Camera {
-                target: [0.8, -0.14, 0.0],
-                extent: [1.66, 1.34],
+                target: [0.8, -0.2, 0.0],
+                extent: [1.66, 1.5],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

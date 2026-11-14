@@ -17,6 +17,7 @@ use egui::{Align, Layout, RichText};
 
 use crate::lab_scene;
 use crate::plots;
+use crate::scene3d::Framing;
 use crate::session::Session;
 use crate::theme::{Palette, Theme};
 use crate::viewport::Viewport;
@@ -25,6 +26,9 @@ const VIEW_HINT: &str = "Drag to rotate · scroll to zoom · right-drag or Shift
      click the view, then arrow keys, + and −, Home";
 /// Text size of the hint under the viewport, in logical pixels.
 const HINT_FONT_SIZE: f32 = 11.0;
+/// Time constant with which the camera closes on the view a lab asks for,
+/// in seconds.
+const VIEW_GLIDE_SECONDS: f64 = 0.15;
 
 /// The GPU handles the interface needs to draw and show the 3D viewport.
 #[derive(Clone)]
@@ -119,7 +123,7 @@ impl Workbench {
             Ok(session) => {
                 self.viewport
                     .camera_mut()
-                    .set_home(lab_scene::framing(&session.description().camera));
+                    .set_home(lab_scene::framing(session.view()));
                 // The lab's named surfaces go to the GPU once, here.
                 if let Err(error) = self.viewport.set_assets(session.assets()) {
                     self.problems.push(format!(
@@ -139,6 +143,11 @@ impl Workbench {
         }
     }
 
+    /// Puts the camera at once where `framing` asks, direction included.
+    pub fn look_from(&mut self, framing: Framing) {
+        self.viewport.camera_mut().set_home(framing);
+    }
+
     /// Opens the lab called `name`. Returns whether the list has such a lab.
     pub fn select_named(&mut self, name: &str) -> bool {
         match self.labs.iter().position(|lab| lab.name == name) {
@@ -150,14 +159,23 @@ impl Workbench {
         }
     }
 
-    /// Advances a playing lab by the real time since the last frame.
-    /// Returns whether the lab is playing, so the caller knows to keep
-    /// drawing frames.
+    /// Advances a playing lab by the real time since the last frame, and
+    /// glides the camera towards the view the lab asks for. Returns whether
+    /// the lab is playing or the camera still gliding, so the caller knows
+    /// to keep drawing frames.
     pub fn tick(&mut self, elapsed_seconds: f64) -> bool {
-        self.session.as_mut().is_some_and(|session| {
-            session.tick(elapsed_seconds);
-            session.playing()
-        })
+        let Some(session) = self.session.as_mut() else {
+            return false;
+        };
+        session.tick(elapsed_seconds);
+        // The camera closes this share of the remaining distance each frame,
+        // so it arrives in about half a second whatever the frame rate.
+        let blend = 1.0 - (-elapsed_seconds.max(0.0) / VIEW_GLIDE_SECONDS).exp();
+        let gliding = self
+            .viewport
+            .camera_mut()
+            .follow(lab_scene::framing(session.view()), blend as f32);
+        session.playing() || gliding
     }
 
     /// Lays out and draws the whole interface.

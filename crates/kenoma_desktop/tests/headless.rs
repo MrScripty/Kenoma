@@ -22,6 +22,12 @@ fn request(lab: &str, theme: Theme) -> ScreenshotRequest {
         steps: 20,
         theme,
         subject: Subject::Viewport,
+        settings: Vec::new(),
+        direction: None,
+        zoom_percent: None,
+        centre_mm: None,
+        see_through: false,
+        fit_accent: false,
     }
 }
 

@@ -9,13 +9,15 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use biomech_labs::view::{Item, Role};
 use biomech_labs::LabError;
 use egui::mutex::RwLock;
+use glam::{Vec2, Vec3};
 
 use crate::gpu::{Gpu, GpuError};
 use crate::lab_scene;
-use crate::scene3d::{read_texture_rgba8, ReadbackError, COLOR_FORMAT};
-use crate::session::Session;
+use crate::scene3d::{read_texture_rgba8, Framing, ReadbackError, COLOR_FORMAT};
+use crate::session::{Session, SettingError};
 use crate::theme::{Palette, Theme};
 use crate::viewport::{self, Viewport, ViewportError};
 use crate::workbench::{Graphics, Workbench};
@@ -48,6 +50,26 @@ pub struct ScreenshotRequest {
     pub steps: u32,
     pub theme: Theme,
     pub subject: Subject,
+    /// Controls to change before stepping, in order: a control's name and
+    /// the value to give it, as text. A slider takes a number; a choice takes
+    /// the text of one of its options or the option's number, counted from 0.
+    pub settings: Vec<(String, String)>,
+    /// Azimuth and elevation to look from, in whole degrees, in place of the
+    /// direction the lab asks for.
+    pub direction: Option<[i32; 2]>,
+    /// How large to show the view, as a percentage of the size the lab asks
+    /// for: 200 is twice as close.
+    pub zoom_percent: Option<u32>,
+    /// The point to look at, in whole millimetres of the scene, in place of
+    /// the one the lab asks for.
+    pub centre_mm: Option<[i32; 3]>,
+    /// Whether to draw the bones pale and see-through, in the colour of
+    /// reference geometry, so that what passes inside them shows. Only the
+    /// 3D view is drawn so.
+    pub see_through: bool,
+    /// Whether to fit the view to what the lab draws in its accent colour,
+    /// such as the chosen muscle of an arm, in place of the view it asks for.
+    pub fit_accent: bool,
 }
 
 /// A captured image and what it shows.
@@ -75,6 +97,8 @@ pub enum HeadlessError {
     #[error("the lab stopped while stepping: {0}")]
     Step(String),
     #[error(transparent)]
+    Setting(#[from] SettingError),
+    #[error(transparent)]
     Viewport(#[from] ViewportError),
     #[error("the interface could not be drawn: {0}")]
     Interface(String),
@@ -100,6 +124,77 @@ pub fn capture_with(gpu: &Gpu, request: &ScreenshotRequest) -> Result<Screenshot
     }
 }
 
+/// Applies the request's settings in order, then presses Step as often as
+/// it asks, stopping at the first error.
+fn prepare(session: &mut Session, request: &ScreenshotRequest) -> Result<(), HeadlessError> {
+    for (name, value) in &request.settings {
+        session.set_named(name, value)?;
+    }
+    step(session, request.steps)
+}
+
+/// The framing a session's lab asks for, looked at from the request's
+/// direction if it gives one.
+fn framing(session: &Session, request: &ScreenshotRequest) -> Framing {
+    let mut framing = lab_scene::framing(session.view());
+    if let Some([azimuth, elevation]) = request.direction {
+        framing.azimuth = (azimuth as f32).to_radians();
+        framing.elevation = (elevation as f32).to_radians();
+    }
+    if request.fit_accent {
+        if let Some((target, size)) = accent_bounds(&session.frame().scene) {
+            framing.target = target;
+            framing.extent = Vec2::splat(size);
+        }
+    }
+    if let Some(percent) = request.zoom_percent {
+        framing.extent /= percent as f32 / 100.0;
+    }
+    if let Some(centre) = request.centre_mm {
+        framing.target = Vec3::from_array(centre.map(|millimetres| millimetres as f32 / 1000.0));
+    }
+    framing
+}
+
+/// The middle of what `scene` draws in the accent colour and the size of a
+/// view that holds it with a margin, seen from any side: the diameter of the
+/// ball round it, and never less than 8 cm. `None` when nothing is accented.
+fn accent_bounds(scene: &[Item]) -> Option<(Vec3, f32)> {
+    let mut points = Vec::new();
+    for item in scene {
+        match item {
+            Item::Capsule {
+                from,
+                to,
+                role: Role::Accent,
+                ..
+            } => points.extend([from, to]),
+            Item::Sphere {
+                center,
+                role: Role::Accent,
+                ..
+            } => points.push(center),
+            Item::Line {
+                points: line,
+                role: Role::Accent,
+            } => points.extend(line),
+            _ => {}
+        }
+    }
+    let points: Vec<Vec3> = points
+        .into_iter()
+        .map(|point| Vec3::from_array(point.map(|value| value as f32)))
+        .collect();
+    let low = points.iter().copied().reduce(Vec3::min)?;
+    let high = points.iter().copied().reduce(Vec3::max)?;
+    let middle = (low + high) / 2.0;
+    let radius = points
+        .iter()
+        .map(|point| point.distance(middle))
+        .fold(0.0, f32::max);
+    Some((middle, (2.6 * radius).max(0.08)))
+}
+
 /// Presses Step `steps` times, stopping at the first error.
 fn step(session: &mut Session, steps: u32) -> Result<(), HeadlessError> {
     for _ in 0..steps {
@@ -117,16 +212,24 @@ fn capture_viewport(
     request: &ScreenshotRequest,
 ) -> Result<Screenshot, HeadlessError> {
     let mut session = Session::open(&request.lab)?;
-    step(&mut session, request.steps)?;
+    prepare(&mut session, request)?;
 
     let palette = Palette::of(request.theme);
     let [width, height] = request.size;
     let mut viewport = Viewport::new(&gpu.device, &gpu.queue);
-    viewport
-        .camera_mut()
-        .set_home(lab_scene::framing(&session.description().camera));
+    viewport.camera_mut().set_home(framing(&session, request));
     viewport.set_assets(session.assets())?;
-    let frame = viewport.draw_lab(&session.frame().scene, palette, request.size, 1.0)?;
+    let mut scene = session.frame().scene.clone();
+    if request.see_through {
+        for item in &mut scene {
+            if let Item::Asset { role, .. } = item {
+                if *role == Role::Bone {
+                    *role = Role::Reference;
+                }
+            }
+        }
+    }
+    let frame = viewport.draw_lab(&scene, palette, request.size, 1.0)?;
     let texture = viewport.texture_id(&gpu.device, &mut painter.renderer.write());
 
     let screen =
@@ -169,7 +272,13 @@ fn capture_window(
         return Err(LabError::UnknownLab(request.lab.clone()).into());
     }
     if let Some(session) = workbench.session_mut() {
-        step(session, request.steps)?;
+        prepare(session, request)?;
+    }
+    // The window opened on the lab's first view; go straight to the one it
+    // asks for now, from the direction the request names.
+    let wanted = workbench.session().map(|session| framing(session, request));
+    if let Some(wanted) = wanted {
+        workbench.look_from(wanted);
     }
 
     let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, |ui| workbench.ui(ui))?;
@@ -338,4 +447,41 @@ pub fn screenshot(request: &ScreenshotRequest, path: &Path) -> Result<Screenshot
     let shot = capture(request)?;
     write_png(path, shot.width, shot.height, &shot.rgba)?;
     Ok(shot)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_view_fitted_to_the_accent_holds_only_what_is_accented() {
+        let scene = [
+            Item::Capsule {
+                from: [0.0, 1.0, 0.0],
+                to: [0.1, 1.0, 0.0],
+                radius: 0.005,
+                role: Role::Accent,
+            },
+            Item::Capsule {
+                from: [5.0, 0.0, 0.0],
+                to: [6.0, 0.0, 0.0],
+                radius: 0.002,
+                role: Role::Reference,
+            },
+        ];
+        let Some((middle, size)) = accent_bounds(&scene) else {
+            panic!("the accented bar was not found");
+        };
+        assert!(middle.distance(Vec3::new(0.05, 1.0, 0.0)) < 1e-6);
+        // 2.6 times the 5 cm from the middle to either end.
+        assert!((size - 0.13).abs() < 1e-6);
+        // A short accent still gets a view of 8 cm; none gets no view.
+        let speck = [Item::Sphere {
+            center: [0.0; 3],
+            radius: 0.001,
+            role: Role::Accent,
+        }];
+        assert_eq!(accent_bounds(&speck).map(|(_, size)| size), Some(0.08));
+        assert!(accent_bounds(&scene[1..]).is_none());
+    }
 }

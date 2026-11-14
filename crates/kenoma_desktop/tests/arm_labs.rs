@@ -127,6 +127,12 @@ fn bones_and_muscles_can_be_seen_in_both_themes() {
                 steps: 10,
                 theme,
                 subject: Subject::Viewport,
+                settings: Vec::new(),
+                direction: None,
+                zoom_percent: None,
+                centre_mm: None,
+                see_through: false,
+                fit_accent: false,
             };
             let shot = match headless::capture_with(&gpu, &request) {
                 Ok(shot) => shot,
@@ -151,17 +157,21 @@ fn bones_and_muscles_can_be_seen_in_both_themes() {
                 "{name} ({theme_name}): only {bone} bone-coloured pixels"
             );
             // Muscles are drawn in the muscle colour, which is redder than
-            // anything else in these scenes.
-            let muscle = shot
-                .rgba
-                .chunks_exact(4)
-                .filter(|pixel| match pixel {
-                    [r, g, b, _] => {
-                        u16::from(*r) > u16::from(*g) + 50 && u16::from(*r) > u16::from(*b) + 50
-                    }
-                    _ => false,
-                })
-                .count();
+            // anything else in these scenes; the whole-arm lab draws the
+            // muscle it reads in the accent colour, lit lighter and darker
+            // than the palette has it, and the others pale.
+            let accent = pixels_near(&shot.rgba, rgb_bytes(palette.accent), 70);
+            let muscle = accent
+                + shot
+                    .rgba
+                    .chunks_exact(4)
+                    .filter(|pixel| match pixel {
+                        [r, g, b, _] => {
+                            u16::from(*r) > u16::from(*g) + 50 && u16::from(*r) > u16::from(*b) + 50
+                        }
+                        _ => false,
+                    })
+                    .count();
             assert!(
                 muscle > 150,
                 "{name} ({theme_name}): only {muscle} muscle-coloured pixels"
