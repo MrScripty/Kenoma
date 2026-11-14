@@ -11,6 +11,7 @@ pub mod attached;
 pub mod direct;
 pub mod element;
 pub mod fibre;
+pub mod lattice;
 pub mod material;
 pub mod solid;
 pub mod sparse;

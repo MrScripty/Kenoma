@@ -1,0 +1,11 @@
+# Sources for the deformable-tissue machinery (crates/biomech/src/tissue):
+# bodies on a lattice, fibre directions from the shape, and contact.
+
+[mcadams2011-skinning]
+citation = "McAdams A, Zhu Y, Selle A, Empey M, Tamstorf R, Teran J, Sifakis E. Efficient elasticity for character skinning with contact and collisions. ACM Transactions on Graphics 30(4), article 37, 12 pages, July 2011."
+doi = "10.1145/2010324.1964932"
+url = "https://media.disneyanimation.com/uploads/production/publication_asset/18/asset/elasticSkinning.pdf"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in the file (author-hosted copy; copyright Disney Enterprises, Inc. on the figures)"
+notes = "Read in the text of the PDF: the abstract, the 'Domain description' paragraph (a cubic background lattice whose cells are internal or external 'depending on any material overlap with the embedded deforming body'), all of section 7 'Constraints and collisions' (proxy points embedded in the lattice with forces distributed trilinearly to the cell's vertices; rigid objects queried through a level set at each proxy; for self-collision, finding the deformed hexahedra that contain a proxy, taking its material location and querying a level set stored in the undeformed configuration; a penalty spring k (xp - xs)^T M (xp - xs)/2 with M = (1 - alpha) n n^T + alpha I), and the sentence that the lattice is an axis-aligned grid of uniformly sized cells. The rest (corotational discretisation, stabilisation, multigrid) was not read. The volume, issue and date come from the Crossref record of the DOI. Used for the embedded lattice (lattice.rs) and the contact scheme (contact.rs); the modules state where they differ (filled fractions; penetration read directly from the reference level set; exact inversion of the trilinear map). No number is taken from it."
