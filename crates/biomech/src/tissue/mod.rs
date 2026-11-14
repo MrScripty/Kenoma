@@ -13,6 +13,7 @@ pub mod coupled;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod direct;
 pub mod element;
+pub mod extension;
 pub mod fibre;
 pub mod fibre_field;
 pub mod lattice;

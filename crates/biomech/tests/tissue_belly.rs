@@ -14,6 +14,7 @@ use std::f64::consts::PI;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::muscle::curves::{active_force_length, passive_force_length};
 use biomech::tissue::belly::BellyArchitecture;
+use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::fibre_field::{FibreField, Stations};
 use biomech::tissue::lattice::{CellTissue, EmbeddedPoint, Lattice, LatticeSettings};
@@ -156,6 +157,22 @@ fn solid_on_tissue(
     Ok(solid(shape, law)?.with_point_shares(shape.lattice.material_shares(&shape.mesh)?)?)
 }
 
+/// `solid` with the outer nodes of its cut cubes tied to the whole cubes
+/// beside them ([`Aggregation::of`]), the nodes of both ends left untied.
+fn tied(shape: &Shape, solid: Solid) -> Result<(Solid, Aggregation), Box<dyn Error>> {
+    let ends: Vec<usize> = shape
+        .origin
+        .iter()
+        .chain(&shape.insertion)
+        .copied()
+        .collect();
+    let aggregation = Aggregation::of(&shape.lattice, &ends)?;
+    Ok((
+        solid.with_extension(aggregation.extension.clone())?,
+        aggregation,
+    ))
+}
+
 /// The pull of `solid` on its upper end, with both ends held flat and the
 /// upper moved by `change` metres along the axis, at `activation`. The ends
 /// are free to narrow: their nodes are held along the axis only, and two
@@ -204,7 +221,17 @@ fn pull(shape: &Shape, solid: &Solid, change: f64, activation: f64) -> Result<f6
     if !report.converged {
         return Err(format!("no balance at a change of {change} m: {report:?}").into());
     }
-    let state = solid.assemble(&x, &[activation], None)?;
+    let mut state = solid.assemble(&x, &[activation], None)?;
+    solid.carry(&mut state.gradient);
+    if std::env::var("SPINDLE_VOLUME").is_ok() {
+        println!(
+            "VOLUME | change {change:+.4} m | activation {activation} | whole body {:+.4} % | \
+             cubes {:.4}–{:.4} |",
+            100.0 * (state.total_volume_ratio - 1.0),
+            state.volume_ratio_range.0,
+            state.volume_ratio_range.1
+        );
+    }
     Ok(shape
         .insertion
         .iter()
@@ -247,10 +274,22 @@ fn worst_against_the_line(
     shape: &Shape,
     active: &[f64],
 ) -> Result<(f64, f64), Box<dyn Error>> {
+    worst_against_the_line_as(name, shape, active, false)
+}
+
+/// As [`worst_against_the_line`], with the outer nodes of the cut cubes
+/// tied ([`tied`]) when `tie` is set.
+fn worst_against_the_line_as(
+    name: &str,
+    shape: &Shape,
+    active: &[f64],
+    tie: bool,
+) -> Result<(f64, f64), Box<dyn Error>> {
     let muscle = one_dimensional(shape);
     let body = solid(shape, |station| {
         Ok(Box::new(muscle.fibre(shape.stations.area[station])?))
     })?;
+    let body = if tie { tied(shape, body)?.0 } else { body };
     let mut worst = [0.0_f64; 2];
     println!(
         "| shape | activation | normalised fibre length | body pull | line pull | ground \
@@ -285,6 +324,16 @@ fn a_prism_with_belly_fibres_pulls_as_its_one_dimensional_muscle() -> TestResult
     assert!(
         active < 0.01 && passive < 0.01,
         "the prism is {active} (active) and {passive} (passive) from the line muscle"
+    );
+    // With the outer nodes of its cut cubes tied to the whole cubes beside
+    // them (`biomech::tissue::extension`), the same to four figures (0.31 %
+    // and 0.65 %): the prism's stretch is even, which the tied nodes follow
+    // exactly.
+    let (tied_active, tied_passive) =
+        worst_against_the_line_as("prism", &prism, &[0.7, 0.85, 1.0], true)?;
+    assert!(
+        (tied_active - active).abs() < 1e-3 && (tied_passive - passive).abs() < 1e-3,
+        "tied: {tied_active} (active) and {tied_passive} (passive)"
     );
     Ok(())
 }
@@ -321,6 +370,17 @@ fn a_spindle_with_belly_fibres_pulls_nearly_as_its_one_dimensional_muscle_and_on
     assert!(
         active < 0.06 && passive < 0.05,
         "the spindle is {active} (active) and {passive} (passive) from the line muscle"
+    );
+    // With the outer nodes of its cut cubes tied to the whole cubes beside
+    // them (`biomech::tissue::extension`) most of that difference goes:
+    // fully active 1.5 % short, relaxed within 1.0 %. Much of what is
+    // described above was the cut cubes' outer corners, which nothing held,
+    // not the straightening of the bowed fibres alone.
+    let (tied_active, tied_passive) =
+        worst_against_the_line_as("spindle", &spindle, &[0.85], true)?;
+    assert!(
+        tied_active < 0.02 && tied_passive < 0.015,
+        "tied: the spindle is {tied_active} (active) and {tied_passive} (passive) from the line muscle"
     );
 
     // The same spindle with the fibre law the arm used before: the specific
@@ -404,7 +464,25 @@ fn bound_spindle(
     ),
     Box<dyn Error>,
 > {
-    let radius = |z: f64| 0.0095 + 0.0055 * (PI * z / LENGTH).sin();
+    bound_spindle_scaled(spacing, tilt, 1.0)
+}
+
+/// As [`bound_spindle`], with every radius multiplied by `scale`.
+#[allow(clippy::type_complexity)]
+fn bound_spindle_scaled(
+    spacing: f64,
+    tilt: f64,
+    scale: f64,
+) -> Result<
+    (
+        Shape,
+        Vector3<f64>,
+        [Vec<(EmbeddedPoint, Vector3<f64>)>; 2],
+        f64,
+    ),
+    Box<dyn Error>,
+> {
+    let radius = |z: f64| scale * (0.0095 + 0.0055 * (PI * z / LENGTH).sin());
     let mut heights = vec![0.0];
     heights.extend((0..48).map(|layer| (layer as f64 + 0.5) * LENGTH / 48.0));
     heights.push(LENGTH);
@@ -632,7 +710,8 @@ fn bound_pull(
     if !report.converged {
         return Err(format!("no balance: {report:?}").into());
     }
-    let state = solid.assemble(&x, &[activation], None)?;
+    let mut state = solid.assemble(&x, &[activation], None)?;
+    solid.carry(&mut state.gradient);
     if std::env::var("SPINDLE_AXIS").is_ok() {
         // How far the nodes have moved along the axis, layer by layer, on
         // the axis and at each distance from it out to the widest radius.
@@ -738,6 +817,193 @@ fn measure_the_spindle_bound_as_the_arm_is() -> TestResult {
     Ok(())
 }
 
+/// The prism's and the spindle's belly law against their line muscles (as
+/// the two tests above), with the outer nodes of the cut cubes free and
+/// tied. Run with
+/// `SPINDLE_VOLUME=1 cargo test -p biomech --test tissue_belly -- --ignored --nocapture belly_law`.
+#[test]
+#[ignore = "a measurement that takes a minute"]
+fn measure_the_belly_law_with_outer_nodes_tied() -> TestResult {
+    let prism = shape(|_| 0.015)?;
+    let spindle = shape(|z| 0.0095 + 0.0055 * (PI * z / LENGTH).sin())?;
+    for (name, body, active) in [
+        ("prism", &prism, &[0.7, 0.85, 1.0][..]),
+        ("spindle", &spindle, &[0.85][..]),
+    ] {
+        for tie in [false, true] {
+            let (active, passive) = worst_against_the_line_as(name, body, active, tie)?;
+            println!(
+                "WORST | {name} | outer nodes {} | active {:.4} | passive {:.4} |",
+                if tie { "tied" } else { "free" },
+                active,
+                passive
+            );
+        }
+    }
+    Ok(())
+}
+
+/// The spindle bound at its ends as the arm's bodies are, on lattices from
+/// 7.5 to 3 mm, with the outer nodes of its cut cubes tied to the whole cubes
+/// beside them (`biomech::tissue::extension`), against the same spindle with
+/// them free: fully active at 0.85 of optimal length, against its line
+/// muscle. Run with
+/// `cargo test -p biomech --test tissue_belly -- --ignored --nocapture tied`
+/// (`SPINDLE_SPACINGS`, millimetres separated by commas, chooses the
+/// lattices).
+///
+/// Measured (body ÷ line), bound at its ends, each cube's energy over its
+/// tissue: with the outer nodes free 0.794, 0.909, 0.930, 0.931, 0.940 on
+/// 7.5, 5, 3.75, 3 and 2.5 mm; tied 0.932, 0.943, 0.968, 0.956 on 7.5 to
+/// 3 mm (with roots up to three face steps away instead of two: 0.940,
+/// 0.944, 0.967, 0.956, and 0.963 on 2.5 mm). Held at its end planes
+/// instead, tied: 0.909, 0.964, 0.976, 0.976.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_the_spindle_with_its_outer_nodes_tied() -> TestResult {
+    println!(
+        "| spacing | cubes | interior | tied | free outer | held | energy | outer nodes | body pull | \
+         line pull | body ÷ line |"
+    );
+    println!("|---|---|---|---|---|---|---|---|---|---|---|");
+    let radius = |z: f64| 0.0095 + 0.0055 * (PI * z / LENGTH).sin();
+    let spacings: Vec<f64> = std::env::var("SPINDLE_SPACINGS")
+        .ok()
+        .and_then(|text| {
+            text.split(',')
+                .map(|a| a.trim().parse::<f64>().ok().map(|mm| mm * 1e-3))
+                .collect()
+        })
+        .unwrap_or_else(|| vec![0.0075, 0.005, 0.00375, 0.003]);
+    for spacing in spacings {
+        for held_at in ["the corners of their cubes", "their end planes"] {
+            let (spindle, axis) = if held_at == "their end planes" {
+                (shape_on(radius, spacing)?, Vector3::z())
+            } else {
+                let (spindle, axis, _, _) = bound_spindle(spacing, 0.0)?;
+                (spindle, axis)
+            };
+            let muscle = one_dimensional(&spindle);
+            let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+                Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+            };
+            let change = changes_for(&muscle, &[0.85])[0];
+            let line_pull = line_force(&muscle, change, 1.0);
+            for (energy, body) in [
+                ("over each cube", solid(&spindle, law)?),
+                ("over the tissue", solid_on_tissue(&spindle, law)?),
+            ] {
+                let (tied_body, aggregation) = tied(&spindle, solid(&spindle, law)?)?;
+                let tied_body = if energy == "over the tissue" {
+                    tied_body.with_point_shares(spindle.lattice.material_shares(&spindle.mesh)?)?
+                } else {
+                    tied_body
+                };
+                for (outer, body) in [("free", &body), ("tied", &tied_body)] {
+                    let pull_of = if held_at == "their end planes" {
+                        pull(&spindle, body, change, 1.0)
+                    } else {
+                        bound_pull(&spindle, body, &axis, change, 1.0)
+                    };
+                    let body_pull = match pull_of {
+                        Ok(value) => {
+                            format!("{value:.2} N | {line_pull:.2} N | {:.4}", value / line_pull)
+                        }
+                        Err(error) => format!("failed: {error} | {line_pull:.2} N | –"),
+                    };
+                    println!(
+                        "| {:.2} mm | {} | {} | {} | {} | {held_at} | {energy} | {outer} | {body_pull} |",
+                        spacing * 1e3,
+                        spindle.lattice.cells().len(),
+                        aggregation.interior_count(),
+                        aggregation.extension.tied().len(),
+                        aggregation.free_outer.len(),
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A spindle half as thick (4.75 mm in radius at its ends, 7.5 mm in the
+/// middle), bound at its ends, on lattices from 7.5 to 2.5 mm: on the
+/// coarsest no cube is whole, as in the arm's thin muscles. Fully active at
+/// 0.85 of optimal length, each cube's energy over its tissue, with the
+/// outer nodes free, tied to whole cubes only (the paper's analysed case)
+/// and tied to every cube at least half full (its threshold `η₀ = 0.5`).
+/// Run with
+/// `cargo test -p biomech --release --test tissue_belly -- --ignored --nocapture thin`.
+///
+/// Measured (body ÷ line) on 7.5, 5, 3.75 and 2.5 mm: free 0.801, 0.829,
+/// 0.916, 0.946; tied to whole cubes 0.801 (no cube is whole, nothing is
+/// tied), 0.979, 0.961, 0.979; tied with `η₀ = 0.5` 0.801, 0.831, 0.928,
+/// 0.957. A cut cube made a root has outer corners of its own, which are
+/// then free again: the threshold gives back most of what tying gains, and
+/// whole cubes only is the rule kept ([`Aggregation::of`]). Where no cube is
+/// whole the method does nothing, and the error of the free outer nodes
+/// stays.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_a_thin_spindle_with_roots_less_than_whole() -> TestResult {
+    println!("| spacing | roots | tied | free outer | outer nodes | body pull | line pull | body ÷ line |");
+    println!("|---|---|---|---|---|---|---|---|");
+    let spacings: Vec<f64> = std::env::var("SPINDLE_SPACINGS")
+        .ok()
+        .and_then(|text| {
+            text.split(',')
+                .map(|a| a.trim().parse::<f64>().ok().map(|mm| mm * 1e-3))
+                .collect()
+        })
+        .unwrap_or_else(|| vec![0.0075, 0.005, 0.00375, 0.0025]);
+    for spacing in spacings {
+        let (spindle, axis, _, _) = bound_spindle_scaled(spacing, 0.0, 0.5)?;
+        let muscle = one_dimensional(&spindle);
+        let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+            Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+        };
+        let change = changes_for(&muscle, &[0.85])[0];
+        let line_pull = line_force(&muscle, change, 1.0);
+        let ends: Vec<usize> = spindle
+            .origin
+            .iter()
+            .chain(&spindle.insertion)
+            .copied()
+            .collect();
+        for (how, root_fill) in [
+            ("free", None),
+            ("tied, η₀ = 1", Some(1.0 - 1e-9)),
+            ("tied, η₀ = 0.5", Some(0.5)),
+        ] {
+            let body = solid_on_tissue(&spindle, law)?;
+            let (body, counts) = match root_fill {
+                None => (body, (0, 0, 0)),
+                Some(fill) => {
+                    let aggregation = Aggregation::with_root_fill(&spindle.lattice, &ends, fill)?;
+                    let counts = (
+                        aggregation.interior_count(),
+                        aggregation.extension.tied().len(),
+                        aggregation.free_outer.len(),
+                    );
+                    (body.with_extension(aggregation.extension)?, counts)
+                }
+            };
+            let result = match bound_pull(&spindle, &body, &axis, change, 1.0) {
+                Ok(value) => format!("{value:.2} N | {line_pull:.2} N | {:.4}", value / line_pull),
+                Err(error) => format!("failed: {error} | {line_pull:.2} N | –"),
+            };
+            println!(
+                "| {:.2} mm | {} | {} | {} | {how} | {result} |",
+                spacing * 1e3,
+                counts.0,
+                counts.1,
+                counts.2
+            );
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn a_spindle_bound_at_its_ends_pulls_nearer_its_line_muscle_with_each_cubes_energy_over_its_tissue(
 ) -> TestResult {
@@ -787,5 +1053,57 @@ fn a_spindle_bound_at_its_ends_pulls_nearer_its_line_muscle_with_each_cubes_ener
         "{over_cube} against {over_tissue}"
     );
     assert!(over_tissue > 0.93, "{over_tissue}");
+    Ok(())
+}
+
+#[test]
+fn a_spindle_bound_at_its_ends_with_its_outer_nodes_tied_pulls_alike_on_coarse_and_fine_cubes(
+) -> TestResult {
+    // The spindle bound at its ends as the arm's bodies are, each cube's
+    // energy over its tissue, fully active at 0.85 of optimal length. With
+    // the outer nodes of its cut cubes free it pulls 0.79 of its line muscle
+    // on 7.5 mm cubes and 0.91 on 5 mm: a shortfall in proportion to the
+    // cube. With them tied to the whole cubes beside them
+    // (`biomech::tissue::extension`) it pulls 0.932 and 0.943, and 0.968 and
+    // 0.956 on 3.75 and 3 mm (`measure_the_spindle_with_its_outer_nodes_tied`):
+    // within 0.04 on every lattice, with no trend. Held at its end planes
+    // and free to narrow there, tied, it pulls 0.964 to 0.976 on 5 to 3 mm;
+    // the rest of what is left comes from how the ends are bound, not from
+    // the size of the cubes.
+    let mut ratios = Vec::new();
+    for spacing in [0.0075, 0.005] {
+        let (spindle, axis, _, _) = bound_spindle(spacing, 0.0)?;
+        let muscle = one_dimensional(&spindle);
+        let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+            Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+        };
+        let change = changes_for(&muscle, &[0.85])[0];
+        let line = line_force(&muscle, change, 1.0);
+        let free = bound_pull(
+            &spindle,
+            &solid_on_tissue(&spindle, law)?,
+            &axis,
+            change,
+            1.0,
+        )? / line;
+        let (body, _) = tied(&spindle, solid_on_tissue(&spindle, law)?)?;
+        let tied_ratio = bound_pull(&spindle, &body, &axis, change, 1.0)? / line;
+        println!(
+            "{:.1} mm: {free:.4} with the outer nodes free, {tied_ratio:.4} tied",
+            spacing * 1e3
+        );
+        ratios.push((free, tied_ratio));
+    }
+    let [(coarse_free, coarse), (fine_free, fine)] = ratios[..] else {
+        return Err("two lattices".into());
+    };
+    assert!(
+        fine_free - coarse_free > 0.08,
+        "{coarse_free} and {fine_free}"
+    );
+    assert!((fine - coarse).abs() < 0.02, "{coarse} and {fine}");
+    for ratio in [coarse, fine] {
+        assert!(ratio > 0.93 && ratio < 1.0, "{ratio}");
+    }
     Ok(())
 }

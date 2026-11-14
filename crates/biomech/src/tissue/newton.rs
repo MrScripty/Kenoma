@@ -200,6 +200,11 @@ pub fn minimise_each(problems: &mut [Problem<'_>]) -> Vec<Result<NewtonReport, S
 /// Coordinates flagged in `held` keep the values they have in `x` on entry.
 /// `loads` are constant forces applied to the nodes, in newtons. The shape
 /// given on entry must be valid (no element inside out).
+///
+/// Nodes that follow others ([`System::extension`]) are not unknowns: they
+/// are put where the nodes they follow put them, on entry and after every
+/// step, and the loads on them are carried to those nodes. None of them may
+/// be held ([`SolidError::HeldTiedNode`]).
 pub fn minimise(
     system: &System<'_>,
     x: &mut [Vector3<f64>],
@@ -216,6 +221,30 @@ pub fn minimise(
             });
         }
     }
+    let extension = system.extension();
+    if let Some(entry) = extension
+        .tied()
+        .iter()
+        .find(|entry| held[entry.node].iter().any(|&flag| flag))
+    {
+        return Err(SolidError::HeldTiedNode { node: entry.node });
+    }
+    // The tied nodes are not solved for, and the loads on them act on the
+    // nodes they follow.
+    let mut carried_loads;
+    let mut solve_held;
+    let (loads, held) = if extension.is_empty() {
+        (loads, held)
+    } else {
+        extension.place(x);
+        carried_loads = loads.to_vec();
+        extension.carry(&mut carried_loads);
+        solve_held = held.to_vec();
+        for entry in extension.tied() {
+            solve_held[entry.node] = [true; 3];
+        }
+        (&carried_loads[..], &solve_held[..])
+    };
     let potential = |energy: f64, shape: &[Vector3<f64>]| -> f64 {
         energy
             - shape
@@ -275,6 +304,9 @@ pub fn minimise(
             step = downhill;
             slope = -residual.iter().map(Vector3::norm_squared).sum::<f64>();
         }
+        // The tied nodes move as the nodes they follow. The slope is
+        // unchanged: the residual is zero on them.
+        extension.place(&mut step);
         // Backtracking line search on the total potential.
         let start = potential(state.energy, x);
         // Close to equilibrium the decrease in potential falls below what
@@ -326,6 +358,8 @@ pub fn minimise(
             });
         };
         x.copy_from_slice(&next);
+        // Keep rounding from moving the tied nodes off their places.
+        extension.place(x);
         state = system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
     }
     // The loop always returns from inside; this value is never produced.

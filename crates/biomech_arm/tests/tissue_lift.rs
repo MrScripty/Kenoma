@@ -554,10 +554,21 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
 
     // What the claim asks for and what holds.
     let short = (plan.to - last.q).to_degrees();
+    let peak = samples
+        .iter()
+        .map(|sample| sample.q)
+        .fold(f64::NEG_INFINITY, f64::max)
+        .to_degrees();
     if short.abs() > 2.0 {
         println!(
-            "\nNOT MET: the elbow ends {short:.1}° short of the {:.0}° it was to reach and hold \
-             with {load} kg.",
+            "\nNOT MET: the elbow peaks at {peak:.1}° and ends {short:.1}° short of the {:.0}° it \
+             was to reach and hold with {load} kg.",
+            plan.to.to_degrees()
+        );
+    } else {
+        println!(
+            "\nMET: the elbow peaks at {peak:.1}° and ends within {:.1}° of {:.0}° with {load} kg.",
+            short.abs(),
             plan.to.to_degrees()
         );
     }

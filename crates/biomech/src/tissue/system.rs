@@ -5,9 +5,18 @@
 //! joins bodies, or ties nodes to something outside (a spring, an obstacle,
 //! another body's surface), is an [`EnergyTerm`] over the same numbering.
 //! [`super::newton::minimise`] finds the shape that minimises the sum.
+//!
+//! A body may have nodes that follow others ([`Solid::with_extension`]).
+//! The system then minimises over its unknowns only: [`System::evaluate`]
+//! carries the forces on tied nodes to the nodes they follow and gives the
+//! stiffness of the unknowns, `Eᵀ K E` ([`super::extension`]), in a matrix
+//! from [`System::stiffness_pattern`]. Every term still sees the position of
+//! every node, so contact, ties and bindings need not know of the tied
+//! nodes.
 
 use nalgebra::{Matrix3, Vector3};
 
+use super::extension::Extension;
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
@@ -53,6 +62,8 @@ pub struct System<'a> {
     node_count: usize,
     bodies: Vec<Body<'a>>,
     terms: Vec<&'a dyn EnergyTerm>,
+    /// The tied nodes of every body, in the system's numbering.
+    extension: Extension,
 }
 
 /// A system's energy and its derivative in one shape.
@@ -81,6 +92,10 @@ impl<'a> System<'a> {
     ) -> usize {
         let offset = self.node_count;
         self.node_count += solid.node_count();
+        match solid.extension() {
+            Some(extension) => self.extension.append(extension),
+            None => self.extension.append(&Extension::none(solid.node_count())),
+        }
         self.bodies.push(Body {
             solid,
             activations,
@@ -99,9 +114,26 @@ impl<'a> System<'a> {
         self.node_count
     }
 
-    /// A zero matrix with a block wherever two nodes share an element or a
-    /// declared coupling.
+    /// The tied nodes of every body, in the system's numbering.
+    pub fn extension(&self) -> &Extension {
+        &self.extension
+    }
+
+    /// A zero matrix with a block wherever two unknowns share an element or
+    /// a declared coupling, a tied node standing for the nodes it follows.
     pub fn stiffness_pattern(&self) -> BlockMatrix {
+        if self.extension.is_empty() {
+            return self.full_pattern();
+        }
+        let groups = self.groups();
+        let mapped: Vec<Vec<usize>> = self
+            .extension
+            .map_groups(groups.iter().map(|group| &group[..]))
+            .collect();
+        BlockMatrix::for_elements(self.node_count, &mapped)
+    }
+
+    fn groups(&self) -> Vec<[usize; 8]> {
         let mut groups: Vec<[usize; 8]> = Vec::new();
         for body in &self.bodies {
             groups.extend(
@@ -114,7 +146,12 @@ impl<'a> System<'a> {
         for term in &self.terms {
             groups.extend(term.couplings());
         }
-        BlockMatrix::for_elements(self.node_count, &groups)
+        groups
+    }
+
+    /// The pattern over every node, tied or not.
+    fn full_pattern(&self) -> BlockMatrix {
+        BlockMatrix::for_elements(self.node_count, &self.groups())
     }
 
     /// The system's energy and gradient in shape `x`. When `stiffness` is
@@ -122,7 +159,7 @@ impl<'a> System<'a> {
     pub fn evaluate(
         &self,
         x: &[Vector3<f64>],
-        mut stiffness: Option<&mut BlockMatrix>,
+        stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<Evaluation, SolidError> {
         if x.len() != self.node_count {
@@ -131,6 +168,32 @@ impl<'a> System<'a> {
                 found: x.len(),
             });
         }
+        if self.extension.is_empty() {
+            return self.gather(x, stiffness, curvature);
+        }
+        // With tied nodes, the stiffness over every node is gathered first
+        // and reduced to the unknowns.
+        let Some(reduced) = stiffness else {
+            let mut evaluation = self.gather(x, None, curvature)?;
+            self.extension.carry(&mut evaluation.gradient);
+            return Ok(evaluation);
+        };
+        let mut full = self.full_pattern();
+        let mut evaluation = self.gather(x, Some(&mut full), curvature)?;
+        self.extension.carry(&mut evaluation.gradient);
+        reduced.clear();
+        self.extension.reduce(&full, reduced);
+        Ok(evaluation)
+    }
+
+    /// The energy, and its derivative and second derivative with respect to
+    /// every node, tied or not.
+    fn gather(
+        &self,
+        x: &[Vector3<f64>],
+        mut stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<Evaluation, SolidError> {
         if let Some(matrix) = stiffness.as_deref_mut() {
             matrix.clear();
         }
