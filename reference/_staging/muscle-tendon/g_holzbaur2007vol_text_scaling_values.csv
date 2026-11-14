@@ -1,0 +1,21 @@
+quantity,group,value,unit,statistic,context,locator,source_id
+"total upper limb muscle volume, range across subjects",10 subjects,1427-4426,cm3,range,,Abstract and Results p. 745,holzbaur2007vol
+share of total muscle volume,shoulder muscles,52.5,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,elbow muscles,31.5,percent,mean,abstract prints 31.4,Results p. 745,holzbaur2007vol
+share of total muscle volume,wrist muscles,16.0,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,shoulder adductors,28.6,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,shoulder abductors,23.9,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,elbow flexors,15.3,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,elbow extensors,15.0,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,wrist flexors,11.0,percent,mean,,Results p. 745,holzbaur2007vol
+share of total muscle volume,wrist extensors,5.0,percent,mean,,Results p. 745,holzbaur2007vol
+variation in individual muscle volume explained by mean volume fraction x total volume,all 32 muscles,85,percent,average r2 (average p = 0.0008),,Abstract and Results p. 745,holzbaur2007vol
+average SD of volume fraction,all muscles,0.4,percent of total muscle volume,mean SD,,Results p. 745,holzbaur2007vol
+"normalised joint-group volume vs normalised total volume, unity-slope line",10 subjects x 3 joints,0.9818,r2,r2,,Discussion p. 748,holzbaur2007vol
+total muscle volume vs height,male subjects (n=5),0.77,r2,r2 (p = 0.05),trend only; no regression equation printed; little difference among the five females,Discussion p. 748,holzbaur2007vol
+total muscle volume vs body weight,male subjects (n=5),0.40,r2,r2 (p = 0.25),no regression equation printed,Discussion p. 748,holzbaur2007vol
+variance in muscle length explained by radius length,all muscles,48,percent,average,,Results p. 745,holzbaur2007vol
+MRI phantom volume error,body coil / long bone coil,1.4 / 0.4,percent,,phantom volume 77 cm3,Methods p. 743,holzbaur2007vol
+"segmentation repeatability, maximum variation",deltoid / brachioradialis,1.2 / 4.4,percent,,,Methods p. 743,holzbaur2007vol
+subjects,"5 female, 5 male",24-37 yr; 158-188 cm; 50-86 kg,text,range,"20th percentile female to 97th percentile male by height; dominant (right) arm; supine 1.5 T MRI, 3 mm sections",Methods p. 743,holzbaur2007vol
+PCSA definition,all muscles,PCSA = Vm / (Lm_measured / (Lm/L0m)),equation (2),,muscle-length to optimal-fibre-length ratios taken from the cadaver literature; no cos(pennation) factor; fibre length not sarcomere-normalised,Methods p. 744 and Discussion p. 746,holzbaur2007vol

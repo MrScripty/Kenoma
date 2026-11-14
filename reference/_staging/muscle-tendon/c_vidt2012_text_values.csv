@@ -1,0 +1,11 @@
+quantity,group,value,unit,context,locator,source_id
+"variation in isometric joint moment explained by functional-group muscle volume, mean over six groups",older adults,40.6,percent (mean r2),"all six relationships significant, p<=0.027",Results (PMC author manuscript),vidt2012
+"variation in isometric joint moment explained by functional-group muscle volume, mean over six groups","young adults (Holzbaur 2007 data, as cited)",81.0,percent (mean r2),,Results (PMC author manuscript),vidt2012
+"total upper limb muscle volume, older relative to young adults",older vs young,16.5,percent lower,,Results (PMC author manuscript),vidt2012
+"mean difference in functional-group volume, young minus older",shoulder abductors,155.7,cm3,p=0.0002,Results (PMC author manuscript),vidt2012
+"mean difference in functional-group volume, young minus older",elbow flexors,77.7,cm3,p=0.0001,Results (PMC author manuscript),vidt2012
+"mean difference in functional-group volume, young minus older",elbow extensors,75.5,cm3,p=0.0007,Results (PMC author manuscript),vidt2012
+"mean difference in isometric joint moment, young minus older",shoulder adduction,25.3,Nm,p=0.01,Results (PMC author manuscript),vidt2012
+"mean difference in isometric joint moment, young minus older",shoulder abduction,28.9,Nm,p<0.0001,Results (PMC author manuscript),vidt2012
+"mean difference in isometric joint moment, young minus older",wrist flexion,8.1,Nm,p<0.0001,Results (PMC author manuscript),vidt2012
+coefficient of variation of functional-group volume fraction,older adults,0.043-0.118,ratio (range),,Results (PMC author manuscript),vidt2012

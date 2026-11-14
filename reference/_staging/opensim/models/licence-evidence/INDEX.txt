@@ -1,0 +1,45 @@
+Licence statements read for the upper-limb model survey
+=====================================================
+
+Each file holds the licence or use-agreement text shown for a model's download package,
+copied verbatim from the page named below on 2026-11-13 (the text sits in the page's
+"View License" pop-over and is readable without logging in). They are kept so the
+redistribution verdicts in docs/plans/accurate-arm-baseline/reports/r2-opensim-oracle.md
+can be checked against the words they rest on. No model file is in this folder.
+
+holzbaur2005_stanford-va-upper-limb_simtk.txt
+    Stanford VA upper limb model (Holzbaur, Murray, Delp 2005), release UpperExtremityModel.zip
+    https://simtk.org/frs/?group_id=324
+mobl-arms_saul2015_simtk.txt
+    MoBL-ARMS dynamic upper limb model (Saul et al. 2015), all current releases
+    https://simtk.org/frs/?group_id=657
+thoracoscapular_seth2019_simtk.txt
+    Thoracoscapular shoulder model (Seth et al. 2019)
+    https://simtk.org/frs/?group_id=1708
+scapulothoracic_seth2016_simtk.txt
+    Scapulothoracic joint model (Seth et al. 2016)
+    https://simtk.org/frs/?group_id=986
+arms-hand-wrist_mcfarland2023_simtk.txt
+    ARMS hand and wrist model (McFarland et al. 2023)
+    https://simtk.org/projects/arms_hand_model
+wu-shoulder_2016_simtk.txt
+    Wu et al. 2016 shoulder model
+    https://simtk.org/projects/wu-shoulder
+das3_simtk.txt
+    Dynamic Arm Simulator, SimTK package (OpenSim 3.3)
+    https://simtk.org/projects/das
+dsem_cwru_simtk.txt
+    Delft Shoulder and Elbow Model / CWRU upper limb model
+    https://simtk.org/projects/dsem
+wrist-model_gonzalez1997_simtk.txt
+    Wrist model (Gonzalez, Buchanan, Delp 1997), original SimTK project
+    https://simtk.org/projects/wrist-model
+finger-muscles_lee2015_simtk.txt
+    Finger muscle attachments for an upper-extremity model (Lee et al. 2015)
+    https://simtk.org/projects/hand_muscle
+wrist-salvage_simtk.txt
+    Nonimpaired and surgically salvaged wrist models (SIMM)
+    https://simtk.org/projects/wristsalvage
+rmr-solver_belli2023_LICENSE_data.txt
+    Thoracoscapular model variants (Belli et al. 2023), LICENSE_data of the repository
+    https://github.com/ComputationalBiomechanicsLab/rmr-solver (commit d40ebd8ba658633993e531e408c0d96df30ff367)

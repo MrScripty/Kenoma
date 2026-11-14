@@ -445,13 +445,13 @@ quote = "constructProperty_deactivation_time_constant(0.040);"
 [millard2013.paper_activation_time_constant]
 value = 0.010
 unit = "s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 2.1, text after Eq. (3), p. 021004-2: 'set to 10 ms and 40 ms by default [39]'"
 
 [millard2013.paper_deactivation_time_constant]
 value = 0.040
 unit = "s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 2.1, text after Eq. (3), p. 021004-2: 'set to 10 ms and 40 ms by default [39]'"
 
 [millard2013.minimum_activation]
@@ -821,49 +821,49 @@ quote = "static constexpr int MAXITER = 20;"
 [millard2013.paper_rat_soleus_vmax_damped]
 value = 5.50
 unit = "lopt/s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-6"
 
 [millard2013.paper_rat_soleus_vmax_equilibrium]
 value = 5.32
 unit = "lopt/s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
 
 [millard2013.paper_rat_soleus_vmax_rigid_tendon]
 value = 9.86
 unit = "lopt/s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
 
 [millard2013.paper_rat_soleus_activation_time_constant_damped]
 value = 0.0228
 unit = "s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-6"
 
 [millard2013.paper_rat_soleus_activation_time_constant_equilibrium]
 value = 0.0240
 unit = "s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
 
 [millard2013.paper_rat_soleus_activation_time_constant_rigid_tendon]
 value = 0.0378
 unit = "s"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
 
 [millard2013.paper_rat_soleus_damping_damped]
 value = 0.016
 unit = "1"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-6"
 
 [millard2013.paper_rat_soleus_damping_rigid_tendon]
 value = 0.024
 unit = "1"
-source_id = "millard2013-paper"
+source_id = "millard2013"
 locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
 
 # =============================================================================
@@ -873,19 +873,19 @@ locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
 [degroote2016_paper.activation_time_constant]
 value = 0.015
 unit = "s"
-source_id = "degroote2016-paper"
+source_id = "degroote2016"
 locator = "section Musculoskeletal Model, text after Eq. (2)"
 
 [degroote2016_paper.deactivation_time_constant]
 value = 0.060
 unit = "s"
-source_id = "degroote2016-paper"
+source_id = "degroote2016"
 locator = "section Musculoskeletal Model, text after Eq. (2)"
 
 [degroote2016_paper.activation_smoothing_b]
 value = 0.1
 unit = "1"
-source_id = "degroote2016-paper"
+source_id = "degroote2016"
 locator = "section Musculoskeletal Model, text after Eq. (2)"
 
 [degroote2016_paper.kT]
@@ -1032,14 +1032,14 @@ locator = "Eq. (S1), Table 1"
 value = 1000.0
 unit = "1"
 note = "used only for the comparison with static optimisation"
-source_id = "degroote2016-paper"
+source_id = "degroote2016"
 locator = "section Analysis of Results: 'from 35 to 1000'"
 
 [degroote2016_paper.time_constants_limit_test]
 value = 0.005
 unit = "s"
 note = "both time constants, used only for the comparison with static optimisation"
-source_id = "degroote2016-paper"
+source_id = "degroote2016"
 locator = "section Analysis of Results: 'time constants of 5 ms instead of 15 and 60 ms'"
 
 # =============================================================================

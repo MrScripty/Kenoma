@@ -1,0 +1,66 @@
+# Sources for muscle leverage, load sharing among muscles, task following and
+# the ligament force law (book chapters muscle/moment-arms, muscle/load-sharing
+# and muscle/ligaments). Format: see reference/sources/README.md.
+
+[an1984-moment-arms]
+citation = "An KN, Takahashi K, Harrigan TP, Chao EY (1984). Determination of muscle orientations and moment arms. Journal of Biomechanical Engineering 106(3):280-282."
+doi = "10.1115/1.3138494"
+url = "https://api.crossref.org/works/10.1115/1.3138494"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: ASME)"
+notes = "That measuring tendon displacement against joint displacement is one of three experimental ways of finding a muscle's moment arm, beside geometric measurement and direct load measurement (abstract; bibliographic details from the Crossref and PubMed records). The formula itself, moment arm = change of tendon displacement per change of joint angle, is taken from murray2002, equation 1, which attributes the method to this paper."
+
+[garner2000-obstacle-set]
+citation = "Garner BA, Pandy MG (2000). The obstacle-set method for representing muscle paths in musculoskeletal models. Computer Methods in Biomechanics and Biomedical Engineering 3(1):1-30."
+doi = "10.1080/10255840008915251"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11264836%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: Informa UK)"
+notes = "The idea that a muscle's path can be computed as a frictionless elastic band stretched over obstacles that stand for bones and other muscles, the obstacles being regular shapes such as spheres and cylinders (abstract). The tangent and arc formulas in the book are derived there from plane geometry, not taken from this paper."
+
+[crowninshield1981]
+citation = "Crowninshield RD, Brand RA (1981). A physiologically based criterion of muscle force prediction in locomotion. Journal of Biomechanics 14(11):793-801."
+doi = "10.1016/0021-9290(81)90035-X"
+url = "https://api.crossref.org/works/10.1016/0021-9290(81)90035-X"
+read = "registry"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: Elsevier)"
+notes = "Nothing beyond its existence and title. The indexes hold no abstract. It is listed because thelen-cmc-2003 cites it among the optimisation methods for resolving which muscles carry a joint load. Its criterion and results were not read."
+
+[anderson2001]
+citation = "Anderson FC, Pandy MG (2001). Static and dynamic optimization solutions for gait are practically equivalent. Journal of Biomechanics 34(2):153-161."
+doi = "10.1016/S0021-9290(00)00155-X"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11165278%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: Elsevier)"
+notes = "The static problem as stated in the abstract: find the muscle activations that minimise the sum of muscle activations squared and that generate given joint moments; and the finding that, for normal gait, this gave muscle forces remarkably similar to a dynamic optimisation of a 23-degree-of-freedom, 54-muscle model."
+
+[hogan1984]
+citation = "Hogan N (1984). Adaptive control of mechanical impedance by coactivation of antagonist muscles. IEEE Transactions on Automatic Control 29(8):681-690."
+doi = "10.1109/TAC.1984.1103644"
+url = "https://api.crossref.org/works/10.1109/TAC.1984.1103644"
+read = "registry"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: IEEE)"
+notes = "Nothing beyond its existence and title, which names the subject: control of a joint's mechanical impedance by activating opposing muscles together. No abstract is held by the indexes. Listed as a lead for readers; no statement in the book rests on it."
+
+[erdemir2007]
+citation = "Erdemir A, McLean S, Herzog W, van den Bogert AJ (2007). Model-based estimation of muscle forces exerted during movements. Clinical Biomechanics 22(2):131-154."
+doi = "10.1016/j.clinbiomech.2006.09.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17070969%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: Elsevier)"
+notes = "Two statements of the abstract: direct measurement of muscle forces is generally not feasible in a clinical setting; and a main obstacle to using static optimisation in practice is the lack of studies reporting successful validation of muscle force estimates."
+
+[wismans1980]
+citation = "Wismans J, Veldpaus F, Janssen J, Huson A, Struben P (1980). A three-dimensional mathematical model of the knee-joint. Journal of Biomechanics 13(8):677-685."
+doi = "10.1016/0021-9290(80)90354-1"
+url = "https://api.crossref.org/works/10.1016/0021-9290(80)90354-1"
+read = "registry"
+verified = "2026-11-13"
+licence = "not stated in what was read (publisher: Elsevier)"
+notes = "Nothing beyond its existence. It is the earlier of the two knee models that rahman2018msk cites for the form of the ligament force law; the law is taken from rahman2018msk, equations 1 and 2."

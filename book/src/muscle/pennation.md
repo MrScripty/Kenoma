@@ -46,7 +46,7 @@ For small angles the loss is small: $\cos 13° = 0.974$. At 30° it is 0.866.
 
 ## The angle changes as the muscle shortens
 
-The pennation angle is not fixed. When a pennate muscle shortens, its fibres swing to a steeper angle. The simulator describes this with the simplest model that captures it, the **constant-thickness model** ([De Groote et al. 2016, equations 5–6](../appendix/sources.md#degroote2016-paper)). It assumes that the fibres are straight and parallel, and that the two tendon sheets stay parallel and the same distance apart. That distance is the **thickness** of the belly, $w$.
+The pennation angle is not fixed. When a pennate muscle shortens, its fibres swing to a steeper angle. The simulator describes this with the simplest model that captures it, the **constant-thickness model** ([De Groote et al. 2016, equations 5–6](../appendix/sources.md#degroote2016)). It assumes that the fibres are straight and parallel, and that the two tendon sheets stay parallel and the same distance apart. That distance is the **thickness** of the belly, $w$.
 
 **Step 1: thickness.** A fibre of length $l$ at angle $\alpha$ spans the gap between the sheets, so by the definition of the sine, $w = l\sin\alpha$. At the optimal fibre length $l_0$ the angle has a known value $\alpha_0$, so
 

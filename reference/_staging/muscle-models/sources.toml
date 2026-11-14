@@ -1,0 +1,405 @@
+# Sources for the Hill-type muscle-tendon model definitions (staging).
+#
+# Every number in thelen2003.md, millard2013.md, degroote2016.md and
+# constants.toml was read from one of the sources below, fetched on the date
+# shown. Nothing here was filled in from memory. Dates are local (the fetches
+# ran between 2026-11-14T00:50Z and 01:20Z).
+#
+# `status` is one of:
+#   fetched      - retrieved in this session and read
+#   not-fetched  - could not be obtained; listed so the gap is explicit
+#   local        - file already in the repository or on this workstation
+
+[[source]]
+id = "opensim-core-4.6"
+status = "fetched"
+citation = "OpenSim core libraries (opensim-org/opensim-core), release tag 4.6. The NOTICE file at the tag asks users to cite: Delp SL, Anderson FC, Arnold AS, Loan P, Habib A, John CT, Guendelman E, Thelen DG. OpenSim: Open-source Software to Create and Analyze Dynamic Simulations of Movement. IEEE Transactions on Biomedical Engineering (2007); and Seth A, Sherman M, Reinbolt JA, Delp SL. OpenSim: a musculoskeletal modeling and simulation framework for in silico investigations and exchange. Procedia IUTAM (2011)."
+doi = ""
+url = "https://github.com/opensim-org/opensim-core/tree/4.6"
+raw_url_pattern = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/<path>"
+tag = "4.6"
+tag_object_sha = "84b6ae9151ad135bab721fd2760b07d66ed1eac1"   # annotated tag object
+commit_sha = "52094cc61c3e795552c658e34a73d083f4662c6b"       # commit the tag points to
+release_published = "2026-07-09"
+date_fetched = "2026-11-13"
+licence = "Apache-2.0 (LICENSE.txt and NOTICE at the tag)"
+used_for = "Authority for all three implementations: Thelen2003Muscle (and Thelen2003Muscle_Deprecated), Millard2012EquilibriumMuscle with its curve classes and the quintic Bezier factory, DeGrooteFregly2016Muscle. Per-file URLs and SHA-256 are in the [[file]] entries."
+
+[[source]]
+id = "opensim-core-4.5.2"
+status = "fetched"
+citation = "OpenSim core libraries (opensim-org/opensim-core), release tag 4.5.2."
+doi = ""
+url = "https://github.com/opensim-org/opensim-core/tree/4.5.2"
+raw_url_pattern = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.5.2/<path>"
+tag = "4.5.2"
+commit_sha = "5bc7d3308eda742690f485ec060bfe725a349fa6"
+date_fetched = "2026-11-13"
+licence = "Apache-2.0"
+used_for = "Comparison only. The 36 source files listed under [[file]] were diffed against tag 4.6: 33 identical; Thelen2003Muscle.cpp, Millard2012EquilibriumMuscle.cpp and SmoothSegmentedFunction.cpp differ only in namespace qualification, braces and constexpr (no equation or constant changed). Line numbers in this folder are for tag 4.6."
+
+[[source]]
+id = "opensim-4.6-conda-binary"
+status = "local"
+citation = "OpenSim 4.6 Python bindings, conda package opensim-4.6-py312np24, as installed on this workstation under .tools/opensim-env."
+doi = ""
+url = ""
+version_string = "version 4.6-2026-03-27-4e5ffda9c, build date 19:17:38 Apr 13 2026"
+build_commit_sha = "4e5ffda9cea582597c1c21cc21570b5993753f89"
+date_fetched = "2026-11-13"
+licence = "Apache-2.0"
+used_for = "Differential cross-check only (crosscheck_opensim.py, output in crosscheck_opensim_output.txt). No constant was taken from it. Its build commit differs from the 4.6 tag commit (GitHub compare 4e5ffda9c...4.6: 37 files changed, none of them a file listed in [[file]])."
+
+[[source]]
+id = "thelen2003-paper"
+status = "not-fetched"
+citation = "Thelen DG. Adjustment of muscle mechanics model parameters to simulate dynamic contractions in older adults. Journal of Biomechanical Engineering 125(1):70-77, 2003."
+doi = "10.1115/1.1531112"
+url = "https://doi.org/10.1115/1.1531112"
+date_fetched = ""
+licence = "closed access (OpenAlex: oa_status closed, no repository copy)"
+used_for = "Nothing. The paper could not be obtained, so no equation, constant or statement in this folder is taken from it. Bibliographic data are from the Crossref record for the DOI. Everything labelled Thelen here is what OpenSim's source says or does."
+
+[[source]]
+id = "millard2013-paper"
+status = "fetched"
+citation = "Millard M, Uchida T, Seth A, Delp SL. Flexing computational muscle: modeling and simulation of musculotendon dynamics. Journal of Biomechanical Engineering 135(2):021005, 2013."
+doi = "10.1115/1.4023390"
+url = "https://nmbl.stanford.edu/publications/pdf/Millard2013.pdf"
+date_fetched = "2026-11-13"
+sha256 = "494d3280ef9144228596cbd4642179b9594cfe90dca50707bda8bcb3f0daefcc"
+licence = "Copyright 2013 ASME; the PDF footer reads 'Redistribution subject to ASME license or copyright'. Not redistributed here; short quotations only."
+used_for = "Equations (1)-(15) and Appendix (A1)-(A8): activation dynamics, equilibrium and damped equilibrium equations, rigid-tendon model, pennation model, fibre-length constraint, default time constants and damping, fitted parameter values in the benchmarks."
+note = "The publisher's PDF hosted by the authors' laboratory was used. The PMC copy (PMC3705831) could not be read: the PMC web page returned a CAPTCHA, NCBI efetch returned metadata only with the comment 'The publisher of this article does not allow downloading of the full text in XML form', and Europe PMC returned HTTP 500/403. The running page footer of the PDF reads '021004-1 ... 021004-11' whereas Crossref gives article number 021005 for this DOI."
+
+[[source]]
+id = "degroote2016-paper"
+status = "fetched"
+citation = "De Groote F, Kinney AL, Rao AV, Fregly BJ. Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Annals of Biomedical Engineering 44(10):2922-2936, 2016."
+doi = "10.1007/s10439-016-1591-9"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5043004&rettype=xml"
+pmcid = "PMC5043004"
+date_fetched = "2026-11-13"
+sha256 = "cedd46e095836d9c90f47dfabe74365fbc36463e37dbc04d2408a28de0b68db3"
+licence = "CC BY 4.0 (stated in the article and in the Crossref record)"
+used_for = "Main-text equations (1)-(7): tanh-blended activation dynamics with its constants, Hill model structure, pennation and equilibrium relations; stated bounds; tendon stiffness values used in the limit test."
+
+[[source]]
+id = "degroote2016-supplement"
+status = "fetched"
+citation = "De Groote F, Kinney AL, Rao AV, Fregly BJ. Online Supplement to: Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Electronic supplementary material 10439_2016_1591_MOESM1_ESM.pdf."
+doi = "10.1007/s10439-016-1591-9"
+url = "https://static-content.springer.com/esm/art%3A10.1007%2Fs10439-016-1591-9/MediaObjects/10439_2016_1591_MOESM1_ESM.pdf"
+date_fetched = "2026-11-13"
+sha256 = "9f2ae2d6bca5349280e6c1a3de50892e3fe259395dc3d11a0af97ccf4923fd4b"
+licence = "not stated in the file (the article it belongs to is CC BY 4.0)"
+used_for = "Equations (S1)-(S4) and Table 1: tendon, active force-length, passive force-length and force-velocity curves with all coefficients; (S5)-(S31): the four formulations of contraction dynamics."
+
+[[source]]
+id = "hill1938-paper"
+status = "fetched"
+citation = "Hill AV. The heat of shortening and the dynamic constants of muscle. Proceedings of the Royal Society of London. Series B - Biological Sciences 126(843):136-195, 1938."
+doi = "10.1098/rspb.1938.0050"
+url = "https://math.nyu.edu/~peskin/eb_lecture_notes/Hill_AV_1938.pdf"
+date_fetched = "2026-11-13"
+sha256 = "e6d93a0acd86623b0f403ece333e177202d3cf4c5dbf795dedf3686a08b65caa"
+licence = "not stated in the file (scan carries the banner 'Downloaded from http://rspb.royalsocietypublishing.org/ on February 24, 2018')"
+used_for = "The characteristic force-velocity equation, Eqs. (1) and (2) on p. 161, and the reported values of a/P0 and b for frog sartorius."
+
+[[source]]
+id = "arm26-osim"
+status = "local"
+citation = "Arm26 OpenSim model. The OpenSim Development Team (Reinbolt J, Seth A, Habib A, Hamner S), adapted from Holzbaur KRS, Murray WM, Delp SL. A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control. Annals of Biomedical Engineering 33:829-840, 2005 (credits and publication as written in the file)."
+doi = ""
+url = ""
+path = "education/data/elbow-v1/sources/arm26.osim"
+date_fetched = "2026-11-13"
+sha256 = "e2224d0044eb393b05d64926c3fa1682c451a9adc7f510e5517ef9958d3d41b9"
+licence = "CC BY 3.0 (stated in the file's <credits>)"
+used_for = "The Thelen2003Muscle property values that the six Arm26 actuators override (FmaxTendonStrain, KshapeActive, KshapePassive, Af, Flen, time constants, max_contraction_velocity); the 'arm26' variant in checkpoints.csv."
+
+[[source]]
+id = "bibliographic-apis"
+status = "fetched"
+citation = "Crossref REST API records for 10.1115/1.1531112, 10.1115/1.4023390, 10.1007/s10439-016-1591-9 and 10.1098/rspb.1938.0050; OpenAlex record for 10.1115/1.1531112; NCBI PMC ID converter record for 10.1007/s10439-016-1591-9."
+doi = ""
+url = "https://api.crossref.org/works/<doi> ; https://api.openalex.org/works/doi:10.1115/1.1531112 ; https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids=10.1007/s10439-016-1591-9&format=json"
+date_fetched = "2026-11-13"
+licence = ""
+used_for = "Volume, issue, pages, article numbers, access status and the PMCID. No model constant."
+
+[[source]]
+id = "opensim-docs-thelen"
+status = "fetched"
+citation = "OpenSim documentation (Confluence), page 'Thelen 2003 Muscle Model'."
+doi = ""
+url = "https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089814"
+date_fetched = "2026-11-13"
+licence = ""
+used_for = "Consulted to see whether it adds to the source-code documentation; it repeats the Thelen2003Muscle.h class comment and its equations did not render in the fetched text. No value was taken from it."
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "LICENSE.txt"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/LICENSE.txt"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+used_for = "licence"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "NOTICE"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/NOTICE"
+sha256 = "b2c1b5cb94d4cb080aa2e589cb03863f27fa7ed4bc2b6c6dfb42a46f0d38c2cd"
+used_for = "licence notice"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/ActiveForceLengthCurve.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/ActiveForceLengthCurve.cpp"
+sha256 = "c5208cfbcbee202bce5546d19901b7d008cc48b7ff8f160d755eda6be25ce8fe"
+used_for = "curve defaults and factory call"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/ActiveForceLengthCurve.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/ActiveForceLengthCurve.h"
+sha256 = "503cb9385d37218240c97a3515db4fa8ae9ce8d8b5efaf47069d2047bbe7e448"
+used_for = "curve parameter documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp"
+sha256 = "704304cdb6ac1c9c539c7adb0a24f24462597873dcc385718cb97bae71cf1b7e"
+used_for = "De Groote defaults, activation dynamics, tendon-force state equation, equilibrium"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/DeGrooteFregly2016Muscle.h"
+sha256 = "c430bfc2a69996e6eb5700ea6bd7bc80fcd5ea9bfc6b234e23f05dc7bd8ff3e6"
+used_for = "De Groote curves, coefficients, documented departures from the paper"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/FiberForceLengthCurve.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/FiberForceLengthCurve.cpp"
+sha256 = "885693023dc48a9b1565a7b1788f654a57d2f088a05b242dad5f6847d7a1de61"
+used_for = "curve defaults (fitted) and factory call"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/FiberForceLengthCurve.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/FiberForceLengthCurve.h"
+sha256 = "1b9da2991a7fe25236a6a7045bf7cfbf6c243e4acf0ba2eafe59638019534f4e"
+used_for = "curve parameter documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/ForceVelocityCurve.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/ForceVelocityCurve.cpp"
+sha256 = "9c0a3ba35e8c5d9328cb8080ba64bab64c6e7a8352d917c5cf3d78185398cb73"
+used_for = "curve defaults and factory call"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/ForceVelocityCurve.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/ForceVelocityCurve.h"
+sha256 = "58dced2c13b66952a5b192fcc80d84ef5ad623e67e4e28ca0873653d89e6d602"
+used_for = "curve parameter documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/ForceVelocityInverseCurve.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/ForceVelocityInverseCurve.cpp"
+sha256 = "7151091a19bbd33dd3e011af9e2e23550d1b18798bf1f42192002c3a6fbb2897"
+used_for = "inverse curve defaults and factory call"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/ForceVelocityInverseCurve.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/ForceVelocityInverseCurve.h"
+sha256 = "449b0471c2e6eb7adf1c995b29743017b6b5cbe3ef948c2dbc993085a305d45f"
+used_for = "inverse curve documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp"
+sha256 = "164638c0655d2831fb98a95ea92e53363f4144a9fcd9b412b06bd2686cb7d163"
+used_for = "Millard defaults, damped/undamped state equation, initial equilibrium"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/Millard2012EquilibriumMuscle.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/Millard2012EquilibriumMuscle.h"
+sha256 = "e6091b935077e7e3287dcc1d1f81c4b17bdb31dda200d3f0c7f26403cc951f8a"
+used_for = "Millard model documentation, properties"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/MuscleFirstOrderActivationDynamicModel.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/MuscleFirstOrderActivationDynamicModel.cpp"
+sha256 = "7cda12111355cf7f04a906c4821582a203547b149ac9b43250c58a13734a18e9"
+used_for = "activation dynamics as coded"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/MuscleFirstOrderActivationDynamicModel.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/MuscleFirstOrderActivationDynamicModel.h"
+sha256 = "248e9479db2b7804e367d5ebf5eedb18da8f883292fd1c063a005019833b5bef"
+used_for = "activation dynamics documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/MuscleFixedWidthPennationModel.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/MuscleFixedWidthPennationModel.cpp"
+sha256 = "47965926dec5886e4cc766b688e37dcb8e7ef3d22c4a7dfd5e7efef462ad398a"
+used_for = "pennation kinematics as coded"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/MuscleFixedWidthPennationModel.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/MuscleFixedWidthPennationModel.h"
+sha256 = "eb780bbb4de5fd094871ffc95c1b2a9fd3a2f414bb258a59855c0d85998e38c2"
+used_for = "pennation model documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/TendonForceLengthCurve.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/TendonForceLengthCurve.cpp"
+sha256 = "2b4d7f908195106f499c222edc4b8d154d1f98c6853cb8b93d5a03bee13818c6"
+used_for = "curve defaults (fitted) and factory call"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/TendonForceLengthCurve.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/TendonForceLengthCurve.h"
+sha256 = "052de624f78fc4fe2e947d45fd1b941da3557183e31bf5e4a35ff2da7a966536"
+used_for = "curve parameter documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/Thelen2003Muscle.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/Thelen2003Muscle.cpp"
+sha256 = "9210fba43346531f9114b0c1d7c16b587a948269c98160c872611711c34fd882"
+used_for = "Thelen curves, defaults, state equation, initial equilibrium"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/Thelen2003Muscle.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/Thelen2003Muscle.h"
+sha256 = "1285a85fd1e2e31c1010427f8a03247f1ef024dd8e37e90c8d24c485ebae6219"
+used_for = "Thelen model documentation, properties"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp"
+sha256 = "278a6363bd28853f655960f74f179ba5e6e6b4282246316ce430da35d78558a6"
+used_for = "pre-rewrite Thelen curves, defaults, damping term"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/Thelen2003Muscle_Deprecated.h"
+sha256 = "cff9430a62611b2efc1e4259f18322e72db33935e70424a7a4cacd3a8e9292e9"
+used_for = "pre-rewrite Thelen properties"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Common/SegmentedQuinticBezierToolkit.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Common/SegmentedQuinticBezierToolkit.cpp"
+sha256 = "79bfeb65c24809e4611937e3020964b3844aff5c8146e112d89dafeb851ddb32"
+used_for = "corner control points, quintic Bezier polynomial, u(x) solve"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Common/SegmentedQuinticBezierToolkit.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Common/SegmentedQuinticBezierToolkit.h"
+sha256 = "0977686dabda0340ac84412f48f1504dc82eb164857376b9ebb011149b072877"
+used_for = "Bezier toolkit documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Common/SmoothSegmentedFunction.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Common/SmoothSegmentedFunction.cpp"
+sha256 = "c43b0da57a3cd468035ec996c42243a7cc5b0847894e760704e6059a5eeab636"
+used_for = "curve evaluation, linear extrapolation, tolerances"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Common/SmoothSegmentedFunction.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Common/SmoothSegmentedFunction.h"
+sha256 = "8c9cfb7c7c684ff21948b575e90fcefacf63aa3049cc44f5bf9693652a2bfd53"
+used_for = "evaluation interface"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Common/SmoothSegmentedFunctionFactory.cpp"
+sha256 = "83c25616e7249be321a7934fb24dd0f1c45a84c62f31256368646cef5bc9cbee"
+used_for = "control-point construction rules for all Millard curves"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Common/SmoothSegmentedFunctionFactory.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Common/SmoothSegmentedFunctionFactory.h"
+sha256 = "fc0dfe21ba75b3bf058a54d5b64d1e69c88635640f1ebfe7a670e7d5ef4c99d7"
+used_for = "factory documentation"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/ActivationFiberLengthMuscle.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/ActivationFiberLengthMuscle.cpp"
+sha256 = "2ce826c145cc3c114ef314a99735b7aebf5d71995bb9900bdd32d17c7a34fd1c"
+used_for = "default_activation, default_fiber_length"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/ActivationFiberLengthMuscle.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/ActivationFiberLengthMuscle.h"
+sha256 = "efe0a7e685c6bfbc64d474ff9bd8bff8eabac0a480574e2f9836f45a1b185c6d"
+used_for = "state layout of Thelen2003Muscle base class"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/ActivationFiberLengthMuscle_Deprecated.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/ActivationFiberLengthMuscle_Deprecated.cpp"
+sha256 = "70606d569d18dc941506e6a8b2dab4b17564fb6ee9a12669046891b083d29841"
+used_for = "calcPennation of deprecated muscle"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/ActivationFiberLengthMuscle_Deprecated.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/ActivationFiberLengthMuscle_Deprecated.h"
+sha256 = "2c52f37404e90349b94c640f57334e3e822fdf17a2e81217df2fa950d461f53a"
+used_for = "base of deprecated Thelen muscle"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/Actuator.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/Actuator.cpp"
+sha256 = "ba8443d92cc039170efd1ee3dcd532a717a3bc946a0f14e8e335b182be3dbaaf"
+used_for = "getControl is not clamped; default control bounds"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/Actuator.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/Actuator.h"
+sha256 = "3af94dd099179aef2a14afd48e931a506f2ebbeed248c00435a6b1f0ad9556f9"
+used_for = "control interface"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/Muscle.cpp"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/Muscle.cpp"
+sha256 = "eac421fab41c4ec7f72dae7e572efcd842a4f12f14f2764ccf3521ea9dd307d5"
+used_for = "base muscle defaults (max_contraction_velocity, control bounds)"
+
+[[file]]
+source_id = "opensim-core-4.6"
+path = "OpenSim/Simulation/Model/Muscle.h"
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Simulation/Model/Muscle.h"
+sha256 = "261a0a4a07310e30e557e6ed570f425cca954971399f4b545f0c36691e4657f5"
+used_for = "base muscle properties"

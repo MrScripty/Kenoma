@@ -1,0 +1,64 @@
+oracle: version 4.6-2026-03-27-4e5ffda9c, build date 19:17:38 Apr 13 2026
+Thelen2003Muscle alpha0=0: getMinimumFiberLength = 0.0 (0.01*lopt would be 0.01)
+Thelen2003Muscle alpha0=0.2: getMinimumFiberLength = 0.19967019018127802 (0.01*lopt would be 0.01)
+Millard2012EquilibriumMuscle defaults in use after initSystem: fiber_damping=0.1, minimum_activation=0.01, fal minimum_value=0.0, fv end slopes=(0.0, 0.0), minimum fibre length=0.4441
+
+max |transcription - OpenSim| per group:
+  1.421e-14  degroote2016 / activation_dynamics / b_0.1_paper_and_code_default
+  2.220e-16  degroote2016 / active_force_length / opensim_4.6
+  0.000e+00  degroote2016 / force_velocity / opensim_4.6
+  0.000e+00  degroote2016 / force_velocity_inverse / opensim_4.6
+  0.000e+00  degroote2016 / passive_force_length / opensim_4.6
+  7.975e-12  degroote2016 / static_equilibrium_fiber_length / opensim_4.6_alpha0_0
+  4.244e-12  degroote2016 / static_equilibrium_fiber_length / opensim_4.6_alpha0_0.2
+  7.113e-11  degroote2016 / static_equilibrium_tendon_force / opensim_4.6_alpha0_0
+  4.978e-11  degroote2016 / static_equilibrium_tendon_force / opensim_4.6_alpha0_0.2
+  0.000e+00  degroote2016 / tendon_force_length / opensim_4.6_strain_0.049
+  9.429e-11  millard2013 / damped equilibrium (paper Eq. 8) residual of the transcription at OpenSim's fibre velocity, 600 random states
+  0.000e+00  millard2013 / activation_dynamics_code / opensim_default
+  1.332e-15  millard2013 / active_force_length / min_value_0.0_damped_default
+  1.221e-15  millard2013 / active_force_length / min_value_0.1_undamped_elastic
+  1.110e-15  millard2013 / force_velocity / end_slopes_0_damped_default
+  6.661e-16  millard2013 / force_velocity / end_slopes_half_near_undamped_elastic
+  9.825e-15  millard2013 / force_velocity_inverse / as_built_by_millard_muscle
+  4.219e-15  millard2013 / passive_force_length / fitted_default
+  5.959e-10  millard2013 / static_equilibrium_fiber_length / damped_default_alpha0_0
+  5.382e-10  millard2013 / static_equilibrium_fiber_length / damped_default_alpha0_0.2
+  5.373e-09  millard2013 / static_equilibrium_tendon_force / damped_default_alpha0_0
+  4.522e-09  millard2013 / static_equilibrium_tendon_force / damped_default_alpha0_0.2
+  2.842e-14  millard2013 / tendon_force_length / fitted_default
+  0.000e+00  thelen2003 / activation_dynamics / arm26
+  0.000e+00  thelen2003 / activation_dynamics / opensim_default
+  0.000e+00  thelen2003 / active_force_length / arm26
+  0.000e+00  thelen2003 / active_force_length / opensim_default
+  9.748e-14  thelen2003 / force_velocity_forward / arm26 (rows with fv > 0)
+  2.970e-14  thelen2003 / force_velocity_forward / opensim_default (rows with fv > 0)
+  6.618e-12  thelen2003 / force_velocity_inverse / arm26 (OpenSim Newton tol 1e-6)
+  6.014e-12  thelen2003 / force_velocity_inverse / opensim_default (OpenSim Newton tol 1e-6)
+  0.000e+00  thelen2003 / passive_force_length / arm26
+  0.000e+00  thelen2003 / passive_force_length / opensim_default
+  0.000e+00  thelen2003 / pennation_angle / alpha0_0.20943951_lopt_1
+  0.000e+00  thelen2003 / pennation_cos / alpha0_0.20943951_lopt_1
+  4.782e-13  thelen2003 / state equation at 1200 random states / arm26 / norm fibre velocity, relative difference
+  0.000e+00  thelen2003 / state equation at 1200 random states / arm26 / pennation angle
+  5.967e-13  thelen2003 / state equation at 1200 random states / opensim_default / norm fibre velocity, relative difference
+  0.000e+00  thelen2003 / state equation at 1200 random states / opensim_default / pennation angle
+  5.479e-12  thelen2003 / static_equilibrium_fiber_length / arm26_alpha0_0
+  1.662e-11  thelen2003 / static_equilibrium_fiber_length / arm26_alpha0_0.2
+  1.376e-09  thelen2003 / static_equilibrium_fiber_length / opensim_default_alpha0_0
+  1.361e-09  thelen2003 / static_equilibrium_fiber_length / opensim_default_alpha0_0.2
+  2.842e-10  thelen2003 / static_equilibrium_tendon_force / arm26_alpha0_0
+  8.800e-10  thelen2003 / static_equilibrium_tendon_force / arm26_alpha0_0.2
+  4.316e-09  thelen2003 / static_equilibrium_tendon_force / opensim_default_alpha0_0
+  4.434e-09  thelen2003 / static_equilibrium_tendon_force / opensim_default_alpha0_0.2
+  1.155e-14  thelen2003 / tendon_force_length / arm26
+  9.548e-15  thelen2003 / tendon_force_length / opensim_default
+
+DeGrooteFregly2016Muscle activation dynamics, separate processes:
+  2.842e-14  degroote2016 / activation_dynamics / b_10_code_recommended (first DeGrooteFregly2016Muscle evaluated in its process)
+ one process, muscles evaluated in order AB:
+  muscle A (b=0.1, tau_a=0.015, tau_d=0.06): OpenSim da/dt(a=0.5, e=1) = 18.9475784632; transcription with this muscle's own parameters = 18.9475784632
+  muscle B (b=10, tau_a=0.01, tau_d=0.04): OpenSim da/dt(a=0.5, e=1) = 18.9475784632; transcription with this muscle's own parameters = 39.998893427
+ one process, muscles evaluated in order BA:
+  muscle B (b=10, tau_a=0.01, tau_d=0.04): OpenSim da/dt(a=0.5, e=1) = 39.998893427; transcription with this muscle's own parameters = 39.998893427
+  muscle A (b=0.1, tau_a=0.015, tau_d=0.06): OpenSim da/dt(a=0.5, e=1) = 39.998893427; transcription with this muscle's own parameters = 18.9475784632

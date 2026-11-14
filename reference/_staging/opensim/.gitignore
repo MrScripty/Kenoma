@@ -1,0 +1,6 @@
+# The licence of the OpenSim wrist model is not established (see
+# models/wrist-gonzalez1997/LICENCE-STATUS-UNCLEAR.txt). The model file and the
+# fixtures that reproduce its parameters stay local until that is resolved.
+# Remove these two lines once the licence question is settled.
+/models/wrist-gonzalez1997/wrist.osim
+/wrist-gonzalez1997/

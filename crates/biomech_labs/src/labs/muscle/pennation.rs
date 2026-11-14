@@ -113,7 +113,7 @@ impl Lab for PennationLab {
             ],
             sources: vec![
                 source(
-                    "degroote2016-paper",
+                    "degroote2016",
                     "Constant-thickness pennation: fibre length × sin(angle) stays fixed.",
                 ),
                 source(

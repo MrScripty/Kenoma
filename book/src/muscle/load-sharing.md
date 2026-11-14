@@ -1,3 +1,209 @@
 # Many muscles, one joint
 
-This chapter is being written.
+**The question.** Several muscles bend the elbow and one straightens it. When you hold a shopping bag with your forearm level, how hard is each of them working?
+
+The physics of the bag fixes one number: the torque the elbow must supply. It does not say which muscles supply it. A simulator has to decide, because it needs the tension in every muscle to load the tendons, bones and joint. And since nothing moves the simulated arm except its muscles, the same decision is the last step in turning a wanted movement into the signals that switch muscles on.
+
+By the end you will be able to work out by hand how a few muscles share a torque with the least effort, and to follow each step that turns a target motion into muscle excitations.
+
+## More unknowns than equations
+
+The [previous chapter](moment-arms.md) gave each muscle a moment arm $r$: the torque it gives the joint for each newton of tension. [Switching a muscle on and off](activation.md) gave each muscle an activation $a$ between 0 and 1: the fraction of its force-making machinery that is switched on. A muscle that could pull with force $F$ when fully active, at its present length and speed, pulls with $a\,F$.
+
+Call the torque a muscle gives at full activation its **capacity**, $k = F\,r$, in newton-metres (N·m). A muscle that bends the elbow has a positive capacity and one that straightens it has a negative capacity. The torque of all the muscles together is
+
+$$ \tau = k_1 a_1 + k_2 a_2 + \dots + k_n a_n $$
+
+In words: each muscle contributes its capacity multiplied by how far it is switched on.
+
+If the torque $\tau$ is known, this is one equation. The activations are $n$ unknowns. With two muscles there is already a whole line of answers. Suppose biceps has a capacity of 24 N·m and brachialis 12 N·m, and 9.8 N·m is wanted. Biceps alone could give it with $a = 9.8 \div 24 = 0.41$. Brachialis alone could give it with $a = 0.82$. So could every mixture in between. A system with more ways to act than it has demands to meet is **redundant**, and the elbow, with its many muscles and one way to turn, is redundant several times over.
+
+## Muscles that oppose each other
+
+For a wanted torque, a muscle whose capacity has the same sign as the torque is an **agonist**: it helps. A muscle whose capacity has the opposite sign is an **antagonist**: it opposes. Triceps is an antagonist when the elbow is being bent and an agonist when it is being straightened.
+
+Switching on agonists and antagonists together is **co-contraction**. Every bit of torque the antagonist produces has to be cancelled by extra torque from the agonists, so the net torque is unchanged while every tension goes up. Two things change at the joint.
+
+- **The joint is pressed together harder.** Each muscle pulls the forearm towards the upper arm, whichever side of the hinge it passes. Those pulls add up instead of cancelling.
+- **The joint is harder to disturb.** If something knocks the forearm, one of the two groups is stretched and the other is allowed to shorten. An active fibre that is being stretched pulls harder than one that is shortening ([How a fibre makes force: speed](force-velocity.md)), and that difference grows in proportion to its activation ([The fibre as a force generator](hill-model.md)). So the more both groups are switched on, the more torque opposes the knock.
+
+The use of co-contraction to set how firmly a joint resists is the subject of [Hogan 1984](../appendix/sources.md#hogan1984), of which only the bibliographic record was checked for this book.
+
+## Choosing one pattern: least effort
+
+To pick one answer from the many, the simulator adds a rule: **of all activation patterns that deliver the wanted torque, take the one with the smallest sum of squared activations.**
+
+$$ \text{minimise}\quad a_1^2 + a_2^2 + \dots + a_n^2 \qquad\text{while}\quad k_1 a_1 + \dots + k_n a_n = \tau \quad\text{and}\quad 0 \le a_i \le 1 $$
+
+The sum of squares is the **effort**. Finding muscle forces this way, one instant at a time, is called **static optimisation**. In a study of walking with a model of 54 muscles, the static problem was stated in exactly this form, and its muscle forces were remarkably similar to those found by optimising over the whole stride at once ([Anderson and Pandy 2001, abstract](../appendix/sources.md#anderson2001)).
+
+Squaring matters. Without it, the cheapest answer would be to use only the muscle with the largest capacity. With it, large activations are penalised: one muscle at 0.4 costs $0.16$, and two muscles at 0.2 cost $0.04 + 0.04 = 0.08$. The rule therefore spreads the work.
+
+### Two muscles, by hand
+
+Take two agonists with capacities $k_1$ and $k_2$.
+
+**Step 1: use the torque equation to remove one unknown.** From $k_1 a_1 + k_2 a_2 = \tau$,
+
+$$ a_2 = \frac{\tau - k_1 a_1}{k_2} $$
+
+**Step 2: write the effort with one unknown.**
+
+$$ E(a_1) = a_1^2 + \left(\frac{\tau - k_1 a_1}{k_2}\right)^2 $$
+
+**Step 3: find the bottom of the curve.** $E$ is smallest where its [derivative](../math/derivatives.md) with respect to $a_1$ is zero. The derivative of $a_1^2$ is $2a_1$. The second term is a square of something whose own derivative is $-k_1/k_2$, so by the chain rule its derivative is $2 \times \frac{\tau - k_1 a_1}{k_2} \times \left(-\frac{k_1}{k_2}\right)$. Setting the total to zero:
+
+$$ 2a_1 - \frac{2k_1(\tau - k_1 a_1)}{k_2^2} = 0 $$
+
+**Step 4: solve.** Multiply by $k_2^2/2$ to get $a_1 k_2^2 = k_1\tau - k_1^2 a_1$, and collect the terms in $a_1$:
+
+$$ a_1 = \frac{\tau\,k_1}{k_1^2 + k_2^2} \qquad\text{and, from step 1,}\qquad a_2 = \frac{\tau\,k_2}{k_1^2 + k_2^2} $$
+
+In words: **each muscle is switched on in proportion to what it can give.** A muscle with twice the capacity gets twice the activation.
+
+The same steps with more agonists give the same pattern. Every agonist gets $a_i = \lambda\,k_i$ with one shared factor
+
+$$ \lambda = \frac{\tau}{k_1^2 + k_2^2 + \dots} \qquad\text{and the least effort is}\qquad E = \frac{\tau^2}{k_1^2 + k_2^2 + \dots} $$
+
+where the sums run over the agonists.
+
+### The limits
+
+Two things interrupt this simple pattern, both because an activation must stay between 0 and 1.
+
+- **Antagonists stay off.** The formula would give an antagonist a negative activation, since its capacity has the wrong sign. A muscle cannot push, so its activation is held at 0 and it drops out of the sums.
+- **A muscle can be fully on.** If $\lambda\,k_i$ comes out above 1, that muscle is set to 1. The torque it supplies is subtracted from what is wanted, and the remainder is shared among the other agonists by the same formula.
+
+If every agonist is fully on and the torque is still not reached, the request is beyond the muscles' strength. The part that is missing is the **shortfall**.
+
+### How the simulator solves it
+
+With many muscles and several joints, the limits make it impossible to write the answer as one formula. The function `share_load` in `crates/biomech/src/control.rs` finds it by repeated improvement. It takes the capacity of every muscle about every joint, and the torques wanted. It puts a price on any difference between the torque delivered and the torque wanted. With the price fixed, it goes round the muscles one at a time, setting each activation to the value that is best given all the others and clipping it to the range 0 to 1, and keeps going round until nothing changes. Then it raises the price in proportion to the difference that remains, and starts again. It stops when the wanted torques are met, or when the difference has stopped shrinking because the muscles that could help are all fully on. It returns the activations and the shortfall.
+
+## A worked example
+
+Four muscles cross an elbow. Their greatest forces and moment arms are round numbers of the size measured in ten arms ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)). Force does not depend on length or speed in this example.
+
+| Muscle | Greatest force | Moment arm | Capacity |
+|---|---|---|---|
+| Biceps | 600 N | 4 cm | 24 N·m |
+| Brachialis | 600 N | 2 cm | 12 N·m |
+| Brachioradialis | 160 N | 5 cm | 8 N·m |
+| Triceps | 1500 N | −2 cm | −30 N·m |
+
+A 2.5 kg bag hangs 0.4 m from the elbow with the forearm level. Its weight is its mass multiplied by the 9.8 m/s² of gravity, $2.5 \times 9.8 = 24.5$ N, so the elbow must supply $24.5 \times 0.4 = 9.8$ N·m of bending torque. The weight of the forearm itself is left out.
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| Sum of squared capacities of the agonists | $24^2 + 12^2 + 8^2$ | 784 |
+| Shared factor $\lambda$ | $9.8 \div 784$ | 0.0125 |
+| Biceps | $0.0125 \times 24$ | 0.30 |
+| Brachialis | $0.0125 \times 12$ | 0.15 |
+| Brachioradialis | $0.0125 \times 8$ | 0.10 |
+| Triceps | antagonist | 0 |
+| Torque delivered | $0.30 \times 24 + 0.15 \times 12 + 0.10 \times 8$ | 9.8 N·m |
+| Effort | $0.30^2 + 0.15^2 + 0.10^2$ | 0.1225 |
+| Sum of the tensions | $0.30 \times 600 + 0.15 \times 600 + 0.10 \times 160$ | 286 N |
+
+Other ways of delivering 9.8 N·m cost more. Biceps alone needs $9.8 \div 24 = 0.408$, an effort of 0.167. All three flexors at the same activation need $9.8 \div 44 = 0.223$ each, an effort of 0.149.
+
+**With co-contraction.** Hold triceps at 0.2. It gives $0.2 \times (-30) = -6$ N·m, so the flexors must give $9.8 + 6 = 15.8$ N·m. Their shared factor becomes $15.8 \div 784 = 0.0202$, and their activations 0.484, 0.242 and 0.161. The net torque is still 9.8 N·m. The effort is $15.8^2 \div 784 + 0.2^2 = 0.358$, nearly three times as much, and the sum of the tensions rises from 286 N to 761 N.
+
+**At the limit.** Biceps reaches full activation when $\lambda \times 24 = 1$, at a wanted torque of $784 \div 24 = 32.7$ N·m. For 34.4 N·m, biceps is set to 1 and supplies 24 N·m. The remaining 10.4 N·m is shared by the other two with $\lambda = 10.4 \div (12^2 + 8^2) = 0.05$: brachialis 0.6 and brachioradialis 0.4. All three together can give 44 N·m. A request for 50 N·m leaves a shortfall of 6 N·m.
+
+## Try it: sharing a torque
+
+<kenoma-lab name="load-sharing"></kenoma-lab>
+
+1. **Check the worked example.** The bars read 0.3, 0.15, 0.1 and 0. The torque delivered is 9.8 N·m and the tensions add up to 286 N. The effort is 0.1225, which the readout shows to three decimals.
+2. **Predict, then check.** Double the wanted torque to 19.6 N·m. What happens to each activation, and to the effort? Each activation doubles, to 0.6, 0.3 and 0.2. The effort is a sum of squares, so it is four times as large: 0.49.
+3. **Co-contract.** Put the torque back to 9.8 N·m and raise the co-contraction control to 0.2. The narrow pale bars keep the least-effort pattern for comparison. The flexors rise to 0.484, 0.242 and 0.161, the torque delivered stays at 9.8 N·m, and the sum of the tensions reads 761 N. On the ruler, the flexors' arrow reaches 15.8 N·m and the triceps arrow pulls the total back by 6.
+4. **Reach a limit.** Set co-contraction to 0 and the torque to 34.4 N·m. Biceps is fully on and the others read 0.6 and 0.4. On the activation plot each curve is straight until biceps reaches 1 at 32.7 N·m; beyond that the other two climb more steeply.
+5. **Ask for too much.** Set the torque to 50 N·m. All three flexors are fully on, 44 N·m is delivered and the shortfall is 6 N·m.
+6. **Reverse the torque.** Set it to −12 N·m, a straightening torque. Before looking: which muscles are on? Only triceps, at $12 \div 30 = 0.4$. The flexors are now the antagonists.
+7. **Press Play** to raise the wanted torque steadily and watch the muscles reach their limits one after another.
+
+## From a task to excitations
+
+A torque is not yet a task. A task is a motion: raise the hand from here to there in one second. Getting the simulated arm to do it takes four steps, repeated at every instant. The scheme is called **computed muscle control**, and the four stages below are those of [Thelen et al. 2003, section 2.2](../appendix/sources.md#thelen-cmc-2003). The simulator's version is `Model::track` in `crates/biomech/src/task.rs`.
+
+**Step 1: the acceleration that is wanted.** The target motion says, for each instant, what the joint angle $q_\text{t}$, its speed $\dot q_\text{t}$ and its acceleration $\ddot q_\text{t}$ should be. One dot over a symbol marks its rate of change with time, and two dots the rate of change of that rate. If the arm were exactly on target, asking for the target's acceleration would keep it there. It never is exactly on target, so a correction is added for how far off it is and how fast it is drifting:
+
+$$ \ddot q_\text{wanted} = \ddot q_\text{t} + k_v\,(\dot q_\text{t} - \dot q) + k_p\,(q_\text{t} - q) $$
+
+In words: the target's acceleration, plus a push back towards the target that grows with the error in angle and with the error in speed. The numbers $k_p$ and $k_v$ set how hard the push is. Choosing $k_v = 2\sqrt{k_p}$ makes an error die away without swinging back and forth ([Thelen et al. 2003, section 2.2](../appendix/sources.md#thelen-cmc-2003)). Writing $k_p = \omega^2$ and $k_v = 2\omega$, the error dies away at the rate $\omega$ per second; the laboratory below uses $\omega = 25$ per second.
+
+**Step 2: the torque that gives that acceleration.** [The equations of a moving chain](../skeleton/chain-dynamics.md) give the acceleration of the skeleton when the joint torques are known. Run the other way, they give the joint torques needed for a wanted acceleration, including what is needed to hold the limb and its load up against gravity. Using the equations in this direction is called **inverse dynamics**.
+
+**Step 3: the activations that give that torque.** This is the load sharing of this chapter. The capacity of each muscle is worked out afresh at every instant from its moment arm, its length and its speed ([The fibre as a force generator](hill-model.md)).
+
+**Step 4: the excitations that give those activations.** Activation cannot jump: it follows excitation, the signal from the nerve, with a delay ([Switching a muscle on and off](activation.md)). So each muscle is given the excitation, between 0 and 1, that moves its activation towards the wanted value within a short time, here 0.02 s.
+
+The excitations go into the model, the model is [stepped forward in time](../rigid/time-stepping.md), and the four steps are repeated from the new state. In a published test of the scheme, a pedalling model with 30 muscles followed measured motion to within 1° ([Thelen et al. 2003, abstract](../appendix/sources.md#thelen-cmc-2003)).
+
+### A smooth target
+
+The target has to start at rest, end at rest and avoid sudden changes, since a muscle cannot produce a sudden change of force. The rate of change of acceleration is called **jerk**. The move between two rests that has the least total squared jerk is the **minimum-jerk** move. At a fraction $s$ of its duration, it has covered the fraction
+
+$$ 10s^3 - 15s^4 + 6s^5 $$
+
+of the distance ([Flash and Hogan 1985, equation 4](../appendix/sources.md#flash-hogan-1985)). It starts and ends with no speed and no acceleration. Its speed is $30s^2(1-s)^2$ times the average speed, which peaks half-way at $30 \times \tfrac14 \times \tfrac14 = 1.875$ times the average. Flash and Hogan found that people's hands, moving freely between two points, follow nearly straight lines with this bell-shaped rise and fall of speed, and note that the same formula is the minimum-jerk motion of a single joint.
+
+### Counting the energy
+
+A lift can be checked without looking at any muscle. [Energy and work](../rigid/energy.md) showed that work done on a body appears as energy of motion or of height. The only parts of the model that can add energy are the active fibres. So at every moment
+
+$$ \text{work done by the active fibres} = \text{energy gained by the arm and its load} + \text{energy lost to damping at the joint} $$
+
+In words: every joule the fibres deliver is either still in the system or has been turned into heat at the joint. The model's elbow is given a small resistance in proportion to its speed, called **damping**, to stand for the friction of the tissues round it. The energy gained includes the energy of motion, the energy of height, and the energy stored in fibres that have been stretched past their resting length ([How a fibre makes force: length](force-length.md)).
+
+**Worked example.** A 2 kg load is held 0.35 m from the elbow. The elbow goes from 20° to 100° in 1 s along the minimum-jerk move.
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| Target angle at 0.25 s | $20 + 80 \times (10 \times 0.25^3 - 15 \times 0.25^4 + 6 \times 0.25^5)$ | 28.3° |
+| Target angle at 0.5 s | $20 + 80 \times 0.5$ | 60° |
+| Greatest target speed | $1.875 \times 80$ °/s | 150 °/s |
+| Height gained by the load | $0.35 \times (\cos 20° - \cos 100°)$ | 0.390 m |
+| Energy gained by the load | $2 \times 9.81 \times 0.390$ | 7.65 J |
+
+The fibres must do at least 7.65 J of work. They will do more, because the forearm has weight of its own.
+
+## Try it: lifting a load along a target
+
+The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/sources.md#arm26-osim)): two heads of biceps, brachialis and three heads of triceps, with the shoulder held still.
+
+<kenoma-lab name="reach-task"></kenoma-lab>
+
+1. **Check the worked example.** Press **Play** and let the lift finish. Half a second in, the target passes 60°. At the end the elbow reads 100.0° and was never more than 0.10° from its target. The load has gained 0.389 m, a little less than 0.390 m because the hinge of this elbow is not quite level, and with it 7.63 J.
+2. **Read the energy account.** The fibres did 11.58 J of work. The arm and load gained 11.02 J and the joint took 0.56 J; the line "Work − energy gained − energy lost" reads zero. Of the 11.02 J, 7.63 J is the load's and most of the rest is the forearm's own rise.
+3. **Read the activations.** The flexors start at about 0.14, 0.13 and 0.07, which is what it takes to hold the load at 20°. They rise during the lift and settle at about 0.24, 0.14 and 0.18 to hold it at 100°. Triceps stays at 0.01, the lowest value the controller uses. Gravity does the braking. The scene still shows triceps pulling with 132 N at the end: bending the elbow has stretched its fibres, and stretched fibres pull without being switched on ([How a fibre makes force: length](force-length.md)). The flexors have to overcome that pull as well.
+4. **Predict, then check.** Remove the load. How much work will the fibres do? The forearm still has to be raised: 3.95 J.
+5. **Lift fast.** Put the load back to 2 kg and allow 0.4 s. Now the flexors go above 0.7 and then drop almost to nothing while triceps switches on to stop the forearm. The arm strays 1.7° from the target, and at one point the muscles fall 6.3 N·m short of what stage 2 asked for. The fibre work rises above 13 J and then falls back to 12.5 J: active fibres that are being stretched take energy out again.
+6. **Lift something heavy.** Allow 1 s again and raise the load. Up to 9 kg the arm follows the target. At 10 kg a shortfall appears, and at 12 kg the arm lags its target by 10° before catching up.
+
+## Check against measurement
+
+**Strength.** The torque an elbow can produce is measurable from outside, by having a person bend or straighten it as hard as they can while the joint is held still. In eleven men at 90°, the greatest bending torque was 1.45 times the greatest straightening torque, with a standard error of 0.18 ([Buchanan 1995, Results](../appendix/sources.md#buchanan1995)). In five men and five women tested in another laboratory, the means were 55.7 N·m for bending and 42.8 N·m for straightening ([Holzbaur et al. 2007, Table 1](../appendix/sources.md#holzbaur2007mom)), a ratio of 1.30. The four muscles of the worked example give 44 and 30 N·m, a ratio of 1.47. That agreement was arranged: the force of triceps in the table was chosen to give it. The bending total of 44 N·m lies between the means of the women, 31.9 N·m, and of the men, 79.5 N·m, in the second study. The same study found that both torques fall to about half their peak when the elbow is at 30° ([Buchanan 1995, Results](../appendix/sources.md#buchanan1995)), which the fixed capacities of the example cannot show. In the simulator a muscle's capacity changes with the elbow angle, through its moment arm and through the length of its fibres.
+
+**Individual muscle forces.** The activations and tensions that load sharing predicts have no such check. A review of the field states that direct measurement of muscle forces is generally not feasible in a clinical setting, and names the lack of studies that successfully validate estimated muscle forces as a main obstacle to using them ([Erdemir et al. 2007, abstract](../appendix/sources.md#erdemir2007)). What can be compared is timing. In the pedalling test of computed muscle control, the computed excitations were similar in timing to the electrical activity recorded from the riders' muscles ([Thelen et al. 2003, abstract](../appendix/sources.md#thelen-cmc-2003)). The pattern of least effort is a reasoned choice. It is not a measured fact about any person.
+
+**The movement.** The minimum-jerk target is supported for the path of the hand in free reaching ([Flash and Hogan 1985, abstract](../appendix/sources.md#flash-hogan-1985)). Using it for the elbow angle of an arm lifting a load is a convenience.
+
+## What this model leaves out
+
+- **Other rules for sharing.** Least squared activation is one criterion among several. Thelen and co-authors point to [Crowninshield and Brand 1981](../appendix/sources.md#crowninshield1981) for the idea of settling redundancy with such a criterion, and for evidence from walking in favour of the sum of squared muscle stresses, a stress being a force divided by the muscle's cross-section ([Thelen et al. 2003, sections 2.2 and 4](../appendix/sources.md#thelen-cmc-2003)). The 1981 paper itself was not read for this book.
+- **Reasons to co-contract.** Least effort never switches on an antagonist. People do, for example to steady a joint. The laboratory lets you add co-contraction by hand; nothing in the model chooses it.
+- **Planning ahead.** Each instant is solved on its own. A muscle that will be needed in a moment is not warmed up in advance, which is one reason the fast lift falls short.
+- **Stretching tendons in the controller.** Step 3 works out each muscle's capacity as if its tendon were at slack length. When tendons stretch ([Stage 2](muscle-tendon-bone.md)) that is an approximation, and the correction in step 1 absorbs the difference.
+- **Limits of the joint.** Nothing stops this elbow at the ends of its range. The [next chapter](ligaments.md) adds the tissue that does.
+
+## Summary
+
+- A joint crossed by several muscles is redundant: one torque equation, many activations.
+- Co-contraction leaves the net torque unchanged and raises every tension, which presses the joint together and makes it harder to disturb.
+- Static optimisation picks the pattern with the least sum of squared activations. Agonists are switched on in proportion to their capacity, $a_i = \tau k_i / \sum k^2$, antagonists stay off, and a muscle that reaches 1 hands the remainder to the others.
+- A request beyond the muscles' strength leaves a shortfall.
+- A task becomes excitations in four steps: wanted acceleration with error correction, inverse dynamics, load sharing, and excitations that steer each activation to its share.
+
+**Next:** muscles are not the only tissue that crosses a joint. [Ligaments](ligaments.md) tie bone to bone and pull only when stretched.

@@ -1,0 +1,12 @@
+Derived models
+==============
+
+The .osim files in this folder are NOT published models. They were derived in memory from
+education/data/elbow-v1/sources/arm26.osim by tools/oracles/opensim_arm26.py and saved so that every
+parameter behind the fixtures can be inspected. The input file was not changed.
+
+arm26_nowrap_degroote2016.osim
+  - Model(path)
+  - every PathWrap removed from every muscle path (GeometryPath.updWrapSet().clearAndDestroy()) and every wrap object removed from ground and every body (upd_WrapObjectSet().clearAndDestroy()); Model.finalizeFromProperties()
+  - for each muscle: new DeGrooteFregly2016Muscle with max_isometric_force, optimal_fiber_length, tendon_slack_length, pennation_angle_at_optimal, max_contraction_velocity, min_control, max_control and path copied, and set explicitly: {"activation_dynamics_smoothing": 0.1, "activation_time_constant": 0.015, "deactivation_time_constant": 0.06, "fiber_damping": 0.0}; ForceSet.remove(old); Model.addForce(new); Model.finalizeConnections()
+  - Model.printToXML
