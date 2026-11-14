@@ -723,9 +723,10 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
     // Every muscle agrees to 2 mm at every angle but four, at 120° only:
     // the wrist and finger flexors that arise from the medial epicondyle,
     // whose flexion moment arms are 2.5 to 3.1 mm smaller on the real elbow
-    // there. Their origins lie 31 to 36 mm from the elbow's centre along
-    // its axis, where the 2.7° between the fitted axis and the hinge axis
-    // moves the axis by a millimetre and a half more than at the centre,
+    // there. Their origins lie 28 to 34 mm along the hinge axis from the
+    // elbow's centre (31 to 36 mm from the centre in a straight line), where
+    // the 2.7° between the fitted axis and the hinge axis puts the two axes
+    // 1.7 to 2.0 mm apart,
     // and their paths run straight from origin to forearm with no surface
     // at the elbow to fix their leverage. The test holds them to what was
     // found, so that a change either way is noticed.
