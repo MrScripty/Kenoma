@@ -22,3 +22,6 @@ target
 
 # Local tool installs (OpenSim oracle environment, Lean toolchain)
 /.tools/
+
+# Agent worktrees and local assistant state
+/.claude/

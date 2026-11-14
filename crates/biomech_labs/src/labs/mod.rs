@@ -1,6 +1,7 @@
 //! Lab registry and the shared control panel.
 
 mod math;
+mod muscle;
 mod rigid;
 mod skeleton;
 
@@ -17,6 +18,7 @@ const PARTS: &[Part] = &[
     (math::NAMES, math::create),
     (rigid::NAMES, rigid::create),
     (skeleton::NAMES, skeleton::create),
+    (muscle::NAMES, muscle::create),
 ];
 
 pub(crate) fn names() -> Vec<&'static str> {

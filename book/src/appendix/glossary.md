@@ -13,3 +13,7 @@ Terms are listed by the part of the book that introduces them.
 ## Skeleton
 
 {{#include glossary/skeleton.md}}
+
+## Muscle, tendon and ligament in one dimension
+
+{{#include glossary/muscle.md}}

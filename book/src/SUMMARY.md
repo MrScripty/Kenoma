@@ -25,6 +25,23 @@
 - [Scaling a skeleton to a person](skeleton/scaling.md)
 - [A first arm: a forearm on a hinge](skeleton/first-arm.md)
 
+# Muscle, tendon and ligament in one dimension
+
+- [What a muscle is](muscle/anatomy.md)
+- [How a fibre makes force: length](muscle/force-length.md)
+- [How a fibre makes force: speed](muscle/force-velocity.md)
+- [Switching a muscle on and off](muscle/activation.md)
+- [The fibre as a force generator](muscle/hill-model.md)
+- [Fibres at an angle](muscle/pennation.md)
+- [Stage 1: a muscle straight onto bone](muscle/muscle-on-bone.md)
+- [Tendon: a stiff spring in series](muscle/tendon.md)
+- [Balancing fibre against tendon](muscle/fibre-tendon-balance.md)
+- [Stage 2: muscle, tendon, bone](muscle/muscle-tendon-bone.md)
+- [Leverage: moment arms and wrapping paths](muscle/moment-arms.md)
+- [Many muscles, one joint](muscle/load-sharing.md)
+- [Ligaments: passive ties](muscle/ligaments.md)
+- [Stage 3: the whole arm in one dimension](muscle/whole-arm-1d.md)
+
 # Appendices
 
 - [Sources](appendix/sources.md)

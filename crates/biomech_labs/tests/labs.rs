@@ -68,7 +68,10 @@ fn every_lab_source_is_in_the_registry() -> TestResult {
     let mut registry = String::from("\n");
     for entry in std::fs::read_dir(folder)? {
         let path = entry?.path();
-        if path.extension().is_some_and(|extension| extension == "toml") {
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "toml")
+        {
             registry.push_str(&std::fs::read_to_string(path)?);
             registry.push('\n');
         }
