@@ -1,0 +1,101 @@
+HAND-OVER: the tissue arm (stage 5) - written by the plan owner from the previous engineer's final report
+
+STATE
+Branch worktree-agent-ab70b216e0ce6c371, HEAD 7bde260, clean. It last merged feature/accurate-arm-baseline at 9b6cc6f
+(commit 66b0a8d); the feature branch is now at 064cfef and is NOT merged in. Nothing here is merged into the feature branch.
+Commits of this work:
+  ccbf423  tissue on a moving skeleton: crates/biomech/src/tissue/{coupled.rs,motion.rs,tie.rs}, tests/tissue_skeleton.rs
+  6acdc22  smooth B-spline signed distance to bone
+  141e9d4  crates/arm_builder/src/tissue.rs; crates/biomech_arm/src/{tissue_definition.rs,tissue_arm.rs,tissue_recording.rs};
+           models/arm/{tissue-spec.toml,tissue.json,tissue-report.md}
+  18b978a  crates/biomech_arm/src/tissue_elbow.rs, crates/biomech_arm/tests/tissue_lift.rs
+  66b0a8d  merge of the feature branch at 9b6cc6f
+  5539f00  follow the full muscle set (bodies on the main part of each surface; forces checked against the model file)
+  751e0cf  contact at triangle centres; tissue/overlap.rs; tests/tissue_contact_overlap.rs; the elbow's measurements
+  7bde260  models/arm/recordings/elbow-curl.kenrun (2,015,259 bytes); the contact documentation
+This directory (handover/stage5) must be deleted before the branch is finished.
+
+KNOWN FAILING TEST (regular, not ignored)
+  crates/biomech_arm/tests/tissue_lift.rs, the_line_model_of_the_nine_muscles_curls_the_weight, the last assertion:
+  "gained 10.5426 J, fibre work 9.6657 J, damping loss 0.7070 J". The energy closure in the test counts only the skeleton's
+  kinetic and potential energy. Use the model's own energy account as crates/biomech_arm/tests/atlas_lift.rs does
+  (lines 109-119 there at the time of writing): model.energy(&state)?.total() with the state from
+  model.pack(q, qd, activations, &[]). Find out which term the test left out and say so in the test's comment.
+The final checks were NOT re-run at HEAD: cargo fmt, clippy, the wasm32 build, `cargo run -p arm_builder -- --check`,
+`python3 tools/book/sources.py check`.
+
+DESIGN AS BUILT
+  - Bodies are built at load time from models/arm/tissue.json (0.72 MB); nine muscles have bodies.
+  - Attachment of a body to bone by a 2 mm contact rule. MuscleBody::build is at crates/biomech_arm/src/tissue_arm.rs:385.
+  - Fibre direction field plus 60 stations along each body; the tendon region is chosen by cross-section area fraction (floor 0.25).
+  - Fibre law RateMuscleFibre; peak stress = specific tension x reference length (see the diagnosis below - this is where the
+    architecture is lost).
+  - biceps_short is tied to biceps_long (BodyTie); biceps_long has held_on = ["humerus"].
+  - Coupling of tissue and skeleton: velocity Stormer-Verlet with one tissue solve per step (Drive).
+  - TissueElbow: the controller is Model::track on the LINE model of the nine muscles, with no correction for the difference
+    between the line model and the bodies.
+  - Contact with bone: penalty against the bone's signed distance (1.5 mm grid, 12 mm band).
+  - Muscle-muscle contact (MuscleContact) exists but is OFF in every arm run.
+  - Parameters: shear modulus 5,230 Pa (eby2015), bulk modulus 1e8 Pa, tendon shear 5e4 Pa, time step 5 ms, node spacing 8 mm.
+
+MEASUREMENTS (acceptance A7 - single muscles; measured BEFORE commit 751e0cf, not repeated since)
+  volume change at most 0.21 %.
+  body pull / line pull between 0.31 and 0.92. At full activation about 0.47-0.60:
+     biceps long     248.1 N against 424.4 N at 11.9 degrees
+     brachialis      245.7 N against 443.4 N
+     triceps long    184.8 N against 369.2 N
+  brachialis at 5 mm spacing failed: "60 iterations left 1.145 N unbalanced".
+  capacity ratio (belly area / line PCSA) 0.63-0.92.
+  body moment arms are smaller than the line model's: brachialis 8 mm against 27 mm at 90 degrees; biceps 35 against 48 mm.
+  Command: cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture measure_single
+
+MEASUREMENTS (acceptance A8 - the tissue-driven curl; 2 kg, 8 mm spacing, 9 bodies, 6351 nodes, 354 s of computing)
+  the elbow stalls near 87 degrees and ends 22.65 degrees short of the 110 degree target.
+  tissue moment +7.69 N.m where the line muscles in the same state would give +44.86 N.m.
+  the work account closes: 8.008 J on the skeleton; fibres 12.250 J.
+  bone penetration 0.75 mm; muscle surfaces overlap by up to 18.53 mm (muscle-muscle contact is off).
+  with 1 kg it also stalls, at 87.5 degrees, with the activations NOT saturated.
+  thickness: biceps long relaxed 32.53 -> 37.72 mm over 7 -> 86 degrees (belly shortening 27.3 % against pappas2002's 26.3 %
+  mid-belly); at 90 degrees, activation 0.02 -> 1.0 thickens biceps by 4.43 mm and brachialis by 8.18 mm
+  (compare hallock2018, rudroff2008, hodges2003 in the source registry).
+
+FLUSH-FACE CONTACT (issue I27)
+  Cause: contact points only at vertices. ContactSurface::with_triangle_centres fixes it (the 0.023 mm it reports is the true
+  overlap). ContactSurface::new is still vertex-only and still limited. The contact chapter of the book has a sentence that
+  should be updated: report it, do not edit the book.
+
+TRAPS THE PREVIOUS ENGINEER HIT
+  - The exact tangent is indefinite when the system is out of balance.
+  - BodyContact jumps at cube faces and stalls the solve when bodies move.
+  - A fixed-potential fibre field gives fibres nearly perpendicular to the pull at broad origins.
+  - The tendon law has zero stiffness at slack.
+  - The worktree hook refuses long inline heredocs: write scripts to a file and run them.
+
+THE PREVIOUS ENGINEER'S NEXT STEPS
+  1. Fix the failing test and run every check.
+  2. Re-run A7 at HEAD.
+  3. Attack the 87 degree stall: per-body moment arms against the line model; binding at the insertion; muscle-muscle
+     contact; a controller that corrects for model error.
+
+THE PLAN OWNER'S DIAGNOSIS (hypotheses - test each before building on it)
+  (a) The force gap. The body's fibres run the whole length of the belly, while a real muscle's fibres are shorter than the
+      belly (pennation and staggered fibres are not represented). A body whose fibres span the belly has (i) a force
+      capacity set by the belly's anatomical cross-section rather than the physiological one, and (ii) fibre strain equal to
+      belly strain, so for the same joint motion its fibres move a smaller fraction of optimal length than the line model's
+      fibres do - or, at a different operating point, sit elsewhere on the force-length curve. A derived architecture factor
+      k = (belly fibre-path length) / (optimal fibre length of the line muscle) is the candidate fix: scale peak stress by k
+      (so stress x area reproduces specific tension x PCSA, given PCSA = volume / optimal fibre length) and scale the fibre
+      stretch about the reference by k (so the body's fibre sees the normalised length the line fibre sees). Derive it on
+      paper first, then verify on a simple shape (a prism or spindle with a known volume and a chosen optimal fibre length)
+      that the body's isometric force-length curve matches the 1D muscle's within a stated tolerance. Only then apply it to
+      the arm. If the hypothesis is wrong, say what the measurements show instead.
+  (b) The moment gap. The body moment arms are far below the line model's (brachialis 8 against 27 mm). With muscle-muscle
+      contact off the flexors pass through each other and lie against the joint instead of stacking in front of it; the
+      insertion may also bind. Needed: muscle-muscle contact that is smooth enough to stay on during motion (the cube-face
+      jumps are the known obstacle; triangle-centre contact points and the smooth signed distance are the tools already in
+      the tree), and a look at how the insertion is attached.
+  (c) The controller. It asks the line model for activations and applies them to bodies that are weaker and have other
+      moment arms, with no feedback on the difference. It needs a correction for model error (an integral-type term on the
+      tracking error, or a running estimate of the ratio of delivered to expected moment), bounded so it cannot wind up.
+  Order: (a) first, because it changes every later number; then re-measure A7; then (b) and (c); then re-measure A8 and
+  re-record the curl.
