@@ -118,15 +118,6 @@ verified = "2026-11-13"
 licence = "not stated"
 notes = "not stated"
 
-[lieber2000]
-citation = "Lieber RL, Friden J (2000). Functional and clinical significance of skeletal muscle architecture. Muscle & Nerve 23(11):1647-1666."
-doi = "10.1002/1097-4598(200011)23:11<1647::AID-MUS1>3.0.CO;2-M"
-url = "https://blog.ufes.br/lucasgf/files/2012/02/Functional-and-clinical-significance-of-skeletal-muscle-architecture.pdf"
-read = "not read"
-verified = "2026-11-13"
-licence = "not stated (Wiley copyright; unofficial mirror)"
-notes = "not stated (Wiley copyright; unofficial mirror)"
-
 [an1981]
 citation = "An KN, Hui FC, Morrey BF, Linscheid RL, Chao EY (1981). Muscles across the elbow joint: a biomechanical analysis. Journal of Biomechanics 14(10):659-669."
 doi = "10.1016/0021-9290(81)90048-8"
@@ -681,15 +672,6 @@ read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution 4.0 International (stated in the 'View License' text of each package on the downloads page)"
 notes = "Creative Commons Attribution 4.0 International (stated in the 'View License' text of each package on the downloads page)"
-
-[herbert1995]
-citation = "Herbert RD, Gandevia SC (1995). Changes in pennation with joint angle and muscle torque: in vivo measurements in human brachialis muscle. Journal of Physiology 484(Pt 2):523-532."
-doi = "10.1113/jphysiol.1995.sp020683"
-url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7602542,12766979&rettype=abstract&retmode=text"
-read = "abstract"
-verified = "2026-11-13"
-licence = "not stated"
-notes = "not stated"
 
 [hodges2003]
 citation = "Hodges PW, Pengel LHM, Herbert RD, Gandevia SC (2003). Measurement of muscle contraction with ultrasound imaging. Muscle & Nerve 27(6):682-692."

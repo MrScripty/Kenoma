@@ -1,0 +1,45 @@
+{
+ "documents": {
+  "archive_terms_of_use_en.pdf": {
+   "url": "https://dbarchive.biosciencedbc.jp/files/nbdc_riyou_kiyaku_en.pdf",
+   "final_url": "https://dbarchive.biosciencedbc.jp/files/nbdc_riyou_kiyaku_en.pdf",
+   "bytes": 499210,
+   "sha256": "23c092d052b6f0c0257bfc1c17f06304bc2427aa2be2448e97e4c1bc2ddee66d",
+   "last_modified": "Thu, 08 Jan 2026 09:16:50 GMT",
+   "fetched_utc": "2026-11-14T01:23:41.615415+00:00"
+  },
+  "archive_license_page_ja.html": {
+   "url": "https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/lic.html",
+   "final_url": "https://dbarchive.biosciencedbc.jp/jp/bodyparts3d/lic.html",
+   "bytes": 15998,
+   "sha256": "ac452e0dbe7f6c77588dd7d1581bba735d268b929593e084152a4b56b9fe02cb",
+   "last_modified": null,
+   "fetched_utc": "2026-11-14T01:23:42.187451+00:00"
+  },
+  "original_site_license_page_ja.html": {
+   "url": "https://lifesciencedb.jp/bp3d/info_en/license/index.html",
+   "final_url": "https://lifesciencedb.jp/bp3d/info_en/license/index.html",
+   "bytes": 2464,
+   "sha256": "63d46abcf1b112da9f2d587677d0f4edb7d1654a3c9a8a2bfd1c3d080340512e",
+   "last_modified": "Wed, 14 Oct 2020 02:17:04 GMT",
+   "fetched_utc": "2026-11-14T01:23:42.947957+00:00"
+  },
+  "original_site_download_page_ja.html": {
+   "url": "https://lifesciencedb.jp/bp3d/info_en/download/index.html",
+   "final_url": "https://lifesciencedb.jp/bp3d/info_en/download/index.html",
+   "bytes": 5014,
+   "sha256": "ac4b8a0f75067ec5ffe3cebc83a5325011ade430de59249e91817182c9bb9190",
+   "last_modified": "Wed, 14 Oct 2020 02:16:04 GMT",
+   "fetched_utc": "2026-11-14T01:23:43.705680+00:00"
+  },
+  "cc-by-sa-2.1-jp-deed-en.html": {
+   "url": "https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en",
+   "final_url": "https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en",
+   "bytes": 35736,
+   "sha256": "c1b9f65c872ebc385f014aba1fe021ac78bee2e26d41a94a11810b933a1f126f",
+   "last_modified": "Thu, 01 Oct 2026 17:09:55 GMT",
+   "fetched_utc": "2026-11-14T01:23:44.284215+00:00"
+  }
+ },
+ "failures": []
+}

@@ -53,13 +53,13 @@ The values in use are:
 | Thelen 2003, young adults | 15 ms | 50 ms | [Table 1](../appendix/sources.md#thelen2003) |
 | Thelen 2003, older adults | 15 ms | 60 ms | [Table 1](../appendix/sources.md#thelen2003) |
 | Millard et al. 2013, defaults | 10 ms | 40 ms | [section 2.1](../appendix/sources.md#millard2013) |
-| De Groote et al. 2016 | 15 ms | 60 ms | [equations 1–2](../appendix/sources.md#degroote2016-paper) |
+| De Groote et al. 2016 | 15 ms | 60 ms | [equations 1–2](../appendix/sources.md#degroote2016) |
 
 Every one of these is an assumption handed from one model to the next. None is a direct measurement in human muscle, and no such measurement was found for this book. When a model of this kind was fitted to force recordings from a rat muscle, the best activation time constant came out between 23 and 38 ms, depending on how the tendon was modelled ([Millard et al. 2013, section 3](../appendix/sources.md#millard2013)).
 
 ## The smooth form the simulator uses
 
-The two-branch rule has a corner where $e = a$. The simulator's model was written for methods that search for the best set of muscle signals, and those need equations without corners, so it blends the two branches with a smooth switch ([De Groote et al. 2016, equations 1–2](../appendix/sources.md#degroote2016-paper)):
+The two-branch rule has a corner where $e = a$. The simulator's model was written for methods that search for the best set of muscle signals, and those need equations without corners, so it blends the two branches with a smooth switch ([De Groote et al. 2016, equations 1–2](../appendix/sources.md#degroote2016)):
 
 $$ f = \tfrac12 \tanh\!\big(b\,(e - a)\big), \qquad \frac{da}{dt} = \left[\frac{\tfrac12 + f}{\tau_{act}\,(0.5 + 1.5a)} + \frac{(\tfrac12 - f)\,(0.5 + 1.5a)}{\tau_{deact}}\right](e - a) $$
 

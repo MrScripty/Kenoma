@@ -1,0 +1,1057 @@
+{
+ "schema": "opensim-oracle-fixture-metadata/1",
+ "generated_utc": "2026-11-14T01:55:47Z",
+ "generator": {
+  "script": "tools/oracles/opensim_arm26.py",
+  "script_sha256": "a698acce3fb183b21e3ea0ca92e9ab341ba12234c9bc291db522e274c797b93e",
+  "profile": "tools/oracles/profiles/das3.json",
+  "profile_sha256": "6b9577c9d2720a7f31d9e4e009a808466df82175d2b48adc725bdc7497bc9c33",
+  "parts_run": [
+   "a",
+   "c",
+   "d",
+   "g"
+  ]
+ },
+ "opensim": {
+  "version": "4.6-2026-03-27-4e5ffda9c",
+  "version_and_date": "version 4.6-2026-03-27-4e5ffda9c, build date 19:17:38 Apr 13 2026",
+  "conda_package": {
+   "name": "opensim",
+   "version": "4.6",
+   "build": "py312np24",
+   "build_number": 1,
+   "channel": "opensim-org",
+   "sha256": "8cb2774bb199fda8e2fe5b90dc15459ea9a7cdc95009938ddbd6a4f4dd2cd3fc",
+   "md5": "6ac3d5059483e395238ea5d3c4af39db",
+   "license": "Apache-2.0"
+  },
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.39"
+ },
+ "model": {
+  "path": "reference/_staging/opensim/models/das3/das3.osim",
+  "sha256": "65371c112f5a2f77aeac51cea1042f33a6ceb11b81255fb8347e5041429e1a17",
+  "name": "DAS3",
+  "credits": "Frank Anderson, Peter Loan, Ayman Habib, Ajay Seth, Michael Sherman",
+  "publications": "List of publications related to model...",
+  "muscle_classes": [
+   "Schutte1993Muscle_Deprecated"
+  ],
+  "gravity_m_per_s2": [
+   0.0,
+   -9.80665,
+   0.0
+  ],
+  "edits_applied_in_memory": {},
+  "licence": "Apache-2.0 per the LICENSE of github.com/dasproject/DAS3, with an unresolved conflict against the older SimTK terms for the same model; see reference/_staging/opensim/models/das3/SOURCE.txt before these fixtures leave staging."
+ },
+ "settings": {
+  "name": "das3",
+  "description": "Dynamic Arm Simulator DAS3, OpenSim 4.0 port (11 coordinates, 138 Schutte1993Muscle_Deprecated elements covering the shoulder girdle, glenohumeral joint, elbow and forearm rotation; no wrist muscles). Neutral posture: every coordinate at the model's default value (the model's own resting posture) except those swept. The model's elbow range starts at 5 deg, so the elbow grids start at 5 or 10 deg instead of 0. All angles in degrees.",
+  "model": "reference/_staging/opensim/models/das3/das3.osim",
+  "out_dir": "reference/_staging/opensim/das3",
+  "model_licence": "Apache-2.0 per the LICENSE of github.com/dasproject/DAS3, with an unresolved conflict against the older SimTK terms for the same model; see reference/_staging/opensim/models/das3/SOURCE.txt before these fixtures leave staging.",
+  "parts": [
+   "a",
+   "c",
+   "d",
+   "g"
+  ],
+  "muscle_model_variants": [
+   "as_published"
+  ],
+  "neutral_posture_deg": {
+   "GH_y": 43.866,
+   "GH_z": 0.0,
+   "GH_yy": -34.657,
+   "EL_x": 5.0,
+   "PS_y": 5.0
+  },
+  "moment_arm_coordinates": [
+   "EL_x",
+   "GH_z",
+   "GH_y",
+   "GH_yy",
+   "PS_y"
+  ],
+  "minimum_activation": 0.01,
+  "geometry_sweeps": [
+   {
+    "id": "elbow_sweep",
+    "coordinate": "EL_x",
+    "start_deg": 5.0,
+    "stop_deg": 130.0,
+    "step_deg": 5.0,
+    "secondary": {
+     "coordinate": "GH_z",
+     "values_deg": [
+      0.0,
+      45.0,
+      80.0
+     ]
+    }
+   },
+   {
+    "id": "shoulder_elevation_sweep",
+    "coordinate": "GH_z",
+    "start_deg": -30.0,
+    "stop_deg": 80.0,
+    "step_deg": 5.0,
+    "secondary": {
+     "coordinate": "EL_x",
+     "values_deg": [
+      5.0,
+      45.0,
+      90.0
+     ]
+    }
+   },
+   {
+    "id": "axial_rotation_sweep",
+    "coordinate": "GH_yy",
+    "start_deg": -90.0,
+    "stop_deg": 30.0,
+    "step_deg": 10.0,
+    "secondary": {
+     "coordinate": "GH_z",
+     "values_deg": [
+      0.0,
+      45.0
+     ]
+    }
+   },
+   {
+    "id": "forearm_rotation_sweep",
+    "coordinate": "PS_y",
+    "start_deg": 5.0,
+    "stop_deg": 160.0,
+    "step_deg": 5.0,
+    "secondary": {
+     "coordinate": "EL_x",
+     "values_deg": [
+      5.0,
+      90.0
+     ]
+    }
+   }
+  ],
+  "isometric": {
+   "coordinate": "EL_x",
+   "start_deg": 10.0,
+   "stop_deg": 130.0,
+   "step_deg": 10.0,
+   "activations": [
+    0.1,
+    0.5,
+    1.0
+   ]
+  },
+  "max_moment": {
+   "coordinate": "EL_x",
+   "start_deg": 5.0,
+   "stop_deg": 130.0,
+   "step_deg": 5.0
+  }
+ },
+ "muscle_model_variants": {
+  "as_published": {
+   "file_label": "schutte1993",
+   "tendon_modes": [
+    "compliant_tendon"
+   ]
+  }
+ },
+ "coordinate_locks": {
+  "locked_by_default_in_model": [],
+  "default_lock_removed_for_these_fixtures": [],
+  "note": "Parts a, c and d move the coordinates named in neutral_posture_deg, so their default locks are removed before Model.initSystem(). Part g reports the model as published."
+ },
+ "conventions": {
+  "units": "SI: metres, radians, seconds, newtons, newton metres; columns ending _deg are degrees",
+  "moment_arm_sign": "positive when muscle tension tends to increase the coordinate",
+  "moment": "moment arm * tendon force",
+  "normalised_fiber_velocity": "fibre velocity / (max_contraction_velocity * optimal_fiber_length); negative is shortening",
+  "tendon_strain": "(tendon length - tendon slack length) / tendon slack length",
+  "numbers": "floats are written with Python repr(), which round-trips IEEE-754 doubles"
+ },
+ "files": [
+  {
+   "file": "a_geometry_elbow_sweep.csv",
+   "format": "csv",
+   "rows": 10764,
+   "sha256": "824c15d181dcf36acbf6a8dba0973a5c19d1e64e2730cbd06d15147bbb13bbc5",
+   "quantity": "musculotendon length and moment arms on a posture grid",
+   "columns": [
+    {
+     "name": "EL_x_deg",
+     "unit": "deg",
+     "description": "swept coordinate value"
+    },
+    {
+     "name": "GH_z_deg",
+     "unit": "deg",
+     "description": "second coordinate value"
+    },
+    {
+     "name": "muscle",
+     "unit": "",
+     "description": "muscle name"
+    },
+    {
+     "name": "musculotendon_length_m",
+     "unit": "m",
+     "description": "origin-to-insertion path length including wrapping"
+    },
+    {
+     "name": "moment_arm_EL_x_m",
+     "unit": "m",
+     "description": "moment arm about EL_x; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_z_m",
+     "unit": "m",
+     "description": "moment arm about GH_z; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_y_m",
+     "unit": "m",
+     "description": "moment arm about GH_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_yy_m",
+     "unit": "m",
+     "description": "moment arm about GH_yy; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_PS_y_m",
+     "unit": "m",
+     "description": "moment arm about PS_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "minus_dlength_d_EL_x_m",
+     "unit": "m",
+     "description": "-(L(q+h) - L(q-h)) / 2h for the swept coordinate with h = 1e-4 rad: the moment arm implied by the length curve, for comparison with computeMomentArm"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue(state, value, False) for each named coordinate, then Model.assemble(state)",
+    "Model.realizePosition(state)",
+    "Muscle.getLength(state)",
+    "Muscle.computeMomentArm(state, coordinate)",
+    "Muscle.getLength(state) again at the swept coordinate -/+ 1e-4 rad for the central difference"
+   ],
+   "notes": "Other coordinates are held at the neutral posture in the profile. Speeds are zero."
+  },
+  {
+   "file": "a_geometry_shoulder_elevation_sweep.csv",
+   "format": "csv",
+   "rows": 9522,
+   "sha256": "d013d0eabe43dced5ab43d8a3a17b6baa6d4037c2c2ca16159a59bb60225b785",
+   "quantity": "musculotendon length and moment arms on a posture grid",
+   "columns": [
+    {
+     "name": "GH_z_deg",
+     "unit": "deg",
+     "description": "swept coordinate value"
+    },
+    {
+     "name": "EL_x_deg",
+     "unit": "deg",
+     "description": "second coordinate value"
+    },
+    {
+     "name": "muscle",
+     "unit": "",
+     "description": "muscle name"
+    },
+    {
+     "name": "musculotendon_length_m",
+     "unit": "m",
+     "description": "origin-to-insertion path length including wrapping"
+    },
+    {
+     "name": "moment_arm_EL_x_m",
+     "unit": "m",
+     "description": "moment arm about EL_x; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_z_m",
+     "unit": "m",
+     "description": "moment arm about GH_z; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_y_m",
+     "unit": "m",
+     "description": "moment arm about GH_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_yy_m",
+     "unit": "m",
+     "description": "moment arm about GH_yy; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_PS_y_m",
+     "unit": "m",
+     "description": "moment arm about PS_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "minus_dlength_d_GH_z_m",
+     "unit": "m",
+     "description": "-(L(q+h) - L(q-h)) / 2h for the swept coordinate with h = 1e-4 rad: the moment arm implied by the length curve, for comparison with computeMomentArm"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue(state, value, False) for each named coordinate, then Model.assemble(state)",
+    "Model.realizePosition(state)",
+    "Muscle.getLength(state)",
+    "Muscle.computeMomentArm(state, coordinate)",
+    "Muscle.getLength(state) again at the swept coordinate -/+ 1e-4 rad for the central difference"
+   ],
+   "notes": "Other coordinates are held at the neutral posture in the profile. Speeds are zero."
+  },
+  {
+   "file": "a_geometry_axial_rotation_sweep.csv",
+   "format": "csv",
+   "rows": 3588,
+   "sha256": "4eb1a4c169d956f4fc96544079cf0f039fb99f8434c0655de41adb8c90ba1e7d",
+   "quantity": "musculotendon length and moment arms on a posture grid",
+   "columns": [
+    {
+     "name": "GH_yy_deg",
+     "unit": "deg",
+     "description": "swept coordinate value"
+    },
+    {
+     "name": "GH_z_deg",
+     "unit": "deg",
+     "description": "second coordinate value"
+    },
+    {
+     "name": "muscle",
+     "unit": "",
+     "description": "muscle name"
+    },
+    {
+     "name": "musculotendon_length_m",
+     "unit": "m",
+     "description": "origin-to-insertion path length including wrapping"
+    },
+    {
+     "name": "moment_arm_EL_x_m",
+     "unit": "m",
+     "description": "moment arm about EL_x; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_z_m",
+     "unit": "m",
+     "description": "moment arm about GH_z; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_y_m",
+     "unit": "m",
+     "description": "moment arm about GH_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_yy_m",
+     "unit": "m",
+     "description": "moment arm about GH_yy; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_PS_y_m",
+     "unit": "m",
+     "description": "moment arm about PS_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "minus_dlength_d_GH_yy_m",
+     "unit": "m",
+     "description": "-(L(q+h) - L(q-h)) / 2h for the swept coordinate with h = 1e-4 rad: the moment arm implied by the length curve, for comparison with computeMomentArm"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue(state, value, False) for each named coordinate, then Model.assemble(state)",
+    "Model.realizePosition(state)",
+    "Muscle.getLength(state)",
+    "Muscle.computeMomentArm(state, coordinate)",
+    "Muscle.getLength(state) again at the swept coordinate -/+ 1e-4 rad for the central difference"
+   ],
+   "notes": "Other coordinates are held at the neutral posture in the profile. Speeds are zero."
+  },
+  {
+   "file": "a_geometry_forearm_rotation_sweep.csv",
+   "format": "csv",
+   "rows": 8832,
+   "sha256": "ebb42dd11b50aa88ea4f28146ad3191f27037e892f4fb141316e696dacedb004",
+   "quantity": "musculotendon length and moment arms on a posture grid",
+   "columns": [
+    {
+     "name": "PS_y_deg",
+     "unit": "deg",
+     "description": "swept coordinate value"
+    },
+    {
+     "name": "EL_x_deg",
+     "unit": "deg",
+     "description": "second coordinate value"
+    },
+    {
+     "name": "muscle",
+     "unit": "",
+     "description": "muscle name"
+    },
+    {
+     "name": "musculotendon_length_m",
+     "unit": "m",
+     "description": "origin-to-insertion path length including wrapping"
+    },
+    {
+     "name": "moment_arm_EL_x_m",
+     "unit": "m",
+     "description": "moment arm about EL_x; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_z_m",
+     "unit": "m",
+     "description": "moment arm about GH_z; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_y_m",
+     "unit": "m",
+     "description": "moment arm about GH_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_GH_yy_m",
+     "unit": "m",
+     "description": "moment arm about GH_yy; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "moment_arm_PS_y_m",
+     "unit": "m",
+     "description": "moment arm about PS_y; positive when muscle tension tends to increase the coordinate"
+    },
+    {
+     "name": "minus_dlength_d_PS_y_m",
+     "unit": "m",
+     "description": "-(L(q+h) - L(q-h)) / 2h for the swept coordinate with h = 1e-4 rad: the moment arm implied by the length curve, for comparison with computeMomentArm"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue(state, value, False) for each named coordinate, then Model.assemble(state)",
+    "Model.realizePosition(state)",
+    "Muscle.getLength(state)",
+    "Muscle.computeMomentArm(state, coordinate)",
+    "Muscle.getLength(state) again at the swept coordinate -/+ 1e-4 rad for the central difference"
+   ],
+   "notes": "Other coordinates are held at the neutral posture in the profile. Speeds are zero."
+  },
+  {
+   "file": "c_isometric_schutte1993_compliant_tendon.csv",
+   "format": "csv",
+   "rows": 5382,
+   "sha256": "09c74f24243c39a92c767d66141e8179b70ac46e5a4154f0c8fea3367c2ade32",
+   "quantity": "isometric fibre-tendon equilibrium per muscle, posture and activation",
+   "columns": [
+    {
+     "name": "EL_x_deg",
+     "unit": "deg",
+     "description": "coordinate value; other coordinates at neutral posture"
+    },
+    {
+     "name": "muscle",
+     "unit": "",
+     "description": "muscle name"
+    },
+    {
+     "name": "activation",
+     "unit": "",
+     "description": "activation of this muscle"
+    },
+    {
+     "name": "status",
+     "unit": "",
+     "description": "ok, or why OpenSim could not produce the row"
+    },
+    {
+     "name": "musculotendon_length_m",
+     "unit": "m",
+     "description": "path length"
+    },
+    {
+     "name": "fiber_length_m",
+     "unit": "m",
+     "description": "fibre length at equilibrium"
+    },
+    {
+     "name": "norm_fiber_length",
+     "unit": "optimal fibre lengths",
+     "description": "fibre length / optimal fibre length"
+    },
+    {
+     "name": "pennation_angle_rad",
+     "unit": "rad",
+     "description": "pennation angle at equilibrium"
+    },
+    {
+     "name": "tendon_length_m",
+     "unit": "m",
+     "description": "tendon length"
+    },
+    {
+     "name": "tendon_strain",
+     "unit": "",
+     "description": "(tendon length - slack length) / slack length"
+    },
+    {
+     "name": "tendon_force_N",
+     "unit": "N",
+     "description": "tendon force"
+    },
+    {
+     "name": "active_fiber_force_N",
+     "unit": "N",
+     "description": "active fibre force along the fibre"
+    },
+    {
+     "name": "passive_fiber_force_N",
+     "unit": "N",
+     "description": "passive fibre force along the fibre"
+    },
+    {
+     "name": "active_fiber_force_along_tendon_N",
+     "unit": "N",
+     "description": "active fibre force projected on the tendon"
+    },
+    {
+     "name": "passive_fiber_force_along_tendon_N",
+     "unit": "N",
+     "description": "passive fibre force projected on the tendon"
+    },
+    {
+     "name": "fiber_velocity_m_per_s",
+     "unit": "m/s",
+     "description": "fibre velocity OpenSim reports at the solved state (equilibrium residual)"
+    },
+    {
+     "name": "moment_arm_EL_x_m",
+     "unit": "m",
+     "description": "moment arm about the coordinate"
+    },
+    {
+     "name": "moment_EL_x_Nm",
+     "unit": "N m",
+     "description": "moment arm * tendon force; positive tends to increase the coordinate"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue / Model.assemble for the posture, all speeds zero",
+    "Muscle.setActivation(state, a)",
+    "Model.realizeVelocity(state); Muscle.computeEquilibrium(state) for each muscle (the loop inside Model.equilibrateMuscles)",
+    "Model.realizeDynamics(state)",
+    "Muscle.getFiberLength, getNormalizedFiberLength, getPennationAngle, getTendonLength, getTendonStrain, getTendonForce, getActiveFiberForce, getPassiveFiberForce, getActiveFiberForceAlongTendon, getPassiveFiberForceAlongTendon, getFiberVelocity (state)",
+    "Muscle.computeMomentArm(state, coordinate); moment = moment arm * tendon force"
+   ],
+   "notes": "All muscles carry the same activation in each solve; each row is one muscle."
+  },
+  {
+   "file": "d_max_isometric_moment_schutte1993_compliant_tendon.csv",
+   "format": "csv",
+   "rows": 52,
+   "sha256": "50bc203ef6f7e4aa9a9455defdd667c068bea4e0334e55a3540f91caf3b1a781",
+   "quantity": "total maximal isometric moment about the elbow coordinate versus angle",
+   "columns": [
+    {
+     "name": "condition",
+     "unit": "",
+     "description": "max_flexion: flexors at activation 1, the rest at minimum; max_extension: reverse"
+    },
+    {
+     "name": "EL_x_deg",
+     "unit": "deg",
+     "description": "coordinate value; other coordinates at neutral posture"
+    },
+    {
+     "name": "total_moment_Nm",
+     "unit": "N m",
+     "description": "sum over crossing muscles of moment arm * tendon force"
+    },
+    {
+     "name": "agonist_moment_Nm",
+     "unit": "N m",
+     "description": "part of the total from the fully activated group"
+    },
+    {
+     "name": "antagonist_moment_Nm",
+     "unit": "N m",
+     "description": "part of the total from the group held at minimum activation"
+    },
+    {
+     "name": "muscles_without_result",
+     "unit": "",
+     "description": "muscles OpenSim could not solve; excluded from the sums"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue / Model.assemble for the posture, all speeds zero",
+    "Muscle.setActivation(state, a)",
+    "Model.realizeVelocity(state); Muscle.computeEquilibrium(state) for each muscle (the loop inside Model.equilibrateMuscles)",
+    "Model.realizeDynamics(state)",
+    "Muscle.getFiberLength, getNormalizedFiberLength, getPennationAngle, getTendonLength, getTendonStrain, getTendonForce, getActiveFiberForce, getPassiveFiberForce, getActiveFiberForceAlongTendon, getPassiveFiberForceAlongTendon, getFiberVelocity (state)",
+    "Muscle.computeMomentArm(state, coordinate); moment = moment arm * tendon force",
+    "muscle roles: sign of the mean moment arm over the grid (see metadata settings)"
+   ]
+  },
+  {
+   "file": "d_max_isometric_moment_schutte1993_compliant_tendon_by_muscle.csv",
+   "format": "csv",
+   "rows": 1716,
+   "sha256": "ba9e5f863025915bae2fce4529ffc25976489147908aeba60c642f59e7617943",
+   "quantity": "per-muscle contributions to the maximal isometric moment",
+   "columns": [
+    {
+     "name": "condition",
+     "unit": "",
+     "description": "max_flexion or max_extension"
+    },
+    {
+     "name": "EL_x_deg",
+     "unit": "deg",
+     "description": "coordinate value"
+    },
+    {
+     "name": "muscle",
+     "unit": "",
+     "description": "muscle name"
+    },
+    {
+     "name": "role",
+     "unit": "",
+     "description": "flexor or extensor"
+    },
+    {
+     "name": "activation",
+     "unit": "",
+     "description": "activation used"
+    },
+    {
+     "name": "status",
+     "unit": "",
+     "description": "ok, or why there is no result"
+    },
+    {
+     "name": "fiber_length_m",
+     "unit": "m",
+     "description": "fibre length at equilibrium"
+    },
+    {
+     "name": "tendon_force_N",
+     "unit": "N",
+     "description": "tendon force"
+    },
+    {
+     "name": "moment_arm_m",
+     "unit": "m",
+     "description": "moment arm about the coordinate"
+    },
+    {
+     "name": "moment_Nm",
+     "unit": "N m",
+     "description": "moment arm * tendon force"
+    }
+   ],
+   "opensim_api": [
+    "Coordinate.setValue / Model.assemble for the posture, all speeds zero",
+    "Muscle.setActivation(state, a)",
+    "Model.realizeVelocity(state); Muscle.computeEquilibrium(state) for each muscle (the loop inside Model.equilibrateMuscles)",
+    "Model.realizeDynamics(state)",
+    "Muscle.getFiberLength, getNormalizedFiberLength, getPennationAngle, getTendonLength, getTendonStrain, getTendonForce, getActiveFiberForce, getPassiveFiberForce, getActiveFiberForceAlongTendon, getPassiveFiberForceAlongTendon, getFiberVelocity (state)",
+    "Muscle.computeMomentArm(state, coordinate); moment = moment arm * tendon force"
+   ]
+  },
+  {
+   "file": "g_model_facts.json",
+   "format": "json",
+   "sha256": "ebdea1b186545852ef097b31f44c9288f4a76fb29022b7bda6e6f26168da31ea",
+   "quantity": "bodies, joints, coordinates, constraints, wrap objects, path points and muscle parameters",
+   "opensim_api": [
+    "Body.getMass, getMassCenter, getInertia().getMoments()/getProducts() (about the mass centre, body axes)",
+    "Joint.getParentFrame/getChildFrame; PhysicalOffsetFrame.get_translation/get_orientation",
+    "CustomJoint.getSpatialTransform().getTransformAxis(k): getAxis, getCoordinateNamesInArray, getFunction",
+    "Coordinate.getDefaultValue, getRangeMin/Max, getDefaultLocked, getDefaultClamped, isDependent(state)",
+    "Body.getWrapObjectSet(); GeometryPath.getPathPointSet(), getWrapSet(); AbstractPathPoint.getLocation(state), getBodyName",
+    "every serialised property of each object: Object.getPropertyByIndex + PropertyHelper.getValue*"
+   ],
+   "entries": {
+    "bodies": 13,
+    "joints": 13,
+    "coordinates": 11,
+    "constraints": 0,
+    "muscles": 138,
+    "other_forces": 0,
+    "markers": 0,
+    "wrap_objects": 12,
+    "path_points": 281
+   },
+   "notes": "Display-only properties (Appearance, attached geometry, frame geometry) are omitted. Angles in radians, lengths in metres. Orientations are body-fixed X-Y-Z Euler angles as stored by OpenSim."
+  }
+ ],
+ "forward_dynamics_runs": {},
+ "self_checks": {
+  "a_geometry": {
+   "a_geometry_elbow_sweep.csv": {
+    "moment_arm_vs_central_difference_of_length": {
+     "max_abs_difference_m": 0.0028330953195777374,
+     "muscle": "pron_teres_1",
+     "EL_x_deg": 5.0,
+     "moment_arm_m": 0.0032145017836283417,
+     "minus_dlength_dq_m": 0.0003814064640506043,
+     "GH_z_deg": 0.0,
+     "step_rad": 0.0001,
+     "meaning": "largest |computeMomentArm - (-dL/dq)| over the grid for the swept coordinate; the two agree only where no other coordinate is coupled to the swept one"
+    },
+    "largest_posture_assembly_error": 0.0,
+    "moment_arm_failures": [],
+    "moment_arm_failure_count": 0
+   },
+   "a_geometry_shoulder_elevation_sweep.csv": {
+    "moment_arm_vs_central_difference_of_length": {
+     "max_abs_difference_m": 0.002057333752717109,
+     "muscle": "infra_6",
+     "GH_z_deg": 80.0,
+     "moment_arm_m": -0.025895154900107183,
+     "minus_dlength_dq_m": -0.027952488652824292,
+     "EL_x_deg": 5.0,
+     "step_rad": 0.0001,
+     "meaning": "largest |computeMomentArm - (-dL/dq)| over the grid for the swept coordinate; the two agree only where no other coordinate is coupled to the swept one"
+    },
+    "largest_posture_assembly_error": 0.0,
+    "moment_arm_failures": [],
+    "moment_arm_failure_count": 0
+   },
+   "a_geometry_axial_rotation_sweep.csv": {
+    "moment_arm_vs_central_difference_of_length": {
+     "max_abs_difference_m": 0.0006038120098594071,
+     "muscle": "infra_6",
+     "GH_yy_deg": 30.0,
+     "moment_arm_m": -0.005632136019691557,
+     "minus_dlength_dq_m": -0.006235948029550964,
+     "GH_z_deg": 45.0,
+     "step_rad": 0.0001,
+     "meaning": "largest |computeMomentArm - (-dL/dq)| over the grid for the swept coordinate; the two agree only where no other coordinate is coupled to the swept one"
+    },
+    "largest_posture_assembly_error": 0.0,
+    "moment_arm_failures": [],
+    "moment_arm_failure_count": 0
+   },
+   "a_geometry_forearm_rotation_sweep.csv": {
+    "moment_arm_vs_central_difference_of_length": {
+     "max_abs_difference_m": 0.012594967128537282,
+     "muscle": "pron_quad_2",
+     "PS_y_deg": 5.0,
+     "moment_arm_m": 0.003909348314084881,
+     "minus_dlength_dq_m": -0.0086856188144524,
+     "EL_x_deg": 5.0,
+     "step_rad": 0.0001,
+     "meaning": "largest |computeMomentArm - (-dL/dq)| over the grid for the swept coordinate; the two agree only where no other coordinate is coupled to the swept one"
+    },
+    "largest_posture_assembly_error": 0.0,
+    "moment_arm_failures": [],
+    "moment_arm_failure_count": 0
+   }
+  },
+  "c_isometric": {
+   "c_isometric_schutte1993_compliant_tendon.csv": {
+    "largest_abs_fiber_velocity_m_per_s": 0.06751669573169286,
+    "rows_with_abs_fiber_velocity_above_1e-06_m_per_s": 4232,
+    "rows_not_ok": 0
+   }
+  },
+  "d_max_moment": {
+   "d_max_isometric_moment_schutte1993_compliant_tendon.csv": {
+    "roles": {
+     "trap_scap_1": "non_crossing",
+     "trap_scap_2": "non_crossing",
+     "trap_scap_3": "non_crossing",
+     "trap_scap_4": "non_crossing",
+     "trap_scap_5": "non_crossing",
+     "trap_scap_6": "non_crossing",
+     "trap_scap_7": "non_crossing",
+     "trap_scap_8": "non_crossing",
+     "trap_scap_9": "non_crossing",
+     "trap_scap10": "non_crossing",
+     "trap_scap11": "non_crossing",
+     "trap_clav_1": "non_crossing",
+     "trap_clav_2": "non_crossing",
+     "lev_scap_1": "non_crossing",
+     "lev_scap_2": "non_crossing",
+     "pect_min_1": "non_crossing",
+     "pect_min_2": "non_crossing",
+     "pect_min_3": "non_crossing",
+     "pect_min_4": "non_crossing",
+     "rhomboid_1": "non_crossing",
+     "rhomboid_2": "non_crossing",
+     "rhomboid_3": "non_crossing",
+     "rhomboid_4": "non_crossing",
+     "rhomboid_5": "non_crossing",
+     "serr_ant_1": "non_crossing",
+     "serr_ant_2": "non_crossing",
+     "serr_ant_3": "non_crossing",
+     "serr_ant_4": "non_crossing",
+     "serr_ant_5": "non_crossing",
+     "serr_ant_6": "non_crossing",
+     "serr_ant_7": "non_crossing",
+     "serr_ant_8": "non_crossing",
+     "serr_ant_9": "non_crossing",
+     "serr_ant10": "non_crossing",
+     "serr_ant11": "non_crossing",
+     "serr_ant12": "non_crossing",
+     "delt_scap_1": "non_crossing",
+     "delt_scap_2": "non_crossing",
+     "delt_scap_3": "non_crossing",
+     "delt_scap_4": "non_crossing",
+     "delt_scap_5": "non_crossing",
+     "delt_scap_6": "non_crossing",
+     "delt_scap_7": "non_crossing",
+     "delt_scap_8": "non_crossing",
+     "delt_scap_9": "non_crossing",
+     "delt_scap10": "non_crossing",
+     "delt_scap11": "non_crossing",
+     "delt_clav_1": "non_crossing",
+     "delt_clav_2": "non_crossing",
+     "delt_clav_3": "non_crossing",
+     "delt_clav_4": "non_crossing",
+     "coracobr_1": "non_crossing",
+     "coracobr_2": "non_crossing",
+     "coracobr_3": "non_crossing",
+     "infra_1": "non_crossing",
+     "infra_2": "non_crossing",
+     "infra_3": "non_crossing",
+     "infra_4": "non_crossing",
+     "infra_5": "non_crossing",
+     "infra_6": "non_crossing",
+     "ter_min_1": "non_crossing",
+     "ter_min_2": "non_crossing",
+     "ter_min_3": "non_crossing",
+     "ter_maj_1": "non_crossing",
+     "ter_maj_2": "non_crossing",
+     "ter_maj_3": "non_crossing",
+     "ter_maj_4": "non_crossing",
+     "supra_1": "non_crossing",
+     "supra_2": "non_crossing",
+     "supra_3": "non_crossing",
+     "supra_4": "non_crossing",
+     "subscap_1": "non_crossing",
+     "subscap_2": "non_crossing",
+     "subscap_3": "non_crossing",
+     "subscap_4": "non_crossing",
+     "subscap_5": "non_crossing",
+     "subscap_6": "non_crossing",
+     "subscap_7": "non_crossing",
+     "subscap_8": "non_crossing",
+     "subscap_9": "non_crossing",
+     "subscap10": "non_crossing",
+     "subscap11": "non_crossing",
+     "bic_l": "flexor",
+     "bic_b_1": "flexor",
+     "bic_b_2": "flexor",
+     "tric_long_1": "extensor",
+     "tric_long_2": "extensor",
+     "tric_long_3": "extensor",
+     "tric_long_4": "extensor",
+     "lat_dorsi_1": "non_crossing",
+     "lat_dorsi_2": "non_crossing",
+     "lat_dorsi_3": "non_crossing",
+     "lat_dorsi_4": "non_crossing",
+     "lat_dorsi_5": "non_crossing",
+     "lat_dorsi_6": "non_crossing",
+     "pect_maj_t_1": "non_crossing",
+     "pect_maj_t_2": "non_crossing",
+     "pect_maj_t_3": "non_crossing",
+     "pect_maj_t_4": "non_crossing",
+     "pect_maj_t_5": "non_crossing",
+     "pect_maj_t_6": "non_crossing",
+     "pect_maj_c_1": "non_crossing",
+     "pect_maj_c_2": "non_crossing",
+     "tric_med_1": "extensor",
+     "tric_med_2": "extensor",
+     "tric_med_3": "extensor",
+     "tric_med_4": "extensor",
+     "tric_med_5": "extensor",
+     "brachialis_1": "flexor",
+     "brachialis_2": "flexor",
+     "brachialis_3": "flexor",
+     "brachialis_4": "flexor",
+     "brachialis_5": "flexor",
+     "brachialis_6": "flexor",
+     "brachialis_7": "flexor",
+     "brachiorad_1": "flexor",
+     "brachiorad_2": "flexor",
+     "brachiorad_3": "flexor",
+     "pron_teres_1": "flexor",
+     "pron_teres_2": "non_crossing",
+     "supinator_1": "non_crossing",
+     "supinator_2": "non_crossing",
+     "supinator_3": "non_crossing",
+     "supinator_4": "non_crossing",
+     "supinator_5": "non_crossing",
+     "pron_quad_1": "non_crossing",
+     "pron_quad_2": "non_crossing",
+     "pron_quad_3": "non_crossing",
+     "tric_lat_1": "extensor",
+     "tric_lat_2": "extensor",
+     "tric_lat_3": "extensor",
+     "tric_lat_4": "extensor",
+     "tric_lat_5": "extensor",
+     "anconeus_1": "extensor",
+     "anconeus_2": "extensor",
+     "anconeus_3": "extensor",
+     "anconeus_4": "extensor",
+     "anconeus_5": "extensor"
+    },
+    "mean_moment_arm_m": {
+     "trap_scap_1": 0.0,
+     "trap_scap_2": 0.0,
+     "trap_scap_3": 0.0,
+     "trap_scap_4": 0.0,
+     "trap_scap_5": 0.0,
+     "trap_scap_6": 0.0,
+     "trap_scap_7": 0.0,
+     "trap_scap_8": 0.0,
+     "trap_scap_9": 0.0,
+     "trap_scap10": 0.0,
+     "trap_scap11": 0.0,
+     "trap_clav_1": 0.0,
+     "trap_clav_2": 0.0,
+     "lev_scap_1": 0.0,
+     "lev_scap_2": 0.0,
+     "pect_min_1": 0.0,
+     "pect_min_2": 0.0,
+     "pect_min_3": 0.0,
+     "pect_min_4": 0.0,
+     "rhomboid_1": 0.0,
+     "rhomboid_2": 0.0,
+     "rhomboid_3": 0.0,
+     "rhomboid_4": 0.0,
+     "rhomboid_5": 0.0,
+     "serr_ant_1": 0.0,
+     "serr_ant_2": 0.0,
+     "serr_ant_3": 0.0,
+     "serr_ant_4": 0.0,
+     "serr_ant_5": 0.0,
+     "serr_ant_6": 0.0,
+     "serr_ant_7": 0.0,
+     "serr_ant_8": 0.0,
+     "serr_ant_9": 0.0,
+     "serr_ant10": 0.0,
+     "serr_ant11": 0.0,
+     "serr_ant12": 0.0,
+     "delt_scap_1": 0.0,
+     "delt_scap_2": 0.0,
+     "delt_scap_3": 0.0,
+     "delt_scap_4": 0.0,
+     "delt_scap_5": 0.0,
+     "delt_scap_6": 0.0,
+     "delt_scap_7": 0.0,
+     "delt_scap_8": 0.0,
+     "delt_scap_9": 0.0,
+     "delt_scap10": 0.0,
+     "delt_scap11": 0.0,
+     "delt_clav_1": 0.0,
+     "delt_clav_2": 0.0,
+     "delt_clav_3": 0.0,
+     "delt_clav_4": 0.0,
+     "coracobr_1": 0.0,
+     "coracobr_2": 0.0,
+     "coracobr_3": 0.0,
+     "infra_1": 0.0,
+     "infra_2": 0.0,
+     "infra_3": 0.0,
+     "infra_4": 0.0,
+     "infra_5": 0.0,
+     "infra_6": 0.0,
+     "ter_min_1": 0.0,
+     "ter_min_2": 0.0,
+     "ter_min_3": 0.0,
+     "ter_maj_1": 0.0,
+     "ter_maj_2": 0.0,
+     "ter_maj_3": 0.0,
+     "ter_maj_4": 0.0,
+     "supra_1": 0.0,
+     "supra_2": 0.0,
+     "supra_3": 0.0,
+     "supra_4": 0.0,
+     "subscap_1": 0.0,
+     "subscap_2": 0.0,
+     "subscap_3": 0.0,
+     "subscap_4": 0.0,
+     "subscap_5": 0.0,
+     "subscap_6": 0.0,
+     "subscap_7": 0.0,
+     "subscap_8": 0.0,
+     "subscap_9": 0.0,
+     "subscap10": 0.0,
+     "subscap11": 0.0,
+     "bic_l": 0.04482093825756516,
+     "bic_b_1": 0.044133896693515,
+     "bic_b_2": 0.044133896693515,
+     "tric_long_1": -0.01885279356695755,
+     "tric_long_2": -0.01889946470493325,
+     "tric_long_3": -0.018901251127220322,
+     "tric_long_4": -0.018897036428933728,
+     "lat_dorsi_1": 0.0,
+     "lat_dorsi_2": 0.0,
+     "lat_dorsi_3": 0.0,
+     "lat_dorsi_4": 0.0,
+     "lat_dorsi_5": 0.0,
+     "lat_dorsi_6": 0.0,
+     "pect_maj_t_1": 0.0,
+     "pect_maj_t_2": 0.0,
+     "pect_maj_t_3": 0.0,
+     "pect_maj_t_4": 0.0,
+     "pect_maj_t_5": 0.0,
+     "pect_maj_t_6": 0.0,
+     "pect_maj_c_1": 0.0,
+     "pect_maj_c_2": 0.0,
+     "tric_med_1": -0.01899430847388093,
+     "tric_med_2": -0.0190372397812206,
+     "tric_med_3": -0.018345202411530495,
+     "tric_med_4": -0.01896630237286267,
+     "tric_med_5": -0.01904606165212277,
+     "brachialis_1": 0.0331934948194942,
+     "brachialis_2": 0.031773939172680024,
+     "brachialis_3": 0.023438943265909222,
+     "brachialis_4": 0.031094263076817737,
+     "brachialis_5": 0.02649505725988081,
+     "brachialis_6": 0.023601998120972873,
+     "brachialis_7": 0.027551312818983244,
+     "brachiorad_1": 0.07010708595870903,
+     "brachiorad_2": 0.05582272302766681,
+     "brachiorad_3": 0.04301956139858064,
+     "pron_teres_1": 0.008740984916112944,
+     "pron_teres_2": 1.1460331586551787e-18,
+     "supinator_1": 3.519459404274015e-18,
+     "supinator_2": 2.194355750450319e-19,
+     "supinator_3": 4.932324586471006e-19,
+     "supinator_4": -1.5239283056539265e-18,
+     "supinator_5": 3.977859775611809e-18,
+     "pron_quad_1": 1.0178745828060742e-17,
+     "pron_quad_2": 3.92643232317837e-18,
+     "pron_quad_3": 2.0422161191053754e-18,
+     "tric_lat_1": -0.019718296752787363,
+     "tric_lat_2": -0.01969097779947152,
+     "tric_lat_3": -0.019017938722952474,
+     "tric_lat_4": -0.018983048607028888,
+     "tric_lat_5": -0.01891823682062665,
+     "anconeus_1": -0.005274520310361782,
+     "anconeus_2": -0.00665862045067644,
+     "anconeus_3": -0.0038466720997238986,
+     "anconeus_4": -0.005022239914081622,
+     "anconeus_5": -0.0062436461573835466
+    },
+    "minimum_activation_used": 0.01
+   }
+  }
+ },
+ "problems": [
+  "variant as_published: no rigid-tendon files are written for ['Schutte1993Muscle_Deprecated'] (ignore_tendon_compliance is only relied on for Millard2012EquilibriumMuscle and DeGrooteFregly2016Muscle)"
+ ]
+}

@@ -1,0 +1,46 @@
+Thoracoscapular shoulder model (Seth, Dong, Matias, Delp 2019)
+==============================================================
+
+File
+  ThoracoscapularShoulderModel.osim   unmodified
+
+Obtained from
+  https://raw.githubusercontent.com/opensim-org/opensim-core/963ab4b1d9a7c90df4b88367c573a1c1e9c3242a/OpenSim/Tests/shared/ThoracoscapularShoulderModel.osim
+  (opensim-org/opensim-core, commit 963ab4b1d9a7c90df4b88367c573a1c1e9c3242a,
+  path OpenSim/Tests/shared/), retrieved 2026-11-13 without login.
+
+Official distribution
+  https://simtk.org/projects/thoracoscapular  (release
+  ThoracoscapularShoulderPaperMaterials.zip, 196 MB; the download needs a
+  SimTK login). The copy in opensim-core is the only login-free one found; it
+  has no bone geometry beside it, which the fixtures do not need.
+
+Licence
+  The .osim file itself carries credits but no licence statement:
+    <credits>Ajay Seth, Meilin Dong, Ricardo Matias, Scott Delp. Parameters
+    from van der Helm and Klein-Breteler</credits>
+  The SimTK release package is offered under CC BY 4.0
+  (LICENSE-simtk-CC-BY-4.0-use-agreement.txt, verbatim; legal code in
+  CC-BY-4.0-legalcode.txt from https://creativecommons.org/licenses/by/4.0/legalcode.txt).
+  The copy used here sits in opensim-core, whose LICENSE.txt is Apache-2.0
+  and whose NOTICE says "If you use plugins, models, or other components
+  contributed by your fellow researchers, you must acknowledge their work as
+  described in the license that accompanies each of these files."
+  (opensim-core-LICENSE.txt, opensim-core-NOTICE.txt).
+
+Redistribution inside an Apache-2.0 repository with attribution
+  Permitted, as a third-party file that stays under CC BY 4.0: give credit,
+  link the licence, say whether it was changed. It does not become
+  Apache-2.0. This is a reading of the quoted terms, not legal advice.
+
+Attribution to carry
+  Seth A, Dong M, Matias R, Delp S. Muscle Contributions to Upper-Extremity
+  Movement and Work From a Musculoskeletal Model of the Human Shoulder.
+  Frontiers in Neurorobotics 2019;13:90. doi:10.3389/fnbot.2019.00090
+  Copyright (c) 2019, Stanford University and the authors. CC BY 4.0,
+  http://creativecommons.org/licenses/by/4.0/ . Unmodified.
+
+Scope note
+  Shoulder girdle and glenohumeral muscles plus triceps long head and the two
+  biceps heads. No brachialis, forearm or wrist muscles. The published model
+  locks elbow_flexion and pro_sup.

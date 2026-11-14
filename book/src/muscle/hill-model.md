@@ -18,7 +18,7 @@ Start from the one state we know exactly. A fibre that is fully active, at its o
 
 **Add the passive force.** Stretched tissue resists whether or not the fibre is active, so its force is added, not multiplied: $F_0\,f_p(\widetilde l)$.
 
-The result ([De Groote et al. 2016, equation 4](../appendix/sources.md#degroote2016-paper)):
+The result ([De Groote et al. 2016, equation 4](../appendix/sources.md#degroote2016)):
 
 $$ F = F_0\,\big[\,a\;f_l(\widetilde l)\;f_v(\widetilde v) + f_p(\widetilde l)\,\big] $$
 

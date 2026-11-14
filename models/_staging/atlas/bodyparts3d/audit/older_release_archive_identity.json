@@ -1,0 +1,38 @@
+{
+ "release3_obj_95": {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_95.zip",
+  "archive_bytes": 547270545,
+  "etag": "\"209eaf91-4aca5dca19180\"",
+  "last_modified": "Sun, 11 Sep 2011 08:04:38 GMT",
+  "entry_count": 935,
+  "central_directory_offset": 547194906,
+  "central_directory_bytes": 75617,
+  "central_directory_sha256": "5cbf1d76b91121c34012647943c9a511bfb705b5e91603f128d2d1b569681602",
+  "end_record_sha256": "f1256948dbc0fd4ccd8e08fa095e5f99d0b51e598b822a3d4b41df070de5fd83",
+  "observed_utc": "2026-11-14T01:00:55.418575+00:00"
+ },
+ "release3_obj_99": {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/BodyParts3D_3.0_obj_99.zip",
+  "archive_bytes": 134113358,
+  "etag": "\"7fe684e-4aca5cf385740\"",
+  "last_modified": "Sun, 11 Sep 2011 08:00:53 GMT",
+  "entry_count": 935,
+  "central_directory_offset": 134037719,
+  "central_directory_bytes": 75617,
+  "central_directory_sha256": "48d7d7c31e00c3a4d6208c9e70d33f11871d39a14eeb424718c633e106874660",
+  "end_record_sha256": "25e6c4e18022262a8d42cbdce145b54a73c4ab9c61c9f46e9a409db05f5ce1c0",
+  "observed_utc": "2026-11-14T01:00:56.924733+00:00"
+ },
+ "release2_obj_95": {
+  "url": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20100816/BodyParts3D_2.0_obj_95.zip",
+  "archive_bytes": 512266980,
+  "etag": "\"1e8892e4-48dfa4244fb00\"",
+  "last_modified": "Tue, 17 Aug 2010 00:45:00 GMT",
+  "entry_count": 866,
+  "central_directory_offset": 512196946,
+  "central_directory_bytes": 70012,
+  "central_directory_sha256": "1eed00a8f1b1151cb387382bce659dce8cd0cfbcdca12128ac010aadd4b68b80",
+  "end_record_sha256": "7c117cd141edeef95d2fecdc5f0f3e035ce1e1a8ebeba805e7e33fa29c001ee3",
+  "observed_utc": "2026-11-14T01:00:58.426794+00:00"
+ }
+}

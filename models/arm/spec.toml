@@ -21,7 +21,7 @@ source = "nict-voxel-models"
 activation_time_s = 0.015
 deactivation_time_s = 0.060
 smoothing = 10.0
-source = "degroote2016-paper"
+source = "degroote2016"
 
 [segments]
 # Mass, centre of mass and radii of gyration of the upper arm, forearm and

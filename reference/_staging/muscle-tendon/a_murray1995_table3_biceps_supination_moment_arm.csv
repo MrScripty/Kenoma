@@ -1,0 +1,7 @@
+specimen,elbow_flexion_angle_rad,elbow_flexion_angle_orig,elbow_flexion_angle_orig_unit,peak_biceps_supination_moment_arm_m,peak_biceps_supination_moment_arm_orig,peak_biceps_supination_moment_arm_orig_unit,locator,read_method,source_id
+male specimen,1.48353,85,deg,0.0136,1.36,cm,"Table 3, p. 523",image-only scan; read visually from rendered page,murray1995
+male specimen,0.7854,45,deg,0.007,0.70,cm,"Table 3, p. 523",image-only scan; read visually from rendered page,murray1995
+female specimen,1.48353,85,deg,0.0113,1.13,cm,"Table 3, p. 523",image-only scan; read visually from rendered page,murray1995
+female specimen,0.7854,45,deg,0.0075,0.75,cm,"Table 3, p. 523",image-only scan; read visually from rendered page,murray1995
+computer model,1.48353,85,deg,0.0132,1.32,cm,"Table 3, p. 523",image-only scan; read visually from rendered page,murray1995
+computer model,0.7854,45,deg,0.0114,1.14,cm,"Table 3, p. 523",image-only scan; read visually from rendered page,murray1995
