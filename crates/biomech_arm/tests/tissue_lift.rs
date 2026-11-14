@@ -31,7 +31,11 @@
 //! biceps with brachialis had not finished after twenty minutes, so the
 //! measurements still run without it. `TISSUE_PAIRS=3` (the three flexor
 //! pairs and the three triceps pairs), `2` (the flexor pairs) or `1`
-//! (every neighbouring pair) switches it on to try again.
+//! (every neighbouring pair) switches it on to try again, and
+//! `TISSUE_CONTACT=mesh` keeps the pairs apart against each other's
+//! deformed triangles instead (`biomech::tissue::mesh_contact`, which says
+//! how far that got: it settles the flexors only with a tenth of the
+//! penalty, and the triceps not, before a curl).
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 

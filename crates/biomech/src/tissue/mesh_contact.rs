@@ -50,6 +50,26 @@
 //! weights. The stiffness given to the search is the Gauss–Newton part
 //! `k A ∇g ∇gᵀ`, as in [`super::surface_contact`]. Action equals reaction:
 //! the force on B's corners sums to minus the force on A's point.
+//!
+//! # What it does on the atlas arm, so far
+//!
+//! Measured on 8 mm cubes, relaxed, in the atlas pose
+//! (`biomech_arm/tests/tissue_muscles.rs`, `measure_overlap_in_the_atlas_pose`
+//! with `TISSUE_CONTACT=mesh`). With the penalty of the contact with bone
+//! (sized for 1 MPa at a twentieth of a cube), settling the two heads of
+//! biceps with brachialis passes five of its six stages and then crawls at
+//! one node of the long head's belly, 0.1 to 0.2 N unbalanced after 400
+//! iterations; the same with only one body of each pair pressing on the
+//! other. With a tenth of that penalty (an experiment, not a sourced
+//! value) it settles: deepest penetration 0.52 mm by the contact's own
+//! account. The independent measure of [`super::overlap`] still finds the
+//! long head 1.80 mm inside brachialis at one triangle centre, where the
+//! chord of the deformed triangle lies 1.66 mm from the contact's point at
+//! that triangle's embedded centre. Settling the three heads of triceps
+//! with it at a tenth of the penalty, before a curl, stopped after 56
+//! iterations with 0.29 N unbalanced: the line search found no step down,
+//! as it can at the turn of the force where a point inside crosses from one
+//! closest triangle to the next. It is therefore not used in the curls.
 
 use std::collections::HashMap;
 
