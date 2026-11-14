@@ -134,7 +134,7 @@ impl StiffDecayLab {
         scene.extend(graph.axis(false, (-SHOWN_SIZE, SHOWN_SIZE), 0.0, (8, 2), 0, ""));
         scene.push(label(graph.at(0.5 * last_ms, -SHOWN_SIZE - 0.55), "time"));
         scene.push(label(
-            graph.at(-0.06 * last_ms, SHOWN_SIZE + 0.45),
+            graph.at(0.5 * last_ms, SHOWN_SIZE + 0.45),
             "value, as a multiple of its start",
         ));
         // The exact decay.
@@ -256,8 +256,8 @@ impl Lab for StiffDecayLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, 0.0, 0.0],
-                extent: [1.75, 1.0],
+                target: [0.07, 0.0, 0.0],
+                extent: [1.55, 0.95],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

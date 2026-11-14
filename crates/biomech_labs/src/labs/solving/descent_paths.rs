@@ -213,14 +213,17 @@ impl DescentPathsLab {
             scene.push(line(points, Role::Guide));
         }
         let place = |point: &[f64; 2]| graph.at(point[0], point[1]);
-        for (path, role, radius) in [
-            (&self.descent, Role::Load, 0.012),
-            (&self.conjugate, Role::Accent, 0.009),
+        // Each method's path, with a dot of the same colour beside its name
+        // above the bowl. The colours are those of the curves in the plots.
+        for (path, role, radius, row) in [
+            (&self.descent, Role::Load, 0.012, 0.42),
+            (&self.conjugate, Role::Force, 0.009, 0.18),
         ] {
             if path.points.len() > 1 {
                 scene.push(line(path.points.iter().map(place).collect(), role));
             }
             scene.push(sphere(place(&path.here()), radius, role));
+            scene.push(sphere(graph.at(0.42, row), 0.01, role));
         }
         scene.push(sphere(graph.at(bottom_x, bottom_y), 0.007, Role::Reference));
         scene.push(label(
@@ -292,8 +295,8 @@ impl Lab for DescentPathsLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, -0.08, 0.0],
-                extent: [1.5, 1.2],
+                target: [-0.05, -0.07, 0.0],
+                extent: [1.3, 1.12],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

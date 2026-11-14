@@ -113,19 +113,19 @@ One check asks for no formula, no second program and no measurement, and anyone 
 
 Take the weight of [Stepping through time](../rigid/time-stepping.md), let go from 60°, and ask where it is 0.48 s later. A reference computed to thirteen digits says −43.43°. The table gives the size of each rule's error.
 
-| Step | Explicit Euler | Semi-implicit Euler | Backward Euler | TR-BDF2 | Runge–Kutta 4 |
-|---|---|---|---|---|---|
-| 20 ms | 4.624° | 2.064° | 4.849° | 0.042 11° | 0.000 084 4° |
-| 10 ms | 2.363° | 1.026° | 2.418° | 0.010 48° | 0.000 005 01° |
-| 5 ms | 1.191° | 0.512° | 1.205° | 0.002 62° | 0.000 000 305° |
-| 20 ms ÷ 10 ms | 1.96 | 2.01 | 2.01 | 4.02 | 16.85 |
-| 10 ms ÷ 5 ms | 1.98 | 2.01 | 2.01 | 4.01 | 16.45 |
+| Step | Explicit Euler | Backward Euler | TR-BDF2 | Runge–Kutta 4 |
+|---|---|---|---|---|
+| 20 ms | 4.624° | 4.849° | 0.042 11° | 0.000 084 4° |
+| 10 ms | 2.363° | 2.418° | 0.010 48° | 0.000 005 01° |
+| 5 ms | 1.191° | 1.205° | 0.002 62° | 0.000 000 305° |
+| 20 ms ÷ 10 ms | 1.96 | 2.01 | 4.02 | 16.85 |
+| 10 ms ÷ 5 ms | 1.98 | 2.01 | 4.01 | 16.45 |
 
-To check one cell: $0.042\,11 \div 0.010\,48 = 4.02$. The three first-order rules halve their error, TR-BDF2 quarters it, and Runge–Kutta 4 divides it by a number that closes on 16 as the step shrinks.
+To check one cell: $0.042\,11 \div 0.010\,48 = 4.02$. The two first-order rules halve their error, TR-BDF2 quarters it, and Runge–Kutta 4 divides it by a number that closes on 16 as the step shrinks. The semi-implicit rule of [Stepping through time](../rigid/time-stepping.md) is first order too, and its error halves in the same way in that chapter's laboratory.
 
 ## Try it
 
-The lab opens with steps of 20 ms. Each press of **Step** halves the step and computes the swing again with all five rules.
+The lab opens with steps of 20 ms. Each press of **Step** halves the step and computes the swing again with all four rules.
 
 <kenoma-lab name="step-halving"></kenoma-lab>
 
@@ -133,7 +133,7 @@ The lab opens with steps of 20 ms. Each press of **Step** halves the step and co
 2. **Predict, then check.** After three more presses the step is 1.25 ms, a sixteenth of where it started. What will TR-BDF2's error be? About $0.0421 \div 4^4 = 0.000\,164°$; the lab says 0.000 163°.
 3. **Read the first plot.** Each rule's points settle on one of the dashed lines at 2, 4 and 16.
 4. **Read the second plot.** It counts the decimal places of the angle that each rule has right. Each halving is worth 0.3 of a place to a first-order rule, 0.6 to TR-BDF2 and 1.2 to Runge–Kutta 4.
-5. **A different swing.** Set the starting angle to 170°, nearly upside down, and halve five times. The errors are different and the factors are the same: 1.99, 4.00 and 15.87.
+5. **A different swing.** Set the starting angle to 170°, nearly upside down, and halve five times. The errors are different and the factors are the same: 1.99 and 2.01 for the two Euler rules, 4.00 for TR-BDF2 and 15.9 for Runge–Kutta 4.
 
 ## What this chapter leaves out
 

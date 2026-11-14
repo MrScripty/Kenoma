@@ -497,9 +497,8 @@ fn the_block_stretches_as_small_strain_elasticity_says_while_iterations_climb() 
 
 // --------------------------------------------------------- step halving
 
-const RULES: [&str; 5] = [
+const RULES: [&str; 4] = [
     "Explicit Euler",
-    "Semi-implicit Euler",
     "Backward Euler",
     "TR-BDF2",
     "Runge–Kutta 4",
@@ -516,14 +515,15 @@ fn factor_of(frame: &Frame, rule: &str) -> Result<f64, String> {
 #[test]
 fn step_halving_lab_reproduces_the_table_of_the_time_stepping_chapter() -> TestResult {
     // Angle errors 0.48 s after release from 60°, as tabulated in "Stepping
-    // through time" for steps of 20, 10 and 5 ms.
+    // through time" for explicit Euler and Runge–Kutta 4 with steps of 20, 10
+    // and 5 ms.
     let table = [
-        (20.0, [4.62, 2.06, 0.000_084]),
-        (10.0, [2.36, 1.03, 0.000_005_0]),
-        (5.0, [1.19, 0.51, 0.000_000_30]),
+        (20.0, 4.62, 0.000_084),
+        (10.0, 2.36, 0.000_005_0),
+        (5.0, 1.19, 0.000_000_30),
     ];
     let mut lab = create("step-halving")?;
-    for (step, [explicit, semi_implicit, runge_kutta]) in table {
+    for (step, explicit, runge_kutta) in table {
         let frame = lab.frame();
         close(readout(&frame, "Step size")?, step, 1e-12)?;
         close(
@@ -532,11 +532,6 @@ fn step_halving_lab_reproduces_the_table_of_the_time_stepping_chapter() -> TestR
             1e-9,
         )?;
         close(error_of(&frame, "Explicit Euler")?, explicit, 0.005)?;
-        close(
-            error_of(&frame, "Semi-implicit Euler")?,
-            semi_implicit,
-            0.005,
-        )?;
         close(
             error_of(&frame, "Runge–Kutta 4")?,
             runge_kutta,
@@ -556,7 +551,7 @@ fn step_halving_lab_reproduces_the_table_of_the_time_stepping_chapter() -> TestR
 fn each_rule_divides_its_error_by_two_to_the_power_of_its_order() -> TestResult {
     // First-order rules by 2, the second-order rule by 4, the fourth-order
     // rule by 16, whatever the swing.
-    let expected = [2.0, 2.0, 2.0, 4.0, 16.0];
+    let expected = [2.0, 2.0, 4.0, 16.0];
     for start in [5.0, 60.0, 170.0] {
         let mut lab = create("step-halving")?;
         lab.set("start", start)?;
@@ -574,7 +569,7 @@ fn each_rule_divides_its_error_by_two_to_the_power_of_its_order() -> TestResult 
         }
         // Each of the last three halvings has gained every rule the decimal
         // places its order promises: log₁₀ 2 × order apiece.
-        for (rule, order) in RULES.iter().zip([1.0, 1.0, 1.0, 2.0, 4.0]) {
+        for (rule, order) in RULES.iter().zip([1.0, 1.0, 2.0, 4.0]) {
             let digits = curve(&frame, "digits", rule)?;
             let (Some(before), Some(last)) = (digits.get(2), digits.get(5)) else {
                 return Err("too few digits plotted".into());

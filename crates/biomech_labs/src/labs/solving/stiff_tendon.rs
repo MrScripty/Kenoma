@@ -9,7 +9,7 @@ use biomech::muscle::unit::MuscleParameters;
 use biomech::path::{MusclePath, PathPoint};
 use nalgebra::{DVector, Matrix3, Vector3};
 
-use super::{failed_frame, label, plot_spec, readout, series, source};
+use super::{failed_frame, label, plot_spec, readout, series, source, Graph};
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, PlotData, Role, SeriesKind};
 use crate::{Lab, LabError};
@@ -56,6 +56,8 @@ const DEFAULT_STRAIN: usize = 1;
 /// Error each rule is allowed in one step, as a fraction of each state.
 const TOLERANCES: [f64; 2] = [1e-4, 1e-6];
 const TOLERANCE_NAMES: [&str; 2] = ["1 part in 10 000", "1 part in 1 000 000"];
+/// How far in front of the bones the muscle is drawn, in metres.
+const IN_FRONT: f64 = 0.02;
 /// Most points sent to a plot for one curve.
 const PLOT_POINTS: usize = 400;
 
@@ -311,23 +313,23 @@ impl StiffTendonLab {
         // Fibres from the origin, then tendon to the insertion.
         let fraction = (unit.state.fiber_length / path.length).clamp(0.0, 1.0);
         let junction = origin + (insertion - origin) * fraction;
-        let point = |v: &Vector3<f64>| [v.x, v.y, v.z];
+        // The muscle is drawn a little in front of the bones, which it runs beside.
+        let point = |v: &Vector3<f64>| [v.x, v.y, v.z + IN_FRONT];
         let angle = parts.q[0];
         let hand = place(1, Vector3::new(0.0, -self.reach, 0.0))?;
         let shoulder = [0.0, ORIGIN_ABOVE + 0.03, 0.0];
-        let side = [-0.11, 0.0, 0.0];
-        let beside = |at: [f64; 3]| [at[0] + side[0], at[1], at[2]];
-        Ok(vec![
+        let beside = |at: [f64; 3]| [at[0] - 0.14, at[1], at[2]];
+        let mut scene = vec![
             Item::Capsule {
                 from: shoulder,
                 to: [0.0, 0.0, 0.0],
-                radius: 0.012,
+                radius: 0.007,
                 role: Role::Bone,
             },
             Item::Capsule {
                 from: [0.0, 0.0, 0.0],
                 to: hand,
-                radius: 0.01,
+                radius: 0.007,
                 role: Role::Bone,
             },
             Item::Sphere {
@@ -359,15 +361,6 @@ impl StiffTendonLab {
                 radius: 0.08,
                 label: format!("elbow {:.1}°", angle.to_degrees()),
             },
-            Item::Ruler {
-                from: [-0.26, 0.0, 0.0],
-                to: [-0.26, 0.3, 0.0],
-                ticks: 6,
-                major: 2,
-                value_from: 0.0,
-                value_to: 0.3,
-                unit: "m".into(),
-            },
             label(
                 beside(point(&((origin + junction) * 0.5))),
                 format!("fibres {:.1} mm", unit.state.fiber_length * 1e3),
@@ -387,7 +380,14 @@ impl StiffTendonLab {
                 role: Role::Force,
                 label: format!("{:.0} N", unit.state.tendon_force),
             },
-        ])
+        ];
+        // Heights above the elbow are read off a ruler standing to the left.
+        let ruler = Graph {
+            origin: [-0.33, 0.0],
+            scale: [1.0, 1.0],
+        };
+        scene.extend(ruler.axis(false, (0.0, 0.4), 0.0, (8, 2), 1, "m"));
+        Ok(scene)
     }
 
     fn try_frame(&self) -> Result<Frame, LabError> {
@@ -532,8 +532,8 @@ impl Lab for StiffTendonLab {
                 ),
             ],
             camera: Camera {
-                target: [0.02, 0.02, 0.0],
-                extent: [0.95, 0.8],
+                target: [0.0, 0.03, 0.0],
+                extent: [1.0, 0.82],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

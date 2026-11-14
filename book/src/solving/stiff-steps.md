@@ -185,8 +185,8 @@ The lab repeats the lift of [Stage 2](../muscle/muscle-tendon-bone.md) at an exc
 
 1. **The model's own tendon.** Press **Play**. With a tendon that stretches 4.9 % and a muscle that is switched on, the equations are barely stiff. The explicit rule finishes in 37 steps and 260 evaluations, the implicit rule in 42 steps and 625 evaluations. Here the explicit rule is the cheaper.
 2. **Predict, then check.** Make the tendon stiffer, 1 %. Which count will change? The explicit rule now needs 144 steps and the implicit rule 39.
-3. **Stiffer still.** At 0.2 % the explicit rule needs 722 steps and 4395 evaluations; the implicit rule 40 steps and 593 evaluations. On the third plot the explicit rule's steps never grow beyond about 2 ms, while the implicit rule's reach 40 ms.
-4. **Ask for more accuracy.** Keep 0.2 % and allow one part in a million. The explicit rule's count hardly moves, from 722 to 734 steps: stability was already holding its step down. The implicit rule's count rises from 40 to 164.
+3. **Stiffer still.** At 0.2 % the explicit rule needs 722 steps and 4395 evaluations; the implicit rule 40 steps and 593 evaluations. On the third plot the explicit rule's steps never grow beyond about 2 ms, while the implicit rule's reach 76 ms.
+4. **Ask for more accuracy.** Keep 0.2 % and allow one part in a million. The explicit rule's count hardly moves, from 722 steps to about 730: stability was already holding its step down. The implicit rule's count rises from 40 to 164.
 5. **Compare the answers.** The last readout is the difference between the two rules' elbow angles after one second: 0.045° at the looser tolerance and 0.003° at the tighter.
 
 ## What this model leaves out

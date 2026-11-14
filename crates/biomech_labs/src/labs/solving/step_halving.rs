@@ -1,9 +1,8 @@
-//! The order of accuracy of five stepping rules, measured: the step is halved
+//! The order of accuracy of four stepping rules, measured: the step is halved
 //! again and again and the error of each rule is watched as it falls.
 
 use biomech::integrate::{
-    backward_euler_step, dopri5, euler_step, rk4_step, semi_implicit_euler_step, tr_bdf2_step,
-    Tolerance,
+    backward_euler_step, dopri5, euler_step, rk4_step, tr_bdf2_step, Tolerance,
 };
 use biomech::multibody::{Joint, LinkSpec, Multibody};
 use nalgebra::{DVector, Matrix3, Vector3};
@@ -23,14 +22,12 @@ const COMPARED_AT: f64 = 0.48;
 const LONGEST_STEP: f64 = 0.04;
 /// The step is halved this many times in all; the lab starts after the first.
 const LAST_HALVING: usize = 5;
-/// The rules, the factor each should divide its error by when the step is
-/// halved (two to the power of its order), and the role that colours it.
-const RULES: [(&str, f64, Role); 5] = [
-    ("Explicit Euler", 2.0, Role::Load),
-    ("Semi-implicit Euler", 2.0, Role::Velocity),
-    ("Backward Euler", 2.0, Role::Force),
-    ("TR-BDF2", 4.0, Role::Accent),
-    ("Runge–Kutta 4", 16.0, Role::Muscle),
+/// The rules, and the role that gives each the colour of its curve in the plots.
+const RULES: [(&str, Role); 4] = [
+    ("Explicit Euler", Role::Load),
+    ("Backward Euler", Role::Force),
+    ("TR-BDF2", Role::Accent),
+    ("Runge–Kutta 4", Role::Velocity),
 ];
 /// How closely the reference solution and the implicit rules' step equations are solved.
 const REFERENCE: Tolerance = Tolerance {
@@ -41,6 +38,11 @@ const SOLVE: Tolerance = Tolerance {
     absolute: 1e-11,
     relative: 1e-11,
 };
+/// Where the list of rules stands in the scene, in metres: its left edge, the
+/// height of its heading and the distance between its lines.
+const LIST_LEFT: f64 = 0.5;
+const LIST_TOP: f64 = 0.12;
+const LIST_SPACING: f64 = 0.085;
 
 pub(crate) struct StepHalvingLab {
     panel: Panel,
@@ -50,7 +52,7 @@ pub(crate) struct StepHalvingLab {
     reference: f64,
     /// Signed angle error of each rule, in radians, for the longest step and
     /// after each halving done so far.
-    errors: Vec<[f64; 5]>,
+    errors: Vec<[f64; 4]>,
     failure: Option<String>,
 }
 
@@ -128,20 +130,8 @@ impl StepHalvingLab {
             let t = step as f64 * h;
             y = match rule {
                 0 => euler_step(&mut rates, t, &y, h)?,
-                1 => {
-                    let one = |value: f64| DVector::from_element(1, value);
-                    let mut swing = |_: f64,
-                                     q: &DVector<f64>,
-                                     v: &DVector<f64>|
-                     -> Result<DVector<f64>, LabError> {
-                        Ok(one(self.acceleration(q[0], v[0])?))
-                    };
-                    let (q, v) =
-                        semi_implicit_euler_step(&mut swing, t, &one(y[0]), &one(y[1]), h)?;
-                    DVector::from_vec(vec![q[0], v[0]])
-                }
-                2 => backward_euler_step(&mut rates, t, &y, h, SOLVE).map_err(model_error)?,
-                3 => tr_bdf2_step(&mut rates, t, &y, h, SOLVE).map_err(model_error)?,
+                1 => backward_euler_step(&mut rates, t, &y, h, SOLVE).map_err(model_error)?,
+                2 => tr_bdf2_step(&mut rates, t, &y, h, SOLVE).map_err(model_error)?,
                 _ => rk4_step(&mut rates, t, &y, h)?,
             };
         }
@@ -169,10 +159,10 @@ impl StepHalvingLab {
         Ok(end[0])
     }
 
-    /// Errors of all five rules after `halvings` halvings of the longest step.
-    fn errors_after(&self, halvings: usize) -> Result<[f64; 5], LabError> {
+    /// Errors of all four rules after `halvings` halvings of the longest step.
+    fn errors_after(&self, halvings: usize) -> Result<[f64; 4], LabError> {
         let steps = ((COMPARED_AT / LONGEST_STEP).round() as usize) << halvings;
-        let mut errors = [0.0; 5];
+        let mut errors = [0.0; 4];
         for (rule, error) in errors.iter_mut().enumerate() {
             *error = self.angle_with(rule, steps)? - self.reference;
         }
@@ -193,10 +183,10 @@ impl StepHalvingLab {
     }
 
     /// For each rule: its error now, and the factor by which the last halving divided it.
-    fn latest(&self) -> Option<([f64; 5], [f64; 5])> {
+    fn latest(&self) -> Option<([f64; 4], [f64; 4])> {
         let now = self.errors.last()?;
         let before = self.errors.get(self.errors.len().checked_sub(2)?)?;
-        let mut factors = [0.0; 5];
+        let mut factors = [0.0; 4];
         for ((factor, was), is) in factors.iter_mut().zip(before).zip(now) {
             // A rule that has reached the accuracy of the reference has no measurable factor.
             *factor = if is.abs() > 1e-13 { was / is } else { 0.0 };
@@ -204,7 +194,7 @@ impl StepHalvingLab {
         Some((*now, factors))
     }
 
-    fn scene(&self, errors: &[f64; 5]) -> Vec<Item> {
+    fn scene(&self, errors: &[f64; 4]) -> Vec<Item> {
         let bob = |angle: f64, reach: f64| [reach * angle.sin(), -reach * angle.cos(), 0.0];
         let mut scene = vec![
             line(vec![[0.0, 0.0, 0.0], [0.0, -ROD * 1.12, 0.0]], Role::Guide),
@@ -216,7 +206,7 @@ impl StepHalvingLab {
             },
             sphere(bob(self.reference, ROD), 0.034, Role::Reference),
             sphere([0.0, 0.0, 0.0], 0.011, Role::Guide),
-            label([0.0, 0.035, 0.0], "pivot"),
+            label([-0.09, 0.03, 0.0], "pivot"),
             Item::Arc {
                 center: [0.0, 0.0, 0.0],
                 start: [0.0, -1.0, 0.0],
@@ -235,22 +225,23 @@ impl StepHalvingLab {
                 unit: "m".into(),
             },
         ];
-        // Each rule's weight, with its name and error written beyond it along its rod.
-        // The list of rules stands on the side the weight has swung away from.
-        let side = if self.reference < 0.0 { 1.0 } else { -1.0 };
-        for (index, ((name, _, role), error)) in RULES.iter().zip(errors).enumerate() {
+        // Each rule's weight, and a list of the rules with their errors, each
+        // beside a dot in the colour of its weight and of its curve in the plots.
+        for (index, ((name, role), error)) in RULES.iter().zip(errors).enumerate() {
             let angle = self.reference + error;
             scene.push(line(vec![[0.0, 0.0, 0.0], bob(angle, ROD)], *role));
             scene.push(sphere(bob(angle, ROD), 0.014, *role));
+            let row = LIST_TOP - LIST_SPACING * (index as f64 + 1.0);
+            scene.push(sphere([LIST_LEFT, row, 0.0], 0.012, *role));
             scene.push(label(
-                [side * 0.62, 0.02 - 0.05 * index as f64, 0.0],
-                format!("{name}: off by {}", degrees(error.to_degrees())),
+                [LIST_LEFT + 0.33, row, 0.0],
+                format!("{name}: {}", degrees(error.to_degrees())),
             ));
         }
         scene.push(label(
-            [side * 0.62, 0.08, 0.0],
+            [LIST_LEFT + 0.31, LIST_TOP, 0.0],
             format!(
-                "at {COMPARED_AT} s, with steps of {} ms",
+                "angle error at {COMPARED_AT} s, steps of {} ms",
                 super::number(self.step_ms(), 3)
             ),
         ));
@@ -269,7 +260,7 @@ impl StepHalvingLab {
                 "",
             ),
         ];
-        for (((name, _, _), error), factor) in RULES.iter().zip(&errors).zip(&factors) {
+        for (((name, _), error), factor) in RULES.iter().zip(&errors).zip(&factors) {
             readouts.push(readout(
                 &format!("{name}: size of the angle error"),
                 error.to_degrees().abs(),
@@ -295,7 +286,7 @@ impl StepHalvingLab {
             })
             .collect();
         let mut digit_series = Vec::new();
-        for (rule, (name, _, _)) in RULES.iter().enumerate() {
+        for (rule, (name, _)) in RULES.iter().enumerate() {
             let column = |index: usize| -> Option<f64> {
                 self.errors.get(index)?.get(rule).copied().map(f64::abs)
             };
@@ -349,7 +340,7 @@ impl Lab for StepHalvingLab {
             name: "step-halving".into(),
             title: "Halve the step and watch the error".into(),
             summary: "The swinging weight of the time-stepping chapter, let go from rest and \
-                      looked at 0.48 s later. Five stepping rules each compute where it is, and \
+                      looked at 0.48 s later. Four stepping rules each compute where it is, and \
                       each is compared with a reference held to thirteen digits. The lab opens \
                       with steps of 20 ms; each press of Step halves the step. A rule of order \
                       p should then divide its error by 2 to the power p. Only this one motion \
@@ -374,8 +365,7 @@ impl Lab for StepHalvingLab {
                 source(
                     "fjordholm-numerical-odes-2022",
                     "The order of the explicit and implicit Euler rules (lemma 2.5 and \
-                     lemma 2.8), of the symplectic Euler rule (proposition 5.5) and of the \
-                     fourth-order Runge–Kutta rule (example 4.3).",
+                     lemma 2.8) and of the fourth-order Runge–Kutta rule (example 4.3).",
                 ),
                 source(
                     "hosea-shampine-1996",
@@ -388,8 +378,8 @@ impl Lab for StepHalvingLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, -0.2, 0.0],
-                extent: [1.75, 0.75],
+                target: [0.35, -0.04, 0.0],
+                extent: [1.75, 1.0],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

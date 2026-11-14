@@ -218,7 +218,7 @@ impl TissueIterationsLab {
         let top = [0.5 * stretched[0], stretched[1], 0.5 * stretched[2]];
         scene.push(Item::Arrow {
             from: top,
-            to: [top[0], top[1] + 0.012, top[2]],
+            to: [top[0], top[1] + 0.008, top[2]],
             role: Role::Force,
             label: format!("pull {PULL} N"),
         });
@@ -226,7 +226,7 @@ impl TissueIterationsLab {
             from: [0.0, -0.004, front],
             to: [SIDE, -0.004, front],
             ticks: 4,
-            major: 2,
+            major: 4,
             value_from: 0.0,
             value_to: SIDE * 1e3,
             unit: "mm".into(),
@@ -249,13 +249,13 @@ impl TissueIterationsLab {
             ));
         }
         scene.push(label(
-            [0.5 * SIDE, -0.0085, front],
+            [0.5 * SIDE, -0.011, front],
             "smooth table and walls: the block may slide",
         ));
         scene.push(label(
-            [stretched[0] + 0.012, 0.5 * LENGTH, front],
+            [stretched[0] + 0.024, 0.75 * LENGTH, 0.0],
             format!(
-                "stretch {:.3} mm\n(drawn {MAGNIFY:.0}× larger)",
+                "stretch {:.3} mm, drawn {MAGNIFY:.0}× larger",
                 sample.corner.z * 1e3
             ),
         ));
@@ -372,10 +372,10 @@ impl Lab for TissueIterationsLab {
                 ),
             ],
             camera: Camera {
-                target: [0.014, 0.019, 0.01],
-                extent: [0.085, 0.066],
-                azimuth: 28.0,
-                elevation: 14.0,
+                target: [0.02, 0.021, 0.01],
+                extent: [0.115, 0.078],
+                azimuth: 24.0,
+                elevation: 12.0,
             },
             frame_seconds: self.presses.frame_seconds(),
         }
