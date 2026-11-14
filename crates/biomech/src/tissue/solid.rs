@@ -36,7 +36,31 @@ pub struct Element {
     pub fibre: Vector3<f64>,
     /// Index into the activation list given when the solid is evaluated.
     pub activation_group: usize,
+    /// Fraction of the brick's reference volume that lies inside the body,
+    /// above 0 and at most 1. The element's energy, forces and stiffness are
+    /// scaled by it (see [`Solid::weight`]), so a body with a curved boundary
+    /// can be carried by a regular lattice of bricks without counting the
+    /// empty part of each boundary brick as tissue.
+    pub fill: f64,
 }
+
+/// Smallest weight an element is given, however little of it is filled.
+///
+/// A brick that is almost empty has almost no stiffness, and the stiffness
+/// matrix of a body that contains one is badly conditioned: the ratio of its
+/// largest to its smallest element stiffness, and with it the condition
+/// number, grows as one over the smallest filled fraction. The rule used
+/// here is to weight every element by `max(fill, minimum)`. That bounds the
+/// ratio at one over the minimum, and it adds tissue only to bricks emptier
+/// than the minimum. For a surface cutting a lattice of spacing `h` at
+/// random the filled fraction of the cut bricks is spread evenly between 0
+/// and 1, so the added volume is about `area × h × minimum² / 2`: with this
+/// default, one part in 5,000 of a layer one brick thick over the surface,
+/// far below the error of representing the surface on the lattice at all.
+/// A larger minimum buys nothing the direct solver needs; a smaller one
+/// leaves the unbalanced force on the outer nodes of nearly empty bricks,
+/// which scales with the weight, too small for the convergence test to see.
+pub const DEFAULT_MIN_FILL: f64 = 0.02;
 
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum SolidError {
@@ -57,6 +81,10 @@ pub enum SolidError {
     },
     #[error("material {material}: moduli must be finite and positive")]
     InvalidModulus { material: usize },
+    #[error("element {element}: the filled fraction must be above 0 and at most 1")]
+    InvalidFill { element: usize },
+    #[error("the minimum filled fraction must be above 0 and at most 1")]
+    InvalidMinFill,
     #[error("expected {expected} values but received {found}")]
     WrongLength { expected: usize, found: usize },
     #[error(
@@ -80,6 +108,8 @@ pub struct Solid {
     elements: Vec<Element>,
     bricks: Vec<Brick>,
     materials: Vec<Material>,
+    /// See [`DEFAULT_MIN_FILL`].
+    min_fill: f64,
 }
 
 /// Energy, nodal gradient and deformation measures of a solid in one shape.
@@ -91,7 +121,8 @@ pub struct Assembly {
     pub gradient: Vec<Vector3<f64>>,
     /// Smallest and largest mean volume ratio over the elements.
     pub volume_ratio_range: (f64, f64),
-    /// Current volume divided by reference volume for the whole solid.
+    /// Current volume divided by reference volume for the whole solid, each
+    /// element counted by its weight.
     pub total_volume_ratio: f64,
 }
 
@@ -126,6 +157,9 @@ impl Solid {
             if material.fibre_law.is_some() && (element.fibre.norm() - 1.0).abs() > 1e-9 {
                 return Err(SolidError::FibreNotUnit { element: index });
             }
+            if !(element.fill > 0.0 && element.fill <= 1.0) {
+                return Err(SolidError::InvalidFill { element: index });
+            }
             bricks.push(
                 Brick::new(&corners).map_err(|source| SolidError::Reference {
                     element: index,
@@ -138,7 +172,31 @@ impl Solid {
             elements,
             bricks,
             materials,
+            min_fill: DEFAULT_MIN_FILL,
         })
+    }
+
+    /// The same solid with a different smallest element weight; see
+    /// [`DEFAULT_MIN_FILL`] for what the value trades.
+    pub fn with_min_fill(mut self, min_fill: f64) -> Result<Self, SolidError> {
+        if !(min_fill > 0.0 && min_fill <= 1.0) {
+            return Err(SolidError::InvalidMinFill);
+        }
+        self.min_fill = min_fill;
+        Ok(self)
+    }
+
+    /// The smallest weight an element is given.
+    pub fn min_fill(&self) -> f64 {
+        self.min_fill
+    }
+
+    /// The factor that scales the energy, forces and stiffness of element
+    /// `element`: its filled fraction, or the minimum when it is emptier
+    /// than that. Asking for an element the solid does not have is a
+    /// programming error and panics.
+    pub fn weight(&self, element: usize) -> f64 {
+        self.elements[element].fill.max(self.min_fill)
     }
 
     /// A rectangular block divided into equal bricks, with one material and
@@ -185,6 +243,7 @@ impl Solid {
                         material: 0,
                         fibre,
                         activation_group: 0,
+                        fill: 1.0,
                     });
                 }
             }
@@ -211,9 +270,25 @@ impl Solid {
         BlockMatrix::for_elements(self.reference.len(), &connectivity)
     }
 
-    /// Reference volume of the solid, in cubic metres.
+    /// Reference volume of the tissue the solver sees, in cubic metres: each
+    /// brick's volume times its weight.
     pub fn reference_volume(&self) -> f64 {
-        self.bricks.iter().map(Brick::reference_volume).sum()
+        self.bricks
+            .iter()
+            .enumerate()
+            .map(|(index, brick)| self.weight(index) * brick.reference_volume())
+            .sum()
+    }
+
+    /// Reference volume of the body the bricks represent, in cubic metres:
+    /// each brick's volume times its filled fraction, without the minimum
+    /// weight.
+    pub fn filled_volume(&self) -> f64 {
+        self.bricks
+            .iter()
+            .zip(&self.elements)
+            .map(|(brick, element)| element.fill * brick.reference_volume())
+            .sum()
     }
 
     /// Evaluates the solid in shape `x`. When `stiffness` is given it is
@@ -292,15 +367,16 @@ impl Solid {
                     source,
                 }
             })?;
-            energy += response.energy;
+            let weight = self.weight(index);
+            energy += weight * response.energy;
             range = (
                 range.0.min(response.volume_ratio),
                 range.1.max(response.volume_ratio),
             );
-            reference_volume += brick.reference_volume();
-            current_volume += brick.reference_volume() * response.volume_ratio;
+            reference_volume += weight * brick.reference_volume();
+            current_volume += weight * brick.reference_volume() * response.volume_ratio;
             for (a, &node) in element.nodes.iter().enumerate() {
-                gradient[node] += response.gradient.fixed_rows::<3>(3 * a);
+                gradient[node] += response.gradient.fixed_rows::<3>(3 * a) * weight;
             }
             if let Some(matrix) = stiffness.as_deref_mut() {
                 let hessian = if positive {
@@ -315,7 +391,7 @@ impl Solid {
                 for (a, &row) in element.nodes.iter().enumerate() {
                     for (b, &column) in element.nodes.iter().enumerate() {
                         let block: Matrix3<f64> =
-                            hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned();
+                            hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned() * weight;
                         matrix.add(row, column, &block);
                     }
                 }
