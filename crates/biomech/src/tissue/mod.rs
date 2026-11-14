@@ -14,5 +14,6 @@ pub mod fibre;
 pub mod fibre_field;
 pub mod lattice;
 pub mod material;
+pub mod regions;
 pub mod solid;
 pub mod sparse;

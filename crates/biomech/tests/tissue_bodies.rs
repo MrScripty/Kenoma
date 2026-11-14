@@ -10,11 +10,15 @@ use std::error::Error;
 use std::f64::consts::PI;
 
 use biomech::geometry::mesh::TriangleMesh;
+use biomech::tissue::fibre::{MuscleFibre, TendonFibre};
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError};
 use biomech::tissue::lattice::{
     CellTissue, Lattice, LatticeError, LatticeSettings, UNRESOLVED_FILL,
 };
 use biomech::tissue::material::{FibreLaw, FibreResponse};
+use biomech::tissue::regions::{
+    area_fraction_for_tendon_length, Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION,
+};
 use biomech::tissue::solid::{
     equilibrium, Element, Material, NewtonOptions, Solid, SolidError, DEFAULT_MIN_FILL,
 };
@@ -971,5 +975,147 @@ fn unusable_fibre_field_requests_are_typed_errors() -> TestResult {
         FibreField::solve(&lattice, &low, &high, DEFAULT_MIN_FILL),
         Err(FibreFieldError::NotSolved { .. } | FibreFieldError::NoDirection { .. })
     ));
+    Ok(())
+}
+
+// ---------------------------------------------------------------- item 4 ----
+
+const DUMBBELL_LENGTH: f64 = 0.14;
+const DUMBBELL_THIN: f64 = 0.004;
+const DUMBBELL_THICK: f64 = 0.010;
+const DUMBBELL_END: f64 = 0.020;
+const DUMBBELL_TAPER: f64 = 0.030;
+
+/// Radius of the dumbbell test shape at height `z`: thin ends of radius
+/// 4 mm and length 20 mm, a belly of radius 10 mm and length 40 mm, and
+/// 30 mm tapers that follow half a cosine wave (slope at most 0.31).
+fn dumbbell_radius(z: f64) -> f64 {
+    let (thin, thick, end, taper, length) = (
+        DUMBBELL_THIN,
+        DUMBBELL_THICK,
+        DUMBBELL_END,
+        DUMBBELL_TAPER,
+        DUMBBELL_LENGTH,
+    );
+    let from_end = z.min(length - z);
+    let blend = ((from_end - end) / taper).clamp(0.0, 1.0);
+    thin + (thick - thin) * 0.5 * (1.0 - (PI * blend).cos())
+}
+
+#[test]
+fn a_dumbbell_is_divided_into_tendon_ends_and_a_muscle_belly() -> TestResult {
+    // The body is tendon where its cross-section is below a quarter of the
+    // largest, that is where the radius is below 5 mm: from each end to the
+    // point of the taper where (1 − cos)/2 = 1/6, 28.03 mm from the end.
+    // The reported tendon lengths must match within 1 mm (half a cube), the
+    // belly must be the rest, and the cubes must be labelled accordingly
+    // outside a band of one cube either side of each boundary.
+    let length = DUMBBELL_LENGTH;
+    let spacing = 0.002;
+    let radius_at = |area_fraction: f64| DUMBBELL_THICK * area_fraction.sqrt();
+    // Distance from an end at which the taper reaches radius `radius`.
+    let distance_to = |radius: f64| {
+        let share = (radius - DUMBBELL_THIN) / (DUMBBELL_THICK - DUMBBELL_THIN);
+        DUMBBELL_END + DUMBBELL_TAPER * (1.0 - 2.0 * share).acos() / PI
+    };
+    let mesh = tissue_shapes::revolved(
+        &tissue_shapes::evenly(0.0, length, 120),
+        dumbbell_radius,
+        48,
+    )?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+    let origin = lattice.nodes_where(|p| p.z < 0.5 * spacing);
+    let insertion = lattice.nodes_where(|p| p.z > length - 0.5 * spacing);
+    let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
+    let stations = field.stations(&lattice, 60)?;
+    let regions = Regions::from_area(&lattice, &field, &stations, DEFAULT_TENDON_AREA_FRACTION)?;
+
+    let expected = distance_to(radius_at(DEFAULT_TENDON_AREA_FRACTION));
+    assert!((expected - 0.02803).abs() < 1e-5);
+    for (name, found) in [
+        ("origin", regions.origin_tendon_length),
+        ("insertion", regions.insertion_tendon_length),
+    ] {
+        assert!(
+            (found - expected).abs() < 1e-3,
+            "{name} tendon {found} m, expected {expected} m"
+        );
+    }
+    assert!((regions.tendon_length() + regions.belly_length - stations.length()).abs() < 1e-12);
+    assert!((regions.belly_length - (length - 2.0 * expected)).abs() < 2e-3);
+    assert!((regions.largest_area / (PI * DUMBBELL_THICK.powi(2)) - 1.0).abs() < 0.02);
+    assert!(regions.origin_boundary > 0.0 && regions.insertion_boundary < 1.0);
+
+    let mut counts = [0_usize; 3];
+    for (index, region) in regions.cells.iter().enumerate() {
+        let z = lattice.cell_corner(index).z + 0.5 * spacing;
+        let from_end = z.min(length - z);
+        counts[*region as usize] += 1;
+        if from_end < expected - spacing {
+            let end = if z < 0.5 * length {
+                Region::OriginTendon
+            } else {
+                Region::InsertionTendon
+            };
+            assert_eq!(*region, end, "cube at z = {z}");
+        } else if from_end > expected + spacing {
+            assert_eq!(*region, Region::Muscle, "cube at z = {z}");
+        }
+    }
+    assert!(counts.iter().all(|&count| count > 0));
+
+    // A larger fraction moves the boundaries up the taper: at 0.5 the
+    // radius is 10 √0.5 mm, 35.2 mm from each end; matched within 1.5 mm.
+    let wider = Regions::from_area(&lattice, &field, &stations, 0.5)?;
+    let expected_wider = distance_to(radius_at(0.5));
+    assert!((expected_wider - 0.03523).abs() < 1e-5);
+    assert!(
+        (wider.origin_tendon_length - expected_wider).abs() < 1.5e-3,
+        "origin tendon {} m, expected {expected_wider} m",
+        wider.origin_tendon_length
+    );
+    assert!(wider.tendon_length() > regions.tendon_length());
+
+    // The fraction that gives a wanted tendon length is recovered: asking
+    // for the length the default fraction gave returns the default.
+    let fraction = area_fraction_for_tendon_length(&stations, regions.tendon_length());
+    assert!(
+        fraction.is_some_and(|f| (f - DEFAULT_TENDON_AREA_FRACTION).abs() < 1e-3),
+        "{fraction:?}"
+    );
+    assert_eq!(
+        Regions::from_area(&lattice, &field, &stations, 1.5).err(),
+        Some(RegionError::InvalidFraction)
+    );
+
+    // The regions and directions are what a solid of two tissues needs.
+    let muscle = Material {
+        shear_modulus: 3.0e3,
+        bulk_modulus: 1.0e7,
+        fibre_law: Some(Box::new(MuscleFibre {
+            peak_stress: 3.0e5,
+            reference_norm_length: 1.0,
+            passive_strain_at_peak: 0.6,
+            velocity_multiplier: 1.0,
+        })),
+    };
+    let tendon = Material {
+        shear_modulus: 3.0e5,
+        bulk_modulus: 1.0e8,
+        fibre_law: Some(Box::new(TendonFibre {
+            reference_stress: 3.0e7,
+            strain_at_reference_stress: 0.049,
+            reference_norm_length: 1.0,
+        })),
+    };
+    let solid = lattice.solid(vec![muscle, tendon], |cell| CellTissue {
+        material: usize::from(regions.cells[cell] != Region::Muscle),
+        fibre: field.directions()[cell],
+        activation_group: 0,
+    })?;
+    let tendon_elements = solid.elements().iter().filter(|e| e.material == 1).count();
+    assert_eq!(tendon_elements, counts[0] + counts[2]);
+    let state = solid.assemble(solid.reference(), &[0.0], None)?;
+    assert!(state.energy.abs() < 1e-12);
     Ok(())
 }
