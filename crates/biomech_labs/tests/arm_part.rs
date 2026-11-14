@@ -418,13 +418,11 @@ fn joint_levers_compares_elbow_peaks_with_murray_2002() -> TestResult {
     // Seven of the nine are inside the measured range.
     assert_eq!(inside, 7);
     // Step 2: brachioradialis is 52.0 mm against 70 to 90 mm.
-    assert!(
-        labels(&frame)
-            .iter()
-            .any(|text| text.ends_with("largest 52.0, measured 77 (70 to 90)")),
-        "{:?}",
-        labels(&frame)
-    );
+    quoted(&frame, "brachioradialis: largest, 20° to 120°", "52.03")?;
+    quoted(&frame, "brachioradialis: measured largest, mean", "77.00")?;
+    assert!(means.iter().all(|point| point[0] <= 77.0));
+    // The bar of each listed path is labelled with its moment arm and torque.
+    assert!(labels(&frame).contains(&"45.5 mm, 15.04 N·m"));
     Ok(())
 }
 

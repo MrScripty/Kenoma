@@ -30,11 +30,11 @@ const PEAK_TO: u32 = 120;
 /// `PER_MM` metres of bar; bars start at the zero line and go right for a
 /// positive moment arm and left for a negative one.
 const NAME_COLUMN: f64 = 0.0;
-const ZERO_LINE: f64 = 0.62;
-const PER_MM: f64 = 0.006;
-const VALUE_GAP: f64 = 0.42;
+const ZERO_LINE: f64 = 0.72;
+const PER_MM: f64 = 0.0055;
+const VALUE_GAP: f64 = 0.3;
 const TOP_ROW: f64 = 0.0;
-const ROW_SPACING: f64 = 0.07;
+const ROW_SPACING: f64 = 0.075;
 const BAR_HALF_HEIGHT: f64 = 0.018;
 /// The numbered ruler above the bars, in millimetres of moment arm.
 const RULER_TICKS: [f64; 5] = [-40.0, -20.0, 0.0, 20.0, 40.0];
@@ -283,17 +283,7 @@ impl JointLeversLab {
                 &Vector3::new(NAME_COLUMN, row, 0.0),
                 words(&lever.name),
             ));
-            let mut text = format!(
-                "{millimetres:.1} mm × {:.0} N = {:.2} N·m",
-                lever.force,
-                lever.torque()
-            );
-            if let Some(found) = self.comparison(&lever.name) {
-                text.push_str(&format!(
-                    "; largest {:.1}, measured {:.0} ({:.0} to {:.0})",
-                    found.model, found.mean, found.range[0], found.range[1]
-                ));
-            }
+            let text = format!("{millimetres:.1} mm, {:.2} N·m", lever.torque());
             let at = ZERO_LINE.max(end) + VALUE_GAP;
             scene.push(label(&Vector3::new(at, row, 0.0), text));
             row -= ROW_SPACING;
@@ -383,8 +373,8 @@ impl Lab for JointLeversLab {
             )],
             sources,
             camera: Camera {
-                target: [0.75, -0.62, 0.0],
-                extent: [2.3, 1.95],
+                target: [0.57, -0.6, 0.0],
+                extent: [2.1, 1.75],
                 azimuth: 0.0,
                 elevation: 0.0,
             },
@@ -439,6 +429,18 @@ impl Lab for JointLeversLab {
                     ));
                     readouts.push(readout(format!("{name}: force"), lever.force, "N"));
                     readouts.push(readout(format!("{name}: torque"), lever.torque(), "N·m"));
+                    if let Some(found) = self.comparison(&lever.name) {
+                        readouts.push(readout(
+                            format!("{name}: largest, 20° to 120°"),
+                            found.model,
+                            "mm",
+                        ));
+                        readouts.push(readout(
+                            format!("{name}: measured largest, mean"),
+                            found.mean,
+                            "mm",
+                        ));
+                    }
                 }
                 if found.iter().any(|lever| lever.force == 0.0) {
                     notice = "In this pose at least one path is shorter than its tendon; its \

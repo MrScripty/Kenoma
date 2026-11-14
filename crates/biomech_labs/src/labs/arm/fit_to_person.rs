@@ -359,7 +359,12 @@ impl FitToPersonLab {
         // The ruler under the bars, in newton metres.
         for tick in [0.0, 25.0, 50.0, 75.0, 100.0] {
             let x = BAR_START + PER_NM * tick;
-            scene.push(label(&Vector3::new(x, row, 0.0), format!("{tick:.0} N·m")));
+            let text = if tick == 0.0 {
+                "0 N·m".to_string()
+            } else {
+                format!("{tick:.0}")
+            };
+            scene.push(label(&Vector3::new(x, row, 0.0), text));
         }
     }
 
