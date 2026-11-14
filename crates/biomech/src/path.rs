@@ -14,6 +14,7 @@
 use nalgebra::{DVector, Vector3, Vector6};
 
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
+use crate::wrap::{wrap, Obstacle, WrapError};
 
 /// A point of a muscle path, fixed to a link.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -23,10 +24,23 @@ pub struct PathPoint {
     pub location: Vector3<f64>,
 }
 
-/// A muscle path through fixed points, from origin to insertion.
+/// An obstacle the path must pass around between two consecutive points.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PathWrap {
+    /// The obstacle lies between path points `after_point` and `after_point + 1`.
+    pub after_point: usize,
+    /// The link the obstacle is fixed to.
+    pub link: usize,
+    /// The obstacle in that link's frame.
+    pub obstacle: Obstacle,
+}
+
+/// A muscle path through fixed points, from origin to insertion, passing
+/// around any obstacles on the way.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MusclePath {
     points: Vec<PathPoint>,
+    wraps: Vec<PathWrap>,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -37,6 +51,14 @@ pub enum PathError {
         "two consecutive path points coincide, so the pull direction between them is undefined"
     )]
     CoincidentPoints,
+    #[error(
+        "a wrap refers to the span after point {after_point}, but the path has {points} points"
+    )]
+    WrapOutOfRange { after_point: usize, points: usize },
+    #[error("more than one wrap is attached to the span after point {after_point}")]
+    DuplicateWrap { after_point: usize },
+    #[error(transparent)]
+    Wrap(#[from] WrapError),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
 }
@@ -57,16 +79,60 @@ pub struct PathState {
     /// Moment arm about each joint coordinate (metres for rotations,
     /// dimensionless for translations): joint force per unit tension.
     pub moment_arms: DVector<f64>,
-    /// World positions of the path points.
+    /// The path as a polyline in world coordinates, including points along
+    /// any part that lies on an obstacle.
     pub points: Vec<Vector3<f64>>,
 }
 
 impl MusclePath {
     pub fn new(points: Vec<PathPoint>) -> Result<Self, PathError> {
+        Self::with_wraps(points, Vec::new())
+    }
+
+    /// A path with obstacles. Each span between consecutive points may have at most one.
+    pub fn with_wraps(points: Vec<PathPoint>, wraps: Vec<PathWrap>) -> Result<Self, PathError> {
         if points.len() < 2 {
             return Err(PathError::TooFewPoints);
         }
-        Ok(Self { points })
+        for (index, item) in wraps.iter().enumerate() {
+            if item.after_point + 1 >= points.len() {
+                return Err(PathError::WrapOutOfRange {
+                    after_point: item.after_point,
+                    points: points.len(),
+                });
+            }
+            if wraps[..index]
+                .iter()
+                .any(|other| other.after_point == item.after_point)
+            {
+                return Err(PathError::DuplicateWrap {
+                    after_point: item.after_point,
+                });
+            }
+        }
+        Ok(Self { points, wraps })
+    }
+
+    /// The obstacle of a wrap in world coordinates.
+    fn world_obstacle(item: &PathWrap, kinematics: &Kinematics) -> Result<Obstacle, PathError> {
+        let rotation = kinematics.rotation(item.link)?;
+        Ok(match item.obstacle {
+            Obstacle::Sphere { center, radius } => Obstacle::Sphere {
+                center: kinematics.point(item.link, &center)?,
+                radius,
+            },
+            Obstacle::Cylinder {
+                point,
+                axis,
+                radius,
+                sense,
+            } => Obstacle::Cylinder {
+                point: kinematics.point(item.link, &point)?,
+                axis: rotation * axis,
+                radius,
+                sense,
+            },
+        })
     }
 
     pub fn points(&self) -> &[PathPoint] {
@@ -86,22 +152,48 @@ impl MusclePath {
             .collect::<Result<_, _>>()?;
         let mut forces = vec![Vector6::zeros(); skeleton.link_count()];
         let mut length = 0.0;
-        for index in 0..world.len() - 1 {
-            let span = world[index + 1] - world[index];
+        let mut polyline = vec![world[0]];
+        // A straight piece from `from` (on link `a`) to `to` (on link `b`):
+        // unit tension pulls each end towards the other.
+        let mut straight = |from: &Vector3<f64>,
+                            a: usize,
+                            to: &Vector3<f64>,
+                            b: usize|
+         -> Result<f64, PathError> {
+            let span = to - from;
             let distance = span.norm();
             if distance <= f64::EPSILON {
                 return Err(PathError::CoincidentPoints);
             }
-            length += distance;
-            let towards_next = span / distance;
-            let (a, b) = (&self.points[index], &self.points[index + 1]);
-            forces[a.link] += kinematics.force_on_link(a.link, &towards_next, &world[index])?;
-            forces[b.link] +=
-                kinematics.force_on_link(b.link, &(-towards_next), &world[index + 1])?;
+            let towards = span / distance;
+            forces[a] += kinematics.force_on_link(a, &towards, from)?;
+            forces[b] += kinematics.force_on_link(b, &(-towards), to)?;
+            Ok(distance)
+        };
+        for index in 0..world.len() - 1 {
+            let (a, b) = (self.points[index].link, self.points[index + 1].link);
+            let (from, to) = (world[index], world[index + 1]);
+            let wrapped = match self.wraps.iter().find(|item| item.after_point == index) {
+                Some(item) => wrap(&from, &to, &Self::world_obstacle(item, kinematics)?)?
+                    .map(|found| (item.link, found)),
+                None => None,
+            };
+            match wrapped {
+                Some((link, found)) => {
+                    // The surface carries the path between the two tangent
+                    // points; the obstacle's link feels the two tangent pulls.
+                    length += straight(&from, a, &found.first, link)?;
+                    length += found.arc_length;
+                    length += straight(&found.second, link, &to, b)?;
+                    polyline.extend(found.arc);
+                }
+                None => length += straight(&from, a, &to, b)?,
+            }
+            polyline.push(to);
         }
         Ok(UnitTension {
             length,
-            points: world,
+            points: polyline,
             forces,
         })
     }

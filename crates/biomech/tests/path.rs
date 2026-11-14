@@ -167,3 +167,73 @@ fn degenerate_paths_are_rejected() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn a_muscle_wrapped_round_a_cylinder_on_the_joint_axis_has_the_cylinder_radius_as_moment_arm(
+) -> TestResult {
+    use biomech::path::PathWrap;
+    use biomech::wrap::{Obstacle, Sense};
+    // A cord wrapped over a pulley centred on a hinge has a moment arm equal
+    // to the pulley's radius at every angle. Here the "pulley" is a wrap
+    // cylinder along the elbow axis, like the triceps tendon over the elbow.
+    let skeleton = Multibody::new(
+        &[
+            LinkSpec {
+                joint: Joint::Fixed,
+                ..link("upper", None, Vector3::z(), Vector3::zeros())
+            },
+            link("fore", Some(0), Vector3::z(), Vector3::new(0.0, -0.3, 0.0)),
+        ],
+        Vector3::zeros(),
+    )?;
+    let radius = 0.022;
+    let path = MusclePath::with_wraps(
+        vec![
+            PathPoint {
+                link: 0,
+                location: Vector3::new(-0.03, -0.1, 0.0),
+            },
+            PathPoint {
+                link: 1,
+                location: Vector3::new(-0.025, -0.06, 0.0),
+            },
+        ],
+        vec![PathWrap {
+            after_point: 0,
+            link: 0,
+            obstacle: Obstacle::Cylinder {
+                point: Vector3::new(0.0, -0.3, 0.0),
+                axis: Vector3::z(),
+                radius,
+                // From above the elbow, round the back, to the forearm: a
+                // positive turn about +z.
+                sense: Sense::Positive,
+            },
+        }],
+    )?;
+    for degrees in [20.0_f64, 60.0, 100.0, 130.0] {
+        let pose = q(&[degrees.to_radians()]);
+        let state = path.state(&skeleton, &pose)?;
+        // The path passes behind the elbow, so tension extends it: the moment
+        // arm about the flexion coordinate is minus the radius.
+        assert!(
+            (state.moment_arms[0] + radius).abs() < 1e-12,
+            "at {degrees} degrees the moment arm is {}",
+            state.moment_arms[0]
+        );
+        // Virtual work still holds with the wrap in place.
+        let step = 1e-6;
+        let plus = path
+            .state(&skeleton, &q(&[degrees.to_radians() + step]))?
+            .length;
+        let minus = path
+            .state(&skeleton, &q(&[degrees.to_radians() - step]))?
+            .length;
+        assert!((state.moment_arms[0] + (plus - minus) / (2.0 * step)).abs() < 1e-9);
+        assert!(
+            state.points.len() > 2,
+            "the wrapped path should include surface points"
+        );
+    }
+    Ok(())
+}

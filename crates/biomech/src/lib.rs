@@ -16,3 +16,4 @@ pub mod muscle;
 pub mod path;
 pub mod spatial;
 pub mod tissue;
+pub mod wrap;
