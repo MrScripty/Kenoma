@@ -8,13 +8,13 @@ By the end you will be able to step a fast decay by hand with an implicit rule, 
 
 ## One fast thing and one slow thing
 
-Recall the argument of [Stage 2](../muscle/muscle-tendon-bone.md). A small error in the tendon force dies away at a rate $\lambda$ times itself, with $\lambda$ measured per second. The simplest explicit rule multiplies that error by $1 - h\lambda$ in every step of length $h$, so it is safe only while $h < 2/\lambda$. For the resting biceps $\lambda$ is 1500 per second, and the step may not exceed 1.3 ms, although the forearm it is attached to could be followed well with steps many times as long.
+Recall the argument of [Stage 2](../muscle/muscle-tendon-bone.md). It named two kinds of stepping rule: an explicit rule works out the next state from rates it already knows, and an implicit rule has the rates at the end of the step in it, so that every step means solving an equation. A small error in the tendon force dies away at a rate $\lambda$ times itself, with $\lambda$ measured per second. The simplest explicit rule multiplies that error by $1 - h\lambda$ in every step of length $h$, in seconds, so it is safe only while $h < 2/\lambda$. For the resting biceps $\lambda$ is 1500 per second, and the step may not exceed 1.3 ms, although the forearm it is attached to could be followed well with steps many times as long.
 
 To study this without a muscle in the way, keep only the fast thing. The **test equation** is the simplest equation with one rate in it:
 
-$$ y' = -\lambda\,y $$
+$$ \frac{dy}{dt} = -\lambda\,y $$
 
-In words: the quantity $y$ shrinks at a rate $\lambda$ times its own size. Here $y$ stands for anything that settles, such as the mismatch between tendon force and fibre force, and $y'$ is its rate of change. The exact solution is $y(t) = y(0)\,e^{-\lambda t}$: after a time $1/\lambda$ the quantity has fallen to 37 % of its starting value, after three such times to 5 %.
+In words: the quantity $y$ shrinks at a rate $\lambda$ times its own size. Here $y$ stands for anything that settles, such as the mismatch between tendon force and fibre force, and $dy/dt$ is its rate of change with time $t$. The exact solution is $y(t) = y(0)\,e^{-\lambda t}$: after a time $1/\lambda$ the quantity has fallen to 37 % of its starting value, after three such times to 5 %.
 
 Over one step of length $h$ the exact solution is multiplied by $e^{-h\lambda}$, a number between 0 and 1. A stepping rule multiplies it by a number of its own. The **amplification factor** of a rule is the number by which one of its steps multiplies the solution of the test equation. Everything in this chapter can be read off that one number, and it depends on the step and the rate only through their product $h\lambda$.
 
@@ -50,7 +50,7 @@ $$
 
 In words: backward Euler's amplification factor is 1 divided by $1 + h\lambda$. For every step, however long, that is a number between 0 and 1. The computed value can neither grow nor change sign, and the faster the decay or the longer the step, the more completely it is removed, which is what the true solution does ([Fjordholm, example 2.1 and section 3.1](../appendix/sources.md#fjordholm-numerical-odes-2022)).
 
-The picture behind the algebra is this. Explicit Euler stands at the start, where the slope is steep, and slides down it for the whole step, far past zero. Backward Euler asks for the end point whose own slope, followed backward for the whole step, leads to the start. A point beyond zero has a slope that points the wrong way, so it can never be the answer.
+The picture behind the algebra is this. Explicit Euler stands at the start, where the slope is steep, and slides down it for the whole step, far past zero. Backward Euler asks for the end point whose own slope, followed backward for the whole step, leads to the start. From a point beyond zero the slope leads back to a start that is also beyond zero, so such a point can never be the answer.
 
 ## A worked example
 
@@ -67,25 +67,25 @@ Explicit Euler is past its limit of $2/\lambda = 20$ ms and runs away, changing 
 
 ## The price: an equation in every step
 
-For the test equation, algebra turned backward Euler into a formula. For a muscle, $f$ is the whole chain of [Stage 2](../muscle/muscle-tendon-bone.md), from tendon force to fibre speed to tendon stretch, and no algebra will bring $y_\text{new}$ out on its own. The equation has to be solved by trying values, and the method for that is the Newton's method of [Finding the shape that balances](../tissue/equilibrium.md): replace the curved equation by its tangent at the present guess, solve the tangent's equation exactly, and take the answer as the next guess.
+For the test equation, algebra turned backward Euler into a formula. For a muscle, $f$ is the whole chain of [Stage 2](../muscle/muscle-tendon-bone.md), from tendon force to fibre speed to tendon stretch, and no algebra will bring $y_\text{new}$ out on its own. The equation has to be solved by trying values, and the method for that is Newton's method, met in [Finding the shape that balances](../tissue/equilibrium.md): replace the curved equation by its tangent at the present guess, solve the tangent's equation exactly, and take the answer as the next guess.
 
 Write the mismatch of a guess $u$ as $g(u) = u - y - h\,f(u)$, which is zero at the answer. One Newton step moves the guess by
 
-$$ \Delta = -\frac{g(u)}{g'(u)}, \qquad g'(u) = 1 - h\,f'(u) $$
+$$ \Delta = -\,g(u) \div \frac{dg}{du}, \qquad \frac{dg}{du} = 1 - h\,\frac{df}{du} $$
 
-In words: the correction is the mismatch divided by the slope of the mismatch, and that slope is 1 minus the step times the rate at which $f$ itself changes with $y$. Try it on the worked example, where $f(u) = -100\,u$ and $h = 0.025$ s. Guess that nothing changes, $u = 1$. The mismatch is $1 - 1 + 2.5 \times 1 = 2.5$ and its slope is $1 + 2.5 = 3.5$, so $\Delta = -2.5 \div 3.5 = -0.7143$ and the new guess is 0.2857, the answer in the table. One step was enough because this $g$ is a straight line. A curved $g$ needs a few.
+In words: the correction is the mismatch divided by the slope of the mismatch, and that slope is 1 minus the step times the rate at which $f$ itself changes with its argument. Try it on the worked example, where $f(u) = -100\,u$ and $h = 0.025$ s. Guess that nothing changes, $u = 1$. The mismatch is $1 - 1 + 2.5 \times 1 = 2.5$ and its slope is $1 + 2.5 = 3.5$, so $\Delta = -2.5 \div 3.5 = -0.7143$ and the new guess is 0.2857, the answer in the table. One step was enough because this $g$ is a straight line. A curved $g$ needs a few.
 
-With many states the same thing happens in a table. The **Jacobian** $J$ is the table whose entry in row $i$ and column $j$ is the rate at which the rate of change of state $i$ changes when state $j$ is nudged ([Driscoll and Braun, section 4.5](../appendix/sources.md#driscoll-braun-fnc)). The slope $1 - h f'$ becomes the matrix $I - hJ$, where $I$ is the matrix that changes nothing, and the division becomes the solving of linear equations, one for each state:
+With many states the same thing happens in a table. The **Jacobian** $J$ is the table whose entry in row $i$ and column $j$ is the rate at which the rate of change of state $i$ changes when state $j$ is nudged ([Driscoll and Braun, section 4.5](../appendix/sources.md#driscoll-braun-fnc)). The slope of the mismatch becomes the matrix $I - hJ$, where $I$ is the [identity matrix](../math/matrices.md), and the division becomes the solving of a set of equations, one for each state:
 
 $$ (I - hJ)\,\Delta = -g(u) $$
 
-So one implicit step costs, at the least, the making of a Jacobian, the solving of a set of linear equations, and a handful of extra evaluations of the model. The simulator makes its Jacobian by nudging each state in turn and watching the rates change, in the way of [Rates of change](../math/derivatives.md), which takes one evaluation of the model for every state. An implicit step is therefore many times dearer than an explicit one ([Driscoll and Braun, section 6.7](../appendix/sources.md#driscoll-braun-fnc)). It earns its keep only when it lets the step be many times longer.
+So one implicit step costs, at the least, the making of a Jacobian, the solving of a set of equations, and a handful of extra evaluations of the model. The simulator makes its Jacobian by nudging each state in turn and watching the rates change, in the way of [Rates of change](../math/derivatives.md), which takes one evaluation of the model for every state. An implicit step is therefore many times dearer than an explicit one ([Driscoll and Braun, section 6.7](../appendix/sources.md#driscoll-braun-fnc)). It earns its keep only when it lets the step be many times longer.
 
 ## The simulator's rule: TR-BDF2
 
 Backward Euler has two faults: every step needs an equation solved, and its error only halves when the step is halved. The first cannot be avoided. The second can. The simulator's implicit rule is **TR-BDF2**, a rule of second order that takes each step in two stages ([Hosea and Shampine 1996](../appendix/sources.md#hosea-shampine-1996), who analyse the method that [Bank and others](../appendix/sources.md#bank-1985) introduced for simulating electronic circuits).
 
-**Stage one** goes part of the way, to the time $t + \gamma h$ with $\gamma = 2 - \sqrt 2 = 0.586$, using the average of the slope at the start and the slope at the point it reaches:
+**Stage one** goes part of the way, from the time $t$ at which the step starts to the time $t + \gamma h$ with $\gamma = 2 - \sqrt 2 = 0.586$, using the average of the slope at the start and the slope at the point it reaches:
 
 $$ y_\gamma = y + d\,h\,f(y) + d\,h\,f(y_\gamma), \qquad d = \tfrac{1}{2}\gamma = 0.293 $$
 
@@ -95,7 +95,7 @@ In words: move for a time $\gamma h$ at the average of two slopes, the known one
 
 $$ y_\text{new} = y + w\,h\,f(y) + w\,h\,f(y_\gamma) + d\,h\,f(y_\text{new}), \qquad w = \tfrac{1}{4}\sqrt 2 = 0.354 $$
 
-In words: move for the whole time $h$ at a blend of the slope at the start, the slope at the intermediate point and the unknown slope at the end. The three weights add up to one: $2 \times 0.354 + 0.293 = 1$. The same end value comes out of a second-order backward differentiation formula, which is the BDF2 of the name ([Hosea and Shampine 1996, sections 1 and 2](../appendix/sources.md#hosea-shampine-1996)).
+In words: move for the whole time $h$ at a blend of the slope at the start, the slope at the intermediate point and the unknown slope at the end. The three weights add up to one: $2 \times 0.354 + 0.293 = 1$. Hosea and Shampine describe this stage as a step of the second-order backward differentiation formula, which is the BDF2 of the name, and write the whole rule with these weights ([Hosea and Shampine 1996, sections 1 and 2](../appendix/sources.md#hosea-shampine-1996)).
 
 Each stage has the shape of backward Euler: an unknown value equals something known plus $d\,h$ times the slope at the unknown value. Each is solved by Newton's method as above, with the matrix $I - d\,hJ$. The number $\gamma$ is chosen so that the same $d$ appears in both stages. Then one matrix serves both, and it has to be prepared only once in a step ([Hosea and Shampine 1996, section 2](../appendix/sources.md#hosea-shampine-1996)).
 
@@ -129,7 +129,7 @@ In words: the top grows in proportion to $h\lambda$ and the bottom as its square
 - **Nothing ever grows.** The factor is 1 at $h\lambda = 0$, falls to zero at $h\lambda = 2.41$, is most negative, $-0.207$, at $h\lambda = 8.2$, and then creeps back toward zero. Its size never exceeds 1. Both this and the limit above are among the [proved properties](../appendix/proofs.md) of the simulator's equations.
 - **Slow things are followed closely.** At $h\lambda = 0.1$ the exact factor is 0.904837. TR-BDF2 gives 0.904800, backward Euler 0.909091 and explicit Euler 0.9. The two Euler rules are wrong in the third decimal place and TR-BDF2 in the fifth.
 
-Stage one alone would not do. The trapezoidal rule over a whole step has the factor $(1 - \tfrac12 h\lambda) \div (1 + \tfrac12 h\lambda)$, which never exceeds 1 in size either, but for large $h\lambda$ it tends to $-1$: a fast error is kept at full size and flipped at every step, for ever. The second stage is what makes fast errors die.
+Stage one alone would not do. Carried over a whole step, with $h$ in place of $\gamma h$ and so $\tfrac12$ in place of $d$, the trapezoidal rule has the factor $(1 - \tfrac12 h\lambda) \div (1 + \tfrac12 h\lambda)$, by the algebra of stage one. That never exceeds 1 in size either, but for large $h\lambda$ it tends to $-1$: a fast error is kept at full size and flipped at every step, for ever. The second stage is what makes fast errors die.
 
 For the worked example, $h\lambda = 2.5$, the factor is $(1 - 1.0355) \div 1.7322^2 = -0.0118$. After one step TR-BDF2 holds $-0.0118$ where the truth is 0.0821: not accurate, since the step is far too long to follow a decay that is over in a fifth of it, but small, and after a second step 0.00014.
 
@@ -171,7 +171,7 @@ The test equation has only a fast thing in it. A muscle model has fast and slow 
 
 The implicit rule takes a tenth of the steps. Each of its steps costs about 22 evaluations against 6, most of them spent on the Jacobian of the model's 14 states, so it finishes with about a third of the work.
 
-Look at the last column before calling that a win. The explicit rule was asked for one part in a million and delivered a thousand times better, because its step was set by stability and not by the tolerance. Ask both rules for a hundred times less error and the explicit rule needs 1183 steps, hardly more than before, while the implicit rule needs 534 steps and 11 218 evaluations, more than the explicit rule's 7226.
+Look at the last column before calling that a win. At the same tolerance the explicit rule's answer is a thousand times closer than the implicit rule's, because its step was set by stability and not by the tolerance. Ask both rules for a hundred times less error and the explicit rule needs 1183 steps, hardly more than before, while the implicit rule needs 534 steps and 11 218 evaluations, more than the explicit rule's 7226.
 
 Make every tendon about five times as stiff, with a strain of 1 % at maximum isometric force in place of 4.9 %, and the balance tips the other way: at the first tolerance the explicit rule needs 5680 steps and 35 646 evaluations, the implicit rule 115 steps and 2645.
 

@@ -36,7 +36,7 @@
 
 **Symmetric matrix** — a matrix whose entry in row *i*, column *j* equals its entry in row *j*, column *i*.
 
-**Test equation** — the equation y′ = −λy, in which a quantity shrinks at a rate λ times its own size; the simplest equation with one rate in it.
+**Test equation** — the equation dy/dt = −λy, in which a quantity shrinks at a rate λ times its own size; the simplest equation with one rate in it.
 
 **Tolerance** — the error a stepping rule is allowed in one step, given for each state as an absolute amount plus a fraction of the state's size.
 

@@ -373,8 +373,8 @@ impl Lab for StepHalvingLab {
                 ),
                 source(
                     "thacker-2004",
-                    "Halving the step until the answer settles as a check on a computed \
-                     solution (section 3.2).",
+                    "Refining the time step until the answer settles as a check on a \
+                     computed solution (sections 1.1 and 2).",
                 ),
             ],
             camera: Camera {

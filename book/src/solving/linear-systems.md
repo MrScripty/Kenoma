@@ -2,7 +2,7 @@
 
 **The question.** A muscle cut into bricks has thousands of corners, and every one of them moves in every Newton step. How are thousands of equations solved together, and why does soft tissue make them slow?
 
-[Finding the shape that balances](../tissue/equilibrium.md) reduced a deformable body to a loop: guess a shape, work out the unbalanced force on every corner, and solve for the move that would cancel it if the body were a set of straight springs. That last instruction hides almost all the computing time of a tissue simulation. This chapter opens it up.
+[Finding the shape that balances](../tissue/equilibrium.md) reduced a deformable body to a loop: guess a shape, work out the unbalanced force on every corner, and solve for the move that would cancel it if every force changed in simple proportion to the moves. That last instruction hides almost all the computing time of a tissue simulation. This chapter opens it up.
 
 By the end you will be able to solve a pair of equations three ways by hand, say why the equations of a body of bricks are mostly zeros, predict how the work of an iterative solver grows as tissue is made harder to squeeze, and say which solver the simulator uses where.
 
@@ -14,13 +14,13 @@ $$ K\,d = b $$
 
 Here $d$ is the list of unknowns, the move of every free corner along x, y and z, in metres. The list $b$ holds the unbalanced force on each of those coordinates, in newtons. The matrix $K$ is the stiffness matrix of [Finding the shape that balances](../tissue/equilibrium.md): its entry in row $i$ and column $j$ says how much the force on coordinate $i$ changes for each metre that coordinate $j$ moves, in newtons per metre. In words: find the moves that, through the stiffness of the body, produce exactly the forces that are missing.
 
-These are **linear equations**: each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve. A block of 8 × 8 × 16 bricks has 1377 corners. With three of its faces resting against smooth walls it has 3744 unknowns, and so 3744 equations.
+These are **linear equations**: each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve. A block of 8 × 8 × 16 bricks has 1377 corners. With three of its faces resting against smooth surfaces, as in the second laboratory below, it has 3744 unknowns, and so 3744 equations.
 
 The matrix has two properties that every method below leans on.
 
 **It is sparse.** A **sparse matrix** is one in which almost every entry is zero ([Driscoll and Braun, section 8.1](../appendix/sources.md#driscoll-braun-fnc)). The force on a corner depends only on the bricks that touch it, so its equations mention only that corner and the corners it shares a brick with: itself and at most 26 neighbours. Each row of $K$ therefore has at most $27 \times 3 = 81$ entries that are not zero, out of 3744. Each corner talks only to its neighbours, however large the body.
 
-**It is symmetric, and at a balance it is positive definite.** A **symmetric matrix** is one whose entry in row $i$, column $j$ equals its entry in row $j$, column $i$. Here that says the force on corner $i$ from moving corner $j$ equals the force on $j$ from moving $i$, and it holds because both come from one [stored energy](../tissue/stored-energy.md). A symmetric matrix is **positive definite** when every possible move $d$ costs energy, so that $d$ multiplied into $K d$, entry by entry and summed, is positive ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)). A body at a stable balance has this property: pushing it any way at all stores energy.
+**It is symmetric, and at a balance it is positive definite.** A **symmetric matrix** is one whose entry in row $i$, column $j$ equals its entry in row $j$, column $i$. Here that says the force on corner $i$ from moving corner $j$ equals the force on $j$ from moving $i$, and it holds because both come from one [stored energy](../tissue/stored-energy.md). A symmetric matrix is **positive definite** when every possible move $d$ costs energy: the [dot product](../math/vectors.md) $d \cdot K d$, taken over all the entries of the two lists, is positive ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)). A body at a stable balance has this property: pushing it any way at all stores energy.
 
 ## Solving by elimination
 
@@ -44,7 +44,7 @@ The idea rests on the energy. Among all moves $d$, the solution of $K d = b$ is 
 
 $$ E(d) = \tfrac{1}{2}\,d \cdot K d - b \cdot d $$
 
-as small as possible, where the dot means multiplying entry by entry and adding up. In words: half the energy stored by the move, less the work the forces do through it. For a positive definite $K$ this function is a bowl, and the solution is its lowest point ([Shewchuk 1994, section 3](../appendix/sources.md#shewchuk-1994)). The [gradient](../math/derivatives.md) of the bowl, its uphill direction, is $K d - b$. So the downhill direction is
+as small as possible. In words: half the energy stored by the move, less the work the forces do through it. For a positive definite $K$ this function is a bowl, its [gradient](../math/derivatives.md), the uphill direction, is $K d - b$, and the solution is its lowest point, where the gradient is zero ([Shewchuk 1994, section 3](../appendix/sources.md#shewchuk-1994)). So the downhill direction is
 
 $$ r = b - K d $$
 
@@ -71,6 +71,8 @@ In words: the new direction is the new downhill direction plus a share of the ol
 Two equations in two unknowns:
 
 $$ 5x + 4y = 1.8 \qquad\qquad 4x + 5y = 0 $$
+
+In the notation above, $K$ has the rows $(5,\ 4)$ and $(4,\ 5)$, $b$ is $(1.8,\ 0)$ and $d$ is $(x,\ y)$.
 
 **By elimination.** Subtract $\tfrac{4}{5}$ of the first equation from the second. That removes $x$ and leaves $(5 - 3.2)\,y = -1.44$, so $y = -0.8$. Put this into the first: $5x = 1.8 + 3.2 = 5$, so $x = 1$.
 
@@ -122,7 +124,7 @@ The block of 3744 unknowns shows it. The same gentle pull was solved for with th
 | 100 | 485 | 143 ms | 27 ms |
 | 31 623 | 1971 | 595 ms | 29 ms |
 
-Factorisation does the same arithmetic whatever the numbers in the matrix are. Conjugate gradients take 23 times as many iterations for tissue as hard to squeeze as muscle as for tissue that squeezes as easily as it shears.
+Factorisation does the same arithmetic whatever the numbers in the matrix are. Conjugate gradients take 23 times as many iterations for tissue about as hard to squeeze as muscle as for tissue that squeezes as easily as it shears.
 
 ## Preconditioning
 
@@ -151,7 +153,7 @@ The lab draws the bowl of the worked example from above. The rings are curves of
 
 ## Try it: harder to squeeze, slower to solve
 
-A block of tissue stands on a smooth table against two smooth walls and is pulled gently upward. Each press of **Step** multiplies its bulk modulus by about 3.2, so that two presses multiply it by ten, and solves the linear equations of the first Newton step again by conjugate gradients. The direct solver is not available in the browser; its behaviour is the right-hand column of the table above.
+A block of tissue stands on a smooth table against two smooth walls and is pulled gently upward. Each press of **Step** multiplies its bulk modulus by about 3.2, so that two presses multiply it by ten, and solves the linear equations of the first Newton step again by conjugate gradients. Factorisation is not available in the browser; its behaviour is the right-hand column of the table above.
 
 <kenoma-lab name="tissue-iterations"></kenoma-lab>
 
@@ -165,7 +167,7 @@ A block of tissue stands on a smooth table against two smooth walls and is pulle
 
 - **Stronger preconditioners.** There are preconditioners that look further than one corner, such as a factorisation with its fill-in thrown away ([Driscoll and Braun, section 8.8](../appendix/sources.md#driscoll-braun-fnc)). The simulator has none; where iteration would be slow it factorises.
 - **Bodies too large to factorise.** For a large enough body the factors, with all their fill-in, no longer fit in the computer's memory, and iteration is the only way left ([Shewchuk 1994, section 1](../appendix/sources.md#shewchuk-1994)). The bodies of this book are far smaller.
-- **Matrices that are not symmetric.** Everything here leans on symmetry. The equations that tie tissue to a moving skeleton are the subject of [Tissue and skeleton together](coupling.md).
+- **Tissue tied to a moving skeleton.** Here the body stood alone. How its equations are joined to those of the skeleton is the subject of [Tissue and skeleton together](coupling.md).
 - **Shapes far from balance.** There the matrix may fail to be positive definite and the bowl is no longer a bowl. What the simulator does then belongs to [Finding the shape that balances](../tissue/equilibrium.md).
 
 ## Summary
