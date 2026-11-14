@@ -3,7 +3,6 @@
 //! once the arm is scaled to the size of the people measured.
 
 use biomech::model::Tendon;
-use biomech::muscle::unit::MuscleError;
 use biomech_arm::Arm;
 use nalgebra::{DVector, Vector3};
 
@@ -12,10 +11,10 @@ use super::measured::{
     TorqueAtAngle, EXTENSION_TORQUE, FLEXION_TORQUE, FREY_LAW_2012, MEASURED_BODY_MASS,
     MEASURED_FOREARM_PRONATION, MEASURED_SHOULDER_FLEXION, MEASURED_STATURE,
 };
+use super::strength::{strength, Lever, Strength};
 use super::support::{
     arm_error, atlas_arm, bar, cite, coordinate, label, landmark, measured_series, model_series,
-    model_sources, muscle_paths, plot_spec, pose, readout, skeleton_error, sweep, tube, words,
-    ELBOW,
+    model_sources, muscle_paths, plot_spec, pose, readout, sweep, tube, words, ELBOW,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, MeshAsset, PlotData, Readout, Role};
@@ -27,8 +26,6 @@ const LAST_ANGLE: f64 = 110.0;
 const ANGLE_STEP: f64 = 5.0;
 /// Seconds for the elbow to go up and down that range once while playing.
 const SWEEP_PERIOD: f64 = 12.0;
-/// The activation of a muscle at rest: the lowest the muscle model accepts.
-const RESTING: f64 = 0.01;
 /// A muscle is given its own bar when it supplies at least this share of the
 /// strength in its direction; smaller ones are added together.
 const OWN_BAR_SHARE: f64 = 0.02;
@@ -53,71 +50,9 @@ const BAR_HALF_HEIGHT: f64 = 0.016;
 const FIGURE_SIZE: f64 = 0.6;
 const FIGURE_SHOULDER: [f64; 3] = [0.16, 0.45, 0.0];
 
-/// What one muscle does about the elbow in one pose.
-#[derive(Clone, Debug)]
-struct Lever {
-    name: String,
-    /// Moment arm about the elbow, in metres; positive bends it.
-    moment_arm: f64,
-    /// Elbow torque when fully active and when at rest, in newton metres,
-    /// positive for bending.
-    active: f64,
-    resting: f64,
-}
-
-/// The elbow's strength in one pose.
-#[derive(Clone, Debug, Default)]
-struct Strength {
-    /// Largest bending and straightening torque, both positive, in newton metres.
-    flexion: f64,
-    extension: f64,
-    levers: Vec<Lever>,
-}
-
-/// Largest isometric elbow torque in pose `q`: the muscles that turn the
-/// elbow one way fully active, the ones that turn it the other way at rest,
-/// each with its tendon stretched to balance its fibres.
-fn strength(arm: &Arm, q: &DVector<f64>) -> Result<Strength, LabError> {
-    let elbow = coordinate(arm, ELBOW)?;
-    let kinematics = arm.model.skeleton().kinematics(q).map_err(skeleton_error)?;
-    let mut found = Strength::default();
-    for (muscle, path) in arm
-        .model
-        .muscles()
-        .iter()
-        .zip(muscle_paths(arm, q, &kinematics))
-    {
-        let path = path.map_err(|reason| {
-            LabError::Model(format!("the path of {}: {reason}", words(&muscle.name)))
-        })?;
-        let moment_arm = path.moment_arms[elbow];
-        // A muscle that does not cross the elbow has no say in its strength.
-        if moment_arm.abs() < 1e-9 {
-            continue;
-        }
-        let pull =
-            |activation: f64| match muscle.parameters.equilibrium(path.length, 0.0, activation) {
-                Ok(state) => Ok(state.tendon_force),
-                // Shorter than its tendon: the muscle hangs slack and pulls on nothing.
-                Err(MuscleError::TooShort { .. }) => Ok(0.0),
-                Err(error) => Err(LabError::Model(format!("{}: {error}", words(&muscle.name)))),
-            };
-        let lever = Lever {
-            name: muscle.name.clone(),
-            moment_arm,
-            active: moment_arm * pull(1.0)?,
-            resting: moment_arm * pull(RESTING)?,
-        };
-        if moment_arm > 0.0 {
-            found.flexion += lever.active;
-            found.extension -= lever.resting;
-        } else {
-            found.extension -= lever.active;
-            found.flexion += lever.resting;
-        }
-        found.levers.push(lever);
-    }
-    Ok(found)
+/// Largest isometric elbow torque in pose `q`: bending is the positive way.
+fn elbow_strength(arm: &Arm, q: &DVector<f64>) -> Result<Strength, LabError> {
+    strength(arm, coordinate(arm, ELBOW)?, q)
 }
 
 /// The posture the measured men sat in, with the elbow at `angle` degrees.
@@ -145,9 +80,9 @@ fn curves(arm: &Arm) -> Result<Curves, LabError> {
     let mut found = Curves::default();
     let mut angle = FIRST_ANGLE;
     while angle <= LAST_ANGLE + 1e-9 {
-        let at = strength(arm, &measured_pose(arm, angle)?)?;
-        found.flexion.push([angle, at.flexion]);
-        found.extension.push([angle, at.extension]);
+        let at = elbow_strength(arm, &measured_pose(arm, angle)?)?;
+        found.flexion.push([angle, at.positive]);
+        found.extension.push([angle, at.negative]);
         for lever in &at.levers {
             found.largest_share = found.largest_share.max(lever.active.abs());
         }
@@ -487,10 +422,10 @@ impl Lab for ElbowStrengthLab {
         let mut notice = self.problem.clone();
         let mut readouts: Vec<Readout> = vec![readout("Elbow angle", angle, "°")];
         let now = measured_pose(&self.arm, angle).and_then(|q| {
-            let found = strength(&self.arm, &q)?;
+            let found = elbow_strength(&self.arm, &q)?;
             Ok((q, found))
         });
-        let own = measured_pose(&self.atlas, angle).and_then(|q| strength(&self.atlas, &q));
+        let own = measured_pose(&self.atlas, angle).and_then(|q| elbow_strength(&self.atlas, &q));
         let mut cursors = (None, None);
         match now {
             Ok((q, found)) => {
@@ -549,7 +484,7 @@ impl Lab for ElbowStrengthLab {
                 ));
                 let next = self.bars(&mut scene, &found, true, TOP_ROW);
                 self.bars(&mut scene, &found, false, next);
-                readouts.push(readout("Bending: largest torque", found.flexion, "N·m"));
+                readouts.push(readout("Bending: largest torque", found.positive, "N·m"));
                 readouts.push(readout(
                     "Bending: lost to resting muscles",
                     Self::held_back(&found, true),
@@ -557,7 +492,7 @@ impl Lab for ElbowStrengthLab {
                 ));
                 readouts.push(readout(
                     "Straightening: largest torque",
-                    found.extension,
+                    found.negative,
                     "N·m",
                 ));
                 readouts.push(readout(
@@ -565,10 +500,10 @@ impl Lab for ElbowStrengthLab {
                     Self::held_back(&found, false),
                     "N·m",
                 ));
-                cursors = (Some([angle, found.flexion]), Some([angle, found.extension]));
+                cursors = (Some([angle, found.positive]), Some([angle, found.negative]));
                 for (name, table, model) in [
-                    ("Bending", &FLEXION_TORQUE, found.flexion),
-                    ("Straightening", &EXTENSION_TORQUE, found.extension),
+                    ("Bending", &FLEXION_TORQUE, found.positive),
+                    ("Straightening", &EXTENSION_TORQUE, found.negative),
                 ] {
                     if let Some((mean, deviation)) = Self::measured_at(table, angle) {
                         readouts.push(readout(format!("{name}: measured mean"), mean, "N·m"));
@@ -586,12 +521,12 @@ impl Lab for ElbowStrengthLab {
         if let Ok(own) = own {
             readouts.push(readout(
                 "Bending: at the model's own size",
-                own.flexion,
+                own.positive,
                 "N·m",
             ));
             readouts.push(readout(
                 "Straightening: at the model's own size",
-                own.extension,
+                own.negative,
                 "N·m",
             ));
         }
