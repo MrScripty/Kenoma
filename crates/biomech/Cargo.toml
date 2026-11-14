@@ -9,6 +9,11 @@ description = "Musculoskeletal mechanics: rigid skeleton dynamics, muscle, tendo
 nalgebra.workspace = true
 thiserror.workspace = true
 
+# Sparse direct solver for tissue equilibrium. Native builds only: the book's
+# WebAssembly labs solve small problems with the built-in iterative solver.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+
 [dev-dependencies]
 serde_json.workspace = true
 

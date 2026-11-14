@@ -65,6 +65,30 @@ impl BlockMatrix {
         }
     }
 
+    /// Largest entry on the matrix diagonal.
+    pub fn largest_diagonal(&self) -> f64 {
+        (0..self.node_count())
+            .map(|node| self.diagonal(node).diagonal().max())
+            .fold(0.0, f64::max)
+    }
+
+    /// Adds `value` to every diagonal entry.
+    pub fn add_to_diagonal(&mut self, value: f64) {
+        for node in 0..self.node_count() {
+            if let Some(slot) = self.slot(node, node) {
+                self.blocks[slot] += Matrix3::identity() * value;
+            }
+        }
+    }
+
+    /// Every stored block as `(row node, column node, block)`.
+    pub fn blocks(&self) -> impl Iterator<Item = (usize, usize, &Matrix3<f64>)> {
+        (0..self.node_count()).flat_map(move |row| {
+            (self.row_start[row]..self.row_start[row + 1])
+                .map(move |slot| (row, self.columns[slot], &self.blocks[slot]))
+        })
+    }
+
     pub fn diagonal(&self, node: usize) -> Matrix3<f64> {
         self.slot(node, node)
             .map_or_else(Matrix3::zeros, |slot| self.blocks[slot])

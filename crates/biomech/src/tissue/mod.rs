@@ -7,6 +7,8 @@
 //! differ only in the parameters and fibre law they supply.
 
 pub mod attached;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod direct;
 pub mod element;
 pub mod fibre;
 pub mod material;

@@ -330,6 +330,27 @@ impl Solid {
     }
 }
 
+/// The step that solves `K d = b` by direct factorisation, when the build has
+/// a direct solver and `K` is positive definite on the free coordinates.
+#[cfg(not(target_arch = "wasm32"))]
+fn direct_step(
+    matrix: &BlockMatrix,
+    rhs: &[Vector3<f64>],
+    held: &[Held],
+) -> Option<Vec<Vector3<f64>>> {
+    super::direct::solve(matrix, rhs, held)
+}
+
+/// The browser build has no direct solver; conjugate gradients are used.
+#[cfg(target_arch = "wasm32")]
+fn direct_step(
+    _matrix: &BlockMatrix,
+    _rhs: &[Vector3<f64>],
+    _held: &[Held],
+) -> Option<Vec<Vector3<f64>>> {
+    None
+}
+
 /// Settings for [`equilibrium`].
 #[derive(Clone, Copy, Debug)]
 pub struct NewtonOptions {
@@ -429,29 +450,46 @@ pub fn equilibrium(
             });
         }
         let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
-        let (mut step, mut report) = conjugate_gradient(
-            &stiffness,
-            &downhill,
-            held,
-            options.linear_tolerance,
-            options.max_linear_iterations,
-        );
-        linear_iterations += report.iterations;
-        if report.truncated {
-            // The exact stiffness has negative curvature here, which happens
-            // away from equilibrium. Recompute the step with the positive
-            // stiffness, which gives a full-length downhill direction.
-            positive_steps += 1;
-            solid.assemble_positive(x, activations, &mut positive_stiffness)?;
-            (step, report) = conjugate_gradient(
-                &positive_stiffness,
-                &downhill,
-                held,
-                options.linear_tolerance,
-                options.max_linear_iterations,
-            );
-            linear_iterations += report.iterations;
-        }
+        // Newton step: solve with the exact stiffness when it is positive
+        // definite. Away from equilibrium it may not be; then use the
+        // positive stiffness, which always gives a downhill direction.
+        let mut step = match direct_step(&stiffness, &downhill, held) {
+            Some(step) => step,
+            None => {
+                let (first, report) = conjugate_gradient(
+                    &stiffness,
+                    &downhill,
+                    held,
+                    options.linear_tolerance,
+                    options.max_linear_iterations,
+                );
+                linear_iterations += report.iterations;
+                if report.truncated || cfg!(not(target_arch = "wasm32")) {
+                    positive_steps += 1;
+                    solid.assemble_positive(x, activations, &mut positive_stiffness)?;
+                    // A whisker of extra diagonal keeps the factorisation
+                    // defined when the projection leaves zero eigenvalues.
+                    positive_stiffness
+                        .add_to_diagonal(1e-9 * positive_stiffness.largest_diagonal());
+                    match direct_step(&positive_stiffness, &downhill, held) {
+                        Some(step) => step,
+                        None => {
+                            let (second, report) = conjugate_gradient(
+                                &positive_stiffness,
+                                &downhill,
+                                held,
+                                options.linear_tolerance,
+                                options.max_linear_iterations,
+                            );
+                            linear_iterations += report.iterations;
+                            second
+                        }
+                    }
+                } else {
+                    first
+                }
+            }
+        };
         let mut slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
         if slope.is_nan() || slope >= 0.0 {
             // Not a descent direction: fall back to steepest descent.
@@ -460,6 +498,9 @@ pub fn equilibrium(
         }
         // Backtracking line search on the total potential.
         let start = potential(state.energy, x);
+        // Close to equilibrium the decrease in potential falls below what
+        // floating-point arithmetic can resolve; allow for that rounding.
+        let noise = 8.0 * f64::EPSILON * start.abs().max(state.energy.abs());
         let mut scale = 1.0;
         let mut accepted = None;
         for _ in 0..40 {
@@ -467,7 +508,8 @@ pub fn equilibrium(
                 x.iter().zip(&step).map(|(p, d)| p + d * scale).collect();
             match solid.assemble(&trial, activations, None) {
                 Ok(candidate)
-                    if potential(candidate.energy, &trial) <= start + 1e-4 * scale * slope =>
+                    if potential(candidate.energy, &trial)
+                        <= start + 1e-4 * scale * slope + noise =>
                 {
                     accepted = Some(trial);
                     break;
