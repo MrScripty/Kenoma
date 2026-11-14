@@ -144,10 +144,34 @@ fn advance(
     time_step: f64,
     halvings_left: usize,
 ) -> Result<(TissueLoad, usize), CoupledError> {
-    match bodies
+    let started = Instant::now();
+    let outcome = bodies
         .tissue
-        .step(skeleton, &elbow(to.0), &[vec![to.1]], time_step)
-    {
+        .step(skeleton, &elbow(to.0), &[vec![to.1]], time_step);
+    if std::env::var("TISSUE_TRACE").is_ok() {
+        // One line per solve: where it went, and how it ended.
+        let how = match &outcome {
+            Ok(load) => format!(
+                "balanced in {} iterations ({} halvings of the bound nodes' move), residual {:.1e} N",
+                load.bodies[0].solve.iterations,
+                load.bodies[0].halvings,
+                load.bodies[0].solve.residual
+            ),
+            Err(error) => error.to_string(),
+        };
+        println!(
+            "TRACE {} {:.0} mm | {:.2}° a{:.3} → {:.2}° a{:.3} in {:.4} s | {how} | {:.1} s |",
+            bodies.bodies[0].name,
+            bodies.settings.spacing * 1e3,
+            from.0,
+            from.1,
+            to.0,
+            to.1,
+            time_step,
+            started.elapsed().as_secs_f64()
+        );
+    }
+    match outcome {
         Err(CoupledError::NotConverged { .. }) if halvings_left > 0 => {
             let middle = (0.5 * (from.0 + to.0), 0.5 * (from.1 + to.1));
             let half = 0.5 * time_step;
@@ -868,7 +892,8 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
                             text,
                             "| {name} | {:.0}° | {:.2} | {:.1} N | {:.1} N | {:.3} | {:.1} N at {:.0} % | \
                              {:.1}–{:.1} N | {:.2}–{:.2} | {:.1} mm | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m | \
-                             {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm |",
+                             {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:+.3} % | {:.2} mm | \
+                             {:.2} mm |",
                             case.angle,
                             case.activation,
                             case.body_force,
@@ -889,6 +914,9 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
                             1e3 * case.line_moment / case.line_force,
                             1e3 * belly_near,
                             1e3 * line_near,
+                            100.0 * case.volume_change,
+                            1e3 * case.deepest_contact,
+                            1e3 * case.deepest_any,
                         );
                     };
                     let (bodies, cases) =
@@ -949,9 +977,12 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
          capacity, where | force the stations carry (lowest–highest) | normalised fibre length \
          (shortest–longest station) | belly length | moment: attachments | moment: contact with \
          bone | line moment | moment arm: attachments | moment arm: all | line moment arm | \
-         nearest belly station to the elbow axis | nearest point of the line path |"
+         nearest belly station to the elbow axis | nearest point of the line path | volume \
+         change | deepest in bone (contact points) | deepest in bone (any point) |"
     );
-    println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    println!(
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+    );
     let mut failures = Vec::new();
     for report in reports {
         match report {

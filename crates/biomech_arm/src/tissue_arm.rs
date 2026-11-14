@@ -57,6 +57,16 @@
 //!    muscle and its line muscle then share their series compliance, which
 //!    sets where on the force–length curve the fibres of a muscle held at
 //!    both ends come to rest when it contracts.
+//! 7. **Energy over the tissue.** A cube the surface cuts takes its energy
+//!    from the tissue it holds, each Gauss point standing for the tissue in
+//!    its eighth of the cube ([`Lattice::material_shares`]), not from its
+//!    filled fraction spread over the whole cube. Spread over the whole
+//!    cube, the part outside the body carries active fibres whose outer
+//!    corners nothing else holds; they shorten freely and pull the body's
+//!    surface layer short with them. On 8 mm cubes that layer is most of a
+//!    muscle (82 % of brachialis's muscle volume lies in cut cubes), and it
+//!    was the larger part of a body's shortfall in force against its line
+//!    muscle (`tests/tissue_muscles.rs`, `biomech/tests/tissue_belly.rs`).
 //!
 //! The line muscle's peak force is computed here, not read: the specific
 //! tension times the volume enclosed by the muscle's atlas surface, over the
@@ -1025,6 +1035,12 @@ impl TissueArm {
                     },
                     fibre: field.directions()[cell],
                     activation_group: 0,
+                })
+                .and_then(|solid| {
+                    // Each cube's energy over the tissue it holds (step 7 of
+                    // the module description).
+                    let shares = body.lattice.material_shares(&body.mesh)?;
+                    Ok(solid.with_point_shares(shares)?)
                 })
                 .map_err(|source| TissueArmError::Lattice {
                     muscle: body.name.clone(),
