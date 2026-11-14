@@ -144,6 +144,11 @@ impl Model {
         &self.skeleton
     }
 
+    /// Viscous damping of each joint coordinate.
+    pub fn damping(&self) -> &DVector<f64> {
+        &self.damping
+    }
+
     pub fn muscles(&self) -> &[Muscle] {
         &self.muscles
     }

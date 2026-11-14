@@ -65,6 +65,8 @@ pub enum IntegrationError<E> {
 /// adaptive step size (Dormand & Prince 1980, *J. Comput. Appl. Math.* 6:19–26).
 ///
 /// `observe` is called after every accepted step with the new time and state.
+/// If the derivative fails at a trial point inside a step, the step is retried
+/// shorter; the failure is returned only when no step is short enough.
 pub fn dopri5<E>(
     derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
     t0: f64,
@@ -128,33 +130,49 @@ pub fn dopri5<E>(
     while t < t1 {
         h = h.min(t1 - t);
         let [c2, c3, c4, c5, c6, c7] = C;
-        let k2 = eval(t + c2 * h, &combine(&y, h, &A2, std::slice::from_ref(&k1)))?;
-        let k3 = eval(t + c3 * h, &combine(&y, h, &A3, &[k1.clone(), k2.clone()]))?;
-        let k4 = eval(
-            t + c4 * h,
-            &combine(&y, h, &A4, &[k1.clone(), k2.clone(), k3.clone()]),
-        )?;
-        let k5 = eval(
-            t + c5 * h,
-            &combine(
-                &y,
-                h,
-                &A5,
-                &[k1.clone(), k2.clone(), k3.clone(), k4.clone()],
-            ),
-        )?;
-        let k6 = eval(
-            t + c6 * h,
-            &combine(
-                &y,
-                h,
-                &A6,
-                &[k1.clone(), k2.clone(), k3.clone(), k4.clone(), k5.clone()],
-            ),
-        )?;
-        let stages = [k1.clone(), k2, k3, k4, k5, k6];
-        let candidate = combine(&y, h, &B5, &stages);
-        let k7 = eval(t + c7 * h, &candidate)?;
+        // A trial point may lie outside the region where the derivative is
+        // defined (a muscle shorter than its tendon, say). That is a sign the
+        // step is too long, not a failure: reject it and try a shorter one.
+        let trial = (|| -> Result<_, IntegrationError<E>> {
+            let k2 = eval(t + c2 * h, &combine(&y, h, &A2, std::slice::from_ref(&k1)))?;
+            let k3 = eval(t + c3 * h, &combine(&y, h, &A3, &[k1.clone(), k2.clone()]))?;
+            let k4 = eval(
+                t + c4 * h,
+                &combine(&y, h, &A4, &[k1.clone(), k2.clone(), k3.clone()]),
+            )?;
+            let k5 = eval(
+                t + c5 * h,
+                &combine(
+                    &y,
+                    h,
+                    &A5,
+                    &[k1.clone(), k2.clone(), k3.clone(), k4.clone()],
+                ),
+            )?;
+            let k6 = eval(
+                t + c6 * h,
+                &combine(
+                    &y,
+                    h,
+                    &A6,
+                    &[k1.clone(), k2.clone(), k3.clone(), k4.clone(), k5.clone()],
+                ),
+            )?;
+            let stages = [k1.clone(), k2, k3, k4, k5, k6];
+            let candidate = combine(&y, h, &B5, &stages);
+            let k7 = eval(t + c7 * h, &candidate)?;
+            Ok((stages, candidate, k7))
+        })();
+        let (stages, candidate, k7) = match trial {
+            Ok(found) => found,
+            Err(error) => {
+                h *= 0.2;
+                if h < MINIMUM_STEP {
+                    return Err(error);
+                }
+                continue;
+            }
+        };
 
         let mut error_squared = 0.0;
         for index in 0..y.len() {
@@ -174,7 +192,9 @@ pub fn dopri5<E>(
             k1 = k7; // first-same-as-last
             observe(t, &y);
         }
-        let factor = if error_norm == 0.0 {
+        let factor = if !error_norm.is_finite() {
+            0.2
+        } else if error_norm == 0.0 {
             5.0
         } else {
             0.9 * error_norm.powf(-0.2)
@@ -269,7 +289,12 @@ pub fn tr_bdf2<E>(
             let mut z = guess;
             for _ in 0..NEWTON_ITERATIONS {
                 let point = base + &z * d;
-                let residual = &z - eval(time, &point)? * h;
+                // A point outside the derivative's domain means the step is
+                // too long: give up on this stage so the step is retried shorter.
+                let Ok(slope) = eval(time, &point) else {
+                    return Ok(None);
+                };
+                let residual = &z - slope * h;
                 let Some(change) = factor.solve(&residual) else {
                     return Ok(None);
                 };
@@ -347,6 +372,55 @@ pub fn tr_bdf2<E>(
 mod tests {
     use super::*;
     use std::convert::Infallible;
+
+    /// Fast decay towards zero whose derivative is undefined below zero, so
+    /// a step long enough to overshoot zero lands outside its domain.
+    fn decay_above_zero(_: f64, y: &DVector<f64>) -> Result<DVector<f64>, &'static str> {
+        if y[0] < 0.0 {
+            Err("below zero")
+        } else {
+            Ok(y * -100.0)
+        }
+    }
+
+    #[test]
+    fn a_step_that_leaves_the_derivatives_domain_is_retried_shorter() {
+        // The first trial step is (2 − 0)/100 = 0.02 s, twice the decay time.
+        let start = DVector::from_element(1, 1.0);
+        let tolerance = Tolerance {
+            absolute: 1e-12,
+            relative: 1e-9,
+        };
+        let explicit = dopri5(
+            &mut decay_above_zero,
+            0.0,
+            2.0,
+            &start,
+            tolerance,
+            &mut |_, _| {},
+        );
+        assert!(matches!(explicit, Ok(end) if end[0].abs() < 1e-9));
+        let implicit = tr_bdf2(
+            &mut decay_above_zero,
+            0.0,
+            2.0,
+            &start,
+            tolerance,
+            &mut |_, _| {},
+        );
+        assert!(matches!(implicit, Ok((end, _)) if end[0].abs() < 1e-9));
+        // A derivative that fails at the starting point itself is an error.
+        let below = DVector::from_element(1, -1.0);
+        assert!(dopri5(
+            &mut decay_above_zero,
+            0.0,
+            2.0,
+            &below,
+            tolerance,
+            &mut |_, _| {}
+        )
+        .is_err());
+    }
 
     fn oscillator(_: f64, y: &DVector<f64>) -> Result<DVector<f64>, Infallible> {
         Ok(DVector::from_vec(vec![y[1], -y[0]]))
