@@ -435,7 +435,11 @@ pub fn build(
     };
     for footprint in &spec.footprints {
         landmark(&footprint.from)?;
-        if !spec.muscles.iter().any(|muscle| muscle.name == footprint.muscle) {
+        if !spec
+            .muscles
+            .iter()
+            .any(|muscle| muscle.name == footprint.muscle)
+        {
             return Err(BuildError::Spec(format!(
                 "a footprint names the muscle `{}`, which the specification does not have",
                 footprint.muscle
