@@ -29,3 +29,7 @@ Terms are listed by the part of the book that introduces them.
 ## Solving
 
 {{#include glossary/solving.md}}
+
+## The arm
+
+{{#include glossary/arm.md}}
