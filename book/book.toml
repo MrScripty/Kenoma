@@ -10,6 +10,8 @@ create-missing = false
 
 [preprocessor.katex]
 after = ["links"]
+# The stylesheet and fonts are served from src/vendor/katex (see theme/head.hbs).
+no-css = true
 
 [output.html]
 git-repository-url = "https://github.com/MrScripty/Kenoma"
