@@ -273,7 +273,7 @@ impl Lab for TendonLab {
             0.004,
             0.5 * side,
             0.001,
-            2,
+            4,
         ));
         scene.extend([
             label([-0.002, 0.009, 0.0], "fixed plate"),

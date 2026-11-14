@@ -36,7 +36,12 @@ impl BulgeLab {
     pub(crate) fn new() -> Result<Self, LabError> {
         let panel = Panel::new()
             .range("activation", "Activation", "", (0.0, 1.0, 0.05), 0.2, true)
-            .range("weight", "Weight", "N", (0.0, 24.0, 1.0), 12.0, true);
+            // Under less than 4 N the fully active fibres would shorten below
+            // half their optimal length, where the simulator's fibre energy,
+            // which it finds by numerical integration, no longer agrees
+            // with its fibre stress closely enough to balance the block to a
+            // millionth of a newton.
+            .range("weight", "Weight", "N", (4.0, 24.0, 1.0), 12.0, true);
         let block = Block::new(
             block_size(),
             BRICKS,
@@ -123,7 +128,8 @@ impl BulgeLab {
         self.balance(self.activation())
     }
 
-    /// Length and width of the block, each divided by its value at rest.
+    /// Length and width of the block, each divided by its value with the
+    /// fibres at their optimal length.
     fn ratios(&self) -> (f64, f64) {
         let length = Block::mean(&self.x, &self.block.end(true)).x / LENGTH;
         let all: Vec<usize> = (0..self.block.node_count()).collect();
@@ -140,7 +146,8 @@ impl Lab for BulgeLab {
                       along its length. Its left end rests against a greased plate and a \
                       weight pulls on its right end. Raising the activation makes the fibres \
                       pull: the block shortens, and because the tissue keeps its volume it \
-                      grows thicker. The thin outline is the block at rest. The tissue is \
+                      grows thicker. The thin outline is the block with its fibres at their \
+                      optimal length, the shape all the ratios are measured from. The tissue is \
                       held still at each activation, so the speed of shortening plays no \
                       part, and the ends are free to widen, which a muscle joined to tendon \
                       is not."
@@ -149,8 +156,8 @@ impl Lab for BulgeLab {
             plots: vec![plot_spec(
                 "bulge",
                 "Width against length",
-                "length ÷ length at rest",
-                "width ÷ width at rest",
+                "length ÷ optimal fibre length",
+                "width ÷ width at optimal length",
             )],
             sources: vec![
                 source(
@@ -235,14 +242,17 @@ impl Lab for BulgeLab {
                 ),
             ),
             label(
-                [0.5 * length, -half - 0.004, front],
+                [0.5 * length + 0.012, -half - 0.0045, front],
                 format!(
                     "activation {:.2}, volume {:.2} cm³",
                     self.shown,
                     1.0e6 * rest_volume * self.volume_ratio
                 ),
             ),
-            label([LENGTH + 0.004, 0.5 * SIDE + 0.004, -0.5 * SIDE], "at rest"),
+            label(
+                [LENGTH + 0.006, 0.5 * SIDE + 0.004, -0.5 * SIDE],
+                "fibres at optimal length",
+            ),
         ]);
         if weight > 0.0 {
             scene.push(arrow(
@@ -262,16 +272,16 @@ impl Lab for BulgeLab {
             readouts: vec![
                 readout("Activation", self.shown, ""),
                 readout("Length", 1000.0 * length, "mm"),
-                readout("Length ÷ length at rest", length_ratio, ""),
+                readout("Length ÷ optimal fibre length", length_ratio, ""),
                 readout("Width", 1000.0 * width, "mm"),
-                readout("Width ÷ width at rest", width_ratio, ""),
+                readout("Width ÷ width at optimal length", width_ratio, ""),
                 readout(
                     "Width ratio that keeps the volume: 1 ÷ √(length ratio)",
                     length_ratio.powf(-0.5),
                     "",
                 ),
                 readout("Volume", 1.0e6 * rest_volume * self.volume_ratio, "cm³"),
-                readout("Volume ÷ volume at rest", self.volume_ratio, ""),
+                readout("Volume ÷ volume at optimal length", self.volume_ratio, ""),
             ],
             scene,
             plots: vec![PlotData {

@@ -6,7 +6,7 @@ use nalgebra::{Matrix3, Vector3};
 
 use super::block::{model_error, plate, point, Block};
 use super::{
-    arrow, block_size, label, readout, ruler_mm, source, upright_ruler_mm, BRICKS, LENGTH,
+    arrow, block_size, label, readout, ruler_mm, source, upright_ruler_mm, BRICKS,
     MUSCLE_BULK_MODULUS, MUSCLE_SHEAR_MODULUS, SIDE,
 };
 use crate::labs::Panel;
@@ -32,7 +32,7 @@ impl DeformationLab {
                 "Stretch ratio along the length",
                 "",
                 (0.5, 1.6, 0.05),
-                1.25,
+                1.3,
                 false,
             )
             .range(
@@ -55,7 +55,7 @@ impl DeformationLab {
                 "turn",
                 "Turn of the whole block",
                 "°",
-                (0.0, 90.0, 5.0),
+                (0.0, 60.0, 5.0),
                 0.0,
                 false,
             )
@@ -144,8 +144,8 @@ impl Lab for DeformationLab {
                  ratio of new volume to old (section 2.2.6).",
             )],
             camera: Camera {
-                target: [0.026, 0.02, 0.0],
-                extent: [0.125, 0.105],
+                target: [0.024, 0.014, 0.0],
+                extent: [0.112, 0.112],
                 azimuth: 18.0,
                 elevation: 14.0,
             },
@@ -206,37 +206,37 @@ impl Lab for DeformationLab {
                 point(&(start + lift)),
                 point(&(start + before + lift)),
                 Role::Guide,
-                format!(
-                    "at rest: {} mm, {:.2} mm long",
-                    mm(&before),
-                    1000.0 * before.norm()
-                ),
+                String::new(),
             ),
             arrow(
                 point(&(gradient * start + gradient * lift)),
                 point(&(gradient * (start + before) + gradient * lift)),
                 Role::Accent,
                 format!(
-                    "deformed: {} mm, {:.2} mm long",
+                    "now {} mm, {:.2} mm long",
                     mm(&after),
                     1000.0 * after.norm()
                 ),
             ),
-            ruler_mm(-0.03, 0.08, -0.022, front, 0.005, 2),
-        ]);
-        scene.extend(upright_ruler_mm(-0.034, -0.02, 0.07, front, 0.005, 2));
-        scene.push(label(
-            point(
-                &(gradient * Vector3::new(0.5 * LENGTH, -0.5 * SIDE, front)
-                    - Vector3::new(0.0, 0.006, 0.0)),
+            label(
+                [0.03, -0.031, front],
+                format!(
+                    "grey arrow, at rest: {} mm, {:.2} mm long",
+                    mm(&before),
+                    1000.0 * before.norm()
+                ),
             ),
+            ruler_mm(-0.02, 0.07, -0.02, front, 0.005, 2),
+        ]);
+        scene.extend(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
+        scene.push(label(
+            [0.03, -0.037, front],
             format!(
                 "volume {:.2} cm³, {:.4} times the volume at rest",
                 1.0e6 * rest_volume * determinant,
                 determinant
             ),
         ));
-        scene.push(label([-0.003, 0.008, 0.0], "pinned point"));
         let notice = match &measured {
             Err(error) => error.to_string(),
             Ok(_) if self.time >= MOVE_SECONDS => {

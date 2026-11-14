@@ -19,8 +19,9 @@ const PULL_SECONDS: f64 = 2.0;
 /// Bulk modulus as a multiple of the shear modulus: large enough that the
 /// block keeps its volume to about one part in a thousand.
 const BULK_OVER_SHEAR: f64 = 1000.0;
-/// Stretch ratios at which the simulator's answer is plotted.
-const SWEEP: [f64; 11] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
+/// Number of equal steps of stretch, from 0.6 to 1.6, at which the
+/// simulator's answer is plotted.
+const SWEEP_STEPS: u32 = 20;
 
 /// Nominal stress of an incompressible neo-Hookean bar at stretch ratio
 /// `stretch`, divided by the shear modulus.
@@ -55,7 +56,7 @@ pub(crate) struct StressLab {
     block: Block,
     x: Vec<Vector3<f64>>,
     shown: Pulled,
-    /// The simulator's answers at the stretches of [`SWEEP`], per pascal of shear modulus.
+    /// The simulator's answers at evenly spaced stretches, per pascal of shear modulus.
     sweep: Vec<Pulled>,
 }
 
@@ -101,7 +102,8 @@ impl StressLab {
             shown: rest,
             sweep: Vec::new(),
         };
-        for stretch in SWEEP {
+        for step in 0..=SWEEP_STEPS {
+            let stretch = 0.6 + f64::from(step) / f64::from(SWEEP_STEPS);
             let pulled = lab.pull(stretch)?;
             lab.sweep.push(pulled);
         }

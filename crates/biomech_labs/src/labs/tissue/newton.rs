@@ -49,13 +49,16 @@ impl NewtonLab {
     pub(crate) fn new() -> Result<Self, LabError> {
         let panel = Panel::new()
             .range("activation", "Activation", "", (0.05, 1.0, 0.05), 0.2, true)
-            .range("weight", "Weight", "N", (0.0, 24.0, 1.0), 12.0, true)
+            // Under less than 4 N the fully active fibres would shorten below
+            // half their optimal length, where the search cannot reach a
+            // millionth of a newton (see the weight of the volume lab).
+            .range("weight", "Weight", "N", (4.0, 24.0, 1.0), 12.0, true)
             .choice(
                 "start",
                 "The search starts from",
                 &[
-                    "The relaxed block, balanced under the weight",
-                    "The shape at rest, with no weight on it",
+                    "Relaxed block under the weight",
+                    "Optimal length, not yet loaded",
                 ],
                 0,
             );
@@ -357,7 +360,7 @@ impl Lab for NewtonLab {
                 ),
                 readout("Length", 1000.0 * length, "mm"),
                 readout("Width", 1000.0 * width, "mm"),
-                readout("Volume ÷ volume at rest", self.volume_ratio, ""),
+                readout("Volume ÷ volume at optimal length", self.volume_ratio, ""),
             ],
             scene,
             plots: vec![

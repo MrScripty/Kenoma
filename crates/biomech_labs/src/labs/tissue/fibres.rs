@@ -22,12 +22,20 @@ const RAMP_SECONDS: f64 = 2.0;
 /// fibre stress here reaches 300 kPa, and the comparison with the
 /// one-dimensional model is only as close as the volume is kept.
 const BULK_MODULUS: f64 = 1.0e8;
-/// Largest unbalanced force accepted on a node, in newtons.
+/// Largest unbalanced force accepted on a node, in newtons, with the fibres
+/// along the block.
 const FORCE_TOLERANCE: f64 = 1e-6;
+/// The same with the fibres across the block. There they shorten to about
+/// half their optimal length, where the simulator's fibre energy, which it
+/// finds by numerical integration, agrees with its fibre stress only to a
+/// few ten-thousandths of a newton on this block, and the search cannot
+/// balance the block more finely than that.
+const FORCE_TOLERANCE_ACROSS: f64 = 1e-3;
 /// Largest step in activation taken in one search for the balanced shape.
 const LARGEST_STEP: f64 = 0.1;
-/// Block lengths, as multiples of the rest length, at which the block's pull is plotted.
-const SWEEP: [f64; 9] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4];
+/// Number of equal steps of block length, from 0.6 to 1.4 optimal lengths, at
+/// which the block's pull is plotted.
+const SWEEP_STEPS: u32 = 16;
 /// A tendon short and stiff enough to play no part in the one-dimensional model, in metres.
 const RIGID_TENDON: f64 = 0.01;
 
@@ -36,9 +44,10 @@ const RIGID_TENDON: f64 = 0.01;
 struct Held3d {
     /// Pull of the block on its end plates, in newtons (negative when it pushes).
     force: f64,
-    /// Length of the fibres divided by their length at rest.
+    /// Length of the fibres divided by their optimal length.
     fibre_stretch: f64,
-    /// Width (along y) and depth (along z), each divided by its value at rest.
+    /// Width (along y) and depth (along z), each divided by its value with
+    /// the fibres at their optimal length.
     width_ratio: f64,
     depth_ratio: f64,
     volume_ratio: f64,
@@ -54,7 +63,7 @@ pub(crate) struct FibreLab {
     /// Activation and block length ratio of the shape in `x`.
     shown: (f64, f64),
     state: Held3d,
-    /// The block's pull at the lengths of [`SWEEP`], fibres along the block.
+    /// The block's pull at evenly spaced lengths, fibres along the block.
     sweep: Vec<[f64; 2]>,
 }
 
@@ -64,7 +73,7 @@ impl FibreLab {
             .range("activation", "Activation", "", (0.0, 1.0, 0.05), 0.5, true)
             .range(
                 "length",
-                "Block length ÷ length at rest",
+                "Block length ÷ optimal fibre length",
                 "",
                 (0.6, 1.4, 0.05),
                 0.9,
@@ -136,21 +145,28 @@ impl FibreLab {
         held
     }
 
-    /// Lets the block settle at `activation` with its length `ratio` times
-    /// the rest length, starting from `x`.
+    /// Lets the block settle at `activation`, starting from the shape `x`,
+    /// which is balanced at the activation `from`. The activation is raised
+    /// in steps no larger than `largest_step`.
     fn settle_from(
         &self,
         mut x: Vec<Vector3<f64>>,
         from: f64,
         activation: f64,
+        largest_step: f64,
     ) -> Result<(Vec<Vector3<f64>>, Held3d), LabError> {
         let block = self.block();
         let held = self.supports();
         let loads = vec![Vector3::zeros(); block.node_count()];
-        let steps = ((activation - from).abs() / LARGEST_STEP).ceil().max(1.0) as u32;
+        let steps = ((activation - from).abs() / largest_step).ceil().max(1.0) as u32;
         for step in 1..=steps {
             let value = from + (activation - from) * f64::from(step) / f64::from(steps);
-            settle(block, &mut x, &held, &loads, value, FORCE_TOLERANCE)?;
+            let tolerance = if self.fibres_along() {
+                FORCE_TOLERANCE
+            } else {
+                FORCE_TOLERANCE_ACROSS
+            };
+            settle(block, &mut x, &held, &loads, value, tolerance)?;
         }
         let state = block
             .solid
@@ -184,14 +200,15 @@ impl FibreLab {
         ))
     }
 
-    /// The relaxed block at `ratio` times its rest length, thinned or
+    /// The relaxed block at `ratio` times its reference length, thinned or
     /// thickened so that its volume is kept: where every search starts.
     fn relaxed(&self, ratio: f64) -> Vec<Vector3<f64>> {
         self.block().scaled(ratio, ratio.powf(-0.5))
     }
 
     fn show(&mut self, activation: f64) -> Result<(), LabError> {
-        let (x, state) = self.settle_from(self.x.clone(), self.shown.0, activation)?;
+        let (x, state) =
+            self.settle_from(self.x.clone(), self.shown.0, activation, LARGEST_STEP)?;
         self.x = x;
         self.state = state;
         self.shown = (activation, self.length_ratio());
@@ -205,8 +222,16 @@ impl FibreLab {
         let activation = self.activation();
         self.sweep.clear();
         if self.fibres_along() {
-            for ratio in SWEEP {
-                let (_, state) = self.settle_from(self.relaxed(ratio), 0.0, activation)?;
+            for step in 0..=SWEEP_STEPS {
+                let ratio = 0.6 + 0.8 * f64::from(step) / f64::from(SWEEP_STEPS);
+                // With the fibres along a block whose cross-sections are all
+                // held, only the width is left to find, and one search from
+                // the relaxed block reaches it. Small steps are the fallback.
+                let (_, state) = self
+                    .settle_from(self.relaxed(ratio), 0.0, activation, 1.0)
+                    .or_else(|_| {
+                        self.settle_from(self.relaxed(ratio), 0.0, activation, LARGEST_STEP)
+                    })?;
                 self.sweep.push([ratio, state.force]);
             }
         }
@@ -235,8 +260,9 @@ impl Lab for FibreLab {
         Description {
             name: "fibre-block".into(),
             title: "A block of fibres against the one-dimensional muscle".into(),
-            summary: "A block of muscle tissue, 40 mm long and 20 mm square, held between \
-                      two plates at the length you set. Its fibres carry the active and \
+            summary: "A block of muscle tissue, 40 mm long and 20 mm square when its fibres \
+                      are at their optimal length (the thin outline), held between two \
+                      plates at the length you set. Its fibres carry the active and \
                       passive stress of the one-dimensional muscle model, with a greatest \
                       active stress of 300 kPa, so the block is a muscle with a maximum \
                       isometric force of 120 N. The pale lines show the fibre direction. \
@@ -248,7 +274,7 @@ impl Lab for FibreLab {
             plots: vec![plot_spec(
                 "force-length",
                 "Pull against length",
-                "block length ÷ length at rest",
+                "block length ÷ optimal fibre length",
                 "pull on the end plates (N)",
             )],
             sources: vec![
@@ -331,7 +357,7 @@ impl Lab for FibreLab {
             label(
                 [0.5 * length, half + 0.007, 0.0],
                 format!(
-                    "fibres {} the block, {:.3} of their rest length",
+                    "fibres {} the block, {:.3} of their optimal length",
                     if along { "along" } else { "across" },
                     state.fibre_stretch
                 ),
@@ -389,8 +415,8 @@ impl Lab for FibreLab {
                     100.0 * (state.force - model - ground) / strongest,
                     "%",
                 ),
-                readout("Width ÷ width at rest", state.width_ratio, ""),
-                readout("Volume ÷ volume at rest", state.volume_ratio, ""),
+                readout("Width ÷ width at optimal length", state.width_ratio, ""),
+                readout("Volume ÷ volume at optimal length", state.volume_ratio, ""),
             ],
             scene,
             plots: vec![PlotData {

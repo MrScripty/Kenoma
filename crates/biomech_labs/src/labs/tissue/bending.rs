@@ -113,8 +113,10 @@ impl Bar {
             }
         }
         let loads = block.end_load(Vector3::new(0.0, -load, 0.0));
-        // One millionth of the load, and never less than a billionth of a newton.
-        let tolerance = (1e-6 * load).max(1e-9);
+        // One ten-thousandth of the load. The browser solves each step's
+        // equations by conjugate gradients, which on this slender, nearly
+        // incompressible bar cannot be relied on to go much lower.
+        let tolerance = (1e-4 * load).max(1e-9);
         let unbalanced = |steps: usize, residual: f64| {
             LabError::Model(format!(
                 "the search for the balanced shape stopped after {steps} steps with \

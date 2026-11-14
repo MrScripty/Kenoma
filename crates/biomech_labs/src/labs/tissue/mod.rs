@@ -11,6 +11,7 @@ mod bulge;
 mod deformation;
 mod fibres;
 mod newton;
+mod newton_line;
 mod stress;
 mod tendon;
 
@@ -30,6 +31,7 @@ pub(crate) const NAMES: &[&str] = &[
     "fibre-block",
     "tendon-block",
     "brick-bending",
+    "newton-one-variable",
     "newton-steps",
 ];
 
@@ -44,6 +46,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "fibre-block" => Some(boxed(fibres::FibreLab::new())),
         "tendon-block" => Some(boxed(tendon::TendonLab::new())),
         "brick-bending" => Some(boxed(bending::BendingLab::new())),
+        "newton-one-variable" => Some(boxed(newton_line::NewtonLineLab::new())),
         "newton-steps" => Some(boxed(newton::NewtonLab::new())),
         _ => None,
     }
