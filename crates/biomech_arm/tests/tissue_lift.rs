@@ -55,6 +55,17 @@ const FLEXOR_PAIRS: [(&str, &str); 3] = [
     ("biceps_short", "brachialis"),
 ];
 
+/// The pairs kept out of each other in the measurements: the flexors on
+/// the front of the upper arm and the three heads of triceps behind it.
+const PAIRS: [(&str, &str); 6] = [
+    ("biceps_long", "biceps_short"),
+    ("biceps_long", "brachialis"),
+    ("biceps_short", "brachialis"),
+    ("triceps_long", "triceps_lateral"),
+    ("triceps_long", "triceps_medial"),
+    ("triceps_lateral", "triceps_medial"),
+];
+
 /// Seconds between recorded frames: twenty a second.
 const FRAME_INTERVAL: f64 = 0.05;
 
@@ -88,10 +99,11 @@ fn peak_memory_megabytes() -> f64 {
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
-    let muscles = match number("TISSUE_PAIRS", 0.0) as usize {
+    let muscles = match number("TISSUE_PAIRS", 3.0) as usize {
         0 => MuscleContact::None,
         1 => MuscleContact::Near,
-        _ => MuscleContact::Between(&FLEXOR_PAIRS),
+        2 => MuscleContact::Between(&FLEXOR_PAIRS),
+        _ => MuscleContact::Between(&PAIRS),
     };
     Ok(TissueElbow::new(
         &definition,
@@ -275,8 +287,21 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // Deepest overlap of one muscle's contact points with another muscle,
     // whether or not the two are kept apart, and between which.
     let mut overlap = (0.0_f64, 0, 0, 0.0);
+    // The same among the pairs kept apart.
+    let mut paired_overlap = (0.0_f64, 0, 0, 0.0);
+    // Deepest contact point in bone at any solve: depth, body, bone, time.
+    let mut in_bone = (0.0_f64, 0, 0, 0.0);
     let running = Instant::now();
     let samples = elbow.follow(&plan, |sample, elbow| {
+        if let Some(load) = &elbow.load {
+            for (body, entry) in load.bodies.iter().enumerate() {
+                for reaction in &entry.obstacles {
+                    if reaction.deepest > in_bone.0 {
+                        in_bone = (reaction.deepest, body, reaction.obstacle, sample.time);
+                    }
+                }
+            }
+        }
         if sample.time + 1e-9 >= next_frame {
             next_frame += FRAME_INTERVAL;
             frames.push(Frame {
@@ -304,6 +329,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     if let Ok(Some(found)) = elbow.bodies.overlap(a, b) {
                         if found.deepest > overlap.0 {
                             overlap = (found.deepest, a, b, sample.time);
+                        }
+                        let paired = elbow.bodies.pairs.contains(&(a.min(b), a.max(b)));
+                        if paired && found.deepest > paired_overlap.0 {
+                            paired_overlap = (found.deepest, a, b, sample.time);
                         }
                     }
                 }
@@ -376,6 +405,27 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         elbow.bodies.bodies[overlap.1].name,
         elbow.bodies.bodies[overlap.2].name,
         overlap.3
+    );
+    println!(
+        "         among the pairs kept apart, deepest overlap of the surfaces {:.2} mm ({} in {} \
+         at {:.2} s)",
+        paired_overlap.0 * 1e3,
+        elbow.bodies.bodies[paired_overlap.1].name,
+        elbow.bodies.bodies[paired_overlap.2].name,
+        paired_overlap.3
+    );
+    println!(
+        "         deepest in bone at a sample: {:.2} mm, {} in {} at {:.2} s; contact pressures \
+         updated {:+.4} J of stored energy",
+        in_bone.0 * 1e3,
+        elbow.bodies.bodies[in_bone.1].name,
+        elbow
+            .bodies
+            .obstacles
+            .get(in_bone.2)
+            .map_or("?", String::as_str),
+        in_bone.3,
+        elbow.bodies.tissue.augmentation_energy()
     );
 
     // Work.

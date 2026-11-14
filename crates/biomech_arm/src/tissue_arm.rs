@@ -138,10 +138,10 @@ use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::PathError;
 use biomech::tissue::attached::Attachment;
 use biomech::tissue::belly::{BellyArchitecture, BellyError, BellyFibre};
-use biomech::tissue::contact::ContactSettings;
+use biomech::tissue::contact::{ContactSettings, DEFAULT_PENETRATION_FRACTION};
 use biomech::tissue::coupled::{
-    points_away_from_nodes, BodyTie, CoupledError, CoupledTissue, CouplingSettings, LinkObstacle,
-    NodeForces, TissueBody, TouchSurface,
+    points_away_from_nodes, Augmentation, BodyTie, CoupledError, CoupledTissue, CouplingSettings,
+    LinkObstacle, NodeForces, TissueBody, TouchSurface,
 };
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::TendonFibre;
@@ -986,6 +986,24 @@ pub struct SolveSettings {
     /// it a surface point penetrates by a twentieth of a cube.
     pub contact_pressure: f64,
     pub max_halvings: usize,
+    /// Most updates of the contact pressures in one solve
+    /// ([`biomech::tissue::coupled::Augmentation`]): while a contact point
+    /// lies deeper in bone than the penalty allows at its design pressure
+    /// (a twentieth of a cube), the pressures are updated and the balance
+    /// sought again. Zero leaves the plain penalty.
+    pub max_contact_updates: usize,
+    /// How paired muscles are kept apart: against each other's surface
+    /// reconstructed from its triangles, with weights reaching this many
+    /// times the square root of the surface's mean triangle area
+    /// ([`biomech::tissue::surface_contact`]); `None` cube by cube
+    /// ([`biomech::tissue::contact::BodyContact`]), whose force jumps where
+    /// a point crosses from one of the other body's cubes to the next.
+    /// Three (a construction): on the atlas's surfaces the radius is then
+    /// 6 to 13 mm, and the contact fades only beyond 0.57 of it (3.5 to
+    /// 7 mm), deeper than the deepest overlap of paired muscles in the atlas
+    /// pose (3.6 mm, the long head of triceps in the lateral;
+    /// `tests/tissue_muscles.rs`, `measure_overlap_in_the_atlas_pose`).
+    pub pair_surface_radius: Option<f64>,
 }
 
 impl Default for SolveSettings {
@@ -1009,6 +1027,8 @@ impl Default for SolveSettings {
             max_iterations: 150,
             contact_pressure: 1.0e6,
             max_halvings: 4,
+            max_contact_updates: 10,
+            pair_surface_radius: Some(3.0),
         }
     }
 }
@@ -1299,7 +1319,7 @@ impl TissueArm {
         }
         let penalty =
             ContactSettings::for_pressure(solve.contact_pressure, settings.spacing).stiffness;
-        let tissue = CoupledTissue::new(
+        let mut tissue = CoupledTissue::new(
             bodies,
             obstacles,
             &pairs,
@@ -1317,6 +1337,13 @@ impl TissueArm {
                 max_halvings: solve.max_halvings,
             },
         )?;
+        if let Some(factor) = solve.pair_surface_radius {
+            tissue = tissue.with_surface_pairs(factor);
+        }
+        tissue.augmentation = Augmentation {
+            tolerance: DEFAULT_PENETRATION_FRACTION * settings.spacing,
+            max_updates: solve.max_contact_updates,
+        };
         Ok(Self {
             tissue,
             bodies: infos,
