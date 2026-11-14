@@ -46,7 +46,7 @@ For a small swing this can be shown exactly. When $\theta$ is small and measured
 
 $$ (\omega - h\,k\,\theta)^2 + k\,(\theta + h\,\omega)^2 = (1 + h^2 k)\,(\omega^2 + k\,\theta^2) $$
 
-Multiplied out, the two terms in $\theta\,\omega$ on the left cancel and the rest are all positive. Wherever the weight is in its swing, one step multiplies the energy by $1 + h^2 k$. With $h = 0.02$ s that factor is 1.0112: a gain of 1.1% in every step, fifty times a second ([Fjordholm, example 2.2](../appendix/sources.md#fjordholm-numerical-odes-2022)).
+Multiplied out, the two terms in $\theta\,\omega$ on the left cancel and the rest are all positive. Wherever the weight is in its swing, one step multiplies the energy by $1 + h^2 k$. With $h = 0.02$ s that factor is 1.0112: a gain of 1.1% in every step, fifty times a second. A computed example of explicit Euler adding energy to an oscillator is in [Fjordholm, example 2.2](../appendix/sources.md#fjordholm-numerical-odes-2022).
 
 ## Semi-implicit Euler
 
@@ -54,7 +54,7 @@ Swap the two lines, and let the second use the result of the first:
 
 $$ \omega_\text{new} = \omega + h\,\alpha(\theta) \qquad \theta_\text{new} = \theta + h\,\omega_\text{new} $$
 
-In words: update the angular velocity first, then move the angle on by the new angular velocity. This is the **semi-implicit Euler** rule, also called symplectic Euler ([Fjordholm, proposition 5.5](../appendix/sources.md#fjordholm-numerical-odes-2022)). It costs exactly as much as explicit Euler.
+In words: update the angular velocity first, then move the angle on by the new angular velocity. This is the **semi-implicit Euler** rule; [Fjordholm, proposition 5.5](../appendix/sources.md#fjordholm-numerical-odes-2022) treats it under the name symplectic Euler. It costs exactly as much as explicit Euler.
 
 Take the same small swing, and write $\omega' = \omega - h\,k\,\theta$ and $\theta' = \theta + h\,\omega'$ for the new values. Then
 
@@ -71,7 +71,7 @@ $$
 
 The second line multiplies out the first, where the terms in $h^2$ cancel. The fourth uses $\omega' + h\,k\,\theta = \omega$, and the last uses $\omega' = \omega - h\,k\,\theta$.
 
-In words: the quantity $\omega^2 + k\,\theta^2 - h\,k\,\theta\,\omega$ is exactly the same after the step as before it. It is the energy quantity plus one small term, and that term changes sign four times in every swing. So the energy wobbles about its true value and cannot drift away from it ([Fjordholm, example 5.7](../appendix/sources.md#fjordholm-numerical-odes-2022); the theory is in [Hairer, Lubich and Wanner, chapter I](../appendix/sources.md#hairer-geometric-2006)).
+In words: the quantity $\omega^2 + k\,\theta^2 - h\,k\,\theta\,\omega$ is exactly the same after the step as before it. It is the energy quantity plus one small term, and that term changes sign four times in every swing. So the energy wobbles about its true value and cannot drift away from it ([Fjordholm, section 5.2 and example 5.7](../appendix/sources.md#fjordholm-numerical-odes-2022)).
 
 ## Runge–Kutta 4
 
@@ -93,11 +93,11 @@ A smaller step gives a smaller error. How much smaller depends on the rule. The 
 | 10 ms | 2.36° | 1.03° | 0.000 005 0° |
 | 5 ms | 1.19° | 0.51° | 0.000 000 30° |
 
-Halving the step halves the error of both Euler rules. Their error is in proportion to the step, and they are called **first-order** rules. Halving the step divides the error of Runge–Kutta 4 by about 16, which is $2^4$. Its error goes as the fourth power of the step, and it is a **fourth-order** rule ([Fjordholm, lemma 2.5 and example 4.3](../appendix/sources.md#fjordholm-numerical-odes-2022)). In this sense semi-implicit Euler is no more accurate than explicit Euler. Its advantage is that its energy does not drift.
+Halving the step halves the error of both Euler rules. Their error is in proportion to the step, and they are called **first-order** rules. Halving the step divides the error of Runge–Kutta 4 by about 16, which is $2^4$. Its error goes as the fourth power of the step, and it is a **fourth-order** rule ([Fjordholm, lemma 2.5 for explicit Euler, proposition 5.5 for the semi-implicit rule and example 4.3 for Runge–Kutta 4](../appendix/sources.md#fjordholm-numerical-odes-2022)). In this sense semi-implicit Euler is no more accurate than explicit Euler. Its advantage is that its energy does not drift.
 
 ## When the step is too large
 
-A rule is **stable** when its results stay within fixed limits however long it runs. Past a certain step size a rule stops being merely inaccurate and becomes unstable ([Fjordholm, chapter 3](../appendix/sources.md#fjordholm-numerical-odes-2022)). For semi-implicit Euler on a small swing, the quantity that the rule keeps constant shows where the limit lies. Completing the square,
+A rule is **stable** when its results stay within fixed limits however long it runs. Past a certain step size a rule stops being merely inaccurate and becomes unstable ([Fjordholm, chapter 3](../appendix/sources.md#fjordholm-numerical-odes-2022), shows this for explicit Euler on problems whose exact solution decays). For semi-implicit Euler on a small swing, the quantity that the rule keeps constant shows where the limit lies. Completing the square,
 
 $$ \omega^2 + k\,\theta^2 - h\,k\,\theta\,\omega = \left(\omega - \tfrac{1}{2} h\,k\,\theta\right)^2 + k\,\theta^2 \left(1 - \tfrac{1}{4} h^2 k\right) $$
 

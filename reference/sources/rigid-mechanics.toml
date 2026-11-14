@@ -9,7 +9,6 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter7.pdf"
 read = "full"
 verified = "2026-11-13"
-read = "full"
 notes = "Sections 7.3–7.4: the second law for constant mass, and action–reaction pairs."
 
 [dourmashkin-energy-work]
@@ -20,7 +19,6 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter13.pdf"
 read = "full"
 verified = "2026-11-13"
-read = "full"
 notes = "Sections 13.2–13.8: kinetic energy (13.2), the relation between a steady or changing force, distance and speed (13.3), work and its sign (13.4), the work of a changing force as an integral (13.5), the work–energy relation (13.6), power (13.7), and work as the scalar product of force and displacement (13.8)."
 
 [dourmashkin-potential-energy]
@@ -87,5 +85,4 @@ doi = "10.1007/3-540-30666-8"
 url = "https://doi.org/10.1007/3-540-30666-8"
 read = "registry"
 verified = "2026-11-13"
-read = "registry"
-notes = "Chapter I: energy drift of the explicit Euler method and bounded energy error of the symplectic Euler method on oscillators and the pendulum."
+notes = "Bibliographic record only (Crossref): chapter I is titled 'Examples and Numerical Experiments' and chapter IX 'Backward Error Analysis and Structure Preservation'. The standard reference on integrators that keep energy bounded; listed as further reading. No statement in the book or the laboratories rests on it."

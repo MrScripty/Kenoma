@@ -14,7 +14,7 @@ $$ W = F\,d $$
 
 In words: **work equals force times the distance moved along the direction of the force.** $F$ is in newtons and $d$ in metres, so work is in newton metres. One newton metre of work is called a **joule** (J).
 
-Only motion along the force counts. A force that points the way the object moves does positive work. A force that points against the motion does negative work. A force at a right angle to the motion does none. With vectors, work is the [dot product](../math/vectors.md) of the force with the displacement $\mathbf{d}$, the vector from where the object started to where it ended: $W = \mathbf{F} \cdot \mathbf{d}$ ([Dourmashkin, section 13.4](../appendix/sources.md#dourmashkin-energy-work)).
+Only motion along the force counts. A force that points the way the object moves does positive work. A force that points against the motion does negative work. A force at a right angle to the motion does none. With vectors, work is the [dot product](../math/vectors.md) of the force with the displacement $\mathbf{d}$, the vector from where the object started to where it ended: $W = \mathbf{F} \cdot \mathbf{d}$ ([Dourmashkin, sections 13.4 and 13.8.2](../appendix/sources.md#dourmashkin-energy-work)).
 
 A torque does work in the same way. A force $F$ with lever arm $r$ that turns a body through an angle $\theta$, in radians, moves its point of application a distance $r\,\theta$ along a circle. Its work is $F\,r\,\theta$, and $F\,r$ is the torque:
 
@@ -50,7 +50,7 @@ A spinning body has kinetic energy too. A piece of mass $m_i$ at distance $r_i$ 
 
 $$ K = \tfrac{1}{2}\,I\,\omega^2 $$
 
-In words: the kinetic energy of a spinning body is half its rotational inertia times its angular velocity squared ([Dourmashkin, section 16.3.1](../appendix/sources.md#dourmashkin-rotational-kinematics)). The work done by a torque equals the gain in this energy. Those are the two readouts that stayed equal in the last laboratory of the [torque chapter](torque.md).
+In words: the kinetic energy of a spinning body is half its rotational inertia times its angular velocity squared ([Dourmashkin, section 16.3.1 for an axis through the centre of mass and example 16.3 for an axis through a pivot](../appendix/sources.md#dourmashkin-rotational-kinematics)). The work done by a torque equals the gain in this energy. Those are the two readouts that stayed equal in the last laboratory of the [torque chapter](torque.md).
 
 ## Work stored as height
 
@@ -97,7 +97,7 @@ Each press of **Step** moves time forward 20 ms.
 
 Real swings die away. **Damping** is a force or torque that always opposes motion. The laboratory uses the simplest kind, a torque at the pivot in proportion to the angular velocity, $\tau = -c\,\omega$. The constant $c$ sets how strong the damping is and is measured in N·m·s. Its power is $-c\,\omega^2$, which is never positive: damping only ever takes energy out. At 5 rad/s with $c = 0.05$ N·m·s it removes $0.05 \times 5^2 = 1.25$ W.
 
-The energy removed is not destroyed. It becomes **heat**, the energy of the disordered motion of molecules ([Dourmashkin, section 14.8](../appendix/sources.md#dourmashkin-potential-energy)). The account then has three entries, and it still closes:
+The energy removed is not destroyed. It becomes **heat**, the energy of the disordered motion of molecules ([Dourmashkin, section 14.8](../appendix/sources.md#dourmashkin-potential-energy), where it is called thermal energy). The account then has three entries, and it still closes:
 
 $$ K + U + \text{heat} = \text{energy at the start} $$
 

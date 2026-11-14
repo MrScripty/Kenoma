@@ -464,19 +464,13 @@ impl Lab for TimeSteppingLab {
                     "size of the angle error (°)",
                 ),
             ],
-            sources: vec![
-                Source {
-                    id: "hairer-geometric-2006".into(),
-                    used_for: "Energy behaviour of explicit, symplectic and Runge–Kutta steps."
-                        .into(),
-                },
-                Source {
-                    id: "fjordholm-numerical-odes-2022".into(),
-                    used_for: "The explicit Euler, symplectic Euler and fourth-order \
-                               Runge–Kutta rules and their order of accuracy."
-                        .into(),
-                },
-            ],
+            sources: vec![Source {
+                id: "fjordholm-numerical-odes-2022".into(),
+                used_for: "The explicit Euler, symplectic Euler and fourth-order \
+                               Runge–Kutta rules, their order of accuracy and the \
+                               quantity symplectic Euler keeps constant on an oscillator."
+                    .into(),
+            }],
             camera: Camera {
                 target: [0.0, -0.17, 0.0],
                 extent: [0.95, 0.6],
