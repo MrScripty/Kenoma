@@ -1,0 +1,159 @@
+//! Builds `models/arm/arm.json`, the definition of the arm model, from the
+//! anatomy atlas (`models/atlas/bodyparts3d`) and the hand-written
+//! specification (`models/arm/spec.toml`).
+//!
+//! ```text
+//! cargo run -p arm_builder                 # rewrite models/arm/arm.json and build-report.md
+//! cargo run -p arm_builder -- --check      # fail if the committed files differ from a fresh build
+//! ```
+
+// See the `biomech` crate root: element access on vectors and matrices is the
+// basic operation of this code.
+#![allow(clippy::indexing_slicing)]
+
+mod atlas;
+mod muscles;
+mod report;
+mod skeleton;
+mod spec;
+mod surface;
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use biomech::model::Tendon;
+use biomech_arm::definition::{ActivationDefinition, ArmDefinition, Subject, SCHEMA};
+use biomech_arm::{Arm, ArmError};
+
+#[derive(Debug, thiserror::Error)]
+pub enum BuildError {
+    #[error("cannot read {path}: {source}")]
+    Read {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+    #[error("cannot write {path}: {source}")]
+    Write {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+    #[error("{path} is not valid JSON: {source}")]
+    Json {
+        path: PathBuf,
+        source: serde_json::Error,
+    },
+    #[error("the specification is not valid: {0}")]
+    SpecFormat(#[from] toml::de::Error),
+    #[error("specification: {0}")]
+    Spec(String),
+    #[error("atlas: {0}")]
+    Atlas(String),
+    #[error("the built definition does not assemble: {0}")]
+    Assemble(#[from] ArmError),
+    #[error("cannot write the definition as JSON: {0}")]
+    Serialize(serde_json::Error),
+    #[error(
+        "{0} differs from a fresh build; run `cargo run -p arm_builder` and commit the result"
+    )]
+    Stale(PathBuf),
+    #[error("unknown argument `{0}`")]
+    Argument(String),
+}
+
+fn read(path: &Path) -> Result<String, BuildError> {
+    std::fs::read_to_string(path).map_err(|source| BuildError::Read {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
+/// Writes `text` to `path`, or with `check` compares it with what is there.
+fn emit(path: &Path, text: &str, check: bool) -> Result<(), BuildError> {
+    if check {
+        return if read(path)? == text {
+            Ok(())
+        } else {
+            Err(BuildError::Stale(path.to_path_buf()))
+        };
+    }
+    std::fs::write(path, text).map_err(|source| BuildError::Write {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
+fn run() -> Result<(), BuildError> {
+    let mut check = false;
+    for argument in std::env::args().skip(1) {
+        match argument.as_str() {
+            "--check" => check = true,
+            other => return Err(BuildError::Argument(other.to_string())),
+        }
+    }
+    // The repository root is two levels above this crate.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    let arm_directory = root.join("models").join("arm");
+    let spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+    let atlas = atlas::Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
+
+    let skeleton = skeleton::build(&atlas, &spec)?;
+    let mut definition = ArmDefinition {
+        schema: SCHEMA,
+        name: spec.name.clone(),
+        subject: Subject {
+            stature_m: spec.subject.stature_m,
+            body_mass_kg: spec.subject.body_mass_kg,
+            description: spec.subject.description.clone(),
+        },
+        gravity: [0.0, -9.80665, 0.0],
+        activation: ActivationDefinition {
+            activation_time_s: spec.activation.activation_time_s,
+            deactivation_time_s: spec.activation.deactivation_time_s,
+            smoothing: spec.activation.smoothing,
+            source: spec.activation.source.clone(),
+        },
+        bodies: skeleton.bodies,
+        landmarks: skeleton.landmarks,
+        muscles: Vec::new(),
+    };
+    let (muscles, muscle_notes) = muscles::build(&atlas, &spec, &definition, &skeleton.frames)?;
+    definition.muscles = muscles;
+    // The definition must assemble before it is written.
+    let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+
+    let mut json = serde_json::to_string_pretty(&definition).map_err(BuildError::Serialize)?;
+    json.push('\n');
+    let mut report = String::from(
+        "# Arm model build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n## Skeleton\n\n",
+    );
+    for note in &skeleton.notes {
+        report.push_str("- ");
+        report.push_str(note);
+        report.push('\n');
+    }
+    report.push_str("\n## Muscles\n\n");
+    for note in &muscle_notes {
+        report.push_str("- ");
+        report.push_str(note);
+        report.push('\n');
+    }
+    for pronation in [0.0, -75.0, 60.0] {
+        report.push_str(&report::elbow_moment_arms(&arm, pronation)?);
+    }
+    emit(&arm_directory.join("arm.json"), &json, check)?;
+    emit(&arm_directory.join("build-report.md"), &report, check)?;
+    if !check {
+        print!("{report}");
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("arm_builder: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}

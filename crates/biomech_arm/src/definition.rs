@@ -24,7 +24,20 @@ pub struct ArmDefinition {
     pub activation: ActivationDefinition,
     /// Parents come before their children.
     pub bodies: Vec<BodyDefinition>,
+    /// Named points that move with a body, for attaching loads and for
+    /// describing tasks.
+    #[serde(default)]
+    pub landmarks: Vec<LandmarkDefinition>,
     pub muscles: Vec<MuscleDefinition>,
+}
+
+/// A named point fixed to a body.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct LandmarkDefinition {
+    pub name: String,
+    pub body: String,
+    pub at: [f64; 3],
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -113,7 +126,9 @@ pub struct Provenance {
     /// What the entry is about, for example `peak_force` or `path`.
     pub of: String,
     /// `measured` (copied from the source), `derived` (computed from the
-    /// atlas or from sourced values by the stated rule) or `chosen`.
+    /// atlas or from sourced values by the stated rule), `assumed` (an
+    /// assumption made by the source), `calibrated` (set so that the model
+    /// matches the measurement named) or `chosen`.
     pub kind: String,
     /// Registry id of the source, when there is one.
     #[serde(default)]

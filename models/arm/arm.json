@@ -1,0 +1,1015 @@
+{
+  "schema": 1,
+  "name": "Right arm built on BodyParts3D release 4.0",
+  "subject": {
+    "stature_m": 1.72,
+    "body_mass_kg": 65.0,
+    "description": "The adult man of the BodyParts3D atlas, which was built on the voxel model TARO and then edited by medical illustrators. Stature is measured on the atlas surfaces; body mass is that published for TARO."
+  },
+  "gravity": [
+    0.0,
+    -9.80665,
+    0.0
+  ],
+  "activation": {
+    "activation_time_s": 0.015,
+    "deactivation_time_s": 0.06,
+    "smoothing": 10.0,
+    "source": "degroote2016-paper"
+  },
+  "bodies": [
+    {
+      "name": "thorax",
+      "parent": null,
+      "joint_centre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joints": [],
+      "mass": 0.0,
+      "centre_of_mass": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inertia": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "meshes": [
+        "FJ3362",
+        "FJ3384"
+      ],
+      "source": "deleva1996"
+    },
+    {
+      "name": "humerus",
+      "parent": "thorax",
+      "joint_centre": [
+        0.0755013737,
+        1.3147194006,
+        0.164417474
+      ],
+      "joints": [
+        {
+          "coordinate": "shoulder_flexion",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "reference_angle": -0.0228239761,
+          "range": [
+            -1.1466813186,
+            2.9461157774
+          ],
+          "source": "cdc-normal-rom"
+        },
+        {
+          "coordinate": "shoulder_abduction",
+          "axis": [
+            -0.9997395444,
+            0.0228219945,
+            -0.0
+          ],
+          "reference_angle": 0.1917272054,
+          "range": [
+            0.0,
+            3.1381019951
+          ],
+          "source": "moromizato2016"
+        },
+        {
+          "coordinate": "shoulder_rotation",
+          "axis": [
+            0.0224038174,
+            0.9814208892,
+            -0.1905547355
+          ],
+          "reference_angle": -0.1326438359,
+          "range": [
+            -1.5969762656,
+            1.0192722832
+          ],
+          "source": "moromizato2016"
+        }
+      ],
+      "mass": 1.7615,
+      "centre_of_mass": [
+        0.0719477011,
+        1.1590473335,
+        0.1946430886
+      ],
+      "inertia": [
+        [
+          0.0107820941,
+          -0.0001356246,
+          0.0001787129
+        ],
+        [
+          -0.0001356246,
+          0.0035530112,
+          0.0011795376
+        ],
+        [
+          0.0001787129,
+          0.0011795376,
+          0.00941692
+        ]
+      ],
+      "meshes": [
+        "FJ3368"
+      ],
+      "source": "deleva1996"
+    },
+    {
+      "name": "ulna",
+      "parent": "humerus",
+      "joint_centre": [
+        0.0693446297,
+        1.0450172747,
+        0.2167834037
+      ],
+      "joints": [
+        {
+          "coordinate": "elbow_flexion",
+          "axis": [
+            -0.1275511616,
+            0.2068921405,
+            0.970013579
+          ],
+          "reference_angle": 0.2076930356,
+          "range": [
+            -0.013962634,
+            2.5237460984
+          ],
+          "source": "cdc-normal-rom"
+        }
+      ],
+      "mass": 0.8692515,
+      "centre_of_mass": [
+        0.0926853288,
+        0.9332884908,
+        0.2345863647
+      ],
+      "inertia": [
+        [
+          0.0040802296,
+          0.0006716863,
+          -0.0000697044
+        ],
+        [
+          0.0006716863,
+          0.0010262358,
+          0.0004652051
+        ],
+        [
+          -0.0000697044,
+          0.0004652051,
+          0.0038227366
+        ]
+      ],
+      "meshes": [
+        "FJ3391"
+      ],
+      "source": "deleva1996"
+    },
+    {
+      "name": "radius",
+      "parent": "ulna",
+      "joint_centre": [
+        0.0713399627,
+        1.0293625437,
+        0.2305509907
+      ],
+      "joints": [
+        {
+          "coordinate": "forearm_pronation",
+          "axis": [
+            -0.2029264677,
+            0.9783069051,
+            -0.0416707101
+          ],
+          "reference_angle": -1.3507352279,
+          "range": [
+            -1.4835298642,
+            1.3421581948
+          ],
+          "source": "cdc-normal-rom"
+        }
+      ],
+      "mass": 0.1837485,
+      "centre_of_mass": [
+        0.0926853288,
+        0.9332884908,
+        0.2345863647
+      ],
+      "inertia": [
+        [
+          0.0008625076,
+          0.0001419858,
+          -0.0000147346
+        ],
+        [
+          0.0001419858,
+          0.0002169329,
+          0.0000983383
+        ],
+        [
+          -0.0000147346,
+          0.0000983383,
+          0.000808077
+        ]
+      ],
+      "meshes": [
+        "FJ3349"
+      ],
+      "source": "deleva1996"
+    },
+    {
+      "name": "hand",
+      "parent": "radius",
+      "joint_centre": [
+        0.1203737051,
+        0.8007479615,
+        0.2557054872
+      ],
+      "joints": [
+        {
+          "coordinate": "wrist_flexion",
+          "axis": [
+            0.1088911718,
+            0.1448558131,
+            0.9834426807
+          ],
+          "reference_angle": 0.0038760517,
+          "range": [
+            -1.3788101091,
+            1.5184364492
+          ],
+          "source": "moromizato2016"
+        },
+        {
+          "coordinate": "wrist_deviation",
+          "axis": [
+            0.9732531941,
+            0.1857912153,
+            -0.1351289922
+          ],
+          "reference_angle": 0.0334656147,
+          "range": [
+            -0.3246312409,
+            0.4939281783
+          ],
+          "source": "chung1986"
+        }
+      ],
+      "mass": 0.3965,
+      "centre_of_mass": [
+        0.1328312747,
+        0.7408983723,
+        0.2631416517
+      ],
+      "inertia": [
+        [
+          0.0009234526,
+          0.0001056564,
+          -0.0000476031
+        ],
+        [
+          0.0001056564,
+          0.0004120373,
+          0.0000210071
+        ],
+        [
+          -0.0000476031,
+          0.0000210071,
+          0.0006362578
+        ]
+      ],
+      "meshes": [
+        "FJ3383",
+        "FJ3374",
+        "FJ3390",
+        "FJ3382",
+        "FJ3388",
+        "FJ3389",
+        "FJ3361",
+        "FJ3367",
+        "FJ3350",
+        "FJ3352",
+        "FJ3354",
+        "FJ3356",
+        "FJ3358",
+        "FJ3327",
+        "FJ3322",
+        "FJ3325",
+        "FJ3326",
+        "FJ3323",
+        "FJ3303",
+        "FJ3306",
+        "FJ3292",
+        "FJ3304",
+        "FJ3198",
+        "FJ3193",
+        "FJ3196",
+        "FJ3197",
+        "FJ3194"
+      ],
+      "source": "deleva1996"
+    }
+  ],
+  "landmarks": [
+    {
+      "name": "shoulder_centre",
+      "body": "humerus",
+      "at": [
+        0.0755013737,
+        1.3147194006,
+        0.164417474
+      ]
+    },
+    {
+      "name": "elbow_centre",
+      "body": "ulna",
+      "at": [
+        0.0693446297,
+        1.0450172747,
+        0.2167834037
+      ]
+    },
+    {
+      "name": "wrist_centre",
+      "body": "hand",
+      "at": [
+        0.1203737051,
+        0.8007479615,
+        0.2557054872
+      ]
+    },
+    {
+      "name": "knuckle",
+      "body": "hand",
+      "at": [
+        0.1361427805,
+        0.7249889878,
+        0.2651183537
+      ]
+    },
+    {
+      "name": "grip",
+      "body": "hand",
+      "at": [
+        0.1574558386,
+        0.7684422111,
+        0.2563580507
+      ]
+    },
+    {
+      "name": "radial_styloid",
+      "body": "radius",
+      "at": [
+        0.118743,
+        0.806052,
+        0.277445
+      ]
+    },
+    {
+      "name": "ulnar_styloid",
+      "body": "ulna",
+      "at": [
+        0.113219,
+        0.805284,
+        0.236603
+      ]
+    },
+    {
+      "name": "olecranon",
+      "body": "ulna",
+      "at": [
+        0.0570246,
+        1.05245,
+        0.206537
+      ]
+    }
+  ],
+  "muscles": [
+    {
+      "name": "biceps_long",
+      "peak_force": 624.3,
+      "optimal_fibre_length": 0.116,
+      "tendon_slack_length": 0.2037480024,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0710305142,
+            1.3289085987,
+            0.1375278117
+          ]
+        },
+        {
+          "body": "radius",
+          "at": [
+            0.0865157914,
+            1.0016840365,
+            0.2292236165
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0154650899,
+              "sense": "negative"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, BIClong"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1478. Long head of biceps brachii, from above the shoulder socket to the tuberosity of the radius by a tendon. The atlas draws the tendon shared by both heads as part of this surface. The path is straight from origin to insertion except in front of the elbow; it does not yet follow the head of the humerus or wind round the radius in pronation."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "calibrated",
+          "source": "freylaw2012",
+          "note": "The path length in the stated pose less the fibres at 1.15 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees."
+        }
+      ]
+    },
+    {
+      "name": "biceps_short",
+      "peak_force": 435.6,
+      "optimal_fibre_length": 0.132,
+      "tendon_slack_length": 0.179503549,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.1002935082,
+            1.3236388945,
+            0.1383326402
+          ]
+        },
+        {
+          "body": "radius",
+          "at": [
+            0.0865157914,
+            1.0016840365,
+            0.2292236165
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0154650899,
+              "sense": "negative"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, BICshort"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1512. Short head of biceps brachii, from the coracoid process of the scapula. Its atlas surface ends where it joins the long head, so the insertion and the wrapping radius are those of the long head."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "calibrated",
+          "source": "freylaw2012",
+          "note": "The path length in the stated pose less the fibres at 1.15 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees."
+        }
+      ]
+    },
+    {
+      "name": "brachialis",
+      "peak_force": 987.3,
+      "optimal_fibre_length": 0.086,
+      "tendon_slack_length": 0.023759332,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0727885789,
+            1.1356510177,
+            0.2019844087
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.074754377,
+            1.0151506654,
+            0.2126118499
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0114999291,
+              "sense": "negative"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, BRA"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1486. Brachialis, a fleshy origin on the front of the lower humerus and a broad insertion on the coronoid process of the ulna; both attachments are the centre of the whole area in contact."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "calibrated",
+          "source": "freylaw2012",
+          "note": "The path length in the stated pose less the fibres at 1.15 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees."
+        }
+      ]
+    },
+    {
+      "name": "brachioradialis",
+      "peak_force": 261.3,
+      "optimal_fibre_length": 0.173,
+      "tendon_slack_length": 0.0547421442,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0632052248,
+            1.1000630043,
+            0.2212614163
+          ]
+        },
+        {
+          "body": "radius",
+          "at": [
+            0.1190947495,
+            0.8165253085,
+            0.2777859507
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0131567812,
+              "sense": "negative"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, BRD"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1487. Brachioradialis, from the ridge above the lateral epicondyle of the humerus to the styloid process of the radius by a tendon that runs along the radius."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "lieber2005br",
+          "note": "The path length in the stated pose less the fibres at 1.393 of optimal length. Sarcomere length 3.90 micrometres measured during surgery in 8 patients with the elbow fully extended and the forearm in neutral rotation, divided by an optimal sarcomere length of 2.80 micrometres (registry id lieber1994). Only the abstracts of both sources were read."
+        }
+      ]
+    },
+    {
+      "name": "pronator_teres",
+      "peak_force": 566.2,
+      "optimal_fibre_length": 0.049,
+      "tendon_slack_length": 0.0772562347,
+      "pennation": 0.1745329252,
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0775098562,
+            1.0498186064,
+            0.1957124446
+          ]
+        },
+        {
+          "body": "radius",
+          "at": [
+            0.0855993388,
+            0.927558918,
+            0.2558387355
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0104627065,
+              "sense": "negative"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, PT"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1474. Humeral head of pronator teres, from the medial epicondyle to the middle of the radius. The small ulnar head, a separate atlas surface, is not included."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "calibrated",
+          "source": "freylaw2012",
+          "note": "The path length in the stated pose less the fibres at 1.15 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees."
+        }
+      ]
+    },
+    {
+      "name": "extensor_carpi_radialis_longus",
+      "peak_force": 304.9,
+      "optimal_fibre_length": 0.081,
+      "tendon_slack_length": 0.2128688536,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0567099836,
+            1.0784450462,
+            0.2305647716
+          ]
+        },
+        {
+          "body": "hand",
+          "at": [
+            0.1184820997,
+            0.7828709902,
+            0.2753098555
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0049433496,
+              "sense": "negative"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, ECRL"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1490. Extensor carpi radialis longus, from the ridge above the lateral epicondyle to the base of the second metacarpal. The path is straight from the elbow to the hand; it is not yet held at the wrist."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "calibrated",
+          "source": "freylaw2012",
+          "note": "The path length in the stated pose less the fibres at 1.15 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees."
+        }
+      ]
+    },
+    {
+      "name": "triceps_long",
+      "peak_force": 798.5,
+      "optimal_fibre_length": 0.134,
+      "tendon_slack_length": 0.1540121668,
+      "pennation": 0.2094395102,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0557158809,
+            1.2888878692,
+            0.1444624156
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0481994802,
+            1.041690527,
+            0.2075634466
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0218058812,
+              "sense": "positive"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, TRIlong"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1479. Long head of triceps brachii, from below the shoulder socket to the olecranon of the ulna."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "murray2000",
+          "note": "The path length in the stated pose less the fibres at 0.75 of optimal length. The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head."
+        }
+      ]
+    },
+    {
+      "name": "triceps_lateral",
+      "peak_force": 624.3,
+      "optimal_fibre_length": 0.114,
+      "tendon_slack_length": 0.0778577297,
+      "pennation": 0.1570796327,
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0614422758,
+            1.2023965986,
+            0.196517855
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0481131573,
+            1.0416317007,
+            0.2132397499
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0213079778,
+              "sense": "positive"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, TRIlat"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1477. Lateral head of triceps brachii, a fleshy origin on the back of the humerus, to the olecranon."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "murray2000",
+          "note": "The path length in the stated pose less the fibres at 0.75 of optimal length. The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head."
+        }
+      ]
+    },
+    {
+      "name": "triceps_medial",
+      "peak_force": 624.3,
+      "optimal_fibre_length": 0.114,
+      "tendon_slack_length": 0.0037765779,
+      "pennation": 0.1570796327,
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0588456298,
+            1.1272811616,
+            0.1987633281
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0522813154,
+            1.0399267566,
+            0.2070246178
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0693446297,
+                1.0450172747,
+                0.2167834037
+              ],
+              "axis": [
+                -0.1275511616,
+                0.2068921405,
+                0.970013579
+              ],
+              "radius": 0.0181419159,
+              "sense": "positive"
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force, optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, TRImed"
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1480. Medial head of triceps brachii, a fleshy origin on the back of the lower humerus, to the olecranon. The source gives this head the lateral head's fibre length; with it the path from the centre of the origin leaves almost no tendon."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "murray2000",
+          "note": "The path length in the stated pose less the fibres at 0.75 of optimal length. The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head."
+        }
+      ]
+    }
+  ]
+}

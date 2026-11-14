@@ -2,8 +2,9 @@
 //!
 //! Nothing but its muscles moves the model, so a task ("raise the hand to
 //! here in one second") has to be turned into excitations. This is done in
-//! three steps at every instant, the scheme known as computed muscle control
-//! (Thelen, Anderson & Delp 2003, *J. Biomech.* 36:321–328):
+//! three steps at every instant, following computed muscle control (Thelen,
+//! Anderson & Delp 2003, *J. Biomech.* 36:321–328), which counts the
+//! integration of the model under those excitations as a fourth step:
 //!
 //! 1. **Wanted acceleration.** The acceleration of the target motion, plus a
 //!    correction proportional to how far the joints are from the target and

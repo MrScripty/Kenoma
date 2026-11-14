@@ -1,0 +1,192 @@
+# The arm model: everything that is not measured from the atlas surfaces.
+#
+# `cargo run -p arm_builder` combines this file with the anatomy atlas in
+# models/atlas/bodyparts3d and writes arm.json and build-report.md beside it.
+# Every `source` is an id in the registry reference/sources/. A value chosen
+# for this model rather than taken from a source says so in its note.
+
+name = "Right arm built on BodyParts3D release 4.0"
+
+# A muscle's surface counts as lying on a bone where it comes within this
+# distance of the bone's surface (or is inside it), in millimetres.
+contact_reach_mm = 2.0
+
+[subject]
+stature_m = 1.72
+body_mass_kg = 65.0
+description = "The adult man of the BodyParts3D atlas, which was built on the voxel model TARO and then edited by medical illustrators. Stature is measured on the atlas surfaces; body mass is that published for TARO."
+source = "nict-voxel-models"
+
+[activation]
+activation_time_s = 0.015
+deactivation_time_s = 0.060
+smoothing = 10.0
+source = "degroote2016-paper"
+
+[segments]
+# Mass, centre of mass and radii of gyration of the upper arm, forearm and
+# hand as fractions of body mass and of segment length.
+source = "deleva1996"
+radius_share_of_forearm = 0.1745
+radius_share_note = "Chosen. The source gives the forearm as one segment; its mass is split between the part that turns in pronation (carried by the radius) and the rest (carried by the ulna) in the ratio of the radius and ulna masses in the model of Saul et al. 2015, 0.2336 to 1.1053 kg (registry id saul2015)."
+grip_offset_m = 0.03
+grip_note = "Chosen. The centre of a held object is taken midway between the wrist centre and the knuckle of the middle finger, 30 mm in front of the palm."
+
+# Ranges are passive ranges of healthy young men measured with a goniometer.
+# The builder widens a range if the atlas pose lies outside it.
+[coordinates.shoulder_flexion]
+range_deg = [-65.7, 168.8]
+source = "cdc-normal-rom"
+note = "Flexion from the CDC study (114 men aged 20 to 44); extension from Moromizato et al. 2016 (42 men, registry id moromizato2016)."
+
+[coordinates.shoulder_abduction]
+range_deg = [0.0, 179.8]
+source = "moromizato2016"
+note = "The lower limit, the arm at the side, is chosen."
+
+[coordinates.shoulder_rotation]
+range_deg = [-91.5, 58.4]
+source = "moromizato2016"
+note = "Internal rotation is positive."
+
+[coordinates.elbow_flexion]
+range_deg = [-0.8, 144.6]
+source = "cdc-normal-rom"
+
+[coordinates.forearm_pronation]
+range_deg = [-85.0, 76.9]
+source = "cdc-normal-rom"
+note = "Zero is the thumb-up position; supination is negative."
+
+[coordinates.wrist_flexion]
+range_deg = [-79.0, 87.0]
+source = "moromizato2016"
+note = "Extension is negative."
+
+[coordinates.wrist_deviation]
+range_deg = [-18.6, 28.3]
+source = "chung1986"
+note = "Ulnar deviation is positive. Active range of 120 Korean adults; only the abstract of the source was read."
+
+[meshes]
+thorax = ["FJ3362", "FJ3384"]
+humerus = ["FJ3368"]
+ulna = ["FJ3391"]
+radius = ["FJ3349"]
+hand = [
+    "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3361", "FJ3367",
+    "FJ3350", "FJ3352", "FJ3354", "FJ3356", "FJ3358",
+    "FJ3327", "FJ3322", "FJ3325", "FJ3326", "FJ3323",
+    "FJ3303", "FJ3306", "FJ3292", "FJ3304",
+    "FJ3198", "FJ3193", "FJ3196", "FJ3197", "FJ3194",
+]
+
+# ---------------------------------------------------------------------------
+# Bones that muscles attach to.
+
+
+[bones]
+scapula = { file = "FJ3384", body = "thorax" }
+clavicle = { file = "FJ3362", body = "thorax" }
+humerus = { file = "FJ3368", body = "humerus" }
+ulna = { file = "FJ3391", body = "ulna" }
+radius = { file = "FJ3349", body = "radius" }
+second_metacarpal = { file = "FJ3352", body = "hand" }
+
+# ---------------------------------------------------------------------------
+# Muscles.
+#
+# `mesh` is the muscle's surface in the atlas. The builder measures on it
+# where the muscle lies on the bones it attaches to, and its centreline.
+# `fibres` are copied from the published table named. `operating` states the
+# fibres' length in one pose, which fixes the tendon slack length.
+
+[[muscles]]
+name = "biceps_long"
+mesh = "FJ1478"
+origin = { bone = "scapula" }
+insertion = { bone = "radius", region = "end" }
+wraps = [{ surface = "elbow_front" }]
+fibres = { peak_force_n = 624.3, optimal_fibre_length_m = 0.116, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BIClong" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 1.15, kind = "calibrated", source = "freylaw2012", note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees." }
+note = "Long head of biceps brachii, from above the shoulder socket to the tuberosity of the radius by a tendon. The atlas draws the tendon shared by both heads as part of this surface. The path is straight from origin to insertion except in front of the elbow; it does not yet follow the head of the humerus or wind round the radius in pronation."
+
+[[muscles]]
+name = "biceps_short"
+mesh = "FJ1512"
+origin = { bone = "scapula" }
+insertion = { bone = "radius", same_as = "biceps_long" }
+wraps = [{ surface = "elbow_front", radius_from = "biceps_long" }]
+fibres = { peak_force_n = 435.6, optimal_fibre_length_m = 0.132, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BICshort" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 1.15, kind = "calibrated", source = "freylaw2012", note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees." }
+note = "Short head of biceps brachii, from the coracoid process of the scapula. Its atlas surface ends where it joins the long head, so the insertion and the wrapping radius are those of the long head."
+
+[[muscles]]
+name = "brachialis"
+mesh = "FJ1486"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+wraps = [{ surface = "elbow_front" }]
+fibres = { peak_force_n = 987.3, optimal_fibre_length_m = 0.086, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BRA" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 1.15, kind = "calibrated", source = "freylaw2012", note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees." }
+note = "Brachialis, a fleshy origin on the front of the lower humerus and a broad insertion on the coronoid process of the ulna; both attachments are the centre of the whole area in contact."
+
+[[muscles]]
+name = "brachioradialis"
+mesh = "FJ1487"
+origin = { bone = "humerus" }
+insertion = { bone = "radius", region = "end" }
+wraps = [{ surface = "elbow_front" }]
+fibres = { peak_force_n = 261.3, optimal_fibre_length_m = 0.173, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BRD" }
+operating = { norm_fibre_length = 1.393, kind = "measured", source = "lieber2005br", note = "Sarcomere length 3.90 micrometres measured during surgery in 8 patients with the elbow fully extended and the forearm in neutral rotation, divided by an optimal sarcomere length of 2.80 micrometres (registry id lieber1994). Only the abstracts of both sources were read." }
+note = "Brachioradialis, from the ridge above the lateral epicondyle of the humerus to the styloid process of the radius by a tendon that runs along the radius."
+
+[[muscles]]
+name = "pronator_teres"
+mesh = "FJ1474"
+origin = { bone = "humerus" }
+insertion = { bone = "radius", region = "end" }
+wraps = [{ surface = "elbow_front" }]
+fibres = { peak_force_n = 566.2, optimal_fibre_length_m = 0.049, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PT" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 1.15, kind = "calibrated", source = "freylaw2012", note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees." }
+note = "Humeral head of pronator teres, from the medial epicondyle to the middle of the radius. The small ulnar head, a separate atlas surface, is not included."
+
+[[muscles]]
+name = "extensor_carpi_radialis_longus"
+mesh = "FJ1490"
+origin = { bone = "humerus" }
+insertion = { bone = "second_metacarpal", region = "end" }
+wraps = [{ surface = "elbow_front" }]
+fibres = { peak_force_n = 304.9, optimal_fibre_length_m = 0.081, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, ECRL" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 1.15, kind = "calibrated", source = "freylaw2012", note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. With 1.15 the largest flexion torque the model can hold stays within two standard deviations of the mean measured in 30 men at 15, 40, 65, 90 and 110 degrees. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) lets it fall below that band at 110 degrees." }
+note = "Extensor carpi radialis longus, from the ridge above the lateral epicondyle to the base of the second metacarpal. The path is straight from the elbow to the hand; it is not yet held at the wrist."
+
+[[muscles]]
+name = "triceps_long"
+mesh = "FJ1479"
+origin = { bone = "scapula" }
+insertion = { bone = "ulna" }
+wraps = [{ surface = "elbow_back" }]
+fibres = { peak_force_n = 798.5, optimal_fibre_length_m = 0.134, pennation_deg = 12.0, source = "holzbaur2005", locator = "Table 1, TRIlong" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 0.75, kind = "assumed", source = "murray2000", note = "The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head." }
+note = "Long head of triceps brachii, from below the shoulder socket to the olecranon of the ulna."
+
+[[muscles]]
+name = "triceps_lateral"
+mesh = "FJ1477"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+wraps = [{ surface = "elbow_back" }]
+fibres = { peak_force_n = 624.3, optimal_fibre_length_m = 0.114, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, TRIlat" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 0.75, kind = "assumed", source = "murray2000", note = "The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head." }
+note = "Lateral head of triceps brachii, a fleshy origin on the back of the humerus, to the olecranon."
+
+[[muscles]]
+name = "triceps_medial"
+mesh = "FJ1480"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+wraps = [{ surface = "elbow_back" }]
+fibres = { peak_force_n = 624.3, optimal_fibre_length_m = 0.114, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, TRImed" }
+operating = { pose_deg = { elbow_flexion = 10.0 }, norm_fibre_length = 0.75, kind = "assumed", source = "murray2000", note = "The source assumes a sarcomere length of 2.1 micrometres in the long and lateral heads at 10 degrees of elbow flexion, with an optimal length of 2.8 micrometres. The same value is used for the medial head." }
+note = "Medial head of triceps brachii, a fleshy origin on the back of the lower humerus, to the olecranon. The source gives this head the lateral head's fibre length; with it the path from the centre of the origin leaves almost no tendon."

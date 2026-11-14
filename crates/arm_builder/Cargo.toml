@@ -1,0 +1,19 @@
+[package]
+name = "arm_builder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Builds the arm definition (models/arm/arm.json) from the anatomy atlas and the hand-written specification."
+publish = false
+
+[dependencies]
+biomech = { path = "../biomech" }
+biomech_arm = { path = "../biomech_arm" }
+nalgebra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml = "1"
+
+[lints]
+workspace = true

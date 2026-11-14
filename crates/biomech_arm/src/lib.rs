@@ -21,6 +21,10 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 use definition::{ArmDefinition, BodyDefinition, MuscleDefinition, Surface, WrapSense, SCHEMA};
 
+/// The arm built from the anatomy atlas, as written to `models/arm/arm.json`
+/// by the `arm_builder` tool.
+pub const ATLAS_ARM_JSON: &str = include_str!("../../../models/arm/arm.json");
+
 #[derive(Debug, thiserror::Error)]
 pub enum ArmError {
     #[error("the arm definition is not valid JSON for schema {SCHEMA}: {0}")]
@@ -50,6 +54,8 @@ pub enum ArmError {
     },
     #[error("muscle `{muscle}`: {source}")]
     Path { muscle: String, source: PathError },
+    #[error("the arm has no landmark `{0}`")]
+    UnknownLandmark(String),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
 }
@@ -139,13 +145,16 @@ fn body_links(
         ));
     }
     for (step, joint) in body.joints.iter().enumerate() {
-        let axis = vector(&joint.axis);
-        if (axis.norm() - 1.0).abs() > 1e-9 {
+        // Axes are written with a limited number of digits, so allow for
+        // that and restore unit length exactly.
+        let written = vector(&joint.axis);
+        if (written.norm() - 1.0).abs() > 1e-6 {
             return Err(ArmError::AxisNotUnit {
                 coordinate: joint.coordinate.clone(),
-                length: axis.norm(),
+                length: written.norm(),
             });
         }
+        let axis = written.normalize();
         let [low, high] = joint.range;
         if !(low <= joint.reference_angle && joint.reference_angle <= high) {
             return Err(ArmError::ReferenceOutsideRange {
@@ -251,10 +260,62 @@ fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath,
     })
 }
 
+impl ArmDefinition {
+    /// The same arm with the named joint coordinates held at their
+    /// reference angles, so that they are no longer coordinates.
+    pub fn holding(mut self, coordinates: &[&str]) -> Self {
+        for body in &mut self.bodies {
+            body.joints
+                .retain(|joint| !coordinates.contains(&joint.coordinate.as_str()));
+        }
+        self
+    }
+
+    /// The same arm with a point mass (kilograms) fixed at a landmark, for
+    /// example a weight held at `grip`.
+    pub fn carrying(mut self, landmark: &str, mass: f64) -> Result<Self, ArmError> {
+        let mark = self
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == landmark)
+            .ok_or_else(|| ArmError::UnknownLandmark(landmark.into()))?;
+        let at = vector(&mark.at);
+        let owner = mark.body.clone();
+        let body = self
+            .bodies
+            .iter_mut()
+            .find(|body| body.name == owner)
+            .ok_or_else(|| ArmError::UnknownBody {
+                owner: landmark.into(),
+                body: owner.clone(),
+            })?;
+        let load = positive(landmark, "the carried mass", mass)?;
+        let total = body.mass + load;
+        let old_centre = vector(&body.centre_of_mass);
+        let centre = (old_centre * body.mass + at * load) / total;
+        // Parallel-axis theorem: move both parts' inertia to the new centre.
+        let about = |mass: f64, offset: Vector3<f64>| {
+            (Matrix3::identity() * offset.norm_squared() - offset * offset.transpose()) * mass
+        };
+        let inertia = Matrix3::from_fn(|row, column| body.inertia[row][column])
+            + about(body.mass, old_centre - centre)
+            + about(load, at - centre);
+        body.mass = total;
+        body.centre_of_mass = [centre.x, centre.y, centre.z];
+        body.inertia = [0, 1, 2].map(|row| [0, 1, 2].map(|column| inertia[(row, column)]));
+        Ok(self)
+    }
+}
+
 impl Arm {
     /// Reads a definition from JSON text and assembles it.
     pub fn from_json(text: &str, tendon: Tendon) -> Result<Self, ArmError> {
         Self::assemble(serde_json::from_str(text)?, tendon)
+    }
+
+    /// The arm built from the anatomy atlas.
+    pub fn atlas(tendon: Tendon) -> Result<Self, ArmError> {
+        Self::from_json(ATLAS_ARM_JSON, tendon)
     }
 
     /// Builds the skeleton and its muscles from a definition.

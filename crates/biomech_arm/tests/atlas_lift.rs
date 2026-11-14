@@ -1,0 +1,130 @@
+//! The atlas arm raises a held weight by bending the elbow, driven only by
+//! the excitations of its muscles, and the energy adds up.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+mod common;
+
+use biomech::integrate::{tr_bdf2, Tolerance};
+use biomech::model::{ModelError, Tendon};
+use biomech::task::{Target, Tracking};
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use common::TestResult;
+use nalgebra::DVector;
+
+const LOAD: f64 = 2.0;
+
+#[test]
+fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
+    // Every joint but the elbow is held in the atlas pose: upper arm hanging,
+    // forearm supinated, as when curling a dumbbell.
+    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let definition = definition
+        .holding(&[
+            "shoulder_flexion",
+            "shoulder_abduction",
+            "shoulder_rotation",
+            "forearm_pronation",
+            "wrist_flexion",
+            "wrist_deviation",
+        ])
+        .carrying("grip", LOAD)?;
+    let from = DVector::from_element(1, 20.0_f64.to_radians());
+    let to = DVector::from_element(1, 110.0_f64.to_radians());
+    let (duration, hold) = (1.0, 0.5);
+    let tracking = Tracking::critically_damped(20.0, 0.02);
+    for tendon in [Tendon::Rigid, Tendon::Stretchy] {
+        let arm = Arm::assemble(definition.clone(), tendon)?;
+        assert_eq!(arm.coordinates.len(), 1);
+        let model = arm.model.with_damping(DVector::from_element(1, 0.2))?;
+        let count = model.muscles().len();
+
+        // Start at rest holding the weight: the activations the controller
+        // asks for there, with tendons in balance.
+        let balanced = |activations: &[f64]| -> Result<Vec<f64>, ModelError> {
+            if tendon == Tendon::Stretchy {
+                model.tendon_equilibrium(&from, activations)
+            } else {
+                Ok(Vec::new())
+            }
+        };
+        let resting = vec![0.02; count];
+        let guess = model.pack(&from, &DVector::zeros(1), &resting, &balanced(&resting)?)?;
+        let holding = model
+            .track(&guess, &Target::hold(from.clone()), tracking)?
+            .wanted_activations;
+        let start = model.pack(&from, &DVector::zeros(1), &holding, &balanced(&holding)?)?;
+
+        let n = start.len();
+        let mut augmented = DVector::zeros(n + 2);
+        augmented.rows_mut(0, n).copy_from(&start);
+        let mut largest_shortfall: f64 = 0.0;
+        let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
+            let state = y.rows(0, n).into_owned();
+            let target = Target::minimum_jerk(&from, &to, duration, t);
+            let command = model.track(&state, &target, tracking)?;
+            largest_shortfall = largest_shortfall.max(command.shortfall.amax());
+            let evaluation = model.evaluate(&state, &command.excitations)?;
+            let mut dy = DVector::zeros(n + 2);
+            dy.rows_mut(0, n).copy_from(&evaluation.derivative);
+            dy[n] = evaluation.active_power;
+            dy[n + 1] = evaluation.damping_power;
+            Ok(dy)
+        };
+        let mut largest_error: f64 = 0.0;
+        let mut observe = |t: f64, y: &DVector<f64>| {
+            let target = Target::minimum_jerk(&from, &to, duration, t);
+            largest_error = largest_error.max((y[0] - target.q[0]).abs());
+        };
+        let tolerance = Tolerance {
+            absolute: 1e-8,
+            relative: 1e-8,
+        };
+        let started = std::time::Instant::now();
+        let (end, work_done) = tr_bdf2(
+            &mut derivative,
+            0.0,
+            duration + hold,
+            &augmented,
+            tolerance,
+            &mut observe,
+        )?;
+
+        assert!(
+            largest_error.to_degrees() < 2.0,
+            "{tendon:?}: strayed {:.2}° from the target motion",
+            largest_error.to_degrees()
+        );
+        assert!((end[0] - to[0]).abs().to_degrees() < 0.5, "{tendon:?}");
+        assert!(
+            end[1].abs() < 0.02,
+            "{tendon:?}: still moving at {} rad/s",
+            end[1]
+        );
+        assert!(
+            largest_shortfall < 1e-6,
+            "{tendon:?}: the muscles fell {largest_shortfall} N·m short"
+        );
+        let before = model.energy(&start)?;
+        let after = model.energy(&end.rows(0, n).into_owned())?;
+        let (work, lost) = (end[n], end[n + 1]);
+        let gained = after.total() - before.total();
+        assert!(
+            after.gravitational - before.gravitational > 2.0,
+            "{tendon:?}"
+        );
+        assert!(
+            (gained - (work - lost)).abs() < 1e-4 * work,
+            "{tendon:?}: gained {gained} J, fibre work {work} J, damping loss {lost} J"
+        );
+        println!(
+            "{tendon:?}: largest tracking error {:.3}°, fibre work {work:.3} J, damping loss \
+             {lost:.4} J, energy gained {gained:.3} J; {} steps in {:.1} s",
+            largest_error.to_degrees(),
+            work_done.accepted_steps,
+            started.elapsed().as_secs_f64()
+        );
+    }
+    Ok(())
+}
