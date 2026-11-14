@@ -28,3 +28,9 @@ target
 
 # Python bytecode
 __pycache__/
+
+# Working copies of research downloads. What is kept has been promoted to
+# models/ and reference/; the rest (including atlas files whose licence is
+# unresolved) must not be committed.
+/models/_staging/
+/reference/_staging/
