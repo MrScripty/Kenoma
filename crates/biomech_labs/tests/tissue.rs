@@ -5,11 +5,19 @@
 
 #![allow(clippy::indexing_slicing)] // see the biomech crate root
 
+// Where a viewer would show each point and label of a scene.
+mod layout;
+
 use std::error::Error;
 
 use biomech::muscle::curves::{active_force_length, passive_force_length, tendon_force};
 use biomech_labs::view::{Frame, Item, SeriesKind};
 use biomech_labs::{create, Lab};
+use layout::{
+    bounding_box, check_labels_fit, check_view_in, convex_hull, in_pixels, label_items,
+    overlaps_polygon, phone_view, ruler_labels, view_of, PHONE_VIEW_WIDTHS, TYPICAL_LETTER_WIDTH,
+};
+use nalgebra::Vector3;
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -246,6 +254,157 @@ fn deformation_lab_volume_and_stretch_ignore_a_rigid_turn() -> TestResult {
     )?;
     lab.advance(5.0)?;
     expect(lab.as_ref(), "Volume ratio: determinant of F", 1.053, 1e-12)?;
+    Ok(())
+}
+
+/// The text of every label item of a frame.
+fn label_texts(frame: &Frame) -> Vec<&str> {
+    frame
+        .scene
+        .iter()
+        .filter_map(|item| match item {
+            Item::Label { text, .. } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn deformation_lab_lays_its_labels_out_for_a_phone() -> TestResult {
+    // In a view narrower than 400 pixels, as on a phone, the view is taller;
+    // each ruler has a number every 20 mm without the unit, which is
+    // written once by the ruler; and the numbers of both arrows and of the
+    // volume are four short lines below the block, in place of two long
+    // lines and the label at the purple arrow's tip. In views from the
+    // narrowest a phone gives to the widest, at the worked example and at
+    // corners of the sliders' ranges: every label and ruler number is inside
+    // the view and apart from the others, none but the outline's own label
+    // lies over the block, and the lines give the readouts' numbers.
+    let mut lab = create("deformation-gradient")?;
+    let corners: [[(&str, f64); 6]; 5] = [
+        [
+            ("along", 1.3),
+            ("across", 0.9),
+            ("shear", 0.0),
+            ("turn", 0.0),
+            ("arrow-along", 20.0),
+            ("arrow-up", 15.0),
+        ],
+        [
+            ("along", 1.6),
+            ("across", 1.4),
+            ("shear", 0.5),
+            ("turn", 60.0),
+            ("arrow-along", 30.0),
+            ("arrow-up", 15.0),
+        ],
+        [
+            ("along", 1.6),
+            ("across", 1.4),
+            ("shear", -0.5),
+            ("turn", 0.0),
+            ("arrow-along", 5.0),
+            ("arrow-up", 15.0),
+        ],
+        [
+            ("along", 0.5),
+            ("across", 0.6),
+            ("shear", -0.5),
+            ("turn", 60.0),
+            ("arrow-along", 30.0),
+            ("arrow-up", 0.0),
+        ],
+        [
+            ("along", 1.6),
+            ("across", 0.6),
+            ("shear", -0.5),
+            ("turn", 30.0),
+            ("arrow-along", 30.0),
+            ("arrow-up", 15.0),
+        ],
+    ];
+    for width in PHONE_VIEW_WIDTHS {
+        lab.set_view_width(width);
+        let camera = view_of(lab.as_ref());
+        let size = phone_view(&camera, width);
+        assert!(size[1] > 1.3 * width, "a view taller than it is wide");
+        for settings in &corners {
+            set_all(lab.as_mut(), settings)?;
+            let state = format!("{width} px wide, {settings:?}");
+            let frame = lab.frame();
+            check_view_in(lab.as_ref(), &[], &state, &[size])?;
+            let mut shown = label_items(&frame, &camera, size, TYPICAL_LETTER_WIDTH);
+            shown.extend(ruler_labels(
+                &frame,
+                &camera,
+                camera.azimuth,
+                size,
+                TYPICAL_LETTER_WIDTH,
+            ));
+            check_labels_fit(&shown, size, &state)?;
+            // The block as drawn: the outline round its corners on screen,
+            // which is convex, as the block is.
+            let corners: Vec<[f64; 2]> = frame
+                .scene
+                .iter()
+                .filter_map(|item| match item {
+                    Item::Mesh { vertices, .. } => Some(vertices),
+                    _ => None,
+                })
+                .flatten()
+                .filter_map(|at| in_pixels(&camera, size, &Vector3::from(*at)))
+                .collect();
+            let block = bounding_box(&corners).ok_or("no block")?;
+            assert!(
+                block[0] >= 0.0 && block[2] <= size[0] && block[1] >= 0.0 && block[3] <= size[1],
+                "{state}: the block reaches outside the view"
+            );
+            let outline = convex_hull(&corners);
+            for label in shown.iter().filter(|label| label.text != "at rest") {
+                assert!(
+                    !overlaps_polygon(label.edges, &outline),
+                    "{state}: `{}` lies over the block",
+                    label.text
+                );
+            }
+            for item in &frame.scene {
+                if let Item::Arrow { label, .. } = item {
+                    assert!(label.is_empty(), "{state}: an arrow is labelled `{label}`");
+                }
+            }
+            let texts = label_texts(&frame).join("\n");
+            let millimetres = |label: &str| read(lab.as_ref(), label);
+            for expected in [
+                format!("at rest: ({:.1}, {:.1}) mm", settings[4].1, settings[5].1),
+                format!(
+                    "now: ({:.1}, {:.1}) mm",
+                    millimetres("Arrow now: part along x")?,
+                    millimetres("Arrow now: part along y")?
+                ),
+                format!("{:.2} mm, now", millimetres("Arrow at rest: length")?),
+                format!("now {:.2} mm", millimetres("Arrow now: length")?),
+                format!("volume {:.2} cm³", millimetres("Volume now")?),
+                format!(
+                    "{:.4} times at rest",
+                    millimetres("Volume ratio: determinant of F")?
+                ),
+            ] {
+                assert!(
+                    texts.contains(&expected),
+                    "{state}: no `{expected}` in {texts}"
+                );
+            }
+        }
+    }
+    // In a view as wide as the book's the purple arrow is labelled again.
+    lab.set_view_width(460.0);
+    set_all(lab.as_mut(), &corners[0])?;
+    let frame = lab.frame();
+    assert!(frame.scene.iter().any(|item| matches!(
+        item,
+        Item::Arrow { label, .. } if label == "now (26.0, 13.5) mm, 29.30 mm long"
+    )));
+    assert!(label_texts(&frame).contains(&"grey arrow, at rest: (20.0, 15.0) mm, 25.00 mm long"));
     Ok(())
 }
 

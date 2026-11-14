@@ -17,11 +17,64 @@ use crate::{Lab, LabError};
 const MOVE_SECONDS: f64 = 2.0;
 /// Where the material arrow starts on the front face of the block at rest, in metres.
 const ARROW_START: [f64; 2] = [0.005, -0.0075];
+/// The view in a view as wide as the book's.
+const WIDE_VIEW: Camera = Camera {
+    target: [0.024, 0.01, 0.0],
+    extent: [0.112, 0.118],
+    azimuth: 18.0,
+    elevation: 14.0,
+};
+/// A view narrower than this many pixels, as on a phone, gets the narrow
+/// layout. Labels are as many pixels high in a view of any size, so in a
+/// view some 260 to 390 pixels wide the wide layout's numbers run into one
+/// another and its lines of text are wider than the view.
+const NARROW_VIEW_PIXELS: f64 = 400.0;
+/// The narrow layout's view: as wide, and taller, with room below the
+/// block for four short lines of text in place of the two long ones and
+/// the label at the purple arrow's tip.
+const NARROW_VIEW: Camera = Camera {
+    target: [0.018, -0.003, 0.0],
+    extent: [0.124, 0.177],
+    azimuth: 18.0,
+    elevation: 14.0,
+};
+/// In the narrow layout: where the lines of text are centred across, the
+/// height of the first, and from one line to the next, in metres; about 21
+/// pixels in the narrowest view.
+const NARROW_LINES_MIDDLE: f64 = 0.021;
+const NARROW_FIRST_LINE: f64 = -0.045;
+const NARROW_LINE_SPACING: f64 = 0.0105;
+
+/// A ruler with its numbers written without their unit.
+fn unitless(ruler: Item) -> Item {
+    match ruler {
+        Item::Ruler {
+            from,
+            to,
+            ticks,
+            major,
+            value_from,
+            value_to,
+            ..
+        } => Item::Ruler {
+            from,
+            to,
+            ticks,
+            major,
+            value_from,
+            value_to,
+            unit: String::new(),
+        },
+        other => other,
+    }
+}
 
 pub(crate) struct DeformationLab {
     panel: Panel,
     time: f64,
     block: Block,
+    /// Whether the view is narrower than [`NARROW_VIEW_PIXELS`].
+    narrow: bool,
 }
 
 impl DeformationLab {
@@ -86,6 +139,7 @@ impl DeformationLab {
             panel,
             time: 0.0,
             block,
+            narrow: false,
         })
     }
 
@@ -143,14 +197,18 @@ impl Lab for DeformationLab {
                  material to its new place (section 2.2.4) and its determinant as the \
                  ratio of new volume to old (section 2.2.6).",
             )],
-            camera: Camera {
-                target: [0.024, 0.01, 0.0],
-                extent: [0.112, 0.118],
-                azimuth: 18.0,
-                elevation: 14.0,
-            },
+            camera: WIDE_VIEW,
             frame_seconds: 1.0 / 60.0,
         }
+    }
+
+    /// The lab's own view: as wide as the book's, or narrow.
+    fn view(&self) -> Option<Camera> {
+        Some(if self.narrow { NARROW_VIEW } else { WIDE_VIEW })
+    }
+
+    fn set_view_width(&mut self, pixels: f64) {
+        self.narrow = pixels < NARROW_VIEW_PIXELS;
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
@@ -195,7 +253,9 @@ impl Lab for DeformationLab {
         let stretch = after.norm() / before.norm();
         // Drawn just in front of the face so the surface does not hide them.
         let lift = Vector3::new(0.0, 0.0, 0.0012);
-        let mm = |v: &Vector3<f64>| format!("({:.1}, {:.1})", 1000.0 * v.x, 1000.0 * v.y);
+        let mm = |v: &Vector3<f64>| format!("({:.1}, {:.1}) mm", 1000.0 * v.x, 1000.0 * v.y);
+        let (length_before, length_after) = (1000.0 * before.norm(), 1000.0 * after.norm());
+        let volume = 1.0e6 * rest_volume * determinant;
 
         let mut scene = vec![self.block.mesh(&x, Role::Muscle)];
         scene.extend(self.block.brick_lines(&x, Role::Guide));
@@ -209,37 +269,56 @@ impl Lab for DeformationLab {
                 Role::Guide,
                 String::new(),
             ),
+            // In the narrow layout the purple arrow's numbers are in the
+            // lines of text below the block, where they cover nothing.
             arrow(
                 point(&(gradient * start + gradient * lift)),
                 point(&(gradient * (start + before) + gradient * lift)),
                 Role::Accent,
-                format!(
-                    "now {} mm, {:.2} mm long",
-                    mm(&after),
-                    1000.0 * after.norm()
-                ),
+                if self.narrow {
+                    String::new()
+                } else {
+                    format!("now {}, {length_after:.2} mm long", mm(&after))
+                },
             ),
-            label(
+        ]);
+        if self.narrow {
+            // A number every 20 mm on both rulers, without its unit, which
+            // is written once by each ruler: in so narrow a view numbers
+            // with the unit run into one another.
+            scene.push(unitless(ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 4)));
+            scene.push(label([0.03, -0.0335, front], "mm"));
+            scene.push(unitless(upright_ruler_mm(
+                -0.026, -0.01, 0.06, front, 0.005, 4,
+            )));
+            scene.push(label([-0.026, 0.067, front], "mm"));
+            let lines = [
+                format!("grey arrow, at rest: {}", mm(&before)),
+                format!("purple arrow, now: {}", mm(&after)),
+                format!("lengths: {length_before:.2} mm, now {length_after:.2} mm"),
+                format!("volume {volume:.2} cm³, {determinant:.4} times at rest"),
+            ];
+            for (row, text) in lines.into_iter().enumerate() {
+                let height = NARROW_FIRST_LINE - NARROW_LINE_SPACING * row as f64;
+                scene.push(label([NARROW_LINES_MIDDLE, height, front], text));
+            }
+        } else {
+            scene.push(label(
                 [0.03, -0.036, front],
                 format!(
-                    "grey arrow, at rest: {} mm, {:.2} mm long",
-                    mm(&before),
-                    1000.0 * before.norm()
+                    "grey arrow, at rest: {}, {length_before:.2} mm long",
+                    mm(&before)
                 ),
-            ),
+            ));
             // A number every 20 mm: seen from the lab's slant, numbers every
             // 10 mm run into one another in the book's view.
-            ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 4),
-        ]);
-        scene.push(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
-        scene.push(label(
-            [0.03, -0.043, front],
-            format!(
-                "volume {:.2} cm³, {:.4} times the volume at rest",
-                1.0e6 * rest_volume * determinant,
-                determinant
-            ),
-        ));
+            scene.push(ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 4));
+            scene.push(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
+            scene.push(label(
+                [0.03, -0.043, front],
+                format!("volume {volume:.2} cm³, {determinant:.4} times the volume at rest"),
+            ));
+        }
         let notice = match &measured {
             Err(error) => error.to_string(),
             Ok(_) if self.time >= MOVE_SECONDS => {
