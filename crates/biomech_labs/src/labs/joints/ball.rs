@@ -234,11 +234,11 @@ impl BallOnLayer {
         ));
         scene.extend(
             Upright {
-                at: (HALF_WIDTH + 0.002, -thickness),
-                height: thickness + 0.004,
-                ticks: ((thickness + 0.004) / 0.0005).round() as u32,
+                at: (HALF_WIDTH + 0.002, -0.002),
+                height: 0.006,
+                ticks: 12,
                 major: 2,
-                value_from: -1e3 * thickness,
+                value_from: -2.0,
                 value_to: 4.0,
                 unit: "mm",
                 number_gap: 0.0022,

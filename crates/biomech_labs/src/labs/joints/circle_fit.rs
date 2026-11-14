@@ -119,12 +119,12 @@ impl CircleFitLab {
         let misfits: Vec<f64> = points.iter().map(|p| fitted.misfit(p)).collect();
         let largest = misfits.iter().fold(0.0_f64, |most, m| most.max(m.abs()));
 
-        // The radius found for every arc from the narrowest to the widest.
+        // The centre found for every arc from the narrowest to the widest.
         let mut by_span = Vec::new();
         let mut arc = SPAN.0;
         while arc <= SPAN.1 + 1e-9 {
             if let Ok(found) = circle_on_axis(&self.points(arc)) {
-                by_span.push([arc, found.radius]);
+                by_span.push([arc, found.centre[0]]);
             }
             arc += 2.0;
         }
@@ -160,7 +160,7 @@ impl CircleFitLab {
                 ),
                 readout("Largest misfit of a point", largest, "mm"),
             ],
-            scene: Self::scene(&points, &fitted, &misfits),
+            scene: Self::scene(&points, &fitted),
             plots: vec![
                 PlotData {
                     name: "line".into(),
@@ -182,23 +182,23 @@ impl CircleFitLab {
                     cursor: None,
                 },
                 PlotData {
-                    name: "radius".into(),
+                    name: "centre".into(),
                     series: vec![
-                        series("fitted radius", by_span, SeriesKind::Model),
+                        series("fitted centre", by_span, SeriesKind::Model),
                         series(
-                            "true radius",
-                            vec![[SPAN.0, TRUE_RADIUS], [SPAN.1, TRUE_RADIUS]],
+                            "true centre",
+                            vec![[SPAN.0, 0.0], [SPAN.1, 0.0]],
                             SeriesKind::Exact,
                         ),
                     ],
-                    cursor: Some([span, fitted.radius]),
+                    cursor: Some([span, fitted.centre[0]]),
                 },
             ],
             notice,
         })
     }
 
-    fn scene(points: &[[f64; 2]], fitted: &Circle, misfits: &[f64]) -> Vec<Item> {
+    fn scene(points: &[[f64; 2]], fitted: &Circle) -> Vec<Item> {
         let at = |s: f64, rho: f64, depth: f64| Vector3::new(s * MM, rho * MM, depth);
         let half_circle = |centre: f64, radius: f64| -> Vec<Vector3<f64>> {
             (0..=90)
@@ -211,13 +211,13 @@ impl CircleFitLab {
         let centre = fitted.centre[0];
         let mut scene = vec![
             ruler(
-                (-14.0 * MM, 0.0),
-                (14.0 * MM, 0.0),
-                (28, 2),
-                (-14.0, 14.0),
+                (-15.0 * MM, 0.0),
+                (15.0 * MM, 0.0),
+                (30, 5),
+                (-15.0, 15.0),
                 "mm",
             ),
-            label(&at(15.5, -1.2, 0.0), "the axis"),
+            label(&at(-13.0, 1.4, 0.0), "the axis"),
             line(&half_circle(0.0, TRUE_RADIUS), Role::Reference),
             label(
                 &at(-11.5, 5.5, 0.0),
@@ -238,7 +238,7 @@ impl CircleFitLab {
                 format!("fitted centre at {} mm", trimmed(centre, 3)),
             ),
         ];
-        for (point, misfit) in points.iter().zip(misfits) {
+        for point in points {
             let [s, rho] = *point;
             scene.push(sphere(&at(s, rho, 0.0), 0.28 * MM, Role::Accent));
             // The point's misfit: the gap between it and the fitted circle,
@@ -253,12 +253,7 @@ impl CircleFitLab {
                 let outward = 1.0 + 1.7 / distance.max(1.0);
                 scene.push(label(
                     &at(centre + (s - centre) * outward, rho * outward, 0.0),
-                    format!(
-                        "({}, {}) misfit {} mm",
-                        trimmed(s, 1),
-                        trimmed(rho, 1),
-                        trimmed(*misfit, 3)
-                    ),
+                    format!("({}, {})", trimmed(s, 1), trimmed(rho, 1)),
                 ));
             }
         }
@@ -288,10 +283,10 @@ impl Lab for CircleFitLab {
                     "s² + (distance from the axis)² (mm²)",
                 ),
                 plot(
-                    "radius",
-                    "Fitted radius against the arc covered",
+                    "centre",
+                    "Fitted centre against the arc covered",
                     "arc covered (°)",
-                    "fitted radius (mm)",
+                    "fitted centre, along the axis (mm)",
                 ),
             ],
             sources: vec![source(
@@ -300,8 +295,8 @@ impl Lab for CircleFitLab {
                  misfits of the points add up to the least (section 3.1).",
             )],
             camera: Camera {
-                target: [0.0, 0.0045, 0.0],
-                extent: [0.04, 0.02],
+                target: [0.0, 0.0042, 0.0],
+                extent: [0.036, 0.021],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

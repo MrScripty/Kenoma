@@ -21,8 +21,8 @@ use crate::{Lab, LabError};
 const CYCLE: f64 = 8.0;
 /// How far from the elbow centre the bones are drawn, in metres.
 const REACH: f64 = 0.11;
-/// Display length of a contact-force arrow, in metres per newton.
-const FORCE_SCALE: f64 = 1.5e-4;
+/// Display length of a contact-force arrow, in metres per square root of a newton.
+const FORCE_SCALE: f64 = 6e-3;
 /// Samples of the energy curve across the range of a slide, tip or twist.
 const SAMPLES: u32 = 80;
 /// Spacing of the bends at which the resting pose is found in advance, in degrees.
@@ -407,23 +407,24 @@ impl SixFreedomsLab {
         // The hinge axis, fixed in the humerus.
         let hinge = axis_of(3);
         scene.push(line(
-            &[centre - hinge * 0.06, centre + hinge * 0.06],
+            &[centre - hinge * 0.085, centre + hinge * 0.085],
             Role::Accent,
         ));
-        scene.push(label(
-            &(centre + hinge * 0.066),
-            "hinge axis: bending turns the forearm about this line",
-        ));
+        scene.push(label(&(centre + hinge * 0.09), "hinge axis"));
         // The three slides, drawn from a point beside the joint.
-        let corner = centre + hinge * 0.05 + Vector3::new(0.0, 0.045, 0.0);
-        for (joint, name) in [(0, "forward"), (1, "towards the shoulder"), (2, "outward")] {
+        let corner = centre + hinge * 0.03 + Vector3::new(0.045, 0.05, 0.0);
+        for (joint, name) in [(0, "forward"), (1, "to shoulder"), (2, "outward")] {
             scene.push(arrow(
                 &corner,
-                &(corner + axis_of(joint) * 0.02),
+                &(corner + axis_of(joint) * 0.03),
                 Role::Guide,
-                format!("slide {name}"),
+                name,
             ));
         }
+        scene.push(label(
+            &(corner - Vector3::new(0.0, 0.012, 0.0)),
+            "the three slides",
+        ));
         // The forearm's direction with the elbow straight, and the bend from it.
         let flexion = coordinate(q, self.elbow.coordinates.flexion);
         let straight = self.wrist(&hinge_pose(&self.elbow, 0.0))? - centre;

@@ -137,8 +137,8 @@ pub(super) fn carried(
 /// The whole joint in pose `q`: the three bones, the cartilage surfaces of
 /// the humerus, every ligament bundle coloured by its strain and labelled
 /// with it, and the push of the forearm on the humerus through each pair of
-/// joint surfaces. `force_scale` is the length of a force arrow in metres
-/// per newton.
+/// joint surfaces. `force_scale` sets the length of the force arrows (see
+/// [`contact_arrow`]).
 pub(super) fn joint_scene(
     drawing: &Drawing,
     elbow: &RealElbow,
@@ -509,7 +509,7 @@ pub(super) fn bundle_role(strain: f64, failure: f64) -> Role {
 }
 
 /// Every ligament bundle as a cord between its attachments, coloured by its
-/// strain and labelled with it when `labelled`.
+/// strain; with `labelled`, each bundle under tension is named with its strain.
 pub(super) fn ligament_items(state: &ElbowState, failure: f64, labelled: bool) -> Vec<Item> {
     let mut items = Vec::new();
     for (name, bundle) in &state.ligaments {
@@ -520,18 +520,15 @@ pub(super) fn ligament_items(state: &ElbowState, failure: f64, labelled: bool) -
                 items.push(capsule(from, to, radius, role));
             }
         }
-        if labelled {
+        // Only the bundles that carry load are named, to keep the picture
+        // readable; a slack bundle is a thin grey line.
+        if labelled && bundle.tension > 0.0 {
             if let (Some(first), Some(last)) = (bundle.points.first(), bundle.points.last()) {
-                let text = if bundle.strain > 0.0 {
-                    format!(
-                        "{}: {} %, {} N",
-                        bundle_name(name),
-                        trimmed(100.0 * bundle.strain, 1),
-                        trimmed(bundle.tension, 0)
-                    )
-                } else {
-                    format!("{}: slack", bundle_name(name))
-                };
+                let text = format!(
+                    "{} {} %",
+                    bundle_name(name),
+                    trimmed(100.0 * bundle.strain, 1)
+                );
                 items.push(label(&((first + last) * 0.5), text));
             }
         }
@@ -540,8 +537,10 @@ pub(super) fn ligament_items(state: &ElbowState, failure: f64, labelled: bool) -
 }
 
 /// The push of the forearm on the humerus through one pair of joint
-/// surfaces, drawn on its line of action where that passes nearest `near`.
-/// `scale` is the arrow's length in metres per newton.
+/// surfaces, drawn on its line of action with its tip where that line
+/// passes nearest `near`. The arrow's length is `scale` metres times the
+/// square root of the force in newtons, so that a push of a few newtons and
+/// one of a few hundred can both be seen coming out of the bone.
 pub(super) fn contact_arrow(
     contact: &ContactState,
     near: &Vector3<f64>,
@@ -559,7 +558,7 @@ pub(super) fn contact_arrow(
     let direction = force / size;
     let at = foot + direction * (near - foot).dot(&direction);
     Some(arrow(
-        &(at - direction * (size * scale)),
+        &(at - direction * (size.sqrt() * scale)),
         &at,
         Role::Force,
         format!("{name} {} N", trimmed(size, 0)),

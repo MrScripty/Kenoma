@@ -225,24 +225,20 @@ impl SurfaceFitLab {
             ruler(
                 (-24.0 * MM, 0.0),
                 (28.0 * MM, 0.0),
-                (26, 2),
+                (26, 4),
                 (-24.0, 28.0),
                 "mm",
             ),
-            label(&at(-25.0, -3.2), "medial"),
-            label(&at(28.5, -3.2), "lateral"),
-            label(
-                &at(2.0, -4.6),
-                "axis of the joint surfaces: position along it",
-            ),
-            label(&at(-27.5, 15.6), "distance from the axis"),
+            label(&at(-23.0, -4.4), "medial"),
+            label(&at(26.5, -4.4), "lateral"),
+            label(&at(2.0, -4.4), "position along the axis"),
         ];
         scene.extend(
             Upright {
                 at: (-26.0 * MM, 0.0),
                 height: 14.0 * MM,
                 ticks: 14,
-                major: 2,
+                major: 4,
                 value_from: 0.0,
                 value_to: 14.0,
                 unit: "mm",
@@ -251,7 +247,7 @@ impl SurfaceFitLab {
             .items(),
         );
         for point in self.trochlea.iter().chain(&self.capitellum) {
-            scene.push(sphere(&at(point[0], point[1]), 0.17 * MM, Role::Accent));
+            scene.push(sphere(&at(point[0], point[1]), 0.24 * MM, Role::Accent));
         }
         // The fitted profile over the stretch it was fitted to, and the
         // cartilage surface one layer outside it; both mirrored below the
@@ -291,25 +287,16 @@ impl SurfaceFitLab {
         scene.push(line(&arc(0.0, -1.0), Role::Reference));
         scene.push(sphere(&at(ball_at, 0.0), 0.3 * MM, Role::Load));
         scene.push(label(
-            &at(self.middle, 16.4),
-            format!(
-                "trochlea: {} bone points, fitted profile (blue), cartilage surface {} mm outside it",
-                self.trochlea.len(),
-                trimmed(TROCHLEA_CARTILAGE, 2)
-            ),
+            &at(self.middle, 15.6),
+            format!("trochlea: {} points", self.trochlea.len()),
         ));
         scene.push(label(
-            &at(ball_at + 3.0, 14.2),
-            format!(
-                "capitellum: {} bone points, ball of radius {} mm",
-                self.capitellum.len(),
-                trimmed(ball_radius, 2)
-            ),
+            &at(ball_at + 2.0, 13.6),
+            format!("capitellum: ball of radius {} mm", trimmed(ball_radius, 2)),
         ));
-        scene.push(label(&at(ball_at, 1.6), "centre of the ball"));
         scene.push(label(
-            &at(self.middle, -11.5),
-            "the same profile below the axis: turning it about the axis sweeps out the solid",
+            &at(self.middle, -8.0),
+            "mirror image: the profile turned about the axis",
         ));
         scene
     }
@@ -361,8 +348,8 @@ impl Lab for SurfaceFitLab {
                 ),
             ],
             camera: Camera {
-                target: [0.002, 0.003, 0.0],
-                extent: [0.066, 0.036],
+                target: [0.002, 0.0015, 0.0],
+                extent: [0.06, 0.034],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

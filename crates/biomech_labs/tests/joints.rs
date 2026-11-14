@@ -1,0 +1,972 @@
+//! The labs of the part on real joints. Each lab is checked twice: its
+//! readouts must reproduce the worked example of its chapter, and its
+//! results must agree with something worked out here without the lab's own
+//! code: a closed form, a sum done by hand, the files the arm builder wrote
+//! (`models/arm/elbow.json`, `elbow-report.md`), the values the arm's own
+//! tests print (`crates/biomech_arm/tests/real_elbow.rs`), or published
+//! measurements read from `reference/measurements/`.
+
+#![allow(clippy::indexing_slicing)] // see the biomech crate root
+
+use std::error::Error;
+use std::f64::consts::PI;
+use std::path::Path;
+
+use biomech_labs::view::{Frame, SeriesKind};
+use biomech_labs::{create, Lab};
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+fn readout(frame: &Frame, label: &str) -> Result<f64, String> {
+    frame
+        .readouts
+        .iter()
+        .find(|r| r.label == label)
+        .map(|r| r.value)
+        .ok_or_else(|| format!("no readout named {label}"))
+}
+
+/// Checks one readout of the lab's current frame against an expected value.
+fn expect(lab: &dyn Lab, label: &str, expected: f64, tolerance: f64) -> TestResult {
+    let actual = readout(&lab.frame(), label)?;
+    if (actual - expected).abs() > tolerance {
+        return Err(format!("{label}: expected {expected}, read {actual}").into());
+    }
+    Ok(())
+}
+
+fn set_all(lab: &mut dyn Lab, values: &[(&str, f64)]) -> TestResult {
+    for (name, value) in values {
+        lab.set(name, *value)?;
+    }
+    Ok(())
+}
+
+/// The points of one plotted series, found by the start of its label.
+fn series(frame: &Frame, plot: &str, label: &str) -> Result<Vec<[f64; 2]>, String> {
+    frame
+        .plots
+        .iter()
+        .find(|p| p.name == plot)
+        .and_then(|p| p.series.iter().find(|s| s.label.starts_with(label)))
+        .map(|s| s.points.clone())
+        .ok_or_else(|| format!("no series {label} in plot {plot}"))
+}
+
+/// The value of a curve at `x`, which must be one of its sample positions.
+fn at(curve: &[[f64; 2]], x: f64) -> Result<f64, String> {
+    curve
+        .iter()
+        .find(|point| (point[0] - x).abs() < 1e-9)
+        .map(|point| point[1])
+        .ok_or_else(|| format!("the curve has no sample at {x}"))
+}
+
+fn repository(relative: &str) -> Result<String, Box<dyn Error>> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(relative);
+    Ok(std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?)
+}
+
+fn model_file(name: &str) -> Result<serde_json::Value, Box<dyn Error>> {
+    Ok(serde_json::from_str(&repository(&format!(
+        "models/arm/{name}"
+    ))?)?)
+}
+
+fn number(value: &serde_json::Value) -> Result<f64, String> {
+    value
+        .as_f64()
+        .ok_or_else(|| format!("{value} is not a number"))
+}
+
+fn triple(value: &serde_json::Value) -> Result<[f64; 3], String> {
+    Ok([number(&value[0])?, number(&value[1])?, number(&value[2])?])
+}
+
+/// Value and standard deviation of one row of the real-elbow measurements.
+fn published(key: &str) -> Result<(f64, f64), Box<dyn Error>> {
+    let table = repository("reference/measurements/j_real_elbow.csv")?;
+    let row = table
+        .lines()
+        .find(|line| line.starts_with(&format!("{key},")))
+        .ok_or_else(|| format!("no measurement {key}"))?;
+    // The first field is the key and the second, a description, is free of
+    // commas in the rows used here; value and spread follow the angle.
+    let fields: Vec<&str> = row.split(',').collect();
+    Ok((fields[3].parse()?, fields[4].parse().unwrap_or(f64::NAN)))
+}
+
+// ------------------------------------------------------------ six freedoms
+
+#[test]
+fn six_freedoms_lab_reproduces_the_worked_example() -> TestResult {
+    // The wrist lies 25.3 cm from the elbow centre. Tipping the forearm by
+    // 2° about an axis through that centre and square to the forearm moves
+    // the wrist along a chord of 2 × 25.3 cm × sin 1° = 8.8 mm.
+    let arm = model_file("arm.json")?;
+    let landmark = |name: &str| -> Result<[f64; 3], Box<dyn Error>> {
+        let marks = arm["landmarks"].as_array().ok_or("no landmarks")?;
+        let mark = marks
+            .iter()
+            .find(|mark| mark["name"] == name)
+            .ok_or_else(|| format!("no landmark {name}"))?;
+        Ok(triple(&mark["at"])?)
+    };
+    let (elbow, wrist) = (landmark("elbow_centre")?, landmark("wrist_centre")?);
+    let forearm = (0..3)
+        .map(|i| (wrist[i] - elbow[i]).powi(2))
+        .sum::<f64>()
+        .sqrt();
+    assert!((forearm - 0.2526).abs() < 1e-4, "forearm {forearm} m");
+    let lab = create("six-freedoms")?;
+    expect(
+        lab.as_ref(),
+        "Moved freedom: tip outward (valgus)",
+        2.0,
+        0.0,
+    )?;
+    expect(
+        lab.as_ref(),
+        "Wrist: distance from its resting place",
+        2e3 * forearm * 1.0_f64.to_radians().sin(),
+        0.01,
+    )?;
+    // Six numbers place the forearm: a slide moves the wrist by its own length.
+    let mut lab = create("six-freedoms")?;
+    set_all(lab.as_mut(), &[("valgus", 0.0), ("lateral", 0.5)])?;
+    expect(
+        lab.as_ref(),
+        "Wrist: distance from its resting place",
+        0.5,
+        1e-9,
+    )?;
+    Ok(())
+}
+
+#[test]
+fn bending_is_free_and_the_other_five_freedoms_are_resisted() -> TestResult {
+    let mut lab = create("six-freedoms")?;
+    let push = "Push of cartilage and ligaments along the moved freedom";
+    // In the resting pose nothing pushes along any of the six freedoms: that
+    // is what resting means. The tolerance is the solver's, a millinewton.
+    lab.set("valgus", 0.0)?;
+    for bend in [30.0, 60.0, 90.0, 120.0] {
+        lab.set("flexion", bend)?;
+        for moved in 1..6 {
+            lab.set("moved", f64::from(moved))?;
+            let left = readout(&lab.frame(), push)?;
+            assert!(
+                left.abs() < 2e-3,
+                "bend {bend}°, freedom {moved}: {left} left over"
+            );
+        }
+    }
+    // The push along a freedom is how fast the stored energy falls as that
+    // freedom grows: −ΔU/Δx across one step of the slider either way.
+    set_all(lab.as_mut(), &[("flexion", 90.0), ("moved", 3.0)])?;
+    let total = |lab: &dyn Lab| -> Result<f64, String> {
+        let frame = lab.frame();
+        Ok(readout(&frame, "Energy stored in cartilage")?
+            + readout(&frame, "Energy stored in ligaments")?)
+    };
+    lab.set("lateral", 0.35)?;
+    let below = total(lab.as_ref())?;
+    lab.set("lateral", 0.45)?;
+    let above = total(lab.as_ref())?;
+    lab.set("lateral", 0.4)?;
+    // Millijoules per millimetre are newtons.
+    let slope = -(above - below) / 0.1;
+    let pushed = readout(&lab.frame(), push)?;
+    assert!(pushed < -1.0, "the joint pushes back: {pushed} N");
+    assert!(
+        (slope - pushed).abs() < 0.03 * pushed.abs(),
+        "−ΔU/Δx = {slope} N, push {pushed} N"
+    );
+    // Bending through the whole range stores far less than sliding the ulna
+    // one millimetre towards the shoulder, into the humerus.
+    set_all(lab.as_mut(), &[("lateral", 0.0), ("moved", 0.0)])?;
+    let bending = series(&lab.frame(), "energy", "cartilage and ligaments together")?;
+    let most_bending = bending.iter().map(|p| p[1]).fold(0.0, f64::max);
+    lab.set("moved", 2.0)?;
+    let sliding = series(&lab.frame(), "energy", "cartilage and ligaments together")?;
+    let pressed_in = at(&sliding, 1.0)?;
+    assert!(most_bending < 25.0, "bending stores {most_bending} mJ");
+    assert!(
+        pressed_in > 50.0 * most_bending,
+        "{pressed_in} mJ against {most_bending} mJ"
+    );
+    Ok(())
+}
+
+// ----------------------------------------------------------- fitted shapes
+
+/// The straight line through points `[x, y]` by the sums of the chapter:
+/// slope and the value where the line crosses x = 0.
+fn line_by_sums(points: &[[f64; 2]]) -> (f64, f64) {
+    let n = points.len() as f64;
+    let (mut sx, mut sxx, mut sy, mut sxy) = (0.0, 0.0, 0.0, 0.0);
+    for [x, y] in points {
+        sx += x;
+        sxx += x * x;
+        sy += y;
+        sxy += x * y;
+    }
+    let slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    (slope, (sy - slope * sx) / n)
+}
+
+#[test]
+fn circle_fit_lab_reproduces_the_worked_example() -> TestResult {
+    // The four points of the chapter: position along the axis and distance
+    // from it, in millimetres.
+    let points = [[-8.5, 4.9], [-3.5, 9.7], [3.4, 9.3], [8.5, 4.9]];
+    let squared = points.map(|[s, rho]| [s, s * s + rho * rho]);
+    let (slope, crossing) = line_by_sums(&squared);
+    let centre = 0.5 * slope;
+    let radius = (crossing + centre * centre).sqrt();
+    // The numbers printed in the chapter.
+    assert!((slope + 0.1717).abs() < 5e-5 && (crossing - 99.223).abs() < 5e-4);
+    assert!((centre + 0.0858).abs() < 5e-5 && (radius - 9.961).abs() < 5e-4);
+    let misfits = points.map(|[s, rho]| (s - centre).hypot(rho) - radius);
+    let rms = (misfits.iter().map(|m| m * m).sum::<f64>() / 4.0).sqrt();
+
+    let lab = create("circle-fit")?;
+    let lab = lab.as_ref();
+    expect(lab, "Points", 4.0, 0.0)?;
+    expect(lab, "Line through the points: slope", slope, 1e-9)?;
+    expect(
+        lab,
+        "Line through the points: value where it crosses zero",
+        crossing,
+        1e-9,
+    )?;
+    expect(lab, "Fitted centre, along the axis", centre, 1e-9)?;
+    expect(lab, "Fitted radius", radius, 1e-9)?;
+    expect(lab, "Misfit of the points (root mean square)", rms, 1e-9)?;
+    expect(lab, "Largest misfit of a point", misfits[1].abs(), 1e-9)?;
+    // The plotted points are the four of the example, as s² + ρ² against s.
+    let plotted = series(&lab.frame(), "line", "the points")?;
+    assert_eq!(plotted, squared.to_vec());
+    Ok(())
+}
+
+#[test]
+fn a_circle_is_found_from_exact_points_and_a_short_arc_is_a_poor_guide() -> TestResult {
+    let mut lab = create("circle-fit")?;
+    // Points on the true circle, recorded to a tenth of a millimetre: the
+    // fit is within that recording error of the truth.
+    set_all(
+        lab.as_mut(),
+        &[("scatter", 0.0), ("count", 30.0), ("span", 180.0)],
+    )?;
+    expect(lab.as_ref(), "Fitted radius", 10.0, 0.03)?;
+    expect(lab.as_ref(), "Fitted centre, along the axis", 0.0, 0.03)?;
+    // With errors of up to 0.3 mm, forty points over a wide arc pin the
+    // centre down well. Over a narrow arc on top of the circle every point
+    // is about one radius from the axis wherever the centre lies along it,
+    // so the radius is still found but the centre is not. Averaged over
+    // the four sets of errors, so that no one draw decides.
+    let (mut wide, mut narrow, mut narrow_radius) = (0.0, 0.0, 0.0);
+    for set in 0..4 {
+        set_all(
+            lab.as_mut(),
+            &[("scatter", 0.3), ("count", 40.0), ("set", f64::from(set))],
+        )?;
+        lab.set("span", 180.0)?;
+        wide += readout(&lab.frame(), "Fitted centre, along the axis")?.abs() / 4.0;
+        lab.set("span", 20.0)?;
+        let frame = lab.frame();
+        narrow += readout(&frame, "Fitted centre, along the axis")?.abs() / 4.0;
+        narrow_radius += (readout(&frame, "Fitted radius")? - 10.0).abs() / 4.0;
+    }
+    assert!(wide < 0.1, "wide arc: centre off by {wide} mm");
+    assert!(narrow > 4.0 * wide, "narrow {narrow} mm, wide {wide} mm");
+    assert!(
+        narrow_radius < 0.1,
+        "narrow arc: radius off by {narrow_radius} mm"
+    );
+    Ok(())
+}
+
+#[test]
+fn surface_fit_lab_reproduces_the_fit_recorded_in_the_elbow_model() -> TestResult {
+    // The chapter's numbers are the lab's defaults, and they are the fit
+    // the arm builder recorded in models/arm/elbow.json.
+    let elbow = model_file("elbow.json")?;
+    let fits = &elbow["fits"];
+    let lab = create("joint-surface-fit")?;
+    let lab = lab.as_ref();
+    expect(lab, "Degree of the profile", 6.0, 0.0)?;
+    expect(
+        lab,
+        "Trochlea: points",
+        number(&fits["trochlea_points"])?,
+        0.0,
+    )?;
+    expect(
+        lab,
+        "Trochlea: misfit of the points (root mean square)",
+        1e3 * number(&fits["trochlea_rms"])?,
+        1e-5,
+    )?;
+    expect(
+        lab,
+        "Capitellum: points",
+        number(&fits["capitellum_points"])?,
+        0.0,
+    )?;
+    expect(
+        lab,
+        "Capitellum: misfit of the points (root mean square)",
+        1e3 * number(&fits["capitellum_rms"])?,
+        1e-5,
+    )?;
+    // The model file holds the cartilage surfaces: the bone lies one layer
+    // of cartilage inside them (0.96 mm and 1.08 mm, Miyamura et al. 2019).
+    let pair = &elbow["humeroulnar"];
+    let coefficients: Vec<f64> = pair["profile_coefficients"]
+        .as_array()
+        .ok_or("no profile")?
+        .iter()
+        .map(number)
+        .collect::<Result<_, _>>()?;
+    let radius_at = |u: f64| 1e3 * coefficients.iter().rev().fold(0.0, |sum, c| sum * u + c) - 0.96;
+    expect(
+        lab,
+        "Trochlea: radius at its medial edge",
+        radius_at(-1.0),
+        1e-4,
+    )?;
+    expect(
+        lab,
+        "Trochlea: radius at its lateral edge",
+        radius_at(1.0),
+        1e-4,
+    )?;
+    let groove = (0..=400)
+        .map(|i| radius_at(-1.0 + f64::from(i) / 200.0))
+        .fold(f64::INFINITY, f64::min);
+    expect(
+        lab,
+        "Trochlea: radius at the bottom of the groove",
+        groove,
+        1e-4,
+    )?;
+    expect(
+        lab,
+        "Trochlea: width of the joint surface",
+        2e3 * number(&pair["profile_half_width"])?,
+        1e-9,
+    )?;
+    expect(
+        lab,
+        "Capitellum: radius of the fitted ball",
+        1e3 * number(&elbow["humeroradial"]["radius"])? - 1.08,
+        1e-4,
+    )?;
+    // The numbers the chapter prints.
+    expect(lab, "Trochlea: radius at its medial edge", 12.6, 0.05)?;
+    expect(
+        lab,
+        "Trochlea: radius at the bottom of the groove",
+        7.8,
+        0.05,
+    )?;
+    expect(lab, "Trochlea: radius at its lateral edge", 9.5, 0.05)?;
+    expect(lab, "Capitellum: radius of the fitted ball", 10.34, 0.005)?;
+    Ok(())
+}
+
+#[test]
+fn a_higher_degree_fits_the_trochlea_better_and_degree_zero_is_a_cylinder() -> TestResult {
+    let mut lab = create("joint-surface-fit")?;
+    let misfit = series(&lab.frame(), "misfit", "root-mean-square")?;
+    assert_eq!(misfit.len(), 9);
+    assert!(misfit
+        .windows(2)
+        .all(|pair| pair[1][1] <= pair[0][1] + 1e-12));
+    // Degree 0 is one radius for the whole surface: the mean distance of
+    // the points from the axis, with their spread about it as the misfit.
+    let radii: Vec<f64> =
+        repository("crates/biomech_labs/assets/joints/humeral_surface_points.csv")?
+            .lines()
+            .filter_map(|line| line.strip_prefix("trochlea,"))
+            .filter_map(|rest| rest.split(',').nth(1)?.parse().ok())
+            .collect();
+    assert_eq!(radii.len(), 142);
+    let mean = radii.iter().sum::<f64>() / radii.len() as f64;
+    let spread =
+        (radii.iter().map(|r| (r - mean).powi(2)).sum::<f64>() / radii.len() as f64).sqrt();
+    lab.set("degree", 0.0)?;
+    expect(
+        lab.as_ref(),
+        "Trochlea: radius at its medial edge",
+        mean,
+        1e-9,
+    )?;
+    expect(
+        lab.as_ref(),
+        "Trochlea: radius at its lateral edge",
+        mean,
+        1e-9,
+    )?;
+    expect(
+        lab.as_ref(),
+        "Trochlea: misfit of the points (root mean square)",
+        spread,
+        1e-9,
+    )?;
+    // A cylinder misses the surface by well over a millimetre; the degree
+    // the model uses, by a quarter of one.
+    assert!(spread > 1.5 && at(&misfit, 6.0)? < 0.27);
+    Ok(())
+}
+
+// ------------------------------------------------------- cartilage contact
+
+/// Stiffness of a thin layer that cannot spread sideways, from Young's
+/// modulus and Poisson's ratio.
+fn confined(modulus: f64, poisson: f64) -> f64 {
+    (1.0 - poisson) * modulus / ((1.0 + poisson) * (1.0 - 2.0 * poisson))
+}
+
+#[test]
+fn cartilage_contact_lab_reproduces_the_worked_example() -> TestResult {
+    // A 10 mm ball pressed 0.2 mm into a 1.87 mm layer with E = 0.7 MPa and
+    // ν = 0.495, in millimetres, newtons and megapascals.
+    let squeeze = confined(0.7, 0.495);
+    let per_overlap = squeeze / 1.87;
+    let (radius, overlap) = (10.0, 0.2_f64);
+    let lab = create("cartilage-contact")?;
+    let lab = lab.as_ref();
+    expect(
+        lab,
+        "Stiffness of the layer against being squeezed",
+        squeeze,
+        1e-9,
+    )?;
+    expect(lab, "Pressure per millimetre of overlap", per_overlap, 1e-9)?;
+    expect(lab, "Greatest pressure", per_overlap * overlap, 2e-3)?;
+    expect(
+        lab,
+        "Radius of the contact circle",
+        (2.0 * radius * overlap).sqrt(),
+        5e-3,
+    )?;
+    expect(lab, "Area in contact", 2.0 * PI * radius * overlap, 0.05)?;
+    let force = PI * per_overlap * radius * overlap * overlap;
+    expect(lab, "Force from the closed form", force, 1e-9)?;
+    expect(lab, "Force from the simulator", force, 2e-3 * force)?;
+    expect(lab, "Energy stored", force * overlap / 3.0, 2e-3)?;
+    expect(
+        lab,
+        "Overlap as a share of the layer's thickness",
+        100.0 * 0.2 / 1.87,
+        1e-9,
+    )?;
+    // The numbers printed in the chapter.
+    assert!((squeeze - 23.65).abs() < 0.005 && (per_overlap - 12.64).abs() < 0.005);
+    assert!((force - 15.89).abs() < 0.005 && (force * overlap / 3.0 - 1.059).abs() < 5e-4);
+    Ok(())
+}
+
+#[test]
+fn the_simulators_contact_follows_the_closed_form_and_its_own_energy() -> TestResult {
+    let mut lab = create("cartilage-contact")?;
+    for (radius, thickness, modulus, overlap) in [
+        (10.0, 1.87, 0.7, 0.05),
+        (10.0, 1.87, 0.7, 0.4),
+        (5.0, 3.0, 2.0, 0.3),
+        (20.0, 1.6, 0.3, 0.12),
+    ] {
+        set_all(
+            lab.as_mut(),
+            &[
+                ("radius", radius),
+                ("thickness", thickness),
+                ("modulus", modulus),
+                ("overlap", overlap),
+            ],
+        )?;
+        let frame = lab.frame();
+        // π k R δ², with k the pressure per unit of overlap.
+        let exact = PI * confined(modulus, 0.495) / thickness * radius * overlap * overlap;
+        let found = readout(&frame, "Force from the simulator")?;
+        assert!(
+            (found - exact).abs() < 3e-3 * exact,
+            "R {radius}, δ {overlap}: {found} N against {exact} N"
+        );
+        // The force is the rate at which the stored energy rises.
+        let slope = readout(&frame, "Rise of the energy per unit of overlap")?;
+        assert!(
+            (slope - found).abs() < 2e-3 * found,
+            "{slope} against {found}"
+        );
+        // The plotted curves agree along their whole length.
+        let (model, closed) = (
+            series(&frame, "force", "simulator")?,
+            series(&frame, "force", "closed form")?,
+        );
+        for (a, b) in model.iter().zip(&closed).skip(5) {
+            assert!((a[1] - b[1]).abs() < 5e-3 * b[1], "at {} mm", a[0]);
+        }
+    }
+    // Lifted clear, the layer pushes with nothing.
+    lab.set("overlap", 0.0)?;
+    expect(lab.as_ref(), "Force from the simulator", 0.0, 1e-12)?;
+    expect(lab.as_ref(), "Energy stored", 0.0, 1e-12)?;
+    Ok(())
+}
+
+// ----------------------------------------------------------------- bundles
+
+/// Strain of each bundle at 0°, 20°, … 140° of bending as the arm builder
+/// reports it, in per cent, by the bundle's name in the model.
+fn reported_strains(name: &str) -> Result<Vec<f64>, Box<dyn Error>> {
+    let report = repository("models/arm/elbow-report.md")?;
+    let line = report
+        .lines()
+        .find(|line| line.starts_with(&format!("- **{name}**")))
+        .ok_or_else(|| format!("the report has no bundle {name}"))?;
+    let listed = line
+        .split("fitted axis:")
+        .nth(1)
+        .ok_or("the report lists no strains")?;
+    Ok(listed
+        .split(';')
+        .filter_map(|entry| entry.split('°').nth(1))
+        .filter_map(|text| text.trim().trim_end_matches('%').parse().ok())
+        .collect())
+}
+
+#[test]
+fn ligament_bundles_lab_reproduces_the_worked_example() -> TestResult {
+    // The anterior band at 90°: 21.67 mm between its attachments, slack at
+    // 20.40 mm, stiffness 36.15 N/mm, toe strain 0.03.
+    let (length, slack, stiffness, toe): (f64, f64, f64, f64) = (21.673, 20.402, 36.15, 0.03);
+    let strain = (length - slack) / slack;
+    // Beyond twice the toe strain the law is its straight part.
+    assert!(strain > 2.0 * toe);
+    let tension = stiffness * slack * (strain - toe);
+    let lab = create("ligament-bundles")?;
+    let lab = lab.as_ref();
+    expect(lab, "Bend of the elbow", 90.0, 0.0)?;
+    expect(
+        lab,
+        "Distance between the attachments of the anterior band",
+        length,
+        1e-3,
+    )?;
+    expect(lab, "Its slack length", slack, 1e-3)?;
+    expect(lab, "Strain", 100.0 * strain, 0.01)?;
+    expect(lab, "Tension", tension, 0.05)?;
+    expect(
+        lab,
+        "Strain if the slack length were 0.5 mm shorter",
+        100.0 * (length - slack + 0.5) / (slack - 0.5),
+        0.01,
+    )?;
+    expect(
+        lab,
+        "Strain if the slack length were 0.5 mm longer",
+        100.0 * (length - slack - 0.5) / (slack + 0.5),
+        0.01,
+    )?;
+    // The numbers printed in the chapter.
+    assert!((100.0 * strain - 6.23).abs() < 0.01 && (tension - 23.8).abs() < 0.1);
+    Ok(())
+}
+
+#[test]
+fn bundle_strains_match_the_builders_report_and_measured_lengths() -> TestResult {
+    let mut lab = create("ligament-bundles")?;
+    let frame = lab.frame();
+    for (model_name, shown) in [
+        ("mcl_anterior_bundle_anterior_band", "anterior band"),
+        ("mcl_anterior_bundle_posterior_band", "posterior band"),
+        ("mcl_posterior_bundle", "posterior bundle"),
+        ("lcl_radial", "radial collateral"),
+        ("lcl_lateral_ulnar", "lateral ulnar collateral"),
+    ] {
+        let reported = reported_strains(model_name)?;
+        assert_eq!(reported.len(), 8, "{model_name}");
+        let curve = series(&frame, "strain", shown)?;
+        for (step, expected) in reported.iter().enumerate() {
+            let found = at(&curve, 20.0 * step as f64)?;
+            // The report prints one decimal.
+            assert!(
+                (found - expected).abs() < 0.06,
+                "{shown} at {}°: {found} %, reported {expected} %",
+                20 * step
+            );
+        }
+    }
+    // Camp et al. 2018, Table 3 (ten elbows): the anterior bundle between
+    // the middles of its attachments, and the posterior bundle. The model's
+    // two bands of the anterior bundle start either side of the middle of
+    // its origin, so their mean is compared. The attachments were placed to
+    // match these lengths, so this checks the placement, not the anatomy.
+    let anterior = [20.3, 21.3, 22.3, 22.6];
+    let (front, rear) = (
+        series(&frame, "length", "anterior band")?,
+        series(&frame, "length", "the other band")?,
+    );
+    let measured = series(&frame, "length", "anterior bundle, middle")?;
+    for (index, expected) in anterior.iter().enumerate() {
+        let bend = 30.0 * index as f64;
+        assert_eq!(measured[index], [bend, *expected]);
+        let mean = 0.5 * (at(&front, bend)? + at(&rear, bend)?);
+        assert!(
+            (mean - expected).abs() < 0.4,
+            "anterior bundle at {bend}°: {mean} mm, measured {expected} mm"
+        );
+    }
+    lab.set("bundle", 2.0)?;
+    let frame = lab.frame();
+    let posterior = series(&frame, "length", "posterior bundle: distance")?;
+    for (index, expected) in [16.4, 15.5, 15.0, 16.0].iter().enumerate() {
+        let found = at(&posterior, 30.0 * index as f64)?;
+        assert!(
+            (found - expected).abs() < 0.3,
+            "{found} mm against {expected} mm"
+        );
+    }
+    // Every published value plotted names its source.
+    for plot in &frame.plots {
+        for shown in &plot.series {
+            assert_eq!(shown.kind == SeriesKind::Measured, shown.source.is_some());
+        }
+    }
+    Ok(())
+}
+
+// ------------------------------------------------------------------ Newton
+
+#[test]
+fn newton_lab_reproduces_the_worked_example() -> TestResult {
+    // A load of 16 N on the ball of the contact chapter. The layer pushes
+    // back with c δ², c = π k R, so one Newton step from δ is
+    // δ + (16 − c δ²) / (2 c δ).
+    let c = PI * confined(0.7, 0.495) / 1.87 * 10.0;
+    assert!((c - 397.2).abs() < 0.05, "c = {c} N/mm²");
+    let mut overlap: f64 = 0.5;
+    let mut lab = create("newton-balance")?;
+    for step in 0..5 {
+        let push = c * overlap * overlap;
+        let stride = (16.0 - push) / (2.0 * c * overlap);
+        let frame = lab.frame();
+        assert_eq!(readout(&frame, "Newton steps taken")?, f64::from(step));
+        // The lab takes its forces and stiffness from the simulator's
+        // contact element, which follows the closed form to a part in a
+        // thousand.
+        assert!((readout(&frame, "Overlap")? - overlap).abs() < 5e-4);
+        assert!((readout(&frame, "Push of the layer")? - push).abs() < 2e-3 * push + 1e-3);
+        assert!(
+            (readout(&frame, "Stiffness of the layer here")? - 2.0 * c * overlap).abs() < 3e-3 * c
+        );
+        assert!((readout(&frame, "Step to take next")? - stride).abs() < 5e-4);
+        overlap += stride;
+        lab.advance(1.0)?;
+    }
+    // The numbers printed in the chapter: 0.5, 0.290, 0.214, 0.201, 0.2007.
+    assert!(
+        (overlap - 0.2007).abs() < 5e-5,
+        "after five steps {overlap} mm"
+    );
+    let balance = (16.0 / c).sqrt();
+    expect(
+        lab.as_ref(),
+        "Overlap at balance: closed form",
+        balance,
+        1e-9,
+    )?;
+    Ok(())
+}
+
+#[test]
+fn newton_finds_the_balance_and_needs_stiffness_where_there_is_none() -> TestResult {
+    let mut lab = create("newton-balance")?;
+    let c = PI * confined(0.7, 0.495) / 1.87 * 10.0;
+    let end = |lab: &mut dyn Lab| -> Result<Frame, Box<dyn Error>> {
+        lab.advance(100.0)?;
+        Ok(lab.frame())
+    };
+    for load in [4.0, 16.0, 50.0] {
+        lab.set("load", load)?;
+        let frame = end(lab.as_mut())?;
+        let balance = (load / c).sqrt();
+        // Newton's steps, the closed form and the simulator's own search agree.
+        assert!((readout(&frame, "Overlap")? - balance).abs() < 2e-3 * balance);
+        assert!(
+            (readout(&frame, "Overlap at balance: the simulator's own search")? - balance).abs()
+                < 2e-3 * balance
+        );
+        assert!(readout(&frame, "Out of balance: load minus the layer's push")?.abs() < 1e-5);
+        assert!(
+            frame.notice.starts_with("Balance after"),
+            "{}",
+            frame.notice
+        );
+    }
+    // Started clear of the layer there is no stiffness and no step.
+    set_all(lab.as_mut(), &[("load", 16.0), ("start", -0.1)])?;
+    let frame = end(lab.as_mut())?;
+    assert_eq!(readout(&frame, "Newton steps taken")?, 0.0);
+    assert_eq!(readout(&frame, "Stiffness of the layer here")?, 0.0);
+    assert!(
+        frame.notice.contains("stiffness is zero"),
+        "{}",
+        frame.notice
+    );
+    // Added stiffness gets it moving, and it arrives at the same balance.
+    lab.set("added", 200.0)?;
+    let frame = end(lab.as_mut())?;
+    let balance = (16.0_f64 / c).sqrt();
+    assert!((readout(&frame, "Overlap")? - balance).abs() < 2e-3 * balance);
+    let steps = readout(&frame, "Steps needed in all")?;
+    assert!(steps > 6.0, "{steps} steps with added stiffness");
+    // Started where the ball barely touches, the plain step is far too long.
+    set_all(lab.as_mut(), &[("added", 0.0), ("start", 0.01)])?;
+    let frame = end(lab.as_mut())?;
+    assert!(
+        frame.notice.contains("half-way through the layer"),
+        "{}",
+        frame.notice
+    );
+    // 16 N over a stiffness of 2 c × 0.01 mm is about two millimetres.
+    let stride = readout(&frame, "Step to take next")?;
+    assert!(
+        (stride - 16.0 / (2.0 * c * 0.01)).abs() < 0.3,
+        "step {stride} mm"
+    );
+    Ok(())
+}
+
+// ----------------------------------------------------------- joint balance
+
+#[test]
+fn joint_balance_lab_reproduces_the_worked_example() -> TestResult {
+    // 2 N·m of valgus on the intact elbow at 60°. The search starts with the
+    // whole moment out of balance, 2 N·m over the solver's step of 0.05 rad.
+    let mut lab = create("joint-balance")?;
+    expect(
+        lab.as_ref(),
+        "Out of balance: largest force times its step",
+        2.0 * 0.05 * 1e3,
+        1e-6,
+    )?;
+    expect(
+        lab.as_ref(),
+        "Opening from rest (valgus is positive)",
+        0.0,
+        0.0,
+    )?;
+    lab.advance(100.0)?;
+    let frame = lab.frame();
+    assert!(
+        frame.notice.starts_with("Balance after 9 steps"),
+        "{}",
+        frame.notice
+    );
+    // The opening the arm's own test prints for this case (real_elbow.rs).
+    assert!((readout(&frame, "Opening from rest (valgus is positive)")? - 2.39).abs() < 0.01);
+    assert!(readout(&frame, "Out of balance: largest force times its step")? <= 1e-6);
+    // The couple that balances the moment: the anterior band pulls on the
+    // medial side and the radius presses on the capitellum 47.7 mm away
+    // (the band's origin lies 32.8 mm medial of the elbow centre in the
+    // builder's report, the capitellum's centre 14.9 mm lateral of it).
+    let tension = readout(&frame, "Tension: anterior band")?;
+    assert!((tension - 2.0 / 0.0477).abs() < 3.0, "tension {tension} N");
+    let radial = readout(&frame, "Push through cartilage: radius on humerus")?;
+    assert!(radial > tension, "radius pushes {radial} N");
+    // The lateral ligaments are slack: the joint has opened on the medial
+    // side and closed on the lateral.
+    assert_eq!(readout(&frame, "Tension: radial collateral")?, 0.0);
+    assert_eq!(readout(&frame, "Tension: lateral ulnar collateral")?, 0.0);
+    Ok(())
+}
+
+#[test]
+fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> TestResult {
+    let mut lab = create("joint-balance")?;
+    let opened = |lab: &mut dyn Lab| -> Result<(f64, String), Box<dyn Error>> {
+        lab.advance(500.0)?;
+        let frame = lab.frame();
+        Ok((
+            readout(&frame, "Opening from rest (valgus is positive)").unwrap_or(f64::NAN),
+            frame.notice,
+        ))
+    };
+    // Intact valgus and varus opening, and the opening with the anterior
+    // bundle cut, as crates/biomech_arm/tests/real_elbow.rs prints them.
+    for (bend, valgus, varus, cut) in [
+        (30.0, 2.61, -3.45, 28.37),
+        (60.0, 2.39, -3.21, 12.19),
+        (90.0, 2.21, -2.93, 7.68),
+        (120.0, 1.67, -2.76, 3.70),
+    ] {
+        set_all(
+            lab.as_mut(),
+            &[("flexion", bend), ("cut", 0.0), ("moment", 2.0)],
+        )?;
+        let (found, _) = opened(lab.as_mut())?;
+        assert!((found - valgus).abs() < 0.01, "{bend}°: valgus {found}°");
+        // Liu et al. 2022, Table 2: eight intact elbows under 2 N·m. The
+        // gap between the model's joint surfaces was chosen with this
+        // measurement in view, so the agreement is a calibration.
+        let (measured, sd) = published(&format!("valgus_intact_{bend:.0}"))?;
+        assert!(
+            (found - measured).abs() <= 2.0 * sd,
+            "{bend}°: {found}° against {measured}° (SD {sd})"
+        );
+        let marked = series(&lab.frame(), "opening", "measured")?;
+        assert_eq!(marked[1], [marked[1][0], measured]);
+        lab.set("moment", -2.0)?;
+        let (found, _) = opened(lab.as_mut())?;
+        assert!((found - varus).abs() < 0.01, "{bend}°: varus {found}°");
+        set_all(lab.as_mut(), &[("moment", 2.0), ("cut", 1.0)])?;
+        let (found, notice) = opened(lab.as_mut())?;
+        assert!((found - cut).abs() < 0.02, "{bend}°: cut {found}°");
+        assert!(notice.starts_with("Balance after"), "{notice}");
+    }
+    // With a whole collateral ligament cut nothing holds the joint against
+    // the moment that opens that side.
+    for (cut, moment) in [(2.0, 2.0), (3.0, -2.0)] {
+        set_all(
+            lab.as_mut(),
+            &[("flexion", 60.0), ("cut", cut), ("moment", moment)],
+        )?;
+        let (_, notice) = opened(lab.as_mut())?;
+        assert!(notice.starts_with("No balance exists"), "{notice}");
+    }
+    // The gap between the surfaces sets how far the intact joint opens.
+    for (gap, valgus) in [(1.0, 1.28), (2.0, 2.15), (3.0, 2.75)] {
+        set_all(
+            lab.as_mut(),
+            &[
+                ("cut", 0.0),
+                ("moment", 2.0),
+                ("flexion", 60.0),
+                ("gap", gap),
+            ],
+        )?;
+        let (found, _) = opened(lab.as_mut())?;
+        assert!((found - valgus).abs() < 0.01, "gap choice {gap}: {found}°");
+    }
+    Ok(())
+}
+
+// -------------------------------------------------------------- real elbow
+
+#[test]
+fn real_elbow_lab_reproduces_the_worked_example() -> TestResult {
+    // The stage's first check: 2 N·m of valgus at 60° of bending. The
+    // values are those of the arm's own tests (real_elbow.rs): opening
+    // 2.39°, and bundle strains of +8.4, −0.6, −8.6, −3.3 and −1.1 %.
+    let lab = create("real-elbow")?;
+    let lab = lab.as_ref();
+    expect(lab, "Bend of the elbow", 60.0, 0.0)?;
+    expect(
+        lab,
+        "Tip of the forearm from where it rests unloaded (valgus is positive)",
+        2.39,
+        0.01,
+    )?;
+    for (bundle, strain) in [
+        ("anterior band", 8.4),
+        ("posterior band", -0.6),
+        ("posterior bundle", -8.6),
+        ("radial collateral", -3.3),
+        ("lateral ulnar collateral", -1.1),
+    ] {
+        expect(lab, &format!("Strain: {bundle}"), strain, 0.06)?;
+    }
+    // 8.4 % is 97 % of the 8.7 % at which the anterior bundle failed.
+    expect(
+        lab,
+        "Largest strain of a medial bundle, as a share of the strain at failure",
+        97.0,
+        0.5,
+    )?;
+    Ok(())
+}
+
+#[test]
+fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> TestResult {
+    let mut lab = create("real-elbow")?;
+    // Valgus opening against the measurement at the four measured angles.
+    let frame = lab.frame();
+    let model = series(&frame, "opening", "this joint")?;
+    let measured = series(&frame, "opening", "measured")?;
+    assert_eq!(measured.len(), 4);
+    for point in &measured {
+        let (mean, sd) = published(&format!("valgus_intact_{:.0}", point[0]))?;
+        assert_eq!(point[1], mean);
+        let found = at(&model, point[0])?;
+        assert!((found - mean).abs() <= 2.0 * sd, "{}°: {found}°", point[0]);
+    }
+    // The model opens less than the measured mean up to 90° and its opening
+    // falls with the bend, as the measured one does.
+    assert!(at(&model, 30.0)? < 4.76 && at(&model, 30.0)? > at(&model, 120.0)?);
+
+    // 134 N along the forearm: the joint surfaces carry at least that at
+    // every bend (they also carry what the ligaments pull with), and the
+    // radius carries most of it, as in a forearm tilted towards valgus.
+    lab.set("load", 3.0)?;
+    let frame = lab.frame();
+    let total = series(&frame, "force", "both pairs")?;
+    assert_eq!(total.len(), 14);
+    let least = total.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+    // The least joint force the arm's test prints for this load is 147.1 N.
+    assert!(
+        least >= 134.0 && (least - 147.1).abs() < 0.5,
+        "least {least} N"
+    );
+    let (ulnar, radial) = (
+        series(&frame, "force", "ulna on humerus")?,
+        series(&frame, "force", "radius on humerus")?,
+    );
+    assert!(radial.iter().zip(&ulnar).all(|(r, u)| r[1] > u[1]));
+
+    // Holding 2 kg still: the joint carries many times the weight. At 110°
+    // it is the 233 N at which the curl of the arm's test ends.
+    set_all(lab.as_mut(), &[("load", 5.0), ("flexion", 110.0)])?;
+    let weight = 2.0 * 9.80665;
+    let held = readout(&lab.frame(), "Push through cartilage: both together")?;
+    assert!((held - 233.0).abs() < 1.5, "holding at 110°: {held} N");
+    let curve = series(&lab.frame(), "force", "both pairs")?;
+    assert!(curve
+        .iter()
+        .all(|p| p[1] > 8.0 * weight && p[1] < 16.0 * weight));
+
+    // A varus moment near full bend strains the posterior bundle beyond the
+    // strain at which the anterior bundle failed, and the lab says so.
+    set_all(lab.as_mut(), &[("load", 1.0), ("flexion", 140.0)])?;
+    let frame = lab.frame();
+    assert!(readout(&frame, "Strain: posterior bundle")? > 8.7);
+    assert!(
+        frame.notice.contains("beyond the strain"),
+        "{}",
+        frame.notice
+    );
+    lab.set("flexion", 130.0)?;
+    assert!(readout(&lab.frame(), "Strain: posterior bundle")? < 8.7);
+
+    // With the anterior bundle cut the joint opens far more than measured:
+    // 28.4° at 30° against a measured gain of a few degrees.
+    set_all(
+        lab.as_mut(),
+        &[("load", 0.0), ("cut", 1.0), ("flexion", 30.0)],
+    )?;
+    let frame = lab.frame();
+    let cut = readout(
+        &frame,
+        "Tip of the forearm from where it rests unloaded (valgus is positive)",
+    )?;
+    assert!((cut - 28.37).abs() < 0.05, "cut at 30°: {cut}°");
+    let intact = series(&frame, "opening", "with every ligament intact")?;
+    assert!((at(&intact, 30.0)? - 2.61).abs() < 0.01);
+    Ok(())
+}

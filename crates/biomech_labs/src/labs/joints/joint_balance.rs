@@ -16,9 +16,9 @@ use crate::view::{Camera, Description, Frame, Item, PlotData, Role, SeriesKind};
 use crate::{Lab, LabError};
 
 /// How far from the elbow centre the bones are drawn, in metres.
-const REACH: f64 = 0.1;
-/// Display length of a contact-force arrow, in metres per newton.
-const FORCE_SCALE: f64 = 2.5e-4;
+const REACH: f64 = 0.08;
+/// Display length of a contact-force arrow, in metres per square root of a newton.
+const FORCE_SCALE: f64 = 6e-3;
 /// Simulated seconds for one step of the search: one press of Step.
 const STEP_SECONDS: f64 = 1.0;
 /// Strain of the anterior bundle at its greatest load in a test to failure
@@ -352,10 +352,10 @@ impl JointBalanceLab {
         };
         let (rested, now) = (along(rest)?, along(q)?);
         scene.push(line(&[centre, rested], Role::Guide));
-        scene.push(label(&rested, "line of the forearm at rest"));
+        scene.push(label(&rested, "forearm at rest"));
         scene.push(line(&[centre, now], Role::Accent));
         scene.push(label(
-            &(centre + (now - centre) * 0.8),
+            &(centre + (now - centre) * 0.55),
             format!("opened {}°", trimmed(opening, 2)),
         ));
         if moment != 0.0 {
@@ -373,7 +373,7 @@ impl JointBalanceLab {
                 &now,
                 &(now + push * (0.012 + 0.004 * moment.abs())),
                 Role::Load,
-                format!("{name} moment {} N·m", trimmed(moment.abs(), 2)),
+                format!("{name} {} N·m", trimmed(moment.abs(), 2)),
             ));
         }
         for (name, _) in BUNDLES {
@@ -457,8 +457,8 @@ impl Lab for JointBalanceLab {
                 ),
             ],
             camera: Camera {
-                target: [centre.x + 0.03, centre.y - 0.03, centre.z],
-                extent: [0.2, 0.2],
+                target: [centre.x + 0.015, centre.y - 0.015, centre.z],
+                extent: [0.15, 0.14],
                 azimuth: 115.0,
                 elevation: 12.0,
             },

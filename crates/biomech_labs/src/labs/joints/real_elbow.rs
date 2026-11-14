@@ -2,6 +2,7 @@
 //! it settles, what its ligaments and cartilage carry, and how far a
 //! sideways moment opens it, beside what was measured.
 
+use biomech::task::{Target, Tracking};
 use biomech_arm::real_elbow::{BodyForce, ElbowOptions, ElbowState, Loads, RealElbow};
 use nalgebra::{DVector, Vector3};
 
@@ -21,9 +22,9 @@ const BEND: (f64, f64) = (10.0, 140.0);
 /// Spacing of the bends at which the plotted curves are found, in degrees.
 const GRID: f64 = 10.0;
 /// How far from the elbow centre the bones are drawn, in metres.
-const REACH: f64 = 0.1;
-/// Display length of a contact-force arrow, in metres per newton.
-const FORCE_SCALE: f64 = 2.5e-4;
+const REACH: f64 = 0.08;
+/// Display length of a contact-force arrow, in metres per square root of a newton.
+const FORCE_SCALE: f64 = 6e-3;
 /// Strain of the anterior bundle at its greatest load in a test to failure
 /// (read in the review of Looney et al. 2026, Table 3).
 const FAILURE_STRAIN: f64 = 0.087;
@@ -38,12 +39,19 @@ const AXIAL_LOAD: f64 = 134.0;
 const TRICEPS: f64 = 40.0;
 const BRACHIALIS: f64 = 20.0;
 
-const LOADS: [&str; 5] = [
+/// The weight held in the hand, in kilograms.
+const HELD_WEIGHT: f64 = 2.0;
+/// Rounds of "settle the joint, ask the muscles again" used to find the
+/// pose in which the muscles hold the weight and the joint balances.
+const HOLD_ROUNDS: usize = 5;
+
+const LOADS: [&str; 6] = [
     "valgus moment of 2 N·m, no gravity",
     "varus moment of 2 N·m, no gravity",
     "forearm hanging relaxed under gravity",
     "134 N along the forearm, with gravity",
     "triceps 40 N and brachialis 20 N, with gravity",
+    "holding a 2 kg weight in the hand, with gravity",
 ];
 const CUTS: [(&str, &[&str]); 2] = [
     ("every ligament intact", &[]),
@@ -67,12 +75,18 @@ struct Settled {
     opening: f64,
 }
 
+/// The resting pose of the unloaded joint at one bend, and the joint settled
+/// under the load there when it has a balance.
+type AtBend = (DVector<f64>, Option<Settled>);
+
 /// The joint with one set of ligaments, with and without gravity.
 struct Joint {
     /// Without gravity: where the joint rests, and the sideways moments.
     free: RealElbow,
     /// With gravity: the other loads.
     weighted: RealElbow,
+    /// With gravity and the weight in the hand.
+    holding: RealElbow,
 }
 
 pub(crate) struct RealElbowLab {
@@ -136,6 +150,7 @@ impl RealElbowLab {
         Ok(Joint {
             free: definitions.assemble(&options, false, 0.0)?,
             weighted: definitions.assemble(&options, true, 0.0)?,
+            holding: definitions.assemble(&options, true, HELD_WEIGHT)?,
         })
     }
 
@@ -182,8 +197,56 @@ impl RealElbowLab {
                     ..Loads::default()
                 },
             ),
+            5 => (&joint.holding, Loads::default()),
             _ => (&joint.weighted, Loads::default()),
         })
+    }
+
+    /// The pose in which the muscles hold the elbow at `degrees` with the
+    /// weight in the hand and the joint's other five freedoms balance. The
+    /// muscle tensions depend on the pose and the pose on the tensions, so
+    /// the two are found in turn a few times: the tensions that hold the
+    /// bend (the least-effort sharing of [`biomech::model::Model`]), then
+    /// the pose that balances under them.
+    fn held(
+        model: &RealElbow,
+        start: &DVector<f64>,
+        degrees: f64,
+    ) -> Result<Option<DVector<f64>>, LabError> {
+        let muscles = &model.arm.model;
+        let still = DVector::zeros(start.len());
+        let target = Target::hold(DVector::from_element(1, degrees.to_radians()));
+        let tracking = Tracking::critically_damped(20.0, 0.02);
+        let mut q = start.clone();
+        let mut activations = vec![0.02; muscles.muscles().len()];
+        for _ in 0..HOLD_ROUNDS {
+            let state = muscles
+                .pack(&q, &still, &activations, &[])
+                .map_err(model_error)?;
+            let tensions = muscles
+                .evaluate(&state, &activations)
+                .map_err(model_error)?
+                .muscles
+                .iter()
+                .map(|muscle| muscle.state.tendon_force)
+                .collect();
+            let loads = Loads {
+                muscle_tensions: tensions,
+                ..Loads::default()
+            };
+            let Some(found) = settle(model, &q, &loads)? else {
+                return Ok(None);
+            };
+            q = found;
+            let state = muscles
+                .pack(&q, &still, &activations, &[])
+                .map_err(model_error)?;
+            activations = muscles
+                .track_coordinates(&state, &[model.coordinates.flexion], &target, tracking)
+                .map_err(model_error)?
+                .wanted_activations;
+        }
+        Ok(Some(q))
     }
 
     /// The joint settled under the chosen load at `degrees`, started from
@@ -195,7 +258,7 @@ impl RealElbowLab {
         joint: &Joint,
         degrees: f64,
         warm: Option<&(DVector<f64>, DVector<f64>)>,
-    ) -> Result<Option<(DVector<f64>, Option<Settled>)>, LabError> {
+    ) -> Result<Option<AtBend>, LabError> {
         let flexion = joint.free.coordinates.flexion;
         // A sideways moment is applied as it is to an elbow on the bench: at
         // each bend afresh, to the joint resting unloaded. Only a joint
@@ -217,7 +280,12 @@ impl RealElbowLab {
             Some((_, loaded)) if self.load() > 1 => bent(loaded),
             _ => rest.clone(),
         };
-        let Some(q) = settle(model, &start, &loads)? else {
+        let found = if self.load() == 5 {
+            Self::held(model, &start, degrees)?
+        } else {
+            settle(model, &start, &loads)?
+        };
+        let Some(q) = found else {
             return Ok(Some((rest, None)));
         };
         let valgus = joint.free.coordinates.valgus;
@@ -546,6 +614,12 @@ impl RealElbowLab {
                 "134 N along the forearm",
             )],
             4 => vec![label(&end, "triceps 40 N, brachialis 20 N, and gravity")],
+            5 => vec![arrow(
+                &end,
+                &(end - Vector3::y() * 0.02),
+                Role::Load,
+                "2 kg in the hand, held by the muscles",
+            )],
             _ => vec![arrow(
                 &end,
                 &(end - Vector3::y() * 0.02),
@@ -569,8 +643,8 @@ impl Lab for RealElbowLab {
                       joint surfaces of the ulna and radius are built to match the fitted \
                       surfaces of the humerus, and the gap between them was chosen with the \
                       measured valgus opening in view. There is no joint capsule and no bone \
-                      to stop the joint, and the muscles pull with fixed tensions or not at \
-                      all."
+                      to stop the joint. The muscles are not drawn: they are slack, pull with \
+                      fixed tensions, or pull just hard enough to hold the weight still."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![
@@ -628,8 +702,8 @@ impl Lab for RealElbowLab {
                 ),
             ],
             camera: Camera {
-                target: [centre.x + 0.03, centre.y - 0.03, centre.z],
-                extent: [0.2, 0.2],
+                target: [centre.x + 0.015, centre.y - 0.015, centre.z],
+                extent: [0.15, 0.14],
                 azimuth: 140.0,
                 elevation: 10.0,
             },

@@ -17,9 +17,12 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
+/// The skeleton, its force elements and the height of the ball at balance.
+type Rig = (Multibody, Vec<Arc<dyn ForceElement>>, f64);
+
 /// A 5 kg ball of radius 10 mm that slides along y above a flat layer of
 /// cartilage 1.87 mm thick.
-fn ball_on_layer() -> Result<(Multibody, Vec<Arc<dyn ForceElement>>, f64), Box<dyn Error>> {
+fn ball_on_layer() -> Result<Rig, Box<dyn Error>> {
     let (mass, gravity, radius, thickness) = (5.0, 9.80665, 0.010, 1.87e-3);
     let link = |name: &str, parent, joint, mass: f64| LinkSpec {
         name: name.into(),

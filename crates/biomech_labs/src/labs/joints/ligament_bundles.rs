@@ -19,7 +19,7 @@ use crate::{Lab, LabError};
 const CYCLE: f64 = 12.0;
 const FULL_BEND: f64 = 140.0;
 /// How far from the elbow centre the bones are drawn, in metres.
-const REACH: f64 = 0.075;
+const REACH: f64 = 0.055;
 /// Spacing of the plotted samples, in degrees.
 const PLOT_STEP: f64 = 2.0;
 /// Distance from the centre of the anterior bundle's origin to the tip of
@@ -488,8 +488,8 @@ impl Lab for LigamentBundlesLab {
                 ),
             ],
             camera: Camera {
-                target: [centre.x, centre.y - 0.005, centre.z],
-                extent: [0.13, 0.12],
+                target: [centre.x, centre.y - 0.004, centre.z],
+                extent: [0.085, 0.075],
                 azimuth: 160.0,
                 elevation: 5.0,
             },
