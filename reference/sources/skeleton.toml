@@ -1,5 +1,8 @@
 # Sources for the skeleton part of the book.
 # Format: see reference/sources/README.md.
+#
+# The skeleton part also cites `deleva1996` and `clauser1969`, which are
+# registered with the other measurement sources.
 
 [morgan-bone-2018]
 authors = "Morgan E. F., Unnikrisnan G. U., Hussein A. I."
@@ -10,7 +13,8 @@ doi = "10.1146/annurev-bioeng-062117-121139"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6053074/"
 access = "open"
 verified = "2026-11-13"
-notes = "Table 1: human femoral cortical bone along its length has an elastic modulus of about 18 GPa and yields in tension at a strain of 0.67 %. Used to justify treating bones as rigid."
+read = "full"
+notes = "Table 1: human femoral cortical bone along its length has an elastic modulus of about 18 GPa and yields in tension at a strain of 0.67 %. Used to justify treating bones as rigid. Table 1 and section 2.1.1 were read in the open full text."
 
 [peraire-widnall-inertia-2009]
 authors = "Peraire J., Widnall S."
@@ -20,6 +24,7 @@ venue = "MIT OpenCourseWare, 16.07 Dynamics, Fall 2009 (notes dated Fall 2008, v
 url = "https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/resources/mit16_07f09_lec26/"
 access = "open"
 verified = "2026-11-13"
+read = "full"
 notes = "Definition of the inertia tensor about the centre of mass and about another point, its symmetry, principal axes of inertia as an eigenvalue problem, and the parallel-axis theorem for every component of the tensor."
 
 [diebel-attitude-2006]
@@ -30,7 +35,8 @@ venue = "Technical report, Stanford University, 20 October 2006"
 url = "https://www.astro.rug.nl/software/kapteyn-beta/_downloads/attitude.pdf"
 access = "open"
 verified = "2026-11-13"
-notes = "Section 5.8: gimbal lock as the first and third angle becoming indistinguishable when the second is at its critical value. Section 6.2: quaternion multiplication. Section 6.12: the unit quaternion of a turn by an angle about an axis, equation 175. The report writes rotation matrices as coordinate transformations; the book uses the same quaternions for active rotations."
+read = "full"
+notes = "Section 5.8: gimbal lock as the first and third angle becoming indistinguishable when the second is at its critical value. Section 6.2: quaternion multiplication. Section 6.12: any orientation is a single turn about one axis, and the unit quaternion of a turn by an angle about an axis, equation 175. Those sections were read in the full text. The report writes rotation matrices as coordinate transformations; the book uses the same quaternions for active rotations."
 
 [wu-isb-upper-limb-2005]
 authors = "Wu G., van der Helm F. C. T., Veeger H. E. J., Makhsous M., Van Roy P., Anglin C., Nagels J., Karduna A. R., McQuade K., Wang X., Werner F. W., Buchholz B."
@@ -41,7 +47,8 @@ doi = "10.1016/j.jbiomech.2004.05.042"
 url = "https://isbweb.org/images/documents/standards/Wu%20et%20al%20J%20Biomech%2038%20(2005)%20981%E2%80%93992.pdf"
 access = "open"
 verified = "2026-11-13"
-notes = "Axis convention (x forward, y up, z to the right). Section 2.4.4: flexion followed by abduction differs from abduction followed by flexion. Section 2.4.7: the humerus relative to the thorax described by three angles in Y–X–Y order. Section 3.1: the shoulder treated as a ball joint and the humeroulnar and radioulnar joints as hinges. Section 3.4: real elbow axes do not coincide exactly with these ideal ones; the carrying angle."
+read = "full"
+notes = "Axis convention (x forward, y up, z to the right). Section 2: the shoulder blade and collar bone move on the trunk. Section 2.4.4: flexion followed by abduction differs from abduction followed by flexion, and translations of the shoulder's centre of rotation. Section 2.4.7: the humerus relative to the thorax described by three angles in Y–X–Y order. Section 3.1: the shoulder treated as a ball joint and the humeroulnar and radioulnar joints as hinges. Section 3.4: real elbow axes do not coincide exactly with these ideal ones; the carrying angle. Sections 2 and 3 were read in the full text."
 
 [featherstone-2008]
 authors = "Featherstone R."
@@ -52,28 +59,8 @@ doi = "10.1007/978-1-4899-7560-7"
 url = "https://doi.org/10.1007/978-1-4899-7560-7"
 access = "book"
 verified = "2026-11-13"
-notes = "Chapter 2: spatial vector algebra. Chapter 5, Inverse Dynamics: the recursive Newton–Euler algorithm (outward pass for velocities and accelerations, inward pass for forces). Chapter 6, Forward Dynamics — Inertia Matrix Methods: the composite-rigid-body algorithm for the joint-space mass matrix. Bibliographic record and chapter titles confirmed with the publisher's registry; the simulator's multibody code follows these algorithms."
-
-[de-leva-1996]
-authors = "de Leva P."
-title = "Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters"
-year = 1996
-venue = "Journal of Biomechanics 29(9):1223–1230"
-doi = "10.1016/0021-9290(95)00178-6"
-url = "https://doi.org/10.1016/0021-9290(95)00178-6"
-access = "paywalled"
-verified = "2026-11-13"
-notes = "Table 4 (p. 1228): mean segment length, mass as a percentage of body mass, centre-of-mass position and radii of gyration of the upper arm, forearm and hand, for 100 male and 15 female young adults measured by gamma-ray scanning (subjects described on p. 1224). The formula I = (M·m)·(l·r)² for a segment's moment of inertia (p. 1229). Values stored in models/anthropometry/segments.toml."
-
-[clauser-1969]
-authors = "Clauser C. E., McConville J. T., Young J. W."
-title = "Weight, Volume, and Center of Mass of Segments of the Human Body"
-year = 1969
-venue = "Technical report AMRL-TR-69-70, Aerospace Medical Research Laboratory, Wright-Patterson Air Force Base, Ohio (NASA CR-112672)"
-url = "https://ntrs.nasa.gov/citations/19700027497"
-access = "open"
-verified = "2026-11-13"
-notes = "Tables 8, 19, 21 and 22: age, stature and body mass of 13 dissected male cadavers, and the mean, standard deviation and range of upper-arm, forearm and hand mass as a percentage of body mass. Used as a second, independent measurement and for the spread between individuals."
+read = "registry"
+notes = "Chapter 2: spatial vector algebra. Chapter 5, Inverse Dynamics: the recursive Newton–Euler algorithm (outward pass for velocities and accelerations, inward pass for forces). Chapter 6, Forward Dynamics — Inertia Matrix Methods: the composite-rigid-body algorithm for the joint-space mass matrix. Only the bibliographic record and the chapter titles were confirmed, with the publisher's registry; the book's description of the algorithms is of the simulator's own code, which follows them."
 
 [bodyparts3d-2009]
 authors = "Mitsuhashi N., Fujieda K., Tamura T., Kawamoto S., Takagi T., Okubo K."
@@ -84,4 +71,5 @@ doi = "10.1093/nar/gkn613"
 url = "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html"
 access = "open"
 verified = "2026-11-13"
-notes = "Surface shapes of the right humerus, radius and ulna (release 4.0, elements FJ3368, FJ3349 and FJ3391) drawn in the laboratories. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International."
+read = "registry"
+notes = "Surface shapes of the right humerus, radius and ulna (release 4.0, elements FJ3368, FJ3349 and FJ3391) drawn in the laboratories. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The article's bibliographic record was confirmed with the registry; the licence page was read in the copy kept in education/data/elbow-v1/sources, and the units and axes were taken from that package's README."

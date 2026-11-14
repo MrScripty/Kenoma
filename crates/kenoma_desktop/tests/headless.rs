@@ -151,6 +151,8 @@ fn panels_keep_their_size_from_frame_to_frame() {
         queue: gpu.queue.clone(),
         egui_renderer: Arc::new(egui::mutex::RwLock::new(egui_renderer)),
     });
+    // A lab with plots, so that all three panels are shown.
+    assert!(workbench.select_named("force"));
     let context = egui::Context::default();
     let screen = egui::Rect::from_min_size(
         egui::Pos2::ZERO,
