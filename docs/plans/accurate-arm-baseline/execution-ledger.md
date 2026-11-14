@@ -122,3 +122,14 @@ Merged from the delegated task (ten commits) and re-verified (488 tests in the s
 - Fix: the fibre energy is now consistent with the fibre stress to 2e-12 of peak stress over 0.25–1.8 of optimal length (it was off by up to 1.6 % below 0.45), which removes a stall of the solver at short fibre lengths found while writing the tissue chapters.
 
 Delegated next: the atlas muscles as tissue bodies attached to the skeleton and the elbow driven by tissue (claims A7 and A8); three chapters on the machinery; the six chapters on real joints; the chapter "What a muscle is". Still running: the remaining muscles of the line model.
+
+## 2026-11-14 — the whole arm in one dimension is assembled
+
+Merged and re-verified (simulator, arm, lab and desktop tests; clippy; registry at 353 sources; book build; 64 labs in headless Chromium):
+- The remaining muscles: 45 muscle units in all over the shoulder, elbow, forearm, wrist and hand, each built from its atlas surface by general rules (attachment areas on sets of bones, tendons held at named levels, wrapping round the elbow, the wrist's two axes, bone shafts and the head of the humerus, several surfaces per span). Latissimus dorsi, absent from the atlas release in use, is borrowed from Seth 2019's model (issue I23).
+- Peak force from the subject's own muscle volumes (50.8 N/cm² × volume ÷ fibre length); strength compared after scaling to the measured group. A3 satisfied on the new basis; A5 satisfied with rigid tendons (all seven joints, 1 kg). The build report gained a section stating every comparison and every known failure.
+- Chapters and labs merged since the last entry: real joints (6 chapters, 8 labs), "What a muscle is" (1 chapter, 1 lab; plane cuts through closed surfaces added to the geometry code). 52 of the 58 chapters in the outline are written.
+
+Open after this merge: the shoulder (I21), paths inside bone at range ends (I22), the borrowed latissimus dorsi (I23), named wrist and forearm deviations (I24), slow load sharing (I25, delegated), controller lag on light joints (I26), five very short tendons (I10).
+
+Delegated and running: the atlas muscles as tissue bodies and the tissue-driven elbow (A7, A8); three chapters on the tissue machinery; a faster load-sharing solver with identical results; regeneration of the stage-3 and checking chapters' numbers, a clearer arm view, a visual review of the 45 paths, and the chapters "The arm, piece by piece", "Fitting the arm to a person" and "What the model leaves out".
