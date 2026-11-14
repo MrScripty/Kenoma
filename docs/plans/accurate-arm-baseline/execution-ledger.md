@@ -209,3 +209,33 @@ Two sources were added, each read in part and registered so: Hairer, Lubich and 
 Opened from the author's report: I31 (both viewers draw an upright ruler wrongly) and I32 (a name that means two things in code and book; a comment in the tissue elbow that gives the fibres' account as first order where this laboratory measures second; the fibre account written twice). The chapter defines a bound node itself, because the chapter on attachment that should define it first is still a stub; when that chapter is written the definition moves there.
 
 Still running: the third round on the tissue arm.
+
+## 2026-11-14 — the whole arm with stretching tendons; the controller's lag found and removed
+
+Merged and re-verified (759 tests, 14 ignored; the other checks as before). Two open questions about the one-dimensional arm were measured and then fixed.
+
+The tracking lag (I26). In the whole-arm task forearm rotation fell 5.8° behind its target and wrist deviation ran 4.3° ahead, and the build report offered a cause it called unproven. Changing one thing at a time showed the cause: the controller asks each activation to reach its wanted value within its activation horizon (20 ms), so the muscles deliver at each instant the joint forces wanted 20 ms earlier. Every joint's stray grew in proportion to the horizon (2.9°, 5.8° and 11.6° at 10, 20 and 40 ms), and making activation a hundred times faster with the same horizon changed nothing, which rules out the report's earlier guess. `Model::track_ahead` asks for the activations wanted at the end of the horizon. No joint now strays more than 0.33°, and the test holds all seven to 3°. A first scheme, which also predicted the error, turned the feedback positive and was rejected; its equation is in the notes of `task.rs`.
+
+Stretching tendons (A5). The seven-joint task had only ever been run with rigid tendons. With stretching tendons it runs to the end, the muscles are never short and the account closes to 1.4e-6 J in 11.70 J, of which 0.68 J is stored in the tendons. One correction was needed: reckoning each muscle's force with its tendon at slack length left the held wrist 8.2° from its target, so the controller can now take each tendon as stretched as it is (`Tracking::with_tendons_as_stretched`). The 3.8 mm tendon of the medial head of triceps (I10) caused no trouble. A5 is now recorded as satisfied.
+
+Added by the plan owner after the merge: the chapter's paragraph on the run with stretching tendons, and assertions that hold every number the chapter quotes for the three runs. The first figure quoted for the wrist (8.0°) had been measured with the older form of the controller; the test measured 8.2° with the present one, and the chapter and the model's note were corrected.
+
+Opened: I33. The curl, the two laboratories that use the controller and the tissue elbow still run the uncorrected form. Delegated: moving the curl and the laboratories over, with every quoted number regenerated and the explanation moved to the chapter that introduces the controller.
+
+## 2026-11-14 — viewer fixes merged
+
+Merged and re-verified (348 laboratory and desktop tests; clippy; the book build; 74 laboratory placements in headless Chromium): I31 fixed in both viewers by one rule stated on the scene item, with most laboratories' private upright rulers replaced by the item; two of I30's four conditions fixed (pale reference surfaces in the dark theme; the desktop plot's legend above the plot). The other two are not fixed and are recorded in I30 with what each needs: a narrow layout for the elbow-strength chart at phone width, and labels laid out on screen for views turned far round. The plan owner looked at the before and after pictures.
+
+## 2026-11-14 — the tissue arm's third round merged; both shortfalls located, neither closed
+
+Merged and re-verified (765 tests, 18 ignored; clippy on the workspace; the stored arm model and tissue bodies against a fresh build; the book build; 74 laboratory placements; 59 proofs; 376 sources). A7 and A8 are still not met. What the round established, by measurement:
+
+Force is a matter of the lattice. On cubes of 8, 6, 5, 4 and 3 mm the brachialis body at 12° gives 0.64, 0.74, 0.77, 0.83 and 0.87 of its line muscle; the plan owner notes that the shortfall divided by the cube size is the same at all five (0.043 to 0.046 per millimetre), so the error is of first order in the cube size and the body tends to its line muscle as the cubes shrink. The loss lies in the cubes the surface cuts (82 % of brachialis's volume at 8 mm, 40 % at 3 mm): their fibres sit at 0.58 of optimal length where those of whole cubes sit at 0.82. On a spindle, holding every node of the end planes gives 0.93 of the line muscle on every lattice, while binding the ends as the arm's bodies are bound gives 0.67 to 0.90 from 7.5 to 3 mm, and the lattice's outer nodes slide up to 50 mm toward the middle. Whole-cube binding, the lattice's tilt and the bulk modulus were each ruled out. The second round's finding that force "leaves the belly sideways" was wrong: tension along each belly is constant within 8 %; the earlier figure came from an estimate that is not valid where stretch varies within a station.
+
+One fix was merged on those grounds: a cut cube's energy is taken over the tissue it holds, eighth by eighth. It lifts the spindle from 0.83 to 0.91 at 5 mm and the arm's bodies by less (brachialis 0.64 to 0.70 at 8 mm). Turning the fibres of cut cubes along the surface was tried and made things worse.
+
+Leverage is a matter of the model, and a finer lattice does not change it. At 90° the pull of the brachialis body reaches the ulna through about 6 of 53 bound nodes at the edge of its attachment nearest the joint, 8 to 20 mm from the axis; its attachment moment arm is 8.2, 7.6 and 11.9 mm on 8, 6 and 4 mm cubes where the line muscle's is 26.8 mm. The biceps body's pull is parallel to its line muscle's and 13 mm nearer the axis, because the belly lies on the humerus with nothing beneath it. The plan owner looked at the round's pictures of both.
+
+The curls: 2 kg peaks at 96.7° and ends 21° short (it was 93.2° and 24°); 1 kg 97.0° and 17° short. The thickness measurement stopped at a search that did not converge.
+
+Next, in two parts. Force, delegated: hold the outer corners of cut cubes by continuing the deformation of the tissue-bearing cubes beside them, a published method for unfitted lattices, tested first on the spindle bound at its ends. Leverage: research first (R7, delegated: where and how the elbow muscles' tendons attach, measured moment arms, passive resistance, and how published three-dimensional muscle models pass force to bone), then the engineering.
