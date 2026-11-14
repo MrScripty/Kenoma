@@ -12,7 +12,7 @@ An **anatomy atlas** is a set of labelled three-dimensional shapes of the parts 
 
 The atlas may be copied, changed and passed on under the Creative Commons Attribution 4.0 licence, with the credit "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International" ([licence of the database](../appendix/sources.md#bodyparts3d-licence)).
 
-For the arm, the atlas supplies the surface of every bone from the shoulder blade to the fingertips and the surface of every muscle used here. It leaves a good deal out:
+For the arm, the atlas supplies the surface of every bone from the shoulder blade to the fingertips and the surface of every muscle used here but one. It leaves a good deal out:
 
 - **The person.** The publication gives no age, stature or body mass. Stature measured on the atlas itself is 1.72 m. The body model on which the atlas was built is listed with a height of 172.8 cm and a mass of 65.0 kg ([NICT voxel models, comparison of average and model physique](../appendix/sources.md#nict-voxel-models)), and 65 kg is the body mass used.
 - **Everything inside a muscle.** There are no fibre directions, no fibre lengths and no forces.
@@ -45,31 +45,53 @@ With every coordinate at zero the arm hangs straight down with the thumb forward
 
 **Ranges come from measurements of people.** The limits in the table are ranges through which an examiner could move the joints of healthy young men, read from a protractor laid along the limb: shoulder flexion, elbow flexion and forearm turning in 114 men aged 20 to 44 ([CDC joint range of motion study, reference values](../appendix/sources.md#cdc-normal-rom)); shoulder extension, abduction and rotation and wrist flexion in 42 men aged 20 to 29 ([Moromizato et al. 2016, Table 1](../appendix/sources.md#moromizato2016)). The wrist's sideways tilt is the range that 120 adults reached by their own effort ([Chung et al. 1986, abstract](../appendix/sources.md#chung1986)). These ranges set the limits of the sliders in the laboratory below.
 
-**The pose of the atlas is one point in this space.** A model's geometry has to be written down in some pose, called its **reference pose**; here it is the pose of the atlas. Expressed in the seven coordinates, the atlas arm is abducted 11.0°, its elbow is flexed 11.9° and its forearm is supinated 77.4°. Setting the coordinates to those values puts every bone back exactly where the atlas has it.
+**The pose of the atlas is one point in this space.** A model's geometry has to be written down in some pose, called its **reference pose**; here it is the pose of the atlas. Expressed in the seven coordinates, the atlas arm is abducted 11.0° and turned outward 7.6°, its elbow is flexed 11.9° and its forearm is supinated 77.4°; the other three coordinates are within 2° of zero. Setting the coordinates to those values puts every bone back exactly where the atlas has it.
 
 **Masses come from proportions of body mass.** The upper arm is 2.71 % of body mass, the forearm 1.62 % and the hand 0.61 % ([de Leva 1996, Table 4](../appendix/sources.md#deleva1996)), which for 65 kg is 1.76 kg, 1.05 kg and 0.40 kg. [Scaling a skeleton to a person](../skeleton/scaling.md) explains the method and how far to trust it.
 
 ## A muscle's path, measured
 
-[Leverage: moment arms and wrapping paths](moment-arms.md) showed that a muscle's leverage follows from its path alone: the points it is fixed to, and the surface it bends round. In stages 1 and 2 those were chosen. Here each one is measured on the muscle's own surface in the atlas, by three rules that are the same for every muscle.
+[Leverage: moment arms and wrapping paths](moment-arms.md) showed that a muscle's leverage follows from its path alone: the points it is fixed to, and the surfaces it bends round. In stages 1 and 2 those were chosen. Here each one is measured on the muscle's own surface in the atlas, by rules that are the same for every muscle.
 
-The model has nine muscles, and all of them cross the elbow. Six pass in front of it and bend it. Three of those lie in the upper arm: the long and short heads of biceps, which start on the shoulder blade, and brachialis beneath them, which starts on the humerus. The other three start on the humerus just above the elbow and run down the forearm: brachioradialis to the wrist end of the radius, pronator teres to the middle of the radius, and extensor carpi radialis longus to the hand. Three pass behind the elbow and straighten it: the long, lateral and medial heads of triceps.
+**The muscles.** The model has 32 muscles of the shoulder, the upper arm and the forearm. A muscle with more than one [head](anatomy.md), or one broad enough to pull in more than one direction, gets a path for each head or part, so there are 45 paths in all. [The arm, piece by piece](../arm/anatomy.md) describes each muscle. This table only sorts them by their main work.
+
+| Main work | Muscles | Paths |
+|---|---|---|
+| Moving the upper arm at the shoulder | deltoid (three parts), pectoralis major (three parts), latissimus dorsi (three bundles), supraspinatus, infraspinatus, teres minor, subscapularis, teres major, coracobrachialis | 15 |
+| Bending and straightening the elbow | biceps (long and short heads), brachialis, brachioradialis, triceps (long, lateral and medial heads), anconeus | 8 |
+| Turning the forearm | pronator teres (two heads), pronator quadratus, supinator | 4 |
+| Moving the wrist | extensor carpi radialis longus and brevis, extensor carpi ulnaris (two heads), flexor carpi radialis, flexor carpi ulnaris (two heads), palmaris longus | 8 |
+| Moving the fingers and thumb | flexor digitorum superficialis (two heads) and profundus, flexor pollicis longus, extensor digitorum, extensor digiti minimi, extensor indicis, extensor pollicis longus and brevis, abductor pollicis longus | 10 |
+
+Many of them cross more than one joint: biceps crosses the shoulder, the elbow and the joint that turns the forearm. The hand is one rigid piece in this model, so the muscles of the last row act here only on the wrist and, for those that start on the humerus, on the elbow.
 
 **Where the muscle is fixed.** An **attachment area** is the part of a muscle's surface that lies on the bone it attaches to; in the atlas, that is every part of the surface within 2 mm of the bone. Where a muscle grows straight out of a bone over a broad patch, the path starts at the centre of the whole patch. Where it ends in a tendon, the path ends at the centre of the last 15 mm of the patch, the tendon's far end. Brachialis lies on 63.9 cm² of the humerus and on 6.7 cm² of the ulna. The long head of biceps touches the shoulder blade over 1.2 cm² and the radius over 1.4 cm².
 
 **Where the muscle runs.** The **centreline** of a muscle is the line through the middle of its surface from one end to the other. It is found by cutting the surface into bands 10 mm wide, each band holding the points at one distance from the origin measured along the surface, and joining the centres of the bands.
 
-**How far from the joint it passes.** A muscle that crosses the elbow gets a wrapping surface there: a cylinder about the elbow's axis, in front for a muscle that bends the elbow and behind for one that straightens it. Its radius is the largest that does not touch the centreline in the pose of the atlas, less 2 %. So the path clears the joint by the distance at which the muscle itself passes it. The radii come out between 4.9 mm, for extensor carpi radialis longus, which lies close to the bone, and 21.8 mm, for the long head of triceps.
+**How far from a joint it passes.** Where a path crosses a joint it gets a wrapping surface placed on the joint's own centre or axis. The size of the surface is measured on the centreline in the pose of the atlas, so the path clears the joint by the distance at which the muscle itself passes it.
 
-Every coordinate of every path comes out of these three rules and stays where the rules put it. What is stated for each muscle is anatomy that any textbook gives: which two bones it joins, whether it ends in a tendon, and whether it passes in front of the elbow or behind it. That is the point of the exercise. A path can be made to reproduce any measured leverage curve by moving its points, and a model adjusted in that way agrees with the measurement it was adjusted to and says nothing new. When a path made by rule disagrees with measurement, the disagreement is information: about the rule, about the atlas, or about how much people differ.
+- **At the elbow** the surface is a cylinder about the elbow's axis, in front for a muscle that bends the elbow and behind for one that straightens it. Its radius is the largest that does not touch the centreline, less 2 %. The radii come out between 4.9 mm, for extensor carpi radialis longus, which lies close to the bone, and 21.8 mm, for the long head of triceps. Ten paths have such a cylinder. Eight more start on the bony knobs at the two sides of the elbow, close to its axis, and run straight past the joint.
+- **At the shoulder** it is a ball about the centre of the head of the humerus. Its radius is that of the head, 22.9 mm, or, where the muscle lies further out, the distance at which the centreline passes that centre, less 2 %. It is a little smaller where a fixed point of the path lies closer in. The radii run from 21.3 mm, for infraspinatus, to 52.3 mm, for the rear part of the deltoid.
+- **At the wrist** it is a cylinder about one of the wrist's two axes, on the side of that axis where the atlas draws the tendon, reaching as far towards the tendon as its centreline comes. The radii run from 8.2 mm to 22.6 mm.
+- **Round a bone.** A tendon that winds round the shaft of a bone as the forearm or the upper arm turns gets a cylinder along that shaft, with the radius at which its attachment lies from the middle of the bone. The tendon of biceps winds round the radius on a cylinder of 8.0 mm.
 
-One muscle borrows from another. The atlas surface of the short head of biceps stops where it joins the long head, so the short head uses the long head's attachment on the radius and its wrapping radius.
+**Where it is held.** Some tendons are held against the skeleton partway along. The tendon of the long head of biceps lies in a groove at the top of the humerus with a ligament across it, and the tendons of the wrist and fingers pass under bands of tissue at the wrist. At each such place the path gets a [via point](moment-arms.md): the point where the centreline crosses that level of the limb.
+
+Every coordinate of every path comes out of these rules and stays where the rules put it. What is stated for each muscle is which bones it joins, whether it ends in a tendon, which side of each joint it passes and where it is held, which is anatomy of the kind a textbook gives. That is the point of the exercise. A path can be made to reproduce any measured leverage curve by moving its points, and a model adjusted in that way agrees with the measurement it was adjusted to and says nothing new. When a path made by rule disagrees with measurement, the disagreement is information: about the rule, about the atlas, or about how much people differ.
+
+Four muscles depart from the rules.
+
+- **The short head of biceps.** Its atlas surface stops where it joins the long head, so it uses the long head's attachment on the radius and the long head's cylinders at the elbow and on the radius.
+- **Anconeus.** The rule would give this small muscle behind the elbow a cylinder as large as those of triceps, and the leverage of triceps with it. Its cylinder has instead the radius of the rounded surface of the humerus that the muscle lies on, 10.8 mm.
+- **The deltoid.** Each of its three parts is held at the lower edge of the head of the humerus, where the muscle closes round the bone. Without those points the middle part slides round the head and changes from pulling the arm back to pulling it forward within 20° of movement. The points keep each part to its own side of the joint, at a cost described below.
+- **Latissimus dorsi.** The release of the atlas used here does not draw this muscle. Its three bundles are copied from a published model of the shoulder, with their path points, fibre lengths and maximum forces ([Seth et al. 2019, Table 1 and the model file](../appendix/sources.md#seth2019)), and laid on the atlas by matching bony landmarks of the trunk and the humerus. The atlas chest is deeper from front to back than that model's, so the points the bundles have on the spine land 21 to 27 mm in front of the atlas spine.
 
 ## Fibres and tendon
 
 The muscle model of this part of the book needs four numbers for each muscle: the [maximum isometric force](force-length.md), the [optimal fibre length](force-length.md), the [pennation angle](pennation.md) and the [slack length of the tendon](tendon.md). All four have to come from outside the atlas's shapes or be worked out from them.
 
-**Optimal fibre length and pennation angle** are copied from the table of a published model of the arm, which took them from published studies of dissected arms ([Holzbaur et al. 2005, Table 1 and its footnotes](../appendix/sources.md#holzbaur2005)). They are other people's fibres on this man's bones.
+**Optimal fibre length and pennation angle** are copied from the table of a published model of the arm, which took them from published studies of dissected arms ([Holzbaur et al. 2005, Table 1 and its footnotes](../appendix/sources.md#holzbaur2005)). They are other people's fibres on this man's bones. Anconeus is the one exception among the muscles of the atlas. With the table's fibre length of 27 mm its fibres would be stretched to twice their optimal length when the elbow is bent, so it takes the 44 mm and the pennation angle of 13° measured by ultrasound in ten living men with the elbow at 90° ([Stevens et al. 2014, Table 1](../appendix/sources.md#stevens2014)).
 
 **Maximum isometric force** is worked out from this man's own muscles, in two steps. [What a muscle is](anatomy.md) gave the rule: force is specific tension times physiological cross-sectional area, and that area is the muscle's volume divided by its optimal fibre length. The volume is the volume enclosed by the muscle's surface in the atlas. The specific tension is one value for every muscle, 50.8 N/cm², the value that best turned the muscle volumes of five young men, measured by magnetic resonance imaging, into the joint strengths measured in the same men ([Saul et al. 2015, Methods 2.1.3](../appendix/sources.md#saul2015)):
 
@@ -77,13 +99,17 @@ $$ F_0 = 50.8\ \text{N/cm}^2 \times \frac{V}{l_0} $$
 
 In words: **a muscle's maximum isometric force is its volume divided by its optimal fibre length, multiplied by the same specific tension for every muscle.** $V$ is the muscle's volume in cm³ and $l_0$ its optimal fibre length in cm.
 
+The atlas surface of the long head of biceps encloses 95.5 cm³ and its optimal fibre length is 11.6 cm. Its physiological cross-sectional area is therefore $95.5 \div 11.6 = 8.23$ cm², and its maximum isometric force is $50.8 \times 8.23 = 418$ N. The atlas draws a muscle and whatever it shows of the tendon as one surface, so the volume of a muscle with a long tendon, and its force with it, comes out somewhat too large.
+
+The volumes of the same muscles were measured from magnetic resonance images of ten young adults, five of them women ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol)). Each of the 31 muscles that the atlas draws has a volume within two standard deviations of the mean of those ten. The furthest are flexor pollicis longus, with 5.4 cm³ against a mean of 17.1 cm³ and a standard deviation of 6.3 cm³, and subscapularis, with 46.5 cm³ against 164.5 cm³ and 63.9 cm³. Both are small. The largest muscle of the model is pectoralis major, with 469 cm³ against a measured mean of 290 cm³ and a standard deviation of 169 cm³.
+
 **Tendon slack length** cannot be measured on the atlas, which does not show where muscle ends and tendon begins. It is fixed instead by stating how long the fibres are in one pose. The path length in that pose is known, the fibres take up their stated length along it, and the tendon is what remains. Where the statement comes from differs from muscle to muscle, and the three cases deserve three different degrees of trust.
 
-- A **measured value** was observed in people. In eight patients, during surgery, the sarcomeres of brachioradialis were 3.90 µm long with the elbow fully extended and the forearm midway between palm up and palm down ([Lieber et al. 2005, abstract](../appendix/sources.md#lieber2005br)). Divided by an optimal sarcomere length of 2.80 µm ([Lieber et al. 1994, abstract](../appendix/sources.md#lieber1994)), that puts the fibres at 1.39 times their optimal length in that pose.
-- An **assumed value** is taken from a published study that assumed it and did not measure it. For triceps, a study of the elbow muscles assumed sarcomeres 2.1 µm long in the long and lateral heads at 10° of elbow flexion, with an optimal length of 2.8 µm ([Murray et al. 2000, Methods, pp. 944 and 946](../appendix/sources.md#murray2000)): 0.75 times optimal. The model uses that for all three heads.
-- A **calibrated value** is set so that the model reproduces a named measurement. The same study assumed 2.9 µm for the muscles that bend the elbow, which is 1.04 times optimal. With that value the greatest bending torque of the model, at its own size, fell more than two standard deviations below the mean measured in 30 men at 110°. So one number, used for both heads of biceps, brachialis and the two forearm muscles that have no measurement of their own, was set to 1.15, the value at which that torque stays within two standard deviations of the measured mean at all five measured angles ([Frey-Law et al. 2012, Table 4](../appendix/sources.md#freylaw2012)).
+- A **measured value** was observed in people. Seven paths have one. In eight patients, during surgery, the sarcomeres of brachioradialis were 3.90 µm long with the elbow fully extended and the forearm midway between palm up and palm down ([Lieber et al. 2005, abstract](../appendix/sources.md#lieber2005br)). Divided by an optimal sarcomere length of 2.80 µm ([Lieber et al. 1994, abstract](../appendix/sources.md#lieber1994)), that puts the fibres at 1.39 times their optimal length in that pose. The fibres of anconeus have the length measured in living men at 90°, as above. The four short muscles that run from the shoulder blade to the head of the humerus have the sarcomere lengths measured in ten shoulders from donors with the arm at the side: 3.23 µm in supraspinatus, 3.18 µm in infraspinatus, 2.80 µm in teres minor and 2.52 µm in subscapularis ([Ward et al. 2006, Table 1](../appendix/sources.md#ward2006cuff)). The sarcomeres of extensor carpi radialis brevis were 2.6 µm long with the wrist fully bent back and 3.4 µm with it fully bent forward, in five patients during surgery ([Lieber et al. 1994, abstract](../appendix/sources.md#lieber1994)). The model takes the middle of the two, 3.0 µm, for the straight wrist, and that last step is its own.
+- An **assumed value** is taken from a published study that assumed it and did not measure it. For triceps, a study of the elbow muscles assumed sarcomeres 2.1 µm long in the long and lateral heads at 10° of elbow flexion, with an optimal length of 2.8 µm ([Murray et al. 2000, Methods, pp. 944 and 946](../appendix/sources.md#murray2000)): 0.75 times optimal. The model uses that for all three heads. The 30 paths that have nothing better share one rule. A review of sarcomere lengths measured during movement found that many muscles work over a narrow range, covering 94 % of the optimal length with a standard deviation of 13 % ([Burkholder and Lieber 2001, abstract](../appendix/sources.md#burkholder2001)). The model reads that as a statement about the middle of a muscle's range: when a path is midway between the shortest and the longest lengths its joints allow, its fibres are at 0.94 times their optimal length. That reading belongs to this model, and for most muscles of the shoulder, the wrist and the fingers it is all that sets the tendon.
+- A **calibrated value** is set so that the model reproduces a named measurement. The study of the elbow muscles assumed 2.9 µm for the muscles that bend the elbow, which is 1.036 times optimal. One number, used for both heads of biceps, brachialis, the head of pronator teres that starts on the humerus, and extensor carpi radialis longus, was set by this test instead: when the model is made the size of 30 men whose strength was measured, its greatest bending torque must stay within two standard deviations of their mean at all five measured angles ([Frey-Law et al. 2012, Table 4](../appendix/sources.md#freylaw2012)). The assumed 1.036 leaves the model 2.00 standard deviations below the mean at 15°. Every value from 1.04 to 1.23 passes, and the model uses 1.13, the middle of that interval.
 
-A calibrated value has used up the measurement it was set against. The bending strength of this model cannot be offered as evidence that the model is right, because one of its inputs was chosen to make it so. The comparisons of leverage, of fibre travel and of straightening strength below owe nothing to that choice.
+A calibrated value has used up the measurement it was set against. The bending strength of this model at the elbow cannot be offered as evidence that the model is right, because one of its inputs was chosen to make it so. The other comparisons below owe nothing to that choice.
 
 ## One dimension
 
@@ -95,31 +121,33 @@ How hard can the long head of biceps bend the elbow when the elbow is at 90°, t
 
 | Quantity | Calculation | Result |
 |---|---|---|
-| Path length in this pose | read from the model | 295.6 mm |
-| Tendon slack length | from the model file | 203.7 mm |
-| Fibre length | $295.6 - 203.7$ | 91.9 mm |
-| Normalised fibre length | $91.9 \div 116.0$ | $\widetilde l = 0.792$ |
-| Length factor | from the curve of [How a fibre makes force: length](force-length.md) | $f_l = 0.828$ |
-| Passive factor | from the curve | $f_p = 0.005$ |
-| Force | $624.3 \times (0.828 + 0.005)$ | 520 N |
-| Moment arm about the elbow | read from the model | 45.3 mm |
-| Torque about the elbow | $520 \times 0.0453$ | 23.5 N·m |
+| Path length in this pose | read from the model | 314.50 mm |
+| Tendon slack length | from the model file | 226.63 mm |
+| Fibre length | $314.50 - 226.63$ | 87.87 mm |
+| Normalised fibre length | $87.87 \div 116.0$ | $\widetilde l = 0.7575$ |
+| Length factor | from the curve of [How a fibre makes force: length](force-length.md) | $f_l = 0.7882$ |
+| Passive factor | from the curve | $f_p = 0.0036$ |
+| Force | $418.0 \times (0.7882 + 0.0036)$ | 331.0 N |
+| Moment arm about the elbow | read from the model | 45.45 mm |
+| Torque about the elbow | $331.0 \times 0.04545$ | 15.04 N·m |
 
-The fibres are shorter than their optimal length, so the muscle gives 83 % of its maximum isometric force of 624.3 N. This muscle's fibres lie along its tendon, so no pennation angle enters.
+The fibres are shorter than their optimal length, so the muscle gives 79 % of its maximum isometric force of 418.0 N. This muscle's fibres lie along its tendon, so no pennation angle enters.
 
 ## Try it: the arm in any pose
 
-The laboratory shows the bones of the atlas, moved by the seven coordinates, and every muscle of the model along its path. One muscle is picked out, and its numbers are read out.
+The laboratory shows the bones of the atlas, moved by the seven coordinates, and the muscles of the model along their paths. One muscle is picked out, and its numbers are read out.
 
 <kenoma-lab name="whole-arm"></kenoma-lab>
 
-1. **Check the worked example.** With the default settings the long head of biceps reads a path length of 295.6 mm, a tendon slack length of 203.7 mm, a fibre length of 0.792 times optimal, a force of 519.8 N when fully active and a torque of 23.53 N·m about the elbow, on a moment arm of 45.26 mm.
-2. **Predict, then check.** Straighten the elbow to 30°. The path lengthens, so the fibres lengthen: will the muscle bend the elbow harder or less hard? The fibres are now at 1.102 times optimal and give 616.0 N, more than before. The moment arm has fallen to 18.61 mm, so the torque is 11.46 N·m, less than half. Leverage matters more than fibre length here.
-3. **Find the wrapping surface.** The plot is flat at 15.4 mm below about 25°. There the path lies on its wrapping cylinder, drawn as a wire outline at the elbow, and the moment arm is all but the cylinder's radius of 15.5 mm. Above 25° the path lifts off and runs straight.
-4. **Turn the palm up.** Put the elbow back to 90° and set the forearm to −75°. Biceps attaches to the radius, and the radius has turned: the path shortens to 286.2 mm and the moment arm rises to 47.98 mm.
-5. **A muscle of two joints.** Set the forearm to 0° again and raise the shoulder forward to 60°. The elbow has not moved, yet the path is 290.3 mm and the fibres are at 0.746 times optimal, because this muscle starts on the shoulder blade. Its moment arm about shoulder flexion reads 11.31 mm.
+1. **Check the worked example.** With the default settings the long head of biceps reads a path length of 314.5 mm, a tendon slack length of 226.6 mm, a fibre length of 0.7575 times optimal, a force of 331.0 N when fully active and a torque of 15.04 N·m about the elbow, on a moment arm of 45.45 mm.
+2. **Predict, then check.** Straighten the elbow to 30°. The path lengthens, so the fibres lengthen: will the muscle bend the elbow harder or less hard? The fibres are now at 1.080 times optimal and give 419.7 N, more than before. The moment arm has fallen to 20.99 mm, so the torque is 8.81 N·m, not much more than half. Leverage matters more than fibre length here.
+3. **Find the wrapping surface.** The plot is flat at 15.4 mm below about 20°. There the path lies on its wrapping cylinder at the elbow, and the moment arm is all but the cylinder's radius of 15.5 mm. Above 20° the path lifts off and runs straight.
+4. **Turn the palm up.** Put the elbow back to 90°. The moment arm about forearm pronation reads −10.41 mm: this muscle also turns the palm up. Set the forearm to −75°. Biceps attaches to the radius, and the radius has turned: the path shortens to 304.0 mm and the moment arm about the elbow rises to 48.02 mm.
+5. **A muscle of two joints.** Set the forearm to 0° again and raise the shoulder forward to 60°. The elbow has not moved, yet the path is 305.3 mm and the fibres are at 0.678 times optimal, because this muscle starts on the shoulder blade. Its moment arm about shoulder flexion reads 11.07 mm.
 6. **A muscle on the other side.** Return the shoulder to 0° and choose triceps long. Its moment arm about the elbow is negative, −21.79 mm: it straightens the elbow. The curve is almost flat, because the path lies on its cylinder at every angle.
 7. **Read the measurements.** For a muscle that has been measured, the plot marks the mean of the largest moment arm found in a group of arms from donors, and the four corners of the range of its size and of the angle at which it occurred. Choose brachioradialis: the model's curve peaks at 52.0 mm, below every corner.
+8. **A wrist muscle that agrees, and one that does not.** Choose flexor carpi radialis. Its moment arm about wrist flexion reads 12.95 mm; in ten wrists from donors it was 12.2 mm with a standard deviation of 2.1 mm ([Garland et al. 2018, Table 1](../appendix/sources.md#garland2018)). Now choose extensor carpi ulnaris. Its moment arm about wrist flexion reads 3.15 mm, so it bends the hand toward the palm, where the measured tendon bent it back with 4.0 mm. Set the forearm to −75° and the reading changes sign, to −4.68 mm. The reason is given below.
+9. **A shoulder muscle that fails.** Set the forearm to 0° and choose deltoid clavicular, the front part of the deltoid. Its moment arm about shoulder flexion reads 15.69 mm: it raises the arm forward. Raise the shoulder forward to 120°. The reading is now −3.87 mm, so the path has slipped to the other side of the joint's centre. In eight measured shoulders this part of the muscle had its greatest leverage for raising the arm at that height, 40.0 mm ([Ackland et al. 2008, Table 1](../appendix/sources.md#ackland2008)).
 
 ## Check against measurement: leverage
 
@@ -127,8 +155,8 @@ Murray and co-authors measured the elbow moment arms of six muscles in ten arms 
 
 | Muscle | Model: largest, at angle | Measured: mean (smallest to largest) | Measured: angle of the largest |
 |---|---|---|---|
-| Biceps, long head | 46.2 mm at 102° | 47 mm (42 to 54) | 80° to 93° |
-| Biceps, short head | 46.2 mm at 96° | 47 mm (42 to 54) | 80° to 93° |
+| Biceps, long head | 45.9 mm at 98° | 47 mm (42 to 54) | 80° to 93° |
+| Biceps, short head | 46.1 mm at 96° | 47 mm (42 to 54) | 80° to 93° |
 | Brachialis | 28.2 mm at 109° | 26 mm (21 to 30) | 76° to 102° |
 | Extensor carpi radialis longus | 30.9 mm at 109° | 32 mm (26 to 45) | 99° to 115° |
 | Triceps, long head | −21.8 mm | −23 mm (−18 to −28) | 31° to 62° |
@@ -137,7 +165,7 @@ Murray and co-authors measured the elbow moment arms of six muscles in ten arms 
 | Brachioradialis | 52.0 mm at 99° | 77 mm (70 to 90) | 100° to 118° |
 | Pronator teres | 10.5 mm at 55° | 17 mm (13 to 20) | 94° to 113° |
 
-**Seven of the nine are inside the range of the measured arms in size.** Their timing is less good. Both heads of biceps and brachialis reach their largest moment arm later than any measured arm did, by 9°, 3° and 7°. The three heads of triceps lie on their cylinders throughout, so their moment arms are nearly constant and have no peak to compare.
+**Seven of the nine are inside the range of the measured arms in size.** Their timing is less good. Both heads of biceps and brachialis reach their largest moment arm later than any measured arm did, by 5°, 3° and 7°. The three heads of triceps lie on their cylinders throughout, so their moment arms are nearly constant and have no peak to compare.
 
 **Two are outside it, both too small.** Brachioradialis reaches 52.0 mm where the smallest measured arm reached 70 mm, and pronator teres reaches 10.5 mm against 13 mm. The reason can be read off the atlas. The same study found that the largest moment arm of a muscle is set by the shorter of the two distances from the elbow's axis to its attachments: largest moment arm = 0.957 × shorter distance + 0.16 cm ([Murray et al. 2002, Results and Fig. 2](../appendix/sources.md#murray2002)). In the atlas, brachioradialis attaches 53.1 mm from the axis at its nearer end and pronator teres 10.7 mm. The measured rule then predicts 52.4 mm and 11.8 mm, and the model gives 52.0 mm and 10.5 mm. The paths obey the measured law. What differs is where the atlas puts the attachments. By the same rule, the smallest measured moment arm of brachioradialis, 70 mm, goes with an attachment about 71 mm from the axis, and the atlas has 53.1 mm. Whether that is this one man's anatomy or the hand of an illustrator cannot be told from the atlas. The attachments are left where the atlas has them.
 
@@ -147,8 +175,8 @@ The same group reported how far the fibre bundles of four of these muscles chang
 
 | Muscle | Model, 20° to 120° | Measured |
 |---|---|---|
-| Biceps, long head | 54 % | 56 % |
-| Biceps, short head | 50 % | 48 % |
+| Biceps, long head | 55 % | 56 % |
+| Biceps, short head | 49 % | 48 % |
 | Triceps, long head (20° to 110°) | 26 % | 28 % |
 | Brachioradialis | 42 % | 55 % |
 
@@ -158,7 +186,7 @@ Three agree to within 2 % of optimal length. Brachioradialis travels less than m
 
 The strength of a joint at one angle is the greatest torque its muscles can hold there. In the model it is found as a person's is, with nothing moving: the muscles that turn the elbow one way are made fully active, the muscles that turn it the other way are left at rest, each tendon stretches until it [balances its fibres](fibre-tendon-balance.md), and each muscle's tension is multiplied by its moment arm. The resting muscles are not quite idle. Where they are stretched they pull passively against the active ones, and that is taken off.
 
-Frey-Law and co-authors measured this in 30 men, seated, with the upper arm raised forward about 25° and the palm up, at elbow angles of 15°, 40°, 65°, 90° and 110°, and took off the torque that gravity alone put on the measuring arm ([Frey-Law et al. 2012, Tables 4 and 5](../appendix/sources.md#freylaw2012)). Those men were larger than the man of the atlas: on average 1.801 m tall and 81.5 kg ([Frey-Law et al. 2012, Table 1](../appendix/sources.md#freylaw2012)), against 1.72 m and 65 kg. A larger person is expected to be stronger, so before the model is compared with them it is made their size.
+Every maximum isometric force in the model comes from the volume of one of this man's muscles, so the model is as strong as a man of 1.72 m and 65 kg with these muscles. Strength has been measured in other people, of other sizes. Frey-Law and co-authors measured it in 30 men, seated, with the upper arm raised forward about 25° and the palm up, at elbow angles of 15°, 40°, 65°, 90° and 110°, and took off the torque that gravity alone put on the measuring arm ([Frey-Law et al. 2012, Tables 4 and 5](../appendix/sources.md#freylaw2012)). Those men were on average 1.801 m tall and 81.5 kg ([Frey-Law et al. 2012, Table 1](../appendix/sources.md#freylaw2012)). A larger person is expected to be stronger, so before the model is compared with them it is made their size.
 
 **Proportional scaling** changes a model to another person's size by multiplying every length by one number and every mass by another, as [Scaling a skeleton to a person](../skeleton/scaling.md) did for the bones. For this comparison:
 
@@ -172,7 +200,7 @@ Frey-Law and co-authors measured this in 30 men, seated, with the upper arm rais
 
 Fibres and paths grow together, so every muscle works at the same normalised fibre length at the same joint angle as before. The result is simple: **scaled in proportion, a joint's strength grows with body mass and does not depend on stature.**
 
-The rule for muscle is an assumption, and a weak one. Among ten adults, each muscle kept a nearly constant share of the arm's total muscle volume. But in the five men among them, height accounted for 77 % of the differences in that total and body weight for only 40 % ([Holzbaur et al. 2007, Results, p. 745 and Discussion, p. 748](../appendix/sources.md#holzbaur2007vol)).
+The rule for muscle is an assumption, and a weak one. Among ten adults, each muscle kept a nearly constant share of the arm's total muscle volume. But in the five men among them, height accounted for 77 % of the differences in that total and body weight for only 40 % ([Holzbaur et al. 2007, Results, p. 745 and Discussion, p. 748](../appendix/sources.md#holzbaur2007vol)). [Fitting the arm to a person](../arm/scaling.md) looks at what the rule does for five men one at a time.
 
 ## Try it: strength at each angle
 
@@ -180,10 +208,10 @@ The laboratory holds the arm in the measured posture and shows the greatest bend
 
 <kenoma-lab name="elbow-strength"></kenoma-lab>
 
-1. **Read the comparison at 90°.** The model at the measured men's size bends with 87.96 N·m, where the men's mean was 60.3 N·m with a standard deviation of 12.6 N·m: the model is 2.20 standard deviations above the mean. It straightens with 49.90 N·m against 50.7 N·m, 0.07 standard deviations below.
-2. **Predict, then check.** Set the body mass to 65 kg and the stature to 1.72 m, the model's own size. By what factor does the bending torque fall? By $65 \div 81.5 = 0.798$, to 70.15 N·m, and the two model curves in each plot become one.
+1. **Read the comparison at 90°.** The model at the measured men's size bends with 55.50 N·m, where the men's mean was 60.3 N·m with a standard deviation of 12.6 N·m: the model is 0.38 standard deviations below the mean. It straightens with 34.90 N·m against 50.7 N·m, 1.36 standard deviations below.
+2. **Predict, then check.** Set the body mass to 65 kg and the stature to 1.72 m, the model's own size. By what factor does the bending torque fall? By $65 \div 81.5 = 0.798$, to 44.26 N·m, and the two model curves in each plot become one.
 3. **Stature alone.** Now move only the stature slider. The small figure of the arm grows and shrinks, and no torque changes.
-4. **Who supplies the torque?** Return to 81.5 kg and set the elbow to 15°. The long head of biceps supplies 28 % of the bending torque, brachialis 27 % and the short head of biceps 23 %. At 110° brachialis supplies 43 % and brachioradialis 29 %, and the two heads of biceps have fallen into the smaller muscles at the foot of the list: their fibres are by then too short to give much force.
+4. **Who supplies the torque?** Return to 81.5 kg and set the elbow to 15°. The long head of biceps supplies 34 % of the bending torque, the short head 24 % and brachialis 20 %. At 110° brachioradialis supplies 34 % and brachialis 25 %, and the two heads of biceps have fallen into the smaller muscles at the foot of the list: their fibres are by then too short to give much force.
 5. **Let it run.** Press **Play**. The elbow sweeps through the measured range and the bars follow.
 
 ### Check against measurement: strength
@@ -192,27 +220,62 @@ All torques are in N·m. The last column of each table is the difference between
 
 | Bending, elbow angle | Model, own size | Model at 1.801 m, 81.5 kg | Measured mean (SD) | Difference |
 |---|---|---|---|---|
-| 15° | 40.4 | 50.6 | 56.4 (13.5) | −0.43 SD |
-| 40° | 62.1 | 77.9 | 62.9 (14.8) | +1.01 SD |
-| 65° | 80.0 | 100.3 | 63.0 (12.9) | +2.89 SD |
-| 90° | 70.2 | 88.0 | 60.3 (12.6) | +2.20 SD |
-| 110° | 47.5 | 59.5 | 56.4 (14.0) | +0.22 SD |
+| 15° | 24.5 | 30.7 | 56.4 (13.5) | −1.90 SD |
+| 40° | 38.8 | 48.6 | 62.9 (14.8) | −0.97 SD |
+| 65° | 50.7 | 63.6 | 63.0 (12.9) | +0.05 SD |
+| 90° | 44.3 | 55.5 | 60.3 (12.6) | −0.38 SD |
+| 110° | 35.8 | 44.9 | 56.4 (14.0) | −0.82 SD |
 
 | Straightening, elbow angle | Model, own size | Model at 1.801 m, 81.5 kg | Measured mean (SD) | Difference |
 |---|---|---|---|---|
-| 15° | 30.0 | 37.6 | 40.2 (11.3) | −0.23 SD |
-| 40° | 32.9 | 41.2 | 50.5 (14.7) | −0.63 SD |
-| 65° | 36.4 | 45.7 | 52.8 (13.6) | −0.52 SD |
-| 90° | 39.8 | 49.9 | 50.7 (11.6) | −0.07 SD |
-| 110° | 41.1 | 51.5 | 45.4 (10.8) | +0.57 SD |
+| 15° | 27.2 | 34.1 | 40.2 (11.3) | −0.54 SD |
+| 40° | 26.0 | 32.6 | 50.5 (14.7) | −1.22 SD |
+| 65° | 26.0 | 32.6 | 52.8 (13.6) | −1.48 SD |
+| 90° | 27.8 | 34.9 | 50.7 (11.6) | −1.36 SD |
+| 110° | 28.6 | 35.9 | 45.4 (10.8) | −0.88 SD |
 
-**Bending.** At the measured men's size the model is within about one standard deviation of the mean at the two ends of the range and at 40°, and too strong in the middle: 2.89 standard deviations above the mean at 65° and 2.20 above at 90°. Its curve is also more sharply peaked than the measured one. The men's mean changes by 12 % across the range; the model's changes by a factor of two. Bending is also the direction in which one input was calibrated, so even where it agrees the agreement was partly arranged.
+**Bending.** At the measured men's size the model matches their mean at 65° and is within one standard deviation of it from 40° to 110°. Near the straight arm it is weak: 1.90 standard deviations below the mean at 15°. Its curve is more sharply peaked than the measured one. The men's mean changes by 12 % across the range; the model's doubles. Bending is also the direction in which one input was calibrated, so even where it agrees the agreement was partly arranged.
 
-**Straightening.** Every input to this direction is measured, assumed or worked out from the atlas. At its own size the model is 0.4 to 1.2 standard deviations below the men's mean at every angle; at their size it is within 0.63 standard deviations at every angle. Its shape is wrong in a different way. The measured torque is greatest at 65° and falls on both sides, while the model's rises steadily to 110°, because the moment arms of its three triceps paths hardly change while their fibres lengthen to about their optimal length.
+**Straightening.** Every input to this direction is measured, assumed or worked out from the atlas. At the measured men's size the model is weaker than their mean at every angle, by 0.54 to 1.48 standard deviations. Its shape is wrong as well. The measured torque is greatest at 65° and falls on both sides, while the model's hardly changes, staying between 32.6 and 35.9 N·m, because the moment arms of its three triceps paths hardly change.
+
+**Five more men.** A second study measured the strength of five men at one elbow angle, 90°, with the upper arm hanging and the palm up ([Holzbaur et al. 2007, Methods and Table 1](../appendix/sources.md#holzbaur2007mom)). Scaled to each man in turn, the model bends the elbow with 0.79 of his measured torque on average and straightens it with 0.57, and for no man does it straighten with more than 0.74. Those five were stronger than the thirty, with a mean bending torque of 79.5 N·m against 60.3 N·m. Against both groups the model's triceps is weak. [Fitting the arm to a person](../arm/scaling.md) gives the comparison man by man.
+
+## Check against measurement: the forearm, the wrist and the shoulder
+
+The same comparisons can be made at the other joints wherever something has been measured. They are given here in brief. Several fail, and the failures show where the rules of this chapter are too simple.
+
+**Turning the forearm.** In three arms from donors whose muscles had been replaced by elastic strings, the leverage of each muscle about the forearm's axis was measured at three positions of the forearm ([Ettema et al. 1998, Table 2](../appendix/sources.md#ettema1998)). The model's biceps, pronator teres, pronator quadratus, supinator and brachioradialis are within 3 mm of the range of those three arms. The largest leverage of biceps for turning the palm up, with the elbow at 85°, is 11.2 mm in the model and was 11.3 mm and 13.6 mm in two measured arms ([Murray et al. 1995, Table 3](../appendix/sources.md#murray1995)). Flexor carpi radialis fails. It was measured turning the palm down with 5.1 to 6.6 mm of leverage, and the model gives it 0.1 mm, because its path runs straight down the middle of the forearm, almost along the forearm's axis.
+
+**Leverage at the wrist.** In ten wrists from donors, the moment arms of six tendons were measured about both of the wrist's axes ([Garland et al. 2018, Table 1](../appendix/sources.md#garland2018)). Ten of the model's twelve are within two standard deviations of the measured means. The two that are not are both about wrist flexion, and both belong to tendons that lie at the side of the wrist. Extensor carpi ulnaris bends the model's wrist toward the palm with 2.7 mm where the measured tendon bent it back with 4.0 mm (SD 0.9 mm). Abductor pollicis longus bends it back with 2.5 mm where the measured tendon bent it toward the palm with 6.8 mm (SD 1.9 mm). Each tendon of the model bends round one cylinder at the wrist, about one of the wrist's two axes. Nothing stops a tendon at the side of the wrist from crossing the other axis, and a few millimetres either way changes which way it pulls. The tendon of extensor carpi ulnaris is held on the head of the ulna, as its sheath holds it, so it lies behind the flexion axis with the palm up, where the atlas draws it, and in front of that axis with the thumb up, where it was measured.
+
+**Strength at the wrist.** Ten men pushed as hard as they could with the wrist in each direction ([Delp et al. 1996, abstract](../appendix/sources.md#delp1996)). Their size is not recorded, so the model is compared at its own. Torques are in N·m.
+
+| Direction | Model | Measured mean (SD) |
+|---|---|---|
+| Bending the hand back | 8.2 | 7.1 (2.1) |
+| Tilting toward the thumb | 8.8 | 11.0 (2.0) |
+| Tilting toward the little finger | 14.6 | 9.5 (2.2) |
+| Bending toward the palm, at 40° of flexion | 13.0 | 12.2 (3.7) |
+
+Tilting toward the little finger is stronger in the model than in the strongest man measured, who reached 11.9 N·m, and three quarters of it comes from flexor carpi ulnaris. Bending toward the palm agrees at 40° of flexion, where the men were strongest. But the model goes on getting stronger as the wrist is bent back, to 19.4 N·m at the end of its range. Its flexors are near their optimal length with the wrist straight and their leverage hardly changes, so they are strongest where they are longest.
+
+**Fibre lengths in the forearm.** Over the full ranges of the joints that each muscle crosses, with the tendons at slack length, the fibres of the forearm muscles stay between 0.4 and 1.7 times their optimal length, with four exceptions. With the elbow fully bent, the fibres of extensor carpi radialis longus shorten to 0.20 and those of brevis to 0.27 when the wrist is bent fully back and toward the thumb, and those of flexor carpi radialis and palmaris longus shorten to 0.34 when the wrist is bent fully toward the palm. With the elbow at a right angle all four stay in range.
+
+**Anconeus.** Its fibres were given the length measured at 90°. From 45° to 135° of flexion they then stay within one standard deviation of the lengths measured in the same living men. With the elbow straight they are 26 mm long where 38 mm was measured, with a standard deviation of 7 mm ([Stevens et al. 2014, Table 1](../appendix/sources.md#stevens2014)). The atlas puts the muscle's origin 19 mm behind the elbow's axis, which gives it up to 17 mm of leverage near the straight arm and so more change of length than the living muscle showed.
+
+**Leverage at the shoulder.** In eight shoulders from donors, the largest moment arms of fifteen parts of the shoulder muscles were measured as the arm was raised sideways and as it was raised forward ([Ackland et al. 2008, Table 1](../appendix/sources.md#ackland2008)). Set beside those thirty values, each at the angle where it was measured, three of the model's have the opposite sign and nine more differ by more than 20 mm. The front of the deltoid has lost its forward leverage by 120° of flexion, where the measured muscle had its most. Supraspinatus and subscapularis were measured raising the arm forward with 24 to 44 mm; in the model they have 12 mm and −2 mm. The lower part of pectoralis major and the two lower bundles of latissimus dorsi pull the raised arm back with 35 to 44 mm where 8 to 11 mm was measured.
+
+Two things stand behind these failures. A broad muscle is one line here, and a line that passes 2 mm to one side of the joint's centre pulls the opposite way from one that passes 2 mm to the other. And in the measured shoulders the shoulder blade was turned as the arm rose, one degree for every two degrees at the joint once the arm was more than 30° from the side ([Ackland et al. 2008, Materials and methods](../appendix/sources.md#ackland2008)), as it turns in a living shoulder. The model's shoulder blade is fixed. The same angle of the arm is therefore a different posture of the joint, and the comparison is looser the higher the arm.
+
+**The deltoid's turning leverage.** The points that hold the three parts of the deltoid to their own sides of the joint have a cost. The rear part of the atlas deltoid is thick, and its centreline passes 53 mm from the centre of the head of the humerus. The rear part therefore turns the arm outward with 43 mm of leverage when the arm is at the side, and the front part turns it inward with 20 mm. There is no measurement in this book to set beside those two values, and they are likely to be too large.
+
+**Strength at the shoulder.** Scaled to each of the same five men, whose strength was measured with the arm held 60° out to the side ([Holzbaur et al. 2007, Methods and Table 1](../appendix/sources.md#holzbaur2007mom)), the model raises the arm sideways with 0.40 of the measured torque on average, and pulls it down with 1.32. The atlas deltoid is smaller than the average of the ten measured adults, 318 cm³ against 380.5 cm³, and the atlas pectoralis major is larger ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol)). The front part of the model's deltoid has 7 mm of leverage for raising the arm sideways at that height. The fixed shoulder blade also leaves the muscles that raise the arm shorter, and those that lower it longer, than they would be in a living shoulder.
+
+**The short muscles of the shoulder.** The tendons of supraspinatus, infraspinatus, teres minor and subscapularis were set from sarcomere lengths measured with the arm at the side, so in that pose the model agrees because it was made to. Over 75° of abduction and of rotation either way, the model's sarcomeres range over 1.69 to 3.23 µm, 2.35 to 3.85 µm, 2.14 to 3.70 µm and 1.89 to 3.30 µm in those four muscles. The study that made the measurements worked out ranges of 1.95 to 3.39 µm, 1.95 to 4.17 µm, 1.86 to 3.85 µm and 1.23 to 3.75 µm from a model of its own ([Ward et al. 2006, Table 1 and Results, pp. 160–161](../appendix/sources.md#ward2006cuff)). Three of the model's ranges lie inside that study's. Supraspinatus shortens further.
 
 ## Moving a weight
 
-The last test is of the whole model working together: bones with mass, muscles with paths, fibres, tendons and activation, and the controller of [Many muscles, one joint](load-sharing.md), which turns a target motion into excitations by computed muscle control ([Thelen et al. 2003, section 2.2](../appendix/sources.md#thelen-cmc-2003)). Every joint but the elbow is held where the atlas has it, with the upper arm hanging and the palm forward. A weight is fixed in the hand. The target is the minimum-jerk move from one elbow angle to another ([Flash and Hogan 1985, p. 1689](../appendix/sources.md#flash-hogan-1985)), followed by half a second of holding still. Nothing moves the arm except the tension of its muscles.
+The last test is of the whole model working together: bones with mass, muscles with paths, fibres, tendons and activation, and the controller of [Many muscles, one joint](load-sharing.md), which turns a target motion into excitations by computed muscle control ([Thelen et al. 2003, section 2.2](../appendix/sources.md#thelen-cmc-2003)). Every joint but the elbow is held where the atlas has it, with the upper arm hanging and the palm forward, so only the 18 paths that cross the elbow can do anything. A weight is fixed in the hand. The target is the minimum-jerk move from one elbow angle to another ([Flash and Hogan 1985, p. 1689](../appendix/sources.md#flash-hogan-1985)), followed by half a second of holding still. Nothing moves the arm except the tension of its muscles.
 
 **Worked example.** A 2 kg weight is raised by bending the elbow from 20° to 110° in 1 s. The model's grip point rises 0.3826 m.
 
@@ -229,27 +292,36 @@ The active fibres must supply that energy, less whatever is given back by tissue
 <kenoma-lab name="weight-curl"></kenoma-lab>
 
 1. **Check the worked example.** Press **Play** and let the run finish. The weight has risen 0.383 m. The elbow ends at 110.0° and was never more than 0.17° from its target. The energy gained as height reads 10.54 J.
-2. **Read the energy account.** The active fibres did 8.73 J of work, less than the 10.54 J of height gained. The difference is in the line for stretch, −2.51 J. At 20° the fibres of the muscles that bend the elbow are stretched past their optimal length and hold energy as stretched springs do; as the elbow bends they shorten and hand that energy to the lift. The arm and weight gained 8.03 J in all, the joint took 0.71 J, and the line "Work − energy gained − energy lost" reads zero.
-3. **Read the activations.** The four most active muscles are named beside the arm, and their lines thicken as they work. Holding the weight at 20° takes activations of about 0.03, because the stretched fibres carry much of it passively. During the lift brachialis reaches 0.19 and the long head of biceps 0.14. Holding at 110° takes 0.18 from brachialis and 0.09 from each head of biceps, whose fibres are short there.
-4. **Predict, then check.** Remove the weight. How much work will the fibres do? Only 1.23 J: the forearm and hand still rise, but the stretched fibres supply most of that, and 0.70 J goes to the joint.
-5. **Lift faster.** Put the weight back and allow 0.5 s. The fibres do 9.48 J, the joint takes 1.46 J, and the arm strays 0.90° from its target.
-6. **Let the tendons stretch.** Allow 1 s again and choose stretching tendons. The arm still follows its target, to within 0.28°. The fibres do 8.87 J and the arm and weight gain 8.16 J, a little more than before, because a loaded tendon stores energy too.
+2. **Read the energy account.** The active fibres did 9.51 J of work, less than the 10.54 J of height gained. The difference is in the line for stretch, −1.74 J. At 20° the fibres of the muscles that bend the elbow are stretched past their optimal length and hold energy as stretched springs do; as the elbow bends they shorten and hand that energy to the lift. The arm and weight gained 8.80 J in all, the joint took 0.71 J, and the line "Work − energy gained − energy lost" reads zero.
+3. **Read the activations.** The four most active muscles are named beside the arm, and their lines thicken as they work. Holding the weight at 20° takes an activation of 0.12 from the long head of biceps and less from the others. During the lift the long head of biceps and brachioradialis both reach 0.29. Holding at 110° takes 0.28 from brachioradialis and 0.22 from brachialis, while the long head of biceps, whose fibres are short there, has fallen to 0.09.
+4. **Predict, then check.** Remove the weight. How much work will the fibres do? Only 2.00 J: the forearm and hand still rise, gaining 3.04 J of height, but the stretched fibres supply 1.74 J of that, and 0.71 J goes to the joint.
+5. **Lift faster.** Put the weight back and allow 0.5 s. The fibres do 10.26 J, the joint takes 1.46 J, the arm strays 0.90° from its target, and the long head of biceps reaches an activation of 0.79.
+6. **Let the tendons stretch.** Allow 1 s again and choose stretching tendons. The arm still follows its target, to within 0.25°. The fibres do 9.60 J and the arm and weight gain 8.90 J, a little more than before, because a loaded tendon stores energy too.
+7. **Find the limit.** Choose rigid tendons again and make the weight 10 kg. The arm still raises it in 1 s, but only just: the long head of biceps is at full activation for a third of the lift, and brachioradialis is at full activation while the weight is held at the end. The fibres do 39.53 J. Now allow only 0.5 s. The run stops at once: the start of that move asks for 0.6 N·m more than the muscles can give.
 
 With rigid tendons the laboratory steps time in fixed steps of 1/120 s. With stretching tendons the equations are stiff, as [Stage 2](muscle-tendon-bone.md) found, and it uses an implicit rule with steps that adapt.
 
 ### Check: the energy account
 
-This check sets the model against a law of mechanics, the conservation of energy. It is a test that the parts of the model fit together. Through the whole run of the worked example, the work done by the active fibres equals the energy gained plus the energy lost to damping to within 0.00001 J in 8.73 J. Solved again with steps that adapt to keep the error below one part in a hundred million, the same run ends within a millionth of a degree of the same angle and within 0.00001 J of the same work.
+This check sets the model against a law of mechanics, the conservation of energy. It is a test that the parts of the model fit together. Through the whole run of the worked example, the work done by the active fibres equals the energy gained plus the energy lost to damping to within 0.00001 J in 9.51 J. Solved again with steps that adapt to keep the error below one part in a hundred million, the same run ends within a millionth of a degree of the same angle and within 0.00001 J of the same work.
+
+### All seven joints at once
+
+The same controller can drive every joint of the arm together. With rigid tendons and a kilogram in the hand, the arm is taken from hanging at the side to a pose with the shoulder flexed 50°, abducted 20° and turned inward 20°, the elbow bent 80°, the forearm pronated 30° and the wrist bent back 15° and tilted 5° toward the little finger, along a minimum-jerk move of 1.5 s, and held there for 0.5 s. Every joint ends within 0.13° of its target and at rest. The fibres do 11.04 J of work, the damping at the joints takes 0.90 J and the arm gains 10.14 J. The hardest-working muscles are infraspinatus, which reaches an activation of 0.83, and the middle and front parts of the deltoid, which reach 0.70 and 0.60.
+
+On the way, the three shoulder coordinates, the elbow and wrist flexion stray at most 2.7° from the target motion. The other two joints do worse in the middle of the move: the turn of the forearm falls 5.8° behind and the tilt of the wrist runs 4.3° ahead. Both errors are smooth and are gone by the end. Those two joints turn very little mass, so the controller's pull back towards the target is weak there beside what the muscles they share with the elbow and the shoulder can do. That is the likely cause, and it has not been shown to be the cause.
 
 ## What this model leaves out
 
-- **Most of the arm's muscles.** The model has nine: the long and short heads of biceps, brachialis, brachioradialis, pronator teres, extensor carpi radialis longus, and the long, lateral and medial heads of triceps. All of them cross the elbow. It has none of the muscles whose main work is to move the shoulder, the wrist or the fingers, so those joints can be posed but cannot be driven.
-- **The moving shoulder blade.** In a living shoulder the shoulder blade and collar bone move on the trunk ([Wu et al. 2005, section 2](../appendix/sources.md#wu-isb-upper-limb-2005)). Here they are fixed, and the whole motion of the shoulder is given to the ball joint.
+[What the model leaves out](../arm/limits.md) sorts everything below by how far each part of the model can be trusted. In brief:
+
+- **The moving shoulder blade.** In a living shoulder the shoulder blade and collar bone move on the trunk ([Wu et al. 2005, section 2](../appendix/sources.md#wu-isb-upper-limb-2005)). Here they are fixed, the whole motion of the shoulder is given to the ball joint, and the muscles that move the shoulder blade are absent. The ranges of the shoulder coordinates are ranges of the whole arm, so they reach poses, such as the arm straight up, that the ball joint of a real shoulder does not reach by itself.
 - **A real elbow.** The elbow is one ideal hinge and the forearm one ideal hinge, with no cartilage and no ligaments, and nothing but the sliders' limits stops a joint at the end of its range. The part on [real joints](../joints/what-a-joint-is.md) replaces the hinge, ending with [Stage 4: the real elbow](../joints/real-elbow.md).
-- **Fingers.** The 27 bones of the wrist and hand move as one rigid piece, and a held weight is fixed to it.
-- **Bends in a path between its fixed points.** A path is straight except on its one wrapping surface at the elbow. The tendon of the long head of biceps really runs over the head of the humerus; the centreline of its atlas surface is 428.0 mm long, and the model's path in the same pose is 340.2 mm. The forearm muscle that ends on the hand runs straight from the elbow to the hand without being held at the wrist. Leverage about the shoulder and the wrist read from these paths should not be trusted.
-- **Width.** Each muscle is one line through one point at each end. Brachialis attaches over 63.9 cm² of the humerus, and fibres from different parts of that area have different leverage.
-- **A believable tendon for the medial head of triceps.** Its tendon slack length comes out at 3.8 mm. The table gives this head the fibre length of the lateral head, 114 mm, and its path in the pose of the atlas is only 88.0 mm, which leaves almost nothing for a tendon. A tendon that short does not stretch to any purpose, and when tendons are allowed to stretch it makes the equations much stiffer.
+- **Fingers.** The 27 bones of the wrist and hand move as one rigid piece, and a held weight is fixed to it. The muscles whose tendons run to the fingers and thumb act only on the wrist, and the small muscles inside the hand are absent.
+- **Bends in a path between its surfaces.** A path is straight except at its via points and on its wrapping surfaces, and nothing else keeps it out of the bones. Over the full ranges of the joints, the paths of the forearm muscles pass up to 7.1 mm inside a bone, those of the shoulder muscles up to 11.4 mm, and the bundles of latissimus dorsi 16 to 18 mm inside the humerus at the ends of the shoulder's ranges. The centreline of the atlas surface of the long head of biceps is 428.0 mm long, and the model's path in the same pose is 360.6 mm.
+- **Width.** Each muscle, head or part is one line through one point at each end. Brachialis attaches over 63.9 cm² of the humerus, and fibres from different parts of that area have different leverage. At the shoulder, one line for a broad muscle can pass on the wrong side of the joint's centre.
+- **Believable tendons for five muscles.** The tendon slack length of the medial head of triceps comes out at 3.8 mm. The table gives this head the fibre length of the lateral head, 114 mm, and its path in the pose of the atlas is only 88.0 mm, which leaves almost nothing for a tendon. Teres major, the lowest bundle of latissimus dorsi, pronator quadratus and supinator have fibres as long as their whole paths and are given a tendon of 1 mm. A tendon that short does not stretch to any purpose, and when tendons are allowed to stretch it makes the equations much stiffer.
+- **Poses in which a muscle has no answer.** With the arm straight up and the elbow fully bent, the path of the long head of biceps is shorter than its tendon. The muscle model has no state there, and a simulation that reaches that pose stops.
 - **Different specific tensions.** One value is used for every muscle. A study that worked backwards from measured elbow strength found 99 to 148 N/cm² for the muscles that bend the elbow and 43 to 91 N/cm² for those that straighten it, the first higher than the second with every one of the five sets of anatomical data it tried ([Buchanan 1995, Results, p. 532](../appendix/sources.md#buchanan1995)).
 - **More than one person.** The bones and muscle shapes are one man's, redrawn in places by illustrators; they are neither an average of many people nor a measurement of a living arm to the millimetre. The fibre lengths are from other bodies, and scaling to another size assumes the same shape. [Fitting the arm to a person](../arm/scaling.md) takes this further.
 - **Shape.** A muscle as a body that bulges, presses on its neighbours and slides over bone belongs to [Stage 5: a muscle in three dimensions](../tissue/muscle-3d.md).
@@ -257,10 +329,10 @@ This check sets the model against a law of mechanics, the conservation of energy
 
 ## Summary
 
-- The arm is built from one man's anatomy atlas by fixed rules: joint centres and axes from the bone surfaces, and each muscle's attachments, centreline and wrapping radius from its own surface. No path point is typed in or adjusted.
-- The atlas has no fibres, tendons or masses. Fibre lengths come from a published table, maximum force from the muscle's own volume and one specific tension, and tendon slack length from the fibre length in one pose, which is measured for one muscle, assumed for three and calibrated for five.
-- Seven of nine muscles have a largest elbow moment arm inside the range of ten measured arms. Brachioradialis and pronator teres are too small, because the atlas attaches them nearer the elbow; they still obey the measured rule that links leverage to attachment distance.
-- Scaled to the size of the men who were measured, the model straightens the elbow with a torque within 0.63 standard deviations of their mean at five angles, and bends it up to 2.89 standard deviations too strongly in the middle of the range. One input to bending strength was calibrated.
+- The arm is built from one man's anatomy atlas by fixed rules: joint centres and axes from the bone surfaces, and each muscle's attachments, centreline, wrapping surfaces and via points from its own surface. It has 32 muscles on 45 paths. One muscle, latissimus dorsi, is borrowed from a published model.
+- The atlas has no fibres, tendons or masses. Fibre lengths come from a published table, maximum force from the muscle's own volume and one specific tension, and tendon slack length from the fibre length in one pose, which is measured for 7 paths, assumed for 33 and calibrated for 5.
+- At the elbow, seven of nine largest moment arms are inside the range of ten measured arms. Scaled to the size of 30 measured men, the model bends the elbow within two standard deviations of their mean at five angles, with one calibrated input, and straightens it 0.54 to 1.48 standard deviations below their mean.
+- At the forearm and wrist most leverage agrees with measurement, and the exceptions are tendons that lie close to an axis. At the shoulder the model is least trustworthy: three of thirty moment arms have the wrong sign, and it raises the arm sideways with 0.40 of the strength of five measured men.
 - The model raises a 2 kg weight along a target to within 0.17° using its muscles alone, and the work of its fibres equals the energy gained plus the energy lost.
 
 **Next:** the elbow in this arm is a perfect hinge that nothing holds together. The next part asks what a joint really is: [What holds a joint together](../joints/what-a-joint-is.md).

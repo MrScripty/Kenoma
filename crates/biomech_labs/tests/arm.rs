@@ -780,6 +780,43 @@ fn weight_curl_agrees_with_the_adaptive_integrator() -> TestResult {
 }
 
 #[test]
+fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> TestResult {
+    // The heaviest weight the control allows is within the model's strength
+    // for the default move, but only just: muscles reach full activation on
+    // the way. The run must still finish, follow its target and keep its
+    // energy account.
+    let mut lab = create("weight-curl")?;
+    lab.set("weight", 10.0)?;
+    let end = run_to_the_end(lab.as_mut())?;
+    assert!((end.time - 1.5).abs() < 1e-9, "{}", end.notice);
+    assert!(end.notice.contains("Reset"), "{}", end.notice);
+    assert!((readout(&end, "Elbow angle")? - 110.0).abs() < 0.5);
+    assert!(readout(&end, "Largest distance from the target so far")? < 2.0);
+    let activation = plot(&end, "activation")?;
+    let peak = activation
+        .series
+        .iter()
+        .flat_map(|series| series.points.iter().map(|point| point[1]))
+        .fold(0.0, f64::max);
+    assert!(peak > 0.999 && peak <= 1.0, "peak activation {peak}");
+    let work = readout(&end, "Work done by the active fibres")?;
+    let gained = readout(&end, "Energy gained by the arm and the weight")?;
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    assert!(
+        (work - gained - lost).abs() < 1e-4 * work,
+        "work {work} J, gained {gained} J, lost {lost} J"
+    );
+
+    // Asked to do it in half the shortest time, the muscles fall short at
+    // the start, and the lab says so.
+    lab.set("duration", 0.5)?;
+    let end = run_to_the_end(lab.as_mut())?;
+    assert!(end.time < 0.1, "stopped at {}", end.time);
+    assert!(end.notice.contains("cannot supply"), "{}", end.notice);
+    Ok(())
+}
+
+#[test]
 fn weight_curl_with_stretching_tendons_follows_the_same_motion() -> TestResult {
     let mut lab = create("weight-curl")?;
     let rigid = run_to_the_end(lab.as_mut())?;
