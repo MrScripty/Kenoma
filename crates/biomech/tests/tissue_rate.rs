@@ -739,3 +739,132 @@ fn an_unusable_time_step_is_a_typed_error() -> TestResult {
         .all(|&stretch| (stretch - 1.0).abs() < 1e-12));
     Ok(())
 }
+
+/// Muscle fibres whose energy is one eight-point rule over the whole
+/// stretch from the reference length, as `MuscleFibre` had it before its
+/// energy was made consistent with its stress.
+struct OneRuleEnergy(MuscleFibre);
+
+impl FibreLaw for OneRuleEnergy {
+    fn response(&self, stretch: f64, activation: f64) -> FibreResponse {
+        // Nodes and weights of the eight-point Gauss–Legendre rule.
+        const GAUSS: [(f64, f64); 4] = [
+            (0.183_434_642_495_649_8, 0.362_683_783_378_362),
+            (0.525_532_409_916_329, 0.313_706_645_877_887_3),
+            (0.796_666_477_413_626_7, 0.222_381_034_453_374_48),
+            (0.960_289_856_497_536_3, 0.101_228_536_290_376_26),
+        ];
+        let exact = self.0.response(stretch, activation);
+        let (centre, half) = (0.5 * (stretch + 1.0), 0.5 * (stretch - 1.0));
+        let mut energy = 0.0;
+        for (node, weight) in GAUSS {
+            for sign in [-1.0, 1.0] {
+                energy += weight
+                    * self
+                        .0
+                        .response(centre + sign * half * node, activation)
+                        .stress;
+            }
+        }
+        FibreResponse {
+            energy: energy * half,
+            ..exact
+        }
+    }
+}
+
+/// A block of 4 × 2 × 2 bricks of fully active muscle (40 × 20 × 20 mm,
+/// fibres along x, reference at optimal length) fixed at one end and
+/// lifting `weight` newtons hung on the other. Returns the solver's report
+/// and the mean fibre stretch.
+fn lift(
+    law: Box<dyn FibreLaw + Send + Sync>,
+    weight: f64,
+    max_iterations: usize,
+) -> Result<(biomech::tissue::solid::NewtonReport, f64), Box<dyn Error>> {
+    let material = Material {
+        shear_modulus: SHEAR,
+        bulk_modulus: BULK,
+        fibre_law: Some(law),
+    };
+    let size = Vector3::new(0.04, 0.02, 0.02);
+    let solid = Solid::block(Vector3::zeros(), size, [4, 2, 2], material, Vector3::x())?;
+    let held: Vec<Held> = solid.reference().iter().map(|p| [p.x == 0.0; 3]).collect();
+    // The weight pulls the far face along +x, shared by area.
+    let mut loads = vec![Vector3::zeros(); solid.node_count()];
+    let far: Vec<usize> = (0..solid.node_count())
+        .filter(|&node| solid.reference()[node].x == size.x)
+        .collect();
+    for &node in &far {
+        let p = solid.reference()[node];
+        let edge = |value: f64, length: f64| {
+            if value == 0.0 || value == length {
+                0.5
+            } else {
+                1.0
+            }
+        };
+        loads[node].x = weight * edge(p.y, size.y) * edge(p.z, size.z) / 4.0;
+    }
+    let mut x = solid.reference().to_vec();
+    let mut report = None;
+    // The activation is brought up in ten steps so that each solve starts
+    // near its answer.
+    for stage in 1..=10 {
+        report = Some(equilibrium(
+            &solid,
+            &mut x,
+            &held,
+            &loads,
+            &[f64::from(stage) / 10.0],
+            &NewtonOptions {
+                max_iterations,
+                ..options(1e-9)
+            },
+        )?);
+    }
+    let length = far.iter().map(|&node| x[node].x).sum::<f64>() / far.len() as f64;
+    Ok((report.ok_or("no stage was run")?, length / size.x))
+}
+
+#[test]
+fn a_block_lifting_a_light_weight_reaches_balance_at_short_fibre_lengths() -> TestResult {
+    // Reported stall: a 4 × 2 × 2 block of fully active muscle lifting a
+    // weight below about 4 N shortens its fibres below 0.52 of optimal
+    // length, and the equilibrium search stopped with 2e-5 to 5e-3 N out of
+    // balance. The cause was the fibre energy: one eight-point rule over the
+    // whole stretch from the reference length, whose derivative differs
+    // from the stress by 5e-4 of the peak stress between 0.45 and 0.52 of
+    // optimal length and by 1.6% below 0.45, so that the line search (which
+    // compares energies) refused the steps the forces asked for.
+    //
+    // With the energy consistent with the stress, weights of 8, 3 and 1 N
+    // are balanced to 1e-9 N in at most 8 iterations of the last stage, at
+    // fibre lengths of 0.52, 0.49 and 0.47 of optimal length. With the old
+    // energy (reproduced here around the same stress) the 3 N case is still
+    // more than 1e-5 N out of balance after 15 iterations.
+    let fibre = MuscleFibre {
+        peak_stress: PEAK_STRESS,
+        reference_norm_length: 1.0,
+        passive_strain_at_peak: 0.6,
+        velocity_multiplier: 1.0,
+    };
+    for (weight, expected) in [(8.0, 0.52), (3.0, 0.49), (1.0, 0.47)] {
+        let (report, stretch) = lift(Box::new(fibre), weight, 60)?;
+        assert!(
+            report.converged && report.iterations <= 8,
+            "{weight} N: {report:?}"
+        );
+        assert!(
+            (stretch - expected).abs() < 0.01,
+            "{weight} N: fibres at {stretch} of optimal length"
+        );
+    }
+    let (report, stretch) = lift(Box::new(OneRuleEnergy(fibre)), 3.0, 15)?;
+    assert!(
+        !report.converged && report.residual > 1e-5,
+        "the old energy no longer stalls: {report:?}"
+    );
+    assert!(stretch < 0.52);
+    Ok(())
+}

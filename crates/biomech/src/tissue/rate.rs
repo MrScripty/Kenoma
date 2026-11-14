@@ -35,7 +35,7 @@
 
 use nalgebra::Vector3;
 
-use super::fibre::{MuscleFibre, GAUSS};
+use super::fibre::{gauss_panels, panels_for, MuscleFibre, LENGTH_PANEL};
 use super::material::{FibreLaw, FibreResponse};
 use super::newton::minimise;
 use super::solid::{FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
@@ -140,36 +140,43 @@ impl RateMuscleFibre {
         let end = (stretch - previous_stretch) / per_velocity;
         let active_at =
             |velocity: f64| active_force_length(r * (previous_stretch + per_velocity * velocity)).0;
+        // Normalised fibre length gained per unit of normalised velocity.
+        // No panel may span more than `LENGTH_PANEL` of fibre length, or
+        // the active force–length curve is not resolved (a long time step
+        // covers a long stretch at almost no velocity).
+        let length_per_velocity = time_step * self.max_shortening_velocity;
         if end.abs() <= SLOW_STEP {
             // Over velocity, from rest to the end of the step.
-            let half = 0.5 * end;
-            let sum: f64 = GAUSS
-                .iter()
-                .map(|(node, weight)| {
-                    let velocity = half + half * node;
-                    weight * active_at(velocity) * force_velocity(velocity).0
+            let panels = panels_for(end * length_per_velocity, LENGTH_PANEL);
+            per_velocity
+                * gauss_panels(0.0, end, panels, |velocity| {
+                    active_at(velocity) * force_velocity(velocity).0
                 })
-                .sum();
-            per_velocity * half * sum
         } else {
             // Over the multiplier m = f_v(ṽ): dṽ = dm / f_v'(ṽ), in panels
-            // no wider than `MULTIPLIER_PANEL`.
+            // no wider than `MULTIPLIER_PANEL`. Velocity, and with it fibre
+            // length, grows exponentially with the multiplier, so each
+            // panel is divided again by twice the number its own stretch
+            // of fibre length would need if it were evenly spread.
             let (from, to) = (force_velocity(0.0).0, force_velocity(end).0);
-            let panels = ((to - from).abs() / MULTIPLIER_PANEL).ceil().max(1.0);
-            let half = 0.5 * (to - from) / panels;
-            let mut sum = 0.0;
-            for panel in 0..panels as usize {
-                let centre = from + (2.0 * panel as f64 + 1.0) * half;
-                sum += GAUSS
-                    .iter()
-                    .map(|(node, weight)| {
-                        let multiplier = centre + half * node;
-                        let velocity = force_velocity_inverse(multiplier);
-                        weight * active_at(velocity) * multiplier / force_velocity(velocity).1
-                    })
-                    .sum::<f64>();
+            let coarse = panels_for(to - from, MULTIPLIER_PANEL);
+            let width = (to - from) / coarse as f64;
+            let mut work = 0.0;
+            for panel in 0..coarse {
+                let (low, high) = (
+                    from + width * panel as f64,
+                    from + width * (panel + 1) as f64,
+                );
+                let stretch_of_length = (force_velocity_inverse(high)
+                    - force_velocity_inverse(low))
+                    * length_per_velocity;
+                let fine = panels_for(2.0 * stretch_of_length, LENGTH_PANEL);
+                work += gauss_panels(low, high, fine, |multiplier| {
+                    let velocity = force_velocity_inverse(multiplier);
+                    active_at(velocity) * multiplier / force_velocity(velocity).1
+                });
             }
-            per_velocity * half * sum
+            per_velocity * work
         }
     }
 }
@@ -255,12 +262,14 @@ mod tests {
     #[test]
     fn step_stress_is_the_derivative_of_the_step_energy_and_stiffness_of_the_stress() {
         // Central differences against the closed forms, for slow and fast
-        // steps both ways, short and long time steps: within 1e-6 of the
-        // peak stress (energy → stress) and 1e-5 of the stiffness scale.
+        // steps both ways, time steps from a millisecond to effectively
+        // infinite, and fibres from 0.36 to 1.3 of optimal length (the
+        // reference is at 0.9): within 1e-6 of the peak stress (energy →
+        // stress) and 1e-5 of the stiffness scale.
         let law = law();
         let peak = law.fibre.peak_stress;
-        for time_step in [1e-3, 1e-2, 0.3] {
-            for previous in [0.8, 1.1, 1.4] {
+        for time_step in [1e-3, 1e-2, 0.3, 1e7] {
+            for previous in [0.4, 0.55, 0.8, 1.1, 1.4] {
                 for change in [-0.12, -0.02, -1e-4, 3e-5, 0.01, 0.08] {
                     let stretch: f64 = previous + change;
                     let h = 1e-6;
