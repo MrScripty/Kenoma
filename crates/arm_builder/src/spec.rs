@@ -26,6 +26,9 @@ pub struct Spec {
     /// names the one that applies to it.
     #[serde(default)]
     pub operating: BTreeMap<String, OperatingSpec>,
+    /// Other models that muscle paths are borrowed from, by name.
+    #[serde(default)]
+    pub borrowed: BTreeMap<String, BorrowedModel>,
     #[serde(default)]
     pub muscles: Vec<MuscleSpec>,
     /// What a reader should know about how the built model compares with
@@ -95,14 +98,81 @@ pub struct SpecificTension {
     pub note: String,
 }
 
+/// Another model's bony landmarks, in the frames of its thorax and humerus,
+/// by which its path points are laid on the atlas (see `borrowed.rs`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BorrowedModel {
+    /// Registry id of the model.
+    pub source: String,
+    pub note: String,
+    pub thorax: ThoraxLandmarks,
+    pub humerus: HumerusLandmarks,
+}
+
+/// Metres, in the other model's thorax frame.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThoraxLandmarks {
+    /// Jugular notch.
+    pub ij: [f64; 3],
+    /// Spine of the seventh cervical vertebra.
+    pub c7: [f64; 3],
+    /// Spine of the eighth thoracic vertebra.
+    pub t8: [f64; 3],
+    /// Xiphoid process.
+    pub px: [f64; 3],
+}
+
+/// Metres, in the other model's humerus frame.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HumerusLandmarks {
+    pub head_centre: [f64; 3],
+    pub lateral_epicondyle: [f64; 3],
+    pub medial_epicondyle: [f64; 3],
+}
+
+/// A body frame of another model.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FrameName {
+    Thorax,
+    Humerus,
+}
+
+/// A path copied from another model: its points from origin to insertion,
+/// each in one of that model's body frames.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BorrowedPath {
+    /// Name of the entry of `[borrowed]`.
+    pub model: String,
+    pub points: Vec<BorrowedPoint>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BorrowedPoint {
+    pub frame: FrameName,
+    /// Metres, in that frame.
+    pub at: [f64; 3],
+}
+
 /// One muscle–tendon unit: which atlas surface it is, where it attaches,
 /// what it passes around, and its fibre properties.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MuscleSpec {
     pub name: String,
-    /// Atlas file of the muscle's surface.
-    pub mesh: String,
+    /// Atlas file of the muscle's surface. A muscle the atlas does not draw
+    /// has none, and takes its path from `borrowed` and its peak force
+    /// from its fibre entry.
+    #[serde(default)]
+    pub mesh: Option<String>,
+    /// For a muscle the atlas does not draw: its path in another model.
+    #[serde(default)]
+    pub borrowed: Option<BorrowedPath>,
     pub origin: AttachSpec,
     pub insertion: AttachSpec,
     #[serde(default)]
@@ -192,9 +262,13 @@ pub enum WrapKind {
     /// (radial or ulnar) on which the tendon lies in the atlas: for a tendon
     /// that lies beside the wrist, almost on its flexion axis.
     WristSide,
-    /// A cylinder along the forearm's rotation axis through the shaft of a
-    /// forearm bone, at the level of an attachment on that bone.
+    /// A cylinder through the shaft of a long bone at the level of an
+    /// attachment on that bone, along the axis the bone turns about: the
+    /// forearm's rotation axis for the radius and ulna, the humerus's long
+    /// axis for the humerus.
     Shaft,
+    /// A sphere about the centre of the head of the humerus.
+    Shoulder,
 }
 
 /// The two ends of a muscle.
@@ -242,6 +316,10 @@ pub struct WrapSpec {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FibreSpec {
+    /// Only for a muscle with no atlas surface to measure a volume on:
+    /// its peak force as its source gives it.
+    #[serde(default)]
+    pub peak_force_n: Option<f64>,
     pub optimal_fibre_length_m: f64,
     pub pennation_deg: f64,
     pub source: String,

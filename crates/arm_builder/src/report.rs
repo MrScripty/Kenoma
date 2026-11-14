@@ -85,8 +85,31 @@ pub struct Sweep<'a> {
     pub held_deg: &'a [(&'a str, f64)],
 }
 
-/// The tables of moment arms about the forearm's and the wrist's coordinates.
+/// The tables of moment arms about the shoulder's, the forearm's and the
+/// wrist's coordinates.
 pub const SWEEPS: &[Sweep] = &[
+    Sweep {
+        title: "Shoulder flexion moment arms (mm)",
+        intro: "Other joints at zero. Positive raises the arm forward. The shoulder blade does \
+                not move in this model, so the angle is of the humerus against the trunk.",
+        coordinate: "shoulder_flexion",
+        angles_deg: &[-40.0, -20.0, 0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 120.0],
+        held_deg: &[],
+    },
+    Sweep {
+        title: "Shoulder abduction moment arms (mm)",
+        intro: "Other joints at zero. Positive raises the arm sideways.",
+        coordinate: "shoulder_abduction",
+        angles_deg: &[0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0, 105.0, 120.0],
+        held_deg: &[],
+    },
+    Sweep {
+        title: "Shoulder rotation moment arms (mm), arm at the side, elbow flexed 90°",
+        intro: "Other joints at zero. Positive turns the arm inward.",
+        coordinate: "shoulder_rotation",
+        angles_deg: &[-80.0, -60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 55.0],
+        held_deg: &[("elbow_flexion", 90.0)],
+    },
     Sweep {
         title: "Forearm rotation moment arms (mm), elbow flexed 90°",
         intro: "Other joints at zero. Positive pronates the forearm; zero is the thumb-up \
@@ -219,16 +242,25 @@ pub fn strength(
         spec.specific_tension.note
     );
     for found in strengths {
-        let _ = writeln!(
-            text,
-            "| {} | {} | {:.1} | {:.1} | {:.2} | {:.1} |",
-            found.name,
-            found.mesh,
-            found.volume * 1e6,
-            found.optimal_fibre_length * 1e2,
-            found.volume / found.optimal_fibre_length * 1e4,
-            found.peak_force
-        );
+        let _ = match &found.surface {
+            Some((file, volume)) => writeln!(
+                text,
+                "| {} | {file} | {:.1} | {:.1} | {:.2} | {:.1} |",
+                found.name,
+                volume * 1e6,
+                found.optimal_fibre_length * 1e2,
+                volume / found.optimal_fibre_length * 1e4,
+                found.peak_force
+            ),
+            // No atlas surface: the peak force is the source's.
+            None => writeln!(
+                text,
+                "| {} | none | — | {:.1} | — | {:.1} (its source's) |",
+                found.name,
+                found.optimal_fibre_length * 1e2,
+                found.peak_force
+            ),
+        };
     }
 
     let volumes = table(&measurements.join("b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv"))?;
@@ -256,7 +288,11 @@ pub fn strength(
     );
     for row in order {
         let members = groups.get(row).cloned().unwrap_or_default();
-        let volume: f64 = members.iter().map(|found| found.volume).sum();
+        let volume: f64 = members
+            .iter()
+            .filter_map(|found| found.surface.as_ref())
+            .map(|(_, volume)| volume)
+            .sum();
         let force: f64 = members.iter().map(|found| found.peak_force).sum();
         let mut compartments: Vec<&str> = members
             .iter()
@@ -276,13 +312,17 @@ pub fn strength(
         ));
         let _ = writeln!(
             text,
-            "| {row} | {} | {:.1} | {} | {:.1} | {} |",
+            "| {row} | {} | {} | {} | {:.1} | {} |",
             members
                 .iter()
                 .map(|found| found.name.as_str())
                 .collect::<Vec<_>>()
                 .join(", "),
-            volume * 1e6,
+            if volume > 0.0 {
+                format!("{:.1}", volume * 1e6)
+            } else {
+                "—".to_string()
+            },
             measured.map_or("—".to_string(), |(mean, sd)| format!(
                 "{:.1} ({:.1})",
                 mean * 1e6,

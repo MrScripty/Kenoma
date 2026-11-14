@@ -412,7 +412,7 @@
       "name": "biceps_long",
       "peak_force": 418.0328687826,
       "optimal_fibre_length": 0.116,
-      "tendon_slack_length": 0.2072246529,
+      "tendon_slack_length": 0.2266329471,
       "pennation": 0.0,
       "points": [
         {
@@ -421,6 +421,14 @@
             0.0710305142,
             1.3289085987,
             0.1375278117
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0898083665,
+            1.2936127422,
+            0.1777116134
           ]
         },
         {
@@ -437,6 +445,20 @@
           "after_point": 0,
           "body": "humerus",
           "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0229272454
+            }
+          }
+        },
+        {
+          "after_point": 1,
+          "body": "humerus",
+          "surface": {
             "cylinder": {
               "point": [
                 0.0693446297,
@@ -450,12 +472,12 @@
               ],
               "radius": 0.0154650899,
               "sense": "negative",
-              "least_turn": -1.4165198686
+              "least_turn": -1.5062432925
             }
           }
         },
         {
-          "after_point": 0,
+          "after_point": 1,
           "body": "radius",
           "surface": {
             "cylinder": {
@@ -471,7 +493,7 @@
               ],
               "radius": 0.0080079144,
               "sense": "positive",
-              "least_turn": -2.167635424,
+              "least_turn": -1.7699088621,
               "ends": [
                 -0.2000125171,
                 0.0343832505
@@ -497,13 +519,13 @@
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1478. Long head of biceps brachii, from above the shoulder socket to the tuberosity of the radius by a tendon. The atlas draws the tendon shared by both heads as part of this surface. The path is straight from origin to insertion except in front of the elbow and where the tendon winds round the radius between the two forearm bones as the forearm pronates; it does not yet follow the head of the humerus."
+          "note": "Atlas surface FJ1478. Long head of biceps brachii, from above the shoulder socket to the tuberosity of the radius by a tendon. The atlas draws the tendon shared by both heads as part of this surface. The tendon of origin passes over the head of the humerus and down the groove between its tubercles, where it is held; below that the path is straight except in front of the elbow and where the tendon winds round the radius between the two forearm bones as the forearm pronates."
         },
         {
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.12 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.07 to 1.17 meet it, and the middle of that interval is used. At 15 degrees the model is 1.98 standard deviations low whatever the value; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it just outside the band there."
+          "note": "The path length in the stated pose less the fibres at 1.13 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.04 to 1.23 meet it, and 1.13, the value to two decimals beside the middle of that interval, is used. At 15 degrees the model is 1.90 standard deviations low at best; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it 2.00 low there."
         }
       ]
     },
@@ -511,7 +533,7 @@
       "name": "biceps_short",
       "peak_force": 284.8094981878,
       "optimal_fibre_length": 0.132,
-      "tendon_slack_length": 0.1834579055,
+      "tendon_slack_length": 0.1821379055,
       "pennation": 0.0,
       "points": [
         {
@@ -532,6 +554,20 @@
         }
       ],
       "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0240766529
+            }
+          }
+        },
         {
           "after_point": 0,
           "body": "humerus",
@@ -596,13 +632,13 @@
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1512. Short head of biceps brachii, from the coracoid process of the scapula. Its atlas surface ends where it joins the long head, so the insertion and the surfaces it passes round are those of the long head."
+          "note": "Atlas surface FJ1512. Short head of biceps brachii, from the coracoid process of the scapula. Its atlas surface ends where it joins the long head, so the insertion and the surfaces it passes round at the elbow and on the radius are those of the long head. Nothing holds it to the humerus; it passes in front of the head of the humerus."
         },
         {
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.12 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.07 to 1.17 meet it, and the middle of that interval is used. At 15 degrees the model is 1.98 standard deviations low whatever the value; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it just outside the band there."
+          "note": "The path length in the stated pose less the fibres at 1.13 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.04 to 1.23 meet it, and 1.13, the value to two decimals beside the middle of that interval, is used. At 15 degrees the model is 1.90 standard deviations low at best; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it 2.00 low there."
         }
       ]
     },
@@ -610,7 +646,7 @@
       "name": "brachialis",
       "peak_force": 453.1313175212,
       "optimal_fibre_length": 0.086,
-      "tendon_slack_length": 0.0263394654,
+      "tendon_slack_length": 0.0254794654,
       "pennation": 0.0,
       "points": [
         {
@@ -676,7 +712,7 @@
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.12 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.07 to 1.17 meet it, and the middle of that interval is used. At 15 degrees the model is 1.98 standard deviations low whatever the value; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it just outside the band there."
+          "note": "The path length in the stated pose less the fibres at 1.13 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.04 to 1.23 meet it, and 1.13, the value to two decimals beside the middle of that interval, is used. At 15 degrees the model is 1.90 standard deviations low at best; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it 2.00 low there."
         }
       ]
     },
@@ -758,7 +794,7 @@
       "name": "pronator_teres",
       "peak_force": 125.8969614627,
       "optimal_fibre_length": 0.049,
-      "tendon_slack_length": 0.0788019645,
+      "tendon_slack_length": 0.0783060208,
       "pennation": 0.1745329252,
       "points": [
         {
@@ -849,7 +885,7 @@
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.12 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.07 to 1.17 meet it, and the middle of that interval is used. At 15 degrees the model is 1.98 standard deviations low whatever the value; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it just outside the band there."
+          "note": "The path length in the stated pose less the fibres at 1.13 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.04 to 1.23 meet it, and 1.13, the value to two decimals beside the middle of that interval, is used. At 15 degrees the model is 1.90 standard deviations low at best; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it 2.00 low there."
         }
       ]
     },
@@ -1165,7 +1201,7 @@
       "name": "extensor_carpi_radialis_longus",
       "peak_force": 158.5542256488,
       "optimal_fibre_length": 0.081,
-      "tendon_slack_length": 0.2155298897,
+      "tendon_slack_length": 0.2147198897,
       "pennation": 0.0,
       "points": [
         {
@@ -1260,7 +1296,7 @@
           "of": "tendon_slack_length",
           "kind": "calibrated",
           "source": "freylaw2012",
-          "note": "The path length in the stated pose less the fibres at 1.12 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.07 to 1.17 meet it, and the middle of that interval is used. At 15 degrees the model is 1.98 standard deviations low whatever the value; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it just outside the band there."
+          "note": "The path length in the stated pose less the fibres at 1.13 of optimal length. Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.04 to 1.23 meet it, and 1.13, the value to two decimals beside the middle of that interval, is used. At 15 degrees the model is 1.90 standard deviations low at best; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it 2.00 low there."
         }
       ]
     },
@@ -2707,6 +2743,1218 @@
       ]
     },
     {
+      "name": "deltoid_clavicular",
+      "peak_force": 285.068760691,
+      "optimal_fibre_length": 0.098,
+      "tendon_slack_length": 0.0692195918,
+      "pennation": 0.3839724354,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0843357895,
+            1.3467023397,
+            0.1164527309
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.1055417876,
+            1.2937908525,
+            0.1804787442
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0816117775,
+            1.2124849764,
+            0.2007600221
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0280414744
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, DELT1"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1468 (55.0 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1468. Front part of deltoid, from the outer third of the collar bone to the deltoid tuberosity of the humerus."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 105.6 to 201.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "deltoid_acromial",
+      "peak_force": 438.2448154863,
+      "optimal_fibre_length": 0.108,
+      "tendon_slack_length": 0.0438829512,
+      "pennation": 0.2617993878,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0631081409,
+            1.3434976109,
+            0.1606317012
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0774377894,
+            1.2994720295,
+            0.2064344829
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0779916586,
+            1.2125313826,
+            0.2005410076
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0264270994
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, DELT2"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1467 (93.2 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1467. Middle part of deltoid, from the acromion of the shoulder blade to the deltoid tuberosity."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 100.4 to 182.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "deltoid_spinal",
+      "peak_force": 631.3491846253,
+      "optimal_fibre_length": 0.137,
+      "tendon_slack_length": 0.0815979178,
+      "pennation": 0.3141592654,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0243469498,
+            1.3214661253,
+            0.1231057016
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.02628313,
+            1.2939526029,
+            0.1719932487
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.067046297,
+            1.1946337901,
+            0.2049094593
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0522837032
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, DELT3"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1513 (170.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1513. Rear part of deltoid, from the spine of the shoulder blade to the deltoid tuberosity."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 124.8 to 281.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "supraspinatus",
+      "peak_force": 251.3721402973,
+      "optimal_fibre_length": 0.068,
+      "tendon_slack_length": 0.016813321,
+      "pennation": 0.1221730476,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0383670982,
+            1.3218111131,
+            0.1043145267
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0841421245,
+            1.3293972852,
+            0.1818083175
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0229272454
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, SUPRA"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1506 (33.6 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1506. Supraspinatus, from the hollow above the spine of the shoulder blade over the top of the head of the humerus to its greater tubercle."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 1.196 of optimal length. Sarcomere length 3.23 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        }
+      ]
+    },
+    {
+      "name": "infraspinatus",
+      "peak_force": 710.377015975,
+      "optimal_fibre_length": 0.076,
+      "tendon_slack_length": 0.0272750765,
+      "pennation": 0.3316125579,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0196963486,
+            1.2703100742,
+            0.0956214792
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0671662519,
+            1.3189762613,
+            0.184077593
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0213387073
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, INFRA"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1500 (106.3 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1500. Infraspinatus, from the hollow below the spine of the shoulder blade round the back of the head of the humerus to its greater tubercle."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 1.178 of optimal length. Sarcomere length 3.18 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        }
+      ]
+    },
+    {
+      "name": "teres_minor",
+      "peak_force": 225.0426103807,
+      "optimal_fibre_length": 0.074,
+      "tendon_slack_length": 0.0198143166,
+      "pennation": 0.4188790205,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0341533691,
+            1.2590545887,
+            0.124866363
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0729185671,
+            1.31293251,
+            0.1880811436
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0229272454
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, TMIN"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1508 (32.8 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1508. Teres minor, from the outer border of the shoulder blade round the back of the head of the humerus to the lowest part of its greater tubercle."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 1.037 of optimal length. Sarcomere length 2.80 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        }
+      ]
+    },
+    {
+      "name": "subscapularis",
+      "peak_force": 271.4599155299,
+      "optimal_fibre_length": 0.087,
+      "tendon_slack_length": 0.025864851,
+      "pennation": 0.3490658504,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0306680154,
+            1.2883706622,
+            0.084998337
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0958084063,
+            1.319215988,
+            0.157883324
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0213651235
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, SUBSCAP"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1504 (46.5 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1504. Subscapularis, from the front of the shoulder blade across the front of the head of the humerus to its lesser tubercle."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "measured",
+          "source": "ward2006cuff",
+          "note": "The path length in the stated pose less the fibres at 0.933 of optimal length. Sarcomere length 2.52 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
+        }
+      ]
+    },
+    {
+      "name": "teres_major",
+      "peak_force": 117.4018177667,
+      "optimal_fibre_length": 0.162,
+      "tendon_slack_length": 0.001,
+      "pennation": 0.2792526803,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0095938465,
+            1.2082672477,
+            0.1024904219
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0750663977,
+            1.2710811859,
+            0.1664144175
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0766465062,
+                1.2735322426,
+                0.1792239587
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0128745583,
+              "sense": "negative",
+              "least_turn": -2.4495536542,
+              "ends": [
+                -0.243838813,
+                0.0202904822
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, TMAJ"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1507 (37.4 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1507. Teres major, from the lower angle of the shoulder blade round the inner side of the humerus to the front of its shaft, on which it winds as the arm turns outward."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 99.2 to 183.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. That would leave less than 1 mm of tendon, so the tendon is 1 mm and the fibres are at 0.91 of optimal length at the middle of the range. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "pectoralis_major_clavicular",
+      "peak_force": 166.624433408,
+      "optimal_fibre_length": 0.144,
+      "tendon_slack_length": 0.0308866634,
+      "pennation": 0.2967059728,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.1321553043,
+            1.32781067,
+            0.0562921203
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0843574815,
+            1.2420453967,
+            0.19008073
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0471044599
+            }
+          }
+        },
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0748924416,
+                1.2417175338,
+                0.1872793064
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0096788309,
+              "sense": "negative",
+              "least_turn": -1.6100757716,
+              "ends": [
+                -0.2110409108,
+                0.0289111699
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, PMAJ1"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1447 (47.2 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1447. Clavicular part of pectoralis major, from the inner half of the collar bone to the front of the shaft of the humerus."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 95.6 to 223.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "pectoralis_major_sternocostal",
+      "peak_force": 1461.8070315658,
+      "optimal_fibre_length": 0.138,
+      "tendon_slack_length": 0.10464668,
+      "pennation": 0.436332313,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.1831450398,
+            1.2536740126,
+            0.0146145148
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0849419671,
+            1.2546729925,
+            0.1831659313
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0517109824
+            }
+          }
+        },
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0760296937,
+                1.2550379049,
+                0.1839975227
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0087792534,
+              "sense": "negative",
+              "least_turn": -2.1049514166,
+              "ends": [
+                -0.2247646394,
+                0.0105809188
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, PMAJ2"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1464 (397.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1464. Sternocostal part of pectoralis major, from the breastbone to the front of the shaft of the humerus. Its origin is the centre of where the atlas surface lies on the breastbone; the surface also lies on the rib cartilages beside it."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 155.1 to 285.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "pectoralis_major_abdominal",
+      "peak_force": 92.4138958387,
+      "optimal_fibre_length": 0.138,
+      "tendon_slack_length": 0.1559994104,
+      "pennation": 0.436332313,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.2059709219,
+            1.1163169474,
+            0.0632982035
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0840750539,
+            1.2691267107,
+            0.1756862447
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0467860103
+            }
+          }
+        },
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0765007827,
+                1.2701403932,
+                0.1800165311
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0086077544,
+              "sense": "negative",
+              "least_turn": -2.7123165772,
+              "ends": [
+                -0.2403556879,
+                -0.0000851577
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, PMAJ3"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1446 (25.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1446. Abdominal part of pectoralis major, from the lower ribs and their cartilages (in life also from the sheath of the abdominal muscles, which the atlas does not draw) to the front of the shaft of the humerus."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 212.1 to 331.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "coracobrachialis",
+      "peak_force": 115.0012512941,
+      "optimal_fibre_length": 0.093,
+      "tendon_slack_length": 0.0662414263,
+      "pennation": 0.471238898,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.1002543819,
+            1.3203326577,
+            0.1321810206
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0716722252,
+            1.1917988093,
+            0.1855260046
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.034190557
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "holzbaur2005",
+          "note": "Table 1, CORB"
+        },
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "saul2015",
+          "note": "Specific tension 50.8 N/cm² times the cross-section, which is the volume enclosed by the atlas surface FJ1488 (21.1 cm³, with whatever tendon the atlas draws as part of it) divided by the optimal fibre length."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "bodyparts3d-2009",
+          "note": "Atlas surface FJ1488. Coracobrachialis, from the coracoid process of the shoulder blade to the inner side of the middle of the humerus."
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 103.9 to 181.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "latissimus_dorsi_superior",
+      "peak_force": 201.6,
+      "optimal_fibre_length": 0.2109,
+      "tendon_slack_length": 0.0497124723,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0332543388,
+            1.2027467539,
+            0.0031394364
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0181666729,
+            1.2027722908,
+            0.0311788825
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0111129742,
+            1.2202607481,
+            0.1061143621
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.042094305,
+            1.2353658247,
+            0.1422651544
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0879396123,
+            1.2948423395,
+            0.1584276259
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 3,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0761464121,
+                1.2973178855,
+                0.1697909741
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0162317581,
+              "sense": "negative",
+              "least_turn": -1.4868172504,
+              "ends": [
+                -0.2689688356,
+                -0.0048395404
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "seth2019",
+          "note": "Table 1, latissimus dorsi superior."
+        },
+        {
+          "of": "peak_force",
+          "kind": "measured",
+          "source": "seth2019",
+          "note": "Table 1, latissimus dorsi superior. The atlas does not draw this muscle, so there is no volume to derive a peak force from; it is the source's."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "seth2019",
+          "note": "Not from the atlas: the path points of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Superior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path, peak force and fibre length are those of the shoulder model of Seth et al. 2019. The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 223.8 to 272.1 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "latissimus_dorsi_middle",
+      "peak_force": 315.0,
+      "optimal_fibre_length": 0.2656,
+      "tendon_slack_length": 0.060218132,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0427020739,
+            1.0984233926,
+            -0.0015970799
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0254096942,
+            1.1106336246,
+            0.0273258538
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0299803721,
+            1.169270067,
+            0.1185015021
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0589797787,
+            1.2071660148,
+            0.1462421015
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.0811924743,
+            1.2756858306,
+            0.1669568188
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 3,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0765545718,
+                1.2779467418,
+                0.1780559857
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0119950304,
+              "sense": "negative",
+              "least_turn": -2.2546877748,
+              "ends": [
+                -0.2483917978,
+                0.0157374974
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "seth2019",
+          "note": "Table 1, latissimus dorsi middle."
+        },
+        {
+          "of": "peak_force",
+          "kind": "measured",
+          "source": "seth2019",
+          "note": "Table 1, latissimus dorsi middle. The atlas does not draw this muscle, so there is no volume to derive a peak force from; it is the source's."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "seth2019",
+          "note": "Not from the atlas: the path points of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Middle bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path, peak force and fibre length are those of the shoulder model of Seth et al. 2019. The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 270.4 to 349.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
+      "name": "latissimus_dorsi_inferior",
+      "peak_force": 270.2,
+      "optimal_fibre_length": 0.3062,
+      "tendon_slack_length": 0.001,
+      "pennation": 0.0,
+      "points": [
+        {
+          "body": "thorax",
+          "at": [
+            0.0715022483,
+            1.058296188,
+            0.0932003761
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0676111367,
+            1.1285997069,
+            0.1509784795
+          ]
+        },
+        {
+          "body": "thorax",
+          "at": [
+            0.0961267033,
+            1.2002489317,
+            0.1525214308
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.077646729,
+            1.2675540133,
+            0.1687239452
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 2,
+          "body": "humerus",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.0764772455,
+                1.269804292,
+                0.1801761384
+              ],
+              "axis": [
+                0.0224038174,
+                0.9814208892,
+                -0.1905547355
+              ],
+              "radius": 0.0114950355,
+              "sense": "negative",
+              "least_turn": -3.4458192415,
+              "ends": [
+                -0.2399948899,
+                0.0241344053
+              ]
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "optimal_fibre_length, pennation",
+          "kind": "measured",
+          "source": "seth2019",
+          "note": "Table 1, latissimus dorsi inferior."
+        },
+        {
+          "of": "peak_force",
+          "kind": "measured",
+          "source": "seth2019",
+          "note": "Table 1, latissimus dorsi inferior. The atlas does not draw this muscle, so there is no volume to derive a peak force from; it is the source's."
+        },
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "seth2019",
+          "note": "Not from the atlas: the path points of the model `seth2019`, laid on the atlas skeleton by bony landmarks. Inferior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path, peak force and fibre length are those of the shoulder model of Seth et al. 2019. The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+        },
+        {
+          "of": "tendon_slack_length",
+          "kind": "assumed",
+          "source": "burkholder2001",
+          "note": "The path is 238.6 to 332.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 0.94 of optimal length. That would leave less than 1 mm of tendon, so the tendon is 1 mm and the fibres are at 0.93 of optimal length at the middle of the range. For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+        }
+      ]
+    },
+    {
       "name": "triceps_long",
       "peak_force": 505.1390231224,
       "optimal_fibre_length": 0.134,
@@ -2731,6 +3979,20 @@
         }
       ],
       "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0755013737,
+                1.3147194006,
+                0.164417474
+              ],
+              "radius": 0.0282398196
+            }
+          }
+        },
         {
           "after_point": 0,
           "body": "humerus",
@@ -2770,7 +4032,7 @@
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1479. Long head of triceps brachii, from below the shoulder socket to the olecranon of the ulna."
+          "note": "Atlas surface FJ1479. Long head of triceps brachii, from below the shoulder socket, under the head of the humerus, to the olecranon of the ulna."
         },
         {
           "of": "tendon_slack_length",

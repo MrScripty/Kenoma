@@ -1043,9 +1043,36 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
                 muscle.pennation
             );
         }
+        let path = note("path")?;
+        // A muscle the atlas does not draw (latissimus dorsi) has the peak
+        // force and fibre length of the model its path is borrowed from.
+        if path.note.starts_with("Not from the atlas") {
+            assert_eq!(path.source, "seth2019", "{}", muscle.name);
+            let bundle = muscle
+                .name
+                .strip_prefix("latissimus_dorsi_")
+                .ok_or("a borrowed muscle other than latissimus dorsi")?;
+            let borrowed = measurements("h_latissimus_dorsi_seth2019.csv")?;
+            let quantity = |what: &str| -> Result<f64, Box<dyn Error>> {
+                number(
+                    row(
+                        &borrowed,
+                        "quantity",
+                        &format!("latissimus dorsi {bundle}: {what}"),
+                    )?,
+                    "si_value",
+                )
+            };
+            assert_eq!(muscle.peak_force, quantity("maximum isometric force")?);
+            assert_eq!(
+                muscle.optimal_fibre_length,
+                quantity("optimal fibre length")?
+            );
+            assert_eq!(muscle.pennation, quantity("pennation angle")?);
+            continue;
+        }
         // Peak force: specific tension times enclosed volume over optimal
         // fibre length.
-        let path = note("path")?;
         let file = path
             .note
             .strip_prefix("Atlas surface ")
