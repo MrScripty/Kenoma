@@ -65,7 +65,12 @@
 //!   iterations, however small the turn was made; with two steps, or with
 //!   the bones taken away, it balanced in a few iterations. The spindle of
 //!   `tests/tissue_belly.rs` pulls the same with two steps as with three, to
-//!   within 0.01 of its line muscle on every lattice.
+//!   within 0.01 of its line muscle on every lattice. Two steps do not
+//!   remove the cause, they move it: the same body, relaxed, still stops at
+//!   100° (15.8 N unbalanced). A surface point pressed on bone in a cube
+//!   whose outer corners are tied can only move as its root's map carries
+//!   it, so the contact pushes on the whole root through large weights;
+//!   with the outer nodes free the same turns balance.
 //! - Tissue cannot be eliminated: a cube further than
 //!   [`MAX_AGGREGATION_STEPS`] from any interior cube (a tendon thinner than
 //!   a cube, the thin end of a belly) keeps its corners free, as without the
