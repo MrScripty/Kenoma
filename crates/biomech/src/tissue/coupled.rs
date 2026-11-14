@@ -143,6 +143,21 @@ pub struct CouplingSettings {
     pub max_halvings: usize,
 }
 
+impl CouplingSettings {
+    /// Settings for bodies that touch nothing (no obstacles, pairs or
+    /// ties): the penalties are zero, and [`CoupledTissue::new`] refuses
+    /// them if anything is given for them to act on.
+    pub fn without_contact(newton: NewtonOptions, max_halvings: usize) -> Self {
+        Self {
+            newton,
+            obstacle_stiffness: 0.0,
+            body_stiffness: 0.0,
+            tie_stiffness: 0.0,
+            max_halvings,
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum CoupledError {
     #[error("body {body}: an attachment refers to node {node}, but the solid has {count} nodes")]
@@ -175,6 +190,10 @@ pub enum CoupledError {
     WrongBodyCount { expected: usize, found: usize },
     #[error("the time step must be finite and positive")]
     InvalidTimeStep,
+    #[error(
+        "{what} were given, but their stiffness is {stiffness}; it must be finite and positive"
+    )]
+    NoStiffness { what: &'static str, stiffness: f64 },
     #[error("at least one stage is needed to remove the starting overlap")]
     NoStages,
     #[error(
@@ -425,6 +444,20 @@ impl CoupledTissue {
         settings: CouplingSettings,
     ) -> Result<Self, CoupledError> {
         let count = bodies.len();
+        // A penalty of zero would let through what it is meant to keep out.
+        for (given, what, stiffness) in [
+            (
+                !obstacles.is_empty(),
+                "obstacles",
+                settings.obstacle_stiffness,
+            ),
+            (!pairs.is_empty(), "contact pairs", settings.body_stiffness),
+            (!ties.is_empty(), "ties", settings.tie_stiffness),
+        ] {
+            if given && !(stiffness.is_finite() && stiffness > 0.0) {
+                return Err(CoupledError::NoStiffness { what, stiffness });
+            }
+        }
         for (index, body) in bodies.iter().enumerate() {
             let nodes = body.solid.node_count();
             if body.start.len() != nodes {
@@ -942,6 +975,22 @@ impl CoupledTissue {
         activations: &[Vec<f64>],
     ) -> Result<TissueLoad, CoupledError> {
         self.advance(skeleton, q, activations, None)
+    }
+
+    /// What [`Self::hold`] would return, without keeping the shape it finds:
+    /// the tissue is left in the shape it had, ready to go on from there. A
+    /// measurement of the tissue held still in the middle of a run needs
+    /// this, or it must save the shape and put it back.
+    pub fn hold_and_return(
+        &mut self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+    ) -> Result<TissueLoad, CoupledError> {
+        let shape = self.shape();
+        let outcome = self.advance(skeleton, q, activations, None);
+        self.set_shape(&shape)?;
+        outcome
     }
 
     /// Advances the tissue through a time step of `time_step` seconds that
