@@ -1,3 +1,3 @@
 # Cartilage in contact
 
-This chapter is being written.
+<kenoma-lab name="cartilage-contact"></kenoma-lab>

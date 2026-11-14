@@ -1,3 +1,3 @@
 # What holds a joint together
 
-This chapter is being written.
+<kenoma-lab name="six-freedoms"></kenoma-lab>

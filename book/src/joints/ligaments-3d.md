@@ -1,3 +1,3 @@
 # Ligaments between real bones
 
-This chapter is being written.
+<kenoma-lab name="ligament-bundles"></kenoma-lab>

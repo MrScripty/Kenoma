@@ -94,6 +94,81 @@ impl Definitions {
     }
 }
 
+impl Definitions {
+    /// Where the wrist is in the reference pose, in the world frame.
+    pub(super) fn wrist(&self) -> Result<Vector3<f64>, LabError> {
+        self.arm
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == "wrist_centre")
+            .map(|mark| Vector3::from(mark.at))
+            .ok_or_else(|| model_error("the arm has no wrist landmark"))
+    }
+
+    /// The forearm's long axis in the reference pose, pointing from the
+    /// wrist towards the elbow: the axis the radius turns about.
+    pub(super) fn forearm_axis(&self) -> Result<Vector3<f64>, LabError> {
+        self.arm
+            .bodies
+            .iter()
+            .find(|body| body.name == self.elbow.radius)
+            .and_then(|body| body.joints.first())
+            .map(|joint| Vector3::from(joint.axis).normalize())
+            .ok_or_else(|| model_error("the radius has no rotation axis"))
+    }
+}
+
+/// Where a point of `body`, given in the reference pose, is in pose `q`.
+pub(super) fn carried(
+    elbow: &RealElbow,
+    body: &str,
+    reference_position: &Vector3<f64>,
+    q: &DVector<f64>,
+) -> Result<Vector3<f64>, LabError> {
+    let arm = &elbow.arm;
+    let body = arm
+        .body(body)
+        .ok_or_else(|| model_error(format!("the arm has no body `{body}`")))?;
+    let kinematics = arm.model.skeleton().kinematics(q).map_err(model_error)?;
+    arm.carried(body, reference_position, &kinematics)
+        .map_err(model_error)
+}
+
+/// The whole joint in pose `q`: the three bones, the cartilage surfaces of
+/// the humerus, every ligament bundle coloured by its strain and labelled
+/// with it, and the push of the forearm on the humerus through each pair of
+/// joint surfaces. `force_scale` is the length of a force arrow in metres
+/// per newton.
+pub(super) fn joint_scene(
+    drawing: &Drawing,
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    state: &ElbowState,
+    failure: f64,
+    force_scale: f64,
+) -> Result<Vec<Item>, LabError> {
+    let kinematics = elbow
+        .arm
+        .model
+        .skeleton()
+        .kinematics(q)
+        .map_err(model_error)?;
+    let mut scene = drawing.bones(&kinematics)?;
+    scene.extend(drawing.cartilage(&kinematics)?);
+    scene.extend(ligament_items(state, failure, true));
+    for (contact, name) in [
+        (Some(&state.humeroulnar), "ulna pushes"),
+        (state.humeroradial.as_ref(), "radius pushes"),
+    ] {
+        if let Some(item) =
+            contact.and_then(|contact| contact_arrow(contact, &drawing.centre, force_scale, name))
+        {
+            scene.push(item);
+        }
+    }
+    Ok(scene)
+}
+
 /// One element of a joint-coordinate vector, zero when out of range.
 pub(super) fn coordinate(q: &DVector<f64>, index: usize) -> f64 {
     q.get(index).copied().unwrap_or(0.0)

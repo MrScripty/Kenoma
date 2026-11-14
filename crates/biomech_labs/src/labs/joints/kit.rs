@@ -72,17 +72,6 @@ pub(super) fn arrow(
     }
 }
 
-/// A polyline drawn as a chain of round bars, so that it has visible thickness.
-pub(super) fn cord(points: &[Vector3<f64>], radius: f64, role: Role) -> Vec<Item> {
-    points
-        .windows(2)
-        .filter_map(|pair| match pair {
-            [from, to] => Some(capsule(from, to, radius, role)),
-            _ => None,
-        })
-        .collect()
-}
-
 /// A flat rectangle in the plane z = `depth`, between two opposite corners.
 pub(super) fn panel(low: (f64, f64), high: (f64, f64), depth: f64, role: Role) -> Item {
     Item::Mesh {

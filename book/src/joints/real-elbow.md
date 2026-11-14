@@ -1,3 +1,3 @@
 # Stage 4: the real elbow
 
-This chapter is being written.
+<kenoma-lab name="real-elbow"></kenoma-lab>

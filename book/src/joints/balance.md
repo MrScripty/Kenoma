@@ -1,3 +1,5 @@
 # Finding the pose where every force balances
 
-This chapter is being written.
+<kenoma-lab name="newton-balance"></kenoma-lab>
+
+<kenoma-lab name="joint-balance"></kenoma-lab>

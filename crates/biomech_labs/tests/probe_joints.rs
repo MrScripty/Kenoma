@@ -34,6 +34,16 @@ fn show(name: &str, sets: &[(&str, f64)], advance: f64) -> Result<(), Box<dyn Er
             );
         }
     }
+    if std::env::var("LABELS").is_ok() {
+        for item in &frame.scene {
+            if let biomech_labs::view::Item::Label { text, .. } = item {
+                println!("    label: {text}");
+            }
+            if let biomech_labs::view::Item::Arrow { label, .. } = item {
+                println!("    arrow: {label}");
+            }
+        }
+    }
     println!(
         "    scene items: {}, json bytes {}",
         frame.scene.len(),
@@ -85,6 +95,22 @@ fn probe() -> Result<(), Box<dyn Error>> {
                 }
                 Err(error) => println!("{angle:5.1}: {error}"),
             }
+        }
+    }
+    for name in [
+        "circle-fit",
+        "joint-surface-fit",
+        "cartilage-contact",
+        "ligament-bundles",
+        "newton-balance",
+        "joint-balance",
+        "real-elbow",
+    ] {
+        if which.contains(name) {
+            let started = std::time::Instant::now();
+            let _ = create(name)?;
+            println!("create {name}: {:?}", started.elapsed());
+            show(name, &[], 0.0)?;
         }
     }
     if which.contains("six") {
