@@ -1,4 +1,5 @@
-//! Contact: keeping the surface of a body out of a rigid obstacle.
+//! Contact: keeping the surface of a body out of a rigid obstacle, and out
+//! of another deformable body.
 //!
 //! The points that can touch are the points of the body's surface embedded
 //! in its lattice ([`super::lattice::EmbeddedSurface`]). The obstacle is a
@@ -52,6 +53,40 @@
 //! start with the offset equal to the deepest overlap
 //! ([`ObstacleContact::deepest_penetration`]), so that nothing touches, and
 //! reduce it to zero over several solves.
+
+//!
+//! # Two deformable bodies
+//!
+//! A deformable body has no fixed distance field. Following McAdams et al.
+//! (section 7, "Self-collision penetration depth evaluation"), a surface
+//! point of body A is tested against body B by finding the deformed cube of
+//! B's lattice that contains it, pulling the point back through that cube to
+//! B's reference shape, and reading there the signed distance to B's
+//! reference surface, `φ₀`, which is computed once. The same penalty energy
+//! is then used with `φ = φ₀(X)`, `X` being the pulled-back point
+//! ([`BodyContact`]).
+//!
+//! `X` depends on where A's point is and on where the eight corners of B's
+//! cube are. Moving A's point by `u` at fixed corners, or the corners so
+//! that the cube's material under the point moves by `−u`, changes `X` by
+//! the same amount; so the force on A's point is `−k A d ∇ₓφ` and the
+//! corners of B's cube receive exactly the opposite force, shared by the
+//! trilinear weights of the point within the cube. Action equals reaction
+//! and no net moment is created, to rounding. The stiffness is again the
+//! exact second derivative of the energy, including the terms from the
+//! cube's changing shape.
+//!
+//! Differences from the paper: the pull-back inverts the cube's trilinear
+//! map exactly (Newton's method) where the paper cuts the cube into
+//! tetrahedra; the depth is `−φ₀(X)`, measured in B's reference shape,
+//! where the paper measures to the deformed position of the closest
+//! reference surface point; and a body is not tested against itself. To
+//! treat two bodies alike, add one [`BodyContact`] for A's points against B
+//! and one for B's points against A.
+//!
+//! The energy is continuous as a point passes from one cube of B to the
+//! next, but its gradient has a small jump there (the cubes deform
+//! differently), as it has between cells of a distance grid.
 
 use nalgebra::{Matrix3, Vector3};
 
@@ -360,5 +395,413 @@ impl EnergyTerm for ObstacleContact<'_> {
             .iter()
             .map(|point| point.nodes)
             .collect()
+    }
+}
+
+/// A point is taken to lie in a deformed cube when its position within the
+/// cube is inside 0 to 1 along each axis by this margin, so that a point on
+/// a face shared by two cubes, or on the lattice's outer faces, is not lost
+/// to rounding.
+const IN_CUBE_MARGIN: f64 = 1e-9;
+
+/// Newton iterations allowed when inverting a cube's trilinear map; a cube
+/// that is not badly distorted needs four or five.
+const PULL_BACK_ITERATIONS: usize = 30;
+
+/// The inversion has converged when the position within the cube changes by
+/// less than this.
+const PULL_BACK_TOLERANCE: f64 = 1e-13;
+
+/// Edge of the search buckets, in lattice spacings: a deformed cube then
+/// overlaps only a few buckets and a bucket holds only a few cubes.
+const BUCKET_SPACINGS: f64 = 2.0;
+
+/// A deformable body that the surface points of another body may not enter.
+#[derive(Clone, Copy, Debug)]
+pub struct BodyObstacle<'a> {
+    /// The body's lattice.
+    pub lattice: &'a Lattice,
+    /// Index of the body's first node in the system's numbering.
+    pub node_offset: usize,
+    /// Signed distance to the body's surface in its reference shape, in the
+    /// lattice's coordinates. It must cover the lattice's cubes: build it
+    /// with a padding of at least one lattice spacing.
+    pub distance: &'a SignedDistanceGrid,
+}
+
+/// The deformed cubes of a lattice sorted into buckets for point location.
+struct CubeLocator {
+    min: Vector3<f64>,
+    bucket: f64,
+    counts: [usize; 3],
+    /// Start of each bucket's list in `cubes`.
+    start: Vec<usize>,
+    cubes: Vec<usize>,
+}
+
+impl CubeLocator {
+    fn new(body: &BodyObstacle<'_>, x: &[Vector3<f64>]) -> Self {
+        let bucket = BUCKET_SPACINGS * body.lattice.spacing();
+        let count = body.lattice.nodes().len();
+        let nodes = &x[body.node_offset..body.node_offset + count];
+        let mut min = Vector3::repeat(f64::INFINITY);
+        let mut max = Vector3::repeat(f64::NEG_INFINITY);
+        for node in nodes {
+            min = min.inf(node);
+            max = max.sup(node);
+        }
+        let counts =
+            [0, 1, 2].map(|axis| (((max[axis] - min[axis]) / bucket).floor() as usize) + 1);
+        let mut locator = Self {
+            min,
+            bucket,
+            counts,
+            start: Vec::new(),
+            cubes: Vec::new(),
+        };
+        // Buckets each cube's bounding box overlaps: count, then fill.
+        let ranges: Vec<[[usize; 2]; 3]> = body
+            .lattice
+            .cells()
+            .iter()
+            .map(|cell| {
+                let mut low = Vector3::repeat(f64::INFINITY);
+                let mut high = Vector3::repeat(f64::NEG_INFINITY);
+                for &node in &cell.nodes {
+                    low = low.inf(&nodes[node]);
+                    high = high.sup(&nodes[node]);
+                }
+                [0, 1, 2].map(|axis| {
+                    [
+                        locator.along(axis, low[axis]),
+                        locator.along(axis, high[axis]),
+                    ]
+                })
+            })
+            .collect();
+        let total = counts[0] * counts[1] * counts[2];
+        let mut sizes = vec![0_usize; total];
+        let each = |range: &[[usize; 2]; 3], visit: &mut dyn FnMut(usize)| {
+            for k in range[2][0]..=range[2][1] {
+                for j in range[1][0]..=range[1][1] {
+                    for i in range[0][0]..=range[0][1] {
+                        visit(i + counts[0] * (j + counts[1] * k));
+                    }
+                }
+            }
+        };
+        for range in &ranges {
+            each(range, &mut |slot| sizes[slot] += 1);
+        }
+        let mut start = Vec::with_capacity(total + 1);
+        let mut running = 0;
+        for size in &sizes {
+            start.push(running);
+            running += size;
+        }
+        start.push(running);
+        let mut next = start.clone();
+        let mut cubes = vec![0; running];
+        for (cube, range) in ranges.iter().enumerate() {
+            each(range, &mut |slot| {
+                cubes[next[slot]] = cube;
+                next[slot] += 1;
+            });
+        }
+        locator.start = start;
+        locator.cubes = cubes;
+        locator
+    }
+
+    /// Index of the bucket that holds coordinate `value` along `axis`,
+    /// clamped to the buckets that exist.
+    fn along(&self, axis: usize, value: f64) -> usize {
+        (((value - self.min[axis]) / self.bucket).floor().max(0.0) as usize)
+            .min(self.counts[axis] - 1)
+    }
+
+    /// The cubes that may contain `point`: none if it lies outside the
+    /// buckets altogether.
+    fn candidates(&self, point: &Vector3<f64>) -> &[usize] {
+        for axis in 0..3 {
+            let along = (point[axis] - self.min[axis]) / self.bucket;
+            if !(0.0..=self.counts[axis] as f64).contains(&along) {
+                return &[];
+            }
+        }
+        let slot = self.along(0, point.x)
+            + self.counts[0] * (self.along(1, point.y) + self.counts[1] * self.along(2, point.z));
+        &self.cubes[self.start[slot]..self.start[slot + 1]]
+    }
+}
+
+/// Position within a deformed cube (0 to 1 along each axis) of the point
+/// `target`, with the cube's Jacobian there, or `None` if the point is not
+/// in the cube. `corners` are the cube's deformed corners.
+fn pull_back(
+    corners: &[Vector3<f64>; 8],
+    target: &Vector3<f64>,
+) -> Option<(Vector3<f64>, Matrix3<f64>)> {
+    let mut local = Vector3::repeat(0.5);
+    for _ in 0..PULL_BACK_ITERATIONS {
+        let weights = trilinear_weights(&local);
+        let slopes = trilinear_gradients(&local);
+        let mut position = Vector3::zeros();
+        let mut jacobian = Matrix3::zeros();
+        for n in 0..8 {
+            position += corners[n] * weights[n];
+            jacobian += corners[n] * slopes[n].transpose();
+        }
+        let change = jacobian.try_inverse()? * (target - position);
+        local += change;
+        // Far outside the cube: not this one.
+        if local.iter().any(|c| !(-1.0..=2.0).contains(c)) {
+            return None;
+        }
+        if change.norm() < PULL_BACK_TOLERANCE {
+            let inside = local
+                .iter()
+                .all(|c| (-IN_CUBE_MARGIN..=1.0 + IN_CUBE_MARGIN).contains(c));
+            if !inside {
+                return None;
+            }
+            // Jacobian at the converged position.
+            let slopes = trilinear_gradients(&local);
+            let mut jacobian = Matrix3::zeros();
+            for n in 0..8 {
+                jacobian += corners[n] * slopes[n].transpose();
+            }
+            return Some((local, jacobian));
+        }
+    }
+    None
+}
+
+/// Second derivatives of the eight trilinear shape functions with respect
+/// to the position within the cube (only mixed terms are non-zero).
+fn trilinear_curvatures(local: &Vector3<f64>) -> [Matrix3<f64>; 8] {
+    let mut out = [Matrix3::zeros(); 8];
+    for (n, matrix) in out.iter_mut().enumerate() {
+        let bit = |axis: usize| (n >> axis) & 1;
+        let sign = |axis: usize| if bit(axis) == 1 { 1.0 } else { -1.0 };
+        let factor = |axis: usize| {
+            if bit(axis) == 1 {
+                local[axis]
+            } else {
+                1.0 - local[axis]
+            }
+        };
+        for (a, b, c) in [(0, 1, 2), (0, 2, 1), (1, 2, 0)] {
+            let mixed = sign(a) * sign(b) * factor(c);
+            matrix[(a, b)] = mixed;
+            matrix[(b, a)] = mixed;
+        }
+    }
+    out
+}
+
+/// One surface point of body A found inside body B.
+struct Penetration {
+    /// The sixteen nodes involved: the eight that carry A's point, then the
+    /// eight corners of B's cube.
+    nodes: [usize; 16],
+    /// How much the pulled-back point moves, per unit motion of each node:
+    /// A's weights, then minus the point's weights in B's cube.
+    shares: [f64; 16],
+    /// Signed gap `φ₀(X) + offset` (negative).
+    gap: f64,
+    /// Gradient of the gap with respect to the position of A's point.
+    normal: Vector3<f64>,
+    /// Second derivative of the gap with respect to the position of A's
+    /// point at fixed corners of B's cube.
+    bend: Matrix3<f64>,
+    /// For each corner of B's cube, the spatial gradient of its shape
+    /// function at the point.
+    shape_gradients: [Vector3<f64>; 8],
+}
+
+/// What body A does to body B where they touch.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BodyLoad {
+    /// Total force A's surface points exert on B, in newtons.
+    pub force: Vector3<f64>,
+    /// Deepest penetration of any of A's points into B beyond the offset,
+    /// measured in B's reference shape, in metres.
+    pub deepest: f64,
+    /// Number of A's surface points inside B.
+    pub touching: usize,
+}
+
+/// Penalty contact between the surface points of one deformable body and
+/// the inside of another; see the module description. An [`EnergyTerm`] of
+/// a [`super::system::System`] that holds both bodies.
+#[derive(Clone, Debug)]
+pub struct BodyContact<'a> {
+    /// Surface points of the body that must stay out.
+    pub surface: &'a ContactSurface,
+    /// The body they must stay out of.
+    pub other: BodyObstacle<'a>,
+    pub settings: ContactSettings,
+}
+
+impl BodyContact<'_> {
+    /// The surface points that are inside the other body in shape `x`.
+    fn penetrations(&self, x: &[Vector3<f64>]) -> Result<Vec<(usize, Penetration)>, SolidError> {
+        let lattice = self.other.lattice;
+        let last = self.other.node_offset + lattice.nodes().len();
+        let largest = self
+            .surface
+            .points
+            .iter()
+            .flat_map(|point| point.nodes)
+            .max()
+            .map_or(last, |node| (node + 1).max(last));
+        if x.len() < largest {
+            return Err(SolidError::WrongLength {
+                expected: largest,
+                found: x.len(),
+            });
+        }
+        let h = lattice.spacing();
+        let locator = CubeLocator::new(&self.other, x);
+        let mut found = Vec::new();
+        for (index, point) in self.surface.points.iter().enumerate() {
+            let position = point.position(x);
+            for &cube in locator.candidates(&position) {
+                let cell = &lattice.cells()[cube];
+                let nodes = cell.nodes.map(|node| node + self.other.node_offset);
+                let corners = nodes.map(|node| x[node]);
+                let Some((local, jacobian)) = pull_back(&corners, &position) else {
+                    continue;
+                };
+                let reference = lattice.cell_corner(cube) + local * h;
+                let Some((value, gradient, hessian)) = interpolant(self.other.distance, &reference)
+                else {
+                    break;
+                };
+                let gap = value + self.settings.offset;
+                if gap < 0.0 {
+                    let Some(inverse) = jacobian.try_inverse() else {
+                        break;
+                    };
+                    // In terms of the position within the cube, ξ: the
+                    // distance has gradient h ∇φ₀ and Hessian h² ∇∇φ₀.
+                    let normal = inverse.transpose() * gradient * h;
+                    let weights = trilinear_weights(&local);
+                    let slopes = trilinear_gradients(&local);
+                    let curvatures = trilinear_curvatures(&local);
+                    let mut bend = hessian * (h * h);
+                    for n in 0..8 {
+                        bend -= curvatures[n] * corners[n].dot(&normal);
+                    }
+                    let mut all_nodes = [0; 16];
+                    let mut shares = [0.0; 16];
+                    for n in 0..8 {
+                        all_nodes[n] = point.nodes[n];
+                        shares[n] = point.weights[n];
+                        all_nodes[8 + n] = nodes[n];
+                        shares[8 + n] = -weights[n];
+                    }
+                    found.push((
+                        index,
+                        Penetration {
+                            nodes: all_nodes,
+                            shares,
+                            gap,
+                            normal,
+                            bend: inverse.transpose() * bend * inverse,
+                            shape_gradients: slopes.map(|slope| inverse.transpose() * slope),
+                        },
+                    ));
+                }
+                // The point lies in this cube; no other needs looking at.
+                break;
+            }
+        }
+        Ok(found)
+    }
+
+    /// The total force the surface points exert on the other body when the
+    /// system's nodes are at `x`, and how deep they are.
+    pub fn load(&self, x: &[Vector3<f64>]) -> Result<BodyLoad, SolidError> {
+        let mut load = BodyLoad {
+            force: Vector3::zeros(),
+            deepest: 0.0,
+            touching: 0,
+        };
+        for (index, penetration) in self.penetrations(x)? {
+            let scale = self.settings.stiffness * self.surface.points[index].area;
+            load.force += penetration.normal * (scale * penetration.gap);
+            load.deepest = load.deepest.max(-penetration.gap);
+            load.touching += 1;
+        }
+        Ok(load)
+    }
+
+    /// Deepest penetration of any surface point into the other body itself
+    /// (ignoring the offset), in metres: the offset to start from when the
+    /// starting shapes overlap.
+    pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> Result<f64, SolidError> {
+        let unhindered = Self {
+            settings: self.settings.with_offset(0.0),
+            ..self.clone()
+        };
+        Ok(unhindered
+            .penetrations(x)?
+            .iter()
+            .map(|(_, penetration)| -penetration.gap)
+            .fold(0.0, f64::max))
+    }
+}
+
+impl EnergyTerm for BodyContact<'_> {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        let mut energy = 0.0;
+        for (index, hit) in self.penetrations(x)? {
+            let scale = self.settings.stiffness * self.surface.points[index].area;
+            energy += 0.5 * scale * hit.gap * hit.gap;
+            for (node, share) in hit.nodes.iter().zip(&hit.shares) {
+                gradient[*node] += hit.normal * (scale * hit.gap * share);
+            }
+            let Some(matrix) = stiffness.as_deref_mut() else {
+                continue;
+            };
+            let outer = hit.normal * hit.normal.transpose();
+            for (r, (&row, &row_share)) in hit.nodes.iter().zip(&hit.shares).enumerate() {
+                for (c, (&column, &column_share)) in hit.nodes.iter().zip(&hit.shares).enumerate() {
+                    let mut block = outer * (row_share * column_share);
+                    if curvature == Curvature::Exact {
+                        // Second derivative of the gap between nodes i and j,
+                        // with c the shares, n the gap's gradient, Q the
+                        // bend and r_b the gradient of corner b's shape
+                        // function:
+                        //   c_i c_j Q − [i is corner b] c_j n r_bᵀ
+                        //             − [j is corner b] c_i r_b nᵀ.
+                        // The first term comes from the curvature of the
+                        // distance and of the cube's map; the others from
+                        // the point's shares in the cube changing as the
+                        // pulled-back point moves.
+                        let mut second = hit.bend * (row_share * column_share);
+                        if r >= 8 {
+                            second -=
+                                hit.normal * hit.shape_gradients[r - 8].transpose() * column_share;
+                        }
+                        if c >= 8 {
+                            second -=
+                                hit.shape_gradients[c - 8] * hit.normal.transpose() * row_share;
+                        }
+                        block += second * hit.gap;
+                    }
+                    matrix.add(row, column, &(block * scale));
+                }
+            }
+        }
+        Ok(energy)
     }
 }

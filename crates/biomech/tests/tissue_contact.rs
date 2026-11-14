@@ -11,8 +11,8 @@ use std::error::Error;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::geometry::sdf::{SdfSettings, SignedDistanceGrid};
 use biomech::tissue::contact::{
-    interpolant, ContactSettings, ContactSurface, ObstacleContact, ObstacleLoad, RigidObstacle,
-    DEFAULT_PENETRATION_FRACTION,
+    interpolant, BodyContact, BodyObstacle, ContactSettings, ContactSurface, ObstacleContact,
+    ObstacleLoad, RigidObstacle, DEFAULT_PENETRATION_FRACTION,
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::newton::minimise;
@@ -716,5 +716,438 @@ fn an_overlap_in_the_starting_shape_is_ramped_out() -> TestResult {
         "{:?}",
         state.volume_ratio_range
     );
+    Ok(())
+}
+
+// ---------------------------------------------------------------- item 7 ----
+
+/// Two bodies in one system: the first body's nodes, then the second's.
+struct Pair {
+    lower: Body,
+    upper: Body,
+    lower_distance: SignedDistanceGrid,
+    upper_distance: SignedDistanceGrid,
+}
+
+impl Pair {
+    fn new(
+        lower: &TriangleMesh,
+        upper: &TriangleMesh,
+        spacing: f64,
+        grid_spacing: f64,
+    ) -> Result<Self, Box<dyn Error>> {
+        let lower_body = Body::new(lower, spacing, 0)?;
+        let upper_body = Body::new(upper, spacing, lower_body.nodes().len())?;
+        Ok(Self {
+            lower_distance: distance_to(lower, grid_spacing, 2.0 * spacing)?,
+            upper_distance: distance_to(upper, grid_spacing, 2.0 * spacing)?,
+            lower: lower_body,
+            upper: upper_body,
+        })
+    }
+
+    /// Reference positions of all nodes, lower body first.
+    fn nodes(&self) -> Vec<Vector3<f64>> {
+        let mut nodes = self.lower.nodes().to_vec();
+        nodes.extend_from_slice(self.upper.nodes());
+        nodes
+    }
+
+    /// The upper body's surface points against the inside of the lower body.
+    fn upper_into_lower(&self, settings: ContactSettings) -> BodyContact<'_> {
+        BodyContact {
+            surface: &self.upper.surface,
+            other: BodyObstacle {
+                lattice: &self.lower.lattice,
+                node_offset: 0,
+                distance: &self.lower_distance,
+            },
+            settings,
+        }
+    }
+
+    /// The lower body's surface points against the inside of the upper body.
+    fn lower_into_upper(&self, settings: ContactSettings) -> BodyContact<'_> {
+        BodyContact {
+            surface: &self.lower.surface,
+            other: BodyObstacle {
+                lattice: &self.upper.lattice,
+                node_offset: self.lower.nodes().len(),
+                distance: &self.upper_distance,
+            },
+            settings,
+        }
+    }
+}
+
+fn shaken(nodes: &[Vector3<f64>], amount: f64) -> Vec<Vector3<f64>> {
+    nodes
+        .iter()
+        .enumerate()
+        .map(|(n, p)| {
+            let n = n as f64;
+            p + Vector3::new((1.3 * n).sin(), (2.1 * n).cos(), (0.7 * n).sin()) * amount
+        })
+        .collect()
+}
+
+#[test]
+fn body_contact_forces_are_the_derivatives_of_its_energy_and_balance_exactly() -> TestResult {
+    // Two blocks of 3 × 3 × 3 cubes of 5 mm, the upper one sunk 1.5 mm into
+    // the lower and shifted sideways so that no point sits on a cube face,
+    // all nodes shaken. For the upper block's surface points against the
+    // lower block:
+    //  - the gradient is the derivative of the energy (central differences,
+    //    1e-6 of the largest force) at every node of both bodies;
+    //  - the stiffness matrix applied to a direction is the derivative of
+    //    the gradient along it (1e-5 of the result);
+    //  - action equals reaction: the forces on all nodes add up to nothing,
+    //    and so do their moments, to rounding (1e-12 of the sum of sizes).
+    let size = Vector3::repeat(0.015);
+    let lower = tissue_shapes::box_surface(Vector3::zeros(), size, [6, 6, 6])?;
+    let upper = tissue_shapes::box_surface(Vector3::new(0.002, 0.001, 0.0135), size, [6, 6, 6])?;
+    let pair = Pair::new(&lower, &upper, 0.005, 0.00125)?;
+    let contact = pair.upper_into_lower(ContactSettings {
+        stiffness: 4.0e7,
+        offset: 2.0e-4,
+    });
+    let x = shaken(&pair.nodes(), 3.0e-4);
+    let evaluate = |x: &[Vector3<f64>]| -> Result<EnergyAndGradient, Box<dyn Error>> {
+        let mut gradient = vec![Vector3::zeros(); x.len()];
+        let energy = contact.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+        Ok((energy, gradient))
+    };
+    let (energy, gradient) = evaluate(&x)?;
+    let load = contact.load(&x)?;
+    assert!(energy > 0.0 && load.touching > 10, "{load:?}");
+    assert!(load.deepest > 0.001 && load.deepest < 0.002, "{load:?}");
+    let largest = gradient.iter().map(|g| g.norm()).fold(0.0, f64::max);
+    let h = 1e-8;
+    for node in 0..x.len() {
+        for axis in 0..3 {
+            let (mut plus, mut minus) = (x.clone(), x.clone());
+            plus[node][axis] += h;
+            minus[node][axis] -= h;
+            let slope = (evaluate(&plus)?.0 - evaluate(&minus)?.0) / (2.0 * h);
+            assert!(
+                (slope - gradient[node][axis]).abs() < 1e-6 * largest,
+                "node {node} axis {axis}: energy slope {slope}, gradient {}",
+                gradient[node][axis]
+            );
+        }
+    }
+
+    let mut system = System::new();
+    system.add_body(&pair.lower.solid, &[], None);
+    system.add_body(&pair.upper.solid, &[], None);
+    let mut stiffness = system.stiffness_pattern();
+    let mut scratch = vec![Vector3::zeros(); x.len()];
+    contact.accumulate(&x, &mut scratch, Some(&mut stiffness), Curvature::Exact)?;
+    // The two bodies share no element: their coupling is held as extra blocks.
+    assert!(stiffness.extra_block_count() > 0);
+    let direction: Vec<Vector3<f64>> = (0..x.len())
+        .map(|n| {
+            let n = n as f64;
+            Vector3::new((0.9 * n).cos(), (1.7 * n).sin(), (2.9 * n).cos())
+        })
+        .collect();
+    let h = 1e-9;
+    let plus: Vec<Vector3<f64>> = x.iter().zip(&direction).map(|(p, d)| p + d * h).collect();
+    let minus: Vec<Vector3<f64>> = x.iter().zip(&direction).map(|(p, d)| p - d * h).collect();
+    let (high, low) = (evaluate(&plus)?.1, evaluate(&minus)?.1);
+    let exact = stiffness.multiply(&direction);
+    let scale = exact.iter().map(|v| v.norm()).fold(0.0, f64::max);
+    for node in 0..x.len() {
+        let slope = (high[node] - low[node]) / (2.0 * h);
+        assert!(
+            (slope - exact[node]).norm() < 1e-5 * scale,
+            "node {node}: gradient slope {slope:?}, stiffness {:?}",
+            exact[node]
+        );
+    }
+    // The matrix is symmetric: uᵀ K v = vᵀ K u.
+    let other: Vec<Vector3<f64>> = (0..x.len())
+        .map(|n| Vector3::new((0.4 * n as f64).sin(), 1.0, (1.1 * n as f64).cos()))
+        .collect();
+    let dot = |a: &[Vector3<f64>], b: &[Vector3<f64>]| -> f64 {
+        a.iter().zip(b).map(|(p, q)| p.dot(q)).sum()
+    };
+    let (one, two) = (
+        dot(&other, &exact),
+        dot(&direction, &stiffness.multiply(&other)),
+    );
+    assert!((one - two).abs() < 1e-9 * one.abs().max(two.abs()));
+
+    let mut force = Vector3::zeros();
+    let mut moment = Vector3::zeros();
+    let mut sizes = 0.0;
+    for (g, p) in gradient.iter().zip(&x) {
+        force += g;
+        moment += p.cross(g);
+        sizes += g.norm();
+    }
+    assert!(force.norm() < 1e-12 * sizes, "net force {force:?}");
+    assert!(moment.norm() < 1e-12 * sizes, "net moment {moment:?}");
+    // The reported force on the lower body is what its nodes receive.
+    let count = pair.lower.nodes().len();
+    let on_lower: Vector3<f64> = -gradient[..count].iter().sum::<Vector3<f64>>();
+    assert!((load.force - on_lower).norm() < 1e-12 * sizes);
+
+    // The positive stiffness is positive semi-definite along the direction.
+    let mut positive = system.stiffness_pattern();
+    contact.accumulate(&x, &mut scratch, Some(&mut positive), Curvature::Positive)?;
+    assert!(dot(&direction, &positive.multiply(&direction)) > 0.0);
+    Ok(())
+}
+
+#[test]
+fn two_blocks_pressed_together_carry_the_load_without_passing_through() -> TestResult {
+    // A block of 40 × 40 × 20 mm on a frictionless base with an equal block
+    // on top, pressed down by 8 N (5 kPa). Each block's surface points are
+    // kept out of the other. Checked:
+    //  - the force the upper block's points put on the lower block, less
+    //    the force the lower block's points put on the upper, is the weight
+    //    (1e-6 along the vertical; sideways there is less than a thousandth
+    //    of the weight, from points near the rim, where the distance grid of
+    //    a box interpolates across the crease that runs in from its edge);
+    //  - the contact forces on all nodes add up to nothing (rounding);
+    //  - neither surface is more than a tenth of a cube inside the other;
+    //  - the pile shortens as one rubber bar of twice the height under
+    //    5 kPa, μ (λ − λ⁻²) = −p, plus the penetration at the faces, within
+    //    1%. The two sets of surface points share the load, so the
+    //    penetration is half the nominal twentieth of a cube. (The faces
+    //    meet a little unevenly at the rim, where a point of one block lies
+    //    on the side face of the other and so carries nothing.)
+    let spacing = 0.005;
+    let size = Vector3::new(0.04, 0.04, 0.02);
+    let start_overlap = 1.0e-4;
+    let lower = tissue_shapes::box_surface(Vector3::zeros(), size, [16, 16, 8])?;
+    let upper = tissue_shapes::box_surface(
+        Vector3::new(0.0, 0.0, size.z - start_overlap),
+        size,
+        [16, 16, 8],
+    )?;
+    let pair = Pair::new(&lower, &upper, spacing, 0.0025)?;
+    let weight = 8.0;
+    let pressure = weight / (size.x * size.y);
+    let settings = ContactSettings::for_pressure(pressure, spacing);
+    let down = pair.upper_into_lower(settings);
+    let up = pair.lower_into_upper(settings);
+
+    let nodes = pair.nodes();
+    let count = pair.lower.nodes().len();
+    let top = 2.0 * size.z - start_overlap;
+    let mut loads = vec![Vector3::zeros(); nodes.len()];
+    for cell in pair.upper.lattice.cells() {
+        let on_top: Vec<usize> = cell
+            .nodes
+            .iter()
+            .map(|&node| node + count)
+            .filter(|&node| (nodes[node].z - top).abs() < 1e-9)
+            .collect();
+        for node in &on_top {
+            loads[*node].z -= weight * spacing * spacing / (size.x * size.y) / on_top.len() as f64;
+        }
+    }
+    let held: Vec<Held> = nodes
+        .iter()
+        .enumerate()
+        .map(|(node, p)| {
+            [
+                (p.x - 0.02).abs() < 1e-9,
+                (p.y - 0.02).abs() < 1e-9,
+                node < count && p.z.abs() < 1e-9,
+            ]
+        })
+        .collect();
+    let mut x = nodes.clone();
+    {
+        let mut system = System::new();
+        system.add_body(&pair.lower.solid, &[], None);
+        system.add_body(&pair.upper.solid, &[], None);
+        system.add_term(&down);
+        system.add_term(&up);
+        let report = minimise(&system, &mut x, &held, &loads, &options(1e-9))?;
+        assert!(report.converged, "{report:?}");
+    }
+    let (on_lower, on_upper) = (down.load(&x)?, up.load(&x)?);
+    let carried = on_lower.force - on_upper.force;
+    assert!(
+        (carried.z + weight).abs() < 1e-6 * weight && carried.xy().norm() < 1e-3 * weight,
+        "force across the faces {carried:?}"
+    );
+    let mut gradient = vec![Vector3::zeros(); x.len()];
+    down.accumulate(&x, &mut gradient, None, Curvature::Exact)?;
+    up.accumulate(&x, &mut gradient, None, Curvature::Exact)?;
+    let net: Vector3<f64> = gradient.iter().sum();
+    assert!(net.norm() < 1e-12 * weight, "net contact force {net:?}");
+    for load in [on_lower, on_upper] {
+        assert!(load.touching > 100, "{load:?}");
+        assert!(
+            load.deepest < 0.1 * spacing,
+            "a surface is {} m inside the other body",
+            load.deepest
+        );
+    }
+
+    let mut stretch: f64 = 1.0;
+    for _ in 0..50 {
+        let residual = SHEAR * (stretch - stretch.powi(-2)) + pressure;
+        stretch -= residual / (SHEAR * (1.0 + 2.0 * stretch.powi(-3)));
+    }
+    let heights: Vec<f64> = (count..nodes.len())
+        .filter(|&node| (nodes[node].z - top).abs() < 1e-9)
+        .map(|node| x[node].z)
+        .collect();
+    let height = heights.iter().sum::<f64>() / heights.len() as f64;
+    let shortening = 2.0 * size.z - height;
+    let expected = 2.0 * size.z * (1.0 - stretch) + 0.5 * DEFAULT_PENETRATION_FRACTION * spacing;
+    assert!(
+        (shortening / expected - 1.0).abs() < 0.01,
+        "pile shortened by {shortening} m, formula {expected} m"
+    );
+    Ok(())
+}
+
+/// A cylinder of radius 10 mm and length 10 mm whose axis runs along y at
+/// height `axis_height`.
+fn lying_cylinder(axis_height: f64) -> tissue_shapes::MeshResult {
+    let rings: Vec<Ring> = tissue_shapes::evenly(0.0, 0.01, 4)
+        .into_iter()
+        .map(|y| Ring {
+            centre: Vector3::new(0.0, y, axis_height),
+            u: Vector3::x(),
+            v: Vector3::z(),
+            radius: 0.01,
+        })
+        .collect();
+    tissue_shapes::swept(
+        &rings,
+        48,
+        Vector3::new(0.0, 0.0, axis_height),
+        Vector3::new(0.0, 0.01, axis_height),
+    )
+}
+
+#[test]
+fn two_parallel_cylinders_squeezed_together_flatten_symmetrically() -> TestResult {
+    // Two rubber cylinders of radius 10 mm lying one on the other between
+    // two rigid plates that are brought 1 mm closer than the cylinders'
+    // combined height. The arrangement is a mirror image of itself in the
+    // plane where the cylinders meet. Checked:
+    //  - the force on the lower plate, the force across the cylinders'
+    //    contact and the force on the upper plate are one and the same
+    //    (each cylinder is in balance): 1e-6 of the force;
+    //  - the deformed cylinders are mirror images: each node of the upper
+    //    one is where the mirror image of its partner in the lower one is,
+    //    within 2 µm (1% of the flattening; the surfaces' triangulations and
+    //    the distance grids are not exactly mirror images);
+    //  - each cylinder is flattened: its height is less by a quarter of a
+    //    millimetre or more, and by the same amount within 2 µm;
+    //  - neither surface is more than a tenth of a cube inside the other.
+    let spacing = 0.0025;
+    let pair = Pair::new(
+        &lying_cylinder(0.01)?,
+        &lying_cylinder(0.03)?,
+        spacing,
+        0.000625,
+    )?;
+    let plate = tissue_shapes::box_surface(
+        Vector3::new(-0.03, -0.01, -0.01),
+        Vector3::new(0.06, 0.03, 0.01),
+        [1, 1, 1],
+    )?;
+    let plate_distance = distance_to(&plate, 0.0025, 0.01)?;
+    let squeeze = 0.001;
+    let settings = ContactSettings::for_pressure(1.0e4, spacing);
+    let below = ObstacleContact {
+        surface: &pair.lower.surface,
+        obstacle: RigidObstacle {
+            distance: &plate_distance,
+            rotation: Matrix3::identity(),
+            translation: Vector3::new(0.0, 0.0, 0.5 * squeeze),
+        },
+        settings,
+    };
+    let above = ObstacleContact {
+        surface: &pair.upper.surface,
+        obstacle: RigidObstacle {
+            distance: &plate_distance,
+            rotation: Matrix3::from_diagonal(&Vector3::new(1.0, -1.0, -1.0)),
+            translation: Vector3::new(0.0, 0.01, 0.04 - 0.5 * squeeze),
+        },
+        settings,
+    };
+    let down = pair.upper_into_lower(settings);
+    let up = pair.lower_into_upper(settings);
+
+    let nodes = pair.nodes();
+    let count = pair.lower.nodes().len();
+    let held: Vec<Held> = nodes
+        .iter()
+        .map(|p| [p.x.abs() < 1e-9, (p.y - 0.005).abs() < 1e-9, false])
+        .collect();
+    let loads = vec![Vector3::zeros(); nodes.len()];
+    let mut x = nodes.clone();
+    {
+        let mut system = System::new();
+        system.add_body(&pair.lower.solid, &[], None);
+        system.add_body(&pair.upper.solid, &[], None);
+        system.add_term(&below);
+        system.add_term(&above);
+        system.add_term(&down);
+        system.add_term(&up);
+        let report = minimise(&system, &mut x, &held, &loads, &options(1e-9))?;
+        assert!(report.converged, "{report:?}");
+    }
+    let on_lower_plate = below.load(&x).force.z;
+    let on_upper_plate = above.load(&x).force.z;
+    let (on_lower, on_upper) = (down.load(&x)?, up.load(&x)?);
+    let across = on_lower.force.z - on_upper.force.z;
+    assert!(
+        on_lower_plate < -0.01,
+        "force on the lower plate {on_lower_plate} N"
+    );
+    assert!(
+        (across / on_lower_plate - 1.0).abs() < 1e-6,
+        "{across} against {on_lower_plate}"
+    );
+    assert!((on_upper_plate / on_lower_plate + 1.0).abs() < 1e-6);
+    for load in [on_lower, on_upper] {
+        assert!(
+            load.touching > 0 && load.deepest < 0.1 * spacing,
+            "{load:?}"
+        );
+    }
+
+    // Mirror images in the plane z = 20 mm.
+    let mirror = |p: &Vector3<f64>| Vector3::new(p.x, p.y, 0.04 - p.z);
+    let mut worst: f64 = 0.0;
+    for upper in count..nodes.len() {
+        let image = mirror(&nodes[upper]);
+        let partner = (0..count)
+            .find(|&lower| (nodes[lower] - image).norm() < 1e-9)
+            .ok_or("the lattices are not mirror images")?;
+        worst = worst.max((x[upper] - mirror(&x[partner])).norm());
+    }
+    assert!(worst < 2.0e-6, "mirror images differ by {worst} m");
+
+    // Height of each cylinder between the highest and lowest points of its
+    // embedded surface.
+    let height = |body: &Body| {
+        let (mut low, mut high) = (f64::INFINITY, f64::NEG_INFINITY);
+        for point in &body.surface.points {
+            let z = point.position(&x).z;
+            low = low.min(z);
+            high = high.max(z);
+        }
+        high - low
+    };
+    let (lower_height, upper_height) = (height(&pair.lower), height(&pair.upper));
+    assert!(
+        0.02 - lower_height > 2.5e-4,
+        "lower cylinder is {lower_height} m high"
+    );
+    assert!((lower_height - upper_height).abs() < 2.0e-6);
     Ok(())
 }
