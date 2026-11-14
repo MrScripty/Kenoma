@@ -24,9 +24,9 @@ It does not own any physics, any lab content, or the meaning of a lab's descript
 | --- | --- | --- |
 | `scene3d` | Renders solids, lines and persistent meshes into an offscreen texture; orbit camera; label placement maths | wgpu, glam, bytemuck |
 | `theme` | Colours by role for light and dark | `biomech_labs::view::Role` |
-| `lab_scene` | Turns `view::Item` values into `scene3d` drawables and labels | `scene3d`, `theme` |
-| `session` | One open lab and its run state | `biomech_labs` |
-| `viewport` | The viewport as an egui widget: input, texture, labels | `scene3d`, `lab_scene`, egui |
+| `lab_scene` | Turns `view::Item` values into `scene3d` drawables, placements of named surfaces, and labels | `scene3d`, `theme` |
+| `session` | One open lab, its named surfaces and its run state | `biomech_labs` |
+| `viewport` | The viewport as an egui widget: input, texture, labels; holds a lab's named surfaces on the GPU | `scene3d`, `lab_scene`, egui |
 | `plots` | One `egui_plot` plot per `PlotSpec` | egui_plot |
 | `workbench` | The whole interface; needs a GPU device but no window | the above |
 | `app` | The eframe window hosting the workbench; the smoke run | eframe |
@@ -40,6 +40,7 @@ It does not own any physics, any lab content, or the meaning of a lab's descript
 - The colour target is `Rgba8Unorm` holding sRGB-encoded values. egui displays such a texture unchanged and a PNG stores the same bytes.
 - A lab error (`LabError`) is shown in the notice line and pauses playback. Nothing in the crate calls `unwrap` or `expect`, and there is no `unsafe`.
 - A resizable egui panel takes the size of its contents. Panel contents here always claim the panel's full size; `tests/headless.rs` checks that no panel changes size over 40 frames.
+- A lab's named surfaces (`Lab::assets`, for example the bones of the arm) are uploaded once, by `Viewport::set_assets`, when the lab is opened. A frame only says where each one is (`Item::Asset`), which becomes one draw call with a model transform; nothing is uploaded again while the lab runs. A frame that places a surface the lab did not list is an error (`ViewportError::UnknownAsset`), not a missing picture. Surfaces that change shape still arrive whole in each frame as `Item::Mesh` and are updated in place.
 
 ## Running
 
@@ -86,8 +87,9 @@ cargo test -p kenoma_desktop
 
 - Unit tests (no GPU): camera fitting and projection against hand-computed values, item-to-drawable conversion, label placement, plot series styling, session behaviour, command-line parsing.
 - `tests/scene3d_gpu.rs`: the renderer on a real GPU — shading, depth, blending order, line thickness, and a 500,000-triangle mesh deformed for several frames without reallocating its buffers.
-- `tests/viewport_gpu.rs`: lab meshes kept on the GPU between frames.
+- `tests/viewport_gpu.rs`: lab meshes kept on the GPU between frames; named surfaces uploaded once, moved and scaled by their transform, and replaced when another lab is opened.
 - `tests/headless.rs`: every lab rendered to a PNG, as a viewport and as a whole window, in both themes.
+- `tests/arm_labs.rs`: the three whole-arm labs — every bone uploaded once and drawn in every frame over thirty steps, bone- and muscle-coloured pixels present in both themes, and the arm still drawn with every joint at either end of its range. The pictures are written to `target/tmp/arm-lab-screenshots/`.
 
 If the machine has no GPU adapter, each GPU test prints a line beginning `SKIPPED` to the terminal and returns without asserting anything. The line is written past the test harness's output capture, so it is visible in a normal `cargo test` run.
 

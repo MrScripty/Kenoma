@@ -40,6 +40,13 @@ impl LabHandle {
         to_json(&self.lab.describe())
     }
 
+    /// JSON array of the surfaces the scene places by name: each has a
+    /// `name`, `vertices` (metres, in the asset's own frame) and `triangles`.
+    /// They do not change while the lab runs, so the viewer reads them once.
+    pub fn assets(&self) -> Result<String, JsError> {
+        to_json(&self.lab.assets())
+    }
+
     pub fn set(&mut self, control: &str, value: f64) -> Result<(), JsError> {
         self.lab.set(control, value).map_err(js_error)
     }

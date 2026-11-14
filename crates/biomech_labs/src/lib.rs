@@ -12,7 +12,7 @@
 mod labs;
 pub mod view;
 
-use view::{Description, Frame};
+use view::{Description, Frame, MeshAsset};
 
 /// Why a lab rejected a request.
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -36,6 +36,12 @@ pub enum LabError {
 pub trait Lab {
     /// What the lab is, and the controls, plots and sources it offers.
     fn describe(&self) -> Description;
+    /// The surfaces the lab's scene places by name (see [`MeshAsset`]). They
+    /// belong to the lab's description and do not change while it runs, so a
+    /// front end asks for them once. Most labs have none.
+    fn assets(&self) -> Vec<MeshAsset> {
+        Vec::new()
+    }
     /// Changes one control. The model keeps its current time and state unless
     /// the control's description says that changing it restarts the experiment.
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError>;
