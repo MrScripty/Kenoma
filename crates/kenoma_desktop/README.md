@@ -89,6 +89,7 @@ cargo test -p kenoma_desktop
 - `tests/scene3d_gpu.rs`: the renderer on a real GPU — shading, depth, blending order, line thickness, and a 500,000-triangle mesh deformed for several frames without reallocating its buffers.
 - `tests/viewport_gpu.rs`: lab meshes kept on the GPU between frames; named surfaces uploaded once, moved and scaled by their transform, and replaced when another lab is opened.
 - `tests/headless.rs`: every lab rendered to a PNG, as a viewport and as a whole window, in both themes.
+- `tests/arm_labs.rs`: the three whole-arm labs — every bone uploaded once and drawn in every frame over thirty steps, bone- and muscle-coloured pixels present in both themes, and the arm still drawn with every joint at either end of its range. The pictures are written to `target/tmp/arm-lab-screenshots/`.
 
 If the machine has no GPU adapter, each GPU test prints a line beginning `SKIPPED` to the terminal and returns without asserting anything. The line is written past the test harness's output capture, so it is visible in a normal `cargo test` run.
 

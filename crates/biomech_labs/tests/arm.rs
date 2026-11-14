@@ -1,0 +1,825 @@
+//! The whole-arm labs: the model built from the anatomy atlas, read through
+//! each lab's controls, readouts and plots.
+//!
+//! Nothing here types in a force, torque or energy of the model. Expected
+//! values are worked out from the model file with `biomech_arm`, or come
+//! from the tables of published measurements in `reference/measurements`.
+
+#![allow(clippy::indexing_slicing)] // see the biomech crate root
+
+// The helpers the arm model's own tests use to read the measurement tables
+// and to evaluate the model.
+#[path = "../../biomech_arm/tests/common/mod.rs"]
+mod common;
+
+use std::collections::HashMap;
+
+use biomech::integrate::{tr_bdf2, Tolerance};
+use biomech::model::{ModelError, Tendon};
+use biomech::task::{Target, Tracking};
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_labs::view::{ControlKind, Frame, Item, PlotData, Series, SeriesKind};
+use biomech_labs::{create, Lab};
+use common::{measurements, moment_arm, number, path_length, pose, row, TestResult};
+use nalgebra::DVector;
+
+type Failure = Box<dyn std::error::Error>;
+
+fn readout(frame: &Frame, label: &str) -> Result<f64, Failure> {
+    frame
+        .readouts
+        .iter()
+        .find(|readout| readout.label == label)
+        .map(|readout| readout.value)
+        .ok_or_else(|| format!("no readout `{label}`").into())
+}
+
+fn plot<'a>(frame: &'a Frame, name: &str) -> Result<&'a PlotData, Failure> {
+    frame
+        .plots
+        .iter()
+        .find(|plot| plot.name == name)
+        .ok_or_else(|| format!("no plot `{name}`").into())
+}
+
+/// The value of a plotted curve at `x`, which must be one of its points.
+fn at(series: &Series, x: f64) -> Result<f64, Failure> {
+    series
+        .points
+        .iter()
+        .find(|point| (point[0] - x).abs() < 1e-9)
+        .map(|point| point[1])
+        .ok_or_else(|| format!("`{}` has no point at {x}", series.label).into())
+}
+
+/// The options of a lab's choice control.
+fn options(lab: &dyn Lab, control: &str) -> Result<Vec<String>, Failure> {
+    lab.describe()
+        .controls
+        .into_iter()
+        .find(|found| found.name == control)
+        .and_then(|found| match found.kind {
+            ControlKind::Choice { options } => Some(options),
+            ControlKind::Range { .. } => None,
+        })
+        .ok_or_else(|| format!("no choice control `{control}`").into())
+}
+
+fn labels(frame: &Frame) -> Vec<&str> {
+    frame
+        .scene
+        .iter()
+        .filter_map(|item| match item {
+            Item::Label { text, .. } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn atlas_definition() -> Result<ArmDefinition, Failure> {
+    Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+}
+
+#[test]
+fn every_arm_lab_draws_each_bone_of_the_model_file_once() -> TestResult {
+    // The bones are the surfaces the model file lists for its bodies. Each is
+    // an asset named by its atlas file id, sent once and placed in every frame.
+    let listed: Vec<String> = atlas_definition()?
+        .bodies
+        .into_iter()
+        .flat_map(|body| body.meshes)
+        .collect();
+    assert!(listed.len() >= 30, "the arm and hand have dozens of bones");
+    for name in ["whole-arm", "elbow-strength", "weight-curl"] {
+        let mut lab = create(name)?;
+        let assets: Vec<String> = lab.assets().into_iter().map(|asset| asset.name).collect();
+        assert_eq!(assets, listed, "{name}");
+        for _ in 0..3 {
+            let placed: Vec<String> = lab
+                .frame()
+                .scene
+                .into_iter()
+                .filter_map(|item| match item {
+                    Item::Asset { name, .. } => Some(name),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(placed, listed, "{name}");
+            lab.advance(0.1)?;
+        }
+        // The frames carry no bone geometry of their own.
+        assert!(!lab
+            .frame()
+            .scene
+            .iter()
+            .any(|item| matches!(item, Item::Mesh { .. })));
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------- whole-arm
+
+#[test]
+fn whole_arm_offers_every_coordinate_and_every_muscle_of_the_model_file() -> TestResult {
+    let lab = create("whole-arm")?;
+    let definition = atlas_definition()?;
+    let description = lab.describe();
+    let joints: Vec<_> = definition
+        .bodies
+        .iter()
+        .flat_map(|body| &body.joints)
+        .collect();
+    assert!(joints.len() >= 7);
+    for joint in &joints {
+        let control = description
+            .controls
+            .iter()
+            .find(|control| control.name == joint.coordinate)
+            .ok_or_else(|| format!("no slider for {}", joint.coordinate))?;
+        let ControlKind::Range { min, max, .. } = control.kind else {
+            return Err("a joint coordinate is not a slider".into());
+        };
+        // The slider stays inside the joint's range and uses all but the
+        // last fraction of a degree of it.
+        let [low, high] = joint.range.map(f64::to_degrees);
+        assert!(min >= low && max <= high, "{}", joint.coordinate);
+        assert!(min - low < 1.0 && high - max < 1.0, "{}", joint.coordinate);
+    }
+    let muscles: Vec<String> = definition
+        .muscles
+        .iter()
+        .map(|muscle| muscle.name.replace('_', " "))
+        .collect();
+    assert_eq!(options(lab.as_ref(), "muscle")?, muscles);
+    assert!(description
+        .summary
+        .contains(&format!("{} muscles", muscles.len())));
+    // Every muscle of the model file is drawn: each is at least one round bar.
+    let bars = lab
+        .frame()
+        .scene
+        .iter()
+        .filter(|item| matches!(item, Item::Capsule { .. }))
+        .count();
+    assert!(bars >= muscles.len());
+    Ok(())
+}
+
+#[test]
+fn whole_arm_defaults_reproduce_the_worked_example() -> TestResult {
+    // The chapter's example: the long head of biceps with the elbow at 90°
+    // and every other joint at zero.
+    let lab = create("whole-arm")?;
+    let frame = lab.frame();
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let q = pose(&arm, &[("elbow_flexion", 90.0)])?;
+    assert_eq!(readout(&frame, "Elbow angle")?, 90.0);
+    assert_eq!(
+        options(lab.as_ref(), "muscle")?.get(arm.muscle("biceps_long").ok_or("no biceps")?),
+        Some(&"biceps long".to_string())
+    );
+
+    let length = path_length(&arm, "biceps_long", &q)?;
+    assert!((readout(&frame, "Path length")? - 1e3 * length).abs() < 1e-9);
+    let lever = moment_arm(&arm, "biceps_long", "elbow_flexion", &q)?;
+    assert!((readout(&frame, "Moment arm: elbow flexion")? - 1e3 * lever).abs() < 1e-9);
+
+    // By hand, as the chapter does it: the tendon keeps its slack length, so
+    // the fibres have what is left of the path, and their length is read as a
+    // fraction of the optimal length. (This muscle's fibres lie along it.)
+    let muscle = atlas_definition()?
+        .muscles
+        .into_iter()
+        .find(|muscle| muscle.name == "biceps_long")
+        .ok_or("no biceps")?;
+    assert_eq!(muscle.pennation, 0.0);
+    let by_hand = (length - muscle.tendon_slack_length) / muscle.optimal_fibre_length;
+    assert!((readout(&frame, "Fibre length ÷ optimal length")? - by_hand).abs() < 1e-9);
+
+    // The plot's cursor is the same moment arm, and lies on the curve.
+    let leverage = plot(&frame, "moment-arm")?;
+    assert_eq!(leverage.cursor, Some([90.0, 1e3 * lever]));
+    assert!((at(&leverage.series[0], 90.0)? - 1e3 * lever).abs() < 1e-9);
+    assert_eq!(leverage.series[0].kind, SeriesKind::Model);
+    // The chosen muscle is named in the scene with its length.
+    assert!(labels(&frame).contains(&format!("biceps long: {:.1} mm", 1e3 * length).as_str()));
+    Ok(())
+}
+
+#[test]
+fn every_moment_arm_is_the_rate_at_which_the_path_shortens() -> TestResult {
+    // A muscle's moment arm about a joint is minus the change of its path
+    // length per radian of that joint (An et al. 1984). The lab reports both,
+    // so the law is checked through its readouts alone: move the elbow one
+    // degree either side and compare the change in length with the readout.
+    let mut lab = create("whole-arm")?;
+    let muscles = options(lab.as_ref(), "muscle")?;
+    let degree = 1.0_f64.to_radians();
+    for (index, muscle) in muscles.iter().enumerate() {
+        lab.set("muscle", index as f64)?;
+        for (elbow, turn) in [(30.0, 0.0), (75.0, -40.0), (120.0, 35.0)] {
+            lab.set("forearm_pronation", turn)?;
+            let mut lengths = [0.0; 2];
+            for (slot, offset) in lengths.iter_mut().zip([-1.0, 1.0]) {
+                lab.set("elbow_flexion", elbow + offset)?;
+                *slot = readout(&lab.frame(), "Path length")?;
+            }
+            lab.set("elbow_flexion", elbow)?;
+            let frame = lab.frame();
+            let reported = readout(&frame, "Moment arm: elbow flexion")?;
+            let slope = -(lengths[1] - lengths[0]) / (2.0 * degree);
+            // Where the path leaves or meets its wrapping surface the moment
+            // arm has a corner, and a two-degree chord rounds it.
+            assert!(
+                (reported - slope).abs() < 0.5,
+                "{muscle} at {elbow}°: moment arm {reported} mm, path slope {slope} mm"
+            );
+            // The plotted curve passes through the readout.
+            let curve = &plot(&frame, "moment-arm")?.series[0];
+            if let Ok(plotted) = at(curve, elbow) {
+                assert!((plotted - reported).abs() < 1e-9, "{muscle} at {elbow}°");
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The row of Murray et al. (2002), Table 3, for a muscle of the model: the
+/// study measured biceps and triceps as whole muscles.
+fn murray_row<'a>(
+    table: &'a [HashMap<String, String>],
+    model_muscle: &str,
+) -> Option<&'a HashMap<String, String>> {
+    let name = match model_muscle.split(' ').next() {
+        Some("biceps") => "biceps brachii".to_string(),
+        Some("triceps") => "triceps brachii".to_string(),
+        _ => model_muscle.to_string(),
+    };
+    row(table, "muscle", &name).ok()
+}
+
+#[test]
+fn whole_arm_marks_the_peaks_measured_by_murray_2002() -> TestResult {
+    let table = measurements("a_murray2002_table3_peak_moment_arms.csv")?;
+    let mut lab = create("whole-arm")?;
+    let mut measured_muscles = 0;
+    for (index, muscle) in options(lab.as_ref(), "muscle")?.iter().enumerate() {
+        lab.set("muscle", index as f64)?;
+        let frame = lab.frame();
+        let measured: Vec<&Series> = plot(&frame, "moment-arm")?
+            .series
+            .iter()
+            .filter(|series| series.kind == SeriesKind::Measured)
+            .collect();
+        let Some(found) = murray_row(&table, muscle) else {
+            assert!(measured.is_empty(), "{muscle} was not measured");
+            continue;
+        };
+        measured_muscles += 1;
+        assert_eq!(measured.len(), 2, "{muscle}");
+        for series in &measured {
+            assert_eq!(series.source.as_deref(), Some("murray2002"));
+        }
+        let millimetres = |column: &str| number(found, column).map(|metres| 1e3 * metres);
+        // The mean peak at the mean angle of the peak.
+        let mean = [
+            number(found, "angle_of_peak_mean_orig")?,
+            millimetres("peak_moment_arm_mean_m")?,
+        ];
+        assert_eq!(measured[0].points.len(), 1);
+        for (plotted, expected) in measured[0].points[0].iter().zip(mean) {
+            assert!((plotted - expected).abs() < 1e-9, "{muscle}: mean peak");
+        }
+        assert!(measured[0]
+            .label
+            .contains(&format!("{} arms", number(found, "n_specimens")?)));
+        // The corners of the range of peak size and of peak angle.
+        let sizes = [
+            millimetres("peak_moment_arm_range_from_m")?,
+            millimetres("peak_moment_arm_range_to_m")?,
+        ];
+        let angles = [
+            number(found, "angle_of_peak_min_orig")?,
+            number(found, "angle_of_peak_max_orig")?,
+        ];
+        assert_eq!(measured[1].points.len(), 4, "{muscle}");
+        for angle in angles {
+            for size in sizes {
+                assert!(
+                    measured[1]
+                        .points
+                        .iter()
+                        .any(|p| (p[0] - angle).abs() < 1e-9 && (p[1] - size).abs() < 1e-9),
+                    "{muscle}: no corner at {angle}°, {size} mm"
+                );
+            }
+        }
+        // Model and measurement agree on which way the muscle turns the elbow.
+        let peak = plot(&frame, "moment-arm")?.series[0]
+            .points
+            .iter()
+            .map(|point| point[1])
+            .fold(0.0, |peak: f64, value| {
+                if value.abs() > peak.abs() {
+                    value
+                } else {
+                    peak
+                }
+            });
+        assert_eq!(peak > 0.0, mean[1] > 0.0, "{muscle}");
+    }
+    // The six muscles of the study are nine muscles of the model.
+    assert!(measured_muscles >= 9);
+    Ok(())
+}
+
+// ----------------------------------------------------------- elbow-strength
+
+/// Largest isometric elbow flexion and extension torque in pose `q`, as the
+/// arm model's own comparison with measurement computes it: the muscles on
+/// one side fully active, the others at rest, each tendon in balance.
+fn elbow_strength(arm: &Arm, q: &DVector<f64>) -> Result<(f64, f64), Failure> {
+    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
+    let kinematics = arm.model.skeleton().kinematics(q)?;
+    let (mut flexion, mut extension) = (0.0, 0.0);
+    for muscle in arm.model.muscles() {
+        let path = muscle.path.state_in(arm.model.skeleton(), q, &kinematics)?;
+        let lever = path.moment_arms[elbow];
+        if lever == 0.0 {
+            continue;
+        }
+        let pull = |activation: f64| {
+            muscle
+                .parameters
+                .equilibrium(path.length, 0.0, activation)
+                .map(|state| state.tendon_force)
+        };
+        let (active, resting) = (lever * pull(1.0)?, lever * pull(0.01)?);
+        if lever > 0.0 {
+            flexion += active;
+            extension += resting;
+        } else {
+            extension += active;
+            flexion += resting;
+        }
+    }
+    Ok((flexion, -extension))
+}
+
+/// The posture Frey-Law et al. measured in, with the elbow at `angle` degrees.
+fn measured_posture(arm: &Arm, angle: f64) -> Result<DVector<f64>, Failure> {
+    pose(
+        arm,
+        &[
+            ("shoulder_flexion", 25.0),
+            ("elbow_flexion", angle),
+            ("forearm_pronation", -75.0),
+        ],
+    )
+}
+
+/// Mean stature (m) and body mass (kg) of the men Frey-Law et al. measured.
+fn measured_men() -> Result<(f64, f64), Failure> {
+    let subjects = measurements("c_freylaw2012_table1_subjects.csv")?;
+    let men = row(&subjects, "group", "men")?;
+    Ok((
+        number(men, "height_mean_m")?,
+        number(men, "body_mass_mean_kg")?,
+    ))
+}
+
+/// Frey-Law's isometric torques of men in one direction: angle (°), mean, SD.
+fn measured_torques(direction: &str) -> Result<Vec<(f64, f64, f64)>, Failure> {
+    measurements("c_freylaw2012_table4_5_elbow_torque_angle_velocity.csv")?
+        .iter()
+        .filter(|row| {
+            row.get("direction").map(String::as_str) == Some(direction)
+                && row.get("contraction").map(String::as_str) == Some("isometric")
+                && row.get("sex").map(String::as_str) == Some("male")
+        })
+        .map(|row| {
+            Ok((
+                number(row, "elbow_angle_orig")?,
+                number(row, "peak_torque_mean_Nm")?,
+                number(row, "peak_torque_sd_Nm")?,
+            ))
+        })
+        .collect()
+}
+
+#[test]
+fn elbow_strength_starts_at_the_size_of_the_measured_men() -> TestResult {
+    let lab = create("elbow-strength")?;
+    let (stature, mass) = measured_men()?;
+    let description = lab.describe();
+    let default = |name: &str| {
+        description
+            .controls
+            .iter()
+            .find(|control| control.name == name)
+            .map(|control| control.default)
+    };
+    assert_eq!(default("stature"), Some(stature));
+    assert_eq!(default("mass"), Some(mass));
+    // The readouts say how much larger that is than the model's own subject.
+    let subject = atlas_definition()?.subject;
+    let frame = lab.frame();
+    assert!(
+        (readout(&frame, "Stature ÷ the model's own")? - stature / subject.stature_m).abs() < 1e-12
+    );
+    assert!(
+        (readout(&frame, "Body mass ÷ the model's own")? - mass / subject.body_mass_kg).abs()
+            < 1e-12
+    );
+    Ok(())
+}
+
+#[test]
+fn elbow_strength_plots_the_models_strength_at_both_sizes() -> TestResult {
+    let mut lab = create("elbow-strength")?;
+    let (stature, mass) = measured_men()?;
+    let own = Arm::atlas(Tendon::Rigid)?;
+    let scaled = Arm::assemble(atlas_definition()?.scaled(stature, mass)?, Tendon::Rigid)?;
+    let ratio = mass / own.definition.subject.body_mass_kg;
+    for (angle, _, _) in measured_torques("flexion")? {
+        lab.set("elbow", angle)?;
+        let frame = lab.frame();
+        let (flexion, extension) = elbow_strength(&scaled, &measured_posture(&scaled, angle)?)?;
+        let (own_flexion, own_extension) = elbow_strength(&own, &measured_posture(&own, angle)?)?;
+        for (name, direction, model, model_own) in [
+            ("flexion", "Bending", flexion, own_flexion),
+            ("extension", "Straightening", extension, own_extension),
+        ] {
+            let close = |found: f64, expected: f64| (found - expected).abs() < 1e-9 * expected;
+            // Readouts and both plotted curves are the model's own numbers.
+            assert!(close(
+                readout(&frame, &format!("{direction}: largest torque"))?,
+                model
+            ));
+            assert!(close(
+                readout(&frame, &format!("{direction}: at the model's own size"))?,
+                model_own
+            ));
+            let plotted = plot(&frame, name)?;
+            assert!(
+                close(at(&plotted.series[0], angle)?, model),
+                "{name} {angle}°"
+            );
+            assert!(close(at(&plotted.series[1], angle)?, model_own));
+            assert_eq!(plotted.cursor, Some([angle, model]));
+            // Scaled in proportion, joint strength grows with body mass alone.
+            assert!((model / model_own - ratio).abs() < 1e-9, "{name} {angle}°");
+        }
+    }
+    // Stature alone does not change strength; body mass alone changes it in proportion.
+    lab.set("elbow", 90.0)?;
+    let before = readout(&lab.frame(), "Bending: largest torque")?;
+    lab.set("stature", 1.6)?;
+    assert!((readout(&lab.frame(), "Bending: largest torque")? - before).abs() < 1e-9 * before);
+    lab.set("mass", 0.75 * mass)?;
+    assert!(
+        (readout(&lab.frame(), "Bending: largest torque")? - 0.75 * before).abs() < 1e-9 * before
+    );
+    // At the model's own stature and body mass the two curves coincide.
+    let subject = &own.definition.subject;
+    lab.set("stature", subject.stature_m)?;
+    lab.set("mass", subject.body_mass_kg)?;
+    let frame = lab.frame();
+    assert!(
+        (readout(&frame, "Bending: largest torque")?
+            - readout(&frame, "Bending: at the model's own size")?)
+        .abs()
+            < 1e-9 * before
+    );
+    Ok(())
+}
+
+#[test]
+fn elbow_strength_plots_frey_laws_means_and_standard_deviations() -> TestResult {
+    let mut lab = create("elbow-strength")?;
+    for (name, direction, words) in [
+        ("flexion", "flexion", "Bending"),
+        ("extension", "extension", "Straightening"),
+    ] {
+        let table = measured_torques(direction)?;
+        assert_eq!(table.len(), 5);
+        let frame = lab.frame();
+        let measured: Vec<&Series> = plot(&frame, name)?
+            .series
+            .iter()
+            .filter(|series| series.kind == SeriesKind::Measured)
+            .collect();
+        assert_eq!(measured.len(), 2);
+        for series in &measured {
+            assert_eq!(series.source.as_deref(), Some("freylaw2012"));
+        }
+        assert_eq!(measured[0].points.len(), table.len());
+        assert_eq!(measured[1].points.len(), 2 * table.len());
+        for (angle, mean, deviation) in &table {
+            assert!((at(measured[0], *angle)? - mean).abs() < 1e-9);
+            for bound in [mean - deviation, mean + deviation] {
+                assert!(measured[1]
+                    .points
+                    .iter()
+                    .any(|p| (p[0] - angle).abs() < 1e-9 && (p[1] - bound).abs() < 1e-9));
+            }
+            // At a measured angle the readouts set the model against the mean.
+            lab.set("elbow", *angle)?;
+            let frame = lab.frame();
+            let model = readout(&frame, &format!("{words}: largest torque"))?;
+            assert_eq!(readout(&frame, &format!("{words}: measured mean"))?, *mean);
+            let apart = readout(&frame, &format!("{words}: model above the mean by"))?;
+            assert!((apart - (model - mean) / deviation).abs() < 1e-12);
+        }
+        lab.set("elbow", 90.0)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn elbow_strength_bars_add_up_to_the_strength() -> TestResult {
+    // Each bar's label reads "… N·m, … %". The bars under a heading add up to
+    // what the heading says those muscles supply, to the rounding of the
+    // labels; and that, less what the resting muscles on the other side hold
+    // back, is the strength.
+    let mut lab = create("elbow-strength")?;
+    for angle in [15.0, 65.0, 110.0] {
+        lab.set("elbow", angle)?;
+        let frame = lab.frame();
+        let mut groups: Vec<(f64, f64, f64, usize)> = Vec::new();
+        for text in labels(&frame) {
+            let first_number = |text: &str| -> Option<f64> {
+                text.split(' ')
+                    .find_map(|word| word.trim_end_matches(',').parse().ok())
+            };
+            if text.starts_with("Muscles that") {
+                let supplied = first_number(text).ok_or("a heading without its total")?;
+                groups.push((supplied, 0.0, 0.0, 0));
+            } else if text.ends_with('%') {
+                let value = first_number(text).ok_or("a bar without its value")?;
+                let share = text
+                    .split(", ")
+                    .nth(1)
+                    .and_then(first_number)
+                    .ok_or("a bar without its share")?;
+                let group = groups.last_mut().ok_or("a bar before any heading")?;
+                group.1 += value;
+                group.2 += share;
+                group.3 += 1;
+            }
+        }
+        assert_eq!(groups.len(), 2, "one group for each direction");
+        for (direction, (supplied, sum, shares, bars)) in
+            ["Bending", "Straightening"].iter().zip(&groups)
+        {
+            assert!(*bars >= 2, "{direction} at {angle}°");
+            let rounding = 0.05 * (*bars as f64 + 1.0);
+            assert!(
+                (supplied - sum).abs() <= rounding,
+                "{direction} at {angle}°: bars add up to {sum}, heading says {supplied}"
+            );
+            assert!(
+                (shares - 100.0).abs() <= 0.5 * *bars as f64,
+                "{direction}: {shares} %"
+            );
+            let strength = readout(&frame, &format!("{direction}: largest torque"))?;
+            let held_back = readout(&frame, &format!("{direction}: lost to resting muscles"))?;
+            // Stretched muscles at rest pull against the active ones a
+            // little: more than nothing, and far less than the active ones.
+            assert!(held_back >= 0.0 && held_back < 0.2 * supplied);
+            assert!((supplied - held_back - strength).abs() <= 0.051);
+        }
+    }
+    Ok(())
+}
+
+// -------------------------------------------------------------- weight-curl
+
+/// Runs a lab until its clock stops, in steps of one displayed frame.
+fn run_to_the_end(lab: &mut dyn Lab) -> Result<Frame, Failure> {
+    let mut last = -1.0;
+    for _ in 0..2000 {
+        let time = lab.frame().time;
+        if time == last {
+            return Ok(lab.frame());
+        }
+        last = time;
+        lab.advance(1.0 / 60.0)?;
+    }
+    Err("the lab never stopped".into())
+}
+
+#[test]
+fn weight_curl_defaults_reproduce_the_worked_example() -> TestResult {
+    // A 2 kg weight raised from 20° to 110° of elbow flexion in one second.
+    let mut lab = create("weight-curl")?;
+    let start = lab.frame();
+    assert_eq!(start.time, 0.0);
+    assert!((readout(&start, "Elbow angle")? - 20.0).abs() < 1e-9);
+    assert_eq!(readout(&start, "Work done by the active fibres")?, 0.0);
+    assert!(start.notice.is_empty());
+    assert!(labels(&start).contains(&"2 kg"));
+
+    let end = run_to_the_end(lab.as_mut())?;
+    // The move takes one second and is followed by a half-second hold.
+    assert!((end.time - 1.5).abs() < 1e-9, "stopped at {}", end.time);
+    assert!(end.notice.contains("Reset"), "{}", end.notice);
+    assert!((readout(&end, "Elbow angle")? - 110.0).abs() < 0.5);
+    assert!((readout(&end, "Target angle")? - 110.0).abs() < 1e-9);
+    assert!(readout(&end, "Largest distance from the target so far")? < 2.0);
+
+    // The energy account closes: what the active fibres did is what the arm
+    // and weight gained plus what joint damping took.
+    let work = readout(&end, "Work done by the active fibres")?;
+    let gained = readout(&end, "Energy gained by the arm and the weight")?;
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    assert!(work > 0.0 && lost > 0.0 && lost < work);
+    assert!(
+        (work - gained - lost).abs() < 1e-4 * work,
+        "work {work} J, gained {gained} J, lost {lost} J"
+    );
+    assert!(
+        (readout(&end, "Work − energy gained − energy lost")? - (work - gained - lost)).abs()
+            < 1e-12
+    );
+    // By hand: raising the weight alone takes its mass times gravity times
+    // the height gained. The arm's own forearm and hand rise as well, but by
+    // less than the weight does, so the energy gained lies between that and
+    // the same again for their mass.
+    let raised = readout(&end, "Weight raised by")?;
+    let definition = atlas_definition()?;
+    let gravity = -definition.gravity[1];
+    let below_elbow: f64 = definition
+        .bodies
+        .iter()
+        .filter(|body| ["ulna", "radius", "hand"].contains(&body.name.as_str()))
+        .map(|body| body.mass)
+        .sum();
+    assert!(raised > 0.2 && raised < 0.5, "raised {raised} m");
+    let weight_alone = 2.0 * gravity * raised;
+    assert!(
+        gained > weight_alone && gained < weight_alone + below_elbow * gravity * raised,
+        "gained {gained} J; the weight alone needs {weight_alone} J"
+    );
+
+    // The plots end where the readouts do.
+    let energy = plot(&end, "energy")?;
+    assert_eq!(energy.series.len(), 3);
+    let last = |series: &Series| series.points.last().map(|point| point[1]);
+    assert_eq!(last(&energy.series[0]), Some(work));
+    assert_eq!(last(&energy.series[1]), Some(gained));
+    let accounted = last(&energy.series[2]).ok_or("no points")?;
+    assert!((accounted - work).abs() < 1e-4 * work);
+    let angle = plot(&end, "angle")?;
+    assert_eq!(angle.series[1].kind, SeriesKind::Exact);
+    assert!((at(&angle.series[1], 1.5)? - 110.0).abs() < 1e-9);
+    // Up to four muscles are plotted, and each was active at some time.
+    let activation = plot(&end, "activation")?;
+    assert!(!activation.series.is_empty() && activation.series.len() <= 4);
+    for series in &activation.series {
+        let peak = series.points.iter().map(|p| p[1]).fold(0.0, f64::max);
+        assert!(peak > 0.02 && peak <= 1.0, "{}: peak {peak}", series.label);
+    }
+    Ok(())
+}
+
+#[test]
+fn weight_curl_agrees_with_the_adaptive_integrator() -> TestResult {
+    // The lab steps the rigid-tendon model with a fixed step. The same
+    // experiment integrated here with the adaptive implicit method, to a
+    // tolerance of 1e-8, must end in the same place.
+    let mut lab = create("weight-curl")?;
+    let end = run_to_the_end(lab.as_mut())?;
+
+    let whole = Arm::atlas(Tendon::Rigid)?;
+    let held: Vec<&str> = whole
+        .coordinates
+        .iter()
+        .map(|coordinate| coordinate.name.as_str())
+        .filter(|name| *name != "elbow_flexion")
+        .collect();
+    let definition = atlas_definition()?.holding(&held).carrying("grip", 2.0)?;
+    let arm = Arm::assemble(definition, Tendon::Rigid)?;
+    let model = arm.model.with_damping(DVector::from_element(1, 0.2))?;
+    let from = DVector::from_element(1, 20.0_f64.to_radians());
+    let to = DVector::from_element(1, 110.0_f64.to_radians());
+    let tracking = Tracking::critically_damped(20.0, 0.02);
+    let count = model.muscles().len();
+    let guess = model.pack(&from, &DVector::zeros(1), &vec![0.02; count], &[])?;
+    let holding = model
+        .track(&guess, &Target::hold(from.clone()), tracking)?
+        .wanted_activations;
+    let start = model.pack(&from, &DVector::zeros(1), &holding, &[])?;
+    let n = start.len();
+    let mut state = DVector::zeros(n + 2);
+    state.rows_mut(0, n).copy_from(&start);
+    let mut rate = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
+        let now = y.rows(0, n).into_owned();
+        let command = model.track(&now, &Target::minimum_jerk(&from, &to, 1.0, t), tracking)?;
+        let evaluation = model.evaluate(&now, &command.excitations)?;
+        let mut dy = DVector::zeros(n + 2);
+        dy.rows_mut(0, n).copy_from(&evaluation.derivative);
+        dy[n] = evaluation.active_power;
+        dy[n + 1] = evaluation.damping_power;
+        Ok(dy)
+    };
+    let tolerance = Tolerance {
+        absolute: 1e-8,
+        relative: 1e-8,
+    };
+    let (reference, _) = tr_bdf2(&mut rate, 0.0, 1.5, &state, tolerance, &mut |_, _| {})?;
+
+    let angle = readout(&end, "Elbow angle")?;
+    let work = readout(&end, "Work done by the active fibres")?;
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    println!(
+        "fixed step against adaptive: angle {:.2e}°, work {:.2e} J, damping loss {:.2e} J",
+        angle - reference[0].to_degrees(),
+        work - reference[n],
+        lost - reference[n + 1]
+    );
+    assert!((angle - reference[0].to_degrees()).abs() < 1e-3);
+    assert!((work - reference[n]).abs() < 1e-3 * reference[n]);
+    assert!((lost - reference[n + 1]).abs() < 1e-3 * reference[n + 1]);
+    Ok(())
+}
+
+#[test]
+fn weight_curl_with_stretching_tendons_follows_the_same_motion() -> TestResult {
+    let mut lab = create("weight-curl")?;
+    let rigid = run_to_the_end(lab.as_mut())?;
+    lab.set("tendon", 1.0)?;
+    assert_eq!(
+        lab.frame().time,
+        0.0,
+        "changing the tendons restarts the run"
+    );
+    let end = run_to_the_end(lab.as_mut())?;
+    assert!((end.time - 1.5).abs() < 1e-9, "{}", end.notice);
+    assert!((readout(&end, "Elbow angle")? - 110.0).abs() < 0.5);
+    assert!(readout(&end, "Largest distance from the target so far")? < 2.0);
+    let work = readout(&end, "Work done by the active fibres")?;
+    let gained = readout(&end, "Energy gained by the arm and the weight")?;
+    let lost = readout(&end, "Energy lost to joint damping")?;
+    // The implicit integrator works to a tolerance of 1e-5, so the account
+    // closes less tightly than with the fixed step, though still to a
+    // thousandth of the work.
+    assert!(
+        (work - gained - lost).abs() < 1e-3 * work,
+        "work {work} J, gained {gained} J, lost {lost} J"
+    );
+    // The weight ends at the same height, so much the same energy is gained;
+    // stretched tendons hold a little more.
+    let rigid_gained = readout(&rigid, "Energy gained by the arm and the weight")?;
+    assert!((gained - rigid_gained).abs() < 0.05 * rigid_gained);
+    Ok(())
+}
+
+#[test]
+fn weight_curl_ends_with_a_reason_in_every_corner_of_its_controls() -> TestResult {
+    let mut lab = create("weight-curl")?;
+    let limits: Vec<(String, f64, f64)> = lab
+        .describe()
+        .controls
+        .iter()
+        .filter_map(|control| match control.kind {
+            ControlKind::Range { min, max, .. } => Some((control.name.clone(), min, max)),
+            ControlKind::Choice { .. } => None,
+        })
+        .collect();
+    assert_eq!(limits.len(), 4);
+    for corner in 0..(1 << limits.len()) {
+        let mut wanted = HashMap::new();
+        for (bit, (name, low, high)) in limits.iter().enumerate() {
+            let value = if corner >> bit & 1 == 0 { *low } else { *high };
+            lab.set(name, value)?;
+            wanted.insert(name.as_str(), value);
+        }
+        let end = run_to_the_end(lab.as_mut())?;
+        let describe = format!("{wanted:?}");
+        assert!(
+            !end.notice.is_empty(),
+            "{describe}: stopped without a reason"
+        );
+        assert!(
+            end.readouts.iter().all(|readout| readout.value.is_finite()),
+            "{describe}"
+        );
+        let full_time = wanted["duration"] + 0.5;
+        if end.notice.contains("Reset") {
+            // The run reached its end: the elbow is where it was sent.
+            assert!((end.time - full_time).abs() < 1e-9, "{describe}");
+            assert!(
+                (readout(&end, "Elbow angle")? - wanted["to"]).abs() < 1.0,
+                "{describe}: ended at {}°",
+                readout(&end, "Elbow angle")?
+            );
+        } else {
+            // It stopped early, and says that the muscles were not strong enough.
+            assert!(end.time < full_time, "{describe}");
+            assert!(end.notice.contains("cannot supply"), "{}", end.notice);
+        }
+    }
+    Ok(())
+}

@@ -1,0 +1,433 @@
+//! Shared pieces of the whole-arm labs: the model built from the anatomy
+//! atlas, its muscle paths in a pose, and small constructors for view items.
+
+use biomech::model::Tendon;
+use biomech::multibody::{Kinematics, MultibodyError};
+use biomech::path::PathState;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::{Arm, ArmError};
+use nalgebra::{DVector, Vector3};
+
+use crate::view::{Item, PlotSpec, Readout, Role, Series, SeriesKind, Source};
+use crate::LabError;
+
+/// The coordinate every lab here bends the elbow with.
+pub(super) const ELBOW: &str = "elbow_flexion";
+
+pub(super) fn arm_error(error: ArmError) -> LabError {
+    LabError::Model(error.to_string())
+}
+
+pub(super) fn skeleton_error(error: MultibodyError) -> LabError {
+    LabError::Model(error.to_string())
+}
+
+/// The arm exactly as the model file describes it.
+pub(super) fn atlas_arm() -> Result<Arm, LabError> {
+    Arm::atlas(Tendon::Rigid).map_err(arm_error)
+}
+
+/// Index of a joint coordinate that the lab cannot do without.
+pub(super) fn coordinate(arm: &Arm, name: &str) -> Result<usize, LabError> {
+    arm.coordinate(name)
+        .ok_or_else(|| LabError::Model(format!("the arm model has no coordinate `{name}`")))
+}
+
+/// A pose with the named coordinates set (degrees) and every other one zero.
+pub(super) fn pose(arm: &Arm, degrees: &[(&str, f64)]) -> Result<DVector<f64>, LabError> {
+    let mut q = DVector::zeros(arm.coordinates.len());
+    for (name, value) in degrees {
+        q[coordinate(arm, name)?] = value.to_radians();
+    }
+    Ok(q)
+}
+
+/// World position of a named landmark of the arm in the pose `kinematics`.
+pub(super) fn landmark(
+    arm: &Arm,
+    name: &str,
+    kinematics: &Kinematics,
+) -> Result<Vector3<f64>, LabError> {
+    let mark = arm
+        .definition
+        .landmarks
+        .iter()
+        .find(|mark| mark.name == name)
+        .ok_or_else(|| LabError::Model(format!("the arm model has no landmark `{name}`")))?;
+    let body = arm
+        .body(&mark.body)
+        .ok_or_else(|| LabError::Model(format!("landmark `{name}` is on an unknown body")))?;
+    arm.carried(body, &Vector3::from(mark.at), kinematics)
+        .map_err(arm_error)
+}
+
+/// The arc of the elbow angle (`angle` degrees), from the line of the upper
+/// arm continued past the elbow round to the forearm, with the angle as its
+/// label. `arm` must have the elbow as a joint.
+pub(super) fn elbow_arc(arm: &Arm, kinematics: &Kinematics, angle: f64) -> Result<Item, LabError> {
+    let shoulder = landmark(arm, "shoulder_centre", kinematics)?;
+    let elbow = landmark(arm, "elbow_centre", kinematics)?;
+    // The body the elbow turns; its link's joint is the elbow.
+    let body = arm
+        .definition
+        .bodies
+        .iter()
+        .find(|body| body.joints.iter().any(|joint| joint.coordinate == ELBOW))
+        .and_then(|body| arm.body(&body.name))
+        .ok_or_else(|| LabError::Model("no body of the arm turns about the elbow".into()))?;
+    let axis = arm
+        .model
+        .skeleton()
+        .joint_axis(kinematics, body.link)
+        .map_err(skeleton_error)?
+        .ok_or_else(|| LabError::Model("the elbow is held and has no axis".into()))?;
+    Ok(Item::Arc {
+        center: point(&elbow),
+        start: point(&(elbow - shoulder)),
+        axis: point(&axis),
+        angle: angle.to_radians(),
+        radius: 0.075,
+        label: format!("elbow {angle:.0}°"),
+    })
+}
+
+/// The model file's name for a muscle or a coordinate as words:
+/// `biceps_long` becomes "biceps long".
+pub(super) fn words(name: &str) -> String {
+    name.replace('_', " ")
+}
+
+/// What a joint coordinate does, in plain words, for a slider's label.
+pub(super) fn coordinate_label(name: &str) -> String {
+    match name {
+        "shoulder_flexion" => "Shoulder: raise forward".into(),
+        "shoulder_abduction" => "Shoulder: raise sideways".into(),
+        "shoulder_rotation" => "Shoulder: turn inward".into(),
+        "elbow_flexion" => "Elbow: bend".into(),
+        "forearm_pronation" => "Forearm: turn the palm down".into(),
+        "wrist_flexion" => "Wrist: bend toward the palm".into(),
+        "wrist_deviation" => "Wrist: tilt toward the little finger".into(),
+        other => words(other),
+    }
+}
+
+/// Length, leverage and drawn line of every muscle in pose `q`, in model
+/// order. A muscle whose path cannot be found in this pose carries the reason.
+pub(super) fn muscle_paths(
+    arm: &Arm,
+    q: &DVector<f64>,
+    kinematics: &Kinematics,
+) -> Vec<Result<PathState, String>> {
+    arm.model
+        .muscles()
+        .iter()
+        .map(|muscle| {
+            muscle
+                .path
+                .state_in(arm.model.skeleton(), q, kinematics)
+                .map_err(|error| error.to_string())
+        })
+        .collect()
+}
+
+/// The muscles whose length changes with the coordinate `index` somewhere in
+/// its range: those with a moment arm about it in at least one of nine evenly
+/// spaced poses, the other coordinates being as in `q`.
+pub(super) fn muscles_crossing(arm: &Arm, index: usize, q: &DVector<f64>) -> Vec<bool> {
+    let mut crossing = vec![false; arm.model.muscles().len()];
+    let Some(found) = arm.coordinates.get(index) else {
+        return crossing;
+    };
+    let [low, high] = found.range;
+    for step in 0..=8 {
+        let mut sample = q.clone();
+        sample[index] = low + (high - low) * f64::from(step) / 8.0;
+        let Ok(kinematics) = arm.model.skeleton().kinematics(&sample) else {
+            continue;
+        };
+        for (crosses, path) in crossing
+            .iter_mut()
+            .zip(muscle_paths(arm, &sample, &kinematics))
+        {
+            if let Ok(path) = path {
+                *crosses |= path.moment_arms[index].abs() > 1e-9;
+            }
+        }
+    }
+    crossing
+}
+
+/// The definition with only the muscles marked in `keep`.
+pub(super) fn with_muscles(mut definition: ArmDefinition, keep: &[bool]) -> ArmDefinition {
+    let mut index = 0;
+    definition.muscles.retain(|_| {
+        let kept = keep.get(index).copied().unwrap_or(false);
+        index += 1;
+        kept
+    });
+    definition
+}
+
+pub(super) fn point(v: &Vector3<f64>) -> [f64; 3] {
+    [v.x, v.y, v.z]
+}
+
+/// A muscle drawn along its path as a chain of round bars.
+pub(super) fn tube(scene: &mut Vec<Item>, points: &[Vector3<f64>], radius: f64, role: Role) {
+    for pair in points.windows(2) {
+        if let [from, to] = pair {
+            // A piece too short to see is skipped; its neighbours still meet.
+            if (to - from).norm() > 1e-6 {
+                scene.push(Item::Capsule {
+                    from: point(from),
+                    to: point(to),
+                    radius,
+                    role,
+                });
+            }
+        }
+    }
+}
+
+/// The point half way along a polyline.
+pub(super) fn midpoint(points: &[Vector3<f64>]) -> Option<Vector3<f64>> {
+    let pieces = || {
+        points.windows(2).filter_map(|pair| match pair {
+            [from, to] => Some((from, to - from)),
+            _ => None,
+        })
+    };
+    let total: f64 = pieces().map(|(_, step)| step.norm()).sum();
+    let mut remaining = total / 2.0;
+    for (from, step) in pieces() {
+        let piece = step.norm();
+        if piece >= remaining && piece > 0.0 {
+            return Some(from + step * (remaining / piece));
+        }
+        remaining -= piece;
+    }
+    points.last().copied()
+}
+
+pub(super) fn sphere(center: &Vector3<f64>, radius: f64, role: Role) -> Item {
+    Item::Sphere {
+        center: point(center),
+        radius,
+        role,
+    }
+}
+
+pub(super) fn label(at: &Vector3<f64>, text: impl Into<String>) -> Item {
+    Item::Label {
+        at: point(at),
+        text: text.into(),
+    }
+}
+
+pub(super) fn line(points: &[Vector3<f64>], role: Role) -> Item {
+    Item::Line {
+        points: points.iter().map(point).collect(),
+        role,
+    }
+}
+
+/// A rectangular bar lying along +x from `x0` to `x1`, centred on `(y, z)`.
+pub(super) fn bar(x0: f64, x1: f64, y: f64, z: f64, half: f64, role: Role) -> Item {
+    Item::Box {
+        center: [0.5 * (x0 + x1), y, z],
+        half_extents: [0.5 * (x1 - x0).abs().max(1e-6), half, half],
+        axes: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        role,
+    }
+}
+
+pub(super) fn readout(label: impl Into<String>, value: f64, unit: &str) -> Readout {
+    Readout {
+        label: label.into(),
+        value,
+        unit: unit.into(),
+    }
+}
+
+pub(super) fn plot_spec(name: &str, title: &str, x_label: &str, y_label: &str) -> PlotSpec {
+    PlotSpec {
+        name: name.into(),
+        title: title.into(),
+        x_label: x_label.into(),
+        y_label: y_label.into(),
+    }
+}
+
+pub(super) fn source(id: &str, used_for: &str) -> Source {
+    Source {
+        id: id.into(),
+        used_for: used_for.into(),
+    }
+}
+
+/// Adds a source to a lab's list, or extends the entry already there.
+pub(super) fn cite(sources: &mut Vec<Source>, id: &str, used_for: &str) {
+    if id.is_empty() {
+        return;
+    }
+    match sources.iter_mut().find(|known| known.id == id) {
+        Some(known) => {
+            if !known.used_for.contains(used_for) {
+                known.used_for = format!("{} {used_for}", known.used_for);
+            }
+        }
+        None => sources.push(source(id, used_for)),
+    }
+}
+
+/// The sources the model file names for what it contains: bone and muscle
+/// shapes, muscle properties, segment masses and joint ranges. Read from the
+/// file, so a lab cites whatever the model is built on.
+pub(super) fn model_sources(arm: &Arm) -> Vec<Source> {
+    let definition = &arm.definition;
+    let mut sources = Vec::new();
+    // What each source supplies for the muscles, in the file's own words.
+    let mut supplied: Vec<(String, Vec<String>)> = Vec::new();
+    for entry in definition
+        .muscles
+        .iter()
+        .flat_map(|muscle| &muscle.provenance)
+    {
+        if entry.source.is_empty() {
+            continue;
+        }
+        let index = match supplied.iter().position(|(id, _)| *id == entry.source) {
+            Some(index) => index,
+            None => {
+                supplied.push((entry.source.clone(), Vec::new()));
+                supplied.len() - 1
+            }
+        };
+        if let Some((_, quantities)) = supplied.get_mut(index) {
+            for quantity in entry.of.split(',').map(|part| words(part.trim())) {
+                if !quantities.contains(&quantity) {
+                    quantities.push(quantity);
+                }
+            }
+        }
+    }
+    for (id, quantities) in &supplied {
+        cite(
+            &mut sources,
+            id,
+            &format!("The muscles' {}.", quantities.join(", ")),
+        );
+    }
+    for body in &definition.bodies {
+        if body.mass > 0.0 {
+            cite(
+                &mut sources,
+                &body.source,
+                "Mass, centre of mass and rotational inertia of the arm's segments.",
+            );
+        }
+        for joint in &body.joints {
+            cite(
+                &mut sources,
+                &joint.source,
+                &format!("Range of {}.", words(&joint.coordinate)),
+            );
+        }
+    }
+    sources
+}
+
+pub(super) fn model_series(label: impl Into<String>, points: Vec<[f64; 2]>) -> Series {
+    Series {
+        label: label.into(),
+        points,
+        kind: SeriesKind::Model,
+        source: None,
+    }
+}
+
+/// A curve given by a formula rather than computed by the model, drawn dashed.
+pub(super) fn exact_series(label: impl Into<String>, points: Vec<[f64; 2]>) -> Series {
+    Series {
+        label: label.into(),
+        points,
+        kind: SeriesKind::Exact,
+        source: None,
+    }
+}
+
+pub(super) fn measured_series(
+    label: impl Into<String>,
+    points: Vec<[f64; 2]>,
+    source: &str,
+) -> Series {
+    Series {
+        label: label.into(),
+        points,
+        kind: SeriesKind::Measured,
+        source: Some(source.into()),
+    }
+}
+
+/// A slow back-and-forth sweep of one slider's value while a lab plays.
+///
+/// At time zero the value is `set`. It then rises to `high`, falls to `low`
+/// and returns, taking `period` seconds for the round trip.
+pub(super) fn sweep(set: f64, (low, high): (f64, f64), time: f64, period: f64) -> f64 {
+    let span = high - low;
+    if time <= 0.0 || span <= 0.0 {
+        return set;
+    }
+    let start = ((set - low) / span).clamp(0.0, 1.0);
+    let travelled = (start + 2.0 * time / period).rem_euclid(2.0);
+    low + span
+        * if travelled <= 1.0 {
+            travelled
+        } else {
+            2.0 - travelled
+        }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sweep_starts_at_the_set_value_and_turns_at_both_ends() {
+        let range = (0.0, 100.0);
+        assert_eq!(sweep(30.0, range, 0.0, 8.0), 30.0);
+        // A quarter of the period covers half the range: 30 → 80.
+        assert!((sweep(30.0, range, 2.0, 8.0) - 80.0).abs() < 1e-12);
+        // 2.8 s reaches the top (70 units at 25 per second), then it falls.
+        assert!((sweep(30.0, range, 2.8, 8.0) - 100.0).abs() < 1e-9);
+        assert!((sweep(30.0, range, 4.8, 8.0) - 50.0).abs() < 1e-9);
+        // One whole period later it is back where it started, rising.
+        assert!((sweep(30.0, range, 8.0, 8.0) - 30.0).abs() < 1e-9);
+        for step in 0..200 {
+            let value = sweep(30.0, range, f64::from(step) * 0.1, 8.0);
+            assert!((0.0..=100.0).contains(&value));
+        }
+    }
+
+    #[test]
+    fn names_from_the_model_file_read_as_words() {
+        assert_eq!(
+            words("extensor_carpi_radialis_longus"),
+            "extensor carpi radialis longus"
+        );
+        assert_eq!(coordinate_label("elbow_flexion"), "Elbow: bend");
+        assert_eq!(coordinate_label("thumb_opposition"), "thumb opposition");
+    }
+
+    #[test]
+    fn the_middle_of_a_path_is_half_way_along_it() {
+        let path = [
+            Vector3::new(0.0, 0.0, 0.0),
+            Vector3::new(1.0, 0.0, 0.0),
+            Vector3::new(1.0, 3.0, 0.0),
+        ];
+        let middle = midpoint(&path);
+        assert_eq!(middle, Some(Vector3::new(1.0, 1.0, 0.0)));
+        assert_eq!(midpoint(&[]), None);
+    }
+}
