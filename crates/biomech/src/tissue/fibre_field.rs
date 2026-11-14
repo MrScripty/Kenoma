@@ -335,6 +335,111 @@ impl FibreField {
             / 8.0
     }
 
+    /// The potential at `point` and its gradient there (per metre), from
+    /// the trilinear interpolation in the cube that holds it; `None` outside
+    /// the lattice.
+    fn value_and_slope(
+        &self,
+        lattice: &Lattice,
+        point: &Vector3<f64>,
+    ) -> Option<(f64, Vector3<f64>)> {
+        let place = lattice.embed(point)?;
+        let nodes = &lattice.cells()[place.cell].nodes;
+        let weights = place.weights();
+        let shapes = trilinear_gradients(&place.local);
+        let h = lattice.spacing();
+        let mut value = 0.0;
+        let mut slope = Vector3::zeros();
+        for corner in 0..8 {
+            let u = self.potential[nodes[corner]];
+            value += weights[corner] * u;
+            slope += shapes[corner] * (u / h);
+        }
+        Some((value, slope))
+    }
+
+    /// For each cube, the length of the field line through its centre
+    /// between the potentials `from` and `to` (`from < to`), in metres:
+    /// the length of the fibre path that passes there, counted over the part
+    /// of the body those two values bound (the belly, given the potentials
+    /// at which [`super::regions::Regions`] puts its ends).
+    ///
+    /// The line is followed both ways from the cube's centre along the
+    /// gradient of the interpolated potential (the field the fibre
+    /// directions are taken from), by the midpoint rule in steps of a
+    /// quarter of the lattice spacing, until the potential reaches `from`
+    /// and `to`; the last step is cut where it crosses the value. Where the
+    /// line leaves the lattice, stops gaining potential, or takes more steps
+    /// than any line through the lattice could need, the rest of it is taken
+    /// as long as the stations make that range of the potential
+    /// ([`Stations::length_between`]). A cube with no gradient (all its
+    /// corners in one attachment) gets the stations' length between `from`
+    /// and `to`.
+    pub fn line_lengths(
+        &self,
+        lattice: &Lattice,
+        stations: &Stations,
+        from: f64,
+        to: f64,
+    ) -> Vec<f64> {
+        let h = lattice.spacing();
+        let step = 0.25 * h;
+        let [nx, ny, nz] = lattice.cells_per_axis();
+        let diagonal = h * ((nx * nx + ny * ny + nz * nz) as f64).sqrt();
+        let limit = (4.0 * diagonal / step) as usize + 8;
+        let unit = |slope: Vector3<f64>| slope.try_normalize(1e-12 / h);
+        // Length from the start to where the potential reaches `goal`,
+        // following the gradient up (`sense` 1) or down (−1).
+        let follow = |start: Vector3<f64>, value: f64, goal: f64, sense: f64| {
+            let reached = |u: f64| (u - goal) * sense >= 0.0;
+            if reached(value) {
+                return 0.0;
+            }
+            let (mut at, mut u, mut length) = (start, value, 0.0);
+            for _ in 0..limit {
+                let Some(next) = self
+                    .value_and_slope(lattice, &at)
+                    .and_then(|(_, slope)| unit(slope))
+                    .map(|direction| at + direction * (0.5 * sense * step))
+                    .and_then(|middle| self.value_and_slope(lattice, &middle))
+                    .and_then(|(_, slope)| unit(slope))
+                    .map(|direction| at + direction * (sense * step))
+                else {
+                    break;
+                };
+                let Some((next_u, _)) = self.value_and_slope(lattice, &next) else {
+                    break;
+                };
+                if (next_u - u) * sense <= 0.0 {
+                    break;
+                }
+                if reached(next_u) {
+                    return length + step * (goal - u) / (next_u - u);
+                }
+                (at, u, length) = (next, next_u, length + step);
+            }
+            length + stations.length_between(u.min(goal), u.max(goal))
+        };
+        (0..lattice.cells().len())
+            .map(|cell| {
+                if self.gradients[cell].norm() * h <= FLAT_CUBE {
+                    return stations.length_between(from, to);
+                }
+                let centre = lattice.cell_corner(cell) + Vector3::repeat(0.5 * h);
+                let value = self.potential_at_centre(lattice, cell);
+                // Up to the far end, less any part beyond the near end when
+                // the centre itself lies outside the range.
+                if value < from {
+                    follow(centre, value, to, 1.0) - follow(centre, value, from, 1.0)
+                } else if value > to {
+                    follow(centre, value, from, -1.0) - follow(centre, value, to, -1.0)
+                } else {
+                    follow(centre, value, to, 1.0) + follow(centre, value, from, -1.0)
+                }
+            })
+            .collect()
+    }
+
     /// Sorts the body into `count` slabs of equal steps of the potential,
     /// from the origin to the insertion; see the module description.
     /// `lattice` must be the one the field was solved on.
@@ -446,6 +551,23 @@ impl Stations {
     /// sum of the slabs' thicknesses, in metres.
     pub fn length(&self) -> f64 {
         self.thickness.iter().sum()
+    }
+
+    /// Length along the fibres between the potentials `low` and `high`
+    /// (`low ≤ high`, both in 0 to 1), in metres: the slabs' thicknesses,
+    /// a slab cut by either value counting in proportion to the part of its
+    /// range of the potential that lies between them.
+    pub fn length_between(&self, low: f64, high: f64) -> f64 {
+        let count = self.count() as f64;
+        self.thickness
+            .iter()
+            .enumerate()
+            .map(|(slab, thickness)| {
+                let (start, end) = (slab as f64 / count, (slab + 1) as f64 / count);
+                let overlap = (end.min(high) - start.max(low)).max(0.0);
+                thickness * overlap * count
+            })
+            .sum()
     }
 }
 

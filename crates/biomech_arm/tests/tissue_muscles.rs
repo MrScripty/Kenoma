@@ -131,6 +131,13 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok("free") => settings.tie_outer_nodes = false,
         _ => {}
     }
+    // `TISSUE_GAIN=belly` gives every muscle cube the belly's gain, as
+    // before the fibre path's own was used; `path` the default.
+    match std::env::var("TISSUE_GAIN").as_deref() {
+        Ok("belly") => settings.path_gain = false,
+        Ok("path") => settings.path_gain = true,
+        _ => {}
+    }
     settings
 }
 
@@ -618,6 +625,24 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
         }
         tied += body.facts.tied_nodes;
         nodes += body.facts.nodes;
+        // The fibre paths through the belly are finite and positive, and
+        // none is longer than the body itself is long along its fibres.
+        let [short, middle, long] = body.facts.path_lengths;
+        println!(
+            "{}: belly {:.1} mm along its stations; fibre paths through it {:.1}, {:.1}, {:.1} mm \
+             (10th, 50th, 90th percentile by volume)",
+            body.name,
+            body.facts.belly * 1e3,
+            short * 1e3,
+            middle * 1e3,
+            long * 1e3
+        );
+        assert!(
+            short > 0.0 && short <= middle && middle <= long,
+            "{}",
+            body.name
+        );
+        assert!(long < 1.5 * body.facts.length, "{}", body.name);
     }
     // On cubes this coarse the thin pronator teres has no whole cube, and
     // nothing of it is tied; the other bodies have hundreds of tied nodes.
@@ -1025,7 +1050,8 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
                          {:.1} mm, reference stretch r {:.3}; muscle volume {:.1} cm³ of {:.1} cm³; \
                          belly area mean {:.2}, smallest {:.2}, largest {:.2} cm²; line volume ÷ \
                          optimal length {:.2} cm²; fibre angle {:.1}°; κ {:.3}; tendon strain at \
-                         peak force {:.4} |",
+                         peak force {:.4}; fibre paths through the belly {:.1}, {:.1}, {:.1} mm \
+                         (10th, 50th, 90th percentile) |",
                         info.facts.belly * 1e3,
                         info.line.fibre_span * 1e3,
                         info.line.parameters.optimal_fiber_length * 1e3,
@@ -1041,6 +1067,9 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
                         info.facts.mean_fibre_angle.to_degrees(),
                         info.facts.length_gain,
                         info.facts.tendon_strain,
+                        info.facts.path_lengths[0] * 1e3,
+                        info.facts.path_lengths[1] * 1e3,
+                        info.facts.path_lengths[2] * 1e3,
                     );
                     // Excursion: relaxed normalised fibre length against the angle, line and
                     // body (the body's from its belly's mean stretch).
