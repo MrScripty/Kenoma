@@ -336,33 +336,40 @@ impl Lab for ShorteningLab {
         scene.push(ruler_mm(0.0, 0.055, -0.022, front, 0.005, 2));
         scene.extend([
             label([-0.004, 0.024, 0.0], "fixed plate"),
+            // On the block's front face: its length.
             label(
-                [0.5 * length, half_width + 0.008, 0.0],
-                format!("{:.1} mm long: {:.3} of optimal", 1e3 * length, now.length),
+                [0.4 * length, 0.0, front + 0.001],
+                format!("{:.1} mm: {:.3} of optimal", 1e3 * length, now.length),
             ),
             label(
-                [0.02, -half_width - 0.0045, front],
+                [0.5 * length, -half_width - 0.0045, front],
                 format!("step {} of {}", self.steps_taken(), 2 * STEPS_TO_OPTIMAL),
             ),
             label(
-                [LENGTH + 0.004, 0.5 * SIDE + 0.004, -0.5 * SIDE],
-                "fibres at optimal length",
+                [0.5 * LENGTH, 0.5 * SIDE + 0.0065, -0.5 * SIDE],
+                "thin outline: fibres at optimal length",
             ),
         ]);
+        // Both arrows stand outside the moving plate: the pull of the block
+        // on it, and the way it moves.
+        let outside = length + 0.006;
+        let pull_length = 0.004 + 0.00006 * now.pull.abs();
         scene.push(arrow(
-            [length + 0.003, -0.006, 0.0],
-            [
-                length + 0.003 - 0.004 - 0.00008 * now.pull.abs(),
-                -0.006,
-                0.0,
-            ],
+            [outside + pull_length, -0.005, 0.0],
+            [outside, -0.005, 0.0],
             Role::Force,
-            format!("the block pulls {:.1} N", now.pull),
+            format!("block pulls {:.1} N", now.pull),
         ));
         if plate_speed.abs() > 1e-9 {
+            let run = 0.004 + 0.00003 * plate_speed.abs();
+            let (from, to) = if plate_speed < 0.0 {
+                (outside + run, outside)
+            } else {
+                (outside, outside + run)
+            };
             scene.push(arrow(
-                [length + 0.003, 0.012, 0.0],
-                [length + 0.003 + 0.00004 * plate_speed, 0.012, 0.0],
+                [from, 0.011, 0.0],
+                [to, 0.011, 0.0],
                 Role::Velocity,
                 format!("plate moves {:.0} mm/s", plate_speed.abs()),
             ));
@@ -423,7 +430,7 @@ impl Lab for ShorteningLab {
                 PlotData {
                     name: "run".into(),
                     series: vec![
-                        model_series("the block, after each time step", run),
+                        model_series("the block: held still, then after each time step", run),
                         dashed_series(
                             "one-dimensional muscle at the speed set",
                             one_dimensional_run,

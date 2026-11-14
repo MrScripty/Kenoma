@@ -191,7 +191,7 @@ fn shapes() -> Result<Vec<Shape>, LabError> {
             mesh: tube,
             spacing,
             slices: 15,
-            drawn: 1.0,
+            drawn: 0.7,
             tick: 0.01,
             exact: Exact::Bent {
                 centre: [shift, shift],
@@ -350,11 +350,12 @@ impl Lab for FibreFieldLab {
                       Each short line is the fibre direction of one brick: the direction in \
                       which the potential rises fastest. Slices of equal steps of the potential \
                       give the cross-section along the body, and the body is called tendon \
-                      (pale lines) from each end for as long as its cross-section stays below \
-                      the chosen fraction of the largest. The attachments are simply the two \
-                      ends of each shape, and the threshold is a choice, not a measurement. The \
-                      bar with thin ends is drawn at three quarters of its size and the muscle \
-                      at three tenths; the rulers are numbered in true millimetres."
+                      (purple lines) from each end for as long as its cross-section stays below \
+                      the chosen fraction of the largest; the rest is muscle (red lines). The \
+                      attachments are simply the two ends of each shape, and the threshold is a \
+                      choice, not a measurement. The bar with thin ends is drawn at three \
+                      quarters of its size, the bent tube at seven tenths and the muscle at \
+                      three tenths; the rulers are numbered in true millimetres."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![
@@ -390,7 +391,7 @@ impl Lab for FibreFieldLab {
             ],
             camera: Camera {
                 target: [0.0, -0.002, 0.0],
-                extent: [0.125, 0.085],
+                extent: [0.125, 0.09],
                 azimuth: 0.0,
                 elevation: 12.0,
             },
@@ -430,7 +431,7 @@ impl Lab for FibreFieldLab {
             "",
         )];
         let mut scene = Vec::new();
-        let mut plots = Vec::new();
+        let plots;
         let mut notice = String::new();
         let regions = self.current().and_then(|(shape, solved)| {
             Regions::from_area(&solved.lattice, &solved.field, &solved.stations, threshold)
@@ -509,10 +510,12 @@ impl Lab for FibreFieldLab {
                         point(&((centre - reach) * drawn)),
                         point(&((centre + reach) * drawn)),
                     ],
+                    // Tendon's own pale colour would not show against the
+                    // pale surface, so its lines take the accent colour.
                     if *region == Region::Muscle {
                         Role::Muscle
                     } else {
-                        Role::Tendon
+                        Role::Accent
                     },
                 ));
             }
@@ -525,31 +528,28 @@ impl Lab for FibreFieldLab {
             let lifted = |at: Option<[f64; 3]>, lift: f64| at.map(|[x, y, z]| [x, y + lift, z]);
             let lift = drawn * (regions.largest_area / PI).sqrt() + 0.006;
             if let Some(at) = lifted(centre_of(0.0), lift) {
-                scene.push(label(at, "origin: potential 0"));
+                scene.push(label(at, "origin, potential 0"));
             }
-            if let Some(at) = lifted(centre_of(1.0), lift) {
-                scene.push(label(at, "insertion: potential 1"));
+            // The bent tube ends pointing downwards, so its insertion is
+            // named beside its end and not above it.
+            let insertion_label = match shape.ends {
+                Ends::AlongX { .. } => lifted(centre_of(1.0), lift),
+                Ends::Tube { .. } => centre_of(1.0).map(|[x, y, z]| [x + lift + 0.012, y, z]),
+            };
+            if let Some(at) = insertion_label {
+                scene.push(label(at, "insertion, potential 1"));
             }
-            if regions.origin_boundary > 0.0 {
-                if let Some(at) = lifted(centre_of(regions.origin_boundary), -lift) {
-                    scene.push(label(
-                        at,
-                        format!(
-                            "tendon ends {:.1} mm from the origin",
-                            1e3 * regions.origin_tendon_length
-                        ),
-                    ));
-                }
-            }
-            if regions.insertion_boundary < 1.0 {
-                if let Some(at) = lifted(centre_of(regions.insertion_boundary), -lift) {
-                    scene.push(label(
-                        at,
-                        format!(
-                            "tendon begins {:.1} mm from the insertion",
-                            1e3 * regions.insertion_tendon_length
-                        ),
-                    ));
+            // Each part named under its own middle.
+            let (first, last) = (regions.origin_boundary, regions.insertion_boundary);
+            for (from, to, name, length) in [
+                (0.0, first, "tendon", regions.origin_tendon_length),
+                (first, last, "muscle belly", regions.belly_length),
+                (last, 1.0, "tendon", regions.insertion_tendon_length),
+            ] {
+                if to > from {
+                    if let Some(at) = lifted(centre_of(0.5 * (from + to)), -lift) {
+                        scene.push(label(at, format!("{name} {:.1} mm", 1e3 * length)));
+                    }
                 }
             }
             // A ruler under the body in true millimetres.

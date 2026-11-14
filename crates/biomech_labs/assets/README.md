@@ -96,15 +96,47 @@ The other 28 files are byte-for-byte copies; the largest is the right clavicle
 at 1,146 triangles. Together the 29 files hold 12,868 triangles in 773 kB, of
 which about 370 kB is vertex normals that the laboratories do not read.
 
+## `muscles/`: a muscle surface for the deformable-tissue laboratories
+
+One muscle surface, laid over a lattice of bricks by the laboratories
+`lattice-from-surface` and `fibre-field`. It is compiled into them with
+`include_str!` (`src/labs/tissue/surfaces.rs`).
+
+| File | Atlas element | Muscle | Triangles | How it was made |
+|---|---|---|---|---|
+| `muscles/FJ1478.obj` | FJ1478 (FMA37686) | long head of the right biceps brachii | 1,426 | byte-for-byte copy |
+
+`muscles/manifest.csv`, written by the script, records the same facts with the
+enclosed volume (95.5 cm³) and the SHA-256 of the source and of the file here
+(the two are equal: `2442d2b5ac30c5da42e72eeff83d143df51c7617001cbc6552096a504f29bc07`).
+
+**Attribution.** As for `bones/`: BodyParts3D, © The Database Center for Life
+Science licensed under CC Attribution 4.0 International
+(<https://creativecommons.org/licenses/by/4.0/>), release 4.0, IS-A archive
+with 99 % polygon reduction, source id `bodyparts3d-2009`. The file still
+carries the atlas's original header comment naming the earlier CC BY-SA 2.1
+Japan licence; see the note under `bones/` and
+`models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md`.
+
+**Changes made.** None to the file. When the laboratories load it they merge
+vertices at the same position (the file repeats a vertex wherever its normal
+differs), convert millimetres to metres, and turn the surface so that the line
+from the middle of its uppermost 5 mm to the middle of its lowest 5 mm lies
+along the laboratories' x axis, with the front of the body toward the viewer.
+The atlas drew this muscle and its two tendons as one closed surface, which is
+what those laboratories need.
+
 ## Regenerating
 
 ```sh
 python3 tools/meshes/decimate_bones.py          # rewrites bones/*.obj, arm/*.obj and arm/manifest.csv
 python3 tools/meshes/decimate_bones.py --check  # fails if any of them is out of date
+python3 tools/meshes/lab_muscles.py             # rewrites muscles/*.obj and muscles/manifest.csv
+python3 tools/meshes/lab_muscles.py --check     # fails if any of them is out of date
 python3 tools/meshes/bone_landmarks.py          # prints the joint landmarks
 ```
 
-Both scripts use only the Python standard library and give the same result on
+The scripts use only the Python standard library and give the same result on
 every run. A surface with at most 3,000 triangles is copied; a larger one is
 welded and reduced to 2,000.
 

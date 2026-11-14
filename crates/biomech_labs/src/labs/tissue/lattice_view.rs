@@ -112,6 +112,13 @@ impl Hull {
     }
 }
 
+/// A line of the lattice: the axis it runs along and its two other grid
+/// coordinates.
+type LatticeLine = (usize, i64, i64);
+/// An edge on a lattice line: the grid coordinate along the line at which it
+/// starts, and its two nodes in that order.
+type EdgeOnLine = (i64, usize, usize);
+
 /// Joins edges that follow one another along one line of the lattice.
 fn straight_runs(lattice: &Lattice, edges: &[[usize; 2]]) -> Vec<[usize; 2]> {
     let (origin, h) = (lattice.origin(), lattice.spacing());
@@ -120,9 +127,8 @@ fn straight_runs(lattice: &Lattice, edges: &[[usize; 2]]) -> Vec<[usize; 2]> {
         let p = nodes.get(node)? - origin;
         Some([p.x, p.y, p.z].map(|c| (c / h).round() as i64))
     };
-    // Edges sorted into the lattice lines they lie on: the axis they run
-    // along and their two other grid coordinates.
-    let mut lines: BTreeMap<(usize, i64, i64), Vec<(i64, usize, usize)>> = BTreeMap::new();
+    // Edges sorted into the lattice lines they lie on.
+    let mut lines: BTreeMap<LatticeLine, Vec<EdgeOnLine>> = BTreeMap::new();
     for &[a, b] in edges {
         let (Some(ga), Some(gb)) = (grid(a), grid(b)) else {
             continue;
@@ -145,7 +151,8 @@ fn straight_runs(lattice: &Lattice, edges: &[[usize; 2]]) -> Vec<[usize; 2]> {
     let mut runs = Vec::new();
     for mut line in lines.into_values() {
         line.sort_unstable();
-        let mut current: Option<(i64, usize, usize)> = None;
+        // Where the run so far ends along the line, and its two end nodes.
+        let mut current: Option<EdgeOnLine> = None;
         for (start, first, second) in line {
             current = match current {
                 // The run so far ends where this edge begins.

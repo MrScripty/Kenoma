@@ -383,13 +383,18 @@ impl Lab for FallingSideLab {
         scene.extend(self.block.fibre_lines(&self.x, Axis::X, Role::Tendon));
         scene.push(ruler_mm(0.0, 0.065, -0.022, front, 0.005, 2));
         scene.extend([
+            // On the front face of each half: its fibres' length.
             label(
-                [0.5 * middle, half_width + 0.008, 0.0],
-                format!("near half: fibres at {:.4}", now.near),
+                [0.5 * middle, 0.0, front + 0.001],
+                format!("near half {:.4}", now.near),
             ),
             label(
-                [0.5 * (middle + length), half_width + 0.008, 0.0],
-                format!("far half: fibres at {:.4}", now.far),
+                [0.5 * (middle + length), 0.0, front + 0.001],
+                format!("far half {:.4}", now.far),
+            ),
+            label(
+                [0.5 * length, half_width + 0.007, 0.0],
+                "fibre length ÷ optimal length in each half",
             ),
             label(
                 [0.5 * length, -half_width - 0.0045, front],
@@ -403,11 +408,13 @@ impl Lab for FallingSideLab {
             label([length + 0.004, 0.024, 0.0], "fixed plate"),
         ]);
         if now.pull.abs() > 1e-9 {
+            // Outside the far plate, pointing the way the block pulls it.
+            let from = length + 0.006 + 0.004 + 0.00008 * now.pull.abs();
             scene.push(arrow(
-                [length + 0.003, 0.0, 0.0],
-                [length + 0.003 - 0.004 - 0.00008 * now.pull.abs(), 0.0, 0.0],
+                [from, 0.0, 0.0],
+                [length + 0.006, 0.0, 0.0],
                 Role::Force,
-                format!("the block pulls {:.1} N", now.pull),
+                format!("block pulls {:.1} N", now.pull),
             ));
         }
 

@@ -104,7 +104,7 @@ pub(crate) struct CylinderSqueezeLab {
     closed: f64,
     offset: f64,
     state: Squeezed,
-    /// Squeeze (mm) against force on the lower plate (N) and against the
+    /// Squeeze (mm) against force on the lower plate (mN) and against the
     /// cylinders' loss of height (mm), for every balanced shape since the
     /// last restart that had no offset.
     force_trace: Vec<[f64; 2]>,
@@ -273,7 +273,10 @@ impl CylinderSqueezeLab {
         if offset == 0.0 {
             let squeeze = 1e3 * closed;
             let lost = 1e3 * (2.0 * RADIUS - state.heights[0]);
-            record(&mut self.force_trace, [squeeze, -state.on_lower_plate]);
+            record(
+                &mut self.force_trace,
+                [squeeze, -1e3 * state.on_lower_plate],
+            );
             record(&mut self.height_trace, [squeeze, lost]);
         }
         Ok(())
@@ -451,7 +454,7 @@ impl Lab for CylinderSqueezeLab {
                     "force",
                     "Force against squeeze",
                     "plates closer than the cylinders' height by (mm)",
-                    "force on each plate (N)",
+                    "force on each plate (mN)",
                 ),
                 plot_spec(
                     "flattening",
@@ -478,8 +481,8 @@ impl Lab for CylinderSqueezeLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, 0.02, 0.0],
-                extent: [0.085, 0.057],
+                target: [0.0, 0.019, 0.0],
+                extent: [0.094, 0.08],
                 azimuth: 22.0,
                 elevation: 10.0,
             },
@@ -569,13 +572,13 @@ impl Lab for CylinderSqueezeLab {
         scene.push(ruler_mm(
             -0.02,
             0.02,
-            -0.5 * PLATE_THICKNESS - 0.0085,
-            front,
+            -PLATE_THICKNESS - 0.012,
+            PLATE_HALF[1],
             0.005,
             2,
         ));
         scene.extend(upright_ruler_mm(
-            -PLATE_HALF[0] - 0.006,
+            -PLATE_HALF[0] - 0.004,
             0.0,
             4.0 * RADIUS,
             front,
@@ -585,44 +588,39 @@ impl Lab for CylinderSqueezeLab {
         let [lower_height, upper_height] = state.heights;
         scene.extend([
             label(
-                [0.017, RADIUS, front],
-                format!("{:.2} mm high", 1e3 * lower_height),
+                [0.0, RADIUS, front + 0.0005],
+                format!("lower cylinder, {:.2} mm high", 1e3 * lower_height),
             ),
             label(
-                [0.017, 3.0 * RADIUS, front],
-                format!("{:.2} mm high", 1e3 * upper_height),
+                [0.0, 3.0 * RADIUS, front + 0.0005],
+                format!("upper cylinder, {:.2} mm high", 1e3 * upper_height),
             ),
             label(
-                [-0.008, upper_plate + PLATE_THICKNESS + 0.0035, 0.0],
-                format!(
-                    "plates {:.2} mm closer than at first touch",
-                    1e3 * self.closed
-                ),
+                [-0.016, upper_plate + PLATE_THICKNESS + 0.005, 0.0],
+                format!("plates closed in by {:.2} mm", 1e3 * self.closed),
             ),
         ]);
         if self.offset > 0.0 {
             scene.push(label(
-                [0.0, 2.0 * RADIUS, front + 0.002],
-                format!(
-                    "overlap of {:.2} mm still allowed between the cylinders",
-                    1e3 * self.offset
-                ),
+                [0.0, 2.0 * RADIUS, front + 0.001],
+                format!("overlap of {:.2} mm still let be", 1e3 * self.offset),
             ));
         }
         if state.on_lower_plate.abs() > 1e-9 {
-            let length = 0.003 + 0.02 * state.on_lower_plate.abs().min(0.5);
+            // Outside each plate, pointing the way the cylinders push it.
+            let length = 0.003 + 0.05 * state.on_lower_plate.abs().min(0.1);
             scene.extend([
                 arrow(
-                    [0.013, lower_plate - PLATE_THICKNESS, front],
-                    [0.013, lower_plate - PLATE_THICKNESS - length, front],
+                    [0.019, lower_plate - PLATE_THICKNESS - 0.001, front],
+                    [0.019, lower_plate - PLATE_THICKNESS - 0.001 - length, front],
                     Role::Force,
-                    format!("on the lower plate {:.4} N", -state.on_lower_plate),
+                    format!("plate pushed down {:.2} mN", -1e3 * state.on_lower_plate),
                 ),
                 arrow(
-                    [0.013, upper_plate + PLATE_THICKNESS, front],
-                    [0.013, upper_plate + PLATE_THICKNESS + length, front],
+                    [0.019, upper_plate + PLATE_THICKNESS + 0.001, front],
+                    [0.019, upper_plate + PLATE_THICKNESS + 0.001 + length, front],
                     Role::Force,
-                    format!("on the upper plate {:.4} N", state.on_upper_plate),
+                    format!("plate pushed up {:.2} mN", 1e3 * state.on_upper_plate),
                 ),
             ]);
         }
@@ -647,23 +645,39 @@ impl Lab for CylinderSqueezeLab {
                 ),
                 readout(
                     "Force of the lower cylinder on the lower plate",
-                    -state.on_lower_plate,
-                    "N",
+                    -1e3 * state.on_lower_plate,
+                    "mN",
                 ),
                 readout(
                     "Force of the lower cylinder on the upper, across their contact",
-                    state.across,
-                    "N",
+                    1e3 * state.across,
+                    "mN",
                 ),
                 readout(
                     "Force of the upper cylinder on the upper plate",
-                    state.on_upper_plate,
-                    "N",
+                    1e3 * state.on_upper_plate,
+                    "mN",
                 ),
-                readout("Height of the lower cylinder", 1e3 * lower_height, "mm"),
-                readout("Height of the upper cylinder", 1e3 * upper_height, "mm"),
-                readout("Width of the lower cylinder", 1e3 * lower_width, "mm"),
-                readout("Width of the upper cylinder", 1e3 * upper_width, "mm"),
+                readout(
+                    "Height of the lower cylinder at mid-length",
+                    1e3 * lower_height,
+                    "mm",
+                ),
+                readout(
+                    "Height of the upper cylinder at mid-length",
+                    1e3 * upper_height,
+                    "mm",
+                ),
+                readout(
+                    "Width of the lower cylinder at mid-length",
+                    1e3 * lower_width,
+                    "mm",
+                ),
+                readout(
+                    "Width of the upper cylinder at mid-length",
+                    1e3 * upper_width,
+                    "mm",
+                ),
                 readout(
                     "Deepest overlap between the cylinders",
                     1e3 * state.deepest_between,
@@ -689,7 +703,7 @@ impl Lab for CylinderSqueezeLab {
                         self.force_trace.clone(),
                     )],
                     cursor: (self.offset == 0.0)
-                        .then_some([1e3 * self.closed, -state.on_lower_plate]),
+                        .then_some([1e3 * self.closed, -1e3 * state.on_lower_plate]),
                 },
                 PlotData {
                     name: "flattening".into(),

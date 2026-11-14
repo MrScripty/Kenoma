@@ -159,14 +159,14 @@ fn shapes() -> Result<Vec<Shape>, LabError> {
         Shape {
             name: "bent-tube",
             mesh: snapped(&tube)?,
-            drawn: 1.0,
-            tick: 0.01,
+            drawn: 0.6,
+            tick: 0.02,
             recorded: TUBE,
         },
         Shape {
             name: "biceps-long-head",
             mesh: snapped(&biceps_long_head()?)?,
-            drawn: 0.25,
+            drawn: 0.3,
             tick: 0.05,
             recorded: BICEPS,
         },
@@ -295,8 +295,11 @@ impl Lab for LatticeVolumeLab {
                       overlap its inside. Counted whole, the bricks make a staircase that holds \
                       far more than the surface does. Counted by the fraction of each that lies \
                       inside, they hold the surface's volume to a fraction of a percent. The \
-                      muscle is drawn at a quarter of its size; its ruler is numbered in true \
-                      millimetres. Nothing is deformed here: the lab only measures."
+                      bent tube is drawn at six tenths of its size and the muscle at three \
+                      tenths; the rulers are numbered in true millimetres. The curves under the \
+                      laboratory were recorded from this same construction on lattices down to \
+                      2 mm, finer than the laboratory builds while you wait. Nothing is deformed \
+                      here: the laboratory only measures."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![
@@ -329,8 +332,8 @@ impl Lab for LatticeVolumeLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, -0.004, 0.0],
-                extent: [0.125, 0.085],
+                target: [0.0, 0.0, 0.0],
+                extent: [0.125, 0.095],
                 azimuth: 24.0,
                 elevation: 18.0,
             },
@@ -412,33 +415,33 @@ impl Lab for LatticeVolumeLab {
                 value_to: 1e3 * to,
                 unit: "mm".into(),
             });
-            let top = drawn * (origin.y + ny as f64 * laid.spacing) + 0.006;
+            let top = drawn * (origin.y + ny as f64 * laid.spacing) + 0.005;
             scene.push(label(
-                [0.0, top + 0.005, 0.0],
+                [0.0, top + 0.010, 0.0],
                 format!(
-                    "{} bricks of {spacing_mm:.1} mm: {} wholly inside, {} cut by the surface",
+                    "{} bricks of {spacing_mm:.1} mm: {} whole, {} cut",
                     laid.bricks,
                     laid.whole,
                     laid.bricks - laid.whole
                 ),
             ));
             scene.push(label(
-                [0.0, top, 0.0],
+                [0.0, top + 0.005, 0.0],
                 if self.whole_bricks() {
                     format!(
-                        "counted whole: {:.2} cm³, {whole_error:+.1} % against the surface's \
-                         {:.2} cm³",
-                        1e6 * laid.whole_volume,
-                        1e6 * laid.surface_volume
+                        "every brick whole: {:.2} cm³ ({whole_error:+.1} %)",
+                        1e6 * laid.whole_volume
                     )
                 } else {
                     format!(
-                        "counted by filled fraction: {:.2} cm³, {filled_error:+.2} % against the \
-                         surface's {:.2} cm³",
-                        1e6 * laid.filled_volume,
-                        1e6 * laid.surface_volume
+                        "by filled fraction: {:.2} cm³ ({filled_error:+.2} %)",
+                        1e6 * laid.filled_volume
                     )
                 },
+            ));
+            scene.push(label(
+                [0.0, top, 0.0],
+                format!("inside the surface: {:.2} cm³", 1e6 * laid.surface_volume),
             ));
             let series = |column: usize| -> Vec<[f64; 2]> {
                 shape

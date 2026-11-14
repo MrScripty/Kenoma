@@ -46,6 +46,8 @@ const BALL_RADIUS: f64 = 0.04;
 /// Half-angle of the part of the ball that the distance grid covers, in
 /// radians: a cap 17 mm in radius, twice the widest contact the lab makes.
 const CAP_ANGLE: f64 = 0.45;
+/// Half-angle of the part of the ball that is drawn, in radians.
+const DRAWN_CAP_ANGLE: f64 = 0.75;
 /// Spacing of the ball's distance grid and the margin round the cap, in metres.
 const GRID_SPACING: f64 = 0.001;
 const GRID_PADDING: f64 = 0.003;
@@ -63,11 +65,19 @@ const DEFAULT_PENALTY: f64 = 40.0;
 const PRESS_SECONDS: f64 = 0.2;
 /// The force of the block on the ball, divided by Hertz's force, as the
 /// simulator gave it for an indentation of a hundredth of the ball's radius
-/// on blocks too large to solve here: width of the quarter block in contact
-/// radii, then the ratio. The bricks were half a contact radius across.
-/// Recorded from `measure_the_approach_to_hertz_force_as_the_block_grows_and_the_lattice_is_refined`
-/// in `crates/biomech/tests/tissue_contact.rs`.
+/// on blocks too large to solve here: half-width of the block (the width of
+/// the quarter that is solved) in contact radii, then the ratio. The blocks
+/// were as deep as their half-width and their bricks half a contact radius
+/// across. Recorded from
+/// `measure_the_approach_to_hertz_force_as_the_block_grows_and_the_lattice_is_refined`
+/// in `crates/biomech/tests/tissue_contact.rs`, whose tissue has a bulk
+/// modulus a thousand times its shear modulus. The ratio does not depend on
+/// how stiff the tissue is, and depends on that thousand only through
+/// Poisson's ratio, which is 0.4995 there and 0.49975 here.
 const RECORDED_AGAINST_HERTZ: [[f64; 2]; 3] = [[6.0, 1.092], [8.0, 1.068], [12.0, 1.044]];
+/// The same for the smallest of those blocks with bricks a quarter of a
+/// contact radius across.
+const RECORDED_WITH_FINER_BRICKS: [[f64; 2]; 1] = [[6.0, 1.069]];
 
 /// Young's modulus and the modulus that Hertz's law uses for a rigid ball
 /// on this tissue, `E ÷ (1 − ν²)`, in pascals.
@@ -122,7 +132,7 @@ pub(crate) struct BallContactLab {
     /// to the ball in it.
     shown: f64,
     load: ObstacleLoad,
-    /// Indentation (mm) and force on the whole ball (N) of every shape found
+    /// Indentation (mm) and force on the whole ball (mN) of every shape found
     /// since the last restart, in order of indentation.
     trace: Vec<[f64; 2]>,
 }
@@ -257,7 +267,7 @@ impl BallContactLab {
             surface,
             held,
             distance,
-            ball: half_cap(BALL_RADIUS, 0.6, 12, 24),
+            ball: half_cap(BALL_RADIUS, DRAWN_CAP_ANGLE, 14, 28),
             x,
             shown: 0.0,
             load: untouched(),
@@ -323,7 +333,7 @@ impl BallContactLab {
         self.shown = indentation;
         self.load = load;
         // Kept in order of indentation, one point for each indentation.
-        let point = [1e3 * indentation, self.force()];
+        let point = [1e3 * indentation, 1e3 * self.force()];
         self.trace
             .retain(|known| (known[0] - point[0]).abs() > 1e-9);
         let index = self.trace.partition_point(|known| known[0] < point[0]);
@@ -401,7 +411,7 @@ impl Lab for BallContactLab {
                     "force",
                     "Force against indentation",
                     "ball pressed in by (mm)",
-                    "force on the ball (N)",
+                    "force on the ball (mN)",
                 ),
                 plot_spec(
                     "hertz",
@@ -433,8 +443,8 @@ impl Lab for BallContactLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, -0.007, 0.0],
-                extent: [0.085, 0.057],
+                target: [0.0, -0.009, 0.0],
+                extent: [0.092, 0.064],
                 azimuth: 0.0,
                 elevation: 14.0,
             },
@@ -542,39 +552,37 @@ impl Lab for BallContactLab {
             0.004,
             3,
         ));
+        // Height of the drawn part of the ball above the block's top face.
+        let ball_top = BALL_RADIUS * (1.0 - DRAWN_CAP_ANGLE.cos()) - indentation;
         scene.extend([
             label(
-                [0.0, 0.016, 0.0],
-                format!(
-                    "rigid ball, radius {:.0} mm, pressed in {:.2} mm",
-                    1e3 * BALL_RADIUS,
-                    1e3 * indentation
-                ),
+                [-0.016, ball_top + 0.004, 0.0],
+                format!("rigid ball, radius {:.0} mm", 1e3 * BALL_RADIUS),
+            ),
+            label(
+                [0.0, 0.5 * ball_top, 0.0005],
+                format!("pressed in {:.2} mm", 1e3 * indentation),
             ),
             label(
                 [0.0, -0.5 * DEPTH, 0.0],
                 "soft block, cut through its middle",
             ),
-            label([HALF_WIDTH - 0.002, -DEPTH - 0.0105, 0.0], "smooth table"),
             label(
-                [-0.5 * HALF_WIDTH - 0.004, 0.005, 0.0],
+                [0.0, -0.2 * DEPTH, 0.0],
                 format!(
                     "deepest overlap {:.3} mm, at {} points",
                     1e3 * self.load.deepest,
                     4 * self.load.touching
                 ),
             ),
+            label([HALF_WIDTH + 0.007, -DEPTH + 0.002, 0.0], "smooth table"),
         ]);
         if force.abs() > 1e-9 {
             scene.push(arrow(
-                [0.5 * HALF_WIDTH + 0.004, 0.003, 0.0],
-                [
-                    0.5 * HALF_WIDTH + 0.004,
-                    0.003 + 0.004 + 0.012 * force.min(1.0),
-                    0.0,
-                ],
+                [0.018, ball_top + 0.001, 0.0],
+                [0.018, ball_top + 0.004 + 0.008 * force.min(1.0), 0.0],
                 Role::Force,
-                format!("block pushes the ball up {force:.3} N"),
+                format!("block pushes up {:.1} mN", 1e3 * force),
             ));
         }
 
@@ -588,8 +596,8 @@ impl Lab for BallContactLab {
             time: self.clock,
             readouts: vec![
                 readout("Ball pressed in by", 1e3 * indentation, "mm"),
-                readout("Force of the block on the ball", force, "N"),
-                readout("Hertz's force for this indentation", hertz, "N"),
+                readout("Force of the block on the ball", 1e3 * force, "mN"),
+                readout("Hertz's force for this indentation", 1e3 * hertz, "mN"),
                 readout("Force ÷ Hertz's force", against_hertz, ""),
                 readout("Radius of the contact by Hertz's law", 1e3 * radius, "mm"),
                 readout("Peak pressure by Hertz's law", 1e-3 * peak, "kPa"),
@@ -614,10 +622,12 @@ impl Lab for BallContactLab {
                         model_series("this block", self.trace.clone()),
                         dashed_series(
                             "Hertz's law",
-                            sample(0.0, INDENTATION.1, 60, |depth| hertz_force(1e-3 * depth)),
+                            sample(0.0, INDENTATION.1, 60, |depth| {
+                                1e3 * hertz_force(1e-3 * depth)
+                            }),
                         ),
                     ],
-                    cursor: Some([1e3 * indentation, force]),
+                    cursor: Some([1e3 * indentation, 1e3 * force]),
                 },
                 PlotData {
                     name: "hertz".into(),
@@ -627,6 +637,14 @@ impl Lab for BallContactLab {
                                     radius across, recorded; Hertz's law from"
                                 .into(),
                             points: RECORDED_AGAINST_HERTZ.to_vec(),
+                            kind: SeriesKind::Measured,
+                            source: Some("bower-solids-contact".into()),
+                        },
+                        Series {
+                            label: "the same with bricks a quarter of a contact radius across, \
+                                    recorded; Hertz's law from"
+                                .into(),
+                            points: RECORDED_WITH_FINER_BRICKS.to_vec(),
                             kind: SeriesKind::Measured,
                             source: Some("bower-solids-contact".into()),
                         },
