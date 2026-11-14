@@ -858,6 +858,47 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
     Ok(())
 }
 
+#[test]
+fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult {
+    // The intact elbow at 90° under 1 to 4 N·m of valgus.
+    let mut lab = create("joint-balance")?;
+    let mut opening = Vec::new();
+    for moment in [1.0, 2.0, 3.0, 4.0] {
+        set_all(lab.as_mut(), &[("flexion", 90.0), ("moment", moment)])?;
+        lab.advance(500.0)?;
+        opening.push(readout(
+            &lab.frame(),
+            "Opening from rest (valgus is positive)",
+        )?);
+    }
+    // The values printed in the chapter.
+    for (found, printed) in opening.iter().zip([1.72, 2.21, 2.67, 3.07]) {
+        assert!(
+            (found - printed).abs() < 0.006,
+            "{found}° against {printed}°"
+        );
+    }
+    // The first 2 N·m take up the joint's play and the toe of the ligament:
+    // 0.9 N·m per degree, beside toe stiffnesses of 0.83 (SD 0.38) and 0.81
+    // (SD 0.30) N·m per degree in two groups of eight elbows (Huffman et
+    // al. 2023, Table 1).
+    let soft = 2.0 / opening[1];
+    assert!(
+        (soft - 0.83).abs() < 0.38 && (soft - 0.81).abs() < 0.30,
+        "{soft}"
+    );
+    // From 2 to 4 N·m the joint is stiffer: 2.3 N·m per degree, beside 2.29
+    // (SD 0.57) and 2.16 (SD 0.88) N·m per degree in two groups of ten
+    // elbows turned between 0° and 5° of valgus (Roth et al. 2021, Table 1).
+    let stiff = 2.0 / (opening[3] - opening[1]);
+    assert!(
+        (stiff - 2.29).abs() < 0.57 && (stiff - 2.16).abs() < 0.88,
+        "{stiff}"
+    );
+    assert!((stiff - 2.3).abs() < 0.05);
+    Ok(())
+}
+
 // -------------------------------------------------------------- real elbow
 
 #[test]
@@ -966,6 +1007,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         "Tip of the forearm from where it rests unloaded (valgus is positive)",
     )?;
     assert!((cut - 28.37).abs() < 0.05, "cut at 30°: {cut}°");
+    // There the model is far outside what it is good for, and says so.
+    assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
     let intact = series(&frame, "opening", "with every ligament intact")?;
     assert!((at(&intact, 30.0)? - 2.61).abs() < 0.01);
     Ok(())

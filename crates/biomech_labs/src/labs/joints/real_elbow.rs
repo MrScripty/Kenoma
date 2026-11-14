@@ -28,6 +28,12 @@ const FORCE_SCALE: f64 = 6e-3;
 /// Strain of the anterior bundle at its greatest load in a test to failure
 /// (read in the review of Looney et al. 2026, Table 3).
 const FAILURE_STRAIN: f64 = 0.087;
+/// The lab follows the joint up to this tip either way, in degrees. A
+/// forearm tipped further has left the joint.
+const LIMIT: f64 = 45.0;
+/// Overlap, as a share of the cartilage's thickness, beyond which the
+/// straight-line pressure law is not meant to be used.
+const DEEPEST: f64 = 0.25;
 /// Valgus rotation of eight intact elbows under 2 N·m, in degrees, at 30°,
 /// 60°, 90° and 120° of bending (Liu et al. 2022, Table 2).
 const MEASURED_OPENING: [[f64; 2]; 4] = [[30.0, 4.76], [60.0, 3.70], [90.0, 2.52], [120.0, 1.17]];
@@ -290,6 +296,9 @@ impl RealElbowLab {
         };
         let valgus = joint.free.coordinates.valgus;
         let opening = (coordinate(&q, valgus) - coordinate(&rest, valgus)).to_degrees();
+        if opening.abs() > LIMIT {
+            return Ok(Some((rest, None)));
+        }
         let state = model.state(&q).map_err(model_error)?;
         Ok(Some((rest, Some(Settled { q, state, opening }))))
     }
@@ -477,9 +486,9 @@ impl RealElbowLab {
                 readouts: vec![readout("Bend of the elbow", angle, "°")],
                 scene: Vec::new(),
                 plots: self.plots(angle),
-                notice: "No balance exists at this bend: with the anterior bundle cut nothing \
-                         in the model holds the joint against this load. An elbow would be \
-                         held by its capsule."
+                notice: "No balance exists at this bend within 45° of rest: with the anterior \
+                         bundle cut nothing in the model holds the joint against this load. An \
+                         elbow would be held by its capsule."
                     .into(),
             });
         };
@@ -587,13 +596,23 @@ impl RealElbowLab {
         let notice = if self.time >= CYCLE {
             "The elbow has been bent fully, straightened and brought back. Press Reset to repeat."
                 .to_string()
-        } else if most >= FAILURE_STRAIN {
-            "A medial bundle (orange) is stretched beyond the strain at which the anterior \
-             bundle has been measured to fail. The model's ligaments have no breaking point \
-             and carry on."
-                .to_string()
         } else {
-            String::new()
+            // Where the model has left the range it is good for, the lab says so.
+            let mut warnings = Vec::new();
+            if most >= FAILURE_STRAIN {
+                warnings.push(
+                    "A medial bundle (orange) is stretched beyond the strain at which the \
+                     anterior bundle has been measured to fail. The model's ligaments have no \
+                     breaking point and carry on.",
+                );
+            }
+            if ulnar_share.max(radial_share) > DEEPEST {
+                warnings.push(
+                    "The cartilage overlaps by more than a quarter of its thickness, further \
+                     than its pressure law is meant for.",
+                );
+            }
+            warnings.join(" ")
         };
         Ok(Frame {
             time: self.time,
