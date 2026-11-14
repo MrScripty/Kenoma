@@ -16,6 +16,7 @@ use std::collections::HashMap;
 
 use biomech::integrate::{tr_bdf2, Tolerance};
 use biomech::model::{ModelError, Tendon};
+use biomech::muscle::curves::{active_force_length, passive_force_length};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -196,6 +197,28 @@ fn whole_arm_defaults_reproduce_the_worked_example() -> TestResult {
     assert_eq!(muscle.pennation, 0.0);
     let by_hand = (length - muscle.tendon_slack_length) / muscle.optimal_fibre_length;
     assert!((readout(&frame, "Fibre length ÷ optimal length")? - by_hand).abs() < 1e-9);
+    // The lab shows the three numbers of the model file that go into this.
+    assert!(
+        (readout(&frame, "Tendon slack length")? - 1e3 * muscle.tendon_slack_length).abs() < 1e-9
+    );
+    assert!(
+        (readout(&frame, "Optimal fibre length")? - 1e3 * muscle.optimal_fibre_length).abs() < 1e-9
+    );
+    assert_eq!(
+        readout(&frame, "Maximum isometric force")?,
+        muscle.peak_force
+    );
+    // Fully active and held still, the fibres give their maximum isometric
+    // force times the length factor, plus the passive factor (the fibre
+    // model of the earlier chapters); that force times the moment arm is the
+    // torque about the elbow.
+    let force =
+        muscle.peak_force * (active_force_length(by_hand).0 + passive_force_length(by_hand, 0.6).0);
+    assert!((readout(&frame, "Force when fully active, held still")? - force).abs() < 1e-9 * force);
+    assert!(
+        (readout(&frame, "Its torque about the elbow")? - force * lever).abs()
+            < 1e-9 * force * lever
+    );
 
     // The plot's cursor is the same moment arm, and lies on the curve.
     let leverage = plot(&frame, "moment-arm")?;
@@ -643,10 +666,17 @@ fn weight_curl_defaults_reproduce_the_worked_example() -> TestResult {
         (readout(&end, "Work − energy gained − energy lost")? - (work - gained - lost)).abs()
             < 1e-12
     );
+    // The energy gained is shown in its three parts, which add up to it. At
+    // the end of the hold the arm is at rest, so none of it is motion.
+    let height = readout(&end, "Gained as height")?;
+    let motion = readout(&end, "Gained as motion")?;
+    let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
+    assert!((height + motion + stretch - gained).abs() < 1e-12);
+    assert!(motion.abs() < 1e-3, "still moving: {motion} J");
     // By hand: raising the weight alone takes its mass times gravity times
     // the height gained. The arm's own forearm and hand rise as well, but by
-    // less than the weight does, so the energy gained lies between that and
-    // the same again for their mass.
+    // less than the weight does, so the energy of height gained lies between
+    // that and the same again for their mass.
     let raised = readout(&end, "Weight raised by")?;
     let definition = atlas_definition()?;
     let gravity = -definition.gravity[1];
@@ -659,8 +689,8 @@ fn weight_curl_defaults_reproduce_the_worked_example() -> TestResult {
     assert!(raised > 0.2 && raised < 0.5, "raised {raised} m");
     let weight_alone = 2.0 * gravity * raised;
     assert!(
-        gained > weight_alone && gained < weight_alone + below_elbow * gravity * raised,
-        "gained {gained} J; the weight alone needs {weight_alone} J"
+        height > weight_alone && height < weight_alone + below_elbow * gravity * raised,
+        "height gained {height} J; the weight alone needs {weight_alone} J"
     );
 
     // The plots end where the readouts do.

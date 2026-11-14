@@ -234,14 +234,47 @@ impl WholeArmLab {
                 )
             }
         };
-        let mut readouts = vec![readout("Path length", 1e3 * path.length, "mm")];
+        // The muscle's own numbers from the model file, then what the pose
+        // makes of them with the tendon at its slack length and the muscle
+        // fully active and held still.
+        let parameters = &muscle.parameters;
+        let mut readouts = vec![
+            readout("Path length", 1e3 * path.length, "mm"),
+            readout(
+                "Tendon slack length",
+                1e3 * parameters.tendon_slack_length,
+                "mm",
+            ),
+            readout(
+                "Optimal fibre length",
+                1e3 * parameters.optimal_fiber_length,
+                "mm",
+            ),
+        ];
         let mut notice = String::new();
-        match muscle.parameters.rigid_tendon(path.length, 0.0, 0.0) {
-            Ok(state) => readouts.push(readout(
-                "Fibre length ÷ optimal length",
-                state.norm_fiber_length,
-                "",
-            )),
+        match parameters.rigid_tendon(path.length, 0.0, 1.0) {
+            Ok(state) => {
+                readouts.push(readout(
+                    "Fibre length ÷ optimal length",
+                    state.norm_fiber_length,
+                    "",
+                ));
+                readouts.push(readout(
+                    "Maximum isometric force",
+                    parameters.max_isometric_force,
+                    "N",
+                ));
+                readouts.push(readout(
+                    "Force when fully active, held still",
+                    state.tendon_force,
+                    "N",
+                ));
+                readouts.push(readout(
+                    "Its torque about the elbow",
+                    state.tendon_force * path.moment_arms[self.elbow],
+                    "N·m",
+                ));
+            }
             Err(_) => {
                 notice = format!(
                     "In this pose the path of {name} is shorter than its tendon, so its fibres \

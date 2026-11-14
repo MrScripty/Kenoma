@@ -5,7 +5,7 @@
 use std::cell::Cell;
 
 use biomech::integrate::{rk4_step, tr_bdf2, Tolerance};
-use biomech::model::{Model, ModelError, Tendon};
+use biomech::model::{Energy, Model, ModelError, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::Arm;
 use nalgebra::{DVector, Vector3};
@@ -54,7 +54,7 @@ struct Run {
     /// the energy removed by joint damping, both in joules.
     state: DVector<f64>,
     /// Mechanical energy at the start, in joules.
-    start_energy: f64,
+    start_energy: Energy,
     time: f64,
     /// Largest distance from the target so far, in radians.
     largest_error: f64,
@@ -178,9 +178,23 @@ impl Run {
 
     /// Mechanical energy gained since the start, in joules.
     fn gained(&self) -> f64 {
+        let [height, motion, stretch] = self.gained_parts();
+        height + motion + stretch
+    }
+
+    /// The energy gained since the start, in joules, as height, as motion
+    /// and as stretch of fibres and tendons.
+    fn gained_parts(&self) -> [f64; 3] {
+        let start = &self.start_energy;
         self.model
             .energy(&self.model_state())
-            .map_or(f64::NAN, |energy| energy.total() - self.start_energy)
+            .map_or([f64::NAN; 3], |now| {
+                [
+                    now.gravitational - start.gravitational,
+                    now.kinetic - start.kinetic,
+                    (now.passive_fibre + now.tendon) - (start.passive_fibre + start.tendon),
+                ]
+            })
     }
 
     fn work(&self) -> f64 {
@@ -343,7 +357,7 @@ impl WeightCurlLab {
             .map_err(model_error)?
             .wanted_activations;
         let start = pack(&at(from), &still, &holding).map_err(model_error)?;
-        let start_energy = model.energy(&start).map_err(model_error)?.total();
+        let start_energy = model.energy(&start).map_err(model_error)?;
 
         // The muscles to plot: those the move asks most of, judged by what
         // the controller wants at five instants along the target motion.
@@ -653,7 +667,8 @@ impl Lab for WeightCurlLab {
             notice = "The move and the hold after it are over. Press Reset to run it again.".into();
         }
         let target = run.target(run.time).q[0];
-        let (work, gained, lost) = (run.work(), run.gained(), run.lost());
+        let [height, motion, stretch] = run.gained_parts();
+        let (work, gained, lost) = (run.work(), height + motion + stretch, run.lost());
         let raised = match (self.grip_height(run.angle()), self.grip_height(run.from)) {
             (Some(now), Some(start)) => now - start,
             _ => f64::NAN,
@@ -675,6 +690,9 @@ impl Lab for WeightCurlLab {
                 readout("Largest activation now", most_active, ""),
                 readout("Work done by the active fibres", work, "J"),
                 readout("Energy gained by the arm and the weight", gained, "J"),
+                readout("Gained as height", height, "J"),
+                readout("Gained as motion", motion, "J"),
+                readout("Gained as stretch of fibres and tendons", stretch, "J"),
                 readout("Energy lost to joint damping", lost, "J"),
                 readout(
                     "Work − energy gained − energy lost",
