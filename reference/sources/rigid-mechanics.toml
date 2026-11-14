@@ -9,6 +9,7 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter7.pdf"
 read = "full"
 verified = "2026-11-13"
+read = "full"
 notes = "Sections 7.3–7.4: the second law for constant mass, and action–reaction pairs."
 
 [dourmashkin-energy-work]
@@ -19,7 +20,8 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter13.pdf"
 read = "full"
 verified = "2026-11-13"
-notes = "Sections 13.2–13.7: kinetic energy, the relation between a steady force, distance and speed (13.3), work, the work–energy relation, and power."
+read = "full"
+notes = "Sections 13.2–13.8: kinetic energy (13.2), the relation between a steady or changing force, distance and speed (13.3), work and its sign (13.4), the work of a changing force as an integral (13.5), the work–energy relation (13.6), power (13.7), and work as the scalar product of force and displacement (13.8)."
 
 [dourmashkin-potential-energy]
 authors = "Dourmashkin P."
@@ -29,7 +31,8 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter14.pdf"
 access = "open"
 verified = "2026-11-13"
-notes = "Section 14.4.1: gravitational potential energy near the Earth's surface. Section 14.5: conservation of mechanical energy. Sections 14.7–14.8: mechanical energy lost to non-conservative and dissipative forces becomes thermal energy."
+read = "full"
+notes = "Section 14.4.1: gravitational potential energy near the Earth's surface. Section 14.5: conservation of mechanical energy. Sections 14.7–14.8: mechanical energy lost to non-conservative and dissipative forces becomes thermal energy, the random motion of molecules."
 
 [dourmashkin-rotational-kinematics]
 authors = "Dourmashkin P."
@@ -39,7 +42,8 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter16.pdf"
 access = "open"
 verified = "2026-11-13"
-notes = "Sections 16.2.2–16.2.4: angular velocity, angular acceleration, their sign convention, and the speed of a point at a given distance from the axis. Section 16.3.1: rotational kinetic energy and moment of inertia. Sections 16.3.2 and 16.3.4: moment of inertia of a uniform rod about its centre and about its end."
+read = "full"
+notes = "Sections 16.2.2–16.2.4: angular velocity, angular acceleration, their sign convention, and the speed and acceleration of a point at a given distance from the axis. Section 16.3.1: rotational kinetic energy and moment of inertia about an axis through the centre of mass. Sections 16.3.2–16.3.4: moment of inertia of a uniform rod about its centre and, by the parallel axis theorem, about its end. Example 16.3: kinetic energy about an axis that is not through the centre of mass."
 
 [dourmashkin-rotational-dynamics]
 authors = "Dourmashkin P."
@@ -49,7 +53,8 @@ venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter17.pdf"
 access = "open"
 verified = "2026-11-13"
-notes = "Section 17.2: the vector (cross) product and its right-hand rule. Section 17.3.1: torque about a point as r × F, its magnitude r F sin θ, the line of action and the moment arm. Section 17.3.2: counter-clockwise as the positive sense. Section 17.4.1: torque equals moment of inertia times angular acceleration for rotation about a fixed axis. Section 17.5: rotational work and power."
+read = "full"
+notes = "Section 17.2: the vector (cross) product and its right-hand rule. Section 17.3.1: torque about a point as r × F, its magnitude r F sin θ, the line of action and the moment arm. Section 17.3.2: the sign of a torque in a plane once counter-clockwise or clockwise is chosen as positive, with a counter-clockwise torque pointing out of the plane. Section 17.4.1: torque equals moment of inertia times angular acceleration for rotation about a fixed axis. Section 17.5: rotational work, its equality with the change in rotational kinetic energy, and rotational power."
 
 [fjordholm-numerical-odes-2022]
 authors = "Fjordholm U.S."
@@ -59,17 +64,19 @@ venue = "University of Oslo, Department of Mathematics"
 url = "https://www.uio.no/studier/emner/matnat/math/MAT3440/data/numerical-methods.pdf"
 access = "open"
 verified = "2026-11-13"
-notes = "Chapter 2: the forward (explicit) Euler method, its error proportional to the step (Lemma 2.5), and its production of energy on the harmonic oscillator (Example 2.2). Chapter 3: linear stability and the step-size limit of explicit Euler. Example 4.3: the classical four-stage, fourth-order Runge–Kutta method. Proposition 5.5 and Example 5.7: the symplectic Euler method, first-order accurate, whose energy error does not grow over time."
+read = "full"
+notes = "Chapter 2: the forward (explicit) Euler method, its error bounded by a constant times the step (Lemma 2.5), and its production of energy on the harmonic oscillator (Example 2.2, shown by computation). Chapter 3: linear stability, and the restriction a stiff problem puts on the step size of explicit Euler. Section 4.2 and Example 4.3: the classical four-stage, fourth-order Runge–Kutta method as a Butcher tableau. Proposition 5.5 and Example 5.7: the symplectic Euler method, first-order accurate, whose energy on the harmonic oscillator oscillates about the correct value without growing."
 
 [nist-standard-gravity]
 authors = "National Institute of Standards and Technology"
 title = "CODATA Value: standard acceleration of gravity"
 year = 2022
-venue = "The NIST Reference on Constants, Units, and Uncertainty (2022 CODATA recommended values)"
+venue = "The NIST Reference on Constants, Units and Uncertainty (2022 CODATA recommended values)"
 url = "https://physics.nist.gov/cgi-bin/cuu/Value?gn"
 access = "open"
 verified = "2026-11-13"
-notes = "Standard acceleration of gravity, 9.806 65 m/s² (exact by definition), used rounded to 9.81 m/s²."
+read = "full"
+notes = "Standard acceleration of gravity, 9.806 65 m/s² (exact), used rounded to 9.81 m/s²."
 
 [hairer-geometric-2006]
 authors = "Hairer E., Lubich C., Wanner G."
@@ -80,4 +87,5 @@ doi = "10.1007/3-540-30666-8"
 url = "https://doi.org/10.1007/3-540-30666-8"
 read = "registry"
 verified = "2026-11-13"
+read = "registry"
 notes = "Chapter I: energy drift of the explicit Euler method and bounded energy error of the symplectic Euler method on oscillators and the pendulum."
