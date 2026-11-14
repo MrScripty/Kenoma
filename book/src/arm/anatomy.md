@@ -182,7 +182,7 @@ Three things can be read from it. Brachioradialis, with about half the force of 
 
 ## Try it
 
-The laboratory lists every muscle path that crosses the chosen joint, in the pose the sliders set, from the one that turns it hardest the way its name says to the one that turns it hardest the other way. Each bar is a moment arm, read against the numbered ruler; beside it is the torque the path gives fully active, and the readouts give its force. **Play** sweeps the chosen joint through its range.
+The laboratory lists every muscle path that crosses the chosen joint, in the pose the sliders set, from the one that turns it hardest the way its name says to the one that turns it hardest the other way. Each bar is a moment arm, read against the numbered ruler; beside it is the torque the path gives fully active, and the readouts give its force. On a screen as narrow as a phone's, each bar has only its path's name and moment arm above it, and the torques are in the readouts; when not every row fits, the paths with the smallest moment arms are counted together on the last line. **Play** sweeps the chosen joint through its range.
 
 <kenoma-lab name="joint-levers"></kenoma-lab>
 

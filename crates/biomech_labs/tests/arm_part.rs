@@ -14,17 +14,24 @@
 // and to evaluate the model.
 #[path = "../../biomech_arm/tests/common/mod.rs"]
 mod common;
+// Where a viewer would show each point and label of a scene.
+mod layout;
 
 use std::collections::BTreeSet;
 
 use biomech::model::Tendon;
 use biomech_arm::real_elbow::{ElbowDefinition, ATLAS_ELBOW_JSON};
 use biomech_arm::Arm;
-use biomech_labs::view::{Frame, Item, PlotData};
+use biomech_labs::view::{Camera, ControlKind, Frame, Item, PlotData};
 use biomech_labs::{create, Lab};
 use common::{
     measurements, number, peak_elbow_moment_arm, pose, row, scaled_atlas, strength, TestResult,
 };
+use layout::{
+    bounding_box, check_labels_fit, check_view_in, in_pixels, label_items, overlap, phone_view,
+    view_of, PHONE_VIEW_WIDTHS, TYPICAL_LETTER_WIDTH,
+};
+use nalgebra::Vector3;
 
 type Failure = Box<dyn std::error::Error>;
 
@@ -575,6 +582,180 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     )?
     .frame();
     quoted(&palm_up, "extensor carpi ulnaris: moment arm", "−4.684")?;
+    Ok(())
+}
+
+/// The left, top, right and bottom edges, in pixels, of a bar of a chart
+/// as a viewer `width` by `height` pixels looking with `camera` draws it.
+fn bar_edges(item: &Item, camera: &Camera, size: [f64; 2]) -> Option<[f64; 4]> {
+    let Item::Box {
+        center,
+        half_extents,
+        ..
+    } = item
+    else {
+        return None;
+    };
+    let corner = |sign: f64| {
+        in_pixels(
+            camera,
+            size,
+            &Vector3::new(
+                center[0] + sign * half_extents[0],
+                center[1] + sign * half_extents[1],
+                center[2],
+            ),
+        )
+    };
+    bounding_box(&[corner(-1.0)?, corner(1.0)?])
+}
+
+/// Checks that the rows of a narrow `joint-levers` chart account for every
+/// path that crosses the joint: each row's text is a path's name and its
+/// moment arm to a tenth of a millimetre, and the paths without a row are
+/// counted in a last line "and … more with less than … mm" that is true of
+/// each of them; none of them has a larger moment arm than a path with a
+/// row.
+fn check_rows(frame: &Frame, bars: usize, state: &str) -> TestResult {
+    let crossing = readout(frame, "Paths crossing the joint")?;
+    let arms: Vec<(&str, f64)> = frame
+        .readouts
+        .iter()
+        .filter_map(|found| {
+            let name = found.label.strip_suffix(": moment arm")?;
+            Some((name, found.value))
+        })
+        .collect();
+    let mut rows: Vec<(&str, f64)> = Vec::new();
+    let (mut more, mut under) = (0, f64::INFINITY);
+    for text in labels(frame) {
+        if let Some(rest) = text.strip_prefix("and ") {
+            let (count, bound) = rest
+                .strip_suffix(" mm")
+                .and_then(|rest| rest.split_once(" more with less than "))
+                .ok_or_else(|| format!("{state}: `{text}`"))?;
+            more = count.parse()?;
+            under = bound.parse()?;
+        } else if let Some((name, value)) = text.rsplit_once(' ') {
+            if let (Some((_, arm)), Ok(value)) = (
+                arms.iter().find(|(found, _)| *found == name),
+                value.parse::<f64>(),
+            ) {
+                assert!((value - arm).abs() <= 0.05 + 1e-9, "{state}: `{text}`");
+                rows.push((name, *arm));
+            }
+        }
+    }
+    assert_eq!(rows.len(), bars, "{state}: a bar for each row");
+    assert_eq!(
+        (rows.len() + more) as f64,
+        crossing,
+        "{state}: rows and paths counted"
+    );
+    let smallest_row = rows
+        .iter()
+        .map(|(_, arm)| arm.abs())
+        .fold(f64::INFINITY, f64::min);
+    for (name, arm) in &arms {
+        if rows.iter().any(|(found, _)| found == name) {
+            continue;
+        }
+        assert!(
+            arm.abs() < under && arm.abs() <= smallest_row,
+            "{state}: {name}, {arm:.2} mm, is counted in the last line"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn joint_levers_lays_its_chart_out_for_a_phone() -> TestResult {
+    // In a view narrower than 400 pixels, as on a phone, the chart has each
+    // path's name and moment arm on a line of text above its bar, in a view
+    // twice as tall as it is wide. For every joint, at both ends of its
+    // range, in its middle and where it starts, at the poses of the
+    // chapter's steps, and in views from the narrowest a phone gives to the
+    // widest: every label is inside the view and apart from the others, no
+    // label lies over a bar and every bar is inside the view. Every path
+    // that crosses the joint has a row or is counted in the last line.
+    let mut lab = create("joint-levers")?;
+    let controls = lab.describe().controls;
+    let joints: Vec<(String, f64, f64, f64)> = controls
+        .iter()
+        .filter_map(|found| match found.kind {
+            ControlKind::Range { min, max, .. } => {
+                Some((found.name.clone(), min, max, found.default))
+            }
+            ControlKind::Choice { .. } => None,
+        })
+        .collect();
+    let mut states: Vec<Vec<(String, f64)>> = Vec::new();
+    for (index, (name, low, high, start)) in joints.iter().enumerate() {
+        for angle in [*low, (0.5 * (low + high)).round(), *high, *start] {
+            states.push(vec![("joint".into(), index as f64), (name.clone(), angle)]);
+        }
+    }
+    let elbow = joint("elbow_flexion")?;
+    for settings in [
+        vec![("joint", elbow), ("elbow_flexion", 20.0)],
+        vec![("joint", elbow), ("forearm_pronation", -75.0)],
+        vec![
+            ("joint", joint("wrist_flexion")?),
+            ("forearm_pronation", -75.0),
+        ],
+    ] {
+        states.push(
+            settings
+                .into_iter()
+                .map(|(name, value)| (name.to_owned(), value))
+                .collect(),
+        );
+    }
+    for width in PHONE_VIEW_WIDTHS {
+        lab.set_view_width(width);
+        let camera = view_of(lab.as_ref());
+        let size = phone_view(&camera, width);
+        assert_eq!(size[1], 2.0 * width, "a view twice as tall as it is wide");
+        for settings in &states {
+            for (name, _, _, start) in &joints {
+                lab.set(name, *start)?;
+            }
+            for (name, value) in settings {
+                lab.set(name, *value)?;
+            }
+            let state = format!("{width} px wide, {settings:?}");
+            let frame = lab.frame();
+            check_view_in(lab.as_ref(), &[], &state, &[size])?;
+            let shown = label_items(&frame, &camera, size, TYPICAL_LETTER_WIDTH);
+            check_labels_fit(&shown, size, &state)?;
+            let bars: Vec<[f64; 4]> = frame
+                .scene
+                .iter()
+                .filter_map(|item| bar_edges(item, &camera, size))
+                .collect();
+            for bar in &bars {
+                assert!(
+                    bar[0] >= 2.0 && bar[2] <= size[0] - 2.0 && bar[3] <= size[1] - 2.0,
+                    "{state}: a bar reaches outside the view"
+                );
+                for label in &shown {
+                    assert!(
+                        !overlap(*bar, label.edges),
+                        "{state}: `{}` lies over a bar",
+                        label.text
+                    );
+                }
+            }
+            check_rows(&frame, bars.len(), &state)?;
+        }
+    }
+    // In a view as wide as the book's the chart is the wide one again.
+    lab.set_view_width(460.0);
+    for (name, _, _, start) in &joints {
+        lab.set(name, *start)?;
+    }
+    lab.set("joint", elbow)?;
+    assert!(labels(&lab.frame()).contains(&"45.5 mm, 15.04 N·m"));
     Ok(())
 }
 

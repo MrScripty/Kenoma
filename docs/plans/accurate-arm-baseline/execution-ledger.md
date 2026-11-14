@@ -252,7 +252,7 @@ The hypothesis held: the force lost on coarse cubes came from the corners of cut
 
 ## 2026-11-14 — labels laid out on screen (I30)
 
-The label column of the arm laboratories is replaced by callouts that both viewers lay out on screen each frame, beside the arm's projected box on the side with more room; elbow-strength has a narrow chart layout below 400 px and phone views may be taller. This supersedes the fixed label column described in the entries above. Checked by eye in browser and desktop pictures from seven directions and by tests at three view sizes. Left open: `joint-levers` and `deformation-gradient` at phone width.
+The label column of the arm laboratories is replaced by callouts that both viewers lay out on screen each frame, beside the arm's projected box on the side with more room; elbow-strength has a narrow chart layout below 400 px and phone views may be taller. This supersedes the fixed label column described in the entries above. Checked by eye in browser and desktop pictures from seven directions and by tests at three view sizes. `joint-levers` and `deformation-gradient` were then given narrow layouts of their own, closing I30.
 
 ## 2026-11-14 — tissue arm, fifth round: leverage
 

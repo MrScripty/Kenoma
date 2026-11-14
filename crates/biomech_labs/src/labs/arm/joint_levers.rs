@@ -38,6 +38,62 @@ const ROW_SPACING: f64 = 0.075;
 const BAR_HALF_HEIGHT: f64 = 0.018;
 /// The numbered ruler above the bars, in millimetres of moment arm.
 const RULER_TICKS: [f64; 5] = [-40.0, -20.0, 0.0, 20.0, 40.0];
+/// The view of the chart in a view as wide as the book's.
+const WIDE_VIEW: Camera = Camera {
+    target: [0.57, -0.6, 0.0],
+    extent: [2.1, 1.75],
+    azimuth: 0.0,
+    elevation: 0.0,
+};
+
+/// A view narrower than this many pixels, as on a phone, gets the narrow
+/// chart: a 3D view there is some 260 to 390 pixels wide, where the wide
+/// chart's column of names leaves no room for the bars.
+const NARROW_VIEW_PIXELS: f64 = 400.0;
+/// The narrow chart's view: a metre wide and two high, as tall as the book
+/// lets a phone's view be, so that a metre of the scene is as many pixels
+/// as the view is wide. Its top is at height zero.
+const NARROW_VIEW: Camera = Camera {
+    target: [0.5, -1.0, 0.0],
+    extent: [1.0, 2.0],
+    azimuth: 0.0,
+    elevation: 0.0,
+};
+/// The narrow chart's bars start at a zero line down the middle of the
+/// view, `NARROW_PER_MM` metres to the millimetre: the largest moment arm
+/// in the model, some 63 mm, then reaches 0.45 of the width.
+const NARROW_ZERO: f64 = 0.5;
+const NARROW_PER_MM: f64 = 0.0072;
+const NARROW_RULER_TICKS: [f64; 7] = [-60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0];
+/// Labels are as many pixels high in a view of any size, so the narrow
+/// chart's lines are set in pixels down from the top of the view. A margin
+/// of this share of the view's height above the first line and below the
+/// last keeps every label inside the view.
+const NARROW_MARGIN: f64 = 0.035;
+/// From the margin down to the middle of each line above the rows: the two
+/// lines of the heading, then the ruler's numbers and the ends of its ticks.
+const NARROW_HEADING: [f64; 2] = [0.0, 21.0];
+const NARROW_RULER_NUMBERS: f64 = 44.0;
+const NARROW_RULER_TICK: [f64; 2] = [55.0, 61.0];
+/// From the margin to the middle of the first row's text, and from one
+/// row's text to the next. Each row is a line of text with the path's name
+/// and moment arm, centred, and its bar just below it.
+const NARROW_FIRST_ROW: f64 = 76.0;
+const NARROW_ROW_SPACING: f64 = 27.0;
+const NARROW_BAR_BELOW_TEXT: f64 = 13.0;
+const NARROW_BAR_HALF_HEIGHT: f64 = 2.5;
+/// The zero line is drawn between the rows' text, from this far below the
+/// middle of a row's text to this far below it: across the bar.
+const NARROW_ZERO_LINE: [f64; 2] = [10.0, 17.0];
+
+/// How the chart is laid out: for a view as wide as the book's, with a
+/// column of names beside the bars, or for a view this many pixels wide,
+/// with each bar's name and moment arm above it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Chart {
+    Wide,
+    Narrow(f64),
+}
 
 /// One muscle path's leverage about the chosen coordinate in one pose.
 #[derive(Clone, Debug, PartialEq)]
@@ -132,6 +188,7 @@ pub(crate) struct JointLeversLab {
     /// The elbow muscles that Murray et al. (2002) measured.
     elbow_comparisons: Vec<ElbowComparison>,
     time: f64,
+    chart: Chart,
 }
 
 impl JointLeversLab {
@@ -184,6 +241,7 @@ impl JointLeversLab {
             elbow,
             elbow_comparisons,
             time: 0.0,
+            chart: Chart::Wide,
         })
     }
 
@@ -236,6 +294,16 @@ impl JointLeversLab {
     }
 
     fn draw(&self, scene: &mut Vec<Item>, levers: &[Lever], angle: f64) {
+        match self.chart {
+            Chart::Wide => self.draw_wide(scene, levers, angle),
+            Chart::Narrow(pixels) => self.draw_narrow(scene, levers, angle, pixels),
+        }
+    }
+
+    /// The chart for a view as wide as the book's: the names in a column on
+    /// the left, the bars against a ruler, and each bar's moment arm and
+    /// torque after it.
+    fn draw_wide(&self, scene: &mut Vec<Item>, levers: &[Lever], angle: f64) {
         let joint = coordinate_label(&self.joint_name());
         scene.push(label(
             &Vector3::new(ZERO_LINE, TOP_ROW + 2.6 * ROW_SPACING, 0.0),
@@ -292,6 +360,116 @@ impl JointLeversLab {
             scene.push(label(
                 &Vector3::new(ZERO_LINE, row, 0.0),
                 format!("and {small} more with less than 1 mm"),
+            ));
+        }
+    }
+
+    /// The chart for a view `pixels` wide, as on a phone: the joint and its
+    /// angle in two lines, the ruler, then for each path a line of text with
+    /// its name and moment arm in millimetres and its bar just below. The
+    /// torques are in the readouts. When the view has room for fewer rows
+    /// than there are paths, the paths with the smallest moment arms are
+    /// counted in the last line instead, with those under a millimetre.
+    fn draw_narrow(&self, scene: &mut Vec<Item>, levers: &[Lever], angle: f64, pixels: f64) {
+        // Metres of the scene to the pixel, the view's height in pixels and
+        // the margin above the first line and below the last.
+        let pixel = 1.0 / pixels;
+        let margin = NARROW_MARGIN * 2.0 * pixels;
+        let room = 2.0 * pixels - 2.0 * margin;
+        // The height in the scene of a line `down` pixels below the margin.
+        let at = |across: f64, down: f64| Vector3::new(across, -(margin + down) * pixel, 0.0);
+        scene.push(label(
+            &at(NARROW_ZERO, NARROW_HEADING[0]),
+            coordinate_label(&self.joint_name()),
+        ));
+        scene.push(label(
+            &at(NARROW_ZERO, NARROW_HEADING[1]),
+            format!("at {angle:.0}°: moment arm of each muscle (mm)"),
+        ));
+        for tick in NARROW_RULER_TICKS {
+            let x = NARROW_ZERO + NARROW_PER_MM * tick;
+            scene.push(label(&at(x, NARROW_RULER_NUMBERS), format!("{tick:.0}")));
+            scene.push(line(
+                &[at(x, NARROW_RULER_TICK[0]), at(x, NARROW_RULER_TICK[1])],
+                Role::Guide,
+            ));
+        }
+        let listed: Vec<&Lever> = levers
+            .iter()
+            .filter(|lever| lever.moment_arm.abs() >= LISTED_MOMENT_ARM)
+            .collect();
+        let small = levers.len() - listed.len();
+        // Rows that fit with nothing below them, and with a line below them.
+        let alone = ((room - NARROW_FIRST_ROW - NARROW_ZERO_LINE[1]) / NARROW_ROW_SPACING).floor()
+            as usize
+            + 1;
+        let above_a_line = ((room - NARROW_FIRST_ROW) / NARROW_ROW_SPACING).floor() as usize;
+        let rows = if small == 0 && listed.len() <= alone {
+            listed.len()
+        } else {
+            listed.len().min(above_a_line)
+        };
+        // The rows kept are those with the largest moment arms, in the
+        // order of the list.
+        let mut by_size: Vec<usize> = (0..listed.len()).collect();
+        by_size.sort_by(|a, b| {
+            listed[*b]
+                .moment_arm
+                .abs()
+                .total_cmp(&listed[*a].moment_arm.abs())
+        });
+        let mut kept = vec![false; listed.len()];
+        for index in by_size.iter().take(rows) {
+            kept[*index] = true;
+        }
+        let mut down = NARROW_FIRST_ROW;
+        let mut left_out: f64 = 0.0;
+        for (lever, kept) in listed.iter().zip(kept) {
+            let millimetres = 1e3 * lever.moment_arm;
+            if !kept {
+                left_out = left_out.max(millimetres.abs());
+                continue;
+            }
+            let role = if lever.moment_arm > 0.0 {
+                Role::Muscle
+            } else {
+                Role::Load
+            };
+            let end = NARROW_ZERO + NARROW_PER_MM * millimetres;
+            let middle = at(0.0, down + NARROW_BAR_BELOW_TEXT).y;
+            scene.push(bar(
+                NARROW_ZERO,
+                end,
+                middle,
+                0.0,
+                NARROW_BAR_HALF_HEIGHT * pixel,
+                role,
+            ));
+            scene.push(label(
+                &at(NARROW_ZERO, down),
+                format!("{} {millimetres:.1}", words(&lever.name)),
+            ));
+            scene.push(line(
+                &[
+                    at(NARROW_ZERO, down + NARROW_ZERO_LINE[0]),
+                    at(NARROW_ZERO, down + NARROW_ZERO_LINE[1]),
+                ],
+                Role::Guide,
+            ));
+            down += NARROW_ROW_SPACING;
+        }
+        let more = small + listed.len() - rows;
+        if more > 0 {
+            // A bound above every path left out: the largest of them cut
+            // to a tenth of a millimetre, and a tenth more.
+            let under = if rows < listed.len() {
+                format!("{:.1}", (10.0 * left_out).floor() / 10.0 + 0.1)
+            } else {
+                "1".into()
+            };
+            scene.push(label(
+                &at(NARROW_ZERO, down),
+                format!("and {more} more with less than {under} mm"),
             ));
         }
     }
@@ -372,14 +550,25 @@ impl Lab for JointLeversLab {
                 "model (mm)",
             )],
             sources,
-            camera: Camera {
-                target: [0.57, -0.6, 0.0],
-                extent: [2.1, 1.75],
-                azimuth: 0.0,
-                elevation: 0.0,
-            },
+            camera: WIDE_VIEW,
             frame_seconds: 1.0 / 60.0,
         }
+    }
+
+    /// The chart's own view: as wide as the book's, or narrow.
+    fn view(&self) -> Option<Camera> {
+        Some(match self.chart {
+            Chart::Wide => WIDE_VIEW,
+            Chart::Narrow(_) => NARROW_VIEW,
+        })
+    }
+
+    fn set_view_width(&mut self, pixels: f64) {
+        self.chart = if pixels < NARROW_VIEW_PIXELS {
+            Chart::Narrow(pixels.max(1.0))
+        } else {
+            Chart::Wide
+        };
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
