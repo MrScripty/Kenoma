@@ -815,30 +815,47 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
     Ok(())
 }
 
-/// Each muscle alone, relaxed, at four elbow angles: its passive elbow
-/// moment beside its line muscle's. Run with
-/// `cargo test -p biomech_arm --test tissue_muscles -- --ignored --nocapture passive`
-/// (about five minutes).
+/// Each muscle alone, relaxed, at a series of elbow angles: its passive
+/// elbow moment beside its line muscle's, and its leverage by length change
+/// (the body's length along its fibres, [`TissueArm::length_along_fibres`],
+/// against the line muscle's path) between each two angles. Run with
+/// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture passive`
+/// (`TISSUE_ANGLES` gives other angles, `TISSUE_MUSCLES` other muscles).
 #[test]
 #[ignore = "a measurement that takes minutes"]
 fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
     let tissue = TissueDefinition::atlas()?;
-    let names: Vec<&str> = tissue
+    let all: Vec<String> = tissue
         .muscles
         .iter()
         .filter(|muscle| matches!(muscle.insertion.on, AttachedTo::Bone { .. }))
-        .map(|muscle| muscle.name.as_str())
+        .map(|muscle| muscle.name.clone())
         .collect();
-    let angles = [11.9, 20.0, 50.0, 90.0];
-    let mut outcomes = Vec::new();
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| all.join(","));
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let angles = numbers_from_env(
+        "TISSUE_ANGLES",
+        &[11.9, 30.0, 50.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0],
+    );
+    type Lengths = Vec<(f64, f64)>;
+    let mut outcomes: Vec<Result<(Vec<Case>, Lengths), String>> = Vec::new();
     std::thread::scope(|scope| {
         let running: Vec<_> = names
             .iter()
             .map(|name| {
-                let tissue = &tissue;
+                let (tissue, angles) = (&tissue, &angles);
                 scope.spawn(move || {
-                    measure(tissue, name, 0.008, &angles, &[RESTING], |_, _, _, _| {})
-                        .map(|(_, cases)| cases)
+                    // Body length along its fibres and line path length.
+                    let mut lengths = Vec::new();
+                    let inspect = |arm: &Arm, bodies: &TissueArm, case: &Case, _: &TissueLoad| {
+                        let line = arm.model.muscles()[bodies.bodies[0].line.index]
+                            .path
+                            .state(arm.model.skeleton(), &elbow(case.angle))
+                            .map_or(f64::NAN, |state| state.length);
+                        lengths.push((bodies.length_along_fibres(0).unwrap_or(f64::NAN), line));
+                    };
+                    measure(tissue, name, 0.008, angles, &[RESTING], inspect)
+                        .map(|(_, cases)| (cases, lengths))
                         .map_err(|error| error.to_string())
                 })
             })
@@ -851,31 +868,51 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
             );
         }
     });
-    println!("| muscle | elbow | body pull | line pull | body moment | line moment |");
-    println!("|---|---|---|---|---|---|");
+    println!(
+        "| muscle | elbow | body pull | line pull | body moment | line moment | body: moment ÷ \
+         pull | body length along fibres | line path |"
+    );
+    println!("|---|---|---|---|---|---|---|---|---|");
     let mut totals = vec![(0.0, 0.0); angles.len()];
+    let mut leverage =
+        String::from("| muscle | between | body: −ΔL/Δθ | line: −ΔL/Δθ |\n|---|---|---|---|\n");
     for (name, outcome) in names.iter().zip(&outcomes) {
         match outcome {
-            Ok(cases) => {
-                for (slot, case) in cases.iter().enumerate() {
+            Ok((cases, lengths)) => {
+                for (slot, (case, (body, line))) in cases.iter().zip(lengths).enumerate() {
                     println!(
-                        "| {name} | {:.1}° | {:.1} N | {:.1} N | {:+.3} N·m | {:+.3} N·m |",
+                        "| {name} | {:.1}° | {:.1} N | {:.1} N | {:+.3} N·m | {:+.3} N·m | {:+.1} \
+                         mm | {:.2} mm | {:.2} mm |",
                         case.angle,
                         case.body_force,
                         case.line_force,
                         case.body_moment,
-                        case.line_moment
+                        case.line_moment,
+                        1e3 * case.body_moment / case.body_force,
+                        1e3 * body,
+                        1e3 * line
                     );
                     totals[slot].0 += case.body_moment;
                     totals[slot].1 += case.line_moment;
+                }
+                for (pair, length) in cases.windows(2).zip(lengths.windows(2)) {
+                    let turn = (pair[1].angle - pair[0].angle).to_radians();
+                    leverage.push_str(&format!(
+                        "| {name} | {:.0}°–{:.0}° | {:+.1} mm | {:+.1} mm |\n",
+                        pair[0].angle,
+                        pair[1].angle,
+                        -1e3 * (length[1].0 - length[0].0) / turn,
+                        -1e3 * (length[1].1 - length[0].1) / turn
+                    ));
                 }
             }
             Err(error) => println!("| {name} | failed: {error} |"),
         }
     }
     for (angle, (body, line)) in angles.iter().zip(&totals) {
-        println!("| all | {angle:.1}° | | | {body:+.3} N·m | {line:+.3} N·m |");
+        println!("| all | {angle:.1}° | | | {body:+.3} N·m | {line:+.3} N·m | | | |");
     }
+    println!("\n{leverage}");
     Ok(())
 }
 

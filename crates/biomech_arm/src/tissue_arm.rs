@@ -1505,6 +1505,42 @@ impl TissueArm {
         )
     }
 
+    /// Length of body `index` along its fibres now, from origin to
+    /// insertion, tendons included, in metres: for each station, its
+    /// thickness in the reference shape times the volume-weighted mean
+    /// stretch along the fibres of its cubes (at their centres). Its change
+    /// with a joint angle is the body's moment arm by length change, as a
+    /// tendon's excursion is a line muscle's.
+    pub fn length_along_fibres(&self, index: usize) -> Option<f64> {
+        let info = self.bodies.get(index)?;
+        let body = self.tissue.body(index)?;
+        let touch = body.touch.as_ref()?;
+        let x = self.tissue.positions(index);
+        let count = info.stations.count();
+        let h = touch.lattice.spacing();
+        let mut stretch = vec![0.0; count];
+        let mut weight = vec![0.0; count];
+        for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+            let mut gradient = nalgebra::Matrix3::zeros();
+            for (corner, &node) in cell.nodes.iter().enumerate() {
+                let sign = |axis: usize| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+                let shape = Vector3::new(sign(0), sign(1), sign(2)) / (4.0 * h);
+                gradient += x[node] * shape.transpose();
+            }
+            let station = info.station_of_cube[cube];
+            stretch[station] += cell.fill * (gradient * body.solid.elements()[cube].fibre).norm();
+            weight[station] += cell.fill;
+        }
+        Some(
+            (0..count)
+                .filter(|&station| weight[station] > 0.0)
+                .map(|station| {
+                    info.stations.thickness[station] * stretch[station] / weight[station]
+                })
+                .sum(),
+        )
+    }
+
     /// Length of body `index`'s belly along its fibres now, in metres: the
     /// sum of its stations' reference lengths times their stretches.
     pub fn belly_length(&self, index: usize) -> Option<f64> {
