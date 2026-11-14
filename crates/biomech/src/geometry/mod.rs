@@ -4,8 +4,8 @@
 //! Lengths are in whatever unit the mesh uses; nothing here assumes metres.
 //! Triangles are oriented: seen from the side their normal points to, the
 //! corners run counter-clockwise. A closed mesh whose normals all point out of
-//! the body is called *outward-oriented*, and that is what the signed volume
-//! and the winding number expect.
+//! the body is called *outward-oriented*, and that is what the signed volume,
+//! the winding number and the signed distance expect.
 //!
 //! Atlas meshes are rarely perfect. They repeat vertices along seams, have
 //! holes, and contain triangles of no area. The queries are chosen to keep
@@ -18,9 +18,11 @@
 //! - [`distance`]: closest points on segments and triangles.
 //! - [`bvh`]: a box hierarchy for closest-point and within-radius queries.
 //! - [`winding`]: the generalized winding number, exact and accelerated.
+//! - [`sdf`]: a signed distance sampled on a regular grid.
 
 pub mod bvh;
 pub mod distance;
 pub mod mesh;
 pub mod obj;
+pub mod sdf;
 pub mod winding;

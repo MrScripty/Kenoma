@@ -5,8 +5,14 @@ edition.workspace = true
 license.workspace = true
 description = "Musculoskeletal mechanics: rigid skeleton dynamics, muscle, tendon, ligament, joint and tissue models. No I/O, windowing or browser dependencies."
 
+[features]
+# Build signed-distance grids on several threads. Off by default so the crate
+# stays free of threads for WebAssembly; the result is identical either way.
+parallel = ["dep:rayon"]
+
 [dependencies]
 nalgebra.workspace = true
+rayon = { version = "1.10", optional = true }
 thiserror.workspace = true
 
 # Sparse direct solver for tissue equilibrium. Native builds only: the book's

@@ -12,6 +12,7 @@ use biomech::geometry::bvh::{Bvh, BvhError};
 use biomech::geometry::distance::{closest_point_on_segment, closest_point_on_triangle};
 use biomech::geometry::mesh::{Aabb, MeshError, TriangleMesh};
 use biomech::geometry::obj::{parse_obj, to_obj, ObjError};
+use biomech::geometry::sdf::{SdfError, SdfSettings, SignedDistanceGrid};
 use biomech::geometry::winding::{inside, winding_number, WindingError, WindingTree};
 use biomech::spatial::rotation_about;
 use nalgebra::{Matrix3, Vector3};
@@ -42,6 +43,10 @@ impl Random {
 
     fn between(&mut self, low: f64, high: f64) -> f64 {
         low + (high - low) * self.unit()
+    }
+
+    fn below(&mut self, count: usize) -> usize {
+        (self.next() % count as u64) as usize
     }
 
     fn point_in(&mut self, region: &Aabb) -> Vector3<f64> {
@@ -1575,6 +1580,519 @@ fn winding_tree_stays_within_its_stated_error_of_the_exact_sum() -> TestResult {
 }
 
 // ---------------------------------------------------------------------------
+// Signed distance grid
+// ---------------------------------------------------------------------------
+
+fn every_node(grid: &SignedDistanceGrid) -> impl Iterator<Item = [usize; 3]> {
+    let [nx, ny, nz] = grid.dimensions();
+    (0..nz).flat_map(move |k| (0..ny).flat_map(move |j| (0..nx).map(move |i| [i, j, k])))
+}
+
+#[test]
+fn sdf_of_a_sphere_matches_distance_from_the_centre() -> TestResult {
+    let radius = 0.1;
+    let sphere = icosphere(radius, 5)?;
+    // The mesh lies between the sphere and its own inscribed ball, so its
+    // signed distance exceeds the sphere's by between zero and this gap.
+    let gap = radius - inradius(&sphere);
+    let spacing = 0.005;
+    assert!(gap < 0.01 * spacing);
+    let grid = SignedDistanceGrid::build(
+        &sphere,
+        &SdfSettings {
+            spacing,
+            padding: 0.02,
+            narrow_band: None,
+        },
+    )?;
+
+    // At the nodes: the exact distance to the mesh, with the right sign.
+    for node in every_node(&grid) {
+        let to_sphere = grid.node_position(node).norm() - radius;
+        let excess = grid.node_value(node) - to_sphere;
+        assert!(
+            (-1e-12..=gap + 1e-12).contains(&excess),
+            "node {node:?}: {excess}"
+        );
+        if to_sphere > 0.0 {
+            assert!(grid.node_value(node) > 0.0);
+        } else if to_sphere < -gap {
+            assert!(grid.node_value(node) < 0.0);
+        }
+    }
+
+    // Between the nodes: within the accuracy stated for the grid. Linear
+    // interpolation of |x| along each axis errs by at most h²/8 times the
+    // second derivative along that axis, each of which is at most 1/ρ, with
+    // ρ the least distance from the centre within the cell. Near the centre
+    // only the general bound of (√3/2) h applies.
+    let reach = 3.0_f64.sqrt() * spacing;
+    let mut random = Random(31);
+    let region = grid.bounds();
+    let (mut worst_value, mut worst_angle) = (0.0_f64, 0.0_f64);
+    for _ in 0..20_000 {
+        let point = random.point_in(&region);
+        let from_centre = point.norm();
+        let interpolation = if from_centre > 4.0 * spacing {
+            3.0 * spacing * spacing / (8.0 * (from_centre - reach))
+        } else {
+            3.0_f64.sqrt() / 2.0 * spacing
+        };
+        // Both effects push the value up: the mesh is inside the sphere,
+        // and a straight line between two values of |x| lies above |x|.
+        let value = grid.sample(&point).ok_or("point outside the grid")?;
+        let excess = value - (from_centre - radius);
+        assert!(
+            (-1e-12..=gap + interpolation + 1e-12).contains(&excess),
+            "{excess} at {point:?}"
+        );
+        if from_centre > 4.0 * spacing {
+            // What interpolation alone must account for, against the sharper
+            // figure quoted for a sphere, h²/(4ρ).
+            let quoted = spacing * spacing / (4.0 * from_centre);
+            worst_value = worst_value.max((excess - gap) / quoted);
+        }
+
+        // The gradient points straight out from the centre, to first order
+        // in the spacing: off by about h/ρ radians, plus what the mesh's
+        // flat faces add.
+        if from_centre > 0.3 * radius {
+            let direction = grid.direction(&point).ok_or("no direction")?;
+            let angle = direction
+                .dot(&(point / from_centre))
+                .clamp(-1.0, 1.0)
+                .acos();
+            let allowed = spacing / (from_centre - reach) + 3.0_f64.sqrt() * gap / spacing;
+            assert!(
+                angle <= allowed,
+                "direction off by {angle} rad at {point:?}"
+            );
+            worst_angle = worst_angle.max(angle / allowed);
+            let slope = grid.gradient(&point).ok_or("no gradient")?.norm();
+            assert!((slope - 1.0).abs() <= allowed, "slope {slope} at {point:?}");
+        }
+    }
+    // The largest errors seen are of the size the stated accuracy predicts,
+    // neither far above it nor far below.
+    assert!((0.5..1.1).contains(&worst_value), "{worst_value}");
+    assert!((0.3..1.0).contains(&worst_angle), "{worst_angle}");
+    Ok(())
+}
+
+/// Signed distance to an origin-centred cube with sides `2 * half`.
+fn distance_to_cube(point: &Vector3<f64>, half: f64) -> f64 {
+    let beyond = point.abs().add_scalar(-half);
+    let outside = beyond.map(|x| x.max(0.0)).norm();
+    let inside = beyond.max().min(0.0);
+    outside + inside
+}
+
+#[test]
+fn sdf_of_a_cube_matches_the_exact_distance() -> TestResult {
+    let half = 0.1;
+    let spacing = 0.008;
+    let padding = 0.05;
+    let grid = SignedDistanceGrid::build(
+        &cube(half)?,
+        &SdfSettings {
+            spacing,
+            padding,
+            narrow_band: None,
+        },
+    )?;
+
+    // The mesh is the cube, so every node holds the exact distance, and with
+    // it the right sign.
+    let mut inside_nodes = 0;
+    for node in every_node(&grid) {
+        let expected = distance_to_cube(&grid.node_position(node), half);
+        let found = grid.node_value(node);
+        assert!((found - expected).abs() < 1e-13, "node {node:?}");
+        if expected.abs() > 1e-13 {
+            assert_eq!(found < 0.0, expected < 0.0, "sign at node {node:?}");
+        }
+        inside_nodes += usize::from(found < 0.0);
+    }
+    assert!(inside_nodes > 10_000);
+
+    // Anywhere: within (√3/2) h, the bound that holds even across the
+    // creases along the cube's edges and diagonals.
+    let mut random = Random(37);
+    let region = grid.bounds();
+    let crease_bound = 3.0_f64.sqrt() / 2.0 * spacing;
+    let mut worst = 0.0_f64;
+    for _ in 0..20_000 {
+        let point = random.point_in(&region);
+        let value = grid.sample(&point).ok_or("point outside the grid")?;
+        let error = (value - distance_to_cube(&point, half)).abs();
+        assert!(error <= crease_bound, "{error} at {point:?}");
+        worst = worst.max(error);
+    }
+    // The largest error is at the cube's corners, where three faces are
+    // equally near: 3/8 of the spacing for a cell astride the diagonal.
+    assert!(
+        worst > 0.3 * spacing && worst < 0.4 * spacing,
+        "{}",
+        worst / spacing
+    );
+
+    // Where the nearest part of the cube is the flat face x = half, for the
+    // point and for all eight nodes around it, distance is linear and the
+    // grid reproduces it to rounding, gradient included. That region is
+    // |y|, |z| ≤ min(x, half), entered here with a margin of one cell.
+    let mut checked = 0;
+    for _ in 0..4000 {
+        let x = random.between(3.0 * spacing, half + padding - spacing);
+        let limit = (x - 2.0 * spacing).min(half - spacing);
+        let point = Vector3::new(
+            x,
+            random.between(-limit, limit),
+            random.between(-limit, limit),
+        );
+        let value = grid.sample(&point).ok_or("point outside the grid")?;
+        assert!((value - (x - half)).abs() < 1e-13, "{value} at {point:?}");
+        let gradient = grid.gradient(&point).ok_or("no gradient")?;
+        assert!((gradient - Vector3::x()).norm() < 1e-10, "{gradient:?}");
+        let direction = grid.direction(&point).ok_or("no direction")?;
+        assert!((direction - Vector3::x()).norm() < 1e-10);
+        checked += 1;
+    }
+    assert_eq!(checked, 4000);
+    Ok(())
+}
+
+#[test]
+fn sdf_of_an_open_shell_keeps_a_sensible_sign() -> TestResult {
+    // A sphere with a cap cut off at 45° from the pole. The winding number
+    // is one half on the flat polygon that would close the hole (see
+    // `winding_on_axis_of_capped_sphere`), so the body the grid should see
+    // is the shell closed off flat across its rim.
+    let (radius, bands, segments, skipped) = (0.1, 24, 36, 6);
+    let shell = latitude_sphere(radius, bands, segments, skipped)?;
+    assert!(!shell.welded().topology().is_closed());
+    let rim_height = radius * (PI * skipped as f64 / bands as f64).cos();
+    let grid = SignedDistanceGrid::build(
+        &shell,
+        &SdfSettings {
+            spacing: 0.004,
+            padding: 0.03,
+            narrow_band: None,
+        },
+    )?;
+
+    // Clear of the surface and of the plane of the rim by this much, the
+    // sign is certain.
+    let margin = 0.08 * radius;
+    let mut random = Random(41);
+    let (mut inside_nodes, mut outside_nodes, mut over_the_hole) = (0, 0, 0);
+    for node in every_node(&grid) {
+        let position = grid.node_position(node);
+        let value = grid.node_value(node);
+        let from_centre = position.norm();
+        if from_centre < radius - margin && position.z < rim_height - margin {
+            assert!(value < 0.0, "inside at {position:?}");
+            inside_nodes += 1;
+        } else if from_centre > radius + margin || position.z > rim_height + margin {
+            assert!(value > 0.0, "outside at {position:?}");
+            outside_nodes += 1;
+            // Above the hole but within the sphere: where a closed sphere
+            // would have been inside.
+            over_the_hole += usize::from(from_centre < radius - margin);
+        }
+        // The size is the distance to the triangles that exist.
+        if random.below(40) == 0 {
+            let expected = distance_by_exhaustion(&shell, &position);
+            assert!((value.abs() - expected).abs() < 1e-13);
+        }
+    }
+    assert!(inside_nodes > 20_000 && outside_nodes > 20_000 && over_the_hole > 200);
+
+    // On the axis, three cells below and above the middle of the hole, the
+    // nearest surface is the rim, and the two points are on opposite sides.
+    let rim_radius = radius * (PI * skipped as f64 / bands as f64).sin();
+    let to_rim = rim_radius.hypot(0.012);
+    let below = grid
+        .sample(&Vector3::new(0.0, 0.0, rim_height - 0.012))
+        .ok_or("outside")?;
+    let above = grid
+        .sample(&Vector3::new(0.0, 0.0, rim_height + 0.012))
+        .ok_or("outside")?;
+    assert!(
+        (below + to_rim).abs() < 0.004 && (above - to_rim).abs() < 0.004,
+        "{below} {above}"
+    );
+    Ok(())
+}
+
+#[test]
+fn sdf_signs_on_a_torus_agree_with_the_winding_number_at_every_node() -> TestResult {
+    // Rows through a torus enter and leave the body twice, and rows through
+    // its hole pass close to the surface without entering.
+    let (major, minor) = (0.1, 0.035);
+    let ring = torus(major, minor, 64, 32)?;
+    // How far the mesh can be from the ideal torus: the sag of its chords
+    // around the ring and around the tube, with half as much again for
+    // triangles that span both.
+    let margin =
+        1.5 * ((major + minor) * (1.0 - (PI / 64.0).cos()) + minor * (1.0 - (PI / 32.0).cos()));
+    let settings = SdfSettings {
+        spacing: 0.004,
+        padding: 0.016,
+        narrow_band: None,
+    };
+    let grid = SignedDistanceGrid::build(&ring, &settings)?;
+    let mut random = Random(43);
+    let mut inside_nodes = 0;
+    for node in every_node(&grid) {
+        let position = grid.node_position(node);
+        let value = grid.node_value(node);
+        // Against the ideal torus, clear of where the mesh differs from it.
+        let ideal = Vector3::new(position.xy().norm() - major, 0.0, position.z).norm() - minor;
+        if ideal.abs() > margin + 1e-9 {
+            assert_eq!(value < 0.0, ideal < 0.0, "sign at {position:?}");
+            assert!((value - ideal).abs() <= margin + 1e-9);
+        }
+        inside_nodes += usize::from(value < 0.0);
+        // Against the exact winding number and an exhaustive search.
+        if random.below(25) == 0 && value.abs() > 1e-9 {
+            assert_eq!(value < 0.0, winding_number(&ring, &position) > 0.5);
+            assert!((value.abs() - distance_by_exhaustion(&ring, &position)).abs() < 1e-13);
+        }
+    }
+    assert!(inside_nodes > 2000);
+
+    // A narrow band keeps every value inside the band and clamps the rest,
+    // without changing any sign. That holds for a band of three spacings and
+    // for one narrower than a spacing, which leaves no room to carry a sign
+    // from one node to the next.
+    for band in [0.012, 0.003] {
+        let banded = SignedDistanceGrid::build(
+            &ring,
+            &SdfSettings {
+                narrow_band: Some(band),
+                ..settings
+            },
+        )?;
+        assert_eq!(banded.narrow_band(), Some(band));
+        assert_eq!(banded.dimensions(), grid.dimensions());
+        let mut clamped = 0;
+        for (full, narrow) in grid.values().iter().zip(banded.values()) {
+            if full.abs() <= band {
+                assert_eq!(narrow, full);
+            } else {
+                assert_eq!(*narrow, band.copysign(*full));
+                clamped += 1;
+            }
+        }
+        let kept = grid.values().len() - clamped;
+        assert!(
+            clamped > 10_000 && kept > 10_000,
+            "{clamped} clamped, {kept} kept"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn sdf_signs_survive_thin_walls_and_cavities() -> TestResult {
+    // Two bodies that are hard on a grid: a plate thinner than the spacing,
+    // which a row of nodes can step into and out of in consecutive nodes,
+    // and a block with a hollow in it, whose inner surface faces into the
+    // hollow so that the hollow counts as outside. Each node is checked
+    // against the exact winding number and an exhaustive search.
+    let plate = cube(0.5)?.transformed(
+        &Matrix3::from_diagonal(&Vector3::new(1.0, 1.0, 0.0025)),
+        &Vector3::zeros(),
+    )?;
+    let hollow = combined(&cube(0.5)?, &cube(0.3)?.flipped())?;
+    assert!(hollow.topology().is_closed_and_oriented());
+    assert!((hollow.signed_volume() - (1.0 - 0.216)).abs() < 1e-14);
+    for (label, mesh, spacing, padding) in [
+        ("plate", &plate, 0.01, 0.0295),
+        ("hollow", &hollow, 0.03, 0.065),
+    ] {
+        let grid = SignedDistanceGrid::build(
+            mesh,
+            &SdfSettings {
+                spacing,
+                padding,
+                narrow_band: None,
+            },
+        )?;
+        let (mut inside_nodes, mut outside_nodes) = (0, 0);
+        for node in every_node(&grid) {
+            let position = grid.node_position(node);
+            let value = grid.node_value(node);
+            let expected = distance_by_exhaustion(mesh, &position);
+            assert!(
+                (value.abs() - expected).abs() < 1e-13,
+                "{label} at {node:?}"
+            );
+            if expected > 1e-9 {
+                let winding = winding_number(mesh, &position);
+                assert_eq!(value < 0.0, winding > 0.5, "{label} at {position:?}");
+                inside_nodes += usize::from(value < 0.0);
+                outside_nodes += usize::from(value > 0.0);
+            }
+        }
+        assert!(
+            inside_nodes > 5000 && outside_nodes > 5000,
+            "{label}: {inside_nodes}"
+        );
+    }
+
+    // In the hollow the distance is to its own wall and counts as outside;
+    // in the wall around it the nearest surface is the wall's nearer face.
+    // Both points are where one flat face is nearest for the whole cell
+    // around them, so the grid reproduces the distance exactly: 0.2 from the
+    // hollow's face at x = 0.3, and 0.04 inside the block's face at x = 0.5.
+    let grid = SignedDistanceGrid::build(
+        &hollow,
+        &SdfSettings {
+            spacing: 0.03,
+            padding: 0.065,
+            narrow_band: None,
+        },
+    )?;
+    let in_hollow = grid
+        .sample(&Vector3::new(0.1, 0.02, -0.03))
+        .ok_or("outside the grid")?;
+    assert!((in_hollow - 0.2).abs() < 1e-12, "{in_hollow}");
+    let in_wall = grid
+        .sample(&Vector3::new(0.46, 0.05, -0.1))
+        .ok_or("outside the grid")?;
+    assert!((in_wall + 0.04).abs() < 1e-12, "{in_wall}");
+    Ok(())
+}
+
+#[test]
+fn sdf_of_an_atlas_bone_agrees_with_exhaustive_checks() -> TestResult {
+    // The humerus as shipped: millimetres, far from the origin, and split
+    // along seams of repeated vertices.
+    let humerus = atlas_mesh("FJ3368")?;
+    let grid = SignedDistanceGrid::build(
+        &humerus,
+        &SdfSettings {
+            spacing: 3.0,
+            padding: 6.0,
+            narrow_band: None,
+        },
+    )?;
+    let mut random = Random(47);
+    let (mut checked, mut inside_nodes) = (0, 0);
+    for node in every_node(&grid) {
+        inside_nodes += usize::from(grid.node_value(node) < 0.0);
+        if random.below(30) != 0 {
+            continue;
+        }
+        let position = grid.node_position(node);
+        let value = grid.node_value(node);
+        assert!((value.abs() - distance_by_exhaustion(&humerus, &position)).abs() < 1e-10);
+        assert_eq!(value < 0.0, winding_number(&humerus, &position) > 0.5);
+        checked += 1;
+    }
+    assert!(checked > 2000);
+
+    // The nodes inside the bone account for its volume, each standing for
+    // one cell of 27 mm³. Cells cut by the surface are counted whole or not
+    // at all, which evens out over the few thousand of them.
+    let volume = humerus.signed_volume();
+    let counted = inside_nodes as f64 * 27.0;
+    assert!(
+        (counted - volume).abs() < 0.02 * volume,
+        "{counted} against {volume}"
+    );
+
+    let centroid = humerus.volume_centroid().ok_or("no centroid")?;
+    assert!(grid.sample(&centroid).ok_or("outside the grid")? < 0.0);
+    Ok(())
+}
+
+#[test]
+fn sdf_grid_covers_the_padded_bounds_and_rejects_bad_settings() -> TestResult {
+    let solid = moved(&cube(0.5)?, Vector3::new(10.0, 20.0, 30.0))?;
+    let settings = SdfSettings {
+        spacing: 0.4,
+        padding: 0.25,
+        narrow_band: None,
+    };
+    let grid = SignedDistanceGrid::build(&solid, &settings)?;
+    // From 0.25 below the cube to at least 0.25 above it in steps of 0.4:
+    // a span of 1.5 needs four steps, so five nodes, the last 0.1 beyond.
+    assert_eq!(grid.dimensions(), [5, 5, 5]);
+    assert_eq!(grid.values().len(), 125);
+    assert_eq!(grid.spacing(), 0.4);
+    assert_eq!(grid.origin(), Vector3::new(9.25, 19.25, 29.25));
+    let bounds = grid.bounds();
+    assert_eq!(bounds.min, grid.origin());
+    assert!((bounds.max - Vector3::new(10.85, 20.85, 30.85)).norm() < 1e-12);
+
+    // Sampling at a node returns the node; the far corner is still inside.
+    for node in [[0, 0, 0], [4, 4, 4], [2, 0, 3], [4, 3, 0]] {
+        let position = grid.node_position(node);
+        assert!(grid.contains(&position));
+        let value = grid.sample(&position).ok_or("node outside the grid")?;
+        assert!((value - grid.node_value(node)).abs() < 1e-12);
+    }
+    let outside = Vector3::new(10.0, 20.0, 30.9);
+    assert!(!grid.contains(&outside));
+    assert_eq!(grid.sample(&outside), None);
+    assert_eq!(grid.gradient(&outside), None);
+    assert_eq!(grid.direction(&outside), None);
+
+    let with = |spacing: f64, padding: f64, narrow_band: Option<f64>| {
+        let settings = SdfSettings {
+            spacing,
+            padding,
+            narrow_band,
+        };
+        SignedDistanceGrid::build(&solid, &settings).err()
+    };
+    for spacing in [0.0, -0.1, f64::NAN, f64::INFINITY] {
+        assert_eq!(with(spacing, 0.25, None), Some(SdfError::InvalidSpacing));
+    }
+    for padding in [-0.1, f64::NAN, f64::INFINITY] {
+        assert_eq!(with(0.4, padding, None), Some(SdfError::InvalidPadding));
+    }
+    for band in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert_eq!(with(0.4, 0.25, Some(band)), Some(SdfError::InvalidBand));
+    }
+    assert!(matches!(
+        with(1e-4, 0.25, None),
+        Some(SdfError::GridTooLarge { .. })
+    ));
+    assert!(matches!(
+        with(1e-300, 0.25, None),
+        Some(SdfError::GridTooLarge { .. })
+    ));
+    let empty = TriangleMesh::new(Vec::new(), Vec::new())?;
+    assert_eq!(
+        SignedDistanceGrid::build(&empty, &settings).err(),
+        Some(SdfError::Mesh(BvhError::EmptyMesh))
+    );
+
+    // No padding and a mesh with no thickness still give a usable grid.
+    let sheet = TriangleMesh::new(
+        vec![Vector3::zeros(), Vector3::x(), Vector3::y()],
+        vec![[0, 1, 2]],
+    )?;
+    let flat = SignedDistanceGrid::build(
+        &sheet,
+        &SdfSettings {
+            spacing: 0.25,
+            padding: 0.0,
+            narrow_band: None,
+        },
+    )?;
+    assert_eq!(flat.dimensions(), [5, 5, 2]);
+    let above = flat
+        .sample(&Vector3::new(0.25, 0.25, 0.25))
+        .ok_or("outside")?;
+    assert!((above.abs() - 0.25).abs() < 1e-15);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
 // Measurement, run on request:
 //   cargo test -p biomech --release --test geometry -- --ignored --nocapture
 // ---------------------------------------------------------------------------
@@ -1661,5 +2179,37 @@ fn measure_winding_tree_on_a_bone_of_100k_triangles() -> TestResult {
         per_query * 1e6
     );
     assert!(worst < 1e-2);
+    Ok(())
+}
+
+#[test]
+#[ignore = "a timing measurement, not a check"]
+fn measure_sdf_build_for_a_bone_of_100k_triangles() -> TestResult {
+    use std::time::Instant;
+
+    let bone = bone_of_100k_triangles()?;
+    // The same bone with one triangle removed is open, which turns off the
+    // shortcut that carries the sign along a row.
+    let mut holed = bone.triangles().to_vec();
+    holed.pop();
+    let open = TriangleMesh::new(bone.vertices().to_vec(), holed)?;
+
+    for (label, mesh) in [("closed", &bone), ("open", &open)] {
+        for narrow_band in [None, Some(0.006)] {
+            let settings = SdfSettings {
+                spacing: 0.0015,
+                padding: 0.006,
+                narrow_band,
+            };
+            let start = Instant::now();
+            let grid = SignedDistanceGrid::build(mesh, &settings)?;
+            println!(
+                "{label}, band {narrow_band:?}: {:?} = {} nodes in {:.2} s",
+                grid.dimensions(),
+                grid.values().len(),
+                start.elapsed().as_secs_f64()
+            );
+        }
+    }
     Ok(())
 }
