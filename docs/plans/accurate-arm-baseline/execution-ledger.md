@@ -111,3 +111,14 @@ Merged and re-verified (workspace tests, clippy, registry at 343 sources, book b
 Operations: the shared disk filled completely (3.1 TB drive) during these merges; the build caches of finished worktrees were deleted (about 50 GB) and dependencies are now built without debug information.
 
 Known follow-ups: the stage-3 and checking chapters quote strength numbers that will change when muscle forces are taken from atlas volumes (the delegated muscle task); the tissue solver stalls when fibres shorten below about 0.52 of optimal length (passed to the tissue task); the arm is small in the lab view because room is kept for the hanging arm.
+
+## 2026-11-13 — stage 5 machinery merged
+
+Merged from the delegated task (ten commits) and re-verified (488 tests in the simulator, arm and lab crates; clippy; WebAssembly build; 55 labs):
+- `tissue/lattice.rs`: a body on a regular lattice from a closed surface, each cut cell weighted by its filled fraction (volume error below 0.05 (h/R)² for ball, cylinder and bent tube; whole cells overshoot by 17–94 %), with the surface embedded in the lattice.
+- `tissue/fibre_field.rs`, `regions.rs`: fibre directions from a Laplace solution between the attachments (within 2.5° of the tangent of a bent tube; exact on an aligned cylinder), cross-sectional area along the muscle, tendon and muscle regions from that area.
+- `tissue/rate.rs`: fibres that feel their own speed through an implicit step; a uniform block reproduces the one-dimensional force at each length and speed within 0.5 % of peak force; issue I7's case now converges below a derived time step.
+- `tissue/contact.rs`: penalty contact against a rigid obstacle's distance grid and between two deformable bodies, with exact gradient and Hessian; reaction equals load to 1e-6; force against Hertz's law within 5 % on the largest block.
+- Fix: the fibre energy is now consistent with the fibre stress to 2e-12 of peak stress over 0.25–1.8 of optimal length (it was off by up to 1.6 % below 0.45), which removes a stall of the solver at short fibre lengths found while writing the tissue chapters.
+
+Delegated next: the atlas muscles as tissue bodies attached to the skeleton and the elbow driven by tissue (claims A7 and A8); three chapters on the machinery; the six chapters on real joints; the chapter "What a muscle is". Still running: the remaining muscles of the line model.
