@@ -10,6 +10,7 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod definition;
+mod scaling;
 
 use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};
