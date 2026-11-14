@@ -42,8 +42,47 @@
 - [Ligaments: passive ties](muscle/ligaments.md)
 - [Stage 3: the whole arm in one dimension](muscle/whole-arm-1d.md)
 
+# Real joints
+
+- [What holds a joint together](joints/what-a-joint-is.md)
+- [Joint surfaces: fitting shapes to bone](joints/surfaces.md)
+- [Cartilage in contact](joints/contact.md)
+- [Ligaments between real bones](joints/ligaments-3d.md)
+- [Finding the pose where every force balances](joints/balance.md)
+- [Stage 4: the real elbow](joints/real-elbow.md)
+
+# Deformable tissue
+
+- [Measuring a change of shape](tissue/deformation.md)
+- [Stored energy and stress](tissue/stored-energy.md)
+- [Tissue keeps its volume](tissue/volume.md)
+- [Fibres in three dimensions](tissue/fibres.md)
+- [Cutting a body into bricks](tissue/elements.md)
+- [Finding the shape that balances](tissue/equilibrium.md)
+- [A muscle from its surface](tissue/bodies-from-surfaces.md)
+- [Fibres that feel their own speed](tissue/fibre-speed.md)
+- [Tissues that touch](tissue/contact.md)
+- [Tissue pulling on bone](tissue/attachment.md)
+- [Stage 5: a muscle in three dimensions](tissue/muscle-3d.md)
+
+# Solving
+
+- [Stiff equations and implicit steps](solving/stiff-steps.md)
+- [Solving many equations at once](solving/linear-systems.md)
+- [Tissue and skeleton together](solving/coupling.md)
+- [How the simulator is checked](solving/trust.md)
+
+# The arm
+
+- [The arm, piece by piece](arm/anatomy.md)
+- [The whole arm in three dimensions](arm/whole-arm-3d.md)
+- [Fitting the arm to a person](arm/scaling.md)
+- [What the model leaves out](arm/limits.md)
+
 # Appendices
 
 - [Sources](appendix/sources.md)
+- [Data and model files](appendix/data.md)
 - [Proved properties](appendix/proofs.md)
+- [Building the book and the simulator](appendix/build.md)
 - [Glossary](appendix/glossary.md)
