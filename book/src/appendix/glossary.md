@@ -18,6 +18,10 @@ Terms are listed by the part of the book that introduces them.
 
 {{#include glossary/muscle.md}}
 
+## Real joints
+
+{{#include glossary/joints.md}}
+
 ## Deformable tissue
 
 {{#include glossary/tissue.md}}

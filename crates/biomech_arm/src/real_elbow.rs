@@ -22,7 +22,9 @@ use biomech::joint::contact::{
     PatchPoint, Profile, Revolution,
 };
 use biomech::joint::ligament::{BundleState, LigamentBundle};
-use biomech::joint::statics::{StaticProblem, StaticSettings, StaticSolution, StaticsError};
+use biomech::joint::statics::{
+    StaticIterate, StaticProblem, StaticSettings, StaticSolution, StaticsError,
+};
 use biomech::joint::{ElementError, ForceElement, SkeletonState};
 use biomech::ligament::LigamentLaw;
 use biomech::model::Tendon;
@@ -676,6 +678,22 @@ impl RealElbow {
         free: &[usize],
         loads: &Loads,
     ) -> Result<StaticSolution, ElbowError> {
+        self.settle_observed(start, free, loads, StaticSettings::default(), &mut |_| {})
+    }
+
+    /// As [`RealElbow::settle`], with the settings of the search given and
+    /// with `observer` shown the starting pose and the pose after every
+    /// accepted step (see [`StaticProblem::solve_observed`]). The out-of-
+    /// balance force of a slide is measured over a step of one millimetre
+    /// and that of a turn over a step of 0.05 radian.
+    pub fn settle_observed(
+        &self,
+        start: &DVector<f64>,
+        free: &[usize],
+        loads: &Loads,
+        settings: StaticSettings,
+        observer: &mut dyn FnMut(&StaticIterate),
+    ) -> Result<StaticSolution, ElbowError> {
         let model = &self.arm.model;
         let slides = self.coordinates.slides;
         let step: Vec<f64> = free
@@ -699,7 +717,7 @@ impl RealElbow {
             step: &step,
             applied: &applied,
         };
-        Ok(problem.solve(start, StaticSettings::default())?)
+        Ok(problem.solve_observed(start, settings, observer)?)
     }
 
     /// Orientation and position of the ulna in the humerus's frame.

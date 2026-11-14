@@ -96,6 +96,18 @@ The other 28 files are byte-for-byte copies; the largest is the right clavicle
 at 1,146 triangles. Together the 29 files hold 12,868 triangles in 773 kB, of
 which about 370 kB is vertex normals that the laboratories do not read.
 
+## `joints/`: points the elbow's joint surfaces were fitted to
+
+`joints/humeral_surface_points.csv` lists the 142 points of the trochlea and
+the 85 points of the capitellum on the atlas humerus (BodyParts3D 4.0, element
+`FJ3368`, CC BY 4.0, attribution in the file's header) that the real elbow's
+joint surfaces were fitted to, as position along the fitted axis and distance
+from it. It is written by `tools/meshes/joint_surface_points.py`, which fails
+unless the point counts and the fit errors equal those recorded in
+`models/arm/elbow.json`; `--check` confirms the stored file is current. The
+laboratories of the part on real joints draw the fitted profile against these
+points.
+
 ## Regenerating
 
 ```sh
