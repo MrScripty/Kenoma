@@ -138,6 +138,25 @@ impl Drive<'_> {
         })
     }
 
+    /// Starts a motion in pose `q` with speeds `qd` from a load the tissue
+    /// has already been found to apply there (the result of its last step
+    /// or hold in that pose).
+    pub fn resume(
+        &self,
+        q: DVector<f64>,
+        qd: DVector<f64>,
+        load: TissueLoad,
+    ) -> Result<Motion, CoupledError> {
+        let qdd = self.acceleration(&q, &qd, &load)?;
+        Ok(Motion {
+            time: 0.0,
+            q,
+            qd,
+            qdd,
+            load,
+        })
+    }
+
     /// Advances `motion` and the tissue by `time_step` seconds;
     /// `activations` are those at the end of the step. See the module
     /// description for the scheme. On an error the motion is unchanged and

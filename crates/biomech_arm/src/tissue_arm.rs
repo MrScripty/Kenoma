@@ -137,6 +137,8 @@ pub struct BodySettings {
     /// where its stiffness jumps from nothing to its full value, and the
     /// search for the first balance then makes no headway.
     pub resting_activation: f64,
+    /// Whether neighbouring bodies are kept out of each other.
+    pub muscle_contact: bool,
 }
 
 impl BodySettings {
@@ -149,6 +151,7 @@ impl BodySettings {
             bone_grid_spacing: 0.0015,
             distance_band: 0.012,
             resting_activation: 0.02,
+            muscle_contact: true,
         }
     }
 }
@@ -690,6 +693,10 @@ pub struct BodyInfo {
     pub name: String,
     pub line: LineFacts,
     pub facts: BodyFacts,
+    /// Peak active stress of the body's muscle fibres per unit area of the
+    /// reference shape, in pascals: the specific tension times the fibres'
+    /// reference length over optimal length.
+    pub peak_stress: f64,
     /// Triangles of the body's surface; its vertices are the tissue's
     /// surface positions of this body.
     pub triangles: Vec<[u32; 3]>,
@@ -705,6 +712,12 @@ pub struct BodyInfo {
     pub belly_stations: Option<(usize, usize)>,
     pub stations: Stations,
 }
+
+/// Iterations allowed to each solve that removes the starting overlap. With
+/// the fibres held still and nearly relaxed the tangent stiffness is
+/// indefinite for most of such a search, which then advances slowly; a
+/// hundred or two iterations are common, once, before a run begins.
+pub const SETTLING_ITERATIONS: usize = 400;
 
 /// How the assembled bodies are solved and how hard contact pushes back.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -836,7 +849,7 @@ impl TissueArm {
             })
             .collect::<Result<_, _>>()?;
         let mut pairs = Vec::new();
-        if with_contact {
+        if with_contact && settings.muscle_contact {
             for a in 0..built.len() {
                 for b in a + 1..built.len() {
                     let near = |from: usize, to: usize| {
@@ -955,6 +968,7 @@ impl TissueArm {
                 name: body.name,
                 line: body.line,
                 facts: body.facts,
+                peak_stress: tissue.constants.specific_tension.value * body.line.norm_fibre_length,
                 triangles: body.mesh.triangles().to_vec(),
                 origin_link: link_of(&muscle.origin),
                 insertion_link: link_of(&muscle.insertion),
@@ -1004,6 +1018,27 @@ impl TissueArm {
             pairs,
             settings: *settings,
         })
+    }
+
+    /// Removes the overlap the atlas draws between the bodies and the bones
+    /// and between neighbouring bodies, with the skeleton in pose `q`; see
+    /// [`CoupledTissue::settle`]. These solves hold the fibres still and
+    /// start further from balance than any step of a simulation, so they
+    /// are allowed [`SETTLING_ITERATIONS`] iterations each.
+    pub fn settle(
+        &mut self,
+        skeleton: &biomech::multibody::Multibody,
+        q: &DVector<f64>,
+        activations: &[f64],
+        stages: usize,
+    ) -> Result<(f64, f64, biomech::tissue::coupled::TissueLoad), CoupledError> {
+        let usual = self.tissue.settings.newton.max_iterations;
+        self.tissue.settings.newton.max_iterations = usual.max(SETTLING_ITERATIONS);
+        let outcome = self
+            .tissue
+            .settle(skeleton, q, &self.activations(activations), stages);
+        self.tissue.settings.newton.max_iterations = usual;
+        outcome
     }
 
     /// Index of the body of the muscle `name`.
