@@ -177,3 +177,65 @@ surface = "FJ1480"
 origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 note = "A fleshy origin over most of the muscle's deep surface."
+
+# ---------------------------------------------------------------------------
+# Footprints: where on the ulna an insertion's tendon is bound to bone. A
+# footprint keeps the vertices of the insertion's contact area (found by the
+# rule above) whose distance from a landmark, measured along the ulna's axis
+# (olecranon tip to ulnar styloid tip, atlas landmarks), lies between `start`
+# and `start + length` (no far limit without a length). The rest of the
+# contact area is not bound: the body lies on the bone there and is kept out
+# of it by contact, free to slide. The olecranon tip is an atlas landmark;
+# the coronoid tip is constructed by arm_builder (the ulna vertex furthest
+# forward within 40 mm of the olecranon tip along the ulna's axis; see
+# tissue-report.md). Every finite-element muscle model read for research
+# task R7 fixes a muscle to bone over a footprint or a tendon's end face and
+# lets the rest slide; none binds it wherever it lies near bone
+# (docs/plans/accurate-arm-baseline/reports/r7-elbow-attachments.md,
+# section 5). The width of each footprint is the atlas's.
+
+[[footprints]]
+muscle = "brachialis"
+from = "coronoid_tip"
+
+[footprints.start]
+value_mm = 11.0
+kind = "chosen"
+source = "cage1995"
+note = "Chosen from a lead: Cage et al. 1995 (abstract only, 20 cadaveric elbows) put the proximal margin of the bony insertion 11 mm distal to the coronoid tip, with the anterior capsule inserting 6.4 mm from the tip, between the two. It is the only distance of the footprint from a joint landmark found (R7, section 1); Kamineni et al. 2015, read in full, give the footprint's size but no distance from the joint. Binding nearer the tip would bind the brachialis where the joint capsule, not bone, lies."
+
+[footprints.length]
+value_mm = 32.2
+kind = "measured"
+source = "kamineni2015-brachialis"
+note = "Projected length of the ulnar footprint along the ulna, 32.2 +/- 3.6 mm in 23 digitised elbows (Table 2; surface length 33.3 mm)."
+
+[[footprints]]
+muscle = "triceps_long"
+from = "olecranon_tip"
+
+[footprints.start]
+value_mm = 7.4
+kind = "measured"
+source = "wegmann2022"
+note = "The posterior capsule's insertion on the olecranon reaches 7.4 +/- 1.5 mm along the olecranon's axis from its tip (82 elbows, Table 1); the triceps insertions lie beyond it, the deep muscular one next and then the superficial tendinous one. The olecranon's axis is taken to be the ulna's."
+
+[[footprints]]
+muscle = "triceps_lateral"
+from = "olecranon_tip"
+
+[footprints.start]
+value_mm = 7.4
+kind = "measured"
+source = "wegmann2022"
+note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip."
+
+[[footprints]]
+muscle = "triceps_medial"
+from = "olecranon_tip"
+
+[footprints.start]
+value_mm = 7.4
+kind = "measured"
+source = "wegmann2022"
+note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip. The medial head's deep, muscular insertion lies next beyond the capsule (Wegmann 2022; Kamineni 2024)."

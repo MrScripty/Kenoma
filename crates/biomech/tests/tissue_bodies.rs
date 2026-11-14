@@ -856,6 +856,28 @@ fn a_bent_tube_has_fibres_along_its_centreline_and_its_own_cross_section() -> Te
             "spacing {spacing}: length {} m",
             stations.length()
         );
+        // The field line through a point at distance ρ from the bend's axis
+        // is the arc of radius ρ round it, ρ π/2 long from end to end: from
+        // 48 mm on the inside of the bend to 72 mm on the outside. Every
+        // whole cube's line is within 1 % of its arc.
+        let lengths = field.line_lengths(&lattice, &stations, 0.0, 1.0);
+        let mut worst = 0.0_f64;
+        for (index, length) in lengths.iter().enumerate() {
+            if lattice.cells()[index].fill < 1.0 - 1e-9 {
+                continue;
+            }
+            let centre = lattice.cell_corner(index) + Vector3::repeat(0.5 * spacing);
+            let arc = (centre.x * centre.x + centre.z * centre.z).sqrt() * angle;
+            worst = worst.max((length / arc - 1.0).abs());
+        }
+        println!(
+            "spacing {spacing}: worst field line {:.3} % off its arc",
+            100.0 * worst
+        );
+        assert!(
+            worst < 0.01,
+            "spacing {spacing}: a line {worst} off its arc"
+        );
     }
     Ok(())
 }

@@ -14,7 +14,10 @@ parallel = ["biomech/parallel"]
 biomech = { path = "../biomech" }
 nalgebra.workspace = true
 serde.workspace = true
-serde_json.workspace = true
+# `float_roundtrip`: every double written is read back exactly. Without it
+# the reader's fast path can be one unit in the last place out, and a
+# recording's header does not survive being written and read (issue I34).
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 thiserror.workspace = true
 
 [lints]

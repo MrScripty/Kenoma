@@ -47,12 +47,11 @@
 //! solved by `a = a*(t)`, with no lag left. [`Model::track_coordinates_ahead`]
 //! does the same for [`Model::track_coordinates`].
 //!
-//! Every run of the one-dimensional arm and its laboratories plans ahead.
-//! The forms that do not, [`Model::track`] and [`Model::track_coordinates`]
-//! (and their [`PathMemo`] forms), are kept for the tissue elbow
-//! (`biomech_arm::tissue_elbow`), which still uses [`Model::track`], and for
-//! the tests that measure the lag. On a target held still the two forms ask
-//! for the same.
+//! Every run of the one-dimensional arm and its laboratories plans ahead,
+//! and so does the tissue elbow (`biomech_arm::tissue_elbow`). The forms
+//! that do not, [`Model::track`] and [`Model::track_coordinates`] (and
+//! their [`PathMemo`] forms), are kept for the tests that measure the lag.
+//! On a target held still the two forms ask for the same.
 //!
 //! The joints' state at `t + T` is predicted by moving the present one on
 //! with the target: each joint moves by what its target moves over the
@@ -261,8 +260,8 @@ impl Model {
 
     /// Excitations that steer the model in `state` towards `target`, asked
     /// for the activations wanted at the present instant. They arrive one
-    /// activation horizon late (see the module's notes); everything but the
-    /// tissue elbow uses [`Model::track_ahead`].
+    /// activation horizon late (see the module's notes); every run uses
+    /// [`Model::track_ahead`].
     pub fn track(
         &self,
         state: &DVector<f64>,

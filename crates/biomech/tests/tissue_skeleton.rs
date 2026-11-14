@@ -890,6 +890,33 @@ fn unusable_requests_are_typed_errors() -> TestResult {
         tissue.settle(&skeleton, &pose(0.0), &[vec![0.0]], 0).err(),
         Some(CoupledError::NoStages)
     );
+    // Settings without contact are refused where there is something to
+    // keep out, and accepted where there is not.
+    let bare = CouplingSettings::without_contact(settings().newton, 4);
+    assert_eq!(
+        CoupledTissue::new(vec![block(FORWARD, 0.0)?], vec![ball()?], &[], &[], bare).err(),
+        Some(CoupledError::NoStiffness {
+            what: "obstacles",
+            stiffness: 0.0
+        })
+    );
+    assert!(CoupledTissue::new(vec![block(FORWARD, 0.0)?], Vec::new(), &[], &[], bare).is_ok());
+    Ok(())
+}
+
+#[test]
+fn holding_and_returning_leaves_the_tissue_as_it_was() -> TestResult {
+    // The block held at a new angle and activation: `hold_and_return` gives
+    // the load `hold` gives, and the tissue keeps the shape it had.
+    let skeleton = hinge(0.0)?;
+    let mut tissue = scene(false)?;
+    tissue.hold(&skeleton, &pose(0.0), &[vec![0.2]])?;
+    let before = tissue.shape();
+    let returned = tissue.hold_and_return(&skeleton, &pose(0.1), &[vec![0.5]])?;
+    assert_eq!(tissue.shape(), before);
+    let kept = tissue.hold(&skeleton, &pose(0.1), &[vec![0.5]])?;
+    assert_eq!(returned.joint_forces, kept.joint_forces);
+    assert_ne!(tissue.shape(), before);
     Ok(())
 }
 

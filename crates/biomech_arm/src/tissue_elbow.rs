@@ -12,8 +12,12 @@
 //! it is: at every step it is given the tissue arm's actual elbow angle and
 //! speed and the present activations, works out the joint force that would
 //! bring the elbow back to the target motion, and shares it among the line
-//! muscles, whose strengths it knows. The line model is the controller's
-//! picture of the arm, not the arm. Where the bodies are weaker or stronger
+//! muscles, whose strengths it knows. It plans for the end of the
+//! activation horizon, when the activations it asks for arrive
+//! ([`biomech::model::Model::track_ahead`]), as every run of the line model
+//! does; it reckons tendons as stretched, which changes nothing here, since
+//! the controller's line model has rigid tendons. The line model is the
+//! controller's picture of the arm, not the arm. Where the bodies are weaker or stronger
 //! than their line muscles the elbow falls behind or runs ahead of the
 //! target, and the controller's own correction for position and speed
 //! errors makes up part of the difference.
@@ -61,7 +65,12 @@
 //!
 //! The fibres' work should equal the work on the skeleton plus the gain in
 //! stored energy. It does so only to the accuracy of the time stepping: the
-//! tissue's step is a backward difference, of first order.
+//! fibres' rate in the tissue's step is a backward difference over the
+//! step, and their work is summed by the trapezoid rule. Measured in the
+//! `tissue-skeleton` laboratory, which keeps the same account, the residual
+//! falls fourfold for each halving of the step (0.003 65, 0.000 9 and
+//! 0.000 22 mJ at 16, 8 and 4 ms): of second order, not of first as was
+//! once said here. The order was not measured on the arm's curl.
 
 use biomech::model::{Model, ModelError, Tendon};
 use biomech::muscle::activation::activation_rate;
@@ -128,7 +137,7 @@ impl Default for ElbowSettings {
         Self {
             load: 2.0,
             joint_damping: 0.2,
-            tracking: Tracking::critically_damped(20.0, 0.02),
+            tracking: Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched(),
             time_step: 0.005,
             activation_step: 0.025,
             turn_step: 1.0_f64.to_radians(),
@@ -242,8 +251,9 @@ pub struct ElbowSample {
     pub moment: f64,
     pub line_moment: f64,
     /// Elbow moment the controller wanted from the muscles at the start of
-    /// the step that ended here (from the target motion and the errors, by
-    /// inverse dynamics), and its estimate of the model's error then, in
+    /// the step that ended here, for the end of its activation horizon
+    /// (from the target motion and the errors, by inverse dynamics), and its
+    /// estimate of the model's error then, in
     /// newton metres. With the correction it asked the line model for the
     /// first less the second.
     pub wanted_moment: f64,
@@ -781,17 +791,22 @@ impl TissueElbow {
             let state =
                 self.model
                     .pack(&self.pose(), &DVector::from_element(1, self.qd), &line, &[])?;
+            // Planned for the end of the activation horizon, when the
+            // activations asked for now arrive (`Model::track_ahead`).
             // The correction for the model's error: the wanted moment less
             // the estimate, asked for through the target's acceleration
-            // (the elbow is one coordinate, so a change of acceleration δ
-            // changes the wanted moment by the elbow's inertia times δ).
-            let mut target = plan.target(time);
+            // then (the elbow is one coordinate, so a change of acceleration
+            // δ changes the wanted moment by the elbow's inertia times δ).
+            let target = plan.target(time);
+            let mut ahead = plan.target(time + self.settings.tracking.activation_horizon);
             let correction = self.model_error.estimate;
             if self.settings.model_error_time.is_some() && correction != 0.0 {
                 let inertia = self.inertia()?;
-                target.qdd[0] -= correction / inertia;
+                ahead.qdd[0] -= correction / inertia;
             }
-            let command = self.model.track(&state, &target, self.settings.tracking)?;
+            let command =
+                self.model
+                    .track_ahead(&state, &target, &ahead, self.settings.tracking)?;
             let wanted_moment = command.wanted_joint_forces[0]
                 + if self.settings.model_error_time.is_some() {
                     correction
@@ -884,16 +899,27 @@ pub fn line_curl(
     let count = model.muscles().len();
     let resting = vec![tracking.minimum_activation; count];
     let guess = model.pack(&from, &DVector::zeros(1), &resting, &[])?;
+    let still = Target::hold(from.clone());
     let holding = model
-        .track(&guess, &Target::hold(from.clone()), tracking)?
+        .track_ahead(&guess, &still, &still, tracking)?
         .wanted_activations;
     let start = model.pack(&from, &DVector::zeros(1), &holding, &[])?;
     let n = start.len();
     let mut y = DVector::zeros(n + 2);
     y.rows_mut(0, n).copy_from(&start);
+    // Planned for the end of the activation horizon, as the tissue elbow's
+    // controller is.
+    let ahead_of = |state: &DVector<f64>, time: f64| {
+        model.track_ahead(
+            state,
+            &plan.target(time),
+            &plan.target(time + tracking.activation_horizon),
+            tracking,
+        )
+    };
     let derivative = |time: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
-        let command = model.track(&state, &plan.target(time), tracking)?;
+        let command = ahead_of(&state, time)?;
         let evaluation = model.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
@@ -903,7 +929,7 @@ pub fn line_curl(
     };
     let sample = |time: f64, y: &DVector<f64>| -> Result<LineSample, ModelError> {
         let state = y.rows(0, n).into_owned();
-        let command = model.track(&state, &plan.target(time), tracking)?;
+        let command = ahead_of(&state, time)?;
         let evaluation = model.evaluate(&state, &command.excitations)?;
         Ok(LineSample {
             time,
