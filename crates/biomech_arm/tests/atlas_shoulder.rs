@@ -475,30 +475,53 @@ fn shoulder_fibre_lengths_over_the_ranges_of_motion() -> TestResult {
 const DAMPING: [f64; 7] = [0.5, 0.5, 0.5, 0.2, 0.05, 0.05, 0.05];
 
 /// How far, in degrees, a joint may stray from the target motion: chosen.
+///
+/// Every joint is held to it. When the controller asked for the activations
+/// wanted at the present instant, forearm rotation strayed 5.8° and wrist
+/// deviation 4.3°: each activation followed its wanted value a horizon
+/// (20 ms) late, every joint strayed in proportion to the horizon, and the
+/// two joints that turn least mass (0.0015 and 0.0040 kg·m² with the
+/// kilogram in the hand, against 0.14 at the elbow) strayed most, because
+/// the joint forces the shoulder and elbow fell behind by accelerate them
+/// most. Planned for the end of the horizon (`track_ahead`), no joint
+/// strays more than 0.33°.
 const NEAR: f64 = 3.0;
 
-/// The two joints that stray further, with the limit in degrees each is held
-/// to (they stray 5.8° and 4.3°). Their muscles are never short of the
-/// torque asked for, and each stray is one smooth lag that peaks in the
-/// middle of the motion and is gone at the end. Both joints turn very little
-/// mass: 0.0015 and 0.0040 kg·m² with the kilogram in the hand, against 0.14
-/// at the elbow. The controller pulls a joint back with its inertia times
-/// 400 s⁻², so 5.8° of forearm rotation answers to 0.06 N·m and 4.3° at the
-/// wrist to 0.12 N·m; the two heads of biceps alone turn the forearm with up
-/// to 6.5 N·m in the target pose. The controller plans as if each muscle's
-/// activation followed its wish at once. That this lag is the cause has not
-/// been isolated.
-const STRAY_FURTHER: [(&str, f64); 2] = [("forearm_pronation", 7.0), ("wrist_deviation", 5.0)];
+/// What one run of the whole-arm task did.
+struct WholeArmRun {
+    names: Vec<String>,
+    /// Each joint's largest departure from the target motion, its distance
+    /// from the target pose at the end and its speed then (radians, rad/s).
+    strayed: Vec<f64>,
+    ended: Vec<f64>,
+    end_speed: Vec<f64>,
+    /// Each joint's largest shortfall of the muscles, in N·m.
+    shortfall: Vec<f64>,
+    /// Work of the active fibres, energy taken by joint damping, energy
+    /// gained by the arm, of it the height gained and the energy gained by
+    /// the tendons, in joules.
+    work: f64,
+    lost: f64,
+    gained: f64,
+    raised: f64,
+    tendon_gained: f64,
+    /// Each muscle's largest activation, its tendon's least and greatest
+    /// strain and its fibres' shortest and longest length over optimal.
+    activation: Vec<f64>,
+    strain: Vec<(f64, f64)>,
+    fibre: Vec<(f64, f64)>,
+    muscles: Vec<String>,
+}
 
-#[test]
-fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
-    // From the arm hanging at the side with a kilogram in the hand, every
-    // one of the seven joints free, to the hand in front of the chest:
-    // shoulder raised forward and a little sideways and turned inward, elbow
-    // bent, forearm half pronated, wrist a little extended.
+/// From the arm hanging at the side with a kilogram in the hand, every one
+/// of the seven joints free, to the hand in front of the chest: shoulder
+/// raised forward and a little sideways and turned inward, elbow bent,
+/// forearm half pronated, wrist a little extended; in 1.5 s along a
+/// minimum-jerk motion, then held for 0.5 s.
+fn whole_arm(tendon: Tendon) -> Result<WholeArmRun, Box<dyn Error>> {
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let definition = definition.carrying("grip", 1.0)?;
-    let arm = Arm::assemble(definition, Tendon::Rigid)?;
+    let arm = Arm::assemble(definition, tendon)?;
     assert_eq!(arm.coordinates.len(), 7);
     let from = pose(&arm, &[])?;
     let to = pose(
@@ -514,7 +537,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         ],
     )?;
     let (duration, hold) = (1.5, 0.5);
-    let tracking = Tracking::critically_damped(20.0, 0.02);
+    // With stretching tendons, each muscle's force is reckoned with its
+    // tendon as stretched as it is; with rigid tendons this changes nothing.
+    let tracking = Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched();
     let model = arm
         .model
         .clone()
@@ -522,31 +547,40 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let count = model.muscles().len();
 
     // Start at rest holding the weight: the activations the controller
-    // asks for there.
-    let resting = vec![0.02; count];
-    let guess = model.pack(&from, &DVector::zeros(7), &resting, &[])?;
-    let first = model.track(&guess, &Target::hold(from.clone()), tracking)?;
-    println!(
-        "holding the weight at the side: shortfall {:?} N·m",
-        first.shortfall.as_slice()
-    );
-    let start = model.pack(&from, &DVector::zeros(7), &first.wanted_activations, &[])?;
+    // asks for there, with the tendons, when they stretch, in balance.
+    let balanced = |activations: &[f64]| -> Result<Vec<f64>, ModelError> {
+        if tendon == Tendon::Stretchy {
+            model.tendon_equilibrium(&from, activations)
+        } else {
+            Ok(Vec::new())
+        }
+    };
+    let mut holding = vec![0.02; count];
+    for _ in 0..3 {
+        let guess = model.pack(&from, &DVector::zeros(7), &holding, &balanced(&holding)?)?;
+        let first = model.track(&guess, &Target::hold(from.clone()), tracking)?;
+        println!(
+            "holding the weight at the side: shortfall {:?} N·m",
+            first.shortfall.as_slice()
+        );
+        holding = first.wanted_activations;
+    }
+    let start = model.pack(&from, &DVector::zeros(7), &holding, &balanced(&holding)?)?;
 
     let n = start.len();
     let mut augmented = DVector::zeros(n + 2);
     augmented.rows_mut(0, n).copy_from(&start);
-    let mut largest_shortfall = DVector::zeros(7);
+    let mut shortfall = vec![0.0_f64; 7];
     // Each pose's muscle paths are found once, for both calls and for the
     // Jacobian's columns that leave the pose unchanged.
     let mut paths = PathMemo::new(&model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
         let target = Target::minimum_jerk(&from, &to, duration, t);
-        let command = paths.track(&state, &target, tracking)?;
-        for joint in 0..7 {
-            if command.shortfall[joint].abs() > largest_shortfall[joint] {
-                largest_shortfall[joint] = command.shortfall[joint].abs();
-            }
+        let ahead = Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon);
+        let command = paths.track_ahead(&state, &target, &ahead, tracking)?;
+        for (joint, largest) in shortfall.iter_mut().enumerate() {
+            *largest = largest.max(command.shortfall[joint].abs());
         }
         let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
@@ -555,11 +589,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         dy[n + 1] = evaluation.damping_power;
         Ok(dy)
     };
-    let mut largest_error = DVector::zeros(7);
-    let mut largest_activation = vec![0.0_f64; count];
+    let mut strayed = vec![0.0_f64; 7];
+    let mut activation = vec![0.0_f64; count];
+    let mut strain = vec![(f64::INFINITY, f64::NEG_INFINITY); count];
+    let mut fibre = vec![(f64::INFINITY, f64::NEG_INFINITY); count];
     let started = std::time::Instant::now();
     let mut reported = 0.0;
-    println!("time, s: each joint's angle minus its target, degrees");
+    println!("{tendon:?} tendons. time, s: each joint's angle minus its target, degrees");
     let mut observe = |t: f64, y: &DVector<f64>| {
         let target = Target::minimum_jerk(&from, &to, duration, t);
         if t >= reported {
@@ -569,14 +605,21 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             println!("{t:.3}: {}", errors.join(" "));
             reported += 0.05;
         }
-        for joint in 0..7 {
-            let error: f64 = (y[joint] - target.q[joint]).abs();
-            if error > largest_error[joint] {
-                largest_error[joint] = error;
-            }
+        for (joint, largest) in strayed.iter_mut().enumerate() {
+            *largest = largest.max((y[joint] - target.q[joint]).abs());
         }
-        for (muscle, largest) in largest_activation.iter_mut().enumerate() {
-            *largest = largest.max(y[14 + muscle]);
+        let state = y.rows(0, n).into_owned();
+        let activations = &state.as_slice()[14..14 + count];
+        for (largest, now) in activation.iter_mut().zip(activations) {
+            *largest = largest.max(*now);
+        }
+        // What the muscles are doing does not depend on the excitations.
+        if let Ok(evaluation) = model.evaluate(&state, activations) {
+            for (index, muscle) in evaluation.muscles.iter().enumerate() {
+                let (s, l) = (muscle.state.tendon_strain, muscle.state.norm_fiber_length);
+                strain[index] = (strain[index].0.min(s), strain[index].1.max(s));
+                fibre[index] = (fibre[index].0.min(l), fibre[index].1.max(l));
+            }
         }
     };
     let tolerance = Tolerance {
@@ -591,75 +634,121 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         tolerance,
         &mut observe,
     )?;
-    let names: Vec<&str> = arm.coordinates.iter().map(|c| c.name.as_str()).collect();
+    let names: Vec<String> = arm.coordinates.iter().map(|c| c.name.clone()).collect();
+    let before = model.energy(&start)?;
+    let after = model.energy(&end.rows(0, n).into_owned())?;
+    let run = WholeArmRun {
+        strayed,
+        ended: (0..7).map(|joint| end[joint] - to[joint]).collect(),
+        end_speed: (0..7).map(|joint| end[7 + joint]).collect(),
+        shortfall,
+        work: end[n],
+        lost: end[n + 1],
+        gained: after.total() - before.total(),
+        raised: after.gravitational - before.gravitational,
+        tendon_gained: after.tendon - before.tendon,
+        activation,
+        strain,
+        fibre,
+        muscles: model.muscles().iter().map(|m| m.name.clone()).collect(),
+        names,
+    };
     for joint in 0..7 {
         println!(
             "{}: strayed {:.2}° at most, ended {:.2}° from the target, largest shortfall {:.2e} N·m",
-            names[joint],
-            largest_error[joint].to_degrees(),
-            (end[joint] - to[joint]).to_degrees(),
-            largest_shortfall[joint]
+            run.names[joint],
+            run.strayed[joint].to_degrees(),
+            run.ended[joint].to_degrees(),
+            run.shortfall[joint]
         );
     }
-    let before = model.energy(&start)?;
-    let after = model.energy(&end.rows(0, n).into_owned())?;
-    let (work, lost) = (end[n], end[n + 1]);
-    let gained = after.total() - before.total();
     println!(
-        "fibre work {work:.3} J, damping loss {lost:.4} J, energy gained {gained:.3} J (of which \
-         raising the arm and the weight {:.3} J), unaccounted {:.2e} J; {} steps in {:.1} s",
-        after.gravitational - before.gravitational,
-        gained - (work - lost),
+        "fibre work {:.3} J, damping loss {:.4} J, energy gained {:.3} J (of which raising the \
+         arm and the weight {:.3} J, passively stretched fibres {:.3} J, tendons {:.3} J), \
+         unaccounted {:.2e} J; {} steps in {:.1} s",
+        run.work,
+        run.lost,
+        run.gained,
+        run.raised,
+        after.passive_fibre - before.passive_fibre,
+        run.tendon_gained,
+        run.gained - (run.work - run.lost),
         work_done.accepted_steps,
         started.elapsed().as_secs_f64()
     );
     let mut hardest: Vec<usize> = (0..count).collect();
-    hardest.sort_by(|a, b| largest_activation[*b].total_cmp(&largest_activation[*a]));
+    hardest.sort_by(|a, b| run.activation[*b].total_cmp(&run.activation[*a]));
     println!("largest activation reached:");
     for &muscle in hardest.iter().take(8) {
-        println!(
-            "    {} {:.2}",
-            model.muscles()[muscle].name,
-            largest_activation[muscle]
-        );
+        println!("    {} {:.2}", run.muscles[muscle], run.activation[muscle]);
     }
+    Ok(run)
+}
+
+/// The checks both runs pass.
+fn check_whole_arm(run: &WholeArmRun, ended: f64) {
     for joint in 0..7 {
-        let strayed = largest_error[joint].to_degrees();
-        match STRAY_FURTHER.iter().find(|(name, _)| *name == names[joint]) {
-            None => assert!(
-                strayed < NEAR,
-                "{} strayed {strayed:.2}° from the target motion",
-                names[joint]
-            ),
-            Some((_, limit)) => assert!(
-                strayed >= NEAR && strayed < *limit,
-                "{} strayed {strayed:.2}°: expected between {NEAR}° and {limit}° (if it now \
-                 stays near, take it off the list)",
-                names[joint]
-            ),
-        }
+        let name = &run.names[joint];
+        let strayed = run.strayed[joint].to_degrees();
         assert!(
-            (end[joint] - to[joint]).abs().to_degrees() < 1.0,
-            "{} ended {:.2}° from the target",
-            names[joint],
-            (end[joint] - to[joint]).to_degrees()
+            strayed < NEAR,
+            "{name} strayed {strayed:.2}° from the target motion"
         );
         assert!(
-            end[7 + joint].abs() < 0.05,
-            "{} is still moving",
-            names[joint]
+            run.ended[joint].abs().to_degrees() < ended,
+            "{name} ended {:.2}° from the target",
+            run.ended[joint].to_degrees()
         );
+        assert!(run.end_speed[joint].abs() < 0.05, "{name} is still moving");
         assert!(
-            largest_shortfall[joint] < 1e-6,
-            "the muscles fell {} N·m short at {}",
-            largest_shortfall[joint],
-            names[joint]
+            run.shortfall[joint] < 1e-6,
+            "the muscles fell {} N·m short at {name}",
+            run.shortfall[joint]
         );
     }
-    assert!(after.gravitational - before.gravitational > 2.0);
+    assert!(run.raised > 2.0);
     assert!(
-        (gained - (work - lost)).abs() < 1e-4 * work,
-        "gained {gained} J, fibre work {work} J, damping loss {lost} J"
+        (run.gained - (run.work - run.lost)).abs() < 1e-5 * run.work,
+        "gained {} J, fibre work {} J, damping loss {} J",
+        run.gained,
+        run.work,
+        run.lost
     );
+}
+
+#[test]
+fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
+    let run = whole_arm(Tendon::Rigid)?;
+    // Measured: every joint ends within 0.01° of the target.
+    check_whole_arm(&run, 0.1);
+    Ok(())
+}
+
+#[test]
+fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
+    let run = whole_arm(Tendon::Stretchy)?;
+    // Measured: wrist flexion ends 0.16° from the target, the others within
+    // 0.1°.
+    check_whole_arm(&run, 0.5);
+    // The tendons store energy: 0.68 J more at the end than at the start.
+    assert!(run.tendon_gained > 0.3, "{}", run.tendon_gained);
+    println!("tendon strain and fibre length over optimal, least to greatest:");
+    for (index, name) in run.muscles.iter().enumerate() {
+        println!(
+            "    {name}: strain {:.4} to {:.4}, fibre {:.3} to {:.3}",
+            run.strain[index].0, run.strain[index].1, run.fibre[index].0, run.fibre[index].1
+        );
+    }
+    // The medial head of triceps has a tendon 3.8 mm long (issue I10). It is
+    // stretched by 0.14 to 0.45 per cent, and its fibres stay between 0.72
+    // and 0.94 of their optimal length.
+    let medial = run
+        .muscles
+        .iter()
+        .position(|name| name == "triceps_medial")
+        .ok_or("no medial head of triceps")?;
+    let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
+    assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
+    assert!(fibre.0 > 0.7 && fibre.1 < 1.0, "{fibre:?}");
     Ok(())
 }
