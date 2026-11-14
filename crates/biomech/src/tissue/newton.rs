@@ -27,7 +27,7 @@
 
 use nalgebra::Vector3;
 
-use super::solid::{direct_step, Curvature, NewtonOptions, NewtonReport, SolidError};
+use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
 use super::system::System;
 
@@ -52,6 +52,52 @@ const POTENTIAL_RESOLUTION: f64 = 1e-12;
 /// slope along it is at most this fraction of the slope at the start. A full
 /// Newton step near the answer takes the slope to almost nothing.
 const SLOPE_REDUCTION: f64 = 0.5;
+
+/// The direct solver of one search, which analyses a matrix pattern once
+/// and reuses the analysis for as long as the pattern stays the same.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Default)]
+struct Direct {
+    solver: Option<super::direct::DirectSolver>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Direct {
+    /// The step that solves `K d = b`, when `K` is positive definite on the
+    /// free coordinates.
+    fn step(
+        &mut self,
+        matrix: &BlockMatrix,
+        rhs: &[Vector3<f64>],
+        held: &[Held],
+    ) -> Option<Vec<Vector3<f64>>> {
+        let reusable = self
+            .solver
+            .as_ref()
+            .is_some_and(|solver| solver.matches(matrix, held));
+        if !reusable {
+            self.solver = super::direct::DirectSolver::analyse(matrix, held);
+        }
+        self.solver.as_ref()?.solve(matrix, rhs)
+    }
+}
+
+/// The browser build has no direct solver; conjugate gradients are used.
+#[cfg(target_arch = "wasm32")]
+#[derive(Default)]
+struct Direct;
+
+#[cfg(target_arch = "wasm32")]
+impl Direct {
+    fn step(
+        &mut self,
+        _matrix: &BlockMatrix,
+        _rhs: &[Vector3<f64>],
+        _held: &[Held],
+    ) -> Option<Vec<Vector3<f64>>> {
+        None
+    }
+}
 
 fn free_residual(
     gradient: &[Vector3<f64>],
@@ -112,6 +158,42 @@ fn iterative_exact_step(
     None
 }
 
+/// One system to be brought to equilibrium, for [`minimise_each`]: the
+/// arguments of [`minimise`].
+pub struct Problem<'a> {
+    pub system: &'a System<'a>,
+    pub x: &'a mut [Vector3<f64>],
+    pub held: &'a [Held],
+    pub loads: &'a [Vector3<f64>],
+    pub options: NewtonOptions,
+}
+
+/// Brings several systems that have nothing to do with each other (bodies
+/// that do not touch) to equilibrium, each as [`minimise`] would. With the
+/// crate's `parallel` feature they are solved on several threads, one
+/// system to a thread; each system's result is exactly what it is when
+/// solved alone.
+pub fn minimise_each(problems: &mut [Problem<'_>]) -> Vec<Result<NewtonReport, SolidError>> {
+    let solve = |problem: &mut Problem<'_>| {
+        minimise(
+            problem.system,
+            problem.x,
+            problem.held,
+            problem.loads,
+            &problem.options,
+        )
+    };
+    #[cfg(feature = "parallel")]
+    {
+        use rayon::prelude::*;
+        problems.par_iter_mut().map(solve).collect()
+    }
+    #[cfg(not(feature = "parallel"))]
+    {
+        problems.iter_mut().map(solve).collect()
+    }
+}
+
 /// Moves the free coordinates of `x` to the shape that minimises the
 /// system's energy less the work of the loads.
 ///
@@ -144,6 +226,7 @@ pub fn minimise(
     };
     let mut stiffness = system.stiffness_pattern();
     let mut positive_stiffness = system.stiffness_pattern();
+    let mut direct = Direct::default();
     let mut linear_iterations = 0;
     let mut positive_steps = 0;
     let mut state = system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
@@ -160,7 +243,7 @@ pub fn minimise(
             });
         }
         let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
-        let exact = direct_step(&stiffness, &downhill, held).or_else(|| {
+        let exact = direct.step(&stiffness, &downhill, held).or_else(|| {
             iterative_exact_step(&stiffness, &downhill, held, options, &mut linear_iterations)
         });
         let mut step = match exact {
@@ -170,7 +253,7 @@ pub fn minimise(
                 system.evaluate(x, Some(&mut positive_stiffness), Curvature::Positive)?;
                 positive_stiffness
                     .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal());
-                match direct_step(&positive_stiffness, &downhill, held) {
+                match direct.step(&positive_stiffness, &downhill, held) {
                     Some(step) => step,
                     None => {
                         let (step, report) = conjugate_gradient(

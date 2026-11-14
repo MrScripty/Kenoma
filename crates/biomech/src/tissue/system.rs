@@ -11,8 +11,10 @@ use nalgebra::{Matrix3, Vector3};
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
-/// Something that stores energy as a function of node positions.
-pub trait EnergyTerm {
+/// Something that stores energy as a function of node positions. A term
+/// must be shareable between threads (`Sync`), so that systems can be
+/// solved side by side ([`super::newton::minimise_each`]).
+pub trait EnergyTerm: Sync {
     /// Adds the derivative of the term's energy at `x` to `gradient` and,
     /// when a matrix is given, its second derivative to the matrix; returns
     /// the energy, in joules. `x` and `gradient` hold every node of the

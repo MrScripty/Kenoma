@@ -65,6 +65,16 @@ impl BlockMatrix {
         self.extra.len()
     }
 
+    /// Number of blocks in the pattern the matrix was built with.
+    pub fn pattern_block_count(&self) -> usize {
+        self.blocks.len()
+    }
+
+    /// `(row, column)` of each block held outside the pattern, in order.
+    pub fn extra_blocks(&self) -> Vec<(usize, usize)> {
+        self.extra.keys().copied().collect()
+    }
+
     fn slot(&self, row: usize, column: usize) -> Option<usize> {
         let (start, end) = (self.row_start[row], self.row_start[row + 1]);
         self.columns[start..end]
