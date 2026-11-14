@@ -1,4 +1,5 @@
-//! Behaviour every lab must have, plus physics checks for individual labs.
+//! Behaviour every lab must have. Each part of the book checks the physics of
+//! its own labs in a test file named after the part.
 
 #![allow(clippy::indexing_slicing)] // see the biomech crate root
 
@@ -8,15 +9,6 @@ use biomech_labs::view::{ControlKind, SeriesKind};
 use biomech_labs::{create, names, LabError};
 
 type TestResult = Result<(), Box<dyn Error>>;
-
-fn readout(frame: &biomech_labs::view::Frame, label: &str) -> Result<f64, String> {
-    frame
-        .readouts
-        .iter()
-        .find(|r| r.label == label)
-        .map(|r| r.value)
-        .ok_or_else(|| format!("no readout named {label}"))
-}
 
 #[test]
 fn every_lab_describes_itself_consistently() -> TestResult {
@@ -68,7 +60,10 @@ fn every_lab_source_is_in_the_registry() -> TestResult {
     let mut registry = String::from("\n");
     for entry in std::fs::read_dir(folder)? {
         let path = entry?.path();
-        if path.extension().is_some_and(|extension| extension == "toml") {
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "toml")
+        {
             registry.push_str(&std::fs::read_to_string(path)?);
             registry.push('\n');
         }
@@ -125,44 +120,4 @@ fn unknown_lab_is_a_typed_error() {
         create("nope").err(),
         Some(LabError::UnknownLab("nope".into()))
     );
-}
-
-#[test]
-fn force_lab_reproduces_the_worked_example() -> TestResult {
-    // 4 N on 2 kg from rest: a = 2 m/s²; after 2 s, v = 4 m/s, x = 4 m, work = kinetic = 16 J.
-    let mut lab = create("force")?;
-    lab.set("force", 4.0)?;
-    lab.set("mass", 2.0)?;
-    lab.advance(2.0)?;
-    let frame = lab.frame();
-    assert!((readout(&frame, "Acceleration")? - 2.0).abs() < 1e-12);
-    assert!((readout(&frame, "Velocity")? - 4.0).abs() < 1e-12);
-    assert!((readout(&frame, "Position")? - 4.0).abs() < 1e-12);
-    assert!((readout(&frame, "Work done by the force")? - 16.0).abs() < 1e-12);
-    assert!((readout(&frame, "Kinetic energy")? - 16.0).abs() < 1e-12);
-    Ok(())
-}
-
-#[test]
-fn stepping_rules_show_their_known_energy_behaviour() -> TestResult {
-    // Explicit Euler gains energy without bound, semi-implicit Euler keeps it
-    // bounded, and RK4 at the same step holds it to a small fraction of a percent.
-    let run = |method: f64| -> Result<f64, Box<dyn Error>> {
-        let mut lab = create("time-stepping")?;
-        lab.set("method", method)?;
-        lab.set("step", 20.0)?;
-        lab.set("start", 60.0)?;
-        for _ in 0..300 {
-            lab.advance(1.0 / 60.0)?;
-        }
-        Ok(readout(&lab.frame(), "Energy error")?)
-    };
-    let (explicit, symplectic, rk4) = (run(0.0)?, run(1.0)?, run(2.0)?);
-    assert!(explicit > 50.0, "explicit Euler energy error {explicit}%");
-    assert!(
-        symplectic.abs() < 15.0,
-        "semi-implicit Euler energy error {symplectic}%"
-    );
-    assert!(rk4.abs() < 0.05, "RK4 energy error {rk4}%");
-    Ok(())
 }
