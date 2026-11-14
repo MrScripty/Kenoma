@@ -34,14 +34,21 @@
 //! 1482. The others, at or within a hair of the edge, are where its system
 //! is nearly singular or its multipliers so large (1e3 to 1e4) that the
 //! solution misses the request by rounding (1.5e-12 against the 1e-12
-//! asked) or the line search can find no fall; they go to the rounds and
-//! get the old routine's answer.
+//! asked) or the line search can find no fall; they go to the rounds. The
+//! old rule stopped or ran out of rounds on all 21 short of the request;
+//! they are now finished like a request beyond strength (below), and all
+//! meet the condition for the least shortfall to [`LEAST`].
 //!
-//! A request beyond the muscles' strength still goes through the old
-//! rounds, stopped by the old rule, so its answer is unchanged, including
-//! where that rule stops early (see `method_of_multipliers`). With numbers
-//! that are not finite the result is now no activation with `converged`
-//! false, where the old routine returned activations that were not numbers.
+//! A request beyond the muscles' strength goes through the old rounds. Where
+//! the old rule for stopping them stops at the least shortfall, the answer
+//! is the old one. The old rule could also stop early, before the shortfall
+//! was the least the limits allow, and report the result as converged; it
+//! now goes on to the least shortfall (see `method_of_multipliers`), so
+//! those answers changed: on 15,000 random requests beyond strength, 458
+//! had stopped early, by up to 2.7e-2 in the scaled units below, and 74 had
+//! run out of rounds. With numbers that are not finite the result is now no
+//! activation with `converged` false, where the old routine returned
+//! activations that were not numbers.
 
 use nalgebra::{DMatrix, DVector};
 
@@ -88,8 +95,16 @@ pub struct LoadSharing {
 
 /// Weight of the mismatch in the method of multipliers.
 const PENALTY: f64 = 10.0;
-/// Rounds of the method of multipliers allowed.
+/// What the weight is multiplied by each time the mismatch stops shrinking
+/// before the shortfall is the least, and the largest it is raised to.
+const PENALTY_GROWTH: f64 = 10.0;
+const LARGEST_PENALTY: f64 = 1e8;
+/// Rounds of the method of multipliers the old routine allowed.
 const OUTER_ITERATIONS: usize = 2000;
+/// Rounds allowed beyond those, while the shortfall is not the least, and
+/// how often in them the shortfall is checked and the weight raised.
+const MORE_ROUNDS: usize = 2000;
+const CHECK_EVERY: usize = 100;
 /// A joint whose strongest muscle has less than this fraction of the
 /// strongest capacity anywhere is scaled like the strongest joint.
 const POWERLESS: f64 = 1e-9;
@@ -116,6 +131,17 @@ const EIGEN_ITERATIONS: usize = 1000;
 /// Halvings in the search along a correction that overshoots: enough to
 /// place the lowest point to rounding.
 const HALVINGS: usize = 52;
+/// The shortfall counts as the least the limits allow when no muscle free
+/// to change can lower half the squared mismatch (in the scaled units of
+/// [`scaled_by_joint_strength`]) at a rate above this per unit of its
+/// activation. Far above rounding (about 1e-13 for the whole arm), and
+/// small enough to bound what is left (see `method_of_multipliers`).
+const LEAST: f64 = 1e-11;
+/// Two slopes of half the squared mismatch, one this many times the other,
+/// are taken as a possible boundary between the muscles the least
+/// shortfall holds at a limit and those it leaves free; see
+/// `least_shortfall`.
+const GAP: f64 = 4.0;
 
 /// Activations of least total squared effort whose joint forces match `wanted`.
 ///
@@ -169,9 +195,11 @@ const HALVINGS: usize = 52;
 ///    system, which keeps it solvable. Every round's activations are
 ///    `clip(Mᵀλ)` for that round's `λ`, so they are the least effort for
 ///    what they deliver, and the rounds bring what they deliver towards the
-///    nearest to `b` that the limits allow. The rounds stop when the
-///    mismatch has stopped shrinking, by the rule of the routine this one
-///    replaced, which can stop early (see `method_of_multipliers`).
+///    nearest to `b` that the limits allow. When the mismatch has stopped
+///    shrinking, the answer is checked against the condition for the least
+///    shortfall; if it fails, the least shortfall is found exactly from the
+///    mismatch reached (see `method_of_multipliers`). `converged` is true
+///    only when the request is met or that condition holds.
 pub fn share_load(
     capacity: &DMatrix<f64>,
     passive: &DVector<f64>,
@@ -554,67 +582,259 @@ fn least_effort(matrix: &DMatrix<f64>, needed: &DVector<f64>) -> Option<Shared> 
     (mismatch.norm() <= MET).then_some(found)
 }
 
+/// How far `activations` are from the least shortfall: the largest rate,
+/// per unit of activation, at which a muscle free to change in that
+/// direction would lower half the squared mismatch `½|Ma − b|²`. Nothing at
+/// the least shortfall; not a number if the numbers are not finite.
+fn least_shortfall_failure(
+    matrix: &DMatrix<f64>,
+    needed: &DVector<f64>,
+    activations: &DVector<f64>,
+) -> f64 {
+    let slopes = matrix.tr_mul(&(matrix * activations - needed));
+    slopes
+        .iter()
+        .zip(activations.iter())
+        .map(|(&slope, &activation)| {
+            if activation <= 0.0 {
+                (-slope).max(0.0)
+            } else if activation >= 1.0 {
+                slope.max(0.0)
+            } else {
+                slope.abs()
+            }
+        })
+        .fold(0.0, |worst: f64, failure| {
+            if failure.is_nan() || failure > worst {
+                failure
+            } else {
+                worst
+            }
+        })
+}
+
 /// The method of multipliers on the scaled problem: step 2 of
-/// [`share_load`]. Returns the last round's result and whether the rounds
-/// settled.
+/// [`share_load`]. Returns the answer and whether it meets the request or
+/// has the least shortfall (to [`LEAST`]).
 ///
 /// One round minimises `½|a|² + μ·(Ma − b) + ½ρ|Ma − b|²` over activations
 /// within the limits, for the multiplier `μ` accumulated so far. Its
 /// minimiser is `clip(Mᵀλ)` for the `λ` with `ρ M clip(Mᵀλ) + λ = ρb − μ`,
-/// and that `λ` is minus the next round's multiplier.
+/// and that `λ` is minus the next round's multiplier. The rounds, their
+/// penalty, their number and the update of the multiplier are those of the
+/// routine this one replaced (`control/reference.rs`); only each round's
+/// minimisation is new, solved exactly instead of by coordinate descent.
 ///
-/// The rounds, their penalty, their number, the update of the multiplier
-/// and the rule for stopping are those of the routine this one replaced
-/// (`control/reference.rs`); only each round's minimisation is new, solved
-/// exactly instead of by coordinate descent. So a request beyond the
-/// muscles' strength gets the old answer, to rounding.
+/// # The condition for the least shortfall
 ///
-/// # The rule can stop early
+/// Beyond the muscles' strength the answer is the activations of least
+/// effort among those that make the mismatch `r = Ma − b` least. Half its
+/// squared size, `f(a) = ½|Ma − b|²`, is convex in `a`, and its slope along
+/// the activation of muscle i is `gᵢ = mᵢ·r`. On a box a convex function is
+/// least exactly where no change the limits allow lowers it at first: a
+/// muscle below 1 must have `gᵢ ≥ 0` (raising it does not help) and a
+/// muscle above 0 must have `gᵢ ≤ 0`; so `gᵢ ≥ 0` at 0, `gᵢ ≤ 0` at 1 and
+/// `gᵢ = 0` in between. The least mismatch `r*` is the same for every
+/// answer, since `f` is strictly convex in `Ma`.
 ///
-/// The rounds stop when the size of the whole mismatch, `|Ma − b|`, changes
-/// by no more than [`STALLED`] from one round to the next, and the result
-/// is then reported as converged. Beyond the muscles' strength that size is
-/// mostly the part of the mismatch that cannot be removed. A part that can
-/// still be removed changes it little: at second order when it lies at
-/// right angles to the rest (as in the unit test with a joint no muscle
-/// acts on), and little per round whenever the rounds settle slowly. So the
-/// rule can stop while the activations are still moving and the shortfall
-/// is not yet the least the limits allow. Of 1500 random requests beyond
-/// strength, 43 stopped where the condition for the least shortfall (no
-/// muscle free to change in a direction that shrinks the mismatch) failed
-/// by more than 1e-6, by up to 1.5e-2 in units of each joint's strongest
-/// muscle, all reported as converged. This is reproduced on purpose, so
-/// that no result changes; stopping on that condition itself would fix it.
+/// The condition is held to [`LEAST`]: no slope breaks it by more than
+/// `ε`. That bounds what is left. With `a*` an answer, convexity gives
+/// `f(a) − f(a*) ≤ Σ gᵢ(aᵢ − a*ᵢ)`, and each term is at most `ε` (at 0,
+/// `aᵢ − a*ᵢ ≤ 0` and `gᵢ ≥ −ε`; at 1 the mirror; in between `|gᵢ| ≤ ε`),
+/// so `f(a) − f(a*) ≤ nε` for `n` muscles. And `f(a) − f(a*)` is
+/// `½|r − r*|² + g*·(a − a*)`, at least `½|r − r*|²`, since by the condition
+/// at `a*` the last term is not negative. So the mismatch is within
+/// `√(2nε)` of the least one: 3e-5 in the scaled units for 45 muscles,
+/// though in practice it is met to rounding.
+///
+/// # Stopping
+///
+/// The old rule stopped the rounds when the size of the whole mismatch,
+/// `|Ma − b|`, changed by no more than [`STALLED`] from one round to the
+/// next. Beyond strength that size is mostly the part of the mismatch that
+/// cannot be removed, and a part that can still be removed changes it
+/// little: at second order when it lies at right angles to the rest, and
+/// little per round whenever the rounds settle slowly. So that rule could
+/// stop while the shortfall was not yet the least (in 458 of 15,000 random
+/// requests beyond strength, by up to 2.7e-2), and the rounds could also
+/// run out (74 more). Now, wherever that rule would stop, and when the
+/// rounds run out, the condition is checked. If it holds the round is the
+/// answer, as before. If not, the answer is found exactly from the
+/// mismatch reached ([`least_shortfall`]) and kept if it meets the
+/// condition; otherwise the rounds go on.
 fn method_of_multipliers(matrix: &DMatrix<f64>, needed: &DVector<f64>) -> (Shared, bool) {
     let mut multiplier = DVector::zeros(needed.len());
     let mut shared = Shared {
         multipliers: DVector::zeros(needed.len()),
         activations: DVector::zeros(matrix.ncols()),
     };
+    let settled = |shared: &Shared, mismatch: &DVector<f64>| -> Option<Shared> {
+        if !mismatch.iter().all(|value| value.is_finite()) {
+            return None;
+        }
+        if least_shortfall_failure(matrix, needed, &shared.activations) <= LEAST {
+            return Some(shared.clone());
+        }
+        least_shortfall(matrix, needed, mismatch)
+    };
     let mut last_mismatch = f64::INFINITY;
-    for _ in 0..OUTER_ITERATIONS {
-        let target = needed * PENALTY - &multiplier;
+    let mut penalty = PENALTY;
+    for count in 0..OUTER_ITERATIONS + MORE_ROUNDS {
+        let target = needed * penalty - &multiplier;
         let round = ClippedEquations {
             matrix,
-            weight: PENALTY,
+            weight: penalty,
             ridge: 1.0,
             target: &target,
         };
         let Some(found) = round.solve(Some(&shared.multipliers)) else {
-            return (shared, false);
+            break;
         };
         shared = found;
         let mismatch = matrix * &shared.activations - needed;
         let size = mismatch.norm();
-        // Done when the request is met, or when the mismatch has stopped
-        // shrinking because the muscles are saturated.
-        if size <= MET || (last_mismatch - size).abs() <= STALLED {
+        if size <= MET {
             return (shared, true);
         }
+        // The mismatch has stopped shrinking because the muscles are
+        // saturated (or the old routine's rounds are used up, after which
+        // this is checked every so often): done if the shortfall is the
+        // least. If not, the rounds go on with a heavier weight, which
+        // makes them settle faster.
+        let overdue =
+            count >= OUTER_ITERATIONS && (count - OUTER_ITERATIONS).is_multiple_of(CHECK_EVERY);
+        if overdue || (last_mismatch - size).abs() <= STALLED {
+            if let Some(answer) = settled(&shared, &mismatch) {
+                return (answer, true);
+            }
+            penalty = (penalty * PENALTY_GROWTH).min(LARGEST_PENALTY);
+        }
         last_mismatch = size;
-        multiplier += mismatch * PENALTY;
+        multiplier += mismatch * penalty;
     }
-    (shared, false)
+    let mismatch = matrix * &shared.activations - needed;
+    match settled(&shared, &mismatch) {
+        Some(answer) => (answer, true),
+        None => (shared, false),
+    }
+}
+
+/// The activations of least effort among those with the least shortfall,
+/// found exactly from `mismatch`, a mismatch near the least one, or `None`
+/// if what is found does not meet the condition for the least shortfall.
+///
+/// Write `g*` for the slopes `Mᵀr*` at the least mismatch `r*`. A muscle
+/// with `g*ᵢ < 0` is at 1 in every answer and one with `g*ᵢ > 0` at 0 (the
+/// condition of `method_of_multipliers`). The others, with `g*ᵢ = 0`, are
+/// free: their columns are at right angles to `r*`. So with `c` the joint
+/// forces `b` less what the muscles at 1 give, the free muscles must
+/// deliver the part of `c` they can produce, its projection on the span of
+/// their columns, and `r*` is minus the rest. That part is within the free
+/// muscles' strength, and step 1 finds the least effort that delivers it.
+///
+/// The slopes `g*` are not known before `r*` is. They are estimated by the
+/// slopes `g` at `mismatch`: near the least mismatch the free muscles'
+/// slopes are small and the others' are not, so the free muscles are
+/// those below a gap in the sizes of the slopes. Every gap where one size
+/// is [`GAP`] times the next smaller is tried, the widest first, and then
+/// the whole lot as free; a wrong guess fails the condition and the next is
+/// tried. The multipliers returned are those of the free muscles: their
+/// activations are `clip` of their pulls, the others are at their limits.
+fn least_shortfall(
+    matrix: &DMatrix<f64>,
+    needed: &DVector<f64>,
+    mismatch: &DVector<f64>,
+) -> Option<Shared> {
+    let slopes = matrix.tr_mul(mismatch);
+    let mut sizes: Vec<f64> = slopes.iter().map(|slope| slope.abs()).collect();
+    sizes.sort_by(f64::total_cmp);
+    // (how wide the gap is, a slope inside it), the widest first; a gap
+    // above a slope of nothing is the widest of all.
+    let mut gaps: Vec<(f64, f64)> = sizes
+        .windows(2)
+        .filter_map(|pair| match *pair {
+            [below, above] if above > GAP * below => {
+                let inside = if below > 0.0 {
+                    (above * below).sqrt()
+                } else {
+                    0.5 * above
+                };
+                Some((above / below, inside))
+            }
+            _ => None,
+        })
+        .collect();
+    gaps.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let everything_free = 2.0 * sizes.last().copied().unwrap_or(0.0);
+    gaps.into_iter()
+        .map(|(_, threshold)| threshold)
+        .chain(std::iter::once(everything_free))
+        .find_map(|free_slope| {
+            let sides: Vec<Side> = slopes
+                .iter()
+                .map(|&slope| {
+                    if slope > free_slope {
+                        Side::Off
+                    } else if slope < -free_slope {
+                        Side::Full
+                    } else {
+                        Side::Between
+                    }
+                })
+                .collect();
+            let found = least_effort_of_the_free(matrix, needed, &sides)?;
+            (least_shortfall_failure(matrix, needed, &found.activations) <= LEAST).then_some(found)
+        })
+}
+
+/// The activations with the muscles marked `Off` at 0, those marked `Full`
+/// at 1, and the rest (marked `Between`) of least effort delivering the
+/// part of what is still needed that they can produce.
+fn least_effort_of_the_free(
+    matrix: &DMatrix<f64>,
+    needed: &DVector<f64>,
+    sides: &[Side],
+) -> Option<Shared> {
+    let joints = matrix.nrows();
+    let mut rest = needed.clone();
+    let mut free = Vec::new();
+    for (muscle, (column, side)) in matrix.column_iter().zip(sides).enumerate() {
+        match side {
+            Side::Off => {}
+            Side::Full => rest -= column,
+            Side::Between => free.push(muscle),
+        }
+    }
+    let free_matrix = matrix.select_columns(&free);
+    // The projection of `rest` on the span of the free muscles' columns,
+    // from the eigenvectors of `NNᵀ` that are not nearly nothing.
+    let parts = (&free_matrix * free_matrix.transpose())
+        .try_symmetric_eigen(f64::EPSILON, EIGEN_ITERATIONS)?;
+    let largest = parts.eigenvalues.amax();
+    let mut reachable = DVector::zeros(joints);
+    for (&value, vector) in parts
+        .eigenvalues
+        .iter()
+        .zip(parts.eigenvectors.column_iter())
+    {
+        if value > DEPENDENT * largest {
+            reachable.axpy(vector.dot(&rest), &vector, 1.0);
+        }
+    }
+    let found = least_effort(&free_matrix, &reachable)?;
+    let mut activations = DVector::zeros(matrix.ncols());
+    for (muscle, side) in sides.iter().enumerate() {
+        if *side == Side::Full {
+            activations[muscle] = 1.0;
+        }
+    }
+    for (&muscle, &activation) in free.iter().zip(found.activations.iter()) {
+        activations[muscle] = activation;
+    }
+    Some(Shared {
+        multipliers: found.multipliers,
+        activations,
+    })
 }
 
 #[cfg(test)]
@@ -736,13 +956,36 @@ mod tests {
         let wanted = DVector::from_vec(vec![8.0, 3.0]);
         let result = share_load(&capacity, &DVector::zeros(2), &wanted);
         assert!(result.converged);
-        // The solver stops when the size of the whole mismatch stops
-        // changing. The second joint's 3 N·m never shrinks, and beside it
-        // the first joint's remainder changes that size only at second
-        // order, so the first joint is met to about 1e-7 N·m, not to rounding.
-        assert!((result.activations[0] - 8.0 * 20.0 / 500.0).abs() < 1e-7);
-        assert!((result.activations[1] - 8.0 * 10.0 / 500.0).abs() < 1e-7);
-        assert!(result.shortfall[0].abs() < 1e-6);
+        // The second joint's 3 N·m never shrinks, and beside it the first
+        // joint's remainder changes the size of the whole mismatch only at
+        // second order, so the rounds stop with the first joint met to
+        // about 1e-7 N·m. That is not the least shortfall, and the answer
+        // is finished exactly: the first joint is met to rounding.
+        assert!((result.activations[0] - 8.0 * 20.0 / 500.0).abs() < 1e-12);
+        assert!((result.activations[1] - 8.0 * 10.0 / 500.0).abs() < 1e-12);
+        assert!(result.shortfall[0].abs() < 1e-12);
         assert!((result.shortfall[1] - 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_request_beyond_strength_gets_the_least_shortfall() {
+        // Two joints and three muscles. The request at the first joint is
+        // beyond what the muscles can give it, and the muscle that helps it
+        // most also pulls the second joint, which wants nothing. In units of
+        // each joint's strongest muscle the columns are (1, 0.8), (0.6, 0)
+        // and (0, 1) and the request (3, 0). With the second and third
+        // muscles at 1 and 0, the mismatch (a + 0.6 − 3, 0.8a) is least at
+        // a = 2.4/1.64, beyond 1, so the first muscle is at 1 too. Then the
+        // slopes Mᵀr, with r = (−1.4, 0.8), are −0.76, −0.84 and 0.8: none
+        // of the three can change in a direction that shrinks the mismatch.
+        let capacity = DMatrix::from_row_slice(2, 3, &[10.0, 6.0, 0.0, 4.0, 0.0, 5.0]);
+        let wanted = DVector::from_vec(vec![30.0, 0.0]);
+        let result = share_load(&capacity, &DVector::zeros(2), &wanted);
+        assert!(result.converged);
+        assert_eq!(result.activations.as_slice(), &[1.0, 1.0, 0.0]);
+        let (matrix, needed) = scaled_by_joint_strength(&capacity, wanted);
+        assert!(least_shortfall_failure(&matrix, &needed, &result.activations) <= LEAST);
+        assert!((result.shortfall[0] - 14.0).abs() < 1e-12);
+        assert!((result.shortfall[1] + 4.0).abs() < 1e-12);
     }
 }

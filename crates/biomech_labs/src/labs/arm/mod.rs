@@ -6,6 +6,7 @@ mod elbow_strength;
 mod fit_to_person;
 mod joint_levers;
 mod measured;
+mod strength;
 mod support;
 mod weight_curl;
 mod whole_arm;

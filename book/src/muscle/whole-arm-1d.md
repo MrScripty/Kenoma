@@ -84,7 +84,7 @@ Four muscles depart from the rules.
 
 - **The short head of biceps.** Its atlas surface stops where it joins the long head, so it uses the long head's attachment on the radius and the long head's cylinders at the elbow and on the radius.
 - **Anconeus.** The rule would give this small muscle behind the elbow a cylinder as large as those of triceps, and the leverage of triceps with it. Its cylinder has instead the radius of the rounded surface of the humerus that the muscle lies on, 10.8 mm.
-- **The deltoid.** Each of its three parts is held at the lower edge of the head of the humerus, where the muscle closes round the bone. Without those points the middle part slides round the head and changes from pulling the arm back to pulling it forward within 20° of movement. The points keep each part to its own side of the joint, at a cost described below.
+- **The deltoid.** Each of its three parts is held at the lower edge of the head of the humerus, where the muscle closes round the bone. Without those points the middle part is free to slide round the head, to the front or the back of the joint. The points keep each part to its own side of the joint, at a cost described below.
 - **Latissimus dorsi.** The release of the atlas used here does not draw this muscle. Its three bundles are copied from a published model of the shoulder, with their path points, fibre lengths and maximum forces ([Seth et al. 2019, Table 1 and the model file](../appendix/sources.md#seth2019)), and laid on the atlas by matching bony landmarks of the trunk and the humerus. The atlas chest is deeper from front to back than that model's, so the points the bundles have on the spine land 21 to 27 mm in front of the atlas spine.
 
 ## Fibres and tendon

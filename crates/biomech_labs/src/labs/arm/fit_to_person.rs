@@ -2,13 +2,13 @@
 //! beside that person's measured strength, one person at a time.
 
 use biomech::model::Tendon;
-use biomech::muscle::unit::MuscleError;
 use biomech_arm::Arm;
-use nalgebra::{DVector, Vector3};
+use nalgebra::Vector3;
 
+use super::strength::strength;
 use super::support::{
     arm_error, atlas_arm, bar, cite, label, measured_series, model_series, model_sources,
-    muscle_paths, plot_spec, pose, readout, skeleton_error, words,
+    plot_spec, pose, readout,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, PlotData, Readout, Role};
@@ -18,8 +18,6 @@ use crate::{Lab, LabError};
 const HOLZBAUR_2007_STRENGTH: &str = "holzbaur2007mom";
 /// Seconds each person is shown for while the lab plays.
 const PERSON_SECONDS: f64 = 3.0;
-/// The activation of a muscle at rest: the lowest the muscle model accepts.
-const RESTING: f64 = 0.01;
 
 /// One person of Holzbaur et al. (2007, Table 1): stature (m), body mass
 /// (kg) and the largest isometric moment (N·m) held in each motion, in the
@@ -171,55 +169,23 @@ enum Rule {
 
 const RULES: [Rule; 2] = [Rule::BodyMass, Rule::StatureCubed];
 
-/// The largest isometric torque the muscles can hold about a coordinate in
-/// pose `q`, both ways, as positive numbers: the muscles that turn it the
-/// wanted way fully active, the others at rest, each tendon stretched until
-/// it balances its fibres.
-fn strength(arm: &Arm, coordinate: &str, q: &DVector<f64>) -> Result<(f64, f64), LabError> {
-    let index = arm.coordinate(coordinate).ok_or_else(|| {
-        LabError::Model(format!("the arm model has no coordinate `{coordinate}`"))
-    })?;
-    let kinematics = arm.model.skeleton().kinematics(q).map_err(skeleton_error)?;
-    let (mut positive, mut negative) = (0.0, 0.0);
-    for (muscle, path) in arm
-        .model
-        .muscles()
-        .iter()
-        .zip(muscle_paths(arm, q, &kinematics))
-    {
-        let path = path.map_err(|reason| {
-            LabError::Model(format!("the path of {}: {reason}", words(&muscle.name)))
-        })?;
-        let lever = path.moment_arms.get(index).copied().unwrap_or(0.0);
-        if lever.abs() < 1e-9 {
-            continue;
-        }
-        let pull =
-            |activation: f64| match muscle.parameters.equilibrium(path.length, 0.0, activation) {
-                Ok(state) => Ok(state.tendon_force),
-                // Shorter than its tendon: the muscle hangs slack.
-                Err(MuscleError::TooShort { .. }) => Ok(0.0),
-                Err(error) => Err(LabError::Model(format!("{}: {error}", words(&muscle.name)))),
-            };
-        let (active, resting) = (lever * pull(1.0)?, lever * pull(RESTING)?);
-        if lever > 0.0 {
-            positive += active;
-            negative += resting;
-        } else {
-            negative += active;
-            positive += resting;
-        }
-    }
-    Ok((positive, -negative))
-}
-
 /// The model's strength in the six motions, in the order of [`MOTIONS`].
 fn strengths(arm: &Arm) -> Result<[f64; 6], LabError> {
     let mut found = [0.0; 6];
     for (value, motion) in found.iter_mut().zip(&MOTIONS) {
         let q = pose(arm, motion.posture)?;
-        let (positive, negative) = strength(arm, motion.coordinate, &q)?;
-        *value = if motion.positive { positive } else { negative };
+        let index = arm.coordinate(motion.coordinate).ok_or_else(|| {
+            LabError::Model(format!(
+                "the arm model has no coordinate `{}`",
+                motion.coordinate
+            ))
+        })?;
+        let found = strength(arm, index, &q)?;
+        *value = if motion.positive {
+            found.positive
+        } else {
+            found.negative
+        };
     }
     Ok(found)
 }

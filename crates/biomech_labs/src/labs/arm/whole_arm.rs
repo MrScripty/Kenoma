@@ -107,12 +107,62 @@ impl Reach {
     }
 }
 
-/// A wrapping surface where the pose has it: a point on its axis, the axis,
-/// and its radius. A ball is given an axis of its own, to draw it by.
-struct Wrapping {
+/// A wrapping surface where the pose has it.
+enum Wrapping {
+    /// A cylinder: a point on its axis, the axis (a unit vector) and its
+    /// radius.
+    Cylinder {
+        centre: Vector3<f64>,
+        axis: Vector3<f64>,
+        radius: f64,
+    },
+    /// A sphere: its centre and radius.
+    Sphere { centre: Vector3<f64>, radius: f64 },
+}
+
+impl Wrapping {
+    /// Points the outline drawn for the surface reaches: for a cylinder,
+    /// both rims; for a sphere, its extent along each world axis.
+    fn extent(&self) -> Vec<Vector3<f64>> {
+        let sides = [Vector3::x(), Vector3::y(), Vector3::z()];
+        match *self {
+            Self::Cylinder {
+                centre,
+                axis,
+                radius,
+            } => [-WRAP_HALF_LENGTH, WRAP_HALF_LENGTH]
+                .into_iter()
+                .flat_map(|end| {
+                    sides.into_iter().flat_map(move |side| {
+                        [
+                            centre + axis * end + side * radius,
+                            centre + axis * end - side * radius,
+                        ]
+                    })
+                })
+                .collect(),
+            Self::Sphere { centre, radius } => sides
+                .into_iter()
+                .flat_map(|side| [centre + side * radius, centre - side * radius])
+                .collect(),
+        }
+    }
+}
+
+/// A circle of 36 straight pieces about `centre` in the plane of the unit
+/// vectors `u` and `v`, which are at right angles.
+fn circle(
     centre: Vector3<f64>,
-    axis: Vector3<f64>,
+    u: Vector3<f64>,
+    v: Vector3<f64>,
     radius: f64,
+) -> Vec<Vector3<f64>> {
+    (0..=36)
+        .map(|step| {
+            let turn = f64::from(step) * std::f64::consts::PI / 18.0;
+            centre + (u * turn.cos() + v * turn.sin()) * radius
+        })
+        .collect()
 }
 
 /// Whether a muscle's name says its tendon runs to a finger or the thumb:
@@ -249,18 +299,8 @@ impl WholeArmLab {
             .outline(&self.arm, kinematics, &Layout::life_size(), None)
             .ok()?;
         points.extend(muscle_points(&self.arm, kinematics, |index| self.drawn(index)).ok()?);
-        for Wrapping {
-            centre,
-            axis,
-            radius,
-        } in self.wrapping_surfaces(kinematics).ok()?
-        {
-            for end in [-WRAP_HALF_LENGTH, WRAP_HALF_LENGTH] {
-                for side in [Vector3::x(), Vector3::y(), Vector3::z()] {
-                    points.push(centre + axis * end + side * radius);
-                    points.push(centre + axis * end - side * radius);
-                }
-            }
+        for surface in self.wrapping_surfaces(kinematics).ok()? {
+            points.extend(surface.extent());
         }
         points.extend(elbow_arc_bounds(&self.arm, kinematics)?);
         region_with_label_column(&HOME, &points, LABEL_SHARE)
@@ -342,66 +382,75 @@ impl WholeArmLab {
                     .carried(body, &Vector3::from(*at), kinematics)
                     .map_err(arm_error)
             };
-            let (centre, axis, radius) = match &wrap.surface {
+            surfaces.push(match &wrap.surface {
                 Surface::Cylinder {
                     point: on_axis,
                     axis,
                     radius,
                     ..
-                } => (
-                    carried(on_axis)?,
-                    rotation * Vector3::from(*axis).normalize(),
-                    *radius,
-                ),
-                Surface::Sphere { centre, radius } => (carried(centre)?, Vector3::z(), *radius),
-            };
-            surfaces.push(Wrapping {
-                centre,
-                axis,
-                radius,
+                } => Wrapping::Cylinder {
+                    centre: carried(on_axis)?,
+                    axis: rotation * Vector3::from(*axis).normalize(),
+                    radius: *radius,
+                },
+                Surface::Sphere { centre, radius } => Wrapping::Sphere {
+                    centre: carried(centre)?,
+                    radius: *radius,
+                },
             });
         }
         Ok(surfaces)
     }
 
     /// Draws each of the chosen muscle's wrapping surfaces as a wire
-    /// outline. Returns a label for each, with its radius.
+    /// outline: a cylinder as two rims joined by eight straight lines, a
+    /// sphere as three great circles at right angles. Returns a label for
+    /// each, with its radius.
     fn draw_wrapping_surfaces(
         &self,
         scene: &mut Vec<Item>,
         kinematics: &Kinematics,
     ) -> Result<Vec<Tag>, LabError> {
         let mut tags = Vec::new();
-        for Wrapping {
-            centre,
-            axis,
-            radius,
-        } in self.wrapping_surfaces(kinematics)?
-        {
-            let helper = if axis.x.abs() < 0.9 {
-                Vector3::x()
-            } else {
-                Vector3::y()
+        for surface in self.wrapping_surfaces(kinematics)? {
+            let (centre, radius) = match surface {
+                Wrapping::Cylinder {
+                    centre,
+                    axis,
+                    radius,
+                } => {
+                    let helper = if axis.x.abs() < 0.9 {
+                        Vector3::x()
+                    } else {
+                        Vector3::y()
+                    };
+                    let u = axis.cross(&helper).normalize();
+                    let v = axis.cross(&u);
+                    // Two rims 10 cm apart, so that they stand clear of the
+                    // bone on both sides of the joint, joined by eight
+                    // straight lines.
+                    let half = axis * WRAP_HALF_LENGTH;
+                    for end in [centre - half, centre + half] {
+                        scene.push(line(&circle(end, u, v, radius), Role::Guide));
+                    }
+                    for side in 0..8 {
+                        let turn = f64::from(side) * std::f64::consts::FRAC_PI_4;
+                        let offset = (u * turn.cos() + v * turn.sin()) * radius;
+                        scene.push(line(
+                            &[centre - half + offset, centre + half + offset],
+                            Role::Guide,
+                        ));
+                    }
+                    (centre, radius)
+                }
+                Wrapping::Sphere { centre, radius } => {
+                    let (x, y, z) = (Vector3::x(), Vector3::y(), Vector3::z());
+                    for (u, v) in [(x, y), (y, z), (z, x)] {
+                        scene.push(line(&circle(centre, u, v, radius), Role::Guide));
+                    }
+                    (centre, radius)
+                }
             };
-            let u = axis.cross(&helper).normalize();
-            let v = axis.cross(&u);
-            let rim = |turn: f64| (u * turn.cos() + v * turn.sin()) * radius;
-            // Two rims 10 cm apart, so that they stand clear of the bone on
-            // both sides of the joint, joined by eight straight lines.
-            let half = axis * WRAP_HALF_LENGTH;
-            for end in [centre - half, centre + half] {
-                let circle: Vec<Vector3<f64>> = (0..=36)
-                    .map(|step| end + rim(f64::from(step) * std::f64::consts::PI / 18.0))
-                    .collect();
-                scene.push(line(&circle, Role::Guide));
-            }
-            for side in 0..8 {
-                let offset = rim(f64::from(side) * std::f64::consts::FRAC_PI_4);
-                scene.push(line(
-                    &[centre - half + offset, centre + half + offset],
-                    Role::Guide,
-                ));
-            }
             tags.push(Tag {
                 text: format!("radius {:.1} mm", 1e3 * radius),
                 names: centre,

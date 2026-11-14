@@ -5,23 +5,14 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use biomech_arm::Arm;
-use nalgebra::{DVector, Vector3};
+use nalgebra::DVector;
 
-use crate::atlas::Atlas;
 use crate::muscles::Strength;
 use crate::spec::Spec;
-use crate::surface::Bone;
 use crate::BuildError;
 
 /// Steps each joint's range is divided into for the tables of fibre length.
 const LENGTH_STEPS: usize = 6;
-/// Steps each joint's range is divided into for the table of bone clearance.
-const CLEARANCE_STEPS: usize = 3;
-/// Spacing of the points along a path that are tested against the bones.
-const SPACING: f64 = 0.004;
-/// Path points this close to one of the path's own points on a bone are not
-/// tested against that bone: a path ends on the bone it attaches to.
-const NEAR_ATTACHMENT: f64 = 0.012;
 
 /// Elbow flexion moment arm of every muscle against elbow angle, with the
 /// forearm at the given rotation and every other joint at zero.
@@ -340,7 +331,7 @@ pub fn strength(
 
 /// The joints a muscle's path depends on: the coordinates of the bodies
 /// between the most proximal and the most distal body it touches.
-fn crossed(arm: &Arm, muscle: usize) -> Vec<usize> {
+pub(crate) fn crossed(arm: &Arm, muscle: usize) -> Vec<usize> {
     let definition = &arm.definition.muscles[muscle];
     let rank = |body: &str| arm.definition.bodies.iter().position(|b| b.name == body);
     let ranks: Vec<usize> = definition
@@ -364,7 +355,7 @@ fn crossed(arm: &Arm, muscle: usize) -> Vec<usize> {
 }
 
 /// Poses on a grid over the ranges of `coordinates`, the others at zero.
-fn grid(arm: &Arm, coordinates: &[usize], steps: usize) -> Vec<DVector<f64>> {
+pub(crate) fn grid(arm: &Arm, coordinates: &[usize], steps: usize) -> Vec<DVector<f64>> {
     let mut poses = vec![DVector::zeros(arm.coordinates.len())];
     for &coordinate in coordinates {
         let [low, high] = arm.coordinates[coordinate].range;
@@ -383,7 +374,7 @@ fn grid(arm: &Arm, coordinates: &[usize], steps: usize) -> Vec<DVector<f64>> {
 }
 
 /// A pose in words: the crossed coordinates and their angles.
-fn describe(arm: &Arm, coordinates: &[usize], q: &DVector<f64>) -> String {
+pub(crate) fn describe(arm: &Arm, coordinates: &[usize], q: &DVector<f64>) -> String {
     coordinates
         .iter()
         .map(|&c| format!("{} {:.0}°", arm.coordinates[c].name, q[c].to_degrees()))
@@ -443,96 +434,6 @@ pub fn fibre_lengths(arm: &Arm) -> Result<String, BuildError> {
             muscle.name,
             show(&shortest),
             show(&longest)
-        );
-    }
-    Ok(text)
-}
-
-/// How far each muscle's path passes inside a bone, at its worst over the
-/// ranges of the joints it crosses.
-pub fn clearance(arm: &Arm, atlas: &Atlas, spec: &Spec) -> Result<String, BuildError> {
-    // The bones tested: every atlas surface drawn with a moving body, and
-    // the shoulder blade and collar bone.
-    let mut bones: Vec<(String, String, Bone)> = Vec::new();
-    for (body, files) in &spec.meshes {
-        for file in files {
-            bones.push((
-                body.clone(),
-                file.clone(),
-                Bone::new(file, vec![atlas.mesh(file)?])?,
-            ));
-        }
-    }
-    let mut text = format!(
-        "\n## Paths and bones\n\nThe deepest any point of each path lies inside a bone, over a \
-         grid of {} values of each joint the muscle crosses (other joints at zero). Points \
-         within {:.0} mm of one of the path's own points on that bone's body are left out, \
-         because a path ends on the bone it attaches to. Bones are named by atlas file.\n\n| \
-         muscle | deepest (mm) | bone | at |\n|---|---|---|---|\n",
-        CLEARANCE_STEPS + 1,
-        NEAR_ATTACHMENT * 1e3
-    );
-    let skeleton = arm.model.skeleton();
-    for (index, muscle) in arm.model.muscles().iter().enumerate() {
-        let coordinates = crossed(arm, index);
-        let definition = &arm.definition.muscles[index];
-        let mut worst: (f64, String, String) = (0.0, String::new(), String::new());
-        for q in grid(arm, &coordinates, CLEARANCE_STEPS) {
-            let state = muscle
-                .path
-                .state(skeleton, &q)
-                .map_err(|error| BuildError::Spec(format!("muscle `{}`: {error}", muscle.name)))?;
-            let kinematics = skeleton
-                .kinematics(&q)
-                .map_err(|error| BuildError::Spec(error.to_string()))?;
-            // Points every few millimetres along the path.
-            let mut samples: Vec<Vector3<f64>> = Vec::new();
-            for pair in state.points.windows(2) {
-                let pieces = ((pair[1] - pair[0]).norm() / SPACING).ceil().max(1.0) as usize;
-                for piece in 0..pieces {
-                    samples.push(pair[0] + (pair[1] - pair[0]) * (piece as f64 / pieces as f64));
-                }
-            }
-            for (body_name, file, bone) in &bones {
-                let Some(body) = arm.body(body_name) else {
-                    continue;
-                };
-                let rotation = kinematics
-                    .rotation(body.link)
-                    .map_err(|error| BuildError::Spec(error.to_string()))?;
-                let origin = kinematics
-                    .origin(body.link)
-                    .map_err(|error| BuildError::Spec(error.to_string()))?;
-                // The path's own points on this body, in the atlas pose.
-                let own: Vec<Vector3<f64>> = definition
-                    .points
-                    .iter()
-                    .filter(|point| &point.body == body_name)
-                    .map(|point| Vector3::from(point.at))
-                    .collect();
-                for sample in &samples {
-                    // Where the sample is on the bone as the atlas draws it.
-                    let at = rotation.transpose() * (sample - origin) + body.reference_origin;
-                    if own
-                        .iter()
-                        .any(|point| (point - at).norm() < NEAR_ATTACHMENT)
-                    {
-                        continue;
-                    }
-                    let depth = bone.depth(&at);
-                    if depth > worst.0 {
-                        worst = (depth, file.clone(), describe(arm, &coordinates, &q));
-                    }
-                }
-            }
-        }
-        let _ = writeln!(
-            text,
-            "| {} | {:.1} | {} | {} |",
-            muscle.name,
-            worst.0 * 1e3,
-            worst.1,
-            worst.2
         );
     }
     Ok(text)

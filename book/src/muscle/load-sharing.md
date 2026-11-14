@@ -84,7 +84,7 @@ The pattern found by hand still holds. With several joints there is one factor $
 
 It guesses which muscles will end up off, which fully on and which in between. For that guess the factors obey a small set of equations, one per joint, and it solves them. If the activations then land where the guess said they would, the answer is exact. If some do not, it corrects the guess and solves again. For the arm of this book a handful of corrections is enough.
 
-When the torques wanted are beyond the muscles' strength, no factors can deliver them. The function then puts a price on the difference between the torque delivered and the torque wanted, finds the activations that are best at that price, raises the price in proportion to the difference that remains, and repeats. It stops when the difference has stopped shrinking. It returns the activations and the shortfall.
+When the torques wanted are beyond the muscles' strength, no factors can deliver them. The function then puts a price on the difference between the torque delivered and the torque wanted, finds the activations that are best at that price, raises the price in proportion to the difference that remains, and repeats. When the difference has stopped shrinking it checks that no muscle could still change in a way that shrinks it. If one could, it settles which muscles the smallest difference holds fully on or off, solves for the others directly, and checks again. It returns the activations and the shortfall.
 
 ## A worked example
 
