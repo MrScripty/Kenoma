@@ -320,7 +320,12 @@ fn measure_at_pace(
         &arm,
         tissue,
         &[name],
-        &Contact::all(),
+        // `TISSUE_BONES=0` leaves the bones out, to see what contact does.
+        &if std::env::var("TISSUE_BONES").as_deref() == Ok("0") {
+            Contact::none()
+        } else {
+            Contact::all()
+        },
         &body_settings(spacing),
         &SolveSettings {
             // `TISSUE_ITERATIONS` allows each search more iterations.
