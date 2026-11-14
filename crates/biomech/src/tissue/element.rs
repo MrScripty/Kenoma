@@ -186,7 +186,25 @@ impl Brick {
         material: &ElementMaterial<'_>,
         step: Option<&FibreStep<'_>>,
     ) -> Result<ElementResponse, MaterialError> {
-        let volume = self.reference_volume();
+        self.evaluate_shared(x, material, step, &[1.0; 8])
+    }
+
+    /// As [`Self::evaluate_over_step`], with the volume each Gauss point
+    /// stands for multiplied by `shares[g]` (in the order of the corners:
+    /// the Gauss point nearest corner `g`). Shares that average one keep the
+    /// element's volume and move its tissue among its eight parts: give a
+    /// brick the surface cuts the share of its material that lies in each
+    /// eighth, so that its energy is that of the material it holds rather
+    /// than of the whole brick (see [`super::lattice::Lattice::material_shares`]).
+    pub fn evaluate_shared(
+        &self,
+        x: &[Vector3<f64>; 8],
+        material: &ElementMaterial<'_>,
+        step: Option<&FibreStep<'_>>,
+        shares: &[f64; 8],
+    ) -> Result<ElementResponse, MaterialError> {
+        let weights: [f64; 8] = std::array::from_fn(|g| self.weights[g] * shares[g]);
+        let volume: f64 = weights.iter().sum();
         let mut energy = 0.0;
         let mut gradient = SVector::<f64, 24>::zeros();
         let mut hessian = SMatrix::<f64, 24, 24>::zeros();
@@ -199,7 +217,7 @@ impl Brick {
         let mut fibre_stretch = 0.0;
         let mut point_fibre_stretch = [1.0; 8];
 
-        for (g, (grads, &weight)) in self.gradients.iter().zip(&self.weights).enumerate() {
+        for (g, (grads, &weight)) in self.gradients.iter().zip(&weights).enumerate() {
             let mut f = Matrix3::zeros();
             for (corner, grad) in x.iter().zip(grads) {
                 f += corner * grad.transpose();

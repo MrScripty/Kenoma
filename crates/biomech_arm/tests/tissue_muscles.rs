@@ -11,6 +11,7 @@
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
 mod common;
+mod pictures;
 
 use std::error::Error;
 use std::time::Instant;
@@ -143,10 +144,34 @@ fn advance(
     time_step: f64,
     halvings_left: usize,
 ) -> Result<(TissueLoad, usize), CoupledError> {
-    match bodies
+    let started = Instant::now();
+    let outcome = bodies
         .tissue
-        .step(skeleton, &elbow(to.0), &[vec![to.1]], time_step)
-    {
+        .step(skeleton, &elbow(to.0), &[vec![to.1]], time_step);
+    if std::env::var("TISSUE_TRACE").is_ok() {
+        // One line per solve: where it went, and how it ended.
+        let how = match &outcome {
+            Ok(load) => format!(
+                "balanced in {} iterations ({} halvings of the bound nodes' move), residual {:.1e} N",
+                load.bodies[0].solve.iterations,
+                load.bodies[0].halvings,
+                load.bodies[0].solve.residual
+            ),
+            Err(error) => error.to_string(),
+        };
+        println!(
+            "TRACE {} {:.0} mm | {:.2}° a{:.3} → {:.2}° a{:.3} in {:.4} s | {how} | {:.1} s |",
+            bodies.bodies[0].name,
+            bodies.settings.spacing * 1e3,
+            from.0,
+            from.1,
+            to.0,
+            to.1,
+            time_step,
+            started.elapsed().as_secs_f64()
+        );
+    }
+    match outcome {
         Err(CoupledError::NotConverged { .. }) if halvings_left > 0 => {
             let middle = (0.5 * (from.0 + to.0), 0.5 * (from.1 + to.1));
             let half = 0.5 * time_step;
@@ -173,6 +198,45 @@ fn measure(
     spacing: f64,
     angles: &[f64],
     activations: &[f64],
+    inspect: impl FnMut(&Arm, &TissueArm, &Case, &TissueLoad),
+) -> Result<(TissueArm, Vec<Case>), Box<dyn Error>> {
+    measure_at_pace(
+        tissue,
+        name,
+        spacing,
+        angles,
+        activations,
+        Pace::default(),
+        inspect,
+    )
+}
+
+/// How fast [`measure`] carries a body from state to state.
+#[derive(Clone, Copy, Debug)]
+struct Pace {
+    /// Largest turn of the elbow in one time step, in degrees.
+    turn: f64,
+    /// Largest change of activation in one time step.
+    activation: f64,
+}
+
+impl Default for Pace {
+    fn default() -> Self {
+        Self {
+            turn: 1.0,
+            activation: ACTIVATION_STEP,
+        }
+    }
+}
+
+/// As [`measure`], at a chosen pace.
+fn measure_at_pace(
+    tissue: &TissueDefinition,
+    name: &str,
+    spacing: f64,
+    angles: &[f64],
+    activations: &[f64],
+    pace: Pace,
     mut inspect: impl FnMut(&Arm, &TissueArm, &Case, &TissueLoad),
 ) -> Result<(TissueArm, Vec<Case>), Box<dyn Error>> {
     let arm = elbow_arm(tissue, &[name])?;
@@ -206,8 +270,8 @@ fn measure(
     );
     let mut cases = Vec::new();
     for &target in angles {
-        // Turn the elbow a degree at a time.
-        let turns = ((target - angle).abs().ceil() as usize).max(1);
+        // Turn the elbow a degree (or the pace's turn) at a time.
+        let turns = (((target - angle).abs() / pace.turn).ceil() as usize).max(1);
         let from = angle;
         for turn in 1..=turns {
             let next = from + (target - from) * turn as f64 / turns as f64;
@@ -227,7 +291,7 @@ fn measure(
             let (mut steps, mut iterations) = (0, 0);
             let from = activation;
             let mut load = None;
-            let ramps = (((wanted - from).abs() / ACTIVATION_STEP).ceil() as u32).max(1);
+            let ramps = (((wanted - from).abs() / pace.activation).ceil() as u32).max(1);
             for ramp in 1..=ramps {
                 let next = from + (wanted - from) * f64::from(ramp) / f64::from(ramps);
                 let (found, solves) = advance(
@@ -297,7 +361,7 @@ fn measure(
         }
         // Relax again before the elbow turns further.
         let from = activation;
-        let ramps = (((RESTING - from).abs() / ACTIVATION_STEP).ceil() as u32).max(1);
+        let ramps = (((RESTING - from).abs() / pace.activation).ceil() as u32).max(1);
         for ramp in 1..=ramps {
             let next = from + (RESTING - from) * f64::from(ramp) / f64::from(ramps);
             advance(
@@ -513,8 +577,9 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     assert!(cases[3].line_force > cases[1].line_force);
     // The body is still weaker than the line muscle, though each station of
     // its belly is as strong as the line muscle (`biomech::tissue::belly`):
-    // half active it pulls 0.63 of the line muscle's pull in the atlas pose
-    // and 0.72 at 60°. Between 0.4 and 0.9; the measurements below give the
+    // half active it pulls 0.68 of the line muscle's pull in the atlas pose
+    // and 0.78 at 60° (0.63 and 0.72 before each cut cube's energy was taken over
+    // the tissue it holds). Between 0.4 and 0.9; the measurements below give the
     // whole table and where the rest is lost.
     for case in [&cases[1], &cases[3]] {
         let ratio = case.body_force / case.line_force;
@@ -828,7 +893,8 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
                             text,
                             "| {name} | {:.0}° | {:.2} | {:.1} N | {:.1} N | {:.3} | {:.1} N at {:.0} % | \
                              {:.1}–{:.1} N | {:.2}–{:.2} | {:.1} mm | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m | \
-                             {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm |",
+                             {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:+.3} % | {:.2} mm | \
+                             {:.2} mm |",
                             case.angle,
                             case.activation,
                             case.body_force,
@@ -849,6 +915,9 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
                             1e3 * case.line_moment / case.line_force,
                             1e3 * belly_near,
                             1e3 * line_near,
+                            100.0 * case.volume_change,
+                            1e3 * case.deepest_contact,
+                            1e3 * case.deepest_any,
                         );
                     };
                     let (bodies, cases) =
@@ -909,9 +978,12 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
          capacity, where | force the stations carry (lowest–highest) | normalised fibre length \
          (shortest–longest station) | belly length | moment: attachments | moment: contact with \
          bone | line moment | moment arm: attachments | moment arm: all | line moment arm | \
-         nearest belly station to the elbow axis | nearest point of the line path |"
+         nearest belly station to the elbow axis | nearest point of the line path | volume \
+         change | deepest in bone (contact points) | deepest in bone (any point) |"
     );
-    println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    println!(
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+    );
     let mut failures = Vec::new();
     for report in reports {
         match report {
@@ -920,5 +992,953 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+    Ok(())
+}
+
+/// A point on the elbow's axis and the axis's unit direction (the sense in
+/// which flexion turns), in the world, in pose `q`.
+fn elbow_axis(
+    arm: &Arm,
+    q: &DVector<f64>,
+) -> Result<(nalgebra::Vector3<f64>, nalgebra::Vector3<f64>), Box<dyn Error>> {
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let link = (0..skeleton.link_count())
+        .find(|&link| skeleton.coordinate_of(link) == Some(0))
+        .ok_or("no link turns with the elbow")?;
+    let axis = skeleton
+        .joint_axis(&kinematics, link)?
+        .ok_or("the elbow's joint has no axis")?;
+    Ok((*kinematics.origin(link)?, axis))
+}
+
+/// A list of numbers from the environment variable `name` (separated by
+/// commas), or `default`.
+fn numbers_from_env(name: &str, default: &[f64]) -> Vec<f64> {
+    std::env::var(name)
+        .ok()
+        .and_then(|text| text.split(',').map(|a| a.trim().parse().ok()).collect())
+        .unwrap_or_else(|| default.to_vec())
+}
+
+/// The state of body `index`'s fibres, cube by cube over its belly: the
+/// volume-weighted mean of the fibre stress over its peak, `h cos α` of
+/// [`biomech::tissue::belly`] (the force a station would carry, over the
+/// line muscle's peak force, were every fibre in it like this one), and the
+/// volume-weighted 10th, 50th and 90th percentiles of the normalised fibre
+/// length, from the deformation at each cube's centre.
+fn fibre_spread(bodies: &TissueArm, index: usize, activation: f64) -> Option<(f64, [f64; 3])> {
+    use biomech::tissue::material::FibreLaw;
+    let info = bodies.bodies.get(index)?;
+    let body = bodies.tissue.body(index)?;
+    let touch = body.touch.as_ref()?;
+    let x = bodies.tissue.positions(index);
+    let h = touch.lattice.spacing();
+    let mut samples = Vec::new();
+    let (mut factor, mut volume) = (0.0, 0.0);
+    for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+        let Some(law) = info.fibres[cube] else {
+            continue;
+        };
+        let mut gradient = nalgebra::Matrix3::zeros();
+        for (corner, &node) in cell.nodes.iter().enumerate() {
+            let sign = |axis: usize| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+            let shape = nalgebra::Vector3::new(sign(0), sign(1), sign(2)) / (4.0 * h);
+            gradient += x[node] * shape.transpose();
+        }
+        let stretch = (gradient * body.solid.elements()[cube].fibre).norm();
+        let amount = cell.fill * h.powi(3);
+        factor += amount * law.response(stretch, activation).stress / law.peak_stress();
+        volume += amount;
+        samples.push((law.norm_length(stretch), amount));
+    }
+    samples.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let percentile = |share: f64| {
+        let mut running = 0.0;
+        for (length, amount) in &samples {
+            running += amount;
+            if running >= share * volume {
+                return *length;
+            }
+        }
+        f64::NAN
+    };
+    (volume > 0.0).then(|| {
+        (
+            factor / volume,
+            [percentile(0.1), percentile(0.5), percentile(0.9)],
+        )
+    })
+}
+
+/// Pictures of body 0 of `bodies` in the state just measured, with the bones
+/// it touches, written to the directory `directory`: one looking along the
+/// elbow's axis and one across it. The surface is red, the bones grey; the
+/// nodes bound at the insertion are blue, at the origin green, elsewhere
+/// orange; the line muscle's path is black, the elbow's axis magenta, and the
+/// resultant of the insertion's pull a blue line from its centre (1 mm per
+/// 10 N).
+fn draw_state(
+    arm: &Arm,
+    bodies: &TissueArm,
+    case: &Case,
+    insertion_pull: nalgebra::Vector3<f64>,
+    directory: &str,
+) -> Result<(), Box<dyn Error>> {
+    let tissue = TissueDefinition::atlas()?;
+    let q = elbow(case.angle);
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&q)?;
+    let info = &bodies.bodies[0];
+    let mut scene = pictures::Scene::default();
+    for bone in &tissue.bones {
+        if !bodies.obstacles.contains(&bone.name) {
+            continue;
+        }
+        let carrier = arm.body(&bone.body).ok_or("no such body")?;
+        let mesh = bone.surface.mesh()?;
+        let placed = mesh
+            .vertices()
+            .iter()
+            .map(|vertex| arm.carried(carrier, vertex, &kinematics))
+            .collect::<Result<Vec<_>, _>>()?;
+        scene.mesh(&placed, mesh.triangles(), [215, 210, 195]);
+    }
+    let surface = bodies.tissue.surface_positions(0);
+    scene.mesh(&surface, &info.triangles, [205, 70, 60]);
+    scene.focus.clone_from(&surface);
+    let x = bodies.tissue.positions(0);
+    let body = bodies.tissue.body(0).ok_or("no body")?;
+    let mut centre = (nalgebra::Vector3::zeros(), 0.0);
+    for attachment in &body.attachments {
+        let colour = if Some(attachment.link) == info.insertion_link {
+            centre = (centre.0 + x[attachment.node], centre.1 + 1.0);
+            [30, 60, 220]
+        } else if Some(attachment.link) == info.origin_link {
+            [30, 150, 60]
+        } else {
+            [235, 140, 20]
+        };
+        scene.dots.push((x[attachment.node], colour, 2));
+    }
+    let path = arm.model.muscles()[info.line.index]
+        .path
+        .state(skeleton, &q)?;
+    for pair in path.points.windows(2) {
+        scene.lines.push((pair[0], pair[1], [0, 0, 0]));
+    }
+    let (on_axis, axis) = elbow_axis(arm, &q)?;
+    scene
+        .lines
+        .push((on_axis - axis * 0.04, on_axis + axis * 0.04, [200, 0, 200]));
+    scene.dots.push((on_axis, [200, 0, 200], 4));
+    if centre.1 > 0.0 {
+        let from = centre.0 / centre.1;
+        scene
+            .lines
+            .push((from, from + insertion_pull * 1e-4, [30, 60, 220]));
+    }
+    let up = nalgebra::Vector3::new(0.0, 1.0, 0.0);
+    let across = axis.cross(&up).normalize();
+    let stem = format!(
+        "{directory}/{}-{:.0}mm-{:.0}deg-a{:.2}",
+        info.name,
+        bodies.settings.spacing * 1e3,
+        case.angle,
+        case.activation
+    );
+    pictures::draw(
+        &scene,
+        &axis,
+        &up,
+        (1000, 1000),
+        std::path::Path::new(&format!("{stem}-along-axis.ppm")),
+    )?;
+    pictures::draw(
+        &scene,
+        &across,
+        &up,
+        (1000, 1000),
+        std::path::Path::new(&format!("{stem}-across.ppm")),
+    )?;
+    Ok(())
+}
+
+/// Station by station over body `index`'s muscle cubes: the muscle volume,
+/// the volume-weighted mean normalised fibre length, the mean fibre stress
+/// over its peak (`h cos α`), and the mean cosine between each cube's
+/// deformed fibre direction and `pull(station)`, the direction the rest of
+/// the body pulls that station in; and over all its cubes, tendon too, the
+/// change of the station's length along its fibres from the reference shape
+/// (its thickness times the volume-weighted mean fibre stretch less one).
+#[allow(clippy::type_complexity)]
+fn station_profile(
+    bodies: &TissueArm,
+    index: usize,
+    activation: f64,
+    pull: &dyn Fn(usize) -> Option<nalgebra::Vector3<f64>>,
+) -> Option<Vec<(usize, f64, f64, f64, f64, f64)>> {
+    use biomech::tissue::material::FibreLaw;
+    let info = bodies.bodies.get(index)?;
+    let body = bodies.tissue.body(index)?;
+    let touch = body.touch.as_ref()?;
+    let x = bodies.tissue.positions(index);
+    let h = touch.lattice.spacing();
+    let count = info.stations.count();
+    let mut sums = vec![(0.0, 0.0, 0.0, 0.0); count];
+    let mut whole = vec![(0.0, 0.0); count];
+    for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+        let station = info.station_of_cube[cube];
+        let mut gradient = nalgebra::Matrix3::zeros();
+        for (corner, &node) in cell.nodes.iter().enumerate() {
+            let sign = |axis: usize| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+            let shape = nalgebra::Vector3::new(sign(0), sign(1), sign(2)) / (4.0 * h);
+            gradient += x[node] * shape.transpose();
+        }
+        let along = gradient * body.solid.elements()[cube].fibre;
+        let stretch = along.norm();
+        let amount = cell.fill * h.powi(3);
+        whole[station].0 += amount;
+        whole[station].1 += amount * stretch;
+        let Some(law) = info.fibres[cube] else {
+            continue;
+        };
+        let cosine = pull(station).map_or(f64::NAN, |direction| along.dot(&direction) / stretch);
+        let entry = &mut sums[station];
+        entry.0 += amount;
+        entry.1 += amount * law.norm_length(stretch);
+        entry.2 += amount * law.response(stretch, activation).stress / law.peak_stress();
+        entry.3 += amount * cosine;
+    }
+    Some(
+        sums.iter()
+            .zip(&whole)
+            .enumerate()
+            .filter(|(_, (_, all))| all.0 > 0.0)
+            .map(|(station, (entry, all))| {
+                let mean = |sum: f64| {
+                    if entry.0 > 0.0 {
+                        sum / entry.0
+                    } else {
+                        f64::NAN
+                    }
+                };
+                (
+                    station,
+                    entry.0,
+                    mean(entry.1),
+                    mean(entry.2),
+                    mean(entry.3),
+                    info.stations.thickness[station] * (all.1 / all.0 - 1.0),
+                )
+            })
+            .collect(),
+    )
+}
+
+/// A fibre path of [`fibre_paths`]: how it ends each way, its length in the
+/// reference shape and now, and the distance between its ends in the
+/// reference shape and now, in metres.
+struct FibrePath {
+    back: PathEnd,
+    front: PathEnd,
+    length: f64,
+    length_now: f64,
+    span: f64,
+    span_now: f64,
+}
+
+/// How a fibre path traced through body `index` ends.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PathEnd {
+    /// In a cube with a bound corner.
+    Bound,
+    /// Through the body's surface (its reference distance turns positive).
+    Surface,
+    /// Out of the lattice, or after more steps than the body could need.
+    Lost,
+}
+
+/// Fibre paths of body `index`: streamlines of its reference fibre field
+/// traced both ways from the centres of the muscle cubes in the middle third
+/// of its belly, in steps of a quarter cube, each followed until it reaches
+/// a cube with a bound corner, leaves the surface, or is lost. For each:
+/// its two ends, and its length and the distance between its ends in the
+/// reference shape and now.
+fn fibre_paths(bodies: &TissueArm, index: usize) -> Option<Vec<FibrePath>> {
+    let info = bodies.bodies.get(index)?;
+    let body = bodies.tissue.body(index)?;
+    let touch = body.touch.as_ref()?;
+    let distance = touch.distance.as_ref()?;
+    let lattice = &touch.lattice;
+    let x = bodies.tissue.positions(index);
+    let h = lattice.spacing();
+    let mut bound_node = vec![false; x.len()];
+    for attachment in &body.attachments {
+        bound_node[attachment.node] = true;
+    }
+    let (first, last) = info.belly_stations?;
+    let third = (last - first) / 3;
+    let seeds: Vec<usize> = (0..lattice.cells().len())
+        .filter(|&cube| {
+            let station = info.station_of_cube[cube];
+            info.fibres[cube].is_some()
+                && station >= first + third
+                && station <= last - third
+                && lattice.cells()[cube].fill > 0.999
+        })
+        .collect();
+    let step = 0.25 * h;
+    let limit = (4.0 * info.stations.length() / step) as usize + 10;
+    let trace = |start: nalgebra::Vector3<f64>, sense: f64| {
+        let mut points = vec![start];
+        let mut at = start;
+        for _ in 0..limit {
+            let Some(place) = lattice.embed(&at) else {
+                return (PathEnd::Lost, points);
+            };
+            if lattice.cells()[place.cell]
+                .nodes
+                .iter()
+                .any(|&n| bound_node[n])
+            {
+                return (PathEnd::Bound, points);
+            }
+            if distance.sample(&at).is_some_and(|value| value > 0.0) {
+                return (PathEnd::Surface, points);
+            }
+            at += body.solid.elements()[place.cell].fibre * (sense * step);
+            points.push(at);
+        }
+        (PathEnd::Lost, points)
+    };
+    let now = |point: &nalgebra::Vector3<f64>| {
+        lattice
+            .embed(point)
+            .map_or(*point, |place| lattice.position(&place, x))
+    };
+    let mut paths = Vec::new();
+    for cube in seeds {
+        let centre = lattice.cell_corner(cube) + nalgebra::Vector3::repeat(0.5 * h);
+        let (back_end, mut back) = trace(centre, -1.0);
+        let (front_end, front) = trace(centre, 1.0);
+        back.reverse();
+        back.extend(front.into_iter().skip(1));
+        let length = |map: &dyn Fn(&nalgebra::Vector3<f64>) -> nalgebra::Vector3<f64>| {
+            back.windows(2)
+                .map(|pair| (map(&pair[1]) - map(&pair[0])).norm())
+                .sum::<f64>()
+        };
+        let (Some(start), Some(end)) = (back.first(), back.last()) else {
+            continue;
+        };
+        paths.push(FibrePath {
+            back: back_end,
+            front: front_end,
+            length: length(&|point| *point),
+            length_now: length(&now),
+            span: (end - start).norm(),
+            span_now: (now(end) - now(start)).norm(),
+        });
+    }
+    Some(paths)
+}
+
+/// One line summing up [`fibre_paths`]: how many paths reach a binding at
+/// both ends, and the median ratio of present to reference length and of
+/// present to reference distance between the ends, for those and for the
+/// others.
+fn fibre_path_summary(bodies: &TissueArm, index: usize) -> String {
+    let Some(paths) = fibre_paths(bodies, index) else {
+        return "no fibre paths".into();
+    };
+    let median = |mut values: Vec<f64>| {
+        values.sort_by(f64::total_cmp);
+        values.get(values.len() / 2).copied().unwrap_or(f64::NAN)
+    };
+    let bound_both =
+        |path: &&FibrePath| path.back == PathEnd::Bound && path.front == PathEnd::Bound;
+    let whole: Vec<&FibrePath> = paths.iter().filter(bound_both).collect();
+    let rest: Vec<&FibrePath> = paths.iter().filter(|path| !bound_both(path)).collect();
+    let surface = paths
+        .iter()
+        .filter(|path| path.back == PathEnd::Surface || path.front == PathEnd::Surface)
+        .count();
+    let summary =
+        |list: &[&FibrePath]| {
+            format!(
+            "length now ÷ reference {:.3}, ends' distance now ÷ reference {:.3}, reference length \
+             {:.1} mm",
+            median(list.iter().map(|path| path.length_now / path.length).collect()),
+            median(list.iter().map(|path| path.span_now / path.span).collect()),
+            1e3 * median(list.iter().map(|path| path.length).collect()),
+        )
+        };
+    format!(
+        "{} paths from the middle of the belly: {} reach a binding at both ends ({}); {} end at \
+         the surface, {} are lost; the others: {}",
+        paths.len(),
+        whole.len(),
+        summary(&whole),
+        surface,
+        paths.len() - whole.len() - surface,
+        summary(&rest)
+    )
+}
+
+/// [`fibre_spread`]'s mean fibre stress over its peak and median normalised
+/// fibre length, separately for the muscle cubes that are full (filled to
+/// 0.99 or more) and those the surface cuts, with the share of the muscle's
+/// volume in each.
+fn fibre_spread_by_fill(bodies: &TissueArm, index: usize, activation: f64) -> Option<String> {
+    use biomech::tissue::material::FibreLaw;
+    let info = bodies.bodies.get(index)?;
+    let body = bodies.tissue.body(index)?;
+    let touch = body.touch.as_ref()?;
+    let x = bodies.tissue.positions(index);
+    let h = touch.lattice.spacing();
+    // (volume, factor sum, lengths) for full and for cut cubes.
+    let mut parts = [(0.0, 0.0, Vec::new()), (0.0, 0.0, Vec::new())];
+    for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+        let Some(law) = info.fibres[cube] else {
+            continue;
+        };
+        let mut gradient = nalgebra::Matrix3::zeros();
+        for (corner, &node) in cell.nodes.iter().enumerate() {
+            let sign = |axis: usize| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+            let shape = nalgebra::Vector3::new(sign(0), sign(1), sign(2)) / (4.0 * h);
+            gradient += x[node] * shape.transpose();
+        }
+        let stretch = (gradient * body.solid.elements()[cube].fibre).norm();
+        let amount = cell.fill * h.powi(3);
+        let part = &mut parts[usize::from(cell.fill < 0.99)];
+        part.0 += amount;
+        part.1 += amount * law.response(stretch, activation).stress / law.peak_stress();
+        part.2.push(law.norm_length(stretch));
+    }
+    let whole = parts[0].0 + parts[1].0;
+    let mut text = String::new();
+    for (label, part) in ["full cubes", "cut cubes"].iter().zip(parts.iter_mut()) {
+        part.2.sort_by(f64::total_cmp);
+        let median = part.2.get(part.2.len() / 2).copied().unwrap_or(f64::NAN);
+        text.push_str(&format!(
+            "{label}: {:.0} % of the volume, mean h cos α {:.3}, median fibre length {median:.3} | ",
+            100.0 * part.0 / whole,
+            part.1 / part.0,
+        ));
+    }
+    Some(text)
+}
+
+/// Everything the lattice study reports of one body in one state: the row
+/// of the refinement table, then (fully active) the slab account and the
+/// leverage, as lines of text prefixed by what they are.
+fn lattice_report(
+    arm: &Arm,
+    bodies: &TissueArm,
+    case: &Case,
+    load: &TissueLoad,
+    seconds: f64,
+) -> Result<String, Box<dyn Error>> {
+    use biomech::tissue::material::FibreLaw;
+    use std::fmt::Write as _;
+    let info = &bodies.bodies[0];
+    let name = info.name.as_str();
+    let mm = bodies.settings.spacing * 1e3;
+    let tag = format!(
+        "{name} {mm:.0} mm {:.0}° a{:.2}",
+        case.angle, case.activation
+    );
+    let q = elbow(case.angle);
+    let skeleton = arm.model.skeleton();
+    let forces = bodies
+        .tissue
+        .node_forces(skeleton, &q, &[vec![case.activation]])?
+        .into_iter()
+        .next()
+        .ok_or("no forces")?;
+    let slabs = bodies.slab_account(0, &forces).ok_or("no slab account")?;
+    let belly = info.belly_stations.ok_or("no belly")?;
+    let in_belly: Vec<&biomech_arm::tissue_arm::SlabForce> = slabs
+        .iter()
+        .filter(|slab| slab.station >= belly.0 && slab.station <= belly.1)
+        .collect();
+    let least = in_belly
+        .iter()
+        .map(|slab| slab.carried_after)
+        .fold(f64::INFINITY, f64::min);
+    let most = in_belly
+        .iter()
+        .map(|slab| slab.carried_after)
+        .fold(0.0, f64::max);
+    let near_insertion = in_belly.last().map_or(f64::NAN, |slab| slab.carried_after);
+    // The earlier rounds' measure of what a station carries: its reference
+    // cross-section times the fibre stress at its mean stretch.
+    let law_of = |station: usize| {
+        info.fibres
+            .iter()
+            .zip(&info.station_of_cube)
+            .find_map(|(law, &at)| (at == station).then_some(*law).flatten())
+    };
+    let stations = bodies.belly(0).unwrap_or_default();
+    let mut estimate = (f64::INFINITY, 0.0_f64);
+    let mut lengths = (f64::INFINITY, 0.0_f64);
+    for station in &stations {
+        if let Some(law) = law_of(station.station) {
+            let force = info.stations.area[station.station]
+                * law.response(station.stretch, case.activation).stress;
+            estimate = (estimate.0.min(force), estimate.1.max(force));
+            let length = law.norm_length(station.stretch);
+            lengths = (lengths.0.min(length), lengths.1.max(length));
+        }
+    }
+    let contact = load.contact_joint_forces[0];
+    let attached = load.joint_forces[0] - contact;
+    let line_arm = case.line_moment / case.line_force;
+    let (factor, spread) = fibre_spread(bodies, 0, case.activation).ok_or("no belly")?;
+    let peak = info.line.parameters.max_isometric_force;
+    let mut text = String::new();
+    writeln!(
+        text,
+        "ROW | {name} | {mm:.0} mm | {} | {:.1}° | {:.2} | {:.1} N | {:.1} N | {:.3} | {:+.2} N·m | \
+         {:+.2} N·m | {:+.2} N·m | {:.1} mm | {:.1} mm | {:.1}–{:.1} N | {:.1} N | {:.1}–{:.1} N | \
+         {:.2}–{:.2} | {:.2} mm | {:.2} mm | {:+.3} % | {} | {} | {seconds:.0} s | {:.3} | {:.3} | \
+         {:.3} | {:.2}, {:.2}, {:.2} | {:.3} |",
+        info.facts.nodes,
+        case.angle,
+        case.activation,
+        case.body_force,
+        case.line_force,
+        case.body_force / case.line_force,
+        attached,
+        contact,
+        case.line_moment,
+        1e3 * attached / case.body_force,
+        1e3 * line_arm,
+        least,
+        most,
+        near_insertion,
+        estimate.0,
+        estimate.1,
+        lengths.0,
+        lengths.1,
+        1e3 * case.deepest_contact,
+        1e3 * case.deepest_any,
+        100.0 * case.volume_change,
+        case.iterations,
+        case.steps,
+        case.line_force / peak,
+        factor,
+        case.body_force / (peak * factor),
+        spread[0],
+        spread[1],
+        spread[2],
+        case.line_norm_length,
+    )?;
+    writeln!(text, "PATHS {tag} | {} |", fibre_path_summary(bodies, 0))?;
+    writeln!(
+        text,
+        "FILL {tag} | {}",
+        fibre_spread_by_fill(bodies, 0, case.activation).unwrap_or_default()
+    )?;
+    if let Ok(directory) = std::env::var("TISSUE_PICTURES") {
+        let pull = load.bodies[0]
+            .attachments
+            .iter()
+            .filter(|entry| Some(entry.link) == info.insertion_link)
+            .map(|entry| entry.force)
+            .sum();
+        draw_state(arm, bodies, case, pull, &directory)?;
+    }
+    if case.activation < 0.99 {
+        return Ok(text);
+    }
+
+    // Step 2: where the axial force goes, slab by slab.
+    let body = bodies.tissue.body(0).ok_or("no body")?;
+    let mut link_of = vec![None; forces.solid.len()];
+    for attachment in &body.attachments {
+        link_of[attachment.node] = Some(attachment.link);
+    }
+    let obstacle_names = &bodies.obstacles;
+    writeln!(
+        text,
+        "SLAB {tag} | station | region | nodes bound | tension before | tension after | change | \
+         contact {} | binding | residual | sum of external | |carried| | angle of carried to axis |",
+        obstacle_names.join(" | contact "),
+    )?;
+    let region_of = |station: usize| {
+        if station < belly.0 {
+            "origin tendon"
+        } else if station > belly.1 {
+            "insertion tendon"
+        } else {
+            "belly"
+        }
+    };
+    let mut by_obstacle = vec![0.0; obstacle_names.len()];
+    let (mut residual, mut biggest_residual) = (0.0, 0.0_f64);
+    for slab in &slabs {
+        let external: f64 = slab.obstacles.iter().sum::<f64>()
+            + slab.bodies
+            + slab.ties
+            + slab.binding
+            + slab.residual;
+        let angle = slab
+            .carried_vector
+            .try_normalize(1e-12)
+            .map_or(f64::NAN, |unit| {
+                unit.dot(&slab.axis).clamp(-1.0, 1.0).acos()
+            });
+        let mut line = format!(
+            "SLAB {tag} | {} | {} | {} | {:.2} | {:.2} | {:+.2} |",
+            slab.station,
+            region_of(slab.station),
+            slab.bound_nodes,
+            slab.carried_before,
+            slab.carried_after,
+            slab.carried_after - slab.carried_before
+        );
+        for (sum, value) in by_obstacle.iter_mut().zip(&slab.obstacles) {
+            *sum += value;
+            write!(line, " {value:+.2} |")?;
+        }
+        residual += slab.residual;
+        biggest_residual = biggest_residual.max(slab.residual.abs());
+        writeln!(
+            text,
+            "{line} {:+.2} | {:+.3} | {:+.2} | {:.1} | {:.0}° |",
+            slab.binding,
+            slab.residual,
+            external,
+            slab.carried_vector.norm(),
+            angle.to_degrees()
+        )?;
+    }
+    // The fibres of each station: how long, how hard they pull, and how
+    // well they line up with the force the station passes on.
+    let pull = |station: usize| {
+        slabs
+            .iter()
+            .find(|slab| slab.station == station)
+            .and_then(|slab| slab.carried_vector.try_normalize(1e-6))
+    };
+    let peak_force = info.line.parameters.max_isometric_force;
+    writeln!(
+        text,
+        "FIBRE {tag} | station | muscle volume | mean normalised fibre length | mean h cos α | \
+         mean cosine of fibre to pull | F₀ × (h cos α) × cosine | carried | change of length \
+         along the fibres | the same, summed from the origin |"
+    )?;
+    let mut summed = 0.0;
+    for (station, volume, length, factor, cosine, change) in
+        station_profile(bodies, 0, case.activation, &pull).unwrap_or_default()
+    {
+        summed += change;
+        let carried = slabs
+            .iter()
+            .find(|slab| slab.station == station)
+            .map_or(f64::NAN, |slab| slab.carried_after);
+        writeln!(
+            text,
+            "FIBRE {tag} | {station} | {:.2} cm³ | {length:.3} | {factor:.3} | {cosine:.3} | {:.1} N | \
+             {carried:.1} N | {:+.2} mm | {:+.2} mm |",
+            volume * 1e6,
+            peak_force * factor * cosine,
+            change * 1e3,
+            summed * 1e3,
+        )?;
+    }
+    // Binding by link, along the axis of each node's slab.
+    let axis_of = |station: usize| {
+        slabs
+            .iter()
+            .min_by_key(|slab| slab.station.abs_diff(station))
+            .map_or_else(nalgebra::Vector3::zeros, |slab| slab.axis)
+    };
+    let binding_at = |node: usize| {
+        let mut applied = forces.bodies[node] + forces.ties[node];
+        for by in &forces.obstacles {
+            applied += by[node];
+        }
+        forces.solid[node] - applied
+    };
+    let mut by_link: Vec<(usize, f64, nalgebra::Vector3<f64>, usize)> = Vec::new();
+    for (node, link) in link_of.iter().enumerate() {
+        let Some(link) = *link else { continue };
+        let binding = binding_at(node);
+        let along = -binding.dot(&axis_of(info.station_of_node[node]));
+        match by_link.iter_mut().find(|entry| entry.0 == link) {
+            Some(entry) => {
+                entry.1 += along;
+                entry.2 += binding;
+                entry.3 += 1;
+            }
+            None => by_link.push((link, along, binding, 1)),
+        }
+    }
+    let mut summary = format!(
+        "WHERE {tag} | pull at the insertion {:.1} N | largest tension in the belly {most:.1} N, \
+         least {least:.1} N |",
+        case.body_force
+    );
+    for (name, value) in obstacle_names.iter().zip(&by_obstacle) {
+        write!(summary, " contact {name} {value:+.1} N |")?;
+    }
+    for (link, along, vector, nodes) in &by_link {
+        let role = if Some(*link) == info.origin_link {
+            "origin"
+        } else if Some(*link) == info.insertion_link {
+            "insertion"
+        } else {
+            "held"
+        };
+        write!(
+            summary,
+            " binding {role} (link {link}, {nodes} nodes) {along:+.1} N along, {:.1} N in all |",
+            vector.norm()
+        )?;
+    }
+    writeln!(
+        text,
+        "{summary} residual {residual:+.3} N (largest in a slab {biggest_residual:.3} N) |"
+    )?;
+
+    // Step 3: where the leverage goes.
+    let (on_axis, axis) = elbow_axis(arm, &q)?;
+    let x = bodies.tissue.positions(0);
+    let radial = |point: &nalgebra::Vector3<f64>| {
+        let offset = point - on_axis;
+        (offset - axis * offset.dot(&axis)).norm()
+    };
+    let path = arm.model.muscles()[info.line.index]
+        .path
+        .state(skeleton, &q)?;
+    let last = path.points.len().checked_sub(1).ok_or("empty path")?;
+    let line_pull = (path.points[last.saturating_sub(1)] - path.points[last])
+        .try_normalize(1e-12)
+        .ok_or("a path of one point")?;
+    for role in ["insertion", "origin"] {
+        let wanted = if role == "insertion" {
+            info.insertion_link
+        } else {
+            info.origin_link
+        };
+        let mut bins = [(0_usize, 0.0, 0.0); 4];
+        let (mut total, mut moment) = (nalgebra::Vector3::zeros(), 0.0);
+        let mut nodes = Vec::new();
+        for (node, link) in link_of.iter().enumerate() {
+            if link.is_none() || *link != wanted {
+                continue;
+            }
+            // Force the tissue applies to the bone at this node.
+            let on_bone = -binding_at(node);
+            let turn = (x[node] - on_axis).cross(&on_bone).dot(&axis);
+            let distance = radial(&x[node]);
+            let bin = ((distance * 1e3 / 10.0) as usize).min(3);
+            bins[bin].0 += 1;
+            bins[bin].1 += on_bone.norm();
+            bins[bin].2 += turn;
+            total += on_bone;
+            moment += turn;
+            nodes.push((node, distance, on_bone, turn));
+        }
+        if nodes.is_empty() {
+            continue;
+        }
+        let across = total - axis * total.dot(&axis);
+        let angle = total.try_normalize(1e-12).map_or(f64::NAN, |unit| {
+            unit.dot(&line_pull).clamp(-1.0, 1.0).acos()
+        });
+        let mut line = format!(
+            "LEVER {tag} | {role} | {} nodes | resultant {:.1} N | moment about the elbow {moment:+.3} \
+             N·m | its arm {:.1} mm | line of the resultant from the axis {:.1} mm | angle to the \
+             line muscle's last segment {:.0}° | line moment arm {:.1} mm |",
+            nodes.len(),
+            total.norm(),
+            1e3 * moment / total.norm(),
+            1e3 * moment / across.norm(),
+            angle.to_degrees(),
+            1e3 * line_arm,
+        );
+        for (index, (count, force, turn)) in bins.iter().enumerate() {
+            let label = ["0–10", "10–20", "20–30", "30+"][index];
+            write!(
+                line,
+                " {label} mm from the axis: {count} nodes, {force:.1} N, {turn:+.3} N·m |"
+            )?;
+        }
+        writeln!(text, "{line}")?;
+        if std::env::var("TISSUE_NODES").is_ok() {
+            for (node, distance, on_bone, turn) in nodes {
+                writeln!(
+                    text,
+                    "NODE {tag} | {role} | {node} | {:.1} mm from the axis | ({:+.2}, {:+.2}, \
+                     {:+.2}) N | {:.2} N | {turn:+.4} N·m | position ({:.4}, {:.4}, {:.4}) m |",
+                    1e3 * distance,
+                    on_bone.x,
+                    on_bone.y,
+                    on_bone.z,
+                    on_bone.norm(),
+                    x[node].x,
+                    x[node].y,
+                    x[node].z,
+                )?;
+            }
+        }
+    }
+    let kinematics = skeleton.kinematics(&q)?;
+    for (index, obstacle) in load.bodies[0].obstacles.iter().enumerate() {
+        let link = bodies.tissue.obstacles()[index].link;
+        let about = *kinematics.origin(link)?;
+        // Moment about the elbow axis of the contact force on this bone.
+        let turn = (obstacle.moment + (about - on_axis).cross(&obstacle.force)).dot(&axis);
+        writeln!(
+            text,
+            "LEVER {tag} | contact {} | {:.1} N | {} points | moment about the elbow axis {turn:+.3} \
+             N·m |",
+            obstacle_names[index],
+            obstacle.force.norm(),
+            obstacle.touching
+        )?;
+    }
+    Ok(text)
+}
+
+/// How the bodies change as the lattice is refined: each chosen muscle alone,
+/// the elbow held at each chosen angle, relaxed and fully active, on each
+/// chosen spacing; with the slab account of where the axial force goes and
+/// the leverage of the bound nodes when fully active. Run with
+/// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture lattice`
+/// and choose with `TISSUE_MUSCLES`, `TISSUE_SPACINGS` (mm), `TISSUE_ANGLES`
+/// (degrees), `TISSUE_TURN` (degrees per step), `TISSUE_RAMP` (activation per
+/// step) and `TISSUE_NODES` (set it to list every bound node).
+#[test]
+#[ignore = "a measurement that takes hours"]
+fn measure_how_the_bodies_change_with_the_lattice() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let chosen = std::env::var("TISSUE_MUSCLES")
+        .unwrap_or_else(|_| "brachialis,biceps_long,triceps_long".into());
+    let muscles: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let spacings = numbers_from_env("TISSUE_SPACINGS", &[8.0, 6.0, 5.0, 4.0]);
+    let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 90.0, 110.0]);
+    let pace = Pace {
+        turn: numbers_from_env("TISSUE_TURN", &[1.0])[0],
+        activation: numbers_from_env("TISSUE_RAMP", &[ACTIVATION_STEP])[0],
+    };
+    println!(
+        "ROW | muscle | cube | nodes | elbow | activation | body pull | line pull | body ÷ line | \
+         moment: attachments | moment: contact with bone | line moment | moment arm: \
+         attachments | line moment arm | tension along the belly (least–most) | tension at the \
+         belly's insertion end | earlier estimate of what the stations carry | normalised fibre \
+         length (shortest–longest station) | deepest in bone (contact points) | deepest in bone \
+         (any point) | volume change | iterations | steps | time to reach the state | line pull \
+         ÷ peak force | body: mean fibre stress ÷ peak stress (h cos α) | body pull ÷ (peak force × \
+         that mean) | body: normalised fibre length, 10th, 50th, 90th percentile by volume | line: \
+         normalised fibre length |"
+    );
+    let mut failures = Vec::new();
+    std::thread::scope(|scope| {
+        let mut running = Vec::new();
+        for name in &muscles {
+            for &spacing in &spacings {
+                let (tissue, angles) = (&tissue, &angles);
+                running.push(scope.spawn(move || -> Result<(), String> {
+                    let mut since = Instant::now();
+                    let inspect =
+                        |arm: &Arm, bodies: &TissueArm, case: &Case, load: &TissueLoad| {
+                            let seconds = since.elapsed().as_secs_f64();
+                            match lattice_report(arm, bodies, case, load, seconds) {
+                                Ok(text) => print!("{text}"),
+                                Err(error) => println!("FAILED {name} {spacing} mm: {error}"),
+                            }
+                            since = Instant::now();
+                        };
+                    let started = Instant::now();
+                    measure_at_pace(
+                        tissue,
+                        name,
+                        spacing * 1e-3,
+                        angles,
+                        &[RESTING, 1.0],
+                        pace,
+                        inspect,
+                    )
+                    .map_err(|error| format!("{name} at {spacing} mm: {error}"))?;
+                    println!(
+                        "DONE {name} {spacing} mm in {:.0} s",
+                        started.elapsed().as_secs_f64()
+                    );
+                    Ok(())
+                }));
+            }
+        }
+        for handle in running {
+            if let Err(error) = handle
+                .join()
+                .unwrap_or_else(|_| Err("the measurement panicked".into()))
+            {
+                println!("FAILED {error}");
+                failures.push(error);
+            }
+        }
+    });
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    Ok(())
+}
+
+/// What building a body finds on each lattice: its belly and tendons, the
+/// belly law's κ, its cross-sections and its share of cut cubes. Run with
+/// `cargo test -p biomech_arm --test tissue_muscles -- --ignored --nocapture building`.
+#[test]
+#[ignore = "a measurement that takes a minute"]
+fn measure_what_building_finds_on_each_lattice() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let chosen = std::env::var("TISSUE_MUSCLES")
+        .unwrap_or_else(|_| "brachialis,biceps_long,triceps_long".into());
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let arm = elbow_arm(&tissue, &names)?;
+    println!(
+        "| muscle | cube | nodes | bound (origin, insertion) | belly | origin tendon | insertion \
+         tendon | κ | mean belly area | smallest | largest | muscle volume in cut cubes |"
+    );
+    println!("|---|---|---|---|---|---|---|---|---|---|---|---|");
+    for name in &names {
+        for spacing in numbers_from_env("TISSUE_SPACINGS", &[8.0, 6.0, 5.0, 4.0, 3.0]) {
+            let muscle = tissue.muscle(name).ok_or("no muscle")?;
+            let body = biomech_arm::tissue_arm::MuscleBody::build(
+                &arm,
+                &tissue,
+                muscle,
+                &BodySettings::with_spacing(spacing * 1e-3),
+            )?;
+            let facts = &body.facts;
+            let cube = body.lattice.spacing().powi(3);
+            let (mut cut, mut all) = (0.0, 0.0);
+            for (cell, region) in body.lattice.cells().iter().zip(&body.regions.cells) {
+                if *region == biomech::tissue::regions::Region::Muscle {
+                    all += cell.fill * cube;
+                    if cell.fill < 0.99 {
+                        cut += cell.fill * cube;
+                    }
+                }
+            }
+            println!(
+                "| {name} | {spacing:.0} mm | {} | {}, {} | {:.1} mm | {:.1} mm | {:.1} mm | {:.3} | \
+                 {:.2} cm² | {:.2} cm² | {:.2} cm² | {:.0} % |",
+                facts.nodes,
+                facts.origin_nodes,
+                facts.insertion_nodes,
+                facts.belly * 1e3,
+                facts.origin_tendon * 1e3,
+                facts.insertion_tendon * 1e3,
+                facts.length_gain,
+                facts.mean_belly_area * 1e4,
+                facts.smallest_belly_area * 1e4,
+                facts.largest_area * 1e4,
+                100.0 * cut / all,
+            );
+        }
+    }
     Ok(())
 }

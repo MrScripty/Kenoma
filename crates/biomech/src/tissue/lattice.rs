@@ -447,6 +447,55 @@ impl Lattice {
         self.nodes[self.cells[cell].nodes[0]]
     }
 
+    /// For each cube, the share of its tissue that lies in each of its eight
+    /// eighths (the eighth at corner `g` first by the corners' order), over
+    /// an even share: all ones for a full cube; for a cube the surface cuts,
+    /// each eighth's filled fraction, measured as [`Self::from_surface`]
+    /// measures a cube's (2 × 2 × 2 sample points to each eighth), over the
+    /// mean of the eight. An eighth that holds less than
+    /// [`super::solid::DEFAULT_MIN_FILL`] of the mean is given that much, for
+    /// the reason [`super::solid::DEFAULT_MIN_FILL`] gives, and the shares are
+    /// scaled back to a mean of one. `mesh` must be the surface the lattice
+    /// was built from. Pass the result to
+    /// [`super::solid::Solid::with_point_shares`].
+    ///
+    /// Without shares a cube's energy is its filled fraction times the energy
+    /// of the whole cube, as if its tissue were spread over all of it; the
+    /// corners outside the body then carry fibres that nothing holds at
+    /// their outer ends.
+    pub fn material_shares(&self, mesh: &TriangleMesh) -> Result<Vec<[f64; 8]>, LatticeError> {
+        let tree = WindingTree::new(mesh)?;
+        let h = self.spacing;
+        let floor = super::solid::DEFAULT_MIN_FILL;
+        Ok((0..self.cells.len())
+            .map(|cell| {
+                if self.cells[cell].fill >= 1.0 - 1e-12 {
+                    return [1.0; 8];
+                }
+                let corner = self.cell_corner(cell);
+                let eighths: [f64; 8] = std::array::from_fn(|g| {
+                    let mut inside = 0.0;
+                    for sample in 0..8_usize {
+                        let offset = Vector3::new(
+                            0.5 * (g & 1) as f64 + 0.25 * (sample & 1) as f64 + 0.125,
+                            0.5 * ((g >> 1) & 1) as f64 + 0.25 * ((sample >> 1) & 1) as f64 + 0.125,
+                            0.5 * ((g >> 2) & 1) as f64 + 0.25 * ((sample >> 2) & 1) as f64 + 0.125,
+                        ) * h;
+                        inside += sample_fraction(mesh, &tree, &(corner + offset), 0.25 * h);
+                    }
+                    inside / 8.0
+                });
+                let mean = eighths.iter().sum::<f64>() / 8.0;
+                if mean <= 0.0 {
+                    return [1.0; 8];
+                }
+                let floored = eighths.map(|eighth| (eighth / mean).max(floor));
+                let scale = 8.0 / floored.iter().sum::<f64>();
+                floored.map(|share| share * scale)
+            })
+            .collect())
+    }
+
     /// Volume inside the surface as the lattice measures it: the sum of the
     /// cubes' filled fractions times the volume of a cube, in cubic metres.
     pub fn filled_volume(&self) -> f64 {

@@ -286,6 +286,28 @@ pub struct TissueLoad {
     pub deepest_in_body: f64,
 }
 
+/// The forces on every node of one body in its current shape, split by what
+/// applies them; see [`CoupledTissue::node_forces`]. Each list has one entry
+/// per node of the body, in world coordinates, in newtons.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NodeForces {
+    /// Derivative of the body's stored energy with respect to each node's
+    /// position, its fibres held still: minus the force the body's own
+    /// material exerts on the node. Where the node is in balance this is the
+    /// external force on it.
+    pub solid: Vec<Vector3<f64>>,
+    /// Force each obstacle's contact applies to each node, by obstacle.
+    pub obstacles: Vec<Vec<Vector3<f64>>>,
+    /// Force applied by contact with the other bodies (both ways: as the
+    /// body pressing on others and as the body pressed on).
+    pub bodies: Vec<Vector3<f64>>,
+    /// Force applied by ties to other bodies.
+    pub ties: Vec<Vector3<f64>>,
+    /// Whether each node is bound to a link; at a bound node the binding
+    /// applies `solid − (the sum of the others)`.
+    pub bound: Vec<bool>,
+}
+
 /// Volume measures of one body in its current shape.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VolumeMeasure {
@@ -677,6 +699,75 @@ impl CoupledTissue {
                 })
             })
             .collect()
+    }
+
+    /// The forces on every node of every body in the current shape with the
+    /// skeleton in pose `q`, split into the body's own material, contact with
+    /// each obstacle, contact with other bodies and ties, with the fibres
+    /// held still (no speed). A diagnostic: it says where a body's force goes.
+    /// Summed over the nodes on one side of a cut through the body, the
+    /// `solid` entries give the force the material carries across the cut
+    /// (the elements cut by it are the only ones whose forces do not cancel
+    /// within that side), and wherever the nodes are in balance that equals
+    /// the sum of the external forces on that side.
+    pub fn node_forces(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+    ) -> Result<Vec<NodeForces>, CoupledError> {
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found: Vec<Option<NodeForces>> = (0..self.bodies.len()).map(|_| None).collect();
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            let size = group.x.len();
+            // Force a term applies to every node of the group.
+            let force_of = |term: &dyn super::system::EnergyTerm| {
+                let mut gradient = vec![Vector3::zeros(); size];
+                term.accumulate(&group.x, &mut gradient, None, Curvature::Exact)
+                    .map(|_| gradient.iter().map(|g| -g).collect::<Vec<_>>())
+            };
+            let mut obstacle_forces = Vec::with_capacity(terms.obstacle.len());
+            for (owner, obstacle, term) in &terms.obstacle {
+                obstacle_forces.push((*owner, *obstacle, force_of(term)?));
+            }
+            let mut body_forces = vec![Vector3::zeros(); size];
+            for (_, _, term) in &terms.body {
+                for (sum, force) in body_forces.iter_mut().zip(force_of(term)?) {
+                    *sum += force;
+                }
+            }
+            let mut tie_forces = vec![Vector3::zeros(); size];
+            for (_, _, tie) in &group.ties {
+                for (sum, force) in tie_forces.iter_mut().zip(force_of(tie)?) {
+                    *sum += force;
+                }
+            }
+            for (slot, &body) in group.bodies.iter().enumerate() {
+                let solid = &self.bodies[body].solid;
+                let nodes = group.offsets[slot]..group.offsets[slot] + solid.node_count();
+                let own = solid.assemble(&group.x[nodes.clone()], &activations[body], None)?;
+                let mut obstacles = vec![vec![Vector3::zeros(); nodes.len()]; self.obstacles.len()];
+                for (owner, obstacle, forces) in &obstacle_forces {
+                    if *owner == body {
+                        obstacles[*obstacle].copy_from_slice(&forces[nodes.clone()]);
+                    }
+                }
+                let mut bound = vec![false; nodes.len()];
+                for attachment in &self.bodies[body].attachments {
+                    bound[attachment.node] = true;
+                }
+                found[body] = Some(NodeForces {
+                    solid: own.gradient,
+                    obstacles,
+                    bodies: body_forces[nodes.clone()].to_vec(),
+                    ties: tie_forces[nodes].to_vec(),
+                    bound,
+                });
+            }
+        }
+        Ok(found.into_iter().flatten().collect())
     }
 
     /// Energy stored in the tissue's passive structures and in its contacts

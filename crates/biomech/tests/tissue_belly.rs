@@ -11,14 +11,20 @@ mod tissue_shapes;
 use std::error::Error;
 use std::f64::consts::PI;
 
+use biomech::geometry::mesh::TriangleMesh;
 use biomech::muscle::curves::{active_force_length, passive_force_length};
 use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::fibre_field::{FibreField, Stations};
-use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
+use biomech::tissue::lattice::{CellTissue, EmbeddedPoint, Lattice, LatticeSettings};
 use biomech::tissue::material::FibreLaw;
+use biomech::tissue::newton::minimise;
 use biomech::tissue::solid::{equilibrium, Material, NewtonOptions, Solid, DEFAULT_MIN_FILL};
+use biomech::tissue::solid::{Curvature, SolidError};
+use biomech::tissue::sparse::BlockMatrix;
 use biomech::tissue::sparse::Held;
+use biomech::tissue::system::{EnergyTerm, System};
+use nalgebra::Matrix3;
 use nalgebra::Vector3;
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -41,6 +47,7 @@ const LENGTH: f64 = 0.12;
 
 /// A shape built into a lattice with fibres from its lower end to its upper.
 struct Shape {
+    mesh: TriangleMesh,
     lattice: Lattice,
     field: FibreField,
     stations: Stations,
@@ -50,22 +57,30 @@ struct Shape {
 }
 
 fn shape(radius: impl Fn(f64) -> f64) -> Result<Shape, Box<dyn Error>> {
+    shape_on(radius, SPACING)
+}
+
+/// As [`shape`], on a lattice of the given spacing (which must divide the
+/// length and the largest radius); the stations are as many as on the
+/// lattice of [`SPACING`].
+fn shape_on(radius: impl Fn(f64) -> f64, spacing: f64) -> Result<Shape, Box<dyn Error>> {
     // A ring at each layer's middle, and one half way along, where the
     // spindle is widest.
     let mut heights = vec![0.0];
-    let layers = (LENGTH / SPACING).round() as usize;
-    heights.extend((0..layers).map(|layer| (layer as f64 + 0.5) * SPACING));
+    let layers = (LENGTH / spacing).round() as usize;
+    heights.extend((0..layers).map(|layer| (layer as f64 + 0.5) * spacing));
     heights.push(LENGTH);
     heights.push(0.5 * LENGTH);
     heights.sort_by(f64::total_cmp);
     let mesh = tissue_shapes::revolved(&heights, radius, 96)?;
-    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(SPACING))?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
     let origin = lattice.nodes_where(|p| p.z < 1e-9);
     let insertion = lattice.nodes_where(|p| p.z > LENGTH - 1e-9);
     let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
-    let stations = field.stations(&lattice, layers)?;
+    let stations = field.stations(&lattice, (LENGTH / SPACING).round() as usize)?;
     let volume = lattice.filled_volume();
     Ok(Shape {
+        mesh,
         lattice,
         field,
         stations,
@@ -132,6 +147,15 @@ fn solid(
     })?)
 }
 
+/// As [`solid`], each cube's energy taken over the tissue it holds
+/// ([`Lattice::material_shares`]).
+fn solid_on_tissue(
+    shape: &Shape,
+    law: impl Fn(usize) -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>>,
+) -> Result<Solid, Box<dyn Error>> {
+    Ok(solid(shape, law)?.with_point_shares(shape.lattice.material_shares(&shape.mesh)?)?)
+}
+
 /// The pull of `solid` on its upper end, with both ends held flat and the
 /// upper moved by `change` metres along the axis, at `activation`. The ends
 /// are free to narrow: their nodes are held along the axis only, and two
@@ -159,7 +183,7 @@ fn pull(shape: &Shape, solid: &Solid, change: f64, activation: f64) -> Result<f6
             .ok_or("no node there")
     };
     held[near(Vector3::zeros())?] = [true; 3];
-    held[near(Vector3::new(SPACING, 0.0, 0.0))?] = [false, true, true];
+    held[near(Vector3::new(shape.lattice.spacing(), 0.0, 0.0))?] = [false, true, true];
     for &node in &shape.insertion {
         x[node] = solid.reference()[node] + Vector3::z() * change;
     }
@@ -322,5 +346,446 @@ fn a_spindle_with_belly_fibres_pulls_nearly_as_its_one_dimensional_muscle_and_on
          {before:.1} N against the line muscle's {line:.1} N"
     );
     assert!(before < 0.5 * line);
+    Ok(())
+}
+
+/// The spindle above on lattices from 7.5 to 2.5 mm (30 mm across at its
+/// widest: four cubes to twelve), fully active at 0.85 of optimal length,
+/// against its line muscle. Run with
+/// `cargo test -p biomech --test tissue_belly -- --ignored --nocapture lattices`.
+///
+/// Measured (body ÷ line): 0.927, 0.949, 0.924, 0.935, 0.926 on 7.5, 5,
+/// 3.75, 3 and 2.5 mm: the shortfall of the bowed fibres straightening, and
+/// no trend with the lattice.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_the_spindle_on_lattices_from_coarse_to_fine() -> TestResult {
+    let radius = |z: f64| 0.0095 + 0.0055 * (PI * z / LENGTH).sin();
+    println!("| spacing | energy | cubes | body pull | line pull | body ÷ line |");
+    println!("|---|---|---|---|---|---|");
+    for spacing in [0.0075, 0.005, 0.00375, 0.003, 0.0025] {
+        let spindle = shape_on(radius, spacing)?;
+        let muscle = one_dimensional(&spindle);
+        let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+            Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+        };
+        let change = changes_for(&muscle, &[0.85])[0];
+        let line_pull = line_force(&muscle, change, 1.0);
+        for (how, body) in [
+            ("over each cube", solid(&spindle, law)?),
+            ("over the tissue", solid_on_tissue(&spindle, law)?),
+        ] {
+            let body_pull = pull(&spindle, &body, change, 1.0)?;
+            println!(
+                "| {:.2} mm | {how} | {} | {body_pull:.2} N | {line_pull:.2} N | {:.4} |",
+                spacing * 1e3,
+                spindle.lattice.cells().len(),
+                body_pull / line_pull
+            );
+        }
+    }
+    Ok(())
+}
+
+/// The spindle above tilted by `tilt` (radians, about the x axis) against
+/// the lattice of spacing `spacing`, with each end bound as the arm's bodies
+/// are: every corner of every cube that holds a point of the end's disc.
+/// Returns the shape and the spindle's axis.
+#[allow(clippy::type_complexity)]
+fn bound_spindle(
+    spacing: f64,
+    tilt: f64,
+) -> Result<
+    (
+        Shape,
+        Vector3<f64>,
+        [Vec<(EmbeddedPoint, Vector3<f64>)>; 2],
+        f64,
+    ),
+    Box<dyn Error>,
+> {
+    let radius = |z: f64| 0.0095 + 0.0055 * (PI * z / LENGTH).sin();
+    let mut heights = vec![0.0];
+    heights.extend((0..48).map(|layer| (layer as f64 + 0.5) * LENGTH / 48.0));
+    heights.push(LENGTH);
+    heights.push(0.5 * LENGTH);
+    heights.sort_by(f64::total_cmp);
+    let turn = nalgebra::Rotation3::from_axis_angle(&Vector3::x_axis(), tilt).into_inner();
+    let mesh =
+        tissue_shapes::revolved(&heights, radius, 96)?.transformed(&turn, &Vector3::zeros())?;
+    let axis = turn * Vector3::z();
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+    // Points of each end's disc, a third of a cube apart, and the corners
+    // of the cubes that hold them.
+    let step = spacing / 3.0;
+    let disc = |height: f64| {
+        let r = radius(height) * (1.0 - 1e-6);
+        let count = (r / step).ceil() as i64;
+        let (mut nodes, mut points) = (Vec::new(), Vec::new());
+        for i in -count..=count {
+            for j in -count..=count {
+                let (u, v) = (i as f64 * step, j as f64 * step);
+                if u * u + v * v > r * r {
+                    continue;
+                }
+                let point = turn * Vector3::new(u, v, height);
+                if let Some(place) = lattice.embed(&point) {
+                    nodes.extend(lattice.cells()[place.cell].nodes);
+                    points.push((place, point));
+                }
+            }
+        }
+        nodes.sort_unstable();
+        nodes.dedup();
+        (nodes, points)
+    };
+    let ((origin, origin_points), (insertion, insertion_points)) = (disc(0.0), disc(LENGTH));
+    let field = FibreField::solve(&lattice, &origin, &insertion, DEFAULT_MIN_FILL)?;
+    let stations = field.stations(&lattice, (LENGTH / SPACING).round() as usize)?;
+    let volume = lattice.filled_volume();
+    Ok((
+        Shape {
+            mesh,
+            lattice,
+            field,
+            stations,
+            origin,
+            insertion,
+            volume,
+        },
+        axis,
+        [origin_points, insertion_points],
+        step * step,
+    ))
+}
+
+/// Surface points held to places by springs of stiffness `stiffness` times
+/// the area each stands for: `E = ½ k A |x(P) − target|²`, with `x(P)`
+/// trilinear in the corners of the cube that holds the point.
+struct Anchors {
+    points: Vec<([usize; 8], [f64; 8], Vector3<f64>)>,
+    area: f64,
+    stiffness: f64,
+}
+
+impl Anchors {
+    fn separation(
+        &self,
+        point: &([usize; 8], [f64; 8], Vector3<f64>),
+        x: &[Vector3<f64>],
+    ) -> Vector3<f64> {
+        let mut at = Vector3::zeros();
+        for (node, weight) in point.0.iter().zip(&point.1) {
+            at += x[*node] * *weight;
+        }
+        at - point.2
+    }
+}
+
+impl EnergyTerm for Anchors {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<&mut BlockMatrix>,
+        _curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        let scale = self.stiffness * self.area;
+        let mut energy = 0.0;
+        for point in &self.points {
+            let separation = self.separation(point, x);
+            energy += 0.5 * scale * separation.norm_squared();
+            for (node, weight) in point.0.iter().zip(&point.1) {
+                gradient[*node] += separation * (scale * weight);
+            }
+            if let Some(matrix) = stiffness.as_deref_mut() {
+                for (row, a) in point.0.iter().zip(&point.1) {
+                    for (column, b) in point.0.iter().zip(&point.1) {
+                        matrix.add(*row, *column, &(Matrix3::identity() * (scale * a * b)));
+                    }
+                }
+            }
+        }
+        Ok(energy)
+    }
+
+    fn couplings(&self) -> Vec<[usize; 8]> {
+        self.points.iter().map(|point| point.0).collect()
+    }
+}
+
+/// As [`bound_pull`], with each end held by its disc's points instead of by
+/// the corners of the cubes that hold them, at the arm's binding stiffness
+/// (a contact pressure of 1 MPa per twentieth of a cube).
+fn anchored_pull(
+    shape: &Shape,
+    solid: &Solid,
+    axis: &Vector3<f64>,
+    ends: &[Vec<(EmbeddedPoint, Vector3<f64>)>; 2],
+    area: f64,
+    change: f64,
+    activation: f64,
+) -> Result<f64, Box<dyn Error>> {
+    let h = shape.lattice.spacing();
+    let anchors = |points: &[(EmbeddedPoint, Vector3<f64>)], moved: f64| Anchors {
+        points: points
+            .iter()
+            .map(|(place, at)| {
+                (
+                    shape.lattice.cells()[place.cell].nodes,
+                    place.weights(),
+                    at + axis * moved,
+                )
+            })
+            .collect(),
+        area,
+        stiffness: 1.0e6 / (0.05 * h),
+    };
+    let (origin, insertion) = (anchors(&ends[0], 0.0), anchors(&ends[1], change));
+    let activations = [activation];
+    let mut system = System::new();
+    system.add_body(solid, &activations, None);
+    system.add_term(&origin);
+    system.add_term(&insertion);
+    let stretch = 1.0 + change / LENGTH;
+    let start = shape
+        .origin
+        .iter()
+        .map(|&node| solid.reference()[node])
+        .sum::<Vector3<f64>>()
+        / shape.origin.len() as f64;
+    let mut x: Vec<Vector3<f64>> = solid
+        .reference()
+        .iter()
+        .map(|p| p + axis * ((stretch - 1.0) * (p - start).dot(axis)))
+        .collect();
+    let held: Vec<Held> = vec![[false; 3]; x.len()];
+    let loads = vec![Vector3::zeros(); x.len()];
+    let report = minimise(
+        &system,
+        &mut x,
+        &held,
+        &loads,
+        &NewtonOptions {
+            force_tolerance: 1e-3,
+            max_iterations: 300,
+            linear_tolerance: 1e-12,
+            max_linear_iterations: 20_000,
+        },
+    )?;
+    if !report.converged {
+        return Err(format!("no balance: {report:?}").into());
+    }
+    // The body pulls the insertion's anchors towards the origin.
+    let scale = insertion.stiffness * insertion.area;
+    Ok(-insertion
+        .points
+        .iter()
+        .map(|point| insertion.separation(point, &x).dot(axis) * scale)
+        .sum::<f64>())
+}
+
+/// The pull along `axis` of `solid` on its insertion, both ends held rigidly
+/// and the insertion moved by `change` metres along the axis.
+fn bound_pull(
+    shape: &Shape,
+    solid: &Solid,
+    axis: &Vector3<f64>,
+    change: f64,
+    activation: f64,
+) -> Result<f64, Box<dyn Error>> {
+    let origin_point = shape
+        .origin
+        .iter()
+        .map(|&node| solid.reference()[node])
+        .sum::<Vector3<f64>>()
+        / shape.origin.len() as f64;
+    let stretch = 1.0 + change / LENGTH;
+    let mut x: Vec<Vector3<f64>> = solid
+        .reference()
+        .iter()
+        .map(|p| p + axis * ((stretch - 1.0) * (p - origin_point).dot(axis)))
+        .collect();
+    let mut held: Vec<Held> = vec![[false; 3]; x.len()];
+    for &node in &shape.origin {
+        held[node] = [true; 3];
+        x[node] = solid.reference()[node];
+    }
+    for &node in &shape.insertion {
+        held[node] = [true; 3];
+        x[node] = solid.reference()[node] + axis * change;
+    }
+    let loads = vec![Vector3::zeros(); x.len()];
+    let report = equilibrium(
+        solid,
+        &mut x,
+        &held,
+        &loads,
+        &[activation],
+        &NewtonOptions {
+            force_tolerance: 1e-3,
+            max_iterations: 300,
+            linear_tolerance: 1e-12,
+            max_linear_iterations: 20_000,
+        },
+    )?;
+    if !report.converged {
+        return Err(format!("no balance: {report:?}").into());
+    }
+    let state = solid.assemble(&x, &[activation], None)?;
+    if std::env::var("SPINDLE_AXIS").is_ok() {
+        // How far the nodes have moved along the axis, layer by layer, on
+        // the axis and at each distance from it out to the widest radius.
+        let mut moved: Vec<(i64, i64, f64, usize)> = Vec::new();
+        for (node, at) in solid.reference().iter().enumerate() {
+            let along = (at - origin_point).dot(axis);
+            let across = (at - origin_point - axis * along).norm();
+            if across > 0.016 {
+                continue;
+            }
+            let key = ((along * 1e4).round() as i64, (across * 1e4).round() as i64);
+            let shift = (x[node] - at).dot(axis);
+            match moved.iter_mut().find(|entry| (entry.0, entry.1) == key) {
+                Some(entry) => {
+                    entry.2 += shift;
+                    entry.3 += 1;
+                }
+                None => moved.push((key.0, key.1, shift, 1)),
+            }
+        }
+        moved.sort_by_key(|entry| (entry.0, entry.1));
+        for (along, across, shift, count) in moved {
+            println!(
+                "AXIS | {:.2} mm along | {:.1} mm from the axis | moved {:+.2} mm along the axis |",
+                along as f64 * 0.1,
+                across as f64 * 0.1,
+                shift / count as f64 * 1e3
+            );
+        }
+    }
+    Ok(shape
+        .insertion
+        .iter()
+        .map(|&node| state.gradient[node].dot(axis))
+        .sum())
+}
+
+/// The spindle bound at its ends as the arm's bodies are, along the lattice
+/// and tilted against it, on lattices from 7.5 to 3 mm: fully active at 0.85
+/// of optimal length, against its line muscle. Run with
+/// `cargo test -p biomech --test tissue_belly -- --ignored --nocapture bound`
+/// (`SPINDLE_TILTS`, degrees separated by commas, chooses the tilts;
+/// `SPINDLE_AXIS` prints how far the nodes near the axis have moved).
+///
+/// Measured (body ÷ line): along the lattice, ends bound by the corners of
+/// their cubes, 0.666, 0.832, 0.876, 0.899 on 7.5, 5, 3.75 and 3 mm; by
+/// their surface points instead, 0.640, 0.834, 0.863, 0.872; tilted by 35°,
+/// 0.793, 0.858, 0.901, 0.913. Held at its end planes and free to narrow
+/// there ([`measure_the_spindle_on_lattices_from_coarse_to_fine`]) the same
+/// spindle gives 0.93 on every lattice. On 7.5 mm the node on the axis next
+/// to each bound end moves 8 mm towards the middle, the ring around it
+/// about 2.5 mm the other way: the cubes next to the binding shear, and
+/// the belly's core shortens by 30 % where the ends move it 9 %.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_the_spindle_bound_as_the_arm_is() -> TestResult {
+    println!("| tilt | spacing | cubes | ends bound by | body pull | line pull | body ÷ line |");
+    println!("|---|---|---|---|---|---|---|");
+    let tilts: Vec<f64> = std::env::var("SPINDLE_TILTS")
+        .ok()
+        .and_then(|text| {
+            text.split(',')
+                .map(|a| a.trim().parse::<f64>().ok())
+                .collect()
+        })
+        .unwrap_or_else(|| vec![0.0, 35.0]);
+    for tilt in tilts {
+        for spacing in [0.0075, 0.005, 0.00375, 0.003] {
+            let (spindle, axis, ends, area) = bound_spindle(spacing, tilt.to_radians())?;
+            let muscle = one_dimensional(&spindle);
+            let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+                Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+            };
+            let body = solid(&spindle, law)?;
+            let on_tissue = solid_on_tissue(&spindle, law)?;
+            let change = changes_for(&muscle, &[0.85])[0];
+            let line_pull = line_force(&muscle, change, 1.0);
+            for (how, body_pull) in [
+                (
+                    "the corners of their cubes",
+                    bound_pull(&spindle, &body, &axis, change, 1.0),
+                ),
+                (
+                    "their surface points",
+                    anchored_pull(&spindle, &body, &axis, &ends, area, change, 1.0),
+                ),
+                (
+                    "the corners of their cubes, energy over the tissue",
+                    bound_pull(&spindle, &on_tissue, &axis, change, 1.0),
+                ),
+            ] {
+                let body_pull = body_pull?;
+                println!(
+                    "| {tilt:.0}° | {:.2} mm | {} | {how} | {body_pull:.2} N | {line_pull:.2} N | \
+                     {:.4} |",
+                    spacing * 1e3,
+                    spindle.lattice.cells().len(),
+                    body_pull / line_pull
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_spindle_bound_at_its_ends_pulls_nearer_its_line_muscle_with_each_cubes_energy_over_its_tissue(
+) -> TestResult {
+    // The spindle on 5 mm cubes (six across), fully active at 0.85 of
+    // optimal length. Bound at its ends as the arm's bodies are, by every
+    // corner of every cube that holds a point of the end's disc, it pulls
+    // 0.83 of its line muscle with each cube's energy spread over the cube,
+    // and 0.91 with each cube's energy taken over the tissue it holds
+    // (`Lattice::material_shares`): the corners outside the body no longer
+    // let the cut cubes' fibres shorten freely. Held at its end planes and
+    // free to narrow there, where the cut cubes' outer corners are held too,
+    // it pulls 0.95 over each cube and 0.94 over the tissue.
+    let (spindle, axis, _, _) = bound_spindle(0.005, 0.0)?;
+    let muscle = one_dimensional(&spindle);
+    let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+        Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+    };
+    let change = changes_for(&muscle, &[0.85])[0];
+    let line = line_force(&muscle, change, 1.0);
+    let over_cube = bound_pull(&spindle, &solid(&spindle, law)?, &axis, change, 1.0)? / line;
+    let over_tissue = bound_pull(
+        &spindle,
+        &solid_on_tissue(&spindle, law)?,
+        &axis,
+        change,
+        1.0,
+    )? / line;
+    println!("bound: {over_cube:.4} over each cube, {over_tissue:.4} over the tissue");
+    assert!(over_cube < 0.85, "{over_cube}");
+    assert!(over_tissue > 0.89, "{over_tissue}");
+
+    let radius = |z: f64| 0.0095 + 0.0055 * (PI * z / LENGTH).sin();
+    let held = shape_on(radius, 0.005)?;
+    let muscle = one_dimensional(&held);
+    let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+        Ok(Box::new(muscle.fibre(held.stations.area[station])?))
+    };
+    let change = changes_for(&muscle, &[0.85])[0];
+    let line = line_force(&muscle, change, 1.0);
+    let over_cube = pull(&held, &solid(&held, law)?, change, 1.0)? / line;
+    let over_tissue = pull(&held, &solid_on_tissue(&held, law)?, change, 1.0)? / line;
+    println!(
+        "held at its end planes: {over_cube:.4} over each cube, {over_tissue:.4} over the tissue"
+    );
+    assert!(
+        (over_tissue - over_cube).abs() < 0.02,
+        "{over_cube} against {over_tissue}"
+    );
+    assert!(over_tissue > 0.93, "{over_tissue}");
     Ok(())
 }
