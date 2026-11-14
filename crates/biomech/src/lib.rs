@@ -10,7 +10,9 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod integrate;
+pub mod model;
 pub mod multibody;
 pub mod muscle;
+pub mod path;
 pub mod spatial;
 pub mod tissue;

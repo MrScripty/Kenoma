@@ -1,0 +1,314 @@
+//! A skeleton driven by muscle–tendon units.
+//!
+//! The model's state is the joint coordinates and speeds, one activation per
+//! muscle and, when tendons are stretchy, one normalised tendon force per
+//! muscle. Nothing moves the skeleton except the tensions of its muscles,
+//! gravity and optional viscous joint damping.
+
+use nalgebra::DVector;
+
+use crate::multibody::{Multibody, MultibodyError};
+use crate::muscle::activation::activation_rate;
+use crate::muscle::unit::{MuscleError, MuscleParameters, MuscleState};
+use crate::path::{MusclePath, PathError};
+
+/// How tendons are treated.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tendon {
+    /// Tendons keep their slack length; fibres take up all length change.
+    Rigid,
+    /// Tendons stretch under load; each adds a state (its normalised force).
+    Stretchy,
+}
+
+/// One muscle–tendon unit of a [`Model`].
+#[derive(Clone, Debug)]
+pub struct Muscle {
+    pub name: String,
+    pub parameters: MuscleParameters,
+    pub path: MusclePath,
+    /// Activation time constant, in seconds.
+    pub activation_time: f64,
+    /// Deactivation time constant, in seconds.
+    pub deactivation_time: f64,
+    /// Sharpness of the blend between activation and deactivation.
+    pub activation_smoothing: f64,
+}
+
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum ModelError {
+    #[error("expected {expected} values but received {found}")]
+    WrongLength { expected: usize, found: usize },
+    #[error("muscle `{muscle}`: {source}")]
+    Muscle { muscle: String, source: MuscleError },
+    #[error("muscle `{muscle}`: {source}")]
+    Path { muscle: String, source: PathError },
+    #[error(transparent)]
+    Skeleton(#[from] MultibodyError),
+}
+
+/// A skeleton with its muscles.
+#[derive(Clone, Debug)]
+pub struct Model {
+    skeleton: Multibody,
+    muscles: Vec<Muscle>,
+    tendon: Tendon,
+    /// Viscous damping of each joint coordinate, in N·m·s/rad (or N·s/m).
+    damping: DVector<f64>,
+}
+
+/// What each muscle is doing in one state.
+#[derive(Clone, Debug)]
+pub struct MuscleReport {
+    /// Path length, in metres.
+    pub length: f64,
+    /// Lengthening velocity of the whole unit, in metres per second.
+    pub velocity: f64,
+    /// Moment arm about each joint coordinate.
+    pub moment_arms: DVector<f64>,
+    pub state: MuscleState,
+}
+
+/// The parts of a state vector.
+#[derive(Clone, Debug)]
+pub struct StateParts<'a> {
+    /// Joint coordinates.
+    pub q: DVector<f64>,
+    /// Joint speeds.
+    pub qd: DVector<f64>,
+    /// One activation per muscle.
+    pub activations: &'a [f64],
+    /// One normalised tendon force per muscle; empty with rigid tendons.
+    pub tendon_forces: &'a [f64],
+}
+
+/// Time derivative of the state, with the quantities computed on the way.
+#[derive(Clone, Debug)]
+pub struct Evaluation {
+    pub derivative: DVector<f64>,
+    /// Joint forces from all muscles together.
+    pub muscle_joint_forces: DVector<f64>,
+    pub muscles: Vec<MuscleReport>,
+}
+
+impl Model {
+    pub fn new(skeleton: Multibody, muscles: Vec<Muscle>, tendon: Tendon) -> Self {
+        let damping = DVector::zeros(skeleton.coordinate_count());
+        Self {
+            skeleton,
+            muscles,
+            tendon,
+            damping,
+        }
+    }
+
+    /// Sets viscous joint damping, one value per coordinate.
+    pub fn with_damping(mut self, damping: DVector<f64>) -> Result<Self, ModelError> {
+        if damping.len() != self.skeleton.coordinate_count() {
+            return Err(ModelError::WrongLength {
+                expected: self.skeleton.coordinate_count(),
+                found: damping.len(),
+            });
+        }
+        self.damping = damping;
+        Ok(self)
+    }
+
+    pub fn skeleton(&self) -> &Multibody {
+        &self.skeleton
+    }
+
+    pub fn muscles(&self) -> &[Muscle] {
+        &self.muscles
+    }
+
+    pub fn tendon(&self) -> Tendon {
+        self.tendon
+    }
+
+    /// Number of values in the state vector.
+    pub fn state_len(&self) -> usize {
+        let per_muscle = if self.tendon == Tendon::Stretchy {
+            2
+        } else {
+            1
+        };
+        2 * self.skeleton.coordinate_count() + per_muscle * self.muscles.len()
+    }
+
+    /// Builds a state vector. `tendon_forces` (normalised) is used only with stretchy tendons.
+    pub fn pack(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+        activations: &[f64],
+        tendon_forces: &[f64],
+    ) -> Result<DVector<f64>, ModelError> {
+        let (n, m) = (self.skeleton.coordinate_count(), self.muscles.len());
+        let stretchy = self.tendon == Tendon::Stretchy;
+        let lengths = [
+            (q.len(), n),
+            (qd.len(), n),
+            (activations.len(), m),
+            (
+                tendon_forces.len(),
+                if stretchy { m } else { tendon_forces.len() },
+            ),
+        ];
+        for (found, expected) in lengths {
+            if found != expected {
+                return Err(ModelError::WrongLength { expected, found });
+            }
+        }
+        let mut state = DVector::zeros(self.state_len());
+        state.rows_mut(0, n).copy_from(q);
+        state.rows_mut(n, n).copy_from(qd);
+        for (index, activation) in activations.iter().enumerate() {
+            state[2 * n + index] = *activation;
+        }
+        if stretchy {
+            for (index, force) in tendon_forces.iter().enumerate() {
+                state[2 * n + m + index] = *force;
+            }
+        }
+        Ok(state)
+    }
+
+    /// Splits a state vector into its parts.
+    pub fn unpack<'a>(&self, state: &'a DVector<f64>) -> Result<StateParts<'a>, ModelError> {
+        if state.len() != self.state_len() {
+            return Err(ModelError::WrongLength {
+                expected: self.state_len(),
+                found: state.len(),
+            });
+        }
+        let (n, m) = (self.skeleton.coordinate_count(), self.muscles.len());
+        let values = state.as_slice();
+        let tendon_forces = if self.tendon == Tendon::Stretchy {
+            &values[2 * n + m..]
+        } else {
+            &values[..0]
+        };
+        Ok(StateParts {
+            q: state.rows(0, n).into_owned(),
+            qd: state.rows(n, n).into_owned(),
+            activations: &values[2 * n..2 * n + m],
+            tendon_forces,
+        })
+    }
+
+    /// Normalised tendon forces that put every muscle in equilibrium at rest
+    /// in pose `q` with the given activations.
+    pub fn tendon_equilibrium(
+        &self,
+        q: &DVector<f64>,
+        activations: &[f64],
+    ) -> Result<Vec<f64>, ModelError> {
+        if activations.len() != self.muscles.len() {
+            return Err(ModelError::WrongLength {
+                expected: self.muscles.len(),
+                found: activations.len(),
+            });
+        }
+        let kinematics = self.skeleton.kinematics(q)?;
+        self.muscles
+            .iter()
+            .zip(activations)
+            .map(|(muscle, &activation)| {
+                let path = muscle
+                    .path
+                    .state_in(&self.skeleton, q, &kinematics)
+                    .map_err(|source| ModelError::Path {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })?;
+                let state = muscle
+                    .parameters
+                    .equilibrium(path.length, 0.0, activation)
+                    .map_err(|source| ModelError::Muscle {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })?;
+                Ok(state.tendon_force / muscle.parameters.max_isometric_force)
+            })
+            .collect()
+    }
+
+    /// Time derivative of `state` under the given muscle excitations (0–1).
+    pub fn evaluate(
+        &self,
+        state: &DVector<f64>,
+        excitations: &[f64],
+    ) -> Result<Evaluation, ModelError> {
+        let (n, m) = (self.skeleton.coordinate_count(), self.muscles.len());
+        if excitations.len() != m {
+            return Err(ModelError::WrongLength {
+                expected: m,
+                found: excitations.len(),
+            });
+        }
+        let StateParts {
+            q,
+            qd,
+            activations,
+            tendon_forces,
+        } = self.unpack(state)?;
+        let kinematics = self.skeleton.kinematics(&q)?;
+        let mut derivative = DVector::zeros(state.len());
+        let mut joint_forces = DVector::zeros(n);
+        let mut reports = Vec::with_capacity(m);
+        for (index, muscle) in self.muscles.iter().enumerate() {
+            let path = muscle
+                .path
+                .state_in(&self.skeleton, &q, &kinematics)
+                .map_err(|source| ModelError::Path {
+                    muscle: muscle.name.clone(),
+                    source,
+                })?;
+            // Tension does positive work as the path shortens: dL/dt = −r·q̇.
+            let velocity = -path.moment_arms.dot(&qd);
+            let activation = activations[index];
+            let wrap = |source| ModelError::Muscle {
+                muscle: muscle.name.clone(),
+                source,
+            };
+            let muscle_state = match self.tendon {
+                Tendon::Rigid => muscle
+                    .parameters
+                    .rigid_tendon(path.length, velocity, activation)
+                    .map_err(wrap)?,
+                Tendon::Stretchy => {
+                    let (rate, muscle_state) = muscle
+                        .parameters
+                        .tendon_force_rate(path.length, velocity, activation, tendon_forces[index])
+                        .map_err(wrap)?;
+                    derivative[2 * n + m + index] = rate;
+                    muscle_state
+                }
+            };
+            joint_forces += &path.moment_arms * muscle_state.tendon_force;
+            derivative[2 * n + index] = activation_rate(
+                activation,
+                excitations[index],
+                muscle.activation_time,
+                muscle.deactivation_time,
+                muscle.activation_smoothing,
+            );
+            reports.push(MuscleReport {
+                length: path.length,
+                velocity,
+                moment_arms: path.moment_arms,
+                state: muscle_state,
+            });
+        }
+        let applied = &joint_forces - self.damping.component_mul(&qd);
+        let qdd = self.skeleton.forward_dynamics(&q, &qd, &applied, &[])?;
+        derivative.rows_mut(0, n).copy_from(&qd);
+        derivative.rows_mut(n, n).copy_from(&qdd);
+        Ok(Evaluation {
+            derivative,
+            muscle_joint_forces: joint_forces,
+            muscles: reports,
+        })
+    }
+}

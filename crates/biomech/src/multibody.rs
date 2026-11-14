@@ -343,6 +343,43 @@ impl Multibody {
         Ok(tau)
     }
 
+    /// Joint forces equivalent to the `external` link forces alone (no gravity,
+    /// no motion): the transpose of the links' motion Jacobian applied to them.
+    ///
+    /// `external` holds, for every link, the spatial force applied to it in
+    /// link coordinates (see [`Kinematics::force_on_link`]).
+    pub fn generalized_force(
+        &self,
+        q: &DVector<f64>,
+        external: &[Vector6<f64>],
+    ) -> Result<DVector<f64>, MultibodyError> {
+        self.check(q)?;
+        if external.len() != self.links.len() {
+            return Err(MultibodyError::WrongLength {
+                expected: self.links.len(),
+                found: external.len(),
+            });
+        }
+        let transforms: Vec<Xform> = self
+            .links
+            .iter()
+            .map(|link| Self::link_transform(link, q))
+            .collect();
+        let mut force = external.to_vec();
+        let mut tau = DVector::zeros(self.coordinates);
+        for index in (0..self.links.len()).rev() {
+            let link = &self.links[index];
+            if let (Some(s), Some(c)) = (link.joint.subspace(), link.coordinate) {
+                tau[c] = s.dot(&force[index]);
+            }
+            if let Some(p) = link.parent {
+                let carried = transforms[index].force_to_parent(&force[index]);
+                force[p] += carried;
+            }
+        }
+        Ok(tau)
+    }
+
     /// The joint-space mass matrix at configuration `q`.
     pub fn mass_matrix(&self, q: &DVector<f64>) -> Result<DMatrix<f64>, MultibodyError> {
         self.check(q)?;

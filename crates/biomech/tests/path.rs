@@ -1,0 +1,169 @@
+//! Muscle path length and leverage checked against geometry and virtual work.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+use std::error::Error;
+
+use biomech::multibody::{Joint, LinkSpec, Multibody};
+use biomech::path::{MusclePath, PathError, PathPoint};
+use biomech::spatial::rotation_about;
+use nalgebra::{DVector, Matrix3, Vector3};
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+fn link(name: &str, parent: Option<usize>, axis: Vector3<f64>, origin: Vector3<f64>) -> LinkSpec {
+    LinkSpec {
+        name: name.into(),
+        parent,
+        joint: Joint::Revolute { axis },
+        rotation_in_parent: Matrix3::identity(),
+        origin_in_parent: origin,
+        mass: 1.0,
+        com: Vector3::new(0.0, -0.1, 0.0),
+        inertia_about_com: Matrix3::identity() * 0.01,
+    }
+}
+
+/// Upper arm hanging from a shoulder hinge with a forearm on an elbow hinge
+/// whose axis is tilted, so the geometry is genuinely three-dimensional.
+fn two_joint_arm() -> Result<Multibody, Box<dyn Error>> {
+    let tilted = rotation_about(&Vector3::x(), 0.3) * Vector3::z();
+    Ok(Multibody::new(
+        &[
+            link("upper", None, Vector3::z(), Vector3::zeros()),
+            link("fore", Some(0), tilted, Vector3::new(0.0, -0.3, 0.0)),
+        ],
+        Vector3::new(0.0, -9.81, 0.0),
+    )?)
+}
+
+fn q(values: &[f64]) -> DVector<f64> {
+    DVector::from_column_slice(values)
+}
+
+#[test]
+fn planar_flexor_matches_the_triangle_formula() -> TestResult {
+    // Origin a = 0.25 m up the upper arm from the elbow, insertion b = 0.04 m
+    // down the forearm, on a plain hinge. With the elbow flexed by θ the
+    // straight-line length is √(a² + b² + 2ab cos θ) and its moment arm is
+    // a b sin θ / length (law of cosines and its derivative).
+    let skeleton = Multibody::new(
+        &[
+            LinkSpec {
+                joint: Joint::Fixed,
+                ..link("upper", None, Vector3::z(), Vector3::zeros())
+            },
+            link("fore", Some(0), Vector3::z(), Vector3::new(0.0, -0.3, 0.0)),
+        ],
+        Vector3::zeros(),
+    )?;
+    let (a, b) = (0.25, 0.04);
+    let path = MusclePath::new(vec![
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.0, -0.3 + a, 0.0),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.0, -b, 0.0),
+        },
+    ])?;
+    for degrees in [10.0_f64, 45.0, 90.0, 130.0] {
+        let theta = degrees.to_radians();
+        let state = path.state(&skeleton, &q(&[theta]))?;
+        let length = (a * a + b * b + 2.0 * a * b * theta.cos()).sqrt();
+        assert!((state.length - length).abs() < 1e-12);
+        assert!((state.moment_arms[0] - a * b * theta.sin() / length).abs() < 1e-12);
+    }
+    Ok(())
+}
+
+#[test]
+fn moment_arms_equal_minus_the_change_of_length_with_each_coordinate() -> TestResult {
+    let skeleton = two_joint_arm()?;
+    // A two-joint muscle with a via point, crossing both joints off-axis.
+    let path = MusclePath::new(vec![
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.03, 0.02, 0.01),
+        },
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.025, -0.22, -0.01),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.015, -0.05, 0.012),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.0, -0.2, 0.0),
+        },
+    ])?;
+    let pose = q(&[0.7, 1.1]);
+    let state = path.state(&skeleton, &pose)?;
+    let step = 1e-6;
+    for coordinate in 0..2 {
+        let (mut plus, mut minus) = (pose.clone(), pose.clone());
+        plus[coordinate] += step;
+        minus[coordinate] -= step;
+        let slope = (path.state(&skeleton, &plus)?.length - path.state(&skeleton, &minus)?.length)
+            / (2.0 * step);
+        assert!(
+            (state.moment_arms[coordinate] + slope).abs() < 1e-9,
+            "coordinate {coordinate}: moment arm {}, -dL/dq {}",
+            state.moment_arms[coordinate],
+            -slope
+        );
+    }
+    // The first two points are on the same link, so that span never changes
+    // length; only the span crossing the elbow gives the elbow its moment arm.
+    assert!(state.moment_arms[1].abs() > 1e-3);
+    Ok(())
+}
+
+#[test]
+fn a_path_within_one_link_has_no_leverage() -> TestResult {
+    let skeleton = two_joint_arm()?;
+    let path = MusclePath::new(vec![
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.01, -0.02, 0.0),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.0, -0.2, 0.01),
+        },
+    ])?;
+    let state = path.state(&skeleton, &q(&[0.4, 0.9]))?;
+    assert!(state.moment_arms.norm() < 1e-14);
+    Ok(())
+}
+
+#[test]
+fn degenerate_paths_are_rejected() -> TestResult {
+    let skeleton = two_joint_arm()?;
+    assert_eq!(
+        MusclePath::new(vec![PathPoint {
+            link: 0,
+            location: Vector3::zeros()
+        }])
+        .err(),
+        Some(PathError::TooFewPoints)
+    );
+    let doubled = MusclePath::new(vec![
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.0, -0.1, 0.0),
+        },
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.0, -0.1, 0.0),
+        },
+    ])?;
+    assert_eq!(
+        doubled.state(&skeleton, &q(&[0.0, 0.0])).err(),
+        Some(PathError::CoincidentPoints)
+    );
+    Ok(())
+}
