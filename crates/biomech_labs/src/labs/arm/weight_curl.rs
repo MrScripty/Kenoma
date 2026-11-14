@@ -100,7 +100,8 @@ impl Run {
         short: &Cell<f64>,
     ) -> Result<DVector<f64>, ModelError> {
         let n = self.model.state_len();
-        let state = y.rows(0, n).into_owned();
+        let mut state = y.rows(0, n).into_owned();
+        self.keep_activations_in_range(&mut state);
         let command = self
             .model
             .track(&state, &self.target(time), Self::tracking())?;
@@ -111,6 +112,22 @@ impl Run {
         rate[n] = evaluation.active_power;
         rate[n + 1] = evaluation.damping_power;
         Ok(rate)
+    }
+
+    /// Puts every activation in `state` back between 0 and 1.
+    ///
+    /// A muscle held at full activation sits within a few hundred-millionths
+    /// of 1. When the controller then lets it fall, the trial states inside
+    /// one time step can carry it a few hundred-thousandths past 1, where the
+    /// muscle model has no answer. Nothing physical has happened, so the
+    /// activation is read as 1 there.
+    fn keep_activations_in_range(&self, state: &mut DVector<f64>) {
+        for muscle in 0..self.model.muscles().len() {
+            let slot = 2 + muscle;
+            if slot < state.len() {
+                state[slot] = state[slot].clamp(0.0, 1.0);
+            }
+        }
     }
 
     /// Advances the run by `seconds`, or to its end if that comes first.
@@ -127,7 +144,10 @@ impl Run {
                     let step = RIGID_STEP.min(until - self.time);
                     let mut rate = |t: f64, y: &DVector<f64>| self.derivative(t, y, &short);
                     match rk4_step(&mut rate, self.time, &self.state, step) {
-                        Ok(next) => self.state = next,
+                        Ok(mut next) => {
+                            self.keep_activations_in_range(&mut next);
+                            self.state = next;
+                        }
                         Err(error) => {
                             failure = Some(error.to_string());
                             break;
@@ -168,17 +188,20 @@ impl Run {
                 }
             }
         }
-        if let Some(reason) = failure {
-            self.stopped = format!(
-                "The run stopped at {:.2} s because the model left its valid range: {reason}.",
-                self.time
-            );
-        } else if short.get() > LARGEST_SHORTFALL {
+        // Muscles that cannot supply the torque are the cause of whatever
+        // follows, so that reason is given first: an arm that falls behind
+        // its target soon leaves the range its muscles are valid in.
+        if short.get() > LARGEST_SHORTFALL {
             self.stopped = format!(
                 "The run stopped at {:.2} s: the muscles cannot supply the torque this motion \
                  needs. They fall {:.1} N·m short. Try a lighter weight or a slower move.",
                 self.time,
                 short.get()
+            );
+        } else if let Some(reason) = failure {
+            self.stopped = format!(
+                "The run stopped at {:.2} s because the model left its valid range: {reason}.",
+                self.time
             );
         }
     }

@@ -312,7 +312,9 @@ impl ElbowStrengthLab {
                 small_count += 1;
             }
         }
-        if small_count > 0 {
+        if small_count == 1 {
+            draw(scene, "1 smaller muscle".into(), small, role);
+        } else if small_count > 1 {
             draw(
                 scene,
                 format!("{small_count} smaller muscles together"),
