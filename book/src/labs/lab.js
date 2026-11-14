@@ -18,17 +18,20 @@ function loadWasm() {
   return wasmModule;
 }
 
-// Colours by role, for light and dark page themes.
+// Colours by role, for light and dark page themes. A reference surface is
+// see-through and takes `referenceSurface`, as pale in both themes so that
+// it stands out as much from either background; reference lines keep
+// `reference` (the desktop viewer's `Palette`).
 const PALETTE = {
   light: {
     bone: 0xd9d2c0, muscle: 0xb5483c, tendon: 0xe3c58a, ligament: 0x7fa65a, cartilage: 0x8fc7d6,
     load: 0x3b6ea8, force: 0xc2410c, velocity: 0x0f766e, reference: 0xb9bec7, guide: 0x8a8f98,
-    accent: 0x7c3aed, text: '#1f2933', grid: '#d5d9df', axis: '#52606d',
+    accent: 0x7c3aed, text: '#1f2933', grid: '#d5d9df', axis: '#52606d', referenceSurface: 0xb9bec7,
   },
   dark: {
     bone: 0xcfc8b4, muscle: 0xd4685c, tendon: 0xe8cf9a, ligament: 0x9cc276, cartilage: 0x9fd6e4,
     load: 0x6ea3dc, force: 0xfb923c, velocity: 0x2dd4bf, reference: 0x6b7280, guide: 0x9aa1ab,
-    accent: 0xa78bfa, text: '#e5e7eb', grid: '#374151', axis: '#9aa1ab',
+    accent: 0xa78bfa, text: '#e5e7eb', grid: '#374151', axis: '#9aa1ab', referenceSurface: 0xb4bac4,
   },
 };
 
@@ -294,11 +297,12 @@ class SceneView {
   }
 
   material(role, palette) {
-    const key = `${role}:${palette[role]}`;
+    const faded = role === 'reference';
+    const color = faded ? palette.referenceSurface : palette[role] ?? palette.guide;
+    const key = `${role}:${color}`;
     if (!this.materials.has(key)) {
-      const faded = role === 'reference';
       this.materials.set(key, new THREE.MeshStandardMaterial({
-        color: palette[role] ?? palette.guide, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide,
+        color, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide,
         transparent: faded, opacity: faded ? 0.55 : 1,
       }));
     }
