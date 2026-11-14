@@ -10,6 +10,7 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod definition;
+pub mod real_elbow;
 mod scaling;
 
 use biomech::model::{Model, Muscle, Tendon};
@@ -20,7 +21,10 @@ use biomech::spatial::rotation_about;
 use biomech::wrap::{Obstacle, Sense};
 use nalgebra::{DVector, Matrix3, Vector3};
 
-use definition::{ArmDefinition, BodyDefinition, MuscleDefinition, Surface, WrapSense, SCHEMA};
+use definition::{
+    ArmDefinition, BodyDefinition, JointKind, MuscleDefinition, PointDefinition, Surface,
+    WrapDefinition, WrapSense, SCHEMA,
+};
 
 /// The arm built from the anatomy atlas, as written to `models/arm/arm.json`
 /// by the `arm_builder` tool.
@@ -181,8 +185,26 @@ fn body_links(
         } else {
             format!("{}:{}", body.name, joint.coordinate)
         };
-        // Turning back by the reference angle makes the link parallel to the
-        // world again when the coordinate equals its reference angle.
+        // Turning (or sliding) back by the reference value puts the link
+        // parallel to the world, at the joint centre, again when the
+        // coordinate equals its reference value.
+        let start = if step == 0 {
+            centre - parent_origin
+        } else {
+            Vector3::zeros()
+        };
+        let (joint_type, rotation, origin) = match joint.kind {
+            JointKind::Turn => (
+                Joint::Revolute { axis },
+                rotation_about(&axis, -joint.reference_angle),
+                start,
+            ),
+            JointKind::Slide => (
+                Joint::Prismatic { axis },
+                Matrix3::identity(),
+                start - axis * joint.reference_angle,
+            ),
+        };
         links.push(massless(
             name,
             if step == 0 {
@@ -190,13 +212,9 @@ fn body_links(
             } else {
                 Some(first_index + step - 1)
             },
-            Joint::Revolute { axis },
-            rotation_about(&axis, -joint.reference_angle),
-            if step == 0 {
-                centre - parent_origin
-            } else {
-                Vector3::zeros()
-            },
+            joint_type,
+            rotation,
+            origin,
         ));
     }
     if let Some(carrier) = links.last_mut() {
@@ -208,17 +226,28 @@ fn body_links(
 }
 
 fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath, ArmError> {
+    path_on(&muscle.name, &muscle.points, &muscle.wraps, bodies)
+}
+
+/// A path over the skeleton from points and wrapping surfaces given in the
+/// reference pose. `owner` names the muscle or ligament in error messages.
+pub fn path_on(
+    owner: &str,
+    path_points: &[PointDefinition],
+    path_wraps: &[WrapDefinition],
+    bodies: &[Body],
+) -> Result<MusclePath, ArmError> {
     let find = |name: &str| {
         bodies
             .iter()
             .find(|body| body.name == name)
             .ok_or_else(|| ArmError::UnknownBody {
-                owner: muscle.name.clone(),
+                owner: owner.into(),
                 body: name.into(),
             })
     };
-    let mut points = Vec::with_capacity(muscle.points.len());
-    for point in &muscle.points {
+    let mut points = Vec::with_capacity(path_points.len());
+    for point in path_points {
         let body = find(&point.body)?;
         points.push(PathPoint {
             link: body.link,
@@ -230,13 +259,13 @@ fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath,
         WrapSense::Negative => Sense::Negative,
         WrapSense::Shortest => Sense::Shortest,
     };
-    let mut wraps = Vec::with_capacity(muscle.wraps.len());
-    for wrap in &muscle.wraps {
+    let mut wraps = Vec::with_capacity(path_wraps.len());
+    for wrap in path_wraps {
         let body = find(&wrap.body)?;
         let obstacle = match &wrap.surface {
             Surface::Sphere { centre, radius } => Obstacle::Sphere {
                 center: vector(centre) - body.reference_origin,
-                radius: positive(&muscle.name, "a wrapping sphere's radius", *radius)?,
+                radius: positive(owner, "a wrapping sphere's radius", *radius)?,
             },
             Surface::Cylinder {
                 point,
@@ -248,7 +277,7 @@ fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath,
             } => {
                 let point = vector(point) - body.reference_origin;
                 let axis = vector(axis).normalize();
-                let radius = positive(&muscle.name, "a wrapping cylinder's radius", *radius)?;
+                let radius = positive(owner, "a wrapping cylinder's radius", *radius)?;
                 if *least_turn == 0.0 && ends.is_none() {
                     Obstacle::Cylinder {
                         point,
@@ -275,7 +304,7 @@ fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath,
         });
     }
     MusclePath::with_wraps(points, wraps).map_err(|source| ArmError::Path {
-        muscle: muscle.name.clone(),
+        muscle: owner.into(),
         source,
     })
 }

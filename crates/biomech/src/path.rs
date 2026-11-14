@@ -65,10 +65,14 @@ pub enum PathError {
 
 /// What unit tension in a path does: its length, the world positions of its
 /// points, and the spatial force on every link.
-struct UnitTension {
-    length: f64,
-    points: Vec<Vector3<f64>>,
-    forces: Vec<Vector6<f64>>,
+#[derive(Clone, Debug)]
+pub struct UnitTension {
+    /// Path length, in metres.
+    pub length: f64,
+    /// The path as a polyline in world coordinates.
+    pub points: Vec<Vector3<f64>>,
+    /// Spatial force on every link, in link coordinates, per unit tension.
+    pub forces: Vec<Vector6<f64>>,
 }
 
 /// Length and leverage of a path in one skeleton pose.
@@ -152,7 +156,7 @@ impl MusclePath {
     }
 
     /// The spatial force on every link produced by unit tension in the path.
-    fn unit_tension_forces(
+    pub fn unit_tension_forces(
         &self,
         skeleton: &Multibody,
         kinematics: &Kinematics,

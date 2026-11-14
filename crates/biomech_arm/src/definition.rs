@@ -82,17 +82,39 @@ pub struct BodyDefinition {
     pub source: String,
 }
 
-/// One turn of a joint about a fixed axis.
+/// What a joint coordinate measures.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum JointKind {
+    /// An angle about the axis, in radians.
+    #[default]
+    Turn,
+    /// A distance along the axis, in metres. Used by joints whose bones are
+    /// free to shift against each other (see [`crate::real_elbow`]).
+    Slide,
+}
+
+impl JointKind {
+    fn is_turn(&self) -> bool {
+        *self == JointKind::Turn
+    }
+}
+
+/// One freedom of a joint: a turn about a fixed axis or a slide along it.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct JointDefinition {
     /// Name of the joint coordinate, for example `elbow_flexion`.
     pub coordinate: String,
-    /// Unit vector; a positive coordinate turns the body about it by the right-hand rule.
+    /// A turn (the default, and left out of the file) or a slide.
+    #[serde(default, skip_serializing_if = "JointKind::is_turn")]
+    pub kind: JointKind,
+    /// Unit vector; a positive coordinate turns the body about it by the
+    /// right-hand rule, or slides it along it.
     pub axis: [f64; 3],
-    /// Value of the coordinate in the reference pose, in radians.
+    /// Value of the coordinate in the reference pose, in radians (metres for a slide).
     pub reference_angle: f64,
-    /// Smallest and largest value the joint reaches, in radians.
+    /// Smallest and largest value the joint reaches, in radians (metres for a slide).
     pub range: [f64; 2],
     #[serde(default)]
     pub source: String,

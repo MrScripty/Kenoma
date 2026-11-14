@@ -215,6 +215,7 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
         let [low, high] = found.range_deg.map(f64::to_radians);
         Ok::<_, BuildError>(JointDefinition {
             coordinate: coordinate.into(),
+            kind: Default::default(),
             axis: list(axis),
             reference_angle: round(reference),
             range: [round(low.min(reference)), round(high.max(reference))],

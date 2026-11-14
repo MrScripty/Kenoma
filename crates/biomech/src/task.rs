@@ -227,6 +227,118 @@ impl Model {
             shortfall: shared.shortfall,
         })
     }
+
+    /// Excitations that steer only the coordinates `tracked` towards
+    /// `target`, which holds one value per tracked coordinate.
+    ///
+    /// This is for a skeleton with coordinates the muscles are not asked to
+    /// control, such as the small sliding and tilting motions of a real
+    /// joint, which contact and ligaments govern. Those coordinates are
+    /// taken to be held: the joint forces wanted on the tracked coordinates
+    /// are those of inverse dynamics with the wanted accelerations on the
+    /// tracked coordinates and none on the others, the forces of the passive
+    /// elements included, and the muscles are asked for them through their
+    /// moment arms about the tracked coordinates alone. Whatever the muscles
+    /// then do along the other coordinates is left to the passive elements
+    /// to resist, as cartilage resists the pull of the muscles across a
+    /// joint. In the returned [`Command`] the joint forces and the shortfall
+    /// have one entry per tracked coordinate.
+    pub fn track_coordinates(
+        &self,
+        state: &DVector<f64>,
+        tracked: &[usize],
+        target: &Target,
+        tracking: Tracking,
+    ) -> Result<Command, ModelError> {
+        let StateParts {
+            q, qd, activations, ..
+        } = self.unpack(state)?;
+        let skeleton = self.skeleton();
+        let n = skeleton.coordinate_count();
+        let k = tracked.len();
+        for found in [target.q.len(), target.qd.len(), target.qdd.len()] {
+            if found != k {
+                return Err(ModelError::WrongLength { expected: k, found });
+            }
+        }
+        if let Some(&index) = tracked.iter().find(|&&index| index >= n) {
+            return Err(ModelError::WrongLength {
+                expected: n,
+                found: index + 1,
+            });
+        }
+        let mut wanted_acceleration = DVector::zeros(n);
+        // Picks the tracked coordinates out of a vector over all coordinates.
+        let mut selection = DMatrix::zeros(k, n);
+        for (row, &index) in tracked.iter().enumerate() {
+            wanted_acceleration[index] = target.qdd[row]
+                + (target.qd[row] - qd[index]) * tracking.damping
+                + (target.q[row] - q[index]) * tracking.stiffness;
+            selection[(row, index)] = 1.0;
+        }
+        let external = self.passive_forces(&q, &qd)?.on_links;
+        let wanted = &selection
+            * (skeleton.inverse_dynamics(&q, &qd, &wanted_acceleration, &external)?
+                + self.damping().component_mul(&qd));
+
+        let floor = tracking.minimum_activation.clamp(0.0, 1.0);
+        let kinematics = skeleton.kinematics(&q)?;
+        let muscles = self.muscles();
+        let mut capacity = DMatrix::zeros(k, muscles.len());
+        let mut passive = DVector::zeros(n);
+        for (index, muscle) in muscles.iter().enumerate() {
+            let path = muscle
+                .path
+                .state_in(skeleton, &q, &kinematics)
+                .map_err(|source| ModelError::Path {
+                    muscle: muscle.name.clone(),
+                    source,
+                })?;
+            let velocity = -path.moment_arms.dot(&qd);
+            let force = |activation: f64| {
+                muscle
+                    .parameters
+                    .rigid_tendon(path.length, velocity, activation)
+                    .map(|found| found.tendon_force)
+                    .map_err(|source| ModelError::Muscle {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })
+            };
+            let (resting, full) = (force(floor)?, force(1.0)?);
+            passive += &path.moment_arms * resting;
+            capacity.set_column(index, &(&selection * &path.moment_arms * (full - resting)));
+        }
+        let shared = share_load(&capacity, &(&selection * passive), &wanted);
+        let wanted_activations: Vec<f64> = shared
+            .activations
+            .iter()
+            .map(|fraction| floor + (1.0 - floor) * fraction)
+            .collect();
+        let excitations = muscles
+            .iter()
+            .zip(activations)
+            .zip(&wanted_activations)
+            .map(|((muscle, &now), &wanted)| {
+                excitation_for_rate(
+                    now,
+                    (wanted - now) / tracking.activation_horizon,
+                    floor,
+                    (
+                        muscle.activation_time,
+                        muscle.deactivation_time,
+                        muscle.activation_smoothing,
+                    ),
+                )
+            })
+            .collect();
+        Ok(Command {
+            excitations,
+            wanted_activations,
+            wanted_joint_forces: wanted,
+            shortfall: shared.shortfall,
+        })
+    }
 }
 
 #[cfg(test)]
