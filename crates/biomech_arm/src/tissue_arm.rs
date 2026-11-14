@@ -1230,6 +1230,18 @@ pub fn body_report(
         );
     }
     text.push_str(
+        "\nThe body's tendons are what is left of its length along the fibres after a belly as \
+         long as the line muscle's fibre span; they are not set by the line muscle's tendon \
+         slack length, and the two differ wherever the body is longer than the line muscle's \
+         path. A line muscle whose path runs from the centre of a broad origin is shorter \
+         than its atlas muscle and can have almost no tendon (the medial head of triceps: \
+         3.8 mm) while its body, which reaches further up the bone, is given tens of \
+         millimetres of tendon region at its thin end. That region carries the line model's \
+         tendon curve scaled to its own cross-section, so it stretches by the reference \
+         strain over its own length at the line muscle's peak force: more, in millimetres, \
+         than the line muscle's short tendon does.\n",
+    );
+    text.push_str(
         "\nThe capacity ratio is the body's mean belly area over the line muscle's volume \
          per fibre span: what the body's peak force would be, as a fraction of the line \
          muscle's, if all its belly fibres pulled along the muscle at one length. It leaves \

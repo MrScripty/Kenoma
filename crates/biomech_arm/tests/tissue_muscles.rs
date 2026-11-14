@@ -300,6 +300,14 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
             "{}",
             muscle.name
         );
+        // The arm definition's own peak force follows the same rule, on the
+        // surface before its coordinates were rounded for the tissue file.
+        assert!(
+            (line.peak_force / force - 1.0).abs() < 1e-4,
+            "{}: the arm definition says {} N, the atlas volume gives {force} N",
+            muscle.name,
+            line.peak_force
+        );
         for end in [&muscle.origin, &muscle.insertion] {
             if let AttachedTo::Bone { body, .. } = &end.on {
                 assert!(definition.bodies.iter().any(|known| &known.name == body));

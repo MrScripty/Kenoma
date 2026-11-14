@@ -151,6 +151,30 @@ fn as_written(mesh: &TriangleMesh, owner: &str) -> Result<TriangleMesh, BuildErr
         .map_err(|error| BuildError::Atlas(format!("surface of `{owner}`: {error}")))
 }
 
+/// The largest connected part of a surface, as a mesh of its own.
+fn main_part(surface: &Surface) -> Result<TriangleMesh, biomech::geometry::mesh::MeshError> {
+    let mesh = &surface.mesh;
+    let mut renumbered = vec![u32::MAX; mesh.vertices().len()];
+    let mut vertices = Vec::new();
+    for (index, vertex) in mesh.vertices().iter().enumerate() {
+        if surface.is_main(index) {
+            renumbered[index] = vertices.len() as u32;
+            vertices.push(*vertex);
+        }
+    }
+    let triangles = mesh
+        .triangles()
+        .iter()
+        .filter(|corners| {
+            corners
+                .iter()
+                .all(|&corner| surface.is_main(corner as usize))
+        })
+        .map(|corners| corners.map(|corner| renumbered[corner as usize]))
+        .collect();
+    TriangleMesh::new(vertices, triangles)
+}
+
 fn spec_error(muscle: &MuscleSpec, message: impl std::fmt::Display) -> BuildError {
     BuildError::Spec(format!("tissue muscle `{}`: {message}", muscle.name))
 }
@@ -240,7 +264,7 @@ pub fn build(
                 surface: surface_definition(&mesh),
             });
         }
-        bones.insert(&bone.name, (Bone::new(&bone.name, &mesh)?, bone));
+        bones.insert(&bone.name, (Bone::new(&bone.name, vec![mesh])?, bone));
     }
 
     // Every muscle's surface, also prepared as something another muscle can
@@ -251,8 +275,13 @@ pub fn build(
         if !arm.muscles.iter().any(|line| line.name == muscle.name) {
             return Err(spec_error(muscle, "the arm has no muscle of this name"));
         }
-        let mesh = as_written(&atlas.mesh(&muscle.surface)?, &muscle.name)?;
-        as_targets.insert(&muscle.name, Bone::new(&muscle.name, &mesh)?);
+        // The line muscles count only the largest connected part of an atlas
+        // surface as the muscle (the atlas's polygon reduction left specks
+        // beside some surfaces); the body is built on that part alone.
+        let whole = Surface::new(as_written(&atlas.mesh(&muscle.surface)?, &muscle.name)?);
+        let mesh = main_part(&whole)
+            .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", muscle.name)))?;
+        as_targets.insert(&muscle.name, Bone::new(&muscle.name, vec![mesh.clone()])?);
         surfaces.push(Surface::new(mesh));
     }
 
