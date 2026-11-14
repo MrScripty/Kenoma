@@ -1,0 +1,66 @@
+HAND-OVER: the arm view and the review of the muscle paths (written by the plan owner from the previous engineer's final report)
+
+STATE
+Branch worktree-agent-a7cdcac723c54e8ef, HEAD f173c27 before this file was added, clean, on top of the working branch as it
+was at 3c20590. The working branch feature/accurate-arm-baseline has moved on and is NOT merged in here.
+  d5cfb6c, 5aacbac  the regenerated chapter "The whole arm in one dimension" and its lab fixes. These two are finished and
+                    are being merged into the working branch by the plan owner. Do not change them.
+  f173c27           "Unfinished: a view that follows the arm, muscle groups and a label column". This is what you continue.
+target/ was deleted (rebuild needed). This directory (handover/arm-view) must be deleted in the last commit.
+
+WHAT f173c27 CONTAINS
+Camera framing
+  - Lab::view() -> Option<Camera>, default None (crates/biomech_labs/src/lib.rs). The wasm handle exposes it as view()
+    (JSON or null); the desktop as Session::view().
+  - The arm labs build a Region (crates/biomech_labs/src/labs/arm/support.rs) from the box corners of each bone in the pose
+    (Bones::outline in labs/arm/bones.rs), not from the scene.
+  - The camera targets the region's middle; extent = diameter of the enclosing ball plus 8 %, so it holds under any turn.
+  - whole-arm fits the slider pose, or the whole elbow sweep once it is playing. weight-curl fits the whole move.
+  - Viewers (book/src/labs/lab.js and crates/kenoma_desktop/src/{session.rs,workbench.rs,scene3d/camera.rs}) snap to the first
+    view, then glide with a 0.15 s time constant, keeping the reader's turn and zoom. "Reset view" snaps. The desktop also
+    keeps a panned target until reset.
+Group control (labs/arm/whole_arm.rs)
+  - A choice named `shown`, labelled "Other muscles drawn", default 0, with six options: all; those that cross the shoulder;
+    those that cross the elbow; those that turn the forearm or move the wrist; those with tendons to the fingers and thumb;
+    none: only the chosen one.
+  - Groups come from the joints at which a path's length changes. The fingers group goes by digitorum/digiti/indicis/pollicis
+    in the name. The chosen muscle is always drawn (accent colour, 5 mm); the others in muscle colour at 2 mm - thinner but
+    not paler ("that would need the reference role").
+Labels
+  - A column on the region's left edge with leader lines (label_column). Texts: `path 314.5 mm`, `radius 22.9 mm` for each
+    wrapping surface, `fixed to the trunk`. weight-curl keeps its start-of-run label order.
+Command line of the desktop application (crates/kenoma_desktop/src/{cli.rs,headless.rs}), made for the path review
+  - --set <control>=<value> (repeatable; number, option text or option index) and --view <azimuth>,<elevation>, both with
+    --screenshot. Behind them: ScreenshotRequest.settings, .direction and Session::set_named.
+
+WHAT WAS RUN ON f173c27
+  builds; clippy clean on the lab, wasm and desktop crates; biomech_labs --test arm 16 pass, 4 ignored; --lib 18 pass;
+  --test labs 7 pass (the full lab suite was NOT run); kenoma_desktop --lib 85 pass, --test arm_labs 3 pass, --test headless
+  6 pass; the book builds and labcheck passes on the chapter page. Two desktop and two browser screenshots were looked at.
+
+KNOWN DEFECTS (each of the first four is an #[ignore]d test in crates/biomech_labs/tests/arm.rs that states the failure)
+  1. whole-arm: with the shoulder raised forward 120 degrees something is drawn at (0.38, -0.99), past the margin at the foot
+     of a 460 x 438 view.
+  2. whole-arm while playing: the elbow arc's label (`elbow 28 deg`) is drawn over `radius 8.0 mm` in a 340 x 324 view.
+  3. weight-curl at the start of the default run: the elbow arc's label is drawn over `brachioradialis 0.03` (460 x 438).
+  4. elbow-strength at 15 degrees: two labels overlap (460 x 438). That lab's layout has not been touched yet.
+  5. In the browser the long option texts of `shown` widen the side panel, so the slider values are cut off on the page.
+  6. Fitting the whole sweep leaves the arm small in the upper part of the view while playing.
+
+NOT DONE
+  browser frame cost with 45 muscles; a look at the desktop window's glide; the elbow-strength view; a mention of view() in
+  book/AUTHORING.md; chapter text for the new control; the routed coding-standards modules were not read for this code;
+  the whole of the path review.
+
+THE PLAN OWNER'S DECISIONS
+  - The control keeps the name `shown` and the label "Other muscles drawn". Its option texts become short, which also cures
+    defect 5: `all`, `shoulder`, `elbow`, `forearm and wrist`, `fingers and thumb`, `none`. A chapter being written by
+    someone else will tell readers to pick these exact texts, so do not rename them again.
+  - The other muscles should read as background next to the chosen one: paler as well as thinner if the viewers already have
+    a role for background geometry; if they do not, say so and leave them thinner only. Do not invent a new role for this.
+  - Framing: in every state the reader can reach, the arm fills most of the view (aim: its drawn extent at least 60 % of the
+    view's smaller side) and nothing is drawn past the margin. While playing, the view should follow the arm without
+    swimming; whether that is a fit to the current pose with the glide, or a fit to the sweep with a better centre, is yours
+    to judge from pictures.
+  - Scratch pictures of the previous engineer are in the session scratchpad under a7/ (s2/default.png, s2/elbow.png,
+    s2/only.png, unfinished-labcheck/*.png); they may have been cleared.
