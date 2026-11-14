@@ -89,7 +89,7 @@ use biomech::tissue::belly::{BellyArchitecture, BellyError, BellyFibre};
 use biomech::tissue::contact::ContactSettings;
 use biomech::tissue::coupled::{
     points_away_from_nodes, BodyTie, CoupledError, CoupledTissue, CouplingSettings, LinkObstacle,
-    TissueBody, TouchSurface,
+    NodeForces, TissueBody, TouchSurface,
 };
 use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
@@ -793,6 +793,9 @@ pub struct BodyInfo {
     pub station_of_cube: Vec<usize>,
     /// The station each point of the body's surface lies in.
     pub station_of_point: Vec<usize>,
+    /// The station each node of the body's lattice lies in, by the
+    /// potential at the node.
+    pub station_of_node: Vec<usize>,
     /// First and last station that hold muscle; `None` for a body with none.
     pub belly_stations: Option<(usize, usize)>,
     pub stations: Stations,
@@ -1081,6 +1084,11 @@ impl TissueArm {
                 regions: body.regions.cells.clone(),
                 station_of_cube,
                 station_of_point,
+                station_of_node: field
+                    .potential()
+                    .iter()
+                    .map(|&potential| body.stations.station_of(potential))
+                    .collect(),
                 belly_stations,
                 stations: body.stations,
             });
@@ -1321,6 +1329,132 @@ impl TissueArm {
                 .sum(),
         )
     }
+}
+
+impl TissueArm {
+    /// Where body `index`'s force goes, station by station, from the node
+    /// forces of [`CoupledTissue::node_forces`] for this body: the force its
+    /// material carries across each station and the external forces on the
+    /// slab of each station. `None` for a body that does not exist or
+    /// forces of the wrong size.
+    ///
+    /// A node belongs to the station of the potential at it
+    /// ([`BodyInfo::station_of_node`]); the cut after station `k` separates
+    /// the nodes of stations `0..=k` from the rest. The sum of the `solid`
+    /// forces over the nodes before the cut is the force the cut elements
+    /// carry (every other element's forces cancel within that side), and it
+    /// is also the sum of the external forces on those nodes, to the
+    /// imbalance left at the free nodes. Each slab is measured along its own
+    /// axis: the direction of the force carried across its insertion-side
+    /// face (the direction in which the rest of the body pulls on it), or,
+    /// where that force vanishes, the direction from the centre of the nodes
+    /// of the station before it to that of the station after it.
+    pub fn slab_account(&self, index: usize, forces: &NodeForces) -> Option<Vec<SlabForce>> {
+        let info = self.bodies.get(index)?;
+        let x = self.tissue.positions(index);
+        let count = info.stations.count();
+        if forces.solid.len() != x.len() || info.station_of_node.len() != x.len() {
+            return None;
+        }
+        let mut centre = vec![Vector3::zeros(); count];
+        let mut members = vec![0_usize; count];
+        for (position, &station) in x.iter().zip(&info.station_of_node) {
+            centre[station] += position;
+            members[station] += 1;
+        }
+        let filled: Vec<usize> = (0..count).filter(|&k| members[k] > 0).collect();
+        for &k in &filled {
+            centre[k] /= members[k] as f64;
+        }
+        let mut slabs: Vec<SlabForce> = Vec::with_capacity(filled.len());
+        let mut upstream = Vector3::zeros();
+        for (place, &station) in filled.iter().enumerate() {
+            let before = filled[place.saturating_sub(1)];
+            let after = filled[(place + 1).min(filled.len() - 1)];
+            let nodes: Vec<usize> = (0..x.len())
+                .filter(|&node| info.station_of_node[node] == station)
+                .collect();
+            let downstream =
+                upstream + nodes.iter().map(|&n| forces.solid[n]).sum::<Vector3<f64>>();
+            let axis = (-downstream)
+                .try_normalize(1e-6)
+                .or_else(|| (centre[after] - centre[before]).try_normalize(1e-12))
+                .unwrap_or_else(Vector3::zeros);
+            let mut slab = SlabForce {
+                station,
+                axis,
+                centre: centre[station],
+                carried_before: -upstream.dot(&axis),
+                carried_after: 0.0,
+                carried_vector: Vector3::zeros(),
+                obstacles: vec![0.0; forces.obstacles.len()],
+                bodies: 0.0,
+                ties: 0.0,
+                binding: 0.0,
+                residual: 0.0,
+                bound_nodes: 0,
+            };
+            // Forces toward the origin count positive: they add to the
+            // tension carried across the slab's insertion-side face.
+            let toward_origin = |force: &Vector3<f64>| -force.dot(&axis);
+            for node in nodes {
+                let solid = forces.solid[node];
+                upstream += solid;
+                let mut applied = forces.bodies[node] + forces.ties[node];
+                for (sum, by_obstacle) in slab.obstacles.iter_mut().zip(&forces.obstacles) {
+                    *sum += toward_origin(&by_obstacle[node]);
+                    applied += by_obstacle[node];
+                }
+                slab.bodies += toward_origin(&forces.bodies[node]);
+                slab.ties += toward_origin(&forces.ties[node]);
+                // What the binding (or, at a free node, nothing) must supply
+                // for the node to balance.
+                if forces.bound[node] {
+                    slab.binding += toward_origin(&(solid - applied));
+                    slab.bound_nodes += 1;
+                } else {
+                    slab.residual += toward_origin(&(solid - applied));
+                }
+            }
+            slab.carried_after = -upstream.dot(&axis);
+            slab.carried_vector = -upstream;
+            slabs.push(slab);
+        }
+        Some(slabs)
+    }
+}
+
+/// The force a body carries across one station and the forces on the slab
+/// of that station; see [`TissueArm::slab_account`]. Forces in newtons;
+/// those on the slab are measured along its axis, toward the origin
+/// positive, so that `carried_after = carried_before + obstacles + bodies +
+/// ties + binding + residual`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SlabForce {
+    pub station: usize,
+    /// Unit direction of the muscle at the slab, from origin to insertion.
+    pub axis: Vector3<f64>,
+    /// Centre of the slab's nodes now, in metres.
+    pub centre: Vector3<f64>,
+    /// Tension carried across the slab's origin-side and insertion-side
+    /// faces, along its axis.
+    pub carried_before: f64,
+    pub carried_after: f64,
+    /// The whole force carried across the insertion-side face: what the
+    /// part of the body beyond the cut pulls the part before it with.
+    pub carried_vector: Vector3<f64>,
+    /// Contact with each obstacle, in the order of the tissue's obstacles.
+    pub obstacles: Vec<f64>,
+    /// Contact with other bodies.
+    pub bodies: f64,
+    /// Ties to other bodies.
+    pub ties: f64,
+    /// What the slab's bound nodes are held with.
+    pub binding: f64,
+    /// Force left unbalanced at the slab's free nodes (the solver's
+    /// tolerance, and the fibres' speed, which these forces leave out).
+    pub residual: f64,
+    pub bound_nodes: usize,
 }
 
 /// One station of a body's belly in its present shape; see
