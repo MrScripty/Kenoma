@@ -1,0 +1,433 @@
+//! Nodes whose positions follow the whole cubes beside them: the aggregated
+//! unfitted finite element method of Badia, Verdugo & Martín (2018), *The
+//! aggregated unfitted finite element method for elliptic problems*,
+//! Computer Methods in Applied Mechanics and Engineering 336, 533–553
+//! (`badia2018-aggregated-unfitted`).
+//!
+//! # Why
+//!
+//! A body on a lattice ([`super::lattice`]) has cubes the surface cuts. The
+//! corners of a cut cube that lie outside the body belong to no cube wholly
+//! inside it; they are held only by the little tissue the cut cubes hold.
+//! Along a muscle's fibres such corners form strands that end, where the
+//! body tapers, with nothing beyond them: a free end carries no tension, so
+//! the strand slides until the fibres beside it are slack, and a layer about
+//! a cube thick pulls little. That is an error in proportion to the size of
+//! the cubes, and it was measured as such (`tests/tissue_belly.rs`).
+//!
+//! # The method
+//!
+//! Cubes are *interior* when they lie wholly inside the body (filled
+//! fraction 1), *cut* otherwise. The paper's Algorithm 2.1 joins every cut
+//! cube to an interior one, its *root*, growing one layer of cubes at a time
+//! through shared faces: in each round, a cube not yet joined takes the root
+//! of the joined face neighbour whose root is nearest (the paper's "the
+//! aggregate containing the closest interior cell"). The *outer* nodes are
+//! the corners that belong to no interior cube. Each outer node is given to
+//! one of the cubes that hold it (the paper leaves the choice free; here the
+//! cube whose root is nearest the node, which keeps the extrapolation
+//! shortest), and its position is the root's trilinear interpolation
+//! continued outward to the node (the paper's equation 1):
+//!
+//! `x_b = Σ_a φ_a(X_b) x_a`, over the eight corners `a` of the root cube,
+//!
+//! with `φ_a` the root's shape functions evaluated at the node's reference
+//! position `X_b`, which lies outside the root, so some weights are negative.
+//! The weights sum to one and reproduce any affine map exactly: a uniform
+//! deformation of the body is still represented exactly. The outer nodes are
+//! not unknowns; forces on them are carried to the corners of their roots by
+//! the same weights, and stiffness by `Eᵀ K E` ([`Extension::carry`],
+//! [`Extension::reduce`]).
+//!
+//! # Where this departs from the paper
+//!
+//! - The paper solves a linear problem for a scalar; here the same linear
+//!   constraint is put on the node positions of a nonlinear solid. Because
+//!   it is linear and reproduces affine maps, the reference shape satisfies
+//!   it, and so does every shape a Newton step or line search reaches from a
+//!   shape that does.
+//! - Aggregation runs through every pair of cubes that share a face, rather
+//!   than only faces that meet the body, which would need the surface; on
+//!   the lattices here a face between two cubes that both hold tissue meets
+//!   the body except in rare thin wedges.
+//! - The paper's Lemma 2.2 bounds the aggregates when every cut cube reaches
+//!   an interior cube in at most `γ_max` face steps, and takes `γ_max = 3` in
+//!   three dimensions (every cut cube shares a corner with an interior one);
+//!   cubes that would break the bound are to be eliminated. Tissue cannot be
+//!   eliminated: a cube further than [`MAX_AGGREGATION_STEPS`] from any
+//!   interior cube (a tendon thinner than a cube, the thin end of a belly)
+//!   keeps its corners free, as without the method, and so do outer nodes
+//!   that only such cubes hold.
+//! - Nodes the caller names as *independent* (the nodes a body is bound by,
+//!   which are held where a bone puts them) are never tied, outer or not:
+//!   the paper imposes boundary values weakly, by Nitsche's method, which
+//!   this code does not use.
+
+use nalgebra::Vector3;
+
+use super::lattice::{trilinear_weights, Lattice};
+use super::sparse::BlockMatrix;
+
+/// A cube counts as interior when its filled fraction is at least this: the
+/// paper's `K ⊂ Ω`, with room for rounding in the measured fraction.
+pub const INTERIOR_FILL: f64 = 1.0 - 1e-9;
+
+/// Most face steps from a cut cube to its root: the paper's `γ_max` for
+/// three dimensions.
+pub const MAX_AGGREGATION_STEPS: usize = 3;
+
+/// Why an extension could not be built.
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum ExtensionError {
+    #[error("node {node} is named, but there are {count} nodes")]
+    UnknownNode { node: usize, count: usize },
+    #[error("node {node} is tied more than once")]
+    TiedTwice { node: usize },
+    #[error("node {node} is tied to node {master}, which is itself tied")]
+    MasterTied { node: usize, master: usize },
+    #[error("the weights of node {node} must be finite and sum to one")]
+    InvalidWeights { node: usize },
+}
+
+/// A node whose position is a weighted sum of the positions of others.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TiedNode {
+    pub node: usize,
+    /// The nodes it follows: the corners of its root cube.
+    pub masters: [usize; 8],
+    /// The root's shape functions at the node; they sum to one.
+    pub weights: [f64; 8],
+}
+
+/// Tied nodes of a body (or of a system of bodies): which nodes follow
+/// others, and how.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Extension {
+    node_count: usize,
+    tied: Vec<TiedNode>,
+    /// Index in `tied` of each node's entry, or `u32::MAX` for a node that
+    /// is an unknown.
+    slot: Vec<u32>,
+}
+
+impl Extension {
+    /// No node of `node_count` is tied.
+    pub fn none(node_count: usize) -> Self {
+        Self {
+            node_count,
+            tied: Vec::new(),
+            slot: vec![u32::MAX; node_count],
+        }
+    }
+
+    /// The nodes `tied` follow their masters among `node_count` nodes. No
+    /// master may itself be tied, and no node be tied twice.
+    pub fn new(node_count: usize, tied: Vec<TiedNode>) -> Result<Self, ExtensionError> {
+        let mut slot = vec![u32::MAX; node_count];
+        let known = |node: usize| {
+            if node < node_count {
+                Ok(())
+            } else {
+                Err(ExtensionError::UnknownNode {
+                    node,
+                    count: node_count,
+                })
+            }
+        };
+        for (index, entry) in tied.iter().enumerate() {
+            known(entry.node)?;
+            if slot[entry.node] != u32::MAX {
+                return Err(ExtensionError::TiedTwice { node: entry.node });
+            }
+            slot[entry.node] = index as u32;
+            let sum: f64 = entry.weights.iter().sum();
+            if !entry.weights.iter().all(|w| w.is_finite()) || (sum - 1.0).abs() > 1e-9 {
+                return Err(ExtensionError::InvalidWeights { node: entry.node });
+            }
+        }
+        for entry in &tied {
+            for &master in &entry.masters {
+                known(master)?;
+                if slot[master] != u32::MAX {
+                    return Err(ExtensionError::MasterTied {
+                        node: entry.node,
+                        master,
+                    });
+                }
+            }
+        }
+        Ok(Self {
+            node_count,
+            tied,
+            slot,
+        })
+    }
+
+    pub fn node_count(&self) -> usize {
+        self.node_count
+    }
+
+    pub fn tied(&self) -> &[TiedNode] {
+        &self.tied
+    }
+
+    /// Whether no node is tied.
+    pub fn is_empty(&self) -> bool {
+        self.tied.is_empty()
+    }
+
+    /// Whether `node` follows others. A node beyond the count is not tied.
+    pub fn is_tied(&self, node: usize) -> bool {
+        self.slot.get(node).is_some_and(|&slot| slot != u32::MAX)
+    }
+
+    /// Adds the nodes of `other` after this extension's nodes.
+    pub(super) fn append(&mut self, other: &Extension) {
+        let offset = self.node_count;
+        let shift = self.tied.len() as u32;
+        self.slot.extend(other.slot.iter().map(|&slot| {
+            if slot == u32::MAX {
+                u32::MAX
+            } else {
+                slot + shift
+            }
+        }));
+        self.tied.extend(other.tied.iter().map(|entry| TiedNode {
+            node: entry.node + offset,
+            masters: entry.masters.map(|master| master + offset),
+            weights: entry.weights,
+        }));
+        self.node_count += other.node_count;
+    }
+
+    /// Puts every tied node where its masters put it. The same map carries a
+    /// step of the unknowns to a step of every node. `values` must hold one
+    /// entry per node; fewer is a programming error and panics.
+    pub fn place(&self, values: &mut [Vector3<f64>]) {
+        for entry in &self.tied {
+            let mut at = Vector3::zeros();
+            for (master, weight) in entry.masters.iter().zip(&entry.weights) {
+                at += values[*master] * *weight;
+            }
+            values[entry.node] = at;
+        }
+    }
+
+    /// Carries the force on every tied node to its masters, by the same
+    /// weights, and leaves zero on the tied node: the derivative of an
+    /// energy with respect to the unknowns, from its derivative with respect
+    /// to every node. The total force is kept, and so is its moment about
+    /// any point, because a tied node is at the weighted mean of its masters.
+    /// `forces` must hold one entry per node.
+    pub fn carry(&self, forces: &mut [Vector3<f64>]) {
+        for entry in &self.tied {
+            let force = forces[entry.node];
+            forces[entry.node] = Vector3::zeros();
+            for (master, weight) in entry.masters.iter().zip(&entry.weights) {
+                forces[*master] += force * *weight;
+            }
+        }
+    }
+
+    /// The unknowns `node` stands for, with their weights: the node itself
+    /// with weight one, or the masters of a tied node.
+    fn targets(&self, node: usize) -> ([usize; 8], [f64; 8], usize) {
+        match self.slot.get(node) {
+            Some(&slot) if slot != u32::MAX => {
+                let entry = &self.tied[slot as usize];
+                (entry.masters, entry.weights, 8)
+            }
+            _ => {
+                let mut nodes = [0; 8];
+                let mut weights = [0.0; 8];
+                nodes[0] = node;
+                weights[0] = 1.0;
+                (nodes, weights, 1)
+            }
+        }
+    }
+
+    /// Each group of nodes with every tied node replaced by its masters: the
+    /// couplings of the reduced matrix ([`Self::reduce`]).
+    pub fn map_groups<'a>(
+        &'a self,
+        groups: impl IntoIterator<Item = &'a [usize]> + 'a,
+    ) -> impl Iterator<Item = Vec<usize>> + 'a {
+        groups.into_iter().map(move |group| {
+            let mut out = Vec::with_capacity(group.len());
+            for &node in group {
+                let (nodes, _, count) = self.targets(node);
+                out.extend_from_slice(&nodes[..count]);
+            }
+            out.sort_unstable();
+            out.dedup();
+            out
+        })
+    }
+
+    /// Adds `Eᵀ K E` to `out`, with `K` the matrix `full` over every node
+    /// and `E` the map from the unknowns to every node. The rows and columns
+    /// of tied nodes are left empty; a solver must treat them as held.
+    pub fn reduce(&self, full: &BlockMatrix, out: &mut BlockMatrix) {
+        for (row, column, block) in full.blocks() {
+            let (rows, row_weights, row_count) = self.targets(row);
+            let (columns, column_weights, column_count) = self.targets(column);
+            for a in 0..row_count {
+                for b in 0..column_count {
+                    out.add(
+                        rows[a],
+                        columns[b],
+                        &(block * (row_weights[a] * column_weights[b])),
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Every cube of a lattice joined to an interior cube, and the outer nodes
+/// tied to the roots ([`Aggregation::of`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Aggregation {
+    /// The root of each cube's aggregate (itself for an interior cube), or
+    /// `None` for a cube further than [`MAX_AGGREGATION_STEPS`] from any
+    /// interior cube.
+    pub roots: Vec<Option<usize>>,
+    /// The outer nodes, tied to their roots.
+    pub extension: Extension,
+    /// Outer nodes left free: held only by cubes no root reaches, or named
+    /// independent.
+    pub free_outer: Vec<usize>,
+}
+
+impl Aggregation {
+    /// Aggregates the cubes of `lattice` and ties its outer nodes, leaving
+    /// `independent` (the nodes the body is bound by) untied.
+    pub fn of(lattice: &Lattice, independent: &[usize]) -> Result<Self, ExtensionError> {
+        let cells = lattice.cells();
+        let nodes = lattice.nodes();
+        let h = lattice.spacing();
+        let centre = |cell: usize| lattice.cell_corner(cell) + Vector3::repeat(0.5 * h);
+        let mut roots: Vec<Option<usize>> = cells
+            .iter()
+            .enumerate()
+            .map(|(index, cell)| (cell.fill >= INTERIOR_FILL).then_some(index))
+            .collect();
+        // Algorithm 2.1: one layer of cubes per round.
+        for _ in 0..MAX_AGGREGATION_STEPS {
+            let before = roots.clone();
+            let mut changed = false;
+            for (index, cell) in cells.iter().enumerate() {
+                if before[index].is_some() {
+                    continue;
+                }
+                let mut best: Option<(f64, usize)> = None;
+                for axis in 0..3 {
+                    for side in [-1_i64, 1] {
+                        let mut at = cell.index.map(|i| i as i64);
+                        at[axis] += side;
+                        if at[axis] < 0 {
+                            continue;
+                        }
+                        let Some(neighbour) = lattice.cell_at(at.map(|i| i as usize)) else {
+                            continue;
+                        };
+                        let Some(root) = before[neighbour] else {
+                            continue;
+                        };
+                        let distance = (centre(index) - centre(root)).norm_squared();
+                        let better = match best {
+                            None => true,
+                            Some((d, r)) => distance < d || (distance == d && root < r),
+                        };
+                        if better {
+                            best = Some((distance, root));
+                        }
+                    }
+                }
+                if let Some((_, root)) = best {
+                    roots[index] = Some(root);
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+
+        let mut interior_node = vec![false; nodes.len()];
+        let mut cells_of_node: Vec<Vec<usize>> = vec![Vec::new(); nodes.len()];
+        for (index, cell) in cells.iter().enumerate() {
+            for &node in &cell.nodes {
+                cells_of_node[node].push(index);
+                if roots[index] == Some(index) {
+                    interior_node[node] = true;
+                }
+            }
+        }
+        let mut keep = vec![false; nodes.len()];
+        for &node in independent {
+            let flag = keep.get_mut(node).ok_or(ExtensionError::UnknownNode {
+                node,
+                count: nodes.len(),
+            })?;
+            *flag = true;
+        }
+        let mut tied = Vec::new();
+        let mut free_outer = Vec::new();
+        for (node, position) in nodes.iter().enumerate() {
+            if interior_node[node] {
+                continue;
+            }
+            if keep[node] {
+                free_outer.push(node);
+                continue;
+            }
+            // The cube holding the node whose root is nearest it.
+            let mut best: Option<(f64, usize)> = None;
+            for &cell in &cells_of_node[node] {
+                let Some(root) = roots[cell] else {
+                    continue;
+                };
+                let distance = (position - centre(root)).norm_squared();
+                let better = match best {
+                    None => true,
+                    Some((d, r)) => distance < d || (distance == d && root < r),
+                };
+                if better {
+                    best = Some((distance, root));
+                }
+            }
+            match best {
+                Some((_, root)) => {
+                    let local = (position - lattice.cell_corner(root)) / h;
+                    tied.push(TiedNode {
+                        node,
+                        masters: cells[root].nodes,
+                        weights: trilinear_weights(&local),
+                    });
+                }
+                None => free_outer.push(node),
+            }
+        }
+        Ok(Self {
+            roots,
+            extension: Extension::new(nodes.len(), tied)?,
+            free_outer,
+        })
+    }
+
+    /// Number of interior cubes.
+    pub fn interior_count(&self) -> usize {
+        self.roots
+            .iter()
+            .enumerate()
+            .filter(|(index, root)| **root == Some(*index))
+            .count()
+    }
+
+    /// Number of cubes no interior cube reaches.
+    pub fn unreached_count(&self) -> usize {
+        self.roots.iter().filter(|root| root.is_none()).count()
+    }
+}

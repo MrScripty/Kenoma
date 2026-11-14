@@ -14,6 +14,7 @@
 use nalgebra::{Matrix3, Vector3};
 
 use super::element::{Brick, ElementError, ElementMaterial, FibreStep};
+use super::extension::Extension;
 use super::material::{FibreLaw, MaterialError};
 use super::newton::minimise;
 use super::sparse::{BlockMatrix, Held};
@@ -93,6 +94,8 @@ pub enum SolidError {
     InvalidShares { element: usize },
     #[error("the time step must be finite and positive")]
     InvalidTimeStep,
+    #[error("node {node} is held, but its position follows other nodes")]
+    HeldTiedNode { node: usize },
     #[error("expected {expected} values but received {found}")]
     WrongLength { expected: usize, found: usize },
     #[error(
@@ -121,6 +124,8 @@ pub struct Solid {
     /// Share of each element's volume each of its Gauss points stands for,
     /// over an even share; see [`Solid::with_point_shares`].
     shares: Vec<[f64; 8]>,
+    /// Nodes whose positions follow others; see [`Solid::with_extension`].
+    extension: Option<Extension>,
 }
 
 /// Which second derivative of the energy to assemble.
@@ -227,7 +232,43 @@ impl Solid {
             bricks,
             materials,
             min_fill: DEFAULT_MIN_FILL,
+            extension: None,
         })
+    }
+
+    /// The same solid with some of its nodes following others: the outer
+    /// nodes of the cubes its surface cuts, tied to the whole cubes beside
+    /// them ([`super::extension::Aggregation::of`]). Wherever the solid is
+    /// solved for ([`super::system::System`], [`equilibrium`]) the tied
+    /// nodes are not unknowns: they are put where their masters put them,
+    /// and the forces on them are carried to their masters. Bound nodes must
+    /// not be tied; holding one is an error ([`SolidError::HeldTiedNode`]).
+    /// [`Self::assemble`] still reports the derivative with respect to every
+    /// node; [`Self::carry`] turns it into forces on the unknowns.
+    pub fn with_extension(mut self, extension: Extension) -> Result<Self, SolidError> {
+        if extension.node_count() != self.reference.len() {
+            return Err(SolidError::WrongLength {
+                expected: self.reference.len(),
+                found: extension.node_count(),
+            });
+        }
+        self.extension = Some(extension);
+        Ok(self)
+    }
+
+    /// The tied nodes given by [`Self::with_extension`], if any.
+    pub fn extension(&self) -> Option<&Extension> {
+        self.extension.as_ref()
+    }
+
+    /// Carries the forces in `gradient` (one per node) from the tied nodes
+    /// to the nodes they follow ([`Extension::carry`]); does nothing for a
+    /// solid without tied nodes. At a node that is held, the result is the
+    /// force that holds it.
+    pub fn carry(&self, gradient: &mut [Vector3<f64>]) {
+        if let Some(extension) = &self.extension {
+            extension.carry(gradient);
+        }
     }
 
     /// The same solid with a different smallest element weight; see

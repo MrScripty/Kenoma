@@ -21,10 +21,12 @@ pub struct BlockMatrix {
 }
 
 impl BlockMatrix {
-    /// A zero matrix with a block wherever two nodes share an element.
-    pub fn for_elements<const N: usize>(node_count: usize, elements: &[[usize; N]]) -> Self {
+    /// A zero matrix with a block wherever two nodes share an element (a
+    /// group of nodes of any size).
+    pub fn for_elements<E: AsRef<[usize]>>(node_count: usize, elements: &[E]) -> Self {
         let mut neighbours: Vec<Vec<usize>> = vec![Vec::new(); node_count];
         for element in elements {
+            let element = element.as_ref();
             for &a in element {
                 for &b in element {
                     neighbours[a].push(b);

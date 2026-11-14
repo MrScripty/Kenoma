@@ -1,0 +1,303 @@
+//! The outer nodes of a lattice's cut cubes tied to the whole cubes beside
+//! them (`biomech::tissue::extension`, the aggregated unfitted finite
+//! element method of `badia2018-aggregated-unfitted`): which cubes are
+//! roots, that a tied body still represents a uniform deformation exactly,
+//! that forces and stiffness are carried consistently, and what is left
+//! free where a body is thinner than a cube.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+mod tissue_shapes;
+
+use std::error::Error;
+
+use biomech::tissue::extension::{Aggregation, Extension, ExtensionError, TiedNode};
+use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
+use biomech::tissue::solid::{equilibrium, Curvature, Material, NewtonOptions, SolidError};
+use biomech::tissue::sparse::Held;
+use biomech::tissue::system::System;
+use nalgebra::{Matrix3, Vector3};
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+/// A round bar 26 mm across and 60 mm long on 5 mm cubes: its radius is no
+/// whole number of cubes, so its side cuts cubes, and the cubes of its
+/// middle are whole.
+fn bar(radius: f64, spacing: f64) -> Result<(Lattice, Aggregation), Box<dyn Error>> {
+    let heights = tissue_shapes::evenly(0.0, 0.06, 13);
+    let mesh = tissue_shapes::revolved(&heights, |_| radius, 64)?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
+    let aggregation = Aggregation::of(&lattice, &[])?;
+    Ok((lattice, aggregation))
+}
+
+fn material() -> Material {
+    Material {
+        shear_modulus: 5230.0,
+        bulk_modulus: 1.0e6,
+        fibre_law: None,
+    }
+}
+
+#[test]
+fn every_cut_cube_of_a_bar_reaches_a_whole_cube_and_only_outer_nodes_are_tied() -> TestResult {
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let cells = lattice.cells();
+    assert!(aggregation.interior_count() > 0);
+    assert_eq!(aggregation.unreached_count(), 0);
+    for (index, root) in aggregation.roots.iter().enumerate() {
+        let root = root.ok_or("a cube with no root")?;
+        // The root is whole, and within three face steps.
+        assert!(cells[root].fill >= 1.0 - 1e-9);
+        let steps: usize = (0..3)
+            .map(|axis| cells[index].index[axis].abs_diff(cells[root].index[axis]))
+            .sum();
+        assert!(steps <= 3, "cube {index} is {steps} steps from its root");
+    }
+    // A node is tied exactly when no whole cube has it as a corner.
+    let mut on_whole = vec![false; lattice.nodes().len()];
+    for cell in cells.iter().filter(|cell| cell.fill >= 1.0 - 1e-9) {
+        for &node in &cell.nodes {
+            on_whole[node] = true;
+        }
+    }
+    for (node, whole) in on_whole.iter().enumerate() {
+        assert_eq!(aggregation.extension.is_tied(node), !whole, "node {node}");
+    }
+    assert!(aggregation.free_outer.is_empty());
+    Ok(())
+}
+
+#[test]
+fn tied_nodes_follow_any_affine_map_of_their_roots_exactly() -> TestResult {
+    // The roots' shape functions continued outward reproduce every affine
+    // map, so a uniform deformation of the body is represented exactly.
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let map = Matrix3::new(1.1, 0.2, -0.05, 0.03, 0.9, 0.1, -0.2, 0.07, 1.3);
+    let shift = Vector3::new(0.01, -0.02, 0.005);
+    let affine: Vec<Vector3<f64>> = lattice.nodes().iter().map(|p| map * p + shift).collect();
+    let mut placed = affine.clone();
+    // Spoil the tied nodes first: placing must put them back.
+    for entry in aggregation.extension.tied() {
+        placed[entry.node] = Vector3::zeros();
+    }
+    aggregation.extension.place(&mut placed);
+    let worst = placed
+        .iter()
+        .zip(&affine)
+        .map(|(a, b)| (a - b).norm())
+        .fold(0.0, f64::max);
+    assert!(worst < 1e-15, "{worst} m");
+    Ok(())
+}
+
+#[test]
+fn carrying_forces_to_the_roots_keeps_their_sum_and_moment() -> TestResult {
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let x = lattice.nodes();
+    let forces: Vec<Vector3<f64>> = (0..x.len())
+        .map(|node| {
+            let t = node as f64;
+            Vector3::new((0.7 * t).sin(), (1.3 * t).cos(), (0.31 * t).sin())
+        })
+        .collect();
+    let mut carried = forces.clone();
+    aggregation.extension.carry(&mut carried);
+    let sum = |list: &[Vector3<f64>]| list.iter().sum::<Vector3<f64>>();
+    let moment = |list: &[Vector3<f64>]| {
+        list.iter()
+            .zip(x)
+            .map(|(force, at)| at.cross(force))
+            .sum::<Vector3<f64>>()
+    };
+    assert!((sum(&forces) - sum(&carried)).norm() < 1e-12);
+    assert!((moment(&forces) - moment(&carried)).norm() < 1e-13);
+    for entry in aggregation.extension.tied() {
+        assert_eq!(carried[entry.node], Vector3::zeros());
+    }
+    Ok(())
+}
+
+#[test]
+fn the_reduced_stiffness_is_the_derivative_of_the_carried_forces() -> TestResult {
+    // Move the unknowns of a tied bar a little and compare the change in the
+    // carried forces with the reduced stiffness times the move.
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&solid, &activations, None);
+    let extension = system.extension();
+    // A shape away from the reference, with the tied nodes in their places.
+    let mut x: Vec<Vector3<f64>> = lattice
+        .nodes()
+        .iter()
+        .map(|p| p + Vector3::new(0.02 * p.z, 0.0, 0.05 * p.z + 3.0 * p.x * p.x))
+        .collect();
+    extension.place(&mut x);
+    let mut stiffness = system.stiffness_pattern();
+    let state = system.evaluate(&x, Some(&mut stiffness), Curvature::Exact)?;
+    let mut step: Vec<Vector3<f64>> = (0..x.len())
+        .map(|node| {
+            let t = node as f64;
+            Vector3::new((0.3 * t).sin(), (0.7 * t).cos(), (1.1 * t).sin()) * 1e-7
+        })
+        .collect();
+    extension.place(&mut step);
+    let moved: Vec<Vector3<f64>> = x.iter().zip(&step).map(|(p, d)| p + d).collect();
+    let after = system.evaluate(&moved, None, Curvature::Exact)?;
+    let predicted = stiffness.multiply(&step);
+    let mut worst: f64 = 0.0;
+    let mut scale: f64 = 0.0;
+    for (node, predicted) in predicted.iter().enumerate() {
+        if extension.is_tied(node) {
+            assert_eq!(after.gradient[node], Vector3::zeros());
+            continue;
+        }
+        let change = after.gradient[node] - state.gradient[node];
+        worst = worst.max((change - predicted).norm());
+        scale = scale.max(change.norm());
+    }
+    assert!(worst < 1e-4 * scale, "{worst} against {scale}");
+    Ok(())
+}
+
+#[test]
+fn a_tied_bar_pulled_at_its_ends_balances_with_its_tied_nodes_in_place() -> TestResult {
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let ends = lattice.nodes_where(|p| p.z < 1e-9 || p.z > 0.06 - 1e-9);
+    let aggregation_kept = Aggregation::of(&lattice, &ends)?;
+    assert!(aggregation_kept.extension.tied().len() < aggregation.extension.tied().len());
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation_kept.extension.clone())?;
+    let mut x = lattice.nodes().to_vec();
+    let mut held: Vec<Held> = vec![[false; 3]; x.len()];
+    for &node in &ends {
+        held[node] = [true; 3];
+        if x[node].z > 0.03 {
+            x[node].z += 0.006;
+        }
+    }
+    let loads = vec![Vector3::zeros(); x.len()];
+    let report = equilibrium(
+        &solid,
+        &mut x,
+        &held,
+        &loads,
+        &[0.0],
+        &NewtonOptions {
+            force_tolerance: 1e-6,
+            max_iterations: 50,
+            linear_tolerance: 1e-12,
+            max_linear_iterations: 20_000,
+        },
+    )?;
+    assert!(report.converged, "{report:?}");
+    let mut placed = x.clone();
+    aggregation_kept.extension.place(&mut placed);
+    let off = placed
+        .iter()
+        .zip(&x)
+        .map(|(a, b)| (a - b).norm())
+        .fold(0.0, f64::max);
+    assert!(off < 1e-15, "{off} m");
+    // The forces on the two ends balance.
+    let mut state = solid.assemble(&x, &[0.0], None)?;
+    solid.carry(&mut state.gradient);
+    let (mut low, mut high) = (0.0, 0.0);
+    for &node in &ends {
+        if lattice.nodes()[node].z > 0.03 {
+            high += state.gradient[node].z;
+        } else {
+            low += state.gradient[node].z;
+        }
+    }
+    assert!(
+        high > 0.0 && (high + low).abs() < 1e-5 * high,
+        "{low} N and {high} N"
+    );
+
+    // Holding a tied node is refused.
+    let tied_node = aggregation.extension.tied()[0].node;
+    let tied_solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let mut held = vec![[false; 3]; x.len()];
+    held[tied_node] = [true, false, false];
+    let refused = equilibrium(
+        &tied_solid,
+        &mut lattice.nodes().to_vec(),
+        &held,
+        &vec![Vector3::zeros(); x.len()],
+        &[0.0],
+        &NewtonOptions {
+            force_tolerance: 1e-6,
+            max_iterations: 5,
+            linear_tolerance: 1e-12,
+            max_linear_iterations: 100,
+        },
+    );
+    assert!(matches!(refused, Err(SolidError::HeldTiedNode { node }) if node == tied_node));
+    Ok(())
+}
+
+#[test]
+fn a_bar_thinner_than_a_cube_has_no_root_and_keeps_every_node_free() -> TestResult {
+    // 6 mm across on 5 mm cubes: no cube is whole, as in a tendon, so
+    // nothing is tied and the body is as it is without the method.
+    let (_, aggregation) = bar(0.003, 0.005)?;
+    assert_eq!(aggregation.interior_count(), 0);
+    assert_eq!(aggregation.unreached_count(), aggregation.roots.len());
+    assert!(aggregation.extension.is_empty());
+    Ok(())
+}
+
+#[test]
+fn an_extension_refuses_a_master_that_is_itself_tied() {
+    let entry = |node: usize, masters: [usize; 8]| TiedNode {
+        node,
+        masters,
+        weights: [0.125; 8],
+    };
+    assert_eq!(
+        Extension::new(
+            10,
+            vec![
+                entry(8, [0, 1, 2, 3, 4, 5, 6, 7]),
+                entry(9, [8, 1, 2, 3, 4, 5, 6, 7])
+            ]
+        ),
+        Err(ExtensionError::MasterTied { node: 9, master: 8 })
+    );
+    assert_eq!(
+        Extension::new(
+            10,
+            vec![
+                entry(8, [0, 1, 2, 3, 4, 5, 6, 7]),
+                entry(8, [0, 1, 2, 3, 4, 5, 6, 7])
+            ]
+        ),
+        Err(ExtensionError::TiedTwice { node: 8 })
+    );
+    let mut uneven = entry(8, [0, 1, 2, 3, 4, 5, 6, 7]);
+    uneven.weights[0] = 0.5;
+    assert_eq!(
+        Extension::new(10, vec![uneven]),
+        Err(ExtensionError::InvalidWeights { node: 8 })
+    );
+}
