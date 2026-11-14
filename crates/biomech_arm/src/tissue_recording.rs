@@ -402,6 +402,31 @@ mod tests {
     }
 
     #[test]
+    fn every_header_number_reads_back_exactly() -> Result<(), RecordingError> {
+        // The 1 kg tissue curl once ended because its header's `origin` read
+        // back one unit in the last place away from what was written (I34):
+        // the JSON reader's fast path for decimals is not exact for every
+        // double. With `serde_json`'s `float_roundtrip` it is. Ten thousand
+        // origins and steps spread over the arm's range of coordinates, from
+        // a fixed sequence.
+        let mut recording = sample()?;
+        let mut state: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 11) as f64 / (1u64 << 53) as f64
+        };
+        for _ in 0..10_000 {
+            recording.header.origin = [next() - 0.5, 0.6 + next(), next() - 0.5];
+            recording.header.step = 1e-6 + 1e-5 * next();
+            let read = Recording::from_bytes(&recording.to_bytes()?)?;
+            assert_eq!(read.header, recording.header);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn damaged_or_foreign_files_are_refused() -> Result<(), RecordingError> {
         let bytes = sample()?.to_bytes()?;
         assert_eq!(
