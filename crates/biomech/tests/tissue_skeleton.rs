@@ -180,6 +180,7 @@ fn block(forward: f64, z: f64) -> Result<TissueBody, Box<dyn Error>> {
             lattice,
             surface,
             active,
+            triangles: Vec::new(),
             distance: Some(distance),
         }),
         start,

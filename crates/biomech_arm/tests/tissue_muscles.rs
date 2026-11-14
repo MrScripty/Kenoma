@@ -16,11 +16,13 @@ use std::error::Error;
 use std::time::Instant;
 
 use biomech::model::Tendon;
+use biomech::multibody::Multibody;
 use biomech::tissue::contact::RigidObstacle;
-use biomech::tissue::coupled::TissueLoad;
+use biomech::tissue::coupled::{CoupledError, TissueLoad};
+use biomech::tissue::overlap::surface_samples;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
-    line_definition, line_peak_force, BodySettings, SolveSettings, TissueArm,
+    line_definition, line_peak_force, BodySettings, Contact, SolveSettings, TissueArm,
 };
 use biomech_arm::tissue_definition::{AttachedTo, TissueDefinition};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -89,8 +91,9 @@ struct Case {
     iterations: usize,
 }
 
-/// Deepest penetration of any point of body `index`'s surface into any
-/// obstacle, in metres.
+/// Deepest penetration of body `index`'s surface into any obstacle, in
+/// metres: at every vertex and every triangle's centre, attachment zones
+/// included, whether or not the point takes part in contact.
 fn deepest_any(
     arm: &Arm,
     bodies: &TissueArm,
@@ -105,7 +108,10 @@ fn deepest_any(
             rotation: *kinematics.rotation(obstacle.link)?,
             translation: *kinematics.origin(obstacle.link)?,
         };
-        for point in bodies.tissue.surface_positions(index) {
+        for point in surface_samples(
+            &bodies.tissue.surface_positions(index),
+            &bodies.bodies[index].triangles,
+        ) {
             if let Some((distance, _, _)) = placed.distance_at(&point) {
                 deepest = deepest.max(-distance);
             }
@@ -123,6 +129,33 @@ fn insertion_pull(bodies: &TissueArm, index: usize, load: &TissueLoad) -> f64 {
         .filter(|entry| Some(entry.link) == link)
         .map(|entry| entry.force.norm())
         .sum()
+}
+
+/// One time step of `time_step` seconds that takes the single body of
+/// `bodies` from elbow angle and activation `from` to `to` (degrees); in two
+/// halves, each again if need be, when the tissue's search fails. Returns
+/// the load after the step and the number of solves it took.
+fn advance(
+    bodies: &mut TissueArm,
+    skeleton: &Multibody,
+    from: (f64, f64),
+    to: (f64, f64),
+    time_step: f64,
+    halvings_left: usize,
+) -> Result<(TissueLoad, usize), CoupledError> {
+    match bodies
+        .tissue
+        .step(skeleton, &elbow(to.0), &[vec![to.1]], time_step)
+    {
+        Err(CoupledError::NotConverged { .. }) if halvings_left > 0 => {
+            let middle = (0.5 * (from.0 + to.0), 0.5 * (from.1 + to.1));
+            let half = 0.5 * time_step;
+            let (_, first) = advance(bodies, skeleton, from, middle, half, halvings_left - 1)?;
+            let (load, second) = advance(bodies, skeleton, middle, to, half, halvings_left - 1)?;
+            Ok((load, first + second))
+        }
+        other => other.map(|load| (load, 1)),
+    }
 }
 
 /// Builds the muscle `name` alone on cubes of edge `spacing`, with the
@@ -147,7 +180,7 @@ fn measure(
         &arm,
         tissue,
         &[name],
-        true,
+        &Contact::all(),
         &BodySettings::with_spacing(spacing),
         &SolveSettings::default(),
     )?;
@@ -169,10 +202,16 @@ fn measure(
         let turns = ((target - angle).abs().ceil() as usize).max(1);
         let from = angle;
         for turn in 1..=turns {
-            angle = from + (target - from) * turn as f64 / turns as f64;
-            bodies
-                .tissue
-                .step(skeleton, &elbow(angle), &[vec![activation]], 0.01)?;
+            let next = from + (target - from) * turn as f64 / turns as f64;
+            advance(
+                &mut bodies,
+                skeleton,
+                (angle, activation),
+                (next, activation),
+                0.01,
+                3,
+            )?;
+            angle = next;
         }
         let q = elbow(angle);
         for &wanted in activations {
@@ -181,12 +220,18 @@ fn measure(
             let mut load = None;
             let ramps = (((wanted - from).abs() / ACTIVATION_STEP).ceil() as u32).max(1);
             for ramp in 1..=ramps {
-                activation = from + (wanted - from) * f64::from(ramp) / f64::from(ramps);
-                let found = bodies
-                    .tissue
-                    .step(skeleton, &q, &[vec![activation]], 0.01)?;
+                let next = from + (wanted - from) * f64::from(ramp) / f64::from(ramps);
+                let (found, solves) = advance(
+                    &mut bodies,
+                    skeleton,
+                    (angle, activation),
+                    (angle, next),
+                    0.01,
+                    3,
+                )?;
+                activation = next;
                 iterations += found.bodies[0].solve.iterations;
-                steps += 1;
+                steps += solves;
                 load = Some(found);
             }
             let mut load = load.ok_or("no step")?;
@@ -229,10 +274,16 @@ fn measure(
         let from = activation;
         let ramps = (((RESTING - from).abs() / ACTIVATION_STEP).ceil() as u32).max(1);
         for ramp in 1..=ramps {
-            activation = from + (RESTING - from) * f64::from(ramp) / f64::from(ramps);
-            bodies
-                .tissue
-                .step(skeleton, &q, &[vec![activation]], 0.01)?;
+            let next = from + (RESTING - from) * f64::from(ramp) / f64::from(ramps);
+            advance(
+                &mut bodies,
+                skeleton,
+                (angle, activation),
+                (angle, next),
+                0.01,
+                3,
+            )?;
+            activation = next;
         }
     }
     Ok((bodies, cases))
@@ -351,7 +402,7 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
             &arm,
             &tissue,
             &[],
-            true,
+            &Contact::all(),
             &settings,
             &SolveSettings::default(),
         )
@@ -460,7 +511,11 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
 #[ignore = "a measurement that takes about an hour"]
 fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
     let tissue = TissueDefinition::atlas()?;
-    let muscles = ["biceps_long", "brachialis", "triceps_long"];
+    // `TISSUE_MUSCLES` (names separated by commas) measures other muscles
+    // than the three of the claim.
+    let chosen = std::env::var("TISSUE_MUSCLES")
+        .unwrap_or_else(|_| "biceps_long,brachialis,triceps_long".into());
+    let muscles: Vec<&str> = chosen.split(',').map(str::trim).collect();
     let spacings = [0.008, 0.005];
     let angles = [11.9, 50.0, 90.0];
     let activations = [RESTING, 0.5, 1.0];
@@ -541,5 +596,69 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
     // The force claim (within 5 % of the line muscle) is not asserted: it
     // is not met, and the table above is the record of by how much.
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+    Ok(())
+}
+
+/// Each muscle alone, relaxed, at four elbow angles: its passive elbow
+/// moment beside its line muscle's. Run with
+/// `cargo test -p biomech_arm --test tissue_muscles -- --ignored --nocapture passive`
+/// (about five minutes).
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let names: Vec<&str> = tissue
+        .muscles
+        .iter()
+        .filter(|muscle| matches!(muscle.insertion.on, AttachedTo::Bone { .. }))
+        .map(|muscle| muscle.name.as_str())
+        .collect();
+    let angles = [11.9, 20.0, 50.0, 90.0];
+    let mut outcomes = Vec::new();
+    std::thread::scope(|scope| {
+        let running: Vec<_> = names
+            .iter()
+            .map(|name| {
+                let tissue = &tissue;
+                scope.spawn(move || {
+                    measure(tissue, name, 0.008, &angles, &[RESTING])
+                        .map(|(_, cases)| cases)
+                        .map_err(|error| error.to_string())
+                })
+            })
+            .collect();
+        for handle in running {
+            outcomes.push(
+                handle
+                    .join()
+                    .unwrap_or_else(|_| Err("the measurement panicked".into())),
+            );
+        }
+    });
+    println!("| muscle | elbow | body pull | line pull | body moment | line moment |");
+    println!("|---|---|---|---|---|---|");
+    let mut totals = vec![(0.0, 0.0); angles.len()];
+    for (name, outcome) in names.iter().zip(&outcomes) {
+        match outcome {
+            Ok(cases) => {
+                for (slot, case) in cases.iter().enumerate() {
+                    println!(
+                        "| {name} | {:.1}° | {:.1} N | {:.1} N | {:+.3} N·m | {:+.3} N·m |",
+                        case.angle,
+                        case.body_force,
+                        case.line_force,
+                        case.body_moment,
+                        case.line_moment
+                    );
+                    totals[slot].0 += case.body_moment;
+                    totals[slot].1 += case.line_moment;
+                }
+            }
+            Err(error) => println!("| {name} | failed: {error} |"),
+        }
+    }
+    for (angle, (body, line)) in angles.iter().zip(&totals) {
+        println!("| all | {angle:.1}° | | | {body:+.3} N·m | {line:+.3} N·m |");
+    }
     Ok(())
 }

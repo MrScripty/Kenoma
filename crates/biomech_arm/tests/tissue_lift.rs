@@ -1,17 +1,66 @@
 //! The elbow moved by the tissue of its muscles: acceptance claim A8.
+//!
+//! The two measurements are the ignored tests. Run them with several
+//! threads (the bodies that do not touch are then solved side by side):
+//!
+//! ```text
+//! cargo test -p biomech_arm --features parallel --test tissue_lift -- --ignored --nocapture measure
+//! ```
+//!
+//! The lattice spacing is 8 mm unless the environment variable
+//! `TISSUE_SPACING` gives another (in metres). The curl writes its
+//! recording to `models/arm/recordings/elbow-curl.kenrun`.
+//!
+//! # Muscle against muscle
+//!
+//! In these runs the bodies are kept out of the bones but not out of each
+//! other, and how far they then overlap is measured and printed. Contact
+//! between bodies works on simple shapes (`biomech/tests/tissue_skeleton.rs`)
+//! and removes the atlas's overlap between the biceps heads and brachialis
+//! (1.2 mm, six solves, 53 s). It could not be carried through a motion:
+//! with every neighbouring pair (20 pairs) the first of those solves
+//! stalled with 0.6 N unbalanced where four muscles converge on the radius,
+//! and with the three pairs on the front of the upper arm a one-degree turn
+//! of the elbow was still unsolved after ten minutes. `TISSUE_PAIRS=2` (the
+//! three pairs) or `1` (every neighbouring pair) switches it on to try
+//! again.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
 mod common;
 
+use std::error::Error;
+use std::path::Path;
 use std::time::Instant;
 
+use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::tissue_arm::{BodySettings, SolveSettings};
+use biomech_arm::tissue_arm::{
+    line_definition, BodySettings, Contact, MuscleContact, SolveSettings,
+};
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::tissue_elbow::{CurlPlan, ElbowSettings, TissueElbow};
-use biomech_arm::ATLAS_ARM_JSON;
+use biomech_arm::tissue_elbow::{
+    line_curl, CurlPlan, ElbowSample, ElbowSettings, TissueElbow, HELD_JOINTS,
+};
+use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
+use nalgebra::{DVector, Vector3};
+
+/// The muscles on the front of the upper arm that lie on each other: the
+/// pairs kept out of each other when `TISSUE_PAIRS` is 2.
+const FLEXOR_PAIRS: [(&str, &str); 3] = [
+    ("biceps_long", "biceps_short"),
+    ("biceps_long", "brachialis"),
+    ("biceps_short", "brachialis"),
+];
+
+/// Seconds between recorded frames: twenty a second.
+const FRAME_INTERVAL: f64 = 0.05;
+
+/// Deepest penetration of a contact point into bone or into another muscle
+/// that is accepted, in metres (see `tissue_muscles.rs`).
+const PENETRATION_TOLERANCE: f64 = 0.001;
 
 fn number(name: &str, otherwise: f64) -> f64 {
     std::env::var(name)
@@ -20,103 +69,710 @@ fn number(name: &str, otherwise: f64) -> f64 {
         .unwrap_or(otherwise)
 }
 
-#[test]
-#[ignore = "probe"]
-fn probe_cost() -> TestResult {
+/// Peak resident memory of this process so far, in megabytes (Linux only;
+/// zero elsewhere).
+fn peak_memory_megabytes() -> f64 {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| {
+            status
+                .lines()
+                .find(|line| line.starts_with("VmHWM:"))
+                .and_then(|line| line.split_whitespace().nth(1)?.parse::<f64>().ok())
+        })
+        .map_or(0.0, |kilobytes| kilobytes / 1024.0)
+}
+
+/// The tissue elbow with its nine bodies, kept out of the bones; see the top
+/// of the file for muscle against muscle.
+fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
-    let spacing = number("PROBE_SPACING", 0.008);
-    let started = Instant::now();
-    let mut elbow = TissueElbow::new(
+    let muscles = match number("TISSUE_PAIRS", 0.0) as usize {
+        0 => MuscleContact::None,
+        1 => MuscleContact::Near,
+        _ => MuscleContact::Between(&FLEXOR_PAIRS),
+    };
+    Ok(TissueElbow::new(
         &definition,
         &tissue,
-        &BodySettings {
-            muscle_contact: number("PROBE_PAIRS", 1.0) > 0.5,
-            contact_free_layers: number("PROBE_LAYERS", 1.0) as usize,
-            ..BodySettings::with_spacing(spacing)
+        &Contact {
+            bones: true,
+            muscles,
         },
-        &SolveSettings {
-            force_tolerance: number("PROBE_TOL", 1e-3),
-            ..SolveSettings::default()
+        &BodySettings::with_spacing(number("TISSUE_SPACING", 0.008)),
+        &SolveSettings::default(),
+        ElbowSettings {
+            load,
+            ..ElbowSettings::default()
         },
-        ElbowSettings::default(),
-    )?;
-    let nodes: usize = elbow
+    )?)
+}
+
+/// The line model the tissue elbow is compared with: the nine muscles that
+/// have bodies, on the same skeleton with the same weight.
+fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
+    let tissue = TissueDefinition::atlas()?;
+    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    let definition = line_definition(&definition, &tissue, &names)?
+        .holding(&HELD_JOINTS)
+        .carrying("grip", load)?;
+    Ok(Arm::assemble(definition, Tendon::Rigid)?)
+}
+
+#[test]
+fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
+    // What the tissue elbow is compared with: the nine line muscles that
+    // have bodies raise 2 kg from 20° to 110° along the target, and their
+    // fibres' work less the damping loss is the gain in the skeleton's
+    // energy. (The same plan as `atlas_lift.rs`, which uses every muscle.)
+    let arm = line_model(2.0)?;
+    let settings = ElbowSettings::default();
+    let model = arm
+        .model
+        .clone()
+        .with_damping(DVector::from_element(1, settings.joint_damping))?;
+    let plan = CurlPlan::atlas_lift();
+    let samples = line_curl(&model, &plan, settings.tracking, 0.001, 5)?;
+    let worst = samples
+        .iter()
+        .map(|sample| (sample.q - sample.target).abs())
+        .fold(0.0, f64::max);
+    let last = samples.last().ok_or("no samples")?;
+    assert!(worst.to_degrees() < 2.0, "strayed {}°", worst.to_degrees());
+    assert!((last.q - plan.to).abs().to_degrees() < 0.5);
+    assert!(last.qd.abs() < 0.02);
+    let skeleton = model.skeleton();
+    let energy = |q: f64, qd: f64| -> Result<f64, Box<dyn Error>> {
+        let (q, qd) = (DVector::from_element(1, q), DVector::from_element(1, qd));
+        Ok(skeleton.kinetic_energy(&q, &qd)? + skeleton.potential_energy(&q)?)
+    };
+    let gained = energy(last.q, last.qd)? - energy(samples[0].q, samples[0].qd)?;
+    assert!(gained > 2.0, "gained {gained} J");
+    assert!(
+        (gained - (last.fibre_work - last.damping_loss)).abs() < 1e-3 * last.fibre_work,
+        "gained {gained} J, fibre work {} J, damping loss {} J",
+        last.fibre_work,
+        last.damping_loss
+    );
+    println!(
+        "line model of nine muscles: largest tracking error {:.3}°, fibre work {:.3} J, damping \
+         loss {:.4} J, energy gained {gained:.3} J",
+        worst.to_degrees(),
+        last.fibre_work,
+        last.damping_loss
+    );
+    Ok(())
+}
+
+/// The sample of `samples` nearest to `time`.
+fn at(samples: &[ElbowSample], time: f64) -> Option<&ElbowSample> {
+    samples
+        .iter()
+        .min_by(|a, b| (a.time - time).abs().total_cmp(&(b.time - time).abs()))
+}
+
+/// The measurement behind acceptance claim A8: the tissue elbow follows the
+/// line model's curl. See the top of the file for how to run it.
+#[test]
+#[ignore = "a measurement that takes the better part of an hour"]
+fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
+    let started = Instant::now();
+    // The claim's weight is 2 kg; `TISSUE_LOAD` (kilograms) tries another.
+    let load = number("TISSUE_LOAD", 2.0);
+    let mut elbow = build(load)?;
+    println!("weight in the hand: {load} kg");
+    let nodes: usize = elbow.bodies.bodies.iter().map(|b| b.facts.nodes).sum();
+    let cubes: usize = elbow.bodies.bodies.iter().map(|b| b.facts.cubes).sum();
+    let vertices: usize = (0..elbow.bodies.bodies.len())
+        .map(|index| elbow.bodies.tissue.surface_positions(index).len())
+        .sum();
+    println!(
+        "{} bodies on {:.0} mm cubes: {nodes} nodes, {cubes} cubes, {vertices} surface vertices; \
+         {} pairs kept apart, {} groups solved separately; built in {:.1} s",
+        elbow.bodies.bodies.len(),
+        elbow.bodies.settings.spacing * 1e3,
+        elbow.bodies.pairs.len(),
+        elbow.bodies.tissue.group_count(),
+        started.elapsed().as_secs_f64()
+    );
+    for body in &elbow.bodies.bodies {
+        println!(
+            "  {}: {} nodes, {} cubes",
+            body.name, body.facts.nodes, body.facts.cubes
+        );
+    }
+
+    // The atlas's overlaps are removed, then the elbow is turned to where
+    // the curl starts.
+    let settling = Instant::now();
+    let (in_bone, in_muscle) = elbow.settle(6)?;
+    println!(
+        "overlap in the atlas pose, outside the attachment zones: {:.2} mm with bone, {:.2} mm \
+         between the paired muscles; removed in {:.0} s",
+        in_bone * 1e3,
+        in_muscle * 1e3,
+        settling.elapsed().as_secs_f64()
+    );
+    let plan = CurlPlan::atlas_lift();
+    let resting = elbow.activations.clone();
+    let turning = Instant::now();
+    elbow.bring(plan.from, &resting, 0.01)?;
+    println!(
+        "turned to {:.0}° in {} solves, {:.0} s",
+        plan.from.to_degrees(),
+        elbow.solves,
+        turning.elapsed().as_secs_f64()
+    );
+
+    // The curl.
+    elbow.account = Default::default();
+    let (solves_before, iterations_before) = (elbow.solves, elbow.iterations);
+    let skeleton_before = elbow.skeleton_energy()?;
+    let stored_before = elbow.stored_energy()?;
+    let biceps = elbow.bodies.body("biceps_long").ok_or("no biceps")?;
+    let brachialis = elbow.bodies.body("brachialis").ok_or("no brachialis")?;
+    let forward = Vector3::x();
+    let mut frames = Vec::new();
+    let mut thickness = Vec::new();
+    let mut next_frame = 0.0;
+    // Deepest overlap of one muscle's contact points with another muscle,
+    // whether or not the two are kept apart, and between which.
+    let mut overlap = (0.0_f64, 0, 0, 0.0);
+    let running = Instant::now();
+    let samples = elbow.follow(&plan, |sample, elbow| {
+        if sample.time + 1e-9 >= next_frame {
+            next_frame += FRAME_INTERVAL;
+            frames.push(Frame {
+                time: sample.time,
+                q: vec![sample.q],
+                target: vec![sample.target],
+                joint_forces: vec![sample.moment],
+                activations: sample.activations.clone(),
+                pulls: sample.pulls.clone(),
+                surfaces: (0..elbow.bodies.bodies.len())
+                    .map(|index| elbow.bodies.tissue.surface_positions(index))
+                    .collect(),
+            });
+            thickness.push((
+                sample.time,
+                sample.q,
+                sample.activations[biceps],
+                elbow.bodies.thickness(biceps, &forward, (0.3, 0.7)),
+                sample.activations[brachialis],
+                elbow.bodies.thickness(brachialis, &forward, (0.3, 0.7)),
+            ));
+            let count = elbow.bodies.bodies.len();
+            for a in 0..count {
+                for b in (0..count).filter(|&b| b != a) {
+                    if let Ok(Some(found)) = elbow.bodies.overlap(a, b) {
+                        if found.deepest > overlap.0 {
+                            overlap = (found.deepest, a, b, sample.time);
+                        }
+                    }
+                }
+            }
+        }
+        if number("TISSUE_VERBOSE", 0.0) > 0.5 {
+            println!(
+                "t {:.3}: q {:.2}° target {:.2}°, moment {:.3} (line {:.3}), {} solves {} its",
+                sample.time,
+                sample.q.to_degrees(),
+                sample.target.to_degrees(),
+                sample.moment,
+                sample.line_moment,
+                sample.solves,
+                sample.iterations
+            );
+        }
+        Ok(())
+    })?;
+    let seconds = running.elapsed().as_secs_f64();
+    let steps = samples.len() - 1;
+    let solves = elbow.solves - solves_before;
+    let iterations = elbow.iterations - iterations_before;
+    println!(
+        "\ncost of the curl: {steps} steps of {:.0} ms in {seconds:.0} s ({:.2} s a step); {solves} \
+         tissue solves, {:.1} iterations a solve; peak memory {:.0} MB",
+        elbow.settings.time_step * 1e3,
+        seconds / steps as f64,
+        iterations as f64 / solves.max(1) as f64,
+        peak_memory_megabytes()
+    );
+
+    // Motion.
+    let worst = samples
+        .iter()
+        .filter(|sample| sample.time >= plan.lead_in)
+        .map(|sample| (sample.q - sample.target).abs())
+        .fold(0.0, f64::max);
+    let lead_in_worst = samples
+        .iter()
+        .filter(|sample| sample.time < plan.lead_in)
+        .map(|sample| (sample.q - sample.target).abs())
+        .fold(0.0, f64::max);
+    let last = samples.last().ok_or("no samples")?;
+    let deepest_bone = samples
+        .iter()
+        .map(|s| s.deepest_in_bone)
+        .fold(0.0, f64::max);
+    let deepest_muscle = samples
+        .iter()
+        .map(|s| s.deepest_in_muscle)
+        .fold(0.0, f64::max);
+    println!(
+        "\nmotion: largest distance from the target {:.2}° during the lead-in, {:.2}° from the \
+         start of the move on; at the end {:.2}° from {:.0}° and turning at {:.3} rad/s",
+        lead_in_worst.to_degrees(),
+        worst.to_degrees(),
+        (last.q - plan.to).to_degrees(),
+        plan.to.to_degrees(),
+        last.qd
+    );
+    println!(
+        "contact: deepest penetration of a contact point {:.2} mm into bone; {} pairs of \
+         muscles kept apart, deepest {:.2} mm; deepest overlap of any two muscles' surfaces, \
+         outside their attachment zones, {:.2} mm ({} in {} at {:.2} s)",
+        deepest_bone * 1e3,
+        elbow.bodies.pairs.len(),
+        deepest_muscle * 1e3,
+        overlap.0 * 1e3,
+        elbow.bodies.bodies[overlap.1].name,
+        elbow.bodies.bodies[overlap.2].name,
+        overlap.3
+    );
+
+    // Work.
+    let skeleton_gain = elbow.skeleton_energy()? - skeleton_before;
+    let stored_gain = elbow.stored_energy()? - stored_before;
+    let account = elbow.account;
+    println!(
+        "\nwork: the tissue's joint force did {:.3} J on the skeleton and joint damping took \
+         {:.4} J; the skeleton gained {:.3} J (unaccounted {:+.4} J)",
+        account.on_skeleton,
+        account.damping,
+        skeleton_gain,
+        skeleton_gain - (account.on_skeleton - account.damping)
+    );
+    println!(
+        "      the active fibres delivered {:.3} J; the tissue's passive structures and \
+         contacts gained {:.3} J; fibres − (work on skeleton + stored) = {:+.3} J",
+        account.fibres,
+        stored_gain,
+        account.fibres - (account.on_skeleton + stored_gain)
+    );
+
+    // The line model's own curl, for comparison.
+    let line = line_curl(&elbow.model, &plan, elbow.settings.tracking, 0.001, 5)?;
+    let line_worst = line
+        .iter()
+        .map(|sample| (sample.q - sample.target).abs())
+        .fold(0.0, f64::max);
+    let line_last = line.last().ok_or("no samples")?;
+    println!(
+        "line model of the same nine muscles: largest distance from the target {:.3}°, fibre \
+         work {:.3} J, damping loss {:.4} J",
+        line_worst.to_degrees(),
+        line_last.fibre_work,
+        line_last.damping_loss
+    );
+    let line_at = |time: f64| {
+        line.iter()
+            .min_by(|a, b| (a.time - time).abs().total_cmp(&(b.time - time).abs()))
+    };
+
+    println!(
+        "\n| time | target | tissue elbow | line model | tissue moment | line muscles in the \
+         tissue elbow's state | line model's own moment |\n|---|---|---|---|---|---|---|"
+    );
+    for share in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5] {
+        let time = plan.lead_in + share;
+        let (Some(sample), Some(other)) = (at(&samples, time), line_at(time)) else {
+            continue;
+        };
+        println!(
+            "| {:.2} s | {:.1}° | {:.1}° | {:.1}° | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m |",
+            sample.time,
+            sample.target.to_degrees(),
+            sample.q.to_degrees(),
+            other.q.to_degrees(),
+            sample.moment,
+            sample.line_moment,
+            other.moment
+        );
+    }
+    println!(
+        "\n| muscle | activation halfway through the move: tissue elbow, line model | pull: body, \
+         its line muscle in the same state, line model's own | at the end: activation tissue, \
+         line | pull: body, line in the same state, line model's own |\n|---|---|---|---|---|"
+    );
+    let middle = plan.lead_in + 0.5 * plan.duration;
+    let (Some(mid), Some(mid_line)) = (at(&samples, middle), line_at(middle)) else {
+        return Err("no samples".into());
+    };
+    for (index, body) in elbow.bodies.bodies.iter().enumerate() {
+        let muscle = body.line.index;
+        println!(
+            "| {} | {:.3}, {:.3} | {:.1} N, {:.1} N, {:.1} N | {:.3}, {:.3} | {:.1} N, {:.1} N, \
+             {:.1} N |",
+            body.name,
+            mid.activations[index],
+            mid_line.activations[muscle],
+            mid.pulls[index],
+            mid.line_pulls[index],
+            mid_line.pulls[muscle],
+            last.activations[index],
+            line_last.activations[muscle],
+            last.pulls[index],
+            last.line_pulls[index],
+            line_last.pulls[muscle],
+        );
+    }
+
+    println!(
+        "\n| time | elbow | biceps long head: activation, thickness | brachialis: activation, \
+         thickness |\n|---|---|---|---|"
+    );
+    for (
+        time,
+        q,
+        biceps_activation,
+        biceps_thickness,
+        brachialis_activation,
+        brachialis_thickness,
+    ) in &thickness
+    {
+        if ((time / FRAME_INTERVAL).round() as usize).is_multiple_of(5) {
+            println!(
+                "| {time:.2} s | {:.1}° | {biceps_activation:.3}, {:.1} mm | \
+                 {brachialis_activation:.3}, {:.1} mm |",
+                q.to_degrees(),
+                biceps_thickness.unwrap_or(f64::NAN) * 1e3,
+                brachialis_thickness.unwrap_or(f64::NAN) * 1e3
+            );
+        }
+    }
+
+    // The recording.
+    let first_frame = frames.first().ok_or("no frames")?;
+    let recorded_bodies = elbow
         .bodies
         .bodies
         .iter()
-        .map(|body| body.facts.nodes)
-        .sum();
+        .zip(&first_frame.surfaces)
+        .map(|(body, surface)| RecordedBody {
+            name: body.name.clone(),
+            vertices: surface.len(),
+        })
+        .collect();
+    let recording = Recording::new(
+        RecordingHeader {
+            arm: elbow.arm.definition.name.clone(),
+            description: format!(
+                "The tissue elbow raising {} kg from {:.0}° to {:.0}° in {} s after {} s at rest, \
+                 then holding for {} s; activations from the line model's controller.",
+                elbow.settings.load,
+                plan.from.to_degrees(),
+                plan.to.to_degrees(),
+                plan.duration,
+                plan.lead_in,
+                plan.hold
+            ),
+            coordinates: vec!["elbow_flexion".into()],
+            bodies: recorded_bodies,
+            lattice_spacing: elbow.bodies.settings.spacing,
+            frame_interval: FRAME_INTERVAL,
+            frames: 0,
+            origin: [0.0; 3],
+            step: 0.0,
+        },
+        frames,
+    )?;
+    let bytes = recording.to_bytes()?;
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("models")
+        .join("arm")
+        .join("recordings");
+    let read = Recording::from_bytes(&bytes)?;
+    assert_eq!(read.header, recording.header);
     println!(
-        "built {} bodies, {nodes} nodes, {} pairs in {:.1} s",
-        elbow.bodies.bodies.len(),
-        elbow.bodies.pairs.len(),
-        started.elapsed().as_secs_f64()
+        "\nrecording: {} frames of {vertices} vertices, {} bytes, position step {:.1} µm",
+        recording.frames.len(),
+        bytes.len(),
+        recording.header.step * 1e6
     );
-    let started = Instant::now();
-    let (in_bone, in_muscle) = elbow.settle(number("PROBE_STAGES", 6.0) as usize)?;
-    println!(
-        "settled: overlap {:.2} mm with bone, {:.2} mm between muscles; {:.1} s",
-        in_bone * 1e3,
-        in_muscle * 1e3,
-        started.elapsed().as_secs_f64()
-    );
-    let show = |label: &str, elbow: &TissueElbow, started: Instant| {
-        if let Some(load) = &elbow.load {
-            let solve = load.bodies[0].solve;
-            println!(
-                "{label}: {} its ({} positive), residual {:.1e}, moment {:.3} N·m, deepest {:.2} / {:.2} mm, {:.2} s",
-                solve.iterations,
-                solve.positive_steps,
-                solve.residual,
-                load.joint_forces[0],
-                load.deepest_in_obstacle * 1e3,
-                load.deepest_in_body * 1e3,
-                started.elapsed().as_secs_f64()
-            );
-        }
-    };
-    let resting = elbow.activations.clone();
-    let plan = CurlPlan::atlas_lift();
-    let mut angle = elbow.q;
-    while angle < plan.from {
-        angle = (angle + 1.0_f64.to_radians()).min(plan.from);
-        let started = Instant::now();
-        elbow.place(angle, &resting, 0.01)?;
-        show(
-            &format!("angle {:.1}°", angle.to_degrees()),
-            &elbow,
-            started,
+    if (load - 2.0).abs() < 1e-9 {
+        std::fs::create_dir_all(&directory)?;
+        std::fs::write(directory.join("elbow-curl.kenrun"), &bytes)?;
+        println!("written to models/arm/recordings/elbow-curl.kenrun");
+    }
+    println!("whole run {:.0} s", started.elapsed().as_secs_f64());
+
+    // What the claim asks for and what holds.
+    let short = (plan.to - last.q).to_degrees();
+    if short.abs() > 2.0 {
+        println!(
+            "\nNOT MET: the elbow ends {short:.1}° short of the {:.0}° it was to reach and hold \
+             with {load} kg.",
+            plan.to.to_degrees()
         );
     }
-    let short = CurlPlan {
-        lead_in: number("PROBE_LEAD", 0.05),
-        duration: 1.0,
-        hold: -0.95,
-        ..plan
-    };
-    let started = Instant::now();
-    let mut last = Instant::now();
-    let samples = elbow.follow(&short, |sample, _| {
-        println!(
-            "t {:.3}: q {:.2}° target {:.2}°, moment {:.3} (line {:.3}), {} solves {} its, activations {:.3?}, {:.2} s",
-            sample.time,
-            sample.q.to_degrees(),
-            sample.target.to_degrees(),
-            sample.moment,
-            sample.line_moment,
-            sample.solves,
-            sample.iterations,
-            sample.activations,
-            last.elapsed().as_secs_f64()
-        );
-        last = Instant::now();
-        Ok(())
-    })?;
-    println!(
-        "{} steps in {:.1} s",
-        samples.len() - 1,
-        started.elapsed().as_secs_f64()
+    assert!(
+        skeleton_gain > 2.0,
+        "the weight was not raised: the skeleton gained {skeleton_gain} J"
     );
+    assert!(
+        (skeleton_gain - (account.on_skeleton - account.damping)).abs()
+            < 0.01 * account.on_skeleton,
+        "the skeleton's energy is not accounted for"
+    );
+    assert!(
+        deepest_bone < PENETRATION_TOLERANCE && deepest_muscle < PENETRATION_TOLERANCE,
+        "a contact point went {deepest_bone} m into bone or {deepest_muscle} m into a muscle"
+    );
+    // Muscles that are not kept apart overlap; by how much is printed above
+    // and is not asserted.
+    Ok(())
+}
+
+/// One muscle's belly in one state.
+struct Measure {
+    thickness: f64,
+    largest_area: f64,
+    largest_at: f64,
+    length: f64,
+    /// Place along the belly (0 at its upper end) and stretch of each station.
+    stretches: Vec<(f64, f64)>,
+}
+
+/// Thickness and cross-section of the long head of biceps and of
+/// brachialis against elbow angle (relaxed) and against activation (elbow
+/// at 90°), beside the measurements in living people. See the top of the
+/// file for how to run it.
+#[test]
+#[ignore = "a measurement that takes about a quarter of an hour"]
+fn measure_thickness_against_elbow_angle_and_activation() -> TestResult {
+    let mut elbow = build(2.0)?;
+    elbow.settle(6)?;
+    let resting = elbow.activations.clone();
+    let forward = Vector3::x();
+    let names = ["biceps_long", "biceps_short", "brachialis"];
+    let bodies: Vec<usize> = names
+        .iter()
+        .map(|name| elbow.bodies.body(name).ok_or("no such body"))
+        .collect::<Result<_, _>>()?;
+    let measure = |elbow: &TissueElbow, index: usize| -> Result<Measure, Box<dyn Error>> {
+        let belly = elbow.bodies.belly(index).ok_or("no belly")?;
+        let largest = belly
+            .iter()
+            .max_by(|a, b| a.area.total_cmp(&b.area))
+            .ok_or("no stations")?;
+        Ok(Measure {
+            thickness: elbow
+                .bodies
+                .thickness(index, &forward, (0.3, 0.7))
+                .ok_or("no thickness")?,
+            largest_area: largest.area,
+            largest_at: largest.place,
+            length: elbow.bodies.belly_length(index).ok_or("no belly")?,
+            stretches: belly.iter().map(|s| (s.place, s.stretch)).collect(),
+        })
+    };
+    let settle_in_place = |elbow: &mut TissueElbow| -> Result<(), Box<dyn Error>> {
+        let (angle, activations) = (elbow.q, elbow.activations.clone());
+        for _ in 0..4 {
+            elbow.place(angle, &activations, 0.05)?;
+        }
+        Ok(())
+    };
+
+    // Relaxed, against elbow angle.
+    println!(
+        "relaxed (activation {}), thickness along the forward direction over the middle 40 % of \
+         the belly; largest cross-section and where it lies along the belly from its upper end; \
+         length of the belly along its fibres\n",
+        resting[0]
+    );
+    println!("| elbow | muscle | thickness | largest cross-section | at | belly length |");
+    println!("|---|---|---|---|---|---|");
+    let mut by_angle = Vec::new();
+    for degrees in [7.0_f64, 25.0, 55.0, 80.0, 86.0, 90.0] {
+        elbow.bring(degrees.to_radians(), &resting, 0.01)?;
+        settle_in_place(&mut elbow)?;
+        let mut row = Vec::new();
+        for (name, &index) in names.iter().zip(&bodies) {
+            let found = measure(&elbow, index)?;
+            println!(
+                "| {degrees:.0}° | {name} | {:.2} mm | {:.2} cm² | {:.0} % | {:.1} mm |",
+                found.thickness * 1e3,
+                found.largest_area * 1e4,
+                found.largest_at * 100.0,
+                found.length * 1e3
+            );
+            row.push(found);
+        }
+        by_angle.push((degrees, row));
+    }
+    // Shortening of the long head of biceps between 7° and 86° along its
+    // belly, and its change of length between 25° and 80°.
+    let find = |degrees: f64| {
+        by_angle
+            .iter()
+            .find(|(angle, _)| (*angle - degrees).abs() < 1e-9)
+            .map(|(_, row)| &row[0])
+    };
+    if let (Some(extended), Some(flexed)) = (find(7.0), find(86.0)) {
+        println!(
+            "\nlong head of biceps, shortening of its belly between 7° and 86° (relaxed), by \
+             place along the belly from its lower end:"
+        );
+        for (from_lower, label) in [(0.2, "20 %"), (0.5, "50 %"), (0.8, "80 %")] {
+            let place = 1.0 - from_lower;
+            let nearest = |list: &[(f64, f64)]| {
+                list.iter()
+                    .min_by(|a, b| (a.0 - place).abs().total_cmp(&(b.0 - place).abs()))
+                    .map(|found| found.1)
+            };
+            if let (Some(long), Some(short)) =
+                (nearest(&extended.stretches), nearest(&flexed.stretches))
+            {
+                println!("  at {label}: {:.1} %", 100.0 * (1.0 - short / long));
+            }
+        }
+        println!(
+            "  whole belly: {:.1} % ({:.1} mm to {:.1} mm); thickness {:+.1} %, largest \
+             cross-section {:+.1} %",
+            100.0 * (1.0 - flexed.length / extended.length),
+            extended.length * 1e3,
+            flexed.length * 1e3,
+            100.0 * (flexed.thickness / extended.thickness - 1.0),
+            100.0 * (flexed.largest_area / extended.largest_area - 1.0)
+        );
+    }
+    if let (Some(extended), Some(flexed)) = (find(25.0), find(80.0)) {
+        println!(
+            "long head of biceps, belly length at 25° less at 80° (relaxed): {:.1} mm",
+            (extended.length - flexed.length) * 1e3
+        );
+    }
+
+    // Elbow at 90°, against the activation of the elbow flexors.
+    let flexors: Vec<usize> = [
+        "biceps_long",
+        "biceps_short",
+        "brachialis",
+        "brachioradialis",
+    ]
+    .iter()
+    .map(|name| elbow.bodies.body(name).ok_or("no such body"))
+    .collect::<Result<_, _>>()?;
+    println!(
+        "\nelbow held at 90°, the four elbow flexors at one activation and the other muscles \
+         relaxed\n"
+    );
+    println!("| activation | muscle | thickness | change | largest cross-section | change |");
+    println!("|---|---|---|---|---|---|");
+    let mut relaxed: Vec<Option<(f64, f64)>> = vec![None; names.len()];
+    let mut by_activation = Vec::new();
+    for activation in [resting[0], 0.1, 0.2, 0.3, 0.5, 0.75, 1.0] {
+        let mut wanted = resting.clone();
+        for &index in &flexors {
+            wanted[index] = activation;
+        }
+        elbow.bring(90.0_f64.to_radians(), &wanted, 0.01)?;
+        settle_in_place(&mut elbow)?;
+        let mut row = Vec::new();
+        for (slot, (name, &index)) in names.iter().zip(&bodies).enumerate() {
+            let found = measure(&elbow, index)?;
+            let (thin, small) = *relaxed[slot].get_or_insert((found.thickness, found.largest_area));
+            println!(
+                "| {activation:.2} | {name} | {:.2} mm | {:+.2} mm ({:+.1} %) | {:.2} cm² | {:+.2} \
+                 cm² ({:+.1} %) |",
+                found.thickness * 1e3,
+                (found.thickness - thin) * 1e3,
+                100.0 * (found.thickness / thin - 1.0),
+                found.largest_area * 1e4,
+                (found.largest_area - small) * 1e4,
+                100.0 * (found.largest_area / small - 1.0)
+            );
+            row.push((found.thickness, found.largest_area));
+        }
+        by_activation.push((activation, row));
+    }
+
+    // The measurements these are set beside.
+    let rudroff = common::measurements("f_rudroff2008_elbow_flexor_thickness_fatigue.csv")?;
+    let brachialis = common::row(&rudroff, "muscle", "brachialis")?;
+    let hallock = common::measurements("f_hallock2018_biceps_csa_deformation.csv")?;
+    let pappas = common::measurements("f_pappas2002_biceps_shortening.csv")?;
+    let nelson = common::measurements("f_nelson2016_fascicle_length_vs_elbow.csv")?;
+    println!("\nmeasured in living people:");
+    println!(
+        "  rudroff2008 (abstract), brachialis thickness over a contraction at 20 % of maximum \
+         held to failure: {:.1} mm to {:.1} mm",
+        common::number(brachialis, "thickness_initial_mean_m")? * 1e3,
+        common::number(brachialis, "thickness_final_mean_m")? * 1e3
+    );
+    if let Some(row) = hallock.first() {
+        println!(
+            "  hallock2018, biceps brachii of one man at 30°, 60° and 90°: largest cross-section \
+             at {:.0} % of the muscle's length from its upper end; under a load of {:.3} kg at \
+             the wrist the cross-section grew by up to {:.1} cm² ({:.0} % of the unloaded), \
+             thickness by the order of {:.0} mm",
+            common::number(row, "max_csa_location_fraction_of_muscle_length_frac")? * 100.0,
+            common::number(row, "load_high_kg")?,
+            common::number(row, "max_delta_csa_under_load_m2")? * 1e4,
+            common::number(row, "max_delta_csa_fraction_of_unloaded_csa_frac")? * 100.0,
+            common::number(row, "thickness_change_under_load_order_of_magnitude_m")? * 1e3
+        );
+    }
+    for row in &pappas {
+        if row.get("measurement_line").map(String::as_str) == Some("centerline")
+            && row.get("load_level_frac").map(String::as_str) == Some("0.05")
+        {
+            println!(
+                "  pappas2002 (Table 2), biceps, shortening along the centreline between {:.0}° \
+                 and {:.0}° at 5 % of maximum load, {:.0} % of the muscle's length from the \
+                 lower tendon: {:.1} % (SD {:.1})",
+                common::number(row, "elbow_angle_start_rad")?.to_degrees(),
+                common::number(row, "elbow_angle_end_rad")?.to_degrees(),
+                common::number(row, "position_from_distal_tendon_frac")? * 100.0,
+                common::number(row, "shortening_mean_frac")? * 100.0,
+                common::number(row, "shortening_sd_frac")? * 100.0
+            );
+        }
+    }
+    if let Some(row) = nelson.first() {
+        println!(
+            "  nelson2016, long head of biceps, relaxed: fascicles longer by {:.1} mm (SE {:.1}) \
+             with the elbow at 25° than at 80°",
+            common::number(row, "fascicle_length_change_with_elbow_extension_mean_m")? * 1e3,
+            common::number(row, "fascicle_length_change_with_elbow_extension_se_m")? * 1e3
+        );
+    }
+    println!(
+        "  hodges2003 (abstract): thickness of biceps and brachialis changed markedly up to 30 % \
+         of maximum contraction and little above"
+    );
+
+    // Directions the measurements show, which the model must share.
+    let (first, last) = (
+        &by_activation.first().ok_or("no rows")?.1,
+        &by_activation.last().ok_or("no rows")?.1,
+    );
+    for slot in [0, 2] {
+        assert!(
+            last[slot].0 > first[slot].0,
+            "{} does not thicken with activation",
+            names[slot]
+        );
+    }
+    if let (Some(extended), Some(flexed)) = (find(7.0), find(86.0)) {
+        assert!(flexed.length < extended.length);
+        assert!(flexed.largest_area > extended.largest_area);
+    }
     Ok(())
 }

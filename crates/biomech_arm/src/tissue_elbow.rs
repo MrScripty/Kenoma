@@ -59,7 +59,9 @@ use biomech::tissue::solid::SolidError;
 use nalgebra::DVector;
 
 use crate::definition::ArmDefinition;
-use crate::tissue_arm::{line_definition, BodySettings, SolveSettings, TissueArm, TissueArmError};
+use crate::tissue_arm::{
+    line_definition, BodySettings, Contact, SolveSettings, TissueArm, TissueArmError,
+};
 use crate::tissue_definition::TissueDefinition;
 use crate::{Arm, ArmError};
 
@@ -193,8 +195,9 @@ pub struct ElbowSample {
     /// state at the same activations, in newton metres.
     pub moment: f64,
     pub line_moment: f64,
-    /// Pull of each body on its insertion (zero for a tied body), and the
-    /// tension of its line muscle in the same state, in newtons.
+    /// Pull of each body on its insertion (for a body that ends on another
+    /// muscle, on that muscle through its tie), and the tension of its line
+    /// muscle in the same state, in newtons.
     pub pulls: Vec<f64>,
     pub line_pulls: Vec<f64>,
     /// Deepest penetration of a contact point into a bone and into another
@@ -255,6 +258,7 @@ impl TissueElbow {
     pub fn new(
         definition: &ArmDefinition,
         tissue: &TissueDefinition,
+        contact: &Contact<'_>,
         body: &BodySettings,
         solve: &SolveSettings,
         settings: ElbowSettings,
@@ -277,7 +281,7 @@ impl TissueElbow {
             .model
             .clone()
             .with_damping(DVector::from_element(1, settings.joint_damping))?;
-        let bodies = TissueArm::build(&arm, tissue, &[], true, body, solve)?;
+        let bodies = TissueArm::build(&arm, tissue, &[], contact, body, solve)?;
         let count = bodies.bodies.len();
         let q = arm.reference_pose()[0];
         let mut elbow = Self {
@@ -639,13 +643,16 @@ impl TissueElbow {
             .enumerate()
             .map(|(index, body)| {
                 load.and_then(|load| load.bodies.get(index))
-                    .map_or(0.0, |found| {
-                        found
+                    .map_or(0.0, |found| match body.insertion_link {
+                        Some(link) => found
                             .attachments
                             .iter()
-                            .filter(|entry| Some(entry.link) == body.insertion_link)
+                            .filter(|entry| entry.link == link)
                             .map(|entry| entry.force.norm())
-                            .sum()
+                            .sum(),
+                        // A body that ends on another muscle pulls through
+                        // its tie.
+                        None => found.ties.iter().map(|tie| tie.force.norm()).sum(),
                     })
             })
             .collect();

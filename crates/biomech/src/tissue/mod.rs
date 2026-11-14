@@ -19,6 +19,7 @@ pub mod material;
 pub mod motion;
 pub mod newton;
 pub mod outer_faces;
+pub mod overlap;
 pub mod pointwise_volume;
 pub mod rate;
 pub mod regions;

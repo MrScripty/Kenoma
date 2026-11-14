@@ -33,7 +33,9 @@
 //!    muscle's fibres are in the atlas pose, so that a change of the
 //!    muscle's length strains the body's fibres as it strains the line
 //!    muscle's; but not less than a quarter, the geometric convention for
-//!    where a tendon begins.
+//!    where a tendon begins, and that convention alone for a muscle whose
+//!    origin runs along the bone (part of it left unbound in step 2), for
+//!    which no cut across the body separates belly from tendon.
 //! 5. **Fibre law.** Muscle cubes carry the line model's force–length and
 //!    force–velocity curves ([`biomech::tissue::rate`]). Their reference
 //!    length is the line muscle's normalised fibre length in the atlas
@@ -89,6 +91,7 @@ use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
 use biomech::tissue::lattice::{
     CellTissue, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
 };
+use biomech::tissue::overlap::{DeformedSurface, SurfaceOverlap};
 use biomech::tissue::rate::RateMuscleFibre;
 use biomech::tissue::regions::{
     area_fraction_for_tendon_length, Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION,
@@ -137,8 +140,6 @@ pub struct BodySettings {
     /// where its stiffness jumps from nothing to its full value, and the
     /// search for the first balance then makes no headway.
     pub resting_activation: f64,
-    /// Whether neighbouring bodies are kept out of each other.
-    pub muscle_contact: bool,
 }
 
 impl BodySettings {
@@ -151,7 +152,6 @@ impl BodySettings {
             bone_grid_spacing: 0.0015,
             distance_band: 0.012,
             resting_activation: 0.02,
-            muscle_contact: true,
         }
     }
 }
@@ -438,18 +438,31 @@ impl MuscleBody {
             .map_err(field_error)?;
 
         // The tendons take what is left of the body's length after a belly
-        // as long as the line muscle's fibres. The fraction is not taken
-        // below the geometric convention (tendon where the body has
-        // narrowed to a quarter of its largest cross-section): a line
-        // muscle whose fibres are said to be longer than the atlas muscle
-        // is thick would otherwise turn the drawn tendon into muscle a few
-        // square millimetres across. When the matching fraction is below
-        // the convention, or no fraction matches (the body is shorter than
-        // the fibres), the convention is used and the mismatch reported.
+        // as long as the line muscle's fibres. Two cases fall back on the
+        // geometric convention (tendon where the body has narrowed to a
+        // quarter of its largest cross-section), and are reported:
+        //
+        // - The matching fraction is below the convention, or there is none
+        //   (the body is shorter than the fibres). A line muscle whose
+        //   fibres are said to be longer than the atlas muscle is thick
+        //   would otherwise turn the drawn tendon into muscle a few square
+        //   millimetres across.
+        // - Part of the origin was left unbound: the muscle arises along
+        //   the bone to within a fibre's length of its insertion. Its
+        //   fibres then leave the bone all along it, and no cut across the
+        //   body separates "the belly" from "the tendon": measured along
+        //   the potential, the first fibre-span of such a body is the
+        //   tissue lying on the bone, and everything between it and the
+        //   insertion would become tendon. (It did, at first: the lateral
+        //   and medial heads of triceps then resisted elbow flexion like
+        //   straps, with 1,600 N and 1,100 N at 50° while relaxed.)
         let wanted_tendon = stations.length() - line.fibre_span;
+        let origin_whole = bound_origin.len() == muscle.origin.vertices.len();
         let (area_fraction, fraction_matched) =
             match area_fraction_for_tendon_length(&stations, wanted_tendon) {
-                Some(fraction) if fraction >= DEFAULT_TENDON_AREA_FRACTION => (fraction, true),
+                Some(fraction) if origin_whole && fraction >= DEFAULT_TENDON_AREA_FRACTION => {
+                    (fraction, true)
+                }
                 _ => (DEFAULT_TENDON_AREA_FRACTION, false),
             };
         let regions =
@@ -675,6 +688,44 @@ impl MuscleBody {
     }
 }
 
+/// Which muscles are kept out of each other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MuscleContact<'a> {
+    /// None: bodies pass through each other.
+    None,
+    /// Every two bodies whose surfaces come within one cube of each other
+    /// in the atlas pose.
+    Near,
+    /// The named pairs, where they come within one cube of each other.
+    Between(&'a [(&'a str, &'a str)]),
+}
+
+/// What the bodies are kept out of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Contact<'a> {
+    /// The tissue definition's bones.
+    pub bones: bool,
+    pub muscles: MuscleContact<'a>,
+}
+
+impl Contact<'_> {
+    /// Bones and every neighbouring muscle.
+    pub fn all() -> Self {
+        Self {
+            bones: true,
+            muscles: MuscleContact::Near,
+        }
+    }
+
+    /// Nothing: bodies are held only by their attachments.
+    pub fn none() -> Self {
+        Self {
+            bones: false,
+            muscles: MuscleContact::None,
+        }
+    }
+}
+
 /// The assembled tissue of an arm.
 pub struct TissueArm {
     pub tissue: CoupledTissue,
@@ -749,17 +800,16 @@ impl Default for SolveSettings {
 impl TissueArm {
     /// Builds the bodies of `muscles` (every muscle of the tissue
     /// definition when the list is empty) and binds them to `arm`'s
-    /// skeleton, with the definition's bones as obstacles when
-    /// `with_contact`, and every two bodies whose surfaces come within one
-    /// cube of each other in the atlas pose kept out of each other.
+    /// skeleton, kept out of what `contact` names.
     pub fn build(
         arm: &Arm,
         tissue: &TissueDefinition,
         muscles: &[&str],
-        with_contact: bool,
+        contact: &Contact<'_>,
         settings: &BodySettings,
         solve: &SolveSettings,
     ) -> Result<Self, TissueArmError> {
+        let with_contact = contact.bones || contact.muscles != MuscleContact::None;
         if tissue.arm != arm.definition.name {
             return Err(TissueArmError::OtherArm {
                 tissue: tissue.arm.clone(),
@@ -849,9 +899,18 @@ impl TissueArm {
             })
             .collect::<Result<_, _>>()?;
         let mut pairs = Vec::new();
-        if with_contact && settings.muscle_contact {
+        if contact.muscles != MuscleContact::None {
             for a in 0..built.len() {
                 for b in a + 1..built.len() {
+                    if let MuscleContact::Between(wanted) = contact.muscles {
+                        let (first, second) = (built[a].name.as_str(), built[b].name.as_str());
+                        let named = wanted.iter().any(|&(one, other)| {
+                            (one == first && other == second) || (one == second && other == first)
+                        });
+                        if !named {
+                            continue;
+                        }
+                    }
                     let near = |from: usize, to: usize| {
                         distances[to].as_ref().is_some_and(|distance| {
                             built[from].mesh.vertices().iter().any(|vertex| {
@@ -870,7 +929,7 @@ impl TissueArm {
 
         let mut obstacles = Vec::new();
         let mut obstacle_names = Vec::new();
-        if with_contact {
+        if contact.bones {
             for bone in &tissue.bones {
                 let carrier = arm
                     .body(&bone.body)
@@ -986,6 +1045,7 @@ impl TissueArm {
                     lattice: body.lattice,
                     surface: body.surface,
                     active,
+                    triangles: body.mesh.triangles().to_vec(),
                     distance,
                 }),
                 start,
@@ -1041,6 +1101,45 @@ impl TissueArm {
         outcome
     }
 
+    /// How far the surface of body `a`, outside its attachment zones, lies
+    /// inside the surface of body `b` now: an independent measure on the
+    /// two deformed surfaces ([`biomech::tissue::overlap`]), sampled at
+    /// `a`'s vertices and triangle centres. `None` for a body that does
+    /// not exist.
+    pub fn overlap(
+        &self,
+        a: usize,
+        b: usize,
+    ) -> Result<Option<SurfaceOverlap>, biomech::tissue::overlap::OverlapError> {
+        let (Some(first), Some(second)) = (self.bodies.get(a), self.bodies.get(b)) else {
+            return Ok(None);
+        };
+        let Some(touch) = self.tissue.body(a).and_then(|body| body.touch.as_ref()) else {
+            return Ok(None);
+        };
+        let other = DeformedSurface::new(&self.tissue.surface_positions(b), &second.triangles)?;
+        let positions = self.tissue.surface_positions(a);
+        let active = |vertex: u32| touch.active.get(vertex as usize).copied() == Some(true);
+        let mut samples: Vec<Vector3<f64>> = positions
+            .iter()
+            .zip(&touch.active)
+            .filter(|(_, active)| **active)
+            .map(|(position, _)| *position)
+            .collect();
+        for corners in &first.triangles {
+            if corners.iter().all(|&corner| active(corner)) {
+                samples.push(
+                    corners
+                        .iter()
+                        .map(|&corner| positions[corner as usize])
+                        .sum::<Vector3<f64>>()
+                        / 3.0,
+                );
+            }
+        }
+        Ok(Some(other.overlap_of(&samples)))
+    }
+
     /// Index of the body of the muscle `name`.
     pub fn body(&self, name: &str) -> Option<usize> {
         self.bodies.iter().position(|body| body.name == name)
@@ -1093,13 +1192,15 @@ impl TissueArm {
         (!extents.is_empty()).then(|| extents.iter().sum::<f64>() / extents.len() as f64)
     }
 
-    /// Cross-sectional area of body `index`'s belly now at each of its
-    /// stations, in square metres: the station's current volume over its
-    /// current length along the muscle. The current volume is that of the
-    /// station's cubes (each weighted by its filled fraction); the current
-    /// length is the reference thickness scaled by the mean stretch of
-    /// those cubes along their fibres. Stations outside the belly are zero.
-    pub fn belly_areas(&self, index: usize) -> Option<Vec<f64>> {
+    /// The belly of body `index` now, station by station (stations that hold
+    /// no muscle are left out): each station's place along the belly, its
+    /// fibres' mean stretch, and its cross-section.
+    ///
+    /// The stretch is the volume-weighted mean, over the station's muscle
+    /// cubes, of the stretch along the fibre at the cube's centre. The
+    /// cross-section is the station's present volume over its present
+    /// length along the fibres (its reference length times that stretch).
+    pub fn belly(&self, index: usize) -> Option<Vec<BellyStation>> {
         let info = self.bodies.get(index)?;
         let body = self.tissue.body(index)?;
         let touch = body.touch.as_ref()?;
@@ -1109,11 +1210,11 @@ impl TissueArm {
         let mut volume = vec![0.0; count];
         let mut stretch = vec![0.0; count];
         let mut weight = vec![0.0; count];
-        for (index, cell) in touch.lattice.cells().iter().enumerate() {
-            if info.regions[index] != Region::Muscle {
+        for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+            if info.regions[cube] != Region::Muscle {
                 continue;
             }
-            let station = info.station_of_cube[index];
+            let station = info.station_of_cube[cube];
             // Deformation gradient at the cube's centre from its corners.
             let mut gradient = nalgebra::Matrix3::zeros();
             for (corner, &node) in cell.nodes.iter().enumerate() {
@@ -1129,26 +1230,68 @@ impl TissueArm {
             }
             let amount = cell.fill * h.powi(3);
             volume[station] += amount * gradient.determinant();
-            stretch[station] += amount * (gradient * body.solid.elements()[index].fibre).norm();
+            stretch[station] += amount * (gradient * body.solid.elements()[cube].fibre).norm();
             weight[station] += amount;
         }
+        let chosen: Vec<usize> = (0..count)
+            .filter(|&station| weight[station] > 0.0 && info.stations.area[station] > 0.0)
+            .collect();
+        // Reference length of the belly's part of each station: its muscle
+        // volume over the station's cross-section.
+        let lengths: Vec<f64> = chosen
+            .iter()
+            .map(|&station| weight[station] / info.stations.area[station])
+            .collect();
+        let whole: f64 = lengths.iter().sum();
+        let mut before = 0.0;
         Some(
-            (0..count)
-                .map(|station| {
-                    if weight[station] > 0.0 && info.stations.thickness[station] > 0.0 {
-                        let mean_stretch = stretch[station] / weight[station];
-                        // Reference volume of the belly's part of the station
-                        // over the station's reference area gives its share
-                        // of the reference thickness.
-                        let reference_length = weight[station] / info.stations.area[station];
-                        volume[station] / (reference_length * mean_stretch)
-                    } else {
-                        0.0
+            chosen
+                .iter()
+                .zip(&lengths)
+                .map(|(&station, &length)| {
+                    let mean_stretch = stretch[station] / weight[station];
+                    let place = (before + 0.5 * length) / whole;
+                    before += length;
+                    BellyStation {
+                        station,
+                        place,
+                        reference_length: length,
+                        stretch: mean_stretch,
+                        area: volume[station] / (length * mean_stretch),
                     }
                 })
                 .collect(),
         )
     }
+
+    /// Length of body `index`'s belly along its fibres now, in metres: the
+    /// sum of its stations' reference lengths times their stretches.
+    pub fn belly_length(&self, index: usize) -> Option<f64> {
+        Some(
+            self.belly(index)?
+                .iter()
+                .map(|station| station.reference_length * station.stretch)
+                .sum(),
+        )
+    }
+}
+
+/// One station of a body's belly in its present shape; see
+/// [`TissueArm::belly`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BellyStation {
+    /// Index of the station along the whole body.
+    pub station: usize,
+    /// Where the station's middle lies along the belly in the reference
+    /// shape, from 0 at its origin end to 1 at its insertion end.
+    pub place: f64,
+    /// Length of the station along the fibres in the reference shape, in
+    /// metres.
+    pub reference_length: f64,
+    /// Mean stretch of its fibres from the reference shape.
+    pub stretch: f64,
+    /// Cross-section now, in square metres.
+    pub area: f64,
 }
 
 /// The joint coordinates of `arm` with the coordinate `name` at `value`

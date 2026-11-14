@@ -82,8 +82,14 @@ pub struct TouchSurface {
     pub surface: EmbeddedSurface,
     /// Whether each point of `surface` takes part in contact. Points where
     /// the body is bound to a bone are usually left out
-    /// ([`points_away_from_attachments`]).
+    /// ([`points_away_from_nodes`]).
     pub active: Vec<bool>,
+    /// The surface's triangles, by the indices of their vertices in
+    /// `surface`. When given, the centre of every triangle whose three
+    /// vertices take part in contact does so too
+    /// ([`ContactSurface::with_triangle_centres`]); leave empty for contact
+    /// at the vertices alone.
+    pub triangles: Vec<[u32; 3]>,
     /// Signed distance to the body's surface in its reference shape, in the
     /// lattice's coordinates, padded by at least one lattice spacing. Needed
     /// only by bodies named in a contact pair.
@@ -504,11 +510,21 @@ impl CoupledTissue {
             }
             group.held.extend(held);
             group.surfaces.push(body.touch.as_ref().map(|touch| {
-                let mut surface = ContactSurface::new(&touch.lattice, &touch.surface, offset);
-                let mut keep = touch.active.iter();
-                surface
-                    .points
-                    .retain(|_| keep.next().copied().unwrap_or(false));
+                let (mut surface, owners) = ContactSurface::with_triangle_centres(
+                    &touch.lattice,
+                    &touch.surface,
+                    &touch.triangles,
+                    offset,
+                );
+                // A vertex takes part as its flag says; a triangle's centre
+                // when all three of its vertices do.
+                let active = |vertex: u32| touch.active.get(vertex as usize).copied() == Some(true);
+                let mut keep = touch.active.iter().copied().chain(
+                    owners
+                        .iter()
+                        .map(|corners| corners.iter().all(|&corner| active(corner))),
+                );
+                surface.points.retain(|_| keep.next().unwrap_or(false));
                 surface
             }));
         }

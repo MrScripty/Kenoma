@@ -203,6 +203,61 @@ impl ContactSurface {
     }
 }
 
+impl ContactSurface {
+    /// As [`Self::new`], with one more point at the centre of every
+    /// triangle of the surface; returns the surface and, for each added
+    /// point, the three vertices of its triangle.
+    ///
+    /// The vertices alone guard the surface only where they are: where they
+    /// are as far apart as the lattice's cubes, the surface between a
+    /// vertex that is not inside the other body and its neighbour can lie
+    /// well inside it (0.25 mm in `tests/tissue_contact_overlap.rs`, beside
+    /// the rims of two cylinders whose end vertices lie on each other's
+    /// flat ends, where a vertex is on the other body, not in it). A centre
+    /// takes half of its triangle's area and the three vertices share the
+    /// other half, so the whole area is unchanged. A centre that lies in no
+    /// cube of the lattice (a chord across a concave corner) is left out
+    /// and its triangle's area stays with the vertices.
+    pub fn with_triangle_centres(
+        lattice: &Lattice,
+        surface: &EmbeddedSurface,
+        triangles: &[[u32; 3]],
+        node_offset: usize,
+    ) -> (Self, Vec<[u32; 3]>) {
+        let mut dense = Self::new(lattice, surface, node_offset);
+        let reference: Vec<Vector3<f64>> = surface
+            .points
+            .iter()
+            .map(|point| lattice.position(point, lattice.nodes()))
+            .collect();
+        let mut owners = Vec::new();
+        for corners in triangles {
+            let [a, b, c] = corners.map(|corner| corner as usize);
+            let (Some(pa), Some(pb), Some(pc)) =
+                (reference.get(a), reference.get(b), reference.get(c))
+            else {
+                continue;
+            };
+            let Some(place) = lattice.embed(&((pa + pb + pc) / 3.0)) else {
+                continue;
+            };
+            let area = 0.5 * (pb - pa).cross(&(pc - pa)).norm();
+            for corner in [a, b, c] {
+                dense.points[corner].area -= area / 6.0;
+            }
+            dense.points.push(ContactPoint {
+                nodes: lattice.cells()[place.cell]
+                    .nodes
+                    .map(|node| node + node_offset),
+                weights: place.weights(),
+                area: 0.5 * area,
+            });
+            owners.push(*corners);
+        }
+        (dense, owners)
+    }
+}
+
 /// A rigid obstacle: a signed distance in the obstacle's own frame, and
 /// where that frame is. A point `p` of the obstacle's frame is at
 /// `rotation · p + translation` in the world.
