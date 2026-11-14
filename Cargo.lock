@@ -22,6 +22,7 @@ name = "biomech"
 version = "0.1.0"
 dependencies = [
  "nalgebra",
+ "serde_json",
  "thiserror",
 ]
 

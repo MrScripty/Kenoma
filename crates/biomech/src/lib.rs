@@ -11,5 +11,6 @@
 
 pub mod integrate;
 pub mod multibody;
+pub mod muscle;
 pub mod spatial;
 pub mod tissue;
