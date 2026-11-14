@@ -4,6 +4,8 @@
 
 **Backward Euler** — the stepping rule that advances the state using the rates at the end of the step; each step means solving an equation for the new state.
 
+**Bound node** — a node of a body of tissue that moves with a bone: its place in the bone's frame is fixed, so the bone's pose puts it in the world. The tissue pulls on the bone with the force that holds the node, reversed.
+
 **Calibration** — adjusting a model's numbers to improve its agreement with measurements. Measurements used for calibration cannot also serve as validation.
 
 **Cholesky factorisation** — elimination for a symmetric positive definite matrix, kept for reuse. It breaks down exactly when the matrix is not positive definite.
@@ -13,6 +15,8 @@
 **Conjugate** — said of two directions when a move along one leaves the slope of the bowl along the other unchanged.
 
 **Conjugate gradients** — an iterative method for linear equations with a symmetric positive definite matrix, in which each step goes along the residual corrected by a share of the previous direction, so that the directions are conjugate.
+
+**Damping (of a joint)** — the fall in a muscle's torque about a joint for each radian per second at which the joint turns, in N·m·s/rad. In a muscle it comes from the slope of the force–velocity curve.
 
 **Elimination** — solving linear equations by using one equation to remove one unknown from the others, until one equation in one unknown is left, and then working backward.
 
@@ -45,5 +49,7 @@
 **TR-BDF2** — the simulator's implicit stepping rule: a trapezoidal stage part of the way through the step and then a stage to its end, both solved with one matrix. It is second order, never makes a decaying quantity grow, and removes infinitely fast parts completely.
 
 **Validation** — determining how far a model's equations are an accurate picture of the real world, for the use the model is meant for.
+
+**Velocity Verlet** — the stepping rule that changes the velocity by half a step's worth, moves the position for a whole step with that velocity, and then changes the velocity by the other half with the acceleration at the new position. It is also called Störmer–Verlet or leapfrog, and it is of second order.
 
 **Verification** — determining that a program represents its equations, and their solution, accurately.

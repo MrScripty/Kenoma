@@ -76,13 +76,13 @@ const RESTING: f64 = 0.05;
 const START_ANGLE: f64 = 0.2;
 /// Steps of this many seconds bring the block from its reference shape to
 /// the starting pose and activation.
-const APPROACH_STEPS: usize = 8;
+const APPROACH_STEPS: usize = 4;
 const APPROACH_STEP: f64 = 0.02;
 /// Turn between the angles at which the tissue is held still for the
-/// moment–angle curve, in radians, and how far the curve reaches each way.
+/// torque–angle curve, in radians, and how far the curve reaches each way.
 const CURVE_TURN: f64 = 0.1;
 const CURVE_BELOW: f64 = 0.2;
-const CURVE_ABOVE: f64 = 0.8;
+const CURVE_ABOVE: f64 = 0.6;
 /// Turn, in radians, and time, in seconds, by which the joint's stiffness and
 /// damping are measured about the balance.
 const PROBE_TURN: f64 = 0.01;
@@ -371,7 +371,7 @@ pub(crate) struct TissueSkeletonLab {
     motion: Option<Motion>,
     fibres: Option<Fibres>,
     account: Account,
-    /// Newton iterations of the last tissue solve and of the whole run.
+    /// Newton steps of the last tissue solve and of the whole run.
     last_iterations: usize,
     iterations: usize,
     samples: Vec<Sample>,
@@ -824,9 +824,11 @@ impl TissueSkeletonLab {
             .first()
             .and_then(|body| body.attachments.iter().find(|entry| entry.link == 1))
         {
-            let tip = insertion + pull.force * scale;
+            // Drawn beside the block, which lies along the pull.
+            let beside = insertion + Vector3::new(0.022, 0.0, 0.0);
+            let tip = beside + pull.force * scale;
             scene.push(Item::Arrow {
-                from: [insertion.x, insertion.y, front],
+                from: [beside.x, beside.y, front],
                 to: [tip.x, tip.y, front],
                 role: Role::Force,
                 label: format!("tissue pulls {:.1} N", pull.force.norm()),
@@ -844,16 +846,29 @@ impl TissueSkeletonLab {
             vec![[0.0, 0.0, 0.0], [0.0, -0.11, 0.0]],
             Role::Reference,
         ));
-        scene.push(Item::Ruler {
-            from: [-0.06, -0.30, 0.0],
-            to: [-0.06, 0.25, 0.0],
-            ticks: 11,
-            major: 2,
-            value_from: -300.0,
-            value_to: 250.0,
-            unit: "mm".into(),
-        });
-        scene.push(label([-0.02, 0.05, 0.0], "hinge"));
+        // An upright ruler of heights from the hinge: a tick every 50 mm,
+        // numbered every 100 mm, with each number level with its tick.
+        let ruler_x = -0.11;
+        scene.push(line(
+            vec![[ruler_x, -0.30, 0.0], [ruler_x, 0.25, 0.0]],
+            Role::Guide,
+        ));
+        for tick in -6_i32..=5 {
+            let height = 0.05 * f64::from(tick);
+            let numbered = tick % 2 == 0;
+            let half = if numbered { 0.008 } else { 0.004 };
+            scene.push(line(
+                vec![[ruler_x - half, height, 0.0], [ruler_x + half, height, 0.0]],
+                Role::Guide,
+            ));
+            if numbered {
+                scene.push(label(
+                    [ruler_x - 0.035, height, 0.0],
+                    format!("{:.0} mm", 1e3 * height),
+                ));
+            }
+        }
+        scene.push(label([-0.045, 0.0, 0.0], "hinge"));
         scene.push(label([FORWARD + 0.03, TOP, 0.0], "pin on the upper bone"));
         scene.push(label(
             [insertion.x + 0.03, insertion.y - 0.01, 0.0],
@@ -887,17 +902,17 @@ impl TissueSkeletonLab {
             readout("Angular velocity", motion.qd[0], "rad/s"),
             readout("Angular acceleration", motion.qdd[0], "rad/s²"),
             readout(
-                "Moment of the tissue on the forearm",
+                "Torque of the tissue on the forearm",
                 motion.load.joint_forces[0],
                 "N·m",
             ),
-            readout("Moment of the weight", weight_moment(angle), "N·m"),
+            readout("Torque of the weight", weight_moment(angle), "N·m"),
             readout(
-                "Newton iterations of the last tissue solve",
+                "Newton steps in the last tissue solve",
                 self.last_iterations as f64,
                 "",
             ),
-            readout("Newton iterations in the run", self.iterations as f64, ""),
+            readout("Newton steps in the run", self.iterations as f64, ""),
             readout(
                 "Work of the tissue on the forearm",
                 milli * account.on_forearm,
@@ -1050,7 +1065,7 @@ impl TissueSkeletonLab {
                     cursor: None,
                 },
                 PlotData {
-                    name: "moment".into(),
+                    name: "torque".into(),
                     series: vec![
                         series(
                             "the tissue held still",
@@ -1058,7 +1073,7 @@ impl TissueSkeletonLab {
                             SeriesKind::Model,
                         ),
                         series(
-                            "the moment that holds the weight up",
+                            "the torque that holds the weight up",
                             weight_curve,
                             SeriesKind::Exact,
                         ),
@@ -1088,7 +1103,7 @@ impl Lab for TissueSkeletonLab {
                       upper bone, and a block of muscle 240 mm long and 12 mm square pinned \
                       between the two. The block is switched on and the forearm let go from \
                       rest. Each press of Step is one time step: the forearm's angle is moved \
-                      on first, the block is solved once at that angle, and its moment then \
+                      on first, the block is solved once at that angle, and its torque then \
                       finishes the forearm's step. The block has no mass of its own; nothing \
                       else touches it, and the hinge has no friction."
                 .into(),
@@ -1097,16 +1112,21 @@ impl Lab for TissueSkeletonLab {
                 plot_spec("angle", "Angle of the forearm", "time (s)", "angle (rad)"),
                 plot_spec("account", "The account of work", "time (s)", "energy (J)"),
                 plot_spec(
-                    "moment",
-                    "Moment on the forearm against angle",
+                    "torque",
+                    "Torque on the forearm against angle",
                     "angle (rad)",
-                    "moment (N·m)",
+                    "torque (N·m)",
                 ),
             ],
             sources: vec![
                 source(
                     "hairer-lubich-wanner-2003",
                     "The Störmer–Verlet method in its velocity form, and its second order.",
+                ),
+                source(
+                    "dourmashkin-oscillations",
+                    "The swing of a spring and damper (section 23.5), drawn with the joint's \
+                     measured stiffness and damping.",
                 ),
                 source(
                     "blemker2005",
@@ -1128,8 +1148,8 @@ impl Lab for TissueSkeletonLab {
                 ),
             ],
             camera: Camera {
-                target: [0.04, -0.03, 0.0],
-                extent: [0.5, 0.6],
+                target: [0.02, -0.03, 0.0],
+                extent: [0.42, 0.6],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

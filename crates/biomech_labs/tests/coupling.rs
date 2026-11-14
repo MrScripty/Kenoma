@@ -91,8 +91,8 @@ fn state(frame: &Frame) -> Result<State, String> {
         angle: readout(frame, "Angle")?,
         velocity: readout(frame, "Angular velocity")?,
         acceleration: readout(frame, "Angular acceleration")?,
-        tissue: readout(frame, "Moment of the tissue on the forearm")?,
-        weight: readout(frame, "Moment of the weight")?,
+        tissue: readout(frame, "Torque of the tissue on the forearm")?,
+        weight: readout(frame, "Torque of the weight")?,
     })
 }
 
@@ -285,9 +285,38 @@ fn the_swing_is_that_of_a_spring_and_damper_with_the_joints_stiffness_and_dampin
         close(pair[1] / pair[0], shrink, 0.03)?;
     }
     close(period_run / period, 1.0, 0.03)?;
+    // On the way up the muscle pulls less than held still, on the way down
+    // more.
+    let held = curve(&frame, "torque", "the tissue held still")?;
+    let held_at = |angle: f64| -> Option<f64> {
+        held.windows(2)
+            .find(|w| w[0][0] <= angle && angle <= w[1][0])
+            .map(|w| w[0][1] + (w[1][1] - w[0][1]) * (angle - w[0][0]) / (w[1][0] - w[0][0]))
+    };
+    let path = curve(&frame, "torque", "this run")?;
+    for (index, point) in path.iter().enumerate() {
+        let time = 0.008 * index as f64;
+        let Some(still) = held_at(point[0]) else {
+            continue;
+        };
+        if time > 0.05 && time < 0.42 {
+            assert!(
+                point[1] < still,
+                "rising at {time} s: {point:?} against {still}"
+            );
+        }
+        if time > 0.51 && time < 0.89 {
+            assert!(
+                point[1] > still,
+                "falling at {time} s: {point:?} against {still}"
+            );
+        }
+    }
     // The first rise: from 0.2 rad to 0.534, where the spring and damper
     // reach 0.535.
     close(turns[0][1], 0.534, 5e-4)?;
+    close(turns[0][0], 0.464, 1e-9)?;
+    close(turns[1][1], 0.263, 5e-4)?;
     let spring_top = spring
         .iter()
         .map(|p| p[1])
@@ -310,7 +339,7 @@ fn whole_run(choice: f64) -> Result<(f64, f64, f64, f64), Box<dyn Error>> {
             &frame,
             "Fibres' work less work on the forearm and energy stored",
         )?,
-        readout(&frame, "Newton iterations in the run")?,
+        readout(&frame, "Newton steps in the run")?,
         readout(&frame, "Work of the tissue on the forearm")?,
     ))
 }
@@ -330,17 +359,23 @@ fn the_account_closes_to_second_order_in_the_time_step() -> TestResult {
          {coarse_cost}; work {work:.3} mJ"
     );
     close(work, 94.94, 0.005)?;
+    let mut lab = lab()?;
+    run_to_end(lab.as_mut())?;
+    let end = lab.frame();
+    close(readout(&end, "Work delivered by the fibres")?, 92.04, 0.005)?;
+    close(
+        readout(&end, "Gain in the energy stored in the tissue")?,
+        -2.90,
+        0.005,
+    )?;
     close(fine, -0.00497, 5e-6)?;
     close(middle, -0.0199, 5e-5)?;
     close(coarse, -0.0799, 5e-5)?;
     close(middle / fine, 4.0, 0.1)?;
     close(coarse / middle, 4.0, 0.1)?;
-    for fibres in [fine_fibres, middle_fibres, coarse_fibres] {
-        assert!(
-            fibres.abs() < 1e-4 * work,
-            "the fibres' account is out by {fibres} mJ"
-        );
-    }
+    close(fine_fibres, 0.000_22, 5e-6)?;
+    close(middle_fibres, 0.0009, 5e-5)?;
+    close(coarse_fibres, 0.003_65, 5e-6)?;
     // Halving the step does not halve the work: the search starts nearer
     // its answer.
     close(fine_cost, 1096.0, 0.5)?;
@@ -363,6 +398,21 @@ fn past_the_stiffness_limit_the_swing_doubles_and_turns_over_at_every_step() -> 
     )?;
     let stiffness = readout(&frame, "Stiffness of the joint about that angle")?;
     lab.set("step", STEP_256_MS)?;
+    let mut searches = Vec::new();
+    for _ in 0..8 {
+        press(lab.as_mut(), 1)?;
+        searches.push(readout(
+            &lab.frame(),
+            "Newton steps in the last tissue solve",
+        )?);
+    }
+    println!("256 ms: Newton steps of each search {searches:?}");
+    close(
+        searches.iter().copied().fold(f64::INFINITY, f64::min),
+        17.0,
+        0.5,
+    )?;
+    close(searches.iter().copied().fold(0.0, f64::max), 42.0, 0.5)?;
     run_to_end(lab.as_mut())?;
     let crude = lab.frame();
     assert!(crude.notice.contains("reached"), "{}", crude.notice);
@@ -384,6 +434,15 @@ fn past_the_stiffness_limit_the_swing_doubles_and_turns_over_at_every_step() -> 
         distances.push(readout(&lab.frame(), "Angle")? - balance);
     }
     println!("320 ms: distances from the balance {distances:?}");
+    for (found, expected) in distances.iter().zip([0.236, -0.559, 1.162]) {
+        close(*found, expected, 5e-4)?;
+    }
+    // The run stops at the third step: the forearm has been thrown out.
+    assert!(
+        lab.frame().notice.contains("thrown"),
+        "{}",
+        lab.frame().notice
+    );
     for pair in distances.windows(2) {
         let ratio = pair[1] / pair[0];
         assert!(ratio < -1.5 && ratio > -2.6, "ratio {ratio}");
