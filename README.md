@@ -33,7 +33,7 @@ Build it and open it through any web server:
 python3 -m http.server 8000 --directory target/book
 ```
 
-Then open [localhost:8000](http://localhost:8000/). The book has 58 chapters in eight parts: a mathematics toolkit, rigid mechanics, the skeleton, muscle and tendon in one dimension, real joints, deformable tissue, solving, and the whole arm. It assumes school algebra and nothing else.
+Then open [localhost:8000](http://localhost:8000/). The book has 53 chapters in eight parts: a mathematics toolkit, rigid mechanics, the skeleton, muscle and tendon in one dimension, real joints, deformable tissue, solving, and the whole arm. It assumes school algebra and nothing else.
 
 ## Run the desktop application
 
