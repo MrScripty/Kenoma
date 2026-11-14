@@ -11,6 +11,7 @@
 
 pub mod anthropometry;
 pub mod control;
+pub mod geometry;
 pub mod inertia;
 pub mod integrate;
 pub mod ligament;
