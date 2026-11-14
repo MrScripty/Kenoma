@@ -23,8 +23,8 @@ const SWEEP_PERIOD: f64 = 12.0;
 /// Step between plotted elbow angles, in degrees.
 const CURVE_STEP: usize = 2;
 /// Radius of a muscle's drawn line, in metres: the chosen one and the rest.
-const CHOSEN_RADIUS: f64 = 0.0045;
-const OTHER_RADIUS: f64 = 0.0022;
+const CHOSEN_RADIUS: f64 = 0.005;
+const OTHER_RADIUS: f64 = 0.003;
 /// The default elbow angle and muscle, which the chapter's example uses.
 const DEFAULT_ELBOW: f64 = 90.0;
 const DEFAULT_MUSCLE: &str = "biceps_long";
