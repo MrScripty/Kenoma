@@ -14,6 +14,7 @@
 
 mod atlas;
 mod borrowed;
+mod clearance;
 mod elbow;
 mod look;
 mod muscles;
@@ -171,7 +172,7 @@ fn run() -> Result<(), BuildError> {
         report.push_str(&report::moment_arms(&arm, sweep)?);
     }
     report.push_str(&report::fibre_lengths(&arm)?);
-    report.push_str(&report::clearance(&arm, &atlas, &spec)?);
+    report.push_str(&clearance::report(&arm, &atlas, &spec)?);
     if let Some(directory) = look {
         return look::write(&arm, &atlas, &spec, &directory);
     }
