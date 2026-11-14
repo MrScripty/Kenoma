@@ -33,3 +33,22 @@ Delegated, running in parallel (each in its own staging directory or git worktre
 - Desktop application shell (`crates/kenoma_desktop`) on a worktree branch.
 
 Integration is serial: each branch is reviewed, merged and re-verified (tests, clippy, book build, labcheck) by the plan owner.
+
+## 2026-11-13 — core physics checkpoint
+
+Committed on `feature/accurate-arm-baseline` (61 tests in `crates/biomech`, clippy clean):
+- `8655a44` tissue solver core: material point law, mean-dilatation brick, block-sparse matrix with truncated conjugate gradients, Newton equilibrium. Benchmarks: incompressible neo-Hookean stretch (0.3%), isometric active force (0.2%), an activated block shortening to the analytic stretch and bulging by λ^(-1/2) with volume kept to 0.1%, cantilever against beam theory, exact patch test.
+- `e076f84` muscle–tendon model (De Groote–Fregly 2016 as coded in OpenSim 4.6). Against OpenSim-generated tables for Arm26: 4,000+ curve samples to 1e-12, activation step response to 1e-8, rigid-tendon and stretchy-tendon isometric states for every muscle, angle and activation to 1e-7. Tendon strain at peak isometric force 4.9%. **A1 and A4 satisfied for this formulation.**
+- `fb0f151` research data promoted: `reference/muscle-models`, `reference/measurements` (59 tables), `reference/joints`; registry at 217 sources with read depth recorded. Issues I4–I6 opened.
+- `5038aa8` muscle paths, moment arms, muscle-driven skeleton model. The Arm26 forearm swinging under gravity follows OpenSim to 1e-9 rad.
+- `57227f9` tissue fibre laws on the 1D curves: a block of muscle tissue pulls like the 1D model to 0.3% of maximum isometric force (stable range). Issue I7 opened (falling-limb instability).
+- `a8d698e` wrapping around spheres and cylinders; pulley check exact.
+
+Decisions:
+- Primary muscle formulation is De Groote–Fregly 2016 (closed-form, smooth, rigid-tendon mode available), chosen over the research task's suggestion of Thelen 2003 because it is already verified against OpenSim to rounding error and its smoothness suits the implicit solves and the tissue fibre law.
+- OpenSim-exact wrapping (quadrant constraints, ellipsoids) is not reproduced. The simulator's own wrapping (sphere, cylinder) is validated analytically; full muscle-driven dynamics is compared with OpenSim on a wrap-free variant of Arm26 (requested from R2).
+- Tissue contact will use signed-distance fields carried in each body's reference shape, with points of one body tested against the field of another (the approach of McAdams et al. 2011), on brick lattices built from the atlas surfaces.
+
+Research results received: R1a (definitions), R1b (measurements; gaps in I4, I6), R3 (joints; ligament stiffness and cartilage properties paywalled, no licensed ligament or cartilage geometry found). Still running: R2 (OpenSim fixtures, wrap-free Arm26 requested), R4 (atlas), book parts 1–3, desktop app, geometry utilities.
+
+Next: integrate finished branches; compare the muscle-driven model with OpenSim on wrap-free Arm26; build the stage-1 arm lab and Part 4 chapters; then lattice bodies, fibre fields, attachments and contact for the 3D arm.
