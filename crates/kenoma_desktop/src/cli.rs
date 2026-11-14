@@ -11,6 +11,8 @@ Usage:
   kenoma --list-labs          Print the name of every laboratory, one per line.
   kenoma --screenshot <lab> --out <file.png> [--size <W>x<H>] [--steps <N>] [--dark]
                              [--window] [--set <control>=<value>]... [--view <A>,<E>]
+                             [--fit-accent] [--zoom <percent>] [--centre <X>,<Y>,<Z>]
+                             [--see-through]
                               Render the lab's 3D view, with its labels, to a PNG
                               without opening a window. --set changes a control
                               first and may be repeated: a number for a slider,
@@ -20,7 +22,14 @@ Usage:
                               theme; --window captures the whole application window
                               instead of only the 3D view; --view looks from azimuth
                               A and elevation E, in whole degrees, instead of the
-                              direction the lab asks for.
+                              direction the lab asks for; --fit-accent fits the view
+                              to what the lab picks out in its accent colour, such
+                              as the chosen muscle; --zoom then shows the view at
+                              that percentage of its size (200 is twice as close);
+                              --centre looks at the point X, Y, Z, in whole
+                              millimetres of the scene; --see-through draws bones
+                              pale and see-through, so that what passes inside
+                              them shows (3D view only, not with --window).
   kenoma --smoke-frames <N>   Open the window, show every lab in turn for N frames
                               in total, then exit. Exits 0 only if every frame drew.
   kenoma --help               Print this text.";
@@ -81,6 +90,10 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
     let mut whole_window = false;
     let mut settings = Vec::new();
     let mut direction = None;
+    let mut zoom = None;
+    let mut centre = None;
+    let mut see_through = false;
+    let mut fit_accent = false;
 
     while let Some(argument) = arguments.next() {
         let chosen = match argument.as_str() {
@@ -157,6 +170,38 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 })?);
                 None
             }
+            "--zoom" => {
+                let value = value_of("--zoom", &mut arguments)?;
+                zoom = Some(
+                    value
+                        .parse::<u32>()
+                        .ok()
+                        .filter(|percent| (10..=2000).contains(percent))
+                        .ok_or(CliError::InvalidValue {
+                            flag: "--zoom",
+                            value,
+                            expected: "a whole percentage from 10 to 2000",
+                        })?,
+                );
+                None
+            }
+            "--centre" => {
+                let value = value_of("--centre", &mut arguments)?;
+                centre = Some(parse_point(&value).ok_or(CliError::InvalidValue {
+                    flag: "--centre",
+                    value,
+                    expected: "<x>,<y>,<z> in whole millimetres",
+                })?);
+                None
+            }
+            "--see-through" => {
+                see_through = true;
+                None
+            }
+            "--fit-accent" => {
+                fit_accent = true;
+                None
+            }
             other => return Err(CliError::UnknownArgument(other.to_owned())),
         };
         if let Some((flag, command)) = chosen {
@@ -167,6 +212,9 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
         }
     }
 
+    if see_through && whole_window {
+        return Err(CliError::Conflict("--see-through", "--window"));
+    }
     match (mode, lab) {
         (Some(("--screenshot", _)), Some(lab)) => Ok(Command::Screenshot {
             request: ScreenshotRequest {
@@ -181,6 +229,10 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 },
                 settings,
                 direction,
+                zoom_percent: zoom,
+                centre_mm: centre,
+                see_through,
+                fit_accent,
             },
             out: out.ok_or(CliError::MissingOut)?,
         }),
@@ -193,6 +245,10 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 ("--window", whole_window),
                 ("--set", !settings.is_empty()),
                 ("--view", direction.is_some()),
+                ("--zoom", zoom.is_some()),
+                ("--centre", centre.is_some()),
+                ("--see-through", see_through),
+                ("--fit-accent", fit_accent),
             ];
             let stray = screenshot_only.iter().find(|(_, given)| *given);
             if let Some(flag) = stray.map(|(flag, _)| *flag) {
@@ -211,6 +267,18 @@ fn parse_direction(text: &str) -> Option<[i32; 2]> {
     let elevation = elevation.trim().parse::<i32>().ok()?;
     ((-3600..=3600).contains(&azimuth) && (-83..=83).contains(&elevation))
         .then_some([azimuth, elevation])
+}
+
+/// Parses `<x>,<y>,<z>` in whole millimetres, each within 100 m of the origin.
+fn parse_point(text: &str) -> Option<[i32; 3]> {
+    let mut parts = text.split(',').map(|part| {
+        part.trim()
+            .parse::<i32>()
+            .ok()
+            .filter(|millimetres| millimetres.abs() <= 100_000)
+    });
+    let point = [parts.next()??, parts.next()??, parts.next()??];
+    parts.next().is_none().then_some(point)
 }
 
 /// Parses `<width>x<height>`.
@@ -260,6 +328,10 @@ mod tests {
                     subject: Subject::Viewport,
                     settings: Vec::new(),
                     direction: None,
+                    zoom_percent: None,
+                    centre_mm: None,
+                    see_through: false,
+                    fit_accent: false,
                 },
                 out: PathBuf::from("/tmp/force.png"),
             })
@@ -290,6 +362,10 @@ mod tests {
                     subject: Subject::Window,
                     settings: Vec::new(),
                     direction: None,
+                    zoom_percent: None,
+                    centre_mm: None,
+                    see_through: false,
+                    fit_accent: false,
                 },
                 out: PathBuf::from("a.png"),
             })
@@ -321,6 +397,7 @@ mod tests {
             ]
         );
         assert_eq!(request.direction, Some([-90, 10]));
+        assert_eq!(request.zoom_percent, None);
         // A value may itself hold an equals sign; a name may not be empty.
         assert_eq!(
             parse_words(&["--screenshot", "x", "--out", "a.png", "--set", "=3"]),
@@ -336,6 +413,50 @@ mod tests {
         assert_eq!(
             parse_words(&["--set", "a=1"]),
             Err(CliError::NeedsScreenshot("--set"))
+        );
+    }
+
+    #[test]
+    fn a_closer_look_at_a_point_through_see_through_bones_is_read() {
+        let parsed = parse_words(&[
+            "--screenshot",
+            "whole-arm",
+            "--out",
+            "a.png",
+            "--zoom",
+            "250",
+            "--centre",
+            "-20,1350,180",
+            "--see-through",
+            "--fit-accent",
+        ]);
+        let Ok(Command::Screenshot { request, .. }) = parsed else {
+            panic!("expected a screenshot, found {parsed:?}");
+        };
+        assert_eq!(request.zoom_percent, Some(250));
+        assert_eq!(request.centre_mm, Some([-20, 1350, 180]));
+        assert!(request.see_through);
+        assert!(request.fit_accent);
+        assert_eq!(parse_point("1,2"), None);
+        assert_eq!(parse_point("1,2,3,4"), None);
+        assert!(matches!(
+            parse_words(&["--screenshot", "x", "--out", "a.png", "--zoom", "5"]),
+            Err(CliError::InvalidValue { flag: "--zoom", .. })
+        ));
+        assert_eq!(
+            parse_words(&[
+                "--screenshot",
+                "x",
+                "--out",
+                "a.png",
+                "--window",
+                "--see-through"
+            ]),
+            Err(CliError::Conflict("--see-through", "--window"))
+        );
+        assert_eq!(
+            parse_words(&["--see-through"]),
+            Err(CliError::NeedsScreenshot("--see-through"))
         );
     }
 

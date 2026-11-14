@@ -9,8 +9,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use biomech_labs::view::{Item, Role};
 use biomech_labs::LabError;
 use egui::mutex::RwLock;
+use glam::{Vec2, Vec3};
 
 use crate::gpu::{Gpu, GpuError};
 use crate::lab_scene;
@@ -55,6 +57,19 @@ pub struct ScreenshotRequest {
     /// Azimuth and elevation to look from, in whole degrees, in place of the
     /// direction the lab asks for.
     pub direction: Option<[i32; 2]>,
+    /// How large to show the view, as a percentage of the size the lab asks
+    /// for: 200 is twice as close.
+    pub zoom_percent: Option<u32>,
+    /// The point to look at, in whole millimetres of the scene, in place of
+    /// the one the lab asks for.
+    pub centre_mm: Option<[i32; 3]>,
+    /// Whether to draw the bones pale and see-through, in the colour of
+    /// reference geometry, so that what passes inside them shows. Only the
+    /// 3D view is drawn so.
+    pub see_through: bool,
+    /// Whether to fit the view to what the lab draws in its accent colour,
+    /// such as the chosen muscle of an arm, in place of the view it asks for.
+    pub fit_accent: bool,
 }
 
 /// A captured image and what it shows.
@@ -126,7 +141,58 @@ fn framing(session: &Session, request: &ScreenshotRequest) -> Framing {
         framing.azimuth = (azimuth as f32).to_radians();
         framing.elevation = (elevation as f32).to_radians();
     }
+    if request.fit_accent {
+        if let Some((target, size)) = accent_bounds(&session.frame().scene) {
+            framing.target = target;
+            framing.extent = Vec2::splat(size);
+        }
+    }
+    if let Some(percent) = request.zoom_percent {
+        framing.extent /= percent as f32 / 100.0;
+    }
+    if let Some(centre) = request.centre_mm {
+        framing.target = Vec3::from_array(centre.map(|millimetres| millimetres as f32 / 1000.0));
+    }
     framing
+}
+
+/// The middle of what `scene` draws in the accent colour and the size of a
+/// view that holds it with a margin, seen from any side: the diameter of the
+/// ball round it, and never less than 8 cm. `None` when nothing is accented.
+fn accent_bounds(scene: &[Item]) -> Option<(Vec3, f32)> {
+    let mut points = Vec::new();
+    for item in scene {
+        match item {
+            Item::Capsule {
+                from,
+                to,
+                role: Role::Accent,
+                ..
+            } => points.extend([from, to]),
+            Item::Sphere {
+                center,
+                role: Role::Accent,
+                ..
+            } => points.push(center),
+            Item::Line {
+                points: line,
+                role: Role::Accent,
+            } => points.extend(line),
+            _ => {}
+        }
+    }
+    let points: Vec<Vec3> = points
+        .into_iter()
+        .map(|point| Vec3::from_array(point.map(|value| value as f32)))
+        .collect();
+    let low = points.iter().copied().reduce(Vec3::min)?;
+    let high = points.iter().copied().reduce(Vec3::max)?;
+    let middle = (low + high) / 2.0;
+    let radius = points
+        .iter()
+        .map(|point| point.distance(middle))
+        .fold(0.0, f32::max);
+    Some((middle, (2.6 * radius).max(0.08)))
 }
 
 /// Presses Step `steps` times, stopping at the first error.
@@ -153,7 +219,17 @@ fn capture_viewport(
     let mut viewport = Viewport::new(&gpu.device, &gpu.queue);
     viewport.camera_mut().set_home(framing(&session, request));
     viewport.set_assets(session.assets())?;
-    let frame = viewport.draw_lab(&session.frame().scene, palette, request.size, 1.0)?;
+    let mut scene = session.frame().scene.clone();
+    if request.see_through {
+        for item in &mut scene {
+            if let Item::Asset { role, .. } = item {
+                if *role == Role::Bone {
+                    *role = Role::Reference;
+                }
+            }
+        }
+    }
+    let frame = viewport.draw_lab(&scene, palette, request.size, 1.0)?;
     let texture = viewport.texture_id(&gpu.device, &mut painter.renderer.write());
 
     let screen =
