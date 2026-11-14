@@ -18,3 +18,11 @@ read = "abstract"
 verified = "2026-11-13"
 licence = "CC BY (stated in the article: 'an open-access article distributed under the terms of the Creative Commons Attribution License')"
 notes = "Read in the article's text: the abstract, the end of the Introduction and the Methods subsection 'Theoretical foundation' with the caption of Figure 1 (fascicle directions as a rotation-free and divergence-free field, hence the gradient of a solution of Laplace's equation; zero normal gradient on the surface of the muscle belly; a uniform flux imposed on the attachment areas, inflow at one balanced by outflow at the other; only the orientation of the vectors matters). The numerical workflow, results and discussion were seen only through an automatic summary (tetrahedral mesh, finite-volume solve, streamline tracing, qualitative comparison with diffusion-tensor data for the tibialis anterior). Used for the idea behind fibre_field.rs, which differs in fixing the potential (0 and 1) at the attachment nodes instead of imposing a flux; the module says so. No number is taken from it."
+
+[wikipedia-contact-mechanics-sphere]
+citation = "Wikipedia contributors. Contact mechanics, section 'Contact between a sphere and a half-space'. Wikipedia, The Free Encyclopedia, revision 1342756400."
+url = "https://en.wikipedia.org/w/index.php?title=Contact_mechanics&oldid=1342756400"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-SA 4.0 (Wikipedia's licence for text)"
+notes = "The registered source is that one section, read in full in the article's wikitext; the rest of the article was not read. It gives, for an elastic sphere of radius R indenting an elastic half-space by d: contact radius a = sqrt(R d); force F = (4/3) E* R^(1/2) d^(3/2) with 1/E* = (1 - nu1^2)/E1 + (1 - nu2^2)/E2; pressure p(r) = p0 (1 - r^2/a^2)^(1/2) with p0 = 3F/(2 pi a^2). The section attributes the force law to Hertz (1882) and the pressure distribution to Johnson's Contact Mechanics; neither was read. Used as the closed form that the contact tests in crates/biomech/tests/tissue_contact.rs compare an indentation against (rigid ball, so E* = E/(1 - nu^2)), and for the peak pressure that sets the penalty there. A tertiary source: the formula should be confirmed against Hertz or Johnson when one is obtained."

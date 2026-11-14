@@ -137,7 +137,10 @@ pub fn bent_tube(
 }
 
 /// The surface of the box from `min` to `min + size`, each face divided into
-/// a grid of `divisions` squares along the box's axes.
+/// a grid of `divisions` squares along the box's axes. The squares are cut
+/// into triangles along the diagonal that points towards the middle of the
+/// face, so that with even divisions the surface, and the area that belongs
+/// to each vertex, is symmetric about the box's middle planes.
 pub fn box_surface(min: Vector3<f64>, size: Vector3<f64>, divisions: [usize; 3]) -> MeshResult {
     let mut index_of: HashMap<[usize; 3], u32> = HashMap::new();
     let mut vertices = Vec::new();
@@ -173,8 +176,14 @@ pub fn box_surface(min: Vector3<f64>, size: Vector3<f64>, divisions: [usize; 3])
                     } else {
                         quad
                     };
-                    triangles.push([quad[0], quad[1], quad[2]]);
-                    triangles.push([quad[0], quad[2], quad[3]]);
+                    let first_half = |index: usize, count: usize| 2 * index < count;
+                    if first_half(i, divisions[a]) == first_half(j, divisions[b]) {
+                        triangles.push([quad[0], quad[1], quad[2]]);
+                        triangles.push([quad[0], quad[2], quad[3]]);
+                    } else {
+                        triangles.push([quad[0], quad[1], quad[3]]);
+                        triangles.push([quad[1], quad[2], quad[3]]);
+                    }
                 }
             }
         }
