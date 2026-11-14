@@ -572,10 +572,13 @@ impl TissueElbow {
 
     /// Energy stored in the tissue's passive structures and contacts now.
     pub fn stored_energy(&self) -> Result<f64, ElbowError> {
+        // Less what the updates of the contact pressures added to the
+        // contact's energy function, which no force did.
         Ok(self
             .bodies
             .tissue
-            .passive_energy(self.model.skeleton(), &self.pose())?)
+            .passive_energy(self.model.skeleton(), &self.pose())?
+            - self.bodies.tissue.augmentation_energy())
     }
 
     /// Advances skeleton and tissue through `time_step` seconds while the

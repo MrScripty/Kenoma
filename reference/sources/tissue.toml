@@ -35,3 +35,27 @@ read = "full"
 verified = "2026-11-14"
 licence = "arXiv non-exclusive distribution licence 1.0 (the preprint, arXiv:1709.09122v1, 26 September 2017); the journal version is not open"
 notes = "Read in full in the arXiv preprint v1 (20 pages); the journal version was not read, and its volume, pages and date come from the Crossref record of the DOI. Section 2: cells of a Cartesian background mesh are interior (K inside the domain), cut or external; Algorithm 2.1 aggregates each cut cell, layer by layer through facets that meet the domain, to the touched neighbour whose aggregate holds the closest interior cell (its root); a threshold eta0 on the cell's filled fraction may let cut cells with eta_K > eta0 act as roots too (the analysis takes eta0 = 1); Lemma 2.2 bounds the aggregate size by (2 gamma_max + 1) h when every cut cell reaches an interior cell in at most gamma_max facet steps, with gamma_max = 3 in 3D when each cut cell shares a corner with an interior cell, and cells that would violate the bound are to be eliminated. Section 3: outer nodes are the nodes of active cells that belong to no interior cell; each is mapped to an owner cell containing it (chosen arbitrarily, e.g. the one in the smallest aggregate) and through it to that aggregate's root K(b); its value is the root cell's shape functions extrapolated to the node, u_b = sum over a in N(K(b)) of phi_a(x_b) u_a (equation 1), so the unknowns are the interior nodes only and the system matrix is E^T A E. Sections 5 and 6: condition number of order h^-2 independent of the cuts, optimal convergence, aggregates about 3h across in 3D; Poisson problems only, Dirichlet conditions by Nitsche's method. Used for extension.rs, which applies equation 1 to the node positions of the nonlinear solid, takes gamma_max = 2 (a measured choice the module explains), keeps bound nodes independent, and leaves free the nodes of cells no interior cell reaches; the module says where it departs from the paper. No number is taken from it."
+
+[simo-laursen-1992]
+citation = "Simo JC, Laursen TA. An augmented Lagrangian treatment of contact problems involving friction. Computers & Structures 42(1):97-116, 1992."
+doi = "10.1016/0045-7949(92)90540-G"
+url = "https://doi.org/10.1016/0045-7949(92)90540-G"
+read = "registry"
+verified = "2026-11-14"
+notes = "Bibliographic details checked against the Crossref record of the DOI; the article (behind the publisher's paywall) was not read in this session. Cited as the origin in contact mechanics of the augmented Lagrangian treatment of the normal contact constraint that crates/biomech/src/tissue/contact.rs (Augmented) and coupled.rs (Augmentation) implement: a pressure multiplier at each contact point, a penalty that pushes with max(0, lambda + k d), and after each balance every multiplier set to the pressure it pushed with (the Uzawa form of the method). The code is held by its own tests (crates/biomech/tests/tissue_contact.rs), not by a comparison with the paper; no number is taken from it, and friction, the paper's main subject, is not used."
+
+[shen2004-imls]
+citation = "Shen C, O'Brien JF, Shewchuk JR. Interpolating and approximating implicit surfaces from polygon soup. ACM Transactions on Graphics 23(3):896-904, 2004 (Proceedings of SIGGRAPH 2004)."
+doi = "10.1145/1015706.1015816"
+url = "https://graphics.eecs.berkeley.edu/papers/Shen-IAI-2004-08/"
+read = "registry"
+verified = "2026-11-14"
+notes = "Bibliographic details checked against the Crossref record of the DOI; the author-hosted PDF was too large for the fetch tool and was not read in this session. Cited for the family of methods behind crates/biomech/src/tissue/surface_contact.rs: an implicit surface whose value at a point is a weighted mean, over nearby surface elements, of the signed distance from each element's plane. The weight used there (a polynomial cut off at a radius), the triangle centres as samples and the fading of the contact where few samples are near are that module's choices, stated in it; no number is taken from the paper."
+
+[kolluri2008-mls]
+citation = "Kolluri R. Provably good moving least squares. ACM Transactions on Algorithms 4(2):1-25, 2008."
+doi = "10.1145/1361192.1361195"
+url = "https://doi.org/10.1145/1361192.1361195"
+read = "registry"
+verified = "2026-11-14"
+notes = "Bibliographic details checked against the Crossref record of the DOI; the article was not read in this session. Cited as the analysis of the implicit moving-least-squares surface f(x) = sum_i theta_i(x) (x - p_i).n_i / sum_i theta_i(x) over sample points p_i with normals n_i, the form crates/biomech/src/tissue/surface_contact.rs evaluates over the triangle centres of a deformed body's surface. Its guarantees assume a Gaussian weight and well-spaced samples, which that code does not establish; the module's own tests (crates/biomech/tests/tissue_surface_contact.rs) hold its accuracy on a flat face and its smoothness. No number is taken from it."

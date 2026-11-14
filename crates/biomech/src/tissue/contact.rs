@@ -95,6 +95,27 @@
 //! start with the offset equal to the deepest overlap
 //! ([`ObstacleContact::deepest_penetration`]), so that nothing touches, and
 //! reduce it to zero over several solves.
+//!
+//! # A penetration that does not grow with the pressure
+//!
+//! A penalty lets a point sink by `p / k` under a pressure `p`. Where the
+//! lattice cannot follow the bone (a tendon cube of 8 mm laid over a bony
+//! ridge), the whole load of a cube can come to rest on the two or three
+//! points over the ridge, and their pressure is several times what the
+//! penalty was sized for: on the arm's bodies 3 to 4 MPa against 1 MPa, so
+//! 1.4 mm deep. A stiffer penalty only moves the problem: four times the
+//! stiffness took the deepest point from 1.36 to 0.83 mm, because the load
+//! gathered on still fewer points (`biomech_arm/tests/tissue_muscles.rs`,
+//! `measure_where_contact_points_enter_bone`). [`Augmented`] gives each
+//! point a pressure `λ` of its own, the multiplier of the augmented
+//! Lagrangian method (Simo and Laursen 1992, `simo-laursen-1992`): the point
+//! pushes with `max(0, λ − k g)` and stores
+//! `A (max(0, λ − k g)² − λ²) / (2k)`, whose derivative that is; with no
+//! multiplier this is the penalty above. After a balance, setting each `λ`
+//! to the pressure its point pushed with and seeking the balance again
+//! leaves the point less deep each time, whatever the pressure
+//! ([`super::coupled::Augmentation`] does this between solves;
+//! `tests/tissue_contact.rs` measures the fall).
 
 //!
 //! # Two deformable bodies
@@ -505,10 +526,10 @@ impl ObstacleContact<'_> {
     /// system's nodes are at `x`: equal and opposite to the contact forces
     /// on the body's surface points.
     pub fn load(&self, x: &[Vector3<f64>]) -> ObstacleLoad {
-        self.load_as(x, false)
+        self.load_as(x, false, &[])
     }
 
-    fn load_as(&self, x: &[Vector3<f64>], smooth: bool) -> ObstacleLoad {
+    fn load_as(&self, x: &[Vector3<f64>], smooth: bool, multipliers: &[f64]) -> ObstacleLoad {
         let about = self.obstacle.translation;
         let mut load = ObstacleLoad {
             force: Vector3::zeros(),
@@ -517,15 +538,22 @@ impl ObstacleContact<'_> {
             deepest: 0.0,
             touching: 0,
         };
-        for point in &self.surface.points {
+        for (index, point) in self.surface.points.iter().enumerate() {
             let Some((gap, gradient, _)) = self.gap(point, x, smooth) else {
                 continue;
             };
-            if gap < 0.0 {
+            let pressure = contact_pressure(
+                multipliers.get(index).copied().unwrap_or(0.0),
+                self.settings.stiffness,
+                gap,
+            );
+            if pressure > 0.0 {
                 // Force on the obstacle: minus the force on the point.
-                let force = gradient * (self.settings.stiffness * point.area * gap);
+                let force = gradient * (-pressure * point.area);
                 load.force += force;
                 load.moment += (point.position(x) - about).cross(&force);
+            }
+            if gap < 0.0 {
                 load.deepest = load.deepest.max(-gap);
                 load.touching += 1;
             }
@@ -551,6 +579,7 @@ impl ObstacleContact<'_> {
 }
 
 impl ObstacleContact<'_> {
+    #[allow(clippy::too_many_arguments)]
     fn accumulate_as(
         &self,
         x: &[Vector3<f64>],
@@ -558,31 +587,37 @@ impl ObstacleContact<'_> {
         mut stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
         smooth: bool,
+        multipliers: &[f64],
     ) -> Result<f64, SolidError> {
         let mut energy = 0.0;
-        for point in &self.surface.points {
+        let k = self.settings.stiffness;
+        for (index, point) in self.surface.points.iter().enumerate() {
             if let Some(&node) = point.nodes.iter().find(|&&node| node >= x.len()) {
                 return Err(SolidError::WrongLength {
                     expected: node + 1,
                     found: x.len(),
                 });
             }
+            let multiplier = multipliers.get(index).copied().unwrap_or(0.0);
             let Some((gap, normal, bend)) = self.gap(point, x, smooth) else {
+                // Outside the grid nothing touches; a multiplier still
+                // contributes its constant (see [`Augmented`]).
+                energy -= 0.5 * point.area * multiplier * multiplier / k;
                 continue;
             };
-            if gap >= 0.0 {
+            let pressure = contact_pressure(multiplier, k, gap);
+            energy += 0.5 * point.area * (pressure * pressure - multiplier * multiplier) / k;
+            if pressure <= 0.0 {
                 continue;
             }
-            let scale = self.settings.stiffness * point.area;
-            energy += 0.5 * scale * gap * gap;
-            let pull = normal * (scale * gap);
+            let pull = normal * (-pressure * point.area);
             for (node, weight) in point.nodes.iter().zip(&point.weights) {
                 gradient[*node] += pull * *weight;
             }
             if let Some(matrix) = stiffness.as_deref_mut() {
-                let mut block = normal * normal.transpose() * scale;
+                let mut block = normal * normal.transpose() * (k * point.area);
                 if curvature == Curvature::Exact {
-                    block += bend * (scale * gap);
+                    block -= bend * (pressure * point.area);
                 }
                 for (row, row_weight) in point.nodes.iter().zip(&point.weights) {
                     for (column, column_weight) in point.nodes.iter().zip(&point.weights) {
@@ -603,7 +638,7 @@ impl EnergyTerm for ObstacleContact<'_> {
         stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<f64, SolidError> {
-        self.accumulate_as(x, gradient, stiffness, curvature, false)
+        self.accumulate_as(x, gradient, stiffness, curvature, false, &[])
     }
 
     fn couplings(&self) -> Vec<[usize; 8]> {
@@ -618,7 +653,7 @@ impl EnergyTerm for ObstacleContact<'_> {
 impl Smooth<ObstacleContact<'_>> {
     /// As [`ObstacleContact::load`], with the smooth distance.
     pub fn load(&self, x: &[Vector3<f64>]) -> ObstacleLoad {
-        self.0.load_as(x, true)
+        self.0.load_as(x, true, &[])
     }
 
     /// As [`ObstacleContact::deepest_penetration`], with the smooth distance.
@@ -636,11 +671,78 @@ impl EnergyTerm for Smooth<ObstacleContact<'_>> {
         curvature: Curvature,
     ) -> Result<f64, SolidError> {
         self.0
-            .accumulate_as(x, gradient, stiffness, curvature, true)
+            .accumulate_as(x, gradient, stiffness, curvature, true, &[])
     }
 
     fn couplings(&self) -> Vec<[usize; 8]> {
         self.0.couplings()
+    }
+}
+
+/// Contact pressure at a point with multiplier `multiplier` (pascals),
+/// penalty `stiffness` (pascals per metre) and signed gap `gap` (metres,
+/// negative where the point penetrates): `max(0, λ − k g)`. With no
+/// multiplier it is the penalty's `k d`.
+pub fn contact_pressure(multiplier: f64, stiffness: f64, gap: f64) -> f64 {
+    (multiplier - stiffness * gap).max(0.0)
+}
+
+/// A contact term whose penalty is augmented by a pressure at each surface
+/// point: the augmented Lagrangian treatment of the contact constraint; see
+/// the module description. `multipliers` holds one pressure per surface
+/// point, in pascals; a point beyond its end has none.
+#[derive(Clone, Debug)]
+pub struct Augmented<'a, T> {
+    pub contact: T,
+    pub multipliers: &'a [f64],
+}
+
+impl Augmented<'_, Smooth<ObstacleContact<'_>>> {
+    /// As [`ObstacleContact::load`], with the smooth distance and the
+    /// multipliers.
+    pub fn load(&self, x: &[Vector3<f64>]) -> ObstacleLoad {
+        self.contact.0.load_as(x, true, self.multipliers)
+    }
+
+    /// As [`ObstacleContact::deepest_penetration`], with the smooth distance.
+    pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> f64 {
+        self.contact.0.deepest_penetration_as(x, true)
+    }
+
+    /// The signed gap of each surface point beyond the offset (negative
+    /// where it penetrates), with the smooth distance; `None` for a point
+    /// outside the obstacle's grid.
+    pub fn gaps(&self, x: &[Vector3<f64>]) -> Vec<Option<f64>> {
+        self.contact
+            .0
+            .surface
+            .points
+            .iter()
+            .map(|point| self.contact.0.gap(point, x, true).map(|(gap, _, _)| gap))
+            .collect()
+    }
+
+    /// The penalty stiffness, in pascals per metre.
+    pub fn stiffness(&self) -> f64 {
+        self.contact.0.settings.stiffness
+    }
+}
+
+impl EnergyTerm for Augmented<'_, Smooth<ObstacleContact<'_>>> {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        self.contact
+            .0
+            .accumulate_as(x, gradient, stiffness, curvature, true, self.multipliers)
+    }
+
+    fn couplings(&self) -> Vec<[usize; 8]> {
+        self.contact.0.couplings()
     }
 }
 
