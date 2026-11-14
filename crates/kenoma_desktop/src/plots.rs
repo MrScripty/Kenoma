@@ -7,7 +7,7 @@
 //! turn.
 
 use biomech_labs::view::{PlotData, PlotSpec, Role, Series, SeriesKind};
-use egui_plot::{Corner, Legend, Line, LineStyle, MarkerShape, Plot, PlotPoints, Points};
+use egui_plot::{Line, LineStyle, MarkerShape, Plot, PlotPoints, Points};
 
 use crate::theme::{color32, Palette};
 
@@ -96,7 +96,47 @@ fn finite(points: &[[f64; 2]]) -> Vec<[f64; 2]> {
         .collect()
 }
 
-/// Draws one plot `height` logical pixels tall, with its title above it.
+/// Width and height of the sample of a series drawn before its legend entry.
+const KEY_SIZE: egui::Vec2 = egui::vec2(20.0, 10.0);
+/// The least height left to the plot itself when a long legend takes room.
+const LEAST_PLOT_HEIGHT: f32 = 40.0;
+
+/// The legend: one row per series, in the lab's order, each a sample of how
+/// the series is drawn and its [`legend_entry`] text, wrapped if the column
+/// is too narrow for it. It is set outside the plot, as the browser viewer
+/// sets its legend, so that it never covers a point.
+fn legend(ui: &mut egui::Ui, series: &[Series], palette: &Palette) {
+    ui.vertical(|ui| {
+        for (series, style) in series.iter().zip(series_styles(series)) {
+            let color = resolve(style.color, palette);
+            ui.horizontal(|ui| {
+                let (rect, _) = ui.allocate_exact_size(KEY_SIZE, egui::Sense::hover());
+                let painter = ui.painter();
+                let (left, right) = (rect.left_center(), rect.right_center());
+                match style.mark {
+                    SeriesMark::Markers => {
+                        painter.circle_filled(rect.center(), MARKER_RADIUS + 0.8, color);
+                    }
+                    SeriesMark::SolidLine => {
+                        painter.line_segment([left, right], egui::Stroke::new(2.5, color));
+                    }
+                    SeriesMark::DashedLine => {
+                        painter.extend(egui::Shape::dashed_line(
+                            &[left, right],
+                            egui::Stroke::new(2.5, color),
+                            DASH_LENGTH * 0.75,
+                            DASH_LENGTH * 0.6,
+                        ));
+                    }
+                }
+                ui.add(egui::Label::new(legend_entry(series)).wrap());
+            });
+        }
+    });
+}
+
+/// Draws one plot `height` logical pixels tall, with its title above it and
+/// its legend between the title and the plot.
 ///
 /// `id` must differ between labs so the zoom of one lab's plot is not applied
 /// to another's. `data` is `None` when the lab's frame has no data for this
@@ -111,16 +151,15 @@ pub fn show(
 ) {
     ui.vertical(|ui| {
         ui.strong(&spec.title);
+        let top = ui.cursor().top();
+        if let Some(data) = data.filter(|data| !data.series.is_empty()) {
+            legend(ui, &data.series, palette);
+        }
+        let legend_height = ui.cursor().top() - top;
         Plot::new(id)
-            .height(height)
+            .height((height - legend_height).max(LEAST_PLOT_HEIGHT))
             .x_axis_label(spec.x_label.as_str())
             .y_axis_label(spec.y_label.as_str())
-            // Keep the lab's own order rather than sorting names.
-            .legend(
-                Legend::default()
-                    .position(Corner::LeftTop)
-                    .follow_insertion_order(true),
-            )
             // A sparse grid in the palette's grid colour, as in the browser viewer.
             .grid_color(color32(palette.axis))
             .grid_spacing(GRID_SPACING)
@@ -158,7 +197,7 @@ pub fn show(
                         }
                     }
                 }
-                // The current state. An unnamed item stays out of the legend.
+                // The current state, unnamed: it has no legend entry.
                 if let Some([x, y]) = data.cursor.filter(|[x, y]| x.is_finite() && y.is_finite()) {
                     plot.points(
                         Points::new("", PlotPoints::from(vec![[x, y]]))
