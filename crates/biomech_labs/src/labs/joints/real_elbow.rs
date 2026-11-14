@@ -52,12 +52,12 @@ const HELD_WEIGHT: f64 = 2.0;
 const HOLD_ROUNDS: usize = 5;
 
 const LOADS: [&str; 6] = [
-    "valgus moment of 2 N·m, no gravity",
-    "varus moment of 2 N·m, no gravity",
-    "forearm hanging relaxed under gravity",
-    "134 N along the forearm, with gravity",
-    "triceps 40 N and brachialis 20 N, with gravity",
-    "holding a 2 kg weight in the hand, with gravity",
+    "valgus torque of 2 N·m",
+    "varus torque of 2 N·m",
+    "forearm hanging relaxed",
+    "134 N along the forearm",
+    "triceps 40 N, brachialis 20 N",
+    "holding 2 kg in the hand",
 ];
 const CUTS: [(&str, &[&str]); 2] = [
     ("every ligament intact", &[]),
@@ -129,7 +129,12 @@ impl RealElbowLab {
                 60.0,
                 true,
             )
-            .choice("load", "Load", &LOADS, 0)
+            .choice(
+                "load",
+                "Load (the two torques act without gravity, the others with it)",
+                &LOADS,
+                0,
+            )
             .choice("cut", "Ligaments", &CUTS.map(|(name, _)| name), 0);
         let mut lab = Self {
             panel,
@@ -640,13 +645,13 @@ impl RealElbowLab {
                 &end,
                 &(end + outward * 0.02),
                 Role::Load,
-                "valgus moment 2 N·m",
+                "valgus torque 2 N·m",
             )],
             1 => vec![arrow(
                 &end,
                 &(end - outward * 0.02),
                 Role::Load,
-                "varus moment 2 N·m",
+                "varus torque 2 N·m",
             )],
             3 => vec![arrow(
                 &end,

@@ -896,6 +896,30 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
         "{stiff}"
     );
     assert!((stiff - 2.3).abs() < 0.05);
+    // The gap between the joint surfaces was chosen with the measured
+    // laxity in view. It sets the soft first slope (the play of the joint)
+    // and leaves the slope beyond 2 N·m alone, so only the second is a
+    // check that the choice of gap did not decide.
+    for (gap, soft_slope) in [(1.0, 1.89), (2.0, 1.02), (3.0, 0.78)] {
+        let mut opened = Vec::new();
+        for moment in [2.0, 4.0] {
+            set_all(
+                lab.as_mut(),
+                &[("gap", gap), ("flexion", 90.0), ("moment", moment)],
+            )?;
+            lab.advance(500.0)?;
+            opened.push(readout(
+                &lab.frame(),
+                "Opening from rest (valgus is positive)",
+            )?);
+        }
+        assert!(
+            (2.0 / opened[0] - soft_slope).abs() < 0.01,
+            "gap choice {gap}"
+        );
+        let beyond = 2.0 / (opened[1] - opened[0]);
+        assert!((beyond - stiff).abs() < 0.03, "gap choice {gap}: {beyond}");
+    }
     Ok(())
 }
 

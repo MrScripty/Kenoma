@@ -88,7 +88,7 @@ impl JointBalanceLab {
         let panel = Panel::new()
             .range(
                 "moment",
-                "Sideways moment on the forearm (valgus is positive)",
+                "Sideways torque on the forearm (valgus is positive)",
                 "N·m",
                 (-4.0, 4.0, 0.25),
                 2.0,
@@ -288,14 +288,14 @@ impl JointBalanceLab {
             String::new()
         } else if self.balanced {
             format!(
-                "Balance after {} steps: every force and moment on the forearm cancels. Press \
+                "Balance after {} steps: every force and torque on the forearm cancels. Press \
                  Reset to watch again.",
                 self.last()
             )
         } else {
             format!(
                 "No balance exists. After {} steps the joint has opened {}° and is still \
-                 opening: with this ligament cut nothing in the model resists the moment, and \
+                 opening: with this ligament cut nothing in the model resists the torque, and \
                  the lab stops following it. An elbow would be stopped by its capsule and, \
                  in the end, by bone meeting bone.",
                 self.last(),
@@ -420,10 +420,10 @@ impl Lab for JointBalanceLab {
         Description {
             name: "joint-balance".into(),
             title: "Searching for the pose where the elbow balances".into(),
-            summary: "The elbow is held at one bend and a sideways moment is applied to the \
+            summary: "The elbow is held at one bend and a sideways torque is applied to the \
                       forearm. Its other five freedoms are free, and the simulator searches \
                       for the pose in which the pushes of cartilage and the pulls of the \
-                      ligaments cancel the moment. Each press of Step shows one step of that \
+                      ligaments cancel the torque. Each press of Step shows one step of that \
                       search. The steps are steps of a calculation, not a motion in time. \
                       There are no muscles, no gravity, no joint capsule and no bone to stop \
                       the joint at the end of its range."
