@@ -44,11 +44,11 @@ Composed-design review: **applicable**; see [reports/composed-design.md](reports
 
 | ID | Observable criterion | Evidence kind · environment · mode | Status |
 |---|---|---|---|
-| A1 | Fibre force, activation and tendon curves equal their published definitions, and muscle–tendon force matches OpenSim on the Arm26 model within 1% | contract (differential) · not-applicable · automated | pending |
+| A1 | Fibre force, activation and tendon curves equal their published definitions, and muscle–tendon force matches OpenSim on the Arm26 model within 1% | contract (differential) · not-applicable · automated | satisfied — `crates/biomech/tests/muscle.rs`, `opensim_arm.rs` |
 | A2 | Elbow flexor and extensor moment arms fall within the measured ranges reported by Murray et al. over 20–120° | integration · not-applicable · automated | pending |
 | A3 | Maximum isometric elbow torque versus angle falls within published strength data | integration · not-applicable · automated | pending |
-| A4 | Tendon strain at peak isometric force is within the published range | focused · not-applicable · automated | pending |
-| A5 | The 1D arm lifts and moves a held mass under muscle excitation alone, with energy accounted for | system · not-applicable · automated | pending |
+| A4 | Tendon strain at peak isometric force is within the published range | focused · not-applicable · automated | satisfied — `crates/biomech/tests/muscle.rs` |
+| A5 | The 1D arm lifts and moves a held mass under muscle excitation alone, with energy accounted for | system · not-applicable · automated | partial — lifting a 2 kg load matches OpenSim (`opensim_arm.rs`); energy ledger and task-driven motion of the full arm pending |
 | A6 | Real elbow: joint stays congruent under load, ligament strains stay below published failure strain, and laxity is within published measurements | integration · not-applicable · automated | pending |
 | A7 | 3D muscles: volume change below 2%, fixed-end force within 5% of the 1D model, and no surface interpenetration in any recorded run | system · not-applicable · automated | pending |
 | A8 | 3D arm lifts and moves a held mass through tissue forces alone; muscle thickness follows the trend of the in-vivo recording | system · not-applicable · automated | pending |
@@ -58,7 +58,7 @@ Composed-design review: **applicable**; see [reports/composed-design.md](reports
 | A12 | Registered Lean statements compile with no custom axioms | release-artifact · representative · automated | pending |
 | A13 | The new book is live on GitHub Pages | release-artifact · required-real (GitHub) · either | pending |
 
-**Plan acceptance status:** pending.
+**Plan acceptance status:** partial.
 
 ## Current phase
 

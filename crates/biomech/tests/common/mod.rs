@@ -6,7 +6,10 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::path::PathBuf;
 
+use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, LinkSpec, Multibody};
+use biomech::muscle::unit::MuscleParameters;
+use biomech::path::{MusclePath, PathPoint};
 use biomech::spatial::rotation_about;
 use nalgebra::{Matrix3, Vector3};
 use serde_json::Value;
@@ -71,9 +74,10 @@ pub struct Skeleton {
     pub coordinates: Vec<String>,
 }
 
-/// Builds the skeleton of a model whose joints are welds or single-axis
-/// rotations. Coordinates named in `locked` (radians) are frozen at that angle.
-pub fn skeleton(facts: &Value, locked: &HashMap<String, f64>) -> Result<Skeleton, Box<dyn Error>> {
+/// The link specifications, the link index of every body and the coordinate names.
+pub type Links = (Vec<LinkSpec>, HashMap<String, usize>, Vec<String>);
+
+pub fn link_specs(facts: &Value, locked: &HashMap<String, f64>) -> Result<Links, Box<dyn Error>> {
     let bodies: HashMap<&str, &Value> = facts["bodies"]
         .as_array()
         .ok_or("no bodies")?
@@ -148,10 +152,71 @@ pub fn skeleton(facts: &Value, locked: &HashMap<String, f64>) -> Result<Skeleton
             ),
         });
     }
+    Ok((specs, link_of_body, coordinates))
+}
+
+/// Builds the skeleton of a model whose joints are welds or single-axis
+/// rotations. Coordinates named in `locked` (radians) are frozen at that angle.
+pub fn skeleton(facts: &Value, locked: &HashMap<String, f64>) -> Result<Skeleton, Box<dyn Error>> {
+    let (specs, link_of_body, coordinates) = link_specs(facts, locked)?;
     let gravity = vector(&facts["model"]["gravity_m_per_s2"])?;
     Ok(Skeleton {
         multibody: Multibody::new(&specs, gravity)?,
         link_of_body,
         coordinates,
     })
+}
+
+/// The muscles of a model whose paths are fixed points only, in file order.
+pub fn muscles(facts: &Value, skeleton: &Skeleton) -> Result<Vec<Muscle>, Box<dyn Error>> {
+    let mut out = Vec::new();
+    for muscle in facts["muscles"].as_array().ok_or("no muscles")? {
+        let p = &muscle["parameters"];
+        let get = |key: &str| p[key].as_f64().ok_or_else(|| format!("missing {key}"));
+        let mut parameters = MuscleParameters::new(
+            get("max_isometric_force")?,
+            get("optimal_fiber_length")?,
+            get("tendon_slack_length")?,
+            get("pennation_angle_at_optimal")?,
+        );
+        parameters.max_contraction_velocity = get("max_contraction_velocity")?;
+        parameters.passive_strain_at_one_norm_force =
+            get("passive_fiber_strain_at_one_norm_force")?;
+        parameters.tendon_strain_at_one_norm_force = get("tendon_strain_at_one_norm_force")?;
+        let mut points = Vec::new();
+        for point in muscle["path_points"].as_array().ok_or("no path points")? {
+            let body = point["body"].as_str().ok_or("path point body")?;
+            points.push(PathPoint {
+                link: *skeleton
+                    .link_of_body
+                    .get(body)
+                    .ok_or("path point on unknown body")?,
+                location: vector(&point["properties"]["location"])?,
+            });
+        }
+        out.push(Muscle {
+            name: muscle["name"].as_str().ok_or("unnamed muscle")?.to_string(),
+            parameters,
+            path: MusclePath::new(points)?,
+            activation_time: get("activation_time_constant")?,
+            deactivation_time: get("deactivation_time_constant")?,
+            activation_smoothing: get("activation_dynamics_smoothing")?,
+        });
+    }
+    Ok(out)
+}
+
+/// A muscle-driven model built from OpenSim's description.
+pub fn model(
+    name: &str,
+    locked: &HashMap<String, f64>,
+    tendon: Tendon,
+) -> Result<(Model, Skeleton), Box<dyn Error>> {
+    let facts = facts(name)?;
+    let skeleton = skeleton(&facts, locked)?;
+    let muscles = muscles(&facts, &skeleton)?;
+    Ok((
+        Model::new(skeleton.multibody.clone(), muscles, tendon),
+        skeleton,
+    ))
 }

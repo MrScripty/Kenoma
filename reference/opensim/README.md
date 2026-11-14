@@ -14,5 +14,12 @@ muscle parameters.
 OpenSim under CC BY 3.0. Its source file is
 `education/data/elbow-v1/sources/arm26.osim`.
 
+`arm26-nowrap/` — the same model with every wrap object removed and each muscle
+replaced by a `DeGrooteFregly2016Muscle` with the same parameters, so that
+muscle paths are straight lines through fixed points. It includes forward-
+dynamics runs: gravity only, rigid tendons with constant activation, rigid
+tendons with activation dynamics, stretchy tendons, a free shoulder, and a
+2 kg load on the forearm.
+
 The generating scripts and the instructions for recreating the OpenSim
 environment are in `tools/oracles/`.
