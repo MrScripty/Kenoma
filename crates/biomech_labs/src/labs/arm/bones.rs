@@ -176,21 +176,46 @@ pub(super) struct Bones {
     assets: Vec<MeshAsset>,
     /// Name of the body that carries each asset, in the same order.
     bodies: Vec<String>,
-    /// The lowest and highest corner of the box round each asset, in the
-    /// asset's own frame, in the same order.
-    boxes: Vec<[Vector3<f64>; 2]>,
+    /// The outermost corners of each asset, in the asset's own frame, in the
+    /// same order (see [`outermost`]).
+    extremes: Vec<Vec<Vector3<f64>>>,
 }
 
-/// The lowest and highest corner of the box round a surface's corners.
-fn bounding_box(asset: &MeshAsset) -> [Vector3<f64>; 2] {
-    let mut low = Vector3::repeat(f64::INFINITY);
-    let mut high = Vector3::repeat(f64::NEG_INFINITY);
-    for vertex in &asset.vertices {
-        let vertex = Vector3::from(*vertex);
-        low = low.inf(&vertex);
-        high = high.sup(&vertex);
+/// The corners of a surface that lie furthest out in each of 26 directions:
+/// along the three axes, the six diagonals of a square face and the four of a
+/// cube, both ways. Every corner of the surface lies within a few per cent of
+/// its size of the solid these mark out, however the surface is turned, and
+/// they are few enough to carry with the bone in every frame.
+fn outermost(asset: &MeshAsset) -> Vec<Vector3<f64>> {
+    let mut directions = Vec::new();
+    for x in -1..=1 {
+        for y in -1..=1 {
+            for z in -1..=1 {
+                if (x, y, z) != (0, 0, 0) {
+                    directions.push(Vector3::new(f64::from(x), f64::from(y), f64::from(z)));
+                }
+            }
+        }
     }
-    [low, high]
+    let mut found: Vec<Vector3<f64>> = directions
+        .iter()
+        .filter_map(|direction| {
+            asset
+                .vertices
+                .iter()
+                .map(|vertex| Vector3::from(*vertex))
+                .max_by(|a, b| a.dot(direction).total_cmp(&b.dot(direction)))
+        })
+        .collect();
+    found.sort_by(|a, b| {
+        a.iter()
+            .zip(b.iter())
+            .map(|(a, b)| a.total_cmp(b))
+            .find(|order| order.is_ne())
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    found.dedup();
+    found
 }
 
 impl Bones {
@@ -216,17 +241,17 @@ impl Bones {
                 bodies.push(body.name.clone());
             }
         }
-        let boxes = assets.iter().map(bounding_box).collect();
+        let extremes = assets.iter().map(outermost).collect();
         Ok(Self {
             assets,
             bodies,
-            boxes,
+            extremes,
         })
     }
 
     /// Points that mark out the space the bones fill where `arm` has them in
-    /// the pose `kinematics`: the eight corners of the box round each bone,
-    /// carried with the bone. With `only`, the bones of that body alone.
+    /// the pose `kinematics`: the outermost corners of each bone, carried
+    /// with the bone. With `only`, the bones of that body alone.
     pub(super) fn outline(
         &self,
         arm: &Arm,
@@ -235,7 +260,7 @@ impl Bones {
         only: Option<&str>,
     ) -> Result<Vec<Vector3<f64>>, LabError> {
         let mut points = Vec::new();
-        for (body, [low, high]) in self.bodies.iter().zip(&self.boxes) {
+        for (body, extremes) in self.bodies.iter().zip(&self.extremes) {
             if only.is_some_and(|wanted| wanted != body) {
                 continue;
             }
@@ -245,16 +270,8 @@ impl Bones {
                 .link;
             let rotation = kinematics.rotation(link).map_err(skeleton_error)?;
             let origin = kinematics.origin(link).map_err(skeleton_error)?;
-            for corner in 0..8 {
-                let pick = |bit: usize, axis: usize| {
-                    if corner >> bit & 1 == 0 {
-                        low[axis]
-                    } else {
-                        high[axis]
-                    }
-                };
-                let local = Vector3::new(pick(0, 0), pick(1, 1), pick(2, 2)) * layout.scale;
-                points.push(layout.point(&(origin + rotation * local)));
+            for local in extremes {
+                points.push(layout.point(&(origin + rotation * (local * layout.scale))));
             }
         }
         Ok(points)

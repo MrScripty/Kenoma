@@ -7,8 +7,9 @@
 
 use glam::{Mat4, Vec2, Vec3};
 
-/// Vertical field of view. The browser viewer uses the same value.
-pub const FOV_Y_DEGREES: f32 = 32.0;
+/// Vertical field of view, the one the labs' views are fitted for. The
+/// browser viewer uses the same value.
+pub const FOV_Y_DEGREES: f32 = biomech_labs::view::FIELD_OF_VIEW_DEGREES as f32;
 /// Near and far clip distances in metres.
 pub const NEAR: f32 = 0.01;
 pub const FAR: f32 = 200.0;

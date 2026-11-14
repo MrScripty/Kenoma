@@ -10,10 +10,10 @@ use nalgebra::{DVector, Vector3};
 use super::bones::{Bones, Layout};
 use super::measured::{peak_moment_arm, MURRAY_2002};
 use super::support::{
-    arm_error, atlas_arm, cite, coordinate, coordinate_label, elbow_arc, highest_first,
-    label_column, line, measured_series, midpoint, model_series, model_sources, muscle_paths,
-    muscles_crossing, plot_spec, readout, region_with_label_column, skeleton_error, sweep, tube,
-    words, Region, Tag, ELBOW,
+    arm_error, atlas_arm, cite, coordinate, coordinate_label, elbow_arc, elbow_arc_bounds,
+    highest_first, label_column, line, measured_series, midpoint, model_series, model_sources,
+    muscle_points, muscles_crossing, plot_spec, readout, region_with_label_column, skeleton_error,
+    sweep, tube, words, Region, Tag, ELBOW,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, MeshAsset, PlotData, Readout, Role};
@@ -26,8 +26,12 @@ const CURVE_STEP: usize = 2;
 /// Radius of a muscle's drawn line, in metres: the chosen one and the rest.
 const CHOSEN_RADIUS: f64 = 0.005;
 const OTHER_RADIUS: f64 = 0.002;
-/// Width of the strip kept down the left of the arm for labels, in metres.
-const LABEL_STRIP: f64 = 0.16;
+/// Share of the view's width kept down the left of the arm for labels: half
+/// the longest label, "fixed to the trunk", in the smallest view the book
+/// gives a lab, some 320 pixels across.
+const LABEL_SHARE: f64 = 0.22;
+/// Half the length of the wire outline drawn for a wrapping surface, in metres.
+const WRAP_HALF_LENGTH: f64 = 0.05;
 /// The direction the arm is first seen from: from its outer side and a
 /// little in front. The view itself is fitted to the pose (see `view`).
 const HOME: Camera = Camera {
@@ -39,14 +43,20 @@ const HOME: Camera = Camera {
 /// The body that carries the shoulder blade and collar bone.
 const TRUNK: &str = "thorax";
 
-/// Which muscles are drawn beside the chosen one.
+/// Which muscles are drawn beside the chosen one. The option texts are kept
+/// short so that the control fits beside the view; the chapter names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Shown {
     All,
+    /// Those that cross the shoulder.
     Shoulder,
+    /// Those that cross the elbow.
     Elbow,
+    /// Those that turn the forearm or move the wrist, but not the fingers.
     ForearmAndWrist,
+    /// Those with tendons to the fingers and thumb.
     Hand,
+    /// None: only the chosen one.
     OnlyChosen,
 }
 
@@ -63,11 +73,11 @@ impl Shown {
     fn label(self) -> &'static str {
         match self {
             Self::All => "all",
-            Self::Shoulder => "those that cross the shoulder",
-            Self::Elbow => "those that cross the elbow",
-            Self::ForearmAndWrist => "those that turn the forearm or move the wrist",
-            Self::Hand => "those with tendons to the fingers and thumb",
-            Self::OnlyChosen => "none: only the chosen one",
+            Self::Shoulder => "shoulder",
+            Self::Elbow => "elbow",
+            Self::ForearmAndWrist => "forearm and wrist",
+            Self::Hand => "fingers and thumb",
+            Self::OnlyChosen => "none",
         }
     }
 }
@@ -95,6 +105,14 @@ impl Reach {
             Shown::OnlyChosen => false,
         }
     }
+}
+
+/// A wrapping surface where the pose has it: a point on its axis, the axis,
+/// and its radius. A ball is given an axis of its own, to draw it by.
+struct Wrapping {
+    centre: Vector3<f64>,
+    axis: Vector3<f64>,
+    radius: f64,
 }
 
 /// Whether a muscle's name says its tendon runs to a finger or the thumb:
@@ -208,33 +226,44 @@ impl WholeArmLab {
             .unwrap_or(Shown::All)
     }
 
-    /// The space the arm fills, with a strip down its left for labels. While
-    /// the lab plays, that is the space the arm sweeps through as the elbow
-    /// goes up and down its range, so that the view holds still.
-    fn region(&self) -> Option<Region> {
-        let (low, high) = self.elbow_limits();
-        let angles: Vec<f64> = if self.time > 0.0 {
-            (0..=4)
-                .map(|step| low + (high - low) * f64::from(step) / 4.0)
-                .collect()
-        } else {
-            vec![self.elbow_angle()]
-        };
-        let mut points = Vec::new();
-        for angle in angles {
-            let kinematics = self
-                .arm
-                .model
-                .skeleton()
-                .kinematics(&self.pose(angle))
-                .ok()?;
-            points.extend(
-                self.bones
-                    .outline(&self.arm, &kinematics, &Layout::life_size(), None)
-                    .ok()?,
-            );
+    /// Whether the muscle `index` is drawn: the chosen one, and those of the
+    /// group asked for.
+    fn drawn(&self, index: usize) -> bool {
+        let shown = self.shown();
+        index == self.chosen()
+            || self
+                .reach
+                .get(index)
+                .is_some_and(|reach| reach.within(shown))
+    }
+
+    /// The space taken by what is drawn in the pose `kinematics`, with a
+    /// strip down its left for labels: the bones, the muscles drawn, the
+    /// chosen muscle's wrapping surfaces and the elbow's arc. It is fitted
+    /// to the pose of the moment, also while the lab plays, so that the arm
+    /// fills the view whether it is folded or outstretched; the viewers
+    /// glide from one such view to the next.
+    fn region(&self, kinematics: &Kinematics) -> Option<Region> {
+        let mut points = self
+            .bones
+            .outline(&self.arm, kinematics, &Layout::life_size(), None)
+            .ok()?;
+        points.extend(muscle_points(&self.arm, kinematics, |index| self.drawn(index)).ok()?);
+        for Wrapping {
+            centre,
+            axis,
+            radius,
+        } in self.wrapping_surfaces(kinematics).ok()?
+        {
+            for end in [-WRAP_HALF_LENGTH, WRAP_HALF_LENGTH] {
+                for side in [Vector3::x(), Vector3::y(), Vector3::z()] {
+                    points.push(centre + axis * end + side * radius);
+                    points.push(centre + axis * end - side * radius);
+                }
+            }
         }
-        region_with_label_column(&HOME, &points, LABEL_STRIP)
+        points.extend(elbow_arc_bounds(&self.arm, kinematics)?);
+        region_with_label_column(&HOME, &points, LABEL_SHARE)
     }
 
     /// The elbow slider's limits, in degrees.
@@ -293,16 +322,12 @@ impl WholeArmLab {
             .collect()
     }
 
-    /// The surfaces the chosen muscle's path lies on, each drawn as a wire
-    /// outline. Returns a label for each, with its radius.
-    fn draw_wrapping_surfaces(
-        &self,
-        scene: &mut Vec<Item>,
-        kinematics: &Kinematics,
-    ) -> Result<Vec<Tag>, LabError> {
-        let mut tags = Vec::new();
+    /// The surfaces the chosen muscle's path lies on, in the pose
+    /// `kinematics`.
+    fn wrapping_surfaces(&self, kinematics: &Kinematics) -> Result<Vec<Wrapping>, LabError> {
+        let mut surfaces = Vec::new();
         let Some(definition) = self.arm.definition.muscles.get(self.chosen()) else {
-            return Ok(tags);
+            return Ok(surfaces);
         };
         for wrap in &definition.wraps {
             let body = self.arm.body(&wrap.body).ok_or_else(|| {
@@ -330,6 +355,29 @@ impl WholeArmLab {
                 ),
                 Surface::Sphere { centre, radius } => (carried(centre)?, Vector3::z(), *radius),
             };
+            surfaces.push(Wrapping {
+                centre,
+                axis,
+                radius,
+            });
+        }
+        Ok(surfaces)
+    }
+
+    /// Draws each of the chosen muscle's wrapping surfaces as a wire
+    /// outline. Returns a label for each, with its radius.
+    fn draw_wrapping_surfaces(
+        &self,
+        scene: &mut Vec<Item>,
+        kinematics: &Kinematics,
+    ) -> Result<Vec<Tag>, LabError> {
+        let mut tags = Vec::new();
+        for Wrapping {
+            centre,
+            axis,
+            radius,
+        } in self.wrapping_surfaces(kinematics)?
+        {
             let helper = if axis.x.abs() < 0.9 {
                 Vector3::x()
             } else {
@@ -340,7 +388,7 @@ impl WholeArmLab {
             let rim = |turn: f64| (u * turn.cos() + v * turn.sin()) * radius;
             // Two rims 10 cm apart, so that they stand clear of the bone on
             // both sides of the joint, joined by eight straight lines.
-            let half = axis * 0.05;
+            let half = axis * WRAP_HALF_LENGTH;
             for end in [centre - half, centre + half] {
                 let circle: Vec<Vector3<f64>> = (0..=36)
                     .map(|step| end + rim(f64::from(step) * std::f64::consts::PI / 18.0))
@@ -454,7 +502,7 @@ impl Lab for WholeArmLab {
                 "The right arm of one man, built from an anatomy atlas: {} joint angles and \
                  {muscles} muscle paths, each one line held off the joints by wrapping surfaces. \
                  The chosen muscle is drawn thick, with its length and the wire outlines and \
-                 radii of its wrapping surfaces; the plot shows its leverage at the elbow as the \
+                 radii of its wrapping surfaces, and the others thin and pale; the plot shows its leverage at the elbow as the \
                  elbow bends, and playing the lab bends and straightens it. The shoulder blade \
                  is fixed, the elbow is an ideal hinge, the hand is one rigid piece and a muscle \
                  has no thickness.",
@@ -478,7 +526,13 @@ impl Lab for WholeArmLab {
     }
 
     fn view(&self) -> Option<Camera> {
-        self.region().map(|region| region.camera(&HOME))
+        let kinematics = self
+            .arm
+            .model
+            .skeleton()
+            .kinematics(&self.pose(self.elbow_angle()))
+            .ok()?;
+        self.region(&kinematics).map(|region| region.camera(&HOME))
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
@@ -516,17 +570,20 @@ impl Lab for WholeArmLab {
             ) {
                 notice = error.to_string();
             }
-            let paths = muscle_paths(&self.arm, &q, &kinematics);
-            let shown = self.shown();
             let mut unsolved = Vec::new();
             let mut tags = Vec::new();
-            for (index, (path, muscle)) in paths.iter().zip(self.arm.model.muscles()).enumerate() {
-                let drawn = index == chosen
-                    || self
-                        .reach
-                        .get(index)
-                        .is_some_and(|reach| reach.within(shown));
-                match path {
+            let mut chosen_path = None;
+            for (index, muscle) in self.arm.model.muscles().iter().enumerate() {
+                // Only the paths drawn are found: the others cost a search
+                // each and show nothing.
+                if !self.drawn(index) {
+                    continue;
+                }
+                let path = muscle
+                    .path
+                    .state_in(self.arm.model.skeleton(), &q, &kinematics)
+                    .map_err(|error| error.to_string());
+                match &path {
                     Ok(path) if index == chosen => {
                         tube(&mut scene, &path.points, CHOSEN_RADIUS, Role::Accent);
                         if let Some(middle) = midpoint(&path.points) {
@@ -537,15 +594,17 @@ impl Lab for WholeArmLab {
                         }
                         cursor = Some([angle, 1e3 * path.moment_arms[self.elbow]]);
                     }
-                    Ok(path) if drawn => {
-                        tube(&mut scene, &path.points, OTHER_RADIUS, Role::Muscle);
-                    }
-                    Ok(_) => {}
-                    Err(_) if drawn => unsolved.push(words(&muscle.name)),
+                    // The others are background to the chosen one: thinner,
+                    // and in the viewers' pale, see-through colour.
+                    Ok(path) => tube(&mut scene, &path.points, OTHER_RADIUS, Role::Reference),
+                    Err(_) if index != chosen => unsolved.push(words(&muscle.name)),
                     Err(_) => {}
                 }
+                if index == chosen {
+                    chosen_path = Some(path);
+                }
             }
-            if let Some(path) = paths.get(chosen) {
+            if let Some(path) = &chosen_path {
                 let (found, why) = self.muscle_readouts(path);
                 readouts.extend(found);
                 notice = why;
@@ -560,8 +619,9 @@ impl Lab for WholeArmLab {
                 Ok(found) => tags.extend(found),
                 Err(error) => notice = error.to_string(),
             }
-            if let Ok(arc) = elbow_arc(&self.arm, &kinematics, angle) {
+            if let Ok((arc, tag)) = elbow_arc(&self.arm, &kinematics, angle) {
                 scene.push(arc);
+                tags.push(tag);
             }
             // The shoulder blade and collar bone, which do not move: named at
             // the middle of the space they fill.
@@ -577,7 +637,7 @@ impl Lab for WholeArmLab {
                     });
                 }
             }
-            if let Some(region) = self.region() {
+            if let Some(region) = self.region(&kinematics) {
                 highest_first(&region, &mut tags);
                 label_column(&mut scene, &region, tags);
             }
