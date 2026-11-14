@@ -144,6 +144,95 @@ impl Kinematics {
     }
 }
 
+/// World-frame velocity of every link for one state.
+#[derive(Clone, Debug)]
+pub struct Velocities {
+    kinematics: Kinematics,
+    /// Spatial velocity of each link, in that link's coordinates.
+    spatial: Vec<Vector6<f64>>,
+}
+
+impl Velocities {
+    fn spatial(&self, link: usize) -> Result<&Vector6<f64>, MultibodyError> {
+        self.spatial
+            .get(link)
+            .ok_or(MultibodyError::UnknownLink { link })
+    }
+
+    /// The pose the velocities were computed for.
+    pub fn kinematics(&self) -> &Kinematics {
+        &self.kinematics
+    }
+
+    /// Angular velocity of the link in world coordinates, in radians per second.
+    pub fn angular(&self, link: usize) -> Result<Vector3<f64>, MultibodyError> {
+        let v = self.spatial(link)?;
+        Ok(self.kinematics.rotation(link)? * v.fixed_rows::<3>(0))
+    }
+
+    /// Velocity, in world coordinates, of the body-fixed point given in link coordinates.
+    pub fn point(&self, link: usize, local: &Vector3<f64>) -> Result<Vector3<f64>, MultibodyError> {
+        let v = self.spatial(link)?;
+        let (angular, linear) = (
+            v.fixed_rows::<3>(0).into_owned(),
+            v.fixed_rows::<3>(3).into_owned(),
+        );
+        Ok(self.kinematics.rotation(link)? * (linear + angular.cross(local)))
+    }
+}
+
+/// Replaces a joint that turns about several axes by a chain of one-axis
+/// joints joined by massless links, which is how [`Multibody`] represents it.
+///
+/// `body` supplies the parent, the joint position and the mass properties; its
+/// own `joint` is ignored. `axes` are unit vectors in the body's frame at zero
+/// coordinates, in the order the turns are applied from the parent outward.
+/// `first_index` is the index the first returned link will have in the model.
+/// With no axes the body is returned welded to its parent.
+pub fn compound_joint(first_index: usize, body: &LinkSpec, axes: &[Vector3<f64>]) -> Vec<LinkSpec> {
+    let Some((last, carriers)) = axes.split_last() else {
+        return vec![LinkSpec {
+            joint: Joint::Fixed,
+            ..body.clone()
+        }];
+    };
+    let mut links = Vec::with_capacity(axes.len());
+    for (step, axis) in carriers.iter().enumerate() {
+        let first = step == 0;
+        links.push(LinkSpec {
+            name: format!("{}:{}", body.name, step + 1),
+            parent: if first {
+                body.parent
+            } else {
+                Some(first_index + step - 1)
+            },
+            joint: Joint::Revolute { axis: *axis },
+            rotation_in_parent: if first {
+                body.rotation_in_parent
+            } else {
+                Matrix3::identity()
+            },
+            origin_in_parent: if first {
+                body.origin_in_parent
+            } else {
+                Vector3::zeros()
+            },
+            mass: 0.0,
+            com: Vector3::zeros(),
+            inertia_about_com: Matrix3::zeros(),
+        });
+    }
+    let mut end = body.clone();
+    end.joint = Joint::Revolute { axis: *last };
+    if !carriers.is_empty() {
+        end.parent = Some(first_index + carriers.len() - 1);
+        end.rotation_in_parent = Matrix3::identity();
+        end.origin_in_parent = Vector3::zeros();
+    }
+    links.push(end);
+    links
+}
+
 /// A validated tree of rigid links with uniform gravity.
 #[derive(Clone, Debug)]
 pub struct Multibody {
@@ -459,6 +548,71 @@ impl Multibody {
             velocity.push(v);
         }
         Ok(energy)
+    }
+
+    /// World-frame velocity of every link (the outward pass of the dynamics
+    /// algorithms, kept for inspection).
+    pub fn velocities(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<Velocities, MultibodyError> {
+        self.check(qd)?;
+        let kinematics = self.kinematics(q)?;
+        let mut spatial: Vec<Vector6<f64>> = Vec::with_capacity(self.links.len());
+        for link in &self.links {
+            let x = Self::link_transform(link, q);
+            let parent_velocity = link.parent.map_or_else(Vector6::zeros, |p| spatial[p]);
+            let joint_velocity = match (link.joint.subspace(), link.coordinate) {
+                (Some(s), Some(c)) => s * qd[c],
+                _ => Vector6::zeros(),
+            };
+            spatial.push(x.motion_to_child(&parent_velocity) + joint_velocity);
+        }
+        Ok(Velocities {
+            kinematics,
+            spatial,
+        })
+    }
+
+    /// The 3×n matrix whose column `j` is the world velocity of a body-fixed
+    /// point (given in link coordinates) per unit rate of coordinate `j`.
+    pub fn point_jacobian(
+        &self,
+        q: &DVector<f64>,
+        link: usize,
+        local: &Vector3<f64>,
+    ) -> Result<DMatrix<f64>, MultibodyError> {
+        let mut jacobian = DMatrix::zeros(3, self.coordinates);
+        let mut rate = DVector::zeros(self.coordinates);
+        for column in 0..self.coordinates {
+            rate[column] = 1.0;
+            let velocity = self.velocities(q, &rate)?.point(link, local)?;
+            jacobian
+                .fixed_view_mut::<3, 1>(0, column)
+                .copy_from(&velocity);
+            rate[column] = 0.0;
+        }
+        Ok(jacobian)
+    }
+
+    /// The world direction of the axis of this link's joint, or `None` for a
+    /// fixed joint.
+    pub fn joint_axis(
+        &self,
+        kinematics: &Kinematics,
+        link: usize,
+    ) -> Result<Option<Vector3<f64>>, MultibodyError> {
+        let rotation = kinematics.rotation(link)?;
+        let joint = self
+            .links
+            .get(link)
+            .ok_or(MultibodyError::UnknownLink { link })?
+            .joint;
+        Ok(match joint {
+            Joint::Fixed => None,
+            Joint::Revolute { axis } | Joint::Prismatic { axis } => Some(rotation * axis),
+        })
     }
 
     /// Gravitational potential energy, zero when every centre of mass is at the world origin.

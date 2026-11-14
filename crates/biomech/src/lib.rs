@@ -9,13 +9,16 @@
 // the crate; inside it an out-of-range index is a programming error.
 #![allow(clippy::indexing_slicing)]
 
+pub mod anthropometry;
 pub mod control;
+pub mod inertia;
 pub mod integrate;
 pub mod ligament;
 pub mod model;
 pub mod multibody;
 pub mod muscle;
 pub mod path;
+pub mod rotation;
 pub mod spatial;
 pub mod tissue;
 pub mod wrap;

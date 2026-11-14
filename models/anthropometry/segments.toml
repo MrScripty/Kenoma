@@ -1,0 +1,149 @@
+# Body-segment proportions of the arm.
+#
+# Every value is copied from the page named in `locator` of the source named in
+# `source` (ids are registered in reference/sources/skeleton.toml). Units are
+# part of each key. Nothing here is derived: segment length as a fraction of
+# stature, for example, is computed where it is used, as mean segment length
+# divided by the group's mean stature.
+#
+# Axes of the radii of gyration, for a segment hanging in the anatomical
+# position: sagittal = front-to-back, transverse = side-to-side,
+# longitudinal = along the segment. Each radius is about the axis through the
+# segment's centre of mass.
+
+# --- de Leva (1996): living young adults measured by gamma-ray scanning -----
+
+[de-leva-1996.male.group]
+source = "de-leva-1996"
+locator = "p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature)"
+population = "ethnically Russian Caucasian men, most of them physical-education undergraduates, measured by Zatsiorsky and colleagues"
+method = "gamma-ray scanning of living subjects; reference points adjusted to joint centres by de Leva"
+subjects = 100
+mean_age_years = 24
+mean_stature_m = 1.741
+mean_body_mass_kg = 73.0
+
+[de-leva-1996.male.upper-arm]
+source = "de-leva-1996"
+locator = "Table 4, p. 1228, row 'Upper arm', columns M"
+proximal_end = "shoulder joint centre"
+distal_end = "elbow joint centre"
+mean_length_mm = 281.7
+mass_percent_of_body_mass = 2.71
+com_from_proximal_end_percent_of_length = 57.72
+gyration_radius_sagittal_percent_of_length = 28.5
+gyration_radius_transverse_percent_of_length = 26.9
+gyration_radius_longitudinal_percent_of_length = 15.8
+
+[de-leva-1996.male.forearm]
+source = "de-leva-1996"
+locator = "Table 4, p. 1228, row 'Forearm' (first part of the table), columns M"
+proximal_end = "elbow joint centre"
+distal_end = "wrist joint centre"
+mean_length_mm = 268.9
+mass_percent_of_body_mass = 1.62
+com_from_proximal_end_percent_of_length = 45.74
+gyration_radius_sagittal_percent_of_length = 27.6
+gyration_radius_transverse_percent_of_length = 26.5
+gyration_radius_longitudinal_percent_of_length = 12.1
+
+[de-leva-1996.male.hand]
+source = "de-leva-1996"
+locator = "Table 4, p. 1228, row 'Hand' (first part of the table), columns M"
+proximal_end = "wrist joint centre"
+distal_end = "third metacarpale (knuckle of the middle finger)"
+mean_length_mm = 86.2
+mass_percent_of_body_mass = 0.61
+com_from_proximal_end_percent_of_length = 79.00
+gyration_radius_sagittal_percent_of_length = 62.8
+gyration_radius_transverse_percent_of_length = 51.3
+gyration_radius_longitudinal_percent_of_length = 40.1
+
+[de-leva-1996.female.group]
+source = "de-leva-1996"
+locator = "p. 1224 (subjects); Table 4 caption, p. 1228 (mean body mass and stature; the caption prints the stature as '173.5 m', read here as 1.735 m)"
+population = "ethnically Russian Caucasian women, most of them physical-education undergraduates, measured by Zatsiorsky and colleagues"
+method = "gamma-ray scanning of living subjects; reference points adjusted to joint centres by de Leva"
+subjects = 15
+mean_age_years = 19
+mean_stature_m = 1.735
+mean_body_mass_kg = 61.9
+
+[de-leva-1996.female.upper-arm]
+source = "de-leva-1996"
+locator = "Table 4, p. 1228, row 'Upper arm', columns F"
+proximal_end = "shoulder joint centre"
+distal_end = "elbow joint centre"
+mean_length_mm = 275.1
+mass_percent_of_body_mass = 2.55
+com_from_proximal_end_percent_of_length = 57.54
+gyration_radius_sagittal_percent_of_length = 27.8
+gyration_radius_transverse_percent_of_length = 26.0
+gyration_radius_longitudinal_percent_of_length = 14.8
+
+[de-leva-1996.female.forearm]
+source = "de-leva-1996"
+locator = "Table 4, p. 1228, row 'Forearm' (first part of the table), columns F"
+proximal_end = "elbow joint centre"
+distal_end = "wrist joint centre"
+mean_length_mm = 264.3
+mass_percent_of_body_mass = 1.38
+com_from_proximal_end_percent_of_length = 45.59
+gyration_radius_sagittal_percent_of_length = 26.1
+gyration_radius_transverse_percent_of_length = 25.7
+gyration_radius_longitudinal_percent_of_length = 9.4
+
+[de-leva-1996.female.hand]
+source = "de-leva-1996"
+locator = "Table 4, p. 1228, row 'Hand' (first part of the table), columns F"
+proximal_end = "wrist joint centre"
+distal_end = "third metacarpale (knuckle of the middle finger)"
+mean_length_mm = 78.0
+mass_percent_of_body_mass = 0.56
+com_from_proximal_end_percent_of_length = 74.74
+gyration_radius_sagittal_percent_of_length = 53.1
+gyration_radius_transverse_percent_of_length = 45.4
+gyration_radius_longitudinal_percent_of_length = 33.5
+
+# --- Clauser, McConville and Young (1969): dissected cadavers ---------------
+# Used only for comparison and for the spread between individuals. Segment
+# ends differ from de Leva's (bony landmarks, not joint centres), so the
+# centre-of-mass percentages are not directly comparable and are not stored.
+
+[clauser-1969.group]
+source = "clauser-1969"
+locator = "Abstract; Table 8, p. 37"
+population = "male cadavers, each dissected into 14 segments"
+method = "segments weighed after dissection"
+subjects = 13
+age_years_mean = 49.31
+age_years_min = 28.0
+age_years_max = 74.0
+body_mass_kg_mean = 66.52
+body_mass_kg_sd = 8.70
+stature_cm_mean = 172.72
+stature_cm_sd = 5.94
+
+[clauser-1969.upper-arm]
+source = "clauser-1969"
+locator = "Table 19, p. 52, variable 166 'Upper arm weight / body wt'"
+mass_percent_of_body_mass_mean = 2.63
+mass_percent_of_body_mass_sd = 0.22
+mass_percent_of_body_mass_min = 2.2
+mass_percent_of_body_mass_max = 3.1
+
+[clauser-1969.forearm]
+source = "clauser-1969"
+locator = "Table 21, p. 54, variable 168 'Forearm weight / body wt'"
+mass_percent_of_body_mass_mean = 1.61
+mass_percent_of_body_mass_sd = 0.15
+mass_percent_of_body_mass_min = 1.4
+mass_percent_of_body_mass_max = 1.9
+
+[clauser-1969.hand]
+source = "clauser-1969"
+locator = "Table 22, p. 55, variable 169 'Hand weight / body wt'"
+mass_percent_of_body_mass_mean = 0.65
+mass_percent_of_body_mass_sd = 0.08
+mass_percent_of_body_mass_min = 0.5
+mass_percent_of_body_mass_max = 0.8
