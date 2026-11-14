@@ -16,6 +16,7 @@
 //!   joint surfaces (elastic foundation).
 //! - [`statics`]: the pose in which all forces balance.
 
+pub mod contact;
 pub mod ligament;
 pub mod statics;
 
