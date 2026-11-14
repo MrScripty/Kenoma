@@ -1,6 +1,6 @@
 # R4 — Right-upper-limb atlas geometry (BodyParts3D)
 
-Research task R4 of the accurate-arm-baseline plan. Acquired 2026-11-14 UTC (2026-11-13 local). Everything described here is under `models/_staging/atlas/`; nothing else in the repository was changed.
+Research task R4 of the accurate-arm-baseline plan. Acquired 2026-11-14 UTC (2026-11-13 local). Everything described here is under `models/_staging/atlas/`; apart from this report, the task wrote nothing else in the repository.
 
 ## Outcome
 
@@ -25,10 +25,10 @@ Method, the same as the earlier `education/data/elbow-v1` scripts: read the ZIP 
 
 Two checks went beyond the earlier method:
 
-- Both complete release-4.0 archives were also downloaded to a scratch directory outside the repository. All 2,234 and 1,258 members pass CRC, the central directories equal the range-fetched ones, and all 138 range-fetched files equal the members of the complete archive (`audit/full_archive_verification.json`). The earlier package could not state a whole-archive hash; it is now pinned.
+- Both complete release-4.0 archives were also downloaded to a scratch directory outside the repository (not kept). All 2,234 and 1,258 members pass CRC, the central directories equal the range-fetched ones, and all 138 range-fetched files equal the members of the complete archive (`audit/full_archive_verification.json`). The earlier package could not state a whole-archive hash; it is now pinned.
 - The PART-OF archive is a subset of the IS-A archive (1,258 of 2,234 element ids). For the 83 selected elements that are in both, the geometry lines are identical; only the comment header differs. The other 55 selected elements, which include most arm and forearm muscles and the interosseous membrane, exist only in the IS-A archive. So the IS-A archive is the single source.
 
-The `LATEST/` path used before served the same bytes (same ETag) as the dated `20130619/` path used here.
+The `LATEST/` path used before reports the same length and ETag as the dated `20130619/` path used here.
 
 ## Is there a higher-resolution release?
 
@@ -44,8 +44,8 @@ The release-3.0 README states that the 95 % files have five times the triangles 
 
 Release 3.0 is not simply a denser copy of release 4.0. The release-4.0 note says the skeleton was altered to make room for the torso organs and that many parts were shifted. A rigid fit of each release-4.0 mesh onto its release-3.0 counterpart (`release3_to_release4_registration.json`) shows:
 
-- **Humerus, radius, ulna, all 27 hand bones, the interosseous membrane and the flexor retinaculum are the same shapes**, moved by a pure translation of (+0.66, −3.70, −10.30) mm from release 3.0 to release 4.0, with residuals of 0.05 to 0.3 mm. The dense release-3.0 versions of these can be placed in release-4.0 coordinates exactly.
-- **Clavicle and scapula were re-posed** (rotated 5.8° and 4.5°) and the thorax moved by 17 to 22 mm.
+- **Humerus, radius, ulna, all 27 hand bones, the interosseous membrane and the flexor retinaculum are the same shapes**, moved by a pure translation of (+0.66, −3.70, −10.30) mm from release 3.0 to release 4.0, with residuals of 0.3 mm or less. The dense release-3.0 versions of these can be placed in release-4.0 coordinates exactly.
+- **Clavicle and scapula were re-posed** (rotated 5.8° and 4.5°), and the sternum, ribs and vertebrae moved by 11 to 22 mm.
 - **Most muscles were reshaped to follow.** Only 57 of 138 elements pass the same-shape rule (residual RMS under 0.5 mm and 95th percentile under 1 mm). Arm muscles differ by about 1 mm RMS and up to 11 mm locally; shoulder and scapular muscles by 1 to 4 mm RMS and up to 22 mm.
 
 The consequence: the two sets cannot be mixed muscle by muscle. Either use release 4.0 throughout (coarse, complete licence clarity, no latissimus dorsi), or use release 3.0 throughout (dense, self-consistent, has latissimus dorsi, licence unresolved).
@@ -184,7 +184,7 @@ Present in the atlas but outside this task and not downloaded: the arteries and 
 
 Release 3.0 has two files more than release 4.0: latissimus dorsi and the fused costal cartilage 8 to 10. Per file, `manifest.json` gives file id, concept id and name, group, required or optional, byte size, SHA-256, ZIP CRC-32, vertex and triangle counts, bounding box in millimetres and metres, source archive and download time.
 
-Network use: 8.6 MB of byte ranges for release 4.0, 60.8 MB for release 3.0, about 5 MB of indexes and documents, and 207.8 MB for the one-off complete copies of the two release-4.0 archives (kept outside the repository).
+Network use: 8.6 MB of byte ranges for release 4.0, 60.8 MB for release 3.0, about 5 MB of indexes and documents, and 207.8 MB for the one-off complete copies of the two release-4.0 archives (hashed and checked outside the repository, then discarded).
 
 ## Licence verdict
 
@@ -225,13 +225,13 @@ The worst problems, in order of how much repair they need:
 5. **Internal voids.** The sternocostal part of pectoralis major contains an inside-out shell of 804 triangles enclosing 4.0 cm³ (about 97 × 57 × 27 mm). Smaller voids sit in flexor digitorum profundus (0.011 cm³) and the ascending trapezius (0.047 cm³). The enclosed-volume column is net of these.
 6. **Several muscles in one file.** Lumbricals (4 bodies), dorsal interossei (4) and palmar interossei (3) are each one element and must be split.
 7. **Non-manifold edges** in the descending trapezius (release 4.0) and in latissimus dorsi, rhomboid minor and pectoralis minor (release 3.0). Latissimus dorsi is the worst single file: three bodies (the largest holds 61 % of the triangles; the others enclose 128 cm³ and 13 cm³) with 32 non-manifold edges.
-8. **Near-zero edges.** A quarter of the files contain an edge shorter than 0.01 mm, which will produce degenerate elements unless collapsed.
+8. **Near-zero edges.** A quarter of the release-4.0 files and a third of the release-3.0 files contain an edge shorter than 0.01 mm, which will produce degenerate elements unless collapsed.
 
 Enclosed volume and surface area are in `quality.csv`. For muscles the computed volume equals the volume printed in the file header to four figures; for bones it differs by up to a few per cent, which suggests the header volume was taken before polygon reduction.
 
 ### Does a muscle surface include its tendon?
 
-**This column is a judgement from shape, not an atlas label.** The atlas does not mark tendon. Rule: cut the closed surface perpendicular to its longest principal axis at 80 stations and measure true cross-sectional area; a "thin run" is the longest contiguous stretch, in the origin half or the insertion half, where the area is below 10 % of the peak. "Yes" means a thin run of at least 20 mm, "short" 8 to 20 mm, "no" under 8 mm. For forearm muscles, reaching more than 20 mm past the radial styloid tip also counts as "yes", because those bellies end above the wrist. The rule says little about sheet-shaped muscles (pectoralis major, trapezius, subscapularis, serratus anterior), whose attachments are aponeurotic.
+**This column is a judgement from shape, not an atlas label.** The atlas does not mark tendon. Rule: cut the closed surface perpendicular to its longest principal axis at 80 stations and measure true cross-sectional area; a "thin run" is the longest contiguous stretch, in the origin half or the insertion half, where the area is below 10 % of the peak. "Yes" means a thin run of at least 20 mm, "short" 8 to 20 mm, "no" under 8 mm. For forearm muscles, reaching more than 20 mm past the radial styloid tip also counts as "yes", because those bellies end above the wrist. The rule says little about sheet-shaped muscles (pectoralis major, trapezius, subscapularis, serratus anterior), whose attachments are aponeurotic, and nothing reliable about the three hand files that hold several muscles each.
 
 Findings for release 4.0:
 
@@ -287,7 +287,100 @@ The remaining rows (intrinsic hand and scapular muscles, and every release-3.0 f
 
 ## Interpenetration
 
-INTERPENETRATION_PLACEHOLDER
+Tables: `bodyparts3d/interpenetration_release4.0_isa_obj99.csv` (437 rows, one per interpenetrating pair) and `bodyparts3d/joint_gaps.json`. Method: `scripts/analyze_overlap.py`.
+
+For every pair of the 138 release-4.0 elements whose bounding boxes overlap (1,611 pairs), sample points on each surface (its merged vertices and its triangle centroids) were tested against the other surface with the generalised winding number, in both directions. A point counts as inside when the winding number exceeds 0.5 and it lies more than 0.05 mm below the other surface; its depth is its exact distance to that surface. For the 60 deepest pairs the shared volume was estimated from 20,000 random points in the overlap of the two bounding boxes. Sampling only at vertices and centroids can miss a thin crossing between coarse triangles, so the counts are a floor.
+
+**437 of the 1,611 neighbouring pairs interpenetrate.**
+
+| Pair kind | Interpenetrating pairs | Deeper than 1 mm | Deeper than 5 mm |
+|---|---|---|---|
+| muscle–muscle | 146 | 56 (24 deeper than 2 mm, 11 deeper than 3 mm) | 2 |
+| bone–muscle | 204 | 76 | 6 |
+| bone–bone | 40 | 6 | 0 |
+| muscle with membrane, retinaculum or costal cartilage | 26 | 14 | 4 |
+| bone with membrane, retinaculum or costal cartilage | 20 | 4 | 0 |
+| costal cartilage with costal cartilage | 1 | 0 | 0 |
+
+Counting only pairs in which both elements are in the required set: 260 pairs, 83 deeper than 1 mm, 46 deeper than 2 mm, 5 deeper than 5 mm.
+
+### Worst muscle–muscle overlaps
+
+| Pair | Max depth | Share of each surface's samples inside the other | Shared volume |
+|---|---|---|---|
+| spinal deltoid (FJ1513) – lateral head of triceps (FJ1477) | 7.3 mm | 3.1 % / 3.3 % | 3.7 cm³ |
+| subscapularis (FJ1504) – serratus anterior (FJ1459) | 5.7 mm | 26.0 % / 9.0 % | **15.8 cm³, 34 % of subscapularis** |
+| ascending trapezius (FJ1520) – rhomboid major (FJ1536) | 4.9 mm | 1.1 % / 8.6 % | 2.9 cm³ |
+| transverse trapezius (FJ1554) – ascending trapezius (FJ1520) | 4.9 mm | 15.5 % / 3.7 % | 7.1 cm³ |
+| long head of triceps (FJ1479) – lateral head of triceps (FJ1477) | 4.7 mm | 10.5 % / 8.5 % | 2.2 cm³ |
+| sternocostal pectoralis major (FJ1464) – long head of biceps (FJ1478) | 4.1 mm | 0.7 % / 2.2 % | 0.5 cm³ |
+| clavicular deltoid (FJ1468) – coracobrachialis (FJ1488) | 3.9 mm | 0.0 % / 16.2 % | 0.02 cm³ |
+| clavicular pectoralis major (FJ1447) – long head of biceps (FJ1478) | 3.7 mm | 2.2 % / 0.9 % | 0.2 cm³ |
+| clavicular deltoid (FJ1468) – short head of biceps (FJ1512) | 3.7 mm | 0.2 % / 6.2 % | 0.2 cm³ |
+| abdominal pectoralis major (FJ1446) – short head of biceps (FJ1512) | 3.3 mm | 2.7 % / 0.8 % | 0.5 cm³ |
+| spinal deltoid (FJ1513) – ascending trapezius (FJ1520) | 3.2 mm | 0.0 % / 0.3 % | 0.07 cm³ |
+| brachialis (FJ1486) – ulnar head of pronator teres (FJ1516) | 2.7 mm | 0.8 % / 4.2 % | 0.2 cm³ |
+| medial head of triceps (FJ1480) – ulnar head of flexor carpi ulnaris (FJ1518) | 2.7 mm | 5.7 % / 6.0 % | 0.2 cm³ |
+| brachialis (FJ1486) – humeral head of pronator teres (FJ1474) | 2.6 mm | 1.9 % / 1.8 % | 0.1 cm³ |
+| descending trapezius (FJ1521) – transverse trapezius (FJ1554) | 2.5 mm | 6.3 % / 4.6 % | not estimated |
+| anconeus (FJ1485) – ulnar head of flexor carpi ulnaris (FJ1518) | 2.4 mm | 15.6 % / 0.0 % | not estimated |
+| two heads of flexor digitorum superficialis (FJ1475, FJ1499) | 2.3 mm | 1.5 % / 10.2 % | not estimated |
+| sternocostal pectoralis major (FJ1464) – pectoralis minor (FJ1456) | 2.2 mm | 0.8 % / 9.2 % | not estimated |
+| brachialis (FJ1486) – flexor digitorum profundus (FJ1497) | 2.2 mm | 1.7 % / 0.7 % | not estimated |
+| teres major (FJ1507) – long head of triceps (FJ1479) | 2.2 mm | 2.6 % / 1.8 % | not estimated |
+| lateral head of triceps (FJ1477) – brachioradialis (FJ1487) | 2.2 mm | 1.6 % / 2.0 % | not estimated |
+| sternocostal pectoralis major (FJ1464) – abdominal pectoralis major (FJ1446) | 2.1 mm | 1.7 % / 4.8 % | not estimated |
+
+These are the 22 deepest. Among the arm and forearm muscles alone, 72 pairs interpenetrate: 19 deeper than 1 mm and 9 deeper than 2 mm, the deepest being the long and lateral triceps heads (4.7 mm). Brachialis cuts into both pronator teres heads and flexor digitorum profundus. Within the forearm 53 pairs overlap, 8 of them by more than 1 mm and none by more than 2.3 mm. The intrinsic hand muscles add 30 pairs, none deeper than 1.5 mm. None of this is one bad file; it is how the atlas was drawn.
+
+### Worst bone–muscle overlaps
+
+Most of these are attachments drawn sunk into the bone instead of ending on its surface. They still have to be cut back, because a muscle volume inside a bone is not a valid starting state.
+
+| Pair | Max depth | Share of the muscle's samples inside the bone | Shared volume |
+|---|---|---|---|
+| body of sternum (FJ3178) – sternocostal pectoralis major (FJ1464) | 7.3 mm | 6.9 % (and 15.1 % of the sternum's inside the muscle) | 2.9 cm³ |
+| ulna (FJ3391) – medial head of triceps (FJ1480) | 7.0 mm | 14.9 % | 1.4 cm³ |
+| clavicle (FJ3362) – clavicular pectoralis major (FJ1447) | 6.3 mm | 19.1 % | 1.5 cm³ |
+| humerus (FJ3368) – sternocostal pectoralis major (FJ1464) | 5.7 mm | 2.4 % | 0.4 cm³ |
+| clavicle (FJ3362) – descending trapezius (FJ1521) | 5.4 mm | 11.9 % | 1.5 cm³ |
+| scapula (FJ3384) – transverse trapezius (FJ1554) | 5.1 mm | 8.8 % | 0.3 cm³ |
+| ulna (FJ3391) – ulnar head of flexor carpi ulnaris (FJ1518) | 4.9 mm | 18.9 % | 1.6 cm³ |
+| ulna (FJ3391) – long head of triceps (FJ1479) | 4.1 mm | 7.5 % | 0.2 cm³ |
+| scapula (FJ3384) – teres minor (FJ1508) | 4.0 mm | 34.2 % | 1.4 cm³ |
+| scapula (FJ3384) – infraspinatus (FJ1500) | 3.7 mm | 30.5 % | **10.4 cm³, 14 % of the scapula** |
+| scapula (FJ3384) – teres major (FJ1507) | 3.6 mm | 22.9 % | 1.8 cm³ |
+
+The costal cartilages are largely swallowed by the sternocostal part of pectoralis major: 75 % of the volume of cartilage 4, 54 % of cartilage 3 and 45 % of cartilage 5 lie inside the muscle surface, to depths of 5 to 7 mm. Flexor digitorum profundus overlaps the interosseous membrane by 3.5 mm (0.8 cm³, a fifth of the membrane), and the pisiform sits 3.0 mm inside the flexor retinaculum.
+
+### Bone against bone, and joint space
+
+Only one pair of the arm's own bones interpenetrates meaningfully: the clavicle and manubrium at the sternoclavicular joint, by 2.6 mm. Trapezium and first metacarpal overlap by 1.1 mm, carpals and finger joints by under 1 mm, and ribs with their vertebrae by up to 1.9 mm.
+
+The atlas has no cartilage, so the gap between bone surfaces is the room left for a constructed cartilage layer:
+
+| Joint | Smallest bone-to-bone distance | Note |
+|---|---|---|
+| Sternoclavicular | 0 (bones interpenetrate 2.6 mm) | no room for disc or cartilage |
+| Acromioclavicular | 1.1 mm | |
+| Glenohumeral | 0.6 mm | |
+| Humero-ulnar | **0.3 mm** | effectively bone on bone |
+| Humero-radial | 4.4 mm | |
+| Radio-ulnar (closest point, proximal or distal) | 1.4 mm | |
+| Radius–scaphoid | 0.5 mm | |
+| Radius–lunate | 4.8 mm | |
+| Ulna–triquetral | 5.8 mm | the space of the missing articular disc |
+| Carpal and finger joints sampled | 0.0 mm | surfaces touch |
+
+### Release 3.0 set, reduced sampling
+
+The same test was run on the denser release-3.0 set as a cross-check, with two economies: the ribs, costal cartilages and vertebrae were left out (101 elements), and at most 400 sample points were tested per directed pair, so the counts are scaled estimates and small overlaps can be missed. Table: `bodyparts3d/interpenetration_release3.0_obj95.csv`.
+
+The picture is the same: 347 of 1,251 neighbouring pairs interpenetrate; 153 are muscle–muscle, of which 57 are deeper than 1 mm, 29 deeper than 2 mm and 4 deeper than 5 mm. The pairs that lead the release-4.0 list lead here too (spinal deltoid with lateral triceps 6.6 mm, subscapularis with serratus anterior 15.5 cm³ shared, the triceps heads 4.1 mm, ulna with medial triceps 7.0 mm). Release 4.0's re-posing did not remove the overlaps.
+
+Latissimus dorsi, which exists only in this set, is the deepest offender: it overlaps teres major by 8.6 mm (8.1 cm³, a fifth of teres major), coracobrachialis by 5.9 mm, the humerus by 4.4 mm and the long head of triceps by 3.4 mm.
+
+**Consequence for stage 4 (issue I1):** a cartilage layer cannot be added as an outward offset at the humero-ulnar, glenohumeral or radiocarpal joints, because there is no space for it. Either the cartilage is carved into the bone surface, or the bones are moved apart and the reference pose redefined.
 
 ## Coordinates, landmarks and size
 
@@ -303,7 +396,13 @@ From the archive's coordinate diagram (`sources/coordinate_system.png`) and the 
 
 The diagram also says every z value is positive. That is no longer true in release 4.0: 184 elements reach below z = 0 and the sole of the foot is at z = −78 mm. The origin is near the ankles, not on the floor.
 
-Pose: standing anatomical position, arm hanging at the side with the hand below the hip, forearm supinated enough that radius and ulna are not crossed. The humerus long axis is tilted 10° from vertical (unit vector (0.173, −0.043, 0.984) pointing proximally).
+Pose, measured from the landmarks below: standing, arm hanging at the side.
+
+- **Shoulder abducted about 10°.** The humerus long axis is 10.2° from vertical (unit vector (0.173, −0.043, 0.984) pointing proximally).
+- **Elbow flexed about 12°, not straight.** The line from the humeral head centre to the elbow axis makes 12.2° with the line from the elbow axis to the styloids; the humerus and ulna long axes make 15.5°.
+- **Forearm fully supinated.** The line through the two styloid tips is within 8° of the x axis and 16° from the line through the epicondyles; radius and ulna are not crossed (their long axes are 2.3° apart).
+
+Any model that takes this pose as its reference configuration must record these joint angles rather than assume zero.
 
 ### Landmarks
 
@@ -362,7 +461,7 @@ Both point the same way: **the forearm is in proportion and the humerus is short
 | Meshes from the original web site's newer model versions | Not obtained. The route is a session-based web application; an automated attempt was stopped by the permission system and was not pursued. | A person checks in a browser whether its OBJ download gives less-reduced files, and under which licence. |
 | Licence of release 3.0 | Unresolved (CC BY 4.0 on the archive page, CC BY-SA 2.1 Japan in the release's README). | Ask the licensor; until then do not publish release-3.0 derivatives. |
 | Whole-archive hash of release 3.0 | Not computed; the 547 MB archive was not downloaded. Identity rests on URL, length, ETag and central-directory hash. | Download once if a whole-file pin is wanted. |
-| Interpenetration of release 3.0 | INTERPENETRATION_R3_STATE | — |
+| Interpenetration of release 3.0 | Done with reduced sampling only (400 points per directed pair; thorax and vertebrae left out). A full run was estimated at several hours on this machine. | Rerun `analyze_overlap.py --release 3` without `--max-samples` if release 3.0 becomes the working set. |
 | Self-intersection within one surface | Not tested. | Run a triangle–triangle test during repair. |
 | Tendon column | A shape-based judgement, uninformative for sheet muscles. | Tendon boundaries must come from the anatomical literature (task R1), not from the atlas. |
 | Capitellum centre | Uncertain to about 2.6 mm. | Refit on a repaired, denser distal humerus, or take the flexion axis from published data. |
@@ -370,6 +469,8 @@ Both point the same way: **the forearm is in proportion and the humerus is short
 | First complete download of the IS-A archive | The server closed the connection at 52.8 MB; the transfer was resumed and the finished file verified (all members pass CRC). | Nothing. |
 
 No downloaded file failed its size or CRC check, and no selected element was missing from either archive.
+
+Two notes on reproducibility. The release-4.0 interpenetration table was produced by an earlier revision of `analyze_overlap.py` that split the work per element instead of per pair; the test itself did not change, and the final script reproduces six spot-checked pairs of that table exactly. And the staging directory now holds 239 MB of untracked files, 211 MB of them the licence-unresolved release-3.0 set: decide what to keep before anything is committed.
 
 ## Files and how to reproduce
 
@@ -383,6 +484,7 @@ models/_staging/atlas/
     quality.csv                      per-file mesh quality (SI units)
     interpenetration_release4.0_isa_obj99.csv
     interpenetration_release3.0_obj95.csv      (reduced sampling; see above)
+    joint_gaps.json
     landmarks.json
     release3_to_release4_registration.json
     LICENSE-AND-ATTRIBUTION.md
@@ -401,7 +503,7 @@ Run from `models/_staging/atlas/`, in this order. Steps marked (np) need numpy a
 6. `python3 -I -B scripts/verify_full_archive.py <directory holding the two complete 4.0 archives>` — optional
 7. `python3 -I -B scripts/build_manifest.py`
 8. (np) `scripts/analyze_quality.py`, `scripts/compare_releases.py`, `scripts/landmarks.py`
-9. (np) `scripts/analyze_overlap.py --release 4 --jobs 12`
+9. (np) `scripts/analyze_overlap.py --release 4 --jobs 12` (about 40 minutes here), `scripts/analyze_overlap.py --release 3 --jobs 11 --max-samples 400 --skip-subgroup "axial origins" --volume-pairs 40 --volume-samples 8000`, and `scripts/joint_gaps.py`
 10. `python3 -I -B scripts/make_report_tables.py` — prints the tables used in this report
 
 The scripts write only inside `models/_staging/atlas/bodyparts3d/`. Re-running a fetch skips files already present with the recorded hash.
