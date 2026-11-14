@@ -22,6 +22,7 @@ mod report;
 mod skeleton;
 mod spec;
 mod surface;
+mod tissue;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -181,7 +182,8 @@ fn run() -> Result<(), BuildError> {
     if !check {
         print!("{report}");
     }
-    elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)
+    elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)?;
+    tissue::build(&atlas, &arm_directory, &definition, check)
 }
 
 fn main() -> ExitCode {

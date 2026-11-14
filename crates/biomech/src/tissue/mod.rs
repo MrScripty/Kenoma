@@ -7,7 +7,9 @@
 //! differ only in the parameters and fibre law they supply.
 
 pub mod attached;
+pub mod belly;
 pub mod contact;
+pub mod coupled;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod direct;
 pub mod element;
@@ -15,11 +17,14 @@ pub mod fibre;
 pub mod fibre_field;
 pub mod lattice;
 pub mod material;
+pub mod motion;
 pub mod newton;
 pub mod outer_faces;
+pub mod overlap;
 pub mod pointwise_volume;
 pub mod rate;
 pub mod regions;
 pub mod solid;
 pub mod sparse;
 pub mod system;
+pub mod tie;

@@ -22,7 +22,7 @@ A bone has no formula. For a shape given by a surface of triangles, the simulato
 
 ## A push in proportion to the depth
 
-The surface of a soft body, in the simulator, is the set of points [embedded](bodies-from-surfaces.md) in its lattice: the corners of the triangles of its skin. Each stands for a patch of skin, of area $A$, a third of each triangle that meets at it.
+The surface of a soft body, in the simulator, is the set of points [embedded](bodies-from-surfaces.md) in its lattice: the corners of the triangles of its skin. Each stands for a patch of skin, of area $A$, a third of each triangle that meets at it. A surface can be given one more point at the middle of each triangle, with the areas shared out again among all the points. The muscles of the arm are given them, because two flat faces pressed together can otherwise overlap between their corners without any point noticing.
 
 Take one such point and an obstacle. If the point's signed distance is positive, nothing happens. If it is negative, the point has gone in to a **depth** $d = -\phi$, and the simulator charges it an energy:
 
@@ -180,7 +180,7 @@ No measured contact pressure or contact force between tissues was read for this 
 ## What this model leaves out
 
 - **Friction.** The push is always square to the surface. Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues.
-- **Everything between the points.** Only the corners of the skin's triangles are tested. A sharp edge of one body can pass between the points of another's skin and never be noticed.
+- **Everything between the points.** Only the points are tested: the corners of the skin's triangles and, where they have been added, the triangles' middles. A sharp edge of one body can pass between the points of another's skin and never be noticed.
 - **Points on the outside of the other body's lattice.** A point is tested only when it lies in a brick of the other body. Where two bodies end flush with each other, as the two cylinders do, the points on that shared end lie on the outer faces of the other body's bricks, and rounding decides whether they are found. The laboratory reads its cylinders' heights at the middle of their length for that reason.
 - **A body against itself.** A muscle folded over on itself would pass through itself; a body's points are not tested against its own bricks.
 - **A little overlap, always.** A penalty carries pressure only by letting something in. The overlap can be made small and cannot be made nothing.

@@ -1,0 +1,312 @@
+//! The tissue input file (`models/arm/tissue.json`).
+//!
+//! The arm definition ([`crate::definition`]) describes each muscle as a
+//! line. This file holds what the three-dimensional muscles need besides:
+//! the atlas surface of each muscle that is modelled as a deformable body,
+//! which of its vertices lie on the bones (or on another muscle) it is
+//! attached to, the surfaces of the bones the bodies press on, and the
+//! tissue's material constants with their sources.
+//!
+//! It is written by the `arm_builder` tool from the anatomy atlas and the
+//! hand-written `models/arm/tissue-spec.toml`, in the same world frame and
+//! pose as the arm definition (metres; x forward, y up, z to the subject's
+//! right; the atlas pose). The bodies themselves (lattice, fibre directions,
+//! tendon regions) are built from it when they are needed
+//! ([`crate::tissue_arm`]), at whatever lattice spacing is asked for.
+//!
+//! The file is generated and versioned with the code that reads it, so a
+//! file of another schema is refused, not converted.
+
+use biomech::geometry::mesh::{MeshError, TriangleMesh};
+use nalgebra::Vector3;
+use serde::{Deserialize, Serialize};
+
+/// The file format version this crate reads.
+pub const TISSUE_SCHEMA: u32 = 1;
+
+/// The tissue inputs built from the anatomy atlas, as written to
+/// `models/arm/tissue.json` by the `arm_builder` tool.
+pub const ATLAS_TISSUE_JSON: &str = include_str!("../../../models/arm/tissue.json");
+
+#[derive(Debug, thiserror::Error)]
+pub enum TissueDefinitionError {
+    #[error("the tissue definition is not valid JSON for schema {TISSUE_SCHEMA}: {0}")]
+    Parse(#[from] serde_json::Error),
+    #[error("the tissue definition is schema {found}; this build reads schema {TISSUE_SCHEMA}")]
+    Schema { found: u32 },
+    #[error("`{owner}`: {quantity} must be positive and finite, but is {value}")]
+    NotPositive {
+        owner: String,
+        quantity: &'static str,
+        value: f64,
+    },
+    #[error("`{owner}`: its surface is not a usable mesh: {source}")]
+    Surface { owner: String, source: MeshError },
+    #[error("`{owner}`: its surface encloses {volume} m³; it must be closed and face outwards")]
+    NotClosed { owner: String, volume: f64 },
+    #[error("`{owner}`: its {end} names vertex {vertex}, but the surface has {count} vertices")]
+    UnknownVertex {
+        owner: String,
+        end: &'static str,
+        vertex: u32,
+        count: usize,
+    },
+    #[error("`{owner}`: its {end} has no vertices")]
+    EmptyAttachment { owner: String, end: &'static str },
+    #[error("`{name}` is defined twice")]
+    Duplicate { name: String },
+    #[error("`{owner}` is attached to the muscle `{muscle}`, which is not defined")]
+    UnknownMuscle { owner: String, muscle: String },
+}
+
+/// A constant with its unit and where it comes from.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Constant {
+    pub value: f64,
+    /// SI unit of `value`.
+    pub unit: String,
+    /// `measured` (copied from the source), `assumed` (an assumption made by
+    /// the source) or `chosen` (set for this model; the note gives the reason).
+    pub kind: String,
+    /// Registry id of the source; empty for a chosen value without one.
+    #[serde(default)]
+    pub source: String,
+    pub note: String,
+}
+
+/// Material constants shared by all bodies.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TissueConstants {
+    /// Greatest isometric force per unit of physiological cross-section
+    /// (muscle volume over optimal fibre length), in pascals.
+    pub specific_tension: Constant,
+    /// Shear modulus of muscle's ground substance, in pascals.
+    pub muscle_shear_modulus: Constant,
+    /// Bulk modulus of muscle, in pascals.
+    pub muscle_bulk_modulus: Constant,
+    /// Shear modulus of tendon's ground substance, in pascals.
+    pub tendon_shear_modulus: Constant,
+    /// Bulk modulus of tendon, in pascals.
+    pub tendon_bulk_modulus: Constant,
+}
+
+/// A closed triangle surface in the world frame, in metres.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SurfaceDefinition {
+    pub vertices: Vec<[f64; 3]>,
+    pub triangles: Vec<[u32; 3]>,
+}
+
+impl SurfaceDefinition {
+    /// The surface as a mesh.
+    pub fn mesh(&self) -> Result<TriangleMesh, MeshError> {
+        TriangleMesh::new(
+            self.vertices
+                .iter()
+                .map(|v| Vector3::new(v[0], v[1], v[2]))
+                .collect(),
+            self.triangles.clone(),
+        )
+    }
+}
+
+/// What a muscle's surface lies on at one of its ends.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum AttachedTo {
+    /// A bone, which moves with a body of the arm definition.
+    Bone { bone: String, body: String },
+    /// Another muscle of this file, which it joins.
+    Muscle { muscle: String },
+}
+
+/// Where a muscle's surface lies on what it is attached to.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct AttachmentDefinition {
+    pub on: AttachedTo,
+    /// Indices of the surface's vertices that lie on it.
+    pub vertices: Vec<u32>,
+    /// Area of surface those vertices stand for, in square metres.
+    pub area: f64,
+    /// The rule that chose them.
+    pub rule: String,
+}
+
+/// One muscle modelled as a deformable body.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TissueMuscleDefinition {
+    /// The muscle's name in the arm definition.
+    pub name: String,
+    /// Atlas file of its surface.
+    pub atlas_file: String,
+    /// Volume enclosed by the surface, in cubic metres.
+    pub volume: f64,
+    pub surface: SurfaceDefinition,
+    pub origin: AttachmentDefinition,
+    pub insertion: AttachmentDefinition,
+    /// Other places where the surface is bound to a bone it lies on, which
+    /// are not ends of the muscle (its fibres do not start or stop there).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<AttachmentDefinition>,
+}
+
+/// A bone the bodies are kept out of.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TissueBoneDefinition {
+    pub name: String,
+    /// The body of the arm definition it moves with.
+    pub body: String,
+    pub atlas_file: String,
+    pub surface: SurfaceDefinition,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TissueDefinition {
+    pub schema: u32,
+    /// Name of the arm definition these bodies belong to.
+    pub arm: String,
+    /// How close a muscle's surface must come to a bone (or to the muscle it
+    /// joins) to count as lying on it, in metres: the rule the attachments
+    /// below were found with.
+    pub contact_reach: f64,
+    pub constants: TissueConstants,
+    pub muscles: Vec<TissueMuscleDefinition>,
+    /// Bones that act as obstacles.
+    pub bones: Vec<TissueBoneDefinition>,
+}
+
+impl TissueDefinition {
+    /// Reads and checks a definition from JSON text.
+    pub fn from_json(text: &str) -> Result<Self, TissueDefinitionError> {
+        let definition: Self = serde_json::from_str(text)?;
+        definition.check()?;
+        Ok(definition)
+    }
+
+    /// The tissue inputs built from the anatomy atlas.
+    pub fn atlas() -> Result<Self, TissueDefinitionError> {
+        Self::from_json(ATLAS_TISSUE_JSON)
+    }
+
+    pub fn muscle(&self, name: &str) -> Option<&TissueMuscleDefinition> {
+        self.muscles.iter().find(|muscle| muscle.name == name)
+    }
+
+    /// Checks everything a reader relies on: the schema, positive constants,
+    /// closed outward surfaces, and attachments that name existing vertices
+    /// and muscles.
+    pub fn check(&self) -> Result<(), TissueDefinitionError> {
+        if self.schema != TISSUE_SCHEMA {
+            return Err(TissueDefinitionError::Schema { found: self.schema });
+        }
+        let positive = |owner: &str, quantity: &'static str, value: f64| {
+            if value.is_finite() && value > 0.0 {
+                Ok(())
+            } else {
+                Err(TissueDefinitionError::NotPositive {
+                    owner: owner.into(),
+                    quantity,
+                    value,
+                })
+            }
+        };
+        positive("the definition", "the contact reach", self.contact_reach)?;
+        let constants = &self.constants;
+        for (quantity, constant) in [
+            ("the specific tension", &constants.specific_tension),
+            (
+                "the shear modulus of muscle",
+                &constants.muscle_shear_modulus,
+            ),
+            ("the bulk modulus of muscle", &constants.muscle_bulk_modulus),
+            (
+                "the shear modulus of tendon",
+                &constants.tendon_shear_modulus,
+            ),
+            ("the bulk modulus of tendon", &constants.tendon_bulk_modulus),
+        ] {
+            positive("constants", quantity, constant.value)?;
+        }
+        let closed = |owner: &str, surface: &SurfaceDefinition| {
+            let mesh = surface
+                .mesh()
+                .map_err(|source| TissueDefinitionError::Surface {
+                    owner: owner.into(),
+                    source,
+                })?;
+            let volume = mesh.signed_volume();
+            if volume.is_nan() || volume <= 0.0 || !mesh.topology().is_closed_and_oriented() {
+                return Err(TissueDefinitionError::NotClosed {
+                    owner: owner.into(),
+                    volume,
+                });
+            }
+            Ok(())
+        };
+        for (index, muscle) in self.muscles.iter().enumerate() {
+            if self.muscles[..index]
+                .iter()
+                .any(|earlier| earlier.name == muscle.name)
+            {
+                return Err(TissueDefinitionError::Duplicate {
+                    name: muscle.name.clone(),
+                });
+            }
+            positive(&muscle.name, "the volume", muscle.volume)?;
+            closed(&muscle.name, &muscle.surface)?;
+            let ends = [("origin", &muscle.origin), ("insertion", &muscle.insertion)];
+            let held = muscle
+                .held
+                .iter()
+                .map(|attachment| ("held area", attachment));
+            for (end, attachment) in ends.into_iter().chain(held) {
+                if attachment.vertices.is_empty() {
+                    return Err(TissueDefinitionError::EmptyAttachment {
+                        owner: muscle.name.clone(),
+                        end,
+                    });
+                }
+                let count = muscle.surface.vertices.len();
+                if let Some(&vertex) = attachment
+                    .vertices
+                    .iter()
+                    .find(|&&vertex| vertex as usize >= count)
+                {
+                    return Err(TissueDefinitionError::UnknownVertex {
+                        owner: muscle.name.clone(),
+                        end,
+                        vertex,
+                        count,
+                    });
+                }
+                if let AttachedTo::Muscle { muscle: other } = &attachment.on {
+                    if other == &muscle.name || self.muscle(other).is_none() {
+                        return Err(TissueDefinitionError::UnknownMuscle {
+                            owner: muscle.name.clone(),
+                            muscle: other.clone(),
+                        });
+                    }
+                }
+            }
+        }
+        for (index, bone) in self.bones.iter().enumerate() {
+            if self.bones[..index]
+                .iter()
+                .any(|earlier| earlier.name == bone.name)
+            {
+                return Err(TissueDefinitionError::Duplicate {
+                    name: bone.name.clone(),
+                });
+            }
+            closed(&bone.name, &bone.surface)?;
+        }
+        Ok(())
+    }
+}

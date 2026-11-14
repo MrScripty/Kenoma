@@ -135,49 +135,58 @@ impl RateMuscleFibre {
     /// activation.
     fn active_work(&self, stretch: f64, previous_stretch: f64, time_step: f64) -> f64 {
         let r = self.fibre.reference_norm_length;
-        // Stretch gained per unit of normalised velocity.
-        let per_velocity = time_step * self.max_shortening_velocity / r;
-        let end = (stretch - previous_stretch) / per_velocity;
-        let active_at =
-            |velocity: f64| active_force_length(r * (previous_stretch + per_velocity * velocity)).0;
-        // Normalised fibre length gained per unit of normalised velocity.
-        // No panel may span more than `LENGTH_PANEL` of fibre length, or
-        // the active force–length curve is not resolved (a long time step
-        // covers a long stretch at almost no velocity).
-        let length_per_velocity = time_step * self.max_shortening_velocity;
-        if end.abs() <= SLOW_STEP {
-            // Over velocity, from rest to the end of the step.
-            let panels = panels_for(end * length_per_velocity, LENGTH_PANEL);
-            per_velocity
-                * gauss_panels(0.0, end, panels, |velocity| {
-                    active_at(velocity) * force_velocity(velocity).0
-                })
-        } else {
-            // Over the multiplier m = f_v(ṽ): dṽ = dm / f_v'(ṽ), in panels
-            // no wider than `MULTIPLIER_PANEL`. Velocity, and with it fibre
-            // length, grows exponentially with the multiplier, so each
-            // panel is divided again by twice the number its own stretch
-            // of fibre length would need if it were evenly spread.
-            let (from, to) = (force_velocity(0.0).0, force_velocity(end).0);
-            let coarse = panels_for(to - from, MULTIPLIER_PANEL);
-            let width = (to - from) / coarse as f64;
-            let mut work = 0.0;
-            for panel in 0..coarse {
-                let (low, high) = (
-                    from + width * panel as f64,
-                    from + width * (panel + 1) as f64,
-                );
-                let stretch_of_length = (force_velocity_inverse(high)
-                    - force_velocity_inverse(low))
-                    * length_per_velocity;
-                let fine = panels_for(2.0 * stretch_of_length, LENGTH_PANEL);
-                work += gauss_panels(low, high, fine, |multiplier| {
-                    let velocity = force_velocity_inverse(multiplier);
-                    active_at(velocity) * multiplier / force_velocity(velocity).1
-                });
-            }
-            per_velocity * work
+        active_work_over_step(
+            r * stretch,
+            r * previous_stretch,
+            time_step * self.max_shortening_velocity,
+        ) / r
+    }
+}
+
+/// `∫ f_act(l) f_v((l − lₙ) / (Δt v_max)) dl` from `previous_length` (`lₙ`)
+/// to `length`, both normalised fibre lengths: the work of fully active
+/// fibres over a time step in which they go from `lₙ` to `l`, per unit of
+/// peak force and of optimal length. `reach` is `Δt v_max`, the normalised
+/// length the fibres would cover in the step at their maximum shortening
+/// velocity.
+pub(super) fn active_work_over_step(length: f64, previous_length: f64, reach: f64) -> f64 {
+    // Normalised velocity at the end of the step.
+    let end = (length - previous_length) / reach;
+    let active_at = |velocity: f64| active_force_length(previous_length + reach * velocity).0;
+    // No panel may span more than `LENGTH_PANEL` of fibre length, or the
+    // active force–length curve is not resolved (a long time step covers a
+    // long stretch at almost no velocity).
+    if end.abs() <= SLOW_STEP {
+        // Over velocity, from rest to the end of the step.
+        let panels = panels_for(end * reach, LENGTH_PANEL);
+        reach
+            * gauss_panels(0.0, end, panels, |velocity| {
+                active_at(velocity) * force_velocity(velocity).0
+            })
+    } else {
+        // Over the multiplier m = f_v(ṽ): dṽ = dm / f_v'(ṽ), in panels no
+        // wider than `MULTIPLIER_PANEL`. Velocity, and with it fibre length,
+        // grows exponentially with the multiplier, so each panel is divided
+        // again by twice the number its own stretch of fibre length would
+        // need if it were evenly spread.
+        let (from, to) = (force_velocity(0.0).0, force_velocity(end).0);
+        let coarse = panels_for(to - from, MULTIPLIER_PANEL);
+        let width = (to - from) / coarse as f64;
+        let mut work = 0.0;
+        for panel in 0..coarse {
+            let (low, high) = (
+                from + width * panel as f64,
+                from + width * (panel + 1) as f64,
+            );
+            let stretch_of_length =
+                (force_velocity_inverse(high) - force_velocity_inverse(low)) * reach;
+            let fine = panels_for(2.0 * stretch_of_length, LENGTH_PANEL);
+            work += gauss_panels(low, high, fine, |multiplier| {
+                let velocity = force_velocity_inverse(multiplier);
+                active_at(velocity) * multiplier / force_velocity(velocity).1
+            });
         }
+        reach * work
     }
 }
 

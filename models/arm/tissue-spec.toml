@@ -1,0 +1,179 @@
+# The deformable muscles of the arm: which muscles of arm.json are also built
+# as three-dimensional bodies, the atlas surface of each, what each end lies
+# on, the bones the bodies press on, and the tissue's material constants.
+#
+# `cargo run -p arm_builder` combines this file with the anatomy atlas in
+# models/atlas/bodyparts3d and writes tissue.json and tissue-report.md beside
+# it. Fibre lengths, tendon slack lengths and paths are not repeated here:
+# they are read from arm.json when the bodies are built. Every `source` is an
+# id in the registry reference/sources/. A value chosen for this model rather
+# than taken from a source says so in its note.
+
+# A muscle's surface counts as lying on a bone (or on the muscle it joins)
+# where it comes within this distance of that surface, or is inside it, in
+# millimetres. This is the rule, and the value, that spec.toml uses for the
+# attachments of the line muscles; keep the two equal.
+contact_reach_mm = 2.0
+
+# For an attachment with region = "end" (a tendon that runs along the bone
+# before it attaches), only the part of the contact area within this distance
+# of its far end counts, measured along the surface from the origin, in
+# millimetres. The builder of the line muscles uses the same 15 mm.
+tendon_end_mm = 15.0
+
+# ---------------------------------------------------------------------------
+# Material constants.
+
+[constants.specific_tension]
+value = 508000.0
+unit = "Pa"
+kind = "measured"
+source = "saul2015"
+note = "50.8 N/cm2: the specific tension that best turns the muscle volumes of five young men (measured by magnetic resonance imaging) into their measured joint moments, with volume over optimal fibre length as the cross-section. The plan uses the same number for the peak force of every line muscle (execution ledger, decision of 2026-11-13). In the tissue it is the fibres' greatest true stress at optimal length."
+
+[constants.muscle_shear_modulus]
+value = 5230.0
+unit = "Pa"
+kind = "measured"
+source = "eby2015"
+note = "Shear modulus of the relaxed long head of biceps brachii with the elbow at 90 degrees of flexion, by shear wave elastography, mean of 45 adults aged 20 to 29 (Table 1; SD 1860 Pa). Used as the shear modulus of the ground substance of every muscle. The 90 degree value is taken because the muscle is then slack: at full extension the same study measured 16130 Pa, which includes the tension of the stretched fibres, and that tension is carried here by the fibre law."
+
+[constants.muscle_bulk_modulus]
+value = 1.0e8
+unit = "Pa"
+kind = "chosen"
+source = "blemker2005"
+note = "Chosen: ten times the 1.0e7 Pa that Blemker et al. 2005 (Table 2) use for muscle with a peak stress of 3.0e5 Pa. With the peak stress of 5.08e5 Pa used here, 1.0e7 Pa would let the tissue change volume by a few per cent under its own active stress, above the 2 per cent that acceptance claim A7 allows; 1.0e8 Pa keeps it near half a per cent. It is the value the source uses for aponeurosis and tendon. Real muscle, mostly water, is stiffer still against volume change; a larger value only makes the equations stiffer."
+
+[constants.tendon_shear_modulus]
+value = 5.0e4
+unit = "Pa"
+kind = "assumed"
+source = "blemker2005"
+note = "Shear modulus the source uses for aponeurosis and fascia (Table 2). The source states that its shear moduli were chosen within a physiological range, not measured."
+
+[constants.tendon_bulk_modulus]
+value = 1.0e8
+unit = "Pa"
+kind = "assumed"
+source = "blemker2005"
+note = "Bulk modulus the source uses for aponeurosis and fascia (Table 2)."
+
+# ---------------------------------------------------------------------------
+# Bones. `body` is the body of arm.json the bone moves with. A bone with
+# obstacle = true is written to tissue.json as a surface the muscles are kept
+# out of; the others are used only to find where muscles are attached. The
+# scapula and the hand are not obstacles: no joint between them and the
+# muscles' other bone moves in the motions simulated so far (the shoulder and
+# wrist are held), and the scapula's 26,000 triangles would double the file.
+
+[[bones]]
+name = "scapula"
+file = "FJ3384"
+body = "thorax"
+obstacle = false
+
+[[bones]]
+name = "humerus"
+file = "FJ3368"
+body = "humerus"
+obstacle = true
+
+[[bones]]
+name = "ulna"
+file = "FJ3391"
+body = "ulna"
+obstacle = true
+
+[[bones]]
+name = "radius"
+file = "FJ3349"
+body = "radius"
+obstacle = true
+
+[[bones]]
+name = "second_metacarpal"
+file = "FJ3352"
+body = "hand"
+obstacle = false
+
+# ---------------------------------------------------------------------------
+# Muscles. `name` is the muscle's name in arm.json; `surface` its atlas file.
+# The origin is the whole area where the surface lies on the bone named. The
+# insertion is the whole such area (region = "footprint", the default) or its
+# far end (region = "end"), as for the line muscle of the same name in
+# spec.toml. A muscle whose surface ends on another muscle names that muscle
+# instead of a bone. `held_on` lists bones the surface is also bound to
+# wherever it lies on them, without that being an end of the muscle.
+
+[[muscles]]
+name = "biceps_long"
+surface = "FJ1478"
+origin = { bone = "scapula" }
+insertion = { bone = "radius", region = "end" }
+# Chosen for the motions simulated so far, in which the shoulder is held: the
+# long tendon of origin is bound to the humerus where it lies in the groove
+# and over the head of the humerus, instead of sliding there. Anatomically it
+# is not attached; but with the shoulder held nothing asks it to slide, and
+# the thin tendon, pulled into the bone with tens of newtons on a handful of
+# surface points, could not be brought to balance by the present contact
+# (the search stalls with about 1 N unbalanced at the groove from an
+# activation of 0.3). Remove this before the shoulder is allowed to move.
+held_on = ["humerus"]
+note = "The atlas draws the tendon shared by both heads as part of this surface. Its long tendon of origin lies in the groove of the humerus; it is bound there while the shoulder is held (see tissue-spec.toml)."
+
+[[muscles]]
+name = "biceps_short"
+surface = "FJ1512"
+origin = { bone = "scapula" }
+insertion = { muscle = "biceps_long", region = "end" }
+note = "Its atlas surface ends where it joins the long head, 20 mm above the elbow; the body is tied to the long head there and pulls on the radius through the long head's tendon."
+
+[[muscles]]
+name = "brachialis"
+surface = "FJ1486"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+note = "A fleshy origin over most of the muscle's deep surface."
+
+[[muscles]]
+name = "brachioradialis"
+surface = "FJ1487"
+origin = { bone = "humerus" }
+insertion = { bone = "radius", region = "end" }
+note = ""
+
+[[muscles]]
+name = "pronator_teres"
+surface = "FJ1474"
+origin = { bone = "humerus" }
+insertion = { bone = "radius", region = "end" }
+note = "Humeral head only, as for the line muscle."
+
+[[muscles]]
+name = "extensor_carpi_radialis_longus"
+surface = "FJ1490"
+origin = { bone = "humerus" }
+insertion = { bone = "second_metacarpal", region = "end" }
+note = ""
+
+[[muscles]]
+name = "triceps_long"
+surface = "FJ1479"
+origin = { bone = "scapula" }
+insertion = { bone = "ulna" }
+note = ""
+
+[[muscles]]
+name = "triceps_lateral"
+surface = "FJ1477"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+note = "A fleshy origin along the back of the humerus."
+
+[[muscles]]
+name = "triceps_medial"
+surface = "FJ1480"
+origin = { bone = "humerus" }
+insertion = { bone = "ulna" }
+note = "A fleshy origin over most of the muscle's deep surface."
