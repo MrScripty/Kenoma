@@ -262,9 +262,9 @@ impl PathMomentArmLab {
         let mut scene = vec![
             capsule(&shoulder, &elbow, 0.011, Role::Bone),
             capsule(&elbow, &(along * FOREARM), 0.011, Role::Bone),
-            sphere(&elbow, 0.015, Role::Cartilage),
-            label(&Vector3::new(-0.065, UPPER_ARM - 0.02, 0.0), "upper arm"),
-            label(&(along * (FOREARM + 0.03)), "forearm"),
+            sphere(&elbow, 0.013, Role::Cartilage),
+            label(&Vector3::new(-0.075, UPPER_ARM - 0.015, 0.0), "upper arm"),
+            label(&(along * (FOREARM + 0.035)), "forearm"),
             // The direction of the forearm when the elbow is straight.
             line(&[elbow, Vector3::new(0.0, -FOREARM, 0.0)], Role::Guide),
         ];
@@ -290,10 +290,16 @@ impl PathMomentArmLab {
         } else {
             &["origin", "insertion"]
         };
+        // Labels sit clear of the muscle: the insertion's on the far side of the forearm.
+        let outside = Vector3::new(-angle.cos(), -angle.sin(), 0.0);
         for (at, name) in lifted.iter().zip(names) {
             scene.push(sphere(at, 0.008, Role::Tendon));
-            let side = if *name == "via point" { 0.05 } else { -0.05 };
-            scene.push(label(&(at + Vector3::new(side, 0.012, 0.0)), *name));
+            let offset = match *name {
+                "via point" => Vector3::new(0.055, 0.012, 0.0),
+                "insertion" => outside * 0.045,
+                _ => Vector3::new(-0.05, 0.012, 0.0),
+            };
+            scene.push(label(&(at + offset), *name));
         }
 
         // The moment arm is the distance from the hinge to the line of the

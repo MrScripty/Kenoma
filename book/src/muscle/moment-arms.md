@@ -1,3 +1,212 @@
 # Leverage: moment arms and wrapping paths
 
-This chapter is being written.
+**The question.** A muscle bends round bones on its way from one attachment to the other. How strongly does its pull turn the joint it crosses?
+
+The same pull turns a joint strongly or weakly, depending on how far from the joint the muscle passes. A simulator needs that leverage for every muscle at every pose: it converts muscle tension into the torque that moves the bones, and it converts joint motion into the lengthening and shortening that the muscle's fibres feel. For a muscle drawn as one straight line the leverage is easy to find. Real muscles are not straight lines.
+
+By the end you will be able to find the leverage of a muscle from its path alone, whatever shape the path has, and to route a path round the rounded end of a bone.
+
+## A path is a chain of points
+
+[What a muscle is](anatomy.md) described a muscle–tendon unit: fibres and tendon in series, fastened to bone at both ends. The end nearer the trunk is the **origin** and the far end is the **insertion**.
+
+The simulator describes where the unit runs by a **muscle path**: a chain of points, each fixed to one bone, visited in order from origin to insertion. A point in the middle of the chain is a **via point**. It stands for a place where the muscle is held against a bone, the way a cord is held by an eyelet. Between neighbouring points the path is a straight line. The **path length** $L$ is the total of the straight distances between neighbours, in metres.
+
+When a joint turns, the points fixed to one bone move with it and the points fixed to the other stay where they are, so the path length changes. That change is all the muscle ever learns about the joint.
+
+Take the simplest case, the one [Stage 1](muscle-on-bone.md) used. The elbow is a hinge. The origin is a distance $a$ up the upper arm from the hinge and the insertion is a distance $b$ down the forearm. The **elbow angle** $\theta$ is zero when the arm is straight and grows as the elbow bends. Measure positions from the hinge, with the upper arm pointing up. The muscle's origin is at $(0,\ a)$ and its insertion is at $(b\sin\theta,\ -b\cos\theta)$, so by Pythagoras' theorem
+
+$$ L^2 = (b\sin\theta)^2 + (a + b\cos\theta)^2 = a^2 + b^2 + 2ab\cos\theta $$
+
+In words: the squared length is the two squared distances plus a term that is largest when the arm is straight and shrinks as the elbow bends. The last step uses $\sin^2\theta + \cos^2\theta = 1$, which is Pythagoras' theorem for a point on a circle of radius 1.
+
+## Leverage from work
+
+[Torque](../rigid/torque.md) is the turning effect of a force about an axis, in newton-metres (N·m). [Stage 1](muscle-on-bone.md) found that a straight muscle under tension $T$ gives the joint a torque of $T$ multiplied by the perpendicular distance from the hinge to the muscle's line. That distance is the **moment arm**, written $r$, in metres. A drawing gives it for one straight line. For a path with via points and bends, there is no single line to measure to. A different argument gives the moment arm of any path.
+
+[Work](../rigid/energy.md) is force multiplied by the distance moved along the force, in joules (J). Count the work done by the muscle in two ways while the joint turns through a small angle $\Delta\theta$, measured in [radians](../math/derivatives.md).
+
+**At the muscle.** The path shortens by some small amount. Call the change of length $\Delta L$, which is negative when the path shortens. The unit pulls with tension $T$ along its whole length, and its path has shortened by $-\Delta L$. Like a rope hauled in by that amount, it has done work $-T\,\Delta L$.
+
+**At the joint.** The muscle's pull gives the joint some torque $\tau$. A torque that turns a joint through an angle does work $\tau\,\Delta\theta$.
+
+The bones are rigid and the path slides over its points without friction, so no work is stored or lost in between. The two counts are the same work:
+
+$$ \tau\,\Delta\theta = -T\,\Delta L \qquad\text{so}\qquad \tau = T \times \left(-\frac{\Delta L}{\Delta\theta}\right) $$
+
+As the step shrinks, $\Delta L/\Delta\theta$ becomes the [derivative](../math/derivatives.md) of length with respect to angle. The torque is the tension multiplied by a length that depends only on the path:
+
+$$ r = -\frac{dL}{d\theta} \qquad\qquad \tau = T\,r $$
+
+In words: **the moment arm is the rate at which the path shortens as the joint turns, and it is also the joint torque produced by each newton of tension.** Comparing work over an imagined small movement in this way is called the method of **virtual work**.
+
+Nothing in the argument used the shape of the path. It holds for a straight line, for a path through ten via points and for a path that lies on a curved bone. The sign carries meaning: a positive moment arm means that tension bends the elbow, and a negative one means that tension straightens it. When a path crosses several joints, the same argument applied to one joint while the others are held still gives one moment arm for each joint, a [partial derivative](../math/derivatives.md): $r_j = -\partial L/\partial q_j$, where $q_j$ is the angle of joint $j$.
+
+The simulator computes moment arms from the torque side: it adds up the pull of the path on each bone and reads off the torque at each joint (`MusclePath::state` in `crates/biomech/src/path.rs`). Laboratories that measure moment arms on arms from donors use the length side. They keep a small constant tension on the tendon, move the joint slowly and record how far the tendon travels, then take the slope of travel against angle. [Murray et al. 2002, equation 1](../appendix/sources.md#murray2002) state the rule in this form, and credit the method to An and co-authors, whose 1984 paper lists it as one of three ways to find a moment arm ([An et al. 1984, abstract](../appendix/sources.md#an1984-moment-arms)).
+
+### The two definitions agree
+
+For the straight path, differentiate $L = \sqrt{a^2 + b^2 + 2ab\cos\theta}$. The derivative of a square root $\sqrt{u}$ is the derivative of $u$ divided by $2\sqrt{u}$, and the derivative of $\cos\theta$ is $-\sin\theta$:
+
+$$ \frac{dL}{d\theta} = \frac{-2ab\sin\theta}{2L} \qquad\text{so}\qquad r = \frac{ab\sin\theta}{L} $$
+
+Now measure the perpendicular distance directly. The hinge, the origin and the insertion are the corners of a triangle. Its area is half of one side times the height above that side. Taking the upper arm as the side, the height is $b\sin\theta$ and the area is $\tfrac12 ab\sin\theta$. Taking the muscle as the side, the height is the perpendicular distance $d$ from the hinge and the area is $\tfrac12 L d$. The two areas are equal, so $d = ab\sin\theta/L$, which is the same expression.
+
+### Tendon travel is the moment arm added up
+
+The moment arm is a rate of change of length. By the [fundamental theorem of calculus](../math/integrals.md), adding a rate up gives back the change. Between two elbow angles $\theta_1$ and $\theta_2$ the path shortens by
+
+$$ L(\theta_1) - L(\theta_2) = \int_{\theta_1}^{\theta_2} r\,d\theta $$
+
+In words: the shortening is the area under the curve of moment arm against angle. This shortening is called the **tendon excursion**, because it is how far the tendon end would travel if the muscle belly were held still. Dividing it by the angle turned gives the average moment arm over that range.
+
+The same rate also sets the speed of the muscle. Write $\dot\theta$ for the rate at which the elbow angle changes, in radians per second; a dot over a symbol marks its rate of change with time. The path then changes length at $-r\,\dot\theta$ metres per second, which is the speed that the [force–velocity curve](force-velocity.md) needs.
+
+## A worked example
+
+A muscle has its origin 20 cm above the elbow and its insertion 4.5 cm below it. The elbow is bent to 90°, so the two attachments and the hinge form a right-angled triangle with sides 4.5, 20 and 20.5 cm.
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| Path length at 90° | $\sqrt{20^2 + 4.5^2}$ | 20.5 cm |
+| Moment arm at 90° | $20 \times 4.5 \div 20.5$ | 4.39 cm |
+| Torque from 100 N of tension | $100 \times 0.0439$ | 4.39 N·m |
+| Path length at 85° | $\sqrt{420.25 + 180\cos 85°}$ | 20.879 cm |
+| Path length at 95° | $\sqrt{420.25 + 180\cos 95°}$ | 20.114 cm |
+| Shortening over those 10° | $20.879 - 20.114$ | 0.765 cm |
+| Shortening ÷ angle turned | $0.765 \div 0.17453$ rad | 4.385 cm |
+| Path length with the arm straight | $20 + 4.5$ | 24.5 cm |
+| Tendon excursion from 0° to 90° | $24.5 - 20.5$ | 4.0 cm |
+| Average moment arm from 0° to 90° | $4.0 \div 1.5708$ rad | 2.55 cm |
+
+The slope taken over a step of 10° is within 0.005 cm of the exact moment arm. The average over the first 90° is far below the value at 90°, because the moment arm starts from nothing when the arm is straight.
+
+## Try it: a moment arm found two ways
+
+<kenoma-lab name="path-moment-arm"></kenoma-lab>
+
+1. **Check the worked example.** With the controls as they are, the path length reads 20.5 cm. The moment arm reads 4.390 cm as torque per unit of tension and 4.385 cm as shortening ÷ angle turned. The shortening since the straight elbow is 4 cm.
+2. **Shrink the step.** Set the step $\Delta\theta$ to 1°. The second reading becomes 4.390 cm. Now set it to 90°: the chord on the length plot spans 45° to 135° and the reading falls to 4.000 cm. The slope of a chord is the moment arm only when the chord is short.
+3. **Predict, then check.** Before moving the elbow: what is the moment arm with the arm straight? Set the angle to 0°. It is zero. The straight path runs down the middle of both bones and through the hinge, so pulling on it turns nothing.
+4. **Find the largest moment arm.** The readouts give 4.5 cm at 103°. The largest moment arm of a straight path is the shorter of its two distances from the hinge, here the 4.5 cm to the insertion, because no line through the insertion can pass farther from the hinge than the insertion itself. It is reached where the muscle meets the forearm at a right angle. Set the insertion to 2.2 cm and predict the new largest value before you look. It is 2.2 cm, whatever the distance to the origin.
+5. **Bend the path.** Put the insertion back to 4.5 cm, choose the path through a via point and straighten the elbow. The via point holds the muscle 3 cm in front of the upper arm, and the moment arm at 0° is now 1.355 cm. The two readings still agree at every angle: the rule holds for a path of any shape.
+6. **Press Play** and watch the bar on the ruler shorten as the elbow bends. Its speed along the ruler, for each radian per second of elbow speed, is the moment arm.
+
+## Where the straight line goes wrong
+
+Step 3 showed a path with no leverage at all when the arm is straight. Living elbows do not behave like that. In two arms measured over the range 25° to 120°, the moment arm of biceps, the muscle on the front of the upper arm, varied by 40% and 52% of its largest value ([Murray et al. 1995, Table 2](../appendix/sources.md#murray1995)). A straight line from the top of the upper arm to a point 4.7 cm down the forearm varies by 63% over the same range, because it has fallen to 1.7 cm by 25° and keeps falling towards zero.
+
+A whole model built from straight lines does worse. The Arm26 model of the arm ([Arm26](../appendix/sources.md#arm26-osim)) is normally used with wrapping surfaces. In a copy with those surfaces removed, the OpenSim program that the model was made for computes a moment arm of −0.26 cm with the arm straight for brachialis, the muscle that lies under biceps: a muscle whose job is to bend the elbow would straighten it. The triceps of that copy, the muscle on the back of the upper arm that straightens the elbow, has a moment arm of −2.41 cm at 20° that shrinks to −0.76 cm at 130°.
+
+The cause is the same in each case. Bone is in the way and the straight line ignores it. The lower end of the upper arm bone is rounded like a spool: in ten arms the two rounded surfaces that the forearm bones turn on had radii of 0.9 to 1.2 cm and 0.6 to 0.9 cm ([Murray et al. 2002, Table 1](../appendix/sources.md#murray2002)). A muscle crossing the joint has to pass round that spool and round whatever tissue lies on it.
+
+## The taut string
+
+A muscle under tension pulls itself as short as its surroundings allow. One published method treats the path as a frictionless elastic band stretched over obstacles that stand for bones and neighbouring muscles, and gives the obstacles simple shapes such as spheres and cylinders ([Garner and Pandy 2000, abstract](../appendix/sources.md#garner2000-obstacle-set)). Such an obstacle is a **wrapping surface**. The simulator does the same (`crates/biomech/src/wrap.rs`).
+
+Picture a string pulled tight between two points with a round post between them. The string runs straight from the first point until it just touches the post, lies against the post for a while, and leaves it in a straight line towards the second point. Each straight piece touches the post without cutting into it. A line that touches a circle at one point is a **tangent** to the circle, and the place where it touches is a **tangent point**.
+
+Look along the axis of the post, so that it appears as a circle of radius $R$. Let the first point be at distance $a$ from the centre and the second at distance $b$, and let $\varphi$ be the angle at the centre from one point round to the other, measured the way the string goes round. The length of the taut string follows in four steps.
+
+**Step 1: the first straight piece.** A tangent meets the radius drawn to its tangent point at a right angle. So the centre, the tangent point and the first point form a right-angled triangle whose long side is $a$ and one of whose short sides is $R$. By Pythagoras' theorem the straight piece has length $\sqrt{a^2 - R^2}$. The angle $\alpha$ at the centre of that triangle has cosine $R/a$, because the cosine is the side next to the angle divided by the long side.
+
+**Step 2: the second straight piece.** In the same way its length is $\sqrt{b^2 - R^2}$, and the angle $\beta$ at the centre has cosine $R/b$.
+
+**Step 3: the arc.** Of the whole angle $\varphi$ at the centre, $\alpha$ is used up before the string reaches the post and $\beta$ after it leaves. The string lies on the post through the angle $\varphi - \alpha - \beta$. An arc of a circle is its radius multiplied by its angle in radians, so the arc has length $R\,(\varphi - \alpha - \beta)$.
+
+**Step 4: add them.**
+
+$$ L = \sqrt{a^2 - R^2} + \sqrt{b^2 - R^2} + R\,(\varphi - \alpha - \beta) $$
+
+In words: tangent, plus arc, plus tangent. If $\varphi$ is smaller than $\alpha + \beta$ the arc would have a negative length. That means the straight line between the points already clears the post, and the path is that straight line.
+
+Now let the post be the rounded end of the upper arm bone, centred on the elbow's hinge, with a muscle passing in front of it. The origin is fixed to the upper arm and the insertion swings round the hinge at a fixed distance, so $a$, $b$, $R$, $\alpha$ and $\beta$ never change. Bending the elbow by $\Delta\theta$ reduces $\varphi$ by $\Delta\theta$ and nothing else. Only the arc changes, by $-R\,\Delta\theta$:
+
+$$ r = -\frac{dL}{d\theta} = R $$
+
+In words: **while the muscle lies on a cylinder centred on the hinge, its moment arm is the radius of the cylinder**, at every angle. This is a cord over a pulley. The torque side agrees: the pull on the forearm acts along the last straight piece, which is tangent to the circle, and a tangent passes the centre at a distance of exactly one radius.
+
+Two more facts complete the picture.
+
+- **Points at different heights along the cylinder.** The string then climbs the cylinder as it goes round, in a screw-shaped curve. Slit the cylinder lengthways and unroll it flat, and the whole taut string becomes one straight line on the flat sheet. Its length is $\sqrt{L_\text{flat}^2 + h^2}$, where $L_\text{flat}$ is the length found in step 4 and $h$ is the difference in height.
+- **A sphere.** The taut string over a ball lies in the flat plane that contains the two points and the centre of the ball. In that plane the ball is a circle, and steps 1 to 4 apply unchanged.
+
+The shortest path between two points that stays on a surface is called a **geodesic**. The screw-shaped curve on the cylinder and the arc on the ball are the geodesics of those surfaces.
+
+**Worked example.** Give the muscle of the first example a cylinder of radius 1.5 cm at the elbow and bend the elbow to 10°. The attachments are $180° - 10° = 170°$ apart at the hinge.
+
+| Quantity | Calculation | Result |
+|---|---|---|
+| First straight piece | $\sqrt{20^2 - 1.5^2}$ | 19.944 cm |
+| Second straight piece | $\sqrt{4.5^2 - 1.5^2}$ | 4.243 cm |
+| Angle $\alpha$ | angle whose cosine is $1.5 \div 20$ | 85.70° |
+| Angle $\beta$ | angle whose cosine is $1.5 \div 4.5$ | 70.53° |
+| Angle of the arc | $170 - 85.70 - 70.53$ | 13.77° = 0.2404 rad |
+| Length of the arc | $1.5 \times 0.2404$ | 0.361 cm |
+| Path length | $19.944 + 4.243 + 0.361$ | 24.547 cm |
+| Moment arm | the radius | 1.5 cm |
+| Straight line, for comparison | length 24.444 cm | moment arm 0.639 cm |
+
+The path round the cylinder is one millimetre longer than the straight line, and has more than twice the leverage.
+
+## Try it: a path round the end of a bone
+
+<kenoma-lab name="wrapping"></kenoma-lab>
+
+1. **Check the worked example.** The view is a close-up of the elbow; the origin is 20 cm up the upper arm, beyond its top edge. The arc on the cylinder reads 13.77° and 0.361 cm. Round the cylinder the path is 24.547 cm long with a moment arm of 1.5 cm. The straight line is 24.444 cm long with a moment arm of 0.639 cm.
+2. **Straighten the elbow.** Set the angle to 0°. The straight line passes through the hinge and has no moment arm. The path round the cylinder keeps 1.5 cm.
+3. **Predict, then check.** As the elbow bends, the straight line moves away from the hinge. At what angle does it stop touching the cylinder? It must be where the straight line's own moment arm reaches 1.5 cm. The readout gives 23.77°. Set the angle to 30°: the two paths are now the same line, with a moment arm of 1.875 cm.
+4. **Change the radius** to 2.3 cm and straighten the elbow. The moment arm is 2.3 cm and the path stays on the cylinder until 37.3°.
+5. **Switch to the extensor.** Choose the extensor and set the radius to 2 cm. This muscle runs down the back of the upper arm to the hook of the forearm bone that you feel as the point of your elbow. With the arm straight it does not touch the cylinder, and its moment arm is −2.16 cm. Bend the elbow slowly. The moment arm peaks at −2.42 cm near 26°, and from 61.4° onward the tendon lies on the cylinder and the moment arm stays at −2.00 cm.
+6. **Read the thin line.** Keep the extensor and go to 120°. The straight line through the bone has a moment arm of −0.11 cm, and at 130° it is +0.26 cm: the straight line has passed to the other side of the hinge. Press **Play** from 0° to watch it happen.
+
+## Muscles that cross two joints
+
+Some muscles cross two joints. Both heads of biceps start on the shoulder blade ([Murray et al. 2002, Methods](../appendix/sources.md#murray2002)) and end on the forearm, so they cross both the shoulder and the elbow. Such a muscle is a **two-joint muscle**. It has one path length that depends on both angles, and one moment arm for each joint:
+
+$$ r_\text{shoulder} = -\frac{\partial L}{\partial q_\text{shoulder}} \qquad r_\text{elbow} = -\frac{\partial L}{\partial q_\text{elbow}} $$
+
+In words: hold one joint still, turn the other, and take the rate at which the path shortens. Two things follow. One tension turns both joints at once, with torque $T\,r_\text{shoulder}$ at the shoulder and $T\,r_\text{elbow}$ at the elbow. And for small movements the change of length is the sum of what each joint contributes: $\Delta L \approx -r_\text{shoulder}\,\Delta q_\text{shoulder} - r_\text{elbow}\,\Delta q_\text{elbow}$.
+
+In the Arm26 model with straight-line paths, with the upper arm hanging and the elbow at 90°, the long head of biceps has moment arms of 1.67 cm about the shoulder and 4.88 cm about the elbow (computed by OpenSim from [Arm26](../appendix/sources.md#arm26-osim)). A tension of 100 N therefore gives 1.67 N·m at the shoulder and 4.88 N·m at the elbow together. Raising the upper arm forward by 30°, which is 0.524 rad, shortens the muscle by $1.67 \times 0.524 = 0.87$ cm. Straightening the elbow by $0.87 \div 4.88 = 0.179$ rad, about 10°, lengthens it again by the same amount. The length of a two-joint muscle, and with it the [force its fibres can give](force-length.md), cannot be known from one joint alone.
+
+## Check against measurement
+
+Murray and co-authors measured elbow moment arms in ten arms from donors by the tendon travel method: each muscle was loaded with a constant 7.5 N, the forearm was moved slowly, and the slope of tendon travel against elbow angle was taken ([Murray et al. 2002, Methods](../appendix/sources.md#murray2002)). They report the largest moment arm of each muscle, the elbow angle at which it occurred, and the range of both across the ten arms ([Murray et al. 2002, Table 3](../appendix/sources.md#murray2002)), and the average moment arm over 20° to 120° ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)).
+
+**The largest moment arm.** Step 4 of the first laboratory found that the largest moment arm of a straight path is the shorter of its two distances from the hinge. The same study measured that shorter distance on the bones of every arm and compared it with the largest measured moment arm, in 58 muscles in all. The best straight line through the measurements is
+
+$$ \text{largest moment arm} = 0.957 \times \text{shorter distance} + 0.16\ \text{cm} $$
+
+and the shorter distance accounts for 97% of the variation between muscles ([Murray et al. 2002, Results and Fig. 2](../appendix/sources.md#murray2002)). The straight-path rule says the slope is 1 and the offset is 0. For a shorter distance of 4.7 cm the measured line gives 4.66 cm, and for 2 cm it gives 2.08 cm.
+
+**The shape over the range.** The table compares three straight paths and one wrapped path with the measurements. For each flexor the shorter distance is set to the measured mean of the largest moment arm, so the largest value agrees by construction. The longer distance is a plain choice: 30 cm for biceps, near the top of a 32 cm upper arm bone; 10 cm for brachialis; and 23 cm for brachioradialis, a slender muscle that runs from just above the elbow to the wrist end of the forearm, near the far end of a 24 cm forearm bone. The two bone lengths are the means of the ten measured arms ([Murray et al. 2002, Table 1](../appendix/sources.md#murray2002)). The extensor is the one in the second laboratory with a 2 cm cylinder.
+
+| Muscle | Model: largest, at angle | Measured: largest, at angle (range of angle) | Model: average | Measured: average |
+|---|---|---|---|---|
+| Biceps | 4.7 cm at 99° | 4.7 ± 0.4 cm at 88° (80°–93°) | 3.73 cm | 3.7 ± 0.3 cm |
+| Brachialis | 2.6 cm at 105° | 2.6 ± 0.3 cm at 88° (76°–102°) | 2.00 cm | 2.1 ± 0.3 cm |
+| Brachioradialis | 7.7 cm at 109.5° | 7.7 ± 0.7 cm at 108° (100°–118°) | 5.77 cm | 5.4 ± 0.6 cm |
+| Triceps | −2.42 cm at 26° | −2.3 ± 0.3 cm at 44° (31°–62°) | −2.09 cm | −2.0 ± 0.2 cm |
+
+Averages are over 20° to 120° for the flexors and 30° to 120° for triceps, as in the measurements. Each ± is one standard deviation across the measured arms.
+
+The averages all fall within one standard deviation of the measured means. The angle of the largest moment arm is right for brachioradialis and wrong for the other three. A straight path always peaks beyond 90°, and the measured peaks of biceps and brachialis come at 88°: the model is 11° and 17° late, and later than any measured arm. The wrapped triceps peaks 18° early, before any measured arm, and is then constant once the tendon lies on the cylinder. In two measured arms the triceps moment arm varied by 38% and 29% of its largest value over the range ([Murray et al. 1995, Table 2](../appendix/sources.md#murray1995)). A round cylinder centred on the hinge cannot reproduce that.
+
+## What this model leaves out
+
+- **The true shape of the bones.** A cylinder centred on the hinge is the simplest obstacle. The measured peak angles show that it is too simple. [Stage 3](whole-arm-1d.md) builds each path from an anatomy atlas, with obstacles placed where the bones are.
+- **Muscles with width.** A muscle that attaches along a broad area is given one path through one point. Different fibres of the same muscle have different moment arms.
+- **Turning of the forearm.** The laboratories keep the elbow in one plane. Turning the palm up moved the peak moment arm of biceps by 5 to 7 mm in the measured arms ([Murray et al. 1995, Results](../appendix/sources.md#murray1995)).
+- **Differences between people.** Across ten arms the largest moment arm of one muscle varied with a standard deviation of 9% to 18% of its mean ([Murray et al. 2002, Table 3](../appendix/sources.md#murray2002)). [Scaling a skeleton to a person](../skeleton/scaling.md) and Stage 3 return to this.
+- **More than one muscle.** Leverage says what one muscle does to a joint. The next chapter asks what happens when several pull at once.
+
+## Summary
+
+- A muscle path is a chain of points fixed to bones. Its length is the sum of the distances between them.
+- The moment arm is $r = -dL/d\theta$: the shortening of the path per radian of joint motion. By equal work it is also the joint torque per newton of tension, for a path of any shape.
+- The shortening of a path between two angles is the area under its moment-arm curve.
+- A straight path loses its leverage where it passes through the joint. A taut path round a wrapping surface runs tangent, arc, tangent; round a cylinder centred on a hinge its moment arm is the cylinder's radius.
+- A muscle that crosses two joints has a moment arm about each, and turns both with one tension.
+
+**Next:** several muscles cross the elbow, each with its own moment arm, so one wanted torque can be produced in many ways: [Many muscles, one joint](load-sharing.md).

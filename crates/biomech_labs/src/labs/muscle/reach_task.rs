@@ -43,7 +43,6 @@ const FLEXORS: [(usize, &str); 3] = [
 
 struct Traces {
     angle: Trace,
-    target: Trace,
     activations: [Trace; 4],
     work: Trace,
     gained: Trace,
@@ -68,6 +67,17 @@ pub(crate) struct ReachTaskLab {
 
 fn tracking() -> Tracking {
     Tracking::critically_damped(ERROR_RATE, ACTIVATION_HORIZON)
+}
+
+/// A difference smaller than a millionth of a joule or of a newton-metre is
+/// the rounding of the time stepping and of the load-sharing solver, and is
+/// reported as zero.
+fn settled(value: f64) -> f64 {
+    if value.abs() < 1e-6 {
+        0.0
+    } else {
+        value
+    }
 }
 
 fn at(values: &DVector<f64>, index: usize) -> f64 {
@@ -107,7 +117,6 @@ impl ReachTaskLab {
             ended: String::new(),
             traces: Traces {
                 angle: trace(),
-                target: trace(),
                 activations: [trace(), trace(), trace(), trace()],
                 work: trace(),
                 gained: trace(),
@@ -132,6 +141,17 @@ impl ReachTaskLab {
 
     fn target(&self, time: f64) -> Target {
         Target::minimum_jerk(&self.from(), &self.to(), self.panel.get("duration"), time)
+    }
+
+    /// The target angle over the whole run, in seconds and degrees.
+    fn target_curve(&self) -> Vec<[f64; 2]> {
+        let last = self.last_time();
+        (0..=120)
+            .map(|i| {
+                let time = last * f64::from(i) / 120.0;
+                [time, at(&self.target(time).q, 0).to_degrees()]
+            })
+            .collect()
     }
 
     fn model_state(&self) -> DVector<f64> {
@@ -177,7 +197,6 @@ impl ReachTaskLab {
         let traces = &mut self.traces;
         for trace in [
             &mut traces.angle,
-            &mut traces.target,
             &mut traces.work,
             &mut traces.gained,
             &mut traces.lost,
@@ -216,7 +235,6 @@ impl ReachTaskLab {
         let activations = self.plotted_activations();
         let traces = &mut self.traces;
         traces.angle.push(time, angle);
-        traces.target.push(time, target);
         for (trace, value) in traces.activations.iter_mut().zip(activations) {
             trace.push(time, value);
         }
@@ -274,12 +292,12 @@ impl ReachTaskLab {
                 readout("Energy lost to damping at the joint", lost, "J"),
                 readout(
                     "Work − energy gained − energy lost",
-                    work - gained - lost,
+                    settled(work - gained - lost),
                     "J",
                 ),
                 readout(
                     "Largest torque the muscles fell short by",
-                    self.largest_shortfall,
+                    settled(self.largest_shortfall),
                     "N·m",
                 ),
             ],
@@ -289,9 +307,9 @@ impl ReachTaskLab {
                     name: "angle".into(),
                     series: vec![
                         line_of("elbow angle of the arm", &traces.angle, SeriesKind::Model),
-                        line_of(
+                        series(
                             "target: the smoothest move",
-                            &traces.target,
+                            self.target_curve(),
                             SeriesKind::Exact,
                         ),
                     ],
@@ -416,13 +434,12 @@ impl ReachTaskLab {
                 flexing += pull;
             }
         }
-        let middle = (shoulder + elbow) * 0.5;
         scene.push(label(
-            &(middle + Vector3::new(0.12, 0.03, 0.0)),
+            &(shoulder + Vector3::new(0.2, 0.05, 0.0)),
             format!("flexors pull {} N", trimmed(flexing, 0)),
         ));
         scene.push(label(
-            &(middle + Vector3::new(-0.12, -0.03, 0.0)),
+            &(shoulder + Vector3::new(0.2, 0.01, 0.0)),
             format!("triceps pulls {} N", trimmed(extending, 0)),
         ));
 

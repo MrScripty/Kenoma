@@ -63,7 +63,7 @@ const PLOT_STEP: f64 = 0.5;
 /// The torque ruler in the scene: where −40 N·m sits, and scene units per newton-metre.
 const RULER_LEFT: f64 = 0.1;
 const RULER_SCALE: f64 = 0.04;
-const RULER_HEIGHT: f64 = -0.8;
+const RULER_HEIGHT: f64 = -1.15;
 
 /// The torque each muscle gives at full activation, in newton-metres.
 fn capacities() -> [f64; COUNT] {
@@ -227,10 +227,10 @@ impl LoadSharingLab {
                 ));
             }
             scene.push(label(&Vector3::new(x, now + 0.09, 0.0), trimmed(now, 3)));
-            scene.push(label(&Vector3::new(x, -0.1, 0.0), row.name));
+            scene.push(label(&Vector3::new(x, -0.12, 0.0), row.name));
             scene.push(label(
-                &Vector3::new(x, -0.23, 0.0),
-                format!("{} N·m at full", trimmed(row.max_force * row.moment_arm, 1)),
+                &Vector3::new(x, -0.32, 0.0),
+                format!("k = {} N·m", trimmed(row.max_force * row.moment_arm, 1)),
             ));
         }
 
@@ -268,10 +268,10 @@ impl LoadSharingLab {
             )
         };
         if first.abs() > 1e-9 {
-            scene.push(row(RULER_HEIGHT + 0.36, 0.0, first, first_name));
+            scene.push(row(RULER_HEIGHT + 0.47, 0.0, first, first_name));
         }
         if second.abs() > 1e-9 {
-            scene.push(row(RULER_HEIGHT + 0.2, first, second, second_name));
+            scene.push(row(RULER_HEIGHT + 0.3, first, second, second_name));
         }
         let delivered = chosen.delivered();
         scene.push(sphere(
@@ -287,7 +287,7 @@ impl LoadSharingLab {
             Role::Force,
         ));
         scene.push(label(
-            &Vector3::new(along(wanted), RULER_HEIGHT + 0.1, 0.0),
+            &Vector3::new(along(wanted), RULER_HEIGHT + 0.14, 0.0),
             format!(
                 "wanted {} N·m, delivered {} N·m",
                 trimmed(wanted, 1),
@@ -346,8 +346,8 @@ impl Lab for LoadSharingLab {
                 },
             ],
             camera: Camera {
-                target: [1.8, 0.1, 0.0],
-                extent: [4.7, 2.6],
+                target: [1.8, -0.08, 0.0],
+                extent: [4.7, 3.1],
                 azimuth: 0.0,
                 elevation: 0.0,
             },
@@ -391,7 +391,16 @@ impl Lab for LoadSharingLab {
         }
         readouts.extend([
             readout("Torque delivered", chosen.delivered(), "N·m"),
-            readout("Shortfall", chosen.shortfall, "N·m"),
+            // Differences below a billionth of a newton-metre are the solver's rounding.
+            readout(
+                "Shortfall",
+                if chosen.shortfall.abs() < 1e-9 {
+                    0.0
+                } else {
+                    chosen.shortfall
+                },
+                "N·m",
+            ),
             readout("Effort: sum of squared activations", chosen.effort(), ""),
             readout("Effort of the least-effort pattern", least.effort(), ""),
             readout("Sum of the muscle tensions", chosen.tension(), "N"),

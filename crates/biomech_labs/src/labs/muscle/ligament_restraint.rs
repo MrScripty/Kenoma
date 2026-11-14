@@ -169,7 +169,13 @@ impl LigamentRestraintLab {
 
     /// The torque applied now: the slider value, swung to the other side and back by Play.
     fn applied(&self) -> f64 {
-        self.panel.get("torque") * (std::f64::consts::TAU * self.time / CYCLE).cos()
+        let torque = self.panel.get("torque") * (std::f64::consts::TAU * self.time / CYCLE).cos();
+        // The swing passes through zero; rounding there is not a load.
+        if torque.abs() < 1e-9 {
+            0.0
+        } else {
+            torque
+        }
     }
 
     /// The joint with the ties cut as chosen, or with both intact.
@@ -277,8 +283,8 @@ impl LigamentRestraintLab {
                 PlotData {
                     name: "opening".into(),
                     series: vec![
-                        series("ties as chosen", openings, SeriesKind::Model),
                         series("both ties intact", intact, SeriesKind::Model),
+                        series("ties as chosen", openings, SeriesKind::Model),
                     ],
                     cursor: Some([applied, opening.to_degrees()]),
                 },
@@ -317,6 +323,8 @@ impl LigamentRestraintLab {
     ) -> Vec<Item> {
         let lever = self.lever();
         let width = lever + 0.009;
+        // The bone ends lie just outside the ties' attachments.
+        let bar = 0.5 * NEUTRAL_LENGTH + 0.006;
         // Where a point of the forearm is, with the joint opened.
         let turned = |x: f64, y: f64| {
             Vector3::new(
@@ -325,38 +333,38 @@ impl LigamentRestraintLab {
                 0.0,
             )
         };
-        let hand = turned(0.0, -0.13);
+        let hand = turned(0.0, -0.1);
         let mut scene = vec![
             capsule(
-                &Vector3::new(0.0, 0.105, 0.0),
-                &Vector3::new(0.0, 0.016, 0.0),
-                0.009,
+                &Vector3::new(0.0, 0.08, 0.0),
+                &Vector3::new(0.0, bar, 0.0),
+                0.006,
                 Role::Bone,
             ),
             capsule(
-                &Vector3::new(-width, 0.014, 0.0),
-                &Vector3::new(width, 0.014, 0.0),
-                0.0075,
+                &Vector3::new(-width, bar, 0.0),
+                &Vector3::new(width, bar, 0.0),
+                0.006,
                 Role::Bone,
             ),
             capsule(
-                &turned(-width, -0.014),
-                &turned(width, -0.014),
-                0.0075,
+                &turned(-width, -bar),
+                &turned(width, -bar),
+                0.006,
                 Role::Bone,
             ),
-            capsule(&turned(0.0, -0.016), &hand, 0.009, Role::Bone),
-            sphere(&Vector3::new(0.0, 0.0, 0.006), 0.004, Role::Cartilage),
-            label(&Vector3::new(0.0, 0.0, 0.006), "pivot"),
-            label(&Vector3::new(0.045, 0.095, 0.0), "upper arm bone"),
-            label(&(hand + Vector3::new(0.04, 0.012, 0.0)), "forearm"),
+            capsule(&turned(0.0, -bar), &hand, 0.006, Role::Bone),
+            sphere(&Vector3::new(0.0, 0.0, 0.006), 0.003, Role::Cartilage),
+            label(&Vector3::new(0.0, 0.006, 0.006), "pivot"),
+            label(&Vector3::new(0.04, 0.07, 0.0), "upper arm bone"),
+            label(&(hand + Vector3::new(0.035, 0.025, 0.0)), "forearm"),
             line(
-                &[Vector3::zeros(), Vector3::new(0.0, -0.13, 0.0)],
+                &[Vector3::zeros(), Vector3::new(0.0, -0.1, 0.0)],
                 Role::Guide,
             ),
             Item::Ruler {
-                from: [-0.06, -0.155, 0.0],
-                to: [0.06, -0.155, 0.0],
+                from: [-0.06, -0.118, 0.0],
+                to: [0.06, -0.118, 0.0],
                 ticks: 12,
                 major: 3,
                 value_from: -6.0,
@@ -370,7 +378,7 @@ impl LigamentRestraintLab {
                 start: [0.0, -1.0, 0.0],
                 axis: [0.0, 0.0, -1.0],
                 angle: opening,
-                radius: 0.1,
+                radius: 0.04,
                 label: format!("opening {}°", trimmed(opening.to_degrees(), 2)),
             });
         }
@@ -396,7 +404,7 @@ impl LigamentRestraintLab {
                 ));
                 "cut".to_string()
             } else if tie.tension > 0.0 {
-                scene.push(capsule(&from, &to, 0.0016, Role::Ligament));
+                scene.push(capsule(&from, &to, 0.0022, Role::Ligament));
                 format!("{} N", trimmed(tie.tension, 1))
             } else {
                 scene.push(line(&[from, to], Role::Ligament));
@@ -476,7 +484,7 @@ impl Lab for LigamentRestraintLab {
             ],
             camera: Camera {
                 target: [0.0, -0.025, 0.0],
-                extent: [0.27, 0.31],
+                extent: [0.22, 0.23],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

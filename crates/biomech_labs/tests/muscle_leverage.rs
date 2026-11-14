@@ -794,7 +794,7 @@ fn reach_lab_conserves_energy_and_matches_the_arm_built_from_the_opensim_descrip
         );
         assert!(
             (readout(&frame, "Work − energy gained − energy lost")? - (work - gained - lost)).abs()
-                < 1e-12
+                < 1e-6
         );
         // The numbers written into the lab are the ones in OpenSim's
         // description of the model: the same lift computed from that file

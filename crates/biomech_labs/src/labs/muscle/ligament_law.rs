@@ -83,13 +83,13 @@ impl LigamentLawLab {
         let mut scene = vec![
             flat((-0.006, 0.0015), (0.0, 0.0065), -0.001, Role::Bone),
             flat((reach, 0.0015), (reach + 0.006, 0.0065), -0.001, Role::Bone),
-            label(&Vector3::new(-0.003, 0.0082, 0.0), "bone"),
-            label(&Vector3::new(reach + 0.003, 0.0082, 0.0), "bone"),
+            label(&Vector3::new(-0.003, 0.0004, 0.0), "bone"),
+            label(&Vector3::new(reach + 0.003, 0.0004, 0.0), "bone"),
             Item::Ruler {
                 from: [0.0, RULER_HEIGHT, 0.0],
                 to: [0.03, RULER_HEIGHT, 0.0],
                 ticks: 30,
-                major: 5,
+                major: 10,
                 value_from: 0.0,
                 value_to: 30.0,
                 unit: "mm".into(),
@@ -153,8 +153,8 @@ impl Lab for LigamentLawLab {
             summary: "A ligament joins two bones. Below its slack length it carries nothing. \
                       Beyond it the tension rises along a curve, the toe, and then along a \
                       straight line. Press Play to let the ligament go slack and draw it out \
-                      again. The law has no creep, no dependence on speed and no breaking \
-                      point."
+                      again. The tension depends on length alone: the law takes no account \
+                      of speed or time and has no breaking point."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![

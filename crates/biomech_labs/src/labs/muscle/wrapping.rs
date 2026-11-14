@@ -19,10 +19,14 @@ const FLEX_RATE: f64 = 20.0 * std::f64::consts::PI / 180.0;
 /// The largest elbow angle the lab reaches, in degrees.
 const LAST_ANGLE: f64 = 140.0;
 /// Length of the drawn bones, in metres.
-const UPPER_ARM: f64 = 0.26;
-const FOREARM: f64 = 0.24;
+const UPPER_ARM: f64 = 0.30;
+const FOREARM: f64 = 0.28;
 /// Spacing of the plotted samples, in degrees.
 const PLOT_STEP: f64 = 1.0;
+/// The scene is a close-up of the elbow: the top of the view and the height
+/// of its ruler, in metres from the hinge.
+const VIEW_TOP: f64 = 0.09;
+const RULER_HEIGHT: f64 = 0.08;
 
 /// One muscle of the lab: where it attaches and which way it passes the elbow.
 struct Layout {
@@ -319,28 +323,49 @@ impl WrappingLab {
     fn scene(&self, wrapped: &PathState, straight: &PathState, angle: f64) -> Vec<Item> {
         let elbow = Vector3::zeros();
         let radius = self.radius();
+        let layout = self.layout();
         let along = Vector3::new(angle.sin(), -angle.cos(), 0.0);
+        // Across the forearm, on the side away from a muscle in front of it.
+        let across = -Vector3::new(angle.cos(), angle.sin(), 0.0);
+        // +1 when the muscle passes in front of the elbow, −1 when behind.
+        let side = match layout.sense {
+            Sense::Positive => -1.0,
+            _ => 1.0,
+        };
+        let behind = Vector3::new(0.0, 0.0, -0.02);
         let front = Vector3::new(0.0, 0.0, 0.012);
         let mut scene = vec![
             capsule(
-                &Vector3::new(0.0, UPPER_ARM, -0.02),
-                &Vector3::new(0.0, 0.0, -0.02),
-                0.009,
+                &(Vector3::new(0.0, UPPER_ARM, 0.0) + behind),
+                &(elbow + behind),
+                0.004,
                 Role::Bone,
             ),
             capsule(
-                &Vector3::new(0.0, 0.0, -0.02),
-                &(along * FOREARM - front * 1.7),
-                0.009,
+                &(elbow + behind),
+                &(along * FOREARM + behind),
+                0.004,
                 Role::Bone,
             ),
             disc(&elbow, radius, -0.004, Role::Bone),
-            label(&Vector3::new(0.05, UPPER_ARM - 0.01, 0.0), "upper arm"),
-            label(&(along * (FOREARM + 0.025)), "forearm"),
             label(
-                &Vector3::new(0.0, -radius - 0.016, 0.0),
+                &Vector3::new(-side * 0.03, VIEW_TOP - 0.03, 0.0),
+                "upper arm",
+            ),
+            label(&(along * 0.062 + across * (side * 0.016)), "forearm"),
+            label(
+                &Vector3::new(-side * 0.04, -0.004, 0.0),
                 format!("cylinder, radius {} cm", trimmed(100.0 * radius, 1)),
             ),
+            Item::Ruler {
+                from: [-0.05, RULER_HEIGHT, 0.0],
+                to: [0.07, RULER_HEIGHT, 0.0],
+                ticks: 12,
+                major: 5,
+                value_from: -5.0,
+                value_to: 7.0,
+                unit: "cm".into(),
+            },
         ];
         if angle > 1e-6 {
             scene.push(Item::Arc {
@@ -348,23 +373,31 @@ impl WrappingLab {
                 start: [0.0, -1.0, 0.0],
                 axis: [0.0, 0.0, 1.0],
                 angle,
-                radius: 0.105,
+                radius: 0.03,
                 label: format!("θ = {}°", trimmed(angle.to_degrees(), 1)),
             });
         }
         // The straight line that ignores the bone, then the taut path.
         scene.push(line(&straight.points, Role::Force));
         let lifted: Vec<Vector3<f64>> = wrapped.points.iter().map(|p| p + front).collect();
-        scene.extend(cord(&lifted, 0.0028, Role::Muscle));
+        scene.extend(cord(&lifted, 0.0012, Role::Muscle));
         if let (Some(origin), Some(insertion)) = (lifted.first(), lifted.last()) {
-            let side = if origin.x < 0.0 { -0.035 } else { 0.035 };
-            scene.push(sphere(origin, 0.006, Role::Tendon));
-            scene.push(label(&(origin + Vector3::new(side, 0.0, 0.0)), "origin"));
-            scene.push(sphere(insertion, 0.006, Role::Tendon));
+            // The origin is above the top of the close-up view.
+            scene.push(sphere(origin, 0.0025, Role::Tendon));
             scene.push(label(
-                &(insertion + (insertion - front).normalize() * 0.03),
-                "insertion",
+                &Vector3::new(side * 0.04, VIEW_TOP - 0.03, 0.0),
+                format!(
+                    "to the origin, {} cm up",
+                    trimmed(100.0 * layout.origin[1], 1)
+                ),
             ));
+            scene.push(sphere(insertion, 0.0025, Role::Tendon));
+            let outward = if side > 0.0 {
+                across
+            } else {
+                (insertion - front).normalize()
+            };
+            scene.push(label(&(insertion + outward * 0.02), "insertion"));
         }
         let arm = first(&wrapped.moment_arms);
         let text = format!("moment arm {} cm", trimmed(100.0 * arm, 2));
@@ -372,8 +405,8 @@ impl WrappingLab {
             // On the cylinder: the radius to a tangent point meets the path
             // at a right angle, so it is the moment arm.
             [_, touch, .., leave, _] => {
-                scene.push(sphere(&(touch + front), 0.004, Role::Accent));
-                scene.push(sphere(&(leave + front), 0.004, Role::Accent));
+                scene.push(sphere(&(touch + front), 0.0016, Role::Accent));
+                scene.push(sphere(&(leave + front), 0.0016, Role::Accent));
                 scene.push(line(&[elbow + front, leave + front], Role::Guide));
                 scene.push(arrow(
                     &(elbow + front),
@@ -404,8 +437,8 @@ impl Lab for WrappingLab {
             summary: "The thick path is a taut string from origin to insertion that cannot \
                       enter the cylinder standing for the rounded end of the upper arm bone: it \
                       runs straight to the cylinder, round it, and straight on. The thin line \
-                      is the straight path that ignores the bone. Press Play to flex the \
-                      elbow. The cylinder is centred on the hinge and perfectly round, which a \
+                      is the straight path that ignores the bone. The view is close in on the \
+                      elbow; both bones run on out of it. Press Play to flex the elbow. The cylinder is centred on the hinge and perfectly round, which a \
                       real bone end is not."
                 .into(),
             controls: self.panel.controls(),
@@ -444,8 +477,8 @@ impl Lab for WrappingLab {
                 },
             ],
             camera: Camera {
-                target: [0.06, 0.02, 0.0],
-                extent: [0.56, 0.56],
+                target: [0.012, 0.012, 0.0],
+                extent: [0.156, 0.156],
                 azimuth: 0.0,
                 elevation: 0.0,
             },
