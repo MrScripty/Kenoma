@@ -46,25 +46,50 @@ struct TissueSpec {
     constants: ConstantsSpec,
     bones: Vec<BoneSpec>,
     muscles: Vec<MuscleSpec>,
-    /// Where on the ulna an insertion is bound, from dissection.
+    /// Where on the ulna an insertion, or on the humerus an origin, is
+    /// bound, from dissection.
     #[serde(default)]
     footprints: Vec<FootprintSpec>,
 }
 
-/// The part of an insertion's contact area on the ulna that its tendon
-/// binds to bone: the vertices whose distance from a landmark, measured
-/// along the ulna's axis, lies between `start_mm` and `start_mm +
-/// length_mm` (no far limit without a length). See `tissue-spec.toml`.
+/// The part of an attachment's contact area that binds to bone: the
+/// vertices whose distance from a landmark, measured along its bone's axis,
+/// lies between `start_mm` and `start_mm + length_mm` (no far limit without
+/// a length). See `tissue-spec.toml`.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FootprintSpec {
     muscle: String,
-    /// `olecranon_tip` (an atlas landmark) or `coronoid_tip` (constructed,
-    /// see [`coronoid_tip`]).
+    /// Which end of the muscle: its insertion (the default) or its origin.
+    #[serde(default)]
+    end: FootprintEnd,
+    /// On the ulna, `olecranon_tip` (an atlas landmark) or `coronoid_tip`
+    /// (constructed, see [`coronoid_tip`]), measured along the ulna's axis;
+    /// on the humerus, `lateral_epicondyle` (an atlas landmark), measured
+    /// up the humerus's axis ([`humerus_axis`]).
     from: String,
     start: FootprintNumber,
     #[serde(default)]
     length: Option<FootprintNumber>,
+}
+
+/// The end of a muscle a footprint belongs to.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum FootprintEnd {
+    Origin,
+    #[default]
+    Insertion,
+}
+
+/// A landmark footprints are measured from: the point, the bone it lies on
+/// and the axis distances from it are measured along.
+struct Landmark {
+    point: Vector3<f64>,
+    bone: &'static str,
+    axis: Vector3<f64>,
+    /// How the axis is described in the report.
+    axis_name: &'static str,
 }
 
 /// A distance of a footprint, in millimetres, with where it comes from.
@@ -113,7 +138,7 @@ impl FootprintSpec {
 const CORONOID_SEARCH: f64 = 0.040;
 
 /// One line of the report on a footprint: what was kept of the contact
-/// area, its extent along and across the ulna, and how far its centre lies
+/// area, its extent along and across its bone, and how far its centre lies
 /// from the elbow's axis (the line through the trochlea's and the
 /// capitellum's centres, landmarks of the atlas).
 fn footprint_note(
@@ -122,9 +147,10 @@ fn footprint_note(
     kept: &[usize],
     surface: &Surface,
     (contact_area, contact_count): (f64, usize),
-    (from, axis): (&Vector3<f64>, &Vector3<f64>),
+    landmark: &Landmark,
     atlas: &Atlas,
 ) -> Result<String, BuildError> {
+    let (from, axis) = (&landmark.point, &landmark.axis);
     let trochlea = atlas.landmark("trochlea_centre")?;
     let elbow = (atlas.landmark("capitellum_centre")? - trochlea)
         .try_normalize(1e-12)
@@ -132,7 +158,7 @@ fn footprint_note(
     let across = axis
         .cross(&Vector3::x())
         .try_normalize(1e-12)
-        .ok_or_else(|| BuildError::Atlas("the ulna's axis runs forward".into()))?;
+        .ok_or_else(|| BuildError::Atlas(format!("the {} runs forward", landmark.axis_name)))?;
     let point = |vertex: usize| surface.mesh.vertices()[vertex];
     let range = |measure: &dyn Fn(&Vector3<f64>) -> f64| {
         kept.iter()
@@ -152,9 +178,13 @@ fn footprint_note(
     let offset = centre - trochlea;
     let from_axis = (offset - elbow * offset.dot(&elbow)).norm();
     Ok(format!(
-        "**{name}** — measured from the {}: {} of the {} vertices of the contact area kept, {:.0} \
-         of {:.0} mm²; they lie {:.1} to {:.1} mm along the ulna's axis from it and span {:.1} mm \
+        "**{name}** ({}) — measured from the {}: {} of the {} vertices of the contact area kept, \
+         {:.0} of {:.0} mm²; they lie {:.1} to {:.1} mm along the {} from it and span {:.1} mm \
          across; their centre lies {:.1} mm from the elbow's axis. {} ({})",
+        match footprint.end {
+            FootprintEnd::Origin => "origin",
+            FootprintEnd::Insertion => "insertion",
+        },
         footprint.from.replace('_', " "),
         kept.len(),
         contact_count,
@@ -162,6 +192,7 @@ fn footprint_note(
         contact_area * 1e6,
         first * 1e3,
         last * 1e3,
+        landmark.axis_name,
         (right - left) * 1e3,
         from_axis * 1e3,
         footprint.notes(),
@@ -175,6 +206,20 @@ fn ulna_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
     (atlas.landmark("ulnar_styloid_tip")? - olecranon)
         .try_normalize(1e-12)
         .ok_or_else(|| BuildError::Atlas("the ulna's landmarks coincide".into()))
+}
+
+/// The humerus's axis, from the middle of its two epicondyles toward the
+/// centre of its head (atlas landmarks): up the humerus. Bernholt et al.
+/// 2020 (`bernholt2020`) measure distances from the lateral epicondyle in a
+/// frame whose proximal–distal axis runs through the centres of rings
+/// digitised on the shaft; this line through the bone's ends is taken for
+/// it.
+fn humerus_axis(atlas: &Atlas) -> Result<Vector3<f64>, BuildError> {
+    let middle =
+        0.5 * (atlas.landmark("lateral_epicondyle")? + atlas.landmark("medial_epicondyle")?);
+    (atlas.landmark("humeral_head_centre")? - middle)
+        .try_normalize(1e-12)
+        .ok_or_else(|| BuildError::Atlas("the humerus's landmarks coincide".into()))
 }
 
 /// The tip of the coronoid process, constructed (the atlas has no such
@@ -423,14 +468,30 @@ pub fn build(
         .get("ulna")
         .ok_or_else(|| BuildError::Spec("the tissue specification has no ulna".into()))?;
     let axis = ulna_axis(atlas)?;
+    let up_humerus = humerus_axis(atlas)?;
     let coronoid = coronoid_tip(atlas, ulna)?;
     let olecranon = atlas.landmark("olecranon_tip")?;
+    let lateral_epicondyle = atlas.landmark("lateral_epicondyle")?;
     let landmark = |name: &str| match name {
-        "olecranon_tip" => Ok(olecranon),
-        "coronoid_tip" => Ok(coronoid),
+        "olecranon_tip" | "coronoid_tip" => Ok(Landmark {
+            point: if name == "olecranon_tip" {
+                olecranon
+            } else {
+                coronoid
+            },
+            bone: "ulna",
+            axis,
+            axis_name: "ulna's axis",
+        }),
+        "lateral_epicondyle" => Ok(Landmark {
+            point: lateral_epicondyle,
+            bone: "humerus",
+            axis: up_humerus,
+            axis_name: "humerus's axis",
+        }),
         other => Err(BuildError::Spec(format!(
-            "a footprint is measured from `{other}`, which is neither `olecranon_tip` nor \
-             `coronoid_tip`"
+            "a footprint is measured from `{other}`, which is none of `olecranon_tip`, \
+             `coronoid_tip` and `lateral_epicondyle`"
         ))),
     };
     for footprint in &spec.footprints {
@@ -446,7 +507,83 @@ pub fn build(
             )));
         }
     }
+    // The part of a contact area that lies within a footprint's range, with
+    // the footprint's line of the report and the rule as tissue.json states
+    // it; `bone` is the bone the contact area lies on.
     let mut footprint_notes = Vec::new();
+    let mut within_footprint = |muscle: &MuscleSpec,
+                                end: FootprintEnd,
+                                bone: &str,
+                                surface: &Surface,
+                                contact: Vec<usize>,
+                                rule: String|
+     -> Result<(Vec<usize>, String), BuildError> {
+        let Some(footprint) = spec
+            .footprints
+            .iter()
+            .find(|f| f.muscle == muscle.name && f.end == end)
+        else {
+            return Ok((contact, rule));
+        };
+        let landmark = landmark(&footprint.from)?;
+        if bone != landmark.bone {
+            return Err(spec_error(
+                muscle,
+                format!(
+                    "a footprint is measured along the {}, but the attachment is on the {bone}",
+                    landmark.axis_name
+                ),
+            ));
+        }
+        let start = footprint.start_mm() * 1e-3;
+        let stop = footprint
+            .length_mm()
+            .map_or(f64::INFINITY, |length| start + length * 1e-3);
+        let along =
+            |vertex: usize| (surface.mesh.vertices()[vertex] - landmark.point).dot(&landmark.axis);
+        let area: f64 = contact.iter().map(|&v| surface.area[v]).sum();
+        let kept: Vec<usize> = contact
+            .iter()
+            .copied()
+            .filter(|&vertex| (start..=stop).contains(&along(vertex)))
+            .collect();
+        if kept.is_empty() {
+            return Err(spec_error(
+                muscle,
+                "no part of its contact area lies within its footprint",
+            ));
+        }
+        footprint_notes.push(footprint_note(
+            &muscle.name,
+            footprint,
+            &kept,
+            surface,
+            (area, contact.len()),
+            &landmark,
+            atlas,
+        )?);
+        let range = match footprint.length_mm() {
+            Some(length) => format!(
+                "from {} to {} mm",
+                footprint.start_mm(),
+                footprint.start_mm() + length
+            ),
+            None => format!("from {} mm on", footprint.start_mm()),
+        };
+        let axis_ends = match landmark.bone {
+            "ulna" => "olecranon tip to ulnar styloid tip",
+            _ => "middle of the epicondyles to the centre of the head",
+        };
+        Ok((
+            kept,
+            format!(
+                "{rule}, where it lies {range} along the {} ({axis_ends}) from the {} ({})",
+                landmark.axis_name,
+                footprint.from.replace('_', " "),
+                footprint.sources()
+            ),
+        ))
+    };
 
     // Every muscle's surface, also prepared as something another muscle can
     // lie on.
@@ -546,62 +683,27 @@ pub fn build(
                 ),
             ),
         };
-        // A measured footprint keeps only part of the contact area.
-        let (insertion, rule) = match spec.footprints.iter().find(|f| f.muscle == muscle.name) {
-            None => (insertion, rule),
-            Some(footprint) => {
-                if to.name != "ulna" {
-                    return Err(spec_error(
-                        muscle,
-                        "a footprint is measured along the ulna, but the insertion is not on it",
-                    ));
-                }
-                let from = landmark(&footprint.from)?;
-                let start = footprint.start_mm() * 1e-3;
-                let end = footprint
-                    .length_mm()
-                    .map_or(f64::INFINITY, |length| start + length * 1e-3);
-                let along = |vertex: usize| (surface.mesh.vertices()[vertex] - from).dot(&axis);
-                let contact = area_of(&insertion);
-                let kept: Vec<usize> = insertion
-                    .iter()
-                    .copied()
-                    .filter(|&vertex| (start..=end).contains(&along(vertex)))
-                    .collect();
-                if kept.is_empty() {
-                    return Err(spec_error(
-                        muscle,
-                        "no part of its contact area lies within its footprint",
-                    ));
-                }
-                footprint_notes.push(footprint_note(
-                    &muscle.name,
-                    footprint,
-                    &kept,
-                    surface,
-                    (contact, insertion.len()),
-                    (&from, &axis),
-                    atlas,
-                )?);
-                let range = match footprint.length_mm() {
-                    Some(length) => format!(
-                        "from {} to {} mm",
-                        footprint.start_mm(),
-                        footprint.start_mm() + length
-                    ),
-                    None => format!("from {} mm on", footprint.start_mm()),
-                };
-                (
-                    kept,
-                    format!(
-                        "{rule}, where it lies {range} along the ulna's axis (olecranon tip to \
-                         ulnar styloid tip) from the {} ({})",
-                        footprint.from.replace('_', " "),
-                        footprint.sources()
-                    ),
-                )
-            }
-        };
+        // A measured footprint keeps only part of each contact area. (The
+        // insertion's far end above is found from the whole origin.)
+        let (insertion, rule) = within_footprint(
+            muscle,
+            FootprintEnd::Insertion,
+            to.name,
+            surface,
+            insertion,
+            rule,
+        )?;
+        let (origin, origin_rule) = within_footprint(
+            muscle,
+            FootprintEnd::Origin,
+            from.name,
+            surface,
+            origin,
+            format!(
+                "the whole area within {} mm of the {}",
+                spec.contact_reach_mm, from.name
+            ),
+        )?;
         if insertion.is_empty() {
             return Err(spec_error(
                 muscle,
@@ -651,10 +753,15 @@ pub fn build(
             });
         }
         let volume = surface.mesh.signed_volume();
+        let has_footprint = |end: FootprintEnd| {
+            spec.footprints
+                .iter()
+                .any(|f| f.muscle == muscle.name && f.end == end)
+        };
         notes.push(format!(
             "**{}** — atlas surface {}: {} vertices, {} triangles, volume {:.1} cm³, area {:.1} \
-             cm²; origin: {} vertices, {:.1} cm² on the {}; insertion: {} vertices, {:.1} cm² on \
-             the {} ({}).{}{}",
+             cm²; origin: {} vertices, {:.1} cm² on the {}{}; insertion: {} vertices, {:.1} cm² \
+             on the {} ({}).{}{}",
             muscle.name,
             muscle.surface,
             surface.mesh.vertices().len(),
@@ -664,12 +771,17 @@ pub fn build(
             origin.len(),
             area_of(&origin) * 1e4,
             from.name,
+            if has_footprint(FootprintEnd::Origin) {
+                " (its measured footprint within the contact area, below)"
+            } else {
+                ""
+            },
             insertion.len(),
             area_of(&insertion) * 1e4,
             to.name,
             match (
                 muscle.insertion.region,
-                spec.footprints.iter().any(|f| f.muscle == muscle.name),
+                has_footprint(FootprintEnd::Insertion),
             ) {
                 (_, true) => "its measured footprint within the contact area, below",
                 (Region::Footprint, false) => "whole contact area",
@@ -691,10 +803,7 @@ pub fn build(
                 on: from.on,
                 vertices: indices(&origin),
                 area: rounded(area_of(&origin)),
-                rule: format!(
-                    "the whole area within {} mm of the {}",
-                    spec.contact_reach_mm, from.name
-                ),
+                rule: origin_rule,
             },
             insertion: AttachmentDefinition {
                 on: to.on,
@@ -743,14 +852,15 @@ pub fn build(
     if !footprint_notes.is_empty() {
         let _ = write!(
             report,
-            "\n## Footprints on the ulna\n\nA footprint keeps the part of an insertion's contact \
-             area that lies within a measured distance range from a landmark, measured along the \
-             ulna's axis (olecranon tip to ulnar styloid tip, atlas landmarks). The olecranon tip \
-             is an atlas landmark. The coronoid tip is constructed: the ulna vertex furthest \
-             forward (the world's x made square to the ulna's axis) within {:.0} mm of the \
-             olecranon tip along that axis; it lies {:.1} mm down the axis from the olecranon tip \
-             and {:.1} mm in front of it. The width of a footprint is left as the atlas's contact \
-             area has it.\n\n",
+            "\n## Footprints\n\nA footprint keeps the part of an attachment's contact area that \
+             lies within a measured distance range from a landmark, measured along its bone's \
+             axis: on the ulna from the olecranon tip toward the ulnar styloid tip, on the \
+             humerus from the middle of the two epicondyles toward the centre of the head (atlas \
+             landmarks). The olecranon tip and the lateral epicondyle are atlas landmarks. The \
+             coronoid tip is constructed: the ulna vertex furthest forward (the world's x made \
+             square to the ulna's axis) within {:.0} mm of the olecranon tip along that axis; it \
+             lies {:.1} mm down the axis from the olecranon tip and {:.1} mm in front of it. The \
+             width of a footprint is left as the atlas's contact area has it.\n\n",
             CORONOID_SEARCH * 1e3,
             (coronoid - olecranon).dot(&axis) * 1e3,
             (coronoid - olecranon - axis * (coronoid - olecranon).dot(&axis)).norm() * 1e3,

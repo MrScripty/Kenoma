@@ -12,10 +12,18 @@
 //!    of an attachment are bound to that bone's body. The tissue definition
 //!    gives the attachment's vertices: where the surface lies on the bone,
 //!    or, where a footprint has been measured in dissection (brachialis and
-//!    the three heads of triceps on the ulna), only the part of that contact
-//!    within the footprint (`models/arm/tissue-spec.toml`, the builder's
-//!    `tissue-report.md`); the rest lies on the bone, kept out of it by
-//!    contact, free to slide. An end that lies on
+//!    the three heads of triceps on the ulna, brachioradialis on the
+//!    humerus), only the part of that contact within the footprint
+//!    (`models/arm/tissue-spec.toml`, the builder's `tissue-report.md`); the
+//!    rest lies on the bone, kept out of it by contact, free to slide. The
+//!    atlas draws brachioradialis on the humerus down to the lateral
+//!    epicondyle, over the origin of extensor carpi radialis longus; bound
+//!    there, its body was held at the elbow's axis, lay along the radius
+//!    when the elbow bent and pressed on it, and turned the elbow toward
+//!    extension (fully active at 90° on 8 mm cubes −0.16 N·m, its line
+//!    muscle +11.44 N·m). Bound only above that origin, it crosses the
+//!    elbow as its line muscle does (+10.06 N·m; `tests/tissue_muscles.rs`,
+//!    `measure_how_a_body_turns_the_elbow`). An end that lies on
 //!    another muscle is tied to that muscle's body instead
 //!    ([`biomech::tissue::tie`]). One part of an origin is left unbound:
 //!    vertices closer to the insertion, in a straight line, than the line
