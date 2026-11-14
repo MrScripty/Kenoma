@@ -890,7 +890,7 @@ fn shortening_lab_follows_the_one_dimensional_muscle_at_every_speed() -> TestRes
             }
         }
         // The curve under the lab: the block as it passes its optimal
-        // length at nine speeds, each within 0.25% of the one-dimensional
+        // length at seven speeds, each within 0.25% of the one-dimensional
         // muscle there.
         for [velocity, pull] in series(&lab.frame(), "curve", "the block")? {
             let expected = one_dimensional_pull(1.0, velocity, activation)?;

@@ -28,12 +28,12 @@ const TIME_STEP: f64 = 0.01;
 const STEPS_TO_OPTIMAL: usize = 4;
 /// Time steps for which the block is held still and switched on before the
 /// plate starts to move, so that the switch-on plays no part in the run.
-const HOLD_STEPS: usize = 3;
+const HOLD_STEPS: usize = 2;
 /// Largest unbalanced force accepted on a node of the relaxed block, in newtons.
 const FORCE_TOLERANCE: f64 = 1e-6;
 /// Speeds at which the block's pull at optimal length is worked out for the
 /// plot, as fractions of the greatest shortening velocity.
-const SWEEP: [f64; 9] = [-0.6, -0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45, 0.6];
+const SWEEP: [f64; 7] = [-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6];
 /// Time steps the plate takes to reach the optimal length in those runs.
 const SWEEP_STEPS: usize = 2;
 
