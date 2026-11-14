@@ -6,7 +6,7 @@
 //! draws the text labels over it. The window and the headless screenshot both
 //! go through it, so they show the same picture.
 
-use biomech_labs::view::Item;
+use biomech_labs::view::{Item, MeshAsset};
 use egui::{Color32, CornerRadius, FontId, Rect, Stroke, StrokeKind};
 use glam::Vec2;
 
@@ -51,6 +51,10 @@ pub enum ViewportError {
     Render(#[from] RenderError),
     #[error("a mesh in the scene could not be drawn: {0}")]
     Mesh(#[from] MeshError),
+    #[error("the scene places a surface named `{0}`, which the lab did not list among its assets")]
+    UnknownAsset(String),
+    #[error("the lab lists two assets named `{0}`")]
+    DuplicateAsset(String),
 }
 
 /// A lab mesh that is already on the GPU, remembered so the next frame can
@@ -73,6 +77,9 @@ pub struct Viewport {
     renderer: scene3d::Renderer,
     camera: OrbitCamera,
     meshes: Vec<CachedMesh>,
+    /// The current lab's named surfaces, each uploaded once by
+    /// [`Self::set_assets`] and drawn wherever a frame places it.
+    assets: Vec<(String, MeshId)>,
     /// The egui handle for the renderer's colour target and the target
     /// generation it was registered for.
     texture: Option<(egui::TextureId, u64)>,
@@ -90,6 +97,7 @@ impl Viewport {
             renderer: scene3d::Renderer::new(device, queue, scene3d::RendererOptions::default()),
             camera: OrbitCamera::new(Framing::default()),
             meshes: Vec::new(),
+            assets: Vec::new(),
             texture: None,
             frames_rendered: 0,
             last_error: None,
@@ -120,6 +128,61 @@ impl Viewport {
         self.meshes.iter().map(|mesh| mesh.id).collect()
     }
 
+    /// Handles of the lab's named surfaces on the GPU, in the order the lab
+    /// listed them.
+    pub fn asset_meshes(&self) -> Vec<MeshId> {
+        self.assets.iter().map(|(_, id)| *id).collect()
+    }
+
+    /// Replaces the named surfaces the viewport can place with those of a
+    /// lab, uploading each to the GPU once. Call it when a lab is opened;
+    /// frames drawn afterwards only say where each surface is.
+    ///
+    /// If any surface is rejected the viewport is left with none, so a later
+    /// frame that places one reports [`ViewportError::UnknownAsset`] instead
+    /// of drawing a surface from the previous lab.
+    pub fn set_assets(&mut self, assets: &[MeshAsset]) -> Result<(), ViewportError> {
+        for (_, id) in self.assets.drain(..) {
+            self.renderer.remove_mesh(id);
+        }
+        let mut uploaded: Vec<(String, MeshId)> = Vec::with_capacity(assets.len());
+        let mut failure = None;
+        for asset in assets {
+            if uploaded.iter().any(|(name, _)| *name == asset.name) {
+                failure = Some(ViewportError::DuplicateAsset(asset.name.clone()));
+                break;
+            }
+            let positions: Vec<[f32; 3]> = asset
+                .vertices
+                .iter()
+                .map(|vertex| vertex.map(|value| value as f32))
+                .collect();
+            match self.renderer.create_mesh(&MeshData {
+                positions: &positions,
+                normals: None,
+                triangles: &asset.triangles,
+            }) {
+                Ok(id) => uploaded.push((asset.name.clone(), id)),
+                Err(error) => {
+                    failure = Some(error.into());
+                    break;
+                }
+            }
+        }
+        match failure {
+            Some(error) => {
+                for (_, id) in uploaded {
+                    self.renderer.remove_mesh(id);
+                }
+                Err(error)
+            }
+            None => {
+                self.assets = uploaded;
+                Ok(())
+            }
+        }
+    }
+
     /// Why the last call to [`Self::show`] painted an error message instead
     /// of the scene, or `None` if it drew normally.
     pub fn last_error(&self) -> Option<&ViewportError> {
@@ -148,6 +211,16 @@ impl Viewport {
         let thin = self.camera.distance() * THIN_PER_DISTANCE;
         let mut built = lab_scene::build(items, palette, thin);
         self.sync_meshes(&mut built)?;
+        // Named surfaces are already on the GPU; a frame only moves them.
+        for placed in &built.placed {
+            let id = self
+                .assets
+                .iter()
+                .find(|(name, _)| *name == placed.name)
+                .map(|(_, id)| *id)
+                .ok_or_else(|| ViewportError::UnknownAsset(placed.name.clone()))?;
+            built.scene.mesh(id, placed.transform, placed.color);
+        }
 
         let view = self.camera.view();
         let environment = Environment::studio(Rgba::from_srgb_hex(palette.background));

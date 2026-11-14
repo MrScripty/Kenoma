@@ -51,6 +51,7 @@ Design rules:
 - **Compare.** Where an exact solution or published measurement exists, plot it beside the model (`SeriesKind::Exact` or `SeriesKind::Measured`, the latter with its source id).
 - **Name what is left out** in the lab's summary sentence.
 - Labs start paused.
+- **Rigid surfaces are sent once.** A surface that only moves, such as a bone, is listed by the lab's `assets()` as a named `MeshAsset` in its own frame, and each frame places it with `Item::Asset` (origin, axes, scale and role). Both viewers build it once and move it. `Item::Mesh`, which carries every corner in every frame, is for surfaces that change shape.
 
 Every lab has tests in `crates/biomech_labs/tests/`: one reproducing the chapter's worked example through the lab's readouts, and one checking the model against an independent result (a closed-form answer, a conservation law, or published data). The shared tests in `tests/labs.rs` already check that each lab describes itself consistently, rejects bad input and cites registered sources.
 

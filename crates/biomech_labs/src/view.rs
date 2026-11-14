@@ -74,6 +74,76 @@ pub struct Camera {
     pub elevation: f64,
 }
 
+/// A triangle surface that a lab places in its scene by name.
+///
+/// A lab lists its assets once ([`crate::Lab::assets`]). Each frame then says
+/// only where every asset is ([`Item::Asset`]), so a rigid surface such as a
+/// bone reaches the viewer once however long the lab runs. A surface that
+/// changes shape is sent whole in every frame instead, as an [`Item::Mesh`].
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct MeshAsset {
+    /// The name scene items refer to; unique within a lab.
+    pub name: String,
+    /// Corner positions in the asset's own frame, in metres.
+    pub vertices: Vec<[f64; 3]>,
+    /// Corner indices of each triangle.
+    pub triangles: Vec<[u32; 3]>,
+}
+
+/// Why a [`MeshAsset`] cannot be drawn.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum AssetError {
+    #[error("an asset has no name")]
+    Unnamed,
+    #[error("asset `{0}` has no vertices or no triangles")]
+    Empty(String),
+    #[error("asset `{0}` has a vertex that is not a finite position")]
+    NotFinite(String),
+    #[error(
+        "asset `{name}`: a triangle refers to vertex {index}, but there are {vertices} vertices"
+    )]
+    IndexOutOfRange {
+        name: String,
+        index: u32,
+        vertices: usize,
+    },
+}
+
+impl MeshAsset {
+    /// Checks that the asset is a drawable surface: named, not empty, every
+    /// position finite and every triangle corner an existing vertex.
+    pub fn validate(&self) -> Result<(), AssetError> {
+        if self.name.is_empty() {
+            return Err(AssetError::Unnamed);
+        }
+        if self.vertices.is_empty() || self.triangles.is_empty() {
+            return Err(AssetError::Empty(self.name.clone()));
+        }
+        if self
+            .vertices
+            .iter()
+            .flatten()
+            .any(|value| !value.is_finite())
+        {
+            return Err(AssetError::NotFinite(self.name.clone()));
+        }
+        let count = self.vertices.len();
+        match self
+            .triangles
+            .iter()
+            .flatten()
+            .find(|index| **index as usize >= count)
+        {
+            Some(index) => Err(AssetError::IndexOutOfRange {
+                name: self.name.clone(),
+                index: *index,
+                vertices: count,
+            }),
+            None => Ok(()),
+        }
+    }
+}
+
 /// Everything that changes as a lab runs.
 #[derive(Clone, Debug, Serialize)]
 pub struct Frame {
@@ -144,6 +214,17 @@ pub enum Item {
     Mesh {
         vertices: Vec<[f64; 3]>,
         triangles: Vec<[u32; 3]>,
+        role: Role,
+    },
+    /// A surface from the lab's asset list ([`MeshAsset`]), moved as a rigid
+    /// body: the asset's origin is at `origin`, and `axes[i]` is the world
+    /// direction (a unit vector) of the asset's local axis `i`. `scale`
+    /// enlarges the surface about its origin; 1 draws it at its own size.
+    Asset {
+        name: String,
+        origin: [f64; 3],
+        axes: [[f64; 3]; 3],
+        scale: f64,
         role: Role,
     },
     /// Text anchored at a point in the scene.

@@ -120,6 +120,13 @@ impl Workbench {
                 self.viewport
                     .camera_mut()
                     .set_home(lab_scene::framing(&session.description().camera));
+                // The lab's named surfaces go to the GPU once, here.
+                if let Err(error) = self.viewport.set_assets(session.assets()) {
+                    self.problems.push(format!(
+                        "The surfaces of the laboratory `{}` could not be prepared: {error}",
+                        lab.name
+                    ));
+                }
                 self.session = Some(session);
                 self.open_error = None;
             }

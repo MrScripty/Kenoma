@@ -43,3 +43,6 @@ opt-level = 2
 
 [profile.dev.package."*"]
 opt-level = 2
+# Dependencies are never stepped through in a debugger here, and their debug
+# information is most of the size of the build directory.
+debug = false

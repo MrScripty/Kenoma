@@ -86,3 +86,16 @@ Measured on the atlas surfaces, the subject's muscle volumes differ widely from 
 Decision: peak force = one specific tension (50.8 N/cm², fitted by Saul et al. 2015 to in-vivo volumes of young men) × the muscle's enclosed atlas volume ÷ its optimal fibre length. Strength is then compared with measurements after scaling the model to the measured group's stature and body mass (`ArmDefinition::scaled`: lengths with stature, masses with body mass, peak force with mass over stature). The one calibrated number, the elbow flexors' fibre length at 10°, is re-derived under the new forces. The change is being made by the delegated muscle task, which owns the builder for now; acceptance claim A3 and issue I14 are re-evaluated when it lands.
 
 Also done by the plan owner since the last entry: issues I5 (mathematics stylesheet and fonts vendored) and I12 (two fragile spots in the core) fixed; the book's remaining parts outlined (58 chapters); proportional scaling of the arm (milestone M6's mechanism) added with tests.
+
+## 2026-11-13 — stage 4 merged: the real elbow
+
+Merged from the delegated task (four commits) and re-verified (builder check, 359 tests with 3 ignored, clippy, registry at 323 sources):
+- `biomech::joint`: passive force elements on the muscle-driven model (ligament bundles on wrapping paths; cartilage contact as an elastic foundation between an analytic surface and a patch of points), with their elastic energy and dissipation in the energy account, a static solver for the pose where forces balance, and a six-coordinate joint.
+- `crates/arm_builder/src/elbow.rs` → `models/arm/elbow.json`: trochlea fitted as a solid of revolution (0.26 mm rms), capitellum as a ball (0.41 mm rms), both covered with published cartilage thickness; five ligament bundles placed on the atlas bones by geometric rules.
+- `biomech_arm::real_elbow`: the arm with the ulna free in six directions; with the five new coordinates at zero it is the hinged arm to 1e-12.
+
+Results (`crates/biomech_arm/tests/real_elbow.rs`): contact law against a closed form within 1 %; joint congruent through 10–140° (overlap ≤ 9.3 % of cartilage thickness); the joint's axis of motion within Bottlang's measured wander; flexion moment arms within 1.9 mm of the hinge; the 2 kg curl tracks to 0.16° with fibre work within 1 % of the hinge and the energy account closing; peak joint force in the curl 390 N. A6 is partial: see issues I16 (forearm joint surfaces are constructed mates because the atlas forearm is not seated), I17 (laxity calibrated through the joint gap), I18 (posterior bundle over-strained at the end of flexion; that test is kept, ignored, with its reason), I19 (no capsule).
+
+Interruption: all six delegated tasks stopped on a usage limit and were resumed from their saved worktrees; nothing was lost.
+
+Also merged since the last entry: chapters and labs on leverage, load sharing and ligaments (6 labs) and on the stage 1 and stage 2 models (4 labs); 39 labs pass in headless Chromium. Five sources registered twice were merged and the registry check now refuses a second id for one DOI.

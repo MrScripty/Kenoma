@@ -1,3 +1,5 @@
+**Abduction** — a movement that carries a limb sideways, away from the body.
+
 **Action potential** — the brief electrical pulse that travels along a muscle fibre's membrane and starts a contraction.
 
 **Activation** — the share of a fibre's force-making machinery that is switched on, a number from 0 to 1 that multiplies its active force.
@@ -8,15 +10,25 @@
 
 **Anatomical cross-sectional area** — the area of a slice cut straight across a muscle, at right angles to its length.
 
+**Anatomy atlas** — a set of labelled three-dimensional shapes of the parts of a body.
+
 **Antagonist** — for a wanted joint torque, a muscle whose own torque has the opposite direction: it opposes.
 
 **Aponeurosis** — a broad sheet of tendon inside a muscle or on its surface, to which fibres attach.
 
+**Assumed value** — a number in a model taken from a published study that assumed it and did not measure it.
+
+**Attachment area** — the part of a muscle's surface that lies on the bone it attaches to.
+
 **Bisection** — a way of solving an equation by repeatedly halving a range that is known to contain the answer.
+
+**Calibrated value** — a number in a model set so that the model reproduces a named measurement, which can then no longer serve as a test of the model.
 
 **Capacity** — the joint torque a muscle gives at full activation, its greatest force at its present length and speed multiplied by its moment arm, in newton-metres (N·m).
 
 **Capsule** — the sleeve of tissue that encloses a joint.
+
+**Centreline** — the line through the middle of a muscle's surface from one end to the other.
 
 **Co-contraction** — agonists and antagonists switched on together. The net torque is unchanged and every tension is higher.
 
@@ -42,11 +54,17 @@
 
 **Explicit rule** — a time-stepping rule that works out the next state from rates it already knows.
 
+**Extension** — a movement that straightens a joint.
+
+**Fibre excursion** — the change in the length of a muscle's fibres over a stated range of joint motion, often given as a fraction of their optimal length.
+
 **Fibril** — one of the many strands inside a muscle fibre, each a chain of sarcomeres.
 
 **First-order** — said of a rule that gives one rate of change in terms of the present value and nothing more.
 
 **Fixed-end contraction** — a contraction in which both ends of a muscle are held still, so that its fibres can shorten only by stretching its tendon.
+
+**Flexion** — a movement that bends a joint.
 
 **Force depression** — the lower steady force of a fibre that has just shortened while active, compared with the same fibre held at that length throughout.
 
@@ -87,6 +105,8 @@
 **Maximum isometric force** — the force $F_0$, in newtons, that a fully active fibre bundle holds at its optimal length without moving.
 
 **Maximum shortening velocity** — the speed $v_{max}$ at which a fully active fibre shortens against no load, in optimal fibre lengths per second.
+
+**Measured value** — a number in a model that was observed in people or in tissue, and is used as it was reported.
 
 **Medial** — on the side nearest the middle of the body.
 
@@ -130,7 +150,13 @@
 
 **Power** — the rate of doing work, in watts (W); for a force moving its point of application, force multiplied by speed.
 
+**Pronation** — a turn of the forearm that brings the palm to face down.
+
+**Proportional scaling** — fitting a model to a person of another size by multiplying every length by one number and every mass by another, which keeps the shape the same.
+
 **Redundant** — having more ways to act than demands to meet. A joint crossed by several muscles is redundant, because many activation patterns give the same torque.
+
+**Reference pose** — the pose in which the geometry of a model is written down.
 
 **Residual force enhancement** — the higher steady force of a fibre that has just been stretched while active, compared with the same fibre held at that length throughout.
 
@@ -165,6 +191,8 @@
 **Strain** — stretch as a fraction of the unstretched length; for a tendon, of its slack length.
 
 **Stress** — force divided by the area of the cross-section that carries it, in pascals (Pa).
+
+**Supination** — a turn of the forearm that brings the palm to face up.
 
 **Tangent point** — the point at which a straight line touches a circle without cutting into it. The radius drawn to it meets the line at a right angle.
 

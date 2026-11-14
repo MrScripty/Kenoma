@@ -1,5 +1,6 @@
 //! Lab registry and the shared control panel.
 
+mod arm;
 mod math;
 mod muscle;
 mod rigid;
@@ -20,6 +21,7 @@ const PARTS: &[Part] = &[
     (rigid::NAMES, rigid::create),
     (skeleton::NAMES, skeleton::create),
     (muscle::NAMES, muscle::create),
+    (arm::NAMES, arm::create),
     (tissue::NAMES, tissue::create),
 ];
 

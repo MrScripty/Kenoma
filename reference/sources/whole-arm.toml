@@ -1,0 +1,10 @@
+# Sources added for the chapter on the whole arm in one dimension (stage 3).
+# Format: see reference/sources/README.md.
+
+[bodyparts3d-licence]
+citation = "Database Center for Life Science, Research Organization of Information and Systems. BodyParts3D: License to Use This Database. Life Science Database Archive. Last updated 2025/02/27."
+url = "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html"
+read = "full"
+verified = "2026-11-13"
+licence = "The page is the licence statement itself; the data it covers are under CC BY 4.0."
+notes = "The page's one section, 'License to Use This Database', was read in the verbatim copy quoted in models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md, and the live page was fetched again on the date above and agreed with it on every point used: last updated 2025/02/27; the licence is Creative Commons Attribution 4.0 International; the required attribution is 'BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International'; users may access the database and acquire data, redistribute the data, and create and distribute databases and other derivative works, on condition of attribution in the manner specified; the licensor is the Database Center for Life Science. The stored record also notes that atlas files of release 4.0 still carry a header comment naming the earlier CC BY-SA 2.1 Japan licence."
