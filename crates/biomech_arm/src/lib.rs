@@ -12,6 +12,9 @@
 pub mod definition;
 pub mod real_elbow;
 mod scaling;
+pub mod tissue_arm;
+pub mod tissue_definition;
+pub mod tissue_recording;
 
 use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};
