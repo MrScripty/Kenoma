@@ -85,10 +85,15 @@
 //! - The aponeuroses are inside the belly's stations, sharing their force:
 //!   their own stiffness and volume are not represented.
 //!
-//! The law holds while the fibres are longer than 0.2 of their optimal
-//! length, where the passive curve is zero; shorter than that (a belly
-//! shortened by most of its fibre length, which no motion of the arm comes
-//! near) the fibres stop resisting, so that the energy stays defined.
+//! The curves are used as they are at every length, as the static law of
+//! [`super::fibre`] uses them: below 0.2 of optimal length the active
+//! curve is nearly zero and the passive one slightly negative. A cut-off
+//! there would put a step in the stress, and a search that meets a step
+//! cannot balance its forces (a badly shaped cube beside an attachment can
+//! reach such lengths). Should the fibres' extent along the muscle pass
+//! through zero (a belly shortened by its whole fibre length), the fibre
+//! length passes through its width and grows again, and the stress, which
+//! carries `cos α`, changes sign smoothly.
 
 use super::fibre::active_work;
 use super::material::{FibreLaw, FibreResponse};
@@ -96,10 +101,6 @@ use super::rate::active_work_over_step;
 use crate::muscle::curves::{
     active_force_length, force_velocity, passive_energy, passive_force_length,
 };
-
-/// Shortest normalised fibre length the law describes; see the module
-/// description. The passive curve is zero here.
-const SHORTEST: f64 = 0.2;
 
 /// What a belly's fibres are made consistent with: the one-dimensional
 /// muscle, and the belly's length.
@@ -245,13 +246,6 @@ impl BellyFibre {
     /// `h(l̃)`, its slope `dh/dl̃`, and the work `∫ h dl̃` from the shape the
     /// stretch is measured from.
     fn respond(&self, at: &Geometry, (h, slope, work): (f64, f64, f64)) -> FibreResponse {
-        if at.length < SHORTEST || at.cosine <= 0.0 {
-            return FibreResponse {
-                energy: self.peak_stress * work / self.length_gain,
-                stress: 0.0,
-                stiffness: 0.0,
-            };
-        }
         FibreResponse {
             energy: self.peak_stress * work / self.length_gain,
             stress: self.peak_stress * h * at.cosine,
@@ -259,19 +253,13 @@ impl BellyFibre {
                 / self.length_gain,
         }
     }
-
-    /// The fibres' normalised length below which the law stops resisting,
-    /// clamped so that the energy is continuous there.
-    fn clamped(&self, length: f64) -> f64 {
-        length.max(SHORTEST)
-    }
 }
 
 impl FibreLaw for BellyFibre {
     fn response(&self, stretch: f64, activation: f64) -> FibreResponse {
         let at = self.geometry(stretch);
         let reference = self.geometry(1.0).length;
-        let length = self.clamped(at.length);
+        let length = at.length;
         let strain = self.passive_strain_at_peak;
         let (active, active_slope) = active_force_length(length);
         let (passive, passive_slope) = passive_force_length(length, strain);
@@ -295,8 +283,8 @@ impl FibreLaw for BellyFibre {
         time_step: f64,
     ) -> FibreResponse {
         let at = self.geometry(stretch);
-        let length = self.clamped(at.length);
-        let previous = self.clamped(self.geometry(previous_stretch).length);
+        let length = at.length;
+        let previous = self.geometry(previous_stretch).length;
         let reach = time_step * self.max_shortening_velocity;
         let strain = self.passive_strain_at_peak;
         let (active, active_slope) = active_force_length(length);
@@ -344,7 +332,7 @@ mod tests {
     fn stress_is_the_derivative_of_the_energy_and_stiffness_of_the_stress() -> Result<(), BellyError>
     {
         // Held still and over steps from a millisecond to effectively
-        // infinite, both ways, for fibres from 0.5 to 1.6 of optimal length:
+        // infinite, both ways, for fibres from 0.25 to 1.6 of optimal length:
         // within 1e-7 of the peak stress, and 1e-6 of the stiffness scale.
         let law = architecture().fibre(1.0e-3)?;
         let peak = law.peak_stress();
@@ -352,7 +340,7 @@ mod tests {
             let extent = (length * length - law.width * law.width).sqrt();
             1.0 + (extent - law.reference_extent) / law.length_gain
         };
-        for length in [0.5, 0.8, 1.0, 1.2, 1.6] {
+        for length in [0.25, 0.5, 0.8, 1.0, 1.2, 1.6] {
             let stretch = stretch_of(length);
             let at = |s: f64| law.response(s, 0.7);
             let numeric = slope(|s| at(s).energy, stretch, 1e-5);

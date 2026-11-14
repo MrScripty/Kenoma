@@ -26,35 +26,37 @@
 //!    potential that is 0 on the origin's nodes and 1 on the insertion's
 //!    ([`biomech::tissue::fibre_field`]).
 //! 4. **Tendon and muscle.** The body is cut across its fibres into
-//!    stations; working inwards from each end it is tendon while its
-//!    cross-section stays below a fraction of the largest
-//!    ([`biomech::tissue::regions`]). The fraction is the one for which the
-//!    muscle between the tendons is as long, along the fibres, as the line
-//!    muscle's fibres are in the atlas pose, so that a change of the
-//!    muscle's length strains the body's fibres as it strains the line
-//!    muscle's; but not less than a quarter, the geometric convention for
-//!    where a tendon begins, and that convention alone for a muscle whose
-//!    origin runs along the bone (part of it left unbound in step 2), for
-//!    which no cut across the body separates belly from tendon.
+//!    stations (surfaces of constant potential, which every fibre crosses
+//!    once); working inwards from each end it is tendon while its
+//!    cross-section stays below a quarter of the largest
+//!    ([`biomech::tissue::regions`]), the geometric convention for where a
+//!    tendon begins. Everything between is belly.
 //! 5. **Fibre law.** Muscle cubes carry the line model's force–length and
-//!    force–velocity curves ([`biomech::tissue::rate`]). Their reference
-//!    length is the line muscle's normalised fibre length in the atlas
-//!    pose, `r`, with the line muscle in balance at the resting activation
-//!    ([`BodySettings::resting_activation`]). Their peak stress is the specific tension times `r`: the
-//!    specific tension is force per unit of physiological cross-section,
-//!    which is the cross-section at optimal length, and a fibre at `r`
-//!    times its optimal length is (its volume being kept) `1/r` times as
-//!    thick, so the same force is `r` times the stress on the reference
-//!    shape's area. No stress is fitted to a muscle.
+//!    force–velocity curves through the belly law of
+//!    [`biomech::tissue::belly`], which makes each station carry the line
+//!    muscle's force: the nominal stress is the line muscle's peak force
+//!    over the station's cross-section, and a stretch of the belly's
+//!    fibres changes their normalised length by the belly's length over
+//!    the line muscle's optimal fibre length (`κ`), with the line
+//!    muscle's pennation. Their reference length is the line muscle's
+//!    normalised fibre length in the atlas pose, `r`, with the line muscle
+//!    in balance at the resting activation
+//!    ([`BodySettings::resting_activation`]). Nothing is fitted to a
+//!    muscle: the force, lengths and pennation are the line muscle's, the
+//!    cross-sections and the belly's length the body's own.
 //! 6. **Tendon law.** Tendon cubes carry the line model's tendon curve,
 //!    stretched in the atlas pose as the line muscle's tendon is in that
-//!    balance, with the stress at which it strains by the
-//!    line model's reference strain set to the line muscle's peak force over
-//!    the tendon's cross-section (the harmonic mean of its stations'
-//!    areas), so that each tendon stretches under the muscle's force as the
-//!    line model's does. This is a choice: it ties the tendon's stiffness to
-//!    the line model instead of to a measured modulus and the cross-section
-//!    the atlas happens to draw.
+//!    balance, with the stress at its reference strain equal to the line
+//!    muscle's peak force over the station's cross-section, and the
+//!    reference strain scaled so that the two tendons of the body together
+//!    lengthen under any force by as much as the line muscle's tendon does:
+//!    `ε_body = ε_line L_s ρ / L_t`, with `L_s` the line muscle's tendon
+//!    slack length, `ρ` its tendon's normalised length in the atlas pose
+//!    and `L_t` the body's tendon length along its fibres (the tendon curve
+//!    lengthens in proportion to its reference strain at every force). A
+//!    muscle and its line muscle then share their series compliance, which
+//!    sets where on the force–length curve the fibres of a muscle held at
+//!    both ends come to rest when it contracts.
 //!
 //! The line muscle's peak force is computed here, not read: the specific
 //! tension times the volume enclosed by the muscle's atlas surface, over the
@@ -83,21 +85,19 @@ use biomech::model::Tendon;
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::PathError;
 use biomech::tissue::attached::Attachment;
+use biomech::tissue::belly::{BellyArchitecture, BellyError, BellyFibre};
 use biomech::tissue::contact::ContactSettings;
 use biomech::tissue::coupled::{
     points_away_from_nodes, BodyTie, CoupledError, CoupledTissue, CouplingSettings, LinkObstacle,
     TissueBody, TouchSurface,
 };
-use biomech::tissue::fibre::{MuscleFibre, TendonFibre};
+use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
 use biomech::tissue::lattice::{
     CellTissue, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
 };
 use biomech::tissue::overlap::{DeformedSurface, SurfaceOverlap};
-use biomech::tissue::rate::RateMuscleFibre;
-use biomech::tissue::regions::{
-    area_fraction_for_tendon_length, Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION,
-};
+use biomech::tissue::regions::{Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION};
 use biomech::tissue::solid::{Material, NewtonOptions, DEFAULT_MIN_FILL};
 use nalgebra::{DVector, Vector3};
 
@@ -202,6 +202,8 @@ pub enum TissueArmError {
     NothingToTie { muscle: String, other: String },
     #[error("muscle `{muscle}` joins `{other}`, which is not among the bodies being built")]
     JoinsAbsentBody { muscle: String, other: String },
+    #[error("muscle `{muscle}`: its belly's fibres: {source}")]
+    Belly { muscle: String, source: BellyError },
     #[error(transparent)]
     Coupled(#[from] CoupledError),
 }
@@ -245,10 +247,15 @@ pub struct BodyFacts {
     /// Length of the body along its fibres, from origin to insertion, in
     /// metres.
     pub length: f64,
-    /// Area fraction that divides tendon from muscle, and whether it is the
-    /// one that makes the belly as long as the line muscle's fibres.
+    /// Area fraction that divides tendon from muscle.
     pub area_fraction: f64,
-    pub fraction_matched: bool,
+    /// `κ`: the belly's length over the line muscle's optimal fibre length,
+    /// the optimal lengths of fibre extent gained per unit of stretch of
+    /// the body's fibres ([`biomech::tissue::belly`]).
+    pub length_gain: f64,
+    /// Strain of the body's tendon at the line muscle's peak force: the
+    /// line model's reference strain scaled to the body's tendon length.
+    pub tendon_strain: f64,
     /// Lengths along the fibres, in metres.
     pub origin_tendon: f64,
     pub insertion_tendon: f64,
@@ -286,8 +293,11 @@ pub struct MuscleBody {
     /// Nodes of the cubes that hold the vertices of an end tied to another
     /// muscle.
     pub tied_nodes: Vec<usize>,
-    /// Materials of the body's solid: muscle, origin tendon, insertion tendon.
+    /// Materials of the body's solid: the muscle of each station, then the
+    /// tendon of each station.
     materials: Vec<Material>,
+    /// The belly law of each station.
+    pub laws: Vec<BellyFibre>,
 }
 
 /// The line muscle's greatest isometric force: the specific tension times
@@ -439,34 +449,13 @@ impl MuscleBody {
             .stations(&lattice, settings.stations)
             .map_err(field_error)?;
 
-        // The tendons take what is left of the body's length after a belly
-        // as long as the line muscle's fibres. Two cases fall back on the
-        // geometric convention (tendon where the body has narrowed to a
-        // quarter of its largest cross-section), and are reported:
-        //
-        // - The matching fraction is below the convention, or there is none
-        //   (the body is shorter than the fibres). A line muscle whose
-        //   fibres are said to be longer than the atlas muscle is thick
-        //   would otherwise turn the drawn tendon into muscle a few square
-        //   millimetres across.
-        // - Part of the origin was left unbound: the muscle arises along
-        //   the bone to within a fibre's length of its insertion. Its
-        //   fibres then leave the bone all along it, and no cut across the
-        //   body separates "the belly" from "the tendon": measured along
-        //   the potential, the first fibre-span of such a body is the
-        //   tissue lying on the bone, and everything between it and the
-        //   insertion would become tendon. (It did, at first: the lateral
-        //   and medial heads of triceps then resisted elbow flexion like
-        //   straps, with 1,600 N and 1,100 N at 50° while relaxed.)
-        let wanted_tendon = stations.length() - line.fibre_span;
-        let origin_whole = bound_origin.len() == muscle.origin.vertices.len();
-        let (area_fraction, fraction_matched) =
-            match area_fraction_for_tendon_length(&stations, wanted_tendon) {
-                Some(fraction) if origin_whole && fraction >= DEFAULT_TENDON_AREA_FRACTION => {
-                    (fraction, true)
-                }
-                _ => (DEFAULT_TENDON_AREA_FRACTION, false),
-            };
+        // Tendon where the body has narrowed to a quarter of its largest
+        // cross-section. (The belly used to be cut to the line muscle's
+        // fibre span instead, so that the belly's strain would be the
+        // fibres'; the belly law now maps the belly's strain onto the fibres
+        // whatever its length, and that cut turned up to a third of some
+        // muscles' fleshy volume into tendon.)
+        let area_fraction = DEFAULT_TENDON_AREA_FRACTION;
         let regions =
             Regions::from_area(&lattice, &field, &stations, area_fraction).map_err(|source| {
                 TissueArmError::Regions {
@@ -512,7 +501,13 @@ impl MuscleBody {
                 .iter()
                 .map(|&vertex| surface.areas[vertex as usize])
                 .sum::<f64>();
-        // Places bound to a bone that are not ends of the muscle.
+        // Places bound to a bone that are not ends of the muscle: where the
+        // body is tendon only. The definition names such places for a tendon
+        // that lies in a groove (`models/arm/tissue-spec.toml`); muscle
+        // binds to bone at its attachments and nowhere else, and active
+        // fibres pulling on rigidly held nodes beside them keep the search
+        // from balance (a stall of 9 mN at the top of the long head's belly,
+        // which reaches into the drawn contact with the humerus).
         for area in &muscle.held {
             let AttachedTo::Bone { body, .. } = &area.on else {
                 continue;
@@ -521,7 +516,15 @@ impl MuscleBody {
                 owner: name.clone(),
                 body: body.clone(),
             })?;
-            for node in nodes_of_vertices(&lattice, &surface, &area.vertices) {
+            let tendon: Vec<u32> = area
+                .vertices
+                .iter()
+                .copied()
+                .filter(|&vertex| {
+                    regions.cells[surface.points[vertex as usize].cell] != Region::Muscle
+                })
+                .collect();
+            for node in nodes_of_vertices(&lattice, &surface, &tendon) {
                 if attachments.iter().all(|bound| bound.node != node) {
                     attachments.push(Attachment {
                         node,
@@ -539,42 +542,16 @@ impl MuscleBody {
             &stations,
             &regions,
             (origin_bound, insertion_bound, origin_bound_share),
-            (area_fraction, fraction_matched),
+            area_fraction,
         );
-        let constants = &tissue.constants;
-        let reference = line.norm_fibre_length;
-        let tendon = |area: f64| Material {
-            shear_modulus: constants.tendon_shear_modulus.value,
-            bulk_modulus: constants.tendon_bulk_modulus.value,
-            fibre_law: Some(Box::new(TendonFibre {
-                // A tendon region with no cross-section has no cubes; any
-                // positive stress keeps the unused material valid.
-                reference_stress: if area > 0.0 {
-                    line.parameters.max_isometric_force / area
-                } else {
-                    constants.specific_tension.value
-                },
-                strain_at_reference_stress: line.parameters.tendon_strain_at_one_norm_force,
-                reference_norm_length: line.norm_tendon_length,
-            })),
-        };
-        let materials = vec![
-            Material {
-                shear_modulus: constants.muscle_shear_modulus.value,
-                bulk_modulus: constants.muscle_bulk_modulus.value,
-                fibre_law: Some(Box::new(RateMuscleFibre {
-                    fibre: MuscleFibre {
-                        peak_stress: constants.specific_tension.value * reference,
-                        reference_norm_length: reference,
-                        passive_strain_at_peak: line.parameters.passive_strain_at_one_norm_force,
-                        velocity_multiplier: 1.0,
-                    },
-                    max_shortening_velocity: line.parameters.max_contraction_velocity,
-                })),
-            },
-            tendon(facts.origin_tendon_area),
-            tendon(facts.insertion_tendon_area),
-        ];
+        let mut facts = facts;
+        let (materials, laws) = Self::materials(&line, &tissue.constants, &stations, &regions)
+            .map_err(|source| TissueArmError::Belly {
+                muscle: name.clone(),
+                source,
+            })?;
+        facts.length_gain = regions.belly_length / line.parameters.optimal_fiber_length;
+        facts.tendon_strain = Self::tendon_strain(&line, &regions);
         Ok(Self {
             name: name.clone(),
             line,
@@ -588,7 +565,73 @@ impl MuscleBody {
             attachments,
             tied_nodes,
             materials,
+            laws,
         })
+    }
+
+    /// Strain of the body's tendon at the line muscle's peak force; see the
+    /// module description (step 6).
+    fn tendon_strain(line: &LineFacts, regions: &Regions) -> f64 {
+        let strain = line.parameters.tendon_strain_at_one_norm_force;
+        let body = regions.tendon_length();
+        if body > 0.0 {
+            strain * line.parameters.tendon_slack_length * line.norm_tendon_length / body
+        } else {
+            strain
+        }
+    }
+
+    /// The materials of the body's solid, two per station (muscle, then
+    /// tendon), and the belly law of each station; see the module
+    /// description (steps 5 and 6). A station with no cross-section (no
+    /// cube's centre lies in it) borrows its nearest neighbour's.
+    fn materials(
+        line: &LineFacts,
+        constants: &crate::tissue_definition::TissueConstants,
+        stations: &Stations,
+        regions: &Regions,
+    ) -> Result<(Vec<Material>, Vec<BellyFibre>), BellyError> {
+        let parameters = &line.parameters;
+        let architecture = BellyArchitecture {
+            peak_force: parameters.max_isometric_force,
+            optimal_fibre_length: parameters.optimal_fiber_length,
+            pennation_at_optimal: parameters.pennation_at_optimal,
+            reference_norm_length: line.norm_fibre_length,
+            belly_length: regions.belly_length,
+            passive_strain_at_peak: parameters.passive_strain_at_one_norm_force,
+            max_shortening_velocity: parameters.max_contraction_velocity,
+        };
+        let count = stations.count();
+        let area = |station: usize| {
+            (0..count)
+                .filter(|&other| stations.area[other] > 0.0)
+                .min_by_key(|&other| other.abs_diff(station))
+                .map_or(0.0, |other| stations.area[other])
+        };
+        let laws = (0..count)
+            .map(|station| architecture.fibre(area(station)))
+            .collect::<Result<Vec<_>, _>>()?;
+        let tendon_strain = Self::tendon_strain(line, regions);
+        let mut materials: Vec<Material> = laws
+            .iter()
+            .map(|&law| Material {
+                shear_modulus: constants.muscle_shear_modulus.value,
+                bulk_modulus: constants.muscle_bulk_modulus.value,
+                fibre_law: Some(Box::new(law)),
+            })
+            .collect();
+        for station in 0..count {
+            materials.push(Material {
+                shear_modulus: constants.tendon_shear_modulus.value,
+                bulk_modulus: constants.tendon_bulk_modulus.value,
+                fibre_law: Some(Box::new(TendonFibre {
+                    reference_stress: parameters.max_isometric_force / area(station),
+                    strain_at_reference_stress: tendon_strain,
+                    reference_norm_length: line.norm_tendon_length,
+                })),
+            });
+        }
+        Ok((materials, laws))
     }
 
     fn facts(
@@ -598,7 +641,7 @@ impl MuscleBody {
         stations: &Stations,
         regions: &Regions,
         (origin_nodes, insertion_nodes, origin_bound_share): (usize, usize, f64),
-        (area_fraction, fraction_matched): (f64, bool),
+        area_fraction: f64,
     ) -> BodyFacts {
         let count = stations.count();
         let cube = lattice.spacing().powi(3);
@@ -653,7 +696,8 @@ impl MuscleBody {
             origin_bound_share,
             length: stations.length(),
             area_fraction,
-            fraction_matched,
+            length_gain: 0.0,
+            tendon_strain: 0.0,
             origin_tendon: regions.origin_tendon_length,
             insertion_tendon: regions.insertion_tendon_length,
             belly: regions.belly_length,
@@ -677,16 +721,6 @@ impl MuscleBody {
                 0.0
             },
         }
-    }
-
-    /// The force this body could pull with at full activation if every
-    /// fibre of its belly were at optimal length and pulled along the
-    /// muscle, over the line muscle's peak force: the belly's volume over
-    /// its length, against the line muscle's volume over its fibres' span
-    /// in the atlas pose. One when the two models are the same muscle.
-    pub fn capacity_ratio(&self, tissue_volume: f64) -> f64 {
-        let line_area = tissue_volume / self.line.fibre_span;
-        self.facts.mean_belly_area / line_area
     }
 }
 
@@ -746,10 +780,8 @@ pub struct BodyInfo {
     pub name: String,
     pub line: LineFacts,
     pub facts: BodyFacts,
-    /// Peak active stress of the body's muscle fibres per unit area of the
-    /// reference shape, in pascals: the specific tension times the fibres'
-    /// reference length over optimal length.
-    pub peak_stress: f64,
+    /// The belly law of each cube that is muscle (`None` for tendon).
+    pub fibres: Vec<Option<BellyFibre>>,
     /// Triangles of the body's surface; its vertices are the tissue's
     /// surface positions of this body.
     pub triangles: Vec<[u32; 3]>,
@@ -786,12 +818,16 @@ pub struct SolveSettings {
 }
 
 impl Default for SolveSettings {
-    /// A millinewton of imbalance (muscle forces are tens to hundreds of
-    /// newtons); a contact pressure of 1 MPa, about twice the fibres' peak
-    /// stress, which is what a muscle can press on its neighbours with.
+    /// Ten millinewtons of imbalance: muscle forces are tens to hundreds of
+    /// newtons, so this is 10⁻⁵ of them and 10⁻⁴ N·m at the elbow. (With
+    /// the belly law the search of the two heads of biceps comes to rest a
+    /// few millinewtons from balance, 2 to 5 mN in the measurements, and a
+    /// millinewton is not reached however many iterations it is given.) A
+    /// contact pressure of 1 MPa, about twice the fibres' peak stress, which
+    /// is what a muscle can press on its neighbours with.
     fn default() -> Self {
         Self {
-            force_tolerance: 1e-3,
+            force_tolerance: 1e-2,
             max_iterations: 60,
             contact_pressure: 1.0e6,
             max_halvings: 4,
@@ -968,13 +1004,21 @@ impl TissueArm {
             };
             let field = &body.field;
             let regions = &body.regions;
+            let count = body.stations.count();
+            let station_of_cube: Vec<usize> = (0..body.lattice.cells().len())
+                .map(|cell| {
+                    body.stations
+                        .station_of(field.potential_at_centre(&body.lattice, cell))
+                })
+                .collect();
             let solid = body
                 .lattice
                 .solid(body.materials, |cell| CellTissue {
                     material: match regions.cells[cell] {
-                        Region::Muscle => 0,
-                        Region::OriginTendon => 1,
-                        Region::InsertionTendon => 2,
+                        Region::Muscle => station_of_cube[cell],
+                        Region::OriginTendon | Region::InsertionTendon => {
+                            count + station_of_cube[cell]
+                        }
                     },
                     fibre: field.directions()[cell],
                     activation_group: 0,
@@ -994,12 +1038,6 @@ impl TissueArm {
                 bound,
                 settings.contact_free_layers,
             );
-            let station_of_cube: Vec<usize> = (0..body.lattice.cells().len())
-                .map(|cell| {
-                    body.stations
-                        .station_of(field.potential_at_centre(&body.lattice, cell))
-                })
-                .collect();
             // A surface point's station: the potential carried to the point
             // by its cube's corners.
             let station_of_point = body
@@ -1029,7 +1067,14 @@ impl TissueArm {
                 name: body.name,
                 line: body.line,
                 facts: body.facts,
-                peak_stress: tissue.constants.specific_tension.value * body.line.norm_fibre_length,
+                fibres: regions
+                    .cells
+                    .iter()
+                    .zip(&station_of_cube)
+                    .map(|(region, &station)| {
+                        (*region == Region::Muscle).then(|| body.laws[station])
+                    })
+                    .collect(),
                 triangles: body.mesh.triangles().to_vec(),
                 origin_link: link_of(&muscle.origin),
                 insertion_link: link_of(&muscle.insertion),
@@ -1336,10 +1381,10 @@ pub fn body_report(
         "| muscle | nodes | cubes | lattice volume ÷ atlas volume | bound nodes (origin, \
          insertion) | share of the origin area bound | line: peak force | line: norm. fibre length in the atlas pose | line: \
          fibre span | line: tendon slack | body: length along fibres | body: origin tendon | \
-         body: belly | body: insertion tendon | area fraction | belly matched to fibre span | \
-         line: volume ÷ fibre span | body: mean belly area | body: smallest belly area | body: \
-         largest area | muscle volume ÷ atlas volume | mean fibre angle to the muscle's line | \
-         capacity ratio |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         body: belly | body: insertion tendon | area fraction | κ: belly ÷ optimal fibre length | \
+         body: tendon strain at peak force | line: volume ÷ optimal fibre length | body: mean belly \
+         area | body: smallest belly area | body: largest area | muscle volume ÷ atlas volume | \
+         mean fibre angle to the muscle's line |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
     for muscle in &tissue.muscles {
         let body = MuscleBody::build(&assembled, tissue, muscle, &settings)?;
@@ -1347,7 +1392,7 @@ pub fn body_report(
         let _ = writeln!(
             text,
             "| {} | {} | {} | {:.4} | {}, {} | {:.2} | {:.1} | {:.3} | {:.1} | {:.1} | {:.1} | {:.1} | \
-             {:.1} | {:.1} | {:.3} | {} | {:.2} | {:.2} | {:.2} | {:.2} | {:.3} | {:.1}° | {:.3} |",
+             {:.1} | {:.1} | {:.3} | {:.3} | {:.4} | {:.2} | {:.2} | {:.2} | {:.2} | {:.3} | {:.1}° |",
             muscle.name,
             facts.nodes,
             facts.cubes,
@@ -1364,34 +1409,29 @@ pub fn body_report(
             facts.belly * 1e3,
             facts.insertion_tendon * 1e3,
             facts.area_fraction,
-            if facts.fraction_matched { "yes" } else { "no" },
-            muscle.volume / line.fibre_span * 1e4,
+            facts.length_gain,
+            facts.tendon_strain,
+            muscle.volume / line.parameters.optimal_fiber_length * 1e4,
             facts.mean_belly_area * 1e4,
             facts.smallest_belly_area * 1e4,
             facts.largest_area * 1e4,
             facts.muscle_volume / muscle.volume,
             facts.mean_fibre_angle.to_degrees(),
-            body.capacity_ratio(muscle.volume),
         );
     }
     text.push_str(
-        "\nThe body's tendons are what is left of its length along the fibres after a belly as \
-         long as the line muscle's fibre span; they are not set by the line muscle's tendon \
-         slack length, and the two differ wherever the body is longer than the line muscle's \
-         path. A line muscle whose path runs from the centre of a broad origin is shorter \
-         than its atlas muscle and can have almost no tendon (the medial head of triceps: \
-         3.8 mm) while its body, which reaches further up the bone, is given tens of \
-         millimetres of tendon region at its thin end. That region carries the line model's \
-         tendon curve scaled to its own cross-section, so it stretches by the reference \
-         strain over its own length at the line muscle's peak force: more, in millimetres, \
-         than the line muscle's short tendon does.\n",
-    );
-    text.push_str(
-        "\nThe capacity ratio is the body's mean belly area over the line muscle's volume \
-         per fibre span: what the body's peak force would be, as a fraction of the line \
-         muscle's, if all its belly fibres pulled along the muscle at one length. It leaves \
-         out what the fibre angle and the uneven cross-section take away; the measured forces \
-         are in `crates/biomech_arm/tests/tissue_muscles.rs`.\n",
+        "\nThe belly is where the body is at least a quarter as thick as at its thickest; its \
+         fibres carry the line muscle's peak force over each station's cross-section, so every \
+         station is as strong as the line muscle, and their normalised length changes by κ per \
+         unit of stretch, so that the belly's change of length is the line muscle's fibres' \
+         (`biomech::tissue::belly`). The tendons are the rest of the body's length; their \
+         strain at the peak force is the line model's 0.049 times the line muscle's tendon \
+         length in the atlas pose over the body's tendon length, so that together they lengthen \
+         under any force as the line muscle's tendon does. A line muscle whose path runs from the centre of a broad origin \
+         can have almost no tendon (the medial head of triceps: 3.8 mm) while its body has a \
+         thin end of tendon region: that region is then nearly inextensible, as the line \
+         muscle's tendon is. The measured forces are in \
+         `crates/biomech_arm/tests/tissue_muscles.rs`.\n",
     );
     Ok(text)
 }
