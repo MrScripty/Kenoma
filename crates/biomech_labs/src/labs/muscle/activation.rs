@@ -188,7 +188,7 @@ impl Lab for ActivationLab {
             )],
             sources: vec![
                 source(
-                    "degroote2016-paper",
+                    "degroote2016",
                     "Activation equation with its smooth blend and the constants 15 ms, 60 ms, b = 0.1; b = 10 is the value the OpenSim 4.6 version of this model recommends.",
                 ),
                 source(

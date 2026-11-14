@@ -18,7 +18,7 @@ verified = "2026-11-13"
 licence = "not stated (free to read in PubMed Central as scanned pages)"
 notes = "All 23 scanned pages were read as images. Used for: the plateau of tension between 2.05 and 2.2 µm and the steeper fall below about 1.67 µm (Summary, p. 176–177); the corners of the summary curve at 1.27, 1.67, 2.0, 2.25 and 3.65 µm with 84 % tension at 1.67 µm (Fig. 12); mean tensions near the plateau and the greatest tension of 2.2–3.4 kg/cm² at 3–4 °C (Table 1); filament lengths of 1.6 µm (thick) and 2.05 µm (thin, tip to tip through the Z line), a bridge-free zone of 0.15–0.2 µm and a Z line of 0.05 µm, taken by the authors from Page & H. E. Huxley 1963 and H. E. Huxley 1963 (p. 184); the stages of overlap (Fig. 14); tension in proportion to the number of bridges overlapped (p. 185); nearly constant speed of unloaded shortening between 3.10 and 1.95 µm (pp. 182–183). Frog fibres. Bibliographic details checked against the OpenAlex record for the DOI."
 
-[herbert-gandevia-1995]
+[herbert1995]
 authors = "Herbert R. D., Gandevia S. C."
 title = "Changes in pennation with joint angle and muscle torque: in vivo measurements in human brachialis muscle"
 year = 1995
@@ -28,9 +28,9 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1157912/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (free to read in PubMed Central as scanned pages)"
-notes = "The nine text pages (523–531) were read as page images; the last page holds references only. Same paper as `herbert1995` in measurements.toml, which records an earlier reading of the abstract alone. Used for: resting pennation of brachialis 9.0 ± 2.0° (SD, eight subjects, ultrasound) and 22–30° (mean 24.7 ± 2.4°) in a maximal isometric contraction with the elbow at 90°; no effect of elbow angle on pennation in the relaxed muscle; the authors' own test of the constant-thickness planar model (30 % fibre shortening would raise pennation by only 4°, a quarter of what was seen; the observed change would need 61 % shortening); their observation that the muscle thickens as it contracts (p. 530)."
+notes = "The nine text pages (523–531) were read as page images; the last page holds references only. Used for: resting pennation of brachialis 9.0 ± 2.0° (SD, eight subjects, ultrasound) and 22–30° (mean 24.7 ± 2.4°) in a maximal isometric contraction with the elbow at 90°; no effect of elbow angle on pennation in the relaxed muscle; the authors' own test of the constant-thickness planar model (30 % fibre shortening would raise pennation by only 4°, a quarter of what was seen; the observed change would need 61 % shortening); their observation that the muscle thickens as it contracts (p. 530)."
 
-[lieber-friden-2000]
+[lieber2000]
 authors = "Lieber R. L., Fridén J."
 title = "Functional and clinical significance of skeletal muscle architecture"
 year = 2000
@@ -39,7 +39,7 @@ url = "https://blog.ufes.br/lucasgf/files/2012/02/Functional-and-clinical-signif
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2000 John Wiley & Sons; read from an unofficial copy)"
-notes = "Pages 1647–1653 were read (definitions of muscle architecture, experimental determination, the cross-sectional area equation and its verification, fibre rotation, fibre length); the sections on individual human muscles, motor units and adaptation were not. Same paper as `lieber2000` in measurements.toml, which records that it had not been read. Used for concepts only, not for numbers: architecture as the arrangement of fibres relative to the axis of force generation; physiological cross-sectional area as muscle volume divided by fibre length, proportional to maximum force and almost never equal to a cross-section seen in an image; fibre length in proportion to excursion and to maximum shortening velocity; fibres rotating as a muscle shortens."
+notes = "Pages 1647–1653 were read (definitions of muscle architecture, experimental determination, the cross-sectional area equation and its verification, fibre rotation, fibre length); the sections on individual human muscles, motor units and adaptation were not. Used for concepts only, not for numbers: architecture as the arrangement of fibres relative to the axis of force generation; physiological cross-sectional area as muscle volume divided by fibre length, proportional to maximum force and almost never equal to a cross-section seen in an image; fibre length in proportion to excursion and to maximum shortening velocity; fibres rotating as a muscle shortens."
 
 [bolanos2022]
 authors = "Bolaños P., Calderón J. C."

@@ -1,6 +1,6 @@
 # Millard 2013 muscle, paper and OpenSim `Millard2012EquilibriumMuscle`
 
-**Paper:** Millard M, Uchida T, Seth A, Delp SL. Flexing computational muscle: modeling and simulation of musculotendon dynamics. J Biomech Eng 135(2):021005, 2013, doi:10.1115/1.4023390. Source id `millard2013-paper`. Page numbers below are the PDF's running footer (`021004-N`).
+**Paper:** Millard M, Uchida T, Seth A, Delp SL. Flexing computational muscle: modeling and simulation of musculotendon dynamics. J Biomech Eng 135(2):021005, 2013, doi:10.1115/1.4023390. Source id `millard2013`. Page numbers below are the PDF's running footer (`021004-N`).
 **Code:** opensim-core at tag `4.6` (commit `52094cc61c3e795552c658e34a73d083f4662c6b`), source id `opensim-core-4.6`. Paths are relative to the opensim-core root; raw URL `https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/<path>`.
 
 `Source:` gives a paper equation/section or a file and line range at tag 4.6. `Quote:` is verbatim. For paper equations the quote is the sentence that introduces the equation, because the PDF text layer does not carry the mathematics; the equations were transcribed from the rendered pages.

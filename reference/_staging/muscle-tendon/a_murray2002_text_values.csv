@@ -1,0 +1,12 @@
+quantity,group,value_m,value_orig,value_orig_unit,value_sd_m,value_sd_orig,value_sd_orig_unit,value_other,value_other_unit,context,locator,source_id
+pronator teres peak moment arm,male specimens,0.019,1.9,cm,0.001,0.1,cm,,,significantly larger than female (p<0.019),"Results, p. 23",murray2002
+pronator teres peak moment arm,female specimens,0.015,1.5,cm,0.002,0.2,cm,,,,"Results, p. 23",murray2002
+maximum between-specimen difference in peak moment arm,brachioradialis,0.02,2.0,cm,,,,,,,"Results, p. 23",murray2002
+maximum between-specimen difference in peak moment arm,pronator teres,0.007,0.7,cm,,,,,,,"Results, p. 23",murray2002
+average inter-trial standard deviation of peak moment arm,all muscles,0.001,0.1,cm,,,,,,1% of brachioradialis peak and 6% of pronator teres peak,"Methods, p. 21",murray2002
+increase in biceps peak flexion moment arm when forearm supinated,biceps brachii,,,,,,,5-7,mm,quoted from Murray et al. 1995,"Discussion, p. 26",murray2002
+constant tension applied to each muscle by position transducer,all muscles,,,,,,,7.5,N,,"Methods, p. 20",murray2002
+position transducer accuracy / resolution,all muscles,,,,,,,+/-0.3 / +/-0.02,mm,,"Methods, p. 20",murray2002
+elbow angle range over which moment arms are reported,flexors / triceps,,,,,,,20-120 / 30-120,deg flexion,,"Methods, p. 21",murray2002
+tendon displacement sampling rate,all,,,,,,,15,Hz,,"Methods, p. 21",murray2002
+specimen stature range,10 extremities from 9 cadavers,,,,,,,5 ft 0 in female to 6 ft 4 in male,text,,"Abstract and Methods, p. 20",murray2002

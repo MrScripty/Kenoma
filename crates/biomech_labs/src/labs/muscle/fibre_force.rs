@@ -126,7 +126,7 @@ impl Lab for FibreForceLab {
             ],
             sources: vec![
                 source(
-                    "degroote2016-paper",
+                    "degroote2016",
                     "Fibre force = maximum force × (activation × length factor × speed factor + passive factor).",
                 ),
                 source(

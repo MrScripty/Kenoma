@@ -114,7 +114,7 @@ impl Lab for BalanceLab {
             ],
             sources: vec![
                 source(
-                    "degroote2016-paper",
+                    "degroote2016",
                     "Fibre and tendon in series carry the same force: the equilibrium condition.",
                 ),
                 source(

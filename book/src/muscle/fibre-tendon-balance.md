@@ -8,7 +8,7 @@ By the end you will be able to find the force of a muscle–tendon unit held at 
 
 ## One length, two parts
 
-A muscle's fibres and its tendon, joined end to end, make a **muscle–tendon unit**. Its total length $l_{MT}$, in metres, runs from one bone attachment to the other, and it is the sum of the tendon and the belly ([De Groote et al. 2016, equation 5](../appendix/sources.md#degroote2016-paper)):
+A muscle's fibres and its tendon, joined end to end, make a **muscle–tendon unit**. Its total length $l_{MT}$, in metres, runs from one bone attachment to the other, and it is the sum of the tendon and the belly ([De Groote et al. 2016, equation 5](../appendix/sources.md#degroote2016)):
 
 $$ l_{MT} = l_T + l\cos\alpha $$
 
@@ -20,7 +20,7 @@ Think of the point where the fibres join the tendon. The fibres pull it one way 
 
 $$ F_0\,f_t(\varepsilon) = F_0\,\big[\,a\,f_l(\widetilde l)\,f_v(\widetilde v) + f_p(\widetilde l)\,\big]\cos\alpha $$
 
-In words: **the tendon force equals the fibre force along the tendon.** The left side is the tendon curve of [the last chapter](tendon.md) at the tendon's strain $\varepsilon$; the right side is the fibre force of [The fibre as a force generator](hill-model.md) times the cosine. This is the **equilibrium condition** ([De Groote et al. 2016, equation 7](../appendix/sources.md#degroote2016-paper)). Two springs joined end to end always carry the same force; the fibre is a strange spring, but the rule holds.
+In words: **the tendon force equals the fibre force along the tendon.** The left side is the tendon curve of [the last chapter](tendon.md) at the tendon's strain $\varepsilon$; the right side is the fibre force of [The fibre as a force generator](hill-model.md) times the cosine. This is the **equilibrium condition** ([De Groote et al. 2016, equation 7](../appendix/sources.md#degroote2016)). Two springs joined end to end always carry the same force; the fibre is a strange spring, but the rule holds.
 
 ## Solving it when nothing moves
 
@@ -69,7 +69,7 @@ Repeating the search at other activations:
 
 In [the chapter on length](force-length.md) an isometric contraction was one at fixed fibre length. Outside the laboratory the word is used for a contraction in which the joint does not move. The table shows that these are different things. The ends of the unit never moved, yet between rest and full activity the fibres shortened by 10.2 mm, 8 % of their optimal length, and the tendon took up the difference.
 
-This has been seen directly. With the elbow held still, ultrasound showed the junction between the biceps and its tendon moving by more than a centimetre at 80 % of greatest effort ([Smart et al. 2021, Results](../appendix/sources.md#smart2021)), and the fibres of the brachialis swinging from 9° to about 25° as they shortened ([Herbert & Gandevia 1995, Summary](../appendix/sources.md#herbert-gandevia-1995)).
+This has been seen directly. With the elbow held still, ultrasound showed the junction between the biceps and its tendon moving by more than a centimetre at 80 % of greatest effort ([Smart et al. 2021, Results](../appendix/sources.md#smart2021)), and the fibres of the brachialis swinging from 9° to about 25° as they shortened ([Herbert & Gandevia 1995, Summary](../appendix/sources.md#herbert1995)).
 
 ## The rigid-tendon shortcut
 
@@ -111,7 +111,7 @@ At 25 ms the muscle is three-quarters active but delivers only 57 % of its final
 
 Look at step 2. It divides by $a\,f_l$. If the activation were exactly zero there would be no active force for the speed to adjust: the passive force either matches the tendon force or it does not, and the equation says nothing about how fast the fibres move. The division fails. The same happens, less obviously, if the fibres are so long or so short that $f_l$ is nearly zero.
 
-So in this formulation activation is never allowed to reach zero. The published model keeps it between 0.01 and 1 ([De Groote et al. 2016, Methods](../appendix/sources.md#degroote2016-paper)), and this book does the same. A "resting" muscle in the simulator is therefore 1 % active: in the first row of the table above it pulls with 9.6 N.
+So in this formulation activation is never allowed to reach zero. The published model keeps it between 0.01 and 1 ([De Groote et al. 2016, Methods](../appendix/sources.md#degroote2016)), and this book does the same. A "resting" muscle in the simulator is therefore 1 % active: in the first row of the table above it pulls with 9.6 N.
 
 ## Try it
 
