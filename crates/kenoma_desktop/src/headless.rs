@@ -448,3 +448,40 @@ pub fn screenshot(request: &ScreenshotRequest, path: &Path) -> Result<Screenshot
     write_png(path, shot.width, shot.height, &shot.rgba)?;
     Ok(shot)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_view_fitted_to_the_accent_holds_only_what_is_accented() {
+        let scene = [
+            Item::Capsule {
+                from: [0.0, 1.0, 0.0],
+                to: [0.1, 1.0, 0.0],
+                radius: 0.005,
+                role: Role::Accent,
+            },
+            Item::Capsule {
+                from: [5.0, 0.0, 0.0],
+                to: [6.0, 0.0, 0.0],
+                radius: 0.002,
+                role: Role::Reference,
+            },
+        ];
+        let Some((middle, size)) = accent_bounds(&scene) else {
+            panic!("the accented bar was not found");
+        };
+        assert!(middle.distance(Vec3::new(0.05, 1.0, 0.0)) < 1e-6);
+        // 2.6 times the 5 cm from the middle to either end.
+        assert!((size - 0.13).abs() < 1e-6);
+        // A short accent still gets a view of 8 cm; none gets no view.
+        let speck = [Item::Sphere {
+            center: [0.0; 3],
+            radius: 0.001,
+            role: Role::Accent,
+        }];
+        assert_eq!(accent_bounds(&speck).map(|(_, size)| size), Some(0.08));
+        assert!(accent_bounds(&scene[1..]).is_none());
+    }
+}
