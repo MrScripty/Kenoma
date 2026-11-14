@@ -43,7 +43,7 @@ url = "https://personal.math.ubc.ca/~tbjw/ila/index2.html"
 access = "open"
 verified = "2026-11-13"
 read = "abstract"
-notes = "Section 4.1: a matrix as a transformation, with the product of a matrix and a vector as a combination of the columns. Section 4.4: the matrix product as one transformation after another, and that the order matters. Section 4.5: the inverse as the transformation that undoes another. Section 5.3: the determinant as the factor by which a transformation scales volume. Read level: each cited section was checked through a machine-made summary of its page, which confirmed the section titles, the theorem numbers and the statements cited; the full text of the sections was not read. The front page, with the authors, edition and date, was read directly."
+notes = "Section 4.1: a matrix as a transformation, with the product of a matrix and a vector as a combination of the columns. Section 4.4: the matrix product as one transformation after another, and that the order matters. Section 4.5: the inverse as the transformation that undoes another. Section 5.1 (subsection 5.1.2, Invertibility Property): a square matrix is invertible if and only if its determinant is not zero. Section 5.3: the determinant as the factor by which a transformation scales volume. Read level: each cited section was checked through a machine-made summary of its page, which confirmed the section titles, the theorem numbers and the statements cited; the full text of the sections was not read. The front page, with the authors, edition and date, was read directly."
 
 [driscoll-braun-fnc]
 authors = "Driscoll T. A., Braun R. J."

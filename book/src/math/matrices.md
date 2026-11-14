@@ -119,7 +119,7 @@ $$ M^{-1} = \begin{pmatrix} 0.5 & -0.5 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatri
 
 and it does send the moved corner back: $M^{-1}(3,\ 1,\ 1) = (0.5 \times 3 - 0.5 \times 1,\ 1,\ 1) = (1,\ 1,\ 1)$.
 
-A matrix with determinant 0 has no inverse. Once a block is flat, many different points have landed on the same spot, and no rule can send one spot back to many places ([Margalit, Rabinoff and Williams 2025, section 4.5](../appendix/sources.md#margalit-rabinoff-ila)).
+A matrix with determinant 0 has no inverse. Once a block is flat, many different points have landed on the same spot, and no rule can send one spot back to many places ([Margalit, Rabinoff and Williams 2025, section 5.1, "Invertibility Property"](../appendix/sources.md#margalit-rabinoff-ila)).
 
 ## Turns keep lengths
 

@@ -53,7 +53,7 @@ Derivatives of formulas are found with a handful of rules instead of a table of 
 | Chain | if $y$ depends on $u$ and $u$ on $t$, then $\dfrac{dy}{dt} = \dfrac{dy}{du} \times \dfrac{du}{dt}$ | Rates multiply. If $u$ changes 3 times as fast as $t$, and $y$ changes 2 times as fast as $u$, then $y$ changes 6 times as fast as $t$. |
 | Sine and cosine | the derivative of $\sin t$ is $\cos t$; the derivative of $\cos t$ is $-\sin t$ | A point that goes round a circle of radius 1 at one radian per second is at $(\cos t,\ \sin t)$. It covers one unit of arc each second, at right angles to the arrow from the centre, so its velocity is $(-\sin t,\ \cos t)$. |
 
-The power rule is shown here for whole numbers $n$. The rules are stated and proved in [Strang and Herman 2016, sections 3.3, 3.5 and 3.6](../appendix/sources.md#strang-herman-calculus-1).
+The power rule is shown here for whole numbers $n$. The rules are stated in [Strang and Herman 2016, sections 3.3, 3.5 and 3.6](../appendix/sources.md#strang-herman-calculus-1).
 
 The chain rule is at work in every moving joint. The length of a muscle depends on the angle of the elbow, and the angle depends on time, so the speed at which the muscle shortens is its change of length per unit of angle multiplied by the rate at which the elbow turns.
 
