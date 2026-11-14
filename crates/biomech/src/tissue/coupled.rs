@@ -1,0 +1,1239 @@
+//! Deformable bodies attached to a moving skeleton, advanced in time, with
+//! contact against the skeleton's bones and against each other.
+//!
+//! [`super::attached`] finds the static shape of one body in one pose. This
+//! module does the same for several bodies at once and adds what a moving arm
+//! needs:
+//!
+//! - **Speed.** [`CoupledTissue::step`] advances the bodies through a time
+//!   step with the rate-dependent fibre laws of [`super::rate`]: the stretch
+//!   rate of every fibre is its change over the step, taken from the shape
+//!   the step began with.
+//! - **Bones.** A [`LinkObstacle`] is a signed distance carried by a link of
+//!   the skeleton; the bodies' surface points are kept out of it by the
+//!   penalty of [`super::contact::ObstacleContact`].
+//! - **Other bodies.** Each listed pair of bodies is kept apart by
+//!   [`super::contact::BodyContact`], one term each way.
+//! - **Ties.** A [`BodyTie`] holds part of one body's surface to the material
+//!   of another ([`super::tie`]), for a muscle that ends on another muscle.
+//! - **Reactions.** Whatever holds the tissue is pushed back by it: each
+//!   bound node pulls on its link with minus the force that holds it, and
+//!   each obstacle receives minus the contact force on the tissue. Mapped to
+//!   the joints, these are the tissue's joint forces. The tissue has no mass
+//!   of its own here (it is counted in the skeleton's segments), so the
+//!   forces and moments it applies to the skeleton add up to nothing: action
+//!   equals reaction.
+//!
+//! The joint forces are minus the derivative of the tissue's stored energy
+//! with respect to the joint coordinates, at fixed activations. For a time
+//! step the same holds with the step's potential in place of the stored
+//! energy. Both statements are virtual work: turning a joint by `δq` moves
+//! the bound nodes and the obstacles, the free nodes rearrange at no cost
+//! (their forces balance), and the energy changes by minus the work of the
+//! joint force. They are checked in `tests/tissue_skeleton.rs`.
+//!
+//! Bodies joined by a contact pair or a tie are solved together as one
+//! system; bodies that share neither are solved separately, side by side when the crate's
+//! `parallel` feature is on ([`super::newton::minimise_each`]).
+//!
+//! # Carrying the tissue to a new pose
+//!
+//! The equilibrium search must start from a valid shape (no brick inside
+//! out). Moving the bound nodes of a body by a good part of a brick while
+//! the rest stays put can turn the bricks next to them inside out. Two
+//! things prevent that. The search starts from the shape extrapolated from
+//! the last two steps, so in a steady motion the free nodes are already
+//! carried along; and if a search fails or cannot start, the bound nodes are
+//! carried in two halves, each half again if need be
+//! ([`CouplingSettings::max_halvings`]). The intermediate shapes only lead
+//! the search; the answer is the equilibrium at the end of the step.
+//!
+//! # Overlap in the starting shape
+//!
+//! An atlas draws neighbouring structures overlapping. [`CoupledTissue::settle`]
+//! measures the deepest overlap of every body with every obstacle and with
+//! every paired body, tolerates exactly that much at first, and reduces the
+//! tolerance to zero over a stated number of equilibrium solves, as described
+//! in [`super::contact`].
+
+use nalgebra::{DVector, Vector3, Vector6};
+
+use super::attached::Attachment;
+use super::contact::{
+    BodyContact, BodyObstacle, ContactSettings, ContactSurface, ObstacleContact, RigidObstacle,
+};
+use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
+use super::newton::{minimise, minimise_each, Problem};
+use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
+use super::sparse::Held;
+use super::system::System;
+use super::tie::{Tie, TiedPoint};
+use crate::geometry::sdf::SignedDistanceGrid;
+use crate::multibody::{Kinematics, Multibody, MultibodyError};
+
+/// The surface of a body that can touch bones and other bodies.
+pub struct TouchSurface {
+    /// The lattice the body's solid was built on.
+    pub lattice: Lattice,
+    /// The body's surface tied to that lattice.
+    pub surface: EmbeddedSurface,
+    /// Whether each point of `surface` takes part in contact. Points where
+    /// the body is bound to a bone are usually left out
+    /// ([`points_away_from_attachments`]).
+    pub active: Vec<bool>,
+    /// Signed distance to the body's surface in its reference shape, in the
+    /// lattice's coordinates, padded by at least one lattice spacing. Needed
+    /// only by bodies named in a contact pair.
+    pub distance: Option<SignedDistanceGrid>,
+}
+
+/// One deformable body and how it is bound to the skeleton.
+pub struct TissueBody {
+    pub solid: Solid,
+    /// Nodes that move with links of the skeleton.
+    pub attachments: Vec<Attachment>,
+    /// The body's surface, when it takes part in contact.
+    pub touch: Option<TouchSurface>,
+    /// Node positions from which the first equilibrium is sought: usually
+    /// the reference shape, placed where the skeleton's first pose puts it.
+    pub start: Vec<Vector3<f64>>,
+}
+
+/// Part of the surface of one body held to the material of another.
+pub struct BodyTie {
+    /// The body whose surface points are tied.
+    pub from: usize,
+    /// The body they are tied into.
+    pub into: usize,
+    /// For each tied point: its place in `from`'s lattice, the place of the
+    /// same reference position in `into`'s lattice, and the reference area
+    /// of surface it stands for, in square metres.
+    pub points: Vec<(EmbeddedPoint, EmbeddedPoint, f64)>,
+}
+
+/// A rigid obstacle carried by a link of the skeleton.
+pub struct LinkObstacle {
+    /// The link the obstacle moves with.
+    pub link: usize,
+    /// Signed distance to the obstacle's surface, in the link's coordinates.
+    pub distance: SignedDistanceGrid,
+}
+
+/// How the bodies are solved and how hard contact pushes back.
+#[derive(Clone, Copy, Debug)]
+pub struct CouplingSettings {
+    pub newton: NewtonOptions,
+    /// Penalty between tissue and bone, in pascals per metre of penetration.
+    pub obstacle_stiffness: f64,
+    /// Penalty between two bodies, in pascals per metre of penetration.
+    pub body_stiffness: f64,
+    /// Stiffness of ties between bodies, in pascals per metre of separation.
+    pub tie_stiffness: f64,
+    /// How many times the motion of the bound nodes may be halved when a
+    /// search fails; see the module description.
+    pub max_halvings: usize,
+}
+
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum CoupledError {
+    #[error("body {body}: an attachment refers to node {node}, but the solid has {count} nodes")]
+    UnknownNode {
+        body: usize,
+        node: usize,
+        count: usize,
+    },
+    #[error("body {body}: node {node} is attached more than once")]
+    DuplicateAttachment { body: usize, node: usize },
+    #[error("body {body}: {found} contact flags were given for {expected} surface points")]
+    WrongFlagCount {
+        body: usize,
+        expected: usize,
+        found: usize,
+    },
+    #[error("a contact pair names body {body}, but there are {count} bodies")]
+    UnknownBody { body: usize, count: usize },
+    #[error("body {body} is in a contact pair but has no surface with a distance grid")]
+    NoContactSurface { body: usize },
+    #[error("body {body} is tied to another but has no lattice (no surface was given)")]
+    NoLattice { body: usize },
+    #[error("a tie places a point in cube {cell} of body {body}, which has {count} cubes")]
+    UnknownCube {
+        body: usize,
+        cell: usize,
+        count: usize,
+    },
+    #[error("activations were given for {found} bodies; there are {expected}")]
+    WrongBodyCount { expected: usize, found: usize },
+    #[error("the time step must be finite and positive")]
+    InvalidTimeStep,
+    #[error("at least one stage is needed to remove the starting overlap")]
+    NoStages,
+    #[error(
+        "the bodies {bodies:?} did not reach equilibrium: {iterations} iterations left {residual} N unbalanced"
+    )]
+    NotConverged {
+        bodies: Vec<usize>,
+        iterations: usize,
+        residual: f64,
+    },
+    #[error(transparent)]
+    Solid(#[from] SolidError),
+    #[error(transparent)]
+    Skeleton(#[from] MultibodyError),
+}
+
+/// What one body does to one link through its attachments.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AttachmentLoad {
+    pub link: usize,
+    /// Total force the body applies to the link, in world coordinates.
+    pub force: Vector3<f64>,
+    /// Moment of those forces about the link's origin, in world coordinates.
+    pub moment: Vector3<f64>,
+    /// Number of the body's nodes bound to the link.
+    pub nodes: usize,
+}
+
+/// What one body does to one obstacle it may touch.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ObstacleReaction {
+    /// Index of the obstacle.
+    pub obstacle: usize,
+    /// Total force the body applies to the obstacle, in world coordinates.
+    pub force: Vector3<f64>,
+    /// Moment of those forces about the origin of the obstacle's link.
+    pub moment: Vector3<f64>,
+    /// Deepest penetration of a contact point beyond the tolerated overlap,
+    /// in metres.
+    pub deepest: f64,
+    /// Number of contact points that penetrate.
+    pub touching: usize,
+}
+
+/// What one body does to another body it is paired with.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BodyReaction {
+    /// The body pressed on.
+    pub other: usize,
+    /// Total force this body's surface points apply to the other body.
+    pub force: Vector3<f64>,
+    /// Deepest penetration beyond the tolerated overlap, measured in the
+    /// other body's reference shape, in metres.
+    pub deepest: f64,
+    pub touching: usize,
+}
+
+/// What one body does to another body it is tied into.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TieReaction {
+    /// The body tied into.
+    pub into: usize,
+    /// Total force this body applies to the other through the tie.
+    pub force: Vector3<f64>,
+    /// Largest separation of a tied point, in metres.
+    pub largest_separation: f64,
+}
+
+/// One body's share of a [`TissueLoad`].
+#[derive(Clone, Debug)]
+pub struct BodyLoad {
+    /// One entry per link the body is bound to, in order of link index.
+    pub attachments: Vec<AttachmentLoad>,
+    /// One entry per obstacle.
+    pub obstacles: Vec<ObstacleReaction>,
+    /// One entry per body it is paired with.
+    pub bodies: Vec<BodyReaction>,
+    /// One entry per body it is tied into.
+    pub ties: Vec<TieReaction>,
+    /// The search that found the shape (shared by the bodies solved with it).
+    pub solve: NewtonReport,
+    /// How many times the motion of the bound nodes was halved.
+    pub halvings: usize,
+}
+
+/// What the tissue does to the skeleton in one pose.
+#[derive(Clone, Debug)]
+pub struct TissueLoad {
+    /// Joint forces the tissue applies to the skeleton, one per coordinate.
+    pub joint_forces: DVector<f64>,
+    /// Total spatial force the tissue applies to each link, in link
+    /// coordinates (see [`Kinematics::force_on_link`]).
+    pub link_forces: Vec<Vector6<f64>>,
+    /// The part of the joint forces that comes from contact with obstacles.
+    pub contact_joint_forces: DVector<f64>,
+    /// In the order of the bodies.
+    pub bodies: Vec<BodyLoad>,
+    /// Sum of the energies minimised: the stored energy of the tissue and its
+    /// contacts after [`CoupledTissue::hold`], the potential of the step
+    /// after [`CoupledTissue::step`], in joules.
+    pub energy: f64,
+    /// Deepest penetration of any contact point into an obstacle beyond the
+    /// tolerated overlap, in metres.
+    pub deepest_in_obstacle: f64,
+    /// Deepest penetration of any contact point into another body beyond the
+    /// tolerated overlap, in metres.
+    pub deepest_in_body: f64,
+}
+
+/// Volume measures of one body in its current shape.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VolumeMeasure {
+    /// Smallest and largest mean volume ratio over the elements.
+    pub element_range: (f64, f64),
+    /// Current volume of the whole body divided by its reference volume.
+    pub total: f64,
+}
+
+/// The shape of every body of a [`CoupledTissue`] at one moment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TissueShape {
+    /// For each group of bodies: its node positions, and the positions one
+    /// step earlier with the length of that step.
+    #[allow(clippy::type_complexity)]
+    groups: Vec<(Vec<Vector3<f64>>, Option<(Vec<Vector3<f64>>, f64)>)>,
+}
+
+/// Bodies solved together, and their shape.
+struct Group {
+    /// Indices of the bodies, in the order of the group's node numbering.
+    bodies: Vec<usize>,
+    /// Index of each body's first node in the group's numbering.
+    offsets: Vec<usize>,
+    x: Vec<Vector3<f64>>,
+    /// The shape one step earlier and the length of the step since, when the
+    /// last change was a time step.
+    earlier: Option<(Vec<Vector3<f64>>, f64)>,
+    held: Vec<Held>,
+    /// Contact points of each body, numbered for the group.
+    surfaces: Vec<Option<ContactSurface>>,
+    /// Ties between bodies of the group: the tied body, the body tied into,
+    /// and the tie numbered for the group.
+    ties: Vec<(usize, usize, Tie)>,
+}
+
+/// Several deformable bodies bound to one skeleton.
+pub struct CoupledTissue {
+    bodies: Vec<TissueBody>,
+    obstacles: Vec<LinkObstacle>,
+    /// Ordered pairs `(a, b)`: the surface points of `a` are kept out of `b`.
+    directed_pairs: Vec<(usize, usize)>,
+    groups: Vec<Group>,
+    /// Group and position within it of each body.
+    place: Vec<(usize, usize)>,
+    /// Overlap tolerated between each body and each obstacle, in metres.
+    obstacle_offsets: Vec<Vec<f64>>,
+    /// Overlap tolerated for each directed pair, in metres.
+    pair_offsets: Vec<f64>,
+    pub settings: CouplingSettings,
+}
+
+/// The contact flags that leave out every surface point lying in a cube
+/// within `layers` cubes of one of `nodes` (0: only the cubes that have one
+/// of the nodes as a corner; 1: those and the cubes sharing a corner with
+/// them; and so on). Give the nodes where the body is bound: where a muscle
+/// is bound to a bone it is meant to lie on the bone, and an atlas may draw
+/// it inside; contact there would fight the binding.
+pub fn points_away_from_nodes(
+    lattice: &Lattice,
+    surface: &EmbeddedSurface,
+    nodes: impl IntoIterator<Item = usize>,
+    layers: usize,
+) -> Vec<bool> {
+    let mut marked_node = vec![false; lattice.nodes().len()];
+    for node in nodes {
+        if let Some(flag) = marked_node.get_mut(node) {
+            *flag = true;
+        }
+    }
+    let mut marked_cell = vec![false; lattice.cells().len()];
+    for layer in 0..=layers {
+        for (cell, flag) in lattice.cells().iter().zip(marked_cell.iter_mut()) {
+            if cell.nodes.iter().any(|&node| marked_node[node]) {
+                *flag = true;
+            }
+        }
+        if layer < layers {
+            for (cell, &flag) in lattice.cells().iter().zip(&marked_cell) {
+                if flag {
+                    for &node in &cell.nodes {
+                        marked_node[node] = true;
+                    }
+                }
+            }
+        }
+    }
+    surface
+        .points
+        .iter()
+        .map(|point| !marked_cell[point.cell])
+        .collect()
+}
+
+/// The contact terms of one group, built for one pose.
+struct GroupTerms<'a> {
+    obstacle: Vec<(usize, usize, ObstacleContact<'a>)>,
+    body: Vec<(usize, usize, BodyContact<'a>)>,
+}
+
+impl CoupledTissue {
+    /// Binds `bodies` to a skeleton that carries `obstacles`. Each pair in
+    /// `pairs` names two bodies that are kept out of each other, and each of
+    /// `ties` holds part of one body to another; bodies joined by pairs or
+    /// ties, directly or through other bodies, are solved together.
+    pub fn new(
+        bodies: Vec<TissueBody>,
+        obstacles: Vec<LinkObstacle>,
+        pairs: &[(usize, usize)],
+        ties: &[BodyTie],
+        settings: CouplingSettings,
+    ) -> Result<Self, CoupledError> {
+        let count = bodies.len();
+        for (index, body) in bodies.iter().enumerate() {
+            let nodes = body.solid.node_count();
+            if body.start.len() != nodes {
+                return Err(SolidError::WrongLength {
+                    expected: nodes,
+                    found: body.start.len(),
+                }
+                .into());
+            }
+            let mut seen = vec![false; nodes];
+            for attachment in &body.attachments {
+                let flag = seen
+                    .get_mut(attachment.node)
+                    .ok_or(CoupledError::UnknownNode {
+                        body: index,
+                        node: attachment.node,
+                        count: nodes,
+                    })?;
+                if *flag {
+                    return Err(CoupledError::DuplicateAttachment {
+                        body: index,
+                        node: attachment.node,
+                    });
+                }
+                *flag = true;
+            }
+            if let Some(touch) = &body.touch {
+                if touch.active.len() != touch.surface.points.len() {
+                    return Err(CoupledError::WrongFlagCount {
+                        body: index,
+                        expected: touch.surface.points.len(),
+                        found: touch.active.len(),
+                    });
+                }
+            }
+        }
+        // Bodies joined by pairs form groups (union–find).
+        let mut root: Vec<usize> = (0..count).collect();
+        fn find(root: &mut [usize], mut index: usize) -> usize {
+            while root[index] != index {
+                root[index] = root[root[index]];
+                index = root[index];
+            }
+            index
+        }
+        let mut directed_pairs = Vec::with_capacity(2 * pairs.len());
+        for &(a, b) in pairs {
+            for body in [a, b] {
+                if body >= count {
+                    return Err(CoupledError::UnknownBody { body, count });
+                }
+                let has_distance = bodies[body]
+                    .touch
+                    .as_ref()
+                    .is_some_and(|touch| touch.distance.is_some());
+                if !has_distance {
+                    return Err(CoupledError::NoContactSurface { body });
+                }
+            }
+            if a == b {
+                continue;
+            }
+            let (ra, rb) = (find(&mut root, a), find(&mut root, b));
+            root[ra.max(rb)] = ra.min(rb);
+            for pair in [(a, b), (b, a)] {
+                if !directed_pairs.contains(&pair) {
+                    directed_pairs.push(pair);
+                }
+            }
+        }
+        for tie in ties {
+            for body in [tie.from, tie.into] {
+                if body >= count {
+                    return Err(CoupledError::UnknownBody { body, count });
+                }
+                if bodies[body].touch.is_none() {
+                    return Err(CoupledError::NoLattice { body });
+                }
+            }
+            let (ra, rb) = (find(&mut root, tie.from), find(&mut root, tie.into));
+            root[ra.max(rb)] = ra.min(rb);
+        }
+        let mut groups: Vec<Group> = Vec::new();
+        let mut group_of_root = vec![usize::MAX; count];
+        let mut place = Vec::with_capacity(count);
+        for (index, body) in bodies.iter().enumerate() {
+            let leader = find(&mut root, index);
+            if group_of_root[leader] == usize::MAX {
+                group_of_root[leader] = groups.len();
+                groups.push(Group {
+                    bodies: Vec::new(),
+                    offsets: Vec::new(),
+                    x: Vec::new(),
+                    earlier: None,
+                    held: Vec::new(),
+                    surfaces: Vec::new(),
+                    ties: Vec::new(),
+                });
+            }
+            let group = &mut groups[group_of_root[leader]];
+            let offset = group.x.len();
+            place.push((group_of_root[leader], group.bodies.len()));
+            group.bodies.push(index);
+            group.offsets.push(offset);
+            group.x.extend_from_slice(&body.start);
+            let mut held = vec![[false; 3]; body.start.len()];
+            for attachment in &body.attachments {
+                held[attachment.node] = [true; 3];
+            }
+            group.held.extend(held);
+            group.surfaces.push(body.touch.as_ref().map(|touch| {
+                let mut surface = ContactSurface::new(&touch.lattice, &touch.surface, offset);
+                let mut keep = touch.active.iter();
+                surface
+                    .points
+                    .retain(|_| keep.next().copied().unwrap_or(false));
+                surface
+            }));
+        }
+        for tie in ties {
+            let (Some(first), Some(second)) = (&bodies[tie.from].touch, &bodies[tie.into].touch)
+            else {
+                continue;
+            };
+            let (group, from_slot) = place[tie.from];
+            let (_, into_slot) = place[tie.into];
+            let group = &mut groups[group];
+            let mut points = Vec::with_capacity(tie.points.len());
+            for (in_first, in_second, area) in &tie.points {
+                for (body, lattice, point) in [
+                    (tie.from, &first.lattice, in_first),
+                    (tie.into, &second.lattice, in_second),
+                ] {
+                    if point.cell >= lattice.cells().len() {
+                        return Err(CoupledError::UnknownCube {
+                            body,
+                            cell: point.cell,
+                            count: lattice.cells().len(),
+                        });
+                    }
+                }
+                points.push(TiedPoint::new(
+                    (&first.lattice, group.offsets[from_slot], in_first),
+                    (&second.lattice, group.offsets[into_slot], in_second),
+                    *area,
+                ));
+            }
+            group.ties.push((
+                tie.from,
+                tie.into,
+                Tie {
+                    points,
+                    stiffness: settings.tie_stiffness,
+                },
+            ));
+        }
+        Ok(Self {
+            obstacle_offsets: vec![vec![0.0; obstacles.len()]; count],
+            pair_offsets: vec![0.0; directed_pairs.len()],
+            bodies,
+            obstacles,
+            directed_pairs,
+            groups,
+            place,
+            settings,
+        })
+    }
+
+    pub fn body_count(&self) -> usize {
+        self.bodies.len()
+    }
+
+    pub fn body(&self, index: usize) -> Option<&TissueBody> {
+        self.bodies.get(index)
+    }
+
+    pub fn obstacles(&self) -> &[LinkObstacle] {
+        &self.obstacles
+    }
+
+    /// Number of groups of bodies solved together.
+    pub fn group_count(&self) -> usize {
+        self.groups.len()
+    }
+
+    /// Current node positions of body `index` (world frame); empty for a
+    /// body that does not exist.
+    pub fn positions(&self, index: usize) -> &[Vector3<f64>] {
+        let Some(&(group, slot)) = self.place.get(index) else {
+            return &[];
+        };
+        let group = &self.groups[group];
+        let from = group.offsets[slot];
+        &group.x[from..from + self.bodies[index].solid.node_count()]
+    }
+
+    /// Where the points of body `index`'s embedded surface are now; empty
+    /// for a body without a surface.
+    pub fn surface_positions(&self, index: usize) -> Vec<Vector3<f64>> {
+        let x = self.positions(index);
+        self.bodies
+            .get(index)
+            .and_then(|body| body.touch.as_ref())
+            .map(|touch| {
+                touch
+                    .surface
+                    .points
+                    .iter()
+                    .map(|point| touch.lattice.position(point, x))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// The current shape of every body, to return to with
+    /// [`Self::set_shape`].
+    pub fn shape(&self) -> TissueShape {
+        TissueShape {
+            groups: self
+                .groups
+                .iter()
+                .map(|group| (group.x.clone(), group.earlier.clone()))
+                .collect(),
+        }
+    }
+
+    /// Puts every body back in a shape taken from this tissue with
+    /// [`Self::shape`].
+    pub fn set_shape(&mut self, shape: &TissueShape) -> Result<(), CoupledError> {
+        if shape.groups.len() != self.groups.len() {
+            return Err(SolidError::WrongLength {
+                expected: self.groups.len(),
+                found: shape.groups.len(),
+            }
+            .into());
+        }
+        for (group, (x, _)) in self.groups.iter().zip(&shape.groups) {
+            if x.len() != group.x.len() {
+                return Err(SolidError::WrongLength {
+                    expected: group.x.len(),
+                    found: x.len(),
+                }
+                .into());
+            }
+        }
+        for (group, (x, earlier)) in self.groups.iter_mut().zip(&shape.groups) {
+            group.x.clone_from(x);
+            group.earlier.clone_from(earlier);
+        }
+        Ok(())
+    }
+
+    /// Volume measures of every body in its current shape.
+    pub fn volumes(&self, activations: &[Vec<f64>]) -> Result<Vec<VolumeMeasure>, CoupledError> {
+        self.check_activations(activations)?;
+        self.bodies
+            .iter()
+            .enumerate()
+            .map(|(index, body)| {
+                let state =
+                    body.solid
+                        .assemble(self.positions(index), &activations[index], None)?;
+                Ok(VolumeMeasure {
+                    element_range: state.volume_ratio_range,
+                    total: state.total_volume_ratio,
+                })
+            })
+            .collect()
+    }
+
+    /// Energy stored in the tissue's passive structures and in its contacts
+    /// in the current shape, in joules: the energy of [`Self::hold`] with
+    /// every activation at zero, without solving for anything.
+    pub fn passive_energy(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+    ) -> Result<f64, CoupledError> {
+        let kinematics = skeleton.kinematics(q)?;
+        let relaxed: Vec<Vec<f64>> = self
+            .bodies
+            .iter()
+            .map(|body| {
+                let groups = body
+                    .solid
+                    .elements()
+                    .iter()
+                    .map(|element| element.activation_group + 1)
+                    .max()
+                    .unwrap_or(0);
+                vec![0.0; groups]
+            })
+            .collect();
+        let mut energy = 0.0;
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            let system = self.system(group, &terms, &relaxed, None);
+            energy += system.evaluate(&group.x, None, Curvature::Exact)?.energy;
+        }
+        Ok(energy)
+    }
+
+    fn check_activations(&self, activations: &[Vec<f64>]) -> Result<(), CoupledError> {
+        if activations.len() != self.bodies.len() {
+            return Err(CoupledError::WrongBodyCount {
+                expected: self.bodies.len(),
+                found: activations.len(),
+            });
+        }
+        Ok(())
+    }
+
+    /// The contact terms of `group` with the skeleton in pose `kinematics`.
+    fn terms<'a>(
+        &'a self,
+        group: &'a Group,
+        kinematics: &Kinematics,
+    ) -> Result<GroupTerms<'a>, CoupledError> {
+        let mut obstacle = Vec::new();
+        for (slot, &body) in group.bodies.iter().enumerate() {
+            let Some(surface) = &group.surfaces[slot] else {
+                continue;
+            };
+            for (index, carried) in self.obstacles.iter().enumerate() {
+                obstacle.push((
+                    body,
+                    index,
+                    ObstacleContact {
+                        surface,
+                        obstacle: RigidObstacle {
+                            distance: &carried.distance,
+                            rotation: *kinematics.rotation(carried.link)?,
+                            translation: *kinematics.origin(carried.link)?,
+                        },
+                        settings: ContactSettings {
+                            stiffness: self.settings.obstacle_stiffness,
+                            offset: self.obstacle_offsets[body][index],
+                        },
+                    },
+                ));
+            }
+        }
+        let mut body_terms = Vec::new();
+        for (pair, &(a, b)) in self.directed_pairs.iter().enumerate() {
+            let (Some(slot_a), Some(slot_b)) = (
+                group.bodies.iter().position(|&body| body == a),
+                group.bodies.iter().position(|&body| body == b),
+            ) else {
+                continue;
+            };
+            let (Some(surface), Some(touch)) = (&group.surfaces[slot_a], &self.bodies[b].touch)
+            else {
+                continue;
+            };
+            let Some(distance) = &touch.distance else {
+                continue;
+            };
+            body_terms.push((
+                a,
+                b,
+                BodyContact {
+                    surface,
+                    other: BodyObstacle {
+                        lattice: &touch.lattice,
+                        node_offset: group.offsets[slot_b],
+                        distance,
+                    },
+                    settings: ContactSettings {
+                        stiffness: self.settings.body_stiffness,
+                        offset: self.pair_offsets[pair],
+                    },
+                },
+            ));
+        }
+        Ok(GroupTerms {
+            obstacle,
+            body: body_terms,
+        })
+    }
+
+    /// The system of `group`: its bodies, each over its own fibre history
+    /// when a time step is being taken, and its contact terms.
+    fn system<'a>(
+        &'a self,
+        group: &'a Group,
+        terms: &'a GroupTerms<'a>,
+        activations: &'a [Vec<f64>],
+        histories: Option<&'a [FibreHistory]>,
+    ) -> System<'a> {
+        let mut system = System::new();
+        for &body in &group.bodies {
+            system.add_body(
+                &self.bodies[body].solid,
+                &activations[body],
+                histories.map(|list| &list[body]),
+            );
+        }
+        for (_, _, term) in &terms.obstacle {
+            system.add_term(term);
+        }
+        for (_, _, term) in &terms.body {
+            system.add_term(term);
+        }
+        for (_, _, tie) in &group.ties {
+            system.add_term(tie);
+        }
+        system
+    }
+
+    /// Where the bound nodes of `group` are in pose `kinematics`, by their
+    /// index in the group's numbering.
+    fn targets(
+        &self,
+        group: &Group,
+        kinematics: &Kinematics,
+    ) -> Result<Vec<(usize, Vector3<f64>)>, CoupledError> {
+        let mut targets = Vec::new();
+        for (slot, &body) in group.bodies.iter().enumerate() {
+            for attachment in &self.bodies[body].attachments {
+                targets.push((
+                    group.offsets[slot] + attachment.node,
+                    kinematics.point(attachment.link, &attachment.location)?,
+                ));
+            }
+        }
+        Ok(targets)
+    }
+
+    /// Finds the shape in which the tissue's forces balance with the
+    /// skeleton in pose `q`, the fibres held still (no speed), starting from
+    /// the current shape; and returns what the tissue does to the skeleton.
+    pub fn hold(
+        &mut self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+    ) -> Result<TissueLoad, CoupledError> {
+        self.advance(skeleton, q, activations, None)
+    }
+
+    /// Advances the tissue through a time step of `time_step` seconds that
+    /// ends with the skeleton in pose `q` and the given activations. Fibre
+    /// stretch rates are taken from the shape the tissue has on entry.
+    pub fn step(
+        &mut self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        time_step: f64,
+    ) -> Result<TissueLoad, CoupledError> {
+        if !time_step.is_finite() || time_step <= 0.0 {
+            return Err(CoupledError::InvalidTimeStep);
+        }
+        self.advance(skeleton, q, activations, Some(time_step))
+    }
+
+    /// Removes the overlap of the current shape with the obstacles and
+    /// between paired bodies: tolerates the deepest overlap of each body
+    /// with each obstacle and with each paired body, then reduces every
+    /// tolerance to zero over `stages` solves with the fibres held still.
+    /// Returns the deepest overlap found at the start with any obstacle and
+    /// with any body, in metres, and the load after the last stage.
+    pub fn settle(
+        &mut self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        stages: usize,
+    ) -> Result<(f64, f64, TissueLoad), CoupledError> {
+        if stages == 0 {
+            return Err(CoupledError::NoStages);
+        }
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        let mut obstacle_start = vec![vec![0.0; self.obstacles.len()]; self.bodies.len()];
+        let mut pair_start = vec![0.0; self.directed_pairs.len()];
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            for (body, obstacle, term) in &terms.obstacle {
+                obstacle_start[*body][*obstacle] = term.deepest_penetration(&group.x);
+            }
+            for (a, b, term) in &terms.body {
+                if let Some(pair) = self
+                    .directed_pairs
+                    .iter()
+                    .position(|pair| pair == &(*a, *b))
+                {
+                    pair_start[pair] = term.deepest_penetration(&group.x)?;
+                }
+            }
+        }
+        let deepest = |list: &mut dyn Iterator<Item = f64>| list.fold(0.0, f64::max);
+        let in_obstacle = deepest(&mut obstacle_start.iter().flatten().copied());
+        let in_body = deepest(&mut pair_start.iter().copied());
+        let mut load = None;
+        for stage in 1..=stages {
+            let left = 1.0 - stage as f64 / stages as f64;
+            for (offsets, start) in self.obstacle_offsets.iter_mut().zip(&obstacle_start) {
+                for (offset, depth) in offsets.iter_mut().zip(start) {
+                    *offset = depth * left;
+                }
+            }
+            for (offset, depth) in self.pair_offsets.iter_mut().zip(&pair_start) {
+                *offset = depth * left;
+            }
+            load = Some(self.advance(skeleton, q, activations, None)?);
+        }
+        let load = load.ok_or(CoupledError::NoStages)?;
+        Ok((in_obstacle, in_body, load))
+    }
+
+    fn advance(
+        &mut self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        time_step: Option<f64>,
+    ) -> Result<TissueLoad, CoupledError> {
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        // Fibre state at the start of the step, body by body.
+        let histories = match time_step {
+            Some(step) => Some(
+                self.bodies
+                    .iter()
+                    .enumerate()
+                    .map(|(index, body)| body.solid.fibre_history(self.positions(index), step))
+                    .collect::<Result<Vec<_>, _>>()?,
+            ),
+            None => None,
+        };
+
+        // Take the shapes out so they can be changed while the bodies are read.
+        let starts: Vec<Vec<Vector3<f64>>> = self
+            .groups
+            .iter_mut()
+            .map(|group| std::mem::take(&mut group.x))
+            .collect();
+        let outcome = self.solve_groups(&kinematics, activations, histories.as_deref(), &starts);
+        let (shapes, reports) = match outcome {
+            Ok(solved) => solved,
+            Err(error) => {
+                // Leave the tissue as it was.
+                for (group, start) in self.groups.iter_mut().zip(starts) {
+                    group.x = start;
+                }
+                return Err(error);
+            }
+        };
+        for ((group, shape), start) in self.groups.iter_mut().zip(shapes).zip(starts) {
+            group.x = shape;
+            group.earlier = time_step.map(|step| (start, step));
+        }
+        self.load(
+            skeleton,
+            q,
+            &kinematics,
+            activations,
+            histories.as_deref(),
+            &reports,
+        )
+    }
+
+    /// Brings every group to equilibrium from `starts`; returns the shapes
+    /// and, for each group, its report and the number of halvings used.
+    #[allow(clippy::type_complexity)]
+    fn solve_groups(
+        &self,
+        kinematics: &Kinematics,
+        activations: &[Vec<f64>],
+        histories: Option<&[FibreHistory]>,
+        starts: &[Vec<Vector3<f64>>],
+    ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
+        let terms: Vec<GroupTerms<'_>> = self
+            .groups
+            .iter()
+            .map(|group| self.terms(group, kinematics))
+            .collect::<Result<_, _>>()?;
+        let systems: Vec<System<'_>> = self
+            .groups
+            .iter()
+            .zip(&terms)
+            .map(|(group, terms)| self.system(group, terms, activations, histories))
+            .collect();
+        let targets: Vec<Vec<(usize, Vector3<f64>)>> = self
+            .groups
+            .iter()
+            .map(|group| self.targets(group, kinematics))
+            .collect::<Result<_, _>>()?;
+        let loads: Vec<Vec<Vector3<f64>>> = starts
+            .iter()
+            .map(|start| vec![Vector3::zeros(); start.len()])
+            .collect();
+
+        // First try every group at once, each from the shape extrapolated
+        // from its last step.
+        let mut shapes: Vec<Vec<Vector3<f64>>> = self
+            .groups
+            .iter()
+            .zip(starts)
+            .zip(&targets)
+            .map(|((group, start), targets)| {
+                let mut guess = match (&group.earlier, histories) {
+                    (Some((earlier, last_step)), Some(histories)) if *last_step > 0.0 => {
+                        let ratio = histories
+                            .first()
+                            .map_or(0.0, |history| history.time_step() / last_step);
+                        start
+                            .iter()
+                            .zip(earlier)
+                            .map(|(now, before)| now + (now - before) * ratio)
+                            .collect()
+                    }
+                    _ => start.clone(),
+                };
+                for (node, target) in targets {
+                    guess[*node] = *target;
+                }
+                guess
+            })
+            .collect();
+        let first: Vec<Result<NewtonReport, SolidError>> = {
+            let mut problems: Vec<Problem<'_>> = systems
+                .iter()
+                .zip(shapes.iter_mut())
+                .zip(&self.groups)
+                .zip(&loads)
+                .map(|(((system, x), group), loads)| Problem {
+                    system,
+                    x,
+                    held: &group.held,
+                    loads,
+                    options: self.settings.newton,
+                })
+                .collect();
+            minimise_each(&mut problems)
+        };
+        let mut reports = Vec::with_capacity(first.len());
+        for (index, attempt) in first.into_iter().enumerate() {
+            match attempt {
+                Ok(report) if report.converged => reports.push((report, 0)),
+                Ok(_) | Err(SolidError::Deformation { .. }) => {
+                    // Start again from the shape the step began with and
+                    // carry the bound nodes in halves as far as is needed.
+                    shapes[index].clone_from(&starts[index]);
+                    let mut halvings = 0;
+                    let report = self.carry(
+                        index,
+                        &systems[index],
+                        &mut shapes[index],
+                        &targets[index],
+                        &loads[index],
+                        self.settings.max_halvings,
+                        &mut halvings,
+                    )?;
+                    reports.push((report, halvings));
+                }
+                Err(error) => return Err(error.into()),
+            }
+        }
+        Ok((shapes, reports))
+    }
+
+    /// Moves the bound nodes of group `index` to `targets` and finds the
+    /// equilibrium there, in halves when the whole move fails.
+    #[allow(clippy::too_many_arguments)]
+    fn carry(
+        &self,
+        index: usize,
+        system: &System<'_>,
+        x: &mut Vec<Vector3<f64>>,
+        targets: &[(usize, Vector3<f64>)],
+        loads: &[Vector3<f64>],
+        halvings_left: usize,
+        halvings: &mut usize,
+    ) -> Result<NewtonReport, CoupledError> {
+        let group = &self.groups[index];
+        let before = x.clone();
+        for (node, target) in targets {
+            x[*node] = *target;
+        }
+        let failure = match minimise(system, x, &group.held, loads, &self.settings.newton) {
+            Ok(report) if report.converged => return Ok(report),
+            Ok(report) => Some(report),
+            Err(SolidError::Deformation { .. }) => None,
+            Err(error) => return Err(error.into()),
+        };
+        if halvings_left == 0 {
+            return Err(CoupledError::NotConverged {
+                bodies: group.bodies.clone(),
+                iterations: failure.map_or(0, |report| report.iterations),
+                residual: failure.map_or(f64::NAN, |report| report.residual),
+            });
+        }
+        *halvings += 1;
+        let halfway: Vec<(usize, Vector3<f64>)> = targets
+            .iter()
+            .map(|(node, target)| (*node, (before[*node] + target) * 0.5))
+            .collect();
+        x.clone_from(&before);
+        self.carry(
+            index,
+            system,
+            x,
+            &halfway,
+            loads,
+            halvings_left - 1,
+            halvings,
+        )?;
+        self.carry(
+            index,
+            system,
+            x,
+            targets,
+            loads,
+            halvings_left - 1,
+            halvings,
+        )
+    }
+
+    /// What the tissue, in its current shape, does to the skeleton.
+    fn load(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        kinematics: &Kinematics,
+        activations: &[Vec<f64>],
+        histories: Option<&[FibreHistory]>,
+        reports: &[(NewtonReport, usize)],
+    ) -> Result<TissueLoad, CoupledError> {
+        let links = skeleton.link_count();
+        let mut link_forces = vec![Vector6::zeros(); links];
+        let mut contact_forces = vec![Vector6::zeros(); links];
+        let mut bodies: Vec<Option<BodyLoad>> = (0..self.bodies.len()).map(|_| None).collect();
+        let mut energy = 0.0;
+        let (mut deepest_in_obstacle, mut deepest_in_body) = (0.0_f64, 0.0_f64);
+        for (index, group) in self.groups.iter().enumerate() {
+            let terms = self.terms(group, kinematics)?;
+            let system = self.system(group, &terms, activations, histories);
+            let state = system.evaluate(&group.x, None, Curvature::Exact)?;
+            energy += state.energy;
+            let (solve, halvings) = reports[index];
+            for (slot, &body) in group.bodies.iter().enumerate() {
+                let offset = group.offsets[slot];
+                // Attachments: the energy gradient at a bound node is the
+                // force holding it; the tissue pulls on the link with the
+                // opposite force.
+                let mut attachments: Vec<AttachmentLoad> = Vec::new();
+                for attachment in &self.bodies[body].attachments {
+                    let node = offset + attachment.node;
+                    let force = -state.gradient[node];
+                    let at = group.x[node];
+                    link_forces[attachment.link] +=
+                        kinematics.force_on_link(attachment.link, &force, &at)?;
+                    let arm = at - kinematics.origin(attachment.link)?;
+                    let entry = match attachments
+                        .iter_mut()
+                        .find(|entry| entry.link == attachment.link)
+                    {
+                        Some(entry) => entry,
+                        None => {
+                            attachments.push(AttachmentLoad {
+                                link: attachment.link,
+                                force: Vector3::zeros(),
+                                moment: Vector3::zeros(),
+                                nodes: 0,
+                            });
+                            let last = attachments.len() - 1;
+                            &mut attachments[last]
+                        }
+                    };
+                    entry.force += force;
+                    entry.moment += arm.cross(&force);
+                    entry.nodes += 1;
+                }
+                attachments.sort_by_key(|entry| entry.link);
+                let mut obstacles = Vec::new();
+                for (owner, obstacle, term) in &terms.obstacle {
+                    if *owner != body {
+                        continue;
+                    }
+                    let found = term.load(&group.x);
+                    let link = self.obstacles[*obstacle].link;
+                    // The moment is about the link's origin, so the spatial
+                    // force in link coordinates is the pair turned into the
+                    // link's axes.
+                    let to_link = kinematics.rotation(link)?.transpose();
+                    let (moment, force) = (to_link * found.moment, to_link * found.force);
+                    let spatial =
+                        Vector6::new(moment.x, moment.y, moment.z, force.x, force.y, force.z);
+                    link_forces[link] += spatial;
+                    contact_forces[link] += spatial;
+                    deepest_in_obstacle = deepest_in_obstacle.max(found.deepest);
+                    obstacles.push(ObstacleReaction {
+                        obstacle: *obstacle,
+                        force: found.force,
+                        moment: found.moment,
+                        deepest: found.deepest,
+                        touching: found.touching,
+                    });
+                }
+                let mut others = Vec::new();
+                for (owner, other, term) in &terms.body {
+                    if *owner != body {
+                        continue;
+                    }
+                    let found = term.load(&group.x)?;
+                    deepest_in_body = deepest_in_body.max(found.deepest);
+                    others.push(BodyReaction {
+                        other: *other,
+                        force: found.force,
+                        deepest: found.deepest,
+                        touching: found.touching,
+                    });
+                }
+                let ties = group
+                    .ties
+                    .iter()
+                    .filter(|(from, _, _)| *from == body)
+                    .map(|(_, into, tie)| {
+                        let found = tie.load(&group.x);
+                        TieReaction {
+                            into: *into,
+                            force: found.force,
+                            largest_separation: found.largest_separation,
+                        }
+                    })
+                    .collect();
+                bodies[body] = Some(BodyLoad {
+                    attachments,
+                    obstacles,
+                    bodies: others,
+                    ties,
+                    solve,
+                    halvings,
+                });
+            }
+        }
+        Ok(TissueLoad {
+            joint_forces: skeleton.generalized_force(q, &link_forces)?,
+            contact_joint_forces: skeleton.generalized_force(q, &contact_forces)?,
+            link_forces,
+            bodies: bodies.into_iter().flatten().collect(),
+            energy,
+            deepest_in_obstacle,
+            deepest_in_body,
+        })
+    }
+}
