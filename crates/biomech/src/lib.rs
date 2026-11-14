@@ -9,6 +9,7 @@
 // the crate; inside it an out-of-range index is a programming error.
 #![allow(clippy::indexing_slicing)]
 
+pub mod control;
 pub mod integrate;
 pub mod model;
 pub mod multibody;
