@@ -17,4 +17,5 @@
 
 pub mod activation;
 pub mod curves;
+pub mod derived;
 pub mod unit;
