@@ -265,6 +265,14 @@ impl Solid {
         Ok(self)
     }
 
+    /// The shares of element `element`'s volume its eight Gauss points stand
+    /// for, over an even share (all ones unless [`Self::with_point_shares`]
+    /// set them). Asking for an element the solid does not have is a
+    /// programming error and panics.
+    pub fn point_shares(&self, element: usize) -> &[f64; 8] {
+        &self.shares[element]
+    }
+
     /// The smallest weight an element is given.
     pub fn min_fill(&self) -> f64 {
         self.min_fill
