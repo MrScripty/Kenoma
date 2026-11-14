@@ -45,38 +45,38 @@ Composed-design review: **applicable**; see [reports/composed-design.md](reports
 | ID | Observable criterion | Evidence kind · environment · mode | Status |
 |---|---|---|---|
 | A1 | Fibre force, activation and tendon curves equal their published definitions, and muscle–tendon force matches OpenSim on the Arm26 model within 1% | contract (differential) · not-applicable · automated | satisfied — `crates/biomech/tests/muscle.rs`, `opensim_arm.rs` |
-| A2 | Elbow flexor and extensor moment arms fall within the measured ranges reported by Murray et al. over 20–120° | integration · not-applicable · automated | pending |
-| A3 | Maximum isometric elbow torque versus angle falls within published strength data | integration · not-applicable · automated | pending |
+| A2 | Elbow flexor and extensor moment arms fall within the measured ranges reported by Murray et al. over 20–120° | integration · not-applicable · automated | partial — `crates/biomech_arm/tests/atlas_arm.rs`: both biceps heads, brachialis, extensor carpi radialis longus and the three triceps heads are inside the specimens' range with unadjusted atlas paths; brachioradialis and pronator teres are below it (issue I9) |
+| A3 | Maximum isometric elbow torque versus angle falls within published strength data | integration · not-applicable · automated | satisfied — `atlas_arm.rs`: flexion and extension at five angles each within 1.3 standard deviations of Frey-Law 2012's means (30 men); one number, the flexors' fibre length at 10°, was calibrated against the flexion values; extension is about 1 SD low throughout (issue I14) |
 | A4 | Tendon strain at peak isometric force is within the published range | focused · not-applicable · automated | satisfied — `crates/biomech/tests/muscle.rs` |
-| A5 | The 1D arm lifts and moves a held mass under muscle excitation alone, with energy accounted for | system · not-applicable · automated | partial — lifting a 2 kg load matches OpenSim (`opensim_arm.rs`); energy ledger and task-driven motion of the full arm pending |
+| A5 | The 1D arm lifts and moves a held mass under muscle excitation alone, with energy accounted for | system · not-applicable · automated | partial — the atlas arm curls 2 kg along a target motion to 0.3° with the energy account closing to 1 part in 10⁴ (`crates/biomech_arm/tests/atlas_lift.rs`, `crates/biomech/tests/task.rs`); motion of all seven coordinates waits for the shoulder and wrist muscles |
 | A6 | Real elbow: joint stays congruent under load, ligament strains stay below published failure strain, and laxity is within published measurements | integration · not-applicable · automated | pending |
 | A7 | 3D muscles: volume change below 2%, fixed-end force within 5% of the 1D model, and no surface interpenetration in any recorded run | system · not-applicable · automated | pending |
 | A8 | 3D arm lifts and moves a held mass through tissue forces alone; muscle thickness follows the trend of the in-vivo recording | system · not-applicable · automated | pending |
-| A9 | Every lab in the built book loads its WebAssembly and runs without errors in a real browser | user-workflow · representative (Chromium) · automated | pending |
-| A10 | The desktop app starts natively, renders the arm and steps the simulation | user-workflow · required-real (this workstation) · either | pending |
-| A11 | Every parameter and reference value resolves to an entry in the registry `reference/sources/` | contract · not-applicable · automated | pending |
-| A12 | Registered Lean statements compile with no custom axioms | release-artifact · representative · automated | pending |
+| A9 | Every lab in the built book loads its WebAssembly and runs without errors in a real browser | user-workflow · representative (Chromium) · automated | partial — 29 labs pass `tools/labcheck/labcheck.mjs`; later parts still to come |
+| A10 | The desktop app starts natively, renders the arm and steps the simulation | user-workflow · required-real (this workstation) · either | partial — `crates/kenoma_desktop` starts, draws and steps every lab (97 tests, headless screenshots, 60-frame smoke run); the arm itself is not yet a lab |
+| A11 | Every parameter and reference value resolves to an entry in the registry `reference/sources/` | contract · not-applicable · automated | satisfied so far — `python3 tools/book/sources.py check` (305 sources; chapters, labs, data tables and the arm specification) |
+| A12 | Registered Lean statements compile with no custom axioms | release-artifact · representative · automated | satisfied — `proofs/check.sh`: 59 theorems, no `sorry`, no added axiom, each mirrored by a test in `crates/biomech/tests/proved_properties.rs` |
 | A13 | The new book is live on GitHub Pages | release-artifact · required-real (GitHub) · either | pending |
 
 **Plan acceptance status:** partial.
 
 ## Current phase
 
-M0 — foundations.
+M3 — stage 3: the whole arm in one dimension. M0–M2 are complete.
 
 ## Next slice
 
-M0.2: integrate the delegated research and book branches as they finish; in parallel build the deformable-tissue solver core (`crates/biomech/src/tissue/`) against analytic benchmarks.
+M3: the remaining forearm, hand and shoulder muscles of the atlas arm (delegated); the arm as a laboratory in the book and the desktop application; the stage-3 chapter. In parallel M4, the real elbow (delegated), and the book chapters on leverage, load sharing, ligaments and the stage 1 and 2 models (delegated).
 
 ## Milestones
 
 | ID | Goal | Write set | Gate | State |
 |---|---|---|---|---|
-| M0 | Foundations: crates scaffold, data layout with sources, OpenSim oracle tooling, research acquisition | `crates/biomech*`, `reference/`, `models/`, `tools/oracles/`, `docs/plans/accurate-arm-baseline/` | workspace builds and tests; A11 check exists | Active |
-| M1 | Stage 1: activation and fibre force (length, speed) on an ideal hinge; book parts 1–3 opening chapters; lab shell (WASM + viewer) | `crates/biomech`, `crates/biomech_wasm`, `book/` | A1 (fibre part), first labs pass A9 | Planned |
-| M2 | Stage 2: tendon and fibre–tendon equilibrium | same | A1, A4 | Planned |
-| M3 | Stage 3: 3D skeleton dynamics, wrapping paths, all arm muscles in 1D, task control; desktop app first version | plus `crates/kenoma_desktop`, `models/arm/` | A2, A3, A5, A10 (first) | Planned |
-| M4 | Stage 4: real joints — bone-surface contact, cartilage layer, ligaments | same | A6 | Planned |
+| M0 | Foundations: crates scaffold, data layout with sources, OpenSim oracle tooling, research acquisition | `crates/biomech*`, `reference/`, `models/`, `tools/oracles/`, `docs/plans/accurate-arm-baseline/` | workspace builds and tests; A11 check exists | Done |
+| M1 | Stage 1: activation and fibre force (length, speed) on an ideal hinge; book parts 1–3 opening chapters; lab shell (WASM + viewer) | `crates/biomech`, `crates/biomech_wasm`, `book/` | A1 (fibre part), first labs pass A9 | Done |
+| M2 | Stage 2: tendon and fibre–tendon equilibrium | same | A1, A4 | Done |
+| M3 | Stage 3: 3D skeleton dynamics, wrapping paths, all arm muscles in 1D, task control; desktop app first version | plus `crates/kenoma_desktop`, `crates/biomech_arm`, `crates/arm_builder`, `models/arm/` | A2, A3, A5, A10 (first) | Active |
+| M4 | Stage 4: real joints — bone-surface contact, cartilage layer, ligaments | same | A6 | Active (delegated) |
 | M5 | Stage 5: deformable muscles, tendons, ligaments and cartilage with fibres, volume preservation, contact and two-way coupling; full 3D arm | same | A7, A8 | Planned |
 | M6 | Scaling the model with height and mass | same | scaled models stay within A2–A3 ranges | Planned |
 | M7 | Book complete, Lean statements, Pages deployment | `book/`, `proofs/`, `.github/workflows/` | A9, A12, A13 | Planned |

@@ -52,3 +52,29 @@ Decisions:
 Research results received: R1a (definitions), R1b (measurements; gaps in I4, I6), R3 (joints; ligament stiffness and cartilage properties paywalled, no licensed ligament or cartilage geometry found). Still running: R2 (OpenSim fixtures, wrap-free Arm26 requested), R4 (atlas), book parts 1–3, desktop app, geometry utilities.
 
 Next: integrate finished branches; compare the muscle-driven model with OpenSim on wrap-free Arm26; build the stage-1 arm lab and Part 4 chapters; then lattice bodies, fibre fields, attachments and contact for the 3D arm.
+
+## 2026-11-13 — integration checkpoint: parts 1–4, desktop, geometry, proofs, atlas arm
+
+Merged and re-verified on `feature/accurate-arm-baseline` (workspace tests, clippy, registry check, book build, 29 labs in headless Chromium, `proofs/check.sh`):
+- Book parts: mathematics toolkit (4 chapters, 8 labs), rigid mechanics (3 chapters, 5 labs), skeleton (6 chapters, 8 labs), muscle fibre and tendon (8 chapters, 7 labs). Two review passes asked each author how much of every source was actually read; the registry now records that per source (`read`), and eleven sentences that claimed more than was read were corrected.
+- `crates/kenoma_desktop`: egui application with a wgpu 3D viewport, headless screenshots and a smoke run.
+- `biomech::geometry`: meshes, OBJ text, BVH closest points, winding numbers, signed-distance grids.
+- `proofs/`: 59 Lean theorems about the implemented laws, each mirrored by a Rust test; no `sorry`, no added axiom. A12 satisfied.
+- Core additions: sparse direct solver for tissue equilibrium; segment mass properties and quaternions; task tracking by muscle excitation (`biomech::task`); both adaptive integrators now retry a step shorter when a trial point is outside the derivative's domain.
+- Atlas: 138 release-4.0 surfaces promoted to `models/atlas/` with licence evidence; release 3.0 kept out (licence unresolved).
+- Research R5 (`reports/r5-arm-model-inputs.md`): subject, ranges of motion, joint axes, sarcomere lengths in stated postures, latissimus dorsi path; 66 sources registered.
+
+The atlas arm (`crates/arm_builder` → `models/arm/arm.json`, loaded by `crates/biomech_arm`):
+- Skeleton: seven coordinates (three at the shoulder, elbow flexion, forearm rotation, two at the wrist) with centres and axes measured on the atlas bones; segment masses from de Leva 1996 for a 65 kg subject.
+- Nine elbow muscles with attachments, centrelines and wrapping radii measured on their atlas surfaces by general rules; no path point was adjusted.
+- Against measurement: A2 partial (issue I9), A3 satisfied, A5 partial (curl of 2 kg). Fibre excursions over 100° of flexion: biceps long head 54 % of optimal length (measured 56 %), short head 50 % (48 %), triceps long head 26 % (28 %).
+
+Decisions:
+- A muscle path is a taut string from the centre of its origin area to the centre of its insertion area, bending only at held points and wrapping surfaces; attachments and wrapping radii are measured from the atlas, never typed in.
+- Where the atlas and published measurements disagree (brachioradialis, pronator teres), the atlas geometry is kept and the disagreement is reported (I9) rather than fitted away.
+- Tendon slack length comes from the fibres' length in one stated pose. That length is measured for brachioradialis (Lieber 2005), assumed by the source for triceps (Murray 2000), and calibrated for the other flexors (one number against Frey-Law's flexion strength), each labelled as such in the model file.
+- The model's world frame is the book's and the ISB's: x forward, y up, z to the subject's right.
+
+Delegated and running: remaining forearm, hand and shoulder muscles; the real elbow (stage 4); chapters and labs for the stage 1 and 2 models and for leverage, load sharing and ligaments.
+
+Next for the plan owner: the arm as a laboratory (book and desktop), the stage-3 chapter, then the stage-5 design (tissue bodies from the atlas surfaces, fibre fields, contact).
