@@ -338,3 +338,64 @@ impl MuscleParameters {
         Ok((rate, state))
     }
 }
+
+impl MuscleParameters {
+    /// The fibres when the tendon is held at `tendon_length` and nothing is
+    /// moving: the fibre length and pennation that tendon length leaves room
+    /// for, and the fibre forces there.
+    ///
+    /// `tendon_force` in the result is the fibre force along the tendon. It
+    /// equals the force the tendon itself carries at that length only at
+    /// equilibrium, which is what [`MuscleParameters::equilibrium`] searches for.
+    pub fn fibers_at_tendon_length(
+        &self,
+        mt_length: f64,
+        tendon_length: f64,
+        activation: f64,
+    ) -> Result<MuscleState, MuscleError> {
+        self.check_inputs(&[mt_length, tendon_length], activation)?;
+        let geometry = self.geometry(mt_length, tendon_length)?;
+        Ok(self.state(&geometry, tendon_length, activation, 0.0, None))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fibre_and_tendon_forces_agree_only_at_the_equilibrium_tendon_length(
+    ) -> Result<(), MuscleError> {
+        let muscle = MuscleParameters::new(800.0, 0.1, 0.2, 0.15);
+        let (length, activation) = (0.305, 0.6);
+        let balanced = muscle.equilibrium(length, 0.0, activation)?;
+        let tendon_pull = |tendon: f64| {
+            800.0 * tendon_force(tendon / 0.2, muscle.tendon_strain_at_one_norm_force).0
+        };
+        let at_balance =
+            muscle.fibers_at_tendon_length(length, balanced.tendon_length, activation)?;
+        assert!((at_balance.tendon_force - balanced.tendon_force).abs() < 1e-8);
+        assert!((at_balance.fiber_length - balanced.fiber_length).abs() < 1e-12);
+        // A shorter tendon carries less force than the fibres offer, a longer one more.
+        let shorter = balanced.tendon_length - 0.002;
+        let longer = balanced.tendon_length + 0.002;
+        assert!(
+            muscle
+                .fibers_at_tendon_length(length, shorter, activation)?
+                .tendon_force
+                > tendon_pull(shorter)
+        );
+        assert!(
+            muscle
+                .fibers_at_tendon_length(length, longer, activation)?
+                .tendon_force
+                < tendon_pull(longer)
+        );
+        // A tendon as long as the whole unit leaves no room for fibres.
+        assert!(matches!(
+            muscle.fibers_at_tendon_length(length, length, activation),
+            Err(MuscleError::TooShort { .. })
+        ));
+        Ok(())
+    }
+}
