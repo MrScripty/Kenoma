@@ -34,7 +34,7 @@ Every chapter follows the same order.
 ## Citations
 
 - Any fact, formula or number taken from the literature links to its source: `[Author year, section](../appendix/sources.md#source-id)`.
-- Source ids are registered in `reference/sources/*.toml` (format in `reference/sources/README.md`). Register a source only after fetching it, or its bibliographic record, and confirming the details. Never cite from memory.
+- Source ids are registered in `reference/sources/*.toml` (format in `reference/sources/README.md`). Register a source only after fetching it, or its bibliographic record, and confirming the details. Never cite from memory. Each entry records in `read` how much of the source was actually read (`full`, `abstract`, `registry` or `not read`); a claim in the text may go no further than what was read.
 - `python3 tools/book/sources.py check` must pass.
 
 ## Laboratories
