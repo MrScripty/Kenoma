@@ -80,8 +80,12 @@ jobs:
         run: python3 tools/book/sources.py check
       - name: The stored arm model matches a fresh build from the atlas
         run: cargo run --locked -p arm_builder -- --check
-      - name: Tests of the simulator, the arm model and the laboratories
-        run: cargo test --locked -p biomech -p biomech_arm -p biomech_labs -p biomech_wasm
+      - name: The bone surfaces the laboratories draw match a fresh reduction of the atlas
+        run: python3 tools/meshes/decimate_bones.py --check
+      # --no-fail-fast: without it cargo stops at the first test file that
+      # fails and a second failure stays hidden behind it.
+      - name: Tests of the simulator, the arm model, its builder and the laboratories
+        run: cargo test --locked --no-fail-fast -p biomech -p biomech_arm -p arm_builder -p biomech_labs -p biomech_wasm
       - name: Lints
         run: cargo clippy --locked -p biomech -p biomech_arm -p biomech_labs -p biomech_wasm -p arm_builder --all-targets -- -D warnings
       - name: Build the book
