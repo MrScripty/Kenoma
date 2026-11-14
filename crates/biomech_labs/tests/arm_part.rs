@@ -1,0 +1,942 @@
+//! The labs of the last part of the book, "The arm": what each muscle does
+//! at one joint (`joint-levers`) and the arm made another person's size
+//! (`fit-to-person`).
+//!
+//! Every number the two chapters quote about the model is held here, as
+//! the lab shows it, so that a change to the model shows which sentence of
+//! which chapter has to change with it. Expected values are worked out
+//! independently from the model file with `biomech_arm`, or come from the
+//! tables of published measurements in `reference/measurements`.
+
+#![allow(clippy::indexing_slicing)] // see the biomech crate root
+
+// The helpers the arm model's own tests use to read the measurement tables
+// and to evaluate the model.
+#[path = "../../biomech_arm/tests/common/mod.rs"]
+mod common;
+
+use std::collections::BTreeSet;
+
+use biomech::model::Tendon;
+use biomech_arm::real_elbow::{ElbowDefinition, ATLAS_ELBOW_JSON};
+use biomech_arm::Arm;
+use biomech_labs::view::{Frame, Item, PlotData};
+use biomech_labs::{create, Lab};
+use common::{
+    measurements, number, peak_elbow_moment_arm, pose, row, scaled_atlas, strength, TestResult,
+};
+
+type Failure = Box<dyn std::error::Error>;
+
+fn readout(frame: &Frame, label: &str) -> Result<f64, Failure> {
+    frame
+        .readouts
+        .iter()
+        .find(|readout| readout.label == label)
+        .map(|readout| readout.value)
+        .ok_or_else(|| format!("no readout `{label}`").into())
+}
+
+fn plot<'a>(frame: &'a Frame, name: &str) -> Result<&'a PlotData, Failure> {
+    frame
+        .plots
+        .iter()
+        .find(|plot| plot.name == name)
+        .ok_or_else(|| format!("no plot `{name}`").into())
+}
+
+fn labels(frame: &Frame) -> Vec<&str> {
+    frame
+        .scene
+        .iter()
+        .filter_map(|item| match item {
+            Item::Label { text, .. } => Some(text.as_str()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A number as the book's viewer prints a readout (`formatNumber` in
+/// `book/src/labs/lab.js`), with the minus sign the chapters print.
+fn shown(value: f64) -> String {
+    let magnitude = value.abs();
+    let decimals = if magnitude >= 100.0 {
+        1
+    } else if magnitude >= 10.0 {
+        2
+    } else {
+        3
+    };
+    format!("{value:.decimals$}").replace('-', "−")
+}
+
+/// Asserts that a readout prints as the chapter quotes it.
+fn quoted(frame: &Frame, label: &str, text: &str) -> TestResult {
+    let value = readout(frame, label)?;
+    assert_eq!(shown(value), text, "{label}: {value}");
+    Ok(())
+}
+
+fn lab(name: &str, settings: &[(&str, f64)]) -> Result<Box<dyn Lab>, Failure> {
+    let mut lab = create(name)?;
+    for (control, value) in settings {
+        lab.set(control, *value)?;
+    }
+    Ok(lab)
+}
+
+/// The index of a joint in the `joint-levers` choice: the arm's coordinates
+/// in model order.
+fn joint(name: &str) -> Result<f64, Failure> {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let index = arm.coordinate(name).ok_or("no such coordinate")?;
+    Ok(index as f64)
+}
+
+/// The text of a chapter of the book.
+fn chapter(path: &str) -> Result<String, Failure> {
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../book/src")
+        .join(path);
+    Ok(std::fs::read_to_string(file)?)
+}
+
+// ---------------------------------------------------------------------------
+// The arm, piece by piece
+
+/// Each muscle of the model and the paths it is drawn with, sorted as the
+/// chapter sorts them: 15 paths at the shoulder, 8 at the elbow, 4 turning
+/// the forearm, 8 at the wrist and 10 for the fingers and thumb.
+const MUSCLES: [(&str, &[&str]); 32] = [
+    (
+        "deltoid",
+        &["deltoid_clavicular", "deltoid_acromial", "deltoid_spinal"],
+    ),
+    ("supraspinatus", &["supraspinatus"]),
+    ("infraspinatus", &["infraspinatus"]),
+    ("teres minor", &["teres_minor"]),
+    ("subscapularis", &["subscapularis"]),
+    ("teres major", &["teres_major"]),
+    (
+        "pectoralis major",
+        &[
+            "pectoralis_major_clavicular",
+            "pectoralis_major_sternocostal",
+            "pectoralis_major_abdominal",
+        ],
+    ),
+    (
+        "latissimus dorsi",
+        &[
+            "latissimus_dorsi_superior",
+            "latissimus_dorsi_middle",
+            "latissimus_dorsi_inferior",
+        ],
+    ),
+    ("coracobrachialis", &["coracobrachialis"]),
+    ("biceps", &["biceps_long", "biceps_short"]),
+    ("brachialis", &["brachialis"]),
+    ("brachioradialis", &["brachioradialis"]),
+    (
+        "triceps",
+        &["triceps_long", "triceps_lateral", "triceps_medial"],
+    ),
+    ("anconeus", &["anconeus"]),
+    (
+        "pronator teres",
+        &["pronator_teres", "pronator_teres_ulnar"],
+    ),
+    ("pronator quadratus", &["pronator_quadratus"]),
+    ("supinator", &["supinator"]),
+    ("flexor carpi radialis", &["flexor_carpi_radialis"]),
+    ("palmaris longus", &["palmaris_longus"]),
+    (
+        "flexor carpi ulnaris",
+        &["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"],
+    ),
+    (
+        "extensor carpi radialis longus",
+        &["extensor_carpi_radialis_longus"],
+    ),
+    (
+        "extensor carpi radialis brevis",
+        &["extensor_carpi_radialis_brevis"],
+    ),
+    (
+        "extensor carpi ulnaris",
+        &["extensor_carpi_ulnaris", "extensor_carpi_ulnaris_ulnar"],
+    ),
+    (
+        "flexor digitorum superficialis",
+        &[
+            "flexor_digitorum_superficialis",
+            "flexor_digitorum_superficialis_radial",
+        ],
+    ),
+    (
+        "flexor digitorum profundus",
+        &["flexor_digitorum_profundus"],
+    ),
+    ("flexor pollicis longus", &["flexor_pollicis_longus"]),
+    ("extensor digitorum", &["extensor_digitorum"]),
+    ("extensor digiti minimi", &["extensor_digiti_minimi"]),
+    ("extensor indicis", &["extensor_indicis"]),
+    ("extensor pollicis longus", &["extensor_pollicis_longus"]),
+    ("extensor pollicis brevis", &["extensor_pollicis_brevis"]),
+    ("abductor pollicis longus", &["abductor_pollicis_longus"]),
+];
+
+#[test]
+fn the_model_has_the_bones_joints_muscles_and_ligaments_the_chapter_names() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    // Five bodies: scapula and clavicle, humerus, ulna, radius, hand.
+    let bodies: Vec<&str> = arm
+        .definition
+        .bodies
+        .iter()
+        .map(|body| body.name.as_str())
+        .collect();
+    assert_eq!(bodies.len(), 5, "{bodies:?}");
+    assert_eq!(arm.coordinates.len(), 7);
+    let hand = arm
+        .definition
+        .bodies
+        .iter()
+        .find(|body| body.name == "hand")
+        .ok_or("no hand")?;
+    assert_eq!(hand.meshes.len(), 27, "bone surfaces of the wrist and hand");
+    // 32 muscles on 45 paths, every path in exactly one muscle.
+    let paths: BTreeSet<&str> = arm
+        .model
+        .muscles()
+        .iter()
+        .map(|muscle| muscle.name.as_str())
+        .collect();
+    assert_eq!(paths.len(), 45);
+    let listed: Vec<&str> = MUSCLES
+        .iter()
+        .flat_map(|(_, paths)| paths.iter().copied())
+        .collect();
+    assert_eq!(listed.len(), 45);
+    assert_eq!(listed.iter().copied().collect::<BTreeSet<_>>(), paths);
+    // Five ligament bundles at the real elbow, three medial and two lateral.
+    let elbow: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
+    let names: Vec<&str> = elbow
+        .ligaments
+        .iter()
+        .map(|ligament| ligament.name.as_str())
+        .collect();
+    assert_eq!(names.len(), 5, "{names:?}");
+    assert_eq!(
+        names.iter().filter(|name| name.starts_with("mcl")).count(),
+        3
+    );
+    assert_eq!(
+        names.iter().filter(|name| name.starts_with("lcl")).count(),
+        2
+    );
+    Ok(())
+}
+
+#[test]
+fn every_path_is_in_the_chapter_tables_with_the_models_fibre_length_and_force() -> TestResult {
+    // Each table row is: path | bends round | optimal fibre length (cm) |
+    // maximum isometric force (N). The path is named as the labs name it.
+    let text = chapter("arm/anatomy.md")?;
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let mut found = BTreeSet::new();
+    let mut per_section: Vec<(String, usize)> = Vec::new();
+    for line in text.lines() {
+        if let Some(heading) = line.strip_prefix("## ") {
+            per_section.push((heading.to_string(), 0));
+            continue;
+        }
+        // The tables of paths are in the sections on the muscles.
+        if !per_section
+            .last()
+            .is_some_and(|(heading, _)| heading.starts_with("Muscles that"))
+        {
+            continue;
+        }
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        let [_, name, _, length, force, _] = cells.as_slice() else {
+            continue;
+        };
+        let Some(muscle) = arm
+            .model
+            .muscles()
+            .iter()
+            .find(|muscle| muscle.name.replace('_', " ") == *name)
+        else {
+            continue;
+        };
+        let parameters = &muscle.parameters;
+        assert_eq!(
+            *length,
+            format!("{:.1}", 100.0 * parameters.optimal_fiber_length),
+            "{name}: optimal fibre length"
+        );
+        assert_eq!(
+            *force,
+            format!("{:.0}", parameters.max_isometric_force),
+            "{name}: maximum isometric force"
+        );
+        assert!(found.insert(muscle.name.clone()), "{name} is listed twice");
+        if let Some(section) = per_section.last_mut() {
+            section.1 += 1;
+        }
+    }
+    assert_eq!(found.len(), arm.model.muscles().len(), "paths not listed");
+    let counts: Vec<(&str, usize)> = per_section
+        .iter()
+        .filter(|(_, count)| *count > 0)
+        .map(|(heading, count)| (heading.as_str(), *count))
+        .collect();
+    assert_eq!(
+        counts,
+        [
+            ("Muscles that move the shoulder", 15),
+            ("Muscles that bend and straighten the elbow", 8),
+            ("Muscles that turn the forearm", 4),
+            ("Muscles that move the wrist", 8),
+            ("Muscles that move the fingers and thumb", 10),
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn joint_levers_reproduces_the_worked_example() -> TestResult {
+    // Elbow at 90°, every other joint at zero: each path fully active and
+    // held still with its tendon at slack length.
+    let frame = lab("joint-levers", &[])?.frame();
+    assert!(frame.notice.is_empty(), "{}", frame.notice);
+    for (path, moment_arm, force, torque) in [
+        ("biceps long", "45.45", "331.0", "15.04"),
+        ("brachioradialis", "51.43", "229.8", "11.82"),
+        ("brachialis", "26.84", "401.3", "10.77"),
+        ("triceps long", "−21.79", "496.0", "−10.81"),
+    ] {
+        quoted(&frame, &format!("{path}: moment arm"), moment_arm)?;
+        quoted(&frame, &format!("{path}: force"), force)?;
+        quoted(&frame, &format!("{path}: torque"), torque)?;
+    }
+    quoted(&frame, "Paths crossing the joint", "18.00")?;
+    quoted(
+        &frame,
+        "Positive side: torque of all, fully active",
+        "64.12",
+    )?;
+    quoted(
+        &frame,
+        "Negative side: torque of all, fully active",
+        "−29.26",
+    )?;
+
+    // The same numbers worked out from the model file: the path's moment
+    // arm, the force of the muscle model with the tendon at slack length,
+    // and their product.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let q = pose(&arm, &[("elbow_flexion", 90.0)])?;
+    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
+    let (mut positive, mut negative, mut crossing) = (0.0, 0.0, 0);
+    for muscle in arm.model.muscles() {
+        let path = muscle.path.state(arm.model.skeleton(), &q)?;
+        let lever = path.moment_arms[elbow];
+        if lever.abs() < 1e-9 {
+            continue;
+        }
+        crossing += 1;
+        let force = muscle
+            .parameters
+            .rigid_tendon(path.length, 0.0, 1.0)?
+            .tendon_force;
+        let name = muscle.name.replace('_', " ");
+        assert!((readout(&frame, &format!("{name}: moment arm"))? - 1e3 * lever).abs() < 1e-9);
+        assert!((readout(&frame, &format!("{name}: force"))? - force).abs() < 1e-9);
+        assert!((readout(&frame, &format!("{name}: torque"))? - force * lever).abs() < 1e-9);
+        if lever > 0.0 {
+            positive += force * lever;
+        } else {
+            negative += force * lever;
+        }
+    }
+    assert_eq!(crossing, 18);
+    assert!(
+        (readout(&frame, "Positive side: torque of all, fully active")? - positive).abs() < 1e-9
+    );
+    assert!(
+        (readout(&frame, "Negative side: torque of all, fully active")? - negative).abs() < 1e-9
+    );
+    Ok(())
+}
+
+#[test]
+fn joint_levers_compares_elbow_peaks_with_murray_2002() -> TestResult {
+    // The plot's points are the model's largest elbow moment arm between
+    // 20° and 120° against the measured mean and the smallest and largest
+    // measured peak of the same muscle (Murray et al. 2002, Table 3).
+    let frame = lab("joint-levers", &[])?.frame();
+    let peaks = plot(&frame, "elbow-peaks")?;
+    let means = &peaks.series[1].points;
+    let ranges = &peaks.series[2].points;
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let table = measurements("a_murray2002_table3_peak_moment_arms.csv")?;
+    let measured = [
+        ("biceps_long", "biceps brachii"),
+        ("biceps_short", "biceps brachii"),
+        ("brachialis", "brachialis"),
+        ("brachioradialis", "brachioradialis"),
+        ("pronator_teres", "pronator teres"),
+        (
+            "extensor_carpi_radialis_longus",
+            "extensor carpi radialis longus",
+        ),
+        ("triceps_long", "triceps brachii"),
+        ("triceps_lateral", "triceps brachii"),
+        ("triceps_medial", "triceps brachii"),
+    ];
+    assert_eq!(means.len(), measured.len());
+    let mut inside = 0;
+    for (index, (model, source)) in measured.iter().enumerate() {
+        let (peak, _) = peak_elbow_moment_arm(&arm, model)?;
+        let found = row(&table, "muscle", source)?;
+        let mean = 1e3 * number(found, "peak_moment_arm_mean_m")?;
+        let (a, b) = (
+            1e3 * number(found, "peak_moment_arm_range_from_m")?,
+            1e3 * number(found, "peak_moment_arm_range_to_m")?,
+        );
+        assert!((means[index][0] - mean).abs() < 1e-9, "{model}");
+        assert!((means[index][1] - 1e3 * peak).abs() < 1e-9, "{model}");
+        assert!(
+            (ranges[2 * index][0] - a).abs() < 1e-9 && (ranges[2 * index + 1][0] - b).abs() < 1e-9
+        );
+        if (a.min(b)..=a.max(b)).contains(&(1e3 * peak)) {
+            inside += 1;
+        }
+    }
+    // Seven of the nine are inside the measured range.
+    assert_eq!(inside, 7);
+    // Step 2: brachioradialis is 52.0 mm against 70 to 90 mm.
+    assert!(
+        labels(&frame)
+            .iter()
+            .any(|text| text.ends_with("largest 52.0, measured 77 (70 to 90)")),
+        "{:?}",
+        labels(&frame)
+    );
+    Ok(())
+}
+
+#[test]
+fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
+    // Step 3: with the elbow at 90° the three extensors from the lateral
+    // epicondyle bend it; at 20° they straighten it. Extensor digiti
+    // minimi straightens it at both. The muscles from the medial epicondyle
+    // bend it at 90°.
+    let bent = lab("joint-levers", &[])?.frame();
+    for path in [
+        "extensor carpi radialis brevis",
+        "extensor carpi ulnaris",
+        "extensor digitorum",
+        "pronator teres",
+        "flexor carpi radialis",
+        "palmaris longus",
+        "flexor carpi ulnaris",
+        "flexor digitorum superficialis",
+    ] {
+        assert!(
+            readout(&bent, &format!("{path}: moment arm"))? > 0.0,
+            "{path}"
+        );
+    }
+    assert!(readout(&bent, "extensor digiti minimi: moment arm")? < 0.0);
+    let straight = lab("joint-levers", &[("elbow_flexion", 20.0)])?.frame();
+    quoted(
+        &straight,
+        "extensor carpi radialis brevis: moment arm",
+        "−3.171",
+    )?;
+    quoted(&straight, "extensor carpi ulnaris: moment arm", "−12.48")?;
+    quoted(&straight, "extensor digitorum: moment arm", "−9.632")?;
+    assert!(readout(&straight, "extensor digiti minimi: moment arm")? < 0.0);
+
+    // Step 4: raising the arm sideways from the side.
+    let sideways = lab("joint-levers", &[("joint", joint("shoulder_abduction")?)])?.frame();
+    quoted(&sideways, "deltoid acromial: moment arm", "24.13")?;
+    quoted(&sideways, "supraspinatus: moment arm", "19.54")?;
+    quoted(&sideways, "subscapularis: moment arm", "7.340")?;
+    quoted(&sideways, "latissimus dorsi superior: moment arm", "6.394")?;
+    quoted(&sideways, "deltoid clavicular: moment arm", "−10.94")?;
+    quoted(&sideways, "deltoid spinal: moment arm", "−15.26")?;
+    // The two that raise it hardest are listed first.
+    let order: Vec<&str> = sideways
+        .readouts
+        .iter()
+        .filter_map(|found| found.label.strip_suffix(": moment arm"))
+        .collect();
+    assert_eq!(&order[..2], ["deltoid acromial", "supraspinatus"]);
+    // The muscles the textbook lists as bringing the arm down (Gray 1918,
+    // p. 319), except subscapularis and the two outer latissimus bundles.
+    for path in [
+        "pectoralis major clavicular",
+        "pectoralis major sternocostal",
+        "pectoralis major abdominal",
+        "latissimus dorsi middle",
+        "teres major",
+    ] {
+        assert!(
+            readout(&sideways, &format!("{path}: moment arm"))? < 0.0,
+            "{path}"
+        );
+    }
+    assert!(readout(&sideways, "latissimus dorsi inferior: moment arm")? > 0.0);
+
+    // Raising the arm forward and drawing it back, from the side.
+    let forward = lab("joint-levers", &[("joint", joint("shoulder_flexion")?)])?.frame();
+    for path in [
+        "pectoralis major clavicular",
+        "pectoralis major sternocostal",
+        "pectoralis major abdominal",
+        "deltoid clavicular",
+        "coracobrachialis",
+        "biceps long",
+        "biceps short",
+    ] {
+        assert!(
+            readout(&forward, &format!("{path}: moment arm"))? > 0.0,
+            "{path}"
+        );
+    }
+    for path in [
+        "latissimus dorsi superior",
+        "latissimus dorsi middle",
+        "teres major",
+        "deltoid spinal",
+        "triceps long",
+    ] {
+        assert!(
+            readout(&forward, &format!("{path}: moment arm"))? < 0.0,
+            "{path}"
+        );
+    }
+    assert!(readout(&forward, "latissimus dorsi inferior: moment arm")? > 0.0);
+
+    // Step 5: turning the arm inward and outward.
+    let turning = lab("joint-levers", &[("joint", joint("shoulder_rotation")?)])?.frame();
+    for path in [
+        "subscapularis",
+        "deltoid clavicular",
+        "pectoralis major clavicular",
+        "pectoralis major sternocostal",
+        "pectoralis major abdominal",
+        "latissimus dorsi superior",
+        "latissimus dorsi middle",
+        "teres major",
+    ] {
+        assert!(
+            readout(&turning, &format!("{path}: moment arm"))? > 0.0,
+            "{path}"
+        );
+    }
+    for path in ["infraspinatus", "teres minor", "latissimus dorsi inferior"] {
+        assert!(
+            readout(&turning, &format!("{path}: moment arm"))? < 0.0,
+            "{path}"
+        );
+    }
+    quoted(&turning, "deltoid spinal: moment arm", "−42.79")?;
+    let largest_other = turning
+        .readouts
+        .iter()
+        .filter(|found| {
+            found.label.ends_with(": moment arm") && found.label != "deltoid spinal: moment arm"
+        })
+        .map(|found| found.value.abs())
+        .fold(0.0, f64::max);
+    assert!(42.79 >= 2.0 * largest_other, "{largest_other}");
+
+    // Step 6: biceps turns the palm up, harder than any other path.
+    let palm = lab("joint-levers", &[("joint", joint("forearm_pronation")?)])?.frame();
+    quoted(&palm, "biceps long: moment arm", "−10.41")?;
+    quoted(&palm, "biceps short: moment arm", "−10.20")?;
+    let last: Vec<&str> = palm
+        .readouts
+        .iter()
+        .filter_map(|found| found.label.strip_suffix(": moment arm"))
+        .collect();
+    assert_eq!(&last[last.len() - 2..], ["biceps short", "biceps long"]);
+
+    // Step 7: extensor carpi ulnaris about wrist flexion, thumb up and palm up.
+    let wrist = joint("wrist_flexion")?;
+    let thumb_up = lab("joint-levers", &[("joint", wrist)])?.frame();
+    quoted(&thumb_up, "extensor carpi ulnaris: moment arm", "3.145")?;
+    let palm_up = lab(
+        "joint-levers",
+        &[("joint", wrist), ("forearm_pronation", -75.0)],
+    )?
+    .frame();
+    quoted(&palm_up, "extensor carpi ulnaris: moment arm", "−4.684")?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Fitting the arm to a person
+
+/// The motions of the `fit-to-person` lab, as its readouts name them, in
+/// the order of the chapter's table, with the coordinate each turns, the
+/// way it turns it and the posture of Holzbaur et al. (2007).
+type Motion = (
+    &'static str,
+    &'static str,
+    bool,
+    &'static [(&'static str, f64)],
+);
+
+const MOTIONS: [Motion; 6] = [
+    (
+        "Shoulder: raising sideways",
+        "shoulder_abduction",
+        true,
+        &[("shoulder_abduction", 60.0)],
+    ),
+    (
+        "Shoulder: pulling down",
+        "shoulder_abduction",
+        false,
+        &[("shoulder_abduction", 60.0)],
+    ),
+    (
+        "Elbow: bending",
+        "elbow_flexion",
+        true,
+        &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
+    ),
+    (
+        "Elbow: straightening",
+        "elbow_flexion",
+        false,
+        &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
+    ),
+    (
+        "Wrist: bending toward the palm",
+        "wrist_flexion",
+        true,
+        &[("elbow_flexion", 90.0), ("forearm_pronation", 70.0)],
+    ),
+    (
+        "Wrist: bending back",
+        "wrist_flexion",
+        false,
+        &[("elbow_flexion", 90.0), ("forearm_pronation", 70.0)],
+    ),
+];
+
+/// The columns of Table 1 of Holzbaur et al. (2007) for the same motions.
+const MEASURED_COLUMNS: [&str; 6] = [
+    "shoulder_abduction_moment_Nm",
+    "shoulder_adduction_moment_Nm",
+    "elbow_flexion_moment_Nm",
+    "elbow_extension_moment_Nm",
+    "wrist_flexion_moment_Nm",
+    "wrist_extension_moment_Nm",
+];
+
+const PEOPLE: [&str; 10] = ["M1", "M2", "M3", "M4", "M5", "F1", "F2", "F3", "F4", "F5"];
+
+fn person(index: usize, rule: f64) -> Result<Frame, Failure> {
+    Ok(lab("fit-to-person", &[("person", index as f64), ("rule", rule)])?.frame())
+}
+
+fn ratio(frame: &Frame, motion: &str) -> Result<f64, Failure> {
+    readout(frame, &format!("{motion}: model ÷ measured"))
+}
+
+#[test]
+fn fit_to_person_reproduces_the_worked_example() -> TestResult {
+    let frame = person(0, 0.0)?;
+    assert!(frame.notice.is_empty(), "{}", frame.notice);
+    quoted(&frame, "Every length ×", "1.004")?;
+    quoted(&frame, "Every muscle volume ×", "1.117")?;
+    quoted(&frame, "Every maximum isometric force ×", "1.112")?;
+    quoted(&frame, "Elbow: bending: model at its own size", "49.85")?;
+    quoted(&frame, "Elbow: bending: model", "55.68")?;
+    quoted(&frame, "Elbow: bending: measured", "78.20")?;
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.712")?;
+    quoted(
+        &frame,
+        "Elbow: straightening: model at its own size",
+        "27.14",
+    )?;
+    quoted(&frame, "Elbow: straightening: model", "30.31")?;
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.487")?;
+
+    // Independently: the arm scaled to M1 and its strength worked out with
+    // the arm model's own test helpers; and the derivation of the chapter,
+    // that every torque is the one at the model's own size times the
+    // body-mass ratio.
+    let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
+    let m1 = row(&table, "subject", "M1")?;
+    let (stature, mass) = (number(m1, "height_m")?, number(m1, "body_mass_kg")?);
+    let scaled = scaled_atlas(stature, mass)?;
+    let own = Arm::atlas(Tendon::Rigid)?;
+    // The atlas man, whom every ratio of the chapter is taken against.
+    assert!((own.definition.subject.stature_m - 1.72).abs() < 1e-12);
+    assert!((own.definition.subject.body_mass_kg - 65.0).abs() < 1e-12);
+    let body_mass_ratio = mass / own.definition.subject.body_mass_kg;
+    for (name, coordinate, positive, posture) in MOTIONS {
+        let pick = |(up, down): (f64, f64)| if positive { up } else { down };
+        let model = pick(strength(&scaled, coordinate, &pose(&scaled, posture)?)?);
+        let at_own_size = pick(strength(&own, coordinate, &pose(&own, posture)?)?);
+        assert!(
+            (readout(&frame, &format!("{name}: model"))? - model).abs() < 1e-9,
+            "{name}"
+        );
+        assert!(
+            (readout(&frame, &format!("{name}: model at its own size"))? - at_own_size).abs()
+                < 1e-9,
+            "{name}"
+        );
+        assert!(
+            (model - body_mass_ratio * at_own_size).abs() < 1e-9 * model,
+            "{name}: torque is not in proportion to body mass"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold() -> TestResult {
+    let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
+    let text = chapter("arm/scaling.md")?;
+    let mut rows = std::collections::HashMap::new();
+    for line in text.lines() {
+        let cells: Vec<String> = line
+            .split('|')
+            .map(|cell| cell.trim().to_string())
+            .collect();
+        if let Some(name) = cells.get(1) {
+            rows.insert(name.clone(), cells.clone());
+        }
+    }
+    for (index, name) in PEOPLE.iter().enumerate() {
+        let frame = person(index, 0.0)?;
+        let measured = row(&table, "subject", name)?;
+        let stature = number(measured, "height_m")?;
+        let mass = number(measured, "body_mass_kg")?;
+        assert!(
+            (readout(&frame, "Stature")? - stature).abs() < 1e-12,
+            "{name}"
+        );
+        assert!(
+            (readout(&frame, "Body mass")? - mass).abs() < 1e-12,
+            "{name}"
+        );
+        for ((motion, ..), column) in MOTIONS.iter().zip(MEASURED_COLUMNS) {
+            let shown_value = readout(&frame, &format!("{motion}: measured"))?;
+            assert!(
+                (shown_value - number(measured, column)?).abs() < 1e-12,
+                "{name} {motion}"
+            );
+        }
+        // The row of the chapter's table for this person: stature and body
+        // mass, then the ratio in each motion the table lists.
+        let cells = rows
+            .get(*name)
+            .ok_or_else(|| format!("no row for {name}"))?;
+        assert_eq!(cells[2], format!("{stature:.3} m, {mass:.1} kg"), "{name}");
+        let motions: Vec<&str> = if name.starts_with('M') {
+            MOTIONS.iter().map(|(motion, ..)| *motion).collect()
+        } else {
+            vec!["Elbow: bending", "Elbow: straightening"]
+        };
+        for (column, motion) in motions.iter().enumerate() {
+            let value = ratio(&frame, motion)?;
+            assert_eq!(cells[3 + column], format!("{value:.2}"), "{name} {motion}");
+        }
+    }
+    // The mean over the five men.
+    let frame = person(0, 0.0)?;
+    let mean = rows.get("Mean").ok_or("no mean row")?;
+    for (column, (motion, ..)) in MOTIONS.iter().enumerate() {
+        let value = readout(
+            &frame,
+            &format!("{motion}: five men, mean of model ÷ measured"),
+        )?;
+        assert_eq!(mean[3 + column], format!("{value:.2}"), "{motion}");
+    }
+    Ok(())
+}
+
+#[test]
+fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
+    let men: Vec<Frame> = (0..5)
+        .map(|index| person(index, 0.0))
+        .collect::<Result<_, _>>()?;
+    let column = |motion: &str| -> Result<Vec<f64>, Failure> {
+        men.iter().map(|frame| ratio(frame, motion)).collect()
+    };
+    // Step 2: in every man the model raises the arm sideways with 0.32 to
+    // 0.53 of his strength and pulls it down harder than he did.
+    let raising = column("Shoulder: raising sideways")?;
+    let low = raising.iter().copied().fold(f64::INFINITY, f64::min);
+    let high = raising.iter().copied().fold(0.0, f64::max);
+    assert_eq!(
+        (format!("{low:.2}"), format!("{high:.2}")),
+        ("0.32".to_string(), "0.53".to_string())
+    );
+    // In five of six motions the model errs the same way for all five men;
+    // in bending the wrist towards the palm only M5 is on the other side.
+    for (motion, ..) in MOTIONS {
+        let above = column(motion)?
+            .into_iter()
+            .filter(|value| *value > 1.0)
+            .count();
+        let expected = match motion {
+            "Shoulder: pulling down" => 5,
+            "Wrist: bending toward the palm" => 1,
+            _ => 0,
+        };
+        assert_eq!(above, expected, "{motion}");
+    }
+    assert!(ratio(&men[4], "Wrist: bending toward the palm")? > 1.0);
+    // The spread from man to man: a factor of 1.4, 1.7 and 1.8.
+    for (motion, factor) in [
+        ("Elbow: bending", "1.4"),
+        ("Elbow: straightening", "1.7"),
+        ("Wrist: bending toward the palm", "1.8"),
+    ] {
+        let values = column(motion)?;
+        let spread = values.iter().copied().fold(0.0, f64::max)
+            / values.iter().copied().fold(f64::INFINITY, f64::min);
+        assert_eq!(format!("{spread:.1}"), factor, "{motion}");
+    }
+    // Step 3: M1 and M4 weigh the same, so the model holds the same for both.
+    quoted(&men[0], "Elbow: bending: model", "55.68")?;
+    quoted(&men[3], "Elbow: bending: model", "55.68")?;
+    quoted(&men[3], "Elbow: bending: measured", "82.10")?;
+    // Step 4: so does F5, who is M4's size.
+    let f5 = person(9, 0.0)?;
+    quoted(&f5, "Elbow: bending: model", "55.68")?;
+    quoted(&f5, "Elbow: bending: measured", "30.30")?;
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "1.84");
+    // Every woman bends the elbow less hard than the model made her size.
+    for index in 5..10 {
+        assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
+    }
+    // Step 5: the model's line rises straight with body mass.
+    for name in ["elbow-bending", "elbow-straightening"] {
+        let line = &plot(&men[0], name)?.series[0].points;
+        assert_eq!(line.len(), 10);
+        let slope = line[0][1] / line[0][0];
+        assert!(line
+            .iter()
+            .all(|point| (point[1] - slope * point[0]).abs() < 1e-9));
+    }
+    // Step 6: muscle volume with stature cubed.
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "0.942")?;
+    let cubed: Vec<Frame> = (0..5)
+        .map(|index| person(index, 1.0))
+        .collect::<Result<_, _>>()?;
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.773")?;
+    quoted(
+        &men[0],
+        "Elbow: bending: five men, mean of model ÷ measured",
+        "0.793",
+    )?;
+    quoted(
+        &cubed[0],
+        "Elbow: bending: five men, mean of model ÷ measured",
+        "0.701",
+    )?;
+    // All five men are heavier for their height than the atlas man, so the
+    // second rule gives every one of them less muscle.
+    for (by_mass, by_stature) in men.iter().zip(&cubed) {
+        assert!(
+            readout(by_stature, "Every muscle volume ×")?
+                < readout(by_mass, "Every muscle volume ×")?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn no_stature_puts_brachioradialis_and_biceps_both_inside_the_measured_range() -> TestResult {
+    // Murray et al. (2002), Table 3: the smallest largest moment arm of
+    // brachioradialis was 70 mm, the largest of biceps 54 mm.
+    let table = measurements("a_murray2002_table3_peak_moment_arms.csv")?;
+    let smallest = 1e3
+        * number(
+            row(&table, "muscle", "brachioradialis")?,
+            "peak_moment_arm_range_from_m",
+        )?;
+    let largest = 1e3
+        * number(
+            row(&table, "muscle", "biceps brachii")?,
+            "peak_moment_arm_range_to_m",
+        )?;
+    assert!((smallest - 70.0).abs() < 1e-9 && (largest - 54.0).abs() < 1e-9);
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let peak = |arm: &Arm, muscle: &str| -> Result<f64, Failure> {
+        Ok(1e3 * peak_elbow_moment_arm(arm, muscle)?.0)
+    };
+    let brachioradialis = peak(&arm, "brachioradialis")?;
+    assert_eq!(format!("{brachioradialis:.1}"), "52.0");
+    let factor = smallest / brachioradialis;
+    assert_eq!(format!("{factor:.2}"), "1.35");
+    let stature = arm.definition.subject.stature_m * factor;
+    assert_eq!(format!("{stature:.2}"), "2.31");
+    // Scaled to that stature, the moment arms of biceps grow by the same
+    // factor and pass the largest measured.
+    let tall = scaled_atlas(stature, arm.definition.subject.body_mass_kg)?;
+    assert!((peak(&tall, "brachioradialis")? - smallest).abs() < 1e-6);
+    for (muscle, expected) in [("biceps_long", "61.8"), ("biceps_short", "62.0")] {
+        let scaled = peak(&tall, muscle)?;
+        assert!(
+            (scaled - factor * peak(&arm, muscle)?).abs() < 1e-6,
+            "{muscle}"
+        );
+        assert_eq!(format!("{scaled:.1}"), expected, "{muscle}");
+        assert!(scaled > largest);
+    }
+    Ok(())
+}
+
+#[test]
+fn the_tendons_and_forces_the_anatomy_chapter_singles_out() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let parameters = |name: &str| -> Result<_, Failure> {
+        let index = arm
+            .muscle(name)
+            .ok_or_else(|| format!("no muscle {name}"))?;
+        Ok(arm.model.muscles()[index].parameters)
+    };
+    // Fibres as long as the whole path: a tendon of 1 mm.
+    for name in [
+        "teres_major",
+        "latissimus_dorsi_inferior",
+        "pronator_quadratus",
+        "supinator",
+    ] {
+        assert!(
+            (parameters(name)?.tendon_slack_length - 0.001).abs() < 1e-9,
+            "{name}"
+        );
+    }
+    // The medial head of triceps is left a tendon of a few millimetres.
+    let medial = parameters("triceps_medial")?.tendon_slack_length;
+    assert!(medial > 0.002 && medial < 0.006, "{medial}");
+    // The middle part of pectoralis major has the largest force of any path.
+    let strongest = arm
+        .model
+        .muscles()
+        .iter()
+        .max_by(|a, b| {
+            a.parameters
+                .max_isometric_force
+                .total_cmp(&b.parameters.max_isometric_force)
+        })
+        .ok_or("no muscles")?;
+    assert_eq!(strongest.name, "pectoralis_major_sternocostal");
+    Ok(())
+}
