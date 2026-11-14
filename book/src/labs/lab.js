@@ -64,6 +64,11 @@ function formatNumber(value) {
 // ---------------------------------------------------------------- 3D view
 
 const UNIT_SPHERE = new THREE.SphereGeometry(1, 28, 18);
+// The ball at each end of a round bar: a bar is a few millimetres thick and
+// its ends mostly meet another bar's, so a coarse ball looks the same. A limb
+// draws hundreds of them, and the fine ball would be most of every frame's
+// triangles.
+const BAR_END = new THREE.SphereGeometry(1, 12, 8);
 const UNIT_CYLINDER = new THREE.CylinderGeometry(1, 1, 1, 20, 1, false);
 const UNIT_CONE = new THREE.ConeGeometry(1, 1, 20);
 const UNIT_BOX = new THREE.BoxGeometry(2, 2, 2);
@@ -162,10 +167,12 @@ class SceneView {
   }
 
   // One frame of the glide: closes on the wanted view with a time constant
-  // of 0.15 s, whatever the frame rate.
+  // of 0.15 s, whatever the frame rate. A slow frame counts for up to half a
+  // second, so that where drawing is slow the view still settles in a few
+  // frames; a longer gap, as after the page was hidden, counts as no more.
   glide(now) {
     if (!this.wanted || !this.gliding) { this.glidedAt = now; return; }
-    const elapsed = Math.min(Math.max((now - this.glidedAt) / 1000, 0), 0.1);
+    const elapsed = Math.min(Math.max((now - this.glidedAt) / 1000, 0), 0.5);
     this.glidedAt = now;
     this.gliding = this.arrive(1 - Math.exp(-elapsed / 0.15));
   }
@@ -309,7 +316,7 @@ class SceneView {
     this.instance(UNIT_CYLINDER, material,
       new THREE.Matrix4().compose(middle, turn, new THREE.Vector3(radius, Math.max(length, 1e-9), radius)));
     const ball = new THREE.Vector3(radius, radius, radius);
-    for (const end of [a, b]) this.instance(UNIT_SPHERE, material, new THREE.Matrix4().compose(end, IDENTITY, ball));
+    for (const end of [a, b]) this.instance(BAR_END, material, new THREE.Matrix4().compose(end, IDENTITY, ball));
   }
 
   // Makes the instanced meshes match the instances added since the last call.
@@ -745,8 +752,9 @@ class KenomaLab extends HTMLElement {
         this.sceneView.gliding = this.followed === true;
         this.followed = true;
       }
+      // Drawn by the frame loop below, once per display frame however many
+      // times the lab changes in between.
       this.sceneView.draw(frame.scene, palette);
-      this.sceneView.render();
     }
     this.drawPlots();
     if (this.sceneView && !this.rendering) {
