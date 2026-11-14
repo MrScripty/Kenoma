@@ -3,17 +3,21 @@
 //!
 //! The body's stored energy is the sum over its elements. Equilibrium under
 //! held nodes and applied loads is the shape that minimises the total
-//! potential `Π(x) = E(x) − Σ load·x`. It is found by Newton's method: at each
-//! iteration the energy is replaced by its quadratic approximation, a step is
-//! computed by truncated conjugate gradients, and a backtracking line search
-//! shortens the step until the potential decreases and no element turns
-//! inside out (Nocedal & Wright, *Numerical Optimization*, 2nd ed., chapters 3 and 7).
+//! potential `Π(x) = E(x) − Σ load·x`. It is found by Newton's method with a
+//! line search ([`super::newton`]).
+//!
+//! When the fibre law depends on the rate of stretch, the same search finds
+//! the shape at the end of a time step instead: the energy is then the
+//! potential of the step ([`FibreLaw::response_over_step`]), which depends on
+//! the shape the step began with through a [`FibreHistory`].
 
 use nalgebra::{Matrix3, Vector3};
 
-use super::element::{Brick, ElementError, ElementMaterial};
+use super::element::{Brick, ElementError, ElementMaterial, FibreStep};
 use super::material::{FibreLaw, MaterialError};
-use super::sparse::{conjugate_gradient, BlockMatrix, Held};
+use super::newton::minimise;
+use super::sparse::{BlockMatrix, Held};
+use super::system::System;
 
 /// Tissue properties shared by a group of elements.
 pub struct Material {
@@ -36,7 +40,31 @@ pub struct Element {
     pub fibre: Vector3<f64>,
     /// Index into the activation list given when the solid is evaluated.
     pub activation_group: usize,
+    /// Fraction of the brick's reference volume that lies inside the body,
+    /// above 0 and at most 1. The element's energy, forces and stiffness are
+    /// scaled by it (see [`Solid::weight`]), so a body with a curved boundary
+    /// can be carried by a regular lattice of bricks without counting the
+    /// empty part of each boundary brick as tissue.
+    pub fill: f64,
 }
+
+/// Smallest weight an element is given, however little of it is filled.
+///
+/// A brick that is almost empty has almost no stiffness, and the stiffness
+/// matrix of a body that contains one is badly conditioned: the ratio of its
+/// largest to its smallest element stiffness, and with it the condition
+/// number, grows as one over the smallest filled fraction. The rule used
+/// here is to weight every element by `max(fill, minimum)`. That bounds the
+/// ratio at one over the minimum, and it adds tissue only to bricks emptier
+/// than the minimum. For a surface cutting a lattice of spacing `h` at
+/// random the filled fraction of the cut bricks is spread evenly between 0
+/// and 1, so the added volume is about `area × h × minimum² / 2`: with this
+/// default, one part in 5,000 of a layer one brick thick over the surface,
+/// far below the error of representing the surface on the lattice at all.
+/// A larger minimum buys nothing the direct solver needs; a smaller one
+/// leaves the unbalanced force on the outer nodes of nearly empty bricks,
+/// which scales with the weight, too small for the convergence test to see.
+pub const DEFAULT_MIN_FILL: f64 = 0.02;
 
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum SolidError {
@@ -57,6 +85,12 @@ pub enum SolidError {
     },
     #[error("material {material}: moduli must be finite and positive")]
     InvalidModulus { material: usize },
+    #[error("element {element}: the filled fraction must be above 0 and at most 1")]
+    InvalidFill { element: usize },
+    #[error("the minimum filled fraction must be above 0 and at most 1")]
+    InvalidMinFill,
+    #[error("the time step must be finite and positive")]
+    InvalidTimeStep,
     #[error("expected {expected} values but received {found}")]
     WrongLength { expected: usize, found: usize },
     #[error(
@@ -80,6 +114,50 @@ pub struct Solid {
     elements: Vec<Element>,
     bricks: Vec<Brick>,
     materials: Vec<Material>,
+    /// See [`DEFAULT_MIN_FILL`].
+    min_fill: f64,
+}
+
+/// Which second derivative of the energy to assemble.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Curvature {
+    /// The second derivative itself.
+    Exact,
+    /// The second derivative with its negative curvature removed, element by
+    /// element, so the assembled matrix is positive semi-definite and a
+    /// Newton step computed with it always points downhill (the
+    /// definiteness fix of Teran, Sifakis, Irving & Fedkiw 2005, *Robust
+    /// quasistatic finite elements and flesh simulation*).
+    Positive,
+}
+
+/// The state of a solid's fibres when a time step began: all that a
+/// rate-dependent fibre law needs to know of the previous shape.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FibreHistory {
+    /// Isochoric fibre stretch at each Gauss point of each element.
+    stretches: Vec<[f64; 8]>,
+    time_step: f64,
+}
+
+impl FibreHistory {
+    /// Length of the step, in seconds.
+    pub fn time_step(&self) -> f64 {
+        self.time_step
+    }
+
+    /// Isochoric fibre stretch at each Gauss point of each element when the
+    /// step began (1 for elements without fibres).
+    pub fn stretches(&self) -> &[[f64; 8]] {
+        &self.stretches
+    }
+}
+
+/// What assembling a solid reports besides its gradient.
+pub(super) struct Measures {
+    pub(super) energy: f64,
+    pub(super) volume_ratio_range: (f64, f64),
+    pub(super) total_volume_ratio: f64,
 }
 
 /// Energy, nodal gradient and deformation measures of a solid in one shape.
@@ -91,7 +169,8 @@ pub struct Assembly {
     pub gradient: Vec<Vector3<f64>>,
     /// Smallest and largest mean volume ratio over the elements.
     pub volume_ratio_range: (f64, f64),
-    /// Current volume divided by reference volume for the whole solid.
+    /// Current volume divided by reference volume for the whole solid, each
+    /// element counted by its weight.
     pub total_volume_ratio: f64,
 }
 
@@ -126,6 +205,9 @@ impl Solid {
             if material.fibre_law.is_some() && (element.fibre.norm() - 1.0).abs() > 1e-9 {
                 return Err(SolidError::FibreNotUnit { element: index });
             }
+            if !(element.fill > 0.0 && element.fill <= 1.0) {
+                return Err(SolidError::InvalidFill { element: index });
+            }
             bricks.push(
                 Brick::new(&corners).map_err(|source| SolidError::Reference {
                     element: index,
@@ -138,7 +220,31 @@ impl Solid {
             elements,
             bricks,
             materials,
+            min_fill: DEFAULT_MIN_FILL,
         })
+    }
+
+    /// The same solid with a different smallest element weight; see
+    /// [`DEFAULT_MIN_FILL`] for what the value trades.
+    pub fn with_min_fill(mut self, min_fill: f64) -> Result<Self, SolidError> {
+        if !(min_fill > 0.0 && min_fill <= 1.0) {
+            return Err(SolidError::InvalidMinFill);
+        }
+        self.min_fill = min_fill;
+        Ok(self)
+    }
+
+    /// The smallest weight an element is given.
+    pub fn min_fill(&self) -> f64 {
+        self.min_fill
+    }
+
+    /// The factor that scales the energy, forces and stiffness of element
+    /// `element`: its filled fraction, or the minimum when it is emptier
+    /// than that. Asking for an element the solid does not have is a
+    /// programming error and panics.
+    pub fn weight(&self, element: usize) -> f64 {
+        self.elements[element].fill.max(self.min_fill)
     }
 
     /// A rectangular block divided into equal bricks, with one material and
@@ -185,6 +291,7 @@ impl Solid {
                         material: 0,
                         fibre,
                         activation_group: 0,
+                        fill: 1.0,
                     });
                 }
             }
@@ -211,55 +318,159 @@ impl Solid {
         BlockMatrix::for_elements(self.reference.len(), &connectivity)
     }
 
-    /// Reference volume of the solid, in cubic metres.
+    /// Reference volume of the tissue the solver sees, in cubic metres: each
+    /// brick's volume times its weight.
     pub fn reference_volume(&self) -> f64 {
-        self.bricks.iter().map(Brick::reference_volume).sum()
+        self.bricks
+            .iter()
+            .enumerate()
+            .map(|(index, brick)| self.weight(index) * brick.reference_volume())
+            .sum()
     }
 
-    /// Evaluates the solid in shape `x`. When `stiffness` is given it is
-    /// overwritten with the second derivative of the energy.
+    /// Reference volume of the body the bricks represent, in cubic metres:
+    /// each brick's volume times its filled fraction, without the minimum
+    /// weight.
+    pub fn filled_volume(&self) -> f64 {
+        self.bricks
+            .iter()
+            .zip(&self.elements)
+            .map(|(brick, element)| element.fill * brick.reference_volume())
+            .sum()
+    }
+
+    /// Evaluates the solid in shape `x` with its fibres held still. When
+    /// `stiffness` is given it is overwritten with the second derivative of
+    /// the energy.
     pub fn assemble(
         &self,
         x: &[Vector3<f64>],
         activations: &[f64],
         stiffness: Option<&mut BlockMatrix>,
     ) -> Result<Assembly, SolidError> {
-        self.assemble_as(x, activations, stiffness, false)
+        self.assemble_as(x, activations, None, stiffness, Curvature::Exact)
     }
 
-    /// As [`Self::assemble`], but each element's contribution to `stiffness`
-    /// has its negative curvature removed (its negative eigenvalues set to
-    /// zero), so the assembled matrix is positive semi-definite. Newton steps
-    /// computed with it always point downhill; the definiteness fix of Teran,
-    /// Sifakis, Irving & Fedkiw (2005), *Robust quasistatic finite elements
-    /// and flesh simulation*.
+    /// As [`Self::assemble`], but with the stiffness of [`Curvature::Positive`].
     pub fn assemble_positive(
         &self,
         x: &[Vector3<f64>],
         activations: &[f64],
         stiffness: &mut BlockMatrix,
     ) -> Result<Assembly, SolidError> {
-        self.assemble_as(x, activations, Some(stiffness), true)
+        self.assemble_as(x, activations, None, Some(stiffness), Curvature::Positive)
+    }
+
+    /// As [`Self::assemble`], at the end of the time step that `history`
+    /// describes: fibre laws are evaluated over the step, so the energy is
+    /// the step's potential and its gradient holds the rate-dependent
+    /// forces.
+    pub fn assemble_over_step(
+        &self,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        history: &FibreHistory,
+        stiffness: Option<&mut BlockMatrix>,
+    ) -> Result<Assembly, SolidError> {
+        self.assemble_as(x, activations, Some(history), stiffness, Curvature::Exact)
+    }
+
+    /// The fibres' state in shape `previous`, for a time step of `time_step`
+    /// seconds that begins there.
+    pub fn fibre_history(
+        &self,
+        previous: &[Vector3<f64>],
+        time_step: f64,
+    ) -> Result<FibreHistory, SolidError> {
+        if !time_step.is_finite() || time_step <= 0.0 {
+            return Err(SolidError::InvalidTimeStep);
+        }
+        if previous.len() != self.reference.len() {
+            return Err(SolidError::WrongLength {
+                expected: self.reference.len(),
+                found: previous.len(),
+            });
+        }
+        let mut stretches = Vec::with_capacity(self.elements.len());
+        for (index, (element, brick)) in self.elements.iter().zip(&self.bricks).enumerate() {
+            if self.materials[element.material].fibre_law.is_none() {
+                stretches.push([1.0; 8]);
+                continue;
+            }
+            let corners = element.nodes.map(|node| previous[node]);
+            stretches.push(
+                brick
+                    .fibre_stretches(&corners, &element.fibre)
+                    .map_err(|source| SolidError::Deformation {
+                        element: index,
+                        source,
+                    })?,
+            );
+        }
+        Ok(FibreHistory {
+            stretches,
+            time_step,
+        })
     }
 
     fn assemble_as(
         &self,
         x: &[Vector3<f64>],
         activations: &[f64],
+        history: Option<&FibreHistory>,
         mut stiffness: Option<&mut BlockMatrix>,
-        positive: bool,
+        curvature: Curvature,
     ) -> Result<Assembly, SolidError> {
-        if x.len() != self.reference.len() {
-            return Err(SolidError::WrongLength {
-                expected: self.reference.len(),
-                found: x.len(),
-            });
-        }
         if let Some(matrix) = stiffness.as_deref_mut() {
             matrix.clear();
         }
+        let mut gradient = vec![Vector3::zeros(); self.reference.len()];
+        let measures = self.accumulate(
+            x,
+            activations,
+            history,
+            &mut gradient,
+            stiffness.map(|matrix| (matrix, 0)),
+            curvature,
+        )?;
+        Ok(Assembly {
+            energy: measures.energy,
+            gradient,
+            volume_ratio_range: measures.volume_ratio_range,
+            total_volume_ratio: measures.total_volume_ratio,
+        })
+    }
+
+    /// Adds the solid's gradient in shape `x` to `gradient` (both hold this
+    /// solid's nodes only) and, when a matrix is given, its stiffness to the
+    /// matrix's blocks, the solid's node `n` being the matrix's node
+    /// `n + offset`. Nothing is cleared first.
+    pub(super) fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        history: Option<&FibreHistory>,
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<(&mut BlockMatrix, usize)>,
+        curvature: Curvature,
+    ) -> Result<Measures, SolidError> {
+        for length in [x.len(), gradient.len()] {
+            if length != self.reference.len() {
+                return Err(SolidError::WrongLength {
+                    expected: self.reference.len(),
+                    found: length,
+                });
+            }
+        }
+        if let Some(history) = history {
+            if history.stretches.len() != self.elements.len() {
+                return Err(SolidError::WrongLength {
+                    expected: self.elements.len(),
+                    found: history.stretches.len(),
+                });
+            }
+        }
         let mut energy = 0.0;
-        let mut gradient = vec![Vector3::zeros(); x.len()];
         let mut range = (f64::INFINITY, f64::NEG_INFINITY);
         let (mut current_volume, mut reference_volume) = (0.0, 0.0);
         for (index, (element, brick)) in self.elements.iter().zip(&self.bricks).enumerate() {
@@ -282,48 +493,50 @@ impl Solid {
                 bulk_modulus: material.bulk_modulus,
                 fibre,
             };
-            let mut corners = [Vector3::zeros(); 8];
-            for (corner, &node) in corners.iter_mut().zip(&element.nodes) {
-                *corner = x[node];
-            }
-            let response = brick.evaluate(&corners, &properties).map_err(|source| {
-                SolidError::Deformation {
+            let corners = element.nodes.map(|node| x[node]);
+            let step = history.map(|history| FibreStep {
+                previous_stretch: &history.stretches[index],
+                time_step: history.time_step,
+            });
+            let response = brick
+                .evaluate_over_step(&corners, &properties, step.as_ref())
+                .map_err(|source| SolidError::Deformation {
                     element: index,
                     source,
-                }
-            })?;
-            energy += response.energy;
+                })?;
+            let weight = self.weight(index);
+            energy += weight * response.energy;
             range = (
                 range.0.min(response.volume_ratio),
                 range.1.max(response.volume_ratio),
             );
-            reference_volume += brick.reference_volume();
-            current_volume += brick.reference_volume() * response.volume_ratio;
+            reference_volume += weight * brick.reference_volume();
+            current_volume += weight * brick.reference_volume() * response.volume_ratio;
             for (a, &node) in element.nodes.iter().enumerate() {
-                gradient[node] += response.gradient.fixed_rows::<3>(3 * a);
+                gradient[node] += response.gradient.fixed_rows::<3>(3 * a) * weight;
             }
-            if let Some(matrix) = stiffness.as_deref_mut() {
-                let hessian = if positive {
-                    let eigen = response.hessian.symmetric_eigen();
-                    let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
-                    eigen.eigenvectors
-                        * nalgebra::SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
-                        * eigen.eigenvectors.transpose()
-                } else {
-                    response.hessian
+            if let Some((matrix, offset)) = stiffness.as_mut() {
+                let hessian = match curvature {
+                    Curvature::Exact => response.hessian,
+                    Curvature::Positive => {
+                        let eigen = response.hessian.symmetric_eigen();
+                        let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
+                        eigen.eigenvectors
+                            * nalgebra::SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
+                            * eigen.eigenvectors.transpose()
+                    }
                 };
                 for (a, &row) in element.nodes.iter().enumerate() {
                     for (b, &column) in element.nodes.iter().enumerate() {
                         let block: Matrix3<f64> =
-                            hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned();
-                        matrix.add(row, column, &block);
+                            hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned() * weight;
+                        matrix.add(row + *offset, column + *offset, &block);
                     }
                 }
             }
         }
-        Ok(Assembly {
+        Ok(Measures {
             energy,
-            gradient,
             volume_ratio_range: range,
             total_volume_ratio: current_volume / reference_volume,
         })
@@ -333,7 +546,7 @@ impl Solid {
 /// The step that solves `K d = b` by direct factorisation, when the build has
 /// a direct solver and `K` is positive definite on the free coordinates.
 #[cfg(not(target_arch = "wasm32"))]
-fn direct_step(
+pub(super) fn direct_step(
     matrix: &BlockMatrix,
     rhs: &[Vector3<f64>],
     held: &[Held],
@@ -343,7 +556,7 @@ fn direct_step(
 
 /// The browser build has no direct solver; conjugate gradients are used.
 #[cfg(target_arch = "wasm32")]
-fn direct_step(
+pub(super) fn direct_step(
     _matrix: &BlockMatrix,
     _rhs: &[Vector3<f64>],
     _held: &[Held],
@@ -377,32 +590,8 @@ pub struct NewtonReport {
     pub positive_steps: usize,
 }
 
-fn free_residual(
-    gradient: &[Vector3<f64>],
-    loads: &[Vector3<f64>],
-    held: &[Held],
-) -> (Vec<Vector3<f64>>, f64) {
-    let mut largest: f64 = 0.0;
-    let residual = gradient
-        .iter()
-        .zip(loads)
-        .zip(held)
-        .map(|((g, load), flags)| {
-            let mut r = g - load;
-            for axis in 0..3 {
-                if flags[axis] {
-                    r[axis] = 0.0;
-                } else {
-                    largest = largest.max(r[axis].abs());
-                }
-            }
-            r
-        })
-        .collect();
-    (residual, largest)
-}
-
-/// Moves the free coordinates of `x` to the equilibrium shape.
+/// Moves the free coordinates of `x` to the equilibrium shape of one solid
+/// with its fibres held still.
 ///
 /// Coordinates flagged in `held` keep the values they have in `x` on entry.
 /// `loads` are constant forces applied to the nodes, in newtons. The shape
@@ -415,130 +604,7 @@ pub fn equilibrium(
     activations: &[f64],
     options: &NewtonOptions,
 ) -> Result<NewtonReport, SolidError> {
-    let count = solid.node_count();
-    for length in [x.len(), held.len(), loads.len()] {
-        if length != count {
-            return Err(SolidError::WrongLength {
-                expected: count,
-                found: length,
-            });
-        }
-    }
-    let potential = |energy: f64, shape: &[Vector3<f64>]| -> f64 {
-        energy
-            - shape
-                .iter()
-                .zip(loads)
-                .map(|(p, load)| p.dot(load))
-                .sum::<f64>()
-    };
-    let mut stiffness = solid.stiffness_pattern();
-    let mut positive_stiffness = solid.stiffness_pattern();
-    let mut linear_iterations = 0;
-    let mut positive_steps = 0;
-    let mut state = solid.assemble(x, activations, Some(&mut stiffness))?;
-    for iteration in 0..=options.max_iterations {
-        let (residual, largest) = free_residual(&state.gradient, loads, held);
-        if largest <= options.force_tolerance || iteration == options.max_iterations {
-            return Ok(NewtonReport {
-                converged: largest <= options.force_tolerance,
-                iterations: iteration,
-                residual: largest,
-                energy: state.energy,
-                linear_iterations,
-                positive_steps,
-            });
-        }
-        let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
-        // Newton step: solve with the exact stiffness when it is positive
-        // definite. Away from equilibrium it may not be; then use the
-        // positive stiffness, which always gives a downhill direction.
-        let mut step = match direct_step(&stiffness, &downhill, held) {
-            Some(step) => step,
-            None => {
-                let (first, report) = conjugate_gradient(
-                    &stiffness,
-                    &downhill,
-                    held,
-                    options.linear_tolerance,
-                    options.max_linear_iterations,
-                );
-                linear_iterations += report.iterations;
-                if report.truncated || cfg!(not(target_arch = "wasm32")) {
-                    positive_steps += 1;
-                    solid.assemble_positive(x, activations, &mut positive_stiffness)?;
-                    // A whisker of extra diagonal keeps the factorisation
-                    // defined when the projection leaves zero eigenvalues.
-                    positive_stiffness
-                        .add_to_diagonal(1e-9 * positive_stiffness.largest_diagonal());
-                    match direct_step(&positive_stiffness, &downhill, held) {
-                        Some(step) => step,
-                        None => {
-                            let (second, report) = conjugate_gradient(
-                                &positive_stiffness,
-                                &downhill,
-                                held,
-                                options.linear_tolerance,
-                                options.max_linear_iterations,
-                            );
-                            linear_iterations += report.iterations;
-                            second
-                        }
-                    }
-                } else {
-                    first
-                }
-            }
-        };
-        let mut slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
-        if slope.is_nan() || slope >= 0.0 {
-            // Not a descent direction: fall back to steepest descent.
-            step = downhill;
-            slope = -residual.iter().map(Vector3::norm_squared).sum::<f64>();
-        }
-        // Backtracking line search on the total potential.
-        let start = potential(state.energy, x);
-        // Close to equilibrium the decrease in potential falls below what
-        // floating-point arithmetic can resolve; allow for that rounding.
-        let noise = 8.0 * f64::EPSILON * start.abs().max(state.energy.abs());
-        let mut scale = 1.0;
-        let mut accepted = None;
-        for _ in 0..40 {
-            let trial: Vec<Vector3<f64>> =
-                x.iter().zip(&step).map(|(p, d)| p + d * scale).collect();
-            match solid.assemble(&trial, activations, None) {
-                Ok(candidate)
-                    if potential(candidate.energy, &trial)
-                        <= start + 1e-4 * scale * slope + noise =>
-                {
-                    accepted = Some(trial);
-                    break;
-                }
-                Ok(_) | Err(SolidError::Deformation { .. }) => scale *= 0.5,
-                Err(error) => return Err(error),
-            }
-        }
-        let Some(next) = accepted else {
-            // No acceptable step: report the current, unconverged state.
-            return Ok(NewtonReport {
-                converged: false,
-                iterations: iteration,
-                residual: largest,
-                energy: state.energy,
-                linear_iterations,
-                positive_steps,
-            });
-        };
-        x.copy_from_slice(&next);
-        state = solid.assemble(x, activations, Some(&mut stiffness))?;
-    }
-    // The loop always returns from inside; this value is never produced.
-    Ok(NewtonReport {
-        converged: false,
-        iterations: options.max_iterations,
-        residual: f64::NAN,
-        energy: state.energy,
-        linear_iterations,
-        positive_steps,
-    })
+    let mut system = System::new();
+    system.add_body(solid, activations, None);
+    minimise(&system, x, held, loads, options)
 }

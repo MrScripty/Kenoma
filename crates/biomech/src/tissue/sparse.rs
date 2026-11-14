@@ -1,14 +1,23 @@
 //! A symmetric sparse matrix of 3×3 blocks, one row of blocks per mesh node,
 //! and a preconditioned conjugate-gradient solver for it.
 
+use std::collections::BTreeMap;
+
 use nalgebra::{Matrix3, Vector3};
 
 /// Sparse matrix whose entry `(i, j)` is the 3×3 coupling between nodes `i` and `j`.
+///
+/// The matrix is built with a fixed pattern of blocks, one wherever two
+/// nodes share an element. Couplings that arise only during a solve (two
+/// bodies coming into contact) fall outside that pattern; they are kept in a
+/// separate, ordered list of extra blocks, which every operation includes.
 #[derive(Clone, Debug)]
 pub struct BlockMatrix {
     row_start: Vec<usize>,
     columns: Vec<usize>,
     blocks: Vec<Matrix3<f64>>,
+    /// Blocks outside the pattern, by `(row, column)`.
+    extra: BTreeMap<(usize, usize), Matrix3<f64>>,
 }
 
 impl BlockMatrix {
@@ -37,6 +46,7 @@ impl BlockMatrix {
             row_start,
             columns,
             blocks,
+            extra: BTreeMap::new(),
         }
     }
 
@@ -44,8 +54,25 @@ impl BlockMatrix {
         self.row_start.len() - 1
     }
 
+    /// Sets every block to zero and forgets the blocks outside the pattern.
     pub fn clear(&mut self) {
         self.blocks.fill(Matrix3::zeros());
+        self.extra.clear();
+    }
+
+    /// Number of blocks held outside the pattern the matrix was built with.
+    pub fn extra_block_count(&self) -> usize {
+        self.extra.len()
+    }
+
+    /// Number of blocks in the pattern the matrix was built with.
+    pub fn pattern_block_count(&self) -> usize {
+        self.blocks.len()
+    }
+
+    /// `(row, column)` of each block held outside the pattern, in order.
+    pub fn extra_blocks(&self) -> Vec<(usize, usize)> {
+        self.extra.keys().copied().collect()
     }
 
     fn slot(&self, row: usize, column: usize) -> Option<usize> {
@@ -56,12 +83,22 @@ impl BlockMatrix {
             .map(|offset| start + offset)
     }
 
-    /// Adds `block` to entry `(row, column)`. Entries outside the sparsity
-    /// pattern are ignored; the pattern is built from the same elements that
-    /// are assembled, so that does not happen in use.
+    /// Adds `block` to entry `(row, column)`. An entry outside the pattern
+    /// the matrix was built with is kept as an extra block. Both nodes must
+    /// exist; naming one that does not is a programming error and panics.
     pub fn add(&mut self, row: usize, column: usize, block: &Matrix3<f64>) {
-        if let Some(slot) = self.slot(row, column) {
-            self.blocks[slot] += block;
+        match self.slot(row, column) {
+            Some(slot) => self.blocks[slot] += block,
+            None => {
+                assert!(
+                    column < self.node_count(),
+                    "node {column} is outside the matrix"
+                );
+                *self
+                    .extra
+                    .entry((row, column))
+                    .or_insert_with(Matrix3::zeros) += block;
+            }
         }
     }
 
@@ -83,10 +120,16 @@ impl BlockMatrix {
 
     /// Every stored block as `(row node, column node, block)`.
     pub fn blocks(&self) -> impl Iterator<Item = (usize, usize, &Matrix3<f64>)> {
-        (0..self.node_count()).flat_map(move |row| {
-            (self.row_start[row]..self.row_start[row + 1])
-                .map(move |slot| (row, self.columns[slot], &self.blocks[slot]))
-        })
+        (0..self.node_count())
+            .flat_map(move |row| {
+                (self.row_start[row]..self.row_start[row + 1])
+                    .map(move |slot| (row, self.columns[slot], &self.blocks[slot]))
+            })
+            .chain(
+                self.extra
+                    .iter()
+                    .map(|(&(row, column), block)| (row, column, block)),
+            )
     }
 
     pub fn diagonal(&self, node: usize) -> Matrix3<f64> {
@@ -101,6 +144,9 @@ impl BlockMatrix {
             for slot in self.row_start[row]..self.row_start[row + 1] {
                 *value += self.blocks[slot] * x[self.columns[slot]];
             }
+        }
+        for (&(row, column), block) in &self.extra {
+            out[row] += block * x[column];
         }
         out
     }
