@@ -201,6 +201,29 @@ impl MuscleParameters {
         ))
     }
 
+    /// Forces with the tendon held at `tendon_length`: the fibres take up all
+    /// of the length change, as with [`MuscleParameters::rigid_tendon`],
+    /// which is this with the tendon at slack length.
+    pub fn held_tendon(
+        &self,
+        mt_length: f64,
+        mt_velocity: f64,
+        tendon_length: f64,
+        activation: f64,
+    ) -> Result<MuscleState, MuscleError> {
+        self.check_inputs(&[mt_length, mt_velocity, tendon_length], activation)?;
+        let geometry = self.geometry(mt_length, tendon_length)?;
+        let fiber_velocity = mt_velocity * geometry.cos_pennation;
+        Ok(self.state(&geometry, tendon_length, activation, fiber_velocity, None))
+    }
+
+    /// The length of the tendon when it carries `norm_tendon_force`
+    /// (normalised by the maximum isometric force), in metres.
+    pub fn tendon_length_at(&self, norm_tendon_force: f64) -> f64 {
+        self.tendon_slack_length
+            * tendon_length(norm_tendon_force, self.tendon_strain_at_one_norm_force)
+    }
+
     /// Fibre force along the tendon minus tendon force, both normalised, when
     /// the tendon carries `norm_tendon_force` and its length is not changing.
     fn equilibrium_residual(
@@ -362,6 +385,25 @@ impl MuscleParameters {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tendon_held_at_its_balanced_length_gives_the_balanced_force() -> Result<(), MuscleError> {
+        let muscle = MuscleParameters::new(800.0, 0.1, 0.2, 0.15);
+        let (length, activation) = (0.305, 0.6);
+        // Held at slack length, the tendon is the rigid one.
+        assert_eq!(
+            muscle.held_tendon(length, -0.05, 0.2, activation)?,
+            muscle.rigid_tendon(length, -0.05, activation)?
+        );
+        // Held at the length the balanced force stretches it to, it gives
+        // that force.
+        let balanced = muscle.equilibrium(length, 0.0, activation)?;
+        let tendon = muscle.tendon_length_at(balanced.tendon_force / 800.0);
+        assert!((tendon - balanced.tendon_length).abs() < 1e-12);
+        let held = muscle.held_tendon(length, 0.0, tendon, activation)?;
+        assert!((held.tendon_force - balanced.tendon_force).abs() < 1e-8);
+        Ok(())
+    }
 
     #[test]
     fn fibre_and_tendon_forces_agree_only_at_the_equilibrium_tendon_length(

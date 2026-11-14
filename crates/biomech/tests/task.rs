@@ -290,3 +290,114 @@ fn a_path_memo_returns_what_the_model_returns_and_finds_paths_afresh_for_any_oth
     }
     Ok(())
 }
+
+#[test]
+fn planning_for_the_end_of_the_activation_horizon_removes_the_controllers_lag() -> TestResult {
+    // The lift above with rigid tendons, steered once by the activations
+    // wanted now and once by those wanted one activation horizon on.
+    let from = DVector::from_element(1, 20.0_f64.to_radians());
+    let to = DVector::from_element(1, 100.0_f64.to_radians());
+    let (duration, hold) = (1.0, 0.5);
+    let tracking = Tracking::critically_damped(25.0, 0.02);
+    let arm = loaded_arm(Tendon::Rigid)?;
+    let count = arm.muscles().len();
+    let resting = arm.pack(&from, &DVector::zeros(1), &vec![0.02; count], &[])?;
+    let hold_still = Target::hold(from.clone());
+    let holding = arm
+        .track(&resting, &hold_still, tracking)?
+        .wanted_activations;
+    let start = arm.pack(&from, &DVector::zeros(1), &holding, &[])?;
+    // At rest on a held target the state one horizon on is the state now,
+    // so both ask for the same.
+    assert!(same(
+        &arm.track_ahead(&start, &hold_still, &hold_still, tracking),
+        &arm.track(&start, &hold_still, tracking)
+    ));
+    let mut strayed = Vec::new();
+    for ahead in [false, true] {
+        let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
+            let target = Target::minimum_jerk(&from, &to, duration, t);
+            let command = if ahead {
+                let later =
+                    Target::minimum_jerk(&from, &to, duration, t + tracking.activation_horizon);
+                arm.track_ahead(y, &target, &later, tracking)?
+            } else {
+                arm.track(y, &target, tracking)?
+            };
+            Ok(arm.evaluate(y, &command.excitations)?.derivative)
+        };
+        let mut largest: f64 = 0.0;
+        let mut observe = |t: f64, y: &DVector<f64>| {
+            let target = Target::minimum_jerk(&from, &to, duration, t);
+            largest = largest.max((y[0] - target.q[0]).abs());
+        };
+        let tolerance = Tolerance {
+            absolute: 1e-10,
+            relative: 1e-10,
+        };
+        let end = dopri5(
+            &mut derivative,
+            0.0,
+            duration + hold,
+            &start,
+            tolerance,
+            &mut observe,
+        )?;
+        println!(
+            "planned ahead {ahead}: strayed {:.4}° at most, ended {:.4}° from the target at {} rad/s",
+            largest.to_degrees(),
+            (end[0] - to[0]).to_degrees(),
+            end[1]
+        );
+        assert!((end[0] - to[0]).abs().to_degrees() < 0.05, "ahead {ahead}");
+        strayed.push(largest.to_degrees());
+    }
+    // Measured: 0.101° without planning ahead and 0.012° with it.
+    assert!(strayed[1] < 0.15 * strayed[0], "{strayed:?}");
+    Ok(())
+}
+
+#[test]
+fn a_path_memo_plans_ahead_as_the_model_does() -> TestResult {
+    for tendon in [Tendon::Rigid, Tendon::Stretchy] {
+        let (arm, _) = model(MODEL, &HashMap::new(), tendon)?;
+        let arm = arm.with_damping(DVector::from_element(2, 0.2))?;
+        let count = arm.muscles().len();
+        let tracking = Tracking::critically_damped(25.0, 0.02);
+        let (from, to) = (
+            DVector::from_vec(vec![0.1, 0.3]),
+            DVector::from_vec(vec![0.4, 1.2]),
+        );
+        let target = Target::minimum_jerk(&from, &to, 1.0, 0.4);
+        let ahead = Target::minimum_jerk(&from, &to, 1.0, 0.42);
+        let q = DVector::from_vec(vec![0.2, 0.8]);
+        let activations = vec![0.3; count];
+        let tendon_forces = if tendon == Tendon::Stretchy {
+            arm.tendon_equilibrium(&q, &activations)?
+        } else {
+            Vec::new()
+        };
+        let mut memo = PathMemo::new(&arm);
+        for speed in [0.0, 0.7, 0.0] {
+            let state = arm.pack(
+                &q,
+                &DVector::from_element(2, speed),
+                &activations,
+                &tendon_forces,
+            )?;
+            assert!(same(
+                &memo.track_ahead(&state, &target, &ahead, tracking),
+                &arm.track_ahead(&state, &target, &ahead, tracking)
+            ));
+        }
+        // The pose is predicted from the target's motion alone, so the
+        // three speeds share one predicted pose.
+        assert_eq!(memo.poses_found(), 1);
+        let short = DVector::zeros(3);
+        assert!(same(
+            &memo.track_ahead(&short, &target, &ahead, tracking),
+            &arm.track_ahead(&short, &target, &ahead, tracking)
+        ));
+    }
+    Ok(())
+}
