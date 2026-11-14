@@ -1,0 +1,35 @@
+[package]
+name = "kenoma_desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native desktop application for Kenoma: draws the teaching laboratories and hosts the reusable 3D viewport."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "kenoma"
+path = "src/main.rs"
+
+[dependencies]
+biomech_labs = { path = "../biomech_labs" }
+bytemuck.workspace = true
+# Window, event loop and egui integration. `wgpu_no_default_features` selects
+# the wgpu renderer without pulling in every wgpu backend; the backends are
+# chosen on the `wgpu` line below. `accesskit` exposes widget names and roles
+# to assistive technology.
+eframe = { workspace = true, features = ["accesskit", "default_fonts", "wayland", "wgpu_no_default_features", "x11"] }
+egui = { workspace = true, features = ["default_fonts"] }
+egui-wgpu.workspace = true
+egui_plot.workspace = true
+glam.workspace = true
+png.workspace = true
+pollster.workspace = true
+thiserror.workspace = true
+# Vulkan is the primary backend on Linux; GLES is the fallback for machines
+# without a Vulkan driver.
+wgpu = { workspace = true, features = ["gles", "std", "vulkan", "wgsl"] }
+
+[lints]
+workspace = true

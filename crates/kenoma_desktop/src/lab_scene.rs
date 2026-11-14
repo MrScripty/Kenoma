@@ -1,0 +1,738 @@
+//! Turns a lab's scene description into drawables for the 3D viewport.
+//!
+//! This is the only place that knows both vocabularies: `biomech_labs::view`
+//! items on one side, [`crate::scene3d`] primitives on the other. The sizes
+//! and rules here follow the browser viewer (`SceneView.draw` in
+//! `book/src/labs/lab.js`) so a lab reads the same in both.
+
+use biomech_labs::view::{self, Item, Role};
+use glam::{Quat, Vec2, Vec3};
+
+use crate::scene3d::{Framing, Rgba, Scene};
+use crate::theme::Palette;
+
+/// Thickness of thin lines (polylines, rulers, arcs), in logical pixels.
+pub const LINE_WIDTH: f32 = 1.5;
+/// The least distance, in logical pixels, between an arrow's tip and the
+/// centre of its label. In a large view the head is drawn wider than this,
+/// and the label is moved further to clear it (see [`SceneLabel::head`]).
+pub const ARROW_LABEL_LIFT: f32 = 14.0;
+/// Arrows are sized from the camera distance so they look equally bold at any
+/// zoom: this fraction of the distance is one "thin" unit.
+pub const THIN_PER_DISTANCE: f32 = 0.004;
+
+/// Arrow proportions, in thin units unless noted.
+const ARROW_SHAFT_RADIUS: f32 = 1.3;
+const ARROW_HEAD_RADIUS: f32 = 3.2;
+const ARROW_HEAD_LENGTH: f32 = 9.0;
+/// The head never takes more than this share of the arrow's length.
+const ARROW_HEAD_MAX_SHARE: f32 = 0.35;
+
+/// Ruler proportions, as fractions of the ruler's length.
+const RULER_MAJOR_TICK: f32 = 0.022;
+const RULER_MINOR_TICK: f32 = 0.011;
+const RULER_LABEL_DROP: f32 = 0.05;
+
+/// Arcs are drawn as straight pieces no longer than this many radians.
+const ARC_STEP: f32 = 0.08;
+/// The most pieces one arc is drawn with: enough for about 50 full turns at
+/// [`ARC_STEP`]. Beyond that the pieces get longer instead of more numerous.
+const ARC_MAX_PIECES: u32 = 4096;
+/// An arc's label sits this many radii from the centre.
+const ARC_LABEL_RADIUS: f32 = 1.45;
+
+/// Text to draw over the viewport at a point in the scene.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SceneLabel {
+    pub at: Vec3,
+    pub text: String,
+    /// The role whose colour the text takes, if any.
+    pub role: Option<Role>,
+    /// Least number of logical pixels between the anchor and the text's
+    /// centre; zero centres the text on the anchor.
+    pub lift: f32,
+    /// The arrow head whose tip is the anchor, which the text must not cover.
+    pub head: Option<ArrowHead>,
+}
+
+/// The cone at the end of an arrow, as a label needs to know it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ArrowHead {
+    /// Unit vector along the arrow, towards its tip.
+    pub direction: Vec3,
+    /// Distance in metres from the cone's base to its tip.
+    pub length: f32,
+    /// Radius in metres of the cone's base.
+    pub radius: f32,
+}
+
+impl SceneLabel {
+    /// A label centred on its anchor, in the plain text colour.
+    fn plain(at: Vec3, text: String) -> Self {
+        Self {
+            at,
+            text,
+            role: None,
+            lift: 0.0,
+            head: None,
+        }
+    }
+}
+
+/// A triangle surface described by a lab, ready to hand to the renderer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LabMesh {
+    pub positions: Vec<[f32; 3]>,
+    pub triangles: Vec<[u32; 3]>,
+    pub color: Rgba,
+}
+
+/// Everything one lab frame draws.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LabScene {
+    /// Solids and lines. Meshes are added by the viewport once they are on the GPU.
+    pub scene: Scene,
+    pub meshes: Vec<LabMesh>,
+    pub labels: Vec<SceneLabel>,
+}
+
+fn point(p: [f64; 3]) -> Vec3 {
+    Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32)
+}
+
+/// The view a lab asks for, in the viewport's terms: metres stay metres and
+/// the lab's degrees become radians.
+pub fn framing(camera: &view::Camera) -> Framing {
+    Framing {
+        target: point(camera.target),
+        extent: Vec2::new(camera.extent[0] as f32, camera.extent[1] as f32),
+        azimuth: (camera.azimuth as f32).to_radians(),
+        elevation: (camera.elevation as f32).to_radians(),
+    }
+}
+
+/// Converts a lab's items. `thin` is the arrow sizing unit in metres:
+/// [`THIN_PER_DISTANCE`] times the camera's distance from its target.
+pub fn build(items: &[Item], palette: &Palette, thin: f32) -> LabScene {
+    let mut out = LabScene::default();
+    for item in items {
+        match item {
+            Item::Sphere {
+                center,
+                radius,
+                role,
+            } => out
+                .scene
+                .sphere(point(*center), *radius as f32, palette.surface(*role)),
+            Item::Capsule {
+                from,
+                to,
+                radius,
+                role,
+            } => out.scene.capsule(
+                point(*from),
+                point(*to),
+                *radius as f32,
+                palette.surface(*role),
+            ),
+            Item::Line { points, role } => {
+                let points: Vec<Vec3> = points.iter().copied().map(point).collect();
+                out.scene.polyline(&points, LINE_WIDTH, palette.line(*role));
+            }
+            Item::Arrow {
+                from,
+                to,
+                role,
+                label,
+            } => arrow(
+                &mut out,
+                point(*from),
+                point(*to),
+                *role,
+                label,
+                palette,
+                thin,
+            ),
+            Item::Box {
+                center,
+                half_extents,
+                axes,
+                role,
+            } => out.scene.cuboid(
+                point(*center),
+                point(*half_extents),
+                axes.map(point),
+                palette.surface(*role),
+            ),
+            Item::Mesh {
+                vertices,
+                triangles,
+                role,
+            } => {
+                // A surface with no vertices or no triangles has nothing to draw.
+                if !vertices.is_empty() && !triangles.is_empty() {
+                    out.meshes.push(LabMesh {
+                        positions: vertices.iter().map(|v| point(*v).to_array()).collect(),
+                        triangles: triangles.clone(),
+                        color: palette.surface(*role),
+                    });
+                }
+            }
+            Item::Label { at, text } => {
+                out.labels.push(SceneLabel::plain(point(*at), text.clone()))
+            }
+            Item::Ruler {
+                from,
+                to,
+                ticks,
+                major,
+                value_from,
+                value_to,
+                unit,
+            } => ruler(
+                &mut out,
+                (point(*from), point(*to)),
+                (*ticks, *major),
+                (*value_from, *value_to),
+                unit,
+                palette,
+            ),
+            Item::Arc {
+                center,
+                start,
+                axis,
+                angle,
+                radius,
+                label,
+            } => arc(
+                &mut out,
+                point(*center),
+                (point(*start), point(*axis)),
+                (*angle as f32, *radius as f32),
+                label,
+                palette,
+            ),
+        }
+    }
+    out
+}
+
+/// A shaft and a cone head, with the label (if any) beside the tip. An arrow
+/// of no length draws nothing, label included.
+fn arrow(
+    out: &mut LabScene,
+    from: Vec3,
+    to: Vec3,
+    role: Role,
+    label: &str,
+    palette: &Palette,
+    thin: f32,
+) {
+    let length = from.distance(to);
+    if length < 1e-9 {
+        return;
+    }
+    let direction = (to - from) / length;
+    let head = (length * ARROW_HEAD_MAX_SHARE).min(thin * ARROW_HEAD_LENGTH);
+    let neck = to - direction * head;
+    let color = palette.surface(role);
+    out.scene
+        .cylinder(from, neck, thin * ARROW_SHAFT_RADIUS, color);
+    out.scene.cone(neck, to, thin * ARROW_HEAD_RADIUS, color);
+    if !label.is_empty() {
+        out.labels.push(SceneLabel {
+            at: to,
+            text: label.to_owned(),
+            role: Some(role),
+            lift: ARROW_LABEL_LIFT,
+            head: Some(ArrowHead {
+                direction,
+                length: head,
+                radius: thin * ARROW_HEAD_RADIUS,
+            }),
+        });
+    }
+}
+
+/// A base line with `ticks` equal divisions. Ticks stand along world y;
+/// every `major`-th one is longer and labelled with its value below it.
+fn ruler(
+    out: &mut LabScene,
+    (from, to): (Vec3, Vec3),
+    (ticks, major): (u32, u32),
+    (value_from, value_to): (f64, f64),
+    unit: &str,
+    palette: &Palette,
+) {
+    let color = palette.line(Role::Guide);
+    out.scene.segment(from, to, LINE_WIDTH, color);
+    if ticks == 0 {
+        return;
+    }
+    let length = from.distance(to);
+    for i in 0..=ticks {
+        let fraction = f64::from(i) / f64::from(ticks);
+        let at = from.lerp(to, fraction as f32);
+        let is_major = major > 0 && i % major == 0;
+        let half = length
+            * if is_major {
+                RULER_MAJOR_TICK
+            } else {
+                RULER_MINOR_TICK
+            };
+        out.scene
+            .segment(at - Vec3::Y * half, at + Vec3::Y * half, LINE_WIDTH, color);
+        if is_major {
+            let value = value_from + (value_to - value_from) * fraction;
+            out.labels.push(SceneLabel::plain(
+                at - Vec3::Y * (length * RULER_LABEL_DROP),
+                format!("{} {unit}", ruler_value(value)).trim().to_owned(),
+            ));
+        }
+    }
+}
+
+/// A ruler value to at most three decimals with trailing zeros removed, so
+/// 5 reads "5" and 0.25 reads "0.25".
+pub fn ruler_value(value: f64) -> String {
+    let fixed = format!("{value:.3}");
+    let trimmed = fixed.trim_end_matches('0').trim_end_matches('.');
+    if trimmed == "-0" || trimmed.is_empty() {
+        "0".to_owned()
+    } else {
+        trimmed.to_owned()
+    }
+}
+
+/// An arc about `axis` from the `start` direction, drawn in the accent colour
+/// with its label beyond the middle of the arc.
+fn arc(
+    out: &mut LabScene,
+    center: Vec3,
+    (start, axis): (Vec3, Vec3),
+    (angle, radius): (f32, f32),
+    label: &str,
+    palette: &Palette,
+) {
+    let axis = axis.normalize_or_zero();
+    let start = start.normalize_or_zero() * radius;
+    // Without an axis or a start direction, or with an angle that is not a
+    // number, there is no arc to draw.
+    if axis == Vec3::ZERO || start == Vec3::ZERO || !angle.is_finite() {
+        return;
+    }
+    let at = |angle: f32| center + Quat::from_axis_angle(axis, angle) * start;
+    // The angle comes from the model's state and may have wound round many
+    // times; the piece count is capped so a runaway angle cannot ask for an
+    // unbounded number of segments.
+    let steps = ((angle.abs() / ARC_STEP).ceil() as u32).clamp(2, ARC_MAX_PIECES);
+    let points: Vec<Vec3> = (0..=steps)
+        .map(|i| at(angle * i as f32 / steps as f32))
+        .collect();
+    out.scene
+        .polyline(&points, LINE_WIDTH, palette.line(Role::Accent));
+    if !label.is_empty() {
+        let middle = Quat::from_axis_angle(axis, angle / 2.0) * start;
+        out.labels.push(SceneLabel {
+            role: Some(Role::Accent),
+            ..SceneLabel::plain(center + middle * ARC_LABEL_RADIUS, label.to_owned())
+        });
+    }
+}
+
+#[cfg(test)]
+#[allow(
+    clippy::indexing_slicing,
+    reason = "each test indexes drawables whose count it has just asserted or constructed"
+)]
+mod tests {
+    use super::*;
+    use crate::scene3d::Shape;
+    use crate::theme::{Theme, REFERENCE_OPACITY};
+
+    const THIN: f32 = 0.04;
+
+    fn palette() -> &'static Palette {
+        Palette::of(Theme::Light)
+    }
+
+    fn close(a: Vec3, b: Vec3) -> bool {
+        (a - b).length() < 1e-5
+    }
+
+    #[test]
+    fn framing_keeps_metres_and_converts_degrees_to_radians() {
+        let framed = framing(&view::Camera {
+            target: [0.0, 0.5, 0.0],
+            extent: [11.5, 3.2],
+            azimuth: 90.0,
+            elevation: 8.0,
+        });
+        assert_eq!(framed.target, Vec3::new(0.0, 0.5, 0.0));
+        assert_eq!(framed.extent, Vec2::new(11.5, 3.2));
+        assert!((framed.azimuth - std::f32::consts::FRAC_PI_2).abs() < 1e-6);
+        assert!((framed.elevation - 0.139_626_34).abs() < 1e-6);
+    }
+
+    #[test]
+    fn capsule_becomes_a_cylinder_between_two_end_spheres() {
+        let built = build(
+            &[Item::Capsule {
+                from: [0.0, 0.0, 0.0],
+                to: [0.0, -0.35, 0.0],
+                radius: 0.006,
+                role: Role::Bone,
+            }],
+            palette(),
+            THIN,
+        );
+        let solids = built.scene.solids();
+        let shapes: Vec<Shape> = solids.iter().map(|s| s.shape).collect();
+        assert_eq!(shapes, [Shape::Cylinder, Shape::Sphere, Shape::Sphere]);
+
+        // The unit cylinder runs from y = -0.5 to y = 0.5 with radius 1.
+        let cylinder = solids[0].transform;
+        assert!(close(
+            cylinder.transform_point3(Vec3::new(0.0, -0.5, 0.0)),
+            Vec3::ZERO
+        ));
+        assert!(close(
+            cylinder.transform_point3(Vec3::new(0.0, 0.5, 0.0)),
+            Vec3::new(0.0, -0.35, 0.0)
+        ));
+        let rim = cylinder.transform_point3(Vec3::new(1.0, 0.0, 0.0));
+        let axis_point = Vec3::new(0.0, -0.175, 0.0);
+        assert!((rim.distance(axis_point) - 0.006).abs() < 1e-6);
+
+        // Each end sphere: unit sphere scaled to the radius, centred on the end.
+        for (solid, end) in solids[1..]
+            .iter()
+            .zip([Vec3::ZERO, Vec3::new(0.0, -0.35, 0.0)])
+        {
+            assert!(close(solid.transform.transform_point3(Vec3::ZERO), end));
+            let surface = solid.transform.transform_point3(Vec3::X);
+            assert!((surface.distance(end) - 0.006).abs() < 1e-6);
+            assert_eq!(solid.color, palette().surface(Role::Bone));
+        }
+    }
+
+    #[test]
+    fn ruler_draws_every_tick_and_labels_the_major_ones() {
+        let built = build(
+            &[Item::Ruler {
+                from: [-5.0, 0.0, 0.0],
+                to: [5.0, 0.0, 0.0],
+                ticks: 10,
+                major: 5,
+                value_from: -5.0,
+                value_to: 5.0,
+                unit: "m".into(),
+            }],
+            palette(),
+            THIN,
+        );
+        // One base line plus eleven ticks (ten divisions have eleven ends).
+        let segments = built.scene.segments();
+        assert_eq!(segments.len(), 12);
+        assert!(segments
+            .iter()
+            .all(|s| s.color == palette().line(Role::Guide)));
+        // Ticks 0, 5 and 10 are major: half-height 10 m × 0.022; the rest 10 m × 0.011.
+        let heights: Vec<f32> = segments[1..].iter().map(|s| s.to.y - s.from.y).collect();
+        for (i, height) in heights.iter().enumerate() {
+            let expected = if i % 5 == 0 { 0.44 } else { 0.22 };
+            assert!((height - expected).abs() < 1e-5, "tick {i}");
+        }
+        assert!(close(segments[4].from, Vec3::new(-2.0, -0.11, 0.0)));
+
+        let labels: Vec<(&str, Vec3)> = built
+            .labels
+            .iter()
+            .map(|l| (l.text.as_str(), l.at))
+            .collect();
+        // Labels hang 10 m × 0.05 below the ruler.
+        assert_eq!(
+            labels,
+            [
+                ("-5 m", Vec3::new(-5.0, -0.5, 0.0)),
+                ("0 m", Vec3::new(0.0, -0.5, 0.0)),
+                ("5 m", Vec3::new(5.0, -0.5, 0.0)),
+            ]
+        );
+        assert!(built
+            .labels
+            .iter()
+            .all(|l| l.role.is_none() && l.lift == 0.0));
+    }
+
+    #[test]
+    fn ruler_without_divisions_is_just_its_base_line() {
+        let built = build(
+            &[Item::Ruler {
+                from: [0.0; 3],
+                to: [1.0, 0.0, 0.0],
+                ticks: 0,
+                major: 0,
+                value_from: 0.0,
+                value_to: 1.0,
+                unit: String::new(),
+            }],
+            palette(),
+            THIN,
+        );
+        assert_eq!(built.scene.segments().len(), 1);
+        assert!(built.labels.is_empty());
+    }
+
+    #[test]
+    fn ruler_values_drop_trailing_zeros() {
+        assert_eq!(ruler_value(5.0), "5");
+        assert_eq!(ruler_value(-5.0), "-5");
+        assert_eq!(ruler_value(0.25), "0.25");
+        assert_eq!(ruler_value(0.1234567), "0.123");
+        assert_eq!(ruler_value(-0.0001), "0");
+        assert_eq!(ruler_value(100.0), "100");
+    }
+
+    #[test]
+    fn arrow_is_a_shaft_and_a_head_with_a_lifted_label_at_the_tip() {
+        let built = build(
+            &[Item::Arrow {
+                from: [1.0, 0.5, 0.0],
+                to: [3.0, 0.5, 0.0],
+                role: Role::Force,
+                label: "force 4.0 N".into(),
+            }],
+            palette(),
+            THIN,
+        );
+        let solids = built.scene.solids();
+        let shapes: Vec<Shape> = solids.iter().map(|s| s.shape).collect();
+        assert_eq!(shapes, [Shape::Cylinder, Shape::Cone]);
+        // Head length: the smaller of 35 % of 2 m (0.7) and 9 thin units (0.36).
+        let neck = Vec3::new(3.0 - 0.36, 0.5, 0.0);
+        let shaft = solids[0].transform;
+        assert!(close(
+            shaft.transform_point3(Vec3::new(0.0, -0.5, 0.0)),
+            Vec3::new(1.0, 0.5, 0.0)
+        ));
+        assert!(close(
+            shaft.transform_point3(Vec3::new(0.0, 0.5, 0.0)),
+            neck
+        ));
+        let head = solids[1].transform;
+        // The unit cone's base centre is at y = -0.5 and its tip at y = 0.5.
+        assert!(close(
+            head.transform_point3(Vec3::new(0.0, -0.5, 0.0)),
+            neck
+        ));
+        assert!(close(
+            head.transform_point3(Vec3::new(0.0, 0.5, 0.0)),
+            Vec3::new(3.0, 0.5, 0.0)
+        ));
+        let base_rim = head.transform_point3(Vec3::new(1.0, -0.5, 0.0));
+        assert!((base_rim.distance(neck) - 3.2 * THIN).abs() < 1e-5);
+
+        assert_eq!(
+            built.labels,
+            [SceneLabel {
+                at: Vec3::new(3.0, 0.5, 0.0),
+                text: "force 4.0 N".into(),
+                role: Some(Role::Force),
+                lift: ARROW_LABEL_LIFT,
+                // The head points along +x, is 9 thin units long (see above)
+                // and 3.2 thin units in radius at its base.
+                head: Some(ArrowHead {
+                    direction: Vec3::X,
+                    length: 9.0 * THIN,
+                    radius: 3.2 * THIN,
+                }),
+            }]
+        );
+    }
+
+    #[test]
+    fn short_arrow_keeps_its_head_to_a_third_of_its_length() {
+        let built = build(
+            &[Item::Arrow {
+                from: [0.0; 3],
+                to: [0.0, 0.1, 0.0],
+                role: Role::Velocity,
+                label: String::new(),
+            }],
+            palette(),
+            THIN,
+        );
+        let head = built.scene.solids()[1].transform;
+        let base = head.transform_point3(Vec3::new(0.0, -0.5, 0.0));
+        assert!(close(base, Vec3::new(0.0, 0.065, 0.0)));
+        assert!(built.labels.is_empty());
+    }
+
+    #[test]
+    fn zero_length_arrow_draws_nothing() {
+        let built = build(
+            &[Item::Arrow {
+                from: [1.0, 2.0, 3.0],
+                to: [1.0, 2.0, 3.0],
+                role: Role::Force,
+                label: "force 0.0 N".into(),
+            }],
+            palette(),
+            THIN,
+        );
+        assert!(built.scene.is_empty());
+        assert!(built.labels.is_empty());
+    }
+
+    #[test]
+    fn arc_sweeps_from_its_start_direction_and_labels_its_middle() {
+        // A quarter turn about +z starting straight down, radius 0.1.
+        let angle = std::f64::consts::FRAC_PI_2;
+        let built = build(
+            &[Item::Arc {
+                center: [0.0; 3],
+                start: [0.0, -1.0, 0.0],
+                axis: [0.0, 0.0, 1.0],
+                angle,
+                radius: 0.1,
+                label: "90°".into(),
+            }],
+            palette(),
+            THIN,
+        );
+        // ceil(1.5708 / 0.08) = 20 straight pieces.
+        let segments = built.scene.segments();
+        assert_eq!(segments.len(), 20);
+        assert!(close(segments[0].from, Vec3::new(0.0, -0.1, 0.0)));
+        // Rotating (0, -1, 0) by +90° about z gives (1, 0, 0).
+        assert!(close(segments[19].to, Vec3::new(0.1, 0.0, 0.0)));
+        assert!(segments
+            .iter()
+            .all(|s| s.color == palette().line(Role::Accent)));
+
+        let label = &built.labels[0];
+        let diagonal = 0.1 * 1.45 * std::f32::consts::FRAC_1_SQRT_2;
+        assert!(close(label.at, Vec3::new(diagonal, -diagonal, 0.0)));
+        assert_eq!(label.role, Some(Role::Accent));
+        assert_eq!(label.text, "90°");
+    }
+
+    fn arc_item(axis: [f64; 3], angle: f64) -> Item {
+        Item::Arc {
+            center: [0.0; 3],
+            start: [1.0, 0.0, 0.0],
+            axis,
+            angle,
+            radius: 1.0,
+            label: "angle".into(),
+        }
+    }
+
+    #[test]
+    fn a_runaway_arc_angle_is_drawn_with_a_bounded_number_of_pieces() {
+        // A million radians would be 12.5 million pieces at 0.08 rad each.
+        let built = build(&[arc_item([0.0, 1.0, 0.0], 1.0e6)], palette(), THIN);
+        assert_eq!(built.scene.segments().len(), 4096);
+        assert_eq!(built.labels.len(), 1);
+    }
+
+    #[test]
+    fn an_arc_with_no_axis_or_no_angle_draws_nothing() {
+        for item in [
+            arc_item([0.0; 3], 1.0),
+            arc_item([0.0, 1.0, 0.0], f64::NAN),
+            arc_item([0.0, 1.0, 0.0], f64::INFINITY),
+        ] {
+            let built = build(&[item], palette(), THIN);
+            assert!(built.scene.is_empty());
+            assert!(built.labels.is_empty());
+        }
+    }
+
+    #[test]
+    fn tiny_arc_still_has_two_pieces() {
+        let built = build(
+            &[Item::Arc {
+                center: [0.0; 3],
+                start: [1.0, 0.0, 0.0],
+                axis: [0.0, 1.0, 0.0],
+                angle: 0.01,
+                radius: 1.0,
+                label: String::new(),
+            }],
+            palette(),
+            THIN,
+        );
+        assert_eq!(built.scene.segments().len(), 2);
+        assert!(built.labels.is_empty());
+    }
+
+    #[test]
+    fn sphere_line_box_label_and_mesh_convert_directly() {
+        let built = build(
+            &[
+                Item::Sphere {
+                    center: [1.0, 2.0, 3.0],
+                    radius: 0.5,
+                    role: Role::Reference,
+                },
+                Item::Line {
+                    points: vec![[0.0; 3], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0]],
+                    role: Role::Reference,
+                },
+                Item::Box {
+                    center: [0.0; 3],
+                    half_extents: [1.0, 2.0, 3.0],
+                    axes: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+                    role: Role::Load,
+                },
+                Item::Label {
+                    at: [0.0, 0.04, 0.0],
+                    text: "pivot".into(),
+                },
+                Item::Mesh {
+                    vertices: vec![[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+                    triangles: vec![[0, 1, 2]],
+                    role: Role::Muscle,
+                },
+            ],
+            palette(),
+            THIN,
+        );
+        let solids = built.scene.solids();
+        assert_eq!(solids[0].shape, Shape::Sphere);
+        assert_eq!(solids[0].color.a, REFERENCE_OPACITY);
+        assert!(close(
+            solids[0].transform.transform_point3(Vec3::Y),
+            Vec3::new(1.0, 2.5, 3.0)
+        ));
+        assert_eq!(solids[1].shape, Shape::Cuboid);
+        assert!(close(
+            solids[1].transform.transform_point3(Vec3::ONE),
+            Vec3::new(1.0, 2.0, 3.0)
+        ));
+        // Two gaps between three points; lines stay solid even for the reference role.
+        assert_eq!(built.scene.segments().len(), 2);
+        assert!(built.scene.segments().iter().all(|s| s.color.is_opaque()));
+        assert_eq!(
+            built.labels,
+            [SceneLabel {
+                at: Vec3::new(0.0, 0.04, 0.0),
+                text: "pivot".into(),
+                role: None,
+                lift: 0.0,
+                head: None,
+            }]
+        );
+        assert_eq!(
+            built.meshes,
+            [LabMesh {
+                positions: vec![[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+                triangles: vec![[0, 1, 2]],
+                color: palette().surface(Role::Muscle),
+            }]
+        );
+        assert!(built.scene.meshes().is_empty());
+    }
+}

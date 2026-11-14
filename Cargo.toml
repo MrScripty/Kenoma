@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig", "crates/biomech", "crates/biomech_labs", "crates/biomech_wasm", "crates/biomech_arm"]
+members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig", "crates/biomech", "crates/biomech_labs", "crates/biomech_wasm", "crates/biomech_arm", "crates/kenoma_desktop"]
 resolver = "2"
 
 [workspace.package]
@@ -14,6 +14,18 @@ thiserror = "2"
 rusqlite = { version = "0.38", features = ["bundled"] }
 nalgebra = "0.35"
 serde_json = "1"
+# Desktop application (crates/kenoma_desktop). eframe, egui, egui-wgpu and
+# egui_plot must share one egui release, and wgpu must be the release that
+# egui-wgpu is built against. These are the newest releases that build with
+# the project's Rust 1.92 toolchain.
+eframe = { version = "0.35", default-features = false }
+egui = { version = "0.35", default-features = false }
+egui-wgpu = { version = "0.35", default-features = false }
+egui_plot = { version = "0.36", default-features = false }
+wgpu = { version = "29", default-features = false }
+bytemuck = { version = "1.25", features = ["derive"] }
+png = "0.18"
+pollster = "0.4"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
