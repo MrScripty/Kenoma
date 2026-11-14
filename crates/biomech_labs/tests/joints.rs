@@ -5,6 +5,9 @@
 //! (`models/arm/elbow.json`, `elbow-report.md`), the values the arm's own
 //! tests print (`crates/biomech_arm/tests/real_elbow.rs`), or published
 //! measurements read from `reference/measurements/`.
+//!
+//! The last test is of numbers the chapter on the real elbow gives and no
+//! lab shows: the muscles' moment arms on the real elbow beside the hinge's.
 
 #![allow(clippy::indexing_slicing)] // see the biomech crate root
 
@@ -12,8 +15,13 @@ use std::error::Error;
 use std::f64::consts::PI;
 use std::path::Path;
 
+use biomech::model::Tendon;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::real_elbow::{ElbowDefinition, ElbowOptions, Loads, RealElbow, ATLAS_ELBOW_JSON};
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use biomech_labs::view::{Frame, SeriesKind};
 use biomech_labs::{create, Lab};
+use nalgebra::{DVector, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -996,15 +1004,46 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(radial.iter().zip(&ulnar).all(|(r, u)| r[1] > u[1]));
 
     // Holding 2 kg still: the joint carries many times the weight. At 110°
-    // it is the 233 N at which the curl of the arm's test ends.
-    set_all(lab.as_mut(), &[("load", 5.0), ("flexion", 110.0)])?;
+    // it is the 213 N at which the curl of the arm's test ends. The chapter
+    // also reads the lab at 60° and at 24°, the bend at which the joint
+    // force of that curl is greatest.
     let weight = 2.0 * 9.80665;
-    let held = readout(&lab.frame(), "Push through cartilage: both together")?;
-    assert!((held - 233.0).abs() < 1.5, "holding at 110°: {held} N");
+    for (bend, force) in [(110.0, 212.8), (60.0, 243.6), (24.0, 254.1)] {
+        set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
+        let held = readout(&lab.frame(), "Push through cartilage: both together")?;
+        assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
+    }
+    // From 10° to 140° the force stays between 207 N and 256 N: more than
+    // ten and no more than thirteen times the weight.
     let curve = series(&lab.frame(), "force", "both pairs")?;
-    assert!(curve
+    let (least, most) = curve
         .iter()
-        .all(|p| p[1] > 8.0 * weight && p[1] < 16.0 * weight));
+        .fold((f64::INFINITY, 0.0_f64), |(low, high), p| {
+            (low.min(p[1]), high.max(p[1]))
+        });
+    assert!(
+        (least - 206.6).abs() < 1.5 && (most - 255.8).abs() < 1.5,
+        "holding: {least} N to {most} N"
+    );
+    assert!(least > 10.0 * weight && most < 13.1 * weight);
+    // With the muscles holding the weight the posterior bundle passes the
+    // strain at which the anterior bundle failed between 139° and 140° of
+    // bend, where it reads 8.9 %, and the lab says so.
+    lab.set("flexion", 140.0)?;
+    let frame = lab.frame();
+    let strained = readout(&frame, "Strain: posterior bundle")?;
+    assert!(
+        (strained - 8.92).abs() < 0.05,
+        "holding at 140°: {strained} %"
+    );
+    assert!(
+        frame.notice.contains("beyond the strain"),
+        "{}",
+        frame.notice
+    );
+    lab.set("flexion", 139.0)?;
+    let frame = lab.frame();
+    assert!(readout(&frame, "Strain: posterior bundle")? < 8.7 && frame.notice.is_empty());
 
     // A varus moment near full bend strains the posterior bundle beyond the
     // strain at which the anterior bundle failed, and the lab says so.
@@ -1035,5 +1074,186 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
     let intact = series(&frame, "opening", "with every ligament intact")?;
     assert!((at(&intact, 30.0)? - 2.61).abs() < 0.01);
+    Ok(())
+}
+
+// ------------------------------------------------ moment arms on the joint
+
+/// Every joint of the arm but the elbow is held in the atlas pose, as in the
+/// labs and in the arm's own tests.
+const HELD: [&str; 6] = [
+    "shoulder_flexion",
+    "shoulder_abduction",
+    "shoulder_rotation",
+    "forearm_pronation",
+    "wrist_flexion",
+    "wrist_deviation",
+];
+
+/// Distance of `point` from the line through `on_line` along the unit vector
+/// `along`, in the units of the points.
+fn distance_from_line(point: &Vector3<f64>, on_line: &Vector3<f64>, along: &Vector3<f64>) -> f64 {
+    let offset = point - on_line;
+    (offset - along * offset.dot(along)).norm()
+}
+
+#[test]
+fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestResult {
+    // The chapter of Stage 4 says how far each muscle's flexion moment arm
+    // moves when the hinge is replaced by the real elbow. No lab shows that,
+    // so it is worked out here from the arm model in the way of the arm's
+    // own test (`flexion_moment_arms_match_the_hinged_arm` in
+    // real_elbow.rs): on the hinge the path's own moment arm, and on the
+    // real elbow minus the change of the path's length per radian of bend,
+    // between two poses 2° apart with the other five freedoms settled.
+    let arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let joint: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
+    let hinged = Arm::assemble(arm.clone().holding(&HELD), Tendon::Rigid)?;
+    let real = RealElbow::assemble(
+        arm.clone().holding(&HELD),
+        joint.clone(),
+        Tendon::Rigid,
+        &ElbowOptions::default(),
+    )?;
+    let c = real.coordinates;
+    let bend = hinged
+        .coordinate("elbow_flexion")
+        .ok_or("the hinged arm has no elbow")?;
+    let names: Vec<String> = hinged
+        .model
+        .muscles()
+        .iter()
+        .map(|muscle| muscle.name.clone())
+        .collect();
+    // Per muscle and angle: [on the hinge, on the real elbow], in millimetres.
+    let mut arms: Vec<Vec<[f64; 2]>> = vec![Vec::new(); names.len()];
+    for angle in [20.0_f64, 40.0, 60.0, 80.0, 100.0, 120.0] {
+        let mut q = DVector::zeros(real.arm.coordinates.len());
+        let mut settled = Vec::new();
+        for degrees in [angle - 1.0, angle + 1.0] {
+            q[c.flexion] = degrees.to_radians();
+            q = real.settle(&q, &c.loose(), &Loads::default())?.q;
+            settled.push(q.clone());
+        }
+        let turned = settled[1][c.flexion] - settled[0][c.flexion];
+        let mut on_hinge = DVector::zeros(hinged.coordinates.len());
+        on_hinge[bend] = angle.to_radians();
+        for (name, list) in names.iter().zip(&mut arms) {
+            let index = real
+                .arm
+                .muscle(name)
+                .ok_or("a muscle is missing from the real elbow")?;
+            let path = &real.arm.model.muscles()[index].path;
+            let skeleton = real.arm.model.skeleton();
+            let shortening = path.state(skeleton, &settled[0])?.length
+                - path.state(skeleton, &settled[1])?.length;
+            let index = hinged
+                .muscle(name)
+                .ok_or("a muscle is missing from the hinged arm")?;
+            let hinge = hinged.model.muscles()[index]
+                .path
+                .state(hinged.model.skeleton(), &on_hinge)?
+                .moment_arms[bend];
+            list.push([1e3 * hinge, 1e3 * shortening / turned]);
+        }
+    }
+
+    // Eighteen muscle paths cross the elbow; the others have no flexion
+    // moment arm.
+    let crossing: Vec<(&str, &[[f64; 2]])> = names
+        .iter()
+        .zip(&arms)
+        .filter(|(_, list)| list.iter().any(|pair| pair[0].abs() > 1e-6))
+        .map(|(name, list)| (name.as_str(), list.as_slice()))
+        .collect();
+    assert_eq!(crossing.len(), 18);
+    let furthest = |list: &[[f64; 2]]| {
+        list.iter()
+            .map(|pair| (pair[1] - pair[0]).abs())
+            .fold(0.0_f64, f64::max)
+    };
+    // Fourteen of them keep their moment arm to within 1.9 mm at every angle.
+    let close: Vec<f64> = crossing
+        .iter()
+        .map(|(_, list)| furthest(list))
+        .filter(|apart| *apart < 2.0)
+        .collect();
+    assert_eq!(close.len(), 14);
+    let largest = close.iter().copied().fold(0.0_f64, f64::max);
+    assert!((largest - 1.87).abs() < 0.02, "{largest} mm");
+    // The other four are the wrist and finger flexors that arise from the
+    // medial epicondyle. They agree to 1.9 mm up to 100°, and at 120° have
+    // these moment arms on the hinge and on the real elbow, in millimetres.
+    let expected = [
+        ("flexor_carpi_radialis", 9.77, 7.29),
+        ("flexor_carpi_ulnaris", 9.41, 6.35),
+        ("palmaris_longus", 10.31, 7.28),
+        ("flexor_digitorum_superficialis", 3.83, 1.08),
+    ];
+    let far: Vec<(&str, &[[f64; 2]])> = crossing
+        .iter()
+        .copied()
+        .filter(|(_, list)| furthest(list) >= 2.0)
+        .collect();
+    assert_eq!(far.len(), expected.len());
+    for ((name, list), (expected_name, hinge, on_joint)) in far.iter().zip(expected) {
+        assert_eq!(*name, expected_name);
+        let (last, earlier) = list.split_last().ok_or("no angles")?;
+        assert!(
+            (last[0] - hinge).abs() < 0.02 && (last[1] - on_joint).abs() < 0.02,
+            "{name} at 120°: {last:?} mm"
+        );
+        assert!(furthest(earlier) < 1.9, "{name} below 120°");
+    }
+
+    // Where those four begin: on the humerus, 28 to 34 mm from the elbow's
+    // centre along the hinge axis, on the side of the body. No other path
+    // that crosses the elbow begins as far out. The axis of the joint
+    // surfaces passes within half a millimetre of the hinge's centre; at
+    // these origins it lies 1.7 to 2.0 mm from the hinge axis, and each
+    // origin is 1.3 to 1.8 mm nearer to it than to the hinge axis. No
+    // surface at the elbow guides these paths.
+    let ulna = arm
+        .bodies
+        .iter()
+        .find(|body| body.name == joint.ulna)
+        .ok_or("the arm has no ulna")?;
+    let centre = Vector3::from(ulna.joint_centre);
+    let hinge_axis =
+        Vector3::from(ulna.joints.first().ok_or("the ulna has no joint")?.axis).normalize();
+    let fitted_point = Vector3::from(joint.humeroulnar.axis_point);
+    let fitted_axis = Vector3::from(joint.humeroulnar.axis).normalize();
+    assert!(distance_from_line(&centre, &fitted_point, &fitted_axis) < 0.5e-3);
+    for (name, _) in &crossing {
+        let muscle = arm
+            .muscles
+            .iter()
+            .find(|muscle| muscle.name == *name)
+            .ok_or("a muscle is missing from the definition")?;
+        let origin = Vector3::from(muscle.points.first().ok_or("a path without points")?.at);
+        let along = (origin - centre).dot(&hinge_axis);
+        if far.iter().any(|(other, _)| other == name) {
+            assert!(
+                (-0.0345..-0.028).contains(&along),
+                "{name}: {along} m along the axis"
+            );
+            let abreast = centre + hinge_axis * along;
+            let apart = 1e3 * distance_from_line(&abreast, &fitted_point, &fitted_axis);
+            assert!(
+                (1.7..2.01).contains(&apart),
+                "{name}: the axes are {apart} mm apart"
+            );
+            let nearer = 1e3
+                * (distance_from_line(&origin, &centre, &hinge_axis)
+                    - distance_from_line(&origin, &fitted_point, &fitted_axis));
+            assert!(
+                (1.29..1.82).contains(&nearer),
+                "{name}: {nearer} mm nearer the fitted axis"
+            );
+            assert!(muscle.wraps.iter().all(|wrap| wrap.body != joint.humerus));
+        } else {
+            assert!(along.abs() < 0.023, "{name}: {along} m along the axis");
+        }
+    }
     Ok(())
 }

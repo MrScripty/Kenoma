@@ -42,7 +42,7 @@ The lab shows the assembled joint. For each bend it finds the pose of balance un
 4. **Cut the anterior bundle.** Choose the valgus torque again, 60°, and "anterior bundle cut". The forearm tips 12.2°, and the notice reports both a bundle beyond its failure strain and cartilage overlapping by more than a quarter of its thickness. At 30° it tips 28.4°. The first plot shows the intact joint beside the cut one.
 5. **Let the forearm hang.** Choose "every ligament intact" and "forearm hanging relaxed", which acts under gravity. At 60° the joint surfaces carry 14.6 N; at 20° only 2.2 N. The joint is barely loaded and its pose is only loosely held.
 6. **Push along the forearm.** Choose 134 N along the forearm. At 60° the radius carries 160.7 N and the ulna 12.1 N. The greatest pressure on the dish of the radius is 1.68 MPa and the whole dish, 208 mm², is in contact.
-7. **Hold a weight.** Choose "holding 2 kg in the hand". The muscles pull just hard enough to hold the bend. At 60° the joint surfaces carry 258 N, thirteen times the weight in the hand. Press **Play** to take the elbow through its bend and watch the third plot.
+7. **Hold a weight.** Choose "holding 2 kg in the hand". The muscles pull just hard enough to hold the bend. At 60° the joint surfaces carry 244 N, twelve times the weight in the hand. The third plot shows that force at every bend: it stays between 207 N and 256 N. Press **Play** to bend the elbow further. Just past 139° the lab stops and gives the warning of step 3: with the muscles pulling, the posterior bundle passes the failure strain here too. Move the bend to 140° and it reads 8.9%.
 
 ## Check against measurement
 
@@ -60,7 +60,11 @@ The axial load of 134 N is that of a study of how the forearm bones share load (
 
 One number is outside. With the forearm hanging relaxed, single steps of the bend turn about lines up to 6.9° from the Stage 3 hinge axis. The relaxed joint is barely loaded, and step 5 of the lab showed how little then holds it.
 
-The muscles notice almost nothing. A muscle's moment arm is the rate at which its path shortens as the joint turns ([Leverage](../muscle/moment-arms.md)). Taken along the real elbow's own settled path, the moment arm of every muscle that crosses the elbow, at every 20° from 20° to 120°, is within 1.9 mm of its value on the hinge.
+Most of the muscles notice almost nothing. A muscle's moment arm is the rate at which its path shortens as the joint turns ([Leverage](../muscle/moment-arms.md)). Eighteen of the arm's muscle paths cross the elbow. Their moment arms were taken along the real elbow's own settled path at every 20° from 20° to 120°. For fourteen of them the moment arm is within 1.9 mm of its value on the hinge at every one of those bends.
+
+The other four are muscles that bend the wrist and the fingers and begin on the medial epicondyle, the bump on the inner side of the elbow: flexor carpi radialis, palmaris longus, and the heads of flexor carpi ulnaris and flexor digitorum superficialis that begin on the humerus. Up to 100° they too stay within 1.9 mm. At 120° their moment arms are 2.5 to 3.1 mm smaller on the real elbow than on the hinge, and they are small to begin with: flexor carpi ulnaris has 9.4 mm on the hinge and 6.4 mm on the real elbow, and flexor digitorum superficialis has 3.8 mm and 1.1 mm.
+
+Where these four begin makes them the muscles most sensitive to the change of joint. Their origins lie 28 to 34 mm from the elbow's centre along the axis, further out than the origin of any other muscle that crosses the elbow. The axis of the joint surfaces and the Stage 3 hinge axis differ in direction by 2.67°. They pass within half a millimetre of each other in the middle of the joint and draw apart to either side, and at these origins they are 1.7 to 2.0 mm apart. Each of the four origins is 1.3 to 1.8 mm nearer to the axis of the joint surfaces than to the hinge axis. No wrapping surface holds these paths off the elbow, so their leverage follows the distance of the origin from the line the forearm turns about, and a millimetre or two is a large share of a moment arm of 4 to 10 mm. For these four muscles the model's leverage at the elbow is uncertain by that much.
 
 ### Laxity, and what the comparison is worth
 
@@ -110,11 +114,11 @@ The strains of the five bundles were followed from 10° to 130° with the joint 
 
 **Against the failure strain.** Between 10° and 130° no medial bundle passes the 8.7% at which the anterior bundle was measured to fail. The largest strain is 8.5%, in the anterior band under the valgus torque with the elbow nearly straight: 97% of the mark. That is no margin. For comparison, in sixteen elbows of donors aged 74 to 87, turned into valgus with the forearm's flexor muscles detached, the strain of the anterior bundle was 8.1 ± 5.7% and 6.4 ± 3.9% in two groups at 5 N·m ([Huffman et al. 2023, Results](../appendix/sources.md#huffman2023)). The model reaches at 2 N·m the strain measured at 5 N·m. Its anterior band is either too short when slack or carries load that in a real elbow is shared with tissues the model lacks.
 
-**The end of the bend.** Beyond 130° the posterior bundle fails the check. The arm's elbow bends to 144.6°. Under the varus torque the posterior bundle passes 8.7% at about 138° and reaches 10.1% at the end of the range. Under the valgus torque it passes the mark at about 142° and reaches 9.4%. Unloaded it reaches 8.6%. No failure strain was read for the posterior bundle itself, and the mark is the anterior bundle's. The radial collateral ligament reaches 11.2% under the varus torque; no failure strain was read for any lateral ligament, so that number can only be reported.
+**The end of the bend.** Beyond 130° the posterior bundle fails the check. The arm's elbow bends to 144.6°. Under the varus torque the posterior bundle passes 8.7% at about 138° and reaches 10.1% at the end of the range. Under the valgus torque it passes the mark at about 142° and reaches 9.4%. Unloaded it reaches 8.6%. With the muscles holding 2 kg in the hand it passes the mark just beyond 139° and reads 8.9% at 140°, the last bend the lab shows. No failure strain was read for the posterior bundle itself, and the mark is the anterior bundle's. The radial collateral ligament reaches 11.2% under the varus torque; no failure strain was read for any lateral ligament, so that number can only be reported.
 
 ### Cartilage
 
-**Overlap.** The pressure law of [the contact chapter](contact.md) is for overlaps that are a small share of the layer's thickness, and the model is held to a quarter. Bending through the range, the deepest overlap is 4.8% of the thickness with the forearm hanging, 7.4% under 134 N along the forearm, 9.3% with the triceps and brachialis pulling, and 13.3% during the curl described below. One case in the lab passes the quarter, the cut ligament of step 4, and the varus torque at 60° comes close, with 23.7%.
+**Overlap.** The pressure law of [the contact chapter](contact.md) is for overlaps that are a small share of the layer's thickness, and the model is held to a quarter. Bending through the range, the deepest overlap is 4.8% of the thickness with the forearm hanging, 7.4% under 134 N along the forearm, 9.3% with the triceps and brachialis pulling, and 10.1% during the curl described below. One case in the lab passes the quarter, the cut ligament of step 4, and the varus torque at 60° comes close, with 23.7%.
 
 **Pressure and area.** Under 134 N along the forearm the radius carries 158 to 161 N between 30° and 90°. The greatest pressure on its dish is 1.65 to 1.68 MPa, and the area in contact is 208 mm². Loads of 50 to 200 N through the head of the radius in elbows from donors gave greatest pressures of 1.34 to 3.84 MPa over contact areas of 30 to 83 mm² ([Kim and Miller 2016](../appendix/sources.md#kimmiller2016); only the abstract was read). The model's pressure is inside the measured range and its contact area is more than twice the largest measured. That is the mark of a constructed surface: the model's dish is a perfect mate of the capitellum and touches it everywhere at once, where a real dish touches over a part.
 
@@ -128,16 +132,16 @@ The arm is given a task on which it can be compared with the hinged arm of Stage
 
 | | Hinged arm | Real elbow |
 |---|---|---|
-| Largest departure from the wanted bend | 0.168° | 0.163° |
+| Largest departure from the wanted bend | 0.166° | 0.162° |
 | Bend at the end | 110.00° | 110.00° |
-| Work done by the muscle fibres | 8.735 J | 8.818 J |
-| Time steps taken | 961 | 3,059 |
+| Work done by the muscle fibres | 9.509 J | 9.595 J |
+| Time steps taken | 815 | 2,518 |
 
-The curl succeeds as it did on the hinge. The fibres do 1% more work. The joint stays together: the slides stay within 1.14 mm and the tip and twist within 2.4°. The real elbow needs three times as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
+The curl succeeds as it did on the hinge. The fibres do 1% more work. The joint stays together: the slides stay within 1.01 mm and the tip and twist within 2.6°. The real elbow needs three times as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
 
-What the hinge could not report is this: the force of the forearm on the humerus through the two cartilage contacts peaks at 390 N, at 26° of bend, early in the lift. Of that, 318 N passes between ulna and humerus and 75 N between radius and humerus; the two do not point the same way, so they add to less than their sum. Holding at 110° at the end, the force is 233 N. The weight in the hand is $2 \times 9.81 = 19.6$ N. The joint carries 19.9 times that at the peak and 11.9 times that while holding.
+What the hinge could not report is this: the force of the forearm on the humerus through the two cartilage contacts peaks at 357 N, at 24° of bend, early in the lift. Of that, 284 N passes between ulna and humerus and 77 N between radius and humerus; the two do not point the same way, so they add to less than their sum. Holding at 110° at the end, the force is 213 N. The weight in the hand is $2 \times 9.81 = 19.6$ N. The joint carries 18.2 times that at the peak and 10.8 times that while holding.
 
-The lab's last load separates the two parts of the peak. Held still at 26°, the joint carries 267 N; held at 110° it carries the same 233 N as at the end of the curl. The remaining 120 N or so of the peak is the extra muscle force that sets the weight moving.
+The lab's last load separates the two parts of the peak. Held still at 24°, the joint carries 254 N; held at 110° it carries the same 213 N as at the end of the curl. The remaining 100 N or so of the peak is the extra muscle force that sets the weight moving.
 
 No measurement of the force inside a living elbow was read for this book. Other models give forces of the same size. A model used to test artificial elbows gives 450 N for bending and straightening with a 2.3 kg weight in the hand, 20 times the weight, according to a review ([Meijering et al. 2023](../appendix/sources.md#meijering2023), which notes that the studies it gathers do not say between which bones the force acts; the abstract of the study itself, [King et al. 2019](../appendix/sources.md#king2019), confirms the task and prints no force). A second gives a peak of 1,511 N between ulna and humerus for a 100 N weight, 15 times the weight, near 10° of bend ([Varadarajan and Kincaid 2019, Table 1](../appendix/sources.md#varadarajan2019)). The muscles that bend the elbow pull hard at short levers to hold a small weight at a long one, and the joint carries the difference.
 
@@ -147,13 +151,13 @@ No measurement of the force inside a living elbow was read for this book. Other 
 
 | Over the curl | Energy |
 |---|---|
-| Work done by the muscle fibres | 8.818 J |
+| Work done by the muscle fibres | 9.595 J |
 | Lost to the damping of the bend | −0.707 J |
-| Turned to heat in ligaments and cartilage | −0.002 J |
-| Left over | 8.109 J |
-| Gained by the model, counted from its state at the end | 8.109 J |
+| Turned to heat in ligaments and cartilage | −0.001 J |
+| Left over | 8.887 J |
+| Gained by the model, counted from its state at the end | 8.887 J |
 
-The last two lines are computed separately and agree to better than a thousandth of a joule. At the end of the curl, 3.3 mJ is stored in the ligaments and 14.9 mJ in the cartilage. Those are small beside 8 J, and the account would not close without them. With the resistance to speed switched off, a body held by ligaments and cartilage alone passes energy to and fro between its stores and loses none.
+The last two lines are computed separately and agree to better than a thousandth of a joule. At the end of the curl, 3.8 mJ is stored in the ligaments and 9.3 mJ in the cartilage. Those are small beside 9 J, and the account would not close without them. With the resistance to speed switched off, a body held by ligaments and cartilage alone passes energy to and fro between its stores and loses none.
 
 ## What this model leaves out
 
@@ -174,9 +178,9 @@ Every shortcoming met in this part is gathered here.
 ## Summary
 
 - The real elbow replaces the hinge by six freedoms, two cartilage contacts and five ligament bundles. With the five new freedoms at zero it is the arm of Stage 3.
-- It is still very nearly a hinge. Its turning axis wanders by 2.2° to 4.3° and 0.5 to 1.1 mm through a bend, inside the 5.7° and 2.0 mm measured, and no muscle's moment arm changes by more than 1.9 mm.
+- It is still very nearly a hinge. Its turning axis wanders by 2.2° to 4.3° and 0.5 to 1.1 mm through a bend, inside the 5.7° and 2.0 mm measured. Of the eighteen muscle paths that cross it, fourteen keep their moment arms to within 1.9 mm. Four forearm muscles that begin far out on the inner side of the elbow lose up to 3.1 mm at 120°.
 - Under 2 N·m of valgus it opens 2.6° to 1.7° from 30° to 120°, within two standard deviations of measurement at each bend. The gap between its surfaces was chosen to bring this about, so it is a calibration. Its stiffness beyond 2 N·m, 2.3 N·m per degree, does not depend on that choice and lies within the measured spread.
 - Its ligaments are strained close to the published failure strain under small loads and past it at the end of the bend, and a cut ligament opens it far more than was measured: it has no capsule and no bony stop.
-- Curling 2 kg loads the joint with up to 390 N, twenty times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
+- Curling 2 kg loads the joint with up to 357 N, eighteen times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
 
 **Next:** bones, joints, ligaments and cartilage are in place, and every muscle is still a line. The next part gives tissue a volume, beginning with [Measuring a change of shape](../tissue/deformation.md).

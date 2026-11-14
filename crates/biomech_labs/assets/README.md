@@ -100,8 +100,12 @@ which about 370 kB is vertex normals that the laboratories do not read.
 
 Four muscle surfaces that the laboratory of the chapter "What a muscle is"
 cuts with a plane (`src/labs/muscle/anatomy.rs`). They are compiled into the
-laboratories with `include_str!`. In the atlas each surface includes the
-muscle's tendon; nothing here separates the two.
+laboratories with `include_str!`. The deformable-tissue laboratories
+`lattice-from-surface` and `fibre-field` lay the long head of biceps over a
+lattice of bricks (`src/labs/tissue/surfaces.rs`); they read the same
+`muscles/FJ1478.obj`, and the curves the first of them carries were recorded
+on it. In the atlas each surface includes the muscle's tendon; nothing here
+separates the two.
 
 | File | Atlas element | Muscle | Triangles | Enclosed volume | How it was made |
 |---|---|---|---|---|---|
