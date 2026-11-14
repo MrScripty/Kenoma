@@ -5,6 +5,7 @@ mod math;
 mod muscle;
 mod rigid;
 mod skeleton;
+mod solving;
 
 use crate::view::{Control, ControlKind};
 use crate::{Lab, LabError};
@@ -21,6 +22,7 @@ const PARTS: &[Part] = &[
     (skeleton::NAMES, skeleton::create),
     (muscle::NAMES, muscle::create),
     (arm::NAMES, arm::create),
+    (solving::NAMES, solving::create),
 ];
 
 pub(crate) fn names() -> Vec<&'static str> {

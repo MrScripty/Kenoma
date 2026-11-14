@@ -1,0 +1,100 @@
+# Sources for the part of the book on solving: stiff equations and implicit
+# steps, linear systems, and how the simulator is checked.
+# Format: see reference/sources/README.md.
+#
+# The part also cites `fjordholm-numerical-odes-2022` (rigid-mechanics.toml),
+# `driscoll-braun-fnc` (mathematics.toml) and `driscoll-braun-fnc-stiffness`
+# (muscle-stages.toml), which are registered there.
+
+[hosea-shampine-1996]
+authors = "Hosea M. E., Shampine L. F."
+title = "Analysis and implementation of TR-BDF2"
+year = 1996
+venue = "Applied Numerical Mathematics 20(1-2):21-37"
+doi = "10.1016/0168-9274(95)00115-8"
+url = "https://pages.mtu.edu/~struther/Courses/OLD/Other/LessOld/5628_11/TRBDF2_Hosea_AppNumMath_20_pp21-37_1996.pdf"
+access = "partial"
+read = "full"
+verified = "2026-11-13"
+notes = "Bibliographic details from the Crossref record of the DOI; the article is behind the publisher's paywall and was read in full in a copy posted for a university course at the address above. Abstract and section 1: TR-BDF2 is the one-step method of Bank et al. (1985), a trapezoidal-rule step followed by a step of the second-order backward differentiation formula, with the two internal steps of different lengths so that one iteration matrix serves both. Section 2: written as a three-stage diagonally implicit Runge-Kutta pair of orders 2 and 3 with gamma = 2 - sqrt 2, d = gamma/2 and w = sqrt(2)/4 and companion weights (1 - w)/3, (3w + 1)/3, d/3; the list of its advantages; among second-order methods of this form only this gamma gives L-stability with every stage inside the step. Section 3, theorem 2: the method is strongly S-stable. Section 5: the simplified Newton iteration with matrix I - h d J. Section 6: the stability function (1 + (1 - gamma) h lambda)/(1 - d h lambda)^2 of the second-order result, which behaves like -2(1 + sqrt 2)/(h lambda) for large |h lambda|; the difference between the two results as the error estimate; that this estimate grossly overestimates the error of very stiff components, and its correction by solving (I - h d J) Est = est with the matrix already factored. Section 7: numerical examples, including Robertson's problem."
+
+[bank-1985]
+authors = "Bank R. E., Coughran W. M., Fichtner W., Grosse E. H., Rose D. J., Smith R. K."
+title = "Transient simulation of silicon devices and circuits"
+year = 1985
+venue = "IEEE Transactions on Electron Devices 32(10):1992-2007"
+doi = "10.1109/T-ED.1985.22232"
+url = "https://api.openalex.org/works/https://doi.org/10.1109/T-ED.1985.22232"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that a composite linear multistep formula is introduced as the time-integration scheme and that Newton-iterative methods solve the nonlinear equations that arise at each time step. Named here as the origin of TR-BDF2 on the authority of Hosea and Shampine (1996), who cite the same paper as printed in IEEE Transactions on Computer-Aided Design 4:436-451. No formula is taken from it."
+
+[dormand-prince-1980]
+authors = "Dormand J. R., Prince P. J."
+title = "A family of embedded Runge-Kutta formulae"
+year = 1980
+venue = "Journal of Computational and Applied Mathematics 6(1):19-26"
+doi = "10.1016/0771-050X(80)90013-3"
+url = "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/0771-050X(80)90013-3?fields=title,abstract,year,authors"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+notes = "Bibliographic details from the Crossref record; abstract from the Semantic Scholar record. The abstract says that a family of embedded Runge-Kutta formulae of orders 5 and 4 is derived, with formulae that have small principal truncation terms in the fifth order and extended regions of absolute stability. Named as the origin of the simulator's adaptive explicit rule. The coefficients in crates/biomech/src/integrate.rs were not checked against the paper; they are checked by the proved properties of the rule and the tests paired with them."
+
+[shewchuk-1994]
+authors = "Shewchuk J. R."
+title = "An Introduction to the Conjugate Gradient Method Without the Agonizing Pain, edition 1 1/4"
+year = 1994
+venue = "School of Computer Science, Carnegie Mellon University, Pittsburgh"
+url = "https://www.cs.cmu.edu/~quake-papers/painless-conjugate-gradient.pdf"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "May be freely duplicated and distributed so long as no consideration is received in return and the copyright notice remains intact (stated in the article)"
+notes = "The text of all sections was read as extracted from the PDF, in which the formulae do not survive; the formulae cited (equations 27, 28, 51 and 52 and the two iteration counts of section 10) were read on the rendered pages 19-20 and 35-37. The formulae of sections 5, 13 and 14 and of the appendices were not checked. Section 1: conjugate gradients suit large sparse systems, and the triangular factors of a sparse matrix usually have many more nonzero entries than the matrix. Section 3: solving A x = b for a symmetric positive-definite A is finding the lowest point of a bowl-shaped quadratic form. Section 4: steepest descent, its step length, and its zigzag path, each gradient being at right angles to the one before. Section 6.2: the condition number as the ratio of the largest to the smallest eigenvalue; the worst starting points; the error in the energy norm shrinks by at most (kappa - 1)/(kappa + 1) per step (equations 27-28). Sections 7-8: conjugate directions and conjugate gradients, which reach the exact answer in n steps and whose first step is a steepest-descent step. Section 9: the bound 2((sqrt kappa - 1)/(sqrt kappa + 1))^i (equation 52); faster convergence when eigenvalues are clustered. Section 10: steepest descent needs at most (kappa/2) ln(1/epsilon) iterations and conjugate gradients (sqrt kappa / 2) ln(2/epsilon). Section 12: a preconditioner as a change of variables that makes the bowl rounder; the diagonal (Jacobi) preconditioner; a perfect preconditioner would be the matrix itself. Appendix D, exercise 1: scaling the preconditioner by a constant leaves the steps unchanged."
+
+[hestenes-stiefel-1952]
+authors = "Hestenes M. R., Stiefel E."
+title = "Methods of conjugate gradients for solving linear systems"
+year = 1952
+venue = "Journal of Research of the National Bureau of Standards 49(6):409-436"
+doi = "10.6028/jres.049.044"
+url = "https://api.openalex.org/works/https://doi.org/10.6028/jres.049.044"
+access = "open"
+read = "abstract"
+verified = "2026-11-13"
+notes = "Bibliographic details from the Crossref record (which gives the first page; the last page is from the reference list of Shewchuk 1994) and abstract from the OpenAlex record. The abstract says that an iterative algorithm is given for solving a system of n linear equations in n unknowns, that the solution is given in n steps, and that the method is a special case of a very general method which also includes Gaussian elimination. Named as the origin of the method on the authority of Shewchuk (1994, appendix A), who calls it the seminal reference."
+
+[thacker-2004]
+authors = "Thacker B. H., Doebling S. W., Hemez F. M., Anderson M. C., Pepin J. E., Rodriguez E. A."
+title = "Concepts of Model Verification and Validation"
+year = 2004
+venue = "Los Alamos National Laboratory report LA-14167-MS"
+url = "https://www.osti.gov/servlets/purl/835920"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "Approved for public release; distribution is unlimited (stated on the report)"
+notes = "Section 1.1 and glossary: verification is the process of determining that a model implementation accurately represents the developer's conceptual description of the model and the solution to the model; validation is the process of determining the degree to which a model is an accurate representation of the real world from the perspective of the intended uses of the model (both adopted from the 1998 AIAA guide); verification deals with the mathematics of the model and validation with its physics; verification should be done to a sufficient level before validation begins; neither can prove a model correct for all conditions, only gather evidence that it is accurate enough for an intended use. Section 3 and table 1: code verification compares computed solutions with analytical or highly accurate benchmark solutions; calculation verification estimates the numerical error of a solution, most commonly by refining the grid or the time step until the answer settles. Section 3.2: comparisons between codes are suspect as verification, because agreement does not prove either correct (both could contain the same error), but are circumstantial evidence. Section 4: validation compares predictions with experimental data, with the uncertainty of both; adjusting a model to improve agreement is calibration and is not validation; data from the archive literature are generally from experiments not designed for validation; validity is limited to the uses and the range for which the comparison was made."
+
+[hicks-2015]
+authors = "Hicks J. L., Uchida T. K., Seth A., Rajagopal A., Delp S. L."
+title = "Is my model good enough? Best practices for verification and validation of musculoskeletal models and simulations of movement"
+year = 2015
+venue = "Journal of Biomechanical Engineering 137(2):020905"
+doi = "10.1115/1.4029304"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4321112/"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+notes = "Bibliographic details and abstract from the Crossref record: the paper sets out practical guidelines for the verification and validation of neuromusculoskeletal models and simulations. Read level: the abstract was read directly. Section 1.1 (definitions) was checked through two machine-made extractions of the PubMed Central page, which agreed that, following the ASME, verification is put as the question 'are we solving the equations correctly?' and validation as 'are we solving the correct equations?'. The full text was not read, and nothing else is taken from it."
+
+["faer-0.24"]
+citation = "faer: a linear algebra library for Rust, by sarah quiñones. Version 0.24.4, as published on crates.io and built into the desktop simulator."
+url = "https://crates.io/crates/faer/0.24.4"
+access = "open"
+read = "abstract"
+verified = "2026-11-13"
+licence = "MIT (stated in the crate manifest)"
+notes = "Read level: the crate manifest (name, version, author, licence, repository https://codeberg.org/sarah-quinones/faer) and the parts of the source the simulator calls were read; the rest of the library was not. In src/sparse/solvers.rs, SymbolicLlt::try_new computes the symbolic Cholesky factorisation with default settings; in src/sparse/linalg/cholesky.rs the default of SymmetricOrdering is Amd, documented there as 'approximate minimum degree ordering. default option', and the factorisation parameters name it the fill-reducing permutation. Used for: the statement that the desktop simulator's sparse Cholesky factorisation chooses an order of elimination that keeps fill-in small."
