@@ -1740,7 +1740,8 @@ pub fn body_report(
          body: belly | body: insertion tendon | area fraction | κ: belly ÷ optimal fibre length | \
          body: tendon strain at peak force | line: volume ÷ optimal fibre length | body: mean belly \
          area | body: smallest belly area | body: largest area | muscle volume ÷ atlas volume | \
-         mean fibre angle to the muscle's line |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         mean fibre angle to the muscle's line | body: fibre paths through the belly, 10th, 50th, \
+         90th percentile by volume |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
     for muscle in &tissue.muscles {
         let body = MuscleBody::build(&assembled, tissue, muscle, &settings)?;
@@ -1748,7 +1749,8 @@ pub fn body_report(
         let _ = writeln!(
             text,
             "| {} | {} | {} | {:.4} | {}, {} | {:.2} | {:.1} | {:.3} | {:.1} | {:.1} | {:.1} | {:.1} | \
-             {:.1} | {:.1} | {:.3} | {:.3} | {:.4} | {:.2} | {:.2} | {:.2} | {:.2} | {:.3} | {:.1}° |",
+             {:.1} | {:.1} | {:.3} | {:.3} | {:.4} | {:.2} | {:.2} | {:.2} | {:.2} | {:.3} | {:.1}° | {:.1}, {:.1}, \
+             {:.1} |",
             muscle.name,
             facts.nodes,
             facts.cubes,
@@ -1773,14 +1775,20 @@ pub fn body_report(
             facts.largest_area * 1e4,
             facts.muscle_volume / muscle.volume,
             facts.mean_fibre_angle.to_degrees(),
+            facts.path_lengths[0] * 1e3,
+            facts.path_lengths[1] * 1e3,
+            facts.path_lengths[2] * 1e3,
         );
     }
     text.push_str(
         "\nThe belly is where the body is at least a quarter as thick as at its thickest; its \
          fibres carry the line muscle's peak force over each station's cross-section, so every \
          station is as strong as the line muscle, and their normalised length changes by κ per \
-         unit of stretch, so that the belly's change of length is the line muscle's fibres' \
-         (`biomech::tissue::belly`). The tendons are the rest of the body's length; their \
+         unit of stretch, so that the change of length of each fibre path through the belly is \
+         the line muscle's fibres' (`biomech::tissue::belly`). The table's κ is the belly's length \
+         along its stations over the optimal fibre length; each muscle cube's own κ is the length \
+         of the fibre path through it over the optimal fibre length, and the last column gives \
+         the spread of those lengths. The tendons are the rest of the body's length; their \
          strain at the peak force is the line model's 0.049 times the line muscle's tendon \
          length in the atlas pose over the body's tendon length, so that together they lengthen \
          under any force as the line muscle's tendon does. A line muscle whose path runs from the centre of a broad origin \
