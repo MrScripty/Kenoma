@@ -19,7 +19,11 @@ const POISSON: f64 = 0.495;
 /// Overlap beyond which the lab stops: half the layer's thickness, in metres.
 const DEEPEST: f64 = 0.5 * THICKNESS;
 /// The search is balanced when less than this is out of balance, in newtons.
-const BALANCED: f64 = 1e-6;
+const BALANCED: f64 = 1e-4;
+/// Rings of points on the ball: enough for the layer's stiffness, a
+/// difference of two nearly equal forces, to be right to a part in ten
+/// thousand.
+const RINGS: usize = 1600;
 /// Most steps the lab takes.
 const MOST_STEPS: usize = 40;
 /// Simulated seconds for one Newton step: one press of Step.
@@ -55,6 +59,11 @@ enum Ending {
 pub(crate) struct NewtonBalanceLab {
     panel: Panel,
     model: BallOnLayer,
+    /// Every step of the search for the controls as they stand, how it
+    /// ended, and the balance the simulator's own search finds, in metres.
+    path: Vec<Iterate>,
+    ending: Ending,
+    solver: f64,
     time: f64,
 }
 
@@ -85,11 +94,25 @@ impl NewtonBalanceLab {
                 0.0,
                 true,
             );
-        Ok(Self {
+        let mut lab = Self {
             panel,
-            model: BallOnLayer::new(RADIUS, THICKNESS, MODULUS, POISSON, THICKNESS)?,
+            model: BallOnLayer::new(RADIUS, THICKNESS, MODULUS, POISSON, THICKNESS, RINGS)?,
+            path: Vec::new(),
+            ending: Ending::OutOfSteps,
+            solver: 0.0,
             time: 0.0,
-        })
+        };
+        lab.solve()?;
+        Ok(lab)
+    }
+
+    /// Runs the search for the controls as they stand.
+    fn solve(&mut self) -> Result<(), LabError> {
+        let (path, ending) = self.search(&self.model)?;
+        self.path = path;
+        self.ending = ending;
+        self.solver = self.model.balance(self.panel.get("load"))?;
+        Ok(())
     }
 
     /// Every step of the search from the starting overlap, and how it ended.
@@ -137,7 +160,7 @@ impl NewtonBalanceLab {
     fn build(&self) -> Result<Frame, LabError> {
         let model = &self.model;
         let load = self.panel.get("load");
-        let (path, ending) = self.search(model)?;
+        let (path, ending) = (&self.path, self.ending);
         let last = path.len().saturating_sub(1);
         let shown = ((self.time / STEP_SECONDS + 1e-9).floor() as usize).min(last);
         let here = path
@@ -146,7 +169,7 @@ impl NewtonBalanceLab {
             .ok_or_else(|| LabError::Model("the search has no steps".into()))?;
         let closed_form =
             (load / (std::f64::consts::PI * model.pressure_per_overlap() * RADIUS)).sqrt();
-        let solver = model.balance(load)?;
+        let solver = self.solver;
 
         // The curve Newton's method works on, and its steps so far: along
         // the tangent to zero, then straight to the curve.
@@ -333,10 +356,9 @@ impl Lab for NewtonBalanceLab {
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
-        if self.panel.set(control, value)? {
-            self.reset();
-        }
-        Ok(())
+        self.panel.set(control, value)?;
+        self.reset();
+        self.solve()
     }
 
     fn reset(&mut self) {

@@ -24,6 +24,10 @@ const STEP_SECONDS: f64 = 1.0;
 /// Strain of the anterior bundle at its greatest load in a test to failure
 /// (read in the review of Looney et al. 2026, Table 3).
 const FAILURE_STRAIN: f64 = 0.087;
+/// The lab follows the joint up to this opening either way, in degrees. A
+/// forearm tipped further has left the joint, and nothing the model says
+/// about it means anything.
+const LIMIT: f64 = 45.0;
 /// Valgus rotation of eight intact elbows under 2 N·m, in degrees, at 30°,
 /// 60°, 90° and 120° of bending: mean and standard deviation (Liu et al.
 /// 2022, Table 2).
@@ -146,6 +150,18 @@ impl JointBalanceLab {
             let found = search(&self.elbow, rest, &loads)?;
             self.balanced = found.balance.is_some();
             self.path = found.path;
+            // Keep the search up to the first step past the limit.
+            let valgus = self.elbow.coordinates.valgus;
+            let past = self.path.iter().position(|iterate| {
+                (coordinate(&iterate.q, valgus) - coordinate(rest, valgus))
+                    .to_degrees()
+                    .abs()
+                    > LIMIT
+            });
+            if let Some(index) = past {
+                self.path.truncate(index + 1);
+                self.balanced = false;
+            }
         }
         Ok(())
     }
@@ -279,8 +295,9 @@ impl JointBalanceLab {
         } else {
             format!(
                 "No balance exists. After {} steps the joint has opened {}° and is still \
-                 opening: with this ligament cut nothing in the model resists the moment. An \
-                 elbow would be stopped by its capsule and, in the end, by bone meeting bone.",
+                 opening: with this ligament cut nothing in the model resists the moment, and \
+                 the lab stops following it. An elbow would be stopped by its capsule and, \
+                 in the end, by bone meeting bone.",
                 self.last(),
                 trimmed(opening, 1)
             )

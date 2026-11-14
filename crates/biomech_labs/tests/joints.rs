@@ -703,7 +703,7 @@ fn newton_finds_the_balance_and_needs_stiffness_where_there_is_none() -> TestRes
             (readout(&frame, "Overlap at balance: the simulator's own search")? - balance).abs()
                 < 2e-3 * balance
         );
-        assert!(readout(&frame, "Out of balance: load minus the layer's push")?.abs() < 1e-5);
+        assert!(readout(&frame, "Out of balance: load minus the layer's push")?.abs() < 2e-4);
         assert!(
             frame.notice.starts_with("Balance after"),
             "{}",

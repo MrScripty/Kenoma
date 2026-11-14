@@ -19,6 +19,8 @@ const DEEPEST: f64 = 0.4;
 const THICKNESS: (f64, f64) = (1.6, 4.0);
 /// Poisson's ratio of the layer (Rahman, Cil and Stylianou 2018).
 const POISSON: f64 = 0.495;
+/// Rings of points on the ball.
+const RINGS: usize = 400;
 /// Samples of the plotted curves.
 const SAMPLES: u32 = 50;
 
@@ -72,6 +74,7 @@ impl CartilageContactLab {
             self.panel.get("modulus") * 1e6,
             POISSON,
             DEEPEST / 1e3,
+            RINGS,
         )
     }
 

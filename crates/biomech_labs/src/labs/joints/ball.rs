@@ -25,10 +25,10 @@ use crate::LabError;
 const HALF_WIDTH: f64 = 0.013;
 /// Thickness of the bone drawn under the layer, in metres.
 const BONE: f64 = 0.003;
-/// Rings and points per ring of the patch on the ball. The overlap is the
-/// same all the way round a ring, so a few points per ring are enough; the
-/// rings are what resolve the edge of the contact.
-const PATCH: (usize, usize) = (400, 8);
+/// Points on each ring of the patch on the ball. The overlap is the same all
+/// the way round a ring, so a few points per ring are enough; the number of
+/// rings is what resolves the edge of the contact.
+const PER_RING: usize = 8;
 
 pub(super) struct BallOnLayer {
     skeleton: Multibody,
@@ -41,13 +41,15 @@ pub(super) struct BallOnLayer {
 impl BallOnLayer {
     /// A ball of `radius` over a layer `thickness` thick (metres) of
     /// Young's modulus `modulus` (pascals) and Poisson's ratio `poisson`.
-    /// The patch of points on the ball covers every overlap up to `deepest`.
+    /// The patch of points on the ball covers every overlap up to `deepest`
+    /// with `rings` rings.
     pub(super) fn new(
         radius: f64,
         thickness: f64,
         modulus: f64,
         poisson: f64,
         deepest: f64,
+        rings: usize,
     ) -> Result<Self, LabError> {
         let link = |name: &str, parent, joint| LinkSpec {
             name: name.into(),
@@ -83,7 +85,13 @@ impl BallOnLayer {
                 normal: Vector3::y(),
             },
             patch_link: 1,
-            points: sphere_cap_patch(&Vector3::zeros(), radius, &-Vector3::y(), half_angle, PATCH),
+            points: sphere_cap_patch(
+                &Vector3::zeros(),
+                radius,
+                &-Vector3::y(),
+                half_angle,
+                (rings, PER_RING),
+            ),
             foundation,
             damping: 0.0,
             damping_depth: 0.0,
