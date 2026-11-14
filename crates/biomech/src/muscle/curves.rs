@@ -37,6 +37,11 @@ pub fn active_force_length(l: f64) -> (f64, f64) {
         let width = b3 + b4 * l;
         let u = (l - b2) / width;
         let term = b1 * (-0.5 * u * u).exp();
+        // Where a term's width passes through zero the term and its slope
+        // both tend to zero, but the slope's factors are 0 × ∞ there.
+        if term == 0.0 || !term.is_finite() {
+            continue;
+        }
         let du = (width - (l - b2) * b4) / (width * width);
         value += term;
         slope -= term * u * du;
@@ -116,6 +121,15 @@ pub fn tendon_energy(l: f64, strain_at_one: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn active_force_length_is_finite_where_a_term_has_zero_width() {
+        // The third term's width b3 + b4 l is zero at this length.
+        let (value, slope) = active_force_length(0.149_468_896_994_696_2);
+        assert!(value.is_finite() && slope.is_finite());
+        let (near, near_slope) = active_force_length(0.1495);
+        assert!((value - near).abs() < 1e-4 && (slope - near_slope).abs() < 1e-2);
+    }
 
     fn slope_matches(f: impl Fn(f64) -> (f64, f64), x: f64) {
         let h = 1e-6;

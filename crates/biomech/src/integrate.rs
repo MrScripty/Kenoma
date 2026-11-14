@@ -342,7 +342,12 @@ pub fn tr_bdf2<E>(
             Some((z3, candidate)) if error_norm <= 1.0 => {
                 t += h;
                 y = candidate;
-                f0 = z3 / h; // the last stage is the derivative at the new point
+                // The last stage, z3 / h, approximates the derivative at the
+                // new point only as closely as Newton's method converged. The
+                // next step's Jacobian is a difference against this value over
+                // a very small shift, so it is evaluated afresh.
+                drop(z3);
+                f0 = eval(t, &y)?;
                 report.accepted_steps += 1;
                 observe(t, &y);
             }
@@ -420,6 +425,25 @@ mod tests {
             &mut |_, _| {}
         )
         .is_err());
+    }
+
+    #[test]
+    fn a_fast_decaying_component_below_tolerance_is_never_amplified() {
+        // y' = −3000 y from a value far below the absolute tolerance. The
+        // exact solution only decays, and an L-stable method must not make
+        // it grow, however loose the tolerance and however long the step.
+        let mut decay = |_: f64, y: &DVector<f64>| Ok::<_, Infallible>(y * -3000.0);
+        let start = DVector::from_element(1, 1e-6);
+        let tolerance = Tolerance {
+            absolute: 1e-2,
+            relative: 1e-2,
+        };
+        let mut largest: f64 = 0.0;
+        let result = tr_bdf2(&mut decay, 0.0, 1000.0, &start, tolerance, &mut |_, y| {
+            largest = largest.max(y[0].abs());
+        });
+        assert!(result.is_ok());
+        assert!(largest <= 1e-6, "grew to {largest}");
     }
 
     fn oscillator(_: f64, y: &DVector<f64>) -> Result<DVector<f64>, Infallible> {
