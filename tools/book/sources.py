@@ -43,6 +43,15 @@ def load():
     return sources, problems
 
 
+def shown(link):
+    """A web address as a link; anything else that starts like one as plain text."""
+    if not link.startswith("http"):
+        return ""
+    if " " in link or "<" in link:
+        return f" `{link}`"
+    return f" <{link}>"
+
+
 def render(sources):
     lines = [
         "# Sources",
@@ -59,7 +68,7 @@ def render(sources):
         lines += [
             f'<p id="{key}"><strong>{key}</strong></p>',
             "",
-            f"{citation}{f' <{link}>' if link.startswith('http') else ''}{depth}",
+            f"{citation}{shown(link)}{depth}",
             "",
             f"Used for: {s['notes']}",
             "",

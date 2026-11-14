@@ -64,7 +64,7 @@ $$ \frac{1.134 \times 0.1236 + 0.427 \times 0.3388}{1.561} = 0.1825 \text{ m} $$
 
 from the elbow. The parallel-axis rule moves each inertia to the elbow:
 
-$$ (0.00582 + 1.134 \times 0.1236^2) + (0.00084 + 0.427 \times 0.3388^2) = 0.0730 \text{ kg·m}^2 $$
+$$ (0.00582 + 1.134 \times 0.1236^2) + (0.00084 + 0.427 \times 0.3388^2) = 0.0730 \ \text{kg}{\cdot}\text{m}^2 $$
 
 and back to the joint centre of mass: $0.0730 - 1.561 \times 0.1825^2 = 0.0210$ kg·m². These are the numbers used in [The equations of a moving chain](chain-dynamics.md) and in the next chapter.
 

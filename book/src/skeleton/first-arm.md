@@ -24,7 +24,7 @@ with no velocity term, because a single hinge has nothing to couple to.
 
 **The gravity torque.** Each weight pulls straight down, and its lever arm is its horizontal distance from the elbow, which is its distance along the forearm times $\sin\theta$:
 
-$$ G(\theta) = (1.561 \times 0.1825 + 2 \times 0.3387) \times 9.81 \times \sin\theta = 9.440\,\sin\theta \ \text{N·m} $$
+$$ G(\theta) = (1.561 \times 0.1825 + 2 \times 0.3387) \times 9.81 \times \sin\theta = 9.440\,\sin\theta \ \text{N}{\cdot}\text{m} $$
 
 ## Holding
 
