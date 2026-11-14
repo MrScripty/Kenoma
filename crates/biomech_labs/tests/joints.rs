@@ -995,12 +995,14 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     );
     assert!(radial.iter().zip(&ulnar).all(|(r, u)| r[1] > u[1]));
 
-    // Holding 2 kg still: the joint carries many times the weight. At 110°
-    // it is the 233 N at which the curl of the arm's test ends.
+    // Holding 2 kg still: the joint carries many times the weight. With the
+    // arm's full muscle set and its peak forces from the atlas volumes the
+    // laboratory reads 212.8 N at 110° (it was 233 N with the nine elbow
+    // muscles and table forces).
     set_all(lab.as_mut(), &[("load", 5.0), ("flexion", 110.0)])?;
     let weight = 2.0 * 9.80665;
     let held = readout(&lab.frame(), "Push through cartilage: both together")?;
-    assert!((held - 233.0).abs() < 1.5, "holding at 110°: {held} N");
+    assert!((held - 212.8).abs() < 1.5, "holding at 110°: {held} N");
     let curve = series(&lab.frame(), "force", "both pairs")?;
     assert!(curve
         .iter()
