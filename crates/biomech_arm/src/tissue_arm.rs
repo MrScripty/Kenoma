@@ -75,11 +75,13 @@
 //!    nothing beyond them; the strands slide until the fibres beside them
 //!    are slack, and the body loses force in proportion to the size of the
 //!    cubes. The bound nodes are never tied, and a part of a body further
-//!    than three cubes from any whole cube (a thin tendon) keeps its nodes
-//!    free. Measured on brachialis and the long heads of biceps and triceps
-//!    at 12° and 90°, fully active on 8 mm cubes, this took a body's pull
-//!    from 0.61–0.70 of its line muscle's to 0.85–1.04, and the pull no
-//!    longer rises steadily as the cubes shrink (`tests/tissue_muscles.rs`). [`BodySettings::tie_outer_nodes`] turns
+//!    than two face steps from any whole cube (a thin tendon, much of a
+//!    thin muscle on coarse cubes) keeps its nodes free. Measured on
+//!    brachialis and the long heads of biceps and triceps at 12° and 90°,
+//!    fully active on 8 mm cubes, this took a body's pull from 0.61–0.70 of
+//!    its line muscle's to 0.78–1.09; on 6 and 5 mm cubes brachialis gives
+//!    0.87 and 0.88 at 12°, where it gave 0.76 and 0.77
+//!    (`tests/tissue_muscles.rs`). [`BodySettings::tie_outer_nodes`] turns
 //!    the step off.
 //!
 //! The line muscle's peak force is computed here, not read: the specific
@@ -308,7 +310,7 @@ pub struct BodyFacts {
     /// zero for fibres that run along the muscle.
     pub mean_fibre_angle: f64,
     /// With [`BodySettings::tie_outer_nodes`] (zero without): the whole
-    /// cubes, the cubes further than three face steps from any whole cube,
+    /// cubes, the cubes further than two face steps from any whole cube,
     /// the outer nodes tied, and the outer nodes left free (bound, or held
     /// only by unreached cubes).
     pub interior_cubes: usize,

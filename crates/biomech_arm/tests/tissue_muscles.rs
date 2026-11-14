@@ -669,8 +669,8 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     assert!(cases[3].line_force > cases[1].line_force);
     // The body is still a little weaker than the line muscle, though each
     // station of its belly is as strong as the line muscle
-    // (`biomech::tissue::belly`): half active it pulls 0.90 of the line
-    // muscle's pull in the atlas pose and 0.96 at 60°. It pulled 0.63 and
+    // (`biomech::tissue::belly`): half active it pulls 0.88 of the line
+    // muscle's pull in the atlas pose and 0.95 at 60°. It pulled 0.63 and
     // 0.72 with each cut cube's energy spread over the cube and its outer
     // nodes free, and 0.68 and 0.78 with the energy over the tissue alone,
     // before the outer nodes were tied to the whole cubes beside them
