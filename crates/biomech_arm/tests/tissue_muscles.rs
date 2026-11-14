@@ -184,6 +184,11 @@ fn advance(
             started.elapsed().as_secs_f64()
         );
     }
+    if let (Err(CoupledError::NotConverged { at, .. }), true) =
+        (&outcome, std::env::var("TISSUE_TRACE").is_ok())
+    {
+        println!("TRACE {}", where_stuck(bodies, at));
+    }
     match outcome {
         Err(CoupledError::NotConverged { .. }) if halvings_left > 0 => {
             let middle = (0.5 * (from.0 + to.0), 0.5 * (from.1 + to.1));
@@ -194,6 +199,61 @@ fn advance(
         }
         other => other.map(|load| (load, 1)),
     }
+}
+
+/// What kind of node of the single body of `bodies` lies nearest the point
+/// `at` (world, metres) where a search stopped: bound, tied, an outer node
+/// left free, or a node of a whole cube; with the filled fractions and
+/// regions of the cubes it is a corner of, and how many of their corners
+/// are bound.
+fn where_stuck(bodies: &TissueArm, at: &[f64; 3]) -> String {
+    let point = nalgebra::Vector3::new(at[0], at[1], at[2]);
+    let Some(body) = bodies.tissue.body(0) else {
+        return "no body".into();
+    };
+    let Some(touch) = body.touch.as_ref() else {
+        return "no lattice".into();
+    };
+    let x = bodies.tissue.positions(0);
+    let Some((node, distance)) = x
+        .iter()
+        .enumerate()
+        .map(|(node, p)| (node, (p - point).norm()))
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+    else {
+        return "no nodes".into();
+    };
+    let bound: Vec<usize> = body.attachments.iter().map(|a| a.node).collect();
+    let tied = body
+        .solid
+        .extension()
+        .is_some_and(|extension| extension.is_tied(node));
+    let mut cubes = Vec::new();
+    let mut whole = false;
+    for (index, cell) in touch.lattice.cells().iter().enumerate() {
+        if cell.nodes.contains(&node) {
+            whole |= cell.fill >= 1.0 - 1e-9;
+            let corners_bound = cell.nodes.iter().filter(|n| bound.contains(n)).count();
+            cubes.push(format!(
+                "fill {:.2} {:?} {} bound",
+                cell.fill, bodies.bodies[0].regions[index], corners_bound
+            ));
+        }
+    }
+    let kind = if bound.contains(&node) {
+        "bound"
+    } else if tied {
+        "tied"
+    } else if whole {
+        "of a whole cube"
+    } else {
+        "outer, left free"
+    };
+    format!(
+        "stuck nearest node {node} ({kind}, {:.1} mm away); its cubes: {}",
+        distance * 1e3,
+        cubes.join("; ")
+    )
 }
 
 /// Builds the muscle `name` alone on cubes of edge `spacing`, with the

@@ -304,6 +304,18 @@ impl Aggregation {
     /// Aggregates the cubes of `lattice` and ties its outer nodes, leaving
     /// `independent` (the nodes the body is bound by) untied.
     pub fn of(lattice: &Lattice, independent: &[usize]) -> Result<Self, ExtensionError> {
+        Self::with_root_fill(lattice, independent, INTERIOR_FILL)
+    }
+
+    /// As [`Self::of`], with every cube whose filled fraction is at least
+    /// `root_fill` a root: the paper's threshold `η₀` (section 2), which it
+    /// offers as a variant and does not analyse. [`Self::of`] takes the
+    /// paper's analysed case, whole cubes only.
+    pub fn with_root_fill(
+        lattice: &Lattice,
+        independent: &[usize],
+        root_fill: f64,
+    ) -> Result<Self, ExtensionError> {
         let cells = lattice.cells();
         let nodes = lattice.nodes();
         let h = lattice.spacing();
@@ -311,7 +323,7 @@ impl Aggregation {
         let mut roots: Vec<Option<usize>> = cells
             .iter()
             .enumerate()
-            .map(|(index, cell)| (cell.fill >= INTERIOR_FILL).then_some(index))
+            .map(|(index, cell)| (cell.fill >= root_fill).then_some(index))
             .collect();
         // Algorithm 2.1: one layer of cubes per round.
         for _ in 0..MAX_AGGREGATION_STEPS {
@@ -417,7 +429,8 @@ impl Aggregation {
         })
     }
 
-    /// Number of interior cubes.
+    /// Number of roots: the interior cubes (or, with
+    /// [`Self::with_root_fill`], the cubes at least that full).
     pub fn interior_count(&self) -> usize {
         self.roots
             .iter()

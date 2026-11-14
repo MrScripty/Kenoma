@@ -464,7 +464,25 @@ fn bound_spindle(
     ),
     Box<dyn Error>,
 > {
-    let radius = |z: f64| 0.0095 + 0.0055 * (PI * z / LENGTH).sin();
+    bound_spindle_scaled(spacing, tilt, 1.0)
+}
+
+/// As [`bound_spindle`], with every radius multiplied by `scale`.
+#[allow(clippy::type_complexity)]
+fn bound_spindle_scaled(
+    spacing: f64,
+    tilt: f64,
+    scale: f64,
+) -> Result<
+    (
+        Shape,
+        Vector3<f64>,
+        [Vec<(EmbeddedPoint, Vector3<f64>)>; 2],
+        f64,
+    ),
+    Box<dyn Error>,
+> {
+    let radius = |z: f64| scale * (0.0095 + 0.0055 * (PI * z / LENGTH).sin());
     let mut heights = vec![0.0];
     heights.extend((0..48).map(|layer| (layer as f64 + 0.5) * LENGTH / 48.0));
     heights.push(LENGTH);
@@ -903,6 +921,84 @@ fn measure_the_spindle_with_its_outer_nodes_tied() -> TestResult {
                     );
                 }
             }
+        }
+    }
+    Ok(())
+}
+
+/// A spindle half as thick (4.75 mm in radius at its ends, 7.5 mm in the
+/// middle), bound at its ends, on lattices from 7.5 to 2.5 mm: on the
+/// coarsest no cube is whole, as in the arm's thin muscles. Fully active at
+/// 0.85 of optimal length, each cube's energy over its tissue, with the
+/// outer nodes free, tied to whole cubes only (the paper's analysed case)
+/// and tied to every cube at least half full (its threshold `η₀ = 0.5`).
+/// Run with
+/// `cargo test -p biomech --release --test tissue_belly -- --ignored --nocapture thin`.
+///
+/// Measured (body ÷ line) on 7.5, 5, 3.75 and 2.5 mm: free 0.801, 0.829,
+/// 0.916, 0.946; tied to whole cubes 0.801 (no cube is whole, nothing is
+/// tied), 0.979, 0.974, 0.980; tied with `η₀ = 0.5` 0.801, 0.831, 0.928,
+/// 0.957. A cut cube made a root has outer corners of its own, which are
+/// then free again: the threshold gives back most of what tying gains, and
+/// whole cubes only is the rule kept ([`Aggregation::of`]). Where no cube is
+/// whole the method does nothing, and the error of the free outer nodes
+/// stays.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_a_thin_spindle_with_roots_less_than_whole() -> TestResult {
+    println!("| spacing | roots | tied | free outer | outer nodes | body pull | line pull | body ÷ line |");
+    println!("|---|---|---|---|---|---|---|---|");
+    let spacings: Vec<f64> = std::env::var("SPINDLE_SPACINGS")
+        .ok()
+        .and_then(|text| {
+            text.split(',')
+                .map(|a| a.trim().parse::<f64>().ok().map(|mm| mm * 1e-3))
+                .collect()
+        })
+        .unwrap_or_else(|| vec![0.0075, 0.005, 0.00375, 0.0025]);
+    for spacing in spacings {
+        let (spindle, axis, _, _) = bound_spindle_scaled(spacing, 0.0, 0.5)?;
+        let muscle = one_dimensional(&spindle);
+        let law = |station: usize| -> Result<Box<dyn FibreLaw + Send + Sync>, Box<dyn Error>> {
+            Ok(Box::new(muscle.fibre(spindle.stations.area[station])?))
+        };
+        let change = changes_for(&muscle, &[0.85])[0];
+        let line_pull = line_force(&muscle, change, 1.0);
+        let ends: Vec<usize> = spindle
+            .origin
+            .iter()
+            .chain(&spindle.insertion)
+            .copied()
+            .collect();
+        for (how, root_fill) in [
+            ("free", None),
+            ("tied, η₀ = 1", Some(1.0 - 1e-9)),
+            ("tied, η₀ = 0.5", Some(0.5)),
+        ] {
+            let body = solid_on_tissue(&spindle, law)?;
+            let (body, counts) = match root_fill {
+                None => (body, (0, 0, 0)),
+                Some(fill) => {
+                    let aggregation = Aggregation::with_root_fill(&spindle.lattice, &ends, fill)?;
+                    let counts = (
+                        aggregation.interior_count(),
+                        aggregation.extension.tied().len(),
+                        aggregation.free_outer.len(),
+                    );
+                    (body.with_extension(aggregation.extension)?, counts)
+                }
+            };
+            let result = match bound_pull(&spindle, &body, &axis, change, 1.0) {
+                Ok(value) => format!("{value:.2} N | {line_pull:.2} N | {:.4}", value / line_pull),
+                Err(error) => format!("failed: {error} | {line_pull:.2} N | –"),
+            };
+            println!(
+                "| {:.2} mm | {} | {} | {} | {how} | {result} |",
+                spacing * 1e3,
+                counts.0,
+                counts.1,
+                counts.2
+            );
         }
     }
     Ok(())
