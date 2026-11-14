@@ -1,0 +1,340 @@
+//! Rendering the application to a PNG with no window.
+//!
+//! A screenshot is produced by the same code the window runs. The 3D scene is
+//! rendered by wgpu on a device that has no surface, and egui — run without a
+//! window — lays out and paints either just the viewport with its labels or
+//! the whole interface around it. So a screenshot shows what the application
+//! shows.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use biomech_labs::LabError;
+use egui::mutex::RwLock;
+
+use crate::gpu::{Gpu, GpuError};
+use crate::lab_scene;
+use crate::scene3d::{read_texture_rgba8, ReadbackError, COLOR_FORMAT};
+use crate::session::Session;
+use crate::theme::{Palette, Theme};
+use crate::viewport::{self, Viewport, ViewportError};
+use crate::workbench::{Graphics, Workbench};
+
+/// How many times the whole interface is laid out before it is captured.
+/// egui sizes panels and fits plot axes over its first frames; by the third
+/// the layout has settled.
+const WINDOW_PASSES: u32 = 3;
+/// Simulated time between those layouts, in seconds.
+const PASS_INTERVAL: f64 = 1.0 / 60.0;
+
+/// Which part of the application a screenshot shows.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Subject {
+    /// The 3D viewport with its labels, filling the image.
+    #[default]
+    Viewport,
+    /// The whole application window: lab list, viewport, controls, readouts and plots.
+    Window,
+}
+
+/// What to capture.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ScreenshotRequest {
+    /// Name of the lab, as listed by `--list-labs`.
+    pub lab: String,
+    /// Image width and height in pixels.
+    pub size: [u32; 2],
+    /// How many times to press Step before capturing.
+    pub steps: u32,
+    pub theme: Theme,
+    pub subject: Subject,
+}
+
+/// A captured image and what it shows.
+#[derive(Clone, Debug)]
+pub struct Screenshot {
+    pub width: u32,
+    pub height: u32,
+    /// Tightly packed RGBA bytes, top row first, sRGB-encoded.
+    pub rgba: Vec<u8>,
+    /// The lab's simulated time when captured, in seconds.
+    pub time: f64,
+    /// Labels drawn in the 3D viewport, out of those the scene has.
+    pub labels_visible: usize,
+    pub labels_total: usize,
+    /// The GPU adapter that rendered it.
+    pub adapter: String,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum HeadlessError {
+    #[error(transparent)]
+    Gpu(#[from] GpuError),
+    #[error(transparent)]
+    Lab(#[from] LabError),
+    #[error("the lab stopped while stepping: {0}")]
+    Step(String),
+    #[error(transparent)]
+    Viewport(#[from] ViewportError),
+    #[error("the interface could not be drawn: {0}")]
+    Interface(String),
+    #[error(transparent)]
+    Readback(#[from] ReadbackError),
+    #[error("could not write {path}: {reason}")]
+    Write { path: PathBuf, reason: String },
+}
+
+/// Opens the lab, steps it, and renders the requested part of the application.
+pub fn capture(request: &ScreenshotRequest) -> Result<Screenshot, HeadlessError> {
+    let gpu = Gpu::headless()?;
+    capture_with(&gpu, request)
+}
+
+/// [`capture`] on a device the caller already holds, so several captures can
+/// share one.
+pub fn capture_with(gpu: &Gpu, request: &ScreenshotRequest) -> Result<Screenshot, HeadlessError> {
+    let painter = Painter::new(gpu, request.theme);
+    match request.subject {
+        Subject::Viewport => capture_viewport(gpu, &painter, request),
+        Subject::Window => capture_window(gpu, &painter, request),
+    }
+}
+
+/// Presses Step `steps` times, stopping at the first error.
+fn step(session: &mut Session, steps: u32) -> Result<(), HeadlessError> {
+    for _ in 0..steps {
+        session.step();
+        if let Some(error) = session.error() {
+            return Err(HeadlessError::Step(error.to_owned()));
+        }
+    }
+    Ok(())
+}
+
+fn capture_viewport(
+    gpu: &Gpu,
+    painter: &Painter,
+    request: &ScreenshotRequest,
+) -> Result<Screenshot, HeadlessError> {
+    let mut session = Session::open(&request.lab)?;
+    step(&mut session, request.steps)?;
+
+    let palette = Palette::of(request.theme);
+    let [width, height] = request.size;
+    let mut viewport = Viewport::new(&gpu.device, &gpu.queue);
+    viewport
+        .camera_mut()
+        .set_home(lab_scene::framing(&session.description().camera));
+    let frame = viewport.draw_lab(&session.frame().scene, palette, request.size, 1.0)?;
+    let texture = viewport.texture_id(&gpu.device, &mut painter.renderer.write());
+
+    let screen =
+        egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width as f32, height as f32));
+    let mut labels_visible = 0;
+    let rgba = painter.paint(gpu, request.size, 1, |ui| {
+        if let Some(texture) = texture {
+            labels_visible = viewport::paint(ui.painter(), screen, texture, &frame, palette);
+        }
+    })?;
+    Ok(Screenshot {
+        width,
+        height,
+        rgba,
+        time: session.frame().time,
+        labels_visible,
+        labels_total: frame.labels.len(),
+        adapter: gpu.describe(),
+    })
+}
+
+fn capture_window(
+    gpu: &Gpu,
+    painter: &Painter,
+    request: &ScreenshotRequest,
+) -> Result<Screenshot, HeadlessError> {
+    // Checked before any GPU work so an empty image is reported as such
+    // rather than as a failure deep inside the interface.
+    let [width, height] = request.size;
+    if width == 0 || height == 0 {
+        return Err(ViewportError::Render(crate::scene3d::RenderError::EmptyTarget).into());
+    }
+
+    let mut workbench = Workbench::new(Graphics {
+        device: gpu.device.clone(),
+        queue: gpu.queue.clone(),
+        egui_renderer: Arc::clone(&painter.renderer),
+    });
+    if !workbench.select_named(&request.lab) {
+        return Err(LabError::UnknownLab(request.lab.clone()).into());
+    }
+    if let Some(session) = workbench.session_mut() {
+        step(session, request.steps)?;
+    }
+
+    let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, |ui| workbench.ui(ui))?;
+    if let Some(problem) = workbench.take_problems().into_iter().next() {
+        return Err(HeadlessError::Interface(problem));
+    }
+    let (labels_visible, labels_total) = workbench.viewport().labels_shown().unwrap_or((0, 0));
+    Ok(Screenshot {
+        width,
+        height,
+        rgba,
+        time: workbench.session().map_or(0.0, |s| s.frame().time),
+        labels_visible,
+        labels_total,
+        adapter: gpu.describe(),
+    })
+}
+
+/// A windowless egui: lays an interface out and paints it into an image.
+struct Painter {
+    context: egui::Context,
+    /// Shared with the viewport, which registers its texture here.
+    renderer: Arc<RwLock<egui_wgpu::Renderer>>,
+}
+
+impl Painter {
+    fn new(gpu: &Gpu, theme: Theme) -> Self {
+        let context = egui::Context::default();
+        context.set_theme(match theme {
+            Theme::Light => egui::Theme::Light,
+            Theme::Dark => egui::Theme::Dark,
+        });
+        let renderer = egui_wgpu::Renderer::new(
+            &gpu.device,
+            COLOR_FORMAT,
+            egui_wgpu::RendererOptions::PREDICTABLE,
+        );
+        Self {
+            context,
+            renderer: Arc::new(RwLock::new(renderer)),
+        }
+    }
+
+    /// Runs `ui` for `passes` consecutive frames of `size` pixels and returns
+    /// the last one as RGBA bytes.
+    ///
+    /// `ui` may lock [`Self::renderer`] while it runs; this method holds the
+    /// lock only between frames.
+    fn paint(
+        &self,
+        gpu: &Gpu,
+        size: [u32; 2],
+        passes: u32,
+        mut ui: impl FnMut(&mut egui::Ui),
+    ) -> Result<Vec<u8>, ReadbackError> {
+        let [width, height] = size;
+        let screen =
+            egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width as f32, height as f32));
+        let mut last = None;
+        for pass in 0..passes.max(1) {
+            let input = egui::RawInput {
+                screen_rect: Some(screen),
+                time: Some(f64::from(pass) * PASS_INTERVAL),
+                ..egui::RawInput::default()
+            };
+            let output = self.context.run_ui(input, &mut ui);
+            // New and changed textures (the font atlas, on the first frame)
+            // must reach the GPU even when a later frame is the one painted.
+            let mut renderer = self.renderer.write();
+            for (id, delta) in &output.textures_delta.set {
+                renderer.update_texture(&gpu.device, &gpu.queue, *id, delta);
+            }
+            last = Some(output);
+        }
+        let Some(output) = last else {
+            return Err(ReadbackError::NothingRendered);
+        };
+
+        let primitives = self
+            .context
+            .tessellate(output.shapes, output.pixels_per_point);
+        let descriptor = egui_wgpu::ScreenDescriptor {
+            size_in_pixels: size,
+            pixels_per_point: output.pixels_per_point,
+        };
+        let target = gpu.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("kenoma screenshot"),
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: COLOR_FORMAT,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let target_view = target.create_view(&wgpu::TextureViewDescriptor::default());
+        let mut encoder = gpu
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("kenoma screenshot"),
+            });
+        let mut renderer = self.renderer.write();
+        let mut commands = renderer.update_buffers(
+            &gpu.device,
+            &gpu.queue,
+            &mut encoder,
+            &primitives,
+            &descriptor,
+        );
+        {
+            let mut pass = encoder
+                .begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("kenoma screenshot"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &target_view,
+                        depth_slice: None,
+                        resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    })],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
+                    multiview_mask: None,
+                })
+                .forget_lifetime();
+            renderer.render(&mut pass, &primitives, &descriptor);
+        }
+        drop(renderer);
+        commands.push(encoder.finish());
+        gpu.queue.submit(commands);
+        read_texture_rgba8(&gpu.device, &gpu.queue, &target)
+    }
+}
+
+/// Writes RGBA pixels as an 8-bit PNG, creating the parent directory if needed.
+pub fn write_png(path: &Path, width: u32, height: u32, rgba: &[u8]) -> Result<(), HeadlessError> {
+    let failed = |reason: String| HeadlessError::Write {
+        path: path.to_owned(),
+        reason,
+    };
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        std::fs::create_dir_all(parent).map_err(|error| failed(error.to_string()))?;
+    }
+    let file = std::fs::File::create(path).map_err(|error| failed(error.to_string()))?;
+    let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder
+        .write_header()
+        .map_err(|error| failed(error.to_string()))?;
+    writer
+        .write_image_data(rgba)
+        .map_err(|error| failed(error.to_string()))?;
+    writer.finish().map_err(|error| failed(error.to_string()))
+}
+
+/// Captures a lab and writes it to `path`.
+pub fn screenshot(request: &ScreenshotRequest, path: &Path) -> Result<Screenshot, HeadlessError> {
+    let shot = capture(request)?;
+    write_png(path, shot.width, shot.height, &shot.rgba)?;
+    Ok(shot)
+}

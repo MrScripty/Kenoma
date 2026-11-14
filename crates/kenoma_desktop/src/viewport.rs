@@ -1,0 +1,585 @@
+//! The 3D viewport as seen by the rest of the application.
+//!
+//! [`Viewport`] joins three things that are otherwise independent: the lab
+//! scene conversion ([`crate::lab_scene`]), the wgpu renderer
+//! ([`crate::scene3d`]) and egui, which displays the rendered texture and
+//! draws the text labels over it. The window and the headless screenshot both
+//! go through it, so they show the same picture.
+
+use biomech_labs::view::Item;
+use egui::{Color32, CornerRadius, FontId, Rect, Stroke, StrokeKind};
+use glam::Vec2;
+
+use crate::lab_scene::{self, SceneLabel, THIN_PER_DISTANCE};
+use crate::scene3d::{
+    self, pixels_from_ndc, place_label, Environment, Framing, MeshData, MeshError, MeshId,
+    OrbitCamera, ReadbackError, RenderError, RenderStats, Rgba, View,
+};
+use crate::theme::{color32, rgb_bytes, Palette, LABEL_BACKING_OPACITY};
+
+/// Radians of orbit per pixel dragged, and per arrow-key press.
+const ORBIT_PER_PIXEL: f32 = 0.008;
+const ORBIT_PER_KEY: f32 = 0.1;
+/// Zoom factors for the plus and minus keys.
+const ZOOM_IN_KEY: f32 = 0.85;
+const ZOOM_OUT_KEY: f32 = 1.18;
+/// Zoom per logical pixel of scroll: the distance is multiplied by
+/// `exp(-scroll × this)`.
+const ZOOM_PER_SCROLL_PIXEL: f32 = 0.002;
+
+/// Text size and padding of viewport labels, in logical pixels.
+const LABEL_FONT_SIZE: f32 = 13.0;
+const LABEL_PADDING: egui::Vec2 = egui::vec2(4.0, 2.0);
+const LABEL_CORNER_RADIUS: u8 = 3;
+/// Space kept between a label and the arrow head it is moved clear of.
+const LABEL_GAP: f32 = 2.0;
+/// An arrow counts as pointing down the screen, and gets its label below its
+/// tip, when the downward part of its unit direction exceeds this (about 15°
+/// below level). Below that it is treated as level, so nearly level arrows do
+/// not flip their labels as the view turns.
+const DOWNWARD: f32 = 0.25;
+
+/// What accessibility tools are told the viewport is.
+pub const VIEWPORT_DESCRIPTION: &str = "3D view of the model. Drag or use the arrow keys to \
+     rotate, scroll or press plus and minus to zoom, drag with the right button or with Shift \
+     to move, Home to reset.";
+
+/// Why the viewport could not draw a frame.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum ViewportError {
+    #[error(transparent)]
+    Render(#[from] RenderError),
+    #[error("a mesh in the scene could not be drawn: {0}")]
+    Mesh(#[from] MeshError),
+}
+
+/// A lab mesh that is already on the GPU, remembered so the next frame can
+/// move its vertices instead of uploading it again.
+struct CachedMesh {
+    id: MeshId,
+    vertex_count: usize,
+    triangles: Vec<[u32; 3]>,
+}
+
+/// One rendered frame: where things ended up, for the label overlay.
+#[derive(Clone, Debug)]
+pub struct DrawnFrame {
+    pub view: View,
+    pub labels: Vec<SceneLabel>,
+    pub stats: RenderStats,
+}
+
+pub struct Viewport {
+    renderer: scene3d::Renderer,
+    camera: OrbitCamera,
+    meshes: Vec<CachedMesh>,
+    /// The egui handle for the renderer's colour target and the target
+    /// generation it was registered for.
+    texture: Option<(egui::TextureId, u64)>,
+    frames_rendered: u64,
+    /// Why the most recent frame shown as a widget could not be drawn, if it could not.
+    last_error: Option<ViewportError>,
+    /// For the most recent frame shown as a widget: labels painted, and
+    /// labels the scene has.
+    labels_shown: Option<(usize, usize)>,
+}
+
+impl Viewport {
+    pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Self {
+        Self {
+            renderer: scene3d::Renderer::new(device, queue, scene3d::RendererOptions::default()),
+            camera: OrbitCamera::new(Framing::default()),
+            meshes: Vec::new(),
+            texture: None,
+            frames_rendered: 0,
+            last_error: None,
+            labels_shown: None,
+        }
+    }
+
+    pub fn camera(&self) -> &OrbitCamera {
+        &self.camera
+    }
+
+    pub fn camera_mut(&mut self) -> &mut OrbitCamera {
+        &mut self.camera
+    }
+
+    /// Number of frames drawn since the viewport was created.
+    pub fn frames_rendered(&self) -> u64 {
+        self.frames_rendered
+    }
+
+    /// The renderer behind the viewport, for reading its statistics and mesh facts.
+    pub fn renderer(&self) -> &scene3d::Renderer {
+        &self.renderer
+    }
+
+    /// Handles of the lab meshes currently on the GPU, in scene order.
+    pub fn lab_meshes(&self) -> Vec<MeshId> {
+        self.meshes.iter().map(|mesh| mesh.id).collect()
+    }
+
+    /// Why the last call to [`Self::show`] painted an error message instead
+    /// of the scene, or `None` if it drew normally.
+    pub fn last_error(&self) -> Option<&ViewportError> {
+        self.last_error.as_ref()
+    }
+
+    /// For the last frame [`Self::show`] painted: how many labels were in
+    /// view, and how many the scene has.
+    pub fn labels_shown(&self) -> Option<(usize, usize)> {
+        self.labels_shown
+    }
+
+    /// Renders a lab's scene into the colour target.
+    ///
+    /// `size` is in physical pixels; `pixels_per_point` is the number of
+    /// physical pixels per logical pixel.
+    pub fn draw_lab(
+        &mut self,
+        items: &[Item],
+        palette: &Palette,
+        size: [u32; 2],
+        pixels_per_point: f32,
+    ) -> Result<DrawnFrame, ViewportError> {
+        let [width, height] = size;
+        self.camera.set_aspect(width as f32, height as f32);
+        let thin = self.camera.distance() * THIN_PER_DISTANCE;
+        let mut built = lab_scene::build(items, palette, thin);
+        self.sync_meshes(&mut built)?;
+
+        let view = self.camera.view();
+        let environment = Environment::studio(Rgba::from_srgb_hex(palette.background));
+        let stats =
+            self.renderer
+                .render(size, pixels_per_point, &view, &built.scene, &environment)?;
+        self.frames_rendered += 1;
+        Ok(DrawnFrame {
+            view,
+            labels: built.labels,
+            stats,
+        })
+    }
+
+    /// Puts the lab's meshes on the GPU and adds them to the scene.
+    ///
+    /// Meshes are matched to last frame's by position in the list. One whose
+    /// triangles are unchanged only has its vertices moved; anything else is
+    /// uploaded afresh.
+    fn sync_meshes(&mut self, built: &mut lab_scene::LabScene) -> Result<(), MeshError> {
+        for stale in self
+            .meshes
+            .drain(built.meshes.len().min(self.meshes.len())..)
+        {
+            self.renderer.remove_mesh(stale.id);
+        }
+        for (index, mesh) in built.meshes.iter().enumerate() {
+            let data = MeshData {
+                positions: &mesh.positions,
+                normals: None,
+                triangles: &mesh.triangles,
+            };
+            let id = match self.meshes.get_mut(index) {
+                Some(cached)
+                    if cached.vertex_count == mesh.positions.len()
+                        && cached.triangles == mesh.triangles =>
+                {
+                    self.renderer
+                        .update_mesh_vertices(cached.id, &mesh.positions, None)?;
+                    cached.id
+                }
+                Some(cached) => {
+                    self.renderer.replace_mesh(cached.id, &data)?;
+                    cached.vertex_count = mesh.positions.len();
+                    cached.triangles.clone_from(&mesh.triangles);
+                    cached.id
+                }
+                None => {
+                    let id = self.renderer.create_mesh(&data)?;
+                    self.meshes.push(CachedMesh {
+                        id,
+                        vertex_count: mesh.positions.len(),
+                        triangles: mesh.triangles.clone(),
+                    });
+                    id
+                }
+            };
+            built.scene.mesh(id, glam::Mat4::IDENTITY, mesh.color);
+        }
+        Ok(())
+    }
+
+    /// The egui texture showing the last rendered frame, registering it with
+    /// `egui_renderer` (again) whenever the colour target has been recreated.
+    pub fn texture_id(
+        &mut self,
+        device: &wgpu::Device,
+        egui_renderer: &mut egui_wgpu::Renderer,
+    ) -> Option<egui::TextureId> {
+        let view = self.renderer.color_view()?;
+        let generation = self.renderer.target_generation();
+        let id = match self.texture {
+            Some((id, registered)) if registered == generation => id,
+            Some((id, _)) => {
+                egui_renderer.update_egui_texture_from_wgpu_texture(
+                    device,
+                    view,
+                    wgpu::FilterMode::Linear,
+                    id,
+                );
+                id
+            }
+            None => egui_renderer.register_native_texture(device, view, wgpu::FilterMode::Linear),
+        };
+        self.texture = Some((id, generation));
+        Some(id)
+    }
+
+    /// The last rendered frame as RGBA bytes, without labels.
+    pub fn read_pixels(&self) -> Result<Vec<u8>, ReadbackError> {
+        self.renderer.read_pixels()
+    }
+
+    /// Shows the viewport as a widget: takes all the space `ui` has left,
+    /// applies pointer and keyboard input to the camera, renders the lab's
+    /// scene and paints it with its labels.
+    ///
+    /// `egui_renderer` is the renderer that will paint `ui`; it is locked
+    /// only for the moment it takes to register the viewport's texture.
+    pub fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        device: &wgpu::Device,
+        egui_renderer: &egui::mutex::RwLock<egui_wgpu::Renderer>,
+        items: &[Item],
+        palette: &Palette,
+    ) -> egui::Response {
+        let size = ui.available_size().max(egui::vec2(32.0, 32.0));
+        let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::WidgetType::Image, true, VIEWPORT_DESCRIPTION)
+        });
+        self.apply_input(ui, rect, &response);
+
+        let pixels_per_point = ui.pixels_per_point();
+        let pixels = [
+            ((rect.width() * pixels_per_point).round() as u32).max(1),
+            ((rect.height() * pixels_per_point).round() as u32).max(1),
+        ];
+        let painter = ui.painter().with_clip_rect(rect);
+        match self.draw_lab(items, palette, pixels, pixels_per_point) {
+            Ok(frame) => {
+                let texture = self.texture_id(device, &mut egui_renderer.write());
+                if let Some(texture) = texture {
+                    let visible = paint(&painter, rect, texture, &frame, palette);
+                    self.labels_shown = Some((visible, frame.labels.len()));
+                }
+                self.last_error = None;
+            }
+            Err(error) => {
+                painter.rect_filled(rect, CornerRadius::ZERO, color32(palette.background));
+                painter.text(
+                    rect.center(),
+                    egui::Align2::CENTER_CENTER,
+                    format!("The 3D view could not be drawn: {error}"),
+                    FontId::proportional(14.0),
+                    color32(palette.text),
+                );
+                self.last_error = Some(error);
+            }
+        }
+        // A thin edge marks where the view ends; a bold one shows that it has
+        // keyboard focus.
+        let edge = if response.has_focus() {
+            Stroke::new(2.0, ui.visuals().selection.stroke.color)
+        } else {
+            ui.visuals().widgets.noninteractive.bg_stroke
+        };
+        painter.rect_stroke(rect, CornerRadius::ZERO, edge, StrokeKind::Inside);
+        response
+    }
+
+    fn apply_input(&mut self, ui: &egui::Ui, rect: Rect, response: &egui::Response) {
+        if response.clicked() || response.drag_started() {
+            response.request_focus();
+        }
+
+        if response.dragged() {
+            let delta = response.drag_delta();
+            let shift = ui.input(|input| input.modifiers.shift);
+            let panning = response.dragged_by(egui::PointerButton::Secondary)
+                || response.dragged_by(egui::PointerButton::Middle)
+                || (shift && response.dragged_by(egui::PointerButton::Primary));
+            if panning {
+                self.camera.pan(Vec2::new(delta.x, delta.y), rect.height());
+            } else if response.dragged_by(egui::PointerButton::Primary) {
+                self.camera
+                    .orbit(-delta.x * ORBIT_PER_PIXEL, delta.y * ORBIT_PER_PIXEL);
+            }
+        }
+
+        if response.contains_pointer() {
+            let (scroll, pinch) =
+                ui.input(|input| (input.smooth_scroll_delta.y, input.zoom_delta()));
+            if scroll != 0.0 {
+                self.camera.zoom_by((-scroll * ZOOM_PER_SCROLL_PIXEL).exp());
+            }
+            if pinch != 1.0 && pinch > 0.0 {
+                self.camera.zoom_by(1.0 / pinch);
+            }
+        }
+
+        if response.has_focus() {
+            // Keep the arrow keys for the camera instead of moving focus to
+            // the next widget. Tab still leaves the viewport.
+            ui.memory_mut(|memory| {
+                memory.set_focus_lock_filter(
+                    response.id,
+                    egui::EventFilter {
+                        horizontal_arrows: true,
+                        vertical_arrows: true,
+                        ..egui::EventFilter::default()
+                    },
+                );
+            });
+            let presses = |key: egui::Key| ui.input(|input| input.num_presses(key)) as f32;
+            let turn = presses(egui::Key::ArrowRight) - presses(egui::Key::ArrowLeft);
+            let tilt = presses(egui::Key::ArrowUp) - presses(egui::Key::ArrowDown);
+            if turn != 0.0 || tilt != 0.0 {
+                self.camera
+                    .orbit(turn * ORBIT_PER_KEY, tilt * ORBIT_PER_KEY);
+            }
+            let zoom_in = presses(egui::Key::Plus) + presses(egui::Key::Equals);
+            let zoom_out = presses(egui::Key::Minus);
+            if zoom_in != 0.0 || zoom_out != 0.0 {
+                self.camera
+                    .zoom_by(ZOOM_IN_KEY.powf(zoom_in) * ZOOM_OUT_KEY.powf(zoom_out));
+            }
+            if presses(egui::Key::Home) > 0.0 {
+                self.camera.reset();
+            }
+        }
+    }
+}
+
+/// Paints a rendered frame into `rect`: the 3D image, then its labels.
+/// Returns how many labels were visible.
+pub fn paint(
+    painter: &egui::Painter,
+    rect: Rect,
+    texture: egui::TextureId,
+    frame: &DrawnFrame,
+    palette: &Palette,
+) -> usize {
+    let whole_texture = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+    painter.image(texture, rect, whole_texture, Color32::WHITE);
+    paint_labels(painter, rect, &frame.view, &frame.labels, palette)
+}
+
+/// An arrow head as it appears on screen, in logical pixels.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct HeadOnScreen {
+    /// Unit vector along the arrow towards its tip; y points down the screen.
+    direction: Vec2,
+    /// Distance from the base of the head to its tip.
+    length: f32,
+    /// Radius of the base of the head.
+    radius: f32,
+}
+
+/// Where the head at a label's anchor appears on screen, if the label has
+/// one and it is in front of the camera.
+fn head_on_screen(view: &View, viewport: Vec2, label: &SceneLabel) -> Option<HeadOnScreen> {
+    let head = label.head?;
+    let scale = view.pixels_per_metre(label.at, viewport.y)?;
+    let tip = pixels_from_ndc(view.project(label.at)?, viewport);
+    let base_center = label.at - head.direction * head.length;
+    let base = pixels_from_ndc(view.project(base_center)?, viewport);
+    let along = tip - base;
+    Some(HeadOnScreen {
+        // An arrow pointing straight at the camera has no direction on
+        // screen; it is treated as level.
+        direction: along.try_normalize().unwrap_or(Vec2::X),
+        length: along.length(),
+        radius: head.radius * scale,
+    })
+}
+
+/// How far, in logical pixels, to raise the centre of a label of
+/// `label_height` above its anchor; a negative result lowers it.
+///
+/// A plain label keeps its own lift. A label at an arrow's tip is put on the
+/// side of the tip that the arrow is not on — above for an arrow that is
+/// level or points up the screen, below for one that points down — far enough
+/// that it does not cover the head, however large the head is drawn in this
+/// view, and never nearer than the label's own minimum.
+fn label_lift(minimum: f32, head: Option<HeadOnScreen>, label_height: f32) -> f32 {
+    let Some(head) = head else {
+        return minimum;
+    };
+    // Half the label, a gap, and as much of the head's radius as sticks out
+    // above or below the arrow's line.
+    let beside = head.radius * head.direction.x.abs() + label_height / 2.0 + LABEL_GAP;
+    if head.direction.y > DOWNWARD {
+        -beside.max(minimum)
+    } else {
+        // An arrow that dips a little has its head's base higher than its
+        // tip; rise above that too.
+        (beside + head.length * head.direction.y.max(0.0)).max(minimum)
+    }
+}
+
+/// Draws each label centred on its projected anchor, moved as little as
+/// needed to stay inside `rect`, on a translucent backing so it stays legible
+/// over the scene. Returns how many were visible.
+pub fn paint_labels(
+    painter: &egui::Painter,
+    rect: Rect,
+    view: &View,
+    labels: &[SceneLabel],
+    palette: &Palette,
+) -> usize {
+    let [r, g, b] = rgb_bytes(palette.background);
+    let backing =
+        Color32::from_rgba_unmultiplied(r, g, b, (LABEL_BACKING_OPACITY * 255.0).round() as u8);
+    let viewport = Vec2::new(rect.width(), rect.height());
+    let mut visible = 0;
+    for label in labels {
+        let Some(ndc) = view.project(label.at) else {
+            continue;
+        };
+        let color = color32(palette.label_hex(label.role));
+        let galley = painter.layout_no_wrap(
+            label.text.clone(),
+            FontId::proportional(LABEL_FONT_SIZE),
+            color,
+        );
+        let size = galley.size() + 2.0 * LABEL_PADDING;
+        let lift = label_lift(label.lift, head_on_screen(view, viewport, label), size.y);
+        let Some(center) = place_label(ndc, viewport, Vec2::new(size.x, size.y), lift) else {
+            continue;
+        };
+        // Whole-pixel placement keeps the text sharp.
+        let min = (rect.min + egui::vec2(center.x, center.y) - size / 2.0).round();
+        painter.rect_filled(
+            Rect::from_min_size(min, size),
+            CornerRadius::same(LABEL_CORNER_RADIUS),
+            backing,
+        );
+        painter.galley(min + LABEL_PADDING, galley, color);
+        visible += 1;
+    }
+    visible
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lab_scene::ArrowHead;
+    use glam::Vec3;
+
+    /// The least lift of an arrow label and the height of a typical label.
+    const MINIMUM: f32 = 14.0;
+    const LABEL_HEIGHT: f32 = 20.0;
+
+    fn head(direction: Vec2, length: f32, radius: f32) -> Option<HeadOnScreen> {
+        Some(HeadOnScreen {
+            direction,
+            length,
+            radius,
+        })
+    }
+
+    #[test]
+    fn a_label_without_an_arrow_keeps_its_own_lift() {
+        assert_eq!(label_lift(0.0, None, LABEL_HEIGHT), 0.0);
+        assert_eq!(label_lift(MINIMUM, None, LABEL_HEIGHT), MINIMUM);
+    }
+
+    #[test]
+    fn a_level_arrow_with_a_small_head_gets_the_minimum_lift() {
+        // A 2 px head: 2 + 10 (half the label) + 2 (gap) = 14, the minimum.
+        let lift = label_lift(MINIMUM, head(Vec2::X, 6.0, 2.0), LABEL_HEIGHT);
+        assert_eq!(lift, MINIMUM);
+    }
+
+    #[test]
+    fn a_level_arrow_with_a_large_head_pushes_the_label_above_the_head() {
+        // An 18 px head: the label's centre goes 18 + 10 + 2 = 30 px above the tip.
+        let lift = label_lift(MINIMUM, head(Vec2::X, 50.0, 18.0), LABEL_HEIGHT);
+        assert_eq!(lift, 30.0);
+        // The same pointing left.
+        let lift = label_lift(MINIMUM, head(-Vec2::X, 50.0, 18.0), LABEL_HEIGHT);
+        assert_eq!(lift, 30.0);
+    }
+
+    #[test]
+    fn an_arrow_pointing_up_has_its_label_just_above_the_tip() {
+        // Nothing of the head is above its tip: 0 + 10 + 2 = 12, raised to the minimum.
+        let lift = label_lift(MINIMUM, head(-Vec2::Y, 50.0, 18.0), LABEL_HEIGHT);
+        assert_eq!(lift, MINIMUM);
+    }
+
+    #[test]
+    fn an_arrow_pointing_down_has_its_label_below_the_tip() {
+        let lift = label_lift(MINIMUM, head(Vec2::Y, 50.0, 18.0), LABEL_HEIGHT);
+        assert_eq!(lift, -MINIMUM);
+        // Down and to the right (3-4-5): 18 × 0.6 + 10 + 2 = 22.8 px below.
+        let lift = label_lift(MINIMUM, head(Vec2::new(0.6, 0.8), 50.0, 18.0), LABEL_HEIGHT);
+        assert!((lift + 22.8).abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_slightly_dipping_arrow_keeps_its_label_above_and_clears_the_base() {
+        // Dipping by a fifth: 18 × 0.98 + 10 + 2 = 29.64, plus the 50 px head
+        // rising 50 × 0.2 = 10 px behind the tip.
+        let direction = Vec2::new(0.98, 0.2).normalize();
+        let lift = label_lift(MINIMUM, head(direction, 50.0, 18.0), LABEL_HEIGHT);
+        let expected = 18.0 * direction.x + 12.0 + 50.0 * direction.y;
+        assert!((lift - expected).abs() < 1e-4);
+        assert!(lift > 39.0 && lift < 40.0);
+    }
+
+    #[test]
+    fn a_head_is_measured_on_screen_through_the_camera() {
+        // A 4 m square seen from the front in a 400 px square view: 100 px per metre.
+        let mut camera = OrbitCamera::new(Framing {
+            target: Vec3::ZERO,
+            extent: Vec2::new(4.0, 4.0),
+            azimuth: 0.0,
+            elevation: 0.0,
+        });
+        camera.set_aspect(400.0, 400.0);
+        let view = camera.view();
+        let label = |direction: Vec3| SceneLabel {
+            at: Vec3::ZERO,
+            text: "v".into(),
+            role: None,
+            lift: MINIMUM,
+            head: Some(ArrowHead {
+                direction,
+                length: 0.5,
+                radius: 0.2,
+            }),
+        };
+        let viewport = Vec2::new(400.0, 400.0);
+
+        // World +y is up the screen, which is -y in pixels.
+        let up = head_on_screen(&view, viewport, &label(Vec3::Y));
+        assert!(up.is_some_and(|head| {
+            (head.direction - Vec2::new(0.0, -1.0)).length() < 1e-4
+                && (head.length - 50.0).abs() < 0.01
+                && (head.radius - 20.0).abs() < 0.01
+        }));
+        // Pointing at the camera, the head has no length on screen and counts as level.
+        let towards = head_on_screen(&view, viewport, &label(Vec3::Z));
+        assert!(towards.is_some_and(|head| head.direction == Vec2::X && head.length < 0.01));
+        // A plain label has no head.
+        let plain = SceneLabel {
+            head: None,
+            ..label(Vec3::Y)
+        };
+        assert_eq!(head_on_screen(&view, viewport, &plain), None);
+    }
+}
