@@ -198,18 +198,22 @@ impl Viewport {
     /// Renders a lab's scene into the colour target.
     ///
     /// `size` is in physical pixels; `pixels_per_point` is the number of
-    /// physical pixels per logical pixel.
+    /// physical pixels per logical pixel. `lab_azimuth` is the azimuth, in
+    /// radians, from which the lab itself asks to be seen, whatever way the
+    /// camera has been turned: rulers set their ticks by it.
     pub fn draw_lab(
         &mut self,
         items: &[Item],
         palette: &Palette,
         size: [u32; 2],
         pixels_per_point: f32,
+        lab_azimuth: f32,
     ) -> Result<DrawnFrame, ViewportError> {
         let [width, height] = size;
         self.camera.set_aspect(width as f32, height as f32);
         let thin = self.camera.distance() * THIN_PER_DISTANCE;
-        let mut built = lab_scene::build(items, palette, thin);
+        let sight = lab_scene::line_of_sight(lab_azimuth);
+        let mut built = lab_scene::build(items, palette, thin, sight);
         self.sync_meshes(&mut built)?;
         // Named surfaces are already on the GPU; a frame only moves them.
         for placed in &built.placed {
@@ -327,6 +331,7 @@ impl Viewport {
         egui_renderer: &egui::mutex::RwLock<egui_wgpu::Renderer>,
         items: &[Item],
         palette: &Palette,
+        lab_azimuth: f32,
     ) -> egui::Response {
         let size = ui.available_size().max(egui::vec2(32.0, 32.0));
         let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
@@ -341,7 +346,7 @@ impl Viewport {
             ((rect.height() * pixels_per_point).round() as u32).max(1),
         ];
         let painter = ui.painter().with_clip_rect(rect);
-        match self.draw_lab(items, palette, pixels, pixels_per_point) {
+        match self.draw_lab(items, palette, pixels, pixels_per_point, lab_azimuth) {
             Ok(frame) => {
                 let texture = self.texture_id(device, &mut egui_renderer.write());
                 if let Some(texture) = texture {
@@ -479,6 +484,26 @@ fn head_on_screen(view: &View, viewport: Vec2, label: &SceneLabel) -> Option<Hea
     })
 }
 
+/// How far, in logical pixels, to move the centre of a ruler's number of
+/// `label_width` to the right (negative: to the left), as
+/// [`lab_scene::Beside`] describes. Zero for any other label, and for a
+/// number less than a pixel from its ruler point on screen, as when the
+/// ticks point at the camera.
+fn beside_shift(view: &View, viewport: Vec2, label: &SceneLabel, label_width: f32) -> f32 {
+    let Some(beside) = label.beside else {
+        return 0.0;
+    };
+    let (Some(anchor), Some(ruler)) = (view.project(label.at), view.project(beside.ruler)) else {
+        return 0.0;
+    };
+    let away = pixels_from_ndc(anchor, viewport) - pixels_from_ndc(ruler, viewport);
+    let distance = away.length();
+    if distance < 1.0 {
+        return 0.0;
+    }
+    beside.share * away.x / distance * label_width / 2.0
+}
+
 /// How far, in logical pixels, to raise the centre of a label of
 /// `label_height` above its anchor; a negative result lowers it.
 ///
@@ -519,7 +544,7 @@ pub fn paint_labels(
     let viewport = Vec2::new(rect.width(), rect.height());
     let mut visible = 0;
     for label in labels {
-        let Some(ndc) = view.project(label.at) else {
+        let Some(mut ndc) = view.project(label.at) else {
             continue;
         };
         let color = color32(palette.label_hex(label.role));
@@ -530,6 +555,8 @@ pub fn paint_labels(
         );
         let size = galley.size() + 2.0 * LABEL_PADDING;
         let lift = label_lift(label.lift, head_on_screen(view, viewport, label), size.y);
+        // A ruler's number moves sideways, in view-sized units, clear of its ruler.
+        ndc.x += 2.0 * beside_shift(view, viewport, label, size.x) / viewport.x;
         let Some(center) = place_label(ndc, viewport, Vec2::new(size.x, size.y), lift) else {
             continue;
         };
@@ -635,6 +662,7 @@ mod tests {
                 length: 0.5,
                 radius: 0.2,
             }),
+            beside: None,
         };
         let viewport = Vec2::new(400.0, 400.0);
 
@@ -654,5 +682,45 @@ mod tests {
             ..label(Vec3::Y)
         };
         assert_eq!(head_on_screen(&view, viewport, &plain), None);
+    }
+
+    #[test]
+    fn a_number_beside_an_upright_ruler_ends_at_its_anchor() {
+        // The same 100 px per metre view. A number 0.1 m left of its ruler
+        // point, 60 px wide, moves its whole half width further left.
+        let mut camera = OrbitCamera::new(Framing {
+            target: Vec3::ZERO,
+            extent: Vec2::new(4.0, 4.0),
+            azimuth: 0.0,
+            elevation: 0.0,
+        });
+        camera.set_aspect(400.0, 400.0);
+        let view = camera.view();
+        let viewport = Vec2::new(400.0, 400.0);
+        let number = |at: Vec3, share: f32| SceneLabel {
+            beside: Some(lab_scene::Beside {
+                ruler: Vec3::ZERO,
+                share,
+            }),
+            ..SceneLabel {
+                at,
+                text: "60 mm".into(),
+                role: None,
+                lift: 0.0,
+                head: None,
+                beside: None,
+            }
+        };
+        let left = Vec3::new(-0.1, 0.0, 0.0);
+        assert!((beside_shift(&view, viewport, &number(left, 1.0), 60.0) + 30.0).abs() < 1e-3);
+        // Half the share, half the move; on the right, the other way.
+        assert!((beside_shift(&view, viewport, &number(left, 0.5), 60.0) + 15.0).abs() < 1e-3);
+        assert!((beside_shift(&view, viewport, &number(-left, 1.0), 60.0) - 30.0).abs() < 1e-3);
+        // Below its ruler point, as under a level ruler, it does not move sideways.
+        let below = number(Vec3::new(0.0, -0.1, 0.0), 1.0);
+        assert!(beside_shift(&view, viewport, &below, 60.0).abs() < 1e-3);
+        // Nor when the ticks point at the camera and the number sits on its ruler point.
+        let towards = number(Vec3::new(0.0, 0.0, 0.1), 1.0);
+        assert_eq!(beside_shift(&view, viewport, &towards, 60.0), 0.0);
     }
 }

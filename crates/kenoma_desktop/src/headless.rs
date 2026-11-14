@@ -229,7 +229,10 @@ fn capture_viewport(
             }
         }
     }
-    let frame = viewport.draw_lab(&scene, palette, request.size, 1.0)?;
+    // Rulers face the direction the lab asks for, not one `--view` names, as
+    // they do when the view is turned in the window.
+    let lab_azimuth = lab_scene::framing(session.view()).azimuth;
+    let frame = viewport.draw_lab(&scene, palette, request.size, 1.0, lab_azimuth)?;
     let texture = viewport.texture_id(&gpu.device, &mut painter.renderer.write());
 
     let screen =

@@ -238,6 +238,28 @@ pub enum Item {
     /// A ruler along one segment with `ticks` equal divisions. Every `major`-th
     /// tick is longer and labelled with its value, which runs linearly from
     /// `value_from` at `from` to `value_to` at `to`, in `unit`.
+    ///
+    /// Ticks and numbers lie across the ruler, in a direction fixed in the
+    /// scene that both viewers find by one rule. Let `sight` be the
+    /// horizontal direction in which the lab's own camera looks (its
+    /// [`Camera::azimuth`], from the description or from
+    /// [`crate::Lab::view`]); turning the view does not change it. The tick
+    /// direction is the unit vector square to both the ruler and `sight`,
+    /// taken to point up, or, when it is level (an upright ruler), to the
+    /// right as the lab's camera sees it. Each tick is centred on the ruler
+    /// along that direction, and each number is anchored 5 % of the ruler's
+    /// length from the ruler on the other side. On screen the viewers then
+    /// move the number sideways, away from the ruler, by the level share of
+    /// the tick direction times half the number's width.
+    ///
+    /// So a level ruler, whichever way it runs and from whichever side it is
+    /// seen, has upright ticks and its numbers centred below them. An upright
+    /// ruler has level ticks that face the lab's camera and its numbers on
+    /// the left, each level with its tick and ending at its anchor. A slanted
+    /// ruler has its ticks square to it and its numbers on its lower side. A
+    /// ruler that points straight toward or away from the lab's camera has no
+    /// direction square to both; its ticks stand upright and its numbers sit
+    /// below, as for a level ruler.
     Ruler {
         from: [f64; 3],
         to: [f64; 3],

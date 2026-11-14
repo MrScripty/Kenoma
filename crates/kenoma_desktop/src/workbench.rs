@@ -302,6 +302,7 @@ impl Workbench {
                 &self.graphics.egui_renderer,
                 &session.frame().scene,
                 palette,
+                lab_scene::framing(session.view()).azimuth,
             );
         });
         if let Some(error) = self.viewport.last_error() {
