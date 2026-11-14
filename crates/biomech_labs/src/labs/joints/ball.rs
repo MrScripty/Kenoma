@@ -189,11 +189,11 @@ impl BallOnLayer {
             },
             sphere(&centre, self.radius, Role::Bone),
             label(
-                &Vector3::new(-HALF_WIDTH - 0.0035, -0.5 * thickness, depth),
+                &Vector3::new(-0.0095, -0.5 * thickness, depth + 2e-4),
                 format!("cartilage {} mm", trimmed(1e3 * thickness, 2)),
             ),
             label(
-                &Vector3::new(-HALF_WIDTH - 0.0035, -thickness - 0.5 * BONE, depth),
+                &Vector3::new(-0.0095, -thickness - 0.5 * BONE, depth + 2e-4),
                 "bone",
             ),
             label(
@@ -245,7 +245,7 @@ impl BallOnLayer {
                 at: (HALF_WIDTH + 0.002, -0.002),
                 height: 0.006,
                 ticks: 12,
-                major: 2,
+                major: 4,
                 value_from: -2.0,
                 value_to: 4.0,
                 unit: "mm",

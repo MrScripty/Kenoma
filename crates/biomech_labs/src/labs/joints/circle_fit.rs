@@ -220,7 +220,7 @@ impl CircleFitLab {
             label(&at(-13.0, 1.4, 0.0), "the axis"),
             line(&half_circle(0.0, TRUE_RADIUS), Role::Reference),
             label(
-                &at(-11.5, 5.5, 0.0),
+                &at(-11.8, 10.6, 0.0),
                 format!("true circle, radius {} mm", trimmed(TRUE_RADIUS, 0)),
             ),
             line(&half_circle(centre, fitted.radius), Role::Load),

@@ -240,8 +240,8 @@ impl Lab for CartilageContactLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, 0.0065, 0.0],
-                extent: [0.036, 0.024],
+                target: [0.0, 0.0075, 0.0],
+                extent: [0.04, 0.029],
                 azimuth: 0.0,
                 elevation: 0.0,
             },

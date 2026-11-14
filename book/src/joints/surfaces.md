@@ -56,7 +56,7 @@ In words: four sums over the points give the slope, and the slope gives $k$. Not
 
 A joint surface is curved, but one trick turns a circle into a line.
 
-Suppose the points lie near a circle whose centre is known to be somewhere on the $s$ axis, at an unknown position $c$, with an unknown radius $R$. Give each point its position $s$ along the axis and its distance $\rho$ (rho) from the axis. By Pythagoras' theorem a point on the circle satisfies
+Suppose the points lie near a circle whose centre is known to be somewhere on a given straight line, the axis, at an unknown position $c$ along it, with an unknown radius $R$. Give each point its position $s$ along the axis and its distance $\rho$ (rho) from the axis. By Pythagoras' theorem a point on the circle satisfies
 
 $$ (s - c)^2 + \rho^2 = R^2 $$
 
@@ -116,7 +116,7 @@ The trochlea is a spool: a surface of revolution. Such a surface is described by
 - An **axis**: a straight line fixed in the bone.
 - A **profile**: the radius $r$ of the surface at each position $s$ along the axis.
 
-Every point in space has a position $s$ along the axis and a distance $\rho$ from it. The point is on the surface when $\rho = r(s)$, outside it when $\rho$ is greater and inside when $\rho$ is less. Seen this way the whole surface collapses to a single curve in a flat picture, with $s$ across and $\rho$ up. The surfaces of the last section fit the same picture. A cylinder is a level line. A ball centred on the axis is a half circle, which is why the circle of the worked example was called the outline of a ball.
+Every point in space has a position $s$ along the axis and a distance $\rho$ from it. The point is on the surface when $\rho = r(s)$, outside it when $\rho$ is greater and inside when $\rho$ is less. Seen this way the whole surface collapses to a single curve in a flat picture, with $s$ across and $\rho$ up. Familiar shapes fit the same picture. A cylinder is a level line. A ball centred on the axis is a half circle, which is why the circle of the worked example was called the outline of a ball.
 
 For the trochlea the simulator writes the profile as a **polynomial**: a sum of powers of the position,
 
@@ -158,7 +158,7 @@ The lab draws the picture described above: position along the fitted axis across
 <kenoma-lab name="joint-surface-fit"></kenoma-lab>
 
 1. **Check the table.** With degree 6 the readouts give 142 points and a misfit of 0.257 mm for the trochlea, with radii of 12.65, 7.80 and 9.46 mm, and 85 points, a radius of 10.34 mm and a misfit of 0.409 mm for the capitellum.
-2. **Try a cylinder.** Set the degree to 0. One radius must serve the whole surface: 10.47 mm, the mean of the points. The misfit is 1.79 mm and the worst point is 3.03 mm away. A cylinder is what a pure hinge would wear, and it misses the spool's rims and groove entirely.
+2. **Try a cylinder.** Set the degree to 0. One radius must serve the whole surface: 10.47 mm, the mean of the points. The misfit is 1.79 mm and the worst point is 3.03 mm away. A cylinder is the simplest surface a hinge could turn on, and it misses the spool's rims and groove entirely.
 3. **Predict, then check.** Raise the degree one step at a time: 0.98, 0.59, 0.48, 0.31 and 0.257 mm at degree 5. What will degrees 6 to 8 gain? Almost nothing: the misfit is 0.257 mm at degree 6 and 0.254 mm at degree 8. The curve of misfit against degree has gone flat.
 4. **Read the second plot.** At degree 6 the misfits of the individual points scatter between −0.8 and +0.7 mm with no pattern along the axis. At degree 2 they show a clear wave: the shape is still wrong.
 5. **Press Play** to step through every degree in turn.
@@ -207,7 +207,7 @@ The first measured values are half the diameters measured on bone models of ten 
 
 The groove and the lateral rim agree with the first study to within one standard deviation, and the medial rim agrees with the second. The medial rim is two standard deviations larger than in the first study, and the capitellum is one standard deviation smaller than measured. The two studies of the trochlea differ from each other by as much as the fit differs from either. The atlas humerus is an ordinary humerus by these measures.
 
-The axis can be checked too. X-ray pictures of eight elbows placed the bending axis through the centres of the arcs of the trochlea's groove and of the capitellum ([London 1981](../appendix/sources.md#london1981); only the abstract was read). The fitted axis is that line by construction. It differs from the Stage 3 hinge axis by 2.67°, which is within the 2.6° to 5.7° by which the turning axis of a real elbow wanders during one bend ([Bottlang et al. 2000, Table 1](../appendix/sources.md#bottlang2000)).
+The axis can be checked too. X-ray pictures of eight elbows placed the bending axis through the centres of the arcs of the trochlea's groove and of the capitellum ([London 1981](../appendix/sources.md#london1981); only the abstract was read). The fitted axis is a line of that kind: the line about which the trochlea is round, passing through the centre of the capitellum's ball. It differs from the Stage 3 hinge axis by 2.67°, which is within the 2.6° to 5.7° by which the turning axis of a real elbow wanders during one bend ([Bottlang et al. 2000, Table 1](../appendix/sources.md#bottlang2000)).
 
 ## What this model leaves out
 

@@ -40,7 +40,7 @@ $$ \frac{dL}{d\varphi} = \frac{e\,b\sin\varphi}{L} $$
 
 The same chapter showed that $e\,b\sin\varphi / L$ is the distance at which the line of the bundle passes the axis: its lever. In words: **a bundle lengthens, for each radian the joint turns, by the distance at which its line passes the bending axis.** A bundle whose line passes 1 mm from the axis lengthens by 1 mm for each radian, which is 0.017 mm for each degree.
 
-That sounds like nothing. Over 90° it is 1.6 mm, and for a bundle 20 mm long 1.6 mm is a strain of 8%, about the strain at which a ligament fails. A collateral ligament must pass within a millimetre or so of the bending axis all the way through the bend, or it would tear or hang useless. This is why the places of the attachments matter so much, and why they are so hard to get right.
+That sounds like nothing. Over 90° it is 1.6 mm, and for a bundle 20 mm long 1.6 mm is a strain of 8%, about the strain at which a ligament fails. A bundle that is to stay taut through the whole bend without tearing must pass within about a millimetre of the bending axis all the way. This is why the places of the attachments matter so much, and why they are so hard to get right.
 
 ## Where the bundles attach
 
@@ -82,7 +82,7 @@ These slack lengths rest on reported arcs and on the model's own geometry. The w
 
 **Stiffness.** Each band of the anterior bundle has a stiffness of 36.15 N/mm, 72.3 N/mm together ([Terzini et al. 2017, Table I](../appendix/sources.md#terzini2017)). The posterior bundle has 52.2 N/mm, the radial collateral ligament 15.5 N/mm and the lateral ulnar collateral ligament 57.0 N/mm ([Miguel-Andres et al. 2017, Methods](../appendix/sources.md#miguel2017)). These are values that two published models use. Both name the study of [Regan et al. 1991](../appendix/sources.md#regan1991) as their origin, and only its abstract was read for this book, so they are second-hand here. The two models disagree about the radial collateral ligament by a factor of three; the lower value is used. The toe strain is 0.03 for every bundle, as in the earlier chapter.
 
-**Failure.** The strain at which a ligament tears is its **failure strain**. In ten elbows loaded in valgus until the ligament gave way, the strain of the anterior bundle at the greatest torque was 8.7 ± 4.2%. The figure was read in a review ([Looney et al. 2026, Table 3](../appendix/sources.md#looney2026)); the abstract of the study it comes from describes the measurement, made by tracking markers on either side of the ligament at 30° of bending, and prints no strain ([Paletta et al. 2006](../appendix/sources.md#paletta2006)). A second study with a strain gauge on the bundle found 12.0 ± 6.5% in five elbows ([Andrews et al. 2001](../appendix/sources.md#andrews2001); only the abstract was read). No failure strain was read for the posterior bundle or for the lateral ligaments. The model holds all three medial lines to 8.7%.
+**Failure.** The strain at which a ligament tears is its **failure strain**. In ten elbows loaded in valgus until the ligament gave way, the strain of the anterior bundle at the greatest torque was 8.7 ± 4.2%. The figure was read in a review ([Looney et al. 2026, Table 3](../appendix/sources.md#looney2026)); of the study it comes from only the abstract was read, which describes the measurement, made by tracking markers on either side of the ligament at 30° of bending ([Paletta et al. 2006](../appendix/sources.md#paletta2006)). A second study with a strain gauge on the bundle found 12.0 ± 6.5% in five elbows ([Andrews et al. 2001](../appendix/sources.md#andrews2001); only the abstract was read). No failure strain was read for the posterior bundle or for the lateral ligaments. The model holds all three medial lines to 8.7%.
 
 The law itself has no breaking point. The failure strain is a mark on the scale, and it is for the reader of a result to compare against.
 
@@ -125,7 +125,7 @@ The lab shows the five bundles on the bones, seen from the inner side of the elb
 
 ## Check against measurement
 
-**Lengths.** The measured lengths of the anterior bundle are taken between the middles of its attachments. The model's two bands start 1.4 mm either side of the middle of the origin, so their mean is the fair comparison.
+**Lengths.** The measured lengths of the anterior bundle are taken between the middles of its attachments. The model's two bands start either side of the middle of the origin, 2.4 mm apart, so their mean is the fair comparison.
 
 | Bend | Anterior bundle: bands, mean | Measured | Posterior bundle | Measured |
 |---|---|---|---|---|

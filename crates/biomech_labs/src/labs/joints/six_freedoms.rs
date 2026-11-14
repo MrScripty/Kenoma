@@ -22,7 +22,7 @@ const CYCLE: f64 = 8.0;
 /// How far from the elbow centre the bones are drawn, in metres.
 const REACH: f64 = 0.11;
 /// Display length of a contact-force arrow, in metres per square root of a newton.
-const FORCE_SCALE: f64 = 6e-3;
+const FORCE_SCALE: f64 = 4.5e-3;
 /// Samples of the energy curve across the range of a slide, tip or twist.
 const SAMPLES: u32 = 80;
 /// Spacing of the bends at which the resting pose is found in advance, in degrees.
@@ -444,10 +444,8 @@ impl SixFreedomsLab {
             (Some(&state.humeroulnar), "ulna pushes"),
             (state.humeroradial.as_ref(), "radius pushes"),
         ] {
-            if let Some(item) =
-                contact.and_then(|contact| contact_arrow(contact, &centre, FORCE_SCALE, name))
-            {
-                scene.push(item);
+            if let Some(contact) = contact {
+                scene.extend(contact_arrow(contact, &centre, FORCE_SCALE, name));
             }
         }
         Ok(scene)

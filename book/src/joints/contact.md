@@ -158,7 +158,7 @@ The lab presses a ball into a layer with the simulator's contact rule: the ball 
 
 ## What this model leaves out
 
-- **Neighbours.** Each spring acts alone. Real cartilage passes load sideways, so a real contact is wider and its edge is less sharp than the springs make it.
+- **Neighbours.** Each spring acts alone: squeezing one patch does nothing to the patch beside it. A layer that is all of one piece passes some of its load sideways.
 - **Deep overlaps.** The pressure here is in proportion to the overlap. For overlaps that are a large share of the thickness the same source gives a second law in which the pressure rises without limit as the overlap approaches the thickness ([Bei and Fregly 2004, equation 2](../appendix/sources.md#bei2004)). The simulator has that law too and the elbow does not use it; the lab stops at an overlap of 0.4 mm, a quarter of its thinnest layer.
 - **Time.** Cartilage holds fluid that can flow through it, and under a load that is held the layer goes on sinking as the fluid moves. Once the flow has stopped, cartilage is softer by a large factor: for cartilage of the human shoulder the stiffness against squeezing measured in that settled state was 0.12 to 0.18 MPa ([Huang et al. 2005](../appendix/sources.md#huang2005)), against the 23.6 MPa used here. The numbers of this chapter are for brief loads.
 - **Speed.** The simulator can add a pressure in proportion to how fast the surfaces approach, which turns energy into heat. [Stage 4](real-elbow.md) uses it when the arm moves and accounts for the heat.

@@ -160,10 +160,8 @@ pub(super) fn joint_scene(
         (Some(&state.humeroulnar), "ulna pushes"),
         (state.humeroradial.as_ref(), "radius pushes"),
     ] {
-        if let Some(item) =
-            contact.and_then(|contact| contact_arrow(contact, &drawing.centre, force_scale, name))
-        {
-            scene.push(item);
+        if let Some(contact) = contact {
+            scene.extend(contact_arrow(contact, &drawing.centre, force_scale, name));
         }
     }
     Ok(scene)
@@ -538,7 +536,7 @@ pub(super) fn ligament_items(state: &ElbowState, failure: f64, labelled: bool) -
 
 /// The push of the forearm on the humerus through one pair of joint
 /// surfaces, drawn on its line of action with its tip where that line
-/// passes nearest `near`. The arrow's length is `scale` metres times the
+/// passes nearest `near` and named at its tail. The arrow's length is `scale` metres times the
 /// square root of the force in newtons, so that a push of a few newtons and
 /// one of a few hundred can both be seen coming out of the bone.
 pub(super) fn contact_arrow(
@@ -546,21 +544,21 @@ pub(super) fn contact_arrow(
     near: &Vector3<f64>,
     scale: f64,
     name: &str,
-) -> Option<Item> {
+) -> Vec<Item> {
     let force = contact.force_on_surface;
     let size = force.norm();
     if size < 1e-6 {
-        return None;
+        return Vec::new();
     }
     // The point of the line of action nearest the origin, then slid along
     // the line to the point nearest `near`.
     let foot = force.cross(&contact.moment_on_surface) / (size * size);
     let direction = force / size;
     let at = foot + direction * (near - foot).dot(&direction);
-    Some(arrow(
-        &(at - direction * (size.sqrt() * scale)),
-        &at,
-        Role::Force,
-        format!("{name} {} N", trimmed(size, 0)),
-    ))
+    // The arrow is named at its tail, clear of the crowded joint.
+    let tail = at - direction * (size.sqrt() * scale);
+    vec![
+        arrow(&tail, &at, Role::Force, ""),
+        label(&tail, format!("{name} {} N", trimmed(size, 0))),
+    ]
 }

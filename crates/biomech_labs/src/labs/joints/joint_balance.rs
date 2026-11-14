@@ -18,7 +18,7 @@ use crate::{Lab, LabError};
 /// How far from the elbow centre the bones are drawn, in metres.
 const REACH: f64 = 0.08;
 /// Display length of a contact-force arrow, in metres per square root of a newton.
-const FORCE_SCALE: f64 = 6e-3;
+const FORCE_SCALE: f64 = 4.5e-3;
 /// Simulated seconds for one step of the search: one press of Step.
 const STEP_SECONDS: f64 = 1.0;
 /// Strain of the anterior bundle at its greatest load in a test to failure
@@ -474,8 +474,8 @@ impl Lab for JointBalanceLab {
                 ),
             ],
             camera: Camera {
-                target: [centre.x + 0.015, centre.y - 0.015, centre.z],
-                extent: [0.15, 0.14],
+                target: [centre.x + 0.01, centre.y, centre.z],
+                extent: [0.19, 0.18],
                 azimuth: 115.0,
                 elevation: 12.0,
             },
