@@ -5,6 +5,7 @@
 //! ```text
 //! cargo run -p arm_builder                 # rewrite models/arm/arm.json and build-report.md
 //! cargo run -p arm_builder -- --check      # fail if the committed files differ from a fresh build
+//! cargo run -p arm_builder -- --look DIR   # write the bones and muscle paths in several poses to DIR, to look at
 //! ```
 
 // See the `biomech` crate root: element access on vectors and matrices is the
@@ -12,7 +13,9 @@
 #![allow(clippy::indexing_slicing)]
 
 mod atlas;
+mod borrowed;
 mod elbow;
+mod look;
 mod muscles;
 mod report;
 mod skeleton;
@@ -85,9 +88,16 @@ fn emit(path: &Path, text: &str, check: bool) -> Result<(), BuildError> {
 
 fn run() -> Result<(), BuildError> {
     let mut check = false;
-    for argument in std::env::args().skip(1) {
+    let mut look: Option<PathBuf> = None;
+    let mut arguments = std::env::args().skip(1);
+    while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--check" => check = true,
+            "--look" => {
+                look = Some(PathBuf::from(arguments.next().ok_or_else(|| {
+                    BuildError::Argument("--look needs a directory".into())
+                })?));
+            }
             other => return Err(BuildError::Argument(other.to_string())),
         }
     }
@@ -117,8 +127,8 @@ fn run() -> Result<(), BuildError> {
         landmarks: skeleton.landmarks,
         muscles: Vec::new(),
     };
-    let (muscles, muscle_notes) = muscles::build(&atlas, &spec, &definition, &skeleton.frames)?;
-    definition.muscles = muscles;
+    let built = muscles::build(&atlas, &spec, &definition, &skeleton.frames)?;
+    definition.muscles = built.muscles;
     // The definition must assemble before it is written.
     let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
 
@@ -133,13 +143,37 @@ fn run() -> Result<(), BuildError> {
         report.push('\n');
     }
     report.push_str("\n## Muscles\n\n");
-    for note in &muscle_notes {
+    for note in &built.notes {
         report.push_str("- ");
         report.push_str(note);
         report.push('\n');
     }
+    if !spec.findings.is_empty() {
+        report.push_str(
+            "\n## How the model compares with measurements\n\nWritten in the specification; \
+             each statement is held by a test in `crates/biomech_arm/tests`.\n\n",
+        );
+        for finding in &spec.findings {
+            report.push_str("- ");
+            report.push_str(finding);
+            report.push('\n');
+        }
+    }
+    report.push_str(&report::strength(
+        &built.strengths,
+        &spec,
+        &root.join("reference").join("measurements"),
+    )?);
     for pronation in [0.0, -75.0, 60.0] {
         report.push_str(&report::elbow_moment_arms(&arm, pronation)?);
+    }
+    for sweep in report::SWEEPS {
+        report.push_str(&report::moment_arms(&arm, sweep)?);
+    }
+    report.push_str(&report::fibre_lengths(&arm)?);
+    report.push_str(&report::clearance(&arm, &atlas, &spec)?);
+    if let Some(directory) = look {
+        return look::write(&arm, &atlas, &spec, &directory);
     }
     emit(&arm_directory.join("arm.json"), &json, check)?;
     emit(&arm_directory.join("build-report.md"), &report, check)?;

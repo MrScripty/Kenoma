@@ -29,6 +29,8 @@ pub fn world_point(atlas_metres: &[f64; 3]) -> Vector3<f64> {
 pub struct Atlas {
     meshes: PathBuf,
     landmarks: BTreeMap<String, Vector3<f64>>,
+    /// Radii of the surfaces fitted to the bones, in metres, by name.
+    radii: BTreeMap<String, f64>,
 }
 
 impl Atlas {
@@ -61,9 +63,36 @@ impl Atlas {
                 }
             }
         }
+        // Radii of fitted surfaces: `fit_details.<bone>.release4.<name>_radius`,
+        // in millimetres.
+        let mut radii = BTreeMap::new();
+        let fits = value
+            .get("fit_details")
+            .and_then(serde_json::Value::as_object);
+        for bone in fits.into_iter().flat_map(|fits| fits.values()) {
+            let Some(release) = bone.get("release4").and_then(serde_json::Value::as_object) else {
+                continue;
+            };
+            for (key, entry) in release {
+                if let (Some(name), Some(millimetres)) =
+                    (key.strip_suffix("_radius"), entry.as_f64())
+                {
+                    radii.insert(name.to_string(), millimetres * 1e-3);
+                }
+            }
+        }
         Ok(Self {
             meshes: root.join("original").join("release4.0_isa_obj99"),
             landmarks,
+            radii,
+        })
+    }
+
+    /// Radius of a surface fitted to a bone (for example `capitellum` or
+    /// `humeral_head`), in metres.
+    pub fn fitted_radius(&self, name: &str) -> Result<f64, BuildError> {
+        self.radii.get(name).copied().ok_or_else(|| {
+            BuildError::Atlas(format!("the atlas records no fitted radius `{name}`"))
         })
     }
 

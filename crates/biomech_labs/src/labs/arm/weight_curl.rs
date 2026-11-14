@@ -469,6 +469,12 @@ impl WeightCurlLab {
         // Where each plotted muscle's label would sit: beside the middle of its path.
         let mut tags: Vec<(Vector3<f64>, String)> = Vec::new();
         for (index, (path, muscle)) in paths.iter().zip(self.arm.model.muscles()).enumerate() {
+            // Only the muscles that cross the elbow take part in the curl.
+            // The others neither move nor pull here, and drawing all of them
+            // hides the bones.
+            if !run.whole_arm_index.contains(&index) {
+                continue;
+            }
             let Ok(path) = path else { continue };
             let activation = activations.get(index).copied().unwrap_or(0.0);
             let role = if activation > ACTIVE {

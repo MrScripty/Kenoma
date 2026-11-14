@@ -7,7 +7,10 @@ mod common;
 
 use biomech::model::Tendon;
 use biomech_arm::Arm;
-use common::{measurements, number, path_length, peak_elbow_moment_arm, pose, row, TestResult};
+use common::{
+    measurements, number, path_length, peak_elbow_moment_arm, pose, row, scaled_atlas, strength,
+    TestResult,
+};
 use nalgebra::Vector3;
 
 /// A model peak moment arm (m), its angle (°), and the measured range of
@@ -305,45 +308,24 @@ fn fibre_excursions_compared_with_murray_2000() -> TestResult {
     Ok(())
 }
 
-/// Largest isometric flexion and extension torque the elbow muscles can
-/// hold in pose `q` with stretching tendons: agonists fully active,
-/// antagonists at rest.
-fn elbow_strength(
-    arm: &Arm,
-    q: &nalgebra::DVector<f64>,
-) -> Result<(f64, f64), Box<dyn std::error::Error>> {
-    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
-    let kinematics = arm.model.skeleton().kinematics(q)?;
-    let (mut flexion, mut extension) = (0.0, 0.0);
-    for muscle in arm.model.muscles() {
-        let path = muscle.path.state_in(arm.model.skeleton(), q, &kinematics)?;
-        let lever = path.moment_arms[elbow];
-        let pull = |activation: f64| {
-            muscle
-                .parameters
-                .equilibrium(path.length, 0.0, activation)
-                .map(|state| state.tendon_force)
-        };
-        let (active, resting) = (lever * pull(1.0)?, lever * pull(0.01)?);
-        if lever > 0.0 {
-            flexion += active;
-            extension += resting;
-        } else {
-            extension += active;
-            flexion += resting;
-        }
-    }
-    Ok((flexion, -extension))
-}
-
 #[test]
 fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
     // Frey-Law et al. (2012), tables 4 and 5: peak isometric elbow torque of
     // 30 men at five elbow angles, seated with the shoulder flexed about 25°
-    // and the forearm supinated.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    // and the forearm supinated. The model's muscles have the strength their
+    // atlas volumes give a man of 1.72 m and 65 kg, so it is first scaled in
+    // proportion to the mean stature and body mass of the men measured
+    // (table 1 of the same study).
+    let subjects = measurements("c_freylaw2012_table1_subjects.csv")?;
+    let men = row(&subjects, "group", "men")?;
+    let (stature, body_mass) = (
+        number(men, "height_mean_m")?,
+        number(men, "body_mass_mean_kg")?,
+    );
+    let arm = scaled_atlas(stature, body_mass)?;
     let table = measurements("c_freylaw2012_table4_5_elbow_torque_angle_velocity.csv")?;
     let mut worst: f64 = 0.0;
+    println!("model scaled to {stature} m and {body_mass} kg");
     println!("direction angle: model N·m | measured mean (SD) N·m | difference in SDs");
     for direction in ["flexion", "extension"] {
         for found in table.iter().filter(|row| {
@@ -364,7 +346,7 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
                     ("forearm_pronation", -75.0),
                 ],
             )?;
-            let (flexion, extension) = elbow_strength(&arm, &q)?;
+            let (flexion, extension) = strength(&arm, "elbow_flexion", &q)?;
             let model = if direction == "flexion" {
                 flexion
             } else {
@@ -378,6 +360,60 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
     assert!(
         worst < 2.0,
         "furthest from the measured mean: {worst:.2} standard deviations"
+    );
+    Ok(())
+}
+
+#[test]
+fn elbow_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
+    // Holzbaur et al. (2007), table 1: the largest isometric elbow flexion
+    // and extension moments of five men, each with his height and body mass,
+    // measured with the elbow at 90°, the forearm supinated and the shoulder
+    // at the side. The model is scaled to each man in turn.
+    let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
+    let (mut flexion_ratios, mut extension_ratios) = (Vec::new(), Vec::new());
+    println!("man: model flexion | measured | ratio; model extension | measured | ratio (N·m)");
+    for man in table.iter().filter(|row| {
+        row.get("sex").map(String::as_str) == Some("male")
+            && row.get("statistic").map(String::as_str) == Some("individual")
+    }) {
+        let arm = scaled_atlas(number(man, "height_m")?, number(man, "body_mass_kg")?)?;
+        let q = pose(
+            &arm,
+            &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
+        )?;
+        let (flexion, extension) = strength(&arm, "elbow_flexion", &q)?;
+        let (measured_flexion, measured_extension) = (
+            number(man, "elbow_flexion_moment_Nm")?,
+            number(man, "elbow_extension_moment_Nm")?,
+        );
+        println!(
+            "{}: {flexion:.1} | {measured_flexion} | {:.2}; {extension:.1} | {measured_extension} | {:.2}",
+            man.get("subject").map_or("", String::as_str),
+            flexion / measured_flexion,
+            extension / measured_extension
+        );
+        flexion_ratios.push(flexion / measured_flexion);
+        extension_ratios.push(extension / measured_extension);
+    }
+    assert_eq!(flexion_ratios.len(), 5);
+    let mean = |ratios: &[f64]| ratios.iter().sum::<f64>() / ratios.len() as f64;
+    let (flexion, extension) = (mean(&flexion_ratios), mean(&extension_ratios));
+    println!("mean ratio of model to measured: flexion {flexion:.2}, extension {extension:.2}");
+    // In flexion the model holds about four fifths of what these men did.
+    assert!(
+        (0.7..=1.0).contains(&flexion),
+        "flexion: model over measured {flexion:.2}"
+    );
+    // In extension it holds little more than half. The atlas's triceps
+    // encloses 327 cm³, which at 50.8 N/cm² and the published fibre lengths
+    // is a peak force of 1370 N, against 2047 N in the published model
+    // these fibre lengths come from; and the model's triceps works at 0.72
+    // to 1.0 of its optimal length at 90°. The test holds the model to this
+    // known shortfall, so that a change in either direction is noticed.
+    assert!(
+        (0.45..=0.7).contains(&extension),
+        "extension: model over measured {extension:.2}"
     );
     Ok(())
 }

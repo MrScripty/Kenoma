@@ -183,12 +183,33 @@ pub enum Surface {
         centre: [f64; 3],
         radius: f64,
     },
+    /// A cylinder through `point` along `axis`.
+    ///
+    /// The turn about the axis from the span's first point to its second,
+    /// in the way `sense` names, is counted from `least_turn` (radians) to a
+    /// full turn more. Zero (the default) counts a turn of nought to a full
+    /// turn. A negative value is how far the second point may fall behind
+    /// the first, where the path is straight, before it counts as a full
+    /// turn ahead: a tendon that unwinds from a bone as the bone turns.
+    ///
+    /// With `ends` the cylinder has a finite length, like the shaft of a
+    /// bone: it reaches from the first to the second of those heights along
+    /// the axis, measured from `point`, and a path that would touch it
+    /// beyond an end is straight.
     Cylinder {
         point: [f64; 3],
         axis: [f64; 3],
         radius: f64,
         sense: WrapSense,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        least_turn: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ends: Option<[f64; 2]>,
     },
+}
+
+fn is_zero(value: &f64) -> bool {
+    *value == 0.0
 }
 
 /// Which way round a cylinder the path goes from its first point to its

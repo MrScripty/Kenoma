@@ -490,7 +490,11 @@ fn elbow_strength_plots_the_models_strength_at_both_sizes() -> TestResult {
                 "{name} {angle}°"
             );
             assert!(close(at(&plotted.series[1], angle)?, model_own));
-            assert_eq!(plotted.cursor, Some([angle, model]));
+            let cursor = plotted.cursor.ok_or("the strength plot has no cursor")?;
+            assert!(
+                cursor[0] == angle && close(cursor[1], model),
+                "{name} {angle}°"
+            );
             // Scaled in proportion, joint strength grows with body mass alone.
             assert!((model / model_own - ratio).abs() < 1e-9, "{name} {angle}°");
         }

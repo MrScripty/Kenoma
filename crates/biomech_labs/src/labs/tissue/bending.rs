@@ -307,8 +307,8 @@ impl Lab for BendingLab {
                 ),
             ],
             camera: Camera {
-                target: [0.033, -0.007, 0.0],
-                extent: [0.104, 0.052],
+                target: [0.033, -0.010, 0.0],
+                extent: [0.112, 0.062],
                 azimuth: 22.0,
                 elevation: 14.0,
             },
