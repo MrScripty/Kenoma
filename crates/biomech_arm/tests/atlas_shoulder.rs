@@ -518,7 +518,11 @@ struct WholeArmRun {
 /// raised forward and a little sideways and turned inward, elbow bent,
 /// forearm half pronated, wrist a little extended; in 1.5 s along a
 /// minimum-jerk motion, then held for 0.5 s.
-fn whole_arm(tendon: Tendon) -> Result<WholeArmRun, Box<dyn Error>> {
+///
+/// `tendons_as_stretched` chooses how the controller reckons each muscle's
+/// force when the tendons stretch: with its tendon as stretched as it is,
+/// or at slack length.
+fn whole_arm(tendon: Tendon, tendons_as_stretched: bool) -> Result<WholeArmRun, Box<dyn Error>> {
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let definition = definition.carrying("grip", 1.0)?;
     let arm = Arm::assemble(definition, tendon)?;
@@ -537,9 +541,13 @@ fn whole_arm(tendon: Tendon) -> Result<WholeArmRun, Box<dyn Error>> {
         ],
     )?;
     let (duration, hold) = (1.5, 0.5);
-    // With stretching tendons, each muscle's force is reckoned with its
-    // tendon as stretched as it is; with rigid tendons this changes nothing.
-    let tracking = Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched();
+    // With rigid tendons the choice changes nothing.
+    let tracking = Tracking::critically_damped(20.0, 0.02);
+    let tracking = if tendons_as_stretched {
+        tracking.with_tendons_as_stretched()
+    } else {
+        tracking
+    };
     let model = arm
         .model
         .clone()
@@ -718,15 +726,31 @@ fn check_whole_arm(run: &WholeArmRun, ended: f64) {
 
 #[test]
 fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
-    let run = whole_arm(Tendon::Rigid)?;
+    let run = whole_arm(Tendon::Rigid, true)?;
     // Measured: every joint ends within 0.01° of the target.
     check_whole_arm(&run, 0.1);
-    Ok(())
+    // The numbers the chapter "The whole arm in one dimension" quotes for
+    // this run: the largest stray, the largest error at the end, the energy
+    // account and the three hardest-working muscles.
+    let quoted = Quoted {
+        strayed: 0.33,
+        ended: 0.01,
+        work: 11.01,
+        lost: 0.87,
+        gained: 10.14,
+        tendons: 0.0,
+        activations: [
+            ("infraspinatus", 0.82),
+            ("deltoid_acromial", 0.70),
+            ("deltoid_clavicular", 0.60),
+        ],
+    };
+    check_quoted(&run, &quoted)
 }
 
 #[test]
 fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
-    let run = whole_arm(Tendon::Stretchy)?;
+    let run = whole_arm(Tendon::Stretchy, true)?;
     // Measured: wrist flexion ends 0.16° from the target, the others within
     // 0.1°.
     check_whole_arm(&run, 0.5);
@@ -750,5 +774,96 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
     assert!(fibre.0 > 0.7 && fibre.1 < 1.0, "{fibre:?}");
+    // The numbers the chapter quotes for this run.
+    let quoted = Quoted {
+        strayed: 1.06,
+        ended: 0.16,
+        work: 11.70,
+        lost: 0.87,
+        gained: 10.83,
+        tendons: 0.68,
+        activations: [
+            ("infraspinatus", 0.82),
+            ("deltoid_acromial", 0.71),
+            ("deltoid_clavicular", 0.60),
+        ],
+    };
+    check_quoted(&run, &quoted)
+}
+
+#[test]
+fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestResult {
+    // The controller's reckoning before it could take the tendons as
+    // stretched: the run reaches the end and its account closes, but the
+    // held pose settles where the controller's correction balances the
+    // error of its reckoning. The chapter quotes wrist flexion's 8.2°.
+    let run = whole_arm(Tendon::Stretchy, false)?;
+    let wrist = run
+        .names
+        .iter()
+        .position(|name| name == "wrist_flexion")
+        .ok_or("no wrist flexion")?;
+    let ended = run.ended[wrist].abs().to_degrees();
+    assert!((ended - 8.2).abs() < 0.06, "wrist flexion ended {ended}°");
+    let unaccounted = run.gained - (run.work - run.lost);
+    assert!(unaccounted.abs() < 1e-4, "unaccounted {unaccounted} J");
+    Ok(())
+}
+
+/// What the chapter "The whole arm in one dimension" quotes of a whole-arm
+/// run: the largest stray of any joint from the target motion and the
+/// largest error of any joint at the end (degrees), the fibres' work, the
+/// damping's loss, the arm's gain and the tendons' share of it (joules),
+/// and the largest activation of three muscles.
+struct Quoted {
+    strayed: f64,
+    ended: f64,
+    work: f64,
+    lost: f64,
+    gained: f64,
+    tendons: f64,
+    activations: [(&'static str, f64); 3],
+}
+
+/// Holds a run to the numbers quoted of it, each to the last digit quoted.
+fn check_quoted(run: &WholeArmRun, quoted: &Quoted) -> TestResult {
+    let largest = |values: &[f64]| values.iter().fold(0.0_f64, |most, v| most.max(v.abs()));
+    let round = 0.006;
+    for (what, found, said) in [
+        (
+            "largest stray",
+            largest(&run.strayed).to_degrees(),
+            quoted.strayed,
+        ),
+        (
+            "largest error at the end",
+            largest(&run.ended).to_degrees(),
+            quoted.ended,
+        ),
+        ("fibre work", run.work, quoted.work),
+        ("damping loss", run.lost, quoted.lost),
+        ("energy gained", run.gained, quoted.gained),
+        ("tendon energy gained", run.tendon_gained, quoted.tendons),
+    ] {
+        assert!(
+            (found - said).abs() < round,
+            "{what}: {found} against {said}"
+        );
+    }
+    // The chapter gives the account as closing to within 0.00001 J.
+    let unaccounted = run.gained - (run.work - run.lost);
+    assert!(unaccounted.abs() < 1e-5, "unaccounted {unaccounted} J");
+    for (name, said) in quoted.activations {
+        let muscle = run
+            .muscles
+            .iter()
+            .position(|muscle| muscle == name)
+            .ok_or_else(|| format!("no muscle {name}"))?;
+        let found = run.activation[muscle];
+        assert!(
+            (found - said).abs() < round,
+            "{name}: {found} against {said}"
+        );
+    }
     Ok(())
 }
