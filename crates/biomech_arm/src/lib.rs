@@ -1,0 +1,377 @@
+//! The arm model: a definition file and the skeleton with muscles built from it.
+//!
+//! The definition ([`definition::ArmDefinition`]) describes the arm in one
+//! reference pose. [`Arm::assemble`] turns it into a [`biomech::model::Model`]
+//! whose joint coordinates are anatomical angles, so that setting every
+//! coordinate to its reference angle reproduces the reference pose exactly.
+
+// See the `biomech` crate root: element access on vectors and matrices is the
+// basic operation of this code, and sizes are checked where data enters.
+#![allow(clippy::indexing_slicing)]
+
+pub mod definition;
+
+use biomech::model::{Model, Muscle, Tendon};
+use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};
+use biomech::muscle::unit::MuscleParameters;
+use biomech::path::{MusclePath, PathError, PathPoint, PathWrap};
+use biomech::spatial::rotation_about;
+use biomech::wrap::{Obstacle, Sense};
+use nalgebra::{DVector, Matrix3, Vector3};
+
+use definition::{ArmDefinition, BodyDefinition, MuscleDefinition, Surface, WrapSense, SCHEMA};
+
+#[derive(Debug, thiserror::Error)]
+pub enum ArmError {
+    #[error("the arm definition is not valid JSON for schema {SCHEMA}: {0}")]
+    Parse(#[from] serde_json::Error),
+    #[error("the definition is schema {found}; this build reads schema {SCHEMA}")]
+    Schema { found: u32 },
+    #[error("body `{body}` names the parent `{parent}`, which is not defined before it")]
+    UnknownParent { body: String, parent: String },
+    #[error("`{name}` is defined twice")]
+    Duplicate { name: String },
+    #[error("`{owner}` refers to the body `{body}`, which is not defined")]
+    UnknownBody { owner: String, body: String },
+    #[error("joint `{coordinate}`: the axis must be a unit vector, but its length is {length}")]
+    AxisNotUnit { coordinate: String, length: f64 },
+    #[error("joint `{coordinate}`: the range {low} to {high} does not contain the reference angle {reference}")]
+    ReferenceOutsideRange {
+        coordinate: String,
+        low: f64,
+        high: f64,
+        reference: f64,
+    },
+    #[error("`{owner}`: {quantity} must be positive and finite, but is {value}")]
+    NotPositive {
+        owner: String,
+        quantity: &'static str,
+        value: f64,
+    },
+    #[error("muscle `{muscle}`: {source}")]
+    Path { muscle: String, source: PathError },
+    #[error(transparent)]
+    Skeleton(#[from] MultibodyError),
+}
+
+/// A joint coordinate of the arm.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Coordinate {
+    pub name: String,
+    /// Value in the reference pose, in radians.
+    pub reference: f64,
+    /// Smallest and largest value the joint reaches, in radians.
+    pub range: [f64; 2],
+}
+
+/// A body of the arm and where to find it in the skeleton.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Body {
+    pub name: String,
+    /// Index of the skeleton link that carries the body's mass and geometry.
+    pub link: usize,
+    /// World position of the link's origin in the reference pose.
+    pub reference_origin: Vector3<f64>,
+    /// Atlas files drawn with this body.
+    pub meshes: Vec<String>,
+}
+
+/// The assembled arm.
+#[derive(Clone, Debug)]
+pub struct Arm {
+    pub model: Model,
+    /// In the order of the model's joint coordinates.
+    pub coordinates: Vec<Coordinate>,
+    pub bodies: Vec<Body>,
+    pub definition: ArmDefinition,
+}
+
+fn vector(v: &[f64; 3]) -> Vector3<f64> {
+    Vector3::new(v[0], v[1], v[2])
+}
+
+fn positive(owner: &str, quantity: &'static str, value: f64) -> Result<f64, ArmError> {
+    if value.is_finite() && value > 0.0 {
+        Ok(value)
+    } else {
+        Err(ArmError::NotPositive {
+            owner: owner.into(),
+            quantity,
+            value,
+        })
+    }
+}
+
+/// The skeleton links of one body: one link per joint turn, the last carrying
+/// the mass. Every link's frame is parallel to the world frame in the
+/// reference pose and has its origin at the joint centre.
+fn body_links(
+    body: &BodyDefinition,
+    parent: Option<(usize, Vector3<f64>)>,
+    first_index: usize,
+    coordinates: &mut Vec<Coordinate>,
+) -> Result<Vec<LinkSpec>, ArmError> {
+    let centre = vector(&body.joint_centre);
+    let (parent_link, parent_origin) = match parent {
+        Some((link, origin)) => (Some(link), origin),
+        None => (None, Vector3::zeros()),
+    };
+    let com = vector(&body.centre_of_mass) - centre;
+    let inertia = Matrix3::from_fn(|row, column| body.inertia[row][column]);
+    let massless = |name: String, parent, joint, rotation, origin| LinkSpec {
+        name,
+        parent,
+        joint,
+        rotation_in_parent: rotation,
+        origin_in_parent: origin,
+        mass: 0.0,
+        com: Vector3::zeros(),
+        inertia_about_com: Matrix3::zeros(),
+    };
+    let mut links = Vec::with_capacity(body.joints.len().max(1));
+    if body.joints.is_empty() {
+        links.push(massless(
+            body.name.clone(),
+            parent_link,
+            Joint::Fixed,
+            Matrix3::identity(),
+            centre - parent_origin,
+        ));
+    }
+    for (step, joint) in body.joints.iter().enumerate() {
+        let axis = vector(&joint.axis);
+        if (axis.norm() - 1.0).abs() > 1e-9 {
+            return Err(ArmError::AxisNotUnit {
+                coordinate: joint.coordinate.clone(),
+                length: axis.norm(),
+            });
+        }
+        let [low, high] = joint.range;
+        if !(low <= joint.reference_angle && joint.reference_angle <= high) {
+            return Err(ArmError::ReferenceOutsideRange {
+                coordinate: joint.coordinate.clone(),
+                low,
+                high,
+                reference: joint.reference_angle,
+            });
+        }
+        if coordinates.iter().any(|c| c.name == joint.coordinate) {
+            return Err(ArmError::Duplicate {
+                name: joint.coordinate.clone(),
+            });
+        }
+        coordinates.push(Coordinate {
+            name: joint.coordinate.clone(),
+            reference: joint.reference_angle,
+            range: joint.range,
+        });
+        let last = step + 1 == body.joints.len();
+        let name = if last {
+            body.name.clone()
+        } else {
+            format!("{}:{}", body.name, joint.coordinate)
+        };
+        // Turning back by the reference angle makes the link parallel to the
+        // world again when the coordinate equals its reference angle.
+        links.push(massless(
+            name,
+            if step == 0 {
+                parent_link
+            } else {
+                Some(first_index + step - 1)
+            },
+            Joint::Revolute { axis },
+            rotation_about(&axis, -joint.reference_angle),
+            if step == 0 {
+                centre - parent_origin
+            } else {
+                Vector3::zeros()
+            },
+        ));
+    }
+    if let Some(carrier) = links.last_mut() {
+        carrier.mass = body.mass;
+        carrier.com = com;
+        carrier.inertia_about_com = inertia;
+    }
+    Ok(links)
+}
+
+fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath, ArmError> {
+    let find = |name: &str| {
+        bodies
+            .iter()
+            .find(|body| body.name == name)
+            .ok_or_else(|| ArmError::UnknownBody {
+                owner: muscle.name.clone(),
+                body: name.into(),
+            })
+    };
+    let mut points = Vec::with_capacity(muscle.points.len());
+    for point in &muscle.points {
+        let body = find(&point.body)?;
+        points.push(PathPoint {
+            link: body.link,
+            location: vector(&point.at) - body.reference_origin,
+        });
+    }
+    let mut wraps = Vec::with_capacity(muscle.wraps.len());
+    for wrap in &muscle.wraps {
+        let body = find(&wrap.body)?;
+        let obstacle = match &wrap.surface {
+            Surface::Sphere { centre, radius } => Obstacle::Sphere {
+                center: vector(centre) - body.reference_origin,
+                radius: positive(&muscle.name, "a wrapping sphere's radius", *radius)?,
+            },
+            Surface::Cylinder {
+                point,
+                axis,
+                radius,
+                sense,
+            } => Obstacle::Cylinder {
+                point: vector(point) - body.reference_origin,
+                axis: vector(axis).normalize(),
+                radius: positive(&muscle.name, "a wrapping cylinder's radius", *radius)?,
+                sense: match sense {
+                    WrapSense::Positive => Sense::Positive,
+                    WrapSense::Negative => Sense::Negative,
+                    WrapSense::Shortest => Sense::Shortest,
+                },
+            },
+        };
+        wraps.push(PathWrap {
+            after_point: wrap.after_point,
+            link: body.link,
+            obstacle,
+        });
+    }
+    MusclePath::with_wraps(points, wraps).map_err(|source| ArmError::Path {
+        muscle: muscle.name.clone(),
+        source,
+    })
+}
+
+impl Arm {
+    /// Reads a definition from JSON text and assembles it.
+    pub fn from_json(text: &str, tendon: Tendon) -> Result<Self, ArmError> {
+        Self::assemble(serde_json::from_str(text)?, tendon)
+    }
+
+    /// Builds the skeleton and its muscles from a definition.
+    pub fn assemble(definition: ArmDefinition, tendon: Tendon) -> Result<Self, ArmError> {
+        if definition.schema != SCHEMA {
+            return Err(ArmError::Schema {
+                found: definition.schema,
+            });
+        }
+        let mut links: Vec<LinkSpec> = Vec::new();
+        let mut bodies: Vec<Body> = Vec::new();
+        let mut coordinates = Vec::new();
+        for body in &definition.bodies {
+            if bodies.iter().any(|known| known.name == body.name) {
+                return Err(ArmError::Duplicate {
+                    name: body.name.clone(),
+                });
+            }
+            let parent = match &body.parent {
+                Some(name) => {
+                    let found =
+                        bodies
+                            .iter()
+                            .find(|known| &known.name == name)
+                            .ok_or_else(|| ArmError::UnknownParent {
+                                body: body.name.clone(),
+                                parent: name.clone(),
+                            })?;
+                    Some((found.link, found.reference_origin))
+                }
+                None => None,
+            };
+            if body.mass < 0.0 || !body.mass.is_finite() {
+                return Err(ArmError::NotPositive {
+                    owner: body.name.clone(),
+                    quantity: "mass",
+                    value: body.mass,
+                });
+            }
+            links.extend(body_links(body, parent, links.len(), &mut coordinates)?);
+            bodies.push(Body {
+                name: body.name.clone(),
+                link: links.len() - 1,
+                reference_origin: vector(&body.joint_centre),
+                meshes: body.meshes.clone(),
+            });
+        }
+        let skeleton = Multibody::new(&links, vector(&definition.gravity))?;
+
+        let activation = &definition.activation;
+        let mut muscles = Vec::with_capacity(definition.muscles.len());
+        for muscle in &definition.muscles {
+            if muscles
+                .iter()
+                .any(|known: &Muscle| known.name == muscle.name)
+            {
+                return Err(ArmError::Duplicate {
+                    name: muscle.name.clone(),
+                });
+            }
+            let name = &muscle.name;
+            muscles.push(Muscle {
+                name: name.clone(),
+                parameters: MuscleParameters::new(
+                    positive(name, "peak force", muscle.peak_force)?,
+                    positive(name, "optimal fibre length", muscle.optimal_fibre_length)?,
+                    positive(name, "tendon slack length", muscle.tendon_slack_length)?,
+                    muscle.pennation,
+                ),
+                path: muscle_path(muscle, &bodies)?,
+                activation_time: positive(name, "activation time", activation.activation_time_s)?,
+                deactivation_time: positive(
+                    name,
+                    "deactivation time",
+                    activation.deactivation_time_s,
+                )?,
+                activation_smoothing: activation.smoothing,
+            });
+        }
+        Ok(Self {
+            model: Model::new(skeleton, muscles, tendon),
+            coordinates,
+            bodies,
+            definition,
+        })
+    }
+
+    /// The joint coordinates of the reference pose.
+    pub fn reference_pose(&self) -> DVector<f64> {
+        DVector::from_iterator(
+            self.coordinates.len(),
+            self.coordinates.iter().map(|c| c.reference),
+        )
+    }
+
+    /// Index of a joint coordinate by name.
+    pub fn coordinate(&self, name: &str) -> Option<usize> {
+        self.coordinates.iter().position(|c| c.name == name)
+    }
+
+    pub fn body(&self, name: &str) -> Option<&Body> {
+        self.bodies.iter().find(|body| body.name == name)
+    }
+
+    /// Index of a muscle by name.
+    pub fn muscle(&self, name: &str) -> Option<usize> {
+        self.model.muscles().iter().position(|m| m.name == name)
+    }
+
+    /// Where a point given in the reference pose is when the skeleton is in
+    /// the pose `kinematics`, for a point that moves with `body`.
+    pub fn carried(
+        &self,
+        body: &Body,
+        reference_position: &Vector3<f64>,
+        kinematics: &Kinematics,
+    ) -> Result<Vector3<f64>, ArmError> {
+        Ok(kinematics.point(body.link, &(reference_position - body.reference_origin))?)
+    }
+}

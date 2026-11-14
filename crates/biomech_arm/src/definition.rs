@@ -1,0 +1,164 @@
+//! The arm definition file.
+//!
+//! Everything geometric is given in one pose, the **reference pose** (the
+//! pose of the anatomy atlas the model was built from), in one world frame:
+//! metres, x towards the subject's left, y towards the back, z up. Positions
+//! of joints, centres of mass, muscle path points and wrapping surfaces are
+//! world positions in that pose; [`crate::Arm::assemble`] works out where
+//! each one sits on its bone.
+
+use serde::{Deserialize, Serialize};
+
+/// The file format version this crate reads.
+pub const SCHEMA: u32 = 1;
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ArmDefinition {
+    pub schema: u32,
+    pub name: String,
+    pub subject: Subject,
+    /// Gravitational acceleration in the world frame, in m/s².
+    pub gravity: [f64; 3],
+    pub activation: ActivationDefinition,
+    /// Parents come before their children.
+    pub bodies: Vec<BodyDefinition>,
+    pub muscles: Vec<MuscleDefinition>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Subject {
+    pub stature_m: f64,
+    pub body_mass_kg: f64,
+    pub description: String,
+}
+
+/// How fast activation follows excitation, the same for every muscle.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ActivationDefinition {
+    pub activation_time_s: f64,
+    pub deactivation_time_s: f64,
+    pub smoothing: f64,
+    pub source: String,
+}
+
+/// A rigid body and the joint that carries it on its parent.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct BodyDefinition {
+    pub name: String,
+    /// `None` for the one body that is fixed in the world.
+    pub parent: Option<String>,
+    /// The point every axis of this body's joint passes through.
+    pub joint_centre: [f64; 3],
+    /// The joint's turns, in order from the parent outward. Empty for a body
+    /// welded to its parent.
+    pub joints: Vec<JointDefinition>,
+    /// Kilograms.
+    pub mass: f64,
+    pub centre_of_mass: [f64; 3],
+    /// Rotational inertia about the centre of mass, in world axes, in kg·m².
+    pub inertia: [[f64; 3]; 3],
+    /// Atlas files drawn with this body.
+    #[serde(default)]
+    pub meshes: Vec<String>,
+    #[serde(default)]
+    pub source: String,
+}
+
+/// One turn of a joint about a fixed axis.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct JointDefinition {
+    /// Name of the joint coordinate, for example `elbow_flexion`.
+    pub coordinate: String,
+    /// Unit vector; a positive coordinate turns the body about it by the right-hand rule.
+    pub axis: [f64; 3],
+    /// Value of the coordinate in the reference pose, in radians.
+    pub reference_angle: f64,
+    /// Smallest and largest value the joint reaches, in radians.
+    pub range: [f64; 2],
+    #[serde(default)]
+    pub source: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MuscleDefinition {
+    pub name: String,
+    /// Maximum isometric force, in newtons.
+    pub peak_force: f64,
+    /// Metres.
+    pub optimal_fibre_length: f64,
+    /// Metres.
+    pub tendon_slack_length: f64,
+    /// Pennation angle at optimal fibre length, in radians.
+    pub pennation: f64,
+    /// The path from origin to insertion.
+    pub points: Vec<PointDefinition>,
+    #[serde(default)]
+    pub wraps: Vec<WrapDefinition>,
+    /// Where each value comes from: registry source ids and the rule used
+    /// for anything derived or chosen.
+    #[serde(default)]
+    pub provenance: Vec<Provenance>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Provenance {
+    /// What the entry is about, for example `peak_force` or `path`.
+    pub of: String,
+    /// `measured` (copied from the source), `derived` (computed from the
+    /// atlas or from sourced values by the stated rule) or `chosen`.
+    pub kind: String,
+    /// Registry id of the source, when there is one.
+    #[serde(default)]
+    pub source: String,
+    pub note: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PointDefinition {
+    pub body: String,
+    pub at: [f64; 3],
+}
+
+/// A surface the path passes around between two consecutive points.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct WrapDefinition {
+    /// The surface lies between path points `after_point` and `after_point + 1`.
+    pub after_point: usize,
+    /// The body the surface is fixed to.
+    pub body: String,
+    pub surface: Surface,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Surface {
+    Sphere {
+        centre: [f64; 3],
+        radius: f64,
+    },
+    Cylinder {
+        point: [f64; 3],
+        axis: [f64; 3],
+        radius: f64,
+        sense: WrapSense,
+    },
+}
+
+/// Which way round a cylinder the path goes from its first point to its
+/// second, as a turn about the cylinder's axis by the right-hand rule.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum WrapSense {
+    Positive,
+    Negative,
+    Shortest,
+}

@@ -1,0 +1,16 @@
+[package]
+name = "biomech_arm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The arm model: its definition file format and the assembly of a biomech skeleton with muscles from it."
+
+[dependencies]
+biomech = { path = "../biomech" }
+nalgebra.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
