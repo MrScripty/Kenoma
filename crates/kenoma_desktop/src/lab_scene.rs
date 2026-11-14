@@ -6,7 +6,7 @@
 //! `book/src/labs/lab.js`) so a lab reads the same in both.
 
 use biomech_labs::view::{self, Item, Role};
-use glam::{Quat, Vec2, Vec3};
+use glam::{Mat3, Mat4, Quat, Vec2, Vec3};
 
 use crate::scene3d::{Framing, Rgba, Scene};
 use crate::theme::Palette;
@@ -87,13 +87,34 @@ pub struct LabMesh {
     pub color: Rgba,
 }
 
+/// One placement of a surface from the lab's asset list: which surface,
+/// where, and in what colour. The surface itself is already on the GPU.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlacedAsset {
+    /// Name of the asset, as the lab listed it.
+    pub name: String,
+    /// Carries the asset's own frame into the world.
+    pub transform: Mat4,
+    pub color: Rgba,
+}
+
 /// Everything one lab frame draws.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LabScene {
     /// Solids and lines. Meshes are added by the viewport once they are on the GPU.
     pub scene: Scene,
     pub meshes: Vec<LabMesh>,
+    /// Named surfaces to draw where the frame puts them.
+    pub placed: Vec<PlacedAsset>,
     pub labels: Vec<SceneLabel>,
+}
+
+/// The transform of a placed asset: its local axis `i` points along
+/// `axes[i]`, it is enlarged by `scale` about its origin, and its origin is
+/// at `origin`.
+fn placement(origin: [f64; 3], axes: [[f64; 3]; 3], scale: f64) -> Mat4 {
+    let [x, y, z] = axes.map(point);
+    Mat4::from_translation(point(origin)) * Mat4::from_mat3(Mat3::from_cols(x, y, z) * scale as f32)
 }
 
 fn point(p: [f64; 3]) -> Vec3 {
@@ -178,6 +199,17 @@ pub fn build(items: &[Item], palette: &Palette, thin: f32) -> LabScene {
                     });
                 }
             }
+            Item::Asset {
+                name,
+                origin,
+                axes,
+                scale,
+                role,
+            } => out.placed.push(PlacedAsset {
+                name: name.clone(),
+                transform: placement(*origin, *axes, *scale),
+                color: palette.surface(*role),
+            }),
             Item::Label { at, text } => {
                 out.labels.push(SceneLabel::plain(point(*at), text.clone()))
             }
@@ -734,5 +766,43 @@ mod tests {
             }]
         );
         assert!(built.scene.meshes().is_empty());
+    }
+
+    #[test]
+    fn a_placed_asset_keeps_its_name_and_becomes_a_rigid_transform() {
+        // The asset's x axis points along world y, its y axis along world z
+        // and its z axis along world x; it is drawn at twice its size with
+        // its origin at (1, 2, 3).
+        let built = build(
+            &[Item::Asset {
+                name: "ulna".into(),
+                origin: [1.0, 2.0, 3.0],
+                axes: [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]],
+                scale: 2.0,
+                role: Role::Bone,
+            }],
+            palette(),
+            THIN,
+        );
+        // Nothing is drawn until the viewport supplies the surface itself.
+        assert!(built.scene.is_empty() && built.meshes.is_empty());
+        assert_eq!(built.placed.len(), 1);
+        let placed = &built.placed[0];
+        assert_eq!(placed.name, "ulna");
+        assert_eq!(placed.color, palette().surface(Role::Bone));
+        assert!(close(
+            placed.transform.transform_point3(Vec3::ZERO),
+            Vec3::new(1.0, 2.0, 3.0)
+        ));
+        // Local (1, 0, 0) lies 2 along world y from the origin; local
+        // (0, 0, 0.5) lies 1 along world x.
+        assert!(close(
+            placed.transform.transform_point3(Vec3::X),
+            Vec3::new(1.0, 4.0, 3.0)
+        ));
+        assert!(close(
+            placed.transform.transform_point3(Vec3::new(0.0, 0.0, 0.5)),
+            Vec3::new(2.0, 2.0, 3.0)
+        ));
     }
 }

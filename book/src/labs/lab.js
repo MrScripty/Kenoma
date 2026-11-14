@@ -85,6 +85,11 @@ class SceneView {
     this.scene.add(sun);
     this.items = new THREE.Group();
     this.scene.add(this.items);
+    // The lab's named surfaces: one geometry each, built once, and one mesh
+    // per placement, kept between frames and only moved.
+    this.assetGeometry = new Map();
+    this.placed = new THREE.Group();
+    this.scene.add(this.placed);
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.01, 200);
     this.materials = new Map();
     this.distance = NaN;
@@ -92,6 +97,20 @@ class SceneView {
     this.resetView();
     this.installControls();
     new ResizeObserver(() => this.resize()).observe(host);
+  }
+
+  // Builds the geometry of every surface the lab will place by name.
+  setAssets(assets) {
+    for (const geometry of this.assetGeometry.values()) geometry.dispose();
+    this.assetGeometry.clear();
+    this.placed.clear();
+    for (const asset of assets) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(asset.vertices.flat(), 3));
+      geometry.setIndex(asset.triangles.flat());
+      geometry.computeVertexNormals();
+      this.assetGeometry.set(asset.name, geometry);
+    }
   }
 
   resetView() {
@@ -228,6 +247,7 @@ class SceneView {
     }
     const labels = [];
     const thin = this.distance * 0.004;
+    let placed = 0;
     for (const item of items) {
       const material = item.role ? this.material(item.role, palette) : null;
       switch (item.type) {
@@ -276,6 +296,23 @@ class SceneView {
           this.items.add(mesh);
           break;
         }
+        case 'asset': {
+          const geometry = this.assetGeometry.get(item.name);
+          if (!geometry) break;
+          let mesh = this.placed.children[placed];
+          if (!mesh) {
+            mesh = new THREE.Mesh(geometry, material);
+            mesh.matrixAutoUpdate = false;
+            this.placed.add(mesh);
+          }
+          mesh.geometry = geometry;
+          mesh.material = material;
+          const [x, y, z] = item.axes.map((axis) => new THREE.Vector3(...axis).multiplyScalar(item.scale));
+          mesh.matrix.makeBasis(x, y, z).setPosition(...item.origin);
+          mesh.matrixWorldNeedsUpdate = true;
+          placed += 1;
+          break;
+        }
         case 'label':
           labels.push({ at: item.at, text: item.text });
           break;
@@ -317,6 +354,7 @@ class SceneView {
           break;
       }
     }
+    while (this.placed.children.length > placed) this.placed.remove(this.placed.children[placed]);
     this.pendingLabels = labels;
     this.palette = palette;
     this.dirty = true;
@@ -449,6 +487,8 @@ class KenomaLab extends HTMLElement {
       const wasm = await loadWasm();
       this.lab = new wasm.LabHandle(this.getAttribute('name'));
       this.description = JSON.parse(this.lab.describe());
+      // Surfaces the scene places by name are read once, here.
+      this.assets = JSON.parse(this.lab.assets());
       this.build();
       this.refresh();
       this.dataset.ready = 'true';
@@ -472,6 +512,7 @@ class KenomaLab extends HTMLElement {
     this.view.style.aspectRatio = String(Math.min(Math.max(d.camera.extent[0] / d.camera.extent[1], 1.05), 2.4));
     try {
       this.sceneView = new SceneView(this.view, d.camera);
+      this.sceneView.setAssets(this.assets);
     } catch {
       this.view.replaceChildren(el('p', { class: 'klab-error', text: '3D drawing is not available in this browser. The controls, numbers and plots below still work.' }));
     }

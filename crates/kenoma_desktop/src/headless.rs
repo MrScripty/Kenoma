@@ -125,6 +125,7 @@ fn capture_viewport(
     viewport
         .camera_mut()
         .set_home(lab_scene::framing(&session.description().camera));
+    viewport.set_assets(session.assets())?;
     let frame = viewport.draw_lab(&session.frame().scene, palette, request.size, 1.0)?;
     let texture = viewport.texture_id(&gpu.device, &mut painter.renderer.write());
 

@@ -4,7 +4,7 @@
 //! This holds no drawing code; the window and the headless path both drive a
 //! lab through it.
 
-use biomech_labs::view::{ControlKind, Description, Frame};
+use biomech_labs::view::{ControlKind, Description, Frame, MeshAsset};
 use biomech_labs::{Lab, LabError};
 
 /// The most simulated time one rendered frame may add while playing, in
@@ -16,6 +16,8 @@ pub const FRAMES_PER_STEP: f64 = 6.0;
 pub struct Session {
     lab: Box<dyn Lab>,
     description: Description,
+    /// The surfaces the lab's scene places by name, read once when it opened.
+    assets: Vec<MeshAsset>,
     frame: Frame,
     /// Current value of each control, in the order of `description.controls`.
     values: Vec<f64>,
@@ -29,11 +31,13 @@ impl Session {
     pub fn open(name: &str) -> Result<Self, LabError> {
         let lab = biomech_labs::create(name)?;
         let description = lab.describe();
+        let assets = lab.assets();
         let frame = lab.frame();
         let values = description.controls.iter().map(|c| c.default).collect();
         Ok(Self {
             lab,
             description,
+            assets,
             frame,
             values,
             playing: false,
@@ -43,6 +47,12 @@ impl Session {
 
     pub fn description(&self) -> &Description {
         &self.description
+    }
+
+    /// The surfaces the lab's scene places by name. They do not change while
+    /// the lab is open, so a viewport takes them once.
+    pub fn assets(&self) -> &[MeshAsset] {
+        &self.assets
     }
 
     /// The lab's current time, readouts, scene and plot data.
