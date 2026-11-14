@@ -210,7 +210,11 @@ fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
             extended * 1e3,
             flexed * 1e3
         );
-        assert!(extended < 0.0, "{muscle} straight: {:.1} mm", extended * 1e3);
+        assert!(
+            extended < 0.0,
+            "{muscle} straight: {:.1} mm",
+            extended * 1e3
+        );
         assert!(
             (flexed * 1e3 - at_right_angle).abs() < 0.05,
             "{muscle} at 90°: {:.1} mm",
