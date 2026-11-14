@@ -2,7 +2,7 @@
 //! it: a target motion is turned into excitations at every instant, and the
 //! work the active fibres do is set against the energy the arm gains.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 use biomech::integrate::{rk4_step, tr_bdf2, Tolerance};
 use biomech::model::{Energy, Model, ModelError, Tendon};
@@ -134,27 +134,35 @@ impl Run {
                         }
                     }
                     self.time += step;
+                    self.record();
                 }
             }
             Tendon::Stretchy => {
                 if until - self.time > 1e-12 {
+                    // Every step the integrator accepts is kept, so that the
+                    // plots and the tracking error do not depend on how the
+                    // run is cut into calls.
+                    let accepted = RefCell::new(Vec::new());
                     let mut rate = |t: f64, y: &DVector<f64>| self.derivative(t, y, &short);
                     let tolerance = Tolerance {
                         absolute: STRETCHY_TOLERANCE,
                         relative: STRETCHY_TOLERANCE,
                     };
-                    match tr_bdf2(
+                    let result = tr_bdf2(
                         &mut rate,
                         self.time,
                         until,
                         &self.state,
                         tolerance,
-                        &mut |_, _| {},
-                    ) {
-                        Ok((next, _)) => {
-                            self.state = next;
-                            self.time = until;
-                        }
+                        &mut |t, y| accepted.borrow_mut().push((t, y.clone())),
+                    );
+                    for (time, state) in accepted.into_inner() {
+                        self.time = time;
+                        self.state = state;
+                        self.record();
+                    }
+                    match result {
+                        Ok(_) => self.time = until,
                         Err(error) => failure = Some(error.to_string()),
                     }
                 }
@@ -173,7 +181,6 @@ impl Run {
                 short.get()
             );
         }
-        self.record();
     }
 
     /// Mechanical energy gained since the start, in joules.
