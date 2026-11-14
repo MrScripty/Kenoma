@@ -61,9 +61,14 @@
 //!    ninetieth percentile by volume) beside a belly 122 mm long along its
 //!    stations. With the belly's length for every cube, a short path's
 //!    fibres changed their length by up to twice what its change of length
-//!    allows, and the relaxed lateral head pulled 350 N at 90° where its
-//!    line muscle pulls 22 N; with each path's own, 64 N
-//!    (`tests/tissue_muscles.rs`). [`BodySettings::path_gain`] turns this
+//!    allows, and the relaxed lateral head pulled 350 N at 90° and 701 N at
+//!    110° where its line muscle pulls 22 N and 27.5 N; with each path's
+//!    own, 64 N and 93 N, and 55 N and 78 N once it is bound only beyond the
+//!    olecranon's capsule (`tests/tissue_muscles.rs`, the measurement of
+//!    where each body loses force). That is still two and a half times its
+//!    line muscle, and above the 0–20 N that the relaxed elbow's measured
+//!    stiffness allows the lateral head (`reference/measurements/
+//!    i_elbow_body_targets.csv`). [`BodySettings::path_gain`] turns this
 //!    off.
 //! 6. **Tendon law.** Tendon cubes carry the line model's tendon curve,
 //!    stretched in the atlas pose as the line muscle's tendon is in that
