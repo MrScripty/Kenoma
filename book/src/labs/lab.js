@@ -98,6 +98,60 @@ function rulerAcross(along, sight) {
   return across.dot(sight.clone().cross(UP)) < 0 ? across.negate() : across;
 }
 
+// Pixels kept between a callout and the view's edge, between two callouts of
+// one column, and between the column and the drawing's box: CALLOUT_MARGIN,
+// CALLOUT_GAP and CALLOUT_CLEARANCE of crates/biomech_labs/src/view.rs.
+const CALLOUT_MARGIN = 4, CALLOUT_GAP = 3, CALLOUT_CLEARANCE = 8;
+
+// Lays out the labels of an `Item::Callouts` in a view `width` by `height`
+// pixels, beside the box round `drawing` (the points of its `clear_of` as
+// they appear, [x, y] with y down), by the rule stated on that item and
+// written in Rust as `lay_out_callouts` in crates/biomech_labs/src/view.rs,
+// which the desktop viewer uses. Each label is { anchor: [x, y], size:
+// [width, height] }; returns, in the same order, { centre: [x, y], leader:
+// [[x, y], [x, y]] }.
+function layOutCallouts(width, height, drawing, labels) {
+  const marked = drawing.length ? drawing : labels.map((label) => label.anchor);
+  let left = Infinity, right = -Infinity;
+  for (const [x] of marked) { left = Math.min(left, x); right = Math.max(right, x); }
+  if (left > right) return [];
+  left = Math.min(Math.max(left, 0), width);
+  right = Math.min(Math.max(right, 0), width);
+  const onLeft = left >= width - right;
+  const across = ([w]) => (onLeft
+    ? Math.max(left - CALLOUT_CLEARANCE - w / 2, CALLOUT_MARGIN + w / 2)
+    : Math.min(right + CALLOUT_CLEARANCE + w / 2, width - CALLOUT_MARGIN - w / 2));
+  // Top to bottom by the height of each label's point; Array.sort is
+  // stable, so level points keep the order given.
+  const order = labels.map((_, index) => index).sort((a, b) => labels[a].anchor[1] - labels[b].anchor[1]);
+  const half = (index) => labels[index].size[1] / 2;
+  const heights = order.map((index) => labels[index].anchor[1]);
+  for (let i = 1; i < order.length; i++) {
+    heights[i] = Math.max(heights[i], heights[i - 1] + half(order[i - 1]) + CALLOUT_GAP + half(order[i]));
+  }
+  for (let i = order.length - 1; i >= 0; i--) {
+    const lowest = i === order.length - 1
+      ? height - CALLOUT_MARGIN - half(order[i])
+      : heights[i + 1] - half(order[i + 1]) - CALLOUT_GAP - half(order[i]);
+    heights[i] = Math.min(heights[i], lowest);
+  }
+  for (let i = 0; i < order.length; i++) {
+    const highest = i === 0
+      ? CALLOUT_MARGIN + half(order[i])
+      : heights[i - 1] + half(order[i - 1]) + CALLOUT_GAP + half(order[i]);
+    heights[i] = Math.max(heights[i], highest);
+  }
+  const placed = new Array(labels.length);
+  order.forEach((index, i) => {
+    const label = labels[index], y = heights[i], x = across(label.size);
+    const edge = onLeft ? x + label.size[0] / 2 : x - label.size[0] / 2;
+    placed[index] = { centre: [x, y], leader: [[edge, y], label.anchor] };
+  });
+  return placed;
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
 class SceneView {
   constructor(host, camera) {
     this.host = host;
@@ -108,7 +162,11 @@ class SceneView {
     this.glidedAt = 0;
     this.canvas = el('canvas');
     this.labels = el('div', { class: 'klab-labels', 'aria-hidden': 'true' });
-    host.append(this.canvas, this.labels);
+    // The leaders of callouts, drawn over the scene and under the labels.
+    this.leaders = document.createElementNS(SVG, 'svg');
+    this.leaders.setAttribute('class', 'klab-leaders');
+    this.leaders.setAttribute('aria-hidden', 'true');
+    host.append(this.canvas, this.leaders, this.labels);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene = new THREE.Scene();
@@ -456,6 +514,12 @@ class SceneView {
         case 'label':
           labels.push({ at: item.at, text: item.text });
           break;
+        case 'callouts': {
+          // Laid out on screen in `render`, beside what `clear_of` marks out.
+          const group = { clear: item.clear_of };
+          for (const callout of item.labels) labels.push({ at: callout.at, text: callout.text, group });
+          break;
+        }
         case 'ruler': {
           const a = new THREE.Vector3(...item.from), b = new THREE.Vector3(...item.to);
           const length = a.distanceTo(b);
@@ -530,7 +594,42 @@ class SceneView {
       entry.halfWidth = entry.node.offsetWidth / 2 + 2;
       entry.halfHeight = entry.node.offsetHeight / 2 + 2;
     }
+    // Callouts: each group's labels in a column beside its drawing, with leaders.
+    const groups = new Map();
+    for (const entry of shown) {
+      if (!entry.label.group) continue;
+      entry.node.hidden = entry.p.z > 1;
+      if (entry.node.hidden) continue;
+      if (!groups.has(entry.label.group)) groups.set(entry.label.group, []);
+      groups.get(entry.label.group).push(entry);
+    }
+    const pixels = (p) => [((p.x + 1) / 2) * width, ((1 - p.y) / 2) * height];
+    const leaders = [];
+    for (const [group, entries] of groups) {
+      const drawing = [];
+      for (const point of group.clear) {
+        const p = new THREE.Vector3(...point).project(this.camera);
+        if (p.z <= 1) drawing.push(pixels(p));
+      }
+      const placed = layOutCallouts(width, height, drawing, entries.map((entry) => ({
+        anchor: pixels(entry.p), size: [entry.node.offsetWidth, entry.node.offsetHeight],
+      })));
+      entries.forEach((entry, index) => {
+        const { centre: [x, y], leader } = placed[index];
+        entry.node.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+        leaders.push(leader);
+      });
+    }
+    while (this.leaders.children.length < leaders.length) this.leaders.append(document.createElementNS(SVG, 'line'));
+    while (this.leaders.children.length > leaders.length) this.leaders.lastChild.remove();
+    leaders.forEach(([[x1, y1], [x2, y2]], index) => {
+      const line = this.leaders.children[index];
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    });
+    if (this.palette) this.leaders.style.stroke = `#${this.palette.guide.toString(16).padStart(6, '0')}`;
     for (const { node, label, p, halfWidth, halfHeight } of shown) {
+      if (label.group) continue;
       // A ruler's number moves sideways clear of its ruler: by `share` of
       // half its width, in the sideways part of the on-screen direction from
       // its point on the ruler (see `Beside` in the desktop viewer).
@@ -636,6 +735,22 @@ function drawPlot(canvas, spec, data, palette) {
 
 let labCounter = 0;
 
+// A view narrower than this many pixels is a phone's (a lab tells its narrow
+// layout by the same width, as `NARROW_VIEW_PIXELS` in the elbow-strength
+// lab), and may be taller than it is wide.
+const PHONE_VIEW = 400;
+
+// Width over height of the 3D view of a lab asking for `camera`, in a view
+// `width` pixels wide: that of the region the camera must show, so that a
+// wide, flat scene gets a shorter view and a tall one a taller view, within
+// limits. On a page as wide as the book's a view is never taller than it is
+// wide; on a phone's it may be twice as tall, since there the scene would
+// otherwise be drawn small in a narrow strip.
+function viewShape(camera, width) {
+  const least = width < PHONE_VIEW ? 0.5 : 1.05;
+  return Math.min(Math.max(camera.extent[0] / camera.extent[1], least), 2.4);
+}
+
 class KenomaLab extends HTMLElement {
   connectedCallback() {
     if (this.started) return;
@@ -674,8 +789,7 @@ class KenomaLab extends HTMLElement {
       class: 'klab-view', tabindex: '0', role: 'img',
       'aria-label': '3D view of the model. Drag or use the arrow keys to rotate, plus and minus to zoom, Home to reset.',
     });
-    // Wide, flat scenes get a shorter view; tall ones a squarer view.
-    this.view.style.aspectRatio = String(Math.min(Math.max(d.camera.extent[0] / d.camera.extent[1], 1.05), 2.4));
+    this.view.style.aspectRatio = String(viewShape(d.camera, Infinity));
     try {
       this.sceneView = new SceneView(this.view, d.camera);
       this.sceneView.setAssets(this.assets);
@@ -736,11 +850,26 @@ class KenomaLab extends HTMLElement {
       sources,
     );
     new ResizeObserver(() => this.drawPlots()).observe(this);
+    this.fitView();
+    new ResizeObserver(() => { if (this.fitView()) this.refresh(); }).observe(this.view);
     // The page's theme is read once and again only when it changes: reading
     // it lays out the page, which is costly on every frame of a long chapter.
     this.dark = pageIsDark();
     new MutationObserver(() => { this.dark = pageIsDark(); this.refresh(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Tells the lab how wide its view is, when that has changed, and shapes
+  // the view to the camera the lab then asks for. Returns whether the width
+  // changed, after which the lab may draw another scene.
+  fitView() {
+    const width = this.view.clientWidth;
+    if (!width || width === this.viewWidth) return false;
+    this.viewWidth = width;
+    this.lab.set_view_width?.(width);
+    const wanted = this.lab.view ? JSON.parse(this.lab.view()) : null;
+    this.view.style.aspectRatio = String(viewShape(wanted ?? this.description.camera, width));
+    return true;
   }
 
   change(name, value) {

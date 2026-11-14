@@ -27,6 +27,7 @@ kenoma-lab .klab-view {
 kenoma-lab .klab-view:focus-visible { outline: 3px solid var(--links, #2563eb); outline-offset: 2px; }
 kenoma-lab .klab-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 kenoma-lab .klab-labels { position: absolute; inset: 0; pointer-events: none; }
+kenoma-lab .klab-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke-width: 1; }
 kenoma-lab .klab-labels span {
   position: absolute; left: 0; top: 0;
   padding: 0 0.3em;

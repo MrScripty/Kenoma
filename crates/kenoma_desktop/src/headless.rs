@@ -212,10 +212,11 @@ fn capture_viewport(
     request: &ScreenshotRequest,
 ) -> Result<Screenshot, HeadlessError> {
     let mut session = Session::open(&request.lab)?;
+    let [width, height] = request.size;
+    session.set_view_width(f64::from(width));
     prepare(&mut session, request)?;
 
     let palette = Palette::of(request.theme);
-    let [width, height] = request.size;
     let mut viewport = Viewport::new(&gpu.device, &gpu.queue);
     viewport.camera_mut().set_home(framing(&session, request));
     viewport.set_assets(session.assets())?;
@@ -249,7 +250,7 @@ fn capture_viewport(
         rgba,
         time: session.frame().time,
         labels_visible,
-        labels_total: frame.labels.len(),
+        labels_total: frame.label_count(),
         adapter: gpu.describe(),
     })
 }

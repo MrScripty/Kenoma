@@ -49,6 +49,108 @@ const BAR_HALF_HEIGHT: f64 = 0.016;
 /// of life size, with its shoulder at this point of the scene.
 const FIGURE_SIZE: f64 = 0.6;
 const FIGURE_SHOULDER: [f64; 3] = [0.16, 0.45, 0.0];
+/// The two lines that say what the figure shows, centred here, one row apart.
+const POSTURE_TEXT: [f64; 2] = [1.08, 0.3];
+/// The view of the chart in a view as wide as the book's.
+const WIDE_VIEW: Camera = Camera {
+    target: [0.8, -0.2, 0.0],
+    extent: [1.66, 1.5],
+    azimuth: 0.0,
+    elevation: 0.0,
+};
+
+/// A view narrower than this many pixels, as on a phone, gets the narrow
+/// chart: a 3D view there is some 260 to 390 pixels wide, where the wide
+/// chart's rows would be closer together than its labels are high.
+const NARROW_VIEW_PIXELS: f64 = 400.0;
+/// The narrow chart, in metres of the scene. Its view is a metre wide and
+/// about twice as high, as tall as the book lets a phone's view be: in the
+/// narrowest view, 266 by 532 pixels, a metre is some 256 pixels. The
+/// figure of the arm is at the top, with what it shows below it. Each bar
+/// has a line of text just above it with its muscle's name and what it
+/// supplies, centred on the chart; the bars start at the left, 27 pixels
+/// apart.
+const NARROW_MIDDLE: f64 = 0.5;
+const NARROW_BAR_START: f64 = 0.05;
+const NARROW_LONGEST_BAR: f64 = 0.9;
+const NARROW_BAR_HALF_HEIGHT: f64 = 0.01;
+/// From the middle of a bar up to the middle of its line of text.
+const NARROW_TEXT_ABOVE_BAR: f64 = 0.052;
+/// From one bar to the next.
+const NARROW_ROW_SPACING: f64 = 0.104;
+/// From a heading down to the first line of text below it.
+const NARROW_HEADING_SPACING: f64 = 0.1;
+/// The figure's shoulder, and the first line of what the figure shows,
+/// below the lowest the hand reaches at the largest stature.
+const NARROW_FIGURE_SHOULDER: [f64; 3] = [0.38, -0.12, 0.0];
+const NARROW_POSTURE_TEXT: [f64; 2] = [NARROW_MIDDLE, -0.6];
+/// From one line of text to the next, where a line has no bar below it.
+const NARROW_LINE_SPACING: f64 = 0.085;
+const NARROW_TOP_ROW: f64 = -0.78;
+const NARROW_VIEW: Camera = Camera {
+    target: [NARROW_MIDDLE, -1.05, 0.0],
+    extent: [1.0, 2.08],
+    azimuth: 0.0,
+    elevation: 0.0,
+};
+
+/// How the chart is laid out: for a view as wide as the book's, with a
+/// column of names beside the bars, or for a narrow view, with each bar's
+/// name and value above it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Chart {
+    Wide,
+    Narrow,
+}
+
+impl Chart {
+    fn camera(self) -> Camera {
+        match self {
+            Self::Wide => WIDE_VIEW,
+            Self::Narrow => NARROW_VIEW,
+        }
+    }
+
+    /// Where the figure's shoulder is drawn.
+    fn figure_shoulder(self) -> Vector3<f64> {
+        Vector3::from(match self {
+            Self::Wide => FIGURE_SHOULDER,
+            Self::Narrow => NARROW_FIGURE_SHOULDER,
+        })
+    }
+
+    /// The middle of the first line that says what the figure shows.
+    fn posture_text(self) -> [f64; 2] {
+        match self {
+            Self::Wide => POSTURE_TEXT,
+            Self::Narrow => NARROW_POSTURE_TEXT,
+        }
+    }
+
+    /// From one line of text to the next, where a line has no bar below it.
+    fn line_spacing(self) -> f64 {
+        match self {
+            Self::Wide => ROW_SPACING,
+            Self::Narrow => NARROW_LINE_SPACING,
+        }
+    }
+
+    /// The height of the first group's heading.
+    fn top_row(self) -> f64 {
+        match self {
+            Self::Wide => TOP_ROW,
+            Self::Narrow => NARROW_TOP_ROW,
+        }
+    }
+
+    /// The length of the bar of the largest torque any one muscle supplies.
+    fn longest_bar(self) -> f64 {
+        match self {
+            Self::Wide => LONGEST_BAR,
+            Self::Narrow => NARROW_LONGEST_BAR,
+        }
+    }
+}
 
 /// Largest isometric elbow torque in pose `q`: bending is the positive way.
 fn elbow_strength(arm: &Arm, q: &DVector<f64>) -> Result<Strength, LabError> {
@@ -103,6 +205,7 @@ pub(crate) struct ElbowStrengthLab {
     /// Why the scaled arm's strength could not be worked out, if it could not.
     problem: String,
     time: f64,
+    chart: Chart,
 }
 
 impl ElbowStrengthLab {
@@ -144,6 +247,7 @@ impl ElbowStrengthLab {
             panel,
             problem: String::new(),
             time: 0.0,
+            chart: Chart::Wide,
         };
         lab.rescale();
         Ok(lab)
@@ -203,33 +307,70 @@ impl ElbowStrengthLab {
             .map(|lever| sign * lever.active)
             .sum();
         let role = if bending { Role::Muscle } else { Role::Load };
-        let per_metre = self.curves.largest_share.max(1e-9) / LONGEST_BAR;
-        scene.push(label(
-            &Vector3::new(HEADING_COLUMN, row, 0.0),
-            format!(
-                "{} supply {total:.1} N·m",
-                if bending {
-                    "Muscles that bend the elbow"
-                } else {
-                    "Muscles that straighten the elbow"
-                }
-            ),
-        ));
-        row -= ROW_SPACING;
+        let chart = self.chart;
+        let per_metre = self.curves.largest_share.max(1e-9) / chart.longest_bar();
+        match chart {
+            Chart::Wide => {
+                scene.push(label(
+                    &Vector3::new(HEADING_COLUMN, row, 0.0),
+                    format!(
+                        "{} supply {total:.1} N·m",
+                        if bending {
+                            "Muscles that bend the elbow"
+                        } else {
+                            "Muscles that straighten the elbow"
+                        }
+                    ),
+                ));
+                row -= ROW_SPACING;
+            }
+            Chart::Narrow => {
+                scene.push(label(
+                    &Vector3::new(NARROW_MIDDLE, row, 0.0),
+                    format!(
+                        "{} {total:.1} N·m",
+                        if bending {
+                            "Bending the elbow:"
+                        } else {
+                            "Straightening it:"
+                        }
+                    ),
+                ));
+                row -= NARROW_HEADING_SPACING + NARROW_TEXT_ABOVE_BAR;
+            }
+        }
         let mut draw = |scene: &mut Vec<Item>, name: String, torque: f64, role: Role| {
-            let end = BAR_START + torque.abs() / per_metre;
-            scene.push(bar(BAR_START, end, row, 0.0, BAR_HALF_HEIGHT, role));
-            scene.push(label(&Vector3::new(NAME_COLUMN, row, 0.0), name));
             let share = if total.abs() > 1e-9 {
                 100.0 * torque / total
             } else {
                 0.0
             };
-            scene.push(label(
-                &Vector3::new(end + VALUE_GAP, row, 0.0),
-                format!("{torque:.1} N·m, {share:.0} %"),
-            ));
-            row -= ROW_SPACING;
+            let value = format!("{torque:.1} N·m, {share:.0} %");
+            match chart {
+                Chart::Wide => {
+                    let end = BAR_START + torque.abs() / per_metre;
+                    scene.push(bar(BAR_START, end, row, 0.0, BAR_HALF_HEIGHT, role));
+                    scene.push(label(&Vector3::new(NAME_COLUMN, row, 0.0), name));
+                    scene.push(label(&Vector3::new(end + VALUE_GAP, row, 0.0), value));
+                    row -= ROW_SPACING;
+                }
+                Chart::Narrow => {
+                    let end = NARROW_BAR_START + torque.abs() / per_metre;
+                    scene.push(bar(
+                        NARROW_BAR_START,
+                        end,
+                        row,
+                        0.0,
+                        NARROW_BAR_HALF_HEIGHT,
+                        role,
+                    ));
+                    scene.push(label(
+                        &Vector3::new(NARROW_MIDDLE, row + NARROW_TEXT_ABOVE_BAR, 0.0),
+                        format!("{name} {value}"),
+                    ));
+                    row -= NARROW_ROW_SPACING;
+                }
+            }
         };
         let mut movers: Vec<(&Lever, f64)> = strength
             .levers
@@ -250,14 +391,21 @@ impl ElbowStrengthLab {
         if small_count == 1 {
             draw(scene, "1 smaller muscle".into(), small, role);
         } else if small_count > 1 {
+            let together = match chart {
+                Chart::Wide => " together",
+                Chart::Narrow => "",
+            };
             draw(
                 scene,
-                format!("{small_count} smaller muscles together"),
+                format!("{small_count} smaller muscles{together}"),
                 small,
                 role,
             );
         }
-        row - 0.5 * ROW_SPACING
+        match chart {
+            Chart::Wide => row - 0.5 * ROW_SPACING,
+            Chart::Narrow => row + NARROW_TEXT_ABOVE_BAR - 0.5 * NARROW_ROW_SPACING,
+        }
     }
 
     /// The torque by which the resting muscles on the other side reduce the
@@ -382,18 +530,26 @@ impl Lab for ElbowStrengthLab {
                 ),
             ],
             sources,
-            camera: Camera {
-                target: [0.8, -0.2, 0.0],
-                extent: [1.66, 1.5],
-                azimuth: 0.0,
-                elevation: 0.0,
-            },
+            camera: WIDE_VIEW,
             frame_seconds: 1.0 / 60.0,
         }
     }
 
     fn assets(&self) -> Vec<MeshAsset> {
         self.bones.assets()
+    }
+
+    /// The chart's own view: as wide as the book's, or narrow.
+    fn view(&self) -> Option<Camera> {
+        Some(self.chart.camera())
+    }
+
+    fn set_view_width(&mut self, pixels: f64) {
+        self.chart = if pixels < NARROW_VIEW_PIXELS {
+            Chart::Narrow
+        } else {
+            Chart::Wide
+        };
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
@@ -438,7 +594,7 @@ impl Lab for ElbowStrengthLab {
                         zoom: FIGURE_SIZE,
                         pivot: landmark(&self.arm, "shoulder_centre", &kinematics)
                             .unwrap_or_else(|_| Vector3::zeros()),
-                        at: Vector3::from(FIGURE_SHOULDER),
+                        at: self.chart.figure_shoulder(),
                     };
                     if let Err(error) =
                         self.bones
@@ -471,18 +627,22 @@ impl Lab for ElbowStrengthLab {
                         );
                     }
                 }
-                scene.push(label(
-                    &Vector3::new(1.08, 0.3, 0.0),
-                    format!(
+                let [across, up] = self.chart.posture_text();
+                let posture = match self.chart {
+                    Chart::Wide => format!(
                         "posture: elbow {angle:.0}°, shoulder raised \
                          {MEASURED_SHOULDER_FLEXION:.0}°, palm up"
                     ),
-                ));
+                    Chart::Narrow => format!(
+                        "elbow {angle:.0}°, shoulder {MEASURED_SHOULDER_FLEXION:.0}°, palm up"
+                    ),
+                };
+                scene.push(label(&Vector3::new(across, up, 0.0), posture));
                 scene.push(label(
-                    &Vector3::new(1.08, 0.3 - ROW_SPACING, 0.0),
+                    &Vector3::new(across, up - self.chart.line_spacing(), 0.0),
                     format!("arm drawn at {:.0} % of its size", 100.0 * FIGURE_SIZE),
                 ));
-                let next = self.bars(&mut scene, &found, true, TOP_ROW);
+                let next = self.bars(&mut scene, &found, true, self.chart.top_row());
                 self.bars(&mut scene, &found, false, next);
                 readouts.push(readout("Bending: largest torque", found.positive, "N·m"));
                 readouts.push(readout(

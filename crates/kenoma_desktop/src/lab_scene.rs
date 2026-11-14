@@ -102,6 +102,17 @@ impl SceneLabel {
     }
 }
 
+/// The labels of one [`Item::Callouts`], which the viewport lays out on
+/// screen each time it paints them, beside the box round `clear_of`, by
+/// [`view::lay_out_callouts`].
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SceneCallouts {
+    /// Each label's text and the point it names.
+    pub labels: Vec<(Vec3, String)>,
+    /// Points marking out what the labels must not cover.
+    pub clear_of: Vec<Vec3>,
+}
+
 /// A triangle surface described by a lab, ready to hand to the renderer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LabMesh {
@@ -130,6 +141,7 @@ pub struct LabScene {
     /// Named surfaces to draw where the frame puts them.
     pub placed: Vec<PlacedAsset>,
     pub labels: Vec<SceneLabel>,
+    pub callouts: Vec<SceneCallouts>,
 }
 
 /// The transform of a placed asset: its local axis `i` points along
@@ -243,6 +255,13 @@ pub fn build(items: &[Item], palette: &Palette, thin: f32, sight: Vec3) -> LabSc
             Item::Label { at, text } => {
                 out.labels.push(SceneLabel::plain(point(*at), text.clone()))
             }
+            Item::Callouts { labels, clear_of } => out.callouts.push(SceneCallouts {
+                labels: labels
+                    .iter()
+                    .map(|label| (point(label.at), label.text.clone()))
+                    .collect(),
+                clear_of: clear_of.iter().copied().map(point).collect(),
+            }),
             Item::Ruler {
                 from,
                 to,
@@ -930,6 +949,32 @@ mod tests {
             }]
         );
         assert!(built.scene.meshes().is_empty());
+    }
+
+    #[test]
+    fn callouts_keep_their_points_for_the_viewport_to_lay_out() {
+        let built = build(
+            &[Item::Callouts {
+                labels: vec![view::Callout {
+                    at: [0.1, 0.2, 0.3],
+                    text: "elbow 90°".into(),
+                }],
+                clear_of: vec![[0.0; 3], [1.0, 2.0, 3.0]],
+            }],
+            palette(),
+            THIN,
+            FRONT,
+        );
+        // Nothing is drawn in the scene and no label is fixed in it: the
+        // viewport places the label on screen as it paints.
+        assert!(built.scene.is_empty() && built.labels.is_empty());
+        assert_eq!(
+            built.callouts,
+            [SceneCallouts {
+                labels: vec![(Vec3::new(0.1, 0.2, 0.3), "elbow 90°".into())],
+                clear_of: vec![Vec3::ZERO, Vec3::new(1.0, 2.0, 3.0)],
+            }]
+        );
     }
 
     #[test]

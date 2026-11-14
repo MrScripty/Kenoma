@@ -53,6 +53,12 @@ impl LabHandle {
         to_json(&self.lab.view())
     }
 
+    /// Says how wide, in CSS pixels, the 3D view is drawn; a lab may lay
+    /// out its scene again and ask for another view (see `Lab::set_view_width`).
+    pub fn set_view_width(&mut self, pixels: f64) {
+        self.lab.set_view_width(pixels);
+    }
+
     pub fn set(&mut self, control: &str, value: f64) -> Result<(), JsError> {
         self.lab.set(control, value).map_err(js_error)
     }

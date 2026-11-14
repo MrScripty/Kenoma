@@ -6,11 +6,11 @@
 //! draws the text labels over it. The window and the headless screenshot both
 //! go through it, so they show the same picture.
 
-use biomech_labs::view::{Item, MeshAsset};
+use biomech_labs::view::{lay_out_callouts, CalloutBox, Item, MeshAsset, Role};
 use egui::{Color32, CornerRadius, FontId, Rect, Stroke, StrokeKind};
 use glam::Vec2;
 
-use crate::lab_scene::{self, SceneLabel, THIN_PER_DISTANCE};
+use crate::lab_scene::{self, SceneCallouts, SceneLabel, THIN_PER_DISTANCE};
 use crate::scene3d::{
     self, pixels_from_ndc, place_label, Environment, Framing, MeshData, MeshError, MeshId,
     OrbitCamera, ReadbackError, RenderError, RenderStats, Rgba, View,
@@ -70,7 +70,21 @@ struct CachedMesh {
 pub struct DrawnFrame {
     pub view: View,
     pub labels: Vec<SceneLabel>,
+    /// Labels laid out on screen beside what they name, with leaders.
+    pub callouts: Vec<SceneCallouts>,
     pub stats: RenderStats,
+}
+
+impl DrawnFrame {
+    /// How many labels the frame has, callouts included.
+    pub fn label_count(&self) -> usize {
+        self.labels.len()
+            + self
+                .callouts
+                .iter()
+                .map(|group| group.labels.len())
+                .sum::<usize>()
+    }
 }
 
 pub struct Viewport {
@@ -235,6 +249,7 @@ impl Viewport {
         Ok(DrawnFrame {
             view,
             labels: built.labels,
+            callouts: built.callouts,
             stats,
         })
     }
@@ -351,7 +366,7 @@ impl Viewport {
                 let texture = self.texture_id(device, &mut egui_renderer.write());
                 if let Some(texture) = texture {
                     let visible = paint(&painter, rect, texture, &frame, palette);
-                    self.labels_shown = Some((visible, frame.labels.len()));
+                    self.labels_shown = Some((visible, frame.label_count()));
                 }
                 self.last_error = None;
             }
@@ -453,6 +468,7 @@ pub fn paint(
     let whole_texture = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
     painter.image(texture, rect, whole_texture, Color32::WHITE);
     paint_labels(painter, rect, &frame.view, &frame.labels, palette)
+        + paint_callouts(painter, rect, &frame.view, &frame.callouts, palette)
 }
 
 /// An arrow head as it appears on screen, in logical pixels.
@@ -538,9 +554,7 @@ pub fn paint_labels(
     labels: &[SceneLabel],
     palette: &Palette,
 ) -> usize {
-    let [r, g, b] = rgb_bytes(palette.background);
-    let backing =
-        Color32::from_rgba_unmultiplied(r, g, b, (LABEL_BACKING_OPACITY * 255.0).round() as u8);
+    let backing = label_backing(palette);
     let viewport = Vec2::new(rect.width(), rect.height());
     let mut visible = 0;
     for label in labels {
@@ -569,6 +583,81 @@ pub fn paint_labels(
         );
         painter.galley(min + LABEL_PADDING, galley, color);
         visible += 1;
+    }
+    visible
+}
+
+/// The translucent backing drawn behind label text.
+fn label_backing(palette: &Palette) -> Color32 {
+    let [r, g, b] = rgb_bytes(palette.background);
+    Color32::from_rgba_unmultiplied(r, g, b, (LABEL_BACKING_OPACITY * 255.0).round() as u8)
+}
+
+/// Where `world` appears in a viewport of `viewport` pixels, if it is in
+/// front of the camera and nearer than the far plane.
+fn on_screen(view: &View, viewport: Vec2, world: glam::Vec3) -> Option<[f64; 2]> {
+    let ndc = view.project(world).filter(|ndc| ndc.z <= 1.0)?;
+    let pixels = pixels_from_ndc(ndc, viewport);
+    Some([f64::from(pixels.x), f64::from(pixels.y)])
+}
+
+/// Draws the labels of each [`SceneCallouts`] in a column beside the box
+/// round what they must not cover, each with a leader to its point, where
+/// [`lay_out_callouts`] places them. Returns how many were drawn: all but
+/// those whose points are behind the camera.
+pub fn paint_callouts(
+    painter: &egui::Painter,
+    rect: Rect,
+    view: &View,
+    callouts: &[SceneCallouts],
+    palette: &Palette,
+) -> usize {
+    let backing = label_backing(palette);
+    let color = color32(palette.label_hex(None));
+    let leader = Stroke::new(1.0, color32(palette.role_hex(Role::Guide)));
+    let viewport = Vec2::new(rect.width(), rect.height());
+    let at = |[x, y]: [f64; 2]| rect.min + egui::vec2(x as f32, y as f32);
+    let mut visible = 0;
+    for group in callouts {
+        let drawing: Vec<[f64; 2]> = group
+            .clear_of
+            .iter()
+            .filter_map(|point| on_screen(view, viewport, *point))
+            .collect();
+        let mut shown = Vec::new();
+        let mut boxes = Vec::new();
+        for (point, text) in &group.labels {
+            let Some(anchor) = on_screen(view, viewport, *point) else {
+                continue;
+            };
+            let galley =
+                painter.layout_no_wrap(text.clone(), FontId::proportional(LABEL_FONT_SIZE), color);
+            let size = galley.size() + 2.0 * LABEL_PADDING;
+            boxes.push(CalloutBox {
+                anchor,
+                size: [f64::from(size.x), f64::from(size.y)],
+            });
+            shown.push((galley, size));
+        }
+        let placed = lay_out_callouts(
+            [f64::from(viewport.x), f64::from(viewport.y)],
+            &drawing,
+            &boxes,
+        );
+        for found in &placed {
+            painter.line_segment([at(found.leader[0]), at(found.leader[1])], leader);
+        }
+        for ((galley, size), found) in shown.into_iter().zip(&placed) {
+            // Whole-pixel placement keeps the text sharp.
+            let min = (at(found.centre) - size / 2.0).round();
+            painter.rect_filled(
+                Rect::from_min_size(min, size),
+                CornerRadius::same(LABEL_CORNER_RADIUS),
+                backing,
+            );
+            painter.galley(min + LABEL_PADDING, galley, color);
+            visible += 1;
+        }
     }
     visible
 }

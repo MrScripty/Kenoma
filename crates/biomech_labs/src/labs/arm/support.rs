@@ -9,7 +9,8 @@ use biomech_arm::{Arm, ArmError};
 use nalgebra::{DVector, Rotation3, Unit, Vector3};
 
 use crate::view::{
-    Camera, Item, PlotSpec, Readout, Role, Series, SeriesKind, Source, FIELD_OF_VIEW_DEGREES,
+    Callout, Camera, Item, PlotSpec, Readout, Role, Series, SeriesKind, Source,
+    FIELD_OF_VIEW_DEGREES,
 };
 use crate::LabError;
 
@@ -68,9 +69,8 @@ const ELBOW_ARC_RADIUS: f64 = 0.075;
 
 /// The arc of the elbow angle (`angle` degrees), from the line of the upper
 /// arm continued past the elbow round to the forearm, and the angle as a
-/// label for a column (see [`label_column`]) naming the middle of the arc.
-/// The arc carries no label of its own: beside the elbow it would be drawn
-/// over the column's labels in a small view. `arm` must have the elbow as a
+/// label for [`callouts`] naming the middle of the arc. The arc carries no
+/// label of its own: beside the elbow it would be drawn over the arm. `arm` must have the elbow as a
 /// joint.
 pub(super) fn elbow_arc(
     arm: &Arm,
@@ -212,9 +212,6 @@ pub(super) fn point(v: &Vector3<f64>) -> [f64; 3] {
 
 /// Room left round a fitted scene, as a fraction of its size.
 const VIEW_MARGIN: f64 = 0.08;
-/// Least height between two labels of a column, as a fraction of the height
-/// of the view: a little more than a line of label text in a small view.
-const LABEL_SPACING: f64 = 0.075;
 
 /// Unit vectors to the right, up, and back towards the camera, as a camera
 /// looking from the direction of `home` sees them: the same construction both
@@ -237,11 +234,10 @@ fn view_axes(home: &Camera) -> [Vector3<f64>; 3] {
 pub(super) struct Region {
     /// The middle of the region.
     pub(super) centre: Vector3<f64>,
-    /// Unit vectors to the right and up, as that camera sees them.
+    /// Unit vectors to the right, up, and back towards that camera.
     pub(super) right: Vector3<f64>,
     pub(super) up: Vector3<f64>,
-    /// Half the region's width across the view.
-    pub(super) half_width: f64,
+    back: Vector3<f64>,
     /// Width and height of the square view that holds the whole region with
     /// the margin, at the depth of its middle.
     extent: f64,
@@ -285,7 +281,7 @@ impl Region {
             centre: right * middle.x + up * middle.y + back * middle.z,
             right,
             up,
-            half_width: (high.x - low.x) / 2.0,
+            back,
             extent: 2.0 * half * (1.0 + VIEW_MARGIN),
         })
     }
@@ -296,15 +292,26 @@ impl Region {
         self.centre + self.right * across + self.up * above
     }
 
-    /// How far `found` lies to the right of the region's middle and above it.
-    pub(super) fn seen(&self, found: &Vector3<f64>) -> (f64, f64) {
-        let offset = found - self.centre;
-        (offset.dot(&self.right), offset.dot(&self.up))
-    }
-
     /// Width and height of the view that [`Self::camera`] asks for.
     pub(super) fn extent(&self) -> f64 {
         self.extent
+    }
+
+    /// How far to the left of the middle, at the middle's depth, the
+    /// leftmost of `points` appears in the view [`Self::camera`] asks for:
+    /// as far as it lies across the view, and further the nearer the camera
+    /// it is, by the camera's distance over its own. Zero or less.
+    fn leftmost(&self, points: &[Vector3<f64>]) -> f64 {
+        let slope = (FIELD_OF_VIEW_DEGREES.to_radians() / 2.0).tan();
+        let distance = self.extent / (2.0 * slope);
+        points
+            .iter()
+            .map(|found| {
+                let offset = found - self.centre;
+                // Every point is well in front of the camera: the view holds it.
+                offset.dot(&self.right) * distance / (distance - offset.dot(&self.back))
+            })
+            .fold(0.0, f64::min)
     }
 
     /// The camera that keeps the whole region in view with a margin, looking
@@ -321,28 +328,31 @@ impl Region {
     }
 }
 
-/// One label of a column: its text and the thing in the scene it names.
+/// One label of [`callouts`]: its text and the thing in the scene it names.
 pub(super) struct Tag {
     pub(super) text: String,
     pub(super) names: Vector3<f64>,
 }
 
-/// The region that `points` fill with a strip added down its left side for
-/// a column of labels (see [`label_column`]). The strip is `share` of the
+/// The region that `points` fill with a strip added down its left side,
+/// where the viewers set the column of labels of [`callouts`] when the scene
+/// is seen from the lab's own direction. The strip is `share` of the
 /// width of the view the region asks for: labels are as many pixels wide in
 /// a view of any size, so they need the same share of it whether the scene
-/// is a folded arm or an outstretched one.
+/// is a folded arm or an outstretched one. It starts where the leftmost
+/// point appears, which for a hand held out towards the camera is well to
+/// the left of where it lies across the view.
 pub(super) fn region_with_label_column(
     home: &Camera,
     points: &[Vector3<f64>],
     share: f64,
 ) -> Option<Region> {
-    let inner = Region::around(home, points)?;
-    let left = inner.at(-inner.half_width, 0.0);
-    let mut region = inner;
-    // The strip widens the view that it is a share of; a few rounds settle
-    // its width to well under a millimetre.
-    for _ in 0..4 {
+    let mut region = Region::around(home, points)?;
+    // The strip widens the view that it is a share of, and the wider view
+    // stands further back, where near points look less large; a few rounds
+    // settle its width to well under a millimetre.
+    for _ in 0..6 {
+        let left = region.at(region.leftmost(points), 0.0);
         let mut all = points.to_vec();
         all.push(left - region.right * share * region.extent());
         region = Region::around(home, &all)?;
@@ -382,45 +392,21 @@ pub(super) fn muscle_points(
     Ok(points)
 }
 
-/// Puts `tags` in order of the height of what they name, highest first, as
-/// [`label_column`] wants them.
-pub(super) fn highest_first(region: &Region, tags: &mut [Tag]) {
-    tags.sort_by(|a, b| region.seen(&b.names).1.total_cmp(&region.seen(&a.names).1));
-}
-
-/// Sets `tags` in a column down the left edge of `region`, in the order
-/// given from the top, each as near the height of the thing it names as the
-/// others allow, with a thin line from the label to that thing. Labels are
-/// kept a line of text apart and above the foot of the view. Returns where
-/// the labels were put.
-pub(super) fn label_column(
-    scene: &mut Vec<Item>,
-    region: &Region,
-    tags: Vec<Tag>,
-) -> Vec<Vector3<f64>> {
-    let spacing = LABEL_SPACING * region.extent();
-    let across = -region.half_width;
-    let mut heights: Vec<f64> = tags.iter().map(|tag| region.seen(&tag.names).1).collect();
-    // Push down whatever is too close to the label above it, then, if the
-    // column now reaches below the view, push up from the foot.
-    let mut above = f64::INFINITY;
-    for found in &mut heights {
-        *found = found.min(above - spacing);
-        above = *found;
-    }
-    let mut below = -region.extent() / (2.0 * (1.0 + VIEW_MARGIN)) - spacing;
-    for found in heights.iter_mut().rev() {
-        *found = found.max(below + spacing);
-        below = *found;
-    }
-    let mut placed = Vec::with_capacity(tags.len());
-    for (tag, above) in tags.into_iter().zip(heights) {
-        let at = region.at(across, above);
-        scene.push(line(&[at, tag.names], Role::Guide));
-        scene.push(label(&at, tag.text));
-        placed.push(at);
-    }
-    placed
+/// Names each of `tags` with a label that the viewers set beside the
+/// drawing, in a column on whichever side has room, with a thin line to
+/// what it names ([`Item::Callouts`]); the labels stay clear of everything
+/// within the space that `clear_of` marks out.
+pub(super) fn callouts(scene: &mut Vec<Item>, tags: Vec<Tag>, clear_of: &[Vector3<f64>]) {
+    scene.push(Item::Callouts {
+        labels: tags
+            .into_iter()
+            .map(|tag| Callout {
+                at: point(&tag.names),
+                text: tag.text,
+            })
+            .collect(),
+        clear_of: clear_of.iter().map(point).collect(),
+    });
 }
 
 /// A muscle drawn along its path as a chain of round bars.

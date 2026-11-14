@@ -227,7 +227,9 @@ impl Lab for DeformationLab {
                     1000.0 * before.norm()
                 ),
             ),
-            ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 2),
+            // A number every 20 mm: seen from the lab's slant, numbers every
+            // 10 mm run into one another in the book's view.
+            ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 4),
         ]);
         scene.push(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
         scene.push(label(

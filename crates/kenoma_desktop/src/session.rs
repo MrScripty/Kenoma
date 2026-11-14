@@ -51,6 +51,8 @@ pub struct Session {
     playing: bool,
     /// The last request the lab rejected, until a later request succeeds.
     error: Option<String>,
+    /// How wide the lab was last told its view is, in logical pixels.
+    view_width: Option<f64>,
 }
 
 impl Session {
@@ -71,7 +73,19 @@ impl Session {
             values,
             playing: false,
             error: None,
+            view_width: None,
         })
+    }
+
+    /// Tells the lab how wide its 3D view is, in logical pixels, when that
+    /// has changed; a lab may then draw its scene for that width and ask
+    /// for another view (`Lab::set_view_width`).
+    pub fn set_view_width(&mut self, pixels: f64) {
+        if self.view_width != Some(pixels) {
+            self.view_width = Some(pixels);
+            self.lab.set_view_width(pixels);
+            self.refresh();
+        }
     }
 
     pub fn description(&self) -> &Description {

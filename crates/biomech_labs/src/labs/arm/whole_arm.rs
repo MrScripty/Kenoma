@@ -10,10 +10,10 @@ use nalgebra::{DVector, Vector3};
 use super::bones::{Bones, Layout};
 use super::measured::{peak_moment_arm, MURRAY_2002};
 use super::support::{
-    arm_error, atlas_arm, cite, coordinate, coordinate_label, elbow_arc, elbow_arc_bounds,
-    highest_first, label_column, line, measured_series, midpoint, model_series, model_sources,
-    muscle_points, muscles_crossing, plot_spec, readout, region_with_label_column, skeleton_error,
-    sweep, tube, words, Region, Tag, ELBOW,
+    arm_error, atlas_arm, callouts, cite, coordinate, coordinate_label, elbow_arc,
+    elbow_arc_bounds, line, measured_series, midpoint, model_series, model_sources, muscle_points,
+    muscles_crossing, plot_spec, readout, region_with_label_column, skeleton_error, sweep, tube,
+    words, Region, Tag, ELBOW,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, MeshAsset, PlotData, Readout, Role};
@@ -26,10 +26,14 @@ const CURVE_STEP: usize = 2;
 /// Radius of a muscle's drawn line, in metres: the chosen one and the rest.
 const CHOSEN_RADIUS: f64 = 0.005;
 const OTHER_RADIUS: f64 = 0.002;
-/// Share of the view's width kept down the left of the arm for labels: half
-/// the longest label, "fixed to the trunk", in the smallest view the book
-/// gives a lab, some 320 pixels across.
-const LABEL_SHARE: f64 = 0.22;
+/// Share of the view's width kept down the left of the arm, as seen from
+/// its own direction, for the column of labels: with the view's margin,
+/// room for the longest label, "fixed to the trunk", in the book's view,
+/// some 460 pixels across, in every pose of the chapter and with the arm
+/// held out to the side. In a phone's view, some 340 pixels across, the
+/// longest labels reach a little over the arm. More would leave the
+/// outstretched arm small.
+const LABEL_SHARE: f64 = 0.235;
 /// Half the length of the wire outline drawn for a wrapping surface, in metres.
 const WRAP_HALF_LENGTH: f64 = 0.05;
 /// The direction the arm is first seen from: from its outer side and a
@@ -287,13 +291,10 @@ impl WholeArmLab {
                 .is_some_and(|reach| reach.within(shown))
     }
 
-    /// The space taken by what is drawn in the pose `kinematics`, with a
-    /// strip down its left for labels: the bones, the muscles drawn, the
-    /// chosen muscle's wrapping surfaces and the elbow's arc. It is fitted
-    /// to the pose of the moment, also while the lab plays, so that the arm
-    /// fills the view whether it is folded or outstretched; the viewers
-    /// glide from one such view to the next.
-    fn region(&self, kinematics: &Kinematics) -> Option<Region> {
+    /// Points that mark out what is drawn in the pose `kinematics`: the
+    /// bones, the muscles drawn, the chosen muscle's wrapping surfaces and
+    /// the elbow's arc.
+    fn outline(&self, kinematics: &Kinematics) -> Option<Vec<Vector3<f64>>> {
         let mut points = self
             .bones
             .outline(&self.arm, kinematics, &Layout::life_size(), None)
@@ -303,7 +304,16 @@ impl WholeArmLab {
             points.extend(surface.extent());
         }
         points.extend(elbow_arc_bounds(&self.arm, kinematics)?);
-        region_with_label_column(&HOME, &points, LABEL_SHARE)
+        Some(points)
+    }
+
+    /// The space taken by what is drawn in the pose `kinematics`, with a
+    /// strip down its left for the labels. It is fitted to the pose of the
+    /// moment, also while the lab plays, so that the arm fills the view
+    /// whether it is folded or outstretched; the viewers glide from one such
+    /// view to the next.
+    fn region(&self, kinematics: &Kinematics) -> Option<Region> {
+        region_with_label_column(&HOME, &self.outline(kinematics)?, LABEL_SHARE)
     }
 
     /// The elbow slider's limits, in degrees.
@@ -686,9 +696,8 @@ impl Lab for WholeArmLab {
                     });
                 }
             }
-            if let Some(region) = self.region(&kinematics) {
-                highest_first(&region, &mut tags);
-                label_column(&mut scene, &region, tags);
+            if let Some(outline) = self.outline(&kinematics) {
+                callouts(&mut scene, tags, &outline);
             }
         }
 
