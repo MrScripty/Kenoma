@@ -1,0 +1,1066 @@
+//! The forearm, wrist and hand muscles of the arm built from the anatomy
+//! atlas, compared with anatomy and with published measurements of moment
+//! arms, strength and fibre length.
+//!
+//! The hand is one rigid body in this model, so the muscles of the fingers
+//! and thumb act on the wrist only.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+mod common;
+
+use std::collections::HashMap;
+use std::error::Error;
+
+use biomech::geometry::obj::parse_obj;
+use biomech::model::Tendon;
+use biomech_arm::Arm;
+use common::{
+    mean_moment_arm, measurements, moment_arm, norm_fibre_length, number, pose, row, scaled_atlas,
+    strength, TestResult,
+};
+use nalgebra::DVector;
+
+/// The posture the wrist and forearm are examined in unless stated: elbow
+/// at a right angle, forearm in neutral rotation (thumb up), wrist straight.
+const NEUTRAL: &[(&str, f64)] = &[("elbow_flexion", 90.0)];
+
+/// Wrist angles (degrees) over which a moment arm is averaged for
+/// comparison with a moment arm measured as tendon travel over a range of
+/// passive motion: the middle of the model's ranges.
+const FLEXION_SWEEP: [f64; 11] = [
+    -50.0, -40.0, -30.0, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, 40.0, 50.0,
+];
+const DEVIATION_SWEEP: [f64; 9] = [-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0];
+
+/// Every pose on a grid of `steps + 1` values of each of the named
+/// coordinates over its range, the others at zero.
+fn grid(arm: &Arm, coordinates: &[usize], steps: usize) -> Vec<DVector<f64>> {
+    let mut poses = vec![DVector::zeros(arm.coordinates.len())];
+    for &coordinate in coordinates {
+        let [low, high] = arm.coordinates[coordinate].range;
+        poses = poses
+            .iter()
+            .flat_map(|pose| {
+                (0..=steps).map(move |step| {
+                    let mut next = pose.clone();
+                    next[coordinate] = low + (high - low) * step as f64 / steps as f64;
+                    next
+                })
+            })
+            .collect();
+    }
+    poses
+}
+
+/// The coordinates of the joints between the most proximal and the most
+/// distal body a muscle's path touches.
+fn crossed(arm: &Arm, muscle: usize) -> Vec<usize> {
+    let definition = &arm.definition.muscles[muscle];
+    let rank = |body: &str| arm.definition.bodies.iter().position(|b| b.name == body);
+    let ranks: Vec<usize> = definition
+        .points
+        .iter()
+        .map(|point| point.body.as_str())
+        .chain(definition.wraps.iter().map(|wrap| wrap.body.as_str()))
+        .filter_map(rank)
+        .collect();
+    let (Some(&low), Some(&high)) = (ranks.iter().min(), ranks.iter().max()) else {
+        return Vec::new();
+    };
+    arm.definition
+        .bodies
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| *index > low && *index <= high)
+        .flat_map(|(_, body)| body.joints.iter())
+        .filter_map(|joint| arm.coordinate(&joint.coordinate))
+        .collect()
+}
+
+#[test]
+fn forearm_and_wrist_muscles_act_as_anatomy_says() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let neutral = pose(&arm, NEUTRAL)?;
+    // The sign of each muscle's moment arm in the neutral posture: +1 flexes
+    // the wrist, turns the hand towards the little finger, or pronates the
+    // forearm; 0 where anatomy gives the muscle no clear action about that
+    // axis, or where the model's sign is discussed below.
+    #[rustfmt::skip]
+    let actions: [(&str, i8, i8, i8); 25] = [
+        // muscle, wrist flexion, ulnar deviation, pronation
+        ("extensor_carpi_radialis_longus", -1, -1, 0),
+        ("extensor_carpi_radialis_brevis", -1, -1, 0),
+        ("extensor_carpi_ulnaris", 0, 1, 0),
+        ("extensor_carpi_ulnaris_ulnar", 0, 1, 0),
+        ("flexor_carpi_radialis", 1, -1, 0),
+        ("flexor_carpi_ulnaris", 1, 1, 0),
+        ("flexor_carpi_ulnaris_ulnar", 1, 1, 0),
+        ("palmaris_longus", 1, 0, 0),
+        ("flexor_digitorum_superficialis", 1, 0, 0),
+        ("flexor_digitorum_superficialis_radial", 1, 0, 0),
+        ("flexor_digitorum_profundus", 1, 0, 0),
+        ("flexor_pollicis_longus", 1, -1, 0),
+        ("extensor_digitorum", -1, 0, 0),
+        ("extensor_digiti_minimi", -1, 1, 0),
+        ("extensor_indicis", -1, 0, 0),
+        ("extensor_pollicis_longus", -1, -1, 0),
+        ("extensor_pollicis_brevis", 0, -1, 0),
+        ("abductor_pollicis_longus", 0, -1, 0),
+        ("pronator_teres", 0, 0, 1),
+        ("pronator_teres_ulnar", 0, 0, 1),
+        ("pronator_quadratus", 0, 0, 1),
+        ("supinator", 0, 0, -1),
+        ("biceps_long", 0, 0, -1),
+        ("biceps_short", 0, 0, -1),
+        ("brachioradialis", 0, 0, 0),
+    ];
+    for (muscle, flexion, deviation, pronation) in actions {
+        for (coordinate, wanted) in [
+            ("wrist_flexion", flexion),
+            ("wrist_deviation", deviation),
+            ("forearm_pronation", pronation),
+        ] {
+            let found = moment_arm(&arm, muscle, coordinate, &neutral)?;
+            if wanted != 0 {
+                assert!(
+                    found * f64::from(wanted) > 0.001,
+                    "{muscle}: moment arm about {coordinate} is {:.1} mm",
+                    found * 1e3
+                );
+            }
+        }
+    }
+    // The pronators pronate and the supinators supinate wherever the forearm
+    // is, and the biceps supinates more strongly the further it is pronated.
+    for degrees in [-60.0, -30.0, 0.0, 30.0, 60.0] {
+        let q = pose(
+            &arm,
+            &[("elbow_flexion", 90.0), ("forearm_pronation", degrees)],
+        )?;
+        for (muscle, sign) in [
+            ("pronator_teres", 1.0),
+            ("pronator_teres_ulnar", 1.0),
+            ("pronator_quadratus", 1.0),
+            ("supinator", -1.0),
+            ("biceps_long", -1.0),
+            ("biceps_short", -1.0),
+        ] {
+            let found = moment_arm(&arm, muscle, "forearm_pronation", &q)?;
+            assert!(
+                found * sign > 0.001,
+                "{muscle} at {degrees}°: {:.1} mm",
+                found * 1e3
+            );
+        }
+    }
+    // Brachioradialis turns the forearm towards neutral from either side.
+    for (degrees, sign) in [(-60.0, 1.0), (60.0, -1.0)] {
+        let q = pose(
+            &arm,
+            &[("elbow_flexion", 90.0), ("forearm_pronation", degrees)],
+        )?;
+        assert!(moment_arm(&arm, "brachioradialis", "forearm_pronation", &q)? * sign > 0.003);
+    }
+    // The wrist's flexors stay flexors and its extensors extensors over the
+    // whole range of flexion; anconeus extends the elbow at every angle.
+    for degrees in [-75.0, -50.0, -25.0, 0.0, 25.0, 50.0, 75.0] {
+        let q = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", degrees)])?;
+        for (muscle, flexion, _, _) in actions {
+            if flexion != 0 {
+                let found = moment_arm(&arm, muscle, "wrist_flexion", &q)?;
+                assert!(
+                    found * f64::from(flexion) > 0.001,
+                    "{muscle} at {degrees}° of wrist flexion: {:.1} mm",
+                    found * 1e3
+                );
+            }
+        }
+    }
+    for degrees in [0.0, 30.0, 60.0, 90.0, 120.0, 140.0] {
+        let q = pose(&arm, &[("elbow_flexion", degrees)])?;
+        let found = moment_arm(&arm, "anconeus", "elbow_flexion", &q)?;
+        assert!(
+            (-0.018..=-0.009).contains(&found),
+            "anconeus at {degrees}°: {:.1} mm",
+            found * 1e3
+        );
+    }
+    Ok(())
+}
+
+/// The model's wrist moment arms beside those measured: about flexion and
+/// about deviation, each as the mean over the sweep and at neutral.
+struct WristArms {
+    flexion_mean: f64,
+    flexion_neutral: f64,
+    deviation_mean: f64,
+    deviation_neutral: f64,
+}
+
+/// The wrist moment arms of the muscle the measurements call
+/// `abbreviation`: for a muscle the atlas draws as two heads, the mean of
+/// the heads weighted by peak force.
+fn wrist_arms(arm: &Arm, abbreviation: &str) -> Result<WristArms, Box<dyn Error>> {
+    let heads: &[&str] = match abbreviation {
+        "ECRL" => &["extensor_carpi_radialis_longus"],
+        "ECRB" => &["extensor_carpi_radialis_brevis"],
+        "ECU" => &["extensor_carpi_ulnaris", "extensor_carpi_ulnaris_ulnar"],
+        "FCR" => &["flexor_carpi_radialis"],
+        "FCU" => &["flexor_carpi_ulnaris", "flexor_carpi_ulnaris_ulnar"],
+        "PL" => &["palmaris_longus"],
+        "FDS" => &[
+            "flexor_digitorum_superficialis",
+            "flexor_digitorum_superficialis_radial",
+        ],
+        "FDP" => &["flexor_digitorum_profundus"],
+        "FPL" => &["flexor_pollicis_longus"],
+        "EDC" => &["extensor_digitorum"],
+        "EDM" => &["extensor_digiti_minimi"],
+        "EIP" => &["extensor_indicis"],
+        "EPL" => &["extensor_pollicis_longus"],
+        "EPB" => &["extensor_pollicis_brevis"],
+        "APL" => &["abductor_pollicis_longus"],
+        other => return Err(format!("no model muscle for {other}").into()),
+    };
+    let neutral = pose(arm, NEUTRAL)?;
+    let mut sums = [0.0; 4];
+    let mut total = 0.0;
+    for head in heads {
+        let index = arm
+            .muscle(head)
+            .ok_or_else(|| format!("no muscle {head}"))?;
+        let force = arm.model.muscles()[index].parameters.max_isometric_force;
+        total += force;
+        let values = [
+            mean_moment_arm(arm, head, "wrist_flexion", &FLEXION_SWEEP, NEUTRAL)?,
+            moment_arm(arm, head, "wrist_flexion", &neutral)?,
+            mean_moment_arm(arm, head, "wrist_deviation", &DEVIATION_SWEEP, NEUTRAL)?,
+            moment_arm(arm, head, "wrist_deviation", &neutral)?,
+        ];
+        for (sum, value) in sums.iter_mut().zip(values) {
+            *sum += force * value;
+        }
+    }
+    Ok(WristArms {
+        flexion_mean: sums[0] / total,
+        flexion_neutral: sums[1] / total,
+        deviation_mean: sums[2] / total,
+        deviation_neutral: sums[3] / total,
+    })
+}
+
+#[test]
+fn wrist_moment_arms_compared_with_measurements() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    // Garland, Shah & Kedgley (2018), table 1: moment arms of six tendons in
+    // ten cadaver wrists from tendon travel over each specimen's range of
+    // passive motion, forearm in neutral rotation; mean and SD. The model's
+    // counterpart is its moment arm averaged over the middle of its range.
+    let table = measurements("a_garland2018_table1_wrist_moment_arms.csv")?;
+    let measured = |muscle: &str, motion: &str| -> Result<(f64, f64), Box<dyn Error>> {
+        let found = table
+            .iter()
+            .find(|row| {
+                row.get("abbreviation").map(String::as_str) == Some(muscle)
+                    && row.get("motion").map(String::as_str) == Some(motion)
+                    && row.get("technique").map(String::as_str) == Some("tendon excursion")
+            })
+            .ok_or_else(|| format!("no measurement of {muscle} in {motion}"))?;
+        Ok((
+            number(found, "moment_arm_mean_m")?,
+            number(found, "moment_arm_sd_m")?,
+        ))
+    };
+    println!("muscle motion: model mean (mm) | measured mean (SD) | difference in SDs");
+    let mut far: Vec<(String, f64)> = Vec::new();
+    for muscle in ["FCR", "FCU", "ECRL", "ECRB", "ECU", "APL"] {
+        let model = wrist_arms(&arm, muscle)?;
+        for (motion, value) in [
+            ("flexion-extension", model.flexion_mean),
+            ("radial-ulnar deviation", model.deviation_mean),
+        ] {
+            let (mean, sd) = measured(muscle, motion)?;
+            let deviations = (value - mean) / sd;
+            println!(
+                "{muscle} {motion}: {:.1} | {:.1} ({:.1}) | {deviations:+.1}",
+                value * 1e3,
+                mean * 1e3,
+                sd * 1e3
+            );
+            if deviations.abs() > 2.0 {
+                far.push((format!("{muscle} {motion}"), deviations));
+            }
+        }
+    }
+    // Ten of the twelve are within two standard deviations of the measured
+    // mean. The two that are not are the flexion moment arms of the two
+    // tendons that lie beside the wrist, almost on its flexion axis:
+    //
+    // - Extensor carpi ulnaris was measured as a weak extensor (−4.0 mm, SD
+    //   0.9). The model holds its tendon on the head of the ulna, as its
+    //   sheath does, so its place relative to the hand changes as the
+    //   forearm turns: an extensor in supination, where the atlas draws it,
+    //   and a weak flexor in neutral rotation, where the measurement was
+    //   made.
+    // - Abductor pollicis longus was measured as a wrist flexor (6.8 mm, SD
+    //   1.9). The atlas draws its tendon 3 mm behind the flexion axis.
+    let names: Vec<&str> = far.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(
+        names,
+        ["ECU flexion-extension", "APL flexion-extension"],
+        "{far:?}"
+    );
+
+    // Loren et al. (1996) and Brand & Hollister (1993), as plotted by
+    // Gonzalez, Buchanan & Delp (1997), figure 3: moment arms in the neutral
+    // wrist. Read from a figure to ±1.5 mm, and the original sources were
+    // not read, so they are shown beside the model and only the signs of
+    // the larger ones (over 8 mm) are held to.
+    let plotted = measurements("a_gonzalez1997_fig3_experimental_wrist_moment_arms.csv")?;
+    println!("muscle source motion: model at neutral (mm) | read from the figure (mm)");
+    let mut disagreements = Vec::new();
+    for found in &plotted {
+        let muscle = found.get("abbreviation").ok_or("no abbreviation")?;
+        let motion = found.get("motion").ok_or("no motion")?;
+        let model = wrist_arms(&arm, muscle)?;
+        let value = if motion.contains("flexion") {
+            model.flexion_neutral
+        } else {
+            model.deviation_neutral
+        };
+        let read = number(found, "moment_arm_m")?;
+        println!(
+            "{muscle} {} {motion}: {:.1} | {:.1}",
+            found.get("original_source").map_or("", String::as_str),
+            value * 1e3,
+            read * 1e3
+        );
+        if read.abs() > 0.008 && value * read <= 0.0 {
+            disagreements.push(format!("{muscle} {motion}"));
+        }
+    }
+    assert!(disagreements.is_empty(), "{disagreements:?}");
+    Ok(())
+}
+
+#[test]
+fn forearm_rotation_moment_arms_compared_with_measurements() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let at = |muscle: &str, elbow: f64, pronation: f64| -> Result<f64, Box<dyn Error>> {
+        let q = pose(
+            &arm,
+            &[("elbow_flexion", elbow), ("forearm_pronation", pronation)],
+        )?;
+        moment_arm(&arm, muscle, "forearm_pronation", &q)
+    };
+
+    // Ettema, Styles & Kippers (1998), table 2: moment arms about the
+    // forearm's axis (pronation positive) in three embalmed arms at −30°, 0°
+    // and 30° of forearm rotation, elbow in mid-range. The table does not
+    // say which way its forearm angle runs. Its brachioradialis supinates at
+    // −30° and not at 30°, and that muscle turns the forearm towards neutral
+    // from either side, so −30° is the pronated position: the table's angle
+    // is supination. The model is held to the range of the three specimens
+    // widened by 3 mm either way.
+    let table = measurements("a_ettema1998_table2_elbow_forearm_moment_arms.csv")?;
+    println!("muscle at rotation: model (mm) | three specimens' range (mm)");
+    for (model, source, segments) in [
+        ("biceps_long", "biceps brachii long head", &[""][..]),
+        ("biceps_short", "biceps brachii short head", &[""][..]),
+        ("pronator_teres", "pronator teres", &[""][..]),
+        (
+            "pronator_quadratus",
+            "pronator quadratus",
+            &["proximal", "distal"][..],
+        ),
+        (
+            "supinator",
+            "supinator",
+            &["proximal", "intermediate", "distal"][..],
+        ),
+        (
+            "brachioradialis",
+            "brachioradialis",
+            &["proximal", "distal"][..],
+        ),
+    ] {
+        for degrees in [-30.0, 0.0, 30.0] {
+            let values: Vec<f64> = table
+                .iter()
+                .filter(|row| {
+                    row.get("muscle").map(String::as_str) == Some(source)
+                        && row
+                            .get("segment")
+                            .is_some_and(|segment| segments.contains(&segment.as_str()))
+                        && row.get("motion").map(String::as_str)
+                            == Some("forearm pronation-supination")
+                        && row
+                            .get("joint_angle_orig")
+                            .and_then(|angle| angle.parse::<f64>().ok())
+                            == Some(-degrees)
+                })
+                .map(|row| number(row, "moment_arm_m"))
+                .collect::<Result<_, _>>()?;
+            assert!(values.len() >= 3, "{source} at {degrees}°: {values:?}");
+            let (low, high) = values
+                .iter()
+                .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), value| {
+                    (low.min(*value), high.max(*value))
+                });
+            let found = at(model, 90.0, degrees)?;
+            println!(
+                "{model} at {degrees}° of pronation: {:.1} | {:.1} to {:.1}",
+                found * 1e3,
+                low * 1e3,
+                high * 1e3
+            );
+            assert!(
+                (low - 0.003..=high + 0.003).contains(&found),
+                "{model} at {degrees}°: {:.1} mm, measured {:.1} to {:.1} mm",
+                found * 1e3,
+                low * 1e3,
+                high * 1e3
+            );
+        }
+    }
+
+    // Flexor carpi radialis is the exception. The three specimens' flexor
+    // carpi radialis pronated with 5.1 to 6.6 mm in neutral rotation; the
+    // model's does so with under 1 mm there and at most 4.5 mm (in
+    // supination). The model's path runs straight from the medial
+    // epicondyle to where the tendon leaves the muscle bellies in the
+    // middle of the forearm, close to the forearm's axis, and so lacks most
+    // of the muscle's slant across the forearm.
+    let radialis = at("flexor_carpi_radialis", 90.0, 0.0)?;
+    println!(
+        "flexor_carpi_radialis at 0°: {:.1} | 5.1 to 6.6",
+        radialis * 1e3
+    );
+    assert!((-0.001..0.003).contains(&radialis), "{radialis}");
+
+    // Murray, Delp & Buchanan (1995): the biceps' largest supination moment
+    // arm in two arms was 11.3 and 13.6 mm with the elbow flexed 85° and
+    // 7.0 and 7.5 mm with it flexed 45°; pronator teres' largest pronation
+    // moment arm was about 5 and 7.5 mm, near neutral rotation.
+    let largest = |muscle: &str, elbow: f64| -> Result<(f64, f64), Box<dyn Error>> {
+        let mut peak = (0.0_f64, 0.0);
+        for step in -16..=15 {
+            let degrees = 5.0 * f64::from(step);
+            let found = at(muscle, elbow, degrees)?;
+            if found.abs() > peak.0.abs() {
+                peak = (found, degrees);
+            }
+        }
+        Ok(peak)
+    };
+    let (flexed, at_flexed) = largest("biceps_long", 85.0)?;
+    let (extended, at_extended) = largest("biceps_long", 45.0)?;
+    let (pronator, at_pronator) = largest("pronator_teres", 85.0)?;
+    println!(
+        "largest: biceps {:.1} mm at {at_flexed}° of rotation (elbow 85°), {:.1} mm at \
+         {at_extended}° (elbow 45°); pronator teres {:.1} mm at {at_pronator}°",
+        flexed * 1e3,
+        extended * 1e3,
+        pronator * 1e3
+    );
+    // The model's biceps is within 2.5 mm of the smaller measured arm with
+    // the elbow flexed. Its supination moment arm falls as the elbow
+    // straightens, as measured, but by less (the measured arms fell by 34
+    // and 48 per cent between 85° and 45°).
+    assert!((-0.0136..=-0.0088).contains(&flexed), "{flexed}");
+    assert!(extended.abs() < flexed.abs());
+    assert!((0.004..=0.009).contains(&pronator), "{pronator}");
+    assert!(at_pronator.abs() <= 30.0);
+
+    // Haugstvedt, Berger & Berglund (2001), figure 3: eight arms, elbow at
+    // 90°, read from the figure. Shown beside the model; supination is
+    // positive in the figure and the angle is supination.
+    let figure = measurements("a_haugstvedt2001_fig3_forearm_rotation_moment_arms.csv")?;
+    println!("muscle at pronation: model (mm) | read from the figure (mm)");
+    for found in &figure {
+        let (muscle, heads): (&str, &[&str]) = match found.get("muscle").map(String::as_str) {
+            Some("biceps brachii") => ("biceps", &["biceps_long"]),
+            Some("supinator") => ("supinator", &["supinator"]),
+            Some("pronator teres") => ("pronator teres", &["pronator_teres"]),
+            Some("pronator quadratus") => ("pronator quadratus", &["pronator_quadratus"]),
+            Some("extensor carpi ulnaris") => {
+                ("extensor carpi ulnaris", &["extensor_carpi_ulnaris"])
+            }
+            Some("flexor carpi ulnaris") => ("flexor carpi ulnaris", &["flexor_carpi_ulnaris"]),
+            _ => continue,
+        };
+        let pronation = -number(found, "forearm_rotation_angle_orig")?;
+        // The model's forearm stops short of 90° either way.
+        let pronation = pronation.clamp(-85.0, 76.9);
+        let value = at(heads[0], 90.0, pronation)?;
+        println!(
+            "{muscle} {} at {pronation:.0}°: {:.1} | {:.1}",
+            found.get("sub_region").map_or("", String::as_str),
+            value * 1e3,
+            -number(found, "moment_arm_m")? * 1e3
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn moment_arms_compared_with_the_published_models() -> TestResult {
+    // The published model the fibre lengths come from (Holzbaur, Murray &
+    // Delp 2005, table 1) lists an "average moment arm" for each muscle
+    // without saying about which joint or over which range; for the muscles
+    // below the joint follows from the sign and the muscle's action. The
+    // wrist model it grew from (Gonzalez, Buchanan & Delp 1997, table 1)
+    // gives each muscle's wrist flexion moment arm in the neutral wrist and
+    // defines its own average as the mean between ±70°. These are other
+    // models' values, not measurements, so the model is held to them only
+    // loosely: the same sign as the first, and between half and twice the
+    // size of each, with the exceptions listed.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let published = measurements("b_holzbaur2005_table1_muscle_parameters.csv")?;
+    let wrist_model = measurements("b_gonzalez1997_table1_model_wrist_moment_arms.csv")?;
+    let sweep: Vec<f64> = (-7..=7).map(|step| 10.0 * f64::from(step)).collect();
+    println!("muscle: model mean over ±70° (mm), at neutral | Holzbaur 2005 average | Gonzalez 1997 at neutral");
+    let mut outside = Vec::new();
+    for muscle in [
+        "ECRL", "ECRB", "FCR", "FCU", "PL", "FDS", "FDP", "FPL", "EDC", "EIP", "EPL",
+    ] {
+        let heads: &[&str] = match muscle {
+            "ECRL" => &["extensor_carpi_radialis_longus"],
+            "ECRB" => &["extensor_carpi_radialis_brevis"],
+            "FCR" => &["flexor_carpi_radialis"],
+            "FCU" => &["flexor_carpi_ulnaris"],
+            "PL" => &["palmaris_longus"],
+            "FDS" => &["flexor_digitorum_superficialis"],
+            "FDP" => &["flexor_digitorum_profundus"],
+            "FPL" => &["flexor_pollicis_longus"],
+            "EDC" => &["extensor_digitorum"],
+            "EIP" => &["extensor_indicis"],
+            _ => &["extensor_pollicis_longus"],
+        };
+        let mean = mean_moment_arm(&arm, heads[0], "wrist_flexion", &sweep, NEUTRAL)?;
+        let neutral = moment_arm(&arm, heads[0], "wrist_flexion", &pose(&arm, NEUTRAL)?)?;
+        // The published model has the finger muscles as one compartment per
+        // finger; their average moment arms differ little, so take the mean.
+        let rows: Vec<f64> = published
+            .iter()
+            .filter(|row| {
+                row.get("abbreviation").is_some_and(|name| {
+                    name == muscle
+                        || (["FDS", "FDP", "EDC"].contains(&muscle)
+                            && name.starts_with(muscle)
+                            && name.len() == muscle.len() + 1)
+                        || (muscle == "EIP" && name == "EIP")
+                })
+            })
+            .map(|row| number(row, "average_moment_arm_m"))
+            .collect::<Result<_, _>>()?;
+        assert!(!rows.is_empty(), "{muscle} is not in the published table");
+        let average = rows.iter().sum::<f64>() / rows.len() as f64;
+        let at_neutral = wrist_model
+            .iter()
+            .find(|row| {
+                row.get("abbreviation").map(String::as_str) == Some(muscle)
+                    && row.get("posture").map(String::as_str) == Some("neutral wrist")
+            })
+            .map(|row| number(row, "moment_arm_m"))
+            .transpose()?;
+        println!(
+            "{muscle}: {:.1}, {:.1} | {:.1} | {}",
+            mean * 1e3,
+            neutral * 1e3,
+            average * 1e3,
+            at_neutral.map_or("—".to_string(), |value| format!("{:.1}", value * 1e3))
+        );
+        assert!(mean * average > 0.0, "{muscle} acts the other way");
+        let ratios = [
+            mean.abs() / average.abs(),
+            at_neutral.map_or(1.0, |value| neutral.abs() / value.abs()),
+        ];
+        if ratios.iter().any(|ratio| !(0.5..=2.0).contains(ratio)) {
+            outside.push(muscle);
+        }
+    }
+    assert!(outside.is_empty(), "{outside:?}");
+    Ok(())
+}
+
+/// The torque about a coordinate from the muscles' passive forces alone
+/// (every muscle at rest): the part that flexes and the part that extends.
+fn passive(arm: &Arm, coordinate: &str, q: &DVector<f64>) -> Result<(f64, f64), Box<dyn Error>> {
+    let index = arm.coordinate(coordinate).ok_or("no coordinate")?;
+    let (mut positive, mut negative) = (0.0, 0.0);
+    for muscle in arm.model.muscles() {
+        let path = muscle.path.state(arm.model.skeleton(), q)?;
+        let torque = path.moment_arms[index]
+            * muscle
+                .parameters
+                .equilibrium(path.length, 0.0, 0.01)?
+                .tendon_force;
+        if torque > 0.0 {
+            positive += torque;
+        } else {
+            negative -= torque;
+        }
+    }
+    Ok((positive, negative))
+}
+
+#[test]
+fn wrist_strength_compared_with_measurements() -> TestResult {
+    // Delp, Grierson & Buchanan (1996): the largest isometric wrist moments
+    // of ten men over the range of motion, shoulder abducted 90°, elbow at
+    // 90°. The men's size is not recorded, so the model is not scaled: it
+    // stands for a man of 1.72 m and 65 kg.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let table = measurements("c_delp1996_wrist_isometric_moments.csv")?;
+    let peak = |group: &str| -> Result<(f64, f64, f64, f64), Box<dyn Error>> {
+        let found = table
+            .iter()
+            .find(|row| {
+                row.get("quantity")
+                    .is_some_and(|q| q.starts_with("peak maximum isometric moment"))
+                    && row.get("muscle_group").map(String::as_str) == Some(group)
+            })
+            .ok_or_else(|| format!("no peak moment for {group}"))?;
+        Ok((
+            number(found, "moment_mean_Nm")?,
+            number(found, "moment_sd_Nm")?,
+            number(found, "moment_min_Nm")?,
+            number(found, "moment_max_Nm")?,
+        ))
+    };
+    // The model's largest moment each way over the wrist's range.
+    let largest = |coordinate: &str, held: &str| -> Result<(f64, f64, f64, f64), Box<dyn Error>> {
+        let index = arm.coordinate(coordinate).ok_or("no coordinate")?;
+        let [low, high] = arm.coordinates[index].range.map(f64::to_degrees);
+        let mut best = (0.0_f64, 0.0, 0.0_f64, 0.0);
+        let mut angle = (low / 5.0).ceil() * 5.0;
+        while angle <= high {
+            let q = pose(
+                &arm,
+                &[("elbow_flexion", 90.0), (coordinate, angle), (held, 0.0)],
+            )?;
+            let (positive, negative) = strength(&arm, coordinate, &q)?;
+            if positive > best.0 {
+                best.0 = positive;
+                best.1 = angle;
+            }
+            if negative > best.2 {
+                best.2 = negative;
+                best.3 = angle;
+            }
+            angle += 5.0;
+        }
+        Ok(best)
+    };
+    println!(
+        "wrist flexion angle: flexion moment N·m (of which passive) | extension moment (passive)"
+    );
+    for step in -7..=8 {
+        let angle = 10.0 * f64::from(step);
+        let q = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", angle)])?;
+        let (flexion, extension) = strength(&arm, "wrist_flexion", &q)?;
+        let (passive_flexion, passive_extension) = passive(&arm, "wrist_flexion", &q)?;
+        println!(
+            "{angle:.0}°: {flexion:.1} ({passive_flexion:.1}) | {extension:.1} ({passive_extension:.1})"
+        );
+    }
+    let (flexion, at_flexion, extension, at_extension) =
+        largest("wrist_flexion", "wrist_deviation")?;
+    let (ulnar, at_ulnar, radial, at_radial) = largest("wrist_deviation", "wrist_flexion")?;
+    println!("direction: model peak N·m at angle | measured mean (SD), least to greatest");
+    let mut deviations = Vec::new();
+    for (name, group, model, angle) in [
+        ("flexion", "wrist flexors", flexion, at_flexion),
+        ("extension", "wrist extensors", extension, at_extension),
+        ("radial deviation", "radial deviators", radial, at_radial),
+        ("ulnar deviation", "ulnar deviators", ulnar, at_ulnar),
+    ] {
+        let (mean, sd, least, greatest) = peak(group)?;
+        println!(
+            "{name}: {model:.1} at {angle:.0}° | {mean} ({sd}), {least} to {greatest} | {:+.1} SD",
+            (model - mean) / sd
+        );
+        deviations.push((model - mean) / sd);
+    }
+    // Extension and radial deviation: within one and a half standard
+    // deviations of the ten men's mean.
+    assert!(deviations[1].abs() < 1.0, "extension {deviations:?}");
+    assert!(deviations[2].abs() < 1.5, "radial {deviations:?}");
+    // The measured extension moment was nearly constant from 30° of flexion
+    // to 70° of extension; the model's stays within 30 per cent of its peak
+    // from 30° of flexion to 60° of extension, and has fallen to 60 per cent
+    // of it at 70° of extension.
+    for angle in [-60.0, -40.0, -10.0, 20.0, 30.0] {
+        let q = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", angle)])?;
+        let (_, found) = strength(&arm, "wrist_flexion", &q)?;
+        assert!(
+            found > 0.7 * extension,
+            "extension {found:.1} N·m at {angle}°"
+        );
+    }
+    // Flexion. The measured moment was greatest at 40° of flexion; there the
+    // model holds what the men did. But the model's flexion moment goes on
+    // rising as the wrist extends, to a peak at full extension two standard
+    // deviations above the men's peak, where theirs fell. Its flexors are
+    // near their optimal length with the wrist straight (the rule for
+    // muscles without a measurement puts 0.94 of optimal at the middle of
+    // each muscle's range) and their leverage hardly changes with wrist
+    // angle, so they are strongest where they are longest. Fibres that
+    // reached optimal length only at 40° of flexion would put the peak
+    // where it was measured, and would be stretched to over 1.4 of optimal
+    // length at full extension, where the model's passive forces would then
+    // be several times the 1.2 N·m measured; as built, the model's passive
+    // flexion moment at full extension is 1.2 N·m.
+    let (mean, sd, _, _) = peak("wrist flexors")?;
+    let at_measured_peak = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", 40.0)])?;
+    let (found, _) = strength(&arm, "wrist_flexion", &at_measured_peak)?;
+    println!("flexion at 40° of flexion: {found:.1} N·m | {mean} ({sd})");
+    assert!(((found - mean) / sd).abs() < 1.0, "{found:.1} N·m at 40°");
+    assert!(
+        at_flexion < -50.0,
+        "the model's flexion peak is at {at_flexion}°"
+    );
+    assert!(
+        (1.5..=2.5).contains(&deviations[0]),
+        "flexion {deviations:?}"
+    );
+    let full_extension = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", -79.0)])?;
+    let (passive_flexion, _) = passive(&arm, "wrist_flexion", &full_extension)?;
+    println!("passive flexion moment at full extension: {passive_flexion:.1} N·m | 1.2 measured");
+    assert!((0.8..=2.0).contains(&passive_flexion));
+    // Ulnar deviation: above the strongest of the ten men. Three quarters
+    // of it is flexor carpi ulnaris, whose two atlas surfaces enclose 46 cm³
+    // (37 cm³, SD 14, in ten living adults) and whose moment arm about the
+    // deviation axis, 19 mm, is at the upper end of those measured (12 to
+    // 24 mm).
+    assert!((1.5..=3.0).contains(&deviations[3]), "ulnar {deviations:?}");
+    // Holzbaur et al. (2007), table 1: the wrist flexion and extension
+    // moments of five men with the wrist straight, the forearm pronated and
+    // the elbow at 90°, each with his height and body mass. The model is
+    // scaled to each man in turn.
+    let men = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
+    let (mut flexion_ratios, mut extension_ratios) = (Vec::new(), Vec::new());
+    println!("man: model flexion | measured | ratio; model extension | measured | ratio (N·m)");
+    for man in men.iter().filter(|row| {
+        row.get("sex").map(String::as_str) == Some("male")
+            && row.get("statistic").map(String::as_str) == Some("individual")
+    }) {
+        let scaled = scaled_atlas(number(man, "height_m")?, number(man, "body_mass_kg")?)?;
+        let q = pose(
+            &scaled,
+            &[("elbow_flexion", 90.0), ("forearm_pronation", 70.0)],
+        )?;
+        let (model_flexion, model_extension) = strength(&scaled, "wrist_flexion", &q)?;
+        let (measured_flexion, measured_extension) = (
+            number(man, "wrist_flexion_moment_Nm")?,
+            number(man, "wrist_extension_moment_Nm")?,
+        );
+        println!(
+            "{}: {model_flexion:.1} | {measured_flexion} | {:.2}; {model_extension:.1} | {measured_extension} | {:.2}",
+            man.get("subject").map_or("", String::as_str),
+            model_flexion / measured_flexion,
+            model_extension / measured_extension
+        );
+        flexion_ratios.push(model_flexion / measured_flexion);
+        extension_ratios.push(model_extension / measured_extension);
+    }
+    let mean = |ratios: &[f64]| ratios.iter().sum::<f64>() / ratios.len() as f64;
+    let (flexion, extension) = (mean(&flexion_ratios), mean(&extension_ratios));
+    println!("mean ratio of model to measured: flexion {flexion:.2}, extension {extension:.2}");
+    // In flexion the model holds about nine tenths of what these men did.
+    assert!((0.75..=1.0).contains(&flexion), "flexion {flexion:.2}");
+    // In extension it holds little more than half, although it matches the
+    // ten men of the other study above: these five were twice as strong in
+    // wrist extension as those ten (14.0 against 7.1 N·m). The test holds
+    // the model to this known shortfall so that a change is noticed.
+    assert!(
+        (0.45..=0.7).contains(&extension),
+        "extension {extension:.2}"
+    );
+    Ok(())
+}
+
+#[test]
+fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
+    // Every forearm, wrist and hand muscle's fibres, with the tendon at
+    // slack length, on a grid of five values of each joint the muscle
+    // crosses.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let mut outside: HashMap<&str, (f64, f64)> = HashMap::new();
+    println!("muscle: shortest to longest fibre length over optimal");
+    for (index, muscle) in arm.model.muscles().iter().enumerate() {
+        let coordinates = crossed(&arm, index);
+        // The muscles that reach the shoulder are examined with it.
+        if coordinates
+            .iter()
+            .any(|&c| arm.coordinates[c].name.starts_with("shoulder"))
+        {
+            continue;
+        }
+        let (mut shortest, mut longest) = (f64::INFINITY, f64::NEG_INFINITY);
+        for q in grid(&arm, &coordinates, 4) {
+            let length = norm_fibre_length(&arm, &muscle.name, &q)?;
+            shortest = shortest.min(length);
+            longest = longest.max(length);
+        }
+        println!("{}: {shortest:.2} to {longest:.2}", muscle.name);
+        if shortest < 0.4 || longest > 1.7 {
+            outside.insert(muscle.name.as_str(), (shortest, longest));
+        }
+    }
+    // Four muscles leave the range 0.4 to 1.7, all by shortening, and all
+    // four cross the elbow as well as the wrist:
+    //
+    // - The two radial wrist extensors shorten to a fifth and a quarter of
+    //   their optimal length when the elbow is fully flexed with the wrist fully
+    //   extended and turned towards the thumb. The long one's elbow moment
+    //   arm, which agrees with those measured (Murray et al. 2002), takes
+    //   three quarters of its optimal fibre length over the elbow's range by
+    //   itself; the atlas draws the short one's origin beside it on the
+    //   ridge above the epicondyle, so it follows.
+    // - Flexor carpi radialis and palmaris longus shorten to about a third
+    //   when the elbow is fully flexed with the wrist fully flexed.
+    let mut names: Vec<&str> = outside.keys().copied().collect();
+    names.sort_unstable();
+    assert_eq!(
+        names,
+        [
+            "extensor_carpi_radialis_brevis",
+            "extensor_carpi_radialis_longus",
+            "flexor_carpi_radialis",
+            "palmaris_longus",
+        ],
+        "{outside:?}"
+    );
+    for (name, (shortest, longest)) in &outside {
+        assert!(
+            *shortest > 0.15 && *longest < 1.7,
+            "{name}: {shortest:.2} to {longest:.2}"
+        );
+    }
+    // With the elbow at a right angle every one of them stays in range.
+    for name in names {
+        let index = arm.muscle(name).ok_or("muscle missing")?;
+        let wrist: Vec<usize> = crossed(&arm, index)
+            .into_iter()
+            .filter(|&c| arm.coordinates[c].name != "elbow_flexion")
+            .collect();
+        for mut q in grid(&arm, &wrist, 4) {
+            q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = 90.0_f64.to_radians();
+            let length = norm_fibre_length(&arm, name, &q)?;
+            assert!((0.4..=1.7).contains(&length), "{name}: {length:.2}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn fibre_lengths_compared_with_measurements() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let lengths = measurements("h_sarcomere_lengths_in_situ.csv")?;
+    let quantity = |start: &str, source: &str| -> Result<f64, Box<dyn Error>> {
+        let found = lengths
+            .iter()
+            .find(|row| {
+                row.get("quantity").is_some_and(|q| q.starts_with(start))
+                    && row.get("source_id").map(String::as_str) == Some(source)
+            })
+            .ok_or_else(|| format!("no row `{start}` from {source}"))?;
+        number(found, "value_printed")
+    };
+    let optimal = quantity("optimal sarcomere length of human muscle", "lieber1994")?;
+
+    // Extensor carpi radialis brevis (Lieber, Loren & Fridén 1994): 2.6 µm
+    // with the wrist fully extended, 3.4 µm fully flexed, 7.6 nm per degree.
+    // The model's tendon length puts the middle of those, 3.0 µm, at the
+    // neutral wrist; what is left to compare is how fast the sarcomeres
+    // lengthen as the wrist flexes.
+    let (extended, flexed, slope) = (
+        quantity("ECRB sarcomere length, wrist fully EXTENDED", "lieber1994")?,
+        quantity("ECRB sarcomere length, wrist fully FLEXED", "lieber1994")?,
+        quantity("ECRB sarcomere length change per degree", "lieber1994")?,
+    );
+    let later_slope = quantity("ECRB sarcomere length change per degree", "lieber1997jeb")?;
+    let sarcomere = |muscle: &str, wrist: f64| -> Result<f64, Box<dyn Error>> {
+        Ok(optimal * norm_fibre_length(&arm, muscle, &pose(&arm, &[("wrist_flexion", wrist)])?)?)
+    };
+    let brevis = "extensor_carpi_radialis_brevis";
+    let at_neutral = sarcomere(brevis, 0.0)?;
+    assert!(
+        (at_neutral - (extended + flexed) / 2.0).abs() < 0.01,
+        "{at_neutral} µm"
+    );
+    let half = (flexed - extended) / slope * 1e3 / 2.0;
+    let model_slope = (sarcomere(brevis, half)? - sarcomere(brevis, -half)?) / (2.0 * half) * 1e3;
+    println!(
+        "ECRB: {:.2} µm at {:.0}° of extension, {:.2} µm at {:.0}° of flexion (measured {extended} \
+         and {flexed} µm that far apart); {model_slope:.1} nm per degree (measured {slope} and \
+         {later_slope})",
+        sarcomere(brevis, -half)?,
+        half,
+        sarcomere(brevis, half)?,
+        half
+    );
+    // Between the two measured rates, or within 1.5 nm per degree of one.
+    assert!(
+        (slope - 1.5..=later_slope + 1.5).contains(&model_slope),
+        "{model_slope} nm per degree"
+    );
+
+    // Flexor carpi ulnaris (Lieber & Fridén 1997), five patients with radial
+    // nerve palsy, elbow flexed 20°: 2.84 µm with the wrist flexed and 4.16
+    // µm with it extended. Not used to place the fibres (see the
+    // specification); the model's fibres are shorter throughout.
+    let ulnaris = |wrist: f64| -> Result<f64, Box<dyn Error>> {
+        let q = pose(&arm, &[("elbow_flexion", 20.0), ("wrist_flexion", wrist)])?;
+        Ok(optimal * norm_fibre_length(&arm, "flexor_carpi_ulnaris", &q)?)
+    };
+    let (flexed, extended) = (
+        quantity(
+            "FCU sarcomere length before transfer, wrist FLEXED",
+            "lieber1997fcu",
+        )?,
+        quantity(
+            "FCU sarcomere length before transfer, wrist EXTENDED",
+            "lieber1997fcu",
+        )?,
+    );
+    println!(
+        "FCU: {:.2} µm at 60° of flexion, {:.2} µm neutral, {:.2} µm at 60° of extension \
+         (measured {flexed} µm flexed, {extended} µm extended, angles not given)",
+        ulnaris(60.0)?,
+        ulnaris(0.0)?,
+        ulnaris(-60.0)?
+    );
+    assert!(ulnaris(60.0)? < flexed && ulnaris(-60.0)? < extended);
+    // The measured change between the two postures, 1.32 µm, is what the
+    // model gives over about 110° of wrist motion.
+    let change = ulnaris(-55.0)? - ulnaris(55.0)?;
+    assert!(
+        ((extended - flexed) - change).abs() < 0.25,
+        "{change} µm over 110°"
+    );
+
+    // Anconeus (Stevens et al. 2014, table 1): fascicle length by
+    // ultrasound in ten men, muscle relaxed, at five elbow angles. The
+    // model's optimal fibre length is the length measured at 90°, where its
+    // fibres are put at that length; elsewhere it is compared.
+    let fascicles = measurements("f_stevens2014_table1_anconeus_architecture.csv")?;
+    println!("anconeus at elbow angle: model fascicle (mm) | measured mean (SD)");
+    for found in &fascicles {
+        let angle = number(found, "elbow_flexion_angle_orig")?;
+        let (mean, sd) = (
+            number(found, "fascicle_length_mean_m")?,
+            number(found, "fascicle_length_sd_m")?,
+        );
+        let index = arm.muscle("anconeus").ok_or("no anconeus")?;
+        let model = arm.model.muscles()[index].parameters.optimal_fiber_length
+            * norm_fibre_length(&arm, "anconeus", &pose(&arm, &[("elbow_flexion", angle)])?)?;
+        let deviations = (model - mean) / sd;
+        println!(
+            "{angle:.0}°: {:.1} | {:.0} ({:.0}) | {deviations:+.1} SD",
+            model * 1e3,
+            mean * 1e3,
+            sd * 1e3
+        );
+        // Within one standard deviation from 90° of flexion upward. Towards
+        // extension the model's fibres go on shortening, to 26 mm, while the
+        // relaxed fascicles measured stop at about 38 mm: a relaxed muscle
+        // goes slack rather than shorter, and the atlas puts the muscle's
+        // origin 19 mm behind the elbow's axis, which gives it more
+        // leverage near extension than a muscle with fibres this short can
+        // follow.
+        if angle >= 90.0 {
+            assert!(deviations.abs() < 1.0, "at {angle}°: {deviations:+.1} SD");
+        } else {
+            assert!(
+                (-2.0..0.0).contains(&deviations),
+                "at {angle}°: {deviations:+.1} SD"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volumes() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let published = measurements("b_holzbaur2005_table1_muscle_parameters.csv")?;
+    let tensions = measurements("b_specific_tension_used_by_models.csv")?;
+    let tension = number(
+        tensions
+            .iter()
+            .find(|row| row.get("source_id").map(String::as_str) == Some("saul2015"))
+            .ok_or("no specific tension from saul2015")?,
+        "specific_tension_Pa",
+    )?;
+    let atlas = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/atlas/bodyparts3d/original/release4.0_isa_obj99");
+    for muscle in &arm.definition.muscles {
+        let note = |of: &str| {
+            muscle
+                .provenance
+                .iter()
+                .find(|entry| entry.of.starts_with(of))
+                .ok_or_else(|| format!("{}: no provenance for {of}", muscle.name))
+        };
+        // Fibre length and pennation: one row of the published table, or
+        // the mean of several weighted by their peak forces.
+        let fibres = note("optimal_fibre_length")?;
+        if fibres.source == "holzbaur2005" {
+            let rows = fibres
+                .note
+                .strip_prefix("Table 1, ")
+                .ok_or("locator does not name the table")?;
+            let names: Vec<&str> = rows
+                .split(' ')
+                .next()
+                .unwrap_or_default()
+                .split('+')
+                .collect();
+            let (mut force, mut length, mut pennation) = (0.0, 0.0, 0.0);
+            for name in &names {
+                let found = row(&published, "abbreviation", name)?;
+                let weight = number(found, "peak_force_N")?;
+                force += weight;
+                length += weight * number(found, "optimal_fiber_length_m")?;
+                pennation += weight * number(found, "pennation_rad")?;
+            }
+            let (length, pennation) = (length / force, pennation / force);
+            // The specification states them to the table's precision.
+            assert!(
+                (muscle.optimal_fibre_length - length).abs() < 5e-5,
+                "{}: fibre length {} against {length}",
+                muscle.name,
+                muscle.optimal_fibre_length
+            );
+            assert!(
+                (muscle.pennation - pennation).abs() < 1e-3,
+                "{}: pennation {} against {pennation}",
+                muscle.name,
+                muscle.pennation
+            );
+        }
+        // Peak force: specific tension times enclosed volume over optimal
+        // fibre length.
+        let path = note("path")?;
+        let file = path
+            .note
+            .strip_prefix("Atlas surface ")
+            .and_then(|rest| rest.split('.').next())
+            .ok_or("the path's note does not name the atlas surface")?;
+        let text = std::fs::read_to_string(atlas.join(format!("{file}.obj")))?;
+        // The atlas is in millimetres.
+        let volume = parse_obj(&text)?.welded().signed_volume().abs() * 1e-9;
+        let expected = tension * volume / muscle.optimal_fibre_length;
+        assert!(
+            (muscle.peak_force - expected).abs() < 1e-6 * expected,
+            "{}: peak force {} N against {expected} N",
+            muscle.name,
+            muscle.peak_force
+        );
+    }
+    Ok(())
+}

@@ -879,7 +879,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8850
 access = "partial"
 read = "abstract"
 verified = "2026-11-13"
-notes = "Existing registry id (was 'not read'); abstract now read. Cadaver moment arms, architecture and tendon compliance used to model wrist torque against joint angle; extensor torque profiles set mainly by moment arm, flexors produce near-maximal torque over the whole range. No numbers in the abstract."
+notes = "Existing registry id (was 'not read'); abstract now read. Cadaver moment arms, architecture and tendon compliance used to model wrist torque against joint angle; extensor torque profiles set mainly by moment arm, flexors produce near-maximal torque over the whole range. No numbers in the abstract. Stage A: OpenAlex reports no open copy and a web search found none, so the body is still unread. Its neutral-wrist moment arms for ECRB, ECRL, ECU, FCR and FCU are re-plotted in gonzalez1997 Fig. 3 (read off that figure to +/-0.15 cm in a_gonzalez1997_fig3_experimental_wrist_moment_arms.csv; secondary and approximate) and against wrist angle in gonzalez1997 Fig. 4B; garland2018 Fig. 2 caption gives 5 specimens."
 
 [bottlang2000]
 authors = "Bottlang M., Madey S. M., Steyers C. M., Marsh J. L., Brown T. D."
@@ -892,3 +892,81 @@ access = "open"
 read = "full"
 verified = "2026-11-13"
 notes = "Existing registry id, now read in full from a scanned copy on a third-party site (journal copyright; not an official open copy); numbers checked against the page images. Seven cadaver specimens. p. 199: screw displacement axis excursion tf = 2.0 mm (SD 0.62) and af = 2.6 deg (SD 0.6) in the frontal plane, th = 1.4 mm (SD 0.32) and ah = 5.7 deg (SD 2.19) in the horizontal plane; axes nearly intersect 20 mm (SD 4.4) medial to the trochleo-capitellar mid-sagittal plane; average axis 'penetrated the inferior anterior aspect of the medial epicondyle, the center of the trochlea, and the center of the projection of the capitellum'; 86.1 deg (SD 2.5) to the humeral long axis and 85.4 deg (SD 3.8) to the ulnar long axis. Table 1 prints af as 2.6 +/- 1.0 (differs from the text). Discussion p. 200 quotes Deland 80 +/- 3 deg, Tanaka 84.3 +/- 1.7 deg, London 82-86 deg. Varus-valgus laxity largest in the first 40 deg of flexion (1.8 and 1.9 deg under 0.5 N m)."
+
+# Wrist and forearm moment arms (stage A)
+
+[garland2018]
+authors = "Garland A. K., Shah D. S., Kedgley A. E."
+title = "Wrist tendon moment arms: quantification by imaging and experimental techniques"
+year = 2018
+venue = "Journal of Biomechanics 68:136-140"
+doi = "10.1016/j.jbiomech.2017.12.024"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5793998/fullTextXML"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "Full text read (Europe PMC XML, PMC5793998). Ten fresh-frozen cadaveric upper limbs (8 female, 2 male, 49.7 +/- 10.4 y). Functional (tendon-excursion) moment arms on a wrist simulator, forearm mid-prone, mean over each specimen's range of passive motion; Table 1, mean +/- SD in mm, flexion and ulnar deviation positive. Flexion-extension: FCR 12.2 +/- 2.1, FCU 11.3 +/- 2.1, ECRL -6.6 +/- 3.0, ECRB -10.8 +/- 2.8, ECU -4.0 +/- 0.9, APL 6.8 +/- 1.9. Radial-ulnar deviation: FCR -10.2 +/- 2.5, FCU 11.7 +/- 4.2, ECRL -17.2 +/- 3.6, ECRB -10.0 +/- 2.2, ECU 23.7 +/- 3.3, APL -23.6 +/- 2.5. MRI anatomical moment arms (forearm supinated) are tabulated too and differ for FCU, ECU in flexion-extension and APL. The authors treat these tendons as having 'relatively constant moment arms' over the range, and note that the ECU flexion-extension moment arm in supination is more than twice that in pronation. Transcribed in a_garland2018_table1_wrist_moment_arms.csv. Fig. 2 compares with Brand and Hollister (11 specimens), Horii 1993 (7) and Loren 1996 (5); those values are in the figure only."
+
+[haugstvedt2001]
+authors = "Haugstvedt J.-R., Berger R. A., Berglund L. J."
+title = "A mechanical study of the moment-forces of the supinators and pronators of the forearm"
+year = 2001
+venue = "Acta Orthopaedica Scandinavica 72(6):629-634"
+doi = "10.1080/000164701317269076"
+url = "https://actaorthop.org/actao/article/download/20120/23925"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "The PDF states 'Copyright (c) Taylor & Francis 2001 ... all rights reserved'; OpenAlex lists the journal-archive copy as gold open access under cc-by-nc"
+notes = "Full text read (text extracted from the journal-archive PDF). The numbers are only in Fig. 3a-g and were read off the rendered pages (+/-0.5 to 1 mm), so they are approximate. Eight fresh-frozen cadaveric upper extremities (5 male, median age 65), humerus and ulna fixed with the elbow at 90 deg flexion, forearm locked every 10 deg from 90 deg supination to 90 deg pronation; moment arm = slope of axial torque against tendon load, mean of all specimens. Approximate means (supinating positive as plotted): biceps 1.1 cm at neutral, about 1.2 cm at 10-30 deg pronation, 0.07 cm at 90 deg supination; supinator about 0.2 cm at neutral (0.03 to 0.3 cm across the range); pronator teres -0.66 cm at neutral and -0.75 cm at 20-30 deg supination; pronator quadratus superficial head -0.93 cm and deep head -0.55 cm at neutral; ECU -0.2 cm and FCU -0.12 cm at neutral, both changing sign toward pronation. Text: the biceps generates 'four times more torque' than the supinator in a pronated position, with its maximum at approximately 20 deg of pronation; PT and PQ are 'most efficient around the neutral position'. The sign of the plotted axis is not defined in words. Transcribed in a_haugstvedt2001_fig3_forearm_rotation_moment_arms.csv."
+
+[stevens2014]
+authors = "Stevens D. E., Smith C. B., Harwood B., Rice C. L."
+title = "In vivo measurement of fascicle length and pennation of the human anconeus muscle at several elbow joint angles"
+year = 2014
+venue = "Journal of Anatomy 225(5):502-509"
+doi = "10.1111/joa.12233"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4292751/"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (copyright 2014 Anatomical Society; free full text in PubMed Central)"
+notes = "Full text read (PubMed Central HTML converted to text). In vivo ultrasound of the relaxed anconeus in 10 healthy males (25 +/- 3 y), shoulder flexed 90 deg, forearm semi-prone. Table 1, mean +/- SD at 135, 120, 90, 45 and 0 deg of elbow flexion: fascicle length 56 +/- 7, 50 +/- 9, 44 +/- 9, 40 +/- 8, 38 +/- 7 mm; pennation 11 +/- 1, 12 +/- 2, 13 +/- 3, 14 +/- 2, 16 +/- 3 deg; thickness 10 +/- 2 mm at 135 deg and 11 +/- 2 mm at 0 deg. Fascicle length changes by 18 mm (32 %) over the range. One embalmed cadaver at 120 deg: ultrasound 37 +/- 6 mm against direct 32 +/- 3 mm, and 17 +/- 2 against 15 +/- 2 deg. Introduction: the primary functions 'appear to be active stabilization of the elbow joint ... and an approximate 15% contribution to maximum elbow extension torque' (citing Basmajian and Griffin 1972, Le Bozec and Maton 1982, Zhang and Nuber 2000); earlier cadaver fibre lengths about 30 mm (Coriolano 2009, Pereira 2013). No moment arm is reported. Transcribed in f_stevens2014_table1_anconeus_architecture.csv."
+
+[nichols2015]
+authors = "Nichols J. A., Bednar M. S., Havey R. M., Murray W. M."
+title = "Wrist salvage procedures alter moment arms of the primary wrist muscles"
+year = 2015
+venue = "Clinical Biomechanics 30:424-430"
+doi = "10.1016/j.clinbiomech.2015.03.015"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4428973&rettype=xml"
+access = "open"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (copyright 2015 Elsevier Ltd; NIH author manuscript in PubMed Central, PMC4428973, offered for text mining and fair use)"
+notes = "Author manuscript read in full (PubMed Central XML through E-utilities). Tendon-excursion moment arms of ECRB, ECRL, ECU, FCR and FCU in 8 fresh-frozen cadaver upper extremities (4 male, 4 female, 62.3 y, SD 8.9), elbow at 90 deg, forearm in neutral rotation, 250 g tendon load, for the nonimpaired wrist and after two salvage procedures; curves analysed over 40 deg extension to 40 deg flexion and 10 deg radial to 30 deg ulnar deviation; Fig. 3 uses extension and ulnar deviation positive. The body text and Tables 1-2 hold only p-values: the moment-arm values are in Figs 3 and 7 and in the supplementary appendix of curves, which could not be downloaded (the server returned a browser challenge). Nonimpaired moment arms 'fell within two standard deviations' of six earlier studies. A lead only: nothing transcribed."
+
+[horii1993]
+authors = "Horii E., An K. N., Linscheid R. L."
+title = "Excursion of prime wrist tendons"
+year = 1993
+venue = "Journal of Hand Surgery (American) 18(1):83-90"
+doi = "10.1016/0363-5023(93)90250-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8423325%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+notes = "Abstract only (Europe PMC); OpenAlex reports no open copy. Tendon excursion against joint angle for the five prime wrist motor tendons in fresh-frozen cadavers. Moment arms were 'consistent throughout a full range of flexion-extension wrist motion and radioulnar deviation'; FCU gave the largest moment contribution; forearm rotation affected only ECU, whose excursion in flexion-extension 'decreased significantly from 10 to 4 mm, with the forearm in neutral and pronated positions' and in radioulnar deviation 'increased from 14 to 17 mm with the forearm in supinated and pronated positions'. No moment-arm values in the abstract (garland2018 Fig. 2 caption gives 7 specimens)."
+
+[ramsay2009]
+authors = "Ramsay J. W., Hunter B. V., Gonzalez R. V."
+title = "Muscle moment arm and normalized moment contributions as reference data for musculoskeletal elbow and wrist joint models"
+year = 2009
+venue = "Journal of Biomechanics 42(4):463-473"
+doi = "10.1016/j.jbiomech.2008.11.035"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19185304%20AND%20SRC:MED&resultType=core&format=json"
+access = "partial"
+read = "abstract"
+verified = "2026-11-13"
+notes = "Abstract only (Europe PMC); OpenAlex reports no open copy and a web search found none. A geometric MODEL (not a measurement) of the elbow and wrist giving polynomial moment-arm equations for 16 muscles in elbow flexion-extension, forearm pronation-supination, wrist flexion-extension and radial-ulnar deviation, 'verified with data from cadaver specimen studies and geometric models available in the literature'. No numbers in the abstract."

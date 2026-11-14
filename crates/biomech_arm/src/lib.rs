@@ -225,6 +225,11 @@ fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath,
             location: vector(&point.at) - body.reference_origin,
         });
     }
+    let turn = |sense: &WrapSense| match sense {
+        WrapSense::Positive => Sense::Positive,
+        WrapSense::Negative => Sense::Negative,
+        WrapSense::Shortest => Sense::Shortest,
+    };
     let mut wraps = Vec::with_capacity(muscle.wraps.len());
     for wrap in &muscle.wraps {
         let body = find(&wrap.body)?;
@@ -238,16 +243,30 @@ fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath,
                 axis,
                 radius,
                 sense,
-            } => Obstacle::Cylinder {
-                point: vector(point) - body.reference_origin,
-                axis: vector(axis).normalize(),
-                radius: positive(&muscle.name, "a wrapping cylinder's radius", *radius)?,
-                sense: match sense {
-                    WrapSense::Positive => Sense::Positive,
-                    WrapSense::Negative => Sense::Negative,
-                    WrapSense::Shortest => Sense::Shortest,
-                },
-            },
+                least_turn,
+                ends,
+            } => {
+                let point = vector(point) - body.reference_origin;
+                let axis = vector(axis).normalize();
+                let radius = positive(&muscle.name, "a wrapping cylinder's radius", *radius)?;
+                if *least_turn == 0.0 && ends.is_none() {
+                    Obstacle::Cylinder {
+                        point,
+                        axis,
+                        radius,
+                        sense: turn(sense),
+                    }
+                } else {
+                    Obstacle::Spool {
+                        point,
+                        axis,
+                        radius,
+                        sense: turn(sense),
+                        least_turn: *least_turn,
+                        ends: ends.map(|[low, high]| (low, high)),
+                    }
+                }
+            }
         };
         wraps.push(PathWrap {
             after_point: wrap.after_point,

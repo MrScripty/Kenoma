@@ -9,13 +9,26 @@
 //!   for a fleshy attachment, or of its far end for a tendon.
 //! - The **centreline** is the line of centres of bands of the muscle's
 //!   surface at equal distance, along the surface, from the origin.
-//! - A **wrapping cylinder** about a joint's axis is as large as it can be
-//!   without touching the centreline in the atlas pose, so the path passes
-//!   the joint at the distance the atlas muscle does.
+//! - **Held points** are where the centreline crosses a named level of the
+//!   limb ([`levels`]): where a retinaculum or a tendon sheath keeps the
+//!   tendon against the skeleton.
+//! - A **wrapping surface** at a joint is as large as it can be without
+//!   touching the centreline in the atlas pose, so the path passes the joint
+//!   at the distance the atlas muscle does: a cylinder about the axis of a
+//!   hinge (the elbow), a sphere about the centre of a joint with two axes
+//!   (the wrist). No surface is larger than its distance from the path
+//!   points on either side of it in any pose the joints between them allow.
+//! - A **shaft** is a cylinder along the forearm's rotation axis through the
+//!   middle of a forearm bone where a muscle attaches to it; the muscle
+//!   winds round it as the forearm turns.
+//! - **Peak force** is the specific tension times the muscle's
+//!   cross-section, which is the volume its atlas surface encloses divided
+//!   by its optimal fibre length.
 //! - The **tendon slack length** is what is left of the path, in a stated
-//!   pose, after the fibres at their published length in that pose.
+//!   pose, after the fibres at their stated length in that pose.
 
 use std::collections::BTreeMap;
+use std::f64::consts::{PI, TAU};
 
 use biomech::model::Tendon;
 use biomech_arm::definition::{
@@ -27,7 +40,7 @@ use nalgebra::{DVector, Vector3};
 
 use crate::atlas::Atlas;
 use crate::skeleton::{round, Frames};
-use crate::spec::{MuscleSpec, Region, Spec, WrapKind};
+use crate::spec::{End, MuscleSpec, OperatingSpec, Region, Side, Spec, WrapKind};
 use crate::surface::{Bone, Surface};
 use crate::BuildError;
 
@@ -37,15 +50,63 @@ const BAND: f64 = 0.010;
 const TENDON_END: f64 = 0.015;
 /// A wrapping surface is this fraction of the largest size that clears the path.
 const CLEARANCE: f64 = 0.98;
+/// Half the length of bone measured to find a shaft's middle and thickness.
+const SHAFT_SLAB: f64 = 0.010;
+/// Steps each joint's range is divided into where a quantity is taken over
+/// the ranges of several joints.
+const RANGE_STEPS: usize = 8;
+/// The shortest tendon a muscle is given when the middle-of-range rule
+/// would leave it less.
+const SHORTEST_TENDON: f64 = 0.001;
+/// The largest step of a joint, in radians, when the turn of a path round a
+/// cylinder is followed from the atlas pose to the ends of the joint's range.
+const TURN_STEP: f64 = 0.175;
+
+/// A cylinder as long as a bone, fixed to a body, in the atlas pose.
+#[derive(Clone)]
+struct Cylinder {
+    body: String,
+    point: Vector3<f64>,
+    axis: Vector3<f64>,
+    radius: f64,
+    /// How far the bone reaches along the axis either way from `point`.
+    ends: (f64, f64),
+}
 
 /// What was measured on one muscle's surface.
 struct Measured {
     origin: Vector3<f64>,
     insertion: Vector3<f64>,
+    /// Surface points that make each attachment, with the area each stands
+    /// for; empty for an attachment borrowed from another muscle.
+    patches: BTreeMap<End, Vec<(Vector3<f64>, f64)>>,
     /// Centres of bands of the surface from the muscle's proximal end to
     /// its insertion, then the insertion.
     centreline: Vec<Vector3<f64>>,
     elbow_radius: Option<f64>,
+    shafts: BTreeMap<End, Cylinder>,
+    holds: Vec<PointDefinition>,
+}
+
+/// What the report says about one muscle's strength.
+pub struct Strength {
+    pub name: String,
+    pub mesh: String,
+    /// Volume enclosed by the atlas surface, in m³.
+    pub volume: f64,
+    pub optimal_fibre_length: f64,
+    pub peak_force: f64,
+    /// Abbreviation of the muscle in the published table of volumes.
+    pub published_volume: Option<String>,
+    /// Abbreviations of its compartments in the published model's table.
+    pub published_force: Vec<String>,
+}
+
+/// Everything the muscle builder hands back.
+pub struct Built {
+    pub muscles: Vec<MuscleDefinition>,
+    pub notes: Vec<String>,
+    pub strengths: Vec<Strength>,
 }
 
 fn list(v: &Vector3<f64>) -> [f64; 3] {
@@ -65,6 +126,21 @@ fn at_length(line: &[Vector3<f64>], along: f64) -> Option<Vector3<f64>> {
     line.last().copied()
 }
 
+/// Where a polyline first crosses the plane through `point` perpendicular
+/// to `direction`, going the way `direction` points.
+fn at_level(
+    line: &[Vector3<f64>],
+    point: &Vector3<f64>,
+    direction: &Vector3<f64>,
+) -> Option<Vector3<f64>> {
+    let height = |v: &Vector3<f64>| (v - point).dot(direction);
+    line.windows(2).find_map(|pair| {
+        let (before, after) = (height(&pair[0]), height(&pair[1]));
+        (before < 0.0 && after >= 0.0)
+            .then(|| pair[0] + (pair[1] - pair[0]) * (-before / (after - before)))
+    })
+}
+
 fn length_of(line: &[Vector3<f64>]) -> f64 {
     line.windows(2).map(|pair| (pair[1] - pair[0]).norm()).sum()
 }
@@ -73,16 +149,62 @@ fn spec_error(muscle: &MuscleSpec, message: impl std::fmt::Display) -> BuildErro
     BuildError::Spec(format!("muscle `{}`: {message}", muscle.name))
 }
 
+/// The part of `v` perpendicular to the unit vector `axis`.
+fn across(v: &Vector3<f64>, axis: &Vector3<f64>) -> Vector3<f64> {
+    v - axis * v.dot(axis)
+}
+
+/// A level of the limb: a point on it and the direction along the limb.
+type Level = (Vector3<f64>, Vector3<f64>);
+
+/// Named levels of the limb at which tendons are held: a point and the
+/// direction along the limb, pointing away from the trunk.
+///
+/// - `pronator_quadratus`: the upper border of the atlas's pronator
+///   quadratus. Above it the flexors of the wrist and fingers are bound
+///   among their bellies to the forearm bones; below it their tendons lie
+///   free on that muscle, under the fascia, as far as the wrist.
+/// - `ulnar_head`: the head of the ulna, where the extensor retinaculum
+///   keeps the extensor tendons against the ends of the radius and ulna.
+/// - `flexor_retinaculum`: the middle of the atlas's flexor retinaculum,
+///   the roof of the carpal tunnel.
+/// - `knuckle`: the head of the third metacarpal, where the hoods of the
+///   knuckles keep the finger extensors' tendons on the hand.
+fn levels(
+    frames: &Frames,
+    bones: &BTreeMap<String, Bone>,
+) -> Result<BTreeMap<&'static str, Level>, BuildError> {
+    let forearm = (frames.wrist - frames.elbow).normalize();
+    let hand = (frames.knuckle - frames.wrist).normalize();
+    let bone = |name: &str| {
+        bones
+            .get(name)
+            .ok_or_else(|| BuildError::Spec(format!("no surface `{name}` to measure a level on")))
+    };
+    let retinaculum = bone("flexor_retinaculum")?
+        .surface_centre()
+        .ok_or_else(|| BuildError::Spec("the flexor retinaculum has no surface".into()))?;
+    let (upper_border, _) = bone("pronator_quadratus")?.extent_along(&frames.wrist, &forearm);
+    Ok(BTreeMap::from([
+        (
+            "pronator_quadratus",
+            (frames.wrist + forearm * upper_border, forearm),
+        ),
+        ("ulnar_head", (frames.ulnar_head, forearm)),
+        ("flexor_retinaculum", (retinaculum, hand)),
+        ("knuckle", (frames.knuckle, hand)),
+    ]))
+}
+
 /// Measures one muscle's attachments and centreline on its atlas surface.
 fn measure(
     muscle: &MuscleSpec,
-    atlas: &Atlas,
+    surface: &Surface,
     bones: &BTreeMap<String, Bone>,
     reach: f64,
     earlier: &BTreeMap<String, Measured>,
 ) -> Result<(Measured, Vec<String>), BuildError> {
     let mut notes = Vec::new();
-    let surface = Surface::new(atlas.mesh(&muscle.mesh)?);
     let bone = |name: &str| {
         bones
             .get(name)
@@ -93,6 +215,13 @@ fn measure(
             .get(name)
             .ok_or_else(|| spec_error(muscle, format!("`{name}` must be listed before it")))
     };
+    let patch = |vertices: &[usize]| -> Vec<(Vector3<f64>, f64)> {
+        vertices
+            .iter()
+            .map(|&v| (surface.mesh.vertices()[v], surface.area[v]))
+            .collect()
+    };
+    let mut patches = BTreeMap::new();
 
     let (origin, sources) = match &muscle.origin.same_as {
         Some(name) => (other(name)?.origin, Vec::new()),
@@ -110,6 +239,7 @@ fn measure(
                 area * 1e4,
                 muscle.origin.bone
             ));
+            patches.insert(End::Origin, patch(&touching));
             (centre, touching)
         }
     };
@@ -121,6 +251,7 @@ fn measure(
             .vertices()
             .iter()
             .enumerate()
+            .filter(|(index, _)| surface.is_main(*index))
             .min_by(|a, b| (a.1 - origin).norm().total_cmp(&(b.1 - origin).norm()))
             .map(|(index, _)| vec![index])
             .unwrap_or_default();
@@ -168,6 +299,7 @@ fn measure(
                     Region::End => "far end of the contact area",
                 }
             ));
+            patches.insert(End::Insertion, patch(&chosen));
             // The centreline stops where the insertion's contact area begins.
             let start = chosen
                 .iter()
@@ -201,17 +333,135 @@ fn measure(
         Measured {
             origin,
             insertion,
+            patches,
             centreline,
             elbow_radius: None,
+            shafts: BTreeMap::new(),
+            holds: Vec::new(),
         },
         notes,
     ))
 }
 
-/// Distance of a point from the elbow's axis.
-fn from_elbow_axis(frames: &Frames, point: &Vector3<f64>) -> f64 {
-    let r = point - frames.elbow;
-    (r - frames.elbow_axis * r.dot(&frames.elbow_axis)).norm()
+/// The skeleton without muscles, for asking where things are in other poses.
+struct Rig {
+    arm: Arm,
+    /// Bodies in order from the trunk outward, each with its coordinates.
+    chain: Vec<(String, Vec<usize>)>,
+}
+
+impl Rig {
+    fn new(skeleton: &ArmDefinition) -> Result<Self, BuildError> {
+        let arm = Arm::assemble(skeleton.clone(), Tendon::Rigid)?;
+        let chain = skeleton
+            .bodies
+            .iter()
+            .map(|body| {
+                let coordinates = body
+                    .joints
+                    .iter()
+                    .filter_map(|joint| arm.coordinate(&joint.coordinate))
+                    .collect();
+                (body.name.clone(), coordinates)
+            })
+            .collect();
+        Ok(Self { arm, chain })
+    }
+
+    /// Position of a body in the chain from the trunk outward.
+    fn rank(&self, body: &str) -> Result<usize, BuildError> {
+        self.chain
+            .iter()
+            .position(|(name, _)| name == body)
+            .ok_or_else(|| BuildError::Spec(format!("unknown body `{body}`")))
+    }
+
+    /// The coordinates of the joints between two bodies.
+    fn between(&self, a: &str, b: &str) -> Result<Vec<usize>, BuildError> {
+        let (a, b) = (self.rank(a)?, self.rank(b)?);
+        Ok(self
+            .chain
+            .iter()
+            .enumerate()
+            .filter(|(rank, _)| *rank > a.min(b) && *rank <= a.max(b))
+            .flat_map(|(_, (_, coordinates))| coordinates.iter().copied())
+            .collect())
+    }
+
+    /// Poses that cover the ranges of the given coordinates on a grid, every
+    /// other coordinate at its atlas value.
+    fn poses(&self, coordinates: &[usize]) -> Vec<DVector<f64>> {
+        let mut poses = vec![self.arm.reference_pose()];
+        for &coordinate in coordinates {
+            let [low, high] = self.arm.coordinates[coordinate].range;
+            poses = poses
+                .iter()
+                .flat_map(|pose| {
+                    (0..=RANGE_STEPS).map(move |step| {
+                        let mut next = pose.clone();
+                        next[coordinate] = low + (high - low) * step as f64 / RANGE_STEPS as f64;
+                        next
+                    })
+                })
+                .collect();
+        }
+        poses
+    }
+
+    /// Where a point given in the atlas pose is in pose `q`, carried by `body`.
+    fn carried(
+        &self,
+        body: &str,
+        at: &Vector3<f64>,
+        q: &DVector<f64>,
+    ) -> Result<Vector3<f64>, BuildError> {
+        let found = self
+            .arm
+            .body(body)
+            .ok_or_else(|| BuildError::Spec(format!("unknown body `{body}`")))?;
+        let kinematics = self
+            .arm
+            .model
+            .skeleton()
+            .kinematics(q)
+            .map_err(|error| BuildError::Spec(error.to_string()))?;
+        Ok(self.arm.carried(found, at, &kinematics)?)
+    }
+
+    /// The least distance, over the ranges of the joints between them, from
+    /// a path point to a point (`axis` `None`) or a line (through `centre`
+    /// along `axis`) fixed to `body`. With `ends`, only poses in which the
+    /// path point is level with the part of the line between those heights
+    /// count.
+    fn least_distance(
+        &self,
+        body: &str,
+        centre: &Vector3<f64>,
+        axis: Option<&Vector3<f64>>,
+        ends: Option<(f64, f64)>,
+        point: &PointDefinition,
+    ) -> Result<f64, BuildError> {
+        let at = Vector3::from(point.at);
+        let mut least = f64::INFINITY;
+        for q in self.poses(&self.between(body, &point.body)?) {
+            let r = self.carried(&point.body, &at, &q)? - self.carried(body, centre, &q)?;
+            let distance = match axis {
+                Some(axis) => {
+                    let along = (self.carried(body, &(centre + axis), &q)?
+                        - self.carried(body, centre, &q)?)
+                    .normalize();
+                    let height = r.dot(&along);
+                    if ends.is_some_and(|(low, high)| height < low || height > high) {
+                        continue;
+                    }
+                    across(&r, &along).norm()
+                }
+                None => r.norm(),
+            };
+            least = least.min(distance);
+        }
+        Ok(least)
+    }
 }
 
 /// Pose with the named coordinates (degrees) set and every other one zero.
@@ -226,6 +476,246 @@ fn pose(arm: &Arm, degrees: &BTreeMap<String, f64>) -> Result<DVector<f64>, Buil
     Ok(q)
 }
 
+/// The shaft of a forearm bone under one of a muscle's attachments, and the
+/// attachment put on the shaft's surface.
+///
+/// The cylinder runs along the forearm's rotation axis through the middle
+/// of the bone at the level of the attachment. The centre of an attachment
+/// area that curves round the bone lies inside the bone, so the attachment
+/// is put at the area's mean distance from the cylinder's axis, in the
+/// direction of the area's centre; the cylinder is a little thinner than
+/// that, so that the path leaves the attachment along the bone's surface.
+fn shaft(
+    bone: &Bone,
+    body: &str,
+    attachment: &Vector3<f64>,
+    area: &[(Vector3<f64>, f64)],
+    frames: &Frames,
+) -> Option<(Cylinder, Vector3<f64>, f64)> {
+    let axis = frames.forearm_axis;
+    let (centre, bone_radius) = bone.shaft_at(attachment, &axis, SHAFT_SLAB)?;
+    let total: f64 = area.iter().map(|(_, weight)| weight).sum();
+    if total <= 0.0 {
+        return None;
+    }
+    let distance = area
+        .iter()
+        .map(|(at, weight)| across(&(at - centre), &axis).norm() * weight)
+        .sum::<f64>()
+        / total;
+    let towards = across(&(attachment - centre), &axis);
+    let moved = centre + axis * (attachment - centre).dot(&axis) + towards.normalize() * distance;
+    Some((
+        Cylinder {
+            body: body.to_string(),
+            point: centre,
+            axis,
+            radius: CLEARANCE * distance,
+            ends: bone.extent_along(&centre, &axis),
+        },
+        moved,
+        bone_radius,
+    ))
+}
+
+/// Points along a line no more than a millimetre apart, its own points among them.
+fn finely(line: &[Vector3<f64>]) -> Vec<Vector3<f64>> {
+    let mut points = Vec::new();
+    for pair in line.windows(2) {
+        let pieces = ((pair[1] - pair[0]).norm() / 0.001).ceil().max(1.0) as usize;
+        points.extend(
+            (0..pieces).map(|i| pair[0] + (pair[1] - pair[0]) * (i as f64 / pieces as f64)),
+        );
+    }
+    points.extend(line.last());
+    points
+}
+
+/// A cylinder and the path points on either side of it.
+struct Wound<'a> {
+    /// The body the cylinder is fixed to.
+    body: &'a str,
+    /// A point on the cylinder's axis and the axis, in the atlas pose.
+    point: &'a Vector3<f64>,
+    axis: &'a Vector3<f64>,
+    /// The path points before and after the cylinder.
+    ends: (&'a PointDefinition, &'a PointDefinition),
+    /// The side of the axis the path passes between them: a direction in
+    /// the atlas pose, carried by the cylinder's body.
+    passed: &'a Vector3<f64>,
+}
+
+/// How a path winds round a cylinder as joints turn.
+///
+/// The turn about the cylinder's axis from the path point before it to the
+/// one after it grows or shrinks as the joints move. A path that has
+/// unwound (its far point has turned back past the near one) must stay
+/// straight rather than count as wound a full turn the other way, so the
+/// model is told which full turn the turn lies in: the one centred on the
+/// middle of its range over the ranges of the joints.
+struct Winding {
+    /// +1 for a positive turn about the cylinder's axis, −1 for a negative one.
+    way: f64,
+    /// The turn, the way the path winds, in the atlas pose.
+    in_atlas: f64,
+    /// The least and greatest turn over the joints' ranges.
+    range: (f64, f64),
+    /// The turn the model counts from.
+    least_turn: f64,
+}
+
+impl Winding {
+    /// Follows the turn from the atlas pose out to both ends of the range
+    /// of each of `coordinates` in steps of at most [`TURN_STEP`]. `way`
+    /// fixes the way round; without it the path turns from the point before
+    /// the cylinder towards the side passed, and `None` is returned when
+    /// that point lies on that side already or opposite it.
+    fn measure(
+        rig: &Rig,
+        wound: &Wound,
+        way: Option<f64>,
+        coordinates: &[usize],
+    ) -> Result<Option<Self>, BuildError> {
+        // In a pose: the axis, and across it the directions of the two path
+        // points and of the side passed.
+        let directions = |q: &DVector<f64>| -> Result<[Vector3<f64>; 4], BuildError> {
+            let centre = rig.carried(wound.body, wound.point, q)?;
+            let axis =
+                (rig.carried(wound.body, &(wound.point + wound.axis), q)? - centre).normalize();
+            let flat = |v: Vector3<f64>| across(&v, &axis).normalize();
+            let (before, after) = wound.ends;
+            Ok([
+                axis,
+                flat(rig.carried(&before.body, &Vector3::from(before.at), q)? - centre),
+                flat(rig.carried(&after.body, &Vector3::from(after.at), q)? - centre),
+                flat(rig.carried(wound.body, &(wound.point + wound.passed), q)? - centre),
+            ])
+        };
+        let signed = |axis: &Vector3<f64>, u: &Vector3<f64>, v: &Vector3<f64>| {
+            axis.dot(&u.cross(v)).atan2(u.dot(v))
+        };
+        let atlas = rig.arm.reference_pose();
+        let [axis, before, after, passed] = directions(&atlas)?;
+        let first = signed(&axis, &before, &passed);
+        let way = match way {
+            Some(way) => way,
+            None if first.abs() < 0.2 || first.abs() > PI - 0.2 => return Ok(None),
+            None => first.signum(),
+        };
+        let in_atlas = way * (first + signed(&axis, &passed, &after));
+        let mut range = (in_atlas, in_atlas);
+        let mut reached = vec![(atlas, in_atlas)];
+        for &coordinate in coordinates {
+            let mut next = Vec::new();
+            for (pose, turn) in &reached {
+                next.push((pose.clone(), *turn));
+                for limit in rig.arm.coordinates[coordinate].range {
+                    let span = limit - pose[coordinate];
+                    let steps = (span.abs() / TURN_STEP).ceil().max(1.0) as usize;
+                    let (mut at, mut current) = (pose.clone(), *turn);
+                    for step in 1..=steps {
+                        at[coordinate] = pose[coordinate] + span * step as f64 / steps as f64;
+                        let [axis, before, after, _] = directions(&at)?;
+                        // The same turn, in the full turn nearest the last value.
+                        let raw = way * signed(&axis, &before, &after);
+                        current = raw + TAU * ((current - raw) / TAU).round();
+                        range = (range.0.min(current), range.1.max(current));
+                        next.push((at.clone(), current));
+                    }
+                }
+            }
+            reached = next;
+        }
+        Ok(Some(Self {
+            way,
+            in_atlas,
+            range,
+            least_turn: (range.0 + range.1) / 2.0 - PI,
+        }))
+    }
+
+    fn sense(&self) -> WrapSense {
+        if self.way > 0.0 {
+            WrapSense::Positive
+        } else {
+            WrapSense::Negative
+        }
+    }
+
+    fn describe(&self, joints: &str) -> String {
+        format!(
+            "a {} turn of {:.0}° in the atlas pose and {:.0}° to {:.0}° over the range of \
+             {joints}, counted from {:.0}°",
+            if self.way > 0.0 {
+                "positive"
+            } else {
+                "negative"
+            },
+            self.in_atlas.to_degrees(),
+            self.range.0.to_degrees(),
+            self.range.1.to_degrees(),
+            self.least_turn.to_degrees()
+        )
+    }
+}
+/// The world direction of a side of the limb in the atlas pose.
+fn side(side: Side) -> Vector3<f64> {
+    match side {
+        Side::Anterior => Vector3::x(),
+        Side::Posterior => -Vector3::x(),
+        Side::Medial => -Vector3::z(),
+        Side::Lateral => Vector3::z(),
+    }
+}
+
+/// Fibre length divided by optimal length, and the path length it is stated
+/// for: in a pose, or at the middle of the path's range of length.
+fn operating_length(
+    muscle: &MuscleSpec,
+    operating: &OperatingSpec,
+    arm: &Arm,
+    rig: &Rig,
+    bodies: (&str, &str),
+) -> Result<(f64, f64, String), BuildError> {
+    let path = &arm.model.muscles()[0].path;
+    let length_at = |q: &DVector<f64>| {
+        path.state(arm.model.skeleton(), q)
+            .map(|state| state.length)
+            .map_err(|error| spec_error(muscle, error))
+    };
+    match (operating.norm_fibre_length, operating.middle_of_range) {
+        (Some(norm), None) => Ok((
+            norm,
+            length_at(&pose(arm, &operating.pose_deg)?)?,
+            format!(
+                "The path length in the stated pose less the fibres at {norm} of optimal length."
+            ),
+        )),
+        (None, Some(norm)) => {
+            let (mut shortest, mut longest) = (f64::INFINITY, 0.0_f64);
+            for q in rig.poses(&rig.between(bodies.0, bodies.1)?) {
+                let length = length_at(&q)?;
+                shortest = shortest.min(length);
+                longest = longest.max(length);
+            }
+            Ok((
+                norm,
+                (shortest + longest) / 2.0,
+                format!(
+                    "The path is {:.1} to {:.1} mm long over the ranges of the joints it crosses; \
+                     the middle of that range less the fibres at {norm} of optimal length.",
+                    shortest * 1e3,
+                    longest * 1e3
+                ),
+            ))
+        }
+        _ => Err(spec_error(
+            muscle,
+            "its operating entry needs either `norm_fibre_length` or `middle_of_range`",
+        )),
+    }
+}
+
 /// Builds every muscle of the specification. `skeleton` is the definition
 /// without muscles; `frames` its joint centres and axes.
 pub fn build(
@@ -233,11 +723,16 @@ pub fn build(
     spec: &Spec,
     skeleton: &ArmDefinition,
     frames: &Frames,
-) -> Result<(Vec<MuscleDefinition>, Vec<String>), BuildError> {
+) -> Result<Built, BuildError> {
     let reach = spec.contact_reach_mm * 1e-3;
     let mut bones = BTreeMap::new();
     for (name, bone) in &spec.bones {
-        bones.insert(name.clone(), Bone::new(name, &atlas.mesh(&bone.file)?)?);
+        let meshes = bone
+            .files
+            .iter()
+            .map(|file| atlas.mesh(file))
+            .collect::<Result<Vec<_>, _>>()?;
+        bones.insert(name.clone(), Bone::new(name, meshes)?);
     }
     let body_of = |muscle: &MuscleSpec, bone: &str| {
         spec.bones
@@ -245,88 +740,424 @@ pub fn build(
             .map(|found| found.body.clone())
             .ok_or_else(|| spec_error(muscle, format!("unknown bone `{bone}`")))
     };
-    let proximal = |body: &str| body == "thorax" || body == "humerus";
+    let rig = Rig::new(skeleton)?;
+    let levels = levels(frames, &bones)?;
+
+    let mut report = Vec::new();
+    for (name, (point, direction)) in &levels {
+        report.push(format!(
+            "Level `{name}`: {:.1} mm beyond the wrist centre along the limb.",
+            (point - frames.wrist).dot(direction) * 1e3
+        ));
+    }
 
     let mut measured: BTreeMap<String, Measured> = BTreeMap::new();
     let mut muscles = Vec::new();
-    let mut report = Vec::new();
+    let mut strengths = Vec::new();
     for muscle in &spec.muscles {
-        let (mut found, mut notes) = measure(muscle, atlas, &bones, reach, &measured)?;
+        let surface = Surface::new(atlas.mesh(&muscle.mesh)?);
+        let (mut found, mut notes) = measure(muscle, &surface, &bones, reach, &measured)?;
+
+        // Shafts come first: they put the attachment on the bone's surface.
+        for wrap in muscle.wraps.iter().filter(|w| w.surface == WrapKind::Shaft) {
+            let (Some(bone_name), Some(about)) = (&wrap.bone, wrap.about) else {
+                return Err(spec_error(muscle, "a shaft needs `bone` and `about`"));
+            };
+            let attach = match about {
+                End::Origin => &muscle.origin,
+                End::Insertion => &muscle.insertion,
+            };
+            let cylinder = match &attach.same_as {
+                Some(name) => measured
+                    .get(name)
+                    .and_then(|other| other.shafts.get(&about))
+                    .cloned()
+                    .ok_or_else(|| {
+                        spec_error(muscle, format!("`{name}` has no shaft to borrow"))
+                    })?,
+                None => {
+                    let at = match about {
+                        End::Origin => found.origin,
+                        End::Insertion => found.insertion,
+                    };
+                    let area = found.patches.get(&about).cloned().unwrap_or_default();
+                    let bone = bones
+                        .get(bone_name)
+                        .ok_or_else(|| spec_error(muscle, format!("unknown bone `{bone_name}`")))?;
+                    let (cylinder, moved, bone_radius) =
+                        shaft(bone, &body_of(muscle, bone_name)?, &at, &area, frames).ok_or_else(
+                            || spec_error(muscle, format!("the {bone_name} has no shaft there")),
+                        )?;
+                    notes.push(format!(
+                        "shaft of the {bone_name} under the {}: the bone's surface is {:.1} mm \
+                         from its middle on average, the attachment area {:.1} mm, its centre \
+                         {:.1} mm; the attachment is put {:.1} mm out and the cylinder has radius \
+                         {:.1} mm",
+                        match about {
+                            End::Origin => "origin",
+                            End::Insertion => "insertion",
+                        },
+                        bone_radius * 1e3,
+                        cylinder.radius / CLEARANCE * 1e3,
+                        across(&(at - cylinder.point), &cylinder.axis).norm() * 1e3,
+                        (moved - at).norm() * 1e3,
+                        cylinder.radius * 1e3
+                    ));
+                    match about {
+                        End::Origin => found.origin = moved,
+                        End::Insertion => {
+                            found.insertion = moved;
+                            if let Some(last) = found.centreline.last_mut() {
+                                *last = moved;
+                            }
+                        }
+                    }
+                    cylinder
+                }
+            };
+            found.shafts.insert(about, cylinder);
+        }
 
         // Path points: origin, held points, insertion.
         let mut points = vec![PointDefinition {
             body: body_of(muscle, &muscle.origin.bone)?,
             at: list(&found.origin),
         }];
+        if let Some(name) = &muscle.via_same_as {
+            let other = measured
+                .get(name)
+                .ok_or_else(|| spec_error(muscle, format!("`{name}` must be listed before it")))?;
+            found.holds = other.holds.clone();
+            notes.push(format!("held where `{name}` is held"));
+        }
         for via in &muscle.via {
-            let at = at_length(&found.centreline, via.from_proximal_end_mm * 1e-3)
-                .ok_or_else(|| spec_error(muscle, "its centreline is empty"))?;
-            points.push(PointDefinition {
+            let at = match (via.from_proximal_end_mm, &via.level) {
+                (Some(along), None) => {
+                    notes.push(format!(
+                        "held on the {} {along:.0} mm along the centreline ({})",
+                        via.bone, via.note
+                    ));
+                    at_length(&found.centreline, along * 1e-3)
+                        .ok_or_else(|| spec_error(muscle, "its centreline is empty"))?
+                }
+                (None, Some(level)) => {
+                    let (point, direction) = levels
+                        .get(level.as_str())
+                        .ok_or_else(|| spec_error(muscle, format!("unknown level `{level}`")))?;
+                    notes.push(format!(
+                        "held on the {} at the level `{level}` ({})",
+                        via.bone, via.note
+                    ));
+                    at_level(&found.centreline, point, direction).ok_or_else(|| {
+                        spec_error(
+                            muscle,
+                            format!("its centreline does not cross the level `{level}`"),
+                        )
+                    })?
+                }
+                _ => {
+                    return Err(spec_error(
+                        muscle,
+                        "a held point needs either `from_proximal_end_mm` or `level`",
+                    ))
+                }
+            };
+            found.holds.push(PointDefinition {
                 body: body_of(muscle, &via.bone)?,
                 at: list(&at),
             });
-            notes.push(format!(
-                "held on the {} {:.0} mm along the centreline ({})",
-                via.bone, via.from_proximal_end_mm, via.note
-            ));
         }
+        points.extend(found.holds.iter().cloned());
         points.push(PointDefinition {
             body: body_of(muscle, &muscle.insertion.bone)?,
             at: list(&found.insertion),
         });
 
         // Wrapping surfaces.
-        let mut wraps = Vec::new();
-        for wrap in &muscle.wraps {
-            let after_point = points
+        let ranks = points
+            .iter()
+            .map(|point| rig.rank(&point.body))
+            .collect::<Result<Vec<_>, _>>()?;
+        // The span that crosses the joint whose distal body has rank `joint`.
+        let span = |joint: usize, what: &str| {
+            ranks
                 .windows(2)
-                .position(|pair| proximal(&pair[0].body) && !proximal(&pair[1].body))
-                .ok_or_else(|| spec_error(muscle, "its path does not cross the elbow"))?;
-            let ends = [&points[after_point], &points[after_point + 1]]
-                .map(|point| from_elbow_axis(frames, &Vector3::from(point.at)));
-            let radius = match &wrap.radius_from {
-                Some(name) => measured
-                    .get(name)
-                    .and_then(|other| other.elbow_radius)
-                    .ok_or_else(|| {
-                        spec_error(muscle, format!("`{name}` has no elbow radius to borrow"))
-                    })?,
-                None => {
-                    let nearest = found
-                        .centreline
-                        .iter()
-                        .map(|point| from_elbow_axis(frames, point))
-                        .fold(f64::INFINITY, f64::min);
-                    CLEARANCE * nearest
+                .position(|pair| pair[0] < joint && pair[1] >= joint)
+                .ok_or_else(|| spec_error(muscle, format!("its path does not cross the {what}")))
+        };
+        let coordinate = |name: &str| {
+            rig.arm
+                .coordinate(name)
+                .ok_or_else(|| BuildError::Spec(format!("no coordinate `{name}`")))
+        };
+        let mut wraps: Vec<WrapDefinition> = Vec::new();
+        for wrap in &muscle.wraps {
+            let definition = match wrap.surface {
+                WrapKind::ElbowFront | WrapKind::ElbowBack => {
+                    let after_point = span(rig.rank("ulna")?, "elbow")?;
+                    let from_axis = |point: &Vector3<f64>| {
+                        across(&(point - frames.elbow), &frames.elbow_axis).norm()
+                    };
+                    let nominal = match (&wrap.radius_from, &wrap.radius_of) {
+                        (Some(name), _) => measured
+                            .get(name)
+                            .and_then(|other| other.elbow_radius)
+                            .ok_or_else(|| {
+                                spec_error(
+                                    muscle,
+                                    format!("`{name}` has no elbow radius to borrow"),
+                                )
+                            })?,
+                        (None, Some(name)) => atlas.fitted_radius(name)?,
+                        (None, None) => {
+                            CLEARANCE
+                                * found
+                                    .centreline
+                                    .iter()
+                                    .map(from_axis)
+                                    .fold(f64::INFINITY, f64::min)
+                        }
+                    };
+                    let ends = (&points[after_point], &points[after_point + 1]);
+                    let mut radius = nominal;
+                    for end in [ends.0, ends.1] {
+                        radius = radius.min(
+                            CLEARANCE
+                                * rig.least_distance(
+                                    "humerus",
+                                    &frames.elbow,
+                                    Some(&frames.elbow_axis),
+                                    None,
+                                    end,
+                                )?,
+                        );
+                    }
+                    found.elbow_radius = Some(radius);
+                    // The axis points to the subject's right, so a path
+                    // running down the arm in front of it turns negatively
+                    // about it.
+                    let (way, passed) = match wrap.surface {
+                        WrapKind::ElbowFront => (-1.0, side(Side::Anterior)),
+                        _ => (1.0, side(Side::Posterior)),
+                    };
+                    let winding = Winding::measure(
+                        &rig,
+                        &Wound {
+                            body: "humerus",
+                            point: &frames.elbow,
+                            axis: &frames.elbow_axis,
+                            ends,
+                            passed: &passed,
+                        },
+                        Some(way),
+                        &[coordinate("elbow_flexion")?],
+                    )?
+                    .ok_or_else(|| spec_error(muscle, "its turn about the elbow is undefined"))?;
+                    notes.push(format!(
+                        "elbow wrapping radius {:.1} mm ({})",
+                        radius * 1e3,
+                        winding.describe("elbow flexion")
+                    ));
+                    WrapDefinition {
+                        after_point,
+                        body: "humerus".into(),
+                        surface: WrapSurface::Cylinder {
+                            point: list(&frames.elbow),
+                            axis: list(&frames.elbow_axis),
+                            radius: round(radius),
+                            sense: winding.sense(),
+                            least_turn: round(winding.least_turn),
+                            ends: None,
+                        },
+                    }
                 }
-            }
-            .min(CLEARANCE * ends[0])
-            .min(CLEARANCE * ends[1]);
-            found.elbow_radius = Some(radius);
-            notes.push(format!("elbow wrapping radius {:.1} mm", radius * 1e3));
-            wraps.push(WrapDefinition {
-                after_point,
-                body: "humerus".into(),
-                surface: WrapSurface::Cylinder {
-                    point: list(&frames.elbow),
-                    axis: list(&frames.elbow_axis),
-                    radius: round(radius),
-                    sense: match wrap.surface {
-                        // The axis points to the subject's right, so a path
-                        // running down the arm in front of it turns
-                        // negatively about it.
-                        WrapKind::ElbowFront => WrapSense::Negative,
-                        WrapKind::ElbowBack => WrapSense::Positive,
-                    },
-                },
-            });
+                WrapKind::Wrist | WrapKind::WristSide => {
+                    let after_point = span(rig.rank("hand")?, "wrist")?;
+                    // The cylinder lies along one of the wrist's two axes
+                    // (as they are in the atlas pose) and reaches as far
+                    // towards the tendon as the centreline comes to that
+                    // axis.
+                    let (axis, about) = match wrap.surface {
+                        WrapKind::Wrist => (frames.wrist_flexion_axis, "flexion"),
+                        _ => (frames.wrist_deviation_axis, "deviation"),
+                    };
+                    let hand = (frames.knuckle - frames.wrist).normalize();
+                    let offset = finely(&found.centreline)
+                        .iter()
+                        .map(|point| across(&(point - frames.wrist), &axis))
+                        .min_by(|a, b| a.norm().total_cmp(&b.norm()))
+                        .ok_or_else(|| spec_error(muscle, "its centreline is empty"))?;
+                    let ends = (&points[after_point], &points[after_point + 1]);
+                    let mut radius = CLEARANCE * offset.norm();
+                    for end in [ends.0, ends.1] {
+                        radius = radius.min(
+                            CLEARANCE
+                                * rig.least_distance(
+                                    "radius",
+                                    &frames.wrist,
+                                    Some(&axis),
+                                    None,
+                                    end,
+                                )?,
+                        );
+                    }
+                    // From the forearm, over the side of the axis the
+                    // tendon lies on, to the hand. The wrist's two turns
+                    // move the far point about the axis; so does the
+                    // forearm's when the near point is not on the radius.
+                    let way = axis.dot(&offset.cross(&hand)).signum();
+                    let mut joints =
+                        vec![coordinate("wrist_flexion")?, coordinate("wrist_deviation")?];
+                    if rig.rank(&ends.0.body)? < rig.rank("radius")? {
+                        joints.push(coordinate("forearm_pronation")?);
+                    }
+                    let winding = Winding::measure(
+                        &rig,
+                        &Wound {
+                            body: "radius",
+                            point: &frames.wrist,
+                            axis: &axis,
+                            ends,
+                            passed: &offset,
+                        },
+                        Some(way),
+                        &joints,
+                    )?
+                    .ok_or_else(|| spec_error(muscle, "its turn about the wrist is undefined"))?;
+                    let offset_side = [
+                        (side(Side::Anterior), "front"),
+                        (side(Side::Posterior), "back"),
+                        (side(Side::Lateral), "radial side"),
+                        (side(Side::Medial), "ulnar side"),
+                    ]
+                    .into_iter()
+                    .max_by(|a, b| a.0.dot(&offset).total_cmp(&b.0.dot(&offset)))
+                    .map_or("side", |(_, name)| name);
+                    notes.push(format!(
+                        "wrist wrapping radius {:.1} mm on the {offset_side} of the {about} axis ({})",
+                        radius * 1e3,
+                        winding.describe(if joints.len() > 2 {
+                            "wrist flexion, wrist deviation and forearm rotation"
+                        } else {
+                            "wrist flexion and deviation"
+                        })
+                    ));
+                    WrapDefinition {
+                        after_point,
+                        body: "radius".into(),
+                        surface: WrapSurface::Cylinder {
+                            point: list(&frames.wrist),
+                            axis: list(&axis),
+                            radius: round(radius),
+                            sense: winding.sense(),
+                            least_turn: round(winding.least_turn),
+                            ends: None,
+                        },
+                    }
+                }
+                WrapKind::Shaft => {
+                    let (Some(about), Some(passes)) = (wrap.about, wrap.passes) else {
+                        return Err(spec_error(muscle, "a shaft needs `about` and `passes`"));
+                    };
+                    let cylinder = found
+                        .shafts
+                        .get(&about)
+                        .cloned()
+                        .ok_or_else(|| spec_error(muscle, "its shaft was not measured"))?;
+                    let after_point = match about {
+                        End::Origin => 0,
+                        End::Insertion => points.len() - 2,
+                    };
+                    let ends = (&points[after_point], &points[after_point + 1]);
+                    let winding = Winding::measure(
+                        &rig,
+                        &Wound {
+                            body: &cylinder.body,
+                            point: &cylinder.point,
+                            axis: &cylinder.axis,
+                            ends,
+                            passed: &side(passes),
+                        },
+                        None,
+                        &[coordinate("forearm_pronation")?],
+                    )?
+                    .ok_or_else(|| {
+                        spec_error(
+                            muscle,
+                            "the path comes to the shaft from the side it is said to pass, or \
+                             from opposite it; name the side the path turns towards",
+                        )
+                    })?;
+                    let other_end = match about {
+                        End::Origin => ends.1,
+                        End::Insertion => ends.0,
+                    };
+                    let radius = cylinder.radius.min(
+                        CLEARANCE
+                            * rig.least_distance(
+                                &cylinder.body,
+                                &cylinder.point,
+                                Some(&cylinder.axis),
+                                Some(cylinder.ends),
+                                other_end,
+                            )?,
+                    );
+                    notes.push(format!(
+                        "winds round the shaft, radius {:.1} mm ({})",
+                        radius * 1e3,
+                        winding.describe("forearm rotation")
+                    ));
+                    WrapDefinition {
+                        after_point,
+                        body: cylinder.body.clone(),
+                        surface: WrapSurface::Cylinder {
+                            point: list(&cylinder.point),
+                            axis: list(&cylinder.axis),
+                            radius: round(radius),
+                            sense: winding.sense(),
+                            least_turn: round(winding.least_turn),
+                            ends: Some([round(cylinder.ends.0), round(cylinder.ends.1)]),
+                        },
+                    }
+                }
+            };
+            wraps.push(definition);
         }
+        // Surfaces are passed in the order of the spans they lie in, and
+        // within a span in the order listed.
+        wraps.sort_by_key(|wrap| wrap.after_point);
+
+        // Peak force from the volume the surface encloses.
+        let fibres = &muscle.fibres;
+        let volume = surface.mesh.signed_volume().abs();
+        let peak_force = spec.specific_tension.pa * volume / fibres.optimal_fibre_length_m;
+        strengths.push(Strength {
+            name: muscle.name.clone(),
+            mesh: muscle.mesh.clone(),
+            volume,
+            optimal_fibre_length: fibres.optimal_fibre_length_m,
+            peak_force,
+            published_volume: muscle.published.volume.clone(),
+            published_force: muscle.published.peak_force.clone(),
+        });
 
         // Tendon slack length from the fibres' length in the operating pose.
-        let fibres = &muscle.fibres;
+        let operating = spec.operating.get(&muscle.operating).ok_or_else(|| {
+            spec_error(muscle, format!("no operating entry `{}`", muscle.operating))
+        })?;
+        let ends = (
+            points
+                .first()
+                .map(|point| point.body.clone())
+                .unwrap_or_default(),
+            points
+                .last()
+                .map(|point| point.body.clone())
+                .unwrap_or_default(),
+        );
         let mut definition = MuscleDefinition {
             name: muscle.name.clone(),
-            peak_force: fibres.peak_force_n,
+            peak_force: round(peak_force),
             optimal_fibre_length: fibres.optimal_fibre_length_m,
             tendon_slack_length: 1.0, // replaced below
             pennation: round(fibres.pennation_deg.to_radians()),
@@ -337,14 +1168,9 @@ pub fn build(
         let mut trial = skeleton.clone();
         trial.muscles = vec![definition.clone()];
         let arm = Arm::assemble(trial, Tendon::Rigid)?;
-        let path = &arm.model.muscles()[0].path;
-        let length_at = |q: &DVector<f64>| {
-            path.state(arm.model.skeleton(), q)
-                .map(|state| state.length)
-                .map_err(|error| spec_error(muscle, error))
-        };
-        let operating_length = length_at(&pose(&arm, &muscle.operating.pose_deg)?)?;
-        let fibre = muscle.operating.norm_fibre_length * fibres.optimal_fibre_length_m;
+        let (norm, operating_length, rule) =
+            operating_length(muscle, operating, &arm, &rig, (&ends.0, &ends.1))?;
+        let fibre = norm * fibres.optimal_fibre_length_m;
         let height = fibres.optimal_fibre_length_m * fibres.pennation_deg.to_radians().sin();
         if fibre <= height {
             return Err(spec_error(
@@ -352,7 +1178,31 @@ pub fn build(
                 "the fibres are shorter than pennation allows",
             ));
         }
-        let slack = operating_length - (fibre * fibre - height * height).sqrt();
+        let mut slack = operating_length - (fibre * fibre - height * height).sqrt();
+        let mut rule = rule;
+        if slack < SHORTEST_TENDON && operating.middle_of_range.is_some() {
+            // A muscle with almost no tendon whose path is shorter than the
+            // rule needs: give it the shortest tendon, and say where that
+            // leaves its fibres.
+            slack = SHORTEST_TENDON;
+            let along = operating_length - slack;
+            if along <= 0.0 {
+                return Err(spec_error(muscle, "its path is shorter than any tendon"));
+            }
+            rule = format!(
+                "{rule} That would leave less than {:.0} mm of tendon, so the tendon is {:.0} mm \
+                 and the fibres are at {:.2} of optimal length at the middle of the range.",
+                SHORTEST_TENDON * 1e3,
+                SHORTEST_TENDON * 1e3,
+                along.hypot(height) / fibres.optimal_fibre_length_m
+            );
+            notes.push(format!(
+                "path too short for its fibres at mid-range: tendon set to {:.0} mm, fibres at \
+                 {:.2} of optimal length there",
+                SHORTEST_TENDON * 1e3,
+                along.hypot(height) / fibres.optimal_fibre_length_m
+            ));
+        }
         if slack <= 0.0 {
             return Err(spec_error(
                 muscle,
@@ -364,7 +1214,11 @@ pub fn build(
         }
         definition.tendon_slack_length = round(slack);
 
-        let reference_length = length_at(&arm.reference_pose())?;
+        let reference_length = arm.model.muscles()[0]
+            .path
+            .state(arm.model.skeleton(), &arm.reference_pose())
+            .map_err(|error| spec_error(muscle, error))?
+            .length;
         notes.push(format!(
             "path {:.1} mm in the atlas pose (centreline {:.1} mm); tendon slack length {:.1} mm",
             reference_length * 1e3,
@@ -373,10 +1227,23 @@ pub fn build(
         ));
         definition.provenance = vec![
             Provenance {
-                of: "peak_force, optimal_fibre_length, pennation".into(),
+                of: "optimal_fibre_length, pennation".into(),
                 kind: "measured".into(),
                 source: fibres.source.clone(),
                 note: fibres.locator.clone(),
+            },
+            Provenance {
+                of: "peak_force".into(),
+                kind: "derived".into(),
+                source: spec.specific_tension.source.clone(),
+                note: format!(
+                    "Specific tension {} N/cm² times the cross-section, which is the volume \
+                     enclosed by the atlas surface {} ({:.1} cm³, with whatever tendon the atlas \
+                     draws as part of it) divided by the optimal fibre length.",
+                    (spec.specific_tension.pa * 1e-3).round() / 10.0,
+                    muscle.mesh,
+                    volume * 1e6
+                ),
             },
             Provenance {
                 of: "path".into(),
@@ -386,17 +1253,18 @@ pub fn build(
             },
             Provenance {
                 of: "tendon_slack_length".into(),
-                kind: muscle.operating.kind.clone(),
-                source: muscle.operating.source.clone(),
-                note: format!(
-                    "The path length in the stated pose less the fibres at {} of optimal length. {}",
-                    muscle.operating.norm_fibre_length, muscle.operating.note
-                ),
+                kind: operating.kind.clone(),
+                source: operating.source.clone(),
+                note: format!("{rule} {}", operating.note),
             },
         ];
         report.push(format!("**{}** — {}.", muscle.name, notes.join("; ")));
         measured.insert(muscle.name.clone(), found);
         muscles.push(definition);
     }
-    Ok((muscles, report))
+    Ok(Built {
+        muscles,
+        notes: report,
+        strengths,
+    })
 }

@@ -35,7 +35,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Holzbaur2005.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2005 Biomedical Engineering Society; copy hosted by the authors' laboratory)"
-notes = "not stated (copyright 2005 Biomedical Engineering Society; copy hosted by the authors' laboratory)"
+notes = "Read in full (text extracted from the PDF; Fig. 3 axis labels read from the rendered page). Table 1 muscle parameters are in b_holzbaur2005_table1_muscle_parameters.csv. The 'ma_ave' column is defined only by footnote b ('an average moment arm, and it is needed for calculating measures of the sensitivity of muscle-tendon actuator force generation to a change in joint posture'): the paper states no joint coordinate, range of motion, posture or sign convention for it, and the printed signs fit different coordinates muscle by muscle (b_holzbaur2005_average_moment_arm_definition.csv). Stated elsewhere: muscle paths were designed to match measured moment arms (An 1983, Brand and Hollister 1993, Hughes 1998, Liu 1997, Loren 1996, Murray 1995, Otis 1994, Smutz 1998); Fig. 3 compares elbow flexion and forearm rotation moment arms at 90 deg elbow flexion and neutral forearm with Murray 1995 and Murray 2002, and wrist flexion and deviation moment arms at neutral wrist with Loren 1996 and Brand and Hollister 1993 (average difference 0.26 cm, SD 0.45 cm); Fig. 2 compares shoulder moment arms (scapula fixed) with Otis 1994, Liu 1997, Hughes 1998 and Kuechle 1997. Tendon slack length was 'selected for each muscle to match operating lengths for muscle fibers when available, and to otherwise match muscle active and passive moment measurements from human subjects'; no posture is stated for setting the wrist or finger muscles."
 
 [holzbaur2007vol]
 citation = "Holzbaur KRS, Murray WM, Gold GE, Delp SL (2007). Upper limb muscle volumes in adult subjects. Journal of Biomechanics 40(4):742-749."
@@ -113,10 +113,10 @@ notes = "not stated (copyright 2008 The Authors; journal compilation copyright 2
 citation = "Gonzalez RV, Buchanan TS, Delp SL (1997). How muscle architecture and moment arms affect wrist flexion-extension moments. Journal of Biomechanics 30(7):705-712."
 doi = "10.1016/S0021-9290(97)00015-8"
 url = "https://research.me.udel.edu/buchanan/PDF_Files/Gonzalez,%20Buchanan,%20Delp,%20JB%201997.pdf"
-read = "not read"
+read = "full"
 verified = "2026-11-13"
-licence = "not stated"
-notes = "not stated"
+licence = "not stated (copyright 1997 Elsevier Science Ltd, all rights reserved; copy hosted by an author's laboratory)"
+notes = "Read in full from a scanned PDF without a text layer (page images of pp. 705-712 read visually). A SIMM wrist MODEL of 15 muscles, flexion-extension only, -70 to 70 deg, moment arm = dl/dtheta. Table 1 (model estimates, cm, unsigned) at neutral: FDP 1.2, FDS 1.4, FCU 1.4, FPL 1.4, FCR 1.6, PL 2.1, APL 0.8, EPB 0.4, EDC 1.6, ECRB 1.6, ECU 0.6, ECRL 1.0, EDM 1.5, EPL 0.8, EIP 1.3; MA_ave is 'the average value of the MA between +/-70 deg' (b_gonzalez1997_table1_model_wrist_moment_arms.csv). Fig. 3 re-plots measured flexion-extension and radial-ulnar deviation moment arms at neutral wrist from Brand and Hollister 1993 and Loren et al. 1996; read off the figure to +/-0.15 cm in a_gonzalez1997_fig3_experimental_wrist_moment_arms.csv (secondary, approximate). Fig. 4B re-plots Loren's moment arm against wrist angle for FCR, FCU, ECU, ECRL, ECRB and Fig. A1 gives model curves for PL, FPL, APL, EPB, EPL, EIP, EDM, EDC (not transcribed). Tendon slack lengths 'were set such that the passive moments ... computed with the model were consistent with experimentally measured passive wrist moments (Delp et al., 1996)', with the finger joints held at full extension; specific tension 30 N/cm2 for flexors and 45 N/cm2 for extensors."
 
 [an1981]
 citation = "An KN, Hui FC, Morrey BF, Linscheid RL, Chao EY (1981). Muscles across the elbow joint: a biomechanical analysis. Journal of Biomechanics 14(10):659-669."
@@ -148,20 +148,20 @@ notes = "not stated"
 [ettema1998]
 citation = "Ettema GJC, Styles G, Kippers V (1998). The moment arms of 23 muscle segments of the upper limb with varying elbow and forearm positions: implications for motor control. Human Movement Science 17(2):201-220."
 doi = "10.1016/S0167-9457(97)00030-4"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
+url = "https://people.stfx.ca/smackenz/Courses/DirectedStudy/Articles/Ettema%201998%20The%20moment%20arms%20of%2023%20muscle%20segments%20of%20the%20upper%20limb.pdf"
+read = "full"
 verified = "2026-11-13"
-licence = "not stated"
-notes = "not stated"
+licence = "not stated (copyright 1998 Elsevier Science B.V., all rights reserved; copy on a university course page, not an official open copy)"
+notes = "Read in full (text extracted from the PDF; Table 2 signs and asterisks checked against the rendered page). Three embalmed cadaver upper limbs, muscles replaced by elastic strings; moment arm = derivative of a third-order polynomial fit of string length against elbow angle and forearm position, valid only for 70-120 deg elbow and -30 to 30 deg forearm; flexion and pronation positive, extension and supination negative. Table 2 is transcribed whole in a_ettema1998_table2_elbow_forearm_moment_arms.csv (23 segments x 3 specimens x 3 angles x 2 motions). Pronation-supination moment arms at mid-prone for specimens 1/2/3 (mm): biceps long head -7.9/-12.1/-7.3, supinator proximal -9.4/-7.6/-3.2, pronator teres 8.1/8.5/9.0, pronator quadratus proximal 6.2/8.1/9.7, flexor carpi radialis 5.1/5.6/6.6, brachioradialis proximal -4.3/-2.8/0.8; those of FCU, ECRL, ECRB and ECU 'are small and inconsistent'. Table 2 prints no unit: millimetres follow from the Methods (lengths in mm, angles in radians) and the Fig. 2 caption. The direction of the elbow angle is ambiguous (included angle in Methods 2.1, 'elbow flexion' in Methods 2.2)."
 
 [bremer2006]
 citation = "Bremer AK, Sennwald GR, Favre P, Jacob HAC (2006). Moment arms of forearm rotators. Clinical Biomechanics 21(7):683-691."
 doi = "10.1016/j.clinbiomech.2006.03.002"
-url = "none (OpenAlex record only: closed access)"
-read = "not read"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16678316%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Abstract only (Europe PMC); OpenAlex reports no open copy and a web search found none. Moment arms derived from tendon excursions 'recorded on a full-size epoxy model of the radioulnar complex' and 'verified on a fresh cadaver specimen', at three elbow flexion angles over the whole range of forearm rotation. Abstract: all major supinators peak at 40-50 degrees of pronation; the biceps moment arm is greatest at 90 degrees of elbow flexion; the pronators peak about the neutral position with little dependence on elbow flexion; brachioradialis brings the pronated or supinated forearm to neutral. No moment-arm values in the abstract."
 
 [lieber1990]
 citation = "Lieber RL, Fazeli BM, Botte MJ (1990). Architecture of selected wrist flexor and extensor muscles. Journal of Hand Surgery 15A(2):244-250."

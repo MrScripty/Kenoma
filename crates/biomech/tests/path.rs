@@ -237,3 +237,87 @@ fn a_muscle_wrapped_round_a_cylinder_on_the_joint_axis_has_the_cylinder_radius_a
     }
     Ok(())
 }
+
+#[test]
+fn a_path_round_two_obstacles_in_one_span_obeys_virtual_work() -> TestResult {
+    use biomech::path::PathWrap;
+    use biomech::wrap::{Obstacle, Sense};
+    // A cord from the upper arm to the forearm that passes in front of a
+    // cylinder on the upper arm (the elbow) and then winds round a cylinder
+    // along the forearm (a bone that turns), as the biceps tendon does. The
+    // skeleton has a shoulder hinge, a tilted elbow hinge, and a forearm that
+    // turns about its own length.
+    let tilted = rotation_about(&Vector3::x(), 0.3) * Vector3::z();
+    let skeleton = Multibody::new(
+        &[
+            link("upper", None, Vector3::z(), Vector3::zeros()),
+            link("fore", Some(0), tilted, Vector3::new(0.0, -0.3, 0.0)),
+            link("turning", Some(1), Vector3::y(), Vector3::zeros()),
+        ],
+        Vector3::new(0.0, -9.81, 0.0),
+    )?;
+    let path = MusclePath::with_wraps(
+        vec![
+            PathPoint {
+                link: 0,
+                location: Vector3::new(0.03, -0.05, 0.01),
+            },
+            PathPoint {
+                link: 2,
+                location: Vector3::new(-0.002, -0.05, -0.011),
+            },
+        ],
+        vec![
+            PathWrap {
+                after_point: 0,
+                link: 0,
+                obstacle: Obstacle::Cylinder {
+                    point: Vector3::new(0.0, -0.3, 0.0),
+                    axis: tilted,
+                    radius: 0.02,
+                    sense: Sense::Negative,
+                },
+            },
+            PathWrap {
+                after_point: 0,
+                link: 2,
+                obstacle: Obstacle::Cylinder {
+                    point: Vector3::zeros(),
+                    axis: Vector3::y(),
+                    radius: 0.009,
+                    sense: Sense::Positive,
+                },
+            },
+        ],
+    )?;
+    assert_eq!(path.wraps().len(), 2);
+    let mut both_touched = false;
+    for pose in [
+        [0.2, 0.1, -0.9],
+        [-0.3, 0.4, 0.3],
+        [0.5, 1.2, 1.0],
+        [0.0, 2.0, -0.4],
+    ] {
+        let at = q(&pose);
+        let state = path.state(&skeleton, &at)?;
+        // With both obstacles touched the drawn path has two arcs, each of
+        // at least two points, between its two ends.
+        both_touched |= state.points.len() >= 6;
+        for coordinate in 0..3 {
+            let step = 1e-6;
+            let (mut plus, mut minus) = (at.clone(), at.clone());
+            plus[coordinate] += step;
+            minus[coordinate] -= step;
+            let slope = (path.state(&skeleton, &plus)?.length
+                - path.state(&skeleton, &minus)?.length)
+                / (2.0 * step);
+            assert!(
+                (state.moment_arms[coordinate] + slope).abs() < 1e-8,
+                "pose {pose:?}, coordinate {coordinate}: moment arm {} against slope {slope}",
+                state.moment_arms[coordinate]
+            );
+        }
+    }
+    assert!(both_touched, "no pose wrapped both cylinders");
+    Ok(())
+}

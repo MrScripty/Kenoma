@@ -114,6 +114,91 @@ pub fn path_length(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box
         .length)
 }
 
+/// The atlas arm scaled in proportion to a person of the given stature
+/// (metres) and body mass (kilograms), with tendons that do not stretch
+/// (strength is evaluated with tendons in balance whichever is chosen).
+pub fn scaled_atlas(stature: f64, body_mass: f64) -> Result<Arm, Box<dyn Error>> {
+    let definition: biomech_arm::definition::ArmDefinition =
+        serde_json::from_str(biomech_arm::ATLAS_ARM_JSON)?;
+    Ok(Arm::assemble(
+        definition.scaled(stature, body_mass)?,
+        biomech::model::Tendon::Rigid,
+    )?)
+}
+
+/// The largest isometric torques the muscles can hold about a coordinate in
+/// pose `q`, with stretching tendons in balance: first in the coordinate's
+/// positive direction, then in its negative direction (both as positive
+/// numbers). The muscles that turn the joint the wanted way are fully
+/// active and the others at rest (activation 0.01), passive forces included.
+pub fn strength(
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    let index = arm
+        .coordinate(coordinate)
+        .ok_or_else(|| format!("no coordinate {coordinate}"))?;
+    let kinematics = arm.model.skeleton().kinematics(q)?;
+    let (mut positive, mut negative) = (0.0, 0.0);
+    for muscle in arm.model.muscles() {
+        let path = muscle.path.state_in(arm.model.skeleton(), q, &kinematics)?;
+        let lever = path.moment_arms[index];
+        let pull = |activation: f64| {
+            muscle
+                .parameters
+                .equilibrium(path.length, 0.0, activation)
+                .map(|state| state.tendon_force)
+                .map_err(|error| format!("{}: {error}", muscle.name))
+        };
+        let (active, resting) = (lever * pull(1.0)?, lever * pull(0.01)?);
+        if lever > 0.0 {
+            positive += active;
+            negative += resting;
+        } else {
+            negative += active;
+            positive += resting;
+        }
+    }
+    Ok((positive, -negative))
+}
+
+/// A muscle's fibre length divided by its optimal fibre length in pose `q`
+/// with its tendon at slack length. A path shorter than the tendon gives a
+/// length below zero.
+pub fn norm_fibre_length(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
+    let index = arm
+        .muscle(muscle)
+        .ok_or_else(|| format!("no muscle {muscle}"))?;
+    let p = &arm.model.muscles()[index].parameters;
+    let along = path_length(arm, muscle, q)? - p.tendon_slack_length;
+    let width = p.optimal_fiber_length * p.pennation_at_optimal.sin();
+    Ok(if along > 0.0 {
+        along.hypot(width) / p.optimal_fiber_length
+    } else {
+        along / p.optimal_fiber_length
+    })
+}
+
+/// The mean of a muscle's moment arm about `coordinate` over the angles
+/// given (degrees), the joints named in `held` at the angles given and the
+/// rest at zero.
+pub fn mean_moment_arm(
+    arm: &Arm,
+    muscle: &str,
+    coordinate: &str,
+    angles: &[f64],
+    held: &[(&str, f64)],
+) -> Result<f64, Box<dyn Error>> {
+    let mut sum = 0.0;
+    for angle in angles {
+        let mut pairs = held.to_vec();
+        pairs.push((coordinate, *angle));
+        sum += moment_arm(arm, muscle, coordinate, &pose(arm, &pairs)?)?;
+    }
+    Ok(sum / angles.len() as f64)
+}
+
 /// The elbow flexion moment arm of largest size between 20° and 120° of
 /// elbow flexion with the forearm in neutral rotation, and the angle (in
 /// degrees) at which it occurs.
