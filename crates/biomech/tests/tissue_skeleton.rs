@@ -215,7 +215,9 @@ fn settings_to(force_tolerance: f64) -> CouplingSettings {
     CouplingSettings {
         newton: NewtonOptions {
             force_tolerance,
-            max_iterations: 60,
+            // A search with the fibres held still that starts from a moving
+            // state can need well over a hundred iterations.
+            max_iterations: 200,
             linear_tolerance: 1e-10,
             max_linear_iterations: 20_000,
         },

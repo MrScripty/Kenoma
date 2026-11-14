@@ -13,7 +13,9 @@
 //!   the skeleton; the bodies' surface points are kept out of it by the
 //!   penalty of [`super::contact::ObstacleContact`].
 //! - **Other bodies.** Each listed pair of bodies is kept apart by
-//!   [`super::contact::BodyContact`], one term each way.
+//!   [`super::contact::BodyContact`], one term each way. Both kinds of
+//!   contact read their distances smoothly ([`super::contact::Smooth`]),
+//!   because muscles lie deep against bone under load.
 //! - **Ties.** A [`BodyTie`] holds part of one body's surface to the material
 //!   of another ([`super::tie`]), for a muscle that ends on another muscle.
 //! - **Reactions.** Whatever holds the tissue is pushed back by it: each
@@ -61,6 +63,7 @@ use nalgebra::{DVector, Vector3, Vector6};
 use super::attached::Attachment;
 use super::contact::{
     BodyContact, BodyObstacle, ContactSettings, ContactSurface, ObstacleContact, RigidObstacle,
+    Smooth,
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::newton::{minimise, minimise_each, Problem};
@@ -169,12 +172,14 @@ pub enum CoupledError {
     #[error("at least one stage is needed to remove the starting overlap")]
     NoStages,
     #[error(
-        "the bodies {bodies:?} did not reach equilibrium: {iterations} iterations left {residual} N unbalanced"
+        "the bodies {bodies:?} did not reach equilibrium: {iterations} iterations left {residual} N unbalanced, most at ({}, {}, {}) m", at[0], at[1], at[2]
     )]
     NotConverged {
         bodies: Vec<usize>,
         iterations: usize,
         residual: f64,
+        /// Where the node with the most unbalanced force is, in the world.
+        at: [f64; 3],
     },
     #[error(transparent)]
     Solid(#[from] SolidError),
@@ -371,8 +376,8 @@ pub fn points_away_from_nodes(
 
 /// The contact terms of one group, built for one pose.
 struct GroupTerms<'a> {
-    obstacle: Vec<(usize, usize, ObstacleContact<'a>)>,
-    body: Vec<(usize, usize, BodyContact<'a>)>,
+    obstacle: Vec<(usize, usize, Smooth<ObstacleContact<'a>>)>,
+    body: Vec<(usize, usize, Smooth<BodyContact<'a>>)>,
 }
 
 impl CoupledTissue {
@@ -715,7 +720,7 @@ impl CoupledTissue {
                 obstacle.push((
                     body,
                     index,
-                    ObstacleContact {
+                    Smooth(ObstacleContact {
                         surface,
                         obstacle: RigidObstacle {
                             distance: &carried.distance,
@@ -726,7 +731,7 @@ impl CoupledTissue {
                             stiffness: self.settings.obstacle_stiffness,
                             offset: self.obstacle_offsets[body][index],
                         },
-                    },
+                    }),
                 ));
             }
         }
@@ -748,7 +753,7 @@ impl CoupledTissue {
             body_terms.push((
                 a,
                 b,
-                BodyContact {
+                Smooth(BodyContact {
                     surface,
                     other: BodyObstacle {
                         lattice: &touch.lattice,
@@ -759,7 +764,7 @@ impl CoupledTissue {
                         stiffness: self.settings.body_stiffness,
                         offset: self.pair_offsets[pair],
                     },
-                },
+                }),
             ));
         }
         Ok(GroupTerms {
@@ -1075,11 +1080,30 @@ impl CoupledTissue {
             Err(SolidError::Deformation { .. }) => None,
             Err(error) => return Err(error.into()),
         };
-        if halvings_left == 0 {
+        // Halving helps only when the bound nodes have somewhere to go.
+        let moved = targets
+            .iter()
+            .any(|(node, target)| (before[*node] - target).norm() > 0.0);
+        if halvings_left == 0 || !moved {
+            // Say where the search is stuck: the free node with the most
+            // unbalanced force.
+            let mut at = [f64::NAN; 3];
+            if let Ok(state) = system.evaluate(x, None, Curvature::Exact) {
+                let mut worst = 0.0;
+                for (node, force) in state.gradient.iter().enumerate() {
+                    for axis in 0..3 {
+                        if !group.held[node][axis] && force[axis].abs() > worst {
+                            worst = force[axis].abs();
+                            at = [x[node].x, x[node].y, x[node].z];
+                        }
+                    }
+                }
+            }
             return Err(CoupledError::NotConverged {
                 bodies: group.bodies.clone(),
                 iterations: failure.map_or(0, |report| report.iterations),
                 residual: failure.map_or(f64::NAN, |report| report.residual),
+                at,
             });
         }
         *halvings += 1;

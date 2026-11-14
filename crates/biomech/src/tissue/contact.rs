@@ -39,6 +39,28 @@
 //! derivative there, and the contact switches on at `d = 0` with a jump in
 //! stiffness; Newton's method copes with both through its line search.
 //!
+//! # A smoother distance for deep contact
+//!
+//! Across a face between two cells of the grid the trilinear interpolant
+//! keeps its value but not its slope along the face's normal. The contact
+//! force is the depth times that slope, so wherever a point penetrates
+//! deeply the force jumps as the point crosses from one cell to the next,
+//! by the contact force times the change in the slope's direction. A
+//! minimum of the energy can then lie on such a face with unbalanced force
+//! on both sides, and no search can bring the imbalance below the size of
+//! the jump. For shallow contact the jumps are far below any tolerance; for
+//! a tendon pulled over the edge of a bone, with tens of newtons on a few
+//! points a millimetre deep, they are tenths of a newton.
+//!
+//! [`Smooth`] wraps either kind of contact and reads the distance through
+//! [`smooth_interpolant`] instead: the quadratic B-spline through the grid's
+//! values, whose slope is continuous everywhere. It reproduces a flat
+//! surface exactly and rounds a curved one off by about `h² / (8 R)` (grid
+//! spacing `h`, radius of curvature `R`): 0.03 mm for a 1.5 mm grid on a
+//! surface of radius 10 mm. Between two bodies it removes the jumps of the
+//! reference distance; the smaller jumps where a point passes from one cube
+//! of the other body to the next remain.
+//!
 //! The grid must reach as far as the body can penetrate. Outside the grid a
 //! point is taken not to touch. If the grid was built with a narrow band,
 //! distances deeper than the band are clamped: the energy there stops
@@ -205,8 +227,24 @@ impl<'a> RigidObstacle<'a> {
     /// its gradient and second derivative in world coordinates; `None`
     /// outside the grid.
     pub fn distance_at(&self, point: &Vector3<f64>) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
+        self.distance_as(point, false)
+    }
+
+    /// As [`Self::distance_at`], read through [`smooth_interpolant`].
+    pub fn smooth_distance_at(
+        &self,
+        point: &Vector3<f64>,
+    ) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
+        self.distance_as(point, true)
+    }
+
+    fn distance_as(
+        &self,
+        point: &Vector3<f64>,
+        smooth: bool,
+    ) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
         let local = self.rotation.transpose() * (point - self.translation);
-        let (value, gradient, hessian) = interpolant(self.distance, &local)?;
+        let (value, gradient, hessian) = distance_in(self.distance, &local, smooth)?;
         Some((
             value,
             self.rotation * gradient,
@@ -265,6 +303,88 @@ pub fn interpolant(
     Some((value, gradient, hessian))
 }
 
+/// Value, gradient and second derivative at `point` (grid frame) of the
+/// quadratic B-spline through the grid's node values, or `None` within half
+/// a cell of the grid's boundary and beyond. Along each axis the three
+/// nearest nodes are weighted by `½(½ − t)²`, `¾ − t²` and `½(½ + t)²`,
+/// with `t` the distance from the middle one in grid spacings. The value
+/// and gradient are continuous everywhere; the second derivative is
+/// constant within each cell-sized box around a node.
+pub fn smooth_interpolant(
+    grid: &SignedDistanceGrid,
+    point: &Vector3<f64>,
+) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
+    let h = grid.spacing();
+    let mut middle = [0_usize; 3];
+    // Weights of the three nodes along each axis, with their first and
+    // second derivatives with respect to position.
+    let mut weights = [[0.0; 3]; 3];
+    let mut slopes = [[0.0; 3]; 3];
+    let curvatures = [1.0 / (h * h), -2.0 / (h * h), 1.0 / (h * h)];
+    for axis in 0..3 {
+        let last = grid.dimensions()[axis].checked_sub(1)?;
+        let along = (point[axis] - grid.origin()[axis]) / h;
+        // NaN fails this test and is refused with everything outside.
+        if !(along >= 0.5 && along <= last as f64 - 0.5) {
+            return None;
+        }
+        let nearest = (along.round() as usize).clamp(1, last.checked_sub(1)?);
+        let t = along - nearest as f64;
+        middle[axis] = nearest;
+        weights[axis] = [
+            0.5 * (0.5 - t) * (0.5 - t),
+            0.75 - t * t,
+            0.5 * (0.5 + t) * (0.5 + t),
+        ];
+        slopes[axis] = [-(0.5 - t) / h, -2.0 * t / h, (0.5 + t) / h];
+    }
+    let mut value = 0.0;
+    let mut gradient = Vector3::zeros();
+    let mut hessian = Matrix3::zeros();
+    for c in 0..3 {
+        for b in 0..3 {
+            for a in 0..3 {
+                let node_value =
+                    grid.node_value([middle[0] + a - 1, middle[1] + b - 1, middle[2] + c - 1]);
+                let (wx, wy, wz) = (weights[0][a], weights[1][b], weights[2][c]);
+                let (sx, sy, sz) = (slopes[0][a], slopes[1][b], slopes[2][c]);
+                value += wx * wy * wz * node_value;
+                gradient += Vector3::new(sx * wy * wz, wx * sy * wz, wx * wy * sz) * node_value;
+                hessian[(0, 0)] += curvatures[a] * wy * wz * node_value;
+                hessian[(1, 1)] += wx * curvatures[b] * wz * node_value;
+                hessian[(2, 2)] += wx * wy * curvatures[c] * node_value;
+                let (xy, xz, yz) = (sx * sy * wz, sx * wy * sz, wx * sy * sz);
+                hessian[(0, 1)] += xy * node_value;
+                hessian[(1, 0)] += xy * node_value;
+                hessian[(0, 2)] += xz * node_value;
+                hessian[(2, 0)] += xz * node_value;
+                hessian[(1, 2)] += yz * node_value;
+                hessian[(2, 1)] += yz * node_value;
+            }
+        }
+    }
+    Some((value, gradient, hessian))
+}
+
+/// The distance read from `grid` at `point`: by [`smooth_interpolant`] when
+/// `smooth`, by [`interpolant`] otherwise.
+fn distance_in(
+    grid: &SignedDistanceGrid,
+    point: &Vector3<f64>,
+    smooth: bool,
+) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
+    if smooth {
+        smooth_interpolant(grid, point)
+    } else {
+        interpolant(grid, point)
+    }
+}
+
+/// A contact whose distance is read through [`smooth_interpolant`]; see the
+/// module description. Wrap an [`ObstacleContact`] or a [`BodyContact`].
+#[derive(Clone, Debug)]
+pub struct Smooth<T>(pub T);
+
 /// What a body does to an obstacle it touches.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ObstacleLoad {
@@ -300,8 +420,9 @@ impl ObstacleContact<'_> {
         &self,
         point: &ContactPoint,
         x: &[Vector3<f64>],
+        smooth: bool,
     ) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
-        let (value, gradient, hessian) = self.obstacle.distance_at(&point.position(x))?;
+        let (value, gradient, hessian) = self.obstacle.distance_as(&point.position(x), smooth)?;
         Some((value + self.settings.offset, gradient, hessian))
     }
 
@@ -309,6 +430,10 @@ impl ObstacleContact<'_> {
     /// system's nodes are at `x`: equal and opposite to the contact forces
     /// on the body's surface points.
     pub fn load(&self, x: &[Vector3<f64>]) -> ObstacleLoad {
+        self.load_as(x, false)
+    }
+
+    fn load_as(&self, x: &[Vector3<f64>], smooth: bool) -> ObstacleLoad {
         let about = self.obstacle.translation;
         let mut load = ObstacleLoad {
             force: Vector3::zeros(),
@@ -318,7 +443,7 @@ impl ObstacleContact<'_> {
             touching: 0,
         };
         for point in &self.surface.points {
-            let Some((gap, gradient, _)) = self.gap(point, x) else {
+            let Some((gap, gradient, _)) = self.gap(point, x, smooth) else {
                 continue;
             };
             if gap < 0.0 {
@@ -337,22 +462,27 @@ impl ObstacleContact<'_> {
     /// (ignoring the offset), in metres: the offset to start from when the
     /// starting shape overlaps the obstacle.
     pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> f64 {
+        self.deepest_penetration_as(x, false)
+    }
+
+    fn deepest_penetration_as(&self, x: &[Vector3<f64>], smooth: bool) -> f64 {
         self.surface
             .points
             .iter()
-            .filter_map(|point| self.gap(point, x))
+            .filter_map(|point| self.gap(point, x, smooth))
             .map(|(gap, _, _)| self.settings.offset - gap)
             .fold(0.0, f64::max)
     }
 }
 
-impl EnergyTerm for ObstacleContact<'_> {
-    fn accumulate(
+impl ObstacleContact<'_> {
+    fn accumulate_as(
         &self,
         x: &[Vector3<f64>],
         gradient: &mut [Vector3<f64>],
         mut stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
+        smooth: bool,
     ) -> Result<f64, SolidError> {
         let mut energy = 0.0;
         for point in &self.surface.points {
@@ -362,7 +492,7 @@ impl EnergyTerm for ObstacleContact<'_> {
                     found: x.len(),
                 });
             }
-            let Some((gap, normal, bend)) = self.gap(point, x) else {
+            let Some((gap, normal, bend)) = self.gap(point, x, smooth) else {
                 continue;
             };
             if gap >= 0.0 {
@@ -388,6 +518,18 @@ impl EnergyTerm for ObstacleContact<'_> {
         }
         Ok(energy)
     }
+}
+
+impl EnergyTerm for ObstacleContact<'_> {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        self.accumulate_as(x, gradient, stiffness, curvature, false)
+    }
 
     fn couplings(&self) -> Vec<[usize; 8]> {
         self.surface
@@ -395,6 +537,35 @@ impl EnergyTerm for ObstacleContact<'_> {
             .iter()
             .map(|point| point.nodes)
             .collect()
+    }
+}
+
+impl Smooth<ObstacleContact<'_>> {
+    /// As [`ObstacleContact::load`], with the smooth distance.
+    pub fn load(&self, x: &[Vector3<f64>]) -> ObstacleLoad {
+        self.0.load_as(x, true)
+    }
+
+    /// As [`ObstacleContact::deepest_penetration`], with the smooth distance.
+    pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> f64 {
+        self.0.deepest_penetration_as(x, true)
+    }
+}
+
+impl EnergyTerm for Smooth<ObstacleContact<'_>> {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        self.0
+            .accumulate_as(x, gradient, stiffness, curvature, true)
+    }
+
+    fn couplings(&self) -> Vec<[usize; 8]> {
+        self.0.couplings()
     }
 }
 
@@ -646,7 +817,11 @@ pub struct BodyContact<'a> {
 
 impl BodyContact<'_> {
     /// The surface points that are inside the other body in shape `x`.
-    fn penetrations(&self, x: &[Vector3<f64>]) -> Result<Vec<(usize, Penetration)>, SolidError> {
+    fn penetrations(
+        &self,
+        x: &[Vector3<f64>],
+        smooth: bool,
+    ) -> Result<Vec<(usize, Penetration)>, SolidError> {
         let lattice = self.other.lattice;
         let last = self.other.node_offset + lattice.nodes().len();
         let largest = self
@@ -675,7 +850,8 @@ impl BodyContact<'_> {
                     continue;
                 };
                 let reference = lattice.cell_corner(cube) + local * h;
-                let Some((value, gradient, hessian)) = interpolant(self.other.distance, &reference)
+                let Some((value, gradient, hessian)) =
+                    distance_in(self.other.distance, &reference, smooth)
                 else {
                     break;
                 };
@@ -724,12 +900,16 @@ impl BodyContact<'_> {
     /// The total force the surface points exert on the other body when the
     /// system's nodes are at `x`, and how deep they are.
     pub fn load(&self, x: &[Vector3<f64>]) -> Result<BodyLoad, SolidError> {
+        self.load_as(x, false)
+    }
+
+    fn load_as(&self, x: &[Vector3<f64>], smooth: bool) -> Result<BodyLoad, SolidError> {
         let mut load = BodyLoad {
             force: Vector3::zeros(),
             deepest: 0.0,
             touching: 0,
         };
-        for (index, penetration) in self.penetrations(x)? {
+        for (index, penetration) in self.penetrations(x, smooth)? {
             let scale = self.settings.stiffness * self.surface.points[index].area;
             load.force += penetration.normal * (scale * penetration.gap);
             load.deepest = load.deepest.max(-penetration.gap);
@@ -742,12 +922,16 @@ impl BodyContact<'_> {
     /// (ignoring the offset), in metres: the offset to start from when the
     /// starting shapes overlap.
     pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> Result<f64, SolidError> {
+        self.deepest_penetration_as(x, false)
+    }
+
+    fn deepest_penetration_as(&self, x: &[Vector3<f64>], smooth: bool) -> Result<f64, SolidError> {
         let unhindered = Self {
             settings: self.settings.with_offset(0.0),
             ..self.clone()
         };
         Ok(unhindered
-            .penetrations(x)?
+            .penetrations(x, smooth)?
             .iter()
             .map(|(_, penetration)| -penetration.gap)
             .fold(0.0, f64::max))
@@ -759,11 +943,49 @@ impl EnergyTerm for BodyContact<'_> {
         &self,
         x: &[Vector3<f64>],
         gradient: &mut [Vector3<f64>],
-        mut stiffness: Option<&mut BlockMatrix>,
+        stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<f64, SolidError> {
+        self.accumulate_as(x, gradient, stiffness, curvature, false)
+    }
+}
+
+impl Smooth<BodyContact<'_>> {
+    /// As [`BodyContact::load`], with the smooth distance.
+    pub fn load(&self, x: &[Vector3<f64>]) -> Result<BodyLoad, SolidError> {
+        self.0.load_as(x, true)
+    }
+
+    /// As [`BodyContact::deepest_penetration`], with the smooth distance.
+    pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> Result<f64, SolidError> {
+        self.0.deepest_penetration_as(x, true)
+    }
+}
+
+impl EnergyTerm for Smooth<BodyContact<'_>> {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        self.0
+            .accumulate_as(x, gradient, stiffness, curvature, true)
+    }
+}
+
+impl BodyContact<'_> {
+    fn accumulate_as(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+        smooth: bool,
+    ) -> Result<f64, SolidError> {
         let mut energy = 0.0;
-        for (index, hit) in self.penetrations(x)? {
+        for (index, hit) in self.penetrations(x, smooth)? {
             let scale = self.settings.stiffness * self.surface.points[index].area;
             energy += 0.5 * scale * hit.gap * hit.gap;
             for (node, share) in hit.nodes.iter().zip(&hit.shares) {
