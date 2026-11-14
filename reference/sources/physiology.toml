@@ -1,0 +1,78 @@
+# Sources for the physiology of muscle fibres and tendon used by the
+# muscle–tendon chapters of the book (book/src/muscle/) and their laboratories.
+# Format: see reference/sources/README.md.
+#
+# `read = "full"` here means the full text was obtained in the session that
+# registered the source and the parts named in `notes` were read; where the
+# whole text was not read, `notes` says which parts were.
+
+[gordon1966]
+authors = "Gordon A. M., Huxley A. F., Julian F. J."
+title = "The variation in isometric tension with sarcomere length in vertebrate muscle fibres"
+year = 1966
+venue = "Journal of Physiology 184(1):170–192"
+doi = "10.1113/jphysiol.1966.sp007909"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1357553/"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (free to read in PubMed Central as scanned pages)"
+notes = "All 23 scanned pages were read as images. Used for: the plateau of tension between 2.05 and 2.2 µm and the steeper fall below about 1.67 µm (Summary, p. 176–177); the corners of the summary curve at 1.27, 1.67, 2.0, 2.25 and 3.65 µm with 84 % tension at 1.67 µm (Fig. 12); mean tensions near the plateau and the greatest tension of 2.2–3.4 kg/cm² at 3–4 °C (Table 1); filament lengths of 1.6 µm (thick) and 2.05 µm (thin, tip to tip through the Z line), a bridge-free zone of 0.15–0.2 µm and a Z line of 0.05 µm, taken by the authors from Page & H. E. Huxley 1963 and H. E. Huxley 1963 (p. 184); the stages of overlap (Fig. 14); tension in proportion to the number of bridges overlapped (p. 185); nearly constant speed of unloaded shortening between 3.10 and 1.95 µm (pp. 182–183). Frog fibres. Bibliographic details checked against the OpenAlex record for the DOI."
+
+[herbert-gandevia-1995]
+authors = "Herbert R. D., Gandevia S. C."
+title = "Changes in pennation with joint angle and muscle torque: in vivo measurements in human brachialis muscle"
+year = 1995
+venue = "Journal of Physiology 484(2):523–532"
+doi = "10.1113/jphysiol.1995.sp020683"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1157912/"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (free to read in PubMed Central as scanned pages)"
+notes = "The nine text pages (523–531) were read as page images; the last page holds references only. Same paper as `herbert1995` in measurements.toml, which records an earlier reading of the abstract alone. Used for: resting pennation of brachialis 9.0 ± 2.0° (SD, eight subjects, ultrasound) and 22–30° (mean 24.7 ± 2.4°) in a maximal isometric contraction with the elbow at 90°; no effect of elbow angle on pennation in the relaxed muscle; the authors' own test of the constant-thickness planar model (30 % fibre shortening would raise pennation by only 4°, a quarter of what was seen; the observed change would need 61 % shortening); their observation that the muscle thickens as it contracts (p. 530)."
+
+[lieber-friden-2000]
+authors = "Lieber R. L., Fridén J."
+title = "Functional and clinical significance of skeletal muscle architecture"
+year = 2000
+venue = "Muscle & Nerve 23(11):1647–1666"
+url = "https://blog.ufes.br/lucasgf/files/2012/02/Functional-and-clinical-significance-of-skeletal-muscle-architecture.pdf"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated (copyright 2000 John Wiley & Sons; read from an unofficial copy)"
+notes = "Pages 1647–1653 were read (definitions of muscle architecture, experimental determination, the cross-sectional area equation and its verification, fibre rotation, fibre length); the sections on individual human muscles, motor units and adaptation were not. Same paper as `lieber2000` in measurements.toml, which records that it had not been read. Used for concepts only, not for numbers: architecture as the arrangement of fibres relative to the axis of force generation; physiological cross-sectional area as muscle volume divided by fibre length, proportional to maximum force and almost never equal to a cross-section seen in an image; fibre length in proportion to excursion and to maximum shortening velocity; fibres rotating as a muscle shortens."
+
+[bolanos2022]
+authors = "Bolaños P., Calderón J. C."
+title = "Excitation-contraction coupling in mammalian skeletal muscle: Blending old and last-decade research"
+year = 2022
+venue = "Frontiers in Physiology 13:989796"
+doi = "10.3389/fphys.2022.989796"
+url = "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2022.989796/pdf"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY (stated in the article)"
+notes = "A 32-page review. The abstract, section 2.1 (history), section 2.2 (the sequence of events) and the summary statements of section 3.1 on calcium transients were read; the remaining sections on molecular structure, mitochondria, store-operated entry and pharmacology were not. Used for: the chain from action potential through the tubular system to calcium release from the sarcoplasmic reticulum, calcium binding to troponin C on the thin filaments, and removal of calcium by the reticulum's pump; an action potential lasting 1.5–2.5 ms; calcium release peaking 2–3 ms after the action potential; contraction beginning 2–3 ms after release starts (room temperature); calcium transients that rise in 1.0–1.8 ms and decay over 13–25 ms in the fastest fibre types and up to 80 ms in the slowest, with the pump still working after 60 ms."
+
+[seiberl2015]
+authors = "Seiberl W., Power G. A., Herzog W., Hahn D."
+title = "The stretch-shortening cycle (SSC) revisited: residual force enhancement contributes to increased performance during fast SSCs of human m. adductor pollicis"
+year = 2015
+venue = "Physiological Reports 3(5):e12401"
+doi = "10.14814/phy2.12401"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4463830/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0 (stated in the article)"
+notes = "Read as the article XML: abstract, introduction, methods, results with Tables 1–3, and discussion. Used for: the definitions of residual force enhancement (steady force after an active stretch higher than in a purely isometric contraction at the same length) and force depression (lower after active shortening); the measured sizes in the electrically stimulated human adductor pollicis, 14 men: 116.4 ± 7.4 % of the isometric reference after a 30° stretch and 84.7–91.0 % after 10–30° of shortening; the statement that the mechanisms are not entirely understood."
+
+[zhang2022]
+authors = "Zhang H.-R., Xu M.-Y., Zhang L., Zhang H., Yang L., Liu J., Zhang J.-Y., Hu Y.-C."
+title = "Effects of chemical sterilization and gamma irradiation on the biochemical and biomechanical properties of human tendon allografts in vitro study"
+year = 2022
+venue = "Orthopaedic Surgery 14:2657–2668"
+doi = "10.1111/os.13465"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9531057/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC 4.0 (stated in the article)"
+notes = "Read as the article XML: abstract, the biomechanical testing methods, Table 1, the mechanical results and the limitations; the histology and biochemistry sections were not read. Used for the untreated (fresh-frozen) control group only, ten human donor tendons pulled to failure at 2 mm/s: maximum strain 8.1 ± 2.1 %, maximum stress 54.2 ± 7.1 MPa, ultimate load 513.9 ± 164.1 N, elastic modulus 878 ± 217 MPa, cross-section 9.4 ± 2.2 mm² (mean ± SD). Caveats stated in the paper or evident from its methods: the tendons were not all from one anatomical site, and strain was measured between the clamps from the length under a 25 N preload."
