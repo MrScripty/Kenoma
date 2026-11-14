@@ -544,6 +544,28 @@ impl RealElbowLab {
                 "N",
             ),
             readout(
+                "Greatest pressure between ulna and humerus",
+                state.humeroulnar.peak_pressure / 1e6,
+                "MPa",
+            ),
+            readout(
+                "Greatest pressure between radius and humerus",
+                state
+                    .humeroradial
+                    .map_or(0.0, |contact| contact.peak_pressure / 1e6),
+                "MPa",
+            ),
+            readout(
+                "Area in contact between ulna and humerus",
+                1e6 * state.humeroulnar.area,
+                "mm²",
+            ),
+            readout(
+                "Area in contact between radius and humerus",
+                state.humeroradial.map_or(0.0, |contact| 1e6 * contact.area),
+                "mm²",
+            ),
+            readout(
                 "Deepest overlap of the cartilage, as a share of its thickness",
                 100.0 * ulnar_share.max(radial_share),
                 "%",
