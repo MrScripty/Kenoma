@@ -25,3 +25,6 @@ target
 
 # Agent worktrees and local assistant state
 /.claude/
+
+# Python bytecode
+__pycache__/

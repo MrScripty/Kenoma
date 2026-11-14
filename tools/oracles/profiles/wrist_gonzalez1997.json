@@ -1,0 +1,47 @@
+{
+  "name": "wrist_gonzalez1997",
+  "description": "OpenSim wrist model (Gonzalez, Buchanan, Delp 1997; 14 coordinates of which 4 are driven by coupler constraints, 25 Schutte1993Muscle_Deprecated actuators of the forearm, wrist and index finger/thumb, including two alternative ECU paths from the tendon-transfer tutorial). Neutral posture: every coordinate at zero, which is the model's default. Because this is a forearm and wrist model, the isometric and maximal-moment parts are taken about wrist flexion instead of elbow flexion. All angles in degrees.",
+  "model": "reference/_staging/opensim/models/wrist-gonzalez1997/wrist.osim",
+  "out_dir": "reference/_staging/opensim/wrist-gonzalez1997",
+  "model_licence": "NOT ESTABLISHED. See reference/_staging/opensim/models/wrist-gonzalez1997/LICENCE-STATUS-UNCLEAR.txt. Local evaluation only: do not publish the model or fixtures that reproduce its parameters until the licence is resolved.",
+  "parts": ["a", "c", "d", "g"],
+  "muscle_model_variants": ["as_published"],
+  "neutral_posture_deg": {"elbow_flexion": 0.0, "pro_sup": 0.0, "deviation": 0.0, "flexion": 0.0},
+  "moment_arm_coordinates": ["flexion", "deviation", "pro_sup", "elbow_flexion"],
+  "minimum_activation": 0.01,
+  "geometry_sweeps": [
+    {
+      "id": "wrist_flexion_sweep",
+      "coordinate": "flexion",
+      "start_deg": -70.0, "stop_deg": 70.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "deviation", "values_deg": [-15.0, 0.0, 25.0]}
+    },
+    {
+      "id": "wrist_deviation_sweep",
+      "coordinate": "deviation",
+      "start_deg": -25.0, "stop_deg": 35.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "flexion", "values_deg": [-35.0, 0.0, 35.0]}
+    },
+    {
+      "id": "forearm_rotation_sweep",
+      "coordinate": "pro_sup",
+      "start_deg": -90.0, "stop_deg": 90.0, "step_deg": 10.0,
+      "secondary": {"coordinate": "elbow_flexion", "values_deg": [0.0, 90.0]}
+    },
+    {
+      "id": "elbow_sweep",
+      "coordinate": "elbow_flexion",
+      "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "pro_sup", "values_deg": [-45.0, 0.0, 45.0]}
+    }
+  ],
+  "isometric": {
+    "coordinate": "flexion",
+    "start_deg": -70.0, "stop_deg": 70.0, "step_deg": 10.0,
+    "activations": [0.1, 0.5, 1.0]
+  },
+  "max_moment": {
+    "coordinate": "flexion",
+    "start_deg": -70.0, "stop_deg": 70.0, "step_deg": 5.0
+  }
+}

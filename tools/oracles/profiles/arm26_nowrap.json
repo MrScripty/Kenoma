@@ -1,0 +1,122 @@
+{
+  "name": "arm26_nowrap",
+  "description": "Arm26 with every wrap removed (straight-line muscle paths through the fixed path points only) and every muscle replaced by a DeGrooteFregly2016Muscle. Built in memory from the pinned Arm26 file; the saved copy in models/ is derived, not a published model. All angles in degrees in this file; the fixtures store radians unless a column name says _deg.",
+  "model": "education/data/elbow-v1/sources/arm26.osim",
+  "out_dir": "reference/_staging/opensim/arm26-nowrap",
+  "model_licence": "Derived from Arm26, which is CC BY 3.0 (stated in the model's <credits> element, http://creativecommons.org/licenses/by/3.0/). The derived model and these fixtures carry the same attribution requirement; the changes are listed under model.edits_applied_in_memory and in models/DERIVED.txt.",
+  "parts": ["a", "c", "d", "f", "g"],
+  "model_edits": {"remove_wrapping": true},
+  "muscle_model_variants": ["degroote2016"],
+  "variant_properties": {
+    "degroote2016": {
+      "activation_time_constant": 0.015,
+      "deactivation_time_constant": 0.06,
+      "activation_dynamics_smoothing": 0.1,
+      "fiber_damping": 0.0
+    }
+  },
+  "facts_variant": "degroote2016",
+  "neutral_posture_deg": {"r_shoulder_elev": 0.0, "r_elbow_flex": 0.0},
+  "moment_arm_coordinates": ["r_elbow_flex", "r_shoulder_elev"],
+  "minimum_activation": 0.01,
+  "generalized_force_check": true,
+  "geometry_sweeps": [
+    {
+      "id": "elbow_sweep",
+      "coordinate": "r_elbow_flex",
+      "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "r_shoulder_elev", "values_deg": [0.0, 45.0, 90.0]}
+    },
+    {
+      "id": "shoulder_sweep",
+      "coordinate": "r_shoulder_elev",
+      "start_deg": -90.0, "stop_deg": 180.0, "step_deg": 5.0,
+      "secondary": {"coordinate": "r_elbow_flex", "values_deg": [0.0, 45.0, 90.0]}
+    }
+  ],
+  "isometric": {
+    "coordinate": "r_elbow_flex",
+    "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 10.0,
+    "activations": [0.1, 0.5, 1.0]
+  },
+  "max_moment": {
+    "coordinate": "r_elbow_flex",
+    "start_deg": 0.0, "stop_deg": 130.0, "step_deg": 5.0
+  },
+  "forward_dynamics": {
+    "variant": "degroote2016",
+    "integrator": "RungeKuttaMerson",
+    "accuracy": 1e-12,
+    "comparisons": [
+      {"integrator": "RungeKuttaMerson", "accuracy": 1e-10},
+      {"integrator": "CPodes", "accuracy": 1e-10}
+    ],
+    "duration_s": 0.5,
+    "sample_interval_s": 0.001,
+    "initial_activation": 0.01,
+    "scenarios": [
+      {
+        "id": "f0_no_muscle_force_elbow",
+        "description": "No muscle force (appliesForce false on every muscle). Shoulder locked at 0 deg, elbow released from 60 deg at rest, 1.0 s. Gravity only.",
+        "disable_muscles": true,
+        "duration_s": 1.0,
+        "locked_deg": {"r_shoulder_elev": 0.0},
+        "initial_deg": {"r_elbow_flex": 60.0},
+        "excitations": {}
+      },
+      {
+        "id": "f1_no_muscle_force_two_dof",
+        "description": "No muscle force (appliesForce false on every muscle). Both coordinates free, released from shoulder 30 deg and elbow 45 deg at rest, 1.0 s. Gravity only.",
+        "disable_muscles": true,
+        "duration_s": 1.0,
+        "locked_deg": {},
+        "initial_deg": {"r_shoulder_elev": 30.0, "r_elbow_flex": 45.0},
+        "excitations": {}
+      },
+      {
+        "id": "f2_rigid_tendon_constant_activation",
+        "description": "Rigid tendon (ignore_tendon_compliance true) and no activation dynamics (ignore_activation_dynamics true): activation equals the constant control, 0.2 on BIClong, BICshort and BRA and 0.01 on the triceps. Shoulder locked at 0 deg, elbow from 20 deg at rest, 0.5 s or until the elbow leaves its range.",
+        "rigid_tendon": true,
+        "ignore_activation_dynamics": true,
+        "stop_when_outside_range": true,
+        "locked_deg": {"r_shoulder_elev": 0.0},
+        "initial_deg": {"r_elbow_flex": 20.0},
+        "excitations": {"default": 0.01, "BIClong": 0.2, "BICshort": 0.2, "BRA": 0.2}
+      },
+      {
+        "id": "f3_rigid_tendon_activation_dynamics",
+        "description": "Rigid tendon with activation dynamics: excitation 0.3 on BIClong, BICshort and BRA from t = 0 and 0.01 on the triceps, activations starting at 0.01. Shoulder locked at 0 deg, elbow from 20 deg at rest, 0.5 s or until the elbow leaves its range.",
+        "rigid_tendon": true,
+        "stop_when_outside_range": true,
+        "locked_deg": {"r_shoulder_elev": 0.0},
+        "initial_deg": {"r_elbow_flex": 20.0},
+        "excitations": {"default": 0.01, "BIClong": 0.3, "BICshort": 0.3, "BRA": 0.3}
+      },
+      {
+        "id": "f4_compliant_tendon",
+        "description": "As f3 with compliant tendons; initial normalised tendon forces from Model.equilibrateMuscles. Shoulder locked at 0 deg, elbow from 20 deg at rest, 0.5 s or until the elbow leaves its range.",
+        "stop_when_outside_range": true,
+        "locked_deg": {"r_shoulder_elev": 0.0},
+        "initial_deg": {"r_elbow_flex": 20.0},
+        "excitations": {"default": 0.01, "BIClong": 0.3, "BICshort": 0.3, "BRA": 0.3}
+      },
+      {
+        "id": "f5_compliant_tendon_two_dof",
+        "description": "As f4 with both coordinates free, starting at shoulder 0 deg and elbow 20 deg at rest, 0.5 s or until a coordinate leaves its range.",
+        "stop_when_outside_range": true,
+        "locked_deg": {},
+        "initial_deg": {"r_shoulder_elev": 0.0, "r_elbow_flex": 20.0},
+        "excitations": {"default": 0.01, "BIClong": 0.3, "BICshort": 0.3, "BRA": 0.3}
+      },
+      {
+        "id": "f6_compliant_tendon_load_2kg",
+        "description": "As f4 with a 2 kg point mass welded to r_ulna_radius_hand at (0, -0.35, 0) m in that body's frame. Shoulder locked at 0 deg, elbow from 20 deg at rest, 0.5 s or until the elbow leaves its range.",
+        "stop_when_outside_range": true,
+        "locked_deg": {"r_shoulder_elev": 0.0},
+        "initial_deg": {"r_elbow_flex": 20.0},
+        "excitations": {"default": 0.01, "BIClong": 0.3, "BICshort": 0.3, "BRA": 0.3},
+        "point_mass": {"body": "r_ulna_radius_hand", "location_m": [0.0, -0.35, 0.0], "mass_kg": 2.0}
+      }
+    ]
+  }
+}
