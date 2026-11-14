@@ -40,19 +40,29 @@
 
 **Excitation** — the strength of the signal arriving at a muscle, a number from 0 to 1; the simulator's input.
 
+**Explicit rule** — a time-stepping rule that works out the next state from rates it already knows.
+
 **Fibril** — one of the many strands inside a muscle fibre, each a chain of sarcomeres.
 
 **First-order** — said of a rule that gives one rate of change in terms of the present value and nothing more.
 
+**Fixed-end contraction** — a contraction in which both ends of a muscle are held still, so that its fibres can shorten only by stretching its tendon.
+
 **Force depression** — the lower steady force of a fibre that has just shortened while active, compared with the same fibre held at that length throughout.
 
+**Force–length factor** — the number, read from a force–length curve at the fibre's length divided by its optimal length, that multiplies the maximum isometric force. The active factor is scaled by the activation; the passive factor is not.
+
 **Force–velocity curve** — the fraction of the isometric force that an active fibre produces at each normalised velocity; its value is the speed factor.
+
+**Force–velocity factor** — the number, read from the force–velocity curve at the fibre's speed, that multiplies the active fibre force: 1 at rest and less while the fibre shortens.
 
 **Geodesic** — the shortest path between two points that stays on a surface: an arc of a great circle on a ball, a screw-shaped curve on a cylinder.
 
 **Hill's hyperbola** — A. V. Hill's 1938 relation between load and shortening speed, $(P + a)(v + b) = (P_0 + a)\,b$.
 
 **Hill-type model** — a muscle model made of a contractile element that follows force–length and force–velocity curves, with one spring beside it and another in series.
+
+**Implicit rule** — a time-stepping rule in which the rates at the end of the step appear, so that every step means solving an equation. It can be built to stay stable however long the step.
 
 **Insertion** — the attachment of a muscle–tendon unit farther from the trunk.
 
@@ -64,9 +74,13 @@
 
 **Lateral** — on the side away from the middle of the body.
 
+**Law of cosines** — the rule that gives the third side of a triangle from the other two sides and the angle between them.
+
 **Length factor** — the value of the active force–length curve at the fibre's present length.
 
 **Ligament** — a band of fibrous tissue that joins bone to bone across a joint. It pulls only when stretched.
+
+**Line of action** — the straight line along which a force pulls.
 
 **Linear region** — the nearly straight part of a tendon's stress–strain curve, beyond the toe region.
 
@@ -82,6 +96,8 @@
 
 **Muscle fibre** — one muscle cell: a long thin cell packed with fibrils.
 
+**Muscle length** — the length of a muscle's path from origin to insertion, tendon included.
+
 **Muscle path** — the chain of points, each fixed to one bone, along which a muscle–tendon unit runs from origin to insertion, passing round any wrapping surfaces on the way.
 
 **Muscle–tendon unit** — a muscle's fibres and its tendon joined end to end, from one bone attachment to the other.
@@ -91,6 +107,8 @@
 **Normalised velocity** — the rate of change of fibre length divided by the maximum shortening velocity, written $\widetilde v$; negative when the fibre shortens.
 
 **Optimal fibre length** — the fibre length $l_0$, in metres, at which a fully active fibre holds its greatest force.
+
+**Origin** — the place where a muscle is fixed to the bone that stays still.
 
 **Origin (of a muscle)** — the attachment of a muscle–tendon unit nearer the trunk.
 
@@ -134,7 +152,13 @@
 
 **Speed factor** — the value of the force–velocity curve at the fibre's present velocity.
 
+**State** — the list of numbers that must be known at one instant for a model to carry on from it.
+
+**Static balance** — the condition of a body that is at rest with the torques on it adding to zero.
+
 **Static optimisation** — choosing muscle activations one instant at a time by making a cost, here the effort, as small as possible while the wanted joint torques are delivered.
+
+**Stiff** — said of equations whose time step is dictated by the need to stay stable and not by the accuracy wanted.
 
 **Stiffness** — the rise in a spring's force for each unit of extra stretch, in N/mm for a tendon.
 
@@ -147,6 +171,8 @@
 **Tendon** — the cord, band or sheet of collagen-rich tissue that joins a muscle to a bone.
 
 **Tendon excursion** — the shortening of a muscle path between two joint angles: the distance the tendon end would travel if the muscle belly were held still.
+
+**Tendon-to-fibre ratio** — tendon slack length divided by optimal fibre length.
 
 **Thick filament** — a rod of the protein myosin in the middle of a sarcomere, carrying the cross-bridges.
 
@@ -169,6 +195,8 @@
 **Via point** — a point in the middle of a muscle path, fixed to a bone, through which the path must pass.
 
 **Virtual work** — comparing the work done in two parts of a system during an imagined small movement, to relate the forces in one part to the forces in the other.
+
+**Work done by the active fibres** — the active fibre force times the distance the fibres shorten, added up over a movement. It is the only source of mechanical energy in a model moved by its muscles.
 
 **Wrapping surface** — a simple shape, such as a cylinder or a ball, that stands for a bone or other tissue and that a muscle path must pass round.
 
