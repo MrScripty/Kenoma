@@ -262,8 +262,18 @@ impl ReachTaskLab {
         let notice = if !self.ended.is_empty() {
             self.ended.clone()
         } else if self.time >= self.last_time() - 1e-9 {
-            "The lift is complete and the arm is holding the load. Press Reset to run it again."
-                .to_string()
+            let away = (angle - at(&target.q, 0).to_degrees()).abs();
+            if away > 1.0 {
+                format!(
+                    "The time is up and the arm is {}° from its target: the muscles were not \
+                     strong enough for this lift. Press Reset to run it again.",
+                    trimmed(away, 1)
+                )
+            } else {
+                "The lift is complete and the arm is holding the load. Press Reset to run it \
+                 again."
+                    .to_string()
+            }
         } else {
             String::new()
         };

@@ -828,6 +828,14 @@ fn a_load_beyond_the_muscles_strength_leaves_a_shortfall() -> TestResult {
     // The account still balances.
     let work = readout(&frame, "Work done by the active fibres")?;
     assert!(readout(&frame, "Work − energy gained − energy lost")?.abs() < 1e-6 * work);
+    // With a second to do it the arm still arrives; with 0.4 s to reach
+    // 130° it does not, and the lab says so when the time is up.
+    assert!(frame.notice.starts_with("The lift is complete"));
+    set_all(lab.as_mut(), &[("duration", 0.4), ("final", 130.0)])?;
+    run(lab.as_mut(), 0.9)?;
+    let frame = lab.frame();
+    assert!((readout(&frame, "Elbow angle")? - 130.0).abs() > 1.0);
+    assert!(frame.notice.contains("not strong enough"));
     Ok(())
 }
 
