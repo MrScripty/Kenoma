@@ -152,3 +152,11 @@ The tissue arm as handed over (branch `worktree-agent-ab70b216e0ce6c371`, not me
 - Working hypotheses handed to the continuing task, to be tested before anything is built on them: the bodies' fibres span the whole belly, so the fibre architecture of the line model (fibres shorter than the belly) is lost; the bodies' moment arms are a third of the line model's because the flexors pass through each other and lie on the joint; the controller has no correction for the difference between the line model it plans with and the bodies it drives.
 
 Issue I27's cause was found on that branch (contact points at vertices only). Issue I28 opened (the load-sharing solver's early stop on requests beyond strength).
+
+## 2026-11-14 — the stage-3 chapter regenerated; four tasks delegated
+
+Merged and re-verified (212 laboratory tests with `--no-fail-fast`, clippy, the stored arm model against a fresh build, the book build, 70 laboratories in headless Chromium, 355 sources): the chapter "The whole arm in one dimension" and the arm's numbers in "How the simulator is checked", rewritten for the 45-path arm with strength from the subject's muscle volumes. The weight-curl laboratory now keeps activations between 0 and 1 at the trial states inside a time step: its default 10 kg run had stopped at 0.50 s with an activation of 1.0000172, a rounding overshoot the muscle model rightly refuses. A test holds the run.
+
+Also done by the plan owner: the repository's front page rewritten for the present state; the build workflow runs every test file even after one fails and includes the builder's tests and the check of the drawn bone surfaces; issue I20 partly closed (Hertz's law confirmed against a textbook section read in full).
+
+Delegated and running: the tissue arm (A7, A8); the faster load-sharing solver (I25); the arm view (camera that follows the arm, choice of muscle groups, label column) with a review by eye of all 45 muscle paths, report only (I22); the chapters "The arm, piece by piece" and "Fitting the arm to a person" with the glossary of their part. Held back until the tissue arm and the path review settle: "What the model leaves out" and the four chapters on attachment, a muscle in three dimensions, coupling and the whole arm in three dimensions.
