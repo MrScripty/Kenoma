@@ -5,9 +5,9 @@ use nalgebra::Vector3;
 
 use super::arm::{reference_arm, ArmPose, ArmShape};
 use super::bones::Bones;
-use super::draw::{label, line, readout, ruler, settle, sphere};
+use super::draw::{label, line, readout, settle, sphere};
 use crate::labs::Panel;
-use crate::view::{Camera, Description, Frame, Role, Source};
+use crate::view::{Camera, Description, Frame, Item, Role, Source};
 use crate::{Lab, LabError};
 
 /// Seconds each turn takes when the lab is played.
@@ -166,18 +166,16 @@ impl Lab for RotationOrderLab {
         let (final_ab, final_ba) = self.orientations(2.0);
         let (hand_ab, hand_ba) = (final_ab.rotate(&hanging), final_ba.rotate(&hanging));
 
-        let mut scene = Vec::new();
         // The hanging arm's length, on a ruler beside where it started.
-        ruler(
-            &mut scene,
-            &Vector3::new(-0.22, 0.0, -0.22),
-            &Vector3::new(-0.22, -0.6, -0.22),
-            6,
-            2,
-            (0.0, 0.6),
-            "m",
-            &Vector3::new(-1.0, 0.0, -1.0).normalize(),
-        );
+        let mut scene = vec![Item::Ruler {
+            from: [-0.22, 0.0, -0.22],
+            to: [-0.22, -0.6, -0.22],
+            ticks: 6,
+            major: 2,
+            value_from: 0.0,
+            value_to: 0.6,
+            unit: "m".into(),
+        }];
         scene.push(sphere(&shoulder, 0.016, Role::Accent));
         scene.push(label(&Vector3::new(0.0, 0.13, 0.0), "shoulder".into()));
         // Each axis is drawn right through the shoulder and named at its free end.

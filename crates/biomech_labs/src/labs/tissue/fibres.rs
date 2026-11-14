@@ -352,7 +352,7 @@ impl Lab for FibreLab {
         ));
         scene.extend(block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.06, -0.028, 0.5 * SIDE, 0.005, 2));
-        scene.extend(upright_ruler_mm(-0.014, -0.02, 0.02, 0.5 * SIDE, 0.005, 2));
+        scene.push(upright_ruler_mm(-0.014, -0.02, 0.02, 0.5 * SIDE, 0.005, 2));
         scene.extend([
             label(
                 [LENGTH + 0.012, -0.5 * SIDE - 0.004, -0.5 * SIDE],

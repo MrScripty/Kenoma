@@ -6,7 +6,7 @@ use nalgebra::{Matrix3, Vector3};
 use super::arm::{
     ArmChain, COORDINATES, ELBOW_BEND, FOREARM_TURN, RAISE_FORWARD, RAISE_SIDEWAYS, TWIST,
 };
-use super::draw::{arc, model_error, ruler};
+use super::draw::{arc, model_error};
 use crate::view::Item;
 use crate::LabError;
 
@@ -98,16 +98,15 @@ pub(crate) fn rulers(scene: &mut Vec<Item>) {
         value_to: 0.6,
         unit: "m".into(),
     });
-    ruler(
-        scene,
-        &Vector3::new(-0.3, 0.2, 0.0),
-        &Vector3::new(-0.3, -0.8, 0.0),
-        10,
-        2,
-        (0.2, -0.8),
-        "m",
-        &-Vector3::x(),
-    );
+    scene.push(Item::Ruler {
+        from: [-0.3, 0.2, 0.0],
+        to: [-0.3, -0.8, 0.0],
+        ticks: 10,
+        major: 2,
+        value_from: 0.2,
+        value_to: -0.8,
+        unit: "m".into(),
+    });
 }
 
 #[cfg(test)]

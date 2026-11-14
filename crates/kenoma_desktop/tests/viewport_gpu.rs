@@ -40,7 +40,7 @@ fn viewport(gpu: &kenoma_desktop::gpu::Gpu) -> Viewport {
 /// Draws `items` and returns the pixels.
 fn draw(viewport: &mut Viewport, items: &[Item]) -> Vec<u8> {
     let palette = Palette::of(Theme::Light);
-    if let Err(error) = viewport.draw_lab(items, palette, SIZE, 1.0) {
+    if let Err(error) = viewport.draw_lab(items, palette, SIZE, 1.0, 0.0) {
         panic!("the scene could not be drawn: {error}");
     }
     match viewport.read_pixels() {
@@ -163,7 +163,7 @@ fn a_lab_mesh_with_a_bad_index_is_an_error_not_a_crash() {
         triangles: vec![[0, 1, 7]],
         role: Role::Bone,
     };
-    let result = viewport.draw_lab(&[broken], Palette::of(Theme::Light), SIZE, 1.0);
+    let result = viewport.draw_lab(&[broken], Palette::of(Theme::Light), SIZE, 1.0, 0.0);
     let message = result.err().map(|error| error.to_string());
     assert!(
         message
@@ -304,7 +304,13 @@ fn assets_are_replaced_when_another_lab_is_opened() {
     }
     assert_eq!(viewport.renderer().mesh_count(), 1);
     let palette = Palette::of(Theme::Light);
-    let stale = viewport.draw_lab(&[place("second", [0.0; 3], Role::Bone)], palette, SIZE, 1.0);
+    let stale = viewport.draw_lab(
+        &[place("second", [0.0; 3], Role::Bone)],
+        palette,
+        SIZE,
+        1.0,
+        0.0,
+    );
     assert_eq!(
         stale.err(),
         Some(ViewportError::UnknownAsset("second".into()))

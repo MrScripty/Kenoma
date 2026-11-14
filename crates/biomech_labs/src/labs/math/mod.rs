@@ -193,9 +193,11 @@ fn beyond(from: &Vector3<f64>, to: &Vector3<f64>, room: LabelRoom) -> Vector3<f6
     to + forward * room.along(&forward)
 }
 
-/// A numbered ruler along any segment. The viewer's own ruler draws its ticks
-/// vertically, so it cannot mark a vertical or slanted length; this one draws
-/// its ticks along `across` and puts its numbers on that side of the line.
+/// A numbered ruler along any segment whose numbers go on a side the lab
+/// chooses. The viewers' own ruler ([`Item::Ruler`]) puts them below a level
+/// ruler and left of an upright one; this one draws its ticks along `across`
+/// and puts its numbers on that side of the line, such as to the right of an
+/// upright ruler or away from a pull that turns about it.
 struct Scale<'a> {
     from: Vector3<f64>,
     to: Vector3<f64>,
@@ -251,21 +253,8 @@ fn world_axes(reach: f64, tick: f64, unit: &str) -> Vec<Item> {
     let mut items = vec![
         plain([-reach, 0.0, 0.0], [reach, 0.0, 0.0]),
         plain([0.0, 0.0, -reach], [0.0, 0.0, reach]),
+        plain([0.0, -reach, 0.0], [0.0, reach, 0.0]),
     ];
-    items.extend(
-        Scale {
-            from: Vector3::new(0.0, -reach, 0.0),
-            to: Vector3::new(0.0, reach, 0.0),
-            across: Vector3::x(),
-            ticks,
-            major: 0,
-            value_from: -reach,
-            value_to: reach,
-            unit,
-            number_gap: 0.0,
-        }
-        .items(),
-    );
     let end = 1.09 * reach;
     let value = format!("{} {unit}", number(reach));
     let value = value.trim();

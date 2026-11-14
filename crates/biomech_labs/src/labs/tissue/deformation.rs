@@ -229,7 +229,7 @@ impl Lab for DeformationLab {
             ),
             ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 2),
         ]);
-        scene.extend(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
+        scene.push(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
         scene.push(label(
             [0.03, -0.043, front],
             format!(

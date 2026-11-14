@@ -321,7 +321,7 @@ impl Lab for NewtonLineLab {
         scene.extend(self.block.brick_lines(&x, Role::Guide));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.07, -0.034, front, 0.005, 2));
-        scene.extend(upright_ruler_mm(-0.014, -0.03, 0.03, front, 0.005, 2));
+        scene.push(upright_ruler_mm(-0.014, -0.03, 0.03, front, 0.005, 2));
         scene.extend([
             label([-0.004, 0.036, 0.0], "greased plate"),
             label([LENGTH + 0.006, 0.5 * SIDE + 0.004, -0.5 * SIDE], "at rest"),

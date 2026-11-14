@@ -39,7 +39,8 @@ fn viewport_for(gpu: &Gpu, session: &Session) -> Viewport {
 /// Draws the session's current frame and returns its pixels.
 fn draw(viewport: &mut Viewport, session: &Session, theme: Theme) -> Vec<u8> {
     let palette = Palette::of(theme);
-    if let Err(error) = viewport.draw_lab(&session.frame().scene, palette, SIZE, 1.0) {
+    let lab_azimuth = lab_scene::framing(session.view()).azimuth;
+    if let Err(error) = viewport.draw_lab(&session.frame().scene, palette, SIZE, 1.0, lab_azimuth) {
         panic!("{} could not be drawn: {error}", session.description().name);
     }
     match viewport.read_pixels() {

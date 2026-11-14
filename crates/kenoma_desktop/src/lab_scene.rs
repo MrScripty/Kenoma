@@ -32,6 +32,12 @@ const ARROW_HEAD_MAX_SHARE: f32 = 0.35;
 const RULER_MAJOR_TICK: f32 = 0.022;
 const RULER_MINOR_TICK: f32 = 0.011;
 const RULER_LABEL_DROP: f32 = 0.05;
+/// A ruler counts as pointing along the lab's line of sight when the sine of
+/// the angle between them is below this.
+const RULER_ALONG_SIGHT: f32 = 1e-6;
+/// A ruler counts as upright when its ticks rise or fall by less than this
+/// share of their length.
+const RULER_UPRIGHT: f32 = 1e-6;
 
 /// Arcs are drawn as straight pieces no longer than this many radians.
 const ARC_STEP: f32 = 0.08;
@@ -53,6 +59,22 @@ pub struct SceneLabel {
     pub lift: f32,
     /// The arrow head whose tip is the anchor, which the text must not cover.
     pub head: Option<ArrowHead>,
+    /// For a number beside a ruler: how it is moved further from the ruler.
+    pub beside: Option<Beside>,
+}
+
+/// How a ruler's number is moved clear of its ruler on screen. The text's
+/// centre moves sideways by `share` of half the text's width, in the
+/// direction of the sideways part of the on-screen line from `ruler` to the
+/// anchor. A number beside an upright ruler seen from the front (`share` 1)
+/// thus ends at its anchor instead of being centred on it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Beside {
+    /// The point on the ruler that the number marks.
+    pub ruler: Vec3,
+    /// The horizontal part of the ruler's tick direction, 0 to 1: 0 for a
+    /// level ruler, whose numbers stay centred below their ticks.
+    pub share: f32,
 }
 
 /// The cone at the end of an arrow, as a label needs to know it.
@@ -75,6 +97,7 @@ impl SceneLabel {
             role: None,
             lift: 0.0,
             head: None,
+            beside: None,
         }
     }
 }
@@ -132,9 +155,16 @@ pub fn framing(camera: &view::Camera) -> Framing {
     }
 }
 
+/// The horizontal direction in which a camera at `azimuth` radians looks.
+pub fn line_of_sight(azimuth: f32) -> Vec3 {
+    Vec3::new(-azimuth.sin(), 0.0, -azimuth.cos())
+}
+
 /// Converts a lab's items. `thin` is the arrow sizing unit in metres:
 /// [`THIN_PER_DISTANCE`] times the camera's distance from its target.
-pub fn build(items: &[Item], palette: &Palette, thin: f32) -> LabScene {
+/// `sight` is the horizontal direction in which the lab's own camera looks
+/// ([`line_of_sight`] of its azimuth), by which rulers set their ticks.
+pub fn build(items: &[Item], palette: &Palette, thin: f32, sight: Vec3) -> LabScene {
     let mut out = LabScene::default();
     for item in items {
         match item {
@@ -228,6 +258,7 @@ pub fn build(items: &[Item], palette: &Palette, thin: f32) -> LabScene {
                 (*value_from, *value_to),
                 unit,
                 palette,
+                sight,
             ),
             Item::Arc {
                 center,
@@ -282,12 +313,34 @@ fn arrow(
                 length: head,
                 radius: thin * ARROW_HEAD_RADIUS,
             }),
+            beside: None,
         });
     }
 }
 
-/// A base line with `ticks` equal divisions. Ticks stand along world y;
-/// every `major`-th one is longer and labelled with its value below it.
+/// The unit direction in which a ruler along `along` draws its ticks, by
+/// the rule of [`Item::Ruler`]: square to the ruler and to `sight`, the
+/// horizontal direction in which the lab's own camera looks, and pointing
+/// up, or for an upright ruler to the right as that camera sees it. A ruler
+/// along the line of sight has no such direction and takes world up.
+pub fn ruler_across(along: Vec3, sight: Vec3) -> Vec3 {
+    let across = along.cross(sight);
+    if across.length() <= RULER_ALONG_SIGHT * along.length() * sight.length() {
+        return Vec3::Y;
+    }
+    let across = across.normalize();
+    if across.y.abs() > RULER_UPRIGHT {
+        across * across.y.signum()
+    } else if across.dot(sight.cross(Vec3::Y)) < 0.0 {
+        -across
+    } else {
+        across
+    }
+}
+
+/// A base line with `ticks` equal divisions. Ticks are centred on the line
+/// along [`ruler_across`]; every `major`-th one is longer and has its value
+/// on the side opposite the one that direction points to.
 fn ruler(
     out: &mut LabScene,
     (from, to): (Vec3, Vec3),
@@ -295,6 +348,7 @@ fn ruler(
     (value_from, value_to): (f64, f64),
     unit: &str,
     palette: &Palette,
+    sight: Vec3,
 ) {
     let color = palette.line(Role::Guide);
     out.scene.segment(from, to, LINE_WIDTH, color);
@@ -302,6 +356,9 @@ fn ruler(
         return;
     }
     let length = from.distance(to);
+    let across = ruler_across(to - from, sight);
+    // The horizontal part of the tick direction: none for a level ruler.
+    let share = (1.0 - across.y * across.y).max(0.0).sqrt();
     for i in 0..=ticks {
         let fraction = f64::from(i) / f64::from(ticks);
         let at = from.lerp(to, fraction as f32);
@@ -313,13 +370,16 @@ fn ruler(
                 RULER_MINOR_TICK
             };
         out.scene
-            .segment(at - Vec3::Y * half, at + Vec3::Y * half, LINE_WIDTH, color);
+            .segment(at - across * half, at + across * half, LINE_WIDTH, color);
         if is_major {
             let value = value_from + (value_to - value_from) * fraction;
-            out.labels.push(SceneLabel::plain(
-                at - Vec3::Y * (length * RULER_LABEL_DROP),
-                format!("{} {unit}", ruler_value(value)).trim().to_owned(),
-            ));
+            out.labels.push(SceneLabel {
+                beside: (share > 0.0).then_some(Beside { ruler: at, share }),
+                ..SceneLabel::plain(
+                    at - across * (length * RULER_LABEL_DROP),
+                    format!("{} {unit}", ruler_value(value)).trim().to_owned(),
+                )
+            });
         }
     }
 }
@@ -383,6 +443,8 @@ mod tests {
     use crate::theme::{Theme, REFERENCE_OPACITY};
 
     const THIN: f32 = 0.04;
+    /// The line of sight of a lab seen from the front (azimuth 0).
+    const FRONT: Vec3 = Vec3::new(0.0, 0.0, -1.0);
 
     fn palette() -> &'static Palette {
         Palette::of(Theme::Light)
@@ -417,6 +479,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         let solids = built.scene.solids();
         let shapes: Vec<Shape> = solids.iter().map(|s| s.shape).collect();
@@ -462,6 +525,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         // One base line plus eleven ticks (ten divisions have eleven ends).
         let segments = built.scene.segments();
@@ -494,7 +558,98 @@ mod tests {
         assert!(built
             .labels
             .iter()
-            .all(|l| l.role.is_none() && l.lift == 0.0));
+            .all(|l| l.role.is_none() && l.lift == 0.0 && l.beside.is_none()));
+    }
+
+    /// The ticks of a built ruler as (from, to) pairs, after its base line.
+    fn ticks(built: &LabScene) -> Vec<(Vec3, Vec3)> {
+        built.scene.segments()[1..]
+            .iter()
+            .map(|s| (s.from, s.to))
+            .collect()
+    }
+
+    #[test]
+    fn upright_ruler_ticks_across_and_numbers_to_its_left() {
+        // 540 mm from the hinge down to 300 mm below it, seen from the front.
+        let built = build(
+            &[Item::Ruler {
+                from: [-0.11, -0.30, 0.0],
+                to: [-0.11, 0.24, 0.0],
+                ticks: 6,
+                major: 2,
+                value_from: -300.0,
+                value_to: 240.0,
+                unit: "mm".into(),
+            }],
+            palette(),
+            THIN,
+            FRONT,
+        );
+        // Ticks lie along x, centred on the ruler: major ones 0.54 m × 0.022
+        // to each side, the rest 0.54 m × 0.011.
+        let ticks = ticks(&built);
+        assert_eq!(ticks.len(), 7);
+        for (i, (from, to)) in ticks.iter().enumerate() {
+            let height = -0.30 + 0.09 * i as f32;
+            let half = if i % 2 == 0 { 0.01188 } else { 0.00594 };
+            assert!(
+                close(*from, Vec3::new(-0.11 - half, height, 0.0)),
+                "tick {i}"
+            );
+            assert!(close(*to, Vec3::new(-0.11 + half, height, 0.0)), "tick {i}");
+        }
+        // Each number is level with its tick, 0.54 m × 0.05 = 27 mm to the
+        // left of the ruler, and moved on by its whole half width.
+        let expected = [
+            ("-300 mm", -0.30),
+            ("-120 mm", -0.12),
+            ("60 mm", 0.06),
+            ("240 mm", 0.24),
+        ];
+        assert_eq!(built.labels.len(), expected.len());
+        for (label, (text, height)) in built.labels.iter().zip(expected) {
+            assert_eq!(label.text, text);
+            assert!(close(label.at, Vec3::new(-0.137, height, 0.0)), "{text}");
+            let beside = label.beside.unwrap_or(Beside {
+                ruler: Vec3::ZERO,
+                share: 0.0,
+            });
+            assert!(close(beside.ruler, Vec3::new(-0.11, height, 0.0)), "{text}");
+            assert!((beside.share - 1.0).abs() < 1e-6, "{text}");
+        }
+    }
+
+    #[test]
+    fn ruler_ticks_follow_the_labs_own_line_of_sight() {
+        let up = Vec3::Y;
+        // A level ruler ticks upright from any side, whichever way it runs.
+        for azimuth in [0.0_f32, 60.0, 140.0, -90.0] {
+            let sight = line_of_sight(azimuth.to_radians());
+            assert!(close(ruler_across(Vec3::X, sight), up), "{azimuth}°");
+            assert!(close(ruler_across(-Vec3::X, sight), up), "{azimuth}°");
+            assert!(close(ruler_across(Vec3::new(1.0, 0.0, 1.0), sight), up));
+        }
+        // Pointing straight at the lab's camera, a ruler ticks upright too.
+        assert_eq!(ruler_across(Vec3::Z, FRONT), up);
+        assert_eq!(ruler_across(-Vec3::Z, FRONT), up);
+        // Upright, its ticks point to the camera's right whichever way it
+        // runs: +x from the front, -z from the +x side.
+        assert!(close(ruler_across(Vec3::Y, FRONT), Vec3::X));
+        assert!(close(ruler_across(-Vec3::Y, FRONT), Vec3::X));
+        let from_the_side = line_of_sight(90_f32.to_radians());
+        assert!(close(ruler_across(Vec3::Y, from_the_side), -Vec3::Z));
+        // Slanted in the plane facing the camera, its ticks are square to it
+        // and point up; rising towards the camera, they lie across the view.
+        let slant = std::f32::consts::FRAC_1_SQRT_2;
+        assert!(close(
+            ruler_across(Vec3::new(1.0, 1.0, 0.0), FRONT),
+            Vec3::new(-slant, slant, 0.0)
+        ));
+        assert!(close(
+            ruler_across(Vec3::new(0.0, 1.0, 1.0), FRONT),
+            Vec3::X
+        ));
     }
 
     #[test]
@@ -511,6 +666,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         assert_eq!(built.scene.segments().len(), 1);
         assert!(built.labels.is_empty());
@@ -537,6 +693,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         let solids = built.scene.solids();
         let shapes: Vec<Shape> = solids.iter().map(|s| s.shape).collect();
@@ -579,6 +736,7 @@ mod tests {
                     length: 9.0 * THIN,
                     radius: 3.2 * THIN,
                 }),
+                beside: None,
             }]
         );
     }
@@ -594,6 +752,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         let head = built.scene.solids()[1].transform;
         let base = head.transform_point3(Vec3::new(0.0, -0.5, 0.0));
@@ -612,6 +771,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         assert!(built.scene.is_empty());
         assert!(built.labels.is_empty());
@@ -632,6 +792,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         // ceil(1.5708 / 0.08) = 20 straight pieces.
         let segments = built.scene.segments();
@@ -664,7 +825,7 @@ mod tests {
     #[test]
     fn a_runaway_arc_angle_is_drawn_with_a_bounded_number_of_pieces() {
         // A million radians would be 12.5 million pieces at 0.08 rad each.
-        let built = build(&[arc_item([0.0, 1.0, 0.0], 1.0e6)], palette(), THIN);
+        let built = build(&[arc_item([0.0, 1.0, 0.0], 1.0e6)], palette(), THIN, FRONT);
         assert_eq!(built.scene.segments().len(), 4096);
         assert_eq!(built.labels.len(), 1);
     }
@@ -676,7 +837,7 @@ mod tests {
             arc_item([0.0, 1.0, 0.0], f64::NAN),
             arc_item([0.0, 1.0, 0.0], f64::INFINITY),
         ] {
-            let built = build(&[item], palette(), THIN);
+            let built = build(&[item], palette(), THIN, FRONT);
             assert!(built.scene.is_empty());
             assert!(built.labels.is_empty());
         }
@@ -695,6 +856,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         assert_eq!(built.scene.segments().len(), 2);
         assert!(built.labels.is_empty());
@@ -731,6 +893,7 @@ mod tests {
             ],
             palette(),
             THIN,
+            FRONT,
         );
         let solids = built.scene.solids();
         assert_eq!(solids[0].shape, Shape::Sphere);
@@ -755,6 +918,7 @@ mod tests {
                 role: None,
                 lift: 0.0,
                 head: None,
+                beside: None,
             }]
         );
         assert_eq!(
@@ -783,6 +947,7 @@ mod tests {
             }],
             palette(),
             THIN,
+            FRONT,
         );
         // Nothing is drawn until the viewport supplies the surface itself.
         assert!(built.scene.is_empty() && built.meshes.is_empty());

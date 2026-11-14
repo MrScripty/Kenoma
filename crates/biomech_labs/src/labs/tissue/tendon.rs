@@ -267,7 +267,7 @@ impl Lab for TendonLab {
         scene.extend(self.block.fibre_lines(&self.x, Axis::X, Role::Bone));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.045, -0.008, 0.5 * side, 0.001, 5));
-        scene.extend(upright_ruler_mm(
+        scene.push(upright_ruler_mm(
             -0.006,
             -0.004,
             0.004,

@@ -246,24 +246,16 @@ fn ruler_mm(from: f64, to: f64, y: f64, z: f64, tick: f64, major: u32) -> Item {
 
 /// A vertical ruler in millimetres at `x`, from y = `from` to y = `to`
 /// (metres), in the plane z = `z`: a tick every `tick` metres and a number on
-/// every `major`-th tick, written on the side away from the block.
-fn upright_ruler_mm(x: f64, from: f64, to: f64, z: f64, tick: f64, major: u32) -> Vec<Item> {
-    let count = ((to - from) / tick).round().max(1.0) as u32;
-    let length = to - from;
-    let mut comb = Vec::new();
-    let mut items = Vec::new();
-    for index in 0..=count {
-        let y = from + length * f64::from(index) / f64::from(count);
-        let numbered = major > 0 && index % major == 0;
-        let half = length * if numbered { 0.03 } else { 0.015 };
-        comb.extend([[x, y, z], [x - half, y, z], [x + half, y, z], [x, y, z]]);
-        if numbered {
-            items.push(label(
-                [x - 0.16 * length, y, z],
-                format!("{:.0} mm", 1000.0 * y),
-            ));
-        }
+/// every `major`-th tick. The viewers write the numbers on its left, the side
+/// away from the block.
+fn upright_ruler_mm(x: f64, from: f64, to: f64, z: f64, tick: f64, major: u32) -> Item {
+    Item::Ruler {
+        from: [x, from, z],
+        to: [x, to, z],
+        ticks: ((to - from) / tick).round().max(1.0) as u32,
+        major,
+        value_from: 1000.0 * from,
+        value_to: 1000.0 * to,
+        unit: "mm".into(),
     }
-    items.insert(0, line(comb, Role::Guide));
-    items
 }

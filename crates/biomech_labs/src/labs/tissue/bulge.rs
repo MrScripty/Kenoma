@@ -231,7 +231,7 @@ impl Lab for BulgeLab {
         scene.extend(self.block.fibre_lines(&self.x, Axis::X, Role::Tendon));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.06, -0.022, front, 0.005, 2));
-        scene.extend(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
+        scene.push(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
         scene.extend([
             label([-0.004, 0.024, 0.0], "greased plate"),
             label(

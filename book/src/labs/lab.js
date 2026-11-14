@@ -18,17 +18,20 @@ function loadWasm() {
   return wasmModule;
 }
 
-// Colours by role, for light and dark page themes.
+// Colours by role, for light and dark page themes. A reference surface is
+// see-through and takes `referenceSurface`, as pale in both themes so that
+// it stands out as much from either background; reference lines keep
+// `reference` (the desktop viewer's `Palette`).
 const PALETTE = {
   light: {
     bone: 0xd9d2c0, muscle: 0xb5483c, tendon: 0xe3c58a, ligament: 0x7fa65a, cartilage: 0x8fc7d6,
     load: 0x3b6ea8, force: 0xc2410c, velocity: 0x0f766e, reference: 0xb9bec7, guide: 0x8a8f98,
-    accent: 0x7c3aed, text: '#1f2933', grid: '#d5d9df', axis: '#52606d',
+    accent: 0x7c3aed, text: '#1f2933', grid: '#d5d9df', axis: '#52606d', referenceSurface: 0xb9bec7,
   },
   dark: {
     bone: 0xcfc8b4, muscle: 0xd4685c, tendon: 0xe8cf9a, ligament: 0x9cc276, cartilage: 0x9fd6e4,
     load: 0x6ea3dc, force: 0xfb923c, velocity: 0x2dd4bf, reference: 0x6b7280, guide: 0x9aa1ab,
-    accent: 0xa78bfa, text: '#e5e7eb', grid: '#374151', axis: '#9aa1ab',
+    accent: 0xa78bfa, text: '#e5e7eb', grid: '#374151', axis: '#9aa1ab', referenceSurface: 0xb4bac4,
   },
 };
 
@@ -74,6 +77,26 @@ const UNIT_CONE = new THREE.ConeGeometry(1, 1, 20);
 const UNIT_BOX = new THREE.BoxGeometry(2, 2, 2);
 const UP = new THREE.Vector3(0, 1, 0);
 const IDENTITY = new THREE.Quaternion();
+
+// The horizontal direction in which a camera at `azimuth` degrees looks.
+function lineOfSight(azimuth) {
+  const angle = THREE.MathUtils.degToRad(azimuth);
+  return new THREE.Vector3(-Math.sin(angle), 0, -Math.cos(angle));
+}
+
+// The unit direction in which a ruler along `along` draws its ticks, by the
+// rule of `Item::Ruler` in crates/biomech_labs/src/view.rs (and `ruler_across`
+// in the desktop viewer): square to the ruler and to `sight`, the horizontal
+// direction in which the lab's own camera looks, pointing up, or for an
+// upright ruler to the right as that camera sees it. A ruler along the line
+// of sight has no such direction and takes world up.
+function rulerAcross(along, sight) {
+  const across = along.clone().cross(sight);
+  if (across.length() <= 1e-6 * along.length() * sight.length()) return UP.clone();
+  across.normalize();
+  if (Math.abs(across.y) > 1e-6) return across.multiplyScalar(Math.sign(across.y));
+  return across.dot(sight.clone().cross(UP)) < 0 ? across.negate() : across;
+}
 
 class SceneView {
   constructor(host, camera) {
@@ -274,11 +297,12 @@ class SceneView {
   }
 
   material(role, palette) {
-    const key = `${role}:${palette[role]}`;
+    const faded = role === 'reference';
+    const color = faded ? palette.referenceSurface : palette[role] ?? palette.guide;
+    const key = `${role}:${color}`;
     if (!this.materials.has(key)) {
-      const faded = role === 'reference';
       this.materials.set(key, new THREE.MeshStandardMaterial({
-        color: palette[role] ?? palette.guide, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide,
+        color, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide,
         transparent: faded, opacity: faded ? 0.55 : 1,
       }));
     }
@@ -435,15 +459,21 @@ class SceneView {
         case 'ruler': {
           const a = new THREE.Vector3(...item.from), b = new THREE.Vector3(...item.to);
           const length = a.distanceTo(b);
+          const across = rulerAcross(b.clone().sub(a), lineOfSight(this.home.azimuth));
+          // The horizontal part of the tick direction: none for a level ruler.
+          const share = Math.sqrt(Math.max(1 - across.y * across.y, 0));
           const ticks = [];
           for (let i = 0; i <= item.ticks; i++) {
             const p = a.clone().lerp(b, i / item.ticks);
             const major = item.major > 0 && i % item.major === 0;
             const half = length * (major ? 0.022 : 0.011);
-            ticks.push([p.x, p.y - half, p.z], [p.x, p.y + half, p.z]);
+            ticks.push(p.clone().addScaledVector(across, -half).toArray(), p.clone().addScaledVector(across, half).toArray());
             if (major) {
               const value = item.value_from + ((item.value_to - item.value_from) * i) / item.ticks;
-              labels.push({ at: [p.x, p.y - length * 0.05, p.z], text: `${+value.toFixed(3)} ${item.unit}`.trim() });
+              const at = p.clone().addScaledVector(across, -length * 0.05).toArray();
+              const label = { at, text: `${+value.toFixed(3)} ${item.unit}`.trim() };
+              if (share > 0) Object.assign(label, { ruler: p.toArray(), share });
+              labels.push(label);
             }
           }
           this.items.add(this.polyline([item.from, item.to], palette.guide));
@@ -501,8 +531,18 @@ class SceneView {
       entry.halfHeight = entry.node.offsetHeight / 2 + 2;
     }
     for (const { node, label, p, halfWidth, halfHeight } of shown) {
+      // A ruler's number moves sideways clear of its ruler: by `share` of
+      // half its width, in the sideways part of the on-screen direction from
+      // its point on the ruler (see `Beside` in the desktop viewer).
+      let aside = 0;
+      if (label.share) {
+        const q = new THREE.Vector3(...label.ruler).project(this.camera);
+        const dx = ((p.x - q.x) / 2) * width, dy = ((p.y - q.y) / 2) * height;
+        const distance = Math.hypot(dx, dy);
+        if (distance >= 1) aside = (label.share * dx / distance) * (node.offsetWidth / 2);
+      }
       // Keep the whole label inside the view, and lift arrow labels clear of their arrow.
-      const x = Math.min(Math.max(((p.x + 1) / 2) * width, halfWidth), Math.max(width - halfWidth, halfWidth));
+      const x = Math.min(Math.max(((p.x + 1) / 2) * width + aside, halfWidth), Math.max(width - halfWidth, halfWidth));
       const y = Math.min(Math.max(((1 - p.y) / 2) * height - (label.lift ?? 0), halfHeight), Math.max(height - halfHeight, halfHeight));
       node.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
     }

@@ -41,6 +41,11 @@ pub struct Palette {
     pub axis: u32,
     /// Behind the 3D scene.
     pub background: u32,
+    /// The colour of a `Reference` surface, which is see-through and so
+    /// mixes with the background: as pale as the light theme's in both
+    /// themes, so that it stands out as much from either background. Thin
+    /// `Reference` lines keep `reference`.
+    pub reference_surface: u32,
 }
 
 impl Palette {
@@ -60,6 +65,7 @@ impl Palette {
         grid: 0xd5d9df,
         axis: 0x52606d,
         background: 0xffffff,
+        reference_surface: 0xb9bec7,
     };
 
     pub const DARK: Self = Self {
@@ -79,6 +85,7 @@ impl Palette {
         axis: 0x9aa1ab,
         // The book's dark ("navy") page background.
         background: 0x161923,
+        reference_surface: 0xb4bac4,
     };
 
     pub fn of(theme: Theme) -> &'static Self {
@@ -105,13 +112,13 @@ impl Palette {
         }
     }
 
-    /// The colour of a surface with this role: reference items are see-through.
+    /// The colour of a surface with this role: reference items are
+    /// see-through, in their own surface colour.
     pub fn surface(&self, role: Role) -> Rgba {
-        let color = Rgba::from_srgb_hex(self.role_hex(role));
         if role == Role::Reference {
-            color.with_opacity(REFERENCE_OPACITY)
+            Rgba::from_srgb_hex(self.reference_surface).with_opacity(REFERENCE_OPACITY)
         } else {
-            color
+            Rgba::from_srgb_hex(self.role_hex(role))
         }
     }
 
@@ -165,6 +172,31 @@ mod tests {
         assert_eq!(palette.surface(Role::Reference).a, REFERENCE_OPACITY);
         assert!(palette.surface(Role::Bone).is_opaque());
         assert!(palette.line(Role::Reference).is_opaque());
+    }
+
+    #[test]
+    fn reference_surfaces_are_pale_in_both_themes() {
+        // In the light theme a reference surface has the reference colour.
+        let light = Palette::of(Theme::Light);
+        assert_eq!(light.reference_surface, light.reference);
+        // In the dark theme it is far paler than the reference lines, about
+        // as pale as in the light theme, so that see-through on the dark
+        // background it is not lost.
+        let dark = Palette::of(Theme::Dark);
+        let lightness = |hex: u32| rgb_bytes(hex).iter().map(|&c| u32::from(c)).sum::<u32>();
+        assert!(lightness(dark.reference_surface) > lightness(dark.reference) + 3 * 0x40);
+        assert!(
+            lightness(dark.reference_surface).abs_diff(lightness(light.reference_surface))
+                < 3 * 0x08
+        );
+        assert_eq!(
+            dark.surface(Role::Reference),
+            Rgba::from_srgb_hex(dark.reference_surface).with_opacity(REFERENCE_OPACITY)
+        );
+        assert_eq!(
+            dark.line(Role::Reference),
+            Rgba::from_srgb_hex(dark.reference)
+        );
     }
 
     #[test]

@@ -10,9 +10,9 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 use super::arm::{ArmPose, ArmShape, BODY_MASS, GRAVITY, STATURE};
 use super::bones::Bones;
-use super::draw::{label, model_error, plot_spec, readout, ruler, series, sphere};
+use super::draw::{label, model_error, plot_spec, readout, series, sphere};
 use crate::labs::{Panel, Trace};
-use crate::view::{Camera, Description, Frame, PlotData, Role, SeriesKind, Source};
+use crate::view::{Camera, Description, Frame, Item, PlotData, Role, SeriesKind, Source};
 use crate::{Lab, LabError};
 
 const STEP: f64 = 1e-3;
@@ -276,17 +276,15 @@ impl Lab for ScalingLab {
         let average_shoulder = Vector3::new(AVERAGE_OFFSET, 0.0, 0.0);
         let pose = self.person.pose(&shoulder);
 
-        let mut scene = Vec::new();
-        ruler(
-            &mut scene,
-            &Vector3::new(-0.16, 0.0, 0.0),
-            &Vector3::new(-0.16, -0.8, 0.0),
-            16,
-            2,
-            (0.0, 0.8),
-            "m",
-            &-Vector3::x(),
-        );
+        let mut scene = vec![Item::Ruler {
+            from: [-0.16, 0.0, 0.0],
+            to: [-0.16, -0.8, 0.0],
+            ticks: 16,
+            major: 2,
+            value_from: 0.0,
+            value_to: 0.8,
+            unit: "m".into(),
+        }];
         self.average.pose(&average_shoulder).draw(
             &mut scene,
             &self.bones,

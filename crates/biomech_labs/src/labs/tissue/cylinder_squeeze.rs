@@ -602,7 +602,7 @@ impl Lab for CylinderSqueezeLab {
             0.005,
             4,
         ));
-        scene.extend(upright_ruler_mm(
+        scene.push(upright_ruler_mm(
             -PLATE_HALF[0] - 0.004,
             0.0,
             4.0 * RADIUS,

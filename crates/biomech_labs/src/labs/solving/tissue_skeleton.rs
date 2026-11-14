@@ -848,26 +848,15 @@ impl TissueSkeletonLab {
         ));
         // An upright ruler of heights from the hinge: a tick every 50 mm,
         // numbered every 100 mm, with each number level with its tick.
-        let ruler_x = -0.11;
-        scene.push(line(
-            vec![[ruler_x, -0.30, 0.0], [ruler_x, 0.25, 0.0]],
-            Role::Guide,
-        ));
-        for tick in -6_i32..=5 {
-            let height = 0.05 * f64::from(tick);
-            let numbered = tick % 2 == 0;
-            let half = if numbered { 0.008 } else { 0.004 };
-            scene.push(line(
-                vec![[ruler_x - half, height, 0.0], [ruler_x + half, height, 0.0]],
-                Role::Guide,
-            ));
-            if numbered {
-                scene.push(label(
-                    [ruler_x - 0.035, height, 0.0],
-                    format!("{:.0} mm", 1e3 * height),
-                ));
-            }
-        }
+        scene.push(Item::Ruler {
+            from: [-0.11, -0.30, 0.0],
+            to: [-0.11, 0.25, 0.0],
+            ticks: 11,
+            major: 2,
+            value_from: -300.0,
+            value_to: 250.0,
+            unit: "mm".into(),
+        });
         scene.push(label([-0.045, 0.0, 0.0], "hinge"));
         scene.push(label([FORWARD + 0.03, TOP, 0.0], "pin on the upper bone"));
         scene.push(label(
