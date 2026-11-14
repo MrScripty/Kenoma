@@ -12,6 +12,7 @@
 #![allow(clippy::indexing_slicing)]
 
 mod atlas;
+mod elbow;
 mod muscles;
 mod report;
 mod skeleton;
@@ -145,7 +146,7 @@ fn run() -> Result<(), BuildError> {
     if !check {
         print!("{report}");
     }
-    Ok(())
+    elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)
 }
 
 fn main() -> ExitCode {

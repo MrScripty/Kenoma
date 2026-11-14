@@ -1,0 +1,797 @@
+//! The arm with a real elbow.
+//!
+//! In the plain arm the ulna turns on the humerus about a fixed hinge. Here
+//! the ulna has six freedoms relative to the humerus (three slides and three
+//! turns) and is held in place by what holds a real elbow together: the
+//! cartilage-covered joint surfaces pressing on each other, the collateral
+//! ligaments, and the muscles. The radius stays on the ulna by the forearm's
+//! rotation hinge, which stands for the annular ligament and the
+//! radio-ulnar joints, and its head bears on the capitellum.
+//!
+//! The elbow is described by a second definition file
+//! ([`ElbowDefinition`], `models/arm/elbow.json`, written by the
+//! `arm_builder` tool from the atlas bones and `models/arm/elbow-spec.toml`).
+//! [`RealElbow::assemble`] puts it into an arm definition in place of the
+//! hinge. With the five new coordinates at zero the arm is exactly the
+//! hinged arm.
+
+use std::sync::Arc;
+
+use biomech::joint::contact::{
+    sphere_cap_patch, ArticularSurface, ContactPair, ContactState, Foundation, FoundationLaw,
+    PatchPoint, Profile, Revolution,
+};
+use biomech::joint::ligament::{BundleState, LigamentBundle};
+use biomech::joint::statics::{StaticProblem, StaticSettings, StaticSolution, StaticsError};
+use biomech::joint::{ElementError, ForceElement, SkeletonState};
+use biomech::ligament::LigamentLaw;
+use biomech::model::Tendon;
+use biomech::multibody::MultibodyError;
+use nalgebra::{DVector, Matrix3, Vector3, Vector6};
+use serde::{Deserialize, Serialize};
+
+use crate::definition::{
+    ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
+};
+use crate::{path_on, Arm, ArmError, ATLAS_ARM_JSON};
+
+/// The real elbow built from the anatomy atlas, as written to
+/// `models/arm/elbow.json` by the `arm_builder` tool.
+pub const ATLAS_ELBOW_JSON: &str = include_str!("../../../models/arm/elbow.json");
+
+/// The elbow file format version this crate reads.
+pub const ELBOW_SCHEMA: u32 = 1;
+
+/// A muscle's wrapping surface on the humerus is carried by the forearm
+/// bone instead when the muscle's point on that bone lies closer to the
+/// surface than this, in metres (see [`ElbowDefinition::applied_to`]).
+const WRAP_MARGIN: f64 = 2e-3;
+
+/// Characteristic step of a sliding coordinate when solving for balance, in metres.
+const SLIDE_STEP: f64 = 1e-3;
+/// Characteristic step of a turning coordinate when solving for balance, in radians.
+const TURN_STEP: f64 = 0.05;
+
+/// The elbow definition file. Positions and directions are in the world
+/// frame in the arm's reference pose, in metres.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ElbowDefinition {
+    pub schema: u32,
+    pub name: String,
+    /// The body that carries the trochlea and the capitellum.
+    pub humerus: String,
+    /// The body that carries the trochlear notch; its joint is replaced.
+    pub ulna: String,
+    /// The body that carries the radial head.
+    pub radius: String,
+    /// The six freedoms of the ulna on the humerus, from the humerus
+    /// outward: three slides, then three turns, the first turn being the
+    /// hinge's flexion coordinate.
+    pub joints: Vec<JointDefinition>,
+    pub humeroulnar: HumeroulnarDefinition,
+    pub humeroradial: HumeroradialDefinition,
+    pub ligaments: Vec<LigamentDefinition>,
+    pub fits: SurfaceFits,
+    /// Where the values come from.
+    pub provenance: Vec<Provenance>,
+}
+
+/// The cartilage between a pair of joint surfaces.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CartilageDefinition {
+    /// Young's modulus, in pascals.
+    pub youngs_modulus: f64,
+    pub poisson_ratio: f64,
+    /// Combined thickness of the two layers, in metres.
+    pub thickness: f64,
+    /// Use the large-strain pressure law instead of the linear one.
+    pub large_strain: bool,
+    /// Viscous pressure per unit speed of approach, in Pa·s/m.
+    pub damping: f64,
+    /// Overlap at which the viscous pressure is fully engaged, in metres.
+    pub damping_depth: f64,
+}
+
+/// The trochlea, a solid of revolution on the humerus, and the trochlear
+/// notch of the ulna that fits over it.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HumeroulnarDefinition {
+    /// A point on the axis of the trochlea.
+    pub axis_point: [f64; 3],
+    /// Unit vector along the axis, pointing to the subject's right (lateral).
+    pub axis: [f64; 3],
+    /// Radius of the cartilage surface as a polynomial of position `s` along
+    /// the axis from `axis_point`: `Σ cₖ ((s − centre) / half_width)ᵏ`.
+    pub profile_centre: f64,
+    pub profile_half_width: f64,
+    pub profile_coefficients: Vec<f64>,
+    /// The notch covers the trochlea between these positions along the axis…
+    pub notch_along: [f64; 2],
+    /// …and between these angles about it, measured from `zero_direction`
+    /// by the right-hand rule, in the reference pose.
+    pub notch_angles: [f64; 2],
+    pub zero_direction: [f64; 3],
+    /// Number of patch points along and around.
+    pub notch_grid: [usize; 2],
+    /// Gap left between the two cartilage surfaces in the reference pose.
+    pub clearance: f64,
+    pub cartilage: CartilageDefinition,
+}
+
+/// The capitellum, a ball on the humerus, and the dish of the radial head.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HumeroradialDefinition {
+    pub centre: [f64; 3],
+    /// Radius of the cartilage surface of the capitellum.
+    pub radius: f64,
+    /// Unit vector from the capitellum's centre to the middle of the dish.
+    pub dish_pole: [f64; 3],
+    /// The dish covers the ball within this angle of the pole, in radians.
+    pub dish_half_angle: f64,
+    /// Number of rings and of patch points per ring.
+    pub dish_grid: [usize; 2],
+    /// Gap left between the two cartilage surfaces in the reference pose.
+    pub clearance: f64,
+    pub cartilage: CartilageDefinition,
+}
+
+/// One bundle of a ligament.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct LigamentDefinition {
+    pub name: String,
+    /// The path from origin to insertion.
+    pub points: Vec<PointDefinition>,
+    #[serde(default)]
+    pub wraps: Vec<WrapDefinition>,
+    /// Newtons per metre of elongation in the linear region.
+    pub stiffness: f64,
+    /// Length at which the bundle starts to carry load, in metres.
+    pub zero_load_length: f64,
+    /// The linear region begins at twice this strain.
+    pub toe_strain: f64,
+    /// Dashpot in parallel, in N·s/m.
+    pub damping: f64,
+    /// Strain at which the ligament has been measured to fail, if a
+    /// measurement was found.
+    pub failure_strain: Option<f64>,
+    pub provenance: Vec<Provenance>,
+}
+
+/// How well the smooth joint surfaces fit the atlas bones. Lengths in
+/// metres, angles in radians.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SurfaceFits {
+    /// Root-mean-square distance of the humerus's trochlea points from the
+    /// fitted bone surface of revolution, and the number of points.
+    pub trochlea_rms: f64,
+    pub trochlea_points: usize,
+    /// The same for the capitellum points and the fitted ball.
+    pub capitellum_rms: f64,
+    pub capitellum_points: usize,
+    /// Angle between the fitted axis and the atlas's flexion axis (the line
+    /// through the landmark centres of capitellum and trochlea), and the
+    /// distance between the two axes at the elbow centre.
+    pub axis_angle_to_hinge: f64,
+    pub axis_offset_from_hinge: f64,
+    /// Radial space between the notch points of the atlas ulna and the
+    /// fitted bone surface of the trochlea, in the atlas pose.
+    pub notch_space_mean: f64,
+    pub notch_space_min: f64,
+    pub notch_space_max: f64,
+    pub notch_points: usize,
+    /// After moving the ulna rigidly so that its notch points best fit a
+    /// surface parallel to the trochlea: the root-mean-square misfit, the
+    /// uniform space left, and the size of the move.
+    pub notch_seated_rms: f64,
+    pub notch_seated_space: f64,
+    pub notch_seated_shift: f64,
+    pub notch_seated_turn: f64,
+    /// Space between the proximal face of the atlas radius and the fitted
+    /// bone ball of the capitellum, in the atlas pose.
+    pub dish_space_mean: f64,
+    pub dish_space_min: f64,
+    pub dish_space_max: f64,
+    pub dish_points: usize,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ElbowError {
+    #[error("the elbow definition is not valid JSON for schema {ELBOW_SCHEMA}: {0}")]
+    Parse(#[from] serde_json::Error),
+    #[error("the elbow definition is schema {found}; this build reads schema {ELBOW_SCHEMA}")]
+    Schema { found: u32 },
+    #[error(
+        "the elbow needs three slides followed by three turns, the first turn being the \
+         hinge coordinate `{hinge}`"
+    )]
+    Joints { hinge: String },
+    #[error("the arm's body `{body}` should have exactly one joint, the elbow hinge")]
+    NotAHinge { body: String },
+    #[error("the arm has no body `{0}`")]
+    UnknownBody(String),
+    #[error("the elbow has no ligament whose name starts with `{0}`")]
+    UnknownLigament(String),
+    #[error("expected {expected} values but received {found}")]
+    WrongLength { expected: usize, found: usize },
+    #[error(transparent)]
+    Arm(#[from] ArmError),
+    #[error(transparent)]
+    Element(#[from] ElementError),
+    #[error(transparent)]
+    Statics(#[from] StaticsError),
+    #[error(transparent)]
+    Skeleton(#[from] MultibodyError),
+}
+
+/// Variations of the elbow, for experiments.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ElbowOptions {
+    /// Ligament bundles to leave out ("cut"): every bundle whose name starts
+    /// with one of these.
+    pub cut: Vec<String>,
+    /// Whether the radial head bears on the capitellum.
+    pub radial_head: bool,
+    /// Replaces the clearance of both pairs of joint surfaces, in metres.
+    pub clearance: Option<f64>,
+    /// Whether the dashpots of ligaments and cartilage act.
+    pub damped: bool,
+}
+
+impl Default for ElbowOptions {
+    fn default() -> Self {
+        Self {
+            cut: Vec::new(),
+            radial_head: true,
+            clearance: None,
+            damped: true,
+        }
+    }
+}
+
+/// Indices of the elbow's six joint coordinates in the arm's coordinates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ElbowCoordinates {
+    pub slides: [usize; 3],
+    pub flexion: usize,
+    /// The second turn: positive carries the hand away from the body (valgus).
+    pub valgus: usize,
+    /// The third turn, about the long axis of the forearm.
+    pub axial: usize,
+}
+
+impl ElbowCoordinates {
+    /// The five coordinates the hinge did not have.
+    pub fn loose(&self) -> [usize; 5] {
+        let [x, y, z] = self.slides;
+        [x, y, z, self.valgus, self.axial]
+    }
+}
+
+/// A force on a body, for [`RealElbow::settle`].
+#[derive(Clone, Debug, PartialEq)]
+pub struct BodyForce {
+    pub body: String,
+    /// Where the force acts, as a position in the reference pose that moves
+    /// with the body.
+    pub at: Vector3<f64>,
+    /// The force in newtons, in world axes. With `follows` it is given as it
+    /// points in the reference pose and turns with the body.
+    pub force: Vector3<f64>,
+    pub follows: bool,
+}
+
+/// What acts on the arm besides gravity, ligaments and joint contact.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Loads {
+    /// Tension of every muscle, in newtons, in the order of the model's
+    /// muscles; empty for relaxed muscles that carry nothing.
+    pub muscle_tensions: Vec<f64>,
+    /// Joint forces applied directly to coordinates (index, N·m or N).
+    pub coordinate_forces: Vec<(usize, f64)>,
+    pub body_forces: Vec<BodyForce>,
+}
+
+/// What the elbow's tissues are doing in one pose at rest.
+#[derive(Clone, Debug)]
+pub struct ElbowState {
+    /// Each ligament bundle by name.
+    pub ligaments: Vec<(String, BundleState)>,
+    pub humeroulnar: ContactState,
+    pub humeroradial: Option<ContactState>,
+}
+
+impl ElbowState {
+    /// Sum of the two contact forces on the humerus, in world axes, in newtons.
+    pub fn joint_force(&self) -> Vector3<f64> {
+        self.humeroulnar.force_on_surface
+            + self
+                .humeroradial
+                .map_or_else(Vector3::zeros, |contact| contact.force_on_surface)
+    }
+}
+
+/// The arm with its real elbow.
+#[derive(Clone, Debug)]
+pub struct RealElbow {
+    pub arm: Arm,
+    pub definition: ElbowDefinition,
+    pub coordinates: ElbowCoordinates,
+    pub humeroulnar: Arc<ContactPair>,
+    pub humeroradial: Option<Arc<ContactPair>>,
+    pub ligaments: Vec<Arc<LigamentBundle>>,
+}
+
+fn vector(v: &[f64; 3]) -> Vector3<f64> {
+    Vector3::new(v[0], v[1], v[2])
+}
+
+impl ElbowDefinition {
+    /// The arm definition with this elbow's six joints in place of the hinge.
+    ///
+    /// One more thing changes. Behind the elbow the arm's muscles pass round
+    /// cylinders about the hinge axis that are fixed to the humerus, and a
+    /// muscle's attachment on the ulna can lie a fraction of a millimetre
+    /// outside such a cylinder (the triceps on the olecranon). On a hinge
+    /// that distance never changes; with the ulna free to shift, the
+    /// attachment could pass inside the cylinder, where no path exists. A
+    /// cylinder with a forearm attachment that close is therefore carried by
+    /// the forearm bone. On the hinge this changes nothing, because a
+    /// cylinder turning about its own axis is the same cylinder.
+    pub fn applied_to(&self, mut arm: ArmDefinition) -> Result<ArmDefinition, ElbowError> {
+        if self.schema != ELBOW_SCHEMA {
+            return Err(ElbowError::Schema { found: self.schema });
+        }
+        let ulna = arm
+            .bodies
+            .iter_mut()
+            .find(|body| body.name == self.ulna)
+            .ok_or_else(|| ElbowError::UnknownBody(self.ulna.clone()))?;
+        let [hinge] = ulna.joints.as_slice() else {
+            return Err(ElbowError::NotAHinge {
+                body: self.ulna.clone(),
+            });
+        };
+        let kinds: Vec<JointKind> = self.joints.iter().map(|joint| joint.kind).collect();
+        let expected = [
+            JointKind::Slide,
+            JointKind::Slide,
+            JointKind::Slide,
+            JointKind::Turn,
+            JointKind::Turn,
+            JointKind::Turn,
+        ];
+        if kinds != expected || self.joints[3].coordinate != hinge.coordinate {
+            return Err(ElbowError::Joints {
+                hinge: hinge.coordinate.clone(),
+            });
+        }
+        ulna.joints = self.joints.clone();
+        let forearm = [self.ulna.as_str(), self.radius.as_str()];
+        for muscle in &mut arm.muscles {
+            for wrap in &mut muscle.wraps {
+                let Surface::Cylinder {
+                    point,
+                    axis,
+                    radius,
+                    ..
+                } = &wrap.surface
+                else {
+                    continue;
+                };
+                if wrap.body != self.humerus {
+                    continue;
+                }
+                let (point, axis) = (vector(point), vector(axis).normalize());
+                let near = [wrap.after_point, wrap.after_point + 1]
+                    .into_iter()
+                    .filter_map(|index| muscle.points.get(index))
+                    .find(|end| {
+                        let offset = vector(&end.at) - point;
+                        let from_axis = (offset - axis * offset.dot(&axis)).norm();
+                        forearm.contains(&end.body.as_str()) && from_axis - radius < WRAP_MARGIN
+                    });
+                if let Some(end) = near {
+                    wrap.body = end.body.clone();
+                }
+            }
+        }
+        Ok(arm)
+    }
+}
+
+impl RealElbow {
+    /// The atlas arm with the atlas elbow.
+    pub fn atlas(tendon: Tendon) -> Result<Self, ElbowError> {
+        Self::assemble(
+            serde_json::from_str(ATLAS_ARM_JSON)?,
+            serde_json::from_str(ATLAS_ELBOW_JSON)?,
+            tendon,
+            &ElbowOptions::default(),
+        )
+    }
+
+    /// Builds the arm with the elbow described by `elbow` in place of its hinge.
+    pub fn assemble(
+        arm: ArmDefinition,
+        elbow: ElbowDefinition,
+        tendon: Tendon,
+        options: &ElbowOptions,
+    ) -> Result<Self, ElbowError> {
+        let mut arm = Arm::assemble(elbow.applied_to(arm)?, tendon)?;
+        let index = |joint: usize| {
+            arm.coordinate(&elbow.joints[joint].coordinate)
+                .ok_or_else(|| ElbowError::Joints {
+                    hinge: elbow.joints[3].coordinate.clone(),
+                })
+        };
+        let coordinates = ElbowCoordinates {
+            slides: [index(0)?, index(1)?, index(2)?],
+            flexion: index(3)?,
+            valgus: index(4)?,
+            axial: index(5)?,
+        };
+        let body = |name: &str| {
+            arm.body(name)
+                .map(|body| (body.link, body.reference_origin))
+                .ok_or_else(|| ElbowError::UnknownBody(name.into()))
+        };
+        let (humerus, humerus_origin) = body(&elbow.humerus)?;
+        let (ulna, ulna_origin) = body(&elbow.ulna)?;
+        let (radius, radius_origin) = body(&elbow.radius)?;
+        // Every link frame is parallel to the world in the reference pose,
+        // so a reference position becomes a link position by a shift.
+        let shifted = |points: Vec<PatchPoint>, origin: Vector3<f64>| -> Vec<PatchPoint> {
+            points
+                .into_iter()
+                .map(|point| PatchPoint {
+                    position: point.position - origin,
+                    area: point.area,
+                })
+                .collect()
+        };
+        let foundation = |cartilage: &CartilageDefinition| Foundation {
+            youngs_modulus: cartilage.youngs_modulus,
+            poisson_ratio: cartilage.poisson_ratio,
+            thickness: cartilage.thickness,
+            law: if cartilage.large_strain {
+                FoundationLaw::LargeStrain
+            } else {
+                FoundationLaw::SmallStrain
+            },
+        };
+        let damping = |cartilage: &CartilageDefinition| {
+            if options.damped {
+                (cartilage.damping, cartilage.damping_depth)
+            } else {
+                (0.0, 0.0)
+            }
+        };
+
+        let pair = &elbow.humeroulnar;
+        let trochlea = Revolution {
+            point: vector(&pair.axis_point),
+            axis: vector(&pair.axis).normalize(),
+            profile: Profile {
+                centre: pair.profile_centre,
+                half_width: pair.profile_half_width,
+                coefficients: pair.profile_coefficients.clone(),
+            },
+        };
+        let notch = trochlea.patch(
+            (pair.notch_along[0], pair.notch_along[1]),
+            (pair.notch_angles[0], pair.notch_angles[1]),
+            &vector(&pair.zero_direction).normalize(),
+            (pair.notch_grid[0], pair.notch_grid[1]),
+            options.clearance.unwrap_or(pair.clearance),
+        );
+        let (viscous, depth) = damping(&pair.cartilage);
+        let humeroulnar = Arc::new(ContactPair {
+            name: "humeroulnar".into(),
+            surface_link: humerus,
+            surface: ArticularSurface::Revolution(Revolution {
+                point: trochlea.point - humerus_origin,
+                ..trochlea
+            }),
+            patch_link: ulna,
+            points: shifted(notch, ulna_origin),
+            foundation: foundation(&pair.cartilage),
+            damping: viscous,
+            damping_depth: depth,
+        });
+
+        let pair = &elbow.humeroradial;
+        let humeroradial = if options.radial_head {
+            let centre = vector(&pair.centre);
+            let dish = sphere_cap_patch(
+                &centre,
+                pair.radius + options.clearance.unwrap_or(pair.clearance),
+                &vector(&pair.dish_pole).normalize(),
+                pair.dish_half_angle,
+                (pair.dish_grid[0], pair.dish_grid[1]),
+            );
+            let (viscous, depth) = damping(&pair.cartilage);
+            Some(Arc::new(ContactPair {
+                name: "humeroradial".into(),
+                surface_link: humerus,
+                surface: ArticularSurface::Sphere {
+                    centre: centre - humerus_origin,
+                    radius: pair.radius,
+                },
+                patch_link: radius,
+                points: shifted(dish, radius_origin),
+                foundation: foundation(&pair.cartilage),
+                damping: viscous,
+                damping_depth: depth,
+            }))
+        } else {
+            None
+        };
+
+        for prefix in &options.cut {
+            if !elbow
+                .ligaments
+                .iter()
+                .any(|ligament| ligament.name.starts_with(prefix.as_str()))
+            {
+                return Err(ElbowError::UnknownLigament(prefix.clone()));
+            }
+        }
+        let mut ligaments = Vec::new();
+        for ligament in &elbow.ligaments {
+            if options
+                .cut
+                .iter()
+                .any(|prefix| ligament.name.starts_with(prefix.as_str()))
+            {
+                continue;
+            }
+            ligaments.push(Arc::new(LigamentBundle {
+                name: ligament.name.clone(),
+                path: path_on(
+                    &ligament.name,
+                    &ligament.points,
+                    &ligament.wraps,
+                    &arm.bodies,
+                )?,
+                law: LigamentLaw::from_linear_stiffness(
+                    ligament.zero_load_length,
+                    ligament.stiffness,
+                    ligament.toe_strain,
+                ),
+                damping: if options.damped {
+                    ligament.damping
+                } else {
+                    0.0
+                },
+            }));
+        }
+
+        let mut elements: Vec<Arc<dyn ForceElement>> = vec![humeroulnar.clone()];
+        if let Some(pair) = &humeroradial {
+            elements.push(pair.clone());
+        }
+        for ligament in &ligaments {
+            elements.push(ligament.clone());
+        }
+        arm.model = arm.model.with_elements(elements);
+        Ok(Self {
+            arm,
+            definition: elbow,
+            coordinates,
+            humeroulnar,
+            humeroradial,
+            ligaments,
+        })
+    }
+
+    /// What ligaments and cartilage are doing with the arm at rest in pose `q`.
+    pub fn state(&self, q: &DVector<f64>) -> Result<ElbowState, ElbowError> {
+        let skeleton = self.arm.model.skeleton();
+        let kinematics = skeleton.kinematics(q)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let mut ligaments = Vec::with_capacity(self.ligaments.len());
+        for ligament in &self.ligaments {
+            ligaments.push((ligament.name.clone(), ligament.state(&state)?));
+        }
+        Ok(ElbowState {
+            ligaments,
+            humeroulnar: self.humeroulnar.state(&state)?,
+            humeroradial: match &self.humeroradial {
+                Some(pair) => Some(pair.state(&state)?),
+                None => None,
+            },
+        })
+    }
+
+    /// The joint forces of `loads` in pose `q`.
+    pub fn applied(&self, q: &DVector<f64>, loads: &Loads) -> Result<DVector<f64>, ElbowError> {
+        let model = &self.arm.model;
+        let skeleton = model.skeleton();
+        let mut forces = DVector::zeros(skeleton.coordinate_count());
+        let kinematics = skeleton.kinematics(q)?;
+        if !loads.muscle_tensions.is_empty() {
+            if loads.muscle_tensions.len() != model.muscles().len() {
+                return Err(ElbowError::WrongLength {
+                    expected: model.muscles().len(),
+                    found: loads.muscle_tensions.len(),
+                });
+            }
+            for (muscle, tension) in model.muscles().iter().zip(&loads.muscle_tensions) {
+                let path = muscle
+                    .path
+                    .state_in(skeleton, q, &kinematics)
+                    .map_err(|source| ArmError::Path {
+                        muscle: muscle.name.clone(),
+                        source,
+                    })?;
+                forces += path.moment_arms * *tension;
+            }
+        }
+        for &(coordinate, force) in &loads.coordinate_forces {
+            if coordinate >= forces.len() {
+                return Err(ElbowError::WrongLength {
+                    expected: forces.len(),
+                    found: coordinate + 1,
+                });
+            }
+            forces[coordinate] += force;
+        }
+        if !loads.body_forces.is_empty() {
+            let mut on_links = vec![Vector6::zeros(); skeleton.link_count()];
+            for load in &loads.body_forces {
+                let body = self
+                    .arm
+                    .body(&load.body)
+                    .ok_or_else(|| ElbowError::UnknownBody(load.body.clone()))?;
+                let at = self.arm.carried(body, &load.at, &kinematics)?;
+                let force = if load.follows {
+                    kinematics.rotation(body.link)? * load.force
+                } else {
+                    load.force
+                };
+                on_links[body.link] += kinematics.force_on_link(body.link, &force, &at)?;
+            }
+            forces += skeleton.generalized_force(q, &on_links)?;
+        }
+        Ok(forces)
+    }
+
+    /// The pose in which gravity, ligaments, joint contact and `loads`
+    /// balance along the coordinates `free`, starting from `start`; the
+    /// other coordinates keep their starting values.
+    pub fn settle(
+        &self,
+        start: &DVector<f64>,
+        free: &[usize],
+        loads: &Loads,
+    ) -> Result<StaticSolution, ElbowError> {
+        let model = &self.arm.model;
+        let slides = self.coordinates.slides;
+        let step: Vec<f64> = free
+            .iter()
+            .map(|index| {
+                if slides.contains(index) {
+                    SLIDE_STEP
+                } else {
+                    TURN_STEP
+                }
+            })
+            .collect();
+        let applied = |q: &DVector<f64>| {
+            self.applied(q, loads)
+                .map_err(|error| StaticsError::Applied(error.to_string()))
+        };
+        let problem = StaticProblem {
+            skeleton: model.skeleton(),
+            elements: model.elements(),
+            free,
+            step: &step,
+            applied: &applied,
+        };
+        Ok(problem.solve(start, StaticSettings::default())?)
+    }
+
+    /// Orientation and position of the ulna in the humerus's frame.
+    pub fn ulna_on_humerus(
+        &self,
+        q: &DVector<f64>,
+    ) -> Result<(Matrix3<f64>, Vector3<f64>), ElbowError> {
+        let kinematics = self.arm.model.skeleton().kinematics(q)?;
+        let (humerus, ulna) = (self.humeroulnar.surface_link, self.humeroulnar.patch_link);
+        let to_humerus = kinematics.rotation(humerus)?.transpose();
+        Ok((
+            to_humerus * kinematics.rotation(ulna)?,
+            to_humerus * (kinematics.origin(ulna)? - kinematics.origin(humerus)?),
+        ))
+    }
+}
+
+/// The screw motion that carries a body from one pose to another.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Screw {
+    /// Unit vector along the axis.
+    pub axis: Vector3<f64>,
+    /// The point of the axis nearest the origin of the frame.
+    pub point: Vector3<f64>,
+    /// Turn about the axis, in radians (never negative).
+    pub angle: f64,
+    /// Slide along the axis, in metres.
+    pub slide: f64,
+}
+
+/// The screw between two poses of a body (orientation and position of its
+/// frame in a fixed frame). `None` when the body did not turn.
+pub fn screw_between(
+    from: &(Matrix3<f64>, Vector3<f64>),
+    to: &(Matrix3<f64>, Vector3<f64>),
+) -> Option<Screw> {
+    // A point fixed to the body moves from x to R x + t.
+    let turn = to.0 * from.0.transpose();
+    let shift = to.1 - turn * from.1;
+    let skew = Vector3::new(
+        turn[(2, 1)] - turn[(1, 2)],
+        turn[(0, 2)] - turn[(2, 0)],
+        turn[(1, 0)] - turn[(0, 1)],
+    );
+    let sine = 0.5 * skew.norm();
+    let cosine = 0.5 * (turn.trace() - 1.0);
+    let angle = sine.atan2(cosine);
+    if sine < 1e-12 {
+        return None;
+    }
+    let axis = skew / (2.0 * sine);
+    let slide = shift.dot(&axis);
+    let across = shift - axis * slide;
+    // Points on the axis satisfy (1 − R) c = across; the one nearest the
+    // origin is found from the two components square to the axis.
+    let point = (across + axis.cross(&across) * (sine / (1.0 - cosine))) * 0.5;
+    Some(Screw {
+        axis,
+        point,
+        angle,
+        slide,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use biomech::spatial::rotation_about;
+
+    #[test]
+    fn the_screw_between_two_poses_recovers_axis_point_angle_and_slide() {
+        let axis = Vector3::new(0.2, -0.4, 1.0).normalize();
+        let through = Vector3::new(0.03, 0.01, -0.02);
+        let start = (
+            rotation_about(&Vector3::x(), 0.3),
+            Vector3::new(0.1, -0.2, 0.05),
+        );
+        let (angle, slide) = (0.7, 0.004);
+        let turn = rotation_about(&axis, angle);
+        // Turn about the line through `through`, then slide along it.
+        let end = (
+            turn * start.0,
+            through + turn * (start.1 - through) + axis * slide,
+        );
+        let Some(found) = screw_between(&start, &end) else {
+            panic!("the poses differ by a turn");
+        };
+        assert!((found.axis - axis).norm() < 1e-12);
+        assert!((found.angle - angle).abs() < 1e-12);
+        assert!((found.slide - slide).abs() < 1e-12);
+        let nearest = through - axis * through.dot(&axis);
+        assert!((found.point - nearest).norm() < 1e-12);
+        assert!(screw_between(&start, &start).is_none());
+    }
+}

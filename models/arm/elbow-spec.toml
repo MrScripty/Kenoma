@@ -1,0 +1,234 @@
+# The real elbow: everything that is not measured from the atlas surfaces.
+#
+# `cargo run -p arm_builder` combines this file with the anatomy atlas in
+# models/atlas/bodyparts3d and the arm definition, and writes elbow.json and
+# elbow-report.md beside it. Every `source` is an id in the registry
+# reference/sources/. A value chosen for this model rather than taken from a
+# source says so in its note.
+
+name = "Real elbow built on BodyParts3D release 4.0"
+
+# Atlas surfaces of the three bones and the bodies of the arm they belong to.
+[bones]
+humerus = { file = "FJ3368", body = "humerus" }
+ulna = { file = "FJ3391", body = "ulna" }
+radius = { file = "FJ3349", body = "radius" }
+
+# ---------------------------------------------------------------------------
+# Which surface points each joint surface is fitted to.
+#
+# Positions are measured in a frame at the elbow centre of the arm
+# definition: along the hinge axis (lateral positive), and as an angle about
+# it from straight ahead (anterior) towards the shoulder (proximal).
+
+[fit]
+note = "Chosen. The windows pick the articular part of the lower end of the humerus and leave out the fossae above it; the trim discards points further from a first fit than the stated distance before the final fit. They were set by looking at where the surface points lie, and the fit errors are reported for what they select."
+# The trochlea: surface points of the humerus between these positions along
+# the hinge axis, closer to it than the stated distance, and outside the
+# sector where the coronoid and olecranon fossae lie.
+trochlea_along_mm = [-24.5, 3.0]
+trochlea_within_mm = 16.0
+fossa_sector_deg = [40.0, 140.0]
+# The capitellum: surface points in a shell about the atlas's landmark
+# centre, lateral of the trochlea, on the front and underside.
+capitellum_along_mm = [6.0, 24.0]
+capitellum_shell_mm = [8.5, 13.0]
+capitellum_sector_deg = [-150.0, 70.0]
+# Points further than this from the first fit are left out of the final fit.
+trim_mm = 1.0
+# Degree of the polynomial that gives the trochlea's radius along the axis.
+profile_degree = 6
+# The joint surface runs from the crest of the medial flange to the crest of
+# the lateral ridge; points this far beyond the crests still take part in
+# fitting the profile.
+crest_margin_mm = 1.5
+# The trochlear notch: surface points of the ulna within this distance of the
+# fitted trochlea whose outward normal points towards the axis by at least
+# the stated cosine.
+notch_reach_mm = 6.5
+notch_facing = 0.3
+# The radial head: the part of the radius within this distance of its
+# proximal end along the forearm's axis.
+head_band_mm = 9.0
+
+# ---------------------------------------------------------------------------
+# Cartilage and contact.
+
+[contact]
+# Gap between the two cartilage surfaces of each pair in the atlas pose, as a
+# multiple of the root-mean-square misfit of the pair's humeral surface.
+clearance_in_fit_errors = 1.0
+clearance_note = "Chosen. The atlas does not show cartilage, and the space it leaves between the bones (reported in elbow-report.md) is wider than published cartilage and uneven, so it cannot supply the fit of the joint. The surfaces of the ulna and of the radial head are therefore built as mates of the humeral surfaces in the atlas pose, set off from them by the misfit with which each humeral surface is known. No measurement of the play of the unloaded joint was read. Exact mates (no gap) were tried first and made the joint about three times stiffer against a valgus moment than measured; the present value was chosen after seeing that, so the agreement of the intact valgus laxity with measurement is not an independent test. tests/real_elbow.rs prints the laxity for gaps from 0 to 0.5 mm."
+# Number of patch points: along and around the notch; rings and points per
+# ring on the dish of the radial head. Chosen.
+notch_grid = [16, 40]
+dish_grid = [6, 20]
+large_strain = false
+
+[contact.material]
+source = "rahman2018mcl"
+youngs_modulus_mpa = 0.7
+poisson_ratio = 0.495
+note = "Young's modulus and Poisson's ratio used for elbow cartilage in the elastic-foundation contact of Rahman, Cil and Stylianou 2018 (section 2, after equation 3; read in full), who take the modulus from Athanasiou et al. 1991 and Poisson's ratio from Willing et al. 2013, neither of which was read. The pressure law is their equation 3, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
+
+[contact.damping]
+source = "rahman2018mcl"
+n_s_per_mm = 2.0
+element_mm2 = 25.0
+full_depth_mm = 0.1
+note = "Contact damping of the same model: 2 N·s/mm for each 5 mm × 5 mm element, fully engaged at 0.1 mm of penetration. Here it is a viscous pressure, the damping divided by the element's area, engaged in proportion to depth up to that depth."
+
+[contact.thickness]
+source = "miyamura2019"
+trochlea_mm = 0.96
+notch_mm = [1.04, 0.78]
+capitellum_mm = 1.08
+dish_mm = [0.73, 0.73, 0.77, 0.86]
+note = "Mean cartilage thickness measured by laser scanning in 20 elderly embalmed elbows (Results, paragraphs 1 to 3; read in full). Notch: mean of the coronoid and olecranon parts. Dish of the radial head: mean of the four measurements from its deepest point to three quarters of the way to the rim. The layers of a pair are added to give the thickness of the elastic foundation; the humeral layers are also added to the fitted bone radii to give the cartilage surfaces."
+
+# ---------------------------------------------------------------------------
+# The five freedoms the hinge did not have.
+
+[joints]
+slide_mm = 5.0
+turn_deg = 20.0
+note = "Chosen. Bounds that a held elbow does not approach; they are recorded for display and are not enforced."
+
+# ---------------------------------------------------------------------------
+# Where the ligaments attach: published measurements that the builder maps
+# onto the atlas bones.
+
+[attachments.anterior_bundle_origin]
+source = "camp2018"
+from_epicondyle_mm = 11.7
+within_mm = 1.4
+note = "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+
+[attachments.anterior_bundle_origin_check]
+source = "labott2018"
+distal_mm = 8.5
+lateral_mm = 7.8
+note = "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+
+[attachments.anterior_bundle_origin_area]
+source = "camp2018"
+area_mm2 = 32.3
+note = "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+
+[attachments.anterior_bundle_lengths]
+source = "camp2018"
+flexion_deg = [0.0, 30.0, 60.0, 90.0]
+length_mm = [20.3, 21.3, 22.3, 22.6]
+note = "Distance from the centre of the origin to the apex of the sublime tubercle at four angles of flexion (Table 3; read in full; 10 elbows). The tubercle is taken as the most medial point of the upper end of the atlas ulna. The distances are those of the forearm turning about the fitted axis of the joint surfaces."
+
+[attachments.posterior_bundle_origin]
+source = "camp2018"
+from_anterior_bundle_mm = 5.4
+within_mm = 0.9
+note = "The humeral footprint of the posterior bundle is centred 5.4 mm (SD 0.9) from the centre of the anterior bundle's origin (Results, paragraph 2; read in full), on the posterior surface of the medial epicondyle (Fuss 1991, registry id fuss1991, abstract only). The builder takes the surface of the humerus within one standard deviation of that distance from the anterior bundle's origin, behind it."
+
+[attachments.posterior_bundle_lengths]
+source = "camp2018"
+flexion_deg = [0.0, 30.0, 60.0, 90.0]
+length_mm = [16.4, 15.5, 15.0, 16.0]
+note = "Distance between the centres of the posterior bundle's two footprints (Table 3; read in full). No description of where the bundle inserts on the ulna was read (the source shows it in figures only), so the builder chooses the origin, within the surface just described, and the insertion, on the medial surface of the upper end of the ulna, together, as the pair whose distances at these four angles are closest to the measured ones."
+
+[attachments.lateral_origin]
+source = "morrey1985"
+note = "The lateral collateral ligament arises where the flexion axis leaves the lateral side of the humerus (abstract only; Moritomo et al. 2007, registry id moritomo2007, abstract only, put the point of least length change 2 mm proximal to the centre of the capitellum). The builder takes the point where the fitted axis of the joint surfaces leaves the bone, for both lateral bundles. Only abstracts were read for the lateral side, so these placements are provisional."
+
+[attachments.lateral_ulnar_insertion]
+source = "camp2019"
+distal_of_crest_mm = 3.3
+crest_window_mm = [18.0, 45.0]
+note = "The lateral ulnar collateral ligament inserts 3.3 mm distal to the apex of the supinator crest (abstract only). The crest's apex is taken as the most lateral point of the ulna between the stated distances from the elbow centre along the ulna (chosen window, distal to the radial notch). Provisional."
+
+[attachments.radial_insertion]
+source = "hackl2016"
+note = "The radial collateral ligament blends into the annular ligament (abstract only). The builder attaches it to the point of the annular ligament on the lateral side of the radial head, at the head's fitted radius from the forearm's axis; the annular ligament is fixed to the ulna, so the point moves with the ulna. Provisional."
+
+# ---------------------------------------------------------------------------
+# Ligament bundles.
+#
+# `place` names the builder's placement rule. Stiffness is that of a spring
+# along the bundle. `taut_arc_deg` is the arc of flexion in which the bundle
+# is reported taut: its zero-load length is its shortest length within that
+# arc, with the forearm turning about the fitted axis of the joint surfaces,
+# so that it is just taut there. `slack_arc_deg` is the arc in which the
+# bundle is reported slack: its zero-load length is its longest length
+# within that arc, so that it is nowhere taut there. A bundle with neither
+# is just taut in the atlas pose.
+
+[ligament_law]
+source = "rahman2018mcl"
+toe_strain = 0.03
+damping_n_s_per_mm = 0.5
+note = "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+
+[failure_strain]
+source = "looney2026"
+medial = 0.087
+note = "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+
+[[ligaments]]
+name = "mcl_anterior_bundle_anterior_band"
+place = "anterior_band"
+stiffness_n_per_mm = 36.15
+taut_arc_deg = [0.0, 50.0]
+medial = true
+[ligaments.stiffness]
+source = "terzini2017"
+note = "Table I (read in full): 36.15 N/mm for each of the two bands of the anterior bundle; together 72.3 N/mm, the value of Miguel-Andres et al. 2017 (registry id miguel2017, read in full). Both models give Regan et al. 1991 (registry id regan1991, abstract only) as the origin of their values; a review prints Regan's stiffness of the anterior bundle as 1528 N and another its length as 21.1 mm (registry ids vantrigt2021, labott2018), and 72.3 N/mm times 21.1 mm is 1526 N (our arithmetic). The value is therefore second-hand."
+[ligaments.slack]
+source = "terzini2017"
+note = "Table I (read in full) gives the band as active from 0 to 50 degrees of flexion in neutral loading, as targets taken from Regan et al. 1991 (abstract only)."
+
+[[ligaments]]
+name = "mcl_anterior_bundle_posterior_band"
+place = "posterior_band"
+stiffness_n_per_mm = 36.15
+taut_arc_deg = [85.0, 140.0]
+medial = true
+[ligaments.stiffness]
+source = "terzini2017"
+note = "As the anterior band."
+[ligaments.slack]
+source = "terzini2017"
+note = "Table I: active from 85 to 140 degrees in neutral loading."
+
+[[ligaments]]
+name = "mcl_posterior_bundle"
+place = "posterior_bundle"
+stiffness_n_per_mm = 52.2
+slack_arc_deg = [0.0, 80.0]
+medial = true
+[ligaments.stiffness]
+source = "miguel2017"
+note = "Methods, material properties (read in full): 52.2 N/mm for the posterior part of the medial ligament; Terzini et al. 2017 give two bands of 26 N/mm. Second-hand, as for the anterior bundle."
+[ligaments.slack]
+source = "terzini2017"
+note = "Table I: the anterior band of the posterior bundle is active from 80 to 140 degrees in neutral loading (its posterior band from 100), so the bundle, modelled as one band, is taken as slack from 0 to 80 degrees; Regan et al. 1991 (abstract only) report it taut only when the elbow is flexed."
+
+[[ligaments]]
+name = "lcl_radial"
+place = "radial"
+stiffness_n_per_mm = 15.5
+medial = false
+[ligaments.stiffness]
+source = "miguel2017"
+note = "Methods, material properties (read in full): 15.5 N/mm. Terzini et al. 2017 give two bands of 23.25 N/mm, three times as much in total; the two models cite the same origin and disagree, and the lower value is used."
+[ligaments.slack]
+source = "morrey1985"
+note = "Chosen: just taut in the atlas pose. The ligament's length does not change with flexion (abstract only), so no flexion angle marks where it goes slack, and no measurement of its strain in place was read."
+
+[[ligaments]]
+name = "lcl_lateral_ulnar"
+place = "lateral_ulnar"
+stiffness_n_per_mm = 57.0
+medial = false
+[ligaments.stiffness]
+source = "miguel2017"
+note = "Methods, material properties (read in full): 57.0 N/mm; the same in Terzini et al. 2017."
+[ligaments.slack]
+source = "morrey1985"
+note = "Chosen: just taut in the atlas pose. With its origin on the flexion axis the bundle keeps its length through flexion in this model; the published tightening in flexion (abstracts only, no magnitudes) is not reproduced."

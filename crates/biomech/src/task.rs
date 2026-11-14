@@ -233,14 +233,16 @@ impl Model {
     ///
     /// This is for a skeleton with coordinates the muscles are not asked to
     /// control, such as the small sliding and tilting motions of a real
-    /// joint, which contact and ligaments govern. The muscles then cannot be
-    /// asked for a joint force on every coordinate. Instead the equations of
-    /// motion, with the forces of the passive elements included, are solved
-    /// for the accelerations, `q̈ = M⁻¹ (R f − bias)`, and the muscle forces
-    /// `f` of least effort are found that give the tracked coordinates their
-    /// wanted accelerations. In the returned [`Command`] the "joint forces"
-    /// and the shortfall are therefore accelerations of the tracked
-    /// coordinates (rad/s² or m/s²), not forces.
+    /// joint, which contact and ligaments govern. Those coordinates are
+    /// taken to be held: the joint forces wanted on the tracked coordinates
+    /// are those of inverse dynamics with the wanted accelerations on the
+    /// tracked coordinates and none on the others, the forces of the passive
+    /// elements included, and the muscles are asked for them through their
+    /// moment arms about the tracked coordinates alone. Whatever the muscles
+    /// then do along the other coordinates is left to the passive elements
+    /// to resist, as cartilage resists the pull of the muscles across a
+    /// joint. In the returned [`Command`] the joint forces and the shortfall
+    /// have one entry per tracked coordinate.
     pub fn track_coordinates(
         &self,
         state: &DVector<f64>,
@@ -265,29 +267,19 @@ impl Model {
                 found: index + 1,
             });
         }
-        let wanted_acceleration = DVector::from_iterator(
-            k,
-            tracked.iter().enumerate().map(|(row, &index)| {
-                target.qdd[row]
-                    + (target.qd[row] - qd[index]) * tracking.damping
-                    + (target.q[row] - q[index]) * tracking.stiffness
-            }),
-        );
-        // Joint forces that would hold every acceleration at zero.
-        let external = self.passive_forces(&q, &qd)?.on_links;
-        let bias = skeleton.inverse_dynamics(&q, &qd, &DVector::zeros(n), &external)?
-            + self.damping().component_mul(&qd);
-        // Rows of the inverse mass matrix that belong to the tracked coordinates.
-        let factor = skeleton
-            .mass_matrix(&q)?
-            .cholesky()
-            .ok_or(crate::multibody::MultibodyError::SingularMassMatrix)?;
+        let mut wanted_acceleration = DVector::zeros(n);
+        // Picks the tracked coordinates out of a vector over all coordinates.
         let mut selection = DMatrix::zeros(k, n);
         for (row, &index) in tracked.iter().enumerate() {
-            let mut unit = DVector::zeros(n);
-            unit[index] = 1.0;
-            selection.set_row(row, &factor.solve(&unit).transpose());
+            wanted_acceleration[index] = target.qdd[row]
+                + (target.qd[row] - qd[index]) * tracking.damping
+                + (target.q[row] - q[index]) * tracking.stiffness;
+            selection[(row, index)] = 1.0;
         }
+        let external = self.passive_forces(&q, &qd)?.on_links;
+        let wanted = &selection
+            * (skeleton.inverse_dynamics(&q, &qd, &wanted_acceleration, &external)?
+                + self.damping().component_mul(&qd));
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
         let kinematics = skeleton.kinematics(&q)?;
@@ -317,7 +309,6 @@ impl Model {
             passive += &path.moment_arms * resting;
             capacity.set_column(index, &(&selection * &path.moment_arms * (full - resting)));
         }
-        let wanted = wanted_acceleration + &selection * bias;
         let shared = share_load(&capacity, &(&selection * passive), &wanted);
         let wanted_activations: Vec<f64> = shared
             .activations
