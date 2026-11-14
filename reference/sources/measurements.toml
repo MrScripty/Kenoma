@@ -107,7 +107,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2644775/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2008 The Authors; journal compilation copyright 2008 Anatomical Society of Great Britain and Ireland)"
-notes = "not stated (copyright 2008 The Authors; journal compilation copyright 2008 Anatomical Society of Great Britain and Ireland)"
+notes = "not stated (copyright 2008 The Authors; journal compilation copyright 2008 Anatomical Society of Great Britain and Ireland). Materials and methods, re-read on the PMC page on 2026-11-14 through an automated summary asked for verbatim quotations: eight fresh-frozen upper extremities (four male, four female, 81 to 98 years); tendon excursion method, moment arms between 2.5 and 120 degrees of abduction and flexion (latissimus dorsi and teres major from 10 degrees); 'To simulate scapulohumeral rhythm, the rotary frame of the DSCTA was simultaneously pivoted' and 'for abduction beyond 30 degrees, this corresponded to a 2 : 1 ratio of glenohumeral to scapular rotation' (Experimental protocol)."
 
 [gonzalez1997]
 citation = "Gonzalez RV, Buchanan TS, Delp SL (1997). How muscle architecture and moment arms affect wrist flexion-extension moments. Journal of Biomechanics 30(7):705-712."

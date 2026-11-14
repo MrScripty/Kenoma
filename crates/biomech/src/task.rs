@@ -23,8 +23,9 @@
 use nalgebra::{DMatrix, DVector};
 
 use crate::control::share_load;
-use crate::model::{Model, ModelError, StateParts};
+use crate::model::{Model, ModelError, PathMemo, StateParts};
 use crate::muscle::activation::activation_rate;
+use crate::path::PathState;
 
 /// Position, speed and acceleration of a move from 0 to 1 that starts and
 /// ends at rest and is as smooth as possible (least integrated squared jerk),
@@ -149,6 +150,19 @@ impl Model {
         target: &Target,
         tracking: Tracking,
     ) -> Result<Command, ModelError> {
+        self.track_with(state, target, tracking, None)
+    }
+
+    /// [`Model::track`], with the muscles' paths in the state's pose taken
+    /// from `found` when given. `found` must hold the paths of exactly that
+    /// pose, as [`PathMemo`] ensures.
+    fn track_with(
+        &self,
+        state: &DVector<f64>,
+        target: &Target,
+        tracking: Tracking,
+        found: Option<&[PathState]>,
+    ) -> Result<Command, ModelError> {
         let StateParts {
             q, qd, activations, ..
         } = self.unpack(state)?;
@@ -166,18 +180,12 @@ impl Model {
             + self.damping().component_mul(&qd);
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
-        let kinematics = skeleton.kinematics(&q)?;
+        let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
         let mut capacity = DMatrix::zeros(n, muscles.len());
         let mut passive = DVector::zeros(n);
         for (index, muscle) in muscles.iter().enumerate() {
-            let path = muscle
-                .path
-                .state_in(skeleton, &q, &kinematics)
-                .map_err(|source| ModelError::Path {
-                    muscle: muscle.name.clone(),
-                    source,
-                })?;
+            let path = self.path(&paths, index, &q)?;
             let velocity = -path.moment_arms.dot(&qd);
             let force = |activation: f64| {
                 muscle
@@ -250,6 +258,19 @@ impl Model {
         target: &Target,
         tracking: Tracking,
     ) -> Result<Command, ModelError> {
+        self.track_coordinates_with(state, tracked, target, tracking, None)
+    }
+
+    /// [`Model::track_coordinates`], with the muscles' paths in the state's
+    /// pose taken from `found` when given, as in [`Model::track`].
+    fn track_coordinates_with(
+        &self,
+        state: &DVector<f64>,
+        tracked: &[usize],
+        target: &Target,
+        tracking: Tracking,
+        found: Option<&[PathState]>,
+    ) -> Result<Command, ModelError> {
         let StateParts {
             q, qd, activations, ..
         } = self.unpack(state)?;
@@ -282,18 +303,12 @@ impl Model {
                 + self.damping().component_mul(&qd));
 
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
-        let kinematics = skeleton.kinematics(&q)?;
+        let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
         let mut capacity = DMatrix::zeros(k, muscles.len());
         let mut passive = DVector::zeros(n);
         for (index, muscle) in muscles.iter().enumerate() {
-            let path = muscle
-                .path
-                .state_in(skeleton, &q, &kinematics)
-                .map_err(|source| ModelError::Path {
-                    muscle: muscle.name.clone(),
-                    source,
-                })?;
+            let path = self.path(&paths, index, &q)?;
             let velocity = -path.moment_arms.dot(&qd);
             let force = |activation: f64| {
                 muscle
@@ -338,6 +353,34 @@ impl Model {
             wanted_joint_forces: wanted,
             shortfall: shared.shortfall,
         })
+    }
+}
+
+impl PathMemo<'_> {
+    /// [`Model::track`], with the paths of the state's pose found once.
+    pub fn track(
+        &mut self,
+        state: &DVector<f64>,
+        target: &Target,
+        tracking: Tracking,
+    ) -> Result<Command, ModelError> {
+        let model = self.model();
+        let found = self.paths_of(state);
+        model.track_with(state, target, tracking, found)
+    }
+
+    /// [`Model::track_coordinates`], with the paths of the state's pose
+    /// found once.
+    pub fn track_coordinates(
+        &mut self,
+        state: &DVector<f64>,
+        tracked: &[usize],
+        target: &Target,
+        tracking: Tracking,
+    ) -> Result<Command, ModelError> {
+        let model = self.model();
+        let found = self.paths_of(state);
+        model.track_coordinates_with(state, tracked, target, tracking, found)
     }
 }
 

@@ -1740,7 +1740,7 @@ fn converged_box_solve_beats_every_sampled_point_of_the_box() {
 #[test]
 fn share_load_copes_with_dependent_and_powerless_muscles() {
     // Two identical muscles and one with no leverage: MᵀM is singular, and
-    // only the added identity keeps the solver's matrix positive definite.
+    // only the added identity keeps the solver's matrices positive definite.
     let capacity = DMatrix::from_row_slice(1, 4, &[30.0, 30.0, 0.0, 10.0]);
     let wanted = 19.0;
     let result = share_load(
@@ -1757,14 +1757,40 @@ fn share_load_copes_with_dependent_and_powerless_muscles() {
     assert_eq!(result.activations[2], 0.0);
     assert!((result.activations[0] - result.activations[1]).abs() < 1e-12);
 
-    // The matrix `share_load` builds from this capacity: symmetric, diagonal
-    // at least one, and no eigenvalue below one.
+    // The matrix the routine `share_load` replaced built from this capacity,
+    // ρ MᵀM + I over the muscles: symmetric, diagonal at least one, and no
+    // eigenvalue below one.
     let matrix = &capacity / capacity.amax();
     let q = matrix.transpose() * &matrix * 10.0 + DMatrix::identity(4, 4);
     assert_eq!(q, q.transpose());
     assert!((0..4).all(|i| q[(i, i)] >= 1.0));
     let smallest = q.symmetric_eigenvalues().min();
     assert!(smallest >= 1.0 - 1e-12, "smallest eigenvalue {smallest}");
+
+    // The matrices `share_load` now solves with in the rounds of the method
+    // of multipliers: one per guess of which muscles lie between their
+    // limits, ρ NᵀN + I over the joints, where the rows of N are the scaled
+    // capacities of those muscles. The theorem holds for any N, so for every
+    // guess, here on two joints with two identical muscles and one with no
+    // leverage.
+    let capacity = DMatrix::from_row_slice(2, 4, &[30.0, 30.0, 0.0, 10.0, -4.0, -4.0, 0.0, 6.0]);
+    for guess in 0..16_usize {
+        let mut q = DMatrix::identity(2, 2);
+        for (muscle, column) in capacity.column_iter().enumerate() {
+            if guess >> muscle & 1 == 1 {
+                let scaled =
+                    DVector::from_fn(2, |joint, _| column[joint] / capacity.row(joint).amax());
+                q += &scaled * scaled.transpose() * 10.0;
+            }
+        }
+        assert_eq!(q, q.transpose());
+        assert!((0..2).all(|i| q[(i, i)] >= 1.0));
+        let smallest = q.symmetric_eigenvalues().min();
+        assert!(
+            smallest >= 1.0 - 1e-12,
+            "guess {guess}: smallest eigenvalue {smallest}"
+        );
+    }
 }
 
 // ---------------------------------------------------------------- tissue ----

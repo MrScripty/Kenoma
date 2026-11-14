@@ -223,11 +223,13 @@ theorem sweep_fixed_point_is_minimiser (Q : Matrix n n ℝ) (c : n → ℝ) {lo 
   rw [add_sub_cancel] at hexpand
   linarith
 
-/-- **The matrix `share_load` hands to the solver meets the solver's
-conditions.** `Q = ρ MᵀM + I` with `ρ ≥ 0` is symmetric, every diagonal entry
-is at least one (so the division by `q[(i, i)]` is safe), and `vᵀQv ≥ vᵀv`
-for every `v` (so `Q` is positive definite and the inner problem has exactly
-one minimiser). Rust item: `control::share_load` (the line building `q`). -/
+/-- **The matrices of `share_load`'s rounds can always be solved.**
+`Q = ρ MᵀM + I` with `ρ ≥ 0` is symmetric, every diagonal entry is at least
+one, and `vᵀQv ≥ vᵀv` for every `v` (so `Q` is positive definite and each
+round's system has exactly one solution). Rust item:
+`control::ClippedEquations::correction_for` with weight `ρ` and ridge 1, where
+`M` holds the scaled capacities of the muscles between their limits; formerly
+the line building `q` in the routine now kept in `control/reference.rs`. -/
 theorem loadSharing_matrix {m : Type*} [Fintype m] (M : Matrix m n ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     (ρ • (Mᵀ * M) + (1 : Matrix n n ℝ)).IsSymm ∧
       (∀ i, 1 ≤ (ρ • (Mᵀ * M) + (1 : Matrix n n ℝ)) i i) ∧

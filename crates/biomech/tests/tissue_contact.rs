@@ -483,8 +483,9 @@ const INDENTATION: f64 = 0.0004;
 /// Hertz's force for a rigid ball of radius `radius` pressed `indentation`
 /// into an elastic half-space of the test rubber:
 /// F = (4/3) E* √R δ^(3/2), with E* = E / (1 − ν²) for a rigid indenter
-/// (source `wikipedia-contact-mechanics-sphere` in
-/// `reference/sources/tissue.toml`).
+/// (source `bower-solids-contact`, a textbook section read in full, in
+/// `reference/sources/tissue-machinery-chapters.toml`; the same formula is
+/// in the tertiary source `wikipedia-contact-mechanics-sphere`).
 fn hertz_force(radius: f64, indentation: f64) -> f64 {
     let young = 9.0 * BULK * SHEAR / (3.0 * BULK + SHEAR);
     let poisson = (3.0 * BULK - 2.0 * SHEAR) / (2.0 * (3.0 * BULK + SHEAR));

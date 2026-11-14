@@ -6,7 +6,7 @@
 mod common;
 
 use biomech::integrate::{tr_bdf2, Tolerance};
-use biomech::model::{ModelError, Tendon};
+use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -60,12 +60,15 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
         let mut augmented = DVector::zeros(n + 2);
         augmented.rows_mut(0, n).copy_from(&start);
         let mut largest_shortfall: f64 = 0.0;
+        // Each pose's muscle paths are found once, for both calls and for
+        // the Jacobian's columns that leave the pose unchanged.
+        let mut paths = PathMemo::new(&model);
         let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
             let state = y.rows(0, n).into_owned();
             let target = Target::minimum_jerk(&from, &to, duration, t);
-            let command = model.track(&state, &target, tracking)?;
+            let command = paths.track(&state, &target, tracking)?;
             largest_shortfall = largest_shortfall.max(command.shortfall.amax());
-            let evaluation = model.evaluate(&state, &command.excitations)?;
+            let evaluation = paths.evaluate(&state, &command.excitations)?;
             let mut dy = DVector::zeros(n + 2);
             dy.rows_mut(0, n).copy_from(&evaluation.derivative);
             dy[n] = evaluation.active_power;

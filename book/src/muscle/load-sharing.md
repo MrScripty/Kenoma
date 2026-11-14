@@ -78,7 +78,13 @@ If every agonist is fully on and the torque is still not reached, the request is
 
 ### How the simulator solves it
 
-With many muscles and several joints, the limits make it impossible to write the answer as one formula. The function `share_load` in `crates/biomech/src/control.rs` finds it by repeated improvement. It takes the capacity of every muscle about every joint, and the torques wanted. It puts a price on any difference between the torque delivered and the torque wanted. With the price fixed, it goes round the muscles one at a time, setting each activation to the value that is best given all the others and clipping it to the range 0 to 1, and keeps going round until nothing changes. Then it raises the price in proportion to the difference that remains, and starts again. It stops when the wanted torques are met, or when the difference has stopped shrinking because the muscles that could help are all fully on. It returns the activations and the shortfall.
+With many muscles and several joints, the limits make it impossible to write the answer as one formula. The function `share_load` in `crates/biomech/src/control.rs` finds it by guessing and checking. It takes the capacity of every muscle about every joint, and the torques wanted.
+
+The pattern found by hand still holds. With several joints there is one factor $\lambda$ for each joint. A muscle's activation is the sum, over the joints it crosses, of that joint's factor times the muscle's capacity there, clipped to the range 0 to 1. So however many muscles there are, the function has only a few numbers to find, one per joint.
+
+It guesses which muscles will end up off, which fully on and which in between. For that guess the factors obey a small set of equations, one per joint, and it solves them. If the activations then land where the guess said they would, the answer is exact. If some do not, it corrects the guess and solves again. For the arm of this book a handful of corrections is enough.
+
+When the torques wanted are beyond the muscles' strength, no factors can deliver them. The function then puts a price on the difference between the torque delivered and the torque wanted, finds the activations that are best at that price, raises the price in proportion to the difference that remains, and repeats. It stops when the difference has stopped shrinking. It returns the activations and the shortfall.
 
 ## A worked example
 

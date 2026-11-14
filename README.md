@@ -1,41 +1,95 @@
 # Kenoma
 
-Anatomically detailed soft- and rigid-body simulation in development, focused on muscles, skeletons and contracting soft tissue. Kenoma aims to make anatomy respond to pose and applied forces, supporting controllable 3D reference for creative tools.
+Kenoma is a simulation of the human arm in which nothing is posed by hand. Muscles are switched on, they pull on tendons, the tendons pull on bones, and the bones turn at joints. If the arm lifts a weight, the simulated muscles produced enough force to lift it.
 
-Current work includes an anatomical right-arm research assembly, an illustrated mechanics book and an independent schematic posing editor.
+It comes in three forms that run the same Rust code:
 
-![Kenoma's anatomical right-arm research assembly beside its same-angle geometry comparison](docs/review/research-book-teaching/portfolio-anatomy/kenoma-held-anatomy-scene.png)
+- **A book** that builds the simulator from first principles, starting with what a vector is. Each chapter ends in a live laboratory that runs in the browser.
+- **A desktop application** that shows the same laboratories in a native window.
+- **A library** (`crates/biomech`) that reads no files and opens no windows, for use in other programs.
 
-[Anatomical viewer, sources and attribution](docs/review/research-book-teaching/portfolio-anatomy/held-scene.md).
+Every parameter comes from a published source or from the anatomy atlas the model is built on, and every result that can be compared with a measurement is compared with it, in a test.
 
-## Explore the simulation research
+## What works today
 
-The [research book and interactive laboratories](education/README.md) connect force, torque, energy, material response, anatomy, contact and spatial solvers. Follow its preview instructions to inspect the teaching and research views.
+The model is built in stages. Each stage is a working arm, and each is checked before the next is added.
 
-The current arm is a bounded research assembly. Calibrated tissue behavior and complete whole-body biomechanics remain future work.
+| Stage | What it adds | State |
+|---|---|---|
+| 1 | A muscle fibre's force from its length, its speed and how far it is switched on, acting on a hinge | Working. Curves equal their published definitions |
+| 2 | A tendon in series with the fibre | Working. Forces match OpenSim on a published arm model within 1 % |
+| 3 | A skeleton in three dimensions with 45 muscle units of the shoulder, elbow, forearm, wrist and hand, each measured from the atlas; muscles share a load and follow a target motion | Working. The arm lifts and moves 1 kg with all seven joints free. Elbow strength and most elbow moment arms fall inside measured ranges. The shoulder is the weakest part: the shoulder blade does not move yet |
+| 4 | An elbow made of bone surfaces in contact, held by ligaments and separated by cartilage, in place of an ideal hinge | Working, with stated limits: the atlas has no ligaments or cartilage, so both are constructed from published descriptions |
+| 5 | Muscles as deformable solids that bulge and keep their volume, attached to the moving skeleton | In progress. The machinery works on test shapes; the muscles of the atlas arm do not yet produce the force of their one-dimensional counterparts |
 
-## Run the posing editor
+The full list of claims, the evidence for each, and every known shortcoming is kept in [the plan](docs/plans/accurate-arm-baseline/plan.md) and [the issue list](docs/plans/accurate-arm-baseline/issues.md). The arm model's own report, with each comparison against measurement, is [models/arm/build-report.md](models/arm/build-report.md).
 
-The separate poser lets you arrange multiple mannequins with hand/foot IK, bend-plane handles, head orientation, colors and undo/redo.
+## Read the book
 
-![Two colored mannequins with scene controls in Kenoma's posing editor](docs/images/kenoma-two-character-scene.png)
-
-Requires Rust with the WASM target, Python 3.11+ and the wasm-bindgen CLI version pinned in Cargo.lock, currently 0.2.129. From the repository root:
+Build it and open it through any web server:
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.129 --locked
-browser/simple-graph/build.sh
-python3 -m http.server 8000 --directory browser
+./book/build.sh
+python3 -m http.server 8000 --directory target/book
 ```
 
-Open [localhost:8000/simple-graph/](http://localhost:8000/simple-graph/). Drag handles to pose, drag empty space to orbit, right-drag to pan and scroll to zoom. **Save** downloads a scene; **Open** restores it. Save before reloading.
+Then open [localhost:8000](http://localhost:8000/). The book has 58 chapters in eight parts: a mathematics toolkit, rigid mechanics, the skeleton, muscle and tendon in one dimension, real joints, deformable tissue, solving, and the whole arm. It assumes school algebra and nothing else.
 
-The poser is an artistic rig with no anatomical or collision simulation. See the [editor and embedding guide](browser/simple-graph/README.md).
+## Run the desktop application
 
-## Reusable components
+```sh
+cargo run --release -p kenoma_desktop
+```
 
-[Graph editing](crates/human_core/README.md) · [Connected surfaces](crates/human_surface/README.md) · [Pose deformation](crates/human_rig/README.md) · [SQLite scenes](crates/human_persistence/README.md) · [Architecture](docs/adr/001-simple-graph-boundary.md) · [Background](docs/project-background.md)
+It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `cargo run -p kenoma_desktop -- --list-labs` lists the laboratories.
 
-The software workspace declares Apache-2.0. Anatomy and third-party material retain their [component licenses](education/data/elbow-v1/LICENSES_AND_ATTRIBUTION.txt).
+## What you need installed
 
+- Rust 1.92 with the WebAssembly target: `rustup target add wasm32-unknown-unknown`.
+- mdBook 0.5.4, mdbook-katex 0.10.0 and the wasm-bindgen command-line tool at the version of the `wasm-bindgen` crate in `Cargo.lock`. The build script looks for them in `.tools/cargo/bin` first:
+
+  ```sh
+  cargo install --root .tools/cargo --locked mdbook --version 0.5.4
+  cargo install --root .tools/cargo --locked mdbook-katex --version 0.10.0
+  cargo install --root .tools/cargo --locked wasm-bindgen-cli --version <version in Cargo.lock>
+  ```
+
+- Python 3.11 or later, standard library only.
+- Node 22 and a Chromium binary, only to check the laboratories in a real browser.
+
+## Check it
+
+| Task | Command |
+|---|---|
+| The simulator's and the arm's tests (a few minutes) | `cargo test -p biomech -p biomech_arm --no-fail-fast` |
+| Every laboratory's tests | `cargo test -p biomech_labs` |
+| Every laboratory, loaded and exercised in headless Chromium | `node tools/labcheck/labcheck.mjs` |
+| Every cited source is registered | `python3 tools/book/sources.py check` |
+| The stored arm model equals a fresh build from the atlas | `cargo run -p arm_builder -- --check` |
+| The machine-checked proofs | `proofs/check.sh` |
+
+## What is where
+
+| Path | Contents |
+|---|---|
+| `crates/biomech` | The simulator: skeleton dynamics, muscle, tendon and ligament laws, muscle paths and wrapping, load sharing and task control, surface geometry, deformable tissue, time stepping |
+| `crates/biomech_arm` | The arm model's file format and the code that assembles an arm from it |
+| `crates/arm_builder` | The tool that measures the arm model from the atlas and writes `models/arm/` |
+| `crates/biomech_labs`, `crates/biomech_wasm` | The laboratories and their WebAssembly bindings |
+| `crates/kenoma_desktop` | The desktop application |
+| `book/` | The book's chapters, browser viewer and build script |
+| `models/` | The anatomy atlas, body-segment proportions and the arm model |
+| `reference/` | Published measurements, tables generated by OpenSim for comparison, and the registry of sources |
+| `proofs/` | Lean proofs of properties the algorithms rely on |
+| `tools/` | Scripts for the source registry, the laboratory checks, mesh preparation and the comparison tables |
+
+OpenSim is used only to generate comparison tables for the tests. Nothing in the simulator depends on it.
+
+## Earlier work kept in the repository
+
+- `education/` holds an earlier research book and its laboratories. The book in `book/` replaces it; the earlier tree is kept until its owner decides otherwise.
+- A schematic posing editor (`browser/simple-graph/`, with the crates `human_core`, `human_surface`, `human_rig`, `human_persistence` and `human_wasm`) lets you arrange mannequins with hand and foot handles. It is an artistic rig with no anatomical simulation. See its [guide](browser/simple-graph/README.md).
+
+## Licences and attribution
+
+The software is licensed under Apache-2.0. The anatomy surfaces in `models/atlas/` are release 4.0 of the atlas credited as "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; the full terms are in [models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md](models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md). Published measurements and model definitions in `reference/` are listed with their sources and licences in the book's data appendix. Material under `education/` keeps its own [component licences](education/data/elbow-v1/LICENSES_AND_ATTRIBUTION.txt).

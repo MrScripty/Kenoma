@@ -9,10 +9,10 @@ mod common;
 use std::collections::HashMap;
 
 use biomech::integrate::{dopri5, Tolerance};
-use biomech::model::{Model, ModelError, Tendon};
+use biomech::model::{Model, ModelError, PathMemo, Tendon};
 use biomech::multibody::{Joint, LinkSpec, Multibody};
 use biomech::task::{Target, Tracking};
-use common::{facts, link_specs, muscles, skeleton, TestResult};
+use common::{facts, link_specs, model, muscles, skeleton, TestResult};
 use nalgebra::{DVector, Matrix3, Vector3};
 
 const MODEL: &str = "arm26-nowrap";
@@ -152,6 +152,141 @@ fn the_arm_raises_a_load_along_a_target_motion_and_the_energy_adds_up() -> TestR
              damping loss {lost:.4} J, energy gained {gained:.3} J",
             largest_error.to_degrees()
         );
+    }
+    Ok(())
+}
+
+/// What two ways of making the same call returned, as text: `Debug` prints
+/// every number so that it reads back to the same bits, so equal text is
+/// equal results.
+fn same<T: std::fmt::Debug, E: std::fmt::Debug>(memo: &Result<T, E>, model: &Result<T, E>) -> bool {
+    format!("{memo:?}") == format!("{model:?}")
+}
+
+#[test]
+fn a_path_memo_returns_what_the_model_returns_and_finds_paths_afresh_for_any_other_pose(
+) -> TestResult {
+    // Both coordinates free, so that the paths depend on the whole pose.
+    for tendon in [Tendon::Rigid, Tendon::Stretchy] {
+        let (arm, _) = model(MODEL, &HashMap::new(), tendon)?;
+        let arm = arm.with_damping(DVector::from_element(2, 0.2))?;
+        let count = arm.muscles().len();
+        let tracking = Tracking::critically_damped(25.0, 0.02);
+        let target = Target::minimum_jerk(
+            &DVector::from_vec(vec![0.1, 0.3]),
+            &DVector::from_vec(vec![0.4, 1.2]),
+            1.0,
+            0.4,
+        );
+        let elbow_target = Target {
+            q: target.q.rows(1, 1).into_owned(),
+            qd: target.qd.rows(1, 1).into_owned(),
+            qdd: target.qdd.rows(1, 1).into_owned(),
+        };
+        let state = |q: &DVector<f64>, qd: f64, activation: f64| {
+            let activations = vec![activation; count];
+            let tendon_forces = if tendon == Tendon::Stretchy {
+                arm.tendon_equilibrium(q, &activations)?
+            } else {
+                Vec::new()
+            };
+            arm.pack(
+                q,
+                &DVector::from_element(2, qd),
+                &activations,
+                &tendon_forces,
+            )
+        };
+        let pose = DVector::from_vec(vec![0.2_f64, 0.8]);
+        let mut last_bit = pose.clone();
+        last_bit[1] = f64::next_up(last_bit[1]);
+        let mut moved = pose.clone();
+        moved[0] += 1e-3;
+        let zero = DVector::from_vec(vec![0.0, 0.8]);
+        let negative_zero = DVector::from_vec(vec![-0.0, 0.8]);
+        // Each state, with the number of poses whose paths the memo has
+        // found once it has been served.
+        let visits = [
+            (&pose, 0.0, 0.3, 1),
+            (&pose, 0.7, 0.5, 1),
+            (&last_bit, 0.7, 0.5, 2),
+            (&moved, 0.0, 0.3, 3),
+            (&pose, -0.4, 0.2, 3),
+            (&zero, 0.0, 0.3, 4),
+            (&negative_zero, 0.0, 0.3, 5),
+            (&zero, 0.1, 0.3, 5),
+        ];
+        let mut memo = PathMemo::new(&arm);
+        for (q, qd, activation, found) in visits {
+            let state = state(q, qd, activation)?;
+            let command = arm.track(&state, &target, tracking);
+            assert!(same(&memo.track(&state, &target, tracking), &command));
+            let excitations = command?.excitations;
+            assert!(same(
+                &memo.evaluate(&state, &excitations),
+                &arm.evaluate(&state, &excitations)
+            ));
+            assert!(same(
+                &memo.track_coordinates(&state, &[1], &elbow_target, tracking),
+                &arm.track_coordinates(&state, &[1], &elbow_target, tracking)
+            ));
+            assert_eq!(
+                memo.poses_found(),
+                found,
+                "{tendon:?} at {q} {qd} {activation}"
+            );
+        }
+        // The pose a milliradian away has other paths, so serving the first
+        // pose's paths there would have been noticed.
+        let lengths = |q: &DVector<f64>| -> Result<Vec<f64>, Box<dyn std::error::Error>> {
+            let state = state(q, 0.0, 0.3)?;
+            Ok(arm
+                .evaluate(&state, &vec![0.3; count])?
+                .muscles
+                .iter()
+                .map(|muscle| muscle.length)
+                .collect())
+        };
+        assert!(lengths(&pose)?
+            .iter()
+            .zip(lengths(&moved)?)
+            .all(|(first, second)| *first != second));
+
+        // A finite-difference Jacobian: the state, then the state shifted
+        // in each of its values in turn. Only the shifts of the pose are new
+        // poses; every other shift is served the first pose's paths.
+        let mut memo = PathMemo::new(&arm);
+        let base = state(&pose, 0.3, 0.4)?;
+        for column in 0..=base.len() {
+            let mut shifted = base.clone();
+            if let Some(value) = column
+                .checked_sub(1)
+                .and_then(|index| shifted.get_mut(index))
+            {
+                *value += 1e-7;
+            }
+            let command = arm.track(&shifted, &target, tracking);
+            assert!(same(&memo.track(&shifted, &target, tracking), &command));
+            let excitations = command?.excitations;
+            assert!(same(
+                &memo.evaluate(&shifted, &excitations),
+                &arm.evaluate(&shifted, &excitations)
+            ));
+        }
+        assert_eq!(memo.poses_found(), 1 + 2);
+
+        // What is wrong with a call is reported as the model reports it.
+        let short = DVector::zeros(3);
+        assert!(same(
+            &memo.evaluate(&short, &vec![0.3; count]),
+            &arm.evaluate(&short, &vec![0.3; count])
+        ));
+        assert!(same(
+            &memo.track(&short, &target, tracking),
+            &arm.track(&short, &target, tracking)
+        ));
+        assert!(memo.evaluate(&short, &[]).is_err());
+        assert_eq!(memo.poses_found(), 3);
     }
     Ok(())
 }
