@@ -68,6 +68,7 @@ const UNIT_CYLINDER = new THREE.CylinderGeometry(1, 1, 1, 20, 1, false);
 const UNIT_CONE = new THREE.ConeGeometry(1, 1, 20);
 const UNIT_BOX = new THREE.BoxGeometry(2, 2, 2);
 const UP = new THREE.Vector3(0, 1, 0);
+const IDENTITY = new THREE.Quaternion();
 
 class SceneView {
   constructor(host, camera) {
@@ -94,6 +95,15 @@ class SceneView {
     this.assetGeometry = new Map();
     this.placed = new THREE.Group();
     this.scene.add(this.placed);
+    // Round bars: every bar and every ball at a bar's end of one material
+    // drawn as one instanced mesh, kept between frames. A limb with dozens
+    // of muscle paths has hundreds of bars, and one draw call each would
+    // cost more than everything else in a frame.
+    this.instanced = new THREE.Group();
+    this.scene.add(this.instanced);
+    this.instancePool = new Map();
+    // The vertical field of view is FIELD_OF_VIEW_DEGREES of
+    // crates/biomech_labs/src/view.rs, which labs fit their views for.
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.01, 200);
     this.materials = new Map();
     this.distance = NaN;
@@ -278,6 +288,54 @@ class SceneView {
     return mesh;
   }
 
+  // Adds one instance of `geometry` in `material` with the transform `matrix`.
+  instance(geometry, material, matrix) {
+    const key = `${geometry.uuid}:${material.uuid}`;
+    let entry = this.instancePool.get(key);
+    if (!entry) {
+      entry = { geometry, material, matrices: [], mesh: null };
+      this.instancePool.set(key, entry);
+    }
+    entry.matrices.push(matrix);
+  }
+
+  // A round bar between two points with a ball at each end, as instances.
+  instancedBar(from, to, radius, material) {
+    const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to);
+    const axis = b.clone().sub(a), length = axis.length();
+    const turn = new THREE.Quaternion();
+    if (length > 1e-12) turn.setFromUnitVectors(UP, axis.clone().normalize());
+    const middle = a.clone().addScaledVector(axis, 0.5);
+    this.instance(UNIT_CYLINDER, material,
+      new THREE.Matrix4().compose(middle, turn, new THREE.Vector3(radius, Math.max(length, 1e-9), radius)));
+    const ball = new THREE.Vector3(radius, radius, radius);
+    for (const end of [a, b]) this.instance(UNIT_SPHERE, material, new THREE.Matrix4().compose(end, IDENTITY, ball));
+  }
+
+  // Makes the instanced meshes match the instances added since the last call.
+  flushInstances() {
+    for (const [key, entry] of this.instancePool) {
+      const count = entry.matrices.length;
+      if (!count) {
+        if (entry.mesh) { this.instanced.remove(entry.mesh); entry.mesh.dispose(); }
+        this.instancePool.delete(key);
+        continue;
+      }
+      if (!entry.mesh || entry.mesh.instanceMatrix.count < count) {
+        if (entry.mesh) { this.instanced.remove(entry.mesh); entry.mesh.dispose(); }
+        entry.mesh = new THREE.InstancedMesh(entry.geometry, entry.material, Math.max(count, 16));
+        entry.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        // Instances lie anywhere in the scene; the mesh's own bounds would be its first ones.
+        entry.mesh.frustumCulled = false;
+        this.instanced.add(entry.mesh);
+      }
+      entry.matrices.forEach((matrix, index) => entry.mesh.setMatrixAt(index, matrix));
+      entry.mesh.count = count;
+      entry.mesh.instanceMatrix.needsUpdate = true;
+      entry.matrices = [];
+    }
+  }
+
   ball(center, radius, material) {
     const mesh = new THREE.Mesh(UNIT_SPHERE, material);
     mesh.position.set(...center);
@@ -307,8 +365,7 @@ class SceneView {
           this.items.add(this.ball(item.center, item.radius, material));
           break;
         case 'capsule':
-          this.items.add(this.bar(item.from, item.to, item.radius, material));
-          this.items.add(this.ball(item.from, item.radius, material), this.ball(item.to, item.radius, material));
+          this.instancedBar(item.from, item.to, item.radius, material);
           break;
         case 'line':
           this.items.add(this.polyline(item.points, palette[item.role] ?? palette.guide));
@@ -407,6 +464,7 @@ class SceneView {
       }
     }
     while (this.placed.children.length > placed) this.placed.remove(this.placed.children[placed]);
+    this.flushInstances();
     this.pendingLabels = labels;
     this.palette = palette;
     this.dirty = true;
@@ -421,18 +479,26 @@ class SceneView {
     const labels = this.pendingLabels ?? [];
     while (this.labels.children.length < labels.length) this.labels.append(el('span'));
     while (this.labels.children.length > labels.length) this.labels.lastChild.remove();
-    labels.forEach((label, index) => {
+    // Texts are written first and sizes read after, so that the page is
+    // laid out once for all the labels and not once for each.
+    const shown = labels.map((label, index) => {
       const node = this.labels.children[index];
       const p = new THREE.Vector3(...label.at).project(this.camera);
-      node.textContent = label.text;
+      if (node.textContent !== label.text) node.textContent = label.text;
       node.dataset.role = label.role ?? '';
       node.hidden = p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1;
+      return { node, label, p };
+    });
+    for (const entry of shown) {
+      entry.halfWidth = entry.node.offsetWidth / 2 + 2;
+      entry.halfHeight = entry.node.offsetHeight / 2 + 2;
+    }
+    for (const { node, label, p, halfWidth, halfHeight } of shown) {
       // Keep the whole label inside the view, and lift arrow labels clear of their arrow.
-      const halfWidth = node.offsetWidth / 2 + 2, halfHeight = node.offsetHeight / 2 + 2;
       const x = Math.min(Math.max(((p.x + 1) / 2) * width, halfWidth), Math.max(width - halfWidth, halfWidth));
       const y = Math.min(Math.max(((1 - p.y) / 2) * height - (label.lift ?? 0), halfHeight), Math.max(height - halfHeight, halfHeight));
       node.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
-    });
+    }
   }
 }
 
@@ -623,7 +689,11 @@ class KenomaLab extends HTMLElement {
       sources,
     );
     new ResizeObserver(() => this.drawPlots()).observe(this);
-    new MutationObserver(() => this.refresh()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // The page's theme is read once and again only when it changes: reading
+    // it lays out the page, which is costly on every frame of a long chapter.
+    this.dark = pageIsDark();
+    new MutationObserver(() => { this.dark = pageIsDark(); this.refresh(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
 
   change(name, value) {
@@ -654,7 +724,7 @@ class KenomaLab extends HTMLElement {
   refresh() {
     const frame = JSON.parse(this.lab.frame());
     this.frame = frame;
-    const palette = PALETTE[pageIsDark() ? 'dark' : 'light'];
+    const palette = PALETTE[this.dark ? 'dark' : 'light'];
     this.palette = palette;
     for (const key of ['load', 'force', 'accent', 'velocity', 'axis']) {
       const value = palette[key];

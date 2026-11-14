@@ -53,7 +53,9 @@ kenoma-lab .klab-controls { display: grid; gap: 0.15em; margin-bottom: 0.9em; }
 kenoma-lab .klab-controls label { display: flex; justify-content: space-between; gap: 1em; margin-top: 0.45em; }
 kenoma-lab .klab-controls output { font-variant-numeric: tabular-nums; font-weight: 600; }
 kenoma-lab .klab-controls input[type="range"] { width: 100%; margin: 0; }
-kenoma-lab .klab-controls select { font: inherit; padding: 0.2em; }
+/* A long option text must not widen the panel past the values beside the sliders. */
+kenoma-lab .klab-side { min-width: 0; }
+kenoma-lab .klab-controls select { font: inherit; padding: 0.2em; max-width: 100%; }
 kenoma-lab .klab-readouts { display: grid; grid-template-columns: 1fr auto; gap: 0.15em 1em; margin: 0; }
 kenoma-lab .klab-readouts dt { opacity: 0.85; }
 kenoma-lab .klab-readouts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
