@@ -14,7 +14,7 @@ use std::error::Error;
 
 use biomech::integrate::{tr_bdf2, Tolerance};
 use biomech::joint::statics::StaticsError;
-use biomech::model::{ModelError, Tendon};
+use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::real_elbow::{
@@ -804,11 +804,14 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     let n = start.len();
     let mut augmented = DVector::zeros(n + 2);
     augmented.rows_mut(0, n).copy_from(&start);
+    // Each pose's muscle paths are found once, for both calls and for the
+    // Jacobian's columns that leave the pose unchanged.
+    let mut paths = PathMemo::new(&model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
         let target = Target::minimum_jerk(&from, &to, duration, t);
-        let command = model.track(&state, &target, tracking())?;
-        let evaluation = model.evaluate(&state, &command.excitations)?;
+        let command = paths.track(&state, &target, tracking())?;
+        let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 2);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
         dy[n] = evaluation.active_power;
@@ -903,12 +906,15 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let mut augmented = DVector::zeros(n + 3);
     augmented.rows_mut(0, n).copy_from(&start);
     let mut largest_shortfall: f64 = 0.0;
+    // Each pose's muscle paths are found once, for both calls and for the
+    // Jacobian's columns that leave the pose unchanged.
+    let mut paths = PathMemo::new(model);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let state = y.rows(0, n).into_owned();
         let target = Target::minimum_jerk(&from, &to, duration, t);
-        let command = model.track_coordinates(&state, &[c.flexion], &target, tracking())?;
+        let command = paths.track_coordinates(&state, &[c.flexion], &target, tracking())?;
         largest_shortfall = largest_shortfall.max(command.shortfall.amax());
-        let evaluation = model.evaluate(&state, &command.excitations)?;
+        let evaluation = paths.evaluate(&state, &command.excitations)?;
         let mut dy = DVector::zeros(n + 3);
         dy.rows_mut(0, n).copy_from(&evaluation.derivative);
         dy[n] = evaluation.active_power;
