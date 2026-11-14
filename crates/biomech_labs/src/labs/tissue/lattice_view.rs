@@ -92,13 +92,19 @@ impl Hull {
             .collect()
     }
 
-    /// The edges of the faces with the lattice's nodes at `x`.
-    pub(super) fn lines(&self, x: &[Vector3<f64>], role: Role) -> Vec<Item> {
+    /// The edges of the faces with the lattice's nodes at `x`, each node
+    /// drawn where `map` puts it.
+    pub(super) fn lines(
+        &self,
+        x: &[Vector3<f64>],
+        map: impl Fn(&Vector3<f64>) -> Vector3<f64>,
+        role: Role,
+    ) -> Vec<Item> {
         self.edges
             .iter()
             .filter_map(|&[a, b]| {
                 Some(Item::Line {
-                    points: vec![point(x.get(a)?), point(x.get(b)?)],
+                    points: vec![point(&map(x.get(a)?)), point(&map(x.get(b)?))],
                     role,
                 })
             })
@@ -158,19 +164,21 @@ fn straight_runs(lattice: &Lattice, edges: &[[usize; 2]]) -> Vec<[usize; 2]> {
     runs
 }
 
-/// The smooth surface a lattice carries, with the lattice's nodes at `x`.
+/// The smooth surface a lattice carries, with the lattice's nodes at `x`,
+/// each point drawn where `map` puts it.
 pub(super) fn carried_surface(
     lattice: &Lattice,
     surface: &EmbeddedSurface,
     mesh: &TriangleMesh,
     x: &[Vector3<f64>],
+    map: impl Fn(&Vector3<f64>) -> Vector3<f64>,
     role: Role,
 ) -> Item {
     Item::Mesh {
         vertices: surface
             .points
             .iter()
-            .map(|embedded| point(&lattice.position(embedded, x)))
+            .map(|embedded| point(&map(&lattice.position(embedded, x))))
             .collect(),
         triangles: mesh.triangles().to_vec(),
         role,

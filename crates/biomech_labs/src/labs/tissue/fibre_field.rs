@@ -140,7 +140,9 @@ fn shapes() -> Result<Vec<Shape>, LabError> {
         (END_LENGTH, 4),
     ] {
         let start = stations.last().copied().unwrap_or(0.0);
-        stations.extend((1..=pieces).map(|piece| start + length * f64::from(piece) / f64::from(pieces)));
+        stations.extend(
+            (1..=pieces).map(|piece| start + length * f64::from(piece) / f64::from(pieces)),
+        );
     }
     let offset = 0.5 * whole;
     let shifted: Vec<f64> = stations.iter().map(|s| s - offset).collect();
@@ -320,10 +322,7 @@ impl FibreFieldLab {
 
     fn current(&self) -> Option<(&Shape, &Solved)> {
         let chosen = self.chosen();
-        Some((
-            self.shapes.get(chosen)?,
-            self.solved.get(chosen)?.as_ref()?,
-        ))
+        Some((self.shapes.get(chosen)?, self.solved.get(chosen)?.as_ref()?))
     }
 }
 
@@ -497,9 +496,10 @@ impl Lab for FibreFieldLab {
                 if cell.fill < 0.5 {
                     continue;
                 }
-                let (Some(direction), Some(region)) =
-                    (solved.field.directions().get(index), regions.cells.get(index))
-                else {
+                let (Some(direction), Some(region)) = (
+                    solved.field.directions().get(index),
+                    regions.cells.get(index),
+                ) else {
                     continue;
                 };
                 let centre = lattice.cell_corner(index) + half;
@@ -577,11 +577,15 @@ impl Lab for FibreFieldLab {
                 .collect();
             let level = 1e6 * threshold * regions.largest_area;
             let mut potential = vec![[0.0, 0.0]];
-            potential.extend(ends.iter().enumerate().map(|(slice, s)| {
-                [1e3 * s, (slice + 1) as f64 / stations.count().max(1) as f64]
-            }));
-            let mut potential_series =
-                vec![model_series("potential at the faces of the slices", potential)];
+            potential.extend(
+                ends.iter().enumerate().map(|(slice, s)| {
+                    [1e3 * s, (slice + 1) as f64 / stations.count().max(1) as f64]
+                }),
+            );
+            let mut potential_series = vec![model_series(
+                "potential at the faces of the slices",
+                potential,
+            )];
             if shape.exact != Exact::Unknown {
                 let exact_length = match shape.exact {
                     Exact::Bent { .. } => BEND_RADIUS * FRAC_PI_2,

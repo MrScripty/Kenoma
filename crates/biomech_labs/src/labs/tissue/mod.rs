@@ -5,16 +5,21 @@
 //! and 20 mm square, cut into bricks and solved by the simulator's own
 //! tissue code.
 
+mod ball_contact;
 mod bending;
 mod block;
 mod bulge;
+mod cylinder_squeeze;
 mod deformation;
+mod falling_side;
 mod fibre_field;
 mod fibres;
 mod lattice_view;
 mod lattice_volume;
 mod newton;
 mod newton_line;
+mod shortening;
+mod speed;
 mod stress;
 mod surfaces;
 mod tendon;
@@ -39,6 +44,10 @@ pub(crate) const NAMES: &[&str] = &[
     "newton-steps",
     "lattice-from-surface",
     "fibre-field",
+    "falling-side-block",
+    "shortening-block",
+    "ball-contact",
+    "cylinder-squeeze",
 ];
 
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
@@ -56,6 +65,10 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "newton-steps" => Some(boxed(newton::NewtonLab::new())),
         "lattice-from-surface" => Some(boxed(lattice_volume::LatticeVolumeLab::new())),
         "fibre-field" => Some(boxed(fibre_field::FibreFieldLab::new())),
+        "falling-side-block" => Some(boxed(falling_side::FallingSideLab::new())),
+        "shortening-block" => Some(boxed(shortening::ShorteningLab::new())),
+        "ball-contact" => Some(boxed(ball_contact::BallContactLab::new())),
+        "cylinder-squeeze" => Some(boxed(cylinder_squeeze::CylinderSqueezeLab::new())),
         _ => None,
     }
 }

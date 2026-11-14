@@ -212,9 +212,8 @@ pub(super) fn box_surface(
     let counts = [nx, ny, nz];
     // A vertex for every grid point; those inside the box are never used by
     // a triangle and are dropped when the surface is welded below.
-    let index = |grid: [usize; 3]| -> u32 {
-        (grid[0] + (nx + 1) * (grid[1] + (ny + 1) * grid[2])) as u32
-    };
+    let index =
+        |grid: [usize; 3]| -> u32 { (grid[0] + (nx + 1) * (grid[1] + (ny + 1) * grid[2])) as u32 };
     let mut vertices = Vec::with_capacity((nx + 1) * (ny + 1) * (nz + 1));
     for k in 0..=nz {
         for j in 0..=ny {
@@ -278,11 +277,9 @@ fn compact(vertices: &[Vector3<f64>], triangles: &[[u32; 3]]) -> Result<Triangle
                 .ok_or_else(|| geometry_error("a triangle names a vertex that does not exist"))?;
             if *slot == u32::MAX {
                 *slot = kept.len() as u32;
-                kept.push(
-                    *vertices.get(old as usize).ok_or_else(|| {
-                        geometry_error("a triangle names a vertex that does not exist")
-                    })?,
-                );
+                kept.push(*vertices.get(old as usize).ok_or_else(|| {
+                    geometry_error("a triangle names a vertex that does not exist")
+                })?);
             }
             *corner = *slot;
         }
