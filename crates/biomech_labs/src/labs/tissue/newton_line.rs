@@ -227,7 +227,8 @@ impl Lab for NewtonLineLab {
                       shear modulus of 5 kPa, rests against a greased plate while a steady \
                       load pulls or pushes on its other end. Only one number is left free, \
                       the stretch ratio along the block: the sides follow so that the volume \
-                      is kept. Each press of Step is one step of Newton's method on the \
+                      is kept. The thin outline is the block at rest. Each press of Step is \
+                      one step of Newton's method on the \
                       potential energy. The dashed curve is the parabola the method fits at \
                       the present stretch. A real search moves every node of the block at \
                       once; the next laboratory shows that."
@@ -323,6 +324,7 @@ impl Lab for NewtonLineLab {
         scene.extend(upright_ruler_mm(-0.014, -0.03, 0.03, front, 0.005, 2));
         scene.extend([
             label([-0.004, 0.036, 0.0], "greased plate"),
+            label([LENGTH + 0.006, 0.5 * SIDE + 0.004, -0.5 * SIDE], "at rest"),
             label(
                 [0.5 * length, half + 0.007, 0.0],
                 format!(

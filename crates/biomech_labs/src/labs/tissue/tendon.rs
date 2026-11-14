@@ -185,7 +185,7 @@ impl Lab for TendonLab {
                       plates. It is the same solid as the block of muscle with one change: \
                       its fibres follow the tendon curve of the one-dimensional model, which \
                       carries 350 N at 4.9 % strain. The pale lines show the fibre \
-                      direction. Real tendon loses some of the work of stretching it as \
+                      direction and the thin outline is the piece at its slack length. Real tendon loses some of the work of stretching it as \
                       heat; this one gives it all back."
                 .into(),
             controls: self.panel.controls(),
@@ -277,6 +277,10 @@ impl Lab for TendonLab {
         ));
         scene.extend([
             label([-0.002, 0.009, 0.0], "fixed plate"),
+            label(
+                [0.5 * PIECE, -0.5 * side - 0.002, -0.5 * side],
+                "slack length",
+            ),
             label([length + 0.002, 0.009, 0.0], "moving plate"),
             label(
                 [0.5 * length, half + 0.003, 0.0],

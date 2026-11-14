@@ -143,7 +143,8 @@ impl Lab for BulgeLab {
             name: "muscle-bulge".into(),
             title: "A muscle that shortens must thicken".into(),
             summary: "A block of muscle tissue, 40 mm long and 20 mm square, with its fibres \
-                      along its length. Its left end rests against a greased plate and a \
+                      along its length, shown by the pale lines. Its left end rests against a \
+                      greased plate and a \
                       weight pulls on its right end. Raising the activation makes the fibres \
                       pull: the block shortens, and because the tissue keeps its volume it \
                       grows thicker. The thin outline is the block with its fibres at their \

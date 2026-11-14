@@ -355,6 +355,10 @@ impl Lab for FibreLab {
         scene.extend(upright_ruler_mm(-0.014, -0.02, 0.02, 0.5 * SIDE, 0.005, 2));
         scene.extend([
             label(
+                [LENGTH + 0.008, 0.5 * SIDE + 0.006, -0.5 * SIDE],
+                "fibres at optimal length",
+            ),
+            label(
                 [0.5 * length, half + 0.007, 0.0],
                 format!(
                     "fibres {} the block, {:.3} of their optimal length",

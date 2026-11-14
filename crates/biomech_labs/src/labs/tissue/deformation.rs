@@ -144,8 +144,8 @@ impl Lab for DeformationLab {
                  ratio of new volume to old (section 2.2.6).",
             )],
             camera: Camera {
-                target: [0.024, 0.014, 0.0],
-                extent: [0.112, 0.112],
+                target: [0.024, 0.01, 0.0],
+                extent: [0.112, 0.118],
                 azimuth: 18.0,
                 elevation: 14.0,
             },
@@ -200,6 +200,7 @@ impl Lab for DeformationLab {
         let mut scene = vec![self.block.mesh(&x, Role::Muscle)];
         scene.extend(self.block.brick_lines(&x, Role::Guide));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
+        scene.push(label([0.044, 0.014, -front], "at rest"));
         scene.push(plate(0.0, -1.0, 0.0015, [0.004, 0.004], Role::Bone));
         scene.extend([
             arrow(
@@ -219,18 +220,18 @@ impl Lab for DeformationLab {
                 ),
             ),
             label(
-                [0.03, -0.031, front],
+                [0.03, -0.036, front],
                 format!(
                     "grey arrow, at rest: {} mm, {:.2} mm long",
                     mm(&before),
                     1000.0 * before.norm()
                 ),
             ),
-            ruler_mm(-0.02, 0.07, -0.02, front, 0.005, 2),
+            ruler_mm(-0.01, 0.07, -0.02, front, 0.005, 2),
         ]);
         scene.extend(upright_ruler_mm(-0.026, -0.01, 0.06, front, 0.005, 2));
         scene.push(label(
-            [0.03, -0.037, front],
+            [0.03, -0.043, front],
             format!(
                 "volume {:.2} cm³, {:.4} times the volume at rest",
                 1.0e6 * rest_volume * determinant,

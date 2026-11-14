@@ -278,7 +278,8 @@ impl Lab for BendingLab {
             title: "A bar of bricks that bends, and one that locks".into(),
             summary: "A rubber bar 60 mm long and 10 mm square, cut into 48 bricks, is \
                       clamped to a wall at its left end and loaded downwards at its free \
-                      end. The purple curve is where beam theory puts the bar's centre line. \
+                      end. The thin outline is the unloaded bar and the purple curve is where \
+                      beam theory puts the bar's centre line. \
                       One setting chooses how each brick charges for a change of volume: \
                       once, on its average volume ratio, as the simulator does, or \
                       separately at each of its eight sample points. The bar has no weight \
@@ -375,7 +376,7 @@ impl Lab for BendingLab {
                 let below = tip - Vector3::new(0.0, 0.5 * SIDE + 0.001, 0.0);
                 scene.extend([
                     label(
-                        [LENGTH + 0.006, -beam, front],
+                        [0.6 * LENGTH, -0.5 * SIDE - beam - 0.003, front],
                         format!("beam theory: {:.2} mm down", 1000.0 * beam),
                     ),
                     label(
@@ -383,6 +384,10 @@ impl Lab for BendingLab {
                         format!("free end {:.2} mm down", 1000.0 * shown.deflection),
                     ),
                     label([-0.002, 0.016, 0.0], "wall"),
+                    label(
+                        [LENGTH + 0.006, 0.5 * SIDE + 0.002, -0.5 * SIDE],
+                        "unloaded",
+                    ),
                     arrow(
                         point(&below),
                         point(&(below - Vector3::new(0.0, 0.003 + 0.06 * shown.load, 0.0))),

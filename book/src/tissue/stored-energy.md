@@ -99,7 +99,7 @@ The value in the last row is a choice, not a measurement. The authors of that mo
 
 ## Pulling a block
 
-Now the test that the simulator is checked against. A block is pulled to a stretch ratio $\lambda$ along its length, and its sides are left free.
+Now the case that has an exact answer, against which the laboratory below sets the simulator. A block is pulled to a stretch ratio $\lambda$ along its length, and its sides are left free.
 
 The sides draw in. Call their stretch ratio $s$. The volume ratio is the product of the three stretch ratios, $J = \lambda\,s\,s$. Rubber and muscle hardly change their volume; the [next chapter](volume.md) says why, and what happens to the little change there is. For now, take the volume as kept: $\lambda\,s^2 = 1$, so $s^2 = 1/\lambda$.
 

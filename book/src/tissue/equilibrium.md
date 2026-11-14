@@ -52,7 +52,9 @@ $$ d = -\,\frac{\Pi'}{\Pi''} $$
 
 In words: **the Newton step is minus the slope divided by the curvature. It goes straight to the bottom of the parabola that matches the curve where you stand.** Go there, measure the slope and curvature again, and repeat. This is **Newton's method** ([Boyd & Vandenberghe 2004, section 9.5.1](../appendix/sources.md#boyd-vandenberghe-2004)).
 
-**A pull.** Let the load be a pull of 1.8 N, so $f L = 72$ mJ, and start at the reference length.
+## A worked example
+
+Let the load be a pull of 1.8 N, so $f L = 72$ mJ, and start at the reference length.
 
 | Step | Stretch ratio | Slope (mJ) | Curvature (mJ) | Newton step |
 |---|---|---|---|---|
@@ -107,7 +109,7 @@ The block here is the simulator's own, cut into bricks, and its energy and slope
 
 <kenoma-lab name="newton-one-variable"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens with the push of 4 N and no line search. The slope reads 160 mJ, the curvature 240 mJ and the full step −0.667. Press **Step** once. The stretch ratio is 0.333 and the potential energy has risen by 17.78 mJ. On the plot, the dashed parabola fitted at the start has its bottom far to the left of the valley.
+1. **Check the worked example of the push.** The lab opens with the push of 4 N and no line search. The slope reads 160 mJ, the curvature 240 mJ and the full step −0.667. Press **Step** once. The stretch ratio is 0.333 and the potential energy has risen by 17.78 mJ. On the plot, the dashed parabola fitted at the start has its bottom far to the left of the valley.
 2. **Repair it.** Switch the line search on and press **Step**. The same step is halved once: stretch ratio 0.667, potential energy 124.44 mJ.
 3. **Count the steps.** Keep stepping until the lab reports balance, with and without the line search. Both end at 0.6180. With the line search it takes 5 steps and without it 7: the overshoot is paid for by having to climb back.
 4. **Predict, then check.** Set the load to a push of 6 N without the line search and press **Step**. What is the full step? Exactly −1, and the lab stops, because a block of no length has no energy to measure. Switch the line search on: half the step is taken, and the search ends at 0.5321 in 5 steps.
@@ -118,9 +120,9 @@ The block here is the simulator's own, cut into bricks, and its energy and slope
 
 A body of bricks has not one unknown but hundreds: 135 coordinates for the small block, tens of thousands for a muscle. The method is the same, with each quantity grown to fit.
 
-- The slope becomes the [gradient](../math/derivatives.md) of $\Pi$: one number for each free coordinate. Each is the unbalanced force on that coordinate, with its sign reversed.
-- The curvature becomes a table with a row and a column for every free coordinate. Its entry in row $i$ and column $j$ says how much the force on coordinate $i$ changes for each unit that coordinate $j$ moves. It is a [matrix](../math/matrices.md), called the **stiffness matrix** and written $K$.
-- The parabola becomes a bowl in many dimensions, and the step to its bottom is no longer one division. It is the list of moves $\mathbf{d}$, one for each coordinate, that satisfies
+- The slope becomes the [gradient](../math/derivatives.md) of $\Pi$, written $\mathbf{g}$: one number for each free coordinate, in newtons. Each is the unbalanced force on that coordinate, with its sign reversed.
+- The curvature becomes a table with a row and a column for every free coordinate. Its entry in row $i$ and column $j$ says how much the force on coordinate $i$ changes for each unit that coordinate $j$ moves, in newtons per metre. It is a [matrix](../math/matrices.md), called the **stiffness matrix** and written $K$.
+- The parabola becomes a bowl in many dimensions, and the step to its bottom is no longer one division. It is the list of moves $\mathbf{d}$, one for each coordinate, in metres, that satisfies
 
 $$ K\,\mathbf{d} = -\,\mathbf{g} $$
 

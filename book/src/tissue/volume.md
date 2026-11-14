@@ -16,7 +16,7 @@ The [last chapter](stored-energy.md) gave the constant for change of shape: the 
 
 $$ p = -\,\kappa\,\frac{\Delta V}{V} $$
 
-In words: **pressure equals the bulk modulus times the fraction of volume lost.** The minus sign is there because pressure makes the volume smaller. A large bulk modulus means a material that is hard to squeeze ([Bower 2025, section 3.2.5](../appendix/sources.md#bower-solids)).
+In words: **pressure equals the bulk modulus times the fraction of volume lost.** The minus sign is there because pressure makes the volume smaller. A large bulk modulus means a material that is hard to squeeze ([Bower 2025, sections 3.2.5 and 3.5](../appendix/sources.md#bower-solids)).
 
 A material whose volume cannot change at all is called **incompressible**. Tissue is close to that, and is called nearly incompressible. A published finite-element model of the biceps gave its muscle tissue a bulk modulus of 10 MPa, and its authors note that a bulk modulus a thousand times the shear modulus is enough for nearly incompressible behaviour ([Blemker et al. 2005, section 2.1 and Table 2](../appendix/sources.md#blemker2005)). Ten megapascals is two thousand times the 5 kPa of the last chapter. The laboratories of this part use that value.
 
@@ -74,11 +74,11 @@ $$ \text{work} = (\sigma_1 + \sigma_2 + \sigma_3)\,V\,\varepsilon $$
 
 An even swelling leaves the shape energy unchanged, as just shown. So the stresses that come from the shape energy can do no work on it, and that requires their sum, and with it their average, to be zero.
 
-**Step 2: the average stress comes from the volume part alone.** The same swelling multiplies the volume by $(1 + \varepsilon)^3 \approx 1 + 3\varepsilon$, so $J$ grows by $3\varepsilon J$, and the volume energy of the box, which is its reference volume $V/J$ times $U$, grows by $(V/J) \times U'(J) \times 3\varepsilon J = 3\,U'(J)\,V\,\varepsilon$. Here $U'(J)$ is the slope of $U$. Setting work equal to energy stored and dividing by $3V\varepsilon$:
+**Step 2: the average stress comes from the volume part alone.** The same swelling multiplies the volume by $(1 + \varepsilon)^3 = 1 + 3\varepsilon + 3\varepsilon^2 + \varepsilon^3$, which for a small $\varepsilon$ is $1 + 3\varepsilon$ with the far smaller last two terms dropped. So $J$ grows by $3\varepsilon J$, and the volume energy of the box, which is its reference volume $V/J$ times $U$, grows by $(V/J) \times U'(J) \times 3\varepsilon J = 3\,U'(J)\,V\,\varepsilon$. Here $U'(J)$ is the slope of $U$. Setting work equal to energy stored and dividing by $3V\varepsilon$:
 
 $$ \frac{\sigma_1 + \sigma_2 + \sigma_3}{3} = U'(J) = \frac{\kappa \ln J}{J} $$
 
-In words: **the average of the three true stresses is set by the volume ratio alone.** The slope of $U$ comes from the chain rule: the slope of $(\ln J)^2$ is $2\ln J$ times the slope of $\ln J$, which is $1/J$. For a volume ratio close to 1, where $\ln J \approx J - 1$, the right-hand side is $\kappa\,(J - 1)$: a pressure $p$ on all faces is an average stress of $-p$, and the definition of the bulk modulus at the head of this chapter comes back.
+In words: **the average of the three true stresses is set by the volume ratio alone.** That the slope of $U$ is $\kappa \ln J / J$ is one of the [proved properties](../appendix/proofs.md#deformable-tissue). For a volume ratio close to 1 the logarithm is very nearly the amount by which $J$ exceeds 1, for instance $\ln 1.01 = 0.00995$, so the right-hand side is very nearly $\kappa\,(J - 1)$. A pressure $p$ on all faces is an average stress of $-p$, and the definition of the bulk modulus at the head of this chapter comes back.
 
 **Step 3: a pull along one direction.** A block pulled along its length with true stress $\sigma$, and with nothing pressing on its sides, has the three stresses $\sigma$, 0 and 0. Their average is $\sigma/3$. So, for $J$ close to 1,
 
@@ -118,7 +118,7 @@ The left end of the block rests against a greased plate, so the tissue there is 
 
 ## Check against measurement
 
-The water content of muscle is a measurement, taken from a review of the body's fluids. The bulk modulus used here is not: it is the value chosen for a published model of the biceps, together with that paper's rule of thumb that a thousand times the shear modulus is enough. No measurement of the bulk modulus of muscle was read for this book, so the 0.07 % of the worked example describes the model and should not be read as a property of living muscle. What can be said is that the model errs on the side of giving too much: tissue that is three quarters water is unlikely to be easier to squeeze than this.
+The water content of muscle is a measurement, taken from a review of the body's fluids. The bulk modulus used here is not: it is the value chosen for a published model of the biceps, together with that paper's rule of thumb that a thousand times the shear modulus is enough. No measurement of the bulk modulus of muscle was read for this book, so the 0.07 % of the worked example describes the model and should not be read as a property of living muscle.
 
 ## What this model leaves out
 

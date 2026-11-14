@@ -8,7 +8,7 @@ use nalgebra::Vector3;
 use super::block::{model_error, plate, point, Axis, Block};
 use super::{
     arrow, block_size, dashed_series, label, model_series, muscle, newton_options, plot_spec,
-    readout, ruler_mm, settle, source, upright_ruler_mm, BRICKS, MUSCLE_BULK_MODULUS, SIDE,
+    readout, ruler_mm, settle, source, upright_ruler_mm, BRICKS, LENGTH, MUSCLE_BULK_MODULUS, SIDE,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, PlotData, Role};
@@ -20,7 +20,7 @@ const STEP_SECONDS: f64 = 0.5;
 const FORCE_TOLERANCE: f64 = 1e-6;
 /// Most steps the lab will take before it stops and says so.
 const MOST_STEPS: usize = 60;
-/// Length of the arrow drawn for the largest unbalanced force at the start, in metres.
+/// Length of the arrow drawn for the largest unbalanced force met so far, in metres.
 const LONGEST_ARROW: f64 = 0.012;
 
 /// The search after some number of steps.
@@ -180,11 +180,13 @@ impl Lab for NewtonLab {
             name: "newton-steps".into(),
             title: "Newton's method finds the balanced shape".into(),
             summary: "The block of muscle of the earlier laboratories, with a weight pulling \
-                      on its right end. The fibres are switched on to the activation set, \
+                      on its right end. The pale lines are its fibres and the thin outline is \
+                      the block with them at their optimal length. The fibres are switched \
+                      on to the activation set, \
                       and the simulator searches for the shape in which every node is in \
                       balance. Each press of Step is one step of Newton's method; Play takes \
-                      two a second. The arrows are the unbalanced forces on the nodes, drawn \
-                      to one scale throughout. The shapes on the way are trial shapes, not \
+                      two a second. The arrows are the unbalanced forces on the nodes, with \
+                      the largest met so far in the search drawn 12 mm long. The shapes on the way are trial shapes, not \
                       a motion: the block has no mass here and no time passes for it."
                 .into(),
             controls: self.panel.controls(),
@@ -274,11 +276,19 @@ impl Lab for NewtonLab {
         scene.extend(self.block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.06, -0.022, front, 0.005, 2));
         scene.extend(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
-        // One scale for every step: the largest unbalanced force at the
-        // start is drawn `LONGEST_ARROW` long.
-        let scale = first
-            .filter(|stage| stage.residual > 0.0)
-            .map_or(0.0, |stage| LONGEST_ARROW / stage.residual);
+        // The largest unbalanced force met so far in the search is drawn
+        // `LONGEST_ARROW` long, so a trial shape that is badly out of
+        // balance does not fill the view with arrows.
+        let worst = self
+            .history
+            .iter()
+            .map(|stage| stage.residual)
+            .fold(0.0, f64::max);
+        let scale = if worst > 0.0 {
+            LONGEST_ARROW / worst
+        } else {
+            0.0
+        };
         let largest = self
             .unbalanced
             .iter()
@@ -306,7 +316,7 @@ impl Lab for NewtonLab {
         }
         scene.extend([
             label(
-                [0.5 * length, 0.5 * width + 0.008, 0.0],
+                [0.5 * length + 0.012, 0.5 * width + 0.008, 0.0],
                 format!(
                     "after {steps} step{}: {:.1} mm long, {:.1} mm wide",
                     if steps == 1 { "" } else { "s" },
@@ -315,10 +325,20 @@ impl Lab for NewtonLab {
                 ),
             ),
             label(
-                [0.5 * length, -0.5 * width - 0.004, front],
-                format!("largest unbalanced force {residual:.2e} N"),
+                [0.5 * length + 0.014, -0.5 * width - 0.0045, front],
+                // Plain decimals while the force is large enough to read
+                // that way, powers of ten once it is not.
+                if residual >= 1e-3 {
+                    format!("largest unbalanced force {residual:.3} N")
+                } else {
+                    format!("largest unbalanced force {residual:.1e} N")
+                },
             ),
             label([-0.004, 0.024, 0.0], "greased plate"),
+            label(
+                [LENGTH + 0.006, 0.5 * SIDE + 0.004, -0.5 * SIDE],
+                "fibres at optimal length",
+            ),
         ]);
         let notice = if self.balanced() && steps > 0 {
             format!(

@@ -179,7 +179,8 @@ impl Lab for StressLab {
                       held between two greased plates that are moved apart or together. The \
                       simulator finds the shape in which every part of the block is in \
                       balance and reports the pull on the moving plate. The dashed curves \
-                      are the closed-form answer for a block that keeps its volume exactly. \
+                      are the closed-form answer for a block that keeps its volume exactly, and \
+                      the thin outline is the block at rest. \
                       The solid has no fibres, and real tissue stiffens with stretch far \
                       more than this law does."
                 .into(),
@@ -273,6 +274,7 @@ impl Lab for StressLab {
         scene.extend(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
         scene.extend([
             label([-0.004, 0.024, 0.0], "fixed plate"),
+            label([0.5 * LENGTH, -0.5 * SIDE - 0.003, -0.5 * SIDE], "at rest"),
             label([length + 0.004, 0.024, 0.0], "moving plate"),
             label(
                 [0.5 * length, half + 0.006, 0.0],
