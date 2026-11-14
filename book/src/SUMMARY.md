@@ -45,4 +45,5 @@
 # Appendices
 
 - [Sources](appendix/sources.md)
+- [Proved properties](appendix/proofs.md)
 - [Glossary](appendix/glossary.md)

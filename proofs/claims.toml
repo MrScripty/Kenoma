@@ -1,0 +1,554 @@
+# Registry of machine-checked claims.
+#
+# One [[claim]] per theorem. `lean` is the fully qualified theorem name in the
+# Lake project in this directory; `rust_item` is the code the statement is
+# about; `rust_test` is the test in crates/biomech/tests/proved_properties.rs
+# that exercises the same property on the implementation at sampled inputs.
+# `proofs/check.sh` fails if a `lean` name does not exist, if its proof uses an
+# axiom other than propext, Classical.choice and Quot.sound, or if a
+# `rust_test` is missing from the test file.
+
+# ---------------------------------------------------------------- muscle ----
+
+[[claim]]
+id = "muscle.force-velocity.increasing"
+lean = "Kenoma.Muscle.forceVelocity_strictMono"
+file = "Kenoma/Muscle.lean"
+statement = "The force-velocity multiplier rises strictly with fibre velocity."
+rust_item = "biomech::muscle::curves::force_velocity"
+rust_test = "force_velocity_rises_strictly_with_velocity"
+hypotheses = "None: every real velocity, with the coded constants d1 to d4."
+
+[[claim]]
+id = "muscle.force-velocity.inverse"
+lean = "Kenoma.Muscle.forceVelocity_inverse"
+file = "Kenoma/Muscle.lean"
+statement = "force_velocity_inverse undoes force_velocity and force_velocity undoes force_velocity_inverse."
+rust_item = "biomech::muscle::curves::force_velocity_inverse"
+rust_test = "force_velocity_inverse_undoes_force_velocity_both_ways"
+hypotheses = "None: every real velocity and every real multiplier."
+
+[[claim]]
+id = "muscle.force-velocity.slope"
+lean = "Kenoma.Muscle.hasDerivAt_forceVelocity"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by force_velocity is the derivative of the multiplier."
+rust_item = "biomech::muscle::curves::force_velocity"
+rust_test = "force_velocity_slope_is_its_derivative"
+hypotheses = "None: every real velocity."
+
+[[claim]]
+id = "muscle.tendon.increasing"
+lean = "Kenoma.Muscle.tendonForce_strictMono"
+file = "Kenoma/Muscle.lean"
+statement = "Normalised tendon force rises strictly with normalised tendon length."
+rust_item = "biomech::muscle::curves::tendon_force"
+rust_test = "tendon_force_rises_strictly_with_length"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.tendon.reference-points"
+lean = "Kenoma.Muscle.tendonForce_reference_points"
+file = "Kenoma/Muscle.lean"
+statement = "Tendon force is exactly zero at slack length and exactly one at a strain equal to the strain parameter."
+rust_item = "biomech::muscle::curves::tendon_force"
+rust_test = "tendon_force_is_zero_at_slack_and_one_at_the_strain_parameter"
+hypotheses = "The strain parameter is positive; uses the coded c1 = c3 = 0.2 and c2 = 1."
+
+[[claim]]
+id = "muscle.tendon.inverse"
+lean = "Kenoma.Muscle.tendonLength_inverse"
+file = "Kenoma/Muscle.lean"
+statement = "tendon_length undoes tendon_force for every length, and tendon_force undoes tendon_length for every force above -c3."
+rust_item = "biomech::muscle::curves::tendon_length"
+rust_test = "tendon_length_undoes_tendon_force_both_ways"
+hypotheses = "The strain parameter is positive; for force to length to force, the force exceeds -c3 = -0.2."
+
+[[claim]]
+id = "muscle.tendon.slope"
+lean = "Kenoma.Muscle.hasDerivAt_tendonForce"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by tendon_force is the derivative of the force with length."
+rust_item = "biomech::muscle::curves::tendon_force"
+rust_test = "tendon_force_slope_is_its_derivative"
+hypotheses = "None: every length and strain parameter."
+
+[[claim]]
+id = "muscle.tendon.energy"
+lean = "Kenoma.Muscle.tendonEnergy_antiderivative"
+file = "Kenoma/Muscle.lean"
+statement = "tendon_energy has tendon force as its derivative and is zero at slack length."
+rust_item = "biomech::muscle::curves::tendon_energy"
+rust_test = "tendon_energy_is_the_area_under_tendon_force"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.passive.increasing"
+lean = "Kenoma.Muscle.passiveForceLength_strictMono"
+file = "Kenoma/Muscle.lean"
+statement = "The passive force-length multiplier rises strictly with fibre length."
+rust_item = "biomech::muscle::curves::passive_force_length"
+rust_test = "passive_force_rises_strictly_with_length"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.passive.reference-points"
+lean = "Kenoma.Muscle.passiveForceLength_reference_points"
+file = "Kenoma/Muscle.lean"
+statement = "Passive force is exactly zero at normalised fibre length 0.2 and exactly one at a fibre strain equal to the strain parameter."
+rust_item = "biomech::muscle::curves::passive_force_length"
+rust_test = "passive_force_is_zero_at_a_fifth_and_one_at_the_strain_parameter"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.passive.slope"
+lean = "Kenoma.Muscle.hasDerivAt_passiveForceLength"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by passive_force_length is the derivative of the multiplier."
+rust_item = "biomech::muscle::curves::passive_force_length"
+rust_test = "passive_force_slope_is_its_derivative"
+hypotheses = "None: every length and strain parameter."
+
+[[claim]]
+id = "muscle.passive.energy"
+lean = "Kenoma.Muscle.passiveEnergy_antiderivative"
+file = "Kenoma/Muscle.lean"
+statement = "passive_energy has passive force as its derivative and is zero at normalised fibre length 0.2."
+rust_item = "biomech::muscle::curves::passive_energy"
+rust_test = "passive_energy_is_the_area_under_passive_force"
+hypotheses = "The strain parameter is positive."
+
+[[claim]]
+id = "muscle.active.bounds"
+lean = "Kenoma.Muscle.activeForceLength_bounds"
+file = "Kenoma/Muscle.lean"
+statement = "The active force-length multiplier is strictly positive and at most b11 + b12 + b13."
+rust_item = "biomech::muscle::curves::active_force_length"
+rust_test = "active_force_length_is_positive_and_bounded"
+hypotheses = "None: every real fibre length."
+
+[[claim]]
+id = "muscle.active.slope"
+lean = "Kenoma.Muscle.hasDerivAt_activeForceLength"
+file = "Kenoma/Muscle.lean"
+statement = "The slope returned by active_force_length is the derivative of the multiplier."
+rust_item = "biomech::muscle::curves::active_force_length"
+rust_test = "active_force_length_slope_is_its_derivative"
+hypotheses = "Neither length-dependent Gaussian width b3 + b4*l is zero; this excludes two lengths, about -2.565 and 0.1495, and holds for every length of 0.15 or more."
+
+[[claim]]
+id = "muscle.active.continuous"
+lean = "Kenoma.Muscle.continuous_activeForceLength"
+file = "Kenoma/Muscle.lean"
+statement = "The active force-length multiplier is continuous at every fibre length, including the lengths where a Gaussian width vanishes."
+rust_item = "biomech::muscle::curves::active_force_length"
+rust_test = "active_force_length_is_continuous_where_a_width_vanishes"
+hypotheses = "None. A term is taken as 0 where its width is zero, which is what the floating-point evaluation exp(-inf) gives."
+
+[[claim]]
+id = "muscle.activation.direction"
+lean = "Kenoma.Muscle.activationRate_sign"
+file = "Kenoma/Muscle.lean"
+statement = "The activation rate is positive exactly when activation is below excitation, zero exactly when they are equal and negative exactly when activation is above."
+rust_item = "biomech::muscle::activation::activation_rate"
+rust_test = "activation_moves_towards_excitation"
+hypotheses = "Both time constants are positive and activation is not negative; any excitation and smoothing."
+
+[[claim]]
+id = "muscle.activation.interval"
+lean = "Kenoma.Muscle.activation_stays_in_unit_interval"
+file = "Kenoma/Muscle.lean"
+statement = "The activation rate is not negative at activation 0 and not positive at activation 1, so activation cannot leave the interval from 0 to 1."
+rust_item = "biomech::muscle::activation::activation_rate"
+rust_test = "activation_rate_points_inward_at_zero_and_one"
+hypotheses = "Both time constants are positive and excitation lies between 0 and 1; any smoothing."
+
+[[claim]]
+id = "muscle.pennation.velocity"
+lean = "Kenoma.Muscle.pennation_fibre_velocity"
+file = "Kenoma/Muscle.lean"
+statement = "With constant fibre width, fibre length changes at cos(pennation) times the rate of the fibre's length along the tendon, and that cosine lies above 0 and at most 1."
+rust_item = "biomech::muscle::unit::MuscleParameters::geometry"
+rust_test = "fibre_velocity_is_cos_pennation_times_along_tendon_velocity"
+hypotheses = "The fibre's length along the tendon is positive and differentiable in time."
+
+[[claim]]
+id = "muscle.equilibrium.exists"
+lean = "Kenoma.Muscle.equilibrium_exists"
+file = "Kenoma/Muscle.lean"
+statement = "The residual bisected by equilibrium has a root in every bracket the code accepts, so a force balance between fibres and tendon exists there."
+rust_item = "biomech::muscle::unit::MuscleParameters::equilibrium"
+rust_test = "equilibrium_finds_a_balance_point_whenever_its_bracket_is_valid"
+hypotheses = "Slack length not negative, tendon strain parameter positive, lower bracket end above -c3 and not above the upper end, the tendon at the upper end shorter than the muscle-tendon unit, residual negative at the lower end and not negative at the upper end. Any pennation, velocity and activation."
+
+[[claim]]
+id = "muscle.equilibrium.unique"
+lean = "Kenoma.Muscle.equilibrium_unique_of_antitone"
+file = "Kenoma/Muscle.lean"
+statement = "Where the fibre force along the tendon never rises with tendon force, the residual has at most one root."
+rust_item = "biomech::muscle::unit::MuscleParameters::equilibrium"
+rust_test = "equilibrium_is_the_only_root_when_fibre_force_falls_with_tendon_force"
+hypotheses = "The fibre force along the tendon is non-increasing in tendon force over the set considered. Sufficient, not necessary: on the falling side of the active curve with a very long tendon several roots can exist."
+
+[[claim]]
+id = "muscle.equilibrium.unique-unpennated"
+lean = "Kenoma.Muscle.equilibrium_unique_zero_pennation"
+file = "Kenoma/Muscle.lean"
+statement = "Without pennation the balance point in a bracket is unique whenever fibre force does not fall as the fibre lengthens over the fibre lengths the bracket spans."
+rust_item = "biomech::muscle::unit::MuscleParameters::equilibrium"
+rust_test = "unpennated_equilibrium_is_unique_on_the_rising_side"
+hypotheses = "Zero pennation, positive optimal fibre length, slack length not negative, tendon strain parameter positive, bracket as for existence, and fibre force non-decreasing in normalised fibre length over the bracket's range of fibre lengths."
+
+[[claim]]
+id = "muscle.tendon-force-rate.balance"
+lean = "Kenoma.Muscle.tendonForceRate_balances"
+file = "Kenoma/Muscle.lean"
+statement = "The fibre velocity tendon_force_rate takes from force_velocity_inverse makes the fibre force along the tendon equal the tendon force exactly."
+rust_item = "biomech::muscle::unit::MuscleParameters::tendon_force_rate"
+rust_test = "tendon_force_rate_velocity_balances_fibre_and_tendon_force"
+hypotheses = "Activation is positive and the cosine of the pennation angle is not zero."
+
+# -------------------------------------------------------------- ligament ----
+
+[[claim]]
+id = "ligament.force.sign-and-monotone"
+lean = "Kenoma.Ligament.force_nonneg_and_monotone"
+file = "Kenoma/Ligament.lean"
+statement = "Ligament tension is never negative and never falls as the ligament lengthens."
+rust_item = "biomech::ligament::LigamentLaw::state"
+rust_test = "ligament_force_is_never_negative_and_never_falls"
+hypotheses = "Zero-load length positive, stiffness parameter not negative, toe parameter positive."
+
+[[claim]]
+id = "ligament.stiffness.derivative"
+lean = "Kenoma.Ligament.stiffness_is_derivative_and_continuous"
+file = "Kenoma/Ligament.lean"
+statement = "The reported stiffness is the derivative of force with length at every length, including both joins of the law, and is continuous."
+rust_item = "biomech::ligament::LigamentLaw::state"
+rust_test = "ligament_stiffness_is_the_derivative_of_force_without_jumps"
+hypotheses = "Toe parameter positive."
+
+[[claim]]
+id = "ligament.energy"
+lean = "Kenoma.Ligament.energy_antiderivative"
+file = "Kenoma/Ligament.lean"
+statement = "The reported energy has the force as its derivative with length and is zero at and below the zero-load length."
+rust_item = "biomech::ligament::LigamentLaw::state"
+rust_test = "ligament_energy_is_the_area_under_force"
+hypotheses = "Zero-load length positive, toe parameter positive."
+
+# ------------------------------------------------------------------ path ----
+
+[[claim]]
+id = "path.planar.length"
+lean = "Kenoma.Path.planar_path_length"
+file = "Kenoma/Path.lean"
+statement = "The planar two-point path has length sqrt(a^2 + b^2 + 2ab cos(theta))."
+rust_item = "biomech::path::MusclePath::state"
+rust_test = "planar_path_length_is_the_triangle_formula"
+hypotheses = "None: origin a from the hinge on the fixed link, insertion b from the hinge on the moving link, any angle."
+
+[[claim]]
+id = "path.planar.moment-arm"
+lean = "Kenoma.Path.planar_path_moment_arm"
+file = "Kenoma/Path.lean"
+statement = "The planar two-point path length changes with joint angle at the rate -ab sin(theta)/L, so its moment arm is ab sin(theta)/L."
+rust_item = "biomech::path::MusclePath::state"
+rust_test = "planar_moment_arm_is_minus_the_slope_of_length"
+hypotheses = "The two path points do not coincide (a^2 + b^2 + 2ab cos(theta) > 0)."
+
+[[claim]]
+id = "path.span.length-rate"
+lean = "Kenoma.Path.span_length_rate"
+file = "Kenoma/Path.lean"
+statement = "A straight span lengthens at the rate its ends separate along it, which is why joint force per unit tension equals minus the change of length with the joint coordinate."
+rust_item = "biomech::path::MusclePath::unit_tension_forces"
+rust_test = "moment_arms_are_minus_the_change_of_length_for_a_spatial_path"
+hypotheses = "Both ends move differentiably and do not coincide."
+
+[[claim]]
+id = "path.wrap.tangent-point"
+lean = "Kenoma.Path.tangent_point"
+file = "Kenoma/Path.lean"
+statement = "The wrap's tangent point lies on the circle, the segment to it is perpendicular to the radius, and that segment has length sqrt(d^2 - r^2)."
+rust_item = "biomech::wrap::around_circle"
+rust_test = "wrap_tangent_points_are_on_the_surface_and_tangent"
+hypotheses = "Radius not negative and not larger than the path point's distance d from the centre, d positive, the tangent point taken at the point's polar angle plus or minus acos(r/d)."
+
+[[claim]]
+id = "path.wrap.first-contact"
+lean = "Kenoma.Path.wrap_length_continuous_at_first_contact"
+file = "Kenoma/Path.lean"
+statement = "At first contact with the wrap surface (arc angle zero) the wrapped length equals the straight length, so path length does not jump."
+rust_item = "biomech::wrap::wrap"
+rust_test = "wrapped_length_meets_straight_length_at_first_contact"
+hypotheses = "Radius positive and both path points strictly outside the circle."
+
+[[claim]]
+id = "path.wrap.cylinder-unrolled"
+lean = "Kenoma.Path.cylinder_path_unrolls"
+file = "Kenoma/Path.lean"
+statement = "The three pieces of a cylinder wrap add up to sqrt(flat^2 + h^2), the straight line on the unrolled surface."
+rust_item = "biomech::wrap::wrap"
+rust_test = "cylinder_wrap_unrolls_to_a_straight_line"
+hypotheses = "Lead-in and lead-out lengths not negative and the flat length positive; any height difference."
+
+# ---------------------------------------------------------- time stepping ----
+
+[[claim]]
+id = "stepping.explicit-euler.energy"
+lean = "Kenoma.TimeStepping.explicitEuler_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Each explicit Euler step multiplies the oscillator's energy by exactly 1 + h^2 w^2, so n steps multiply it by that factor to the power n."
+rust_item = "biomech_labs::labs::rigid::time_stepping::TimeSteppingLab::step"
+rust_test = "explicit_euler_multiplies_oscillator_energy_by_one_plus_h2w2"
+hypotheses = "None: any step, frequency and state of the oscillator x'' = -w^2 x. The lab applies the same rule to a pendulum."
+
+[[claim]]
+id = "stepping.semi-implicit-euler.modified-energy"
+lean = "Kenoma.TimeStepping.semiImplicitEuler_modifiedEnergy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Semi-implicit Euler conserves v^2/2 + w^2 x^2/2 - h w^2 x v/2 exactly on the oscillator."
+rust_item = "biomech_labs::labs::rigid::time_stepping::TimeSteppingLab::step"
+rust_test = "semi_implicit_euler_conserves_the_modified_energy"
+hypotheses = "None: any step, frequency and state of the oscillator. The lab applies the same rule to a pendulum."
+
+[[claim]]
+id = "stepping.semi-implicit-euler.bounded"
+lean = "Kenoma.TimeStepping.semiImplicitEuler_energy_bounded"
+file = "Kenoma/TimeStepping.lean"
+statement = "Under semi-implicit Euler the oscillator's energy never exceeds (2 + hw)/(2 - hw) times its starting value, after any number of steps."
+rust_item = "biomech_labs::labs::rigid::time_stepping::TimeSteppingLab::step"
+rust_test = "semi_implicit_euler_energy_stays_within_its_bound"
+hypotheses = "Step and frequency not negative and h w < 2."
+
+[[claim]]
+id = "stepping.rk4.linear"
+lean = "Kenoma.TimeStepping.rk4_linear_step"
+file = "Kenoma/TimeStepping.lean"
+statement = "One rk4_step on y' = lambda y multiplies y by 1 + z + z^2/2 + z^3/6 + z^4/24 with z = h lambda."
+rust_item = "biomech::integrate::rk4_step"
+rust_test = "rk4_step_on_the_linear_test_equation_is_the_quartic_taylor_polynomial"
+hypotheses = "None: any real lambda, step and state."
+
+[[claim]]
+id = "stepping.rk4.oscillator-energy"
+lean = "Kenoma.TimeStepping.rk4_oscillator_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "One rk4_step multiplies the oscillator's energy by exactly 1 - (hw)^6/72 + (hw)^8/576, which is at most one when (hw)^2 <= 8."
+rust_item = "biomech::integrate::rk4_step"
+rust_test = "rk4_step_multiplies_oscillator_energy_by_its_closed_form_factor"
+hypotheses = "None for the factor; (hw)^2 <= 8 for the factor to be at most one."
+
+[[claim]]
+id = "stepping.dopri5.linear"
+lean = "Kenoma.TimeStepping.dopri5_linear_step"
+file = "Kenoma/TimeStepping.lean"
+statement = "A dopri5 step on y' = lambda y multiplies y by the degree-six polynomial that matches e^z through z^5, and its error estimate is (-97 z^5/120000 + 13 z^6/40000 - z^7/24000) y."
+rust_item = "biomech::integrate::dopri5"
+rust_test = "dopri5_steps_on_the_linear_test_equation_follow_the_stability_polynomial"
+hypotheses = "None: any real lambda, step and state, with the coded tableau."
+
+[[claim]]
+id = "stepping.dopri5.quadrature"
+lean = "Kenoma.TimeStepping.dopri5_integrates_polynomials"
+file = "Kenoma/TimeStepping.lean"
+statement = "A dopri5 step integrates dy/dt = t^k exactly for k up to 4."
+rust_item = "biomech::integrate::dopri5"
+rust_test = "dopri5_integrates_quartic_forcing_exactly"
+hypotheses = "k is 0, 1, 2, 3 or 4; any start time, step and state."
+
+[[claim]]
+id = "stepping.tr-bdf2.linear"
+lean = "Kenoma.TimeStepping.trbdf2_linear_step"
+file = "Kenoma/TimeStepping.lean"
+statement = "A tr_bdf2 step on y' = lambda y multiplies y by (1 + (sqrt2 - 1) z)/(1 - d z)^2 and its raw error estimate is -(sqrt2 d^2/3) z^3 y/(1 - d z)^2."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_steps_on_the_linear_test_equation_follow_the_stability_function"
+hypotheses = "1 - d z is not zero (true for every z <= 0), and the two stage increments satisfy the stage equations the Newton iteration solves."
+
+[[claim]]
+id = "stepping.tr-bdf2.a-stable"
+lean = "Kenoma.TimeStepping.trbdf2_A_stable"
+file = "Kenoma/TimeStepping.lean"
+statement = "The TR-BDF2 stability function has modulus at most one for every complex z with non-positive real part."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_never_amplifies_a_stable_linear_mode"
+hypotheses = "The real part of z = h lambda is not positive."
+
+[[claim]]
+id = "stepping.tr-bdf2.real-axis"
+lean = "Kenoma.TimeStepping.trbdf2Stability_abs_le_one"
+file = "Kenoma/TimeStepping.lean"
+statement = "On the non-positive real axis the TR-BDF2 stability function has modulus at most one."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_decays_on_the_negative_real_axis"
+hypotheses = "z = h lambda is real and not positive."
+
+[[claim]]
+id = "stepping.tr-bdf2.l-stable"
+lean = "Kenoma.TimeStepping.trbdf2Stability_tendsto_zero"
+file = "Kenoma/TimeStepping.lean"
+statement = "The TR-BDF2 stability function tends to zero as z tends to minus infinity."
+rust_item = "biomech::integrate::tr_bdf2"
+rust_test = "tr_bdf2_damps_very_stiff_modes_to_zero"
+hypotheses = "None."
+
+# --------------------------------------------------------------- control ----
+
+[[claim]]
+id = "control.least-effort"
+lean = "Kenoma.Control.leastEffort_minimises"
+file = "Kenoma/Control.lean"
+statement = "The activations tau k_i / sum k_j^2 deliver the joint force tau, and every other pattern that delivers it has a larger sum of squares by exactly the squared distance between the two patterns."
+rust_item = "biomech::control::share_load"
+rust_test = "share_load_matches_the_closed_form_split"
+hypotheses = "Any number of muscles with capacities not all zero. The closed form is share_load's answer when it lies inside the activation limits 0 to 1."
+
+[[claim]]
+id = "control.coordinate-step"
+lean = "Kenoma.Control.coordinate_step_minimises"
+file = "Kenoma/Control.lean"
+statement = "The clamped vertex of the parabola q t^2/2 - g t lies in the interval and minimises the parabola over it."
+rust_item = "biomech::control::box_constrained_quadratic"
+rust_test = "coordinate_update_is_the_best_value_on_its_interval"
+hypotheses = "q is positive and the lower bound does not exceed the upper bound."
+
+[[claim]]
+id = "control.fixed-point"
+lean = "Kenoma.Control.sweep_fixed_point_is_minimiser"
+file = "Kenoma/Control.lean"
+statement = "A point that a full coordinate sweep leaves unchanged lies in the box and minimises the quadratic objective over the box."
+rust_item = "biomech::control::box_constrained_quadratic"
+rust_test = "converged_box_solve_beats_every_sampled_point_of_the_box"
+hypotheses = "Q symmetric and positive semidefinite with positive diagonal; lower bound not above upper bound."
+
+[[claim]]
+id = "control.share-load-matrix"
+lean = "Kenoma.Control.loadSharing_matrix"
+file = "Kenoma/Control.lean"
+statement = "The matrix rho M^T M + I that share_load passes to the solver is symmetric, has every diagonal entry at least one and satisfies v^T Q v >= v^T v."
+rust_item = "biomech::control::share_load"
+rust_test = "share_load_copes_with_dependent_and_powerless_muscles"
+hypotheses = "The penalty rho is not negative; any capacity matrix, including one with zero or repeated columns."
+
+# ---------------------------------------------------------------- tissue ----
+
+[[claim]]
+id = "tissue.isochoric.scale"
+lean = "Kenoma.Tissue.isochoricI1_scale_invariant"
+file = "Kenoma/Tissue.lean"
+statement = "Scaling the deformation gradient by a positive factor leaves the isochoric first invariant, and so the ground-substance energy, unchanged."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "isochoric_energy_ignores_uniform_scaling"
+hypotheses = "The deformation gradient has positive determinant and the scale factor is positive."
+
+[[claim]]
+id = "tissue.isochoric.rotation"
+lean = "Kenoma.Tissue.isochoricI1_rotation_invariant"
+file = "Kenoma/Tissue.lean"
+statement = "Rotating the deformed shape leaves the isochoric first invariant unchanged."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "isochoric_energy_ignores_rigid_rotation"
+hypotheses = "Q is a rotation: Q^T Q = I and det Q = 1."
+
+[[claim]]
+id = "tissue.uniaxial.volume"
+lean = "Kenoma.Tissue.uniaxial_volume_preserving"
+file = "Kenoma/Tissue.lean"
+statement = "The stretch diag(lambda^(-1/2), lambda^(-1/2), lambda) has determinant one and isochoric first invariant lambda^2 + 2/lambda."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "volume_preserving_stretch_has_unit_determinant_and_closed_form_energy"
+hypotheses = "The stretch lambda is positive."
+
+[[claim]]
+id = "tissue.uniaxial.lateral"
+lean = "Kenoma.Tissue.lateral_stretch"
+file = "Kenoma/Tissue.lean"
+statement = "A block stretched by lambda along one axis and equally along the other two keeps its volume only if the sideways stretch is lambda^(-1/2)."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "lateral_stretch_at_constant_volume_is_the_inverse_square_root"
+hypotheses = "Both stretches positive and det diag(s, s, lambda) = 1."
+
+[[claim]]
+id = "tissue.uniaxial.stress"
+lean = "Kenoma.Tissue.uniaxial_stress"
+file = "Kenoma/Tissue.lean"
+statement = "Along the volume-preserving stretch the ground-substance energy has derivative mu (lambda - lambda^-2), the incompressible neo-Hookean nominal stress."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "uniaxial_stress_is_shear_modulus_times_stretch_minus_inverse_square"
+hypotheses = "The stretch lambda is positive."
+
+[[claim]]
+id = "tissue.uniaxial.minimum"
+lean = "Kenoma.Tissue.uniaxial_energy_minimum"
+file = "Kenoma/Tissue.lean"
+statement = "Along the volume-preserving stretch the ground-substance energy is zero at lambda = 1, never negative, and zero only there when the shear modulus is positive."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "ground_substance_energy_is_least_at_rest"
+hypotheses = "Shear modulus not negative and stretch positive."
+
+[[claim]]
+id = "tissue.uniaxial.total-stress"
+lean = "Kenoma.Tissue.uniaxial_total_stress"
+file = "Kenoma/Tissue.lean"
+statement = "With linear fibres along the stretch the energy has derivative mu (lambda - lambda^-2) + E_f (lambda - 1) + a sigma, which is a sigma at lambda = 1."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "uniaxial_stress_with_linear_fibres_matches_the_closed_form"
+hypotheses = "The stretch lambda is positive; the fibre law is the linear test fibre of tests/tissue.rs."
+
+[[claim]]
+id = "tissue.volumetric.derivatives"
+lean = "Kenoma.Tissue.volumetric_derivatives"
+file = "Kenoma/Tissue.lean"
+statement = "For U = (kappa/2)(ln theta)^2 the first derivative is kappa ln(theta)/theta and the second is kappa (1 - ln theta)/theta^2, the pressure and curvature the element uses."
+rust_item = "biomech::tissue::element::Brick::evaluate"
+rust_test = "volumetric_pressure_and_curvature_are_derivatives_of_the_energy"
+hypotheses = "The volume ratio theta is positive."
+
+[[claim]]
+id = "tissue.determinant.derivative"
+lean = "Kenoma.Tissue.det_derivative_entry"
+file = "Kenoma/Tissue.lean"
+statement = "The determinant of F changes with its (i, j) entry at the rate det(F) times the (j, i) entry of the inverse."
+rust_item = "biomech::tissue::element::Brick::evaluate"
+rust_test = "volume_ratio_gradient_matches_the_determinant_derivative"
+hypotheses = "det F is not zero; any size of square matrix."
+
+[[claim]]
+id = "tissue.stress.gradient"
+lean = "Kenoma.Tissue.neoHookean_stress_entry"
+file = "Kenoma/Tissue.lean"
+statement = "Each entry of the ground-substance stress is the derivative of the ground-substance energy with the matching entry of F."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "ground_substance_stress_is_the_gradient_of_its_energy"
+hypotheses = "det F is positive; no fibres."
+
+# ----------------------------------------------------------------- rigid ----
+
+[[claim]]
+id = "rigid.double-pendulum.kinetic-energy"
+lean = "Kenoma.Rigid.massMatrix_is_kinetic_energy"
+file = "Kenoma/Rigid.lean"
+statement = "The closed-form two-link mass matrix gives the kinetic energy of the two point masses at every pose and joint velocity."
+rust_item = "biomech::multibody::Multibody::mass_matrix"
+rust_test = "double_pendulum_kinetic_energy_matches_point_mass_velocities"
+hypotheses = "None: any masses, rod lengths, angles and joint speeds."
+
+[[claim]]
+id = "rigid.double-pendulum.positive-definite"
+lean = "Kenoma.Rigid.massMatrix_posDef"
+file = "Kenoma/Rigid.lean"
+statement = "The two-link mass matrix is symmetric positive definite at every angle and its determinant is m2 l1^2 l2^2 (m1 + m2 sin^2 q2)."
+rust_item = "biomech::multibody::Multibody::forward_dynamics"
+rust_test = "double_pendulum_mass_matrix_is_positive_definite_at_every_angle"
+hypotheses = "Both masses and both rod lengths are positive."
+
+[[claim]]
+id = "rigid.pendulum.energy"
+lean = "Kenoma.Rigid.pendulum_energy_conserved"
+file = "Kenoma/Rigid.lean"
+statement = "Along any motion obeying theta'' = -(g/l) sin(theta), the energy m l^2 w^2/2 - m g l cos(theta) is constant."
+rust_item = "biomech::multibody::Multibody::forward_dynamics"
+rust_test = "pendulum_energy_does_not_change_along_the_equation_of_motion"
+hypotheses = "Rod length not zero; angle and angular speed differentiable at all times and satisfying the equation of motion."

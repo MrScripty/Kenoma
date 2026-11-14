@@ -1,0 +1,147 @@
+# Proved properties
+
+The simulator relies on mathematical facts about its own equations. A search for a balance point needs a balance point to exist. A function used to undo another has to undo it exactly. A quantity that must stay between 0 and 1 must never be pushed outside. This appendix lists those facts in plain words.
+
+Each one has been proved with a **proof assistant**: a program that checks every step of a mathematical argument and accepts the argument only if no step is missing. The proofs are written in the Lean language and kept with the simulator's source code. Each section below links to the file that holds its proofs.
+
+## What a proof here tells you
+
+A proof here is about an **equation**, with real numbers. It says the equation has a property for every input the statement allows, with no exceptions.
+
+Two things lie outside what these proofs say.
+
+- **The computer's arithmetic.** A computer stores a number to about sixteen digits and rounds every result. The proofs are about exact numbers. The code that evaluates the same equations is compared with each proved property separately, at many sample inputs, and agrees to within rounding.
+- **The body.** A proof that the tendon equation always rises with length says nothing about whether a real tendon follows that equation. Whether the equations describe a body is settled by comparing the model with published measurements, which the chapters do one model at a time.
+
+So the proofs answer one question: does the mathematics the simulator is built on hold together?
+
+## Muscle curves
+
+A muscle fibre's force is built from four curves. Each takes one number and returns a multiplier. Lengths are **normalised**: fibre length is divided by the length at which the fibre is strongest, tendon length by the length at which the tendon just starts to pull, and force by the largest force the muscle can hold still. The chapters on [force and length](../muscle/force-length.md), [force and speed](../muscle/force-velocity.md) and the [tendon](../muscle/tendon.md) introduce the curves.
+
+Proofs: [Muscle.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Muscle.lean)
+
+**Force and speed**
+
+- **A fibre that lengthens faster always gives more force, and one that shortens faster always gives less.** The force–velocity multiplier rises with fibre velocity everywhere, with no flat stretch and no dip. *Used for:* each force then belongs to exactly one velocity, which is what lets the simulator ask "at what speed must the fibre move to give this force?".
+- **The simulator's formula for that speed is the exact inverse of the force–velocity curve.** Going from velocity to force and back returns the starting velocity, and going from force to velocity and back returns the starting force, for every number. *Used for:* the muscle with a stretchy tendon, where the fibre's speed is found from the force it must carry.
+- **The slope the code reports for the curve is its true rate of change.** *Used for:* any calculation that needs to know how quickly force changes with speed.
+
+**Tendon**
+
+- **A longer tendon always pulls harder.** Tendon force rises with tendon length everywhere. *Used for:* the search for the balance between fibre and tendon can be made over tendon force, because each force belongs to exactly one tendon length.
+- **The tendon pulls with exactly zero force at its slack length, and with exactly the muscle's largest steady force at the reference strain.** The reference strain is the stretch, 4.9 % by default, that the model's tendon parameter names. *Used for:* the meaning of the two tendon parameters, slack length and reference strain.
+- **The formula for tendon length from tendon force is the exact inverse of the tendon curve**, for every force the curve can produce. *Used for:* turning a tendon force back into a tendon length when balancing fibre against tendon.
+- **The slope the code reports for the tendon curve is its true rate of change.** *Used for:* the rate at which tendon force changes as the tendon stretches, which drives the stretchy-tendon muscle forward in time.
+- **The tendon's stored energy is exactly the area under its force curve, starting from zero at slack length.** *Used for:* the energy account of the muscle-driven arm, where work done on a tendon must come back out.
+
+**Passive fibre force**
+
+- **A fibre stretched further always resists harder.** The passive multiplier rises with fibre length everywhere.
+- **Passive force is exactly zero at one fifth of the optimal length, and exactly the muscle's largest steady force at the reference strain** (60 % beyond optimal length by default). *Used for:* the meaning of the passive strain parameter.
+- **The slope the code reports for the passive curve is its true rate of change.** *Used for:* the stiffness of muscle tissue in the deformable model.
+- **The fibre's stored passive energy is exactly the area under the passive curve, starting from zero at one fifth of the optimal length.** *Used for:* the energy account of the muscle-driven arm.
+
+**Active fibre force**
+
+- **The active multiplier is always above zero and never above 1.348** (the sum of the heights of the three bumps it is made of). *Used for:* the stretchy-tendon muscle divides by this multiplier, which is safe because it is never zero.
+- **The slope the code reports for the active curve is its true rate of change**, at every fibre length above 0.15 of optimal. The two lengths left out are ones where a bump's width shrinks to nothing; the muscle never works there. *Used for:* the stiffness of muscle tissue in the deformable model.
+- **The active curve has no jumps, even at the lengths where a bump's width shrinks to nothing.** *Used for:* the search for the fibre–tendon balance, which needs every part of the force to change smoothly.
+
+## Activation
+
+**Excitation** is the drive a nerve sends to a muscle and **activation** is how switched-on the muscle is; both run from 0 to 1. Activation follows excitation with a delay. See [activation](../muscle/activation.md).
+
+Proofs: [Muscle.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Muscle.lean)
+
+- **Activation always moves towards excitation, and stands still only when the two are equal.** It rises when it is below the excitation and falls when it is above. This holds for any positive time constants and any setting of the smoothing between the rising and falling behaviour.
+- **Activation cannot leave the range 0 to 1.** At 0 it can only rise or stay, and at 1 it can only fall or stay, for any excitation between 0 and 1. *Used for:* the muscle model accepts only activations in this range, so the equation that drives activation must never push it out.
+
+## Fibre and tendon in balance
+
+Fibres attach to the tendon at an angle, the **pennation angle**, and the fibre's pull along the tendon must equal the tendon's pull. See [pennation](../muscle/pennation.md) and [balancing fibre against tendon](../muscle/fibre-tendon-balance.md).
+
+Proofs: [Muscle.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Muscle.lean)
+
+- **A fibre's length changes at the cosine of the pennation angle times the rate at which its span along the tendon changes.** That cosine is always above 0 and at most 1. *Used for:* converting between the speed of the whole muscle–tendon unit and the speed of its fibres.
+- **A balance point exists whenever the simulator starts searching for one.** The search starts from two tendon forces: a low one at which the fibres out-pull the tendon and a high one at which they do not. Between any two such forces there is one at which fibre and tendon pull equally. This holds for every pennation angle, speed and activation. *Used for:* the search halves the gap between the two forces again and again, and this fact guarantees that a balance point is still inside the gap after every halving.
+- **The balance point is the only one whenever a harder-pulling tendon never makes the fibres pull harder along it.** This is a sufficient condition, and it can fail. A stretched tendon leaves the fibres shorter, and on the falling side of the active curve a shorter fibre is stronger. With a tendon about thirty times longer than the fibres, far beyond any human muscle, three balance points can exist, and the search returns one of them.
+- **Without pennation, the balance point is the only one whenever fibre force does not fall as the fibre lengthens**, over the fibre lengths the search covers. This holds on the rising side of the active curve, and wherever passive force climbs faster than active force drops.
+- **The fibre speed chosen for a stretchy tendon makes the forces balance exactly.** Given the tendon's force, the simulator picks the fibre speed at which the fibre's pull along the tendon equals it. *Used for:* the muscle model with a stretchy tendon, whose equations assume this balance at every instant.
+
+## Ligaments
+
+A ligament is slack below its resting length, stiffens gradually as it is first stretched, then stiffens no further. See [ligaments](../muscle/ligaments.md).
+
+Proofs: [Ligament.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Ligament.lean)
+
+- **A ligament only pulls, and a longer ligament never pulls less.**
+- **The stiffness the code reports is the true rate of change of force with length at every length, and it has no jumps**, including at the two lengths where the law changes from slack to curved and from curved to straight. *Used for:* solvers that take steps based on stiffness behave badly at a jump; there is none.
+- **The ligament's stored energy is exactly the area under its force curve**, and is zero while the ligament is slack.
+
+## Muscle paths
+
+A muscle's **path** is the line it takes over the skeleton. Its **moment arm** about a joint is the turning effect it produces per unit of pull. See [moment arms](../muscle/moment-arms.md) and [muscle on bone](../muscle/muscle-on-bone.md).
+
+Proofs: [Path.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Path.lean)
+
+- **A straight path across a hinge has the length the triangle rule gives.** With attachments at distances $a$ and $b$ from the hinge and joint angle $\theta$, the length is $\sqrt{a^2 + b^2 + 2ab\cos\theta}$.
+- **Its moment arm is $ab\sin\theta$ divided by its length.** *Used for:* the exact answers the simulator's path code is compared with.
+- **A straight span lengthens at the rate its two ends move apart along it.** *Used for:* this is why a muscle's moment arm equals the rate at which its path shortens as the joint turns, the rule the simulator uses to turn muscle pull into joint torque in three dimensions.
+- **Where a path meets a round obstacle, it meets it at a tangent.** The meeting point the simulator computes lies on the surface, the path arrives at right angles to the radius, and the straight piece has length $\sqrt{d^2 - r^2}$ for an attachment at distance $d$ from the centre of an obstacle of radius $r$.
+- **Path length does not jump when a path first touches an obstacle.** At the moment of first contact the wrapped path and the straight path have the same length. *Used for:* muscle length, and so muscle force, stays smooth as a joint moves a path onto a bone surface.
+- **A path wrapped round a cylinder is a straight line on the unrolled surface.** Its length is $\sqrt{L^2 + h^2}$, with $L$ the length of its shadow across the cylinder's axis and $h$ the distance it travels along the axis.
+
+## Stepping through time
+
+A simulator advances in small steps of length $h$. Each stepping rule makes its own error. The cleanest place to see that error is a weight on a spring swinging at frequency $\omega$, whose true energy never changes. See [stepping through time](../rigid/time-stepping.md).
+
+Proofs: [TimeStepping.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/TimeStepping.lean)
+
+- **Explicit Euler multiplies the swing's energy by exactly $1 + h^2\omega^2$ every step.** The energy grows without limit, for every step size.
+- **Semi-implicit Euler keeps the quantity $\tfrac12 v^2 + \tfrac12\omega^2x^2 - \tfrac12 h\omega^2xv$ exactly constant**, where $x$ is position and $v$ velocity.
+- **So under semi-implicit Euler the energy never exceeds $(2 + h\omega)/(2 - h\omega)$ times its starting value**, however long the run, as long as $h\omega < 2$. *Used for:* these three facts are what the time-stepping laboratory shows: one rule's energy runs away, the other's wobbles and stays put.
+- **One Runge–Kutta step on the test equation $y' = \lambda y$ multiplies $y$ by $1 + z + z^2/2 + z^3/6 + z^4/24$**, with $z = h\lambda$: the first five terms of the exact answer $e^z$.
+- **One Runge–Kutta step multiplies the swing's energy by exactly $1 - (h\omega)^6/72 + (h\omega)^8/576$**, which is never above 1 while $h\omega \le 2\sqrt2$. The rule loses a little energy each step and never invents any.
+- **One Dormand–Prince step on the test equation multiplies $y$ by a polynomial that matches $e^z$ through the $z^5$ term, and its error estimate starts at the $z^5$ term.** *Used for:* the rule that picks the next step size assumes exactly this.
+- **One Dormand–Prince step adds up $t^k$ exactly for $k$ up to 4**, from any starting time.
+- **One TR-BDF2 step on the test equation multiplies $y$ by $\dfrac{1 + (\sqrt2 - 1)z}{(1 - dz)^2}$ with $d = 1 - \sqrt2/2$, and its error estimate starts at the $z^3$ term.** *Used for:* the rule that picks its next step size assumes exactly this.
+- **TR-BDF2 never makes a decaying or steadily swinging motion grow, whatever the step.** The multiplier above has size at most 1 whenever the motion it is applied to is one that should not grow.
+- **The same holds along pure decay**, the special case with no swinging.
+- **The faster a motion should die away, the more completely one TR-BDF2 step removes it.** The multiplier tends to zero as the decay rate grows. *Used for:* stiff systems, such as a muscle on a stiff tendon, where a rule without this property must take tiny steps or ring.
+
+## Sharing load between muscles
+
+More muscles cross a joint than it needs, so the simulator picks the activations with the least total squared effort that produce the wanted joint torque. See [load sharing](../muscle/load-sharing.md).
+
+Proofs: [Control.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Control.lean)
+
+- **Sharing in proportion to strength is the least-effort answer.** If muscle $i$ can give torque $k_i$ at full activation, the activations $a_i = \tau k_i / \sum_j k_j^2$ give exactly the torque $\tau$, and any other set that gives $\tau$ costs more, by exactly the squared distance between the two sets. So this answer is the best and the only best, for any number of muscles. *Used for:* the exact answer the load-sharing solver is compared with when no muscle reaches full activation.
+- **Each small step of the solver is the best possible move for the one activation it changes.** The step sets one activation to the bottom of a bowl-shaped curve, or to the nearest limit if the bottom lies outside 0 to 1, and no allowed value does better.
+- **When the solver stops, it has the best answer.** A set of activations that no such step can improve is the least-cost set within the limits, not merely a place where progress stalled.
+- **The solver's working matrix is always safe to use.** It is symmetric, its diagonal entries are at least 1, so the solver never divides by zero, and it has exactly one best answer, even when two muscles are identical or one has no leverage.
+
+## Deformable tissue
+
+Soft tissue is modelled as a solid that resists change of shape and, much more strongly, change of volume. The **deformation gradient** $F$ records how a small piece of tissue is stretched and turned, and $J$ is the ratio of its new volume to its old.
+
+Proofs: [Tissue.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Tissue.lean)
+
+- **The shape-change energy ignores a uniform change of size.** Scaling a piece of tissue up or down equally in all directions leaves it unchanged. *Used for:* change of volume is charged by a separate term, so the two can be given very different stiffness.
+- **The shape-change energy ignores a rigid rotation.** Turning a deformed piece as a whole stores nothing.
+- **A stretch $\lambda$ with the sides drawn in by $\lambda^{-1/2}$ keeps the volume exactly**, and along it the shape-change energy is $(\mu/2)(\lambda^2 + 2/\lambda - 3)$ for shear stiffness $\mu$.
+- **A block stretched by $\lambda$ at constant volume must draw its sides in by exactly $\lambda^{-1/2}$.**
+- **The pull needed to hold that stretch is $\mu(\lambda - \lambda^{-2})$ per unit of original cross-section.** This is the textbook answer for a rubber-like bar. *Used for:* the exact answers the tissue solver's stretched block is compared with.
+- **The unstretched shape has the least shape-change energy**: zero there, above zero for every other stretch.
+- **With straight fibres along the stretch, the pull is $\mu(\lambda - \lambda^{-2}) + E_f(\lambda - 1) + a\sigma$**, for fibre stiffness $E_f$, activation $a$ and active fibre stress $\sigma$. Held at its resting length the block pulls with $a\sigma$ per unit area: cross-section times activation times stress. *Used for:* the exact answers for the block that is held still while its fibres are switched on, and for the block that shortens against a weight.
+- **The pressure and its rate of change used for volume are the true first and second derivatives of the volume energy $(\kappa/2)(\ln\theta)^2$**, namely $\kappa\ln\theta/\theta$ and $\kappa(1 - \ln\theta)/\theta^2$ for volume ratio $\theta$.
+- **Volume changes with each entry of $F$ at the rate $J$ times the matching entry of the inverse of $F$, transposed.** *Used for:* the force that resists volume change is built from this rate.
+- **The stress the code computes for the ground substance is exactly the rate at which its energy changes with each entry of $F$.** *Used for:* the solver finds the resting shape by following forces downhill in energy, which works only if force and energy agree.
+
+## Rigid skeleton
+
+Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Rigid.lean)
+
+- **The mass matrix of two swinging links gives their true energy of motion.** For two point masses on rods, the kinetic energy worked out from the speeds of the two masses equals the one the matrix gives, at every pose.
+- **That mass matrix can always be inverted.** For positive masses and rod lengths it is positive definite at every angle, with determinant $m_2 l_1^2 l_2^2 (m_1 + m_2\sin^2 q_2)$. *Used for:* finding accelerations from forces means solving with this matrix, and the method used works exactly when the matrix has this property.
+- **A swinging weight that obeys the simulator's equation of motion keeps its energy.** *Used for:* any change in the energy of a simulated swing is therefore error made by the stepping rule, which is what the time-stepping laboratory measures.

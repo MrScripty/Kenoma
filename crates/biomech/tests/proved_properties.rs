@@ -1,0 +1,2267 @@
+//! Sampled checks of the properties proved in `proofs/`.
+//!
+//! Every test here pairs with one machine-checked theorem; the comment above
+//! each test names it and `proofs/claims.toml` records the pairing. The
+//! theorem proves the property for the real-number equations. The test
+//! exercises the same property on the implementation at many sampled inputs,
+//! so a change to the code that breaks a proved law is caught even though the
+//! proof never reads the Rust source.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+use std::convert::Infallible;
+use std::error::Error;
+use std::f64::consts::{PI, SQRT_2};
+
+use biomech::control::{box_constrained_quadratic, share_load};
+use biomech::integrate::{dopri5, rk4_step, tr_bdf2, Tolerance};
+use biomech::ligament::LigamentLaw;
+use biomech::multibody::{Joint, LinkSpec, Multibody, MultibodyError};
+use biomech::muscle::activation::activation_rate;
+use biomech::muscle::curves::{
+    active_force_length, force_velocity, force_velocity_inverse, passive_energy,
+    passive_force_length, tendon_energy, tendon_force, tendon_length,
+};
+use biomech::muscle::unit::{MuscleError, MuscleParameters};
+use biomech::path::{MusclePath, PathError, PathPoint};
+use biomech::spatial::rotation_about;
+use biomech::tissue::element::{Brick, ElementMaterial};
+use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
+use biomech::wrap::{wrap, Obstacle, Sense};
+use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+/// `count + 1` evenly spaced values from `from` to `to`.
+fn grid(from: f64, to: f64, count: u32) -> impl Iterator<Item = f64> {
+    (0..=count).map(move |i| from + (to - from) * f64::from(i) / f64::from(count))
+}
+
+/// Central-difference estimate of the derivative of `f` at `x`.
+fn central(f: impl Fn(f64) -> f64, x: f64, h: f64) -> f64 {
+    (f(x + h) - f(x - h)) / (2.0 * h)
+}
+
+/// Composite Simpson estimate of the integral of `f` from `a` to `b`.
+fn simpson(f: impl Fn(f64) -> f64, a: f64, b: f64) -> f64 {
+    let intervals = 2000;
+    let h = (b - a) / f64::from(intervals);
+    let mut sum = f(a) + f(b);
+    for i in 1..intervals {
+        let weight = if i % 2 == 1 { 4.0 } else { 2.0 };
+        sum += weight * f(a + h * f64::from(i));
+    }
+    sum * h / 3.0
+}
+
+// ---------------------------------------------------------------- muscle ----
+
+/// Tendon strain parameters sampled; the model's default is 0.049.
+const TENDON_STRAINS: [f64; 4] = [0.02, 0.033, 0.049, 0.1];
+/// Passive strain parameters sampled; the model's default is 0.6.
+const PASSIVE_STRAINS: [f64; 4] = [0.3, 0.45, 0.6, 0.9];
+/// Sum of the three peak coefficients `b1` of `ACTIVE` in `curves.rs`.
+const ACTIVE_PEAK_SUM: f64 = 0.8150671134243542 + 0.433004984392647 + 0.1;
+/// The fibre length at which the width `b3 + b4 * l` of the second Gaussian of
+/// the active curve is exactly zero in double precision.
+const ZERO_WIDTH_LENGTH: f64 = 0.149_468_896_994_696_2;
+
+// Kenoma.Muscle.forceVelocity_strictMono
+#[test]
+fn force_velocity_rises_strictly_with_velocity() {
+    let mut last = f64::NEG_INFINITY;
+    for v in grid(-20.0, 20.0, 8000) {
+        let now = force_velocity(v).0;
+        assert!(now > last, "not increasing at v = {v}");
+        last = now;
+    }
+}
+
+// Kenoma.Muscle.forceVelocity_inverse
+#[test]
+fn force_velocity_inverse_undoes_force_velocity_both_ways() {
+    for v in grid(-5.0, 5.0, 2000) {
+        let back = force_velocity_inverse(force_velocity(v).0);
+        assert!(
+            (back - v).abs() < 1e-10 * v.abs().max(1.0),
+            "v = {v}, got {back}"
+        );
+    }
+    for multiplier in grid(-1.0, 2.5, 2000) {
+        let back = force_velocity(force_velocity_inverse(multiplier)).0;
+        assert!(
+            (back - multiplier).abs() < 1e-12,
+            "multiplier = {multiplier}, got {back}"
+        );
+    }
+}
+
+// Kenoma.Muscle.hasDerivAt_forceVelocity
+#[test]
+fn force_velocity_slope_is_its_derivative() {
+    for v in grid(-3.0, 3.0, 600) {
+        let numeric = central(|x| force_velocity(x).0, v, 1e-6);
+        let slope = force_velocity(v).1;
+        assert!(
+            (numeric - slope).abs() < 1e-7 * slope.abs().max(1.0),
+            "v = {v}: numeric {numeric}, slope {slope}"
+        );
+    }
+}
+
+// Kenoma.Muscle.tendonForce_strictMono
+#[test]
+fn tendon_force_rises_strictly_with_length() {
+    for strain in TENDON_STRAINS {
+        let mut last = f64::NEG_INFINITY;
+        for l in grid(0.9, 1.15, 5000) {
+            let now = tendon_force(l, strain).0;
+            assert!(now > last, "strain {strain}: not increasing at l = {l}");
+            last = now;
+        }
+    }
+}
+
+// Kenoma.Muscle.tendonForce_reference_points
+#[test]
+fn tendon_force_is_zero_at_slack_and_one_at_the_strain_parameter() {
+    for strain in grid(0.01, 0.2, 190) {
+        assert_eq!(tendon_force(1.0, strain).0, 0.0, "strain {strain}");
+        assert!(
+            (tendon_force(1.0 + strain, strain).0 - 1.0).abs() < 1e-12,
+            "strain {strain}"
+        );
+    }
+}
+
+// Kenoma.Muscle.tendonLength_inverse
+#[test]
+fn tendon_length_undoes_tendon_force_both_ways() {
+    for strain in TENDON_STRAINS {
+        for l in grid(0.95, 1.12, 1000) {
+            let back = tendon_length(tendon_force(l, strain).0, strain);
+            assert!(
+                (back - l).abs() < 1e-11,
+                "strain {strain}, l = {l}, got {back}"
+            );
+        }
+        // Every force the curve can produce lies above −c3 = −0.2.
+        for force in grid(-0.19, 5.0, 1000) {
+            let back = tendon_force(tendon_length(force, strain), strain).0;
+            assert!(
+                (back - force).abs() < 1e-12 * force.abs().max(1.0),
+                "strain {strain}, force = {force}, got {back}"
+            );
+        }
+    }
+}
+
+// Kenoma.Muscle.hasDerivAt_tendonForce
+#[test]
+fn tendon_force_slope_is_its_derivative() {
+    for strain in TENDON_STRAINS {
+        for l in grid(0.97, 1.1, 260) {
+            let numeric = central(|x| tendon_force(x, strain).0, l, 1e-6);
+            let slope = tendon_force(l, strain).1;
+            assert!(
+                (numeric - slope).abs() < 1e-6 * slope.abs().max(1.0),
+                "strain {strain}, l = {l}: numeric {numeric}, slope {slope}"
+            );
+        }
+    }
+}
+
+// Kenoma.Muscle.tendonEnergy_antiderivative
+#[test]
+fn tendon_energy_is_the_area_under_tendon_force() {
+    for strain in TENDON_STRAINS {
+        assert_eq!(tendon_energy(1.0, strain), 0.0, "strain {strain}");
+        for l in grid(0.98, 1.08, 100) {
+            let force = tendon_force(l, strain).0;
+            let numeric = central(|x| tendon_energy(x, strain), l, 1e-6);
+            assert!(
+                (numeric - force).abs() < 1e-7 * force.abs().max(1.0),
+                "strain {strain}, l = {l}: dE/dl {numeric}, force {force}"
+            );
+            let energy = tendon_energy(l, strain);
+            let area = simpson(|x| tendon_force(x, strain).0, 1.0, l);
+            assert!(
+                (energy - area).abs() < 1e-9 * energy.abs().max(1.0),
+                "strain {strain}, l = {l}: energy {energy}, area {area}"
+            );
+        }
+    }
+}
+
+// Kenoma.Muscle.passiveForceLength_strictMono
+#[test]
+fn passive_force_rises_strictly_with_length() {
+    for strain in PASSIVE_STRAINS {
+        let mut last = f64::NEG_INFINITY;
+        for l in grid(0.0, 2.0, 4000) {
+            let now = passive_force_length(l, strain).0;
+            assert!(now > last, "strain {strain}: not increasing at l = {l}");
+            last = now;
+        }
+    }
+}
+
+// Kenoma.Muscle.passiveForceLength_reference_points
+#[test]
+fn passive_force_is_zero_at_a_fifth_and_one_at_the_strain_parameter() {
+    for strain in grid(0.2, 1.2, 200) {
+        assert_eq!(passive_force_length(0.2, strain).0, 0.0, "strain {strain}");
+        assert!(
+            (passive_force_length(1.0 + strain, strain).0 - 1.0).abs() < 1e-12,
+            "strain {strain}"
+        );
+    }
+}
+
+// Kenoma.Muscle.hasDerivAt_passiveForceLength
+#[test]
+fn passive_force_slope_is_its_derivative() {
+    for strain in PASSIVE_STRAINS {
+        for l in grid(0.3, 1.8, 300) {
+            let numeric = central(|x| passive_force_length(x, strain).0, l, 1e-6);
+            let slope = passive_force_length(l, strain).1;
+            assert!(
+                (numeric - slope).abs() < 1e-6 * slope.abs().max(1.0),
+                "strain {strain}, l = {l}: numeric {numeric}, slope {slope}"
+            );
+        }
+    }
+}
+
+// Kenoma.Muscle.passiveEnergy_antiderivative
+#[test]
+fn passive_energy_is_the_area_under_passive_force() {
+    for strain in PASSIVE_STRAINS {
+        assert_eq!(passive_energy(0.2, strain), 0.0, "strain {strain}");
+        for l in grid(0.25, 1.7, 145) {
+            let force = passive_force_length(l, strain).0;
+            let numeric = central(|x| passive_energy(x, strain), l, 1e-6);
+            assert!(
+                (numeric - force).abs() < 1e-7 * force.abs().max(1.0),
+                "strain {strain}, l = {l}: dE/dl {numeric}, force {force}"
+            );
+            let energy = passive_energy(l, strain);
+            let area = simpson(|x| passive_force_length(x, strain).0, 0.2, l);
+            assert!(
+                (energy - area).abs() < 1e-7 * energy.abs().max(1.0),
+                "strain {strain}, l = {l}: energy {energy}, area {area}"
+            );
+        }
+    }
+}
+
+// Kenoma.Muscle.activeForceLength_bounds
+#[test]
+fn active_force_length_is_positive_and_bounded() {
+    let lengths = grid(-10.0, 10.0, 40_000).chain([ZERO_WIDTH_LENGTH]);
+    for l in lengths {
+        let value = active_force_length(l).0;
+        assert!(
+            value > 0.0 && value <= ACTIVE_PEAK_SUM,
+            "l = {l}: multiplier {value}"
+        );
+    }
+}
+
+// Kenoma.Muscle.hasDerivAt_activeForceLength
+#[test]
+fn active_force_length_slope_is_its_derivative() {
+    // Every length of 0.15 or more keeps both length-dependent widths non-zero.
+    for l in grid(0.15, 2.5, 470) {
+        let numeric = central(|x| active_force_length(x).0, l, 1e-6);
+        let slope = active_force_length(l).1;
+        assert!(
+            (numeric - slope).abs() < 1e-6 * slope.abs().max(1.0),
+            "l = {l}: numeric {numeric}, slope {slope}"
+        );
+    }
+}
+
+// Kenoma.Muscle.continuous_activeForceLength
+#[test]
+fn active_force_length_is_continuous_where_a_width_vanishes() {
+    // At this length the second Gaussian divides by a width of exactly zero.
+    // Its value there must be the limit from both sides: no jump and no NaN.
+    let at = active_force_length(ZERO_WIDTH_LENGTH).0;
+    assert!(at.is_finite() && at > 0.0, "value {at}");
+    for delta in [1e-3, 1e-6, 1e-9, 1e-12, 1e-15] {
+        for side in [-1.0, 1.0] {
+            let near = active_force_length(ZERO_WIDTH_LENGTH + side * delta).0;
+            assert!(
+                (near - at).abs() <= 0.1 * delta + 1e-15,
+                "jump of {} at distance {delta}",
+                near - at
+            );
+        }
+    }
+    for neighbour in [ZERO_WIDTH_LENGTH.next_down(), ZERO_WIDTH_LENGTH.next_up()] {
+        assert!((active_force_length(neighbour).0 - at).abs() <= 1e-15);
+    }
+    // Across the whole neighbourhood the curve moves in small steps.
+    let mut last = active_force_length(0.1).0;
+    for l in grid(0.1, 0.2, 100_000).skip(1) {
+        let now = active_force_length(l).0;
+        assert!(
+            (now - last).abs() < 1e-6,
+            "step of {} at l = {l}",
+            now - last
+        );
+        last = now;
+    }
+}
+
+/// Activation and deactivation time constants sampled, in seconds.
+const TIME_CONSTANTS: [(f64, f64); 3] = [(0.015, 0.06), (0.01, 0.04), (0.5, 0.2)];
+/// Smoothing factors sampled, from no blending to a sharp switch.
+const SMOOTHINGS: [f64; 4] = [0.0, 0.1, 10.0, 1.0e3];
+
+// Kenoma.Muscle.activationRate_sign
+#[test]
+fn activation_moves_towards_excitation() {
+    for (rise, fall) in TIME_CONSTANTS {
+        for smoothing in SMOOTHINGS {
+            for a in grid(0.0, 1.5, 60) {
+                for e in grid(-0.5, 1.5, 80) {
+                    let rate = activation_rate(a, e, rise, fall, smoothing);
+                    if a < e {
+                        assert!(rate > 0.0, "a = {a}, e = {e}: rate {rate}");
+                    } else if a > e {
+                        assert!(rate < 0.0, "a = {a}, e = {e}: rate {rate}");
+                    } else {
+                        assert_eq!(rate, 0.0, "a = e = {a}");
+                    }
+                }
+                assert_eq!(activation_rate(a, a, rise, fall, smoothing), 0.0);
+            }
+        }
+    }
+}
+
+// Kenoma.Muscle.activation_stays_in_unit_interval
+#[test]
+fn activation_rate_points_inward_at_zero_and_one() -> TestResult {
+    for (rise, fall) in TIME_CONSTANTS {
+        for smoothing in SMOOTHINGS {
+            for e in grid(0.0, 1.0, 200) {
+                assert!(activation_rate(0.0, e, rise, fall, smoothing) >= 0.0);
+                assert!(activation_rate(1.0, e, rise, fall, smoothing) <= 0.0);
+            }
+        }
+    }
+    // Driven by a square wave between no and full excitation, the integrated
+    // activation never leaves the interval.
+    let (rise, fall, smoothing) = (0.015, 0.06, 10.0);
+    let mut activation = DVector::from_element(1, 0.0);
+    for step in 0..20_000 {
+        let excitation = if (step / 2500) % 2 == 0 { 1.0 } else { 0.0 };
+        let mut rate = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> {
+            Ok(DVector::from_element(
+                1,
+                activation_rate(y[0], excitation, rise, fall, smoothing),
+            ))
+        };
+        activation = rk4_step(&mut rate, 0.0, &activation, 1e-4)?;
+        assert!(
+            (0.0..=1.0).contains(&activation[0]),
+            "activation {} at step {step}",
+            activation[0]
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Muscle.pennation_fibre_velocity
+#[test]
+fn fibre_velocity_is_cos_pennation_times_along_tendon_velocity() -> TestResult {
+    for pennation in [0.0, 0.2, 0.5, 1.0] {
+        let muscle = MuscleParameters::new(1000.0, 0.1, 0.2, pennation);
+        for mt_length in grid(0.24, 0.36, 60) {
+            for mt_velocity in [-0.4, 0.15, 0.9] {
+                let state = muscle.rigid_tendon(mt_length, mt_velocity, 0.5)?;
+                let cos = state.pennation_angle.cos();
+                assert!(cos > 0.0 && cos <= 1.0, "cos {cos}");
+                assert!((state.fiber_velocity - mt_velocity * cos).abs() < 1e-12);
+                // The fibre length a moment earlier and later, the tendon being rigid.
+                let dt = 1e-6;
+                let later = muscle
+                    .rigid_tendon(mt_length + mt_velocity * dt, mt_velocity, 0.5)?
+                    .fiber_length;
+                let earlier = muscle
+                    .rigid_tendon(mt_length - mt_velocity * dt, mt_velocity, 0.5)?
+                    .fiber_length;
+                let numeric = (later - earlier) / (2.0 * dt);
+                assert!(
+                    (numeric - state.fiber_velocity).abs() < 1e-8,
+                    "pennation {pennation}, length {mt_length}: numeric {numeric}, reported {}",
+                    state.fiber_velocity
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Fibre force along the tendon, in units of the maximum isometric force,
+/// when the tendon carries the normalised force `force` and is not changing
+/// length: the quantity `equilibrium` balances against `force`. A tendon
+/// stretched to carry `force` leaves the fibres the room that a rigid tendon
+/// leaves in a unit shorter by the stretch, so `rigid_tendon` evaluates it.
+fn fibre_force_along_tendon(
+    muscle: &MuscleParameters,
+    mt_length: f64,
+    mt_velocity: f64,
+    activation: f64,
+    force: f64,
+) -> Result<f64, MuscleError> {
+    let stretch = muscle.tendon_slack_length
+        * (tendon_length(force, muscle.tendon_strain_at_one_norm_force) - 1.0);
+    let state = muscle.rigid_tendon(mt_length - stretch, mt_velocity, activation)?;
+    Ok(state.tendon_force / muscle.max_isometric_force)
+}
+
+/// The largest normalised tendon force, up to 5, whose tendon still leaves
+/// the fibres a little room along the tendon.
+fn largest_fitting_force(muscle: &MuscleParameters, mt_length: f64) -> f64 {
+    tendon_force(
+        0.999 * mt_length / muscle.tendon_slack_length,
+        muscle.tendon_strain_at_one_norm_force,
+    )
+    .0
+    .min(5.0)
+}
+
+/// `(force, fibre force along the tendon)` on an even grid of tendon forces
+/// from zero to `top`.
+fn balance_samples(
+    muscle: &MuscleParameters,
+    (mt_length, mt_velocity, activation): (f64, f64, f64),
+    top: f64,
+) -> Result<Vec<(f64, f64)>, MuscleError> {
+    grid(0.0, top, 4000)
+        .map(|force| {
+            fibre_force_along_tendon(muscle, mt_length, mt_velocity, activation, force)
+                .map(|fibre| (force, fibre))
+        })
+        .collect()
+}
+
+/// How many times `force − fibre force` changes from negative to non-negative
+/// or back along the samples.
+fn sign_changes(samples: &[(f64, f64)]) -> usize {
+    samples
+        .windows(2)
+        .filter(|pair| (pair[0].0 - pair[0].1 < 0.0) != (pair[1].0 - pair[1].1 < 0.0))
+        .count()
+}
+
+// Kenoma.Muscle.equilibrium_exists
+#[test]
+fn equilibrium_finds_a_balance_point_whenever_its_bracket_is_valid() -> TestResult {
+    let mut balanced = 0;
+    let mut slack = 0;
+    for pennation in [0.0, 0.3, 0.8] {
+        let muscle = MuscleParameters::new(800.0, 0.12, 0.25, pennation);
+        let peak = muscle.max_isometric_force;
+        for mt_length in grid(0.22, 0.45, 45) {
+            for mt_velocity in [-0.5, 0.0, 0.4] {
+                for activation in [0.0, 0.01, 0.4, 1.0] {
+                    match muscle.equilibrium(mt_length, mt_velocity, activation) {
+                        Ok(state) if state.tendon_force > 0.0 => {
+                            // The state returned is a root of the residual: the
+                            // fibre force along the tendon equals the tendon
+                            // force, and the tendon force is the one its
+                            // length gives on the tendon curve.
+                            let along = (state.active_fiber_force + state.passive_fiber_force)
+                                * state.pennation_angle.cos();
+                            assert!(
+                                (along - state.tendon_force).abs() < 1e-9 * peak,
+                                "length {mt_length}, velocity {mt_velocity}, activation \
+                                 {activation}: fibre {along} N, tendon {} N",
+                                state.tendon_force
+                            );
+                            let from_curve = peak
+                                * tendon_force(
+                                    state.tendon_length / muscle.tendon_slack_length,
+                                    muscle.tendon_strain_at_one_norm_force,
+                                )
+                                .0;
+                            assert!((from_curve - state.tendon_force).abs() < 1e-9 * peak);
+                            balanced += 1;
+                        }
+                        Ok(state) => {
+                            // Reported slack: at slack length the fibres do not pull.
+                            assert_eq!(state.tendon_force, 0.0);
+                            let pull = fibre_force_along_tendon(
+                                &muscle,
+                                mt_length,
+                                mt_velocity,
+                                activation,
+                                0.0,
+                            )?;
+                            assert!(pull <= 1e-15, "slack reported with pull {pull}");
+                            slack += 1;
+                        }
+                        Err(MuscleError::TooShort { .. }) => {
+                            assert!(mt_length <= muscle.tendon_slack_length);
+                        }
+                        Err(error) => return Err(error.into()),
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        balanced > 1000 && slack > 10,
+        "{balanced} balanced, {slack} slack"
+    );
+    Ok(())
+}
+
+// Kenoma.Muscle.equilibrium_unique_of_antitone
+#[test]
+fn equilibrium_is_the_only_root_when_fibre_force_falls_with_tendon_force() -> TestResult {
+    let mut checked = 0;
+    for pennation in [0.0, 0.4] {
+        let muscle = MuscleParameters::new(500.0, 0.1, 0.2, pennation);
+        for mt_length in grid(0.25, 0.34, 18) {
+            for mt_velocity in [-0.3, 0.0] {
+                for activation in [0.0, 0.3, 1.0] {
+                    let inputs = (mt_length, mt_velocity, activation);
+                    let top = largest_fitting_force(&muscle, mt_length);
+                    let samples = balance_samples(&muscle, inputs, top)?;
+                    // The theorem's condition, on the samples: a larger tendon
+                    // force never increases the fibre force along the tendon.
+                    if samples.windows(2).any(|pair| pair[1].1 > pair[0].1) {
+                        continue;
+                    }
+                    assert!(sign_changes(&samples) <= 1, "{inputs:?}");
+                    let state = muscle.equilibrium(mt_length, mt_velocity, activation)?;
+                    if state.tendon_force > 0.0 {
+                        // The answer sits in the one cell where the sign changes.
+                        let force = state.tendon_force / muscle.max_isometric_force;
+                        let cell = samples
+                            .windows(2)
+                            .find(|pair| pair[0].0 <= force && force <= pair[1].0)
+                            .ok_or("equilibrium force outside the sampled bracket")?;
+                        assert!(
+                            cell[0].0 - cell[0].1 <= 0.0 && cell[1].0 - cell[1].1 >= 0.0,
+                            "{inputs:?}"
+                        );
+                        checked += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        checked > 50,
+        "only {checked} cases met the theorem's condition"
+    );
+
+    // Without that condition the root need not be unique. A tendon thirty
+    // times the optimal fibre length, far beyond any human muscle, with fully
+    // active fibres on the falling side of the active curve, has three balance
+    // points; `equilibrium` returns one of them.
+    let long_tendon = MuscleParameters::new(500.0, 0.04, 1.2, 0.0);
+    let inputs = (1.2 + 0.102, 0.0, 1.0);
+    let samples = balance_samples(&long_tendon, inputs, 2.0)?;
+    assert!(samples.windows(2).any(|pair| pair[1].1 > pair[0].1));
+    assert_eq!(sign_changes(&samples), 3);
+    let state = long_tendon.equilibrium(inputs.0, inputs.1, inputs.2)?;
+    let force = state.tendon_force / long_tendon.max_isometric_force;
+    let fibre = fibre_force_along_tendon(&long_tendon, inputs.0, inputs.1, inputs.2, force)?;
+    assert!(
+        (force - fibre).abs() < 1e-9,
+        "force {force}, fibre force {fibre}"
+    );
+    Ok(())
+}
+
+// Kenoma.Muscle.equilibrium_unique_zero_pennation
+#[test]
+fn unpennated_equilibrium_is_unique_on_the_rising_side() -> TestResult {
+    let muscle = MuscleParameters::new(500.0, 0.1, 0.2, 0.0);
+    let (optimal, slack_length) = (muscle.optimal_fiber_length, muscle.tendon_slack_length);
+    let mut checked = 0;
+    for mt_length in grid(0.245, 0.3, 22) {
+        for mt_velocity in [-0.2, 0.0, 0.3] {
+            for activation in [0.0, 0.2, 0.6, 1.0] {
+                let inputs = (mt_length, mt_velocity, activation);
+                let top = largest_fitting_force(&muscle, mt_length);
+                // Normalised fibre lengths the bracket spans, longest at zero force.
+                let longest = (mt_length - slack_length) / optimal;
+                let shortest = (mt_length
+                    - slack_length * tendon_length(top, muscle.tendon_strain_at_one_norm_force))
+                    / optimal;
+                // The theorem's condition, on samples: fibre force does not
+                // fall as the fibre lengthens over those lengths.
+                let fibre_force = |x: f64| -> Result<f64, MuscleError> {
+                    Ok(muscle
+                        .rigid_tendon(slack_length + x * optimal, mt_velocity, activation)?
+                        .tendon_force)
+                };
+                let by_length = grid(shortest, longest, 2000)
+                    .map(fibre_force)
+                    .collect::<Result<Vec<f64>, MuscleError>>()?;
+                if by_length.windows(2).any(|pair| pair[1] < pair[0]) {
+                    continue;
+                }
+                let samples = balance_samples(&muscle, inputs, top)?;
+                assert!(sign_changes(&samples) <= 1, "{inputs:?}");
+                let state = muscle.equilibrium(mt_length, mt_velocity, activation)?;
+                if state.tendon_force > 0.0 {
+                    assert_eq!(sign_changes(&samples), 1, "{inputs:?}");
+                    let force = state.tendon_force / muscle.max_isometric_force;
+                    let fibre = fibre_force_along_tendon(
+                        &muscle,
+                        mt_length,
+                        mt_velocity,
+                        activation,
+                        force,
+                    )?;
+                    assert!((force - fibre).abs() < 1e-9, "{inputs:?}");
+                    checked += 1;
+                }
+            }
+        }
+    }
+    assert!(
+        checked > 100,
+        "only {checked} cases met the theorem's condition"
+    );
+    Ok(())
+}
+
+// Kenoma.Muscle.tendonForceRate_balances
+#[test]
+fn tendon_force_rate_velocity_balances_fibre_and_tendon_force() -> TestResult {
+    for pennation in [0.0, 0.4] {
+        let muscle = MuscleParameters::new(600.0, 0.1, 0.18, pennation);
+        let peak = muscle.max_isometric_force;
+        for mt_length in grid(0.25, 0.31, 12) {
+            for activation in [0.05, 0.5, 1.0] {
+                for force in grid(0.02, 1.4, 23) {
+                    let (_, state) = muscle.tendon_force_rate(mt_length, 0.1, activation, force)?;
+                    let along = (state.active_fiber_force + state.passive_fiber_force)
+                        * state.pennation_angle.cos();
+                    assert!(
+                        (along - force * peak).abs() < 1e-9 * peak,
+                        "length {mt_length}, activation {activation}, force {force}: fibre \
+                         force along the tendon {along} N"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+// -------------------------------------------------------------- ligament ----
+
+/// Ligament laws sampled: `(zero-load length, N/m, toe strain)`.
+const LIGAMENTS: [(f64, f64, f64); 3] = [
+    (0.02, 36_150.0, 0.03),
+    (0.035, 12_000.0, 0.015),
+    (0.012, 80_000.0, 0.06),
+];
+
+// Kenoma.Ligament.force_nonneg_and_monotone
+#[test]
+fn ligament_force_is_never_negative_and_never_falls() {
+    for (rest, newtons_per_metre, toe) in LIGAMENTS {
+        let law = LigamentLaw::from_linear_stiffness(rest, newtons_per_metre, toe);
+        let mut last = 0.0;
+        for length in grid(0.5 * rest, 1.4 * rest, 9000) {
+            let force = law.state(length).force;
+            assert!(force >= 0.0, "length {length}: force {force}");
+            assert!(force >= last, "length {length}: force fell to {force}");
+            last = force;
+        }
+    }
+}
+
+// Kenoma.Ligament.stiffness_is_derivative_and_continuous
+#[test]
+fn ligament_stiffness_is_the_derivative_of_force_without_jumps() {
+    for (rest, newtons_per_metre, toe) in LIGAMENTS {
+        let law = LigamentLaw::from_linear_stiffness(rest, newtons_per_metre, toe);
+        let force = |length: f64| law.state(length).force;
+        let step = 1e-9;
+        for length in grid(0.9 * rest, 1.3 * rest, 400) {
+            let numeric = central(force, length, step);
+            let stiffness = law.state(length).stiffness;
+            assert!(
+                (numeric - stiffness).abs() < 1e-3 * newtons_per_metre,
+                "length {length}: numeric {numeric}, stiffness {stiffness}"
+            );
+        }
+        // At the two joins the slope from the left and from the right both
+        // equal the reported stiffness, and the stiffness itself has no jump.
+        for join in [rest, rest * (1.0 + 2.0 * toe)] {
+            let stiffness = law.state(join).stiffness;
+            let from_left = (force(join) - force(join - step)) / step;
+            let from_right = (force(join + step) - force(join)) / step;
+            assert!((from_left - stiffness).abs() < 1e-3 * newtons_per_metre);
+            assert!((from_right - stiffness).abs() < 1e-3 * newtons_per_metre);
+            let jump = law.state(join + step).stiffness - law.state(join - step).stiffness;
+            assert!(
+                jump.abs() < 1e-5 * newtons_per_metre,
+                "stiffness jumps by {jump}"
+            );
+        }
+    }
+}
+
+// Kenoma.Ligament.energy_antiderivative
+#[test]
+fn ligament_energy_is_the_area_under_force() {
+    for (rest, newtons_per_metre, toe) in LIGAMENTS {
+        let law = LigamentLaw::from_linear_stiffness(rest, newtons_per_metre, toe);
+        for length in grid(0.5 * rest, rest, 50) {
+            assert_eq!(law.state(length).energy, 0.0);
+        }
+        let largest = law.state(1.3 * rest).force;
+        for length in grid(0.95 * rest, 1.3 * rest, 350) {
+            let state = law.state(length);
+            let numeric = central(|x| law.state(x).energy, length, 1e-8);
+            assert!(
+                (numeric - state.force).abs() < 1e-5 * largest,
+                "length {length}: dE/dl {numeric}, force {}",
+                state.force
+            );
+        }
+        // The energy is the area under the force curve, across both joins.
+        let end = 1.3 * rest;
+        let toe_end = rest * (1.0 + 2.0 * toe);
+        let area = simpson(|x| law.state(x).force, rest, toe_end)
+            + simpson(|x| law.state(x).force, toe_end, end);
+        let energy = law.state(end).energy;
+        assert!(
+            (energy - area).abs() < 1e-10 * energy,
+            "energy {energy}, area {area}"
+        );
+    }
+}
+
+// ------------------------------------------------------------------ path ----
+
+fn link(name: &str, parent: Option<usize>, joint: Joint, origin: Vector3<f64>) -> LinkSpec {
+    LinkSpec {
+        name: name.into(),
+        parent,
+        joint,
+        rotation_in_parent: Matrix3::identity(),
+        origin_in_parent: origin,
+        mass: 1.0,
+        com: Vector3::new(0.0, -0.1, 0.0),
+        inertia_about_com: Matrix3::identity() * 0.01,
+    }
+}
+
+fn q(values: &[f64]) -> DVector<f64> {
+    DVector::from_column_slice(values)
+}
+
+/// A fixed upper arm with a forearm on a hinge about z at the elbow, 0.3 m down.
+fn planar_elbow() -> Result<Multibody, MultibodyError> {
+    Multibody::new(
+        &[
+            link("upper", None, Joint::Fixed, Vector3::zeros()),
+            link(
+                "fore",
+                Some(0),
+                Joint::Revolute { axis: Vector3::z() },
+                Vector3::new(0.0, -0.3, 0.0),
+            ),
+        ],
+        Vector3::zeros(),
+    )
+}
+
+/// A straight path from `a` up the upper arm from the elbow to `b` down the forearm.
+fn planar_flexor(a: f64, b: f64) -> Result<MusclePath, PathError> {
+    MusclePath::new(vec![
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.0, -0.3 + a, 0.0),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.0, -b, 0.0),
+        },
+    ])
+}
+
+/// Attachment distances `(a, b)` sampled for the planar path, in metres.
+const PLANAR_ATTACHMENTS: [(f64, f64); 3] = [(0.25, 0.04), (0.1, 0.08), (0.05, 0.05)];
+
+// Kenoma.Path.planar_path_length
+#[test]
+fn planar_path_length_is_the_triangle_formula() -> TestResult {
+    let skeleton = planar_elbow()?;
+    for (a, b) in PLANAR_ATTACHMENTS {
+        let path = planar_flexor(a, b)?;
+        for degrees in grid(5.0, 175.0, 170) {
+            let theta = degrees.to_radians();
+            let state = path.state(&skeleton, &q(&[theta]))?;
+            let expected = (a * a + b * b + 2.0 * a * b * theta.cos()).sqrt();
+            assert!(
+                (state.length - expected).abs() < 1e-13,
+                "a {a}, b {b}, {degrees} degrees: length {}, formula {expected}",
+                state.length
+            );
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Path.planar_path_moment_arm
+#[test]
+fn planar_moment_arm_is_minus_the_slope_of_length() -> TestResult {
+    let skeleton = planar_elbow()?;
+    for (a, b) in PLANAR_ATTACHMENTS {
+        let path = planar_flexor(a, b)?;
+        for degrees in grid(5.0, 175.0, 170) {
+            let theta = degrees.to_radians();
+            let state = path.state(&skeleton, &q(&[theta]))?;
+            let length = (a * a + b * b + 2.0 * a * b * theta.cos()).sqrt();
+            let expected = a * b * theta.sin() / length;
+            assert!(
+                (state.moment_arms[0] - expected).abs() < 1e-12,
+                "a {a}, b {b}, {degrees} degrees: moment arm {}, formula {expected}",
+                state.moment_arms[0]
+            );
+            let step = 1e-6;
+            let slope = (path.state(&skeleton, &q(&[theta + step]))?.length
+                - path.state(&skeleton, &q(&[theta - step]))?.length)
+                / (2.0 * step);
+            assert!((state.moment_arms[0] + slope).abs() < 1e-9);
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Path.span_length_rate
+#[test]
+fn moment_arms_are_minus_the_change_of_length_for_a_spatial_path() -> TestResult {
+    // An upper arm on a shoulder hinge and a forearm on an elbow hinge whose
+    // axis is tilted, so the spans move in three dimensions.
+    let tilted = rotation_about(&Vector3::x(), 0.3) * Vector3::z();
+    let skeleton = Multibody::new(
+        &[
+            link(
+                "upper",
+                None,
+                Joint::Revolute { axis: Vector3::z() },
+                Vector3::zeros(),
+            ),
+            link(
+                "fore",
+                Some(0),
+                Joint::Revolute { axis: tilted },
+                Vector3::new(0.0, -0.3, 0.0),
+            ),
+        ],
+        Vector3::new(0.0, -9.81, 0.0),
+    )?;
+    let point = |link: usize, x: f64, y: f64, z: f64| PathPoint {
+        link,
+        location: Vector3::new(x, y, z),
+    };
+    let path = MusclePath::new(vec![
+        point(0, 0.03, 0.02, 0.01),
+        point(0, 0.025, -0.22, -0.01),
+        point(1, 0.015, -0.05, 0.012),
+        point(1, 0.0, -0.2, 0.0),
+    ])?;
+    for shoulder in grid(-1.0, 1.5, 5) {
+        for elbow in grid(0.1, 2.2, 7) {
+            let pose = q(&[shoulder, elbow]);
+            let state = path.state(&skeleton, &pose)?;
+            for coordinate in 0..2 {
+                let step = 1e-6;
+                let (mut plus, mut minus) = (pose.clone(), pose.clone());
+                plus[coordinate] += step;
+                minus[coordinate] -= step;
+                let slope = (path.state(&skeleton, &plus)?.length
+                    - path.state(&skeleton, &minus)?.length)
+                    / (2.0 * step);
+                assert!(
+                    (state.moment_arms[coordinate] + slope).abs() < 1e-9,
+                    "pose ({shoulder}, {elbow}), coordinate {coordinate}: moment arm {}, \
+                     -dL/dq {}",
+                    state.moment_arms[coordinate],
+                    -slope
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Path.tangent_point
+#[test]
+fn wrap_tangent_points_are_on_the_surface_and_tangent() -> TestResult {
+    let centre = Vector3::new(0.1, -0.2, 0.05);
+    let mut wrapped = 0;
+    for radius in [0.015, 0.03] {
+        let sphere = Obstacle::Sphere {
+            center: centre,
+            radius,
+        };
+        let cylinder = Obstacle::Cylinder {
+            point: centre,
+            axis: Vector3::z(),
+            radius,
+            sense: Sense::Shortest,
+        };
+        for (dp, ds) in [(0.08, 0.08), (0.05, 0.11), (0.2, 0.035)] {
+            for phi in grid(1.2, 3.1, 19) {
+                let p = centre + Vector3::new(dp, 0.0, 0.01);
+                let s = centre + Vector3::new(ds * phi.cos(), ds * phi.sin(), -0.02);
+                if let Some(found) = wrap(&p, &s, &sphere)? {
+                    for (end, tangent) in [(p, found.first), (s, found.second)] {
+                        let radial = tangent - centre;
+                        let distance = (end - centre).norm();
+                        assert!((radial.norm() - radius).abs() < 1e-14);
+                        assert!((tangent - end).dot(&radial).abs() < 1e-14);
+                        assert!(
+                            ((tangent - end).norm_squared()
+                                - (distance * distance - radius * radius))
+                                .abs()
+                                < 1e-14
+                        );
+                    }
+                    wrapped += 1;
+                }
+                if let Some(found) = wrap(&p, &s, &cylinder)? {
+                    // Seen along the axis the cylinder is a circle; the same
+                    // three facts hold for the shadows of the two segments.
+                    let flat = |v: Vector3<f64>| Vector3::new(v.x, v.y, 0.0);
+                    for (end, tangent) in [(p, found.first), (s, found.second)] {
+                        let radial = flat(tangent - centre);
+                        let distance = flat(end - centre).norm();
+                        let segment = flat(tangent - end);
+                        assert!((radial.norm() - radius).abs() < 1e-14);
+                        assert!(segment.dot(&radial).abs() < 1e-14);
+                        assert!(
+                            (segment.norm_squared() - (distance * distance - radius * radius))
+                                .abs()
+                                < 1e-14
+                        );
+                    }
+                    wrapped += 1;
+                }
+            }
+        }
+    }
+    assert!(wrapped > 60, "only {wrapped} wrapped paths were sampled");
+    Ok(())
+}
+
+/// Length of the path from `p` to `s` past `obstacle`, wrapped or straight.
+fn path_length(
+    p: &Vector3<f64>,
+    s: &Vector3<f64>,
+    obstacle: &Obstacle,
+) -> Result<(f64, bool), Box<dyn Error>> {
+    Ok(match wrap(p, s, obstacle)? {
+        Some(found) => (
+            (p - found.first).norm() + found.arc_length + (found.second - s).norm(),
+            true,
+        ),
+        None => ((p - s).norm(), false),
+    })
+}
+
+// Kenoma.Path.wrap_length_continuous_at_first_contact
+#[test]
+fn wrapped_length_meets_straight_length_at_first_contact() -> TestResult {
+    for radius in [0.01, 0.02, 0.035] {
+        let obstacle = Obstacle::Sphere {
+            center: Vector3::zeros(),
+            radius,
+        };
+        for (dp, ds) in [(0.1, 0.1), (0.06, 0.15), (0.3, 0.04)] {
+            // The angle between the points at which the straight line first
+            // touches the sphere, and the length both formulas give there.
+            let contact = (radius / dp).acos() + (radius / ds).acos();
+            let at_contact =
+                (dp * dp - radius * radius).sqrt() + (ds * ds - radius * radius).sqrt();
+            let p = Vector3::new(dp, 0.0, 0.0);
+            let s = |phi: f64| Vector3::new(ds * phi.cos(), ds * phi.sin(), 0.0);
+            for offset in [1e-4, 1e-6, 1e-8] {
+                let (clear, clear_wraps) = path_length(&p, &s(contact - offset), &obstacle)?;
+                let (touching, touching_wraps) = path_length(&p, &s(contact + offset), &obstacle)?;
+                assert!(
+                    !clear_wraps && touching_wraps,
+                    "the path should start to wrap at the contact angle"
+                );
+                // Both lengths approach the same value as the offset shrinks.
+                assert!((clear - at_contact).abs() < ds * offset);
+                assert!((touching - at_contact).abs() < ds * offset);
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Path.cylinder_path_unrolls
+#[test]
+fn cylinder_wrap_unrolls_to_a_straight_line() -> TestResult {
+    let mut wrapped = 0;
+    for radius in [0.012, 0.02] {
+        for (dp, ds) in [(0.07, 0.07), (0.05, 0.12)] {
+            for height in [-0.06, 0.0, 0.05] {
+                for phi in grid(2.0, 3.1, 11) {
+                    let obstacle = Obstacle::Cylinder {
+                        point: Vector3::zeros(),
+                        axis: Vector3::z(),
+                        radius,
+                        sense: Sense::Shortest,
+                    };
+                    let p = Vector3::new(dp, 0.0, 0.01);
+                    let s = Vector3::new(ds * phi.cos(), ds * phi.sin(), 0.01 + height);
+                    let arc = phi - (radius / dp).acos() - (radius / ds).acos();
+                    let (length, wraps) = path_length(&p, &s, &obstacle)?;
+                    assert_eq!(wraps, arc > 0.0);
+                    if wraps {
+                        let flat = (dp * dp - radius * radius).sqrt()
+                            + radius * arc
+                            + (ds * ds - radius * radius).sqrt();
+                        assert!(
+                            (length - flat.hypot(height)).abs() < 1e-14,
+                            "length {length}, unrolled {}",
+                            flat.hypot(height)
+                        );
+                        wrapped += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert!(wrapped > 50, "only {wrapped} wrapped paths were sampled");
+    Ok(())
+}
+
+// ---------------------------------------------------------- time stepping ----
+
+/// Energy per unit mass of the oscillator `x'' = −ω² x`.
+fn oscillator_energy(omega: f64, [x, v]: [f64; 2]) -> f64 {
+    0.5 * v * v + 0.5 * omega * omega * x * x
+}
+
+/// The explicit Euler rule of the time-stepping lab (`TimeSteppingLab::step`,
+/// method 0): `[angle + h * speed, speed + h * acceleration]`.
+fn explicit_euler([x, v]: [f64; 2], h: f64, acceleration: impl Fn(f64) -> f64) -> [f64; 2] {
+    [x + h * v, v + h * acceleration(x)]
+}
+
+/// The semi-implicit Euler rule of the time-stepping lab (method 1): the new
+/// speed first, then the angle with the new speed.
+fn semi_implicit_euler([x, v]: [f64; 2], h: f64, acceleration: impl Fn(f64) -> f64) -> [f64; 2] {
+    let new_speed = v + h * acceleration(x);
+    [x + h * new_speed, new_speed]
+}
+
+/// Frequencies (rad/s) and steps (s) sampled for the two Euler rules.
+const OSCILLATORS: [(f64, f64); 4] = [(1.0, 0.1), (5.3, 0.02), (5.3, 0.3), (40.0, 0.01)];
+
+// Kenoma.TimeStepping.explicitEuler_energy
+#[test]
+fn explicit_euler_multiplies_oscillator_energy_by_one_plus_h2w2() {
+    for (omega, h) in OSCILLATORS {
+        let factor = 1.0 + h * h * omega * omega;
+        for start in [[1.0, 0.0], [0.3, -2.0], [-0.7, 4.1]] {
+            let mut state = start;
+            for step in 1..=50 {
+                let before = oscillator_energy(omega, state);
+                state = explicit_euler(state, h, |x| -omega * omega * x);
+                let after = oscillator_energy(omega, state);
+                assert!((after / before - factor).abs() < 1e-13 * factor);
+                let total = after / oscillator_energy(omega, start);
+                assert!((total / factor.powi(step) - 1.0).abs() < 1e-12);
+            }
+        }
+    }
+}
+
+// Kenoma.TimeStepping.semiImplicitEuler_modifiedEnergy
+#[test]
+fn semi_implicit_euler_conserves_the_modified_energy() {
+    for (omega, h) in OSCILLATORS {
+        let modified =
+            |[x, v]: [f64; 2]| oscillator_energy(omega, [x, v]) - 0.5 * h * omega * omega * x * v;
+        for start in [[1.0, 0.0], [0.3, -2.0], [-0.7, 4.1]] {
+            let initial = modified(start);
+            let mut state = start;
+            for _ in 0..5000 {
+                state = semi_implicit_euler(state, h, |x| -omega * omega * x);
+                assert!(
+                    (modified(state) - initial).abs() < 1e-11 * initial.abs(),
+                    "modified energy moved from {initial} to {}",
+                    modified(state)
+                );
+            }
+        }
+    }
+}
+
+// Kenoma.TimeStepping.semiImplicitEuler_energy_bounded
+#[test]
+fn semi_implicit_euler_energy_stays_within_its_bound() {
+    for (omega, h) in [
+        (1.0, 0.1),
+        (5.3, 0.02),
+        (5.3, 0.3),
+        (40.0, 0.01),
+        (2.0, 0.95),
+    ] {
+        assert!(h * omega < 2.0);
+        let bound = (2.0 + h * omega) / (2.0 - h * omega);
+        for start in [[1.0, 0.0], [0.3, -2.0], [-0.7, 4.1]] {
+            let initial = oscillator_energy(omega, start);
+            let mut state = start;
+            let mut largest: f64 = 0.0;
+            for _ in 0..20_000 {
+                state = semi_implicit_euler(state, h, |x| -omega * omega * x);
+                largest = largest.max(oscillator_energy(omega, state) / initial);
+            }
+            assert!(
+                largest <= bound * (1.0 + 1e-9),
+                "energy reached {largest} times its start; the bound is {bound}"
+            );
+        }
+    }
+}
+
+// Kenoma.TimeStepping.rk4_linear_step
+#[test]
+fn rk4_step_on_the_linear_test_equation_is_the_quartic_taylor_polynomial() -> TestResult {
+    for lambda in [-3.0, -0.5, 0.7, 2.0] {
+        for h in [0.01, 0.1, 0.5, 1.0] {
+            let mut derivative =
+                |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * lambda) };
+            let start = 1.7;
+            let next = rk4_step(&mut derivative, 0.0, &DVector::from_element(1, start), h)?;
+            let z = h * lambda;
+            let expected = (1.0 + z + z.powi(2) / 2.0 + z.powi(3) / 6.0 + z.powi(4) / 24.0) * start;
+            assert!(
+                (next[0] - expected).abs() < 1e-14 * expected.abs().max(1.0),
+                "lambda {lambda}, h {h}: step gave {}, polynomial {expected}",
+                next[0]
+            );
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.TimeStepping.rk4_oscillator_energy
+#[test]
+fn rk4_step_multiplies_oscillator_energy_by_its_closed_form_factor() -> TestResult {
+    let omega = 3.0;
+    let mut derivative = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> {
+        Ok(DVector::from_vec(vec![y[1], -omega * omega * y[0]]))
+    };
+    for theta in grid(0.01, 2.0 * SQRT_2, 280) {
+        let h = theta / omega;
+        let factor = 1.0 - theta.powi(6) / 72.0 + theta.powi(8) / 576.0;
+        assert!(
+            factor <= 1.0 + 1e-12,
+            "factor {factor} at h omega = {theta}"
+        );
+        for start in [[1.0, 0.0], [0.3, -2.0]] {
+            let next = rk4_step(&mut derivative, 0.0, &DVector::from_vec(start.to_vec()), h)?;
+            let ratio =
+                oscillator_energy(omega, [next[0], next[1]]) / oscillator_energy(omega, start);
+            assert!(
+                (ratio - factor).abs() < 1e-13,
+                "h omega = {theta}: energy ratio {ratio}, closed form {factor}"
+            );
+        }
+    }
+    Ok(())
+}
+
+/// The points `(t, y)` an integrator accepted, starting with the initial one.
+type Steps = Vec<(f64, f64)>;
+
+// Kenoma.TimeStepping.dopri5_linear_step
+#[test]
+fn dopri5_steps_on_the_linear_test_equation_follow_the_stability_polynomial() -> TestResult {
+    let tolerance = Tolerance {
+        absolute: 1e-9,
+        relative: 1e-6,
+    };
+    for (lambda, end) in [(-1.0, 10.0), (-7.0, 3.0), (0.4, 6.0)] {
+        let mut derivative =
+            |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * lambda) };
+        let mut steps: Steps = vec![(0.0, 1.0)];
+        dopri5(
+            &mut derivative,
+            0.0,
+            end,
+            &DVector::from_element(1, 1.0),
+            tolerance,
+            &mut |t, y| steps.push((t, y[0])),
+        )?;
+        assert!(steps.len() > 10);
+        let polynomial = |z: f64| {
+            1.0 + z
+                + z.powi(2) / 2.0
+                + z.powi(3) / 6.0
+                + z.powi(4) / 24.0
+                + z.powi(5) / 120.0
+                + z.powi(6) / 600.0
+        };
+        let estimate = |z: f64| {
+            -97.0 * z.powi(5) / 120_000.0 + 13.0 * z.powi(6) / 40_000.0 - z.powi(7) / 24_000.0
+        };
+        for pair in steps.windows(2) {
+            let ((t0, y0), (t1, y1)) = (pair[0], pair[1]);
+            let expected = polynomial(lambda * (t1 - t0)) * y0;
+            assert!(
+                (y1 - expected).abs() < 1e-12 * y0.abs(),
+                "lambda {lambda}: step from t = {t0} gave {y1}, polynomial {expected}"
+            );
+        }
+        // The size of each following step is set by the error estimate of
+        // the step before it, through the rule 0.9 · error^(−1/5).
+        let mut compared = 0;
+        for triple in steps.windows(3) {
+            let ((t0, y0), (t1, y1), (t2, _)) = (triple[0], triple[1], triple[2]);
+            if t2 >= end {
+                continue; // the last step is cut to land on the end time
+            }
+            let h = t1 - t0;
+            let scale = tolerance.absolute + tolerance.relative * y0.abs().max(y1.abs());
+            let error = (estimate(lambda * h) * y0).abs() / scale;
+            assert!(error <= 1.0, "an accepted step had error {error}");
+            let expected = h * (0.9 * error.powf(-0.2)).clamp(0.2, 5.0);
+            assert!(
+                ((t2 - t1) / expected - 1.0).abs() < 1e-6,
+                "lambda {lambda}: step after t = {t1} was {}, the rule gives {expected}",
+                t2 - t1
+            );
+            compared += 1;
+        }
+        assert!(compared > 5);
+    }
+    Ok(())
+}
+
+// Kenoma.TimeStepping.dopri5_integrates_polynomials
+#[test]
+fn dopri5_integrates_quartic_forcing_exactly() -> TestResult {
+    let tolerance = Tolerance {
+        absolute: 1e-3,
+        relative: 1e-3,
+    };
+    for power in 0..=4 {
+        let mut derivative = |t: f64, _: &DVector<f64>| -> Result<DVector<f64>, Infallible> {
+            Ok(DVector::from_element(1, t.powi(power)))
+        };
+        let (start, end, initial) = (0.3, 2.1, -0.4);
+        let mut steps: Steps = vec![(start, initial)];
+        dopri5(
+            &mut derivative,
+            start,
+            end,
+            &DVector::from_element(1, initial),
+            tolerance,
+            &mut |t, y| steps.push((t, y[0])),
+        )?;
+        let antiderivative = |t: f64| t.powi(power + 1) / f64::from(power + 1);
+        // Every accepted step is exact, however coarse the tolerance.
+        for pair in steps.windows(2) {
+            let ((t0, y0), (t1, y1)) = (pair[0], pair[1]);
+            let exact = y0 + antiderivative(t1) - antiderivative(t0);
+            assert!(
+                (y1 - exact).abs() < 1e-13,
+                "power {power}: step from t = {t0} gave {y1}, exact {exact}"
+            );
+        }
+    }
+    Ok(())
+}
+
+/// `d` of `tr_bdf2`: `gamma / 2` with `gamma = 2 − √2`.
+const TR_BDF2_D: f64 = 1.0 - SQRT_2 / 2.0;
+
+/// The TR-BDF2 stability function at a real `z`.
+fn tr_bdf2_stability(z: f64) -> f64 {
+    (1.0 + (SQRT_2 - 1.0) * z) / (1.0 - TR_BDF2_D * z).powi(2)
+}
+
+/// Modulus of the TR-BDF2 stability function at `z = re + i·im`.
+fn tr_bdf2_modulus(re: f64, im: f64) -> f64 {
+    let a = SQRT_2 - 1.0;
+    let numerator = (1.0 + a * re).hypot(a * im);
+    let denominator = (1.0 - TR_BDF2_D * re).powi(2) + (TR_BDF2_D * im).powi(2);
+    numerator / denominator
+}
+
+/// The state after the first step `tr_bdf2` takes from `start`, of size `h`.
+///
+/// The integrator's first trial step is a hundredth of the interval, and the
+/// tolerance here is loose enough for that trial to be accepted whatever the
+/// stiffness, so the step size is chosen by the caller, not by the error
+/// control. The tolerance is still close enough to the size of the state for
+/// the stage equations to be solved to rounding error: `tr_bdf2` measures its
+/// Newton updates against the tolerance, so a state far below the tolerance
+/// is advanced by stages accepted after a single pass, which meets the
+/// tolerance but does not follow the stability function step by step.
+fn tr_bdf2_first_step(
+    derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, Infallible>,
+    start: &DVector<f64>,
+    h: f64,
+) -> Result<DVector<f64>, Box<dyn Error>> {
+    let tolerance = Tolerance {
+        absolute: 10.0 * start.norm(),
+        relative: 0.0,
+    };
+    let mut first: Option<(f64, DVector<f64>)> = None;
+    tr_bdf2(derivative, 0.0, 100.0 * h, start, tolerance, &mut |t, y| {
+        if first.is_none() {
+            first = Some((t, y.clone()));
+        }
+    })?;
+    let (time, state) = first.ok_or("no step was accepted")?;
+    if (time / h - 1.0).abs() > 1e-12 {
+        return Err(format!("the first step was {time}, not {h}").into());
+    }
+    Ok(state)
+}
+
+/// Step sizes, as `z = h·lambda`, sampled for single steps: from gentle to very stiff.
+fn stiffness_samples() -> impl Iterator<Item = f64> {
+    grid(-1.5, 5.0, 130).map(|exponent| -(10.0_f64.powf(exponent)))
+}
+
+// Kenoma.TimeStepping.trbdf2_linear_step
+#[test]
+fn tr_bdf2_steps_on_the_linear_test_equation_follow_the_stability_function() -> TestResult {
+    // Single steps of every stiffness.
+    for z in stiffness_samples() {
+        for lambda in [-1.0, -250.0] {
+            let mut derivative =
+                |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * lambda) };
+            let start = DVector::from_element(1, 1.3);
+            let next = tr_bdf2_first_step(&mut derivative, &start, z / lambda)?;
+            let expected = tr_bdf2_stability(z) * start[0];
+            assert!(
+                (next[0] - expected).abs() < 1e-6 * expected.abs(),
+                "z = {z}: step gave {}, stability function {expected}",
+                next[0]
+            );
+        }
+    }
+
+    // Whole integrations with the step chosen by the error control. Each
+    // accepted step follows the stability function, and each following step
+    // size is set by the error estimate of the step before it, through the
+    // rule 0.9 · error^(−1/3).
+    let tolerance = Tolerance {
+        absolute: 1e-7,
+        relative: 1e-4,
+    };
+    let d = TR_BDF2_D;
+    for (lambda, end) in [(-1.0, 10.0), (-50.0, 0.2), (-1.0e4, 1.0e-3)] {
+        let mut derivative =
+            |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * lambda) };
+        let mut steps: Steps = vec![(0.0, 1.0)];
+        let (_, report) = tr_bdf2(
+            &mut derivative,
+            0.0,
+            end,
+            &DVector::from_element(1, 1.0),
+            tolerance,
+            &mut |t, y| steps.push((t, y[0])),
+        )?;
+        assert!(steps.len() > 10);
+        assert_eq!(report.rejected_steps, 0, "lambda {lambda}");
+        for pair in steps.windows(2) {
+            let ((t0, y0), (t1, y1)) = (pair[0], pair[1]);
+            let expected = tr_bdf2_stability(lambda * (t1 - t0)) * y0;
+            assert!(
+                (y1 - expected).abs() < 1e-9 * y0.abs(),
+                "lambda {lambda}: step from t = {t0} gave {y1}, stability function {expected}"
+            );
+        }
+        let mut compared = 0;
+        for triple in steps.windows(3) {
+            let ((t0, y0), (t1, y1), (t2, _)) = (triple[0], triple[1], triple[2]);
+            if t2 >= end {
+                continue; // the last step is cut to land on the end time
+            }
+            let h = t1 - t0;
+            let z = lambda * h;
+            // The raw estimate of the theorem, filtered once more through 1/(1 − d z).
+            let estimate = SQRT_2 * d * d / 3.0 * z.powi(3) / (1.0 - d * z).powi(3) * y0;
+            let scale = tolerance.absolute + tolerance.relative * y0.abs().max(y1.abs());
+            let error = estimate.abs() / scale;
+            assert!(error <= 1.0, "an accepted step had error {error}");
+            let expected = h * (0.9 * error.powf(-1.0 / 3.0)).clamp(0.2, 5.0);
+            assert!(
+                ((t2 - t1) / expected - 1.0).abs() < 1e-4,
+                "lambda {lambda}: step after t = {t1} was {}, the rule gives {expected}",
+                t2 - t1
+            );
+            compared += 1;
+        }
+        assert!(compared > 5);
+    }
+    Ok(())
+}
+
+// Kenoma.TimeStepping.trbdf2_A_stable
+#[test]
+fn tr_bdf2_never_amplifies_a_stable_linear_mode() -> TestResult {
+    // y' = A y with A = [[σ, −ω], [ω, σ]] has the eigenvalues σ ± iω and turns
+    // and shrinks every vector alike, so a step multiplies the length of y by
+    // the modulus of the stability function at z = h (σ + iω).
+    let start = DVector::from_vec(vec![0.6, 0.8]);
+    for (sigma, omega) in [
+        (0.0, 1.0),
+        (-1.0, 0.0),
+        (-1.0, 3.0),
+        (-0.01, 1.0),
+        (-3.0, 1.0),
+    ] {
+        let mut derivative = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> {
+            Ok(DVector::from_vec(vec![
+                sigma * y[0] - omega * y[1],
+                omega * y[0] + sigma * y[1],
+            ]))
+        };
+        for h in grid(-1.5, 3.5, 100).map(|exponent| 10.0_f64.powf(exponent)) {
+            let next = tr_bdf2_first_step(&mut derivative, &start, h)?;
+            let modulus = tr_bdf2_modulus(h * sigma, h * omega);
+            assert!(modulus <= 1.0);
+            assert!(
+                next.norm() <= start.norm() * (1.0 + 1e-9),
+                "sigma {sigma}, omega {omega}, h {h}: the step grew the solution to {}",
+                next.norm()
+            );
+            assert!(
+                (next.norm() - modulus).abs() < 1e-6 * modulus,
+                "sigma {sigma}, omega {omega}, h {h}: step ratio {}, modulus {modulus}",
+                next.norm()
+            );
+        }
+    }
+
+    // An undamped oscillation integrated at a coarse tolerance never gains
+    // amplitude, step after step.
+    let tolerance = Tolerance {
+        absolute: 1e-3,
+        relative: 1e-3,
+    };
+    for (omega, end) in [(1.0, 30.0), (50.0, 5.0)] {
+        let mut derivative = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> {
+            Ok(DVector::from_vec(vec![-omega * y[1], omega * y[0]]))
+        };
+        let mut steps: Steps = vec![(0.0, 1.0)];
+        tr_bdf2(&mut derivative, 0.0, end, &start, tolerance, &mut |t, y| {
+            steps.push((t, y.norm()));
+        })?;
+        assert!(steps.len() > 20);
+        for pair in steps.windows(2) {
+            let ((t0, size0), (t1, size1)) = (pair[0], pair[1]);
+            let modulus = tr_bdf2_modulus(0.0, (t1 - t0) * omega);
+            assert!(size1 <= size0, "omega {omega}: a step grew the oscillation");
+            assert!((size1 - modulus * size0).abs() < 1e-9 * size0);
+        }
+    }
+
+    // The closed form itself, across the left half plane.
+    for re in grid(-200.0, 0.0, 200) {
+        for im in grid(-200.0, 200.0, 400) {
+            assert!(
+                tr_bdf2_modulus(re, im) <= 1.0,
+                "modulus above one at {re} + {im}i"
+            );
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.TimeStepping.trbdf2Stability_abs_le_one
+#[test]
+fn tr_bdf2_decays_on_the_negative_real_axis() -> TestResult {
+    // Single steps of every stiffness never grow the solution.
+    for z in stiffness_samples() {
+        let lambda = -40.0;
+        let mut derivative =
+            |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * lambda) };
+        let start = DVector::from_element(1, -2.0);
+        let next = tr_bdf2_first_step(&mut derivative, &start, z / lambda)?;
+        assert!(tr_bdf2_stability(z).abs() <= 1.0);
+        assert!(
+            next[0].abs() <= start[0].abs(),
+            "z = {z}: the step grew {} to {}",
+            start[0],
+            next[0]
+        );
+    }
+    // Nor does any step of a whole integration. The end times keep the
+    // solution above the absolute tolerance (see `tr_bdf2_first_step`).
+    let tolerance = Tolerance {
+        absolute: 1e-8,
+        relative: 1e-3,
+    };
+    for (lambda, end) in [
+        (-0.3, 4.0),
+        (-20.0, 0.5),
+        (-3.0e3, 3.0e-3),
+        (-1.0e7, 1.0e-6),
+    ] {
+        let mut derivative =
+            |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * lambda) };
+        let mut steps: Steps = vec![(0.0, 1.0)];
+        tr_bdf2(
+            &mut derivative,
+            0.0,
+            end,
+            &DVector::from_element(1, 1.0),
+            tolerance,
+            &mut |t, y| steps.push((t, y[0])),
+        )?;
+        assert!(steps.len() > 5);
+        for pair in steps.windows(2) {
+            let ((t0, y0), (_, y1)) = (pair[0], pair[1]);
+            assert!(
+                y1.abs() <= y0.abs(),
+                "lambda {lambda}: the step from t = {t0} grew {y0} to {y1}"
+            );
+        }
+    }
+    assert!((tr_bdf2_stability(0.0) - 1.0).abs() < 1e-15);
+    Ok(())
+}
+
+// Kenoma.TimeStepping.trbdf2Stability_tendsto_zero
+#[test]
+fn tr_bdf2_damps_very_stiff_modes_to_zero() -> TestResult {
+    let mut derivative =
+        |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, Infallible> { Ok(y * -1.0e9) };
+    let start = DVector::from_element(1, 1.0);
+    let limit = (SQRT_2 - 1.0) / (TR_BDF2_D * TR_BDF2_D);
+    let mut last = f64::INFINITY;
+    for exponent in 1..=7 {
+        // One step with z = −10^exponent: the stiffer the mode, the less of it
+        // is left, about (√2 − 1)/(d² |z|) of it.
+        let z = -(10.0_f64.powi(exponent));
+        let left = tr_bdf2_first_step(&mut derivative, &start, z / -1.0e9)?[0].abs();
+        assert!(
+            left < last && left * z.abs() < limit * 1.3,
+            "z = {z}: {left} of the mode is left"
+        );
+        last = left;
+    }
+    assert!(last < 1e-6);
+    // The closed form keeps falling towards zero beyond the steps sampled.
+    for exponent in 8..=14 {
+        let modulus = tr_bdf2_stability(-(10.0_f64.powi(exponent))).abs();
+        assert!(modulus < last);
+        last = modulus;
+    }
+    assert!(last < 1e-13);
+    Ok(())
+}
+
+// --------------------------------------------------------------- control ----
+
+// Kenoma.Control.leastEffort_minimises
+#[test]
+fn share_load_matches_the_closed_form_split() {
+    let capacities: [&[f64]; 5] = [
+        &[25.0],
+        &[30.0, 10.0],
+        &[12.0, 40.0, 7.0],
+        &[5.0, 9.0, 14.0, 3.0, 21.0],
+        &[18.0, 18.0, 2.5, 33.0, 9.0, 27.0],
+    ];
+    for capacity in capacities {
+        let sum_of_squares: f64 = capacity.iter().map(|k| k * k).sum();
+        let strongest = capacity.iter().copied().fold(0.0, f64::max);
+        for fraction in [0.1, 0.5, 0.9] {
+            // The strongest muscle is asked for `fraction` of its capacity, so
+            // no activation reaches its limit and the closed form applies.
+            let wanted = fraction * sum_of_squares / strongest;
+            let result = share_load(
+                &DMatrix::from_row_slice(1, capacity.len(), capacity),
+                &DVector::zeros(1),
+                &DVector::from_element(1, wanted),
+            );
+            assert!(result.converged);
+            assert!(result.shortfall.norm() < 1e-8 * wanted);
+            let closed_form: Vec<f64> = capacity
+                .iter()
+                .map(|k| wanted * k / sum_of_squares)
+                .collect();
+            for (found, expected) in result.activations.iter().zip(&closed_form) {
+                assert!(
+                    (found - expected).abs() < 1e-8,
+                    "activation {found}, closed form {expected}"
+                );
+            }
+            // Any other pattern that meets the request costs more, by exactly
+            // the squared distance between the two patterns.
+            if capacity.len() >= 2 {
+                let mut other = result.activations.clone();
+                let shift = 0.3 / strongest;
+                other[0] += shift * capacity[1];
+                other[1] -= shift * capacity[0];
+                let delivered: f64 = capacity.iter().zip(other.iter()).map(|(k, a)| k * a).sum();
+                assert!((delivered - wanted).abs() < 1e-8 * wanted);
+                let extra = other.norm_squared() - result.activations.norm_squared();
+                let distance = (&other - &result.activations).norm_squared();
+                assert!(extra > 0.0 && (extra - distance).abs() < 1e-8);
+            }
+        }
+    }
+}
+
+/// `½ xᵀQx − cᵀx`, the objective of `box_constrained_quadratic`.
+fn quadratic_objective(q: &DMatrix<f64>, c: &DVector<f64>, x: &DVector<f64>) -> f64 {
+    0.5 * x.dot(&(q * x)) - c.dot(x)
+}
+
+// Kenoma.Control.coordinate_step_minimises
+#[test]
+fn coordinate_update_is_the_best_value_on_its_interval() {
+    // One coordinate: a single sweep is one clamped-vertex step.
+    let (mut at_lower, mut at_upper, mut inside) = (0, 0, 0);
+    for curvature in [0.5, 2.0, 7.0] {
+        for linear in grid(-12.0, 12.0, 48) {
+            let (q, c) = (
+                DMatrix::from_element(1, 1, curvature),
+                DVector::from_element(1, linear),
+            );
+            let (lower, upper) = (-1.0, 2.0);
+            let (x, _) = box_constrained_quadratic(
+                &q,
+                &c,
+                (lower, upper),
+                &DVector::from_element(1, 0.4),
+                0.0,
+                1,
+            );
+            assert!((lower..=upper).contains(&x[0]));
+            let best = quadratic_objective(&q, &c, &x);
+            for t in grid(lower, upper, 300) {
+                let trial = quadratic_objective(&q, &c, &DVector::from_element(1, t));
+                assert!(trial >= best - 1e-13, "t = {t} beats the update {}", x[0]);
+            }
+            if x[0] == lower {
+                at_lower += 1;
+            } else if x[0] == upper {
+                at_upper += 1;
+            } else {
+                inside += 1;
+            }
+        }
+    }
+    assert!(at_lower > 10 && at_upper > 10 && inside > 10);
+
+    // Two coordinates: after one sweep the coordinate updated last is the best
+    // value on its interval with the other coordinate held where the sweep put it.
+    let q = DMatrix::from_row_slice(2, 2, &[3.0, 1.2, 1.2, 2.0]);
+    for c0 in grid(-6.0, 6.0, 12) {
+        for c1 in grid(-6.0, 6.0, 12) {
+            for start in [[0.0, 0.0], [1.0, 0.3], [0.4, 1.0]] {
+                let c = DVector::from_vec(vec![c0, c1]);
+                let (x, _) = box_constrained_quadratic(
+                    &q,
+                    &c,
+                    (0.0, 1.0),
+                    &DVector::from_vec(start.to_vec()),
+                    0.0,
+                    1,
+                );
+                assert!((0.0..=1.0).contains(&x[0]) && (0.0..=1.0).contains(&x[1]));
+                let best = quadratic_objective(&q, &c, &x);
+                for t in grid(0.0, 1.0, 200) {
+                    let trial = quadratic_objective(&q, &c, &DVector::from_vec(vec![x[0], t]));
+                    assert!(trial >= best - 1e-13);
+                }
+            }
+        }
+    }
+}
+
+// Kenoma.Control.sweep_fixed_point_is_minimiser
+#[test]
+fn converged_box_solve_beats_every_sampled_point_of_the_box() {
+    // Q = BᵀB + I is symmetric positive definite with a diagonal above one.
+    let b = DMatrix::from_fn(4, 4, |i, j| ((3 * i + 2 * j + 1) as f64 * 0.7).sin());
+    let q = b.transpose() * &b + DMatrix::identity(4, 4);
+    let mut clamped = 0;
+    for case in 0..12 {
+        let c = DVector::from_fn(4, |i, _| 2.5 * ((case * 4 + i) as f64 * 1.3).cos());
+        let (x, converged) =
+            box_constrained_quadratic(&q, &c, (0.0, 1.0), &DVector::zeros(4), 1e-14, 10_000);
+        assert!(converged);
+        assert!(x.iter().all(|value| (0.0..=1.0).contains(value)));
+        clamped += x.iter().filter(|&&v| v == 0.0 || v == 1.0).count();
+        // A further sweep leaves the point where it is.
+        let (again, _) = box_constrained_quadratic(&q, &c, (0.0, 1.0), &x, 0.0, 1);
+        assert!((&again - &x).norm() < 1e-13);
+        // No point of the box does better.
+        let best = quadratic_objective(&q, &c, &x);
+        let levels: Vec<f64> = grid(0.0, 1.0, 6).collect();
+        for &y0 in &levels {
+            for &y1 in &levels {
+                for &y2 in &levels {
+                    for &y3 in &levels {
+                        let y = DVector::from_vec(vec![y0, y1, y2, y3]);
+                        assert!(
+                            quadratic_objective(&q, &c, &y) >= best - 1e-12,
+                            "case {case}: {y} beats the solution {x}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        clamped > 5,
+        "the cases should include solutions on the boundary"
+    );
+}
+
+// Kenoma.Control.loadSharing_matrix
+#[test]
+fn share_load_copes_with_dependent_and_powerless_muscles() {
+    // Two identical muscles and one with no leverage: MᵀM is singular, and
+    // only the added identity keeps the solver's matrix positive definite.
+    let capacity = DMatrix::from_row_slice(1, 4, &[30.0, 30.0, 0.0, 10.0]);
+    let wanted = 19.0;
+    let result = share_load(
+        &capacity,
+        &DVector::zeros(1),
+        &DVector::from_element(1, wanted),
+    );
+    assert!(result.converged);
+    assert!(result.activations.iter().all(|a| a.is_finite()));
+    let sum_of_squares = 30.0 * 30.0 + 30.0 * 30.0 + 10.0 * 10.0;
+    for (found, k) in result.activations.iter().zip([30.0, 30.0, 0.0, 10.0]) {
+        assert!((found - wanted * k / sum_of_squares).abs() < 1e-8);
+    }
+    assert_eq!(result.activations[2], 0.0);
+    assert!((result.activations[0] - result.activations[1]).abs() < 1e-12);
+
+    // The matrix `share_load` builds from this capacity: symmetric, diagonal
+    // at least one, and no eigenvalue below one.
+    let matrix = &capacity / capacity.amax();
+    let q = matrix.transpose() * &matrix * 10.0 + DMatrix::identity(4, 4);
+    assert_eq!(q, q.transpose());
+    assert!((0..4).all(|i| q[(i, i)] >= 1.0));
+    let smallest = q.symmetric_eigenvalues().min();
+    assert!(smallest >= 1.0 - 1e-12, "smallest eigenvalue {smallest}");
+}
+
+// ---------------------------------------------------------------- tissue ----
+
+const SHEAR: f64 = 3.0e3;
+
+fn sample_gradient() -> Matrix3<f64> {
+    Matrix3::new(1.12, 0.07, -0.05, 0.03, 0.91, 0.11, -0.08, 0.04, 1.06)
+}
+
+/// Stretch `stretch` along z with the sides drawn in to keep the volume.
+fn uniaxial(stretch: f64) -> Matrix3<f64> {
+    let side = stretch.powf(-0.5);
+    Matrix3::from_diagonal(&Vector3::new(side, side, stretch))
+}
+
+/// Fibres with a linear passive spring and a constant active stress, as in `tests/tissue.rs`.
+struct LinearFibre {
+    modulus: f64,
+    active_stress: f64,
+}
+
+impl FibreLaw for LinearFibre {
+    fn response(&self, stretch: f64, activation: f64) -> FibreResponse {
+        let e = stretch - 1.0;
+        FibreResponse {
+            energy: 0.5 * self.modulus * e * e + activation * self.active_stress * e,
+            stress: self.modulus * e + activation * self.active_stress,
+            stiffness: self.modulus,
+        }
+    }
+}
+
+// Kenoma.Tissue.isochoricI1_scale_invariant
+#[test]
+fn isochoric_energy_ignores_uniform_scaling() -> TestResult {
+    let f = sample_gradient();
+    let base = isochoric_response(&f, SHEAR, None)?;
+    assert!(base.energy > 1.0);
+    for scale in [0.5, 0.9, 1.3, 2.0, 7.5] {
+        let scaled = isochoric_response(&(f * scale), SHEAR, None)?;
+        assert!(
+            (scaled.energy - base.energy).abs() < 1e-11 * base.energy,
+            "scale {scale}: energy {} against {}",
+            scaled.energy,
+            base.energy
+        );
+        assert!((scaled.volume_ratio - scale.powi(3) * base.volume_ratio).abs() < 1e-12);
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.isochoricI1_rotation_invariant
+#[test]
+fn isochoric_energy_ignores_rigid_rotation() -> TestResult {
+    let f = sample_gradient();
+    let base = isochoric_response(&f, SHEAR, None)?;
+    for angle in grid(-3.0, 3.0, 12) {
+        for axis in [
+            Vector3::new(0.6, 0.0, 0.8),
+            Vector3::new(0.0, 1.0, 0.0),
+            Vector3::new(2.0 / 3.0, -1.0 / 3.0, 2.0 / 3.0),
+        ] {
+            let rotation = rotation_about(&axis, angle);
+            let rotated = isochoric_response(&(rotation * f), SHEAR, None)?;
+            assert!(
+                (rotated.energy - base.energy).abs() < 1e-11 * base.energy,
+                "angle {angle}: energy {} against {}",
+                rotated.energy,
+                base.energy
+            );
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.uniaxial_volume_preserving
+#[test]
+fn volume_preserving_stretch_has_unit_determinant_and_closed_form_energy() -> TestResult {
+    for stretch in grid(0.4, 2.5, 210) {
+        let response = isochoric_response(&uniaxial(stretch), SHEAR, None)?;
+        assert!((response.volume_ratio - 1.0).abs() < 1e-14);
+        let expected = 0.5 * SHEAR * (stretch * stretch + 2.0 / stretch - 3.0);
+        assert!(
+            (response.energy - expected).abs() < 1e-12 * SHEAR,
+            "stretch {stretch}: energy {}, closed form {expected}",
+            response.energy
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.lateral_stretch
+#[test]
+fn lateral_stretch_at_constant_volume_is_the_inverse_square_root() -> TestResult {
+    for stretch in grid(0.4, 2.5, 42) {
+        // Find, by bisection on the code's own volume ratio, the sideways
+        // stretch at which the block keeps its volume.
+        let volume = |side: f64| {
+            let f = Matrix3::from_diagonal(&Vector3::new(side, side, stretch));
+            isochoric_response(&f, SHEAR, None).map(|response| response.volume_ratio)
+        };
+        let (mut low, mut high) = (0.1, 3.0);
+        for _ in 0..200 {
+            let middle = 0.5 * (low + high);
+            if volume(middle)? < 1.0 {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        let side = 0.5 * (low + high);
+        assert!(
+            (side - stretch.powf(-0.5)).abs() < 1e-13,
+            "stretch {stretch}: sideways stretch {side}"
+        );
+    }
+    Ok(())
+}
+
+/// Rate of change of the stored energy with the stretch along the
+/// volume-preserving stretch, from the stress the code returns: the stress
+/// contracted with the rate of change of the deformation gradient.
+fn stress_along_uniaxial_path(stress: &Matrix3<f64>, stretch: f64) -> f64 {
+    let side_rate = -0.5 * stretch.powf(-1.5);
+    stress[(0, 0)] * side_rate + stress[(1, 1)] * side_rate + stress[(2, 2)]
+}
+
+// Kenoma.Tissue.uniaxial_stress
+#[test]
+fn uniaxial_stress_is_shear_modulus_times_stretch_minus_inverse_square() -> TestResult {
+    for stretch in grid(0.4, 2.5, 210) {
+        let response = isochoric_response(&uniaxial(stretch), SHEAR, None)?;
+        let found = stress_along_uniaxial_path(&response.stress, stretch);
+        let expected = SHEAR * (stretch - stretch.powi(-2));
+        assert!(
+            (found - expected).abs() < 1e-11 * SHEAR,
+            "stretch {stretch}: stress {found}, closed form {expected}"
+        );
+        let energy = |x: f64| isochoric_response(&uniaxial(x), SHEAR, None).map(|r| r.energy);
+        let numeric = (energy(stretch + 1e-6)? - energy(stretch - 1e-6)?) / 2e-6;
+        assert!((numeric - expected).abs() < 1e-6 * SHEAR);
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.uniaxial_energy_minimum
+#[test]
+fn ground_substance_energy_is_least_at_rest() -> TestResult {
+    let at_rest = isochoric_response(&uniaxial(1.0), SHEAR, None)?.energy;
+    assert!(at_rest.abs() < 1e-12 * SHEAR);
+    for stretch in grid(0.3, 3.0, 2700) {
+        let energy = isochoric_response(&uniaxial(stretch), SHEAR, None)?.energy;
+        if (stretch - 1.0).abs() > 1e-3 {
+            assert!(energy > 0.0, "stretch {stretch}: energy {energy}");
+        } else {
+            assert!(energy > -1e-12 * SHEAR);
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.uniaxial_total_stress
+#[test]
+fn uniaxial_stress_with_linear_fibres_matches_the_closed_form() -> TestResult {
+    let law = LinearFibre {
+        modulus: 4.0e4,
+        active_stress: 1.5e5,
+    };
+    let along = Vector3::z();
+    for activation in [0.0, 0.5, 0.8] {
+        for stretch in grid(0.5, 1.8, 130) {
+            let response =
+                isochoric_response(&uniaxial(stretch), SHEAR, Some((&along, &law, activation)))?;
+            // On this path the fibre stretch is the block's stretch.
+            assert!((response.fibre_stretch - stretch).abs() < 1e-13);
+            let found = stress_along_uniaxial_path(&response.stress, stretch);
+            let expected = SHEAR * (stretch - stretch.powi(-2))
+                + law.modulus * (stretch - 1.0)
+                + activation * law.active_stress;
+            assert!(
+                (found - expected).abs() < 1e-11 * law.active_stress,
+                "activation {activation}, stretch {stretch}: stress {found}, closed form {expected}"
+            );
+        }
+        // Held at rest length, the only stress is the active one.
+        let isometric =
+            isochoric_response(&uniaxial(1.0), SHEAR, Some((&along, &law, activation)))?;
+        let found = stress_along_uniaxial_path(&isometric.stress, 1.0);
+        assert!((found - activation * law.active_stress).abs() < 1e-11 * law.active_stress);
+    }
+    Ok(())
+}
+
+/// Corner `n` of a brick in the order `Brick` uses: bit 0 of `n` selects the
+/// x side, bit 1 the y side and bit 2 the z side.
+fn corner_signs(n: usize) -> [f64; 3] {
+    let sign = |bit: usize| if n & bit == 0 { -1.0 } else { 1.0 };
+    [sign(1), sign(2), sign(4)]
+}
+
+// Kenoma.Tissue.volumetric_derivatives
+#[test]
+fn volumetric_pressure_and_curvature_are_derivatives_of_the_energy() -> TestResult {
+    let size = Vector3::new(0.01, 0.02, 0.015);
+    let brick = Brick::axis_aligned(&size)?;
+    let volume = brick.reference_volume();
+    let bulk = 1.0e6;
+    let material = ElementMaterial {
+        shear_modulus: SHEAR,
+        bulk_modulus: bulk,
+        fibre: None,
+    };
+    let reference: [Vector3<f64>; 8] = std::array::from_fn(|n| {
+        let sign = corner_signs(n);
+        Vector3::new(
+            0.5 * (sign[0] + 1.0) * size.x,
+            0.5 * (sign[1] + 1.0) * size.y,
+            0.5 * (sign[2] + 1.0) * size.z,
+        )
+    });
+    for scale in [0.9_f64, 0.97, 1.0, 1.04, 1.2] {
+        // Uniform swelling by `scale`: the shape-changing part stores nothing,
+        // so the element's energy is volume × U(θ) with θ = scale³.
+        let x = reference.map(|corner| corner * scale);
+        let response = brick.evaluate(&x, &material)?;
+        let theta = scale.powi(3);
+        assert!((response.volume_ratio - theta).abs() < 1e-12);
+        let pressure = bulk * theta.ln() / theta;
+        let curvature = bulk * (1.0 - theta.ln()) / (theta * theta);
+        // First and second derivative of the energy with the scale, from the
+        // element's gradient and Hessian along the direction of swelling.
+        let (mut first, mut second) = (0.0, 0.0);
+        for a in 0..8 {
+            for i in 0..3 {
+                first += response.gradient[3 * a + i] * reference[a][i];
+                for b in 0..8 {
+                    for k in 0..3 {
+                        second += reference[a][i]
+                            * response.hessian[(3 * a + i, 3 * b + k)]
+                            * reference[b][k];
+                    }
+                }
+            }
+        }
+        let theta_rate = 3.0 * scale * scale;
+        let expected_first = volume * pressure * theta_rate;
+        let expected_second =
+            volume * (curvature * theta_rate * theta_rate + pressure * 6.0 * scale);
+        assert!(
+            (first - expected_first).abs() < 1e-9 * volume * bulk,
+            "scale {scale}: dE/ds {first}, from the pressure {expected_first}"
+        );
+        assert!(
+            (second - expected_second).abs() < 1e-9 * volume * bulk,
+            "scale {scale}: d2E/ds2 {second}, from the curvature {expected_second}"
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.det_derivative_entry
+#[test]
+fn volume_ratio_gradient_matches_the_determinant_derivative() -> TestResult {
+    // A skewed brick in a general deformed shape, with no shear stiffness, so
+    // that the element's force is its pressure times the gradient of the mean
+    // volume ratio, which the code builds from J F⁻ᵀ.
+    let reference: [Vector3<f64>; 8] = std::array::from_fn(|n| {
+        let sign = corner_signs(n);
+        Vector3::new(
+            0.006 * sign[0] + 0.0007 * sign[1] * sign[2],
+            0.005 * sign[1] - 0.0004 * sign[0],
+            0.004 * sign[2] + 0.0003 * sign[0] * sign[1],
+        )
+    });
+    let gradient = Matrix3::new(1.1, 0.06, -0.04, 0.02, 0.93, 0.08, -0.05, 0.03, 1.04);
+    let x: [Vector3<f64>; 8] = std::array::from_fn(|n| {
+        let wobble = Vector3::new(
+            (n as f64 * 1.7).sin(),
+            (n as f64 * 2.3).cos(),
+            (n as f64 * 0.9).sin(),
+        ) * 2.0e-4;
+        gradient * reference[n] + wobble
+    });
+    let brick = Brick::new(&reference)?;
+    let bulk = 1.0e6;
+    let material = ElementMaterial {
+        shear_modulus: 0.0,
+        bulk_modulus: bulk,
+        fibre: None,
+    };
+    let response = brick.evaluate(&x, &material)?;
+    let theta = response.volume_ratio;
+    let pressure = bulk * theta.ln() / theta;
+    assert!(pressure.abs() > 1.0e3);
+    let step = 1e-7;
+    for index in 0..24 {
+        let moved = |amount: f64| {
+            let mut out = x;
+            out[index / 3][index % 3] += amount;
+            brick
+                .evaluate(&out, &material)
+                .map(|response| response.volume_ratio)
+        };
+        let theta_slope = (moved(step)? - moved(-step)?) / (2.0 * step);
+        let expected = brick.reference_volume() * pressure * theta_slope;
+        assert!(
+            (response.gradient[index] - expected).abs() < 1e-6 * response.gradient.norm(),
+            "coordinate {index}: force {}, pressure times volume slope {expected}",
+            response.gradient[index]
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.neoHookean_stress_entry
+#[test]
+fn ground_substance_stress_is_the_gradient_of_its_energy() -> TestResult {
+    let samples = [
+        sample_gradient(),
+        uniaxial(1.4) * rotation_about(&Vector3::new(0.6, 0.0, 0.8), 0.7),
+        Matrix3::new(0.8, 0.3, 0.0, -0.2, 1.3, 0.1, 0.05, -0.1, 0.95),
+    ];
+    for f in samples {
+        let response = isochoric_response(&f, SHEAR, None)?;
+        let volume_ratio = f.determinant();
+        let inverse = f.try_inverse().ok_or("singular sample")?;
+        let scale = volume_ratio.powf(-2.0 / 3.0);
+        let first_invariant = scale * f.norm_squared();
+        for i in 0..3 {
+            for j in 0..3 {
+                // The entry the theorem derives.
+                let expected = 0.5
+                    * SHEAR
+                    * (scale * 2.0 * f[(i, j)] - 2.0 / 3.0 * first_invariant * inverse[(j, i)]);
+                assert!(
+                    (response.stress[(i, j)] - expected).abs() < 1e-12 * SHEAR,
+                    "P[{i}][{j}] = {}, closed form {expected}",
+                    response.stress[(i, j)]
+                );
+                // And the energy really changes at that rate with the entry.
+                let energy = |amount: f64| {
+                    let mut moved = f;
+                    moved[(i, j)] += amount;
+                    isochoric_response(&moved, SHEAR, None).map(|r| r.energy)
+                };
+                let numeric = (energy(1e-6)? - energy(-1e-6)?) / 2e-6;
+                assert!((numeric - expected).abs() < 1e-6 * SHEAR);
+            }
+        }
+    }
+    Ok(())
+}
+
+// ----------------------------------------------------------------- rigid ----
+
+const G: f64 = 9.81;
+
+/// A point mass `mass` hanging `length` below a hinge about the z axis.
+fn pendulum_link(parent: Option<usize>, origin: Vector3<f64>, mass: f64, length: f64) -> LinkSpec {
+    LinkSpec {
+        name: format!("link{}", parent.map_or(0, |p| p + 1)),
+        parent,
+        joint: Joint::Revolute { axis: Vector3::z() },
+        rotation_in_parent: Matrix3::identity(),
+        origin_in_parent: origin,
+        mass,
+        com: Vector3::new(0.0, -length, 0.0),
+        inertia_about_com: Matrix3::zeros(),
+    }
+}
+
+fn double_pendulum(m1: f64, m2: f64, l1: f64, l2: f64) -> Result<Multibody, MultibodyError> {
+    Multibody::new(
+        &[
+            pendulum_link(None, Vector3::zeros(), m1, l1),
+            pendulum_link(Some(0), Vector3::new(0.0, -l1, 0.0), m2, l2),
+        ],
+        Vector3::new(0.0, -G, 0.0),
+    )
+}
+
+/// Masses and rod lengths `(m1, m2, l1, l2)` sampled for the double pendulum.
+const DOUBLE_PENDULUMS: [(f64, f64, f64, f64); 3] = [
+    (1.3, 0.8, 0.31, 0.27),
+    (0.05, 4.0, 0.6, 0.1),
+    (7.0, 0.02, 0.15, 0.45),
+];
+
+// Kenoma.Rigid.massMatrix_is_kinetic_energy
+#[test]
+fn double_pendulum_kinetic_energy_matches_point_mass_velocities() -> TestResult {
+    for (m1, m2, l1, l2) in DOUBLE_PENDULUMS {
+        let model = double_pendulum(m1, m2, l1, l2)?;
+        for q1 in grid(-2.5, 2.5, 5) {
+            for q2 in grid(-3.0, 3.0, 12) {
+                for (w1, w2) in [(1.1, -2.3), (0.2, 3.0), (-1.7, 0.4)] {
+                    // Velocities of the two masses from their positions
+                    // (l sin q, −l cos q) along each rod.
+                    let v1 = [l1 * w1 * q1.cos(), l1 * w1 * q1.sin()];
+                    let v2 = [
+                        v1[0] + l2 * (w1 + w2) * (q1 + q2).cos(),
+                        v1[1] + l2 * (w1 + w2) * (q1 + q2).sin(),
+                    ];
+                    let by_masses = 0.5 * m1 * (v1[0] * v1[0] + v1[1] * v1[1])
+                        + 0.5 * m2 * (v2[0] * v2[0] + v2[1] * v2[1]);
+                    let (pose, speed) = (q(&[q1, q2]), q(&[w1, w2]));
+                    let mass = model.mass_matrix(&pose)?;
+                    let by_matrix = 0.5 * speed.dot(&(&mass * &speed));
+                    let by_links = model.kinetic_energy(&pose, &speed)?;
+                    let scale = by_masses.max(1.0);
+                    assert!((by_matrix - by_masses).abs() < 1e-12 * scale);
+                    assert!((by_links - by_masses).abs() < 1e-12 * scale);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Rigid.massMatrix_posDef
+#[test]
+fn double_pendulum_mass_matrix_is_positive_definite_at_every_angle() -> TestResult {
+    for (m1, m2, l1, l2) in DOUBLE_PENDULUMS {
+        let model = double_pendulum(m1, m2, l1, l2)?;
+        for q2 in grid(-PI, PI, 720) {
+            let pose = q(&[0.4, q2]);
+            let mass = model.mass_matrix(&pose)?;
+            let c2 = q2.cos();
+            let closed_form = DMatrix::from_row_slice(
+                2,
+                2,
+                &[
+                    (m1 + m2) * l1 * l1 + m2 * l2 * l2 + 2.0 * m2 * l1 * l2 * c2,
+                    m2 * l2 * l2 + m2 * l1 * l2 * c2,
+                    m2 * l2 * l2 + m2 * l1 * l2 * c2,
+                    m2 * l2 * l2,
+                ],
+            );
+            assert!((&mass - &closed_form).norm() < 1e-12 * closed_form.norm());
+            assert_eq!(mass[(0, 1)], mass[(1, 0)]);
+            let determinant = mass[(0, 0)] * mass[(1, 1)] - mass[(0, 1)] * mass[(1, 0)];
+            let expected = m2 * l1 * l1 * l2 * l2 * (m1 + m2 * q2.sin().powi(2));
+            assert!(expected > 0.0);
+            assert!(
+                (determinant - expected).abs() < 1e-9 * expected,
+                "q2 = {q2}: determinant {determinant}, closed form {expected}"
+            );
+            assert!(mass[(0, 0)] > 0.0 && determinant > 0.0);
+            // So the solve inside `forward_dynamics` cannot fail.
+            assert!(mass.clone().cholesky().is_some());
+            model.forward_dynamics(&pose, &q(&[0.3, -0.2]), &q(&[0.0, 0.0]), &[])?;
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Rigid.pendulum_energy_conserved
+#[test]
+fn pendulum_energy_does_not_change_along_the_equation_of_motion() -> TestResult {
+    let (mass, length) = (2.0, 0.35);
+    let model = Multibody::new(
+        &[pendulum_link(None, Vector3::zeros(), mass, length)],
+        Vector3::new(0.0, -G, 0.0),
+    )?;
+    let energy = |angle: f64, speed: f64| -> Result<f64, MultibodyError> {
+        Ok(model.kinetic_energy(&q(&[angle]), &q(&[speed]))?
+            + model.potential_energy(&q(&[angle]))?)
+    };
+    let acceleration = |angle: f64, speed: f64| -> Result<f64, MultibodyError> {
+        Ok(model.forward_dynamics(&q(&[angle]), &q(&[speed]), &q(&[0.0]), &[])?[0])
+    };
+    for angle in grid(-3.0, 3.0, 60) {
+        for speed in [-4.0, -0.5, 0.0, 1.3, 6.0] {
+            // The code's energy is the one of the theorem,
+            let closed_form =
+                0.5 * mass * length * length * speed * speed - mass * G * length * angle.cos();
+            assert!((energy(angle, speed)? - closed_form).abs() < 1e-12);
+            // its acceleration is the pendulum equation's,
+            let qdd = acceleration(angle, speed)?;
+            assert!((qdd + G / length * angle.sin()).abs() < 1e-12);
+            // and so the energy's rate of change along the motion is zero.
+            let rate =
+                mass * length * length * speed * qdd + mass * G * length * angle.sin() * speed;
+            assert!(rate.abs() < 1e-11, "energy rate {rate}");
+        }
+    }
+    // A swing integrated with a fine step keeps its energy.
+    let mut derivative = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, MultibodyError> {
+        Ok(q(&[y[1], acceleration(y[0], y[1])?]))
+    };
+    let mut state = q(&[2.0, 0.0]);
+    let initial = energy(state[0], state[1])?;
+    for step in 0..20_000 {
+        state = rk4_step(&mut derivative, f64::from(step) * 1e-4, &state, 1e-4)?;
+    }
+    let drift = (energy(state[0], state[1])? - initial).abs();
+    assert!(drift < 1e-10, "energy drifted by {drift} J");
+    Ok(())
+}
