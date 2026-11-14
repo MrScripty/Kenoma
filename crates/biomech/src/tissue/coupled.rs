@@ -62,13 +62,14 @@ use nalgebra::{DVector, Vector3, Vector6};
 
 use super::attached::Attachment;
 use super::contact::{
-    BodyContact, BodyObstacle, ContactSettings, ContactSurface, ObstacleContact, RigidObstacle,
-    Smooth,
+    contact_pressure, Augmented, BodyContact, BodyObstacle, ContactSettings, ContactSurface,
+    ObstacleContact, RigidObstacle, Smooth,
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::newton::{minimise, minimise_each, Problem};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
+use super::surface_contact::{CarriedSurface, SurfaceContact};
 use super::system::System;
 use super::tie::{Tie, TiedPoint};
 use crate::geometry::sdf::SignedDistanceGrid;
@@ -347,6 +348,9 @@ pub struct TissueShape {
     /// step earlier with the length of that step.
     #[allow(clippy::type_complexity)]
     groups: Vec<(Vec<Vector3<f64>>, Option<(Vec<Vector3<f64>>, f64)>)>,
+    /// The contact pressures of the augmented Lagrangian, which are part of
+    /// the state.
+    multipliers: Vec<Vec<Vec<f64>>>,
 }
 
 /// Bodies solved together, and their shape.
@@ -362,6 +366,10 @@ struct Group {
     held: Vec<Held>,
     /// Contact points of each body, numbered for the group.
     surfaces: Vec<Option<ContactSurface>>,
+    /// The surface of each body as other bodies press on it, when contact
+    /// between bodies is against reconstructed surfaces
+    /// ([`CoupledTissue::with_surface_pairs`]).
+    carried: Vec<Option<Carried>>,
     /// Ties between bodies of the group: the tied body, the body tied into,
     /// and the tie numbered for the group.
     ties: Vec<(usize, usize, Tie)>,
@@ -380,7 +388,49 @@ pub struct CoupledTissue {
     obstacle_offsets: Vec<Vec<f64>>,
     /// Overlap tolerated for each directed pair, in metres.
     pair_offsets: Vec<f64>,
+    /// Contact pressure carried by each contact point of each body against
+    /// each obstacle, in pascals: the multipliers of the augmented
+    /// Lagrangian ([`Augmentation`]); empty while there are none.
+    multipliers: Vec<Vec<Vec<f64>>>,
+    /// Change of the stored energy each update of the multipliers made, in
+    /// the shape where it was made, summed: see [`Self::augmentation_energy`].
+    augmentation_energy: f64,
     pub settings: CouplingSettings,
+    /// How the contact with obstacles is enforced beyond the penalty; off
+    /// unless set.
+    pub augmentation: Augmentation,
+}
+
+/// The augmented Lagrangian treatment of contact with obstacles (Simo and
+/// Laursen 1992, `simo-laursen-1992`; the method of multipliers of
+/// Nocedal and Wright 2006, chapter 17, `nocedal-wright-2006`; neither was
+/// re-read for this code, which is held by its own tests in
+/// `tests/tissue_contact.rs`). Each contact point carries a pressure `λ`; with
+/// `λ` fixed the contact is a penalty that pushes with `max(0, λ + k d)`
+/// for a penetration `d`, and after a balance is found every `λ` is set to
+/// the pressure it pushed with. The penetration that a pressure needs then
+/// falls with each update instead of being `p / k`, so the penalty can stay
+/// soft enough for the search while the points come as close to the bone
+/// as asked. The pressures are kept from one solve to the next.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Augmentation {
+    /// After a balance is found, the pressures are updated and the balance
+    /// sought again while any contact point penetrates an obstacle by more
+    /// than this, in metres.
+    pub tolerance: f64,
+    /// Most updates in one solve; zero turns the method off and contact is
+    /// the plain penalty.
+    pub max_updates: usize,
+}
+
+impl Augmentation {
+    /// The plain penalty: no multipliers.
+    pub fn off() -> Self {
+        Self {
+            tolerance: f64::INFINITY,
+            max_updates: 0,
+        }
+    }
 }
 
 /// The contact flags that leave out every surface point lying in a cube
@@ -427,8 +477,61 @@ pub fn points_away_from_nodes(
 
 /// The contact terms of one group, built for one pose.
 struct GroupTerms<'a> {
-    obstacle: Vec<(usize, usize, Smooth<ObstacleContact<'a>>)>,
-    body: Vec<(usize, usize, Smooth<BodyContact<'a>>)>,
+    obstacle: Vec<(usize, usize, Augmented<'a, Smooth<ObstacleContact<'a>>>)>,
+    body: Vec<(usize, usize, PairTerm<'a>)>,
+}
+
+/// The contact of one body's points with another body: cube by cube
+/// ([`BodyContact`]) or against the other's reconstructed surface
+/// ([`SurfaceContact`]), as [`CoupledTissue::pair_surface`] chooses.
+enum PairTerm<'a> {
+    Cubes(Smooth<BodyContact<'a>>),
+    Surface(SurfaceContact<'a>),
+}
+
+impl PairTerm<'_> {
+    fn load(&self, x: &[Vector3<f64>]) -> Result<super::contact::BodyLoad, SolidError> {
+        match self {
+            Self::Cubes(term) => term.load(x),
+            Self::Surface(term) => term.load(x).map(|found| super::contact::BodyLoad {
+                force: found.force,
+                deepest: found.deepest,
+                touching: found.touching,
+            }),
+        }
+    }
+
+    fn deepest_penetration(&self, x: &[Vector3<f64>]) -> Result<f64, SolidError> {
+        match self {
+            Self::Cubes(term) => term.deepest_penetration(x),
+            Self::Surface(term) => term.deepest_penetration(x),
+        }
+    }
+}
+
+impl super::system::EnergyTerm for PairTerm<'_> {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        stiffness: Option<&mut super::sparse::BlockMatrix>,
+        curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        match self {
+            Self::Cubes(term) => term.accumulate(x, gradient, stiffness, curvature),
+            Self::Surface(term) => term.accumulate(x, gradient, stiffness, curvature),
+        }
+    }
+}
+
+/// The surface of one body of a group as the group's nodes carry it, for
+/// [`SurfaceContact`]: its vertices, the triangles whose three vertices take
+/// part in contact, their reference areas, and the radius of the weights.
+struct Carried {
+    vertices: Vec<super::contact::ContactPoint>,
+    triangles: Vec<[u32; 3]>,
+    areas: Vec<f64>,
+    radius: f64,
 }
 
 impl CoupledTissue {
@@ -554,6 +657,7 @@ impl CoupledTissue {
                     earlier: None,
                     held: Vec::new(),
                     surfaces: Vec::new(),
+                    carried: Vec::new(),
                     ties: Vec::new(),
                 });
             }
@@ -568,6 +672,7 @@ impl CoupledTissue {
                 held[attachment.node] = [true; 3];
             }
             group.held.extend(held);
+            group.carried.push(None);
             group.surfaces.push(body.touch.as_ref().map(|touch| {
                 let (mut surface, owners) = ContactSurface::with_triangle_centres(
                     &touch.lattice,
@@ -627,6 +732,9 @@ impl CoupledTissue {
         Ok(Self {
             obstacle_offsets: vec![vec![0.0; obstacles.len()]; count],
             pair_offsets: vec![0.0; directed_pairs.len()],
+            multipliers: vec![vec![Vec::new(); obstacles.len()]; count],
+            augmentation_energy: 0.0,
+            augmentation: Augmentation::off(),
             bodies,
             obstacles,
             directed_pairs,
@@ -691,6 +799,7 @@ impl CoupledTissue {
                 .iter()
                 .map(|group| (group.x.clone(), group.earlier.clone()))
                 .collect(),
+            multipliers: self.multipliers.clone(),
         }
     }
 
@@ -716,6 +825,9 @@ impl CoupledTissue {
         for (group, (x, earlier)) in self.groups.iter_mut().zip(&shape.groups) {
             group.x.clone_from(x);
             group.earlier.clone_from(earlier);
+        }
+        if shape.multipliers.len() == self.multipliers.len() {
+            self.multipliers.clone_from(&shape.multipliers);
         }
         Ok(())
     }
@@ -864,18 +976,21 @@ impl CoupledTissue {
                 obstacle.push((
                     body,
                     index,
-                    Smooth(ObstacleContact {
-                        surface,
-                        obstacle: RigidObstacle {
-                            distance: &carried.distance,
-                            rotation: *kinematics.rotation(carried.link)?,
-                            translation: *kinematics.origin(carried.link)?,
-                        },
-                        settings: ContactSettings {
-                            stiffness: self.settings.obstacle_stiffness,
-                            offset: self.obstacle_offsets[body][index],
-                        },
-                    }),
+                    Augmented {
+                        contact: Smooth(ObstacleContact {
+                            surface,
+                            obstacle: RigidObstacle {
+                                distance: &carried.distance,
+                                rotation: *kinematics.rotation(carried.link)?,
+                                translation: *kinematics.origin(carried.link)?,
+                            },
+                            settings: ContactSettings {
+                                stiffness: self.settings.obstacle_stiffness,
+                                offset: self.obstacle_offsets[body][index],
+                            },
+                        }),
+                        multipliers: &self.multipliers[body][index],
+                    },
                 ));
             }
         }
@@ -891,24 +1006,42 @@ impl CoupledTissue {
             else {
                 continue;
             };
+            let settings = ContactSettings {
+                stiffness: self.settings.body_stiffness,
+                offset: self.pair_offsets[pair],
+            };
+            if let Some(carried) = &group.carried[slot_b] {
+                body_terms.push((
+                    a,
+                    b,
+                    PairTerm::Surface(SurfaceContact {
+                        surface,
+                        other: CarriedSurface {
+                            vertices: &carried.vertices,
+                            triangles: &carried.triangles,
+                            areas: &carried.areas,
+                            radius: carried.radius,
+                        },
+                        settings,
+                    }),
+                ));
+                continue;
+            }
             let Some(distance) = &touch.distance else {
                 continue;
             };
             body_terms.push((
                 a,
                 b,
-                Smooth(BodyContact {
+                PairTerm::Cubes(Smooth(BodyContact {
                     surface,
                     other: BodyObstacle {
                         lattice: &touch.lattice,
                         node_offset: group.offsets[slot_b],
                         distance,
                     },
-                    settings: ContactSettings {
-                        stiffness: self.settings.body_stiffness,
-                        offset: self.pair_offsets[pair],
-                    },
-                }),
+                    settings,
+                })),
             ));
         }
         Ok(GroupTerms {
@@ -1091,7 +1224,9 @@ impl CoupledTissue {
             .iter_mut()
             .map(|group| std::mem::take(&mut group.x))
             .collect();
-        let outcome = self.solve_groups(&kinematics, activations, histories.as_deref(), &starts);
+        let multipliers = self.multipliers.clone();
+        let energy_before = self.augmentation_energy;
+        let outcome = self.solve_augmented(&kinematics, activations, histories.as_deref(), &starts);
         let (shapes, reports) = match outcome {
             Ok(solved) => solved,
             Err(error) => {
@@ -1099,6 +1234,8 @@ impl CoupledTissue {
                 for (group, start) in self.groups.iter_mut().zip(starts) {
                     group.x = start;
                 }
+                self.multipliers = multipliers;
+                self.augmentation_energy = energy_before;
                 return Err(error);
             }
         };
@@ -1116,8 +1253,151 @@ impl CoupledTissue {
         )
     }
 
+    /// [`Self::solve_groups`], then, while a contact point is deeper in an
+    /// obstacle than [`Augmentation::tolerance`], the multipliers updated
+    /// and the balance sought again from the shapes found
+    /// ([`Augmentation`]). Each report counts the iterations of every
+    /// search.
+    #[allow(clippy::type_complexity)]
+    fn solve_augmented(
+        &mut self,
+        kinematics: &Kinematics,
+        activations: &[Vec<f64>],
+        histories: Option<&[FibreHistory]>,
+        starts: &[Vec<Vector3<f64>>],
+    ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
+        let (mut shapes, mut reports) =
+            self.solve_groups(kinematics, activations, histories, starts, true)?;
+        for _ in 0..self.augmentation.max_updates {
+            // Each point's new pressure in the shapes found, the deepest
+            // penetration, and the energy there before the update.
+            let mut updates = Vec::new();
+            let mut deepest = 0.0_f64;
+            let mut before = 0.0;
+            for (group, shape) in self.groups.iter().zip(&shapes) {
+                let terms = self.terms(group, kinematics)?;
+                let system = self.system(group, &terms, activations, histories);
+                before += system.evaluate(shape, None, Curvature::Exact)?.energy;
+                for (body, obstacle, term) in &terms.obstacle {
+                    let gaps = term.gaps(shape);
+                    let k = term.stiffness();
+                    let new: Vec<f64> = gaps
+                        .iter()
+                        .enumerate()
+                        .map(|(point, gap)| {
+                            let multiplier = term.multipliers.get(point).copied().unwrap_or(0.0);
+                            gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
+                        })
+                        .collect();
+                    deepest = gaps.iter().flatten().fold(deepest, |d, &gap| d.max(-gap));
+                    updates.push((*body, *obstacle, new));
+                }
+            }
+            if deepest <= self.augmentation.tolerance {
+                break;
+            }
+            for (body, obstacle, new) in updates {
+                self.multipliers[body][obstacle] = new;
+            }
+            let mut after = 0.0;
+            for (group, shape) in self.groups.iter().zip(&shapes) {
+                let terms = self.terms(group, kinematics)?;
+                let system = self.system(group, &terms, activations, histories);
+                after += system.evaluate(shape, None, Curvature::Exact)?.energy;
+            }
+            self.augmentation_energy += after - before;
+            let (next, next_reports) =
+                self.solve_groups(kinematics, activations, histories, &shapes, false)?;
+            reports = next_reports
+                .into_iter()
+                .zip(&reports)
+                .map(|((mut report, halvings), (earlier, earlier_halvings))| {
+                    report.iterations += earlier.iterations;
+                    report.positive_steps += earlier.positive_steps;
+                    report.linear_iterations += earlier.linear_iterations;
+                    (report, halvings + earlier_halvings)
+                })
+                .collect();
+            shapes = next;
+        }
+        Ok((shapes, reports))
+    }
+
+    /// The change of the stored energy made by every update of the
+    /// multipliers so far, each measured in the shape where it was made, in
+    /// joules. Updating the multipliers changes the contact's energy
+    /// function, not the shape; a work account over a run that compares
+    /// stored energies must take this off.
+    pub fn augmentation_energy(&self) -> f64 {
+        self.augmentation_energy
+    }
+
+    /// Keeps paired bodies apart against each other's reconstructed
+    /// surfaces ([`SurfaceContact`]) instead of cube by cube
+    /// ([`BodyContact`]). The radius of the weights of a body's surface is
+    /// `radius_factor` times the square root of the mean reference area of
+    /// its triangles: the same number of triangle
+    /// centres within the radius on a fine surface as on a coarse one. A
+    /// body that no pair presses on is left as it is.
+    pub fn with_surface_pairs(mut self, radius_factor: f64) -> Self {
+        let pressed: Vec<usize> = self.directed_pairs.iter().map(|&(_, b)| b).collect();
+        for group in &mut self.groups {
+            for (slot, &body) in group.bodies.iter().enumerate() {
+                if !pressed.contains(&body) {
+                    continue;
+                }
+                let Some(touch) = &self.bodies[body].touch else {
+                    continue;
+                };
+                let vertices =
+                    ContactSurface::new(&touch.lattice, &touch.surface, group.offsets[slot]).points;
+                let reference: Vec<Vector3<f64>> = touch
+                    .surface
+                    .points
+                    .iter()
+                    .map(|point| touch.lattice.position(point, touch.lattice.nodes()))
+                    .collect();
+                // Every triangle, those near the body's bindings too: a
+                // surface with holes where it is bound would be extended
+                // past the edge of each hole by the plane of the triangles
+                // beside it, and read points outside the body as inside.
+                let triangles: Vec<[u32; 3]> = touch.triangles.clone();
+                let areas: Vec<f64> = triangles
+                    .iter()
+                    .map(|corners| {
+                        let [a, b, c] = corners.map(|v| reference[v as usize]);
+                        0.5 * (b - a).cross(&(c - a)).norm()
+                    })
+                    .collect();
+                let mean = areas.iter().sum::<f64>() / areas.len().max(1) as f64;
+                if let Some(entry) = group.carried.get_mut(slot) {
+                    *entry = Some(Carried {
+                        vertices,
+                        triangles,
+                        areas,
+                        radius: radius_factor * mean.sqrt(),
+                    });
+                }
+            }
+        }
+        self
+    }
+
+    /// The radius of the weights of body `index`'s reconstructed surface,
+    /// when other bodies press on it against that surface.
+    pub fn surface_radius(&self, index: usize) -> Option<f64> {
+        let &(group, slot) = self.place.get(index)?;
+        self.groups[group]
+            .carried
+            .get(slot)?
+            .as_ref()
+            .map(|c| c.radius)
+    }
+
     /// Brings every group to equilibrium from `starts`; returns the shapes
     /// and, for each group, its report and the number of halvings used.
+    /// With `extrapolate`, each group starts from the shape extrapolated
+    /// from its last time step.
     #[allow(clippy::type_complexity)]
     fn solve_groups(
         &self,
@@ -1125,6 +1405,7 @@ impl CoupledTissue {
         activations: &[Vec<f64>],
         histories: Option<&[FibreHistory]>,
         starts: &[Vec<Vector3<f64>>],
+        extrapolate: bool,
     ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
         let terms: Vec<GroupTerms<'_>> = self
             .groups
@@ -1156,7 +1437,9 @@ impl CoupledTissue {
             .zip(&targets)
             .map(|((group, start), targets)| {
                 let mut guess = match (&group.earlier, histories) {
-                    (Some((earlier, last_step)), Some(histories)) if *last_step > 0.0 => {
+                    (Some((earlier, last_step)), Some(histories))
+                        if extrapolate && *last_step > 0.0 =>
+                    {
                         let ratio = histories
                             .first()
                             .map_or(0.0, |history| history.time_step() / last_step);

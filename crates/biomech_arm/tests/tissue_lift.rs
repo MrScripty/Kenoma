@@ -21,9 +21,17 @@
 //! with every neighbouring pair (20 pairs) the first of those solves
 //! stalled with 0.6 N unbalanced where four muscles converge on the radius,
 //! and with the three pairs on the front of the upper arm a one-degree turn
-//! of the elbow was still unsolved after ten minutes. `TISSUE_PAIRS=2` (the
-//! three pairs) or `1` (every neighbouring pair) switches it on to try
-//! again.
+//! of the elbow was still unsolved after ten minutes. Those runs kept the
+//! bodies apart cube by cube, whose force jumps where a point crosses from
+//! one of the other body's cubes to the next. Paired bodies are now kept
+//! apart against each other's reconstructed surface
+//! (`biomech::tissue::surface_contact`), whose force does not jump; it
+//! removes the atlas's overlap between the three heads of triceps (deepest
+//! 3.58 mm to 1.73 mm, six solves, 206 s), but settling the two heads of
+//! biceps with brachialis had not finished after twenty minutes, so the
+//! measurements still run without it. `TISSUE_PAIRS=3` (the three flexor
+//! pairs and the three triceps pairs), `2` (the flexor pairs) or `1`
+//! (every neighbouring pair) switches it on to try again.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -53,6 +61,17 @@ const FLEXOR_PAIRS: [(&str, &str); 3] = [
     ("biceps_long", "biceps_short"),
     ("biceps_long", "brachialis"),
     ("biceps_short", "brachialis"),
+];
+
+/// The pairs kept out of each other in the measurements: the flexors on
+/// the front of the upper arm and the three heads of triceps behind it.
+const PAIRS: [(&str, &str); 6] = [
+    ("biceps_long", "biceps_short"),
+    ("biceps_long", "brachialis"),
+    ("biceps_short", "brachialis"),
+    ("triceps_long", "triceps_lateral"),
+    ("triceps_long", "triceps_medial"),
+    ("triceps_lateral", "triceps_medial"),
 ];
 
 /// Seconds between recorded frames: twenty a second.
@@ -91,7 +110,8 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     let muscles = match number("TISSUE_PAIRS", 0.0) as usize {
         0 => MuscleContact::None,
         1 => MuscleContact::Near,
-        _ => MuscleContact::Between(&FLEXOR_PAIRS),
+        2 => MuscleContact::Between(&FLEXOR_PAIRS),
+        _ => MuscleContact::Between(&PAIRS),
     };
     Ok(TissueElbow::new(
         &definition,
@@ -266,6 +286,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let (solves_before, iterations_before) = (elbow.solves, elbow.iterations);
     let skeleton_before = elbow.skeleton_energy()?;
     let stored_before = elbow.stored_energy()?;
+    let updates_before = elbow.bodies.tissue.augmentation_energy();
     let biceps = elbow.bodies.body("biceps_long").ok_or("no biceps")?;
     let brachialis = elbow.bodies.body("brachialis").ok_or("no brachialis")?;
     let forward = Vector3::x();
@@ -275,8 +296,21 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // Deepest overlap of one muscle's contact points with another muscle,
     // whether or not the two are kept apart, and between which.
     let mut overlap = (0.0_f64, 0, 0, 0.0);
+    // The same among the pairs kept apart.
+    let mut paired_overlap = (0.0_f64, 0, 0, 0.0);
+    // Deepest contact point in bone at any solve: depth, body, bone, time.
+    let mut in_bone = (0.0_f64, 0, 0, 0.0);
     let running = Instant::now();
     let samples = elbow.follow(&plan, |sample, elbow| {
+        if let Some(load) = &elbow.load {
+            for (body, entry) in load.bodies.iter().enumerate() {
+                for reaction in &entry.obstacles {
+                    if reaction.deepest > in_bone.0 {
+                        in_bone = (reaction.deepest, body, reaction.obstacle, sample.time);
+                    }
+                }
+            }
+        }
         if sample.time + 1e-9 >= next_frame {
             next_frame += FRAME_INTERVAL;
             frames.push(Frame {
@@ -304,6 +338,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     if let Ok(Some(found)) = elbow.bodies.overlap(a, b) {
                         if found.deepest > overlap.0 {
                             overlap = (found.deepest, a, b, sample.time);
+                        }
+                        let paired = elbow.bodies.pairs.contains(&(a.min(b), a.max(b)));
+                        if paired && found.deepest > paired_overlap.0 {
+                            paired_overlap = (found.deepest, a, b, sample.time);
                         }
                     }
                 }
@@ -377,6 +415,27 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         elbow.bodies.bodies[overlap.2].name,
         overlap.3
     );
+    println!(
+        "         among the pairs kept apart, deepest overlap of the surfaces {:.2} mm ({} in {} \
+         at {:.2} s)",
+        paired_overlap.0 * 1e3,
+        elbow.bodies.bodies[paired_overlap.1].name,
+        elbow.bodies.bodies[paired_overlap.2].name,
+        paired_overlap.3
+    );
+    println!(
+        "         deepest in bone at a sample: {:.2} mm, {} in {} at {:.2} s; contact pressures \
+         updated {:+.4} J of stored energy",
+        in_bone.0 * 1e3,
+        elbow.bodies.bodies[in_bone.1].name,
+        elbow
+            .bodies
+            .obstacles
+            .get(in_bone.2)
+            .map_or("?", String::as_str),
+        in_bone.3,
+        elbow.bodies.tissue.augmentation_energy()
+    );
 
     // Work.
     let skeleton_gain = elbow.skeleton_energy()? - skeleton_before;
@@ -396,6 +455,13 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         account.fibres,
         stored_gain,
         account.fibres - (account.on_skeleton + stored_gain)
+    );
+    let updates = elbow.bodies.tissue.augmentation_energy() - updates_before;
+    println!(
+        "      the updates of the contact pressures changed the stored energy in place by \
+         {updates:+.4} J during the curl; with that taken off the stored energy, fibres − \
+         (work on skeleton + stored) = {:+.3} J",
+        account.fibres - (account.on_skeleton + stored_gain - updates)
     );
 
     // The line model's own curl, for comparison.
@@ -545,7 +611,8 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         bytes.len(),
         recording.header.step * 1e6
     );
-    if (load - 2.0).abs() < 1e-9 {
+    // Only the claim's run is recorded: 2 kg on 8 mm cubes.
+    if (load - 2.0).abs() < 1e-9 && (elbow.bodies.settings.spacing - 0.008).abs() < 1e-12 {
         std::fs::create_dir_all(&directory)?;
         std::fs::write(directory.join("elbow-curl.kenrun"), &bytes)?;
         println!("written to models/arm/recordings/elbow-curl.kenrun");

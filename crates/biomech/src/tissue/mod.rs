@@ -27,5 +27,6 @@ pub mod rate;
 pub mod regions;
 pub mod solid;
 pub mod sparse;
+pub mod surface_contact;
 pub mod system;
 pub mod tie;

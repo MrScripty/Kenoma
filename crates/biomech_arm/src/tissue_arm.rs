@@ -138,10 +138,10 @@ use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::PathError;
 use biomech::tissue::attached::Attachment;
 use biomech::tissue::belly::{BellyArchitecture, BellyError, BellyFibre};
-use biomech::tissue::contact::ContactSettings;
+use biomech::tissue::contact::{ContactSettings, DEFAULT_PENETRATION_FRACTION};
 use biomech::tissue::coupled::{
-    points_away_from_nodes, BodyTie, CoupledError, CoupledTissue, CouplingSettings, LinkObstacle,
-    NodeForces, TissueBody, TouchSurface,
+    points_away_from_nodes, Augmentation, BodyTie, CoupledError, CoupledTissue, CouplingSettings,
+    LinkObstacle, NodeForces, TissueBody, TouchSurface,
 };
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::TendonFibre;
@@ -986,6 +986,28 @@ pub struct SolveSettings {
     /// it a surface point penetrates by a twentieth of a cube.
     pub contact_pressure: f64,
     pub max_halvings: usize,
+    /// Most updates of the contact pressures in one solve
+    /// ([`biomech::tissue::coupled::Augmentation`]): while a contact point
+    /// lies deeper in bone than the penalty allows at its design pressure
+    /// (a twentieth of a cube), the pressures are updated and the balance
+    /// sought again. Zero leaves the plain penalty.
+    pub max_contact_updates: usize,
+    /// How paired muscles are kept apart: against each other's surface
+    /// reconstructed from its triangles, with weights reaching this many
+    /// times the square root of the surface's mean triangle area
+    /// ([`biomech::tissue::surface_contact`]); `None` cube by cube
+    /// ([`biomech::tissue::contact::BodyContact`]), whose force jumps where
+    /// a point crosses from one of the other body's cubes to the next.
+    /// Two (a construction): on the atlas's surfaces of the six bodies kept
+    /// apart in the curl the radius is then 5.8 to 8.9 mm, and the contact
+    /// fades beyond 0.57 of it (3.3 to 5.1 mm). The deepest overlap of
+    /// paired muscles in the atlas pose, 3.6 mm (the long head of triceps in
+    /// the lateral, whose radius is 5.8 mm), is just beyond that; settling
+    /// still takes it to 1.7 mm (`tests/tissue_muscles.rs`,
+    /// `measure_overlap_in_the_atlas_pose`). Three made the radius larger
+    /// than the medial head of triceps is thick (about 8 mm), and settling
+    /// then pushed the long head 7 mm into it.
+    pub pair_surface_radius: Option<f64>,
 }
 
 impl Default for SolveSettings {
@@ -995,20 +1017,27 @@ impl Default for SolveSettings {
     /// few millinewtons from balance, 2 to 5 mN in the measurements, and a
     /// millinewton is not reached however many iterations it is given.) A
     /// contact pressure of 1 MPa, about twice the fibres' peak stress, which
-    /// is what a muscle can press on its neighbours with. A hundred and
-    /// fifty iterations: beside the bound origin of brachioradialis, with
-    /// the outer nodes tied, a step of activation from 0.877 to 0.902 at 12°
-    /// takes 73 iterations however small the step is made, most of them
-    /// with the positive stiffness (`tests/tissue_muscles.rs`, with
-    /// `TISSUE_TRACE`); most solves take three or four. A search that
+    /// is what a muscle can press on its neighbours with. Four hundred
+    /// iterations (as [`SETTLING_ITERATIONS`]): beside the bound origin of
+    /// brachioradialis, with the outer nodes tied, a step of activation from
+    /// 0.877 to 0.902 at 12° takes 73 iterations however small the step is
+    /// made, and the relaxed body turning from 101° to 102° on 8 mm cubes,
+    /// sliding over the radius on surface points of cubes with tied corners,
+    /// takes 261, almost all with the positive stiffness, the energy falling
+    /// all the way (issue I35: with 150 it stopped there with 15 to 24 N
+    /// unbalanced; `tests/tissue_muscles.rs` with `TISSUE_TRACE`, and a
+    /// trace of the search kept outside the code); most solves take three or
+    /// four. A search that
     /// finishes later gives the same balance, so the limit changes only
     /// whether a run goes on.
     fn default() -> Self {
         Self {
             force_tolerance: 1e-2,
-            max_iterations: 150,
+            max_iterations: 400,
             contact_pressure: 1.0e6,
             max_halvings: 4,
+            max_contact_updates: 10,
+            pair_surface_radius: Some(2.0),
         }
     }
 }
@@ -1299,7 +1328,7 @@ impl TissueArm {
         }
         let penalty =
             ContactSettings::for_pressure(solve.contact_pressure, settings.spacing).stiffness;
-        let tissue = CoupledTissue::new(
+        let mut tissue = CoupledTissue::new(
             bodies,
             obstacles,
             &pairs,
@@ -1317,6 +1346,13 @@ impl TissueArm {
                 max_halvings: solve.max_halvings,
             },
         )?;
+        if let Some(factor) = solve.pair_surface_radius {
+            tissue = tissue.with_surface_pairs(factor);
+        }
+        tissue.augmentation = Augmentation {
+            tolerance: DEFAULT_PENETRATION_FRACTION * settings.spacing,
+            max_updates: solve.max_contact_updates,
+        };
         Ok(Self {
             tissue,
             bodies: infos,

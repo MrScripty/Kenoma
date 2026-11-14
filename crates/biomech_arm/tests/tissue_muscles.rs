@@ -340,6 +340,18 @@ fn measure_at_pace(
                 .ok()
                 .and_then(|text| text.parse().ok())
                 .unwrap_or(SolveSettings::default().max_iterations),
+            // `TISSUE_PRESSURE` (pascals) sizes the contact penalty for
+            // another pressure.
+            contact_pressure: std::env::var("TISSUE_PRESSURE")
+                .ok()
+                .and_then(|text| text.parse().ok())
+                .unwrap_or(SolveSettings::default().contact_pressure),
+            // `TISSUE_UPDATES` allows another number of updates of the
+            // contact pressures (0: the plain penalty).
+            max_contact_updates: std::env::var("TISSUE_UPDATES")
+                .ok()
+                .and_then(|text| text.parse().ok())
+                .unwrap_or(SolveSettings::default().max_contact_updates),
             ..SolveSettings::default()
         },
     )?;
@@ -715,6 +727,108 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     Ok(())
 }
 
+/// How far neighbouring bodies overlap in the atlas pose, outside their
+/// attachment zones, each way, by the independent measure of
+/// [`TissueArm::overlap`], beside the radius of each body's reconstructed
+/// surface. Run with
+/// `cargo test -p biomech_arm --test tissue_muscles -- --ignored --nocapture overlap_in_the_atlas`.
+#[test]
+#[ignore = "a measurement that takes a minute"]
+fn measure_overlap_in_the_atlas_pose() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    // `TISSUE_MUSCLES` builds only those bodies; `TISSUE_SETTLE=1` then
+    // removes the overlap (bones and pairs) and measures it again.
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_default();
+    let names: Vec<&str> = if chosen.is_empty() {
+        tissue.muscles.iter().map(|m| m.name.as_str()).collect()
+    } else {
+        chosen.split(',').map(str::trim).collect()
+    };
+    let arm = elbow_arm(&tissue, &names)?;
+    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+    // `TISSUE_CONTACT=bones` keeps the bodies out of the bones only,
+    // `cubes` keeps paired bodies apart cube by cube.
+    let how = std::env::var("TISSUE_CONTACT").unwrap_or_default();
+    let mut bodies = TissueArm::build(
+        &arm,
+        &tissue,
+        &names,
+        &if how == "bones" {
+            Contact {
+                bones: true,
+                muscles: biomech_arm::tissue_arm::MuscleContact::None,
+            }
+        } else {
+            Contact::all()
+        },
+        &BodySettings::with_spacing(spacing),
+        &SolveSettings {
+            // `TISSUE_RADIUS` sets the radius factor of the reconstructed
+            // surfaces.
+            pair_surface_radius: if how == "cubes" {
+                None
+            } else {
+                std::env::var("TISSUE_RADIUS")
+                    .ok()
+                    .and_then(|text| text.parse().ok())
+                    .or(SolveSettings::default().pair_surface_radius)
+            },
+            ..SolveSettings::default()
+        },
+    )?;
+    let table = |bodies: &TissueArm| {
+        report_overlap(bodies);
+    };
+    table(&bodies);
+    if std::env::var("TISSUE_SETTLE").as_deref() == Ok("1") {
+        let started = Instant::now();
+        let q = arm.reference_pose();
+        let resting = vec![RESTING; bodies.bodies.len()];
+        let (in_bone, in_body, load) = bodies.settle(arm.model.skeleton(), &q, &resting, 6)?;
+        println!(
+            "settled in {:.0} s: overlap at the start {:.2} mm with bone, {:.2} mm between \
+             bodies (as the contacts measure it); afterwards {:.2} mm and {:.2} mm",
+            started.elapsed().as_secs_f64(),
+            in_bone * 1e3,
+            in_body * 1e3,
+            load.deepest_in_obstacle * 1e3,
+            load.deepest_in_body * 1e3
+        );
+        table(&bodies);
+    }
+    Ok(())
+}
+
+/// The table of [`measure_overlap_in_the_atlas_pose`] for the present shape.
+fn report_overlap(bodies: &TissueArm) {
+    println!("| pair | a in b | b in a | radius of a's surface | radius of b's surface |");
+    println!("|---|---|---|---|---|");
+    for &(a, b) in &bodies.pairs {
+        let depth = |x: usize, y: usize| {
+            bodies
+                .overlap(x, y)
+                .ok()
+                .flatten()
+                .map_or(f64::NAN, |found| found.deepest * 1e3)
+        };
+        let radius = |x: usize| {
+            bodies
+                .tissue
+                .surface_radius(x)
+                .map_or(f64::NAN, |r| r * 1e3)
+        };
+        println!(
+            "| {} – {} | {:.2} mm | {:.2} mm | {:.1} mm | {:.1} mm |",
+            bodies.bodies[a].name,
+            bodies.bodies[b].name,
+            depth(a, b),
+            depth(b, a),
+            radius(a),
+            radius(b)
+        );
+    }
+}
+
 /// The measurement behind acceptance claim A7; see the top of the file for
 /// how to run it. Each muscle is measured alone at two lattice spacings, in
 /// the atlas pose and at 50° and 90° of elbow flexion, at three activations.
@@ -856,7 +970,8 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
                             .map_or(f64::NAN, |state| state.length);
                         lengths.push((bodies.length_along_fibres(0).unwrap_or(f64::NAN), line));
                     };
-                    measure(tissue, name, 0.008, angles, &[RESTING], inspect)
+                    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+                    measure(tissue, name, spacing, angles, &[RESTING], inspect)
                         .map(|(_, cases)| (cases, lengths))
                         .map_err(|error| error.to_string())
                 })
@@ -1150,6 +1265,228 @@ fn measure_where_each_body_loses_force_and_moment() -> TestResult {
     let mut failures = Vec::new();
     for report in reports {
         match report {
+            Ok(text) => print!("{text}"),
+            Err(error) => failures.push(error),
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    Ok(())
+}
+
+/// The contact points of body 0 of `bodies` that lie inside a bone in pose
+/// `q`, as the contact terms see them (vertices and triangle centres that
+/// take part in contact, the smooth distance): for each bone the number
+/// touching, the area they stand for, the force and the mean pressure; then
+/// the `top` deepest, each with its depth, the force on it, its cube's
+/// filled fraction and region, how many of the cube's corners are tied
+/// ([`biomech::tissue::extension`]) and the largest weight of any unknown
+/// in the point's position once the tied corners are replaced by their
+/// masters.
+fn contact_points_in_bone(
+    arm: &Arm,
+    bodies: &TissueArm,
+    q: &DVector<f64>,
+    top: usize,
+) -> Result<String, Box<dyn Error>> {
+    use biomech::tissue::contact::ContactSurface;
+    use std::fmt::Write as _;
+    let body = bodies.tissue.body(0).ok_or("no body")?;
+    let touch = body.touch.as_ref().ok_or("no contact surface")?;
+    let info = &bodies.bodies[0];
+    let x = bodies.tissue.positions(0);
+    let (mut surface, owners) =
+        ContactSurface::with_triangle_centres(&touch.lattice, &touch.surface, &touch.triangles, 0);
+    let vertices = touch.surface.points.len();
+    let active = |vertex: u32| touch.active.get(vertex as usize).copied() == Some(true);
+    let mut keep: Vec<bool> = touch.active.clone();
+    keep.extend(owners.iter().map(|c| c.iter().all(|&v| active(v))));
+    let kinds: Vec<(bool, usize)> = (0..surface.points.len())
+        .map(|i| (i < vertices, i))
+        .zip(&keep)
+        .filter(|(_, k)| **k)
+        .map(|(kind, _)| kind)
+        .collect();
+    let mut flags = keep.iter();
+    surface
+        .points
+        .retain(|_| flags.next().copied().unwrap_or(false));
+    let cell_of: std::collections::HashMap<[usize; 8], usize> = touch
+        .lattice
+        .cells()
+        .iter()
+        .enumerate()
+        .map(|(i, cell)| (cell.nodes, i))
+        .collect();
+    let extension = body.solid.extension();
+    let tied_entry: std::collections::HashMap<usize, ([usize; 8], [f64; 8])> = extension
+        .map(|e| {
+            e.tied()
+                .iter()
+                .map(|t| (t.node, (t.masters, t.weights)))
+                .collect()
+        })
+        .unwrap_or_default();
+    let k = bodies.tissue.settings.obstacle_stiffness;
+    let kinematics = arm.model.skeleton().kinematics(q)?;
+    let mut text = String::new();
+    let mut found = Vec::new();
+    for (bone, obstacle) in bodies.tissue.obstacles().iter().enumerate() {
+        let placed = RigidObstacle {
+            distance: &obstacle.distance,
+            rotation: *kinematics.rotation(obstacle.link)?,
+            translation: *kinematics.origin(obstacle.link)?,
+        };
+        let (mut count, mut area, mut force, mut tied_force) =
+            (0, 0.0, nalgebra::Vector3::zeros(), 0.0);
+        let mut magnitude = 0.0;
+        for (point, kind) in surface.points.iter().zip(&kinds) {
+            let Some((value, gradient, _)) = placed.smooth_distance_at(&point.position(x)) else {
+                continue;
+            };
+            if value >= 0.0 {
+                continue;
+            }
+            let depth = -value;
+            let on_point = gradient * (k * point.area * depth);
+            count += 1;
+            area += point.area;
+            force += on_point;
+            magnitude += on_point.norm();
+            let cell = cell_of.get(&point.nodes).copied().unwrap_or(usize::MAX);
+            let tied = point
+                .nodes
+                .iter()
+                .filter(|n| tied_entry.contains_key(n))
+                .count();
+            if tied > 0 {
+                tied_force += on_point.norm();
+            }
+            // Weights of the unknowns in the point's position.
+            let mut coefficients: std::collections::HashMap<usize, f64> = Default::default();
+            for (node, weight) in point.nodes.iter().zip(&point.weights) {
+                match tied_entry.get(node) {
+                    Some((masters, weights)) => {
+                        for (m, w) in masters.iter().zip(weights) {
+                            *coefficients.entry(*m).or_default() += weight * w;
+                        }
+                    }
+                    None => *coefficients.entry(*node).or_default() += weight,
+                }
+            }
+            let largest = coefficients.values().map(|c| c.abs()).fold(0.0, f64::max);
+            let (fill, region) = touch
+                .lattice
+                .cells()
+                .get(cell)
+                .map_or((f64::NAN, "?".to_string()), |c| {
+                    (c.fill, format!("{:?}", info.regions.get(cell)))
+                });
+            found.push((
+                depth,
+                format!(
+                    "| {} | {:.2} mm | {} {} | {:.2} mm² | {:.2} N | {:.2} MPa | fill {:.2} {} | {} tied | {:.2} | ({:.1}, {:.1}, {:.1}) mm |",
+                    bodies.obstacles[bone],
+                    depth * 1e3,
+                    if kind.0 { "vertex" } else { "centre" },
+                    kind.1,
+                    point.area * 1e6,
+                    on_point.norm(),
+                    k * depth * 1e-6,
+                    fill,
+                    region,
+                    tied,
+                    largest,
+                    point.position(x).x * 1e3,
+                    point.position(x).y * 1e3,
+                    point.position(x).z * 1e3,
+                ),
+            ));
+        }
+        if count > 0 {
+            let _ = writeln!(
+                text,
+                "CONTACT {} on {}: {count} points touching over {:.1} mm², net force {:.1} N, sum of \
+                 magnitudes {:.1} N ({:.0} % through cubes with tied corners), mean pressure {:.2} MPa",
+                info.name,
+                bodies.obstacles[bone],
+                area * 1e6,
+                force.norm(),
+                magnitude,
+                100.0 * tied_force / magnitude.max(1e-30),
+                magnitude / area.max(1e-30) * 1e-6
+            );
+        }
+    }
+    found.sort_by(|a, b| b.0.total_cmp(&a.0));
+    for (_, line) in found.iter().take(top) {
+        let _ = writeln!(text, "CONTACT {line}");
+    }
+    Ok(text)
+}
+
+/// Where contact points enter bone, and what holds them: each chosen
+/// muscle alone, at each chosen angle, relaxed and fully active, with
+/// [`contact_points_in_bone`] after each state. Run with
+/// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture enter_bone`
+/// and choose with `TISSUE_MUSCLES`, `TISSUE_ANGLES` (degrees),
+/// `TISSUE_SPACING` (metres) and `TISSUE_PRESSURE` (the pressure the
+/// penalty is sized for, in pascals).
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_where_contact_points_enter_bone() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let chosen = std::env::var("TISSUE_MUSCLES")
+        .unwrap_or_else(|_| "brachialis,pronator_teres,triceps_lateral".into());
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 90.0, 110.0]);
+    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+    let mut outcomes: Vec<Result<String, String>> = Vec::new();
+    std::thread::scope(|scope| {
+        let running: Vec<_> = names
+            .iter()
+            .map(|name| {
+                let (tissue, angles) = (&tissue, &angles);
+                scope.spawn(move || {
+                    use std::fmt::Write as _;
+                    let mut text = String::new();
+                    let inspect = |arm: &Arm, bodies: &TissueArm, case: &Case, load: &TissueLoad| {
+                        let _ = writeln!(
+                            text,
+                            "STATE {name} {:.0} mm {:.1}° a{:.2}: pull {:.1} N (line {:.1} N), deepest \
+                             contact point {:.2} mm, any point {:.2} mm, {} iterations",
+                            spacing * 1e3,
+                            case.angle,
+                            case.activation,
+                            case.body_force,
+                            case.line_force,
+                            case.deepest_contact * 1e3,
+                            case.deepest_any * 1e3,
+                            load.bodies[0].solve.iterations
+                        );
+                        match contact_points_in_bone(arm, bodies, &elbow(case.angle), 8) {
+                            Ok(report) => text.push_str(&report),
+                            Err(error) => {
+                                let _ = writeln!(text, "CONTACT failed: {error}");
+                            }
+                        }
+                    };
+                    measure(tissue, name, spacing, angles, &[RESTING, 1.0], inspect)
+                        .map(|_| text)
+                        .map_err(|error| format!("{name}: {error}"))
+                })
+            })
+            .collect();
+        for handle in running {
+            outcomes.push(
+                handle
+                    .join()
+                    .unwrap_or_else(|_| Err("the measurement panicked".into())),
+            );
+        }
+    });
+    let mut failures = Vec::new();
+    for outcome in outcomes {
+        match outcome {
             Ok(text) => print!("{text}"),
             Err(error) => failures.push(error),
         }

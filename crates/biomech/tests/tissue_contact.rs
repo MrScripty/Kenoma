@@ -11,8 +11,9 @@ use std::error::Error;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::geometry::sdf::{SdfSettings, SignedDistanceGrid};
 use biomech::tissue::contact::{
-    interpolant, BodyContact, BodyObstacle, ContactSettings, ContactSurface, ObstacleContact,
-    ObstacleLoad, RigidObstacle, DEFAULT_PENETRATION_FRACTION,
+    contact_pressure, interpolant, Augmented, BodyContact, BodyObstacle, ContactSettings,
+    ContactSurface, ObstacleContact, ObstacleLoad, RigidObstacle, Smooth,
+    DEFAULT_PENETRATION_FRACTION,
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::newton::minimise;
@@ -471,6 +472,204 @@ fn a_block_pressed_onto_a_ball_is_carried_by_it() -> TestResult {
         load.deepest < 0.1 * spacing,
         "deepest penetration {} m of a spacing {spacing} m",
         load.deepest
+    );
+    Ok(())
+}
+
+#[test]
+fn augmented_contact_forces_and_stiffness_are_the_derivatives_of_its_energy() -> TestResult {
+    // As for the plain penalty, with a pressure carried by every surface
+    // point (some large, some zero): the points pushed are those with
+    // λ − k g > 0, including points a little outside the ball, so the test
+    // also crosses the edge of contact on both sides. Energy against
+    // gradient (1e-6 of the largest force) and gradient against stiffness
+    // (1e-5), and the load on the obstacle minus the forces on the body.
+    let (body, grid, x) = shaken_block_under_a_ball()?;
+    let smooth = Smooth(ObstacleContact {
+        surface: &body.surface,
+        obstacle: RigidObstacle {
+            distance: &grid,
+            rotation: biomech::spatial::rotation_about(&Vector3::new(1.0, 0.0, 0.0), 0.2),
+            translation: Vector3::new(0.006, 0.007, 0.013),
+        },
+        settings: ContactSettings {
+            stiffness: 4.0e7,
+            offset: 3.0e-4,
+        },
+    });
+    let multipliers: Vec<f64> = (0..body.surface.points.len())
+        .map(|i| {
+            if i % 3 == 0 {
+                0.0
+            } else {
+                2.0e4 * (1.0 + (i as f64).sin())
+            }
+        })
+        .collect();
+    let contact = Augmented {
+        contact: smooth,
+        multipliers: &multipliers,
+    };
+    let evaluate = |x: &[Vector3<f64>]| -> Result<EnergyAndGradient, Box<dyn Error>> {
+        let mut gradient = vec![Vector3::zeros(); x.len()];
+        let energy = contact.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+        Ok((energy, gradient))
+    };
+    let (_, gradient) = evaluate(&x)?;
+    // Points pushed although outside the obstacle.
+    let gaps = contact.gaps(&x);
+    let pushed_outside = gaps
+        .iter()
+        .zip(&multipliers)
+        .filter(|(gap, &m)| gap.is_some_and(|g| g > 0.0 && m - 4.0e7 * g > 0.0))
+        .count();
+    assert!(pushed_outside > 0, "{pushed_outside}");
+    let largest = gradient.iter().map(|g| g.norm()).fold(0.0, f64::max);
+    let h = 1e-8;
+    for node in 0..x.len() {
+        for axis in 0..3 {
+            let (mut plus, mut minus) = (x.clone(), x.clone());
+            plus[node][axis] += h;
+            minus[node][axis] -= h;
+            let slope = (evaluate(&plus)?.0 - evaluate(&minus)?.0) / (2.0 * h);
+            assert!(
+                (slope - gradient[node][axis]).abs() < 1e-6 * largest,
+                "node {node} axis {axis}: energy slope {slope}, gradient {}",
+                gradient[node][axis]
+            );
+        }
+    }
+    let mut stiffness = body.solid.stiffness_pattern();
+    let mut scratch = vec![Vector3::zeros(); x.len()];
+    contact.accumulate(&x, &mut scratch, Some(&mut stiffness), Curvature::Exact)?;
+    let direction: Vec<Vector3<f64>> = (0..x.len())
+        .map(|n| {
+            let n = n as f64;
+            Vector3::new((0.9 * n).cos(), (1.7 * n).sin(), (2.9 * n).cos())
+        })
+        .collect();
+    let h = 1e-9;
+    let plus: Vec<Vector3<f64>> = x.iter().zip(&direction).map(|(p, d)| p + d * h).collect();
+    let minus: Vec<Vector3<f64>> = x.iter().zip(&direction).map(|(p, d)| p - d * h).collect();
+    let (high, low) = (evaluate(&plus)?.1, evaluate(&minus)?.1);
+    let exact = stiffness.multiply(&direction);
+    let scale = exact.iter().map(|v| v.norm()).fold(0.0, f64::max);
+    for node in 0..x.len() {
+        let slope = (high[node] - low[node]) / (2.0 * h);
+        assert!(
+            (slope - exact[node]).norm() < 1e-5 * scale,
+            "node {node}: gradient slope {slope:?}, stiffness {:?}",
+            exact[node]
+        );
+    }
+    let load = contact.load(&x);
+    let force: Vector3<f64> = gradient.iter().sum();
+    assert!((load.force - force).norm() < 1e-12 * force.norm());
+    // With no multipliers it is the plain smooth penalty.
+    let plain = Augmented {
+        contact: contact.contact.clone(),
+        multipliers: &[],
+    };
+    let mut first = vec![Vector3::zeros(); x.len()];
+    let mut second = vec![Vector3::zeros(); x.len()];
+    let a = plain.accumulate(&x, &mut first, None, Curvature::Exact)?;
+    let b = contact
+        .contact
+        .accumulate(&x, &mut second, None, Curvature::Exact)?;
+    assert_eq!(a, b);
+    assert_eq!(first, second);
+    Ok(())
+}
+
+#[test]
+fn updating_the_contact_pressures_takes_the_penetration_below_any_bound() -> TestResult {
+    // The block and weight of the plate test (5 kPa) on a penalty sized for
+    // a twentieth of that pressure: with the plain penalty the points sink
+    // twenty times the nominal twentieth of a cube. Each update
+    // of the multipliers (λ ← max(0, λ − k g), then the balance sought
+    // again) must shrink the deepest penetration, with the plate still
+    // carrying exactly the weight: the method of multipliers (Nocedal and
+    // Wright 2006, chapter 17; Simo and Laursen 1992). Measured: 19.4
+    // nominal depths with the penalty alone, 1.93 after one update, 0.70
+    // after two, and from there a fall by about a sixth per update (0.18
+    // after ten), slowest at the rim, whose points also stand for part of
+    // the side faces. Asserted: a tenth after one update, a depth that falls
+    // at every update, and a quarter of the nominal depth after ten.
+    let spacing = 0.005;
+    let size = Vector3::new(0.04, 0.04, 0.02);
+    let body = Body::block(Vector3::zeros(), size, spacing, 2)?;
+    let plate = tissue_shapes::box_surface(
+        Vector3::new(-0.03, -0.03, -0.02),
+        Vector3::new(0.1, 0.1, 0.02),
+        [1, 1, 1],
+    )?;
+    let grid = distance_to(&plate, 0.0025, 0.01)?;
+    let weight = 8.0;
+    let settings = ContactSettings::for_pressure(weight / 20.0 / (0.04 * 0.04), spacing);
+    let nominal = DEFAULT_PENETRATION_FRACTION * spacing;
+    let mut loads = vec![Vector3::zeros(); body.nodes().len()];
+    for cell in body.lattice.cells() {
+        let top: Vec<usize> = cell
+            .nodes
+            .iter()
+            .copied()
+            .filter(|&node| (body.nodes()[node].z - size.z).abs() < 1e-9)
+            .collect();
+        for node in &top {
+            loads[*node].z -= weight * spacing * spacing / (size.x * size.y) / top.len() as f64;
+        }
+    }
+    let held: Vec<Held> = body
+        .nodes()
+        .iter()
+        .map(|p| [(p.x - 0.02).abs() < 1e-9, (p.y - 0.02).abs() < 1e-9, false])
+        .collect();
+    let mut x: Vec<Vector3<f64>> = body
+        .nodes()
+        .iter()
+        .map(|p| p - Vector3::new(0.0, 0.0, 1.0e-4))
+        .collect();
+    let mut multipliers = vec![0.0; body.surface.points.len()];
+    let mut depths = Vec::new();
+    for _ in 0..=10 {
+        let contact = Augmented {
+            contact: Smooth(ObstacleContact {
+                surface: &body.surface,
+                obstacle: RigidObstacle::fixed(&grid),
+                settings,
+            }),
+            multipliers: &multipliers,
+        };
+        let mut system = System::new();
+        system.add_body(&body.solid, &[], None);
+        system.add_term(&contact);
+        let report = minimise(&system, &mut x, &held, &loads, &options(1e-7))?;
+        assert!(report.converged, "{report:?}");
+        let load = contact.load(&x);
+        assert!(
+            (load.force - Vector3::new(0.0, 0.0, -weight)).norm() < 1e-5 * weight,
+            "{load:?}"
+        );
+        depths.push(load.deepest);
+        multipliers = contact
+            .gaps(&x)
+            .iter()
+            .zip(&multipliers)
+            .map(|(gap, &m)| gap.map_or(0.0, |g| contact_pressure(m, settings.stiffness, g)))
+            .collect();
+    }
+    println!(
+        "deepest penetration after each update, in nominal depths: {:?}",
+        depths.iter().map(|d| d / nominal).collect::<Vec<_>>()
+    );
+    assert!(depths[0] > 10.0 * nominal, "{depths:?}");
+    assert!(depths[1] < 0.1 * depths[0], "{depths:?}");
+    for pair in depths.windows(2) {
+        assert!(pair[1] < pair[0], "{depths:?}");
+    }
+    assert!(
+        depths.last().is_some_and(|&d| d < 0.25 * nominal),
+        "{depths:?}"
     );
     Ok(())
 }
