@@ -165,8 +165,10 @@ fn advance(
         // One line per solve: where it went, and how it ended.
         let how = match &outcome {
             Ok(load) => format!(
-                "balanced in {} iterations ({} halvings of the bound nodes' move), residual {:.1e} N",
+                "balanced in {} iterations ({} with the positive stiffness; {} halvings of the \
+                 bound nodes' move), residual {:.1e} N",
                 load.bodies[0].solve.iterations,
+                load.bodies[0].solve.positive_steps,
                 load.bodies[0].halvings,
                 load.bodies[0].solve.residual
             ),
