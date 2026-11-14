@@ -13,6 +13,8 @@
 // and to evaluate the model.
 #[path = "../../biomech_arm/tests/common/mod.rs"]
 mod common;
+// Where a viewer would show each point and label of a scene.
+mod layout;
 
 use std::collections::HashMap;
 
@@ -23,12 +25,16 @@ use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use biomech_labs::view::{
-    lay_out_callouts, CalloutBox, Camera, ControlKind, Frame, Item, MeshAsset, PlotData, Role,
-    Series, SeriesKind, CALLOUT_CLEARANCE, CALLOUT_MARGIN,
+    Camera, ControlKind, Frame, Item, MeshAsset, PlotData, Role, Series, SeriesKind,
+    CALLOUT_CLEARANCE, CALLOUT_MARGIN,
 };
 use biomech_labs::{create, Lab};
 use common::{measurements, moment_arm, number, path_length, pose, row, TestResult};
-use nalgebra::{DVector, Rotation3, Unit, Vector3};
+use layout::{
+    bounding_box, callout_labels, check_view_in, drawn_points, in_pixels, on_screen, overlap,
+    overlapping_labels, phone_view, view_of, PHONE_VIEW_WIDTHS, TYPICAL_LETTER_WIDTH,
+};
+use nalgebra::{DVector, Vector3};
 
 type Failure = Box<dyn std::error::Error>;
 
@@ -103,281 +109,6 @@ fn choose(lab: &mut dyn Lab, control: &str, option: &str) -> TestResult {
 }
 
 // ------------------------------------------------- what a viewer would show
-
-/// Vertical field of view of both viewers, in degrees.
-const FIELD_OF_VIEW: f64 = biomech_labs::view::FIELD_OF_VIEW_DEGREES;
-/// A label's text in a viewer: the browser draws it at 0.8 of the page's
-/// 16 px text with a line 1.5 times that high and 0.3 of it as padding at
-/// each end. A letter of such text is rather less than 0.6 of its size wide;
-/// that is taken here, so that labels are judged a little wider than they are.
-const LABEL_TEXT: f64 = 0.8 * 16.0;
-const LABEL_HEIGHT: f64 = 1.5 * LABEL_TEXT;
-const LETTER_WIDTH: f64 = 0.6 * LABEL_TEXT;
-const LABEL_PADDING: f64 = 0.3 * LABEL_TEXT;
-/// The width of a letter of label text as the viewers draw it, on average
-/// over a label: some 5.3 pixels in the browser and 5.6 on the desktop
-/// (measured on "fixed to the trunk"). 0.46 of the text size is taken, a
-/// little more, to judge whether a column of labels has room beside the arm.
-const TYPICAL_LETTER_WIDTH: f64 = 0.46 * LABEL_TEXT;
-
-/// Where a viewer whose view is `aspect` times as wide as it is high shows a
-/// point: across and up the view, each from -1 to 1. This is the camera both
-/// viewers build from a lab's `Camera`: it looks at the target from the
-/// given direction, from the distance at which the extent just fits.
-fn on_screen(camera: &Camera, aspect: f64, at: &Vector3<f64>) -> [f64; 2] {
-    seen(camera, aspect, at).0
-}
-
-/// [`on_screen`], and how far in front of the camera the point is, in
-/// metres: not in front at all when it is zero or less.
-fn seen(camera: &Camera, aspect: f64, at: &Vector3<f64>) -> ([f64; 2], f64) {
-    let half = (FIELD_OF_VIEW.to_radians() / 2.0).tan();
-    let distance = (camera.extent[1] / (2.0 * half)).max(camera.extent[0] / (2.0 * half * aspect));
-    let (azimuth, elevation) = (camera.azimuth.to_radians(), camera.elevation.to_radians());
-    let back = Vector3::new(
-        elevation.cos() * azimuth.sin(),
-        elevation.sin(),
-        elevation.cos() * azimuth.cos(),
-    );
-    let right = Vector3::y().cross(&back).normalize();
-    let up = back.cross(&right);
-    let from_eye = at - (Vector3::from(camera.target) + back * distance);
-    let depth = -from_eye.dot(&back);
-    (
-        [
-            from_eye.dot(&right) / (depth * half * aspect),
-            from_eye.dot(&up) / (depth * half),
-        ],
-        depth,
-    )
-}
-
-/// Where a point in front of the camera appears in a view `width` by
-/// `height` pixels, x to the right and y down from the top left; `None` for
-/// a point level with or behind the camera.
-fn in_pixels(camera: &Camera, [width, height]: [f64; 2], at: &Vector3<f64>) -> Option<[f64; 2]> {
-    let ([across, up], depth) = seen(camera, width / height, at);
-    (depth > 0.0).then(|| [(across + 1.0) / 2.0 * width, (1.0 - up) / 2.0 * height])
-}
-
-/// The view a lab asks for now: its own, or else its description's.
-fn view_of(lab: &dyn Lab) -> Camera {
-    lab.view().unwrap_or_else(|| lab.describe().camera)
-}
-
-/// Every point of a frame's scene that a viewer draws: the ends of bars and
-/// lines, the far sides of balls, the anchors of labels and every corner of
-/// every placed surface.
-fn drawn_points(frame: &Frame, assets: &[MeshAsset]) -> Vec<Vector3<f64>> {
-    let mut points = Vec::new();
-    for item in &frame.scene {
-        match item {
-            Item::Capsule { from, to, .. } => {
-                points.push(Vector3::from(*from));
-                points.push(Vector3::from(*to));
-            }
-            Item::Line { points: line, .. } => {
-                points.extend(line.iter().map(|point| Vector3::from(*point)));
-            }
-            Item::Sphere { center, radius, .. } => {
-                for axis in [Vector3::x(), Vector3::y(), Vector3::z()] {
-                    points.push(Vector3::from(*center) + axis * *radius);
-                    points.push(Vector3::from(*center) - axis * *radius);
-                }
-            }
-            Item::Label { at, .. } => points.push(Vector3::from(*at)),
-            Item::Callouts { labels, .. } => {
-                points.extend(labels.iter().map(|label| Vector3::from(label.at)));
-            }
-            Item::Asset {
-                name,
-                origin,
-                axes,
-                scale,
-                ..
-            } => {
-                let Some(asset) = assets.iter().find(|asset| asset.name == *name) else {
-                    continue;
-                };
-                let [x, y, z] = axes.map(Vector3::from);
-                for vertex in &asset.vertices {
-                    points.push(
-                        Vector3::from(*origin)
-                            + (x * vertex[0] + y * vertex[1] + z * vertex[2]) * *scale,
-                    );
-                }
-            }
-            _ => {}
-        }
-    }
-    points
-}
-
-/// A label as a viewer draws it: its text and the rectangle it covers, in
-/// pixels from the top left of a view `width` by `height` pixels.
-struct ShownLabel {
-    text: String,
-    /// Left, top, right and bottom edges.
-    edges: [f64; 4],
-}
-
-/// How large a viewer draws a label with this text, in pixels, if its
-/// letters are `letter` pixels wide.
-fn label_size(text: &str, letter: f64) -> [f64; 2] {
-    [
-        text.chars().count() as f64 * letter + 2.0 * LABEL_PADDING,
-        LABEL_HEIGHT,
-    ]
-}
-
-/// The labels a frame anchors in the scene as a viewer `width` by `height`
-/// pixels shows them: each centred on where its anchor appears, then moved
-/// the least distance that keeps it inside the view with a margin of two
-/// pixels. Labels come from label items and from the arc of an angle.
-fn anchored_labels(frame: &Frame, camera: &Camera, [width, height]: [f64; 2]) -> Vec<ShownLabel> {
-    let mut anchored: Vec<(Vector3<f64>, String)> = Vec::new();
-    for item in &frame.scene {
-        match item {
-            Item::Label { at, text } => anchored.push((Vector3::from(*at), text.clone())),
-            Item::Arc {
-                center,
-                start,
-                axis,
-                angle,
-                radius,
-                label,
-            } if !label.is_empty() => {
-                // Half way round the arc and 1.45 times as far out.
-                let turn = Rotation3::from_axis_angle(
-                    &Unit::new_normalize(Vector3::from(*axis)),
-                    *angle / 2.0,
-                );
-                let out = turn * Vector3::from(*start).normalize() * (*radius * 1.45);
-                anchored.push((Vector3::from(*center) + out, label.clone()));
-            }
-            _ => {}
-        }
-    }
-    anchored
-        .into_iter()
-        .map(|(at, text)| {
-            let [across, up] = on_screen(camera, width / height, &at);
-            let [label_width, label_height] = label_size(&text, LETTER_WIDTH);
-            let half_width = label_width / 2.0 + 2.0;
-            let half_height = label_height / 2.0 + 2.0;
-            // As the browser does it: a label wider or taller than the view
-            // is put against its left or top edge.
-            let x = ((across + 1.0) / 2.0 * width)
-                .min(width - half_width)
-                .max(half_width);
-            let y = ((1.0 - up) / 2.0 * height)
-                .min(height - half_height)
-                .max(half_height);
-            ShownLabel {
-                text,
-                edges: [
-                    x - half_width + 2.0,
-                    y - half_height + 2.0,
-                    x + half_width - 2.0,
-                    y + half_height - 2.0,
-                ],
-            }
-        })
-        .collect()
-}
-
-/// The labels of a frame's [`Item::Callouts`] as a viewer `width` by
-/// `height` pixels shows them if their letters are `letter` pixels wide,
-/// laid out by the rule both viewers follow ([`lay_out_callouts`]), with the
-/// box round the points the labels must stay clear of, as left, top, right
-/// and bottom edges in pixels. Labels whose points are behind the camera are
-/// left out.
-fn callout_labels(
-    frame: &Frame,
-    camera: &Camera,
-    size: [f64; 2],
-    letter: f64,
-) -> Vec<(Vec<ShownLabel>, Option<[f64; 4]>)> {
-    let mut groups = Vec::new();
-    for item in &frame.scene {
-        let Item::Callouts { labels, clear_of } = item else {
-            continue;
-        };
-        let drawing: Vec<[f64; 2]> = clear_of
-            .iter()
-            .filter_map(|at| in_pixels(camera, size, &Vector3::from(*at)))
-            .collect();
-        let mut texts = Vec::new();
-        let mut boxes = Vec::new();
-        for label in labels {
-            if let Some(anchor) = in_pixels(camera, size, &Vector3::from(label.at)) {
-                texts.push(label.text.clone());
-                boxes.push(CalloutBox {
-                    anchor,
-                    size: label_size(&label.text, letter),
-                });
-            }
-        }
-        let shown = lay_out_callouts(size, &drawing, &boxes)
-            .into_iter()
-            .zip(boxes.iter().zip(texts))
-            .map(|(placed, (found, text))| {
-                let [x, y] = placed.centre;
-                let [w, h] = found.size;
-                ShownLabel {
-                    text,
-                    edges: [x - w / 2.0, y - h / 2.0, x + w / 2.0, y + h / 2.0],
-                }
-            })
-            .collect();
-        groups.push((shown, bounding_box(&drawing)));
-    }
-    groups
-}
-
-/// The smallest box round `points`, as left, top, right and bottom edges.
-fn bounding_box(points: &[[f64; 2]]) -> Option<[f64; 4]> {
-    let first = points.first()?;
-    Some(points.iter().fold(
-        [first[0], first[1], first[0], first[1]],
-        |[left, top, right, bottom], [x, y]| {
-            [left.min(*x), top.min(*y), right.max(*x), bottom.max(*y)]
-        },
-    ))
-}
-
-/// Whether two rectangles, given as left, top, right and bottom edges, overlap.
-fn overlap(a: [f64; 4], b: [f64; 4]) -> bool {
-    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
-}
-
-/// Every label of a frame as a viewer of this size shows it, each judged a
-/// little wider than it is (see [`LETTER_WIDTH`]).
-fn shown_labels(frame: &Frame, camera: &Camera, size: [f64; 2]) -> Vec<ShownLabel> {
-    let mut shown = anchored_labels(frame, camera, size);
-    for (labels, _) in callout_labels(frame, camera, size, LETTER_WIDTH) {
-        shown.extend(labels);
-    }
-    shown
-}
-
-/// The first two labels of a frame that would be drawn over one another in
-/// a view of this size, if any are.
-fn overlapping_labels(frame: &Frame, camera: &Camera, size: [f64; 2]) -> Option<String> {
-    let labels = shown_labels(frame, camera, size);
-    for (index, first) in labels.iter().enumerate() {
-        for second in labels.iter().skip(index + 1) {
-            if overlap(first.edges, second.edges) {
-                return Some(format!(
-                    "`{}` and `{}` overlap in a view of {} by {} pixels",
-                    first.text, second.text, size[0], size[1]
-                ));
-            }
-        }
-    }
-    None
-}
-
 /// The sizes, in pixels, of the 3D view as the book lays it out beside the
 /// controls on a wide page and above them on a narrow one, and of the
 /// desktop application's view in a window of its default size.
@@ -506,34 +237,6 @@ fn check_callouts(lab: &dyn Lab, assets: &[MeshAsset], state: &str) -> TestResul
                     }
                 }
             }
-        }
-    }
-    Ok(())
-}
-
-/// [`check_view`] in views of the given sizes, in pixels.
-fn check_view_in(
-    lab: &dyn Lab,
-    assets: &[MeshAsset],
-    state: &str,
-    sizes: &[[f64; 2]],
-) -> TestResult {
-    let frame = lab.frame();
-    let camera = view_of(lab);
-    for &size in sizes {
-        let aspect = size[0] / size[1];
-        for at in drawn_points(&frame, assets) {
-            let [across, up] = on_screen(&camera, aspect, &at);
-            assert!(
-                across.abs() <= 0.97 && up.abs() <= 0.97,
-                "{state}: something is drawn at ({across:.2}, {up:.2}), at or beyond the edge of \
-                 a view of {} by {} pixels",
-                size[0],
-                size[1]
-            );
-        }
-        if let Some(found) = overlapping_labels(&frame, &camera, size) {
-            return Err(format!("{state}: {found}").into());
         }
     }
     Ok(())
@@ -1352,19 +1055,6 @@ fn elbow_strength_plots_frey_laws_means_and_standard_deviations() -> TestResult 
         lab.set("elbow", 90.0)?;
     }
     Ok(())
-}
-
-/// The widths, in CSS pixels, of the elbow-strength lab's view on phones
-/// from the narrowest the book allows to the widest: narrower than
-/// `NARROW_VIEW_PIXELS` of the lab, so each gets the narrow chart.
-const PHONE_VIEW_WIDTHS: [f64; 4] = [266.0, 300.0, 340.0, 390.0];
-
-/// The size of a phone's view, `width` pixels wide, of a lab asking for
-/// `camera`: as tall as `viewShape` in book/src/labs/lab.js makes it, at
-/// most twice as tall as it is wide.
-fn phone_view(camera: &Camera, width: f64) -> [f64; 2] {
-    let shape = (camera.extent[0] / camera.extent[1]).clamp(0.5, 2.4);
-    [width, width / shape]
 }
 
 #[test]
