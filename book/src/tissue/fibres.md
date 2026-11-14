@@ -10,11 +10,11 @@ By the end you will be able to find the stretch of a fibre from the deformation 
 
 At every point of a muscle the fibres run one way. The **fibre direction** is a unit [vector](../math/vectors.md) $\mathbf{a}_0$, drawn in the material in its reference shape, that points along them.
 
-It is an arrow drawn in the material, so the chapter on [deformation](deformation.md) says what becomes of it. The deformation gradient carries it to $F\,\mathbf{a}_0$. The fibre now points along that new arrow, and since $\mathbf{a}_0$ was one unit long, the length of the new arrow is the stretch ratio of the fibre:
+It is an arrow drawn in the material, so the chapter on [deformation](deformation.md) says what becomes of it. The deformation gradient carries it to $F\,\mathbf{a}_0$. The fibre now points along that new arrow, and since $\mathbf{a}_0$ was one unit long, the length of the new arrow is the stretch ratio of the fibre, the **fibre stretch**:
 
 $$ \lambda_f = |F\,\mathbf{a}_0| $$
 
-In words: **the fibre stretch is the length of what the deformation makes of the unit arrow along the fibres.** No new idea is needed. The tissue is deformed, and the fibres, being part of it, are stretched and turned with it.
+In words: **the fibre stretch is the length of what the deformation makes of the unit arrow along the fibres.** It is written $\lambda_f$ and has no unit. No new idea is needed. The tissue is deformed, and the fibres, being part of it, are stretched and turned with it.
 
 If the reference shape is chosen so that the fibres are at their optimal length in it, the normalised fibre length $\widetilde l$ of the [chapter on length](../muscle/force-length.md) is this stretch ratio: $\widetilde l = \lambda_f$.
 

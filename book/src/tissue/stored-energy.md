@@ -12,7 +12,7 @@ Stretch a rubber band and you do [work](../rigid/energy.md): your hand pulls wit
 
 A material that gives back all the work done on it is called **elastic**. What it has stored depends only on how it is deformed now, not on how it got there.
 
-A large block stores more than a small one deformed in the same way, so the useful quantity is the energy in each unit of volume. The **stored energy density**, written $W$, is the energy stored in a piece of material divided by the volume that piece had in the reference shape. Its unit is the joule per cubic metre, which is the same as the pascal: $1\ \text{J/m}^3 = 1\ \text{N·m/m}^3 = 1\ \text{N/m}^2$.
+A large block stores more than a small one deformed in the same way, so the useful quantity is the energy in each unit of volume. The **stored energy density**, written $W$, is the energy stored in a piece of material divided by the volume that piece had in the reference shape. Its unit is the joule per cubic metre, which is the same as the pascal: a joule is a newton metre, and a newton metre per cubic metre is a newton per square metre.
 
 For an elastic material $W$ is a function of the [deformation gradient](deformation.md) $F$ and nothing else. Choosing that function is choosing the material ([Bower 2025, section 3.5](../appendix/sources.md#bower-solids)).
 
