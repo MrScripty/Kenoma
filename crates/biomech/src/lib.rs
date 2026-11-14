@@ -11,6 +11,7 @@
 
 pub mod control;
 pub mod integrate;
+pub mod ligament;
 pub mod model;
 pub mod multibody;
 pub mod muscle;
