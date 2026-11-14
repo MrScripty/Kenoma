@@ -1119,3 +1119,101 @@ fn a_dumbbell_is_divided_into_tendon_ends_and_a_muscle_belly() -> TestResult {
     assert!(state.energy.abs() < 1e-12);
     Ok(())
 }
+
+#[test]
+fn a_cut_cubes_tissue_is_shared_among_its_eighths_where_it_lies() -> TestResult {
+    // A box one and a half cubes deep: the lower layer of cubes is full, the
+    // upper half full, its tissue all in its lower four eighths. The full
+    // cubes' shares are all one; the cut cubes' lower eighths hold the
+    // tissue (share 2 before the floor), the upper the floor of
+    // DEFAULT_MIN_FILL of the mean, and every cube's shares average one.
+    let h = 0.01;
+    let mesh = tissue_shapes::box_surface(
+        Vector3::new(0.1, -0.2, 0.05),
+        Vector3::new(2.0 * h, 2.0 * h, 1.5 * h),
+        [4, 4, 3],
+    )?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(h))?;
+    let shares = lattice.material_shares(&mesh)?;
+    assert_eq!(shares.len(), lattice.cells().len());
+    let scale = 8.0 / (4.0 * 2.0 + 4.0 * DEFAULT_MIN_FILL);
+    for (cell, list) in lattice.cells().iter().zip(&shares) {
+        assert!((list.iter().sum::<f64>() / 8.0 - 1.0).abs() < 1e-12);
+        if cell.index[2] == 0 {
+            assert!((cell.fill - 1.0).abs() < 1e-12);
+            assert_eq!(*list, [1.0; 8]);
+        } else {
+            assert!((cell.fill - 0.5).abs() < 1e-12, "fill {}", cell.fill);
+            for (g, share) in list.iter().enumerate() {
+                let expected = if (g >> 2) & 1 == 0 {
+                    2.0
+                } else {
+                    DEFAULT_MIN_FILL
+                };
+                assert!(
+                    (share - expected * scale).abs() < 1e-9,
+                    "eighth {g}: {share} against {}",
+                    expected * scale
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn shares_that_average_one_keep_the_energy_of_an_even_deformation() -> TestResult {
+    // A block of 2 × 2 × 2 bricks with fibres, stretched, sheared and its
+    // volume changed evenly: with any shares that average one in each brick
+    // the energy is that without shares, for the energy density is the same
+    // at every Gauss point. Shares of the wrong count, or that are not
+    // positive, are refused.
+    let block = || {
+        Solid::block(
+            Vector3::zeros(),
+            Vector3::new(0.02, 0.016, 0.012),
+            [2, 2, 2],
+            fibrous(),
+            Vector3::new(0.6, 0.0, 0.8),
+        )
+    };
+    let even = block()?;
+    let shares: Vec<[f64; 8]> = (0..8)
+        .map(|element| {
+            let raw: [f64; 8] =
+                std::array::from_fn(|g| 0.1 + ((element * 8 + g) as f64 * 0.37).sin().abs());
+            let mean = raw.iter().sum::<f64>() / 8.0;
+            raw.map(|share| share / mean)
+        })
+        .collect();
+    let shared = block()?.with_point_shares(shares)?;
+    let gradient = Matrix3::new(1.08, 0.05, -0.02, 0.01, 0.95, 0.04, -0.03, 0.02, 0.99);
+    let x: Vec<Vector3<f64>> = even.reference().iter().map(|p| gradient * p).collect();
+    let (a, b) = (
+        even.assemble(&x, &[0.7], None)?,
+        shared.assemble(&x, &[0.7], None)?,
+    );
+    assert!((a.energy - b.energy).abs() < 1e-10 * a.energy.abs());
+    // The forces are shared differently among the nodes (the tissue sits
+    // elsewhere in each brick) but still add up to nothing; shares of one
+    // are the solid without shares, node by node.
+    let largest = a.gradient.iter().map(|g| g.norm()).fold(0.0, f64::max);
+    let total: Vector3<f64> = b.gradient.iter().sum();
+    assert!(total.norm() < 1e-9 * largest);
+    let ones = block()?
+        .with_point_shares(vec![[1.0; 8]; 8])?
+        .assemble(&x, &[0.7], None)?;
+    assert_eq!(ones.energy, a.energy);
+    assert_eq!(ones.gradient, a.gradient);
+    assert!(matches!(
+        block()?.with_point_shares(vec![[1.0; 8]; 7]),
+        Err(SolidError::WrongLength { .. })
+    ));
+    let mut bad = vec![[1.0; 8]; 8];
+    bad[3][5] = 0.0;
+    assert!(matches!(
+        block()?.with_point_shares(bad),
+        Err(SolidError::InvalidShares { element: 3 })
+    ));
+    Ok(())
+}

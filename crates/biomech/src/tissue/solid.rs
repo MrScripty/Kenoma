@@ -89,6 +89,8 @@ pub enum SolidError {
     InvalidFill { element: usize },
     #[error("the minimum filled fraction must be above 0 and at most 1")]
     InvalidMinFill,
+    #[error("element {element}: its Gauss points' shares must be finite and positive")]
+    InvalidShares { element: usize },
     #[error("the time step must be finite and positive")]
     InvalidTimeStep,
     #[error("expected {expected} values but received {found}")]
@@ -116,6 +118,9 @@ pub struct Solid {
     materials: Vec<Material>,
     /// See [`DEFAULT_MIN_FILL`].
     min_fill: f64,
+    /// Share of each element's volume each of its Gauss points stands for,
+    /// over an even share; see [`Solid::with_point_shares`].
+    shares: Vec<[f64; 8]>,
 }
 
 /// Which second derivative of the energy to assemble.
@@ -216,6 +221,7 @@ impl Solid {
             );
         }
         Ok(Self {
+            shares: vec![[1.0; 8]; elements.len()],
             reference,
             elements,
             bricks,
@@ -231,6 +237,31 @@ impl Solid {
             return Err(SolidError::InvalidMinFill);
         }
         self.min_fill = min_fill;
+        Ok(self)
+    }
+
+    /// The same solid with the volume each Gauss point of each element stands
+    /// for multiplied by `shares[element][g]` (the Gauss point nearest
+    /// corner `g`); shares that average one keep each element's volume. Give
+    /// an element the surface cuts the share of its tissue that lies in each
+    /// of its eighths ([`super::lattice::Lattice::material_shares`]): its
+    /// energy is then that of the tissue it holds, and the part of it outside
+    /// the body, whose outer corners nothing else holds, no longer carries
+    /// fibres that can shorten freely ([`super::element::Brick::evaluate_shared`]).
+    pub fn with_point_shares(mut self, shares: Vec<[f64; 8]>) -> Result<Self, SolidError> {
+        if shares.len() != self.elements.len() {
+            return Err(SolidError::WrongLength {
+                expected: self.elements.len(),
+                found: shares.len(),
+            });
+        }
+        if let Some(element) = shares.iter().position(|list| {
+            list.iter()
+                .any(|share| !(share.is_finite() && *share > 0.0))
+        }) {
+            return Err(SolidError::InvalidShares { element });
+        }
+        self.shares = shares;
         Ok(self)
     }
 
@@ -499,7 +530,7 @@ impl Solid {
                 time_step: history.time_step,
             });
             let response = brick
-                .evaluate_over_step(&corners, &properties, step.as_ref())
+                .evaluate_shared(&corners, &properties, step.as_ref(), &self.shares[index])
                 .map_err(|source| SolidError::Deformation {
                     element: index,
                     source,
