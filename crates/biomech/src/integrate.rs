@@ -2,6 +2,35 @@
 
 use nalgebra::{DMatrix, DVector};
 
+/// One explicit (forward) Euler step of size `h`: the whole step uses the
+/// derivative at its start.
+pub fn euler_step<E>(
+    derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
+    t: f64,
+    y: &DVector<f64>,
+    h: f64,
+) -> Result<DVector<f64>, E> {
+    Ok(y + derivative(t, y)? * h)
+}
+
+/// One semi-implicit (symplectic) Euler step of size `h` for a second-order
+/// system `dq/dt = v`, `dv/dt = a(t, q, v)`.
+///
+/// The velocity is advanced first, using the acceleration at the start of the
+/// step; the position is then advanced with the new velocity. Returns the new
+/// `(q, v)`.
+pub fn semi_implicit_euler_step<E>(
+    acceleration: &mut impl FnMut(f64, &DVector<f64>, &DVector<f64>) -> Result<DVector<f64>, E>,
+    t: f64,
+    q: &DVector<f64>,
+    v: &DVector<f64>,
+    h: f64,
+) -> Result<(DVector<f64>, DVector<f64>), E> {
+    let v_next = v + acceleration(t, q, v)? * h;
+    let q_next = q + &v_next * h;
+    Ok((q_next, v_next))
+}
+
 /// One classical fourth-order Runge–Kutta step of size `h`.
 pub fn rk4_step<E>(
     derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
@@ -321,6 +350,88 @@ mod tests {
 
     fn oscillator(_: f64, y: &DVector<f64>) -> Result<DVector<f64>, Infallible> {
         Ok(DVector::from_vec(vec![y[1], -y[0]]))
+    }
+
+    /// The same oscillator as a second-order system: acceleration is minus position.
+    fn restoring(_: f64, q: &DVector<f64>, _: &DVector<f64>) -> Result<DVector<f64>, Infallible> {
+        Ok(-q)
+    }
+
+    /// Position after `steps` explicit Euler steps to t = 1 from (1, 0).
+    fn explicit_euler_position(steps: usize) -> f64 {
+        let h = 1.0 / steps as f64;
+        let mut y = DVector::from_vec(vec![1.0, 0.0]);
+        for step in 0..steps {
+            y = match euler_step(&mut oscillator, step as f64 * h, &y, h) {
+                Ok(next) => next,
+                Err(never) => match never {},
+            };
+        }
+        y[0]
+    }
+
+    /// Position and velocity after `steps` semi-implicit Euler steps of size `h` from (1, 0).
+    fn semi_implicit_euler_state(steps: usize, h: f64) -> (f64, f64) {
+        let mut q = DVector::from_element(1, 1.0);
+        let mut v = DVector::from_element(1, 0.0);
+        for step in 0..steps {
+            (q, v) = match semi_implicit_euler_step(&mut restoring, step as f64 * h, &q, &v, h) {
+                Ok(next) => next,
+                Err(never) => match never {},
+            };
+        }
+        (q[0], v[0])
+    }
+
+    #[test]
+    fn explicit_euler_multiplies_oscillator_energy_by_one_plus_h_squared_every_step() {
+        // With q' = v and v' = -q, one step gives
+        // (q + h v)² + (v - h q)² = (1 + h²)(q² + v²): the cross terms cancel.
+        let h: f64 = 0.05;
+        let mut y = DVector::from_vec(vec![0.6, -0.8]);
+        for step in 0..200 {
+            let before = y.norm_squared();
+            y = match euler_step(&mut oscillator, f64::from(step) * h, &y, h) {
+                Ok(next) => next,
+                Err(never) => match never {},
+            };
+            let growth = y.norm_squared() / before;
+            assert!((growth - (1.0 + h * h)).abs() < 1e-12, "growth {growth}");
+        }
+    }
+
+    #[test]
+    fn semi_implicit_euler_keeps_a_nearby_energy_exactly_on_the_oscillator() {
+        // The step leaves v² + q² - h q v unchanged, so the true energy
+        // q² + v² stays between 1/(1 + h/2) and 1/(1 - h/2) of that constant.
+        let h = 0.05;
+        let modified = |q: f64, v: f64| v * v + q * q - h * q * v;
+        let initial = modified(1.0, 0.0);
+        for steps in [1, 7, 100, 20_000] {
+            let (q, v) = semi_implicit_euler_state(steps, h);
+            assert!((modified(q, v) - initial).abs() < 1e-11);
+            let energy = q * q + v * v;
+            assert!(energy >= initial / (1.0 + 0.5 * h) - 1e-11);
+            assert!(energy <= initial / (1.0 - 0.5 * h) + 1e-11);
+        }
+    }
+
+    #[test]
+    fn both_euler_rules_halve_their_error_when_the_step_halves() {
+        let exact = 1.0_f64.cos();
+        let explicit = |steps: usize| (explicit_euler_position(steps) - exact).abs();
+        let semi_implicit =
+            |steps: usize| (semi_implicit_euler_state(steps, 1.0 / steps as f64).0 - exact).abs();
+        let explicit_ratio = explicit(400) / explicit(800);
+        let semi_implicit_ratio = semi_implicit(400) / semi_implicit(800);
+        assert!(
+            (explicit_ratio - 2.0).abs() < 0.05,
+            "explicit {explicit_ratio}"
+        );
+        assert!(
+            (semi_implicit_ratio - 2.0).abs() < 0.05,
+            "semi-implicit {semi_implicit_ratio}"
+        );
     }
 
     #[test]
