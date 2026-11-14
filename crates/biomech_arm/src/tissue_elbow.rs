@@ -16,8 +16,22 @@
 //! picture of the arm, not the arm. Where the bodies are weaker or stronger
 //! than their line muscles the elbow falls behind or runs ahead of the
 //! target, and the controller's own correction for position and speed
-//! errors makes up the difference: that feedback is the only link between
-//! what the controller believes and what the tissue does.
+//! errors makes up part of the difference.
+//!
+//! That proportional feedback alone leaves an error that does not go away:
+//! a body weaker than its line muscle is asked for the moment the line
+//! model believes it will give, and the elbow settles where the position
+//! error makes up the shortfall. The controller therefore also keeps an
+//! estimate of the model's error ([`ModelErrorEstimate`]): after every step it
+//! compares the elbow moment the tissue delivered with the moment the line
+//! muscles would have delivered in the same state at the same activations,
+//! and follows the difference with a first-order lag. It then asks the
+//! line model for the wanted moment less that estimate, so that what the
+//! tissue delivers is what was wanted. The estimate is a filtered
+//! measurement, not an integral of the tracking error: when the bodies are
+//! at their strongest and still fall short it stays at the measured
+//! difference and cannot wind up, and the shortfall is reported by the
+//! line model's sharing of the load as beyond the muscles' strength.
 //!
 //! # The coupling
 //!
@@ -37,9 +51,10 @@
 //!   ([`biomech::tissue::motion`]); their difference should be the change of
 //!   the skeleton's kinetic and gravitational energy;
 //! - the work delivered by the active fibres: at every integration point of
-//!   every muscle cube, the mean over the step of the active stress
-//!   `σ₀ a f_act f_v` times the shortening of the fibre, times the volume
-//!   the point stands for;
+//!   every muscle cube, the mean over the step of the active stress (the
+//!   belly law's stress less its stress relaxed, `(F₀ / A) a f_act f_v cos α`,
+//!   [`biomech::tissue::belly`]) times the shortening of the fibre, times
+//!   the volume the point stands for;
 //! - the energy stored in the tissue's passive structures and contacts
 //!   (ground substance, volume change, passive fibre stretch, tendons,
 //!   penalties), from [`biomech::tissue::coupled::CoupledTissue::passive_energy`].
@@ -50,9 +65,9 @@
 
 use biomech::model::{Model, ModelError, Tendon};
 use biomech::muscle::activation::activation_rate;
-use biomech::muscle::curves::{active_force_length, force_velocity};
 use biomech::task::{Target, Tracking};
 use biomech::tissue::coupled::{CoupledError, TissueLoad, TissueShape};
+use biomech::tissue::material::FibreLaw;
 use biomech::tissue::motion::{Drive, Motion};
 use biomech::tissue::regions::Region;
 use biomech::tissue::solid::SolidError;
@@ -98,6 +113,10 @@ pub struct ElbowSettings {
     pub turn_step: f64,
     /// How many times a part whose tissue solve fails may be halved.
     pub max_halvings: usize,
+    /// Time constant of the controller's estimate of the model's error, in
+    /// seconds; `None` for a controller without one (see the module
+    /// description).
+    pub model_error_time: Option<f64>,
 }
 
 impl Default for ElbowSettings {
@@ -114,7 +133,34 @@ impl Default for ElbowSettings {
             activation_step: 0.025,
             turn_step: 1.0_f64.to_radians(),
             max_halvings: 3,
+            model_error_time: Some(MODEL_ERROR_TIME),
         }
+    }
+}
+
+/// Time constant of the controller's estimate of the model's error, in
+/// seconds: the muscles' deactivation time (`models/arm/arm.json`, the
+/// slower of their two time constants). The estimate acts through the
+/// activations, and is not let change faster than they can follow it down.
+pub const MODEL_ERROR_TIME: f64 = 0.06;
+
+/// The controller's running estimate of how far the tissue's elbow moment
+/// falls short of, or exceeds, the line model's: see the module
+/// description.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ModelErrorEstimate {
+    /// Tissue moment less line-muscle moment in the same state and at the
+    /// same activations, followed with a first-order lag, in N·m.
+    pub estimate: f64,
+}
+
+impl ModelErrorEstimate {
+    /// Follows `measured` (N·m) over `time_step` seconds with time constant
+    /// `time`: the exact step of the first-order lag for a measurement held
+    /// over the step.
+    pub fn follow(&mut self, measured: f64, time_step: f64, time: f64) {
+        let share = 1.0 - (-time_step / time).exp();
+        self.estimate += share * (measured - self.estimate);
     }
 }
 
@@ -195,6 +241,13 @@ pub struct ElbowSample {
     /// state at the same activations, in newton metres.
     pub moment: f64,
     pub line_moment: f64,
+    /// Elbow moment the controller wanted from the muscles at the start of
+    /// the step that ended here (from the target motion and the errors, by
+    /// inverse dynamics), and its estimate of the model's error then, in
+    /// newton metres. With the correction it asked the line model for the
+    /// first less the second.
+    pub wanted_moment: f64,
+    pub model_error: f64,
     /// Pull of each body on its insertion (for a body that ends on another
     /// muscle, on that muscle through its tie), and the tension of its line
     /// muscle in the same state, in newtons.
@@ -244,6 +297,8 @@ pub struct TissueElbow {
     /// What the tissue did to the skeleton at the last solve.
     pub load: Option<TissueLoad>,
     pub account: WorkAccount,
+    /// The controller's estimate of the model's error.
+    pub model_error: ModelErrorEstimate,
     /// Tissue solves and their iterations since the elbow was built.
     pub solves: usize,
     pub iterations: usize,
@@ -294,6 +349,7 @@ impl TissueElbow {
             activations: vec![body.resting_activation; count],
             load: None,
             account: WorkAccount::default(),
+            model_error: ModelErrorEstimate::default(),
             solves: 0,
             iterations: 0,
             fibres: Vec::new(),
@@ -328,27 +384,33 @@ impl TissueElbow {
             .solid
             .fibre_history(self.bodies.tissue.positions(index), 1.0)?;
         let stretches = history.stretches().to_vec();
-        let reference = info.line.norm_fibre_length;
-        let peak = info.peak_stress;
-        let fastest = info.line.parameters.max_contraction_velocity;
         let activation = self.activations[index];
+        // The active part of the stress is the stress of the cube's own law
+        // less the stress it would have relaxed: the same law, with the
+        // force–velocity factor of the step when there is one.
         let stresses = stretches
             .iter()
             .enumerate()
             .map(|(cube, points)| {
                 let mut stress = [0.0; 8];
-                if info.regions[cube] != Region::Muscle {
+                let Some(Some(law)) = info.fibres.get(cube) else {
                     return stress;
-                }
+                };
                 for (point, value) in stress.iter_mut().enumerate() {
                     let stretch = points[point];
-                    let speed = before.map_or(0.0, |(earlier, step)| {
-                        reference * (stretch - earlier.stretches[cube][point]) / (step * fastest)
-                    });
-                    *value = peak
-                        * activation
-                        * active_force_length(reference * stretch).0
-                        * force_velocity(speed).0;
+                    let at = |activation: f64| match before {
+                        Some((earlier, step)) => {
+                            law.response_over_step(
+                                stretch,
+                                activation,
+                                earlier.stretches[cube][point],
+                                step,
+                            )
+                            .stress
+                        }
+                        None => law.response(stretch, activation).stress,
+                    };
+                    *value = at(activation) - at(0.0);
                 }
                 stress
             })
@@ -608,6 +670,20 @@ impl TissueElbow {
         }
     }
 
+    /// The elbow's inertia in the present pose, in kg·m²: the change of
+    /// inverse dynamics' joint force per unit of joint acceleration.
+    fn inertia(&self) -> Result<f64, ElbowError> {
+        let skeleton = self.model.skeleton();
+        let (q, qd) = (self.pose(), DVector::from_element(1, self.qd));
+        let at = |acceleration: f64| {
+            skeleton
+                .inverse_dynamics(&q, &qd, &DVector::from_element(1, acceleration), &[])
+                .map(|force| force[0])
+                .map_err(CoupledError::from)
+        };
+        Ok(at(1.0)? - at(0.0)?)
+    }
+
     /// What the line model says of the present state at the present
     /// activations: its elbow moment and the tension of each body's line
     /// muscle.
@@ -632,6 +708,7 @@ impl TissueElbow {
         &self,
         time: f64,
         target: f64,
+        (wanted_moment, model_error): (f64, f64),
         (solves, iterations): (usize, usize),
     ) -> Result<ElbowSample, ElbowError> {
         let (line_moment, line_pulls) = self.line_now()?;
@@ -664,6 +741,8 @@ impl TissueElbow {
             activations: self.activations.clone(),
             moment: load.map_or(0.0, |load| load.joint_forces[0]),
             line_moment,
+            wanted_moment,
+            model_error,
             pulls,
             line_pulls,
             deepest_in_bone: load.map_or(0.0, |load| load.deepest_in_obstacle),
@@ -686,7 +765,12 @@ impl TissueElbow {
         let dt = self.settings.time_step;
         let steps = (plan.length() / dt).round() as usize;
         let mut samples = Vec::with_capacity(steps + 1);
-        let first = self.sample(0.0, plan.target(0.0).q[0], (0, 0))?;
+        let first = self.sample(
+            0.0,
+            plan.target(0.0).q[0],
+            (0.0, self.model_error.estimate),
+            (0, 0),
+        )?;
         each(&first, self)?;
         samples.push(first);
         for step in 0..steps {
@@ -695,9 +779,23 @@ impl TissueElbow {
             let state =
                 self.model
                     .pack(&self.pose(), &DVector::from_element(1, self.qd), &line, &[])?;
-            let command = self
-                .model
-                .track(&state, &plan.target(time), self.settings.tracking)?;
+            // The correction for the model's error: the wanted moment less
+            // the estimate, asked for through the target's acceleration
+            // (the elbow is one coordinate, so a change of acceleration δ
+            // changes the wanted moment by the elbow's inertia times δ).
+            let mut target = plan.target(time);
+            let correction = self.model_error.estimate;
+            if self.settings.model_error_time.is_some() && correction != 0.0 {
+                let inertia = self.inertia()?;
+                target.qdd[0] -= correction / inertia;
+            }
+            let command = self.model.track(&state, &target, self.settings.tracking)?;
+            let wanted_moment = command.wanted_joint_forces[0]
+                + if self.settings.model_error_time.is_some() {
+                    correction
+                } else {
+                    0.0
+                };
             // Activations follow the excitations, held over the step
             // (fourth-order Runge–Kutta in four sub-steps: the activation
             // time constant is three steps long).
@@ -733,7 +831,16 @@ impl TissueElbow {
                 .collect();
             let cost = self.advance(&next, dt, self.settings.max_halvings)?;
             let after = time + dt;
-            let sample = self.sample(after, plan.target(after).q[0], cost)?;
+            let sample = self.sample(
+                after,
+                plan.target(after).q[0],
+                (wanted_moment, correction),
+                cost,
+            )?;
+            if let Some(time_constant) = self.settings.model_error_time {
+                self.model_error
+                    .follow(sample.moment - sample.line_moment, dt, time_constant);
+            }
             each(&sample, self)?;
             samples.push(sample);
         }

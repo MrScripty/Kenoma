@@ -107,6 +107,13 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             // `TISSUE_STEP` (seconds) tries another step of skeleton and
             // tissue together than the 5 ms of the measurements.
             time_step: number("TISSUE_STEP", ElbowSettings::default().time_step),
+            // `TISSUE_CORRECTION=0` runs the controller without its estimate
+            // of the model's error.
+            model_error_time: if number("TISSUE_CORRECTION", 1.0) > 0.5 {
+                ElbowSettings::default().model_error_time
+            } else {
+                None
+            },
             ..ElbowSettings::default()
         },
     )?)
@@ -411,20 +418,26 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     };
 
     println!(
-        "\n| time | target | tissue elbow | line model | tissue moment | line muscles in the \
-         tissue elbow's state | line model's own moment |\n|---|---|---|---|---|---|---|"
+        "\n| time | target | tissue elbow | line model | moment wanted from the muscles | \
+         controller's estimate of the model's error | tissue moment | line muscles in the \
+         tissue elbow's state | line model's own moment |\n|---|---|---|---|---|---|---|---|---|"
     );
-    for share in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5] {
+    for share in [
+        0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.25, 1.5,
+    ] {
         let time = plan.lead_in + share;
         let (Some(sample), Some(other)) = (at(&samples, time), line_at(time)) else {
             continue;
         };
         println!(
-            "| {:.2} s | {:.1}° | {:.1}° | {:.1}° | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m |",
+            "| {:.2} s | {:.1}° | {:.1}° | {:.1}° | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m | {:+.2} \
+             N·m | {:+.2} N·m |",
             sample.time,
             sample.target.to_degrees(),
             sample.q.to_degrees(),
             other.q.to_degrees(),
+            sample.wanted_moment,
+            sample.model_error,
             sample.moment,
             sample.line_moment,
             other.moment
