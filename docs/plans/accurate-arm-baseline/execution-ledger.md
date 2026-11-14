@@ -99,3 +99,15 @@ Results (`crates/biomech_arm/tests/real_elbow.rs`): contact law against a closed
 Interruption: all six delegated tasks stopped on a usage limit and were resumed from their saved worktrees; nothing was lost.
 
 Also merged since the last entry: chapters and labs on leverage, load sharing and ligaments (6 labs) and on the stage 1 and stage 2 models (4 labs); 39 labs pass in headless Chromium. Five sources registered twice were merged and the registry check now refuses a second id for one DOI.
+
+## 2026-11-13 — the arm in both front ends; solving and tissue-foundation chapters
+
+Merged and re-verified (workspace tests, clippy, registry at 343 sources, book build, 55 labs in headless Chromium, desktop smoke run):
+- Lab framework: a lab declares named mesh assets once and places them each frame by a rigid transform; the browser viewer and the desktop renderer build each geometry once. 29 arm bone surfaces are embedded (only the scapula is reduced, 26,172 to 2,000 triangles); the WebAssembly module grew from 1.27 to 2.40 MB.
+- Three arm laboratories reading the model file: `whole-arm` (any pose, every muscle's path, moment arms beside Murray's measured peaks), `elbow-strength` (model at a chosen stature and mass beside Frey-Law's means), `weight-curl` (target motion followed by muscle excitation, energy account). A10 satisfied.
+- Chapters: stage 3 (the whole arm in one dimension); stiff steps, linear systems, how the simulator is checked; six chapters on the foundations of deformable tissue (8 labs). 45 of the 58 chapters in the outline are now written.
+- Core additions from the chapter work: fixed implicit steps and amplification factors (`integrate.rs`, with `tr_bdf2` refactored to share them, bit-identical on four cases), steepest descent, outer faces of a brick body, a pointwise-volume brick used only to demonstrate locking. `dopri5` now takes an interval shorter than its minimum step in one step.
+
+Operations: the shared disk filled completely (3.1 TB drive) during these merges; the build caches of finished worktrees were deleted (about 50 GB) and dependencies are now built without debug information.
+
+Known follow-ups: the stage-3 and checking chapters quote strength numbers that will change when muscle forces are taken from atlas volumes (the delegated muscle task); the tissue solver stalls when fibres shorten below about 0.52 of optimal length (passed to the tissue task); the arm is small in the lab view because room is kept for the hanging arm.
