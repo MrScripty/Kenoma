@@ -81,6 +81,26 @@ pub struct StaticProblem<'a> {
     pub applied: &'a AppliedForces<'a>,
 }
 
+/// Where the search for balance stands: the starting pose, or the pose after
+/// one accepted step. Shown to the observer of
+/// [`StaticProblem::solve_observed`].
+#[derive(Clone, Debug)]
+pub struct StaticIterate {
+    /// Number of accepted steps so far; zero for the starting pose.
+    pub iteration: usize,
+    pub q: DVector<f64>,
+    /// Largest out-of-balance force times its coordinate's characteristic
+    /// step, in joules.
+    pub imbalance: f64,
+    /// The stiffness added to the system for the step that led here, in
+    /// joules per characteristic step squared; for the starting pose, the
+    /// value the first step tries first.
+    pub added_stiffness: f64,
+    /// Number of times the added stiffness was raised before the step was
+    /// accepted; zero for the starting pose.
+    pub rejected_trials: usize,
+}
+
 /// A pose in balance.
 #[derive(Clone, Debug)]
 pub struct StaticSolution {
@@ -132,6 +152,18 @@ impl StaticProblem<'_> {
         start: &DVector<f64>,
         settings: StaticSettings,
     ) -> Result<StaticSolution, StaticsError> {
+        self.solve_observed(start, settings, &mut |_| {})
+    }
+
+    /// Finds the balance pose exactly as [`StaticProblem::solve`] does, and
+    /// shows `observer` the starting pose and the pose after every accepted
+    /// step, so that the path to balance can be drawn or recorded.
+    pub fn solve_observed(
+        &self,
+        start: &DVector<f64>,
+        settings: StaticSettings,
+        observer: &mut dyn FnMut(&StaticIterate),
+    ) -> Result<StaticSolution, StaticsError> {
         let n = self.skeleton.coordinate_count();
         if self.step.len() != self.free.len() {
             return Err(StaticsError::WrongLength {
@@ -166,6 +198,13 @@ impl StaticProblem<'_> {
         // Added stiffness, in joules per characteristic step squared. It
         // starts large enough that the first step is at most one such step.
         let mut added = residual.amax().max(settings.tolerance);
+        observer(&StaticIterate {
+            iteration: 0,
+            q: q.clone(),
+            imbalance: residual.amax(),
+            added_stiffness: added,
+            rejected_trials: 0,
+        });
         for iteration in 0..settings.max_iterations {
             if residual.amax() <= settings.tolerance || m == 0 {
                 return Ok(StaticSolution {
@@ -189,7 +228,7 @@ impl StaticProblem<'_> {
             }
             let stiffness = (&stiffness + stiffness.transpose()) * 0.5;
             let mut accepted = false;
-            for _ in 0..80 {
+            for rejected_trials in 0..80 {
                 let system = &stiffness + DMatrix::identity(m, m) * added;
                 // A system that is not positive definite, or a step longer
                 // than the trust length, needs more added stiffness.
@@ -212,6 +251,13 @@ impl StaticProblem<'_> {
                         q = trial;
                         residual = trial_residual;
                         net = trial_net;
+                        observer(&StaticIterate {
+                            iteration: iteration + 1,
+                            q: q.clone(),
+                            imbalance: residual.amax(),
+                            added_stiffness: added,
+                            rejected_trials,
+                        });
                         added *= 0.25;
                         accepted = true;
                         break;
