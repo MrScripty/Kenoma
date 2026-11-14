@@ -2,7 +2,8 @@
 //!
 //! Everything geometric is given in one pose, the **reference pose** (the
 //! pose of the anatomy atlas the model was built from), in one world frame:
-//! metres, x towards the subject's left, y towards the back, z up. Positions
+//! metres, x forward (the way the subject faces), y up, z towards the
+//! subject's right. Positions
 //! of joints, centres of mass, muscle path points and wrapping surfaces are
 //! world positions in that pose; [`crate::Arm::assemble`] works out where
 //! each one sits on its bone.

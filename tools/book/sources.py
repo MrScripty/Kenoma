@@ -59,7 +59,7 @@ def render(sources):
         lines += [
             f'<p id="{key}"><strong>{key}</strong></p>',
             "",
-            f"{citation} <{link}>{depth}",
+            f"{citation}{f' <{link}>' if link.startswith('http') else ''}{depth}",
             "",
             f"Used for: {s['notes']}",
             "",
