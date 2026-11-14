@@ -998,11 +998,15 @@ pub struct SolveSettings {
     /// ([`biomech::tissue::surface_contact`]); `None` cube by cube
     /// ([`biomech::tissue::contact::BodyContact`]), whose force jumps where
     /// a point crosses from one of the other body's cubes to the next.
-    /// Three (a construction): on the atlas's surfaces the radius is then
-    /// 6 to 13 mm, and the contact fades only beyond 0.57 of it (3.5 to
-    /// 7 mm), deeper than the deepest overlap of paired muscles in the atlas
-    /// pose (3.6 mm, the long head of triceps in the lateral;
-    /// `tests/tissue_muscles.rs`, `measure_overlap_in_the_atlas_pose`).
+    /// Two (a construction): on the atlas's surfaces of the six bodies kept
+    /// apart in the curl the radius is then 5.8 to 8.9 mm, and the contact
+    /// fades beyond 0.57 of it (3.3 to 5.1 mm). The deepest overlap of
+    /// paired muscles in the atlas pose, 3.6 mm (the long head of triceps in
+    /// the lateral, whose radius is 5.8 mm), is just beyond that; settling
+    /// still takes it to 1.7 mm (`tests/tissue_muscles.rs`,
+    /// `measure_overlap_in_the_atlas_pose`). Three made the radius larger
+    /// than the medial head of triceps is thick (about 8 mm), and settling
+    /// then pushed the long head 7 mm into it.
     pub pair_surface_radius: Option<f64>,
 }
 
@@ -1013,22 +1017,27 @@ impl Default for SolveSettings {
     /// few millinewtons from balance, 2 to 5 mN in the measurements, and a
     /// millinewton is not reached however many iterations it is given.) A
     /// contact pressure of 1 MPa, about twice the fibres' peak stress, which
-    /// is what a muscle can press on its neighbours with. A hundred and
-    /// fifty iterations: beside the bound origin of brachioradialis, with
-    /// the outer nodes tied, a step of activation from 0.877 to 0.902 at 12°
-    /// takes 73 iterations however small the step is made, most of them
-    /// with the positive stiffness (`tests/tissue_muscles.rs`, with
-    /// `TISSUE_TRACE`); most solves take three or four. A search that
+    /// is what a muscle can press on its neighbours with. Four hundred
+    /// iterations (as [`SETTLING_ITERATIONS`]): beside the bound origin of
+    /// brachioradialis, with the outer nodes tied, a step of activation from
+    /// 0.877 to 0.902 at 12° takes 73 iterations however small the step is
+    /// made, and the relaxed body turning from 101° to 102° on 8 mm cubes,
+    /// sliding over the radius on surface points of cubes with tied corners,
+    /// takes 261, almost all with the positive stiffness, the energy falling
+    /// all the way (issue I35: with 150 it stopped there with 15 to 24 N
+    /// unbalanced; `tests/tissue_muscles.rs` with `TISSUE_TRACE`, and a
+    /// trace of the search kept outside the code); most solves take three or
+    /// four. A search that
     /// finishes later gives the same balance, so the limit changes only
     /// whether a run goes on.
     fn default() -> Self {
         Self {
             force_tolerance: 1e-2,
-            max_iterations: 150,
+            max_iterations: 400,
             contact_pressure: 1.0e6,
             max_halvings: 4,
             max_contact_updates: 10,
-            pair_surface_radius: Some(3.0),
+            pair_surface_radius: Some(2.0),
         }
     }
 }

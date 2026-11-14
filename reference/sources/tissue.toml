@@ -52,10 +52,18 @@ read = "registry"
 verified = "2026-11-14"
 notes = "Bibliographic details checked against the Crossref record of the DOI; the author-hosted PDF was too large for the fetch tool and was not read in this session. Cited for the family of methods behind crates/biomech/src/tissue/surface_contact.rs: an implicit surface whose value at a point is a weighted mean, over nearby surface elements, of the signed distance from each element's plane. The weight used there (a polynomial cut off at a radius), the triangle centres as samples and the fading of the contact where few samples are near are that module's choices, stated in it; no number is taken from the paper."
 
+[adamson-alexa-2003]
+citation = "Adamson A, Alexa M. Ray tracing point set surfaces. 2003 Shape Modeling International (SMI 2003), Seoul, pages 272-279."
+doi = "10.1109/smi.2003.1199627"
+url = "https://doi.org/10.1109/smi.2003.1199627"
+read = "registry"
+verified = "2026-11-14"
+notes = "Bibliographic details checked against a Crossref search record; the paper was not read in this session, so it is a lead. Cited for the mean-plane form of a point-set surface, f(x) = n(x).(x - a(x)) with a(x) a weighted mean of the sample positions and n(x) a weighted mean of their normals, which crates/biomech/src/tissue/surface_contact.rs evaluates over the triangle centres of a deformed body's surface; that the definition is the one in this paper is from memory and was not checked against its text. No number is taken from it."
+
 [kolluri2008-mls]
 citation = "Kolluri R. Provably good moving least squares. ACM Transactions on Algorithms 4(2):1-25, 2008."
 doi = "10.1145/1361192.1361195"
 url = "https://doi.org/10.1145/1361192.1361195"
 read = "registry"
 verified = "2026-11-14"
-notes = "Bibliographic details checked against the Crossref record of the DOI; the article was not read in this session. Cited as the analysis of the implicit moving-least-squares surface f(x) = sum_i theta_i(x) (x - p_i).n_i / sum_i theta_i(x) over sample points p_i with normals n_i, the form crates/biomech/src/tissue/surface_contact.rs evaluates over the triangle centres of a deformed body's surface. Its guarantees assume a Gaussian weight and well-spaced samples, which that code does not establish; the module's own tests (crates/biomech/tests/tissue_surface_contact.rs) hold its accuracy on a flat face and its smoothness. No number is taken from it."
+notes = "Bibliographic details checked against the Crossref record of the DOI; the article was not read in this session. Cited as the analysis of the implicit moving-least-squares surface f(x) = sum_i theta_i(x) (x - p_i).n_i / sum_i theta_i(x) over sample points p_i with normals n_i, the form crates/biomech/src/tissue/surface_contact.rs first evaluated over the triangle centres of a deformed body's surface (it now uses the mean-plane form of adamson-alexa-2003, and says why). Its guarantees assume a Gaussian weight and well-spaced samples, which that code does not establish; the module's own tests (crates/biomech/tests/tissue_surface_contact.rs) hold its accuracy on a flat face and its smoothness. No number is taken from it."

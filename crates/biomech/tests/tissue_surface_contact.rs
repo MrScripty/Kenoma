@@ -21,6 +21,8 @@ use biomech::tissue::system::EnergyTerm;
 use nalgebra::Vector3;
 
 type TestResult = Result<(), Box<dyn Error>>;
+/// Energy of a contact term and its gradient at every node.
+type EnergyAndGradient = (f64, Vec<Vector3<f64>>);
 
 /// A box on a lattice: the lattice, its surface's vertices as carried by the
 /// system's nodes (from `node_offset`), its triangles and their areas.
@@ -121,7 +123,7 @@ fn check_derivatives(a_min: Vector3<f64>, in_the_middle: bool) -> TestResult {
             offset: 0.0,
         },
     };
-    let evaluate = |x: &[Vector3<f64>]| -> Result<(f64, Vec<Vector3<f64>>), Box<dyn Error>> {
+    let evaluate = |x: &[Vector3<f64>]| -> Result<EnergyAndGradient, Box<dyn Error>> {
         let mut gradient = vec![Vector3::zeros(); x.len()];
         let energy = contact.accumulate(x, &mut gradient, None, Curvature::Exact)?;
         Ok((energy, gradient))
@@ -298,7 +300,7 @@ fn the_force_of_the_reconstructed_surface_has_no_jump_where_cubes_meet() -> Test
     // the largest change of the force over a step against the median
     // change. Measured: the cube-by-cube contact jumps at the faces (the
     // largest change 32 times the median: 0.134 N against 0.0042 N), the
-    // reconstructed surface does not (1.8 times). Asserted: above 10 and
+    // reconstructed surface does not (2.0 times). Asserted: above 10 and
     // below 4.
     let (places, by_cubes, by_surface) = slide_probe()?;
     let spikes = |forces: &[Vector3<f64>]| {

@@ -18,26 +18,36 @@
 //! Here B is represented by its deformed surface as drawn: the centres `cⱼ`
 //! and unit normals `nⱼ` of its triangles, each triangle's vertices carried
 //! by B's lattice. The signed distance of a point `x` from B is read from
-//! the implicit moving-least-squares surface of Shen, O'Brien and Shewchuk
-//! (2004, *Interpolating and approximating implicit surfaces from polygon
-//! soup*, ACM Trans. Graph. 23(3), section 3) and Kolluri (2008, *Provably
-//! good moving least squares*, ACM Trans. Algorithms 4(2), equation 1),
-//! `shen2004-imls`, `kolluri2008-mls`:
+//! an implicit surface of the moving-least-squares kind (Shen, O'Brien and
+//! Shewchuk 2004, *Interpolating and approximating implicit surfaces from
+//! polygon soup*, ACM Trans. Graph. 23(3); Kolluri 2008, *Provably good
+//! moving least squares*, ACM Trans. Algorithms 4(2); `shen2004-imls`,
+//! `kolluri2008-mls`), in the mean-plane form of the point-set surfaces of
+//! Adamson and Alexa (2003, `adamson-alexa-2003`; none of the three was
+//! read for this code, which is held by its own tests):
 //!
 //! ```text
-//! f(x) = Σⱼ θⱼ(x) (x − cⱼ)·nⱼ / Σⱼ θⱼ(x),   θⱼ = aⱼ (1 − |x − cⱼ|²/R²)³ for |x − cⱼ| < R
+//! f(x) = n̄(x)·(x − ā(x)),   ā = Σⱼ θⱼ cⱼ / Σⱼ θⱼ,   n̄ = Σⱼ θⱼ nⱼ / |Σⱼ θⱼ nⱼ|,
+//! θⱼ = aⱼ (1 − |x − cⱼ|²/R²)³ for |x − cⱼ| < R
 //! ```
 //!
-//! a weighted mean of the signed distances from the triangles' planes, with
-//! `aⱼ` the triangle's reference area and `R` the radius of the weights.
-//! Those papers use a Gaussian weight; the weight here is the same shape cut
-//! off smoothly at `R` (its value, slope and second derivative vanish
-//! there), so that only nearby triangles are summed and `f` keeps two
-//! continuous derivatives in `x` and in B's node positions. `f` is negative
-//! inside B. It reproduces a flat surface exactly; on a surface of radius of
-//! curvature `ρ` it lies outside by about `⟨r²⟩ / (2ρ)`, the weighted mean
-//! square distance of the triangle centres over twice the radius, which is a
-//! construction of this method and is stated where it is used.
+//! the distance from the plane through the weighted mean of the nearby
+//! triangle centres, square to their weighted mean normal, with `aⱼ` the
+//! triangle's reference area and `R` the radius of the weights. (The plain
+//! weighted mean of the distances from each triangle's plane,
+//! `Σ θⱼ (x − cⱼ)·nⱼ / Σ θⱼ`, was tried first: it ties the depth to the
+//! tilt of every triangle within the radius by the distance along the
+//! surface, so the force on the other body's nodes is many times the force
+//! on the point and the search for the three heads of triceps could not
+//! settle; with the mean plane those tangential distances cancel.)
+//! The weight is a polynomial cut off smoothly at `R` (its value, slope and
+//! second derivative vanish there), so that only nearby triangles are summed
+//! and `f` keeps continuous derivatives in `x` and in B's node positions.
+//! `f` is negative inside B. It reproduces a flat surface exactly; on a
+//! convex surface of radius of curvature `ρ` the mean plane lies inside by
+//! about `⟨r²⟩ / (2ρ)` (`⟨r²⟩ = R²/5` for this weight), so a point may sink
+//! that far into B before it is pushed: 0.3 mm for `R` = 7 mm and
+//! `ρ` = 15 mm. That is a construction of this method.
 //!
 //! Where few triangle centres are within `R` (a point deep inside, or
 //! beside a rim) the weighted mean rests on a few distant triangles, and
@@ -56,11 +66,15 @@
 //! through the centres and through the normals. Because `f` does not change
 //! when both bodies move or turn rigidly together, action equals reaction
 //! and no net moment is created, to rounding. The stiffness given to the
-//! search is the Gauss–Newton part, `k A ∇g ∇gᵀ`, for both kinds of
-//! curvature: it leaves out `k A g ∇∇g`, which is small where the
-//! penetration is small, so the search converges a little more slowly than
-//! with the exact second derivative but never meets negative curvature from
-//! contact.
+//! search is the Gauss–Newton part, `k A ∇g ∇gᵀ`, over every node the
+//! gap depends on, for both kinds of curvature. It leaves out `k A g ∇∇g`,
+//! which is small where the penetration is small, so the search converges
+//! more slowly than with the exact second derivative but never meets
+//! negative curvature from contact. (Lumping B's part of the gradient onto
+//! the nodes of one vertex, to couple fewer nodes, was tried: the search
+//! for the three heads of triceps then took steps cut to a thirtieth and
+//! did not settle in ten minutes, where with every node it settled in
+//! three.)
 
 use std::collections::HashMap;
 
@@ -190,8 +204,11 @@ impl CarriedSurface<'_> {
     fn distance_in(&self, placed: &Placed, point: &Vector3<f64>) -> Option<SurfaceDistance> {
         let r2 = self.radius * self.radius;
         let home = self.bucket(point);
-        let mut near: Vec<(usize, f64, Vector3<f64>, f64)> = Vec::new();
-        let (mut sum, mut weighted) = (0.0, 0.0);
+        // Each triangle near the point: its index, weight and ∇θ.
+        let mut near: Vec<(usize, f64, Vector3<f64>)> = Vec::new();
+        let mut sum = 0.0;
+        let mut centre_sum = Vector3::zeros();
+        let mut normal_sum = Vector3::zeros();
         for dz in -1..=1 {
             for dy in -1..=1 {
                 for dx in -1..=1 {
@@ -208,41 +225,50 @@ impl CarriedSurface<'_> {
                         if q >= 1.0 {
                             continue;
                         }
-                        let theta = self.areas[index] * (1.0 - q).powi(3);
-                        let s = offset.dot(&placed.normals[index]);
+                        let area = self.areas[index];
+                        let theta = area * (1.0 - q).powi(3);
+                        let slope = offset * (-6.0 * area * (1.0 - q).powi(2) / r2);
                         sum += theta;
-                        weighted += theta * s;
-                        near.push((index, theta, offset, s));
+                        centre_sum += placed.centres[index] * theta;
+                        normal_sum += placed.normals[index] * theta;
+                        near.push((index, theta, slope));
                     }
                 }
             }
         }
-        if sum <= 0.0 {
+        let length = normal_sum.norm();
+        if sum <= 0.0 || length <= 0.0 {
             return None;
         }
-        let value = weighted / sum;
+        // f = n̄ · (x − ā): ā the weighted mean of the centres, n̄ the
+        // weighted mean of the normals made unit.
+        let mean = centre_sum / sum;
+        let normal = normal_sum / length;
+        let from_mean = point - mean;
+        let value = normal.dot(&from_mean);
+        // w = (I − n̄ n̄ᵀ)(x − ā) / |Σ θ n|: the derivative of f with respect
+        // to the sum of weighted normals.
+        let w = (from_mean - normal * value) / length;
         let full = FULL_SUPPORT * std::f64::consts::PI * r2 / 4.0;
-        let mut gradient = Vector3::zeros();
+        let mut gradient = normal;
         let mut support_gradient = Vector3::zeros();
         let mut vertices: Vec<(usize, Vector3<f64>)> = Vec::with_capacity(3 * near.len());
         let mut support_vertices: Vec<(usize, Vector3<f64>)> = Vec::with_capacity(3 * near.len());
-        for (index, theta, offset, s) in near {
-            let q = offset.norm_squared() / r2;
-            let area = self.areas[index];
-            // ∇θ with respect to the point.
-            let slope = offset * (-6.0 * area * (1.0 - q).powi(2) / r2);
-            let normal = placed.normals[index];
-            let by_point = (normal * theta + slope * (s - value)) / sum;
-            gradient += by_point;
+        for (index, theta, slope) in near {
+            let own = placed.normals[index];
+            // How f changes with this triangle's weight.
+            let by_weight = own.dot(&w) - (placed.centres[index] - mean).dot(&normal) / sum;
+            gradient += slope * by_weight;
             support_gradient += slope / full;
-            // With respect to the centre: minus that.
-            let by_centre = -by_point / 3.0;
+            // With respect to the centre: through the weight (∇_c θ = −∇θ)
+            // and through the mean centre.
+            let by_centre = (-slope * by_weight - normal * (theta / sum)) / 3.0;
             // With respect to the unit normal, then the unscaled one.
-            let by_normal = offset * (theta / sum);
-            let w = (by_normal - normal * normal.dot(&by_normal)) / placed.lengths[index];
+            let by_normal = w * theta;
+            let turn = (by_normal - own * own.dot(&by_normal)) / placed.lengths[index];
             let (e1, e2) = placed.edges[index];
-            let by_e1 = e2.cross(&w);
-            let by_e2 = w.cross(&e1);
+            let by_e1 = e2.cross(&turn);
+            let by_e2 = turn.cross(&e1);
             let [a, b, c] = self.triangles[index].map(|v| v as usize);
             vertices.push((a, by_centre - by_e1 - by_e2));
             vertices.push((b, by_centre + by_e1));

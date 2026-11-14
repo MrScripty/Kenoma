@@ -1336,7 +1336,7 @@ impl CoupledTissue {
     /// surfaces ([`SurfaceContact`]) instead of cube by cube
     /// ([`BodyContact`]). The radius of the weights of a body's surface is
     /// `radius_factor` times the square root of the mean reference area of
-    /// its triangles that take part in contact: the same number of triangle
+    /// its triangles: the same number of triangle
     /// centres within the radius on a fine surface as on a coarse one. A
     /// body that no pair presses on is left as it is.
     pub fn with_surface_pairs(mut self, radius_factor: f64) -> Self {
@@ -1357,13 +1357,11 @@ impl CoupledTissue {
                     .iter()
                     .map(|point| touch.lattice.position(point, touch.lattice.nodes()))
                     .collect();
-                let active = |vertex: u32| touch.active.get(vertex as usize).copied() == Some(true);
-                let triangles: Vec<[u32; 3]> = touch
-                    .triangles
-                    .iter()
-                    .copied()
-                    .filter(|corners| corners.iter().all(|&corner| active(corner)))
-                    .collect();
+                // Every triangle, those near the body's bindings too: a
+                // surface with holes where it is bound would be extended
+                // past the edge of each hole by the plane of the triangles
+                // beside it, and read points outside the body as inside.
+                let triangles: Vec<[u32; 3]> = touch.triangles.clone();
                 let areas: Vec<f64> = triangles
                     .iter()
                     .map(|corners| {

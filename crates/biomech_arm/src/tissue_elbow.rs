@@ -572,13 +572,16 @@ impl TissueElbow {
 
     /// Energy stored in the tissue's passive structures and contacts now.
     pub fn stored_energy(&self) -> Result<f64, ElbowError> {
-        // Less what the updates of the contact pressures added to the
-        // contact's energy function, which no force did.
+        // The contact's energy as the augmented contact stores it. The
+        // updates of the contact pressures change that energy in place
+        // (`CoupledTissue::augmentation_energy` sums the changes); taken
+        // off, the 1 kg curl's fibre account missed 0.232 J, of which the
+        // updates were 0.245 J; left in, it closes to -0.013 J
+        // (`tests/tissue_lift.rs` prints both).
         Ok(self
             .bodies
             .tissue
-            .passive_energy(self.model.skeleton(), &self.pose())?
-            - self.bodies.tissue.augmentation_energy())
+            .passive_energy(self.model.skeleton(), &self.pose())?)
     }
 
     /// Advances skeleton and tissue through `time_step` seconds while the

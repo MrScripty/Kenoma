@@ -736,17 +736,71 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
 #[ignore = "a measurement that takes a minute"]
 fn measure_overlap_in_the_atlas_pose() -> TestResult {
     let tissue = TissueDefinition::atlas()?;
-    let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    // `TISSUE_MUSCLES` builds only those bodies; `TISSUE_SETTLE=1` then
+    // removes the overlap (bones and pairs) and measures it again.
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_default();
+    let names: Vec<&str> = if chosen.is_empty() {
+        tissue.muscles.iter().map(|m| m.name.as_str()).collect()
+    } else {
+        chosen.split(',').map(str::trim).collect()
+    };
     let arm = elbow_arm(&tissue, &names)?;
     let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
-    let bodies = TissueArm::build(
+    // `TISSUE_CONTACT=bones` keeps the bodies out of the bones only,
+    // `cubes` keeps paired bodies apart cube by cube.
+    let how = std::env::var("TISSUE_CONTACT").unwrap_or_default();
+    let mut bodies = TissueArm::build(
         &arm,
         &tissue,
-        &[],
-        &Contact::all(),
+        &names,
+        &if how == "bones" {
+            Contact {
+                bones: true,
+                muscles: biomech_arm::tissue_arm::MuscleContact::None,
+            }
+        } else {
+            Contact::all()
+        },
         &BodySettings::with_spacing(spacing),
-        &SolveSettings::default(),
+        &SolveSettings {
+            // `TISSUE_RADIUS` sets the radius factor of the reconstructed
+            // surfaces.
+            pair_surface_radius: if how == "cubes" {
+                None
+            } else {
+                std::env::var("TISSUE_RADIUS")
+                    .ok()
+                    .and_then(|text| text.parse().ok())
+                    .or(SolveSettings::default().pair_surface_radius)
+            },
+            ..SolveSettings::default()
+        },
     )?;
+    let table = |bodies: &TissueArm| {
+        report_overlap(bodies);
+    };
+    table(&bodies);
+    if std::env::var("TISSUE_SETTLE").as_deref() == Ok("1") {
+        let started = Instant::now();
+        let q = arm.reference_pose();
+        let resting = vec![RESTING; bodies.bodies.len()];
+        let (in_bone, in_body, load) = bodies.settle(arm.model.skeleton(), &q, &resting, 6)?;
+        println!(
+            "settled in {:.0} s: overlap at the start {:.2} mm with bone, {:.2} mm between \
+             bodies (as the contacts measure it); afterwards {:.2} mm and {:.2} mm",
+            started.elapsed().as_secs_f64(),
+            in_bone * 1e3,
+            in_body * 1e3,
+            load.deepest_in_obstacle * 1e3,
+            load.deepest_in_body * 1e3
+        );
+        table(&bodies);
+    }
+    Ok(())
+}
+
+/// The table of [`measure_overlap_in_the_atlas_pose`] for the present shape.
+fn report_overlap(bodies: &TissueArm) {
     println!("| pair | a in b | b in a | radius of a's surface | radius of b's surface |");
     println!("|---|---|---|---|---|");
     for &(a, b) in &bodies.pairs {
@@ -773,7 +827,6 @@ fn measure_overlap_in_the_atlas_pose() -> TestResult {
             radius(b)
         );
     }
-    Ok(())
 }
 
 /// The measurement behind acceptance claim A7; see the top of the file for
@@ -917,7 +970,8 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
                             .map_or(f64::NAN, |state| state.length);
                         lengths.push((bodies.length_along_fibres(0).unwrap_or(f64::NAN), line));
                     };
-                    measure(tissue, name, 0.008, angles, &[RESTING], inspect)
+                    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+                    measure(tissue, name, spacing, angles, &[RESTING], inspect)
                         .map(|(_, cases)| (cases, lengths))
                         .map_err(|error| error.to_string())
                 })

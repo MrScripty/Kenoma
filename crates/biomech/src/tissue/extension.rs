@@ -66,11 +66,20 @@
 //!   the bones taken away, it balanced in a few iterations. The spindle of
 //!   `tests/tissue_belly.rs` pulls the same with two steps as with three, to
 //!   within 0.01 of its line muscle on every lattice. Two steps do not
-//!   remove the cause, they move it: the same body, relaxed, still stops at
-//!   100° (15.8 N unbalanced). A surface point pressed on bone in a cube
-//!   whose outer corners are tied can only move as its root's map carries
-//!   it, so the contact pushes on the whole root through large weights;
-//!   with the outer nodes free the same turns balance.
+//!   remove the cause, they move it: the same body, relaxed, stopped at
+//!   101–102° after 150 iterations (15 to 24 N unbalanced). A surface point
+//!   pressed on bone in a cube whose outer corners are tied can only move
+//!   as its root's map carries it, so the contact pushes on the whole root
+//!   through large weights; with the outer nodes free the same turns
+//!   balance. Traced iteration by iteration, that search was not stuck: its
+//!   energy fell at every step, from 0.073 to −0.083 J over the 150
+//!   iterations, nodes moving up to 10 mm, almost every step taken with the
+//!   positive stiffness because the exact one is not positive definite
+//!   there. Left to run, it balances after 261 iterations, and the body then
+//!   turns on to 130° in a few iterations a degree; the arm's searches are
+//!   now allowed 400 (`biomech_arm::tissue_arm::SolveSettings`). Leaving
+//!   the contact's curvature out of the exact stiffness did not change this
+//!   (it still stopped, at 101.5°).
 //! - Tissue cannot be eliminated: a cube further than
 //!   [`MAX_AGGREGATION_STEPS`] from any interior cube (a tendon thinner than
 //!   a cube, the thin end of a belly) keeps its corners free, as without the
