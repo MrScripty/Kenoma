@@ -1,0 +1,12 @@
+//! Deformable soft tissue as a nearly incompressible, fibre-reinforced solid.
+//!
+//! The strain energy is split into a shape-changing (isochoric) part, which
+//! depends on the deformation with its volume change removed, and a
+//! volume-changing part (Simo, Taylor & Pister 1985; Holzapfel, *Nonlinear
+//! Solid Mechanics*, 2000, section 6.4). Muscle, tendon, ligament and cartilage
+//! differ only in the parameters and fibre law they supply.
+
+pub mod element;
+pub mod material;
+pub mod solid;
+pub mod sparse;

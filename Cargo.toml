@@ -22,3 +22,12 @@ unsafe_code = "forbid"
 unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"
+
+# The physics crates are numeric code: unoptimised builds make their tests and
+# the labs that run them many times slower, so optimise them (and all
+# dependencies) in development builds too.
+[profile.dev.package.biomech]
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -12,3 +12,4 @@
 pub mod integrate;
 pub mod multibody;
 pub mod spatial;
+pub mod tissue;

@@ -1,0 +1,394 @@
+//! The eight-node brick element with mean dilatation.
+//!
+//! Positions are interpolated trilinearly between the eight corners. The
+//! shape-changing energy is sampled at the 2×2×2 Gauss points. The
+//! volume-changing energy uses one number per element, the mean volume ratio
+//! `θ = (current volume)/(reference volume)`, which stops the element from
+//! locking when the material is nearly incompressible (the mean dilatation
+//! method of Nagtegaal, Parks & Rice 1974 in the finite-strain form of Simo,
+//! Taylor & Pister 1985; see Bonet & Wood, *Nonlinear Continuum Mechanics for
+//! Finite Element Analysis*, 2nd ed., section 8.6.5).
+//!
+//! The volumetric energy per unit reference volume is `U(θ) = (κ/2)(ln θ)²`
+//! with bulk modulus `κ`.
+
+use nalgebra::{Matrix3, SMatrix, SVector, Vector3};
+
+use super::material::{isochoric_response, FibreLaw, MaterialError};
+
+/// Corner `n` sits at local coordinates `(±1, ±1, ±1)` with signs taken from
+/// the bits of `n`: bit 0 for x, bit 1 for y, bit 2 for z.
+const CORNER_SIGNS: [[f64; 3]; 8] = [
+    [-1.0, -1.0, -1.0],
+    [1.0, -1.0, -1.0],
+    [-1.0, 1.0, -1.0],
+    [1.0, 1.0, -1.0],
+    [-1.0, -1.0, 1.0],
+    [1.0, -1.0, 1.0],
+    [-1.0, 1.0, 1.0],
+    [1.0, 1.0, 1.0],
+];
+
+/// Why an element could not be set up.
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum ElementError {
+    #[error("the reference shape is degenerate or inside-out at a Gauss point")]
+    DegenerateReference,
+}
+
+/// Reference geometry of one brick: shape-function gradients and volumes at
+/// its eight Gauss points.
+#[derive(Clone, Debug)]
+pub struct Brick {
+    /// `gradients[g][a]` is the reference-space gradient of corner `a`'s shape function at Gauss point `g`.
+    gradients: [[Vector3<f64>; 8]; 8],
+    /// Reference volume belonging to each Gauss point.
+    weights: [f64; 8],
+}
+
+impl Brick {
+    /// A brick whose reference shape is given by its eight corners.
+    pub fn new(corners: &[Vector3<f64>; 8]) -> Result<Self, ElementError> {
+        let point = 1.0 / 3.0_f64.sqrt();
+        let mut gradients = [[Vector3::zeros(); 8]; 8];
+        let mut weights = [0.0; 8];
+        for (g, gauss) in CORNER_SIGNS.iter().enumerate() {
+            let xi = [gauss[0] * point, gauss[1] * point, gauss[2] * point];
+            // Derivatives of the shape functions with respect to local coordinates.
+            let mut local = [Vector3::zeros(); 8];
+            let mut jacobian = Matrix3::zeros();
+            for (a, sign) in CORNER_SIGNS.iter().enumerate() {
+                let factor = [
+                    1.0 + sign[0] * xi[0],
+                    1.0 + sign[1] * xi[1],
+                    1.0 + sign[2] * xi[2],
+                ];
+                local[a] = Vector3::new(
+                    sign[0] * factor[1] * factor[2],
+                    factor[0] * sign[1] * factor[2],
+                    factor[0] * factor[1] * sign[2],
+                ) / 8.0;
+                jacobian += corners[a] * local[a].transpose();
+            }
+            let determinant = jacobian.determinant();
+            let Some(inverse) = jacobian.try_inverse() else {
+                return Err(ElementError::DegenerateReference);
+            };
+            if determinant.is_nan() || determinant <= 0.0 {
+                return Err(ElementError::DegenerateReference);
+            }
+            for a in 0..8 {
+                gradients[g][a] = inverse.transpose() * local[a];
+            }
+            weights[g] = determinant; // Gauss weight is 1 for the two-point rule.
+        }
+        Ok(Self { gradients, weights })
+    }
+
+    /// An axis-aligned box with the given edge lengths.
+    pub fn axis_aligned(size: &Vector3<f64>) -> Result<Self, ElementError> {
+        let mut corners = [Vector3::zeros(); 8];
+        for (corner, sign) in corners.iter_mut().zip(CORNER_SIGNS.iter()) {
+            *corner = Vector3::new(
+                0.5 * (sign[0] + 1.0) * size.x,
+                0.5 * (sign[1] + 1.0) * size.y,
+                0.5 * (sign[2] + 1.0) * size.z,
+            );
+        }
+        Self::new(&corners)
+    }
+
+    pub fn reference_volume(&self) -> f64 {
+        self.weights.iter().sum()
+    }
+}
+
+/// Material of one element.
+pub struct ElementMaterial<'a> {
+    /// Shear modulus of the ground substance, in pascals.
+    pub shear_modulus: f64,
+    /// Bulk modulus, in pascals.
+    pub bulk_modulus: f64,
+    /// Unit fibre direction in the reference shape, the fibre law and the activation (0–1).
+    pub fibre: Option<(Vector3<f64>, &'a dyn FibreLaw, f64)>,
+}
+
+/// Energy of one element and its derivatives with respect to the corner
+/// positions, ordered `(corner 0 x, y, z, corner 1 x, …)`.
+#[derive(Clone, Debug)]
+pub struct ElementResponse {
+    /// Stored energy, in joules.
+    pub energy: f64,
+    /// Derivative of the energy: minus the force the element exerts on its corners, in newtons.
+    pub gradient: SVector<f64, 24>,
+    /// Second derivative of the energy, in newtons per metre.
+    pub hessian: SMatrix<f64, 24, 24>,
+    /// Mean volume ratio `θ`.
+    pub volume_ratio: f64,
+    /// Smallest volume ratio at any Gauss point.
+    pub min_point_volume_ratio: f64,
+    /// Mean isochoric fibre stretch over the Gauss points (1 without fibres).
+    pub fibre_stretch: f64,
+}
+
+impl Brick {
+    /// Evaluates the element at the current corner positions `x`.
+    pub fn evaluate(
+        &self,
+        x: &[Vector3<f64>; 8],
+        material: &ElementMaterial<'_>,
+    ) -> Result<ElementResponse, MaterialError> {
+        let volume = self.reference_volume();
+        let mut energy = 0.0;
+        let mut gradient = SVector::<f64, 24>::zeros();
+        let mut hessian = SMatrix::<f64, 24, 24>::zeros();
+        // Derivative of θ with respect to the corner positions, and the
+        // geometric part of its second derivative.
+        let mut dilatation_gradient = SVector::<f64, 24>::zeros();
+        let mut dilatation_hessian = SMatrix::<f64, 24, 24>::zeros();
+        let mut current_volume = 0.0;
+        let mut min_point_volume_ratio = f64::INFINITY;
+        let mut fibre_stretch = 0.0;
+
+        for (grads, &weight) in self.gradients.iter().zip(&self.weights) {
+            let mut f = Matrix3::zeros();
+            for (corner, grad) in x.iter().zip(grads) {
+                f += corner * grad.transpose();
+            }
+            let fibre = material
+                .fibre
+                .as_ref()
+                .map(|(direction, law, activation)| (direction, *law, *activation));
+            let point = isochoric_response(&f, material.shear_modulus, fibre)?;
+            let j = point.volume_ratio;
+            // F is invertible because J > 0 was checked by `isochoric_response`.
+            let h = f
+                .try_inverse()
+                .map_or_else(Matrix3::zeros, |inverse| inverse.transpose());
+
+            energy += weight * point.energy;
+            current_volume += weight * j;
+            min_point_volume_ratio = min_point_volume_ratio.min(j);
+            fibre_stretch += weight * point.fibre_stretch / volume;
+
+            for a in 0..8 {
+                let force = point.stress * grads[a];
+                let volume_force = h * grads[a] * j;
+                for i in 0..3 {
+                    gradient[3 * a + i] += weight * force[i];
+                    dilatation_gradient[3 * a + i] += weight * volume_force[i] / volume;
+                }
+                for b in 0..8 {
+                    for i in 0..3 {
+                        for k in 0..3 {
+                            let mut stiffness = 0.0;
+                            let mut geometric = 0.0;
+                            for jj in 0..3 {
+                                for l in 0..3 {
+                                    let shape = grads[a][jj] * grads[b][l];
+                                    stiffness += point.stiffness[(3 * i + jj, 3 * k + l)] * shape;
+                                    // ∂²J/∂F_ij∂F_kl = J (H_ij H_kl − H_il H_kj)
+                                    geometric += j
+                                        * (h[(i, jj)] * h[(k, l)] - h[(i, l)] * h[(k, jj)])
+                                        * shape;
+                                }
+                            }
+                            hessian[(3 * a + i, 3 * b + k)] += weight * stiffness;
+                            dilatation_hessian[(3 * a + i, 3 * b + k)] +=
+                                weight * geometric / volume;
+                        }
+                    }
+                }
+            }
+        }
+
+        let theta = current_volume / volume;
+        let log_theta = theta.ln();
+        let kappa = material.bulk_modulus;
+        // U = (κ/2)(ln θ)², U' = κ ln θ / θ, U'' = κ (1 − ln θ)/θ².
+        let pressure = kappa * log_theta / theta;
+        let curvature = kappa * (1.0 - log_theta) / (theta * theta);
+        energy += volume * 0.5 * kappa * log_theta * log_theta;
+        gradient += dilatation_gradient * (volume * pressure);
+        hessian += dilatation_gradient * dilatation_gradient.transpose() * (volume * curvature)
+            + dilatation_hessian * (volume * pressure);
+
+        Ok(ElementResponse {
+            energy,
+            gradient,
+            hessian,
+            volume_ratio: theta,
+            min_point_volume_ratio,
+            fibre_stretch,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::spatial::rotation_about;
+    use crate::tissue::material::FibreResponse;
+
+    struct TestFibre;
+
+    impl FibreLaw for TestFibre {
+        fn response(&self, stretch: f64, activation: f64) -> FibreResponse {
+            let e = stretch - 1.0;
+            FibreResponse {
+                energy: 2.0e4 * e * e + activation * 1.5e5 * e,
+                stress: 4.0e4 * e + activation * 1.5e5,
+                stiffness: 4.0e4,
+            }
+        }
+    }
+
+    fn material(law: &TestFibre) -> ElementMaterial<'_> {
+        ElementMaterial {
+            shear_modulus: 3.0e3,
+            bulk_modulus: 1.0e6,
+            fibre: Some((Vector3::new(0.0, 0.6, 0.8), law, 0.5)),
+        }
+    }
+
+    fn reference() -> [Vector3<f64>; 8] {
+        // A slightly skewed brick, about 12 × 10 × 8 mm.
+        let mut corners = [Vector3::zeros(); 8];
+        for (n, sign) in CORNER_SIGNS.iter().enumerate() {
+            corners[n] = Vector3::new(
+                0.006 * sign[0] + 0.0007 * sign[1] * sign[2],
+                0.005 * sign[1] - 0.0004 * sign[0],
+                0.004 * sign[2] + 0.0003 * sign[0] * sign[1],
+            );
+        }
+        corners
+    }
+
+    fn deformed() -> [Vector3<f64>; 8] {
+        let gradient = Matrix3::new(1.1, 0.06, -0.04, 0.02, 0.93, 0.08, -0.05, 0.03, 1.04);
+        let mut x = reference();
+        for (n, point) in x.iter_mut().enumerate() {
+            // A homogeneous deformation plus a small per-corner disturbance.
+            let wobble = Vector3::new(
+                (n as f64 * 1.7).sin(),
+                (n as f64 * 2.3).cos(),
+                (n as f64 * 0.9).sin(),
+            ) * 2.0e-4;
+            *point = gradient * *point + wobble;
+        }
+        x
+    }
+
+    fn evaluate(x: &[Vector3<f64>; 8]) -> ElementResponse {
+        let brick = match Brick::new(&reference()) {
+            Ok(brick) => brick,
+            Err(error) => panic!("{error}"),
+        };
+        let law = TestFibre;
+        match brick.evaluate(x, &material(&law)) {
+            Ok(response) => response,
+            Err(error) => panic!("{error}"),
+        }
+    }
+
+    fn perturbed(x: &[Vector3<f64>; 8], index: usize, amount: f64) -> [Vector3<f64>; 8] {
+        let mut out = *x;
+        out[index / 3][index % 3] += amount;
+        out
+    }
+
+    #[test]
+    fn gradient_is_the_derivative_of_energy() {
+        let x = deformed();
+        let exact = evaluate(&x).gradient;
+        let step = 1e-8;
+        for index in 0..24 {
+            let numeric = (evaluate(&perturbed(&x, index, step)).energy
+                - evaluate(&perturbed(&x, index, -step)).energy)
+                / (2.0 * step);
+            assert!(
+                (numeric - exact[index]).abs() < 1e-5 * exact.norm(),
+                "dof {index}: numeric {numeric}, exact {}",
+                exact[index]
+            );
+        }
+    }
+
+    #[test]
+    fn hessian_is_the_derivative_of_the_gradient() {
+        let x = deformed();
+        let exact = evaluate(&x).hessian;
+        let step = 1e-8;
+        for column in 0..24 {
+            let numeric = (evaluate(&perturbed(&x, column, step)).gradient
+                - evaluate(&perturbed(&x, column, -step)).gradient)
+                / (2.0 * step);
+            for row in 0..24 {
+                assert!(
+                    (numeric[row] - exact[(row, column)]).abs() < 1e-5 * exact.norm(),
+                    "K[{row}][{column}]: numeric {}, exact {}",
+                    numeric[row],
+                    exact[(row, column)]
+                );
+            }
+        }
+        assert!((exact - exact.transpose()).norm() < 1e-9 * exact.norm());
+    }
+
+    #[test]
+    fn rigid_motion_stores_no_energy_and_needs_no_force() {
+        let brick = match Brick::new(&reference()) {
+            Ok(brick) => brick,
+            Err(error) => panic!("{error}"),
+        };
+        let rotation = rotation_about(&Vector3::new(0.0, 0.6, 0.8), 0.9);
+        let mut x = reference();
+        for point in &mut x {
+            *point = rotation * *point + Vector3::new(0.3, -0.1, 0.2);
+        }
+        let passive = ElementMaterial {
+            shear_modulus: 3.0e3,
+            bulk_modulus: 1.0e6,
+            fibre: None,
+        };
+        let response = match brick.evaluate(&x, &passive) {
+            Ok(response) => response,
+            Err(error) => panic!("{error}"),
+        };
+        assert!(response.energy.abs() < 1e-12);
+        assert!(response.gradient.norm() < 1e-9);
+        assert!((response.volume_ratio - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn uniform_swelling_stores_only_volumetric_energy() {
+        let size = Vector3::new(0.01, 0.02, 0.015);
+        let brick = match Brick::axis_aligned(&size) {
+            Ok(brick) => brick,
+            Err(error) => panic!("{error}"),
+        };
+        let scale: f64 = 1.05;
+        let mut x = [Vector3::zeros(); 8];
+        for (corner, sign) in x.iter_mut().zip(CORNER_SIGNS.iter()) {
+            *corner = Vector3::new(
+                0.5 * (sign[0] + 1.0) * size.x,
+                0.5 * (sign[1] + 1.0) * size.y,
+                0.5 * (sign[2] + 1.0) * size.z,
+            ) * scale;
+        }
+        let passive = ElementMaterial {
+            shear_modulus: 3.0e3,
+            bulk_modulus: 1.0e6,
+            fibre: None,
+        };
+        let response = match brick.evaluate(&x, &passive) {
+            Ok(response) => response,
+            Err(error) => panic!("{error}"),
+        };
+        let volume = size.x * size.y * size.z;
+        let expected = volume * 0.5 * 1.0e6 * (scale.powi(3)).ln().powi(2);
+        assert!((brick.reference_volume() - volume).abs() < 1e-15);
+        assert!((response.volume_ratio - scale.powi(3)).abs() < 1e-12);
+        assert!((response.energy - expected).abs() < 1e-9 * expected);
+    }
+}
