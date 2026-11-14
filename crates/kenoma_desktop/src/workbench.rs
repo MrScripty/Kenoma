@@ -296,6 +296,7 @@ impl Workbench {
         // the viewport everything that is left above it.
         ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
             ui.label(RichText::new(VIEW_HINT).size(HINT_FONT_SIZE).weak());
+            session.set_view_width(f64::from(ui.available_width()));
             self.viewport.show(
                 ui,
                 &self.graphics.device,

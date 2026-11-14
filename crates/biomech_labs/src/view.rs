@@ -235,6 +235,50 @@ pub enum Item {
     },
     /// Text anchored at a point in the scene.
     Label { at: [f64; 3], text: String },
+    /// Labels that name points of a drawing, set beside the drawing on
+    /// screen rather than at a place fixed in the scene, each with a thin
+    /// line (a leader) to the point it names.
+    ///
+    /// Any place fixed in the scene lies over the drawing when it is seen
+    /// from some direction, so both viewers lay these labels out afresh, in
+    /// pixels, every time they draw, by [`lay_out_callouts`]:
+    ///
+    /// 1. The drawing's box is the smallest upright rectangle on screen
+    ///    round the points of `clear_of` that are in front of the camera
+    ///    (round the named points if there are none), cut to the view.
+    /// 2. The labels go in one column on the side of that box, left or
+    ///    right, with more room between the box and the edge of the view; on
+    ///    equal room, on the left. Each label ends [`CALLOUT_CLEARANCE`]
+    ///    pixels from the box, so that the column's inner edge is straight,
+    ///    but is moved inwards as far as needed to keep
+    ///    [`CALLOUT_MARGIN`] pixels from the edge of the view. Only when the
+    ///    room is narrower than a label does that label reach over the box.
+    /// 3. Down the column, the labels are in the order in which the points
+    ///    they name appear from top to bottom; labels whose points are level
+    ///    keep the order given here. Each is level with its point when the
+    ///    others allow, is moved down just enough to stay [`CALLOUT_GAP`]
+    ///    pixels below the label above it, and the column is then moved up
+    ///    as far as needed to end [`CALLOUT_MARGIN`] pixels above the foot of
+    ///    the view, and down again, should that take its top out of the view,
+    ///    to start that far below the top.
+    /// 4. A leader runs from the middle of the label's inner edge, the edge
+    ///    facing the box, to where its point appears. A label whose point is
+    ///    behind the camera is not drawn.
+    ///
+    /// So the labels never cover what `clear_of` marks out while the view
+    /// has room beside it for them, whichever way the view is turned; and
+    /// their leaders cross one another only where the drawing makes them.
+    /// A lab whose view is fitted to the drawing ([`crate::Lab::view`])
+    /// keeps a strip beside it, as seen from its own direction, wide enough
+    /// for the column.
+    Callouts {
+        labels: Vec<Callout>,
+        /// Points that mark out what the labels must not cover, such as the
+        /// corners of boxes round the surfaces drawn and the ends of the
+        /// bars. A drawing that lies within the space these points enclose
+        /// lies within their box on screen from every direction.
+        clear_of: Vec<[f64; 3]>,
+    },
     /// A ruler along one segment with `ticks` equal divisions. Every `major`-th
     /// tick is longer and labelled with its value, which runs linearly from
     /// `value_from` at `from` to `value_to` at `to`, in `unit`.
@@ -281,6 +325,129 @@ pub enum Item {
     },
 }
 
+/// One label of an [`Item::Callouts`]: its text and the point it names.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Callout {
+    pub at: [f64; 3],
+    pub text: String,
+}
+
+/// Least distance, in pixels, between a label of [`Item::Callouts`] and the
+/// edge of the view.
+pub const CALLOUT_MARGIN: f64 = 4.0;
+/// Least distance, in pixels, between two labels of one column.
+pub const CALLOUT_GAP: f64 = 3.0;
+/// Distance, in pixels, between the inner edge of the column of
+/// [`Item::Callouts`] and the drawing's box, when the view has room for it.
+pub const CALLOUT_CLEARANCE: f64 = 8.0;
+
+/// A label of an [`Item::Callouts`] as a viewer has measured it: where its
+/// point appears and how large its text is drawn with its padding, in
+/// pixels, x to the right and y down from the top left of the view.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CalloutBox {
+    pub anchor: [f64; 2],
+    pub size: [f64; 2],
+}
+
+/// Where a viewer draws one label of an [`Item::Callouts`], in pixels as in
+/// [`CalloutBox`]: the centre of the label, and the ends of its leader, from
+/// the label's inner edge to its point.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlacedCallout {
+    pub centre: [f64; 2],
+    pub leader: [[f64; 2]; 2],
+}
+
+/// Lays out the labels of an [`Item::Callouts`] in a view `view` pixels
+/// wide and high, beside the box round `drawing`, the points of its
+/// `clear_of` as they appear in the view, by the rule given there. Returns
+/// one placement for each of `labels`, in the same order.
+pub fn lay_out_callouts(
+    [width, height]: [f64; 2],
+    drawing: &[[f64; 2]],
+    labels: &[CalloutBox],
+) -> Vec<PlacedCallout> {
+    let anchors: Vec<[f64; 2]> = labels.iter().map(|label| label.anchor).collect();
+    let marked = if drawing.is_empty() {
+        &anchors[..]
+    } else {
+        drawing
+    };
+    let (mut left, mut right) = (f64::INFINITY, f64::NEG_INFINITY);
+    for [x, _] in marked {
+        left = left.min(*x);
+        right = right.max(*x);
+    }
+    if left > right {
+        return Vec::new();
+    }
+    let (left, right) = (left.clamp(0.0, width), right.clamp(0.0, width));
+    let on_left = left >= width - right;
+    let across = |size: [f64; 2]| {
+        let half = size[0] / 2.0;
+        if on_left {
+            (left - CALLOUT_CLEARANCE - half).max(CALLOUT_MARGIN + half)
+        } else {
+            (right + CALLOUT_CLEARANCE + half).min(width - CALLOUT_MARGIN - half)
+        }
+    };
+    // Top to bottom by the height of each label's point; a stable sort
+    // keeps level points in the order given.
+    let mut order: Vec<usize> = (0..labels.len()).collect();
+    order.sort_by(|a, b| anchors[*a][1].total_cmp(&anchors[*b][1]));
+    let half_height = |index: usize| labels[index].size[1] / 2.0;
+    let mut heights: Vec<f64> = order.iter().map(|index| anchors[*index][1]).collect();
+    let mut above: Option<(f64, f64)> = None;
+    for (found, index) in heights.iter_mut().zip(&order) {
+        if let Some((y, half)) = above {
+            *found = found.max(y + half + CALLOUT_GAP + half_height(*index));
+        }
+        above = Some((*found, half_height(*index)));
+    }
+    let mut below: Option<(f64, f64)> = None;
+    for (found, index) in heights.iter_mut().zip(&order).rev() {
+        let half = half_height(*index);
+        let lowest = match below {
+            Some((y, other)) => y - other - CALLOUT_GAP - half,
+            None => height - CALLOUT_MARGIN - half,
+        };
+        *found = found.min(lowest);
+        below = Some((*found, half));
+    }
+    let mut above: Option<(f64, f64)> = None;
+    for (found, index) in heights.iter_mut().zip(&order) {
+        let half = half_height(*index);
+        let highest = match above {
+            Some((y, other)) => y + other + CALLOUT_GAP + half,
+            None => CALLOUT_MARGIN + half,
+        };
+        *found = found.max(highest);
+        above = Some((*found, half));
+    }
+    let mut placed = vec![
+        PlacedCallout {
+            centre: [0.0; 2],
+            leader: [[0.0; 2]; 2],
+        };
+        labels.len()
+    ];
+    for (y, index) in heights.into_iter().zip(order) {
+        let label = labels[index];
+        let x = across(label.size);
+        let edge = if on_left {
+            x + label.size[0] / 2.0
+        } else {
+            x - label.size[0] / 2.0
+        };
+        placed[index] = PlacedCallout {
+            centre: [x, y],
+            leader: [[edge, y], label.anchor],
+        };
+    }
+    placed
+}
+
 #[derive(Clone, Debug, Serialize)]
 pub struct PlotData {
     /// Matches a [`PlotSpec::name`].
@@ -308,4 +475,120 @@ pub enum SeriesKind {
     Exact,
     /// Published measurements drawn as markers.
     Measured,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const VIEW: [f64; 2] = [400.0, 300.0];
+
+    fn label(anchor: [f64; 2], width: f64) -> CalloutBox {
+        CalloutBox {
+            anchor,
+            size: [width, 20.0],
+        }
+    }
+
+    fn close(a: [f64; 2], b: [f64; 2]) -> bool {
+        (a[0] - b[0]).abs() < 1e-9 && (a[1] - b[1]).abs() < 1e-9
+    }
+
+    #[test]
+    fn callouts_go_beside_the_drawing_on_the_side_with_more_room() {
+        // The drawing spans 150 to 300 pixels across: 150 to its left, 100
+        // to its right. Each label ends 8 pixels short of it, level with its
+        // point, and its leader runs from the middle of that edge.
+        let drawing = [[150.0, 50.0], [300.0, 250.0]];
+        let labels = [label([200.0, 100.0], 60.0), label([250.0, 200.0], 80.0)];
+        let placed = lay_out_callouts(VIEW, &drawing, &labels);
+        assert!(close(placed[0].centre, [150.0 - 8.0 - 30.0, 100.0]));
+        assert!(close(placed[1].centre, [150.0 - 8.0 - 40.0, 200.0]));
+        assert!(close(placed[0].leader[0], [142.0, 100.0]));
+        assert!(close(placed[0].leader[1], [200.0, 100.0]));
+
+        // Moved the other way, the drawing leaves more room on the right.
+        let drawing = [[100.0, 50.0], [250.0, 250.0]];
+        let placed = lay_out_callouts(VIEW, &drawing, &labels);
+        assert!(close(placed[0].centre, [250.0 + 8.0 + 30.0, 100.0]));
+        assert!(close(placed[0].leader[0], [258.0, 100.0]));
+        // With equal room, the left.
+        let drawing = [[100.0, 50.0], [300.0, 250.0]];
+        let placed = lay_out_callouts(VIEW, &drawing, &labels);
+        assert!(placed[0].centre[0] < 100.0);
+    }
+
+    #[test]
+    fn callouts_short_of_room_stay_in_the_view() {
+        // 40 pixels left of the drawing, for a label 100 wide: it keeps 4
+        // pixels from the view's edge and reaches over the drawing.
+        let placed = lay_out_callouts(
+            VIEW,
+            &[[40.0, 0.0], [380.0, 300.0]],
+            &[label([200.0, 150.0], 100.0)],
+        );
+        assert!(close(placed[0].centre, [4.0 + 50.0, 150.0]));
+        // A drawing wider than the view is cut to it: no room either side,
+        // so the column is on the left.
+        let placed = lay_out_callouts(
+            VIEW,
+            &[[-50.0, 0.0], [450.0, 300.0]],
+            &[label([200.0, 150.0], 100.0)],
+        );
+        assert!(close(placed[0].centre, [54.0, 150.0]));
+    }
+
+    #[test]
+    fn callouts_are_stacked_in_the_order_of_their_points() {
+        // Three points close together, given bottom first, and a fourth near
+        // the foot of the view. Labels 20 high are kept 3 apart, top to
+        // bottom by the height of their points, and the lowest above the
+        // view's margin.
+        let drawing = [[200.0, 0.0], [300.0, 300.0]];
+        let labels = [
+            label([250.0, 110.0], 50.0),
+            label([250.0, 100.0], 50.0),
+            label([250.0, 105.0], 50.0),
+            label([250.0, 299.0], 50.0),
+        ];
+        let placed = lay_out_callouts(VIEW, &drawing, &labels);
+        let heights: Vec<f64> = placed.iter().map(|found| found.centre[1]).collect();
+        assert_eq!(heights, [146.0, 100.0, 123.0, 300.0 - 4.0 - 10.0]);
+        // Labels whose points are level keep the order given.
+        let level = [label([250.0, 100.0], 50.0), label([250.0, 100.0], 50.0)];
+        let placed = lay_out_callouts(VIEW, &drawing, &level);
+        assert!(placed[0].centre[1] < placed[1].centre[1]);
+    }
+
+    #[test]
+    fn a_column_too_low_is_pushed_up_and_one_too_high_down() {
+        let drawing = [[200.0, 0.0], [300.0, 300.0]];
+        // Two points at the foot: the column ends 4 pixels above it.
+        let placed = lay_out_callouts(
+            VIEW,
+            &drawing,
+            &[label([250.0, 295.0], 50.0), label([250.0, 296.0], 50.0)],
+        );
+        assert_eq!(placed[1].centre[1], 286.0);
+        assert_eq!(placed[0].centre[1], 263.0);
+        // Two points above the view: the column starts 4 pixels below its top.
+        let placed = lay_out_callouts(
+            VIEW,
+            &drawing,
+            &[label([250.0, -40.0], 50.0), label([250.0, -30.0], 50.0)],
+        );
+        assert_eq!(placed[0].centre[1], 14.0);
+        assert_eq!(placed[1].centre[1], 37.0);
+    }
+
+    #[test]
+    fn callouts_without_a_drawing_keep_clear_of_their_points() {
+        let placed = lay_out_callouts(
+            VIEW,
+            &[],
+            &[label([300.0, 100.0], 60.0), label([320.0, 200.0], 60.0)],
+        );
+        assert!(close(placed[0].centre, [300.0 - 8.0 - 30.0, 100.0]));
+        assert!(lay_out_callouts(VIEW, &[], &[]).is_empty());
+    }
 }

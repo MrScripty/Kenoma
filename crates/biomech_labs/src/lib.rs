@@ -51,6 +51,14 @@ pub trait Lab {
     fn view(&self) -> Option<Camera> {
         None
     }
+    /// Tells the lab how wide its 3D view is drawn, in the viewer's pixels
+    /// (CSS pixels in the browser, logical pixels on the desktop). Labels are
+    /// as many pixels high in a view of any size, so a lab whose scene is
+    /// mostly text, such as a chart, may lay it out again for a narrow view
+    /// and ask for a view of another shape through [`Lab::view`]. Viewers
+    /// call it before the first frame and whenever the width changes. Most
+    /// labs draw the same scene at any width and ignore it.
+    fn set_view_width(&mut self, _pixels: f64) {}
     /// Changes one control. The model keeps its current time and state unless
     /// the control's description says that changing it restarts the experiment.
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError>;
