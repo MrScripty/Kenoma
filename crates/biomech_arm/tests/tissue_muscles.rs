@@ -173,6 +173,7 @@ fn measure(
     spacing: f64,
     angles: &[f64],
     activations: &[f64],
+    mut inspect: impl FnMut(&Arm, &TissueArm, &Case, &TissueLoad),
 ) -> Result<(TissueArm, Vec<Case>), Box<dyn Error>> {
     let arm = elbow_arm(tissue, &[name])?;
     let skeleton = arm.model.skeleton();
@@ -182,7 +183,14 @@ fn measure(
         &[name],
         &Contact::all(),
         &BodySettings::with_spacing(spacing),
-        &SolveSettings::default(),
+        &SolveSettings {
+            // `TISSUE_ITERATIONS` allows each search more iterations.
+            max_iterations: std::env::var("TISSUE_ITERATIONS")
+                .ok()
+                .and_then(|text| text.parse().ok())
+                .unwrap_or(SolveSettings::default().max_iterations),
+            ..SolveSettings::default()
+        },
     )?;
     let line = bodies.bodies[0].line;
     let path = &arm.model.muscles()[line.index].path;
@@ -210,7 +218,8 @@ fn measure(
                 (next, activation),
                 0.01,
                 3,
-            )?;
+            )
+            .map_err(|error| format!("{name}: turning to {next:.1}°: {error}"))?;
             angle = next;
         }
         let q = elbow(angle);
@@ -228,7 +237,10 @@ fn measure(
                     (angle, next),
                     0.01,
                     3,
-                )?;
+                )
+                .map_err(|error| {
+                    format!("{name}: at {angle:.1}°, raising the activation to {next:.3}: {error}")
+                })?;
                 activation = next;
                 iterations += found.bodies[0].solve.iterations;
                 steps += solves;
@@ -238,11 +250,21 @@ fn measure(
             let mut pull = insertion_pull(&bodies, 0, &load);
             let mut drift = f64::INFINITY;
             for _ in 0..20 {
-                load = bodies
-                    .tissue
-                    .step(skeleton, &q, &[vec![activation]], 0.05)?;
+                // In halves, when a step's search fails, as the steps before.
+                let (found, solves) = advance(
+                    &mut bodies,
+                    skeleton,
+                    (angle, activation),
+                    (angle, activation),
+                    0.05,
+                    3,
+                )
+                .map_err(|error| {
+                    format!("{name}: held at {angle:.1}° and activation {activation:.3}: {error}")
+                })?;
+                load = found;
                 iterations += load.bodies[0].solve.iterations;
-                steps += 1;
+                steps += solves;
                 let now = insertion_pull(&bodies, 0, &load);
                 drift = (now - pull).abs() / now.abs().max(1e-9);
                 pull = now;
@@ -269,6 +291,9 @@ fn measure(
                 steps,
                 iterations,
             });
+            if let Some(case) = cases.last() {
+                inspect(&arm, &bodies, case, &load);
+            }
         }
         // Relax again before the elbow turns further.
         let from = activation;
@@ -282,7 +307,8 @@ fn measure(
                 (angle, next),
                 0.01,
                 3,
-            )?;
+            )
+            .map_err(|error| format!("{name}: at {angle:.1}°, relaxing to {next:.3}: {error}"))?;
             activation = next;
         }
     }
@@ -461,6 +487,7 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
         0.008,
         &[11.9, 60.0],
         &[RESTING, 0.5],
+        |_, _, _, _| {},
     )?;
     assert_eq!(cases.len(), 4);
     for case in &cases {
@@ -484,22 +511,19 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     assert!(cases[1].body_force > 5.0 * cases[0].body_force);
     assert!(cases[3].body_force > cases[1].body_force);
     assert!(cases[3].line_force > cases[1].line_force);
-    // The body is weaker than the line muscle, whose fibres are taken to
-    // be much shorter than the atlas muscle is long: between 0.4 and 0.9
-    // of its pull (the measurement and the build report say why).
+    // The body is still weaker than the line muscle, though each station of
+    // its belly is as strong as the line muscle (`biomech::tissue::belly`):
+    // half active it pulls 0.63 of the line muscle's pull in the atlas pose
+    // and 0.72 at 60°. Between 0.4 and 0.9; the measurements below give the
+    // whole table and where the rest is lost.
     for case in [&cases[1], &cases[3]] {
         let ratio = case.body_force / case.line_force;
         assert!(ratio > 0.4 && ratio < 0.9, "body over line {ratio}");
     }
     print_cases("triceps_long", 0.008, &cases);
     println!(
-        "capacity ratio from the body's cross-section {:.3}",
-        bodies.bodies[0].facts.mean_belly_area
-            / (tissue
-                .muscle("triceps_long")
-                .ok_or("no such muscle")?
-                .volume
-                / bodies.bodies[0].line.fibre_span)
+        "κ {:.3}, tendon strain at peak force {:.4}",
+        bodies.bodies[0].facts.length_gain, bodies.bodies[0].facts.tendon_strain
     );
     Ok(())
 }
@@ -531,8 +555,15 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
                     s,
                     scope.spawn(move || -> Outcome {
                         let started = Instant::now();
-                        let (bodies, cases) = measure(tissue, name, spacing, &angles, &activations)
-                            .map_err(|error| error.to_string())?;
+                        let (bodies, cases) = measure(
+                            tissue,
+                            name,
+                            spacing,
+                            &angles,
+                            &activations,
+                            |_, _, _, _| {},
+                        )
+                        .map_err(|error| error.to_string())?;
                         Ok((
                             cases,
                             started.elapsed().as_secs_f64(),
@@ -621,7 +652,7 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
             .map(|name| {
                 let tissue = &tissue;
                 scope.spawn(move || {
-                    measure(tissue, name, 0.008, &angles, &[RESTING])
+                    measure(tissue, name, 0.008, &angles, &[RESTING], |_, _, _, _| {})
                         .map(|(_, cases)| cases)
                         .map_err(|error| error.to_string())
                 })
@@ -660,5 +691,234 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
     for (angle, (body, line)) in angles.iter().zip(&totals) {
         println!("| all | {angle:.1}° | | | {body:+.3} N·m | {line:+.3} N·m |");
     }
+    Ok(())
+}
+
+/// Where a body's force and moment go, beside its line muscle: the evidence
+/// for and against the diagnoses of the force and moment gaps. Each muscle
+/// alone on 8 mm cubes, relaxed and fully active, at six elbow angles. For
+/// every state: the pull and its capacity station by station along the belly
+/// (reference cross-section times the fibre stress at the station's mean
+/// stretch), the elbow moment split into what the attachments and what the
+/// contact with bone deliver, and the moment arm of each. Run with
+/// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture where`
+/// (`TISSUE_MUSCLES` chooses the muscles; all nine by default).
+#[test]
+#[ignore = "a measurement that takes a quarter of an hour"]
+fn measure_where_each_body_loses_force_and_moment() -> TestResult {
+    use biomech::tissue::material::FibreLaw;
+    let tissue = TissueDefinition::atlas()?;
+    // The short head of biceps ends on the long head and cannot be measured
+    // alone.
+    let all: Vec<String> = tissue
+        .muscles
+        .iter()
+        .filter(|m| matches!(m.insertion.on, AttachedTo::Bone { .. }))
+        .map(|m| m.name.clone())
+        .collect();
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| all.join(","));
+    let muscles: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    // `TISSUE_ANGLES` (degrees, separated by commas) measures at other angles.
+    let angles: Vec<f64> = std::env::var("TISSUE_ANGLES")
+        .ok()
+        .and_then(|text| text.split(',').map(|a| a.trim().parse().ok()).collect())
+        .unwrap_or_else(|| vec![11.9, 30.0, 50.0, 70.0, 90.0, 110.0]);
+    let mut reports: Vec<Result<String, String>> = Vec::new();
+    std::thread::scope(|scope| {
+        let running: Vec<_> = muscles
+            .iter()
+            .map(|name| {
+                let (tissue, angles) = (&tissue, &angles);
+                scope.spawn(move || -> Result<String, String> {
+                    use std::fmt::Write as _;
+                    let mut text = String::new();
+                    let inspect = |arm: &Arm, bodies: &TissueArm, case: &Case, load: &TissueLoad| {
+                        let info = &bodies.bodies[0];
+                        // The belly law of a station: that of any of its muscle cubes.
+                        let law_of = |station: usize| {
+                            info.fibres
+                                .iter()
+                                .zip(&info.station_of_cube)
+                                .find_map(|(law, &at)| (at == station).then_some(*law).flatten())
+                        };
+                        let belly = bodies.belly(0).unwrap_or_default();
+                        // Per station: its place, the force it carries at its mean stretch,
+                        // the most it can carry fully active (over stretches that put the
+                        // fibres between 0.6 and 1.2 of optimal length), and the normalised
+                        // fibre length.
+                        let carried: Vec<(f64, f64, f64, f64)> = belly
+                            .iter()
+                            .filter_map(|station| {
+                                let law = law_of(station.station)?;
+                                let area = info.stations.area[station.station];
+                                let capacity = (0..=60)
+                                    .map(|step| {
+                                        let stretch = 1.0
+                                            + (0.6 + 0.01 * f64::from(step)
+                                                - law.norm_length(1.0))
+                                                / law.length_gain();
+                                        area * law.response(stretch, 1.0).stress
+                                    })
+                                    .fold(0.0, f64::max);
+                                Some((
+                                    station.place,
+                                    area * law.response(station.stretch, case.activation).stress,
+                                    capacity,
+                                    law.norm_length(station.stretch),
+                                ))
+                            })
+                            .collect();
+                        let weakest = carried
+                            .iter()
+                            .min_by(|a, b| a.2.total_cmp(&b.2))
+                            .copied()
+                            .unwrap_or_default();
+                        let lowest_carried =
+                            carried.iter().map(|c| c.1).fold(f64::INFINITY, f64::min);
+                        let highest_carried = carried.iter().map(|c| c.1).fold(0.0, f64::max);
+                        let (short, long) = (
+                            carried.iter().map(|c| c.3).fold(f64::INFINITY, f64::min),
+                            carried.iter().map(|c| c.3).fold(0.0, f64::max),
+                        );
+                        let contact = load.contact_joint_forces[0];
+                        let attached = load.joint_forces[0] - contact;
+                        // Where the body lies: the least distance from the elbow's axis of
+                        // the centroid of any belly station's surface, and of the line
+                        // muscle's path.
+                        let skeleton = arm.model.skeleton();
+                        let q = elbow(case.angle);
+                        let axis_distance = || -> Option<(f64, f64)> {
+                            let kinematics = skeleton.kinematics(&q).ok()?;
+                            let link = (0..skeleton.link_count())
+                                .find(|&link| skeleton.coordinate_of(link) == Some(0))?;
+                            let axis = skeleton.joint_axis(&kinematics, link).ok()??;
+                            let on_axis = *kinematics.origin(link).ok()?;
+                            let distance = |point: &nalgebra::Vector3<f64>| {
+                                let offset = point - on_axis;
+                                (offset - axis * offset.dot(&axis)).norm()
+                            };
+                            let positions = bodies.tissue.surface_positions(0);
+                            let (first, last) = info.belly_stations?;
+                            let mut nearest = f64::INFINITY;
+                            for station in first..=last {
+                                let points: Vec<_> = positions
+                                    .iter()
+                                    .zip(&info.station_of_point)
+                                    .filter(|(_, &at)| at == station)
+                                    .map(|(p, _)| *p)
+                                    .collect();
+                                if !points.is_empty() {
+                                    let centroid = points
+                                        .iter()
+                                        .sum::<nalgebra::Vector3<f64>>()
+                                        / points.len() as f64;
+                                    nearest = nearest.min(distance(&centroid));
+                                }
+                            }
+                            let path = arm.model.muscles()[info.line.index]
+                                .path
+                                .state(skeleton, &q)
+                                .ok()?;
+                            let line_nearest =
+                                path.points.iter().map(distance).fold(f64::INFINITY, f64::min);
+                            Some((nearest, line_nearest))
+                        };
+                        let (belly_near, line_near) = axis_distance().unwrap_or((f64::NAN, f64::NAN));
+                        let _ = writeln!(
+                            text,
+                            "| {name} | {:.0}° | {:.2} | {:.1} N | {:.1} N | {:.3} | {:.1} N at {:.0} % | \
+                             {:.1}–{:.1} N | {:.2}–{:.2} | {:.1} mm | {:+.2} N·m | {:+.2} N·m | {:+.2} N·m | \
+                             {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm | {:.1} mm |",
+                            case.angle,
+                            case.activation,
+                            case.body_force,
+                            case.line_force,
+                            case.body_force / case.line_force,
+                            weakest.2,
+                            weakest.0 * 100.0,
+                            lowest_carried,
+                            highest_carried,
+                            short,
+                            long,
+                            bodies.belly_length(0).unwrap_or(f64::NAN) * 1e3,
+                            attached,
+                            contact,
+                            case.line_moment,
+                            1e3 * attached / case.body_force,
+                            1e3 * load.joint_forces[0] / case.body_force,
+                            1e3 * case.line_moment / case.line_force,
+                            1e3 * belly_near,
+                            1e3 * line_near,
+                        );
+                    };
+                    let (bodies, cases) =
+                        measure(tissue, name, 0.008, angles, &[RESTING, 1.0], inspect)
+                            .map_err(|error| format!("{name}: {error}"))?;
+                    let info = &bodies.bodies[0];
+                    let _ = writeln!(
+                        text,
+                        "| {name} | belly {:.1} mm, line fibre span {:.1} mm, optimal fibre length \
+                         {:.1} mm, reference stretch r {:.3}; muscle volume {:.1} cm³ of {:.1} cm³; \
+                         belly area mean {:.2}, smallest {:.2}, largest {:.2} cm²; line volume ÷ \
+                         optimal length {:.2} cm²; fibre angle {:.1}°; κ {:.3}; tendon strain at \
+                         peak force {:.4} |",
+                        info.facts.belly * 1e3,
+                        info.line.fibre_span * 1e3,
+                        info.line.parameters.optimal_fiber_length * 1e3,
+                        info.line.norm_fibre_length,
+                        info.facts.muscle_volume * 1e6,
+                        tissue.muscle(name).map_or(0.0, |m| m.volume) * 1e6,
+                        info.facts.mean_belly_area * 1e4,
+                        info.facts.smallest_belly_area * 1e4,
+                        info.facts.largest_area * 1e4,
+                        tissue.muscle(name).map_or(0.0, |m| m.volume)
+                            / info.line.parameters.optimal_fiber_length
+                            * 1e4,
+                        info.facts.mean_fibre_angle.to_degrees(),
+                        info.facts.length_gain,
+                        info.facts.tendon_strain,
+                    );
+                    // Excursion: relaxed normalised fibre length against the angle, line and
+                    // body (the body's from its belly's mean stretch).
+                    let relaxed: Vec<&Case> =
+                        cases.iter().filter(|c| c.activation < 0.5).collect();
+                    for pair in relaxed.windows(2) {
+                        let (a, b) = (pair[0], pair[1]);
+                        let _ = writeln!(
+                            text,
+                            "| {name} | {:.0}°→{:.0}° | line Δl̃ per 10° {:+.4} |",
+                            a.angle,
+                            b.angle,
+                            10.0 * (b.line_norm_length - a.line_norm_length) / (b.angle - a.angle)
+                        );
+                    }
+                    Ok(text)
+                })
+            })
+            .collect();
+        for handle in running {
+            reports.push(
+                handle
+                    .join()
+                    .unwrap_or_else(|_| Err("the measurement panicked".into())),
+            );
+        }
+    });
+    println!(
+        "| muscle | elbow | activation | body pull | line pull | body ÷ line | weakest station's \
+         capacity, where | force the stations carry (lowest–highest) | normalised fibre length \
+         (shortest–longest station) | belly length | moment: attachments | moment: contact with \
+         bone | line moment | moment arm: attachments | moment arm: all | line moment arm | \
+         nearest belly station to the elbow axis | nearest point of the line path |"
+    );
+    println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    let mut failures = Vec::new();
+    for report in reports {
+        match report {
+            Ok(text) => print!("{text}"),
+            Err(error) => failures.push(error),
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
     Ok(())
 }
