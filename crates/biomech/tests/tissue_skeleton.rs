@@ -24,6 +24,7 @@ use biomech::tissue::coupled::{
     points_away_from_nodes, CoupledError, CoupledTissue, CouplingSettings, LinkObstacle,
     TissueBody, TissueLoad, TouchSurface,
 };
+use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::motion::Drive;
@@ -124,9 +125,22 @@ const BELLY: f64 = ORIGIN_HEIGHT + INSERTION_DEPTH - 2.0 * SPACING;
 /// plane of motion, so the block stays straight between its ends unless
 /// something presses on it.
 fn block(forward: f64, z: f64) -> Result<TissueBody, Box<dyn Error>> {
+    block_widened(forward, z, 0.0, false)
+}
+
+/// As [`block`], widened by `widen` metres on its front (+x) and +z sides,
+/// so that a width that is no whole number of cubes leaves cubes there that
+/// its surface cuts; with `tie`, the outer nodes of those cubes follow the
+/// whole cubes beside them ([`Aggregation::of`]).
+fn block_widened(
+    forward: f64,
+    z: f64,
+    widen: f64,
+    tie: bool,
+) -> Result<TissueBody, Box<dyn Error>> {
     let min = Vector3::new(forward - SIDE / 2.0, -INSERTION_DEPTH, z - SIDE / 2.0);
-    let size = Vector3::new(SIDE, ORIGIN_HEIGHT + INSERTION_DEPTH, SIDE);
-    let divisions = [0, 1, 2].map(|axis| (size[axis] / SPACING).round() as usize * 2);
+    let size = Vector3::new(SIDE + widen, ORIGIN_HEIGHT + INSERTION_DEPTH, SIDE + widen);
+    let divisions = [0, 1, 2].map(|axis| (size[axis] / SPACING - 1e-9).ceil() as usize * 2);
     let mesh = tissue_shapes::box_surface(min, size, divisions)?;
     let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(SPACING))?;
     let last_layer = lattice.cells_per_axis()[1] - 1;
@@ -173,6 +187,12 @@ fn block(forward: f64, z: f64) -> Result<TissueBody, Box<dyn Error>> {
         },
     )?;
     let start = lattice.nodes().to_vec();
+    let solid = if tie {
+        let bound: Vec<usize> = attachments.iter().map(|a| a.node).collect();
+        solid.with_extension(Aggregation::of(&lattice, &bound)?.extension)?
+    } else {
+        solid
+    };
     Ok(TissueBody {
         solid,
         attachments,
@@ -434,6 +454,59 @@ fn the_joint_force_is_minus_the_slope_of_the_stored_energy() -> TestResult {
             "angle {angle:.2} rad: joint force {force:.6} N·m ({:.6} from contact), minus energy \
              slope {:.6} N·m",
             load.contact_joint_forces[0], -slope
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn with_tied_outer_nodes_the_tissue_still_balances_on_the_skeleton_by_virtual_work() -> TestResult {
+    // The block widened by 2.4 mm on its front and on one side, so that its
+    // surface cuts a layer of cubes there, and the outer nodes of those cubes
+    // tied to the whole cubes beside them (`biomech::tissue::extension`).
+    // The reactions on the bones are the forces on the bound nodes carried
+    // from the tied ones: they still add up to nothing with the contact, and
+    // the joint force is still minus the slope of the stored energy.
+    let skeleton = hinge(0.0)?;
+    let body = block_widened(FORWARD, 0.0, 0.4 * SPACING, true)?;
+    let tied = body.solid.extension().map_or(0, |e| e.tied().len());
+    assert!(tied > 50, "{tied} nodes tied");
+    let mut tissue = CoupledTissue::new(vec![body], vec![ball()?], &[], &[], settings())?;
+    tissue.settle(&skeleton, &pose(0.0), &[vec![RESTING]], 4)?;
+    let turn = 1e-4;
+    let mut last = (0.0, RESTING);
+    for (angle, activation, steps) in [(-0.05, 0.6, 6), (0.3, 1.0, 8)] {
+        approach(
+            &mut tissue,
+            &skeleton,
+            last,
+            (angle, activation),
+            steps,
+            0.02,
+        )?;
+        last = (angle, activation);
+        let activations = [vec![activation]];
+        let q = pose(angle);
+        let load = tissue.hold(&skeleton, &q, &activations)?;
+        let (force, moment) = resultant(&skeleton, &tissue, &q, &load)?;
+        let pull = load.bodies[0].attachments[0].force.norm();
+        assert!(
+            force.norm() < 2e-4 * pull && moment.norm() < 2e-4 * pull,
+            "angle {angle}: net force {force:?} N, net moment {moment:?} N·m (pull {pull} N)"
+        );
+        let above = tissue.hold(&skeleton, &pose(angle + turn), &activations)?;
+        let below = tissue.hold(&skeleton, &pose(angle - turn), &activations)?;
+        let slope = (above.energy - below.energy) / (2.0 * turn);
+        let joint = load.joint_forces[0];
+        assert!(
+            (joint + slope).abs() < 2e-5 * joint.abs().max(0.1),
+            "angle {angle}: joint force {joint} N·m, energy slope {slope} J/rad"
+        );
+        println!(
+            "tied ({tied} nodes), angle {angle:.2} rad: pull {pull:.2} N, joint force {joint:.6} \
+             N·m, minus energy slope {:.6} N·m; net force {:.1e} N",
+            -slope,
+            force.norm()
         );
     }
     Ok(())

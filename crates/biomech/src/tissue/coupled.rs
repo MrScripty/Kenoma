@@ -304,7 +304,11 @@ pub struct NodeForces {
     /// Force applied by ties to other bodies.
     pub ties: Vec<Vector3<f64>>,
     /// Whether each node is bound to a link; at a bound node the binding
-    /// applies `solid − (the sum of the others)`.
+    /// applies `solid − (the sum of the others)`. For a body with tied nodes
+    /// ([`Solid::with_extension`]) that holds once each list has been carried
+    /// to the nodes the tied ones follow ([`Solid::carry`]); the lists here
+    /// are not carried, so that summed over one side of a cut they still give
+    /// what the material carries across it.
     pub bound: Vec<bool>,
 }
 
