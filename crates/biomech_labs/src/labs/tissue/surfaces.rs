@@ -289,8 +289,12 @@ fn compact(vertices: &[Vector3<f64>], triangles: &[[u32; 3]]) -> Result<Triangle
 }
 
 /// The surface of the long head of the right biceps from the BodyParts3D
-/// atlas (element FJ1478; see `crates/biomech_labs/assets/README.md`).
-const BICEPS_LONG_HEAD: &str = include_str!("../../../assets/tissue/FJ1478.obj");
+/// atlas (element FJ1478), as `tools/meshes/decimate_bones.py` prepares it:
+/// vertices at one position merged, two specks that enclose no volume
+/// dropped, vertex normals not kept, no vertex moved. The laboratory of the
+/// chapter "What a muscle is" reads the same file; see
+/// `crates/biomech_labs/assets/README.md`.
+const BICEPS_LONG_HEAD: &str = include_str!("../../../assets/muscles/FJ1478.obj");
 
 /// The long head of the biceps from the atlas, in metres, laid along the x
 /// axis: its shoulder end at the left, its elbow end at the right, seen from

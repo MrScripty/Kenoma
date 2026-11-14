@@ -107,6 +107,8 @@ Applied to the recorded point, this says where that bit of the muscle's surface 
 
 The solid shape is the surface, and the pale boxes are its bricks. Nothing is solved here: the laboratory builds the lattice and measures it.
 
+The last of its shapes is the atlas's surface of the long head of the right biceps, 1,416 triangles. The atlas file was tidied before use. Beside each corner it stores an arrow for shading a picture, called a normal, and it stores a corner twice wherever two such arrows meet. The arrows were not kept, and corners at one position were merged into one. Two specks were dropped: stray scraps of surface, ten triangles between them, that enclose no volume. No point of the surface was moved, and it encloses the same 95.46 cm³ as before.
+
 <kenoma-lab name="lattice-from-surface"></kenoma-lab>
 
 1. **Check the worked example.** The ball on bricks of 10 mm has 64 bricks, 8 whole and 56 cut. Counted whole they hold 64.00 cm³, 91.75 % more than the surface's 33.38 cm³. By filled fractions they hold 33.61 cm³, 0.692 % more.
@@ -194,8 +196,8 @@ Each short line is the fibre direction of one brick. Purple lines are in bricks 
 2. **Check the worked example.** Choose the bar with thin ends. The tendons read 24.50 mm at each end and the belly 72.26 mm, against 24 and 72 by hand; the bricks here are 4 mm across. On the second plot the potential climbs steeply through each thin end and is nearly flat across the belly. It passes 0.3 about 20 mm from the origin.
 3. **Predict, then check.** Raise the threshold to one half. The radius with half the largest cross-section is $12 \div \sqrt2 = 8.49$ mm, which is $3.49 \div 0.25 = 13.9$ mm up the taper, so each tendon should be 33.9 mm long. The laboratory reads 34.66 mm.
 4. **Round a bend.** Choose the bent tube. The fibres follow the bend. The greatest angle between a brick's fibre and the circle it should follow is 1.896°, and the length along the fibres is 94.29 mm, against $\tfrac{\pi}{2} \times 60 = 94.25$ mm for the centre line. The tube is equally thick all along, so none of it is tendon at any threshold.
-5. **A muscle.** Choose the long head of the biceps and set the threshold back to a quarter. Along its fibres it is 377.4 mm long, and its largest cross-section is 743.8 mm². The rule makes 123.9 mm of tendon at the shoulder end, a belly of 161.0 mm, and 92.4 mm of tendon at the elbow end. The first plot shows why: for 100 mm from the origin the cross-section is about 20 mm².
-6. **Move the threshold.** Press **Play**, or try 0.1 and 0.5 by hand: the tendons at the two ends are 111.3 and 73.3 mm long at 0.1, and 142.0 and 111.7 mm at 0.5. The steeper the shoulder of the belly, the less the choice matters.
+5. **A muscle.** Choose the long head of the biceps and set the threshold back to a quarter. Along its fibres it is 377.4 mm long, and its largest cross-section is 744.5 mm². The rule makes 123.9 mm of tendon at the shoulder end, a belly of 161.1 mm, and 92.4 mm of tendon at the elbow end. The first plot shows why: for 100 mm from the origin the cross-section is about 20 mm².
+6. **Move the threshold.** Press **Play**, or try 0.1 and 0.5 by hand: the tendons at the two ends are 111.3 and 73.3 mm long at 0.1, and 142.0 and 111.6 mm at 0.5. The steeper the shoulder of the belly, the less the choice matters.
 
 ## Check against measurement
 
