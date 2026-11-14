@@ -21,10 +21,12 @@
 //! near the edge of the muscles' strength, where it stops short or gives
 //! up. (A few requests at the very edge, 3 in 15,000 of the larger set and
 //! 18 in 1500 exactly at the edge, defeat the present routine's direct step
-//! too; they go to the rounds and get the reference's answer.) Where the request cannot be met, both run the same rounds of the
-//! method of multipliers and stop by the same rule, so they agree; that
-//! rule sometimes stops before the shortfall is the least possible, in both
-//! alike.
+//! too; they go to the rounds.) Where the request cannot be met, both run
+//! the same rounds of the method of multipliers. Where the reference's rule
+//! for stopping them stops at the least shortfall, the two agree. That rule
+//! can also stop early, or the rounds run out; the present routine then
+//! goes on to the least shortfall, and its answer is held to the condition
+//! for it and to a mismatch no larger than the reference's.
 //!
 //! The problems are random ones of the sizes that occur (1–7 joints, 2–45
 //! muscles) and a sample of those the whole-arm task hands to the routine.
@@ -33,8 +35,9 @@ use nalgebra::{DMatrix, DVector};
 
 use super::reference::share_load_by_coordinate_descent;
 use super::{
-    least_effort, method_of_multipliers, scaled_by_joint_strength, share_load, ClippedEquations,
-    LoadSharing, MET, OUTER_ITERATIONS, PENALTY,
+    least_effort, least_shortfall_failure, method_of_multipliers, scaled_by_joint_strength,
+    share_load, ClippedEquations, LoadSharing, Shared, LEAST, MET, OUTER_ITERATIONS, PENALTY,
+    STALLED,
 };
 
 /// A repeatable stream of numbers (SplitMix64).
@@ -204,17 +207,35 @@ struct Found {
     mismatch_short: f64,
 
     /// Problems both routines took through the rounds of the method of
-    /// multipliers, and those of them on which the rounds ran out.
+    /// multipliers.
     rounds: usize,
-    rounds_ran_out: usize,
+    /// Of those, the ones the old rule for stopping stopped at the least
+    /// shortfall (to [`LEAST`]), where the present answer is the old one:
+    /// the largest difference from the reference in activation, and how
+    /// many stopped a round apart from it.
+    old_rule_right: usize,
     activation_rounds: f64,
-    /// Those on which the two stopped one round apart.
     a_round_apart: usize,
-    /// Those the rounds stopped at before the shortfall was the least
-    /// possible (the condition failing by more than 1e-6), and the largest
-    /// failure.
+    /// The ones on which the old rule stopped before the least shortfall,
+    /// with the largest failure of the condition there (in scaled units),
+    /// and those on which the old rounds ran out.
     stopped_early: usize,
-    least_shortfall_failure: f64,
+    early_failure: f64,
+    /// Of those, the ones on which it failed by more than 1e-6.
+    early_by_much: usize,
+    rounds_ran_out: usize,
+    /// On those two kinds together: the largest difference of the present
+    /// answer from the reference in activation, the largest amount by which
+    /// it shrank the scaled mismatch, how many present answers were found
+    /// exactly from the mismatch reached, and how many do not meet the
+    /// condition.
+    activation_changed: f64,
+    mismatch_shrunk: f64,
+    finished: usize,
+    not_least: usize,
+    /// Problems whose scaled request is not finite (muscles without
+    /// capacity), which have no answer.
+    overflowed: usize,
 
     reference_seconds: f64,
     seconds: f64,
@@ -227,10 +248,14 @@ impl Found {
              Met directly: {}. Of these the reference met {} (largest difference {:.1e} in \
              activation, {:.1e} in shortfall), stopped within 1e-9 of {} (difference in \
              activation up to {:.1e}) and fell short of {} (by up to {:.1e}). \
-             By rounds of the method of multipliers: {} (largest difference in activation \
-             {:.1e}; {} stopped a round apart; rounds ran out on {}; {} stopped before the \
-             least shortfall, the condition failing by up to {:.1e}). \
-             Reference {:.2} s, present routine {:.4} s.",
+             By rounds of the method of multipliers: {}. Of these the old rule stopped {} at \
+             the least shortfall (largest difference from the reference in activation {:.1e}; \
+             {} stopped a round apart), {} before it (the condition failing by up to {:.1e}, \
+             by more than 1e-6 on {}), \
+             and the old rounds ran out on {}; on those two the present answer differs from \
+             the reference by up to {:.1e} in activation and shrinks the mismatch by up to \
+             {:.1e}, {} were finished exactly from the mismatch reached, and {} do not meet the \
+             condition. Reference {:.2} s, present routine {:.4} s.",
             self.problems,
             self.with_muscle_off,
             self.with_muscle_full,
@@ -243,39 +268,55 @@ impl Found {
             self.reference_short,
             self.mismatch_short,
             self.rounds,
+            self.old_rule_right,
             self.activation_rounds,
             self.a_round_apart,
-            self.rounds_ran_out,
             self.stopped_early,
-            self.least_shortfall_failure,
+            self.early_failure,
+            self.early_by_much,
+            self.rounds_ran_out,
+            self.activation_changed,
+            self.mismatch_shrunk,
+            self.finished,
+            self.not_least,
             self.reference_seconds,
             self.seconds
         );
     }
 }
 
-/// How far `activations` are from having the smallest mismatch the limits
-/// allow: the largest slope of half the squared mismatch along a change
-/// that some muscle is free to make. Nothing at the least shortfall.
-fn least_shortfall_failure(
-    matrix: &DMatrix<f64>,
-    needed: &DVector<f64>,
-    activations: &DVector<f64>,
-) -> f64 {
-    let slope = matrix.tr_mul(&(matrix * activations - needed));
-    slope
-        .iter()
-        .zip(activations.iter())
-        .map(|(&slope, &activation)| {
-            if activation <= 0.0 {
-                (-slope).max(0.0)
-            } else if activation >= 1.0 {
-                slope.max(0.0)
-            } else {
-                slope.abs()
-            }
-        })
-        .fold(0.0, f64::max)
+/// The rounds of the method of multipliers stopped by the old rule: when
+/// the request is met, or when the size of the mismatch changes by no more
+/// than [`STALLED`] from one round to the next. Returns the last round's
+/// result and whether the rule stopped the rounds.
+fn old_rounds(matrix: &DMatrix<f64>, needed: &DVector<f64>) -> (Shared, bool) {
+    let mut multiplier = DVector::zeros(needed.len());
+    let mut shared = Shared {
+        multipliers: DVector::zeros(needed.len()),
+        activations: DVector::zeros(matrix.ncols()),
+    };
+    let mut last_mismatch = f64::INFINITY;
+    for _ in 0..OUTER_ITERATIONS {
+        let target = needed * PENALTY - &multiplier;
+        let round = ClippedEquations {
+            matrix,
+            weight: PENALTY,
+            ridge: 1.0,
+            target: &target,
+        };
+        let Some(found) = round.solve(Some(&shared.multipliers)) else {
+            return (shared, false);
+        };
+        shared = found;
+        let mismatch = matrix * &shared.activations - needed;
+        let size = mismatch.norm();
+        if size <= MET || (last_mismatch - size).abs() <= STALLED {
+            return (shared, true);
+        }
+        last_mismatch = size;
+        multiplier += mismatch * PENALTY;
+    }
+    (shared, false)
 }
 
 /// The activations after each of the first `count` rounds of the method of
@@ -335,18 +376,29 @@ fn check(problem: &Problem, label: &str, found: &mut Found) -> (LoadSharing, Loa
     );
     // Whichever step answered, the answer lies within the limits and is
     // `clip(Mᵀλ)` of its multipliers: the least effort for the joint forces
-    // it delivers.
+    // it delivers. An answer finished exactly from the mismatch of the
+    // rounds is that of the muscles the least shortfall leaves free; the
+    // others are at a limit their slope does not push them off.
     assert!(
         present.activations.iter().all(|a| (0.0..=1.0).contains(a)),
         "{label}: an activation outside 0 to 1"
     );
-    assert_eq!(
-        shared.activations,
-        matrix
-            .tr_mul(&shared.multipliers)
-            .map(|pull| pull.clamp(0.0, 1.0)),
-        "{label}"
-    );
+    let slopes = matrix.tr_mul(&(&matrix * &shared.activations - &needed));
+    let mut held_at_a_limit = false;
+    for ((&activation, pull), &slope) in shared
+        .activations
+        .iter()
+        .zip(matrix.tr_mul(&shared.multipliers).iter())
+        .zip(slopes.iter())
+    {
+        if activation != pull.clamp(0.0, 1.0) {
+            held_at_a_limit = true;
+            assert!(
+                (activation == 1.0 && slope <= LEAST) || (activation == 0.0 && slope >= -LEAST),
+                "{label}: activation {activation} is neither clip(Mᵀλ) nor held at a limit"
+            );
+        }
+    }
 
     let mismatch = (&matrix * &present.activations - &needed).norm();
     let reference_mismatch = (&matrix * &reference.activations - &needed).norm();
@@ -389,39 +441,88 @@ fn check(problem: &Problem, label: &str, found: &mut Found) -> (LoadSharing, Loa
             found.mismatch_short = found.mismatch_short.max(reference_mismatch);
         }
     } else {
-        // The same rounds as the reference, stopped by the same rule.
+        // The same rounds as the reference. Where the old rule stopped them
+        // at the least shortfall, the answer is the old one.
         found.rounds += 1;
-        assert_eq!(reference.converged, present.converged, "{label}");
-        found.rounds_ran_out += usize::from(!present.converged);
-        if activation >= 1e-10 {
-            // The rule compares a change with 1e-13, and rounding can
-            // decide it a round apart in the two routines. The reference's
-            // answer is then the next or the last of the present routine's
-            // rounds.
-            let rounds = rounds(&matrix, &needed, OUTER_ITERATIONS);
-            let nearest = |activations: &DVector<f64>| {
-                rounds
-                    .iter()
-                    .map(|round| (round - activations).amax())
-                    .enumerate()
-                    .min_by(|a, b| a.1.total_cmp(&b.1))
-                    .unwrap_or((0, f64::INFINITY))
-            };
-            let (stopped, exact) = nearest(&present.activations);
-            let (reference_stopped, near) = nearest(&reference.activations);
-            assert!(
-                exact == 0.0 && near < 1e-10 && stopped.abs_diff(reference_stopped) == 1,
-                "{label}: differs from the reference by {activation:e} in activation; the \
-                 present routine stopped at round {stopped}, the reference is {near:e} from \
-                 round {reference_stopped}"
-            );
-            found.a_round_apart += 1;
+        let (old, old_stopped) = old_rounds(&matrix, &needed);
+        let old_failure = least_shortfall_failure(&matrix, &needed, &old.activations);
+        let old_mismatch = (&matrix * &old.activations - &needed).norm();
+        if old_stopped && (old_mismatch <= MET || old_failure <= LEAST) {
+            assert_eq!(present.activations, old.activations, "{label}");
+            assert!(present.converged, "{label}");
+            found.old_rule_right += 1;
+            if reference.converged && activation >= 1e-10 {
+                // The rule compares a change with 1e-13, and rounding can
+                // decide it a round apart in the two routines. The
+                // reference's answer is then the next or the last of the
+                // present routine's rounds.
+                let rounds = rounds(&matrix, &needed, OUTER_ITERATIONS);
+                let nearest = |activations: &DVector<f64>| {
+                    rounds
+                        .iter()
+                        .map(|round| (round - activations).amax())
+                        .enumerate()
+                        .min_by(|a, b| a.1.total_cmp(&b.1))
+                        .unwrap_or((0, f64::INFINITY))
+                };
+                let (stopped, exact) = nearest(&present.activations);
+                let (reference_stopped, near) = nearest(&reference.activations);
+                assert!(
+                    exact == 0.0 && near < 1e-10 && stopped.abs_diff(reference_stopped) == 1,
+                    "{label}: differs from the reference by {activation:e} in activation; the \
+                     present routine stopped at round {stopped}, the reference is {near:e} \
+                     from round {reference_stopped}"
+                );
+                found.a_round_apart += 1;
+            } else {
+                assert_eq!(reference.converged, present.converged, "{label}");
+            }
+            found.activation_rounds = found.activation_rounds.max(activation);
+        } else {
+            // The old rule stopped before the least shortfall, or the old
+            // rounds ran out. The present answer meets the condition for the
+            // least shortfall when it says it converged, and its mismatch is
+            // no larger than the old answer's or the reference's.
+            if old_stopped {
+                found.stopped_early += 1;
+                found.early_failure = found.early_failure.max(old_failure);
+                found.early_by_much += usize::from(old_failure > 1e-6);
+            } else {
+                found.rounds_ran_out += 1;
+            }
+            if !(&matrix * &present.activations - &needed)
+                .iter()
+                .all(|value| value.is_finite())
+            {
+                // Muscles without capacity, whose scaled request overflows:
+                // no answer exists.
+                assert!(!present.converged, "{label}");
+                found.overflowed += 1;
+                return (reference, present);
+            }
+            if present.converged {
+                assert!(
+                    failure <= LEAST || mismatch <= MET,
+                    "{label}: converged, but the condition fails by {failure:e}"
+                );
+            } else {
+                println!("{label}: not converged; the condition fails by {failure:e}");
+                found.not_least += 1;
+            }
+            for (other, by) in [
+                (old_mismatch, "the old rule"),
+                (reference_mismatch, "the reference"),
+            ] {
+                assert!(
+                    !other.is_finite() || mismatch <= other + 1e-12,
+                    "{label}: mismatch {mismatch:e} against {other:e} by {by}"
+                );
+            }
+            found.finished +=
+                usize::from(held_at_a_limit || present.activations != old.activations);
+            found.activation_changed = found.activation_changed.max(activation);
+            found.mismatch_shrunk = found.mismatch_shrunk.max(reference_mismatch - mismatch);
         }
-        found.activation_rounds = found.activation_rounds.max(activation);
-        if present.converged && failure > 1e-6 {
-            found.stopped_early += 1;
-        }
-        found.least_shortfall_failure = found.least_shortfall_failure.max(failure);
     }
     (reference, present)
 }
@@ -456,10 +557,16 @@ fn requests_within_strength_are_met_exactly_and_agree_with_the_reference_where_i
 }
 
 #[test]
-fn requests_beyond_strength_agree_with_the_reference() {
+fn requests_beyond_strength_get_the_least_shortfall() {
     let found = random_problems(Request::Beyond, 0x5EED, 1500);
     assert_eq!(found.direct, 0, "a request beyond strength was met");
     assert!(found.with_muscle_full * 10 > found.problems * 9);
+    assert_eq!(
+        found.not_least, 0,
+        "a request did not get the least shortfall"
+    );
+    // The cases meant to be covered are: the old rule stopping early.
+    assert!(found.stopped_early > 0);
 }
 
 #[test]
@@ -475,8 +582,10 @@ fn requests_at_the_edge_of_strength_are_met_exactly() {
 #[test]
 #[ignore = "ten times the random problems of the tests above; run with --ignored"]
 fn many_more_random_problems_agree_with_the_reference() {
-    random_problems(Request::Within, 0xA11, 15_000);
-    random_problems(Request::Beyond, 0xA11, 15_000);
+    let within = random_problems(Request::Within, 0xA11, 15_000);
+    assert_eq!(within.not_least, 0);
+    let beyond = random_problems(Request::Beyond, 0xA11, 15_000);
+    assert_eq!(beyond.not_least, 0);
     random_problems(Request::AtTheEdge, 0xA11, 1_500);
 }
 

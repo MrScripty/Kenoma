@@ -1770,26 +1770,31 @@ fn share_load_copes_with_dependent_and_powerless_muscles() {
     // The matrices `share_load` now solves with in the rounds of the method
     // of multipliers: one per guess of which muscles lie between their
     // limits, ρ NᵀN + I over the joints, where the rows of N are the scaled
-    // capacities of those muscles. The theorem holds for any N, so for every
-    // guess, here on two joints with two identical muscles and one with no
-    // leverage.
+    // capacities of those muscles. The theorem holds for any N and any ρ
+    // that is not negative, so for every guess and for the weights the
+    // rounds use (10 at first, raised tenfold up to 1e8 while the shortfall
+    // is not yet the least), here on two joints with two identical muscles
+    // and one with no leverage. The eigenvalues are computed to rounding of
+    // the matrix's size, so the bound is checked to that.
     let capacity = DMatrix::from_row_slice(2, 4, &[30.0, 30.0, 0.0, 10.0, -4.0, -4.0, 0.0, 6.0]);
-    for guess in 0..16_usize {
-        let mut q = DMatrix::identity(2, 2);
-        for (muscle, column) in capacity.column_iter().enumerate() {
-            if guess >> muscle & 1 == 1 {
-                let scaled =
-                    DVector::from_fn(2, |joint, _| column[joint] / capacity.row(joint).amax());
-                q += &scaled * scaled.transpose() * 10.0;
+    for penalty in [10.0_f64, 1e3, 1e5, 1e8] {
+        for guess in 0..16_usize {
+            let mut q = DMatrix::identity(2, 2);
+            for (muscle, column) in capacity.column_iter().enumerate() {
+                if guess >> muscle & 1 == 1 {
+                    let scaled =
+                        DVector::from_fn(2, |joint, _| column[joint] / capacity.row(joint).amax());
+                    q += &scaled * scaled.transpose() * penalty;
+                }
             }
+            assert_eq!(q, q.transpose());
+            assert!((0..2).all(|i| q[(i, i)] >= 1.0));
+            let smallest = q.symmetric_eigenvalues().min();
+            assert!(
+                smallest >= 1.0 - 1e-12 * q.amax().max(1.0),
+                "weight {penalty}, guess {guess}: smallest eigenvalue {smallest}"
+            );
         }
-        assert_eq!(q, q.transpose());
-        assert!((0..2).all(|i| q[(i, i)] >= 1.0));
-        let smallest = q.symmetric_eigenvalues().min();
-        assert!(
-            smallest >= 1.0 - 1e-12,
-            "guess {guess}: smallest eigenvalue {smallest}"
-        );
     }
 }
 
