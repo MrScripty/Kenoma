@@ -263,10 +263,10 @@ impl FibreFieldLab {
                 "shape",
                 "Shape",
                 &[
-                    "straight bar, radius 12 mm, 60 mm long",
+                    "straight bar, 60 mm long",
                     "bar with thin ends, 120 mm long",
-                    "tube of radius 12 mm bent through a right angle",
-                    "long head of the biceps, from the atlas",
+                    "bent tube, radius 12 mm",
+                    "long head of the biceps",
                 ],
                 0,
             )
@@ -353,9 +353,11 @@ impl Lab for FibreFieldLab {
                       (purple lines) from each end for as long as its cross-section stays below \
                       the chosen fraction of the largest; the rest is muscle (red lines). The \
                       attachments are simply the two ends of each shape, and the threshold is a \
-                      choice, not a measurement. The bar with thin ends is drawn at three \
-                      quarters of its size, the bent tube at seven tenths and the muscle at \
-                      three tenths; the rulers are numbered in true millimetres."
+                      choice, not a measurement. The straight bar has a radius of 12 mm, the \
+                      tube is bent through a right angle on an arc of radius 60 mm, and the \
+                      muscle's surface comes from an anatomy atlas. The bar with thin ends is \
+                      drawn at three quarters of its size, the bent tube at seven tenths and the \
+                      muscle at three tenths; the rulers are numbered in true millimetres."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![

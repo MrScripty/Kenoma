@@ -381,7 +381,7 @@ impl Lab for FallingSideLab {
         ];
         scene.extend(self.block.brick_lines(&self.x, Role::Guide));
         scene.extend(self.block.fibre_lines(&self.x, Axis::X, Role::Tendon));
-        scene.push(ruler_mm(0.0, 0.065, -0.022, front, 0.005, 2));
+        scene.push(ruler_mm(0.0, 0.065, -0.022, front, 0.005, 4));
         scene.extend([
             // On the front face of each half: its fibres' length.
             label(

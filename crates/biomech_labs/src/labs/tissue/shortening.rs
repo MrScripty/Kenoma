@@ -333,7 +333,7 @@ impl Lab for ShorteningLab {
         scene.extend(self.block.brick_lines(&self.x, Role::Guide));
         scene.extend(self.block.fibre_lines(&self.x, Axis::X, Role::Tendon));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
-        scene.push(ruler_mm(0.0, 0.055, -0.022, front, 0.005, 2));
+        scene.push(ruler_mm(0.0, 0.06, -0.022, front, 0.005, 4));
         scene.extend([
             label([-0.004, 0.024, 0.0], "fixed plate"),
             // On the block's front face: its length.

@@ -1187,8 +1187,24 @@ fn cylinder_lab_balances_its_forces_and_reaches_one_shape_by_two_routes() -> Tes
             height,
             1e-6,
         )?;
-        assert!(lab.frame().notice.contains("complete"));
+        let frame = lab.frame();
+        assert!(frame.notice.contains("complete"));
+        // The plots hold both routes against the plates' closing less the
+        // overlap still let be: one point for each stage of the release,
+        // the last of them on the curve the closing plates drew.
+        let closing = series(&frame, "force", "the plates closing in")?;
+        let release = series(&frame, "force", "the overlap being let out")?;
+        assert_eq!(release.len(), stages);
+        let end = release.last().ok_or("no release was drawn")?;
+        assert!((end[0] - squeeze).abs() < 1e-9 && (end[1] - force).abs() < 1e-6 * force);
+        assert!(closing
+            .iter()
+            .any(|p| (p[0] - end[0]).abs() < 1e-9 && (p[1] - end[1]).abs() < 1e-6 * force));
+        assert!(release.windows(2).all(|pair| pair[1][1] > pair[0][1]));
     }
+    // Setting a control leaves the release behind.
+    lab.set("start", 0.0)?;
+    assert!(series(&lab.frame(), "force", "the overlap being let out")?.is_empty());
     Ok(())
 }
 

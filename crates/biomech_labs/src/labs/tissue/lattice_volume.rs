@@ -219,8 +219,8 @@ impl LatticeVolumeLab {
                 &[
                     "ball, radius 20 mm",
                     "cylinder, radius 12 mm, 60 mm long",
-                    "tube of radius 12 mm bent through a right angle",
-                    "long head of the biceps, from the atlas",
+                    "bent tube, radius 12 mm",
+                    "long head of the biceps",
                 ],
                 0,
             )
@@ -295,8 +295,10 @@ impl Lab for LatticeVolumeLab {
                       overlap its inside. Counted whole, the bricks make a staircase that holds \
                       far more than the surface does. Counted by the fraction of each that lies \
                       inside, they hold the surface's volume to a fraction of a percent. The \
-                      bent tube is drawn at six tenths of its size and the muscle at three \
-                      tenths; the rulers are numbered in true millimetres. The curves under the \
+                      tube is bent through a right angle on an arc of radius 60 mm, and the \
+                      muscle's surface comes from an anatomy atlas. The bent tube is drawn at \
+                      six tenths of its size and the muscle at three tenths; the rulers are \
+                      numbered in true millimetres. The curves under the \
                       laboratory were recorded from this same construction on lattices down to \
                       2 mm, finer than the laboratory builds while you wait. Nothing is deformed \
                       here: the laboratory only measures."

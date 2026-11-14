@@ -109,6 +109,12 @@ pub(crate) struct CylinderSqueezeLab {
     /// last restart that had no offset.
     force_trace: Vec<[f64; 2]>,
     height_trace: Vec<[f64; 2]>,
+    /// The same two for the balanced shapes of a run that started
+    /// overlapping, against the plates' closing less the offset (mm).
+    release_force_trace: Vec<[f64; 2]>,
+    release_height_trace: Vec<[f64; 2]>,
+    /// Whether the shape in `x` belongs to a run that started overlapping.
+    releasing: bool,
 }
 
 impl CylinderSqueezeLab {
@@ -215,6 +221,9 @@ impl CylinderSqueezeLab {
             },
             force_trace: Vec::new(),
             height_trace: Vec::new(),
+            release_force_trace: Vec::new(),
+            release_height_trace: Vec::new(),
+            releasing: false,
         };
         lab.apart();
         lab.close_to(1e-3 * DEFAULT_SQUEEZE)?;
@@ -243,18 +252,27 @@ impl CylinderSqueezeLab {
         self.offset = 0.0;
         self.force_trace.clear();
         self.height_trace.clear();
+        self.leave_release();
     }
 
     /// The cylinders undeformed and overlapping by `overlap` metres, between
-    /// plates that have already closed by that much.
+    /// plates that have already closed by that much. What the closing plates
+    /// have drawn stays: those shapes do not depend on how they were reached.
     fn overlapping(&mut self, overlap: f64) {
         let foothold = FOOTHOLD.min(0.25 * overlap);
         let shift = 0.5 * overlap - foothold;
         self.x = self.placed(RADIUS + shift, 3.0 * RADIUS - shift);
         self.closed = overlap;
         self.offset = overlap;
-        self.force_trace.clear();
-        self.height_trace.clear();
+        self.leave_release();
+        self.releasing = true;
+    }
+
+    /// Forgets the run that started overlapping, if there was one.
+    fn leave_release(&mut self) {
+        self.releasing = false;
+        self.release_force_trace.clear();
+        self.release_height_trace.clear();
     }
 
     fn settings(&self, offset: f64) -> ContactSettings {
@@ -270,13 +288,15 @@ impl CylinderSqueezeLab {
         self.x = x;
         self.closed = closed;
         self.offset = offset;
+        let squeeze = 1e3 * (closed - offset);
+        let force = -1e3 * state.on_lower_plate;
+        let lost = 1e3 * (2.0 * RADIUS - state.heights[0]);
+        if self.releasing {
+            record(&mut self.release_force_trace, [squeeze, force]);
+            record(&mut self.release_height_trace, [squeeze, lost]);
+        }
         if offset == 0.0 {
-            let squeeze = 1e3 * closed;
-            let lost = 1e3 * (2.0 * RADIUS - state.heights[0]);
-            record(
-                &mut self.force_trace,
-                [squeeze, -1e3 * state.on_lower_plate],
-            );
+            record(&mut self.force_trace, [squeeze, force]);
             record(&mut self.height_trace, [squeeze, lost]);
         }
         Ok(())
@@ -444,7 +464,8 @@ impl Lab for CylinderSqueezeLab {
                       undeformed shape. Play loads them in one of two ways: the plates close in \
                       from just touching, or the cylinders start overlapping between plates \
                       already closed and the overlap is let out a little at a time. Both end in \
-                      the same shape. The bricks are 5 mm across, a quarter of a cylinder's \
+                      the same shape, and the plots draw each against the plates' closing less \
+                      the overlap still let be. The bricks are 5 mm across, a quarter of a cylinder's \
                       width, so the numbers are rough; nothing rubs, and the tissue has no \
                       weight."
                 .into(),
@@ -453,13 +474,13 @@ impl Lab for CylinderSqueezeLab {
                 plot_spec(
                     "force",
                     "Force against squeeze",
-                    "plates closer than the cylinders' height by (mm)",
+                    "closing of the plates less the overlap still let be (mm)",
                     "force on each plate (mN)",
                 ),
                 plot_spec(
                     "flattening",
                     "Height lost by each cylinder",
-                    "plates closer than the cylinders' height by (mm)",
+                    "closing of the plates less the overlap still let be (mm)",
                     "height lost (mm)",
                 ),
             ],
@@ -481,8 +502,8 @@ impl Lab for CylinderSqueezeLab {
                 ),
             ],
             camera: Camera {
-                target: [0.0, 0.019, 0.0],
-                extent: [0.094, 0.08],
+                target: [0.0, 0.018, 0.0],
+                extent: [0.094, 0.088],
                 azimuth: 22.0,
                 elevation: 10.0,
             },
@@ -496,6 +517,8 @@ impl Lab for CylinderSqueezeLab {
         if self.offset != 0.0 {
             // A run that was letting an overlap out is abandoned.
             self.apart();
+        } else {
+            self.leave_release();
         }
         self.close_to(self.squeeze_set())
     }
@@ -504,6 +527,8 @@ impl Lab for CylinderSqueezeLab {
         self.clock = 0.0;
         if self.offset != 0.0 {
             self.apart();
+        } else {
+            self.leave_release();
         }
         // The shape for these settings was found once already when they
         // were made; if it could not be found again the last one stays.
@@ -575,7 +600,7 @@ impl Lab for CylinderSqueezeLab {
             -PLATE_THICKNESS - 0.012,
             PLATE_HALF[1],
             0.005,
-            2,
+            4,
         ));
         scene.extend(upright_ruler_mm(
             -PLATE_HALF[0] - 0.004,
@@ -625,6 +650,9 @@ impl Lab for CylinderSqueezeLab {
             ]);
         }
         let [lower_width, upper_width] = state.widths;
+        // What the plots are drawn against: the plates' closing less the
+        // overlap that the contact still lets be.
+        let squeeze_in_force = 1e3 * (self.closed - self.offset);
         let notice = if self.clock > 0.0 && self.stages_due() >= self.stages() {
             "The loading is complete. Press Reset to return to the squeeze set.".to_string()
         } else {
@@ -698,21 +726,25 @@ impl Lab for CylinderSqueezeLab {
             plots: vec![
                 PlotData {
                     name: "force".into(),
-                    series: vec![model_series(
-                        "the cylinders, at each squeeze reached",
-                        self.force_trace.clone(),
-                    )],
-                    cursor: (self.offset == 0.0)
-                        .then_some([1e3 * self.closed, -1e3 * state.on_lower_plate]),
+                    series: vec![
+                        model_series("the plates closing in", self.force_trace.clone()),
+                        model_series(
+                            "the overlap being let out",
+                            self.release_force_trace.clone(),
+                        ),
+                    ],
+                    cursor: Some([squeeze_in_force, -1e3 * state.on_lower_plate]),
                 },
                 PlotData {
                     name: "flattening".into(),
-                    series: vec![model_series(
-                        "each cylinder, at each squeeze reached",
-                        self.height_trace.clone(),
-                    )],
-                    cursor: (self.offset == 0.0)
-                        .then_some([1e3 * self.closed, 1e3 * (2.0 * RADIUS - lower_height)]),
+                    series: vec![
+                        model_series("the plates closing in", self.height_trace.clone()),
+                        model_series(
+                            "the overlap being let out",
+                            self.release_height_trace.clone(),
+                        ),
+                    ],
+                    cursor: Some([squeeze_in_force, 1e3 * (2.0 * RADIUS - lower_height)]),
                 },
             ],
             notice,

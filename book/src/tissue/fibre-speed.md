@@ -36,7 +36,7 @@ Two things in that sentence need a word.
 
 The forces are worked out in the shape that is being looked for, not in the shape already known. That makes this an [implicit rule](../muscle/muscle-tendon-bone.md): the unknown shape appears on both sides of the question, and the step is an equation to be solved. The rule is the one that [Stiff equations and implicit steps](../solving/stiff-steps.md) calls backward Euler, which follows the rates at the end of the step ([Fjordholm 2022, equation 2.2](../appendix/sources.md#fjordholm-numerical-odes-2022)). That chapter shows why such a rule keeps its footing at long steps where simpler rules lose theirs.
 
-And the step is still a search for the lowest point of an energy. Within one step $\lambda_n$ and $\Delta t$ are plain numbers, already known. The stress above then depends on the one unknown $\lambda$, and a stress that depends on stretch alone is the slope of an energy: the area under it, from $\lambda_n$ to $\lambda$. So the whole apparatus of the last chapter is used unchanged, Newton's method and line search included. All that is carried from one step to the next is the shape. The tissue still has no mass.
+And the step is still a search for the lowest point of an energy. Within one step $\lambda_n$ and $\Delta t$ are plain numbers, already known. The stress above then depends on the one unknown $\lambda$, and a stress that depends on stretch alone is the slope of an energy: the area under it, from $\lambda_n$ to $\lambda$. So the whole apparatus of the chapter on [balance](equilibrium.md) is used unchanged, Newton's method and line search included. All that is carried from one step to the next is the shape. The tissue still has no mass.
 
 Newton's method needs the curvature of that energy, which is the slope of the stress with the stretch. Two of the three factors in the active part change when $\lambda$ changes, the length factor directly and the speed factor through $\widetilde v$, and the change of a product is each factor's change times the other factor:
 
@@ -54,7 +54,7 @@ Now the second failing. Look at the first two terms of the slope, the part that 
 
 At 1.3 times the optimal length, fully active, the curves give $f_l' = -2.155$ and $f_p' = 0.902$, so the slope of the stress at a fixed speed is $\sigma_0 \times (-2.155 + 0.902) = -1.253\,\sigma_0$. It is negative: this is a spring that weakens as it is stretched.
 
-To see what that does, picture a block held at both ends, in two halves, each at a stretch of 1.3. Let the near half shorten by a small amount $e$. The far half must lengthen by $e$, since the ends are held. The near half, now shorter, pulls harder; the far half, now longer, pulls less. The stronger half wins and shortens further. The even stretch was a state of balance, but balance on a hilltop, in the words of the [last chapter](equilibrium.md), and the potential energy has no lowest point nearby for the search to settle in. The chapter on [fibres](fibres.md) kept its block even by holding every cross-section; a muscle has no such supports.
+To see what that does, picture a block held at both ends, in two halves, each at a stretch of 1.3. Let the near half shorten by a small amount $e$. The far half must lengthen by $e$, since the ends are held. The near half, now shorter, pulls harder; the far half, now longer, pulls less. The stronger half wins and shortens further. The even stretch was a state of balance, but balance on a hilltop, in the words of the chapter on [balance](equilibrium.md), and the potential energy has no lowest point nearby for the search to settle in. The chapter on [fibres](fibres.md) kept its block even by holding every cross-section; a muscle has no such supports.
 
 ## What speed does about it
 
@@ -107,7 +107,7 @@ The block is held between two fixed plates. To give unevenness something to grow
 
 <kenoma-lab name="falling-side-block"></kenoma-lab>
 
-1. **Check the worked example.** The longest time step reads 113.7 ms and the two-part model's growth 1.096. Press **Step** ten times, which is 100 ms: the near half's fibres are at 1.2965 and the far half's at 1.3027. After thirty steps they are at 1.2733 and 1.3260, and the unevenness is growing by 1.095 at each step. The pull on the plates has stayed within a newton of the 87.39 N of the one-dimensional muscle held still.
+1. **Check the worked example.** The longest time step reads 113.7 ms and the two-part model's growth 1.096. Press **Step** ten times, which is 100 ms: the labels on the block give the near half's fibres as 1.2965 and the far half's as 1.3027. After thirty steps they read 1.2733 and 1.3260, and the unevenness is growing by 1.095 at each step. The pull on the plates has stayed within a newton of the 87.39 N of the one-dimensional muscle held still.
 2. **Predict, then check.** Set the time step to 50 ms. What is the growth for each step? $1 \div (1 - 50 \div 113.7) = 1.785$. After five steps the laboratory reads 1.766.
 3. **Go past the limit.** Set the time step to 150 ms and press **Step** once. In that one step the near half has shortened to 1.212 and the far half lengthened to 1.384. The search took 11 steps to find a shape, and for 7 of them the stiffness matrix was not positive and had to be repaired.
 4. **Let it run.** Set the step back to 10 ms and press **Play**. What stops the drift? After 600 ms the halves are at 1.114 and 1.488, and from about 900 ms on they stay near 1.06 and 1.54. The far half has been stretched to where the passive curve is steep, and the near half has come back almost to its optimal length: both now stiffen when stretched, and the block has found a valley. It pulls 106 N there, more than it did when even.
@@ -164,7 +164,7 @@ Nothing in this chapter was compared with a measurement directly. The block was 
 ## Summary
 
 - Each sample point of each brick has its own fibre speed: its change of fibre stretch over the time step, divided by the step and by $v_{max}$.
-- The fibre stress gains the speed factor of the one-dimensional muscle. One time step is one search for the shape that balances at the end of the step, by the solver of the last chapter, with one more term in the stiffness.
+- The fibre stress gains the speed factor of the one-dimensional muscle. One time step is one search for the shape that balances at the end of the step, by the solver of the chapter on balance, with one more term in the stiffness.
 - Beyond the optimal length an active fibre held still weakens as it lengthens, and an even stretch is a balance on a hilltop. Speed turns the fall into a drift that multiplies by 2.72 every $\tau = c/(-k)$: 114 ms at 1.3 of the optimal length.
 - A time step longer than $\tau$ has no single answer. A step shorter than $\tau$ multiplies unevenness by $1 \div (1 - \Delta t/\tau)$.
 - A block moved at a constant speed pulls as the one-dimensional muscle does, to 0.5 % of $F_0$, and a block released against a spring ends where the still solver puts it.
