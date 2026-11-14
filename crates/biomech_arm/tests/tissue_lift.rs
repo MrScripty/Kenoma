@@ -33,14 +33,14 @@ use std::error::Error;
 use std::path::Path;
 use std::time::Instant;
 
-use biomech::model::Tendon;
+use biomech::model::{Energy, Tendon};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
     line_definition, BodySettings, Contact, MuscleContact, SolveSettings,
 };
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{
-    line_curl, CurlPlan, ElbowSample, ElbowSettings, TissueElbow, HELD_JOINTS,
+    line_curl, CurlPlan, ElbowSample, ElbowSettings, LineSample, TissueElbow, HELD_JOINTS,
 };
 use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -128,8 +128,18 @@ fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
 fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
     // What the tissue elbow is compared with: the nine line muscles that
     // have bodies raise 2 kg from 20° to 110° along the target, and their
-    // fibres' work less the damping loss is the gain in the skeleton's
-    // energy. (The same plan as `atlas_lift.rs`, which uses every muscle.)
+    // fibres' work less the damping loss is the gain in the model's energy.
+    // (The same plan as `atlas_lift.rs`, which uses every muscle.)
+    //
+    // The model's energy is its own account (`Model::energy`), not the
+    // skeleton's kinetic and gravitational energy alone: an account of the
+    // skeleton alone leaves out the elastic energy of passively stretched
+    // fibres, and does not close. At 20° the flexors are stretched
+    // (brachioradialis at 1.38 of its optimal length) and hold 2.41 J; at
+    // 110° 0.82 J. The 1.58 J they give up as the elbow bends is the
+    // difference between the skeleton's gain (10.54 J) and the fibres' work
+    // less the damping loss (8.96 J). The tendons are rigid and the model
+    // has no ligaments, so those terms are zero.
     let arm = line_model(2.0)?;
     let settings = ElbowSettings::default();
     let model = arm
@@ -146,13 +156,28 @@ fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
     assert!(worst.to_degrees() < 2.0, "strayed {}°", worst.to_degrees());
     assert!((last.q - plan.to).abs().to_degrees() < 0.5);
     assert!(last.qd.abs() < 0.02);
-    let skeleton = model.skeleton();
-    let energy = |q: f64, qd: f64| -> Result<f64, Box<dyn Error>> {
-        let (q, qd) = (DVector::from_element(1, q), DVector::from_element(1, qd));
-        Ok(skeleton.kinetic_energy(&q, &qd)? + skeleton.potential_energy(&q)?)
+    let energy = |sample: &LineSample| -> Result<Energy, Box<dyn Error>> {
+        let state = model.pack(
+            &DVector::from_element(1, sample.q),
+            &DVector::from_element(1, sample.qd),
+            &sample.activations,
+            &[],
+        )?;
+        Ok(model.energy(&state)?)
     };
-    let gained = energy(last.q, last.qd)? - energy(samples[0].q, samples[0].qd)?;
-    assert!(gained > 2.0, "gained {gained} J");
+    let (before, after) = (energy(&samples[0])?, energy(last)?);
+    let gained = after.total() - before.total();
+    assert!(
+        after.gravitational - before.gravitational > 2.0,
+        "the weight was raised by only {} J",
+        after.gravitational - before.gravitational
+    );
+    assert!(
+        after.passive_fibre < before.passive_fibre,
+        "passive fibres {} J before, {} J after",
+        before.passive_fibre,
+        after.passive_fibre
+    );
     assert!(
         (gained - (last.fibre_work - last.damping_loss)).abs() < 1e-3 * last.fibre_work,
         "gained {gained} J, fibre work {} J, damping loss {} J",
