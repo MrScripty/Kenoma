@@ -16,6 +16,7 @@
 //!   joint surfaces (elastic foundation).
 //! - [`statics`]: the pose in which all forces balance.
 
+pub mod ligament;
 pub mod statics;
 
 use std::fmt::Debug;
