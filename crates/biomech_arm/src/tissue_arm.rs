@@ -871,11 +871,18 @@ impl Default for SolveSettings {
     /// few millinewtons from balance, 2 to 5 mN in the measurements, and a
     /// millinewton is not reached however many iterations it is given.) A
     /// contact pressure of 1 MPa, about twice the fibres' peak stress, which
-    /// is what a muscle can press on its neighbours with.
+    /// is what a muscle can press on its neighbours with. A hundred and
+    /// fifty iterations: beside the bound origin of brachioradialis, with
+    /// the outer nodes tied, a step of activation from 0.877 to 0.902 at 12°
+    /// takes 73 iterations however small the step is made, most of them
+    /// with the positive stiffness (`tests/tissue_muscles.rs`, with
+    /// `TISSUE_TRACE`); most solves take three or four. A search that
+    /// finishes later gives the same balance, so the limit changes only
+    /// whether a run goes on.
     fn default() -> Self {
         Self {
             force_tolerance: 1e-2,
-            max_iterations: 60,
+            max_iterations: 150,
             contact_pressure: 1.0e6,
             max_halvings: 4,
         }
