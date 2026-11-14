@@ -75,3 +75,45 @@
 **True stress** — force divided by the cross-section that carries it in the deformed shape, in pascals.
 
 **Volume ratio** — the volume of a small piece of material now divided by its volume in the reference shape, written $J$; it is the determinant of the deformation gradient.
+
+**Depth** — for a point that has got inside an obstacle, how far inside it is: minus its signed distance, in metres.
+
+**Distance grid** — the signed distances to one obstacle, worked out once at the nodes of a regular grid and stored; between the nodes the value is a weighted average of the eight nodes around the point.
+
+**Embedded** — said of a surface each of whose points is tied to the brick of a lattice that it lies in, so that the brick's eight corners carry it along.
+
+**Filled fraction** — the share of a brick's volume that lies inside the surface of the body, written $\phi$; the brick's energy, forces and stiffness count in proportion to it.
+
+**Hertz's law** — the exact result for two elastic balls pressed together over a contact that is small beside them; for a rigid ball of radius $R$ pressed a depth $\delta$ into a flat elastic body, the force is $\tfrac43 E^* \sqrt{R}\,\delta^{3/2}$.
+
+**Laplace's equation** — the condition that a quantity has no bump or dip inside a region: its value at each point is the average of its values around the point.
+
+**Lattice** — equal cubes laid edge to edge along the axes over a body; the cubes with some of the body inside them are the body's bricks.
+
+**Lattice spacing** — the edge of one cube of a lattice, written $h$, in metres.
+
+**Minimum weight** — the smallest share, 0.02, for which a brick is counted, however little of it is inside the body.
+
+**Offset** — a depth of overlap that contact forgives: a point is charged only for the part of its depth beyond it.
+
+**Penalty** — a way of keeping bodies apart in which overlap is allowed but stores an energy that rises steeply with its depth.
+
+**Penalty stiffness** — the constant $k$ of a penalty: the contact pressure for each metre of depth, in pascals per metre.
+
+**Poisson's ratio** — the second elastic constant, $\nu$, which with Young's modulus fixes the shear and bulk moduli of a solid; from them, $\nu = E/2\mu - 1$.
+
+**Potential** — for fibre directions, a number given to every point of a muscle, 0 at its origin, 1 at its insertion and smooth between, whose gradient the fibres follow.
+
+**Pressure** — the force pressing on a surface for each unit of the surface's area, in pascals.
+
+**Signed distance** — the distance from a point to the nearest part of an obstacle's surface, positive outside the obstacle and negative inside, written $\phi$.
+
+**Slice** — the part of a body between two values of the potential; slices in equal steps of the potential cut a muscle across its fibres.
+
+**Solid angle** — the measure of how much of the view from a point a patch of surface fills: the area the patch covers on a ball of radius 1 round the point, of which the whole is $4\pi$.
+
+**Stretch rate** — the rate at which a stretch ratio is changing, per second.
+
+**Unevenness** — half the difference between the fibre stretches of the two halves of a block.
+
+**Winding number** — the number of times a closed line, or a closed surface, wraps round a point: 1 for a point inside it and 0 for a point outside.
