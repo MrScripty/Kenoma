@@ -14,6 +14,7 @@ pub mod control;
 pub mod geometry;
 pub mod inertia;
 pub mod integrate;
+pub mod joint;
 pub mod ligament;
 pub mod model;
 pub mod multibody;

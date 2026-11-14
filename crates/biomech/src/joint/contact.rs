@@ -1,0 +1,574 @@
+//! Contact between two cartilage-covered joint surfaces as an elastic
+//! foundation.
+//!
+//! The two cartilage layers are replaced by a bed of independent springs.
+//! Where the undeformed surfaces would overlap by a depth `d`, the springs
+//! are compressed by `d` and push back with the pressure
+//!
+//! ```text
+//! p = S d / h                 (small strain)
+//! p = −S ln(1 − d / h)        (large strain)
+//! S = (1 − ν) E / ((1 + ν)(1 − 2ν))
+//! ```
+//!
+//! with `E` and `ν` Young's modulus and Poisson's ratio of cartilage and `h`
+//! the combined thickness of the two layers. `S` is the stiffness of a thin
+//! layer that cannot spread sideways. These are equations 1 and 2 of Bei &
+//! Fregly (2004), the form Rahman, Cil & Stylianou (2018) use for the elbow
+//! (registry ids `bei2004`, `rahman2018mcl`).
+//!
+//! One surface of the pair is a smooth analytic surface fixed to one link
+//! ([`ArticularSurface`]); the other is a patch of points with areas fixed to
+//! another link. The depth of a patch point is minus its **gap**, a smooth
+//! function of the point's position relative to the analytic surface that is
+//! positive outside it and equals the distance to it close to the surface.
+//! The force on a point is `p A ∇gap`, which is exactly minus the gradient
+//! of the stored energy `A u(d)` with `u' = p`, so contact is conservative:
+//! no energy appears or disappears as the surfaces slide (friction is left
+//! out, as in the models cited).
+//!
+//! A viscous pressure proportional to the speed of approach may be added. It
+//! is engaged in proportion to depth up to a small depth, like the contact
+//! damping of the multibody models cited, and the total pressure is never
+//! negative (the surfaces do not stick).
+
+use nalgebra::{Vector3, Vector6};
+
+use super::{add_wrench, ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
+
+/// A profile `r(s)`: radius as a polynomial of position along an axis.
+///
+/// `r = Σ cₖ uᵏ` with `u = (s − centre) / half_width`. The polynomial is
+/// used for `|u| ≤ 1`; beyond each end the profile continues as a straight
+/// line with the slope it has there, so radius and slope are continuous.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Profile {
+    pub centre: f64,
+    pub half_width: f64,
+    pub coefficients: Vec<f64>,
+}
+
+impl Profile {
+    /// Radius and its first and second derivative with respect to `s`.
+    pub fn at(&self, s: f64) -> (f64, f64, f64) {
+        let raw = (s - self.centre) / self.half_width;
+        let u = raw.clamp(-1.0, 1.0);
+        let (mut r, mut d1, mut d2) = (0.0, 0.0, 0.0);
+        // Horner's rule carried through two derivatives.
+        for &c in self.coefficients.iter().rev() {
+            d2 = d2 * u + 2.0 * d1;
+            d1 = d1 * u + r;
+            r = r * u + c;
+        }
+        if raw == u {
+            (
+                r,
+                d1 / self.half_width,
+                d2 / (self.half_width * self.half_width),
+            )
+        } else {
+            (r + d1 * (raw - u), d1 / self.half_width, 0.0)
+        }
+    }
+
+    /// First and last position along the axis the polynomial is used for.
+    pub fn range(&self) -> (f64, f64) {
+        (self.centre - self.half_width, self.centre + self.half_width)
+    }
+}
+
+/// A surface swept by turning a profile about an axis.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Revolution {
+    /// A point on the axis; positions along the axis are measured from it.
+    pub point: Vector3<f64>,
+    /// Unit vector along the axis.
+    pub axis: Vector3<f64>,
+    pub profile: Profile,
+}
+
+/// A smooth joint surface fixed to a link, bounding a solid.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ArticularSurface {
+    /// A ball: the solid is inside.
+    Sphere { centre: Vector3<f64>, radius: f64 },
+    /// A flat face: the solid is on the side opposite to the unit `normal`.
+    Plane {
+        point: Vector3<f64>,
+        normal: Vector3<f64>,
+    },
+    /// A solid of revolution: the solid is inside the profile.
+    Revolution(Revolution),
+}
+
+impl ArticularSurface {
+    /// The gap of `x` (in the surface's frame) and its gradient: positive
+    /// outside the solid, and equal to the distance from the surface to
+    /// first order in that distance.
+    pub fn gap(&self, x: &Vector3<f64>) -> (f64, Vector3<f64>) {
+        match self {
+            ArticularSurface::Sphere { centre, radius } => {
+                let offset = x - centre;
+                let distance = offset.norm();
+                if distance > 0.0 {
+                    (distance - radius, offset / distance)
+                } else {
+                    (-radius, Vector3::zeros())
+                }
+            }
+            ArticularSurface::Plane { point, normal } => ((x - point).dot(normal), *normal),
+            ArticularSurface::Revolution(surface) => {
+                let offset = x - surface.point;
+                let s = offset.dot(&surface.axis);
+                let radial = offset - surface.axis * s;
+                let rho = radial.norm();
+                let outward = if rho > 0.0 {
+                    radial / rho
+                } else {
+                    Vector3::zeros()
+                };
+                let (r, slope, curvature) = surface.profile.at(s);
+                // Distance to the profile measured square to it, to first
+                // order: the radial excess times the cosine of the slope.
+                let cosine = 1.0 / (1.0 + slope * slope).sqrt();
+                let gap = (rho - r) * cosine;
+                let gradient = (outward - surface.axis * slope) * cosine
+                    - surface.axis * ((rho - r) * slope * curvature * cosine.powi(3));
+                (gap, gradient)
+            }
+        }
+    }
+}
+
+/// A point of a contact patch with the area of surface it stands for.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PatchPoint {
+    /// Position in the frame of the link the patch is fixed to, in metres.
+    pub position: Vector3<f64>,
+    /// Square metres.
+    pub area: f64,
+}
+
+impl Revolution {
+    /// Points on the part of the surface between two positions along the
+    /// axis and two angles about it, moved `offset` metres outward along the
+    /// surface normal. Angles are measured from `zero_direction` (a unit
+    /// vector square to the axis) by the right-hand rule about the axis.
+    /// Positions are in the surface's frame; each point stands for one cell
+    /// of a `along × around` grid (midpoint rule).
+    pub fn patch(
+        &self,
+        (s_first, s_last): (f64, f64),
+        (angle_first, angle_last): (f64, f64),
+        zero_direction: &Vector3<f64>,
+        (along, around): (usize, usize),
+        offset: f64,
+    ) -> Vec<PatchPoint> {
+        let side = self.axis.cross(zero_direction);
+        let (ds, dangle) = (
+            (s_last - s_first) / along as f64,
+            (angle_last - angle_first) / around as f64,
+        );
+        let mut points = Vec::with_capacity(along * around);
+        for i in 0..along {
+            let s = s_first + (i as f64 + 0.5) * ds;
+            let (r, slope, _) = self.profile.at(s);
+            let stretch = (1.0 + slope * slope).sqrt();
+            for j in 0..around {
+                let angle = angle_first + (j as f64 + 0.5) * dangle;
+                let outward = zero_direction * angle.cos() + side * angle.sin();
+                let normal = (outward - self.axis * slope) / stretch;
+                points.push(PatchPoint {
+                    position: self.point + self.axis * s + outward * r + normal * offset,
+                    area: (r * stretch * ds * dangle).abs(),
+                });
+            }
+        }
+        points
+    }
+}
+
+/// Points on the cap of a sphere within `half_angle` of the unit vector
+/// `pole` seen from the centre. `rings` rings of equal width in polar angle,
+/// each with `per_ring` points. Each point stands for its cell's exact area.
+pub fn sphere_cap_patch(
+    centre: &Vector3<f64>,
+    radius: f64,
+    pole: &Vector3<f64>,
+    half_angle: f64,
+    (rings, per_ring): (usize, usize),
+) -> Vec<PatchPoint> {
+    let helper = if pole.x.abs() < 0.9 {
+        Vector3::x()
+    } else {
+        Vector3::y()
+    };
+    let first = pole.cross(&helper).normalize();
+    let second = pole.cross(&first);
+    let dpolar = half_angle / rings as f64;
+    let dazimuth = std::f64::consts::TAU / per_ring as f64;
+    let mut points = Vec::with_capacity(rings * per_ring);
+    for i in 0..rings {
+        let (from, to) = (i as f64 * dpolar, (i as f64 + 1.0) * dpolar);
+        let polar = 0.5 * (from + to);
+        // Exact area of the ring between the two polar angles, shared equally.
+        let area = radius * radius * (from.cos() - to.cos()) * dazimuth;
+        for j in 0..per_ring {
+            let azimuth = (j as f64 + 0.5) * dazimuth;
+            let direction =
+                pole * polar.cos() + (first * azimuth.cos() + second * azimuth.sin()) * polar.sin();
+            points.push(PatchPoint {
+                position: centre + direction * radius,
+                area,
+            });
+        }
+    }
+    points
+}
+
+/// Which of the two pressure laws is used.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FoundationLaw {
+    /// Pressure proportional to depth.
+    SmallStrain,
+    /// Pressure rising without bound as depth approaches the thickness.
+    LargeStrain,
+}
+
+/// The cartilage between two joint surfaces.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Foundation {
+    /// Young's modulus of cartilage, in pascals.
+    pub youngs_modulus: f64,
+    pub poisson_ratio: f64,
+    /// Combined thickness of the two layers, in metres.
+    pub thickness: f64,
+    pub law: FoundationLaw,
+}
+
+impl Foundation {
+    /// Fraction of the thickness beyond which the large-strain law is
+    /// continued as a straight line, to keep it finite.
+    const LARGE_STRAIN_LIMIT: f64 = 0.9;
+
+    /// Stiffness `S` of a thin layer that cannot spread sideways, in pascals.
+    pub fn confined_modulus(&self) -> f64 {
+        let nu = self.poisson_ratio;
+        (1.0 - nu) * self.youngs_modulus / ((1.0 + nu) * (1.0 - 2.0 * nu))
+    }
+
+    /// Pressure (Pa) and stored energy per unit area (J/m²) at overlap
+    /// `depth` (metres); both zero when the surfaces are apart.
+    pub fn pressure(&self, depth: f64) -> (f64, f64) {
+        if depth <= 0.0 {
+            return (0.0, 0.0);
+        }
+        let (s, h) = (self.confined_modulus(), self.thickness);
+        match self.law {
+            FoundationLaw::SmallStrain => (s * depth / h, 0.5 * s * depth * depth / h),
+            FoundationLaw::LargeStrain => {
+                let limit = Self::LARGE_STRAIN_LIMIT;
+                let energy = |x: f64| s * h * ((1.0 - x) * (1.0 - x).ln() + x);
+                let x = depth / h;
+                if x <= limit {
+                    (-s * (1.0 - x).ln(), energy(x))
+                } else {
+                    let (at_limit, slope) = (-s * (1.0 - limit).ln(), s / (1.0 - limit));
+                    let beyond = x - limit;
+                    (
+                        at_limit + slope * beyond,
+                        energy(limit) + h * (at_limit * beyond + 0.5 * slope * beyond * beyond),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/// Two joint surfaces pressed together through cartilage.
+#[derive(Clone, Debug)]
+pub struct ContactPair {
+    pub name: String,
+    /// The link the analytic surface is fixed to.
+    pub surface_link: usize,
+    /// The analytic surface, in that link's frame.
+    pub surface: ArticularSurface,
+    /// The link the patch is fixed to.
+    pub patch_link: usize,
+    pub points: Vec<PatchPoint>,
+    pub foundation: Foundation,
+    /// Viscous pressure per unit speed of approach when fully engaged, in
+    /// Pa·s/m; zero for none.
+    pub damping: f64,
+    /// Depth at which the viscous pressure is fully engaged, in metres.
+    pub damping_depth: f64,
+}
+
+/// What a contact pair is doing in one state.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContactState {
+    /// Resultant force on the link that carries the analytic surface, in
+    /// world coordinates, in newtons. The patch's link feels the opposite.
+    pub force_on_surface: Vector3<f64>,
+    /// Moment of that force about the world origin, in N·m.
+    pub moment_on_surface: Vector3<f64>,
+    /// Sum of the magnitudes of the point forces, in newtons. It exceeds the
+    /// magnitude of the resultant where pressures on a curved surface oppose
+    /// one another.
+    pub total_pressure_force: f64,
+    /// Area of the patch in contact, in m².
+    pub area: f64,
+    /// Largest pressure, in pascals.
+    pub peak_pressure: f64,
+    /// Largest overlap of the undeformed surfaces, in metres.
+    pub peak_depth: f64,
+    /// Smallest gap over the patch, in metres (negative in contact).
+    pub smallest_gap: f64,
+    /// Elastic energy stored, in joules.
+    pub energy: f64,
+    /// Power turned into heat by the viscous pressure, in watts.
+    pub dissipation: f64,
+}
+
+impl ContactPair {
+    /// The pair's state in `state`.
+    pub fn state(&self, state: &SkeletonState<'_>) -> Result<ContactState, ElementError> {
+        let kinematics = state.kinematics;
+        let (surface_rotation, surface_origin) = (
+            kinematics.rotation(self.surface_link)?,
+            kinematics.origin(self.surface_link)?,
+        );
+        let (patch_rotation, patch_origin) = (
+            kinematics.rotation(self.patch_link)?,
+            kinematics.origin(self.patch_link)?,
+        );
+        let to_surface = surface_rotation.transpose();
+        let damped = self.damping > 0.0 && self.damping_depth > 0.0;
+        let mut found = ContactState {
+            force_on_surface: Vector3::zeros(),
+            moment_on_surface: Vector3::zeros(),
+            total_pressure_force: 0.0,
+            area: 0.0,
+            peak_pressure: 0.0,
+            peak_depth: 0.0,
+            smallest_gap: f64::INFINITY,
+            energy: 0.0,
+            dissipation: 0.0,
+        };
+        for point in &self.points {
+            let world = patch_origin + patch_rotation * point.position;
+            let local = to_surface * (world - surface_origin);
+            let (gap, gradient) = self.surface.gap(&local);
+            found.smallest_gap = found.smallest_gap.min(gap);
+            let depth = -gap;
+            if depth <= 0.0 {
+                continue;
+            }
+            let (elastic, energy) = self.foundation.pressure(depth);
+            let outward = surface_rotation * gradient;
+            let mut pressure = elastic;
+            if let (true, Some((_, velocities))) = (damped, state.motion) {
+                let relative = velocities.point(self.patch_link, &point.position)?
+                    - velocities.point(self.surface_link, &local)?;
+                let approach = -outward.dot(&relative);
+                let engaged = (depth / self.damping_depth).min(1.0);
+                pressure = (elastic + self.damping * engaged * approach).max(0.0);
+                found.dissipation += (pressure - elastic) * point.area * approach;
+            }
+            // The cartilage pushes the patch point out of the surface, and
+            // the surface the opposite way, along one line through the point.
+            let on_surface = -outward * (pressure * point.area);
+            found.force_on_surface += on_surface;
+            found.moment_on_surface += world.cross(&on_surface);
+            found.total_pressure_force += pressure * point.area * outward.norm();
+            found.area += point.area;
+            found.peak_pressure = found.peak_pressure.max(pressure);
+            found.peak_depth = found.peak_depth.max(depth);
+            found.energy += energy * point.area;
+        }
+        Ok(found)
+    }
+}
+
+impl ForceElement for ContactPair {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn kind(&self) -> ElementKind {
+        ElementKind::Contact
+    }
+
+    fn apply(
+        &self,
+        state: &SkeletonState<'_>,
+        forces: &mut [Vector6<f64>],
+    ) -> Result<ElementLoad, ElementError> {
+        let found = self.state(state)?;
+        if found.area > 0.0 {
+            add_wrench(
+                state.kinematics,
+                self.surface_link,
+                &found.force_on_surface,
+                &found.moment_on_surface,
+                forces,
+            )?;
+            add_wrench(
+                state.kinematics,
+                self.patch_link,
+                &(-found.force_on_surface),
+                &(-found.moment_on_surface),
+                forces,
+            )?;
+        }
+        Ok(ElementLoad {
+            energy: found.energy,
+            dissipation: found.dissipation,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::f64::consts::PI;
+
+    fn spool() -> Revolution {
+        // A pulley: radius 8 mm in a groove at s = 0 rising to both sides.
+        Revolution {
+            point: Vector3::new(0.01, -0.02, 0.03),
+            axis: Vector3::new(0.2, -0.1, 1.0).normalize(),
+            profile: Profile {
+                centre: 0.001,
+                half_width: 0.012,
+                coefficients: vec![0.008, 0.0005, 0.004, -0.0003, -0.001],
+            },
+        }
+    }
+
+    #[test]
+    fn profile_derivatives_match_finite_differences() {
+        let profile = spool().profile;
+        let h = 1e-6;
+        for s in [-0.009, -0.002, 0.0, 0.004, 0.0125] {
+            let (_, slope, curvature) = profile.at(s);
+            let (before, slope_before, _) = profile.at(s - h);
+            let (after, slope_after, _) = profile.at(s + h);
+            assert!(((after - before) / (2.0 * h) - slope).abs() < 1e-8);
+            assert!(((slope_after - slope_before) / (2.0 * h) - curvature).abs() < 1e-5);
+        }
+        // Beyond its ends the profile runs straight on.
+        let (end, slope, _) = profile.at(0.013);
+        let (beyond, slope_beyond, curvature) = profile.at(0.02);
+        assert!((beyond - (end + slope * 0.007)).abs() < 1e-15);
+        assert_eq!((slope_beyond, curvature), (slope, 0.0));
+    }
+
+    #[test]
+    fn the_gap_gradient_is_the_derivative_of_the_gap() {
+        let surfaces = [
+            ArticularSurface::Sphere {
+                centre: Vector3::new(0.01, 0.0, -0.02),
+                radius: 0.011,
+            },
+            ArticularSurface::Plane {
+                point: Vector3::new(0.0, 0.01, 0.0),
+                normal: Vector3::new(0.3, 1.0, -0.2).normalize(),
+            },
+            ArticularSurface::Revolution(spool()),
+        ];
+        let h = 1e-7;
+        for surface in &surfaces {
+            for x in [
+                Vector3::new(0.019, -0.016, 0.034),
+                Vector3::new(0.004, -0.012, 0.026),
+                Vector3::new(0.012, -0.03, 0.038),
+            ] {
+                let (_, gradient) = surface.gap(&x);
+                for axis in 0..3 {
+                    let mut step = Vector3::zeros();
+                    step[axis] = h;
+                    let numeric =
+                        (surface.gap(&(x + step)).0 - surface.gap(&(x - step)).0) / (2.0 * h);
+                    assert!(
+                        (numeric - gradient[axis]).abs() < 1e-6,
+                        "{surface:?} at {x:?}: {numeric} against {}",
+                        gradient[axis]
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_gap_of_a_solid_of_revolution_is_the_distance_to_it_near_the_surface() {
+        // A cone has straight sides, so the first-order distance is exact.
+        let cone = Revolution {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            profile: Profile {
+                centre: 0.0,
+                half_width: 0.01,
+                coefficients: vec![0.01, 0.004],
+            },
+        };
+        let surface = ArticularSurface::Revolution(cone.clone());
+        let patch = cone.patch((-0.005, 0.005), (0.0, 1.0), &Vector3::x(), (4, 3), 0.0007);
+        for point in &patch {
+            let (gap, gradient) = surface.gap(&point.position);
+            assert!((gap - 0.0007).abs() < 1e-12, "{gap}");
+            assert!((gradient.norm() - 1.0).abs() < 1e-9);
+        }
+        // The patch's areas add up to the area of the piece of cone.
+        let slant = (1.0_f64 + 0.4 * 0.4).sqrt();
+        let exact = 0.01 * slant * 0.01 * 1.0;
+        let area: f64 = patch.iter().map(|point| point.area).sum();
+        assert!((area - exact).abs() < 1e-12 * exact.max(1.0));
+    }
+
+    #[test]
+    fn large_strain_pressure_is_the_derivative_of_its_energy_and_meets_small_strain() {
+        let mut foundation = Foundation {
+            youngs_modulus: 0.7e6,
+            poisson_ratio: 0.495,
+            thickness: 1.87e-3,
+            law: FoundationLaw::LargeStrain,
+        };
+        // S = (1 − ν)E / ((1 + ν)(1 − 2ν)).
+        assert!((foundation.confined_modulus() - 0.505 * 0.7e6 / (1.495 * 0.01)).abs() < 1e-3);
+        let h = 1e-9;
+        for depth in [1e-5, 4e-4, 1.2e-3, 1.68e-3, 1.75e-3] {
+            let (pressure, _) = foundation.pressure(depth);
+            let numeric =
+                (foundation.pressure(depth + h).1 - foundation.pressure(depth - h).1) / (2.0 * h);
+            assert!(
+                (numeric - pressure).abs() < 1e-6 * pressure,
+                "depth {depth}: {numeric} against {pressure}"
+            );
+        }
+        let shallow = 1e-6;
+        let large = foundation.pressure(shallow).0;
+        foundation.law = FoundationLaw::SmallStrain;
+        let small = foundation.pressure(shallow).0;
+        assert!((large - small).abs() < 1e-3 * small);
+        assert_eq!(foundation.pressure(-1e-4), (0.0, 0.0));
+    }
+
+    #[test]
+    fn a_sphere_cap_patch_has_the_area_of_the_cap() {
+        let patch = sphere_cap_patch(
+            &Vector3::new(0.1, 0.2, 0.3),
+            0.011,
+            &Vector3::new(1.0, 2.0, -1.0).normalize(),
+            1.1,
+            (7, 12),
+        );
+        let area: f64 = patch.iter().map(|point| point.area).sum();
+        let exact = 2.0 * PI * 0.011 * 0.011 * (1.0 - 1.1_f64.cos());
+        assert!((area - exact).abs() < 1e-12);
+        for point in &patch {
+            let offset = point.position - Vector3::new(0.1, 0.2, 0.3);
+            assert!((offset.norm() - 0.011).abs() < 1e-15);
+        }
+    }
+}

@@ -3,10 +3,14 @@
 //! The model's state is the joint coordinates and speeds, one activation per
 //! muscle and, when tendons are stretchy, one normalised tendon force per
 //! muscle. Nothing moves the skeleton except the tensions of its muscles,
-//! gravity and optional viscous joint damping.
+//! gravity, optional viscous joint damping and any passive force elements
+//! (ligaments, joint contact) added with [`Model::with_elements`].
 
-use nalgebra::DVector;
+use std::sync::Arc;
 
+use nalgebra::{DVector, Vector6};
+
+use crate::joint::{element_forces, ElementError, ElementKind, ForceElement, SkeletonState};
 use crate::multibody::{Multibody, MultibodyError};
 use crate::muscle::activation::activation_rate;
 use crate::muscle::curves::{passive_energy, tendon_energy};
@@ -46,6 +50,21 @@ pub enum ModelError {
     Path { muscle: String, source: PathError },
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
+    #[error(transparent)]
+    Element(#[from] ElementError),
+}
+
+/// What the passive force elements do in one state.
+pub(crate) struct PassiveForces {
+    /// Spatial force on every link, in link coordinates; empty when the
+    /// model has no elements.
+    pub(crate) on_links: Vec<Vector6<f64>>,
+    /// Elastic energy stored in ligaments, in joules.
+    pub(crate) ligament_energy: f64,
+    /// Elastic energy stored in joint cartilage, in joules.
+    pub(crate) contact_energy: f64,
+    /// Power turned into heat, in watts.
+    pub(crate) dissipation: f64,
 }
 
 /// A skeleton with its muscles.
@@ -56,6 +75,8 @@ pub struct Model {
     tendon: Tendon,
     /// Viscous damping of each joint coordinate, in N·m·s/rad (or N·s/m).
     damping: DVector<f64>,
+    /// Passive forces between bodies: ligaments and joint contact.
+    elements: Vec<Arc<dyn ForceElement>>,
 }
 
 /// What each muscle is doing in one state.
@@ -96,6 +117,8 @@ pub struct Evaluation {
     pub active_power: f64,
     /// Power removed by joint damping, in watts.
     pub damping_power: f64,
+    /// Power turned into heat inside the passive force elements, in watts.
+    pub element_dissipation: f64,
 }
 
 /// Mechanical energy held by the model in one state, in joules.
@@ -109,11 +132,20 @@ pub struct Energy {
     pub tendon: f64,
     /// Elastic energy stored in passively stretched fibres.
     pub passive_fibre: f64,
+    /// Elastic energy stored in stretched ligaments.
+    pub ligament: f64,
+    /// Elastic energy stored in compressed joint cartilage.
+    pub contact: f64,
 }
 
 impl Energy {
     pub fn total(&self) -> f64 {
-        self.kinetic + self.gravitational + self.tendon + self.passive_fibre
+        self.kinetic
+            + self.gravitational
+            + self.tendon
+            + self.passive_fibre
+            + self.ligament
+            + self.contact
     }
 }
 
@@ -125,7 +157,54 @@ impl Model {
             muscles,
             tendon,
             damping,
+            elements: Vec::new(),
         }
+    }
+
+    /// Adds passive force elements (ligaments, joint contact) to the model.
+    pub fn with_elements(mut self, elements: Vec<Arc<dyn ForceElement>>) -> Self {
+        self.elements.extend(elements);
+        self
+    }
+
+    /// The model's passive force elements.
+    pub fn elements(&self) -> &[Arc<dyn ForceElement>] {
+        &self.elements
+    }
+
+    /// The forces of the passive elements in state `(q, qd)`, with the
+    /// elastic energy they store and the power they dissipate.
+    pub(crate) fn passive_forces(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<PassiveForces, ModelError> {
+        let mut found = PassiveForces {
+            on_links: Vec::new(),
+            ligament_energy: 0.0,
+            contact_energy: 0.0,
+            dissipation: 0.0,
+        };
+        if self.elements.is_empty() {
+            return Ok(found);
+        }
+        let velocities = self.skeleton.velocities(q, qd)?;
+        let state = SkeletonState {
+            skeleton: &self.skeleton,
+            q,
+            kinematics: velocities.kinematics(),
+            motion: Some((qd, &velocities)),
+        };
+        let (forces, loads) = element_forces(&self.elements, &state)?;
+        found.on_links = forces;
+        for (element, load) in self.elements.iter().zip(&loads) {
+            match element.kind() {
+                ElementKind::Ligament => found.ligament_energy += load.energy,
+                ElementKind::Contact => found.contact_energy += load.energy,
+            }
+            found.dissipation += load.dissipation;
+        }
+        Ok(found)
     }
 
     /// Sets viscous joint damping, one value per coordinate.
@@ -338,7 +417,10 @@ impl Model {
             .sum();
         let damping_power = self.damping.component_mul(&qd).dot(&qd);
         let applied = &joint_forces - self.damping.component_mul(&qd);
-        let qdd = self.skeleton.forward_dynamics(&q, &qd, &applied, &[])?;
+        let passive = self.passive_forces(&q, &qd)?;
+        let qdd = self
+            .skeleton
+            .forward_dynamics(&q, &qd, &applied, &passive.on_links)?;
         derivative.rows_mut(0, n).copy_from(&qd);
         derivative.rows_mut(n, n).copy_from(&qdd);
         Ok(Evaluation {
@@ -347,6 +429,7 @@ impl Model {
             muscles: reports,
             active_power,
             damping_power,
+            element_dissipation: passive.dissipation,
         })
     }
 
@@ -390,11 +473,14 @@ impl Model {
                 * p.optimal_fiber_length
                 * passive_energy(state.norm_fiber_length, p.passive_strain_at_one_norm_force);
         }
+        let passive = self.passive_forces(&q, &qd)?;
         Ok(Energy {
             kinetic: self.skeleton.kinetic_energy(&q, &qd)?,
             gravitational: self.skeleton.potential_energy(&q)?,
             tendon,
             passive_fibre,
+            ligament: passive.ligament_energy,
+            contact: passive.contact_energy,
         })
     }
 }

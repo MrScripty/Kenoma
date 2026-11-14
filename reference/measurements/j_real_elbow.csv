@@ -1,0 +1,16 @@
+key,quantity,flexion_deg,value,sd,unit,n,source_id,read,locator,note
+valgus_intact_30,valgus rotation of the intact elbow under 2 N·m,30,4.76,1.86,deg,8,liu2022mcl,full,Table 2,"skin and muscles kept; forearm in neutral rotation; load through a wire on the ulna 20 cm from the elbow; the position the angle is measured from is not stated"
+valgus_intact_60,valgus rotation of the intact elbow under 2 N·m,60,3.70,0.95,deg,8,liu2022mcl,full,Table 2,as above
+valgus_intact_90,valgus rotation of the intact elbow under 2 N·m,90,2.52,0.80,deg,8,liu2022mcl,full,Table 2,as above
+valgus_intact_120,valgus rotation of the intact elbow under 2 N·m,120,1.17,0.70,deg,8,liu2022mcl,full,Table 2,as above
+valgus_intact_mean,"valgus rotation of the intact elbow from neutral to 2 N·m, mean over 30 to 120 degrees",,3.6,,deg,28,callaway1997,abstract,Abstract,spread not in the abstract
+valgus_gain_30,additional valgus rotation under 2 N·m after cutting the whole anterior bundle,30,1.6,,deg,28,labott2018,full,'Valgus instability' paragraph,"read in the review, which attributes it to Callaway et al. 1997 (abstract read; it gives only the 90 degree value)"
+valgus_gain_60,additional valgus rotation under 2 N·m after cutting the whole anterior bundle,60,2.8,,deg,28,labott2018,full,'Valgus instability' paragraph,as above
+valgus_gain_90,additional valgus rotation under 2 N·m after cutting the whole anterior bundle,90,3.2,,deg,28,labott2018,full,'Valgus instability' paragraph,as above; the abstract of Callaway et al. 1997 prints this value
+valgus_gain_120,additional valgus rotation under 2 N·m after cutting the whole anterior bundle,120,3.0,,deg,28,labott2018,full,'Valgus instability' paragraph,as above
+valgus_gain_30_ahmad,additional valgus rotation under 2 N·m after cutting the anterior bundle,30,7.37,,deg,7,labott2018,full,Table 3,"read in the review, which attributes it to Ahmad et al. 2004 (not read)"
+failure_strain_anterior_bundle,strain of the native anterior bundle at its greatest valgus moment,30,0.087,0.042,strain,10,looney2026,full,Table 3,"read in the review, which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (paletta2006) describes the measurement"
+failure_strain_anterior_bundle_gauge,strain of the anterior bundle at failure under valgus stress (strain gauge),,0.1196,0.0651,strain,5,andrews2001,abstract,Abstract,
+strain_anterior_bundle_5nm,strain of the intact anterior bundle under 5 N·m of valgus moment from the distance between its insertions,90,0.081,0.057,strain,8,huffman2023,full,Results,second group of eight: 0.064 (SD 0.039); donors aged 74 to 87; flexor-pronator mass detached
+joint_force_weight_in_hand,"bone-on-bone elbow force, cyclic flexion and extension with a 2.3 kg weight in the hand",,450,,N,,meijering2023,full,Results and Discussion,"read in the review, which attributes it to King et al. 2019 (king2019, abstract read: it confirms the task but prints no force); a model result; which bones the force acts between is not stated"
+joint_force_per_hand_load,peak humero-ulnar joint force for a 100 N weight in the hand through a flexion cycle,10,1511,,N,,varadarajan2019,full,Table 1,"a model result (load profile of Kincaid and An 2013, not read) used to test elbow replacements; the peak comes at about 10 degrees of flexion"
