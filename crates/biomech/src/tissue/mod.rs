@@ -7,6 +7,7 @@
 //! differ only in the parameters and fibre law they supply.
 
 pub mod element;
+pub mod fibre;
 pub mod material;
 pub mod solid;
 pub mod sparse;

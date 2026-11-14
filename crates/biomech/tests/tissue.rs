@@ -4,6 +4,8 @@
 
 use std::error::Error;
 
+use biomech::muscle::unit::MuscleParameters;
+use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::material::{FibreLaw, FibreResponse};
 use biomech::tissue::solid::{equilibrium, Material, NewtonOptions, Solid};
 use biomech::tissue::sparse::Held;
@@ -354,5 +356,82 @@ fn a_uniform_deformation_is_reproduced_exactly_on_an_irregular_mesh() -> TestRes
             (found - map(start)).norm()
         );
     }
+    Ok(())
+}
+
+#[test]
+fn a_block_of_muscle_tissue_pulls_like_the_one_dimensional_muscle_model() -> TestResult {
+    // A uniform block with fibres along z, cross-section 4 cm², and a peak
+    // stress of 300 kPa is a muscle with maximum isometric force 120 N. Held
+    // at a range of lengths and activations, its end force must equal the
+    // force of the one-dimensional model with the same parameters, apart from
+    // the small contribution of the ground substance, μ(λ − λ⁻²) × area.
+    let peak_stress = 3.0e5;
+    let size = Vector3::new(0.02, 0.02, 0.06);
+    let material = Material {
+        shear_modulus: 3.0e3,
+        bulk_modulus: 1.0e8,
+        fibre_law: Some(Box::new(MuscleFibre {
+            peak_stress,
+            reference_norm_length: 1.0,
+            passive_strain_at_peak: 0.6,
+            velocity_multiplier: 1.0,
+        })),
+    };
+    let block = Block::new(size, [2, 2, 3], material)?;
+    let area = block.area();
+    // Optimal fibre length equals the block's length; a tiny, effectively
+    // rigid tendon makes the unit's length the fibre length plus a constant.
+    let slack = 0.01;
+    let one_dimensional = MuscleParameters::new(peak_stress * area, size.z, slack, 0.0);
+    let held = block.roller_supports();
+    let loads = vec![Vector3::zeros(); block.solid.node_count()];
+    let mut worst: f64 = 0.0;
+    // Active fibres longer than optimal lie on the falling side of the
+    // force–length curve, where a uniform block held at fixed length is not a
+    // stable equilibrium (a fibre that lengthens gets weaker and lengthens
+    // more). The comparison therefore covers active tissue up to optimal
+    // length, and passive tissue beyond it.
+    let cases: [(f64, &[f64]); 5] = [
+        (0.7, &[0.0, 0.5, 1.0]),
+        (0.85, &[0.0, 0.5, 1.0]),
+        (1.0, &[0.0, 0.5, 1.0]),
+        (1.15, &[0.0]),
+        (1.3, &[0.0]),
+    ];
+    for (stretch, activations) in cases {
+        for &activation in activations {
+            // Start from the volume-preserving guess for this stretch.
+            let side = f64::powf(stretch, -0.5);
+            let mut x: Vec<Vector3<f64>> = block
+                .solid
+                .reference()
+                .iter()
+                .map(|p| Vector3::new(side * p.x, side * p.y, stretch * p.z))
+                .collect();
+            let report = equilibrium(
+                &block.solid,
+                &mut x,
+                &held,
+                &loads,
+                &[activation],
+                &options(1e-7),
+            )?;
+            assert!(
+                report.converged,
+                "stretch {stretch}, activation {activation}: {report:?}"
+            );
+            let state = block.solid.assemble(&x, &[activation], None)?;
+            let reaction: f64 = block.face(2, 3).iter().map(|&n| state.gradient[n].z).sum();
+            let matrix = area * 3.0e3 * (stretch - f64::powi(stretch, -2));
+            let hill = one_dimensional.rigid_tendon(slack + stretch * size.z, 0.0, activation)?;
+            let difference = (reaction - matrix - hill.tendon_force).abs() / (peak_stress * area);
+            worst = worst.max(difference);
+        }
+    }
+    assert!(
+        worst < 3e-3,
+        "largest difference {worst} of the maximum isometric force"
+    );
     Ok(())
 }
