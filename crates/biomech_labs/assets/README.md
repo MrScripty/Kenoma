@@ -105,10 +105,10 @@ muscle's tendon; nothing here separates the two.
 
 | File | Atlas element | Muscle | Triangles | Enclosed volume | How it was made |
 |---|---|---|---|---|---|
-| `muscles/FJ1478.obj` | FJ1478 (FMA37686) | long head of right biceps brachii | 1,416 | 95.5 cm³, as in the atlas | welded, 2 specks dropped, normals not kept; shape unchanged |
-| `muscles/FJ1486.obj` | FJ1486 (FMA37668) | right brachialis | 1,000 | 76.7 cm³ (atlas 76.7) | welded, 4 specks dropped, normals not kept, reduced from 1,738 triangles |
-| `muscles/FJ1487.obj` | FJ1487 (FMA38486) | right brachioradialis | 1,000 | 78.8 cm³ (atlas 79.1) | welded, normals not kept, reduced from 4,874 triangles |
-| `muscles/FJ1479.obj` | FJ1479 (FMA37699) | long head of right triceps brachii | 1,000 | 133.2 cm³ (atlas 133.2) | welded, 1 speck dropped, normals not kept, reduced from 1,586 triangles |
+| `muscles/FJ1478.obj` | FJ1478 (FMA37686) | long head of right biceps brachii | 1,416 | 95.4563 cm³, as in the atlas | welded, 2 specks dropped, normals not kept; shape unchanged |
+| `muscles/FJ1486.obj` | FJ1486 (FMA37668) | right brachialis | 500 | 76.708 cm³ (atlas 76.711) | welded, 4 specks dropped, normals not kept, reduced from 1,738 triangles, moved outward 0.024 mm |
+| `muscles/FJ1487.obj` | FJ1487 (FMA38486) | right brachioradialis | 500 | 79.094 cm³ (atlas 79.095) | welded, normals not kept, reduced from 4,874 triangles, moved outward 0.072 mm |
+| `muscles/FJ1479.obj` | FJ1479 (FMA37699) | long head of right triceps brachii | 500 | 133.242 cm³ (atlas 133.245) | welded, 1 speck dropped, normals not kept, reduced from 1,586 triangles, moved outward 0.016 mm |
 
 **Attribution.** As for `bones/`: BodyParts3D, © The Database Center for Life
 Science licensed under CC Attribution 4.0 International
@@ -127,15 +127,21 @@ atlas file it was made from.
 - *Specks are dropped.* The atlas's own polygon reduction left a few stray
   pieces on these surfaces: pairs of triangles back to back, or slivers of
   four to eight triangles, each enclosing no volume.
-- *Three surfaces are reduced* to 1,000 triangles by quadric-error edge
-  collapse, with positions written to a hundredth of a millimetre. A surface
-  of at most 1,500 triangles is not reduced.
+- *Three surfaces are reduced* to 500 triangles by quadric-error edge
+  collapse. A surface of at most 1,500 triangles is not reduced.
+- *The reduced surfaces are brought back to the atlas volume.* Edge collapse
+  wears a rounded surface down a little: at 500 triangles these three lost
+  0.3 to 1.6 % of their volume. Every vertex is therefore moved outward along
+  its normal (the mean of the normals of the triangles round it, weighted by
+  their areas) by the one distance at which the surface again encloses the
+  volume of the atlas surface. The distances are in the table; the largest is
+  0.072 mm. Positions are then written to a hundredth of a millimetre.
 
 The first three changes move no point of the surface: the long head of biceps
 encloses 95.4563 cm³ before and after, and its vertex positions are written
-exactly as the atlas writes them. The reduction does change the shape
-slightly; the table gives the enclosed volume of each reduced surface beside
-the atlas's.
+exactly as the atlas writes them. The reduction does change the shape of the
+other three, which now have flat faces 5 to 10 mm across where the atlas has
+faces of 3 mm; their volumes agree with the atlas to 0.004 cm³.
 
 `muscles/manifest.csv`, written by the script, has one row per file: atlas
 file id, FMA concept id and English name, triangle counts and enclosed volumes
@@ -144,9 +150,9 @@ file here. It has three further rows, without a file, for the short head of
 biceps (FJ1512, 74.0 cm³) and the lateral and medial heads of triceps (FJ1477,
 129.9 cm³; FJ1480, 64.1 cm³). The laboratory adds those volumes to the long
 heads' when it sets the atlas beside measurements of whole muscles; the
-laboratory's tests recompute all seven volumes from the atlas files.
+laboratory's tests measure all seven volumes again on the atlas files.
 
-Together the four files are 119 kB.
+Together the four files are 79 kB.
 
 ## Regenerating
 

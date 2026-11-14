@@ -7,12 +7,15 @@
 //! length of the fibres gives the physiological cross-sectional area, and
 //! that area times a specific tension gives the maximum isometric force.
 //!
-//! The surfaces are in `crates/biomech_labs/assets` (see the README there).
-//! The atlas gives positions in millimetres with x toward the body's left, y
-//! toward its back and z up; the scene is in metres with x forward, y up
-//! and z toward the body's right, measured from the centre of the elbow, so
-//! `scene = (−y, z, −x) / 1000 − elbow`. Nothing moves, so every surface is
-//! an asset placed where the atlas has it.
+//! The muscle surfaces are in `crates/biomech_labs/assets/muscles` (see the
+//! README one folder up). The atlas gives positions in millimetres with x
+//! toward the body's left, y toward its back and z up; the scene is in
+//! metres with x forward, y up and z toward the body's right, measured from
+//! the centre of the elbow, so `scene = (−y, z, −x) / 1000 − elbow`. Nothing
+//! moves, so every surface is an asset placed where the atlas has it.
+//!
+//! The bones are the surfaces the whole-arm laboratories already carry, and
+//! are taken from there so that the laboratories hold one copy of each.
 //!
 //! Optimal fibre lengths and the two ends of each muscle are read from the
 //! arm model (`models/arm/arm.json`), which takes the fibre lengths from
@@ -119,41 +122,36 @@ const CHOICES: [Choice; 4] = [
     },
 ];
 
-/// A bone drawn with the muscles: asset name (its atlas file id), the name
-/// shown beside it, where the name stands in the picture as the camera first
-/// sees it (metres to the right of the elbow and metres above it), and the
-/// surface file.
-struct BoneFile {
+/// A bone drawn with the muscles: its atlas file id, which is the name of
+/// its asset in the whole-arm laboratories, the name shown beside it, and
+/// where the name stands in the picture as the camera first sees it (metres
+/// to the right of the elbow and metres above it).
+struct BoneName {
     surface: &'static str,
     name: &'static str,
     name_at: [f64; 2],
-    text: &'static str,
 }
 
-const BONES: [BoneFile; 4] = [
-    BoneFile {
+const BONES: [BoneName; 4] = [
+    BoneName {
         surface: "FJ3384",
         name: "shoulder blade",
         name_at: [-0.02, 0.328],
-        text: include_str!("../../../assets/arm/FJ3384.obj"),
     },
-    BoneFile {
+    BoneName {
         surface: "FJ3368",
         name: "humerus",
         name_at: [-0.078, 0.19],
-        text: include_str!("../../../assets/bones/humerus.obj"),
     },
-    BoneFile {
+    BoneName {
         surface: "FJ3391",
         name: "ulna",
         name_at: [-0.065, -0.13],
-        text: include_str!("../../../assets/bones/ulna.obj"),
     },
-    BoneFile {
+    BoneName {
         surface: "FJ3349",
         name: "radius",
         name_at: [0.03, -0.272],
-        text: include_str!("../../../assets/bones/radius.obj"),
     },
 ];
 
@@ -183,12 +181,11 @@ fn beside(along: &Vector3<f64>) -> Vector3<f64> {
 
 /// Reads a surface file into scene coordinates: atlas millimetres turned
 /// into metres with x forward, y up and z to the right, measured from
-/// `anchor`. Vertices at one position are merged so the surface is one
-/// sheet.
+/// `anchor`. The muscle files give each position once, so the surface is
+/// one sheet as it stands.
 fn surface(name: &str, text: &str, anchor: &Vector3<f64>) -> Result<TriangleMesh, LabError> {
     let atlas = parse_obj(text)
-        .map_err(|error| LabError::Model(format!("the surface {name} is malformed: {error}")))?
-        .welded();
+        .map_err(|error| LabError::Model(format!("the surface {name} is malformed: {error}")))?;
     let to_scene = Matrix3::new(0.0, -1.0, 0.0, 0.0, 0.0, 1.0, -1.0, 0.0, 0.0) * 1e-3;
     atlas
         .transformed(&to_scene, &(-anchor))
@@ -196,8 +193,8 @@ fn surface(name: &str, text: &str, anchor: &Vector3<f64>) -> Result<TriangleMesh
 }
 
 /// The surface as an asset. Positions are kept to a hundredth of a
-/// millimetre, finer than any screen, and triangles that merging has left
-/// without area are dropped.
+/// millimetre, finer than any screen, and a triangle that names one vertex
+/// twice, which has no area, is dropped.
 fn asset(name: &str, mesh: &TriangleMesh) -> Result<MeshAsset, LabError> {
     let round = |value: f64| (value * 1e5).round() / 1e5;
     let found = MeshAsset {
@@ -243,18 +240,15 @@ fn long_axis(mesh: &TriangleMesh) -> Result<(Vector3<f64>, Vector3<f64>), LabErr
         let from_centre = at - centre;
         sum + from_centre * from_centre.transpose() * *area
     });
-    let eigen = spread.symmetric_eigen();
-    let longest = eigen
-        .eigenvalues
-        .iter()
-        .enumerate()
-        .max_by(|a, b| a.1.total_cmp(b.1))
-        .map_or(0, |(index, _)| index);
-    let along = eigen
-        .eigenvectors
-        .column(longest)
-        .try_normalize(0.0)
-        .ok_or_else(|| LabError::Model("a muscle surface has no long axis".into()))?;
+    // Multiplying a direction by the spread matrix turns it towards the
+    // direction of greatest spread, and a muscle is so much longer than it
+    // is wide that a few dozen turns settle it to the last digit.
+    let mut along = Vector3::new(1.0, 1.0, 1.0);
+    for _ in 0..60 {
+        along = (spread * along)
+            .try_normalize(0.0)
+            .ok_or_else(|| LabError::Model("a muscle surface has no long axis".into()))?;
+    }
     Ok((centre, along))
 }
 
@@ -414,9 +408,11 @@ impl Muscle {
     }
 }
 
-/// A bone as an asset, with where its name is written.
+/// A bone as an asset, with where the asset's own origin is in the scene
+/// and where the bone's name is written.
 struct Bone {
     asset: MeshAsset,
+    at: Vector3<f64>,
     name: &'static str,
     name_at: Vector3<f64>,
 }
@@ -445,13 +441,30 @@ impl MuscleCrossSectionLab {
             .iter()
             .map(|choice| Muscle::measure(choice, &arm, &anchor))
             .collect::<Result<Vec<_>, _>>()?;
+        // The whole-arm laboratories give each bone in the frame of the body
+        // that carries it, whose origin is that body's joint centre.
+        let carried = crate::create("whole-arm")?.assets();
         let mut bones = Vec::new();
-        for file in &BONES {
-            let mesh = surface(file.surface, file.text, &anchor)?;
-            let [to_right, up] = file.name_at;
+        for bone in &BONES {
+            let missing =
+                || LabError::Model(format!("the arm model draws no surface {}", bone.surface));
+            let asset = carried
+                .iter()
+                .find(|asset| asset.name == bone.surface)
+                .cloned()
+                .ok_or_else(missing)?;
+            let joint_centre = arm
+                .definition
+                .bodies
+                .iter()
+                .find(|body| body.meshes.iter().any(|mesh| mesh == bone.surface))
+                .map(|body| Vector3::from(body.joint_centre))
+                .ok_or_else(missing)?;
+            let [to_right, up] = bone.name_at;
             bones.push(Bone {
-                asset: asset(file.surface, &mesh)?,
-                name: file.name,
+                asset,
+                at: joint_centre - anchor,
+                name: bone.name,
                 name_at: picture_right() * to_right + Vector3::y() * up,
             });
         }
@@ -461,7 +474,13 @@ impl MuscleCrossSectionLab {
             let beside = beside(&muscle.along);
             let reach = bones
                 .iter()
-                .flat_map(|bone| bone.asset.vertices.iter().copied().map(Vector3::from))
+                .flat_map(|bone| {
+                    let at = bone.at;
+                    bone.asset
+                        .vertices
+                        .iter()
+                        .map(move |vertex| Vector3::from(*vertex) + at)
+                })
                 .chain(muscle.mesh.vertices().iter().copied())
                 .map(|vertex| vertex - muscle.start)
                 .filter(|offset| (0.0..=muscle.length).contains(&muscle.along.dot(offset)))
@@ -688,19 +707,23 @@ impl MuscleCrossSectionLab {
 
     fn scene(&self, muscle: &Muscle, distance: f64, section: Option<&PlaneSection>) -> Vec<Item> {
         let right = picture_right();
-        let placed = |name: &str, role: Role| Item::Asset {
+        let placed = |name: &str, at: &Vector3<f64>, role: Role| Item::Asset {
             name: name.into(),
-            origin: [0.0; 3],
+            origin: point(at),
             axes: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
             scale: 1.0,
             role,
         };
         let mut scene: Vec<Item> = Vec::new();
         for bone in &self.bones {
-            scene.push(placed(&bone.asset.name, Role::Bone));
+            scene.push(placed(&bone.asset.name, &bone.at, Role::Bone));
             scene.push(label(point(&bone.name_at), bone.name));
         }
-        scene.push(placed(muscle.choice.surface, Role::Muscle));
+        scene.push(placed(
+            muscle.choice.surface,
+            &Vector3::zeros(),
+            Role::Muscle,
+        ));
 
         let along = muscle.along;
         let (front, side) = across(&along);
@@ -796,8 +819,8 @@ impl Lab for MuscleCrossSectionLab {
                       tension gives the maximum isometric force. The atlas draws each tendon as \
                       part of its muscle and shows no fibres, so the volume includes tendon, \
                       the fibre length is a published value, and the direction of the fibres \
-                      is left out. Three of the four surfaces are simplified, which changes \
-                      their volume by less than half a percent."
+                      is left out. Three of the four surfaces are simplified to 500 \
+                      triangles each, with their volumes kept."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![

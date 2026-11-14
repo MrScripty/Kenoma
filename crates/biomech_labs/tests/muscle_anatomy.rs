@@ -328,12 +328,13 @@ fn each_surface_holds_the_volume_the_atlas_gives_it() -> TestResult {
         let frame = lab.frame();
         let in_atlas = atlas_volume(muscle.surface)?;
         let in_lab = readout(&frame, "Volume inside the surface")?;
-        // The long head of biceps is the atlas surface itself; the other
-        // three are simplified, which may change the volume by half a percent.
+        // The long head of biceps is the atlas surface itself. The other
+        // three are simplified and then brought back to the atlas volume,
+        // which they hold to a hundredth of a millimetre in every position.
         let allowed = if muscle.surface == "FJ1478" {
             1e-9
         } else {
-            5e-3
+            1e-4
         };
         assert!(
             close(in_lab, in_atlas, allowed),
@@ -366,9 +367,9 @@ fn every_muscle_gets_its_force_from_its_volume_and_its_published_fibre_length() 
     // it: volume, fibre length, cross-section and force.
     let quoted = [
         ["95.46", "11.60", "8.229", "418.0"],
-        ["76.69", "8.600", "8.918", "453.0"],
-        ["78.78", "17.30", "4.554", "231.3"],
-        ["133.2", "13.40", "9.942", "505.1"],
+        ["76.71", "8.600", "8.920", "453.1"],
+        ["79.09", "17.30", "4.572", "232.3"],
+        ["133.2", "13.40", "9.943", "505.1"],
     ];
     for (muscle, expected) in MUSCLES.iter().zip(quoted) {
         choose(lab.as_mut(), muscle.name)?;

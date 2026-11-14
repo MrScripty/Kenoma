@@ -24,7 +24,10 @@ atlas muscle file is vertex normals that no laboratory reads. It is welded,
 the specks the atlas's own polygon reduction left behind (pieces that enclose
 no volume) are dropped, and the normals are not written. That changes neither
 the shape nor the enclosed volume. A muscle with more than MUSCLE_LIMIT
-triangles is then reduced to MUSCLE_TARGET.
+triangles is then reduced to MUSCLE_TARGET by the same edge collapse. Edge
+collapse wears a rounded surface down a little, so afterwards every vertex is
+moved outward along its normal by the one distance (a few hundredths of a
+millimetre) at which the surface again encloses the volume the atlas gives it.
 
 Units and axes are not changed: the output is still in atlas millimetres.
 Only the standard library is used, and the result is the same on every run.
@@ -54,7 +57,7 @@ MUSCLES = ("FJ1478", "FJ1486", "FJ1487", "FJ1479")
 # heads' when it compares a whole muscle with published measurements.
 OTHER_HEADS = ("FJ1512", "FJ1477", "FJ1480")
 MUSCLE_LIMIT = 1500
-MUSCLE_TARGET = 1000
+MUSCLE_TARGET = 500
 # A piece of surface enclosing less than this, in cubic centimetres, is a speck.
 SPECK_CM3 = 1e-6
 MUSCLE_MANIFEST_COLUMNS = (
@@ -333,6 +336,38 @@ def solid_pieces(vertices, faces):
     return [face for face in faces if root(face[0]) in solid], len(pieces) - len(solid)
 
 
+def inflated(vertices, faces, target_cm3):
+    """The vertices moved along their normals by the one distance at which
+    the surface encloses `target_cm3`, and that distance in millimetres.
+
+    A vertex's normal is the mean of the normals of the faces round it,
+    weighted by their areas. Moving every vertex outward by a small distance
+    adds that distance times the surface area to the volume, to first order,
+    so a few steps of that estimate settle on the distance."""
+    normals = [[0.0, 0.0, 0.0] for _ in vertices]
+    for face in faces:
+        weighted = face_normal(vertices, face)
+        for index in face:
+            normals[index] = [a + b for a, b in zip(normals[index], weighted)]
+    for index, normal in enumerate(normals):
+        length = dot(normal, normal) ** 0.5
+        normals[index] = [value / length for value in normal] if length > 0.0 else [0.0, 0.0, 0.0]
+
+    def moved(distance):
+        return [
+            tuple(value + distance * along for value, along in zip(vertex, normal))
+            for vertex, normal in zip(vertices, normals)
+        ]
+
+    distance = 0.0
+    for _ in range(8):
+        now = moved(distance)
+        area_mm2 = sum(0.5 * dot(n, n) ** 0.5 for n in (face_normal(now, face) for face in faces))
+        missing_mm3 = 1000.0 * (target_cm3 - enclosed_volume_cm3(now, faces))
+        distance += missing_mm3 / area_mm2
+    return moved(distance), distance
+
+
 def compact(vertices, faces):
     """The vertices the faces use, in their first order, and the faces renumbered."""
     used = sorted({index for face in faces for index in face})
@@ -365,7 +400,12 @@ def prepare_muscle(file_id):
     if len(kept) > MUSCLE_LIMIT:
         whole = len(kept)
         welded, kept = decimate(welded, kept, MUSCLE_TARGET)
-        change += f"; reduced from {whole} to {len(kept)} triangles by quadric-error edge collapse"
+        welded, outward = inflated(welded, kept, enclosed_volume_cm3(vertices, faces))
+        change += (
+            f"; reduced from {whole} to {len(kept)} triangles by quadric-error edge collapse"
+            f"; every vertex then moved {outward:.3f} mm outward along its normal, which"
+            " restores the enclosed volume"
+        )
         # A hundredth of a millimetre, finer than any screen.
         rows = ["v " + " ".join(f"{value:.2f}" for value in vertex) for vertex in welded]
         welded = [tuple(float(field) for field in row.split()[1:]) for row in rows]
