@@ -439,10 +439,10 @@ impl TissueElbow {
                 let volume = body.solid.weight(cube) * point_volume;
                 // Each point stands for its share of the cube's tissue.
                 let shares = body.solid.point_shares(cube);
-                for point in 0..8 {
+                for (point, share) in shares.iter().enumerate() {
                     let shortening = before.stretches[cube][point] - now.stretches[cube][point];
                     let stress = 0.5 * (before.stresses[cube][point] + now.stresses[cube][point]);
-                    work += stress * shortening * volume * shares[point];
+                    work += stress * shortening * volume * share;
                 }
             }
             self.account.fibres += work;
