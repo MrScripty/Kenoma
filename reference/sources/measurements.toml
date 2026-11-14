@@ -8,7 +8,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Murray2000.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2000 Elsevier Science Ltd; copy hosted by the authors' laboratory)"
-notes = "not stated (copyright 2000 Elsevier Science Ltd; copy hosted by the authors' laboratory)"
+notes = "Values read from it are in reference/measurements: a_murray2000_table2_elbow_muscle_summary.csv (Table 2, p. 947); a_murray2000_table1_specimens.csv (Table 1, p. 944); b_murray2000_table3_published_architecture.csv (Table 3, p. 950); a_murray2000_text_values.csv (Abstract, Methods, Results, Discussion (pp. 943-951)); b_specific_tension_used_by_models.csv (Methods, pp. 945-946). 10 unembalmed upper extremities from 9 cadavers. The PDF text layer has a broken font encoding: '}' = en dash, '\"' = '=' or 'fi', '(' = '<', '*' = em dash (not reported), superscripts and prime marks dropped (cm2 prints as 'cm'). These substitutions were applied when transcribing. Moment arms are peaks and averages only; the moment-arm-versus-angle curves exist only as figures in Murray 2002 (Fig. 5) and were not digitised."
 
 [murray2002]
 citation = "Murray WM, Buchanan TS, Delp SL (2002). Scaling of peak moment arms of elbow muscles with upper extremity bone dimensions. Journal of Biomechanics 35(1):19-26."
@@ -17,7 +17,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Murray2002.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2002 Elsevier Science Ltd; copy hosted by the authors' laboratory)"
-notes = "not stated (copyright 2002 Elsevier Science Ltd; copy hosted by the authors' laboratory)"
+notes = "Values read from it are in reference/measurements: a_murray2002_table3_peak_moment_arms.csv (Table 3, p. 24); a_murray2002_table2_moment_arm_vs_bone_dimension_correlations.csv (Table 2, p. 23); a_murray2002_table1_bone_dimensions.csv (Table 1, p. 20); a_murray2002_scaling_relations.csv (Fig. 2 and Fig. 4 printed labels (pp. 22, 24); Abstract; Results text pp. 22-23; Table 2); a_murray2002_text_values.csv (Abstract, Methods, Results, Discussion (pp. 19-26)). Same 10 specimens as Murray 2000. The only regression EQUATION printed is peak moment arm = 0.957 x Ds + 0.162 (cm), all muscles pooled (Fig. 2). For bone lengths and other dimensions only r, r2/VAF and p are printed; no slopes or intercepts. Moment arm versus elbow angle for all 10 specimens is shown only as curves (Fig. 5), not tabulated."
 
 [murray1995]
 citation = "Murray WM, Delp SL, Buchanan TS (1995). Variation of muscle moment arms with elbow and forearm position. Journal of Biomechanics 28(5):513-525."
@@ -26,7 +26,7 @@ url = "https://research.me.udel.edu/buchanan/PDF_Files/Murray,%20Delp,%20Buchana
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 1995 Elsevier Science Ltd; copy hosted by an author's laboratory)"
-notes = "not stated (copyright 1995 Elsevier Science Ltd; copy hosted by an author's laboratory)"
+notes = "Values read from it are in reference/measurements: a_murray1995_table1_specimens.csv (Table 1, p. 514); a_murray1995_table2_moment_arm_variation.csv (Table 2, p. 519); a_murray1995_table3_biceps_supination_moment_arm.csv (Table 3, p. 523); a_murray1995_table4_literature_peak_ranges.csv (Table 4, p. 524); a_murray1995_text_values.csv (Abstract p. 513; Methods p. 514; Results pp. 517-522). Two alcohol-preserved cadaver right arms (male aged 90, female aged 82) plus a computer model. Peak values in the Results text are qualified 'approximately' by the authors. Moment-arm-versus-angle curves (Figs. 4-7) are figures only and were not digitised. Pages 3, 4 and 13 (apparatus figure, model figure, references) were not read."
 
 [holzbaur2005]
 citation = "Holzbaur KRS, Murray WM, Delp SL (2005). A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control. Annals of Biomedical Engineering 33(6):829-840."
@@ -44,7 +44,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Holzbaur2007a.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2006 Elsevier Ltd; copy hosted by the authors' laboratory)"
-notes = "not stated (copyright 2006 Elsevier Ltd; copy hosted by the authors' laboratory)"
+notes = "Values read from it are in reference/measurements: b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv (Table 2, p. 746); g_holzbaur2007vol_table1_subjects.csv (Table 1, p. 743); g_holzbaur2007vol_text_scaling_values.csv (Abstract; Methods pp. 743-744; Results p. 745; Discussion pp. 746-748). 10 healthy young adults (5 F, 5 M), in-vivo MRI. PCSA here is volume / (measured muscle length / literature ratio of muscle length to optimal fibre length): no pennation factor, no sarcomere-length normalisation. No regression equation of volume on height or mass is printed (only r2 for the five men). Subject ages for F3 and F4 are 30 and 24 here but 24 and 30 in the companion paper's Table 1. The paper disagrees with itself and with its companion (holzbaur2007mom) in two places, checked on the printed page 743 on 2026-11-14. The Methods sentence gives the subjects as 24-37 years, 158-188 cm and 50-86 kg, while Table 1 on the same page lists subject M3 at 93.0 kg. Table 1 here gives subject F3 as 30 years old and F4 as 24; Table 1 of the companion paper, on the same ten people, gives F3 as 24 and F4 as 30. The tables in reference/measurements are transcribed as printed, each from its own paper. Nothing in the model or the book uses the ages or the range in the text; body masses are taken from the tables."
 
 [holzbaur2007mom]
 citation = "Holzbaur KRS, Delp SL, Gold GE, Murray WM (2007). Moment-generating capacity of upper limb muscles in healthy adults. Journal of Biomechanics 40(11):2442-2449."
@@ -53,7 +53,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Holzbaur2007.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright Elsevier; copy hosted by the authors' laboratory)"
-notes = "not stated (copyright Elsevier; copy hosted by the authors' laboratory)"
+notes = "Values read from it are in reference/measurements: c_holzbaur2007mom_table1_max_isometric_moments.csv (Table 1, p. 2 of the in-press PDF); c_holzbaur2007mom_text_values.csv (Methods, Results, Table 2, Fig. 4 caption). Same 10 subjects as holzbaur2007vol. One posture per joint only (elbow at 90 deg, forearm supinated): this is NOT a torque-versus-angle dataset. Regression lines of moment on functional-group volume are drawn in Fig. 4 but no equations are printed. The copy read is the in-press version, whose page numbers start at 1. Its Table 1 gives subject F3 as 24 years old and F4 as 30, the reverse of Table 1 of the companion paper on the same ten people (holzbaur2007vol); heights, weights and percentiles agree between the two. Checked on the printed page on 2026-11-14. The table in reference/measurements is transcribed as printed. Nothing in the model or the book uses the ages."
 
 [saul2015]
 citation = "Saul KR, Hu X, Goehler CM, Vidt ME, Daly M, Velisar A, Murray WM (2015). Benchmarking of dynamic simulation predictions in two software platforms using an upper limb musculoskeletal model. Computer Methods in Biomechanics and Biomedical Engineering 18(13):1445-1458."
@@ -62,7 +62,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-13"
 licence = "BioC record: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (author manuscript; no open licence)"
-notes = "BioC record: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (author manuscript; no open licence)"
+notes = "Values read from it are in reference/measurements: b_saul2015_table3_muscle_parameters.csv (Table 3); g_saul2015_table1_model_segment_inertia.csv (Table 1); b_specific_tension_used_by_models.csv (Methods 2.1.3). MODEL INPUTS, not measurements (MoBL-ARMS dynamic model). Peak forces = MRI volumes of 5 young males / optimal fibre length x best-fit specific tension 50.8 N/cm2. Passive fibre force starts at 1.15 x optimal fibre length (stated modification); other curve constants are SIMM defaults and are not printed."
 
 [buchanan1995]
 citation = "Buchanan TS (1995). Evidence that maximum muscle stress is not a constant: differences in specific tension in elbow flexors and extensors. Medical Engineering & Physics 17(7):529-536."
@@ -71,7 +71,7 @@ url = "https://research.me.udel.edu/buchanan/PDF_Files/Buchanan%20MEP%201995.pdf
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (Elsevier Science Ltd for BES; copy hosted by the author's laboratory)"
-notes = "not stated (Elsevier Science Ltd for BES; copy hosted by the author's laboratory)"
+notes = "Values read from it are in reference/measurements: b_buchanan1995_table1_compiled_pcsa_moment_arms.csv (Table 1, p. 531); c_buchanan1995_text_values.csv (Introduction p. 529; Methods p. 530; Results pp. 531-532; Discussion p. 533); e_multi_specific_tension.csv (Introduction p. 529; Results p. 532); b_specific_tension_used_by_models.csv (Results, p. 532). 11 male subjects (age 22-40) at 90 deg; 5 of them at seven elbow angles. The measured moments themselves are published only as figures (bar chart and curves) and were not digitised. Table 1 is a SECONDARY compilation of other studies' PCSA and moment arms (it is the only route by which An et al. 1981 values were obtained). | Also used by another section: DOI taken from a Crossref title search (the scan prints only a PII). Specific tension per anatomical data set is only plotted (Figure 5), so only the stated ranges were recorded. Not transcribed (outside items D/E, relevant to B/C): Table 1 p. 531 (PCSA and flexion-extension moment arms from Edgerton, Lieber, Amis, An, Murray; small print, needs a higher-resolution read) and strength statements - flexion/extension moment ratio at 90 deg 1.45 (SE 0.18) in eleven male subjects, peak flexion moment at 97 deg and peak extension at 120 deg from third-order polynomial fits in five subjects, about 50% drop at 30 deg flexion."
 
 [delp1996]
 citation = "Delp SL, Grierson AE, Buchanan TS (1996). Maximum isometric moments generated by the wrist muscles in flexion-extension and radial-ulnar deviation. Journal of Biomechanics 29(10):1371-1375."
@@ -80,7 +80,7 @@ url = "https://research.me.udel.edu/buchanan/PDF_Files/Delp,%20Grierson,%20Bucha
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 1996 Elsevier Science Ltd; copy hosted by an author's laboratory)"
-notes = "not stated (copyright 1996 Elsevier Science Ltd; copy hosted by an author's laboratory)"
+notes = "Values read from it are in reference/measurements: c_delp1996_wrist_isometric_moments.csv (Abstract p. 1371; Table 1 and Results p. 1373). 10 healthy adult males. Moment versus wrist angle is given only as a figure (Fig. 2) and was not digitised; the CSV holds peaks, ranges and Table 1."
 
 [freylaw2012]
 citation = "Frey-Law LA, Laake A, Avin KG, Heitsman J, Marler T, Abdel-Malek K (2012). Knee and elbow 3D strength surfaces: peak torque-angle-velocity relationships. Journal of Applied Biomechanics 28(6):726-737."
@@ -89,7 +89,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-13"
 licence = "BioC record: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (author manuscript; no open licence)"
-notes = "BioC record: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (author manuscript; no open licence)"
+notes = "Values read from it are in reference/measurements: c_freylaw2012_table4_5_elbow_torque_angle_velocity.csv (Tables 4 and 5); c_freylaw2012_table1_subjects.csv (Table 1). 54 healthy young adults (30 men, 24 women); Biodex System 3; elbow angles 15, 40, 65, 90, 110 deg (0 = full extension); velocities 0-300 deg/s. TWO CAVEATS: (1) the torque unit is not printed anywhere in the manuscript text or tables; N.m is assumed; (2) the male/female rows are distinguished only by shading, which is lost in the text; the assignment (first, larger row = men) is confirmed by the Results statement that men were -3% to 115% stronger across angle-velocity combinations, which the row ratios reproduce. Knee tables (2, 3) not transcribed."
 
 [decostre2015]
 citation = "Decostre V, Canal A, Ollivier G, Ledoux I, Moraux A, Doppler V, Payan CAM, Hogrel JY (2015). Wrist flexion and extension torques measured by highly sensitive dynamometer in healthy subjects from 5 to 80 years. BMC Musculoskeletal Disorders 16:4."
@@ -98,7 +98,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution 4.0 (CC BY 4.0), with CC0 waiver for the data, as stated in the article"
-notes = "Creative Commons Attribution 4.0 (CC BY 4.0), with CC0 waiver for the data, as stated in the article"
+notes = "Values read from it are in reference/measurements: c_decostre2015_table1_wrist_torque_by_age_sex.csv (Table 1); g_decostre2015_wrist_torque_regressions.csv (Tables 3 and 4 (predictive models for children and adults)). 345 healthy subjects aged 5-80. Single wrist posture (neutral), so not a torque-versus-angle dataset. The table header prints forearm and hand circumference and hand length in 'mm' although the values are plainly centimetres; those columns were not transcribed."
 
 [ackland2008]
 citation = "Ackland DC, Pak P, Richardson M, Pandy MG (2008). Moment arms of the muscles crossing the anatomical shoulder. Journal of Anatomy 213(4):383-390."
@@ -107,7 +107,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2644775/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (copyright 2008 The Authors; journal compilation copyright 2008 Anatomical Society of Great Britain and Ireland)"
-notes = "not stated (copyright 2008 The Authors; journal compilation copyright 2008 Anatomical Society of Great Britain and Ireland). Materials and methods, re-read on the PMC page on 2026-11-14 through an automated summary asked for verbatim quotations: eight fresh-frozen upper extremities (four male, four female, 81 to 98 years); tendon excursion method, moment arms between 2.5 and 120 degrees of abduction and flexion (latissimus dorsi and teres major from 10 degrees); 'To simulate scapulohumeral rhythm, the rotary frame of the DSCTA was simultaneously pivoted' and 'for abduction beyond 30 degrees, this corresponded to a 2 : 1 ratio of glenohumeral to scapular rotation' (Experimental protocol)."
+notes = "Values read from it are in reference/measurements: a_ackland2008_table1_shoulder_moment_arm_extrema.csv (Table 1). 8 cadaver upper extremities; tendon-excursion method with 10 N tendon load, 2.5-120 deg of abduction and flexion. Table 1 gives only the maximum and minimum moment arm of each sub-region and the angles at which they occur; the full curves are figures. Materials and methods, re-read on the PMC page on 2026-11-14 through an automated summary asked for verbatim quotations: eight fresh-frozen upper extremities (four male, four female, 81 to 98 years); tendon excursion method, moment arms between 2.5 and 120 degrees of abduction and flexion (latissimus dorsi and teres major from 10 degrees); 'To simulate scapulohumeral rhythm, the rotary frame of the DSCTA was simultaneously pivoted' and 'for abduction beyond 30 degrees, this corresponded to a 2 : 1 ratio of glenohumeral to scapular rotation' (Experimental protocol)."
 
 [gonzalez1997]
 citation = "Gonzalez RV, Buchanan TS, Delp SL (1997). How muscle architecture and moment arms affect wrist flexion-extension moments. Journal of Biomechanics 30(7):705-712."
@@ -125,7 +125,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Reported (by Murray 2000 Table 3 and Buchanan 1995 Table 1, both read) to contain fibre lengths, PCSA and moment arms of the elbow muscles from serial cross-sections of cadaver arms (N=4 for architecture). Second-hand values from those two tables are in b_murray2000_table3_published_architecture.csv and b_buchanan1995_table1_compiled_pcsa_moment_arms.csv."
 
 [amis1979]
 citation = "Amis AA, Dowson D, Wright V (1979). Muscle strengths and musculo-skeletal geometry of the upper limb. Engineering in Medicine 8(1):41-48."
@@ -134,7 +134,7 @@ url = "none (Crossref record only)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Citation per Crossref (the Murray 2000 reference list prints pages 41-47). Reported in Murray 2000 and Buchanan 1995 to give fibre lengths, muscle weights and moment-arm curves for one specimen; second-hand values are in the Murray 2000 Table 3 and Buchanan 1995 Table 1 files."
 
 [amis1980]
 citation = "Amis AA, Dowson D, Wright V (1980). Elbow joint force predictions for some strenuous isometric actions. Journal of Biomechanics 13(9):765-775."
@@ -143,7 +143,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Sought as a source of isometric elbow strength; not obtainable openly. Contents not confirmed."
 
 [ettema1998]
 citation = "Ettema GJC, Styles G, Kippers V (1998). The moment arms of 23 muscle segments of the upper limb with varying elbow and forearm positions: implications for motor control. Human Movement Science 17(2):201-220."
@@ -170,7 +170,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Primary cadaver architecture of the wrist flexors and extensors (N=5 per Murray 2000 Table 3). Used by Holzbaur 2005 for ECRB, ECU, FCR, FCU; one ECRL row is quoted second-hand in Murray 2000 Table 3."
 
 [lieber1992]
 citation = "Lieber RL, Jacobson MD, Fazeli BM, Abrams RA, Botte MJ (1992). Architecture of selected muscles of the arm and forearm: anatomy and implications for tendon transfer. Journal of Hand Surgery 17A(5):787-798."
@@ -179,7 +179,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Primary cadaver architecture of arm and forearm muscles (N=8 per Murray 2000 Table 3; a bibliographic index describes 21 forearm muscles). Used by Holzbaur 2005 for the digit flexors/extensors, PL, PQ; brachioradialis and pronator teres rows are quoted second-hand in Murray 2000 Table 3."
 
 [jacobson1992]
 citation = "Jacobson MD, Raab R, Fazeli BM, Abrams RA, Botte MJ, Lieber RL (1992). Architectural design of the human intrinsic hand muscles. Journal of Hand Surgery 17A(5):804-809."
@@ -188,7 +188,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Used by Holzbaur 2005 for EPB and APL. Citation per Crossref."
 
 [garner2003]
 citation = "Garner BA, Pandy MG (2003). Estimation of musculotendon properties in the human upper limb. Annals of Biomedical Engineering 31(2):207-220."
@@ -197,7 +197,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Sought for musculotendon parameters (peak force, optimal fibre length, tendon slack length) and the specific tension used; not obtainable openly."
 
 [winters_kleweno1993]
 citation = "Winters JM, Kleweno DG (1993). Effect of initial upper-limb alignment on muscle contributions to isometric strength curves. Journal of Biomechanics 26(2):143-153."
@@ -206,7 +206,7 @@ url = "none (OpenAlex record only: closed access)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Sought for isometric strength curves; not obtainable openly."
 
 [knapik1983]
 citation = "Knapik JJ, Wright JE, Mawdsley RH, Braun J (1983). Isometric, isotonic, and isokinetic torque variations in four muscle groups through a range of joint motion. Physical Therapy 63(6):938-947."
@@ -215,7 +215,7 @@ url = "none (Crossref record only)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Sought for torque-versus-angle data; no open copy was looked for. Citation per Crossref."
 
 [kulig1984]
 citation = "Kulig K, Andrews JG, Hay JG (1984). Human strength curves. Exercise and Sport Sciences Reviews 12(1):417-466."
@@ -224,7 +224,7 @@ url = "none (Crossref record only)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. A review of strength curves; no open copy was looked for. Citation per Crossref."
 
 [hik2019]
 citation = "Hik F, Ackland DC (2019). The moment arms of the muscles spanning the glenohumeral joint: a systematic review. Journal of Anatomy 234(1):1-15."
@@ -233,7 +233,7 @@ url = "none (in PMC as PMC6284439 but not in the BioC collection; not fetched th
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Systematic review of shoulder muscle moment arms; a candidate for a wider shoulder moment-arm set."
 
 [kotte2018]
 citation = "Kotte SHP, Viveen J, Koenraadt KLM, The B, Eygendaal D (2018). Normative values of isometric elbow strength in healthy adults: a systematic review. Shoulder & Elbow 10(3):207-215."
@@ -242,7 +242,7 @@ url = "none (in PMC as PMC5960876 but not in the BioC collection; not fetched th
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. A web-search summary describes pooled normative isometric elbow strength from 1880 healthy volunteers. Citation per Crossref. Not read: treat as a lead only."
 
 [ward2006]
 citation = "Ward SR, Loren GJ, Lundberg S, Lieber RL (2006) High stiffness of human digital flexor tendons is suited for precise finger positional control. J Neurophysiol 96:2815-2818."
@@ -251,7 +251,7 @@ url = "https://muscle2.ucsd.edu/pubs/pdf/Ward_JN_2006.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (journal copyright; author-lab hosted copy)"
-notes = "not stated (journal copyright; author-lab hosted copy)"
+notes = "Values read from it are in reference/measurements: d_ward2006_table1_digital_flexor_tendons.csv (Table 1, p. 2817); d_multi_tendon_properties.csv (Abstract p. 2815; Discussion p. 2817 (pooled strain at P0)); e_multi_specific_tension.csv (Methods p. 2816 (assumed 22.5 N/cm2)). Fresh-frozen human FDP/FDS tendons loaded to predicted P0 at 37 C. P0 = PCSA x 22.5 N/cm2, so strain at P0 depends on that assumed specific tension. Introduction restates the Loren and Lieber 1995 wrist-tendon strains (FCU 3.68 +/- 0.31 %, ECRL 1.78 +/- 0.14 %). PCSA for FDS digit 5 is printed as 0.41 +/- 0.77 cm2 (SE larger than mean)."
 
 [smart2021]
 citation = "Smart RR, O'Connor B, Jakobi JM (2021) Resting tendon cross-sectional area underestimates biceps brachii tendon stress: importance of measuring during a contraction. Front Physiol 12:654231."
@@ -260,7 +260,7 @@ url = "https://www.frontiersin.org/articles/10.3389/fphys.2021.654231/pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY (stated in the article)"
-notes = "CC BY (stated in the article)"
+notes = "Values read from it are in reference/measurements: d_smart2021_table1_distal_biceps_tendon.csv (Table 1, p. 3; tendon CSA from Abstract and Results p. 7); d_smart2021_text_elongation_force.csv (Results ('Supplemental ANOVA Results'), p. 7); d_multi_tendon_properties.csv (Table 1, p. 3 (stiffness), Results p. 7 (CSA)). In vivo distal biceps brachii tendon (ultrasound), isometric elbow flexion, neutral forearm: 9 young males, 9 old males, 8 young females. No resting tendon length is given, so strain cannot be derived. Stiffness has very large SD (170 +/- 132.9 N/mm). The group tendon-force means (492, 384.3, 292.66 N) are tied to an unclear force level in the text and are flagged in the CSV. Table 1 also gives the tendon moment arm (56.1 +/- 4.7 mm in young males)."
 
 [geyer2023]
 citation = "Geyer S, Kadantsev P, Bohnet D, Marx C, Vieider RP, Braun S, Siebenlist S, Lappen S (2023) Partial ruptures of the distal triceps tendons show only slightly lower ultimate load to failure: a biomechanical study. BMC Musculoskelet Disord 24:590."
@@ -269,7 +269,7 @@ url = "https://bmcmusculoskeletdisord.biomedcentral.com/counter/pdf/10.1186/s128
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0 (stated in the article)"
-notes = "CC BY 4.0 (stated in the article)"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_failure.csv (Abstract p. 1; Results p. 3). Intact distal triceps tendon failure load, 9 fresh-frozen elbows (median age 79 yr). Discussion quotes Petre et al. 2011 (1,741 N). The Discussion also mentions 'its mean value of 1.300 N' for the intact group, which was not recorded (median and IQR recorded instead)."
 
 [klein2007]
 citation = "Klein DM, Ghany N, Urban W, Caruso SA (2007) Distal biceps tendon repair: anchor versus transosseous suture fixation. Am J Orthop 36(1):34-37."
@@ -277,7 +277,7 @@ url = "https://cdn.mdedge.com/files/s3fs-public/Document/September-2017/03601003
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (Copyright 2007 Quadrant HealthCom Inc.)"
-notes = "not stated (Copyright 2007 Quadrant HealthCom Inc.)"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_failure.csv (Results p. 35; Discussion p. 36). Native distal biceps tendon pulled to failure with a standard clamp grip in only 3 elderly specimens; authors themselves call the strength unexpectedly low. No DOI printed in the PDF."
 
 [thelen2003]
 citation = "Thelen DG (2003) Adjustment of muscle mechanics model parameters to simulate dynamic contractions in older adults. J Biomech Eng 125(1):70-77."
@@ -286,7 +286,7 @@ url = "https://uwnmbl.engr.wisc.edu/pubs/jbme03.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (Copyright 2003 by ASME; author-lab hosted copy)"
-notes = "not stated (Copyright 2003 by ASME; author-lab hosted copy)"
+notes = "Values read from it are in reference/measurements: e_thelen2003_model_parameters.csv (Methods pp. 70-71; Table 1 p. 71; Appendix pp. 75-76); e_thelen2003_table3_twitch_times.csv (Table 3, p. 72); e_multi_activation_time_constants.csv (Methods p. 70; Table 1 p. 71); e_multi_force_velocity_parameters.csv (p. 71; Table 1; Appendix Eq. 6-7); d_multi_tendon_properties.csv ('Tendon Stiffness' p. 71; Appendix p. 75). All values are MODEL ASSUMPTIONS chosen from the literature, not measurements: tau_act 15 ms, tau_deact 50 ms (60 old), Vmax 10 L0/s (8 old), passive strain at F0 0.60 (0.50 old), tendon strain at F0 0.04 (cites Proske and Morgan 1987), k_PE 5, gamma 0.45, Af 0.25, Flen 1.4 (1.8 old). Table 3 quotes measured human ankle twitch contraction and half-relaxation times from Vandervoort and McComas 1986, Van Schaik et al. 1994 and Davies et al. 1983 (primary studies not read)."
 
 [millard2013]
 citation = "Millard M, Uchida T, Seth A, Delp SL (2013) Flexing computational muscle: modeling and simulation of musculotendon dynamics. J Biomech Eng 135(2):021005 (page footers in the fetched PDF read 021004-n)."
@@ -295,7 +295,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Millard2013.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (ASME copyright notice on each page)"
-notes = "not stated (ASME copyright notice on each page)"
+notes = "Values read from it are in reference/measurements: e_multi_activation_time_constants.csv (Section 2.1 p. 021004-2; 'Maximal-Activation Biological Benchmark' pp. 021004-6 to -7); e_multi_force_velocity_parameters.csv ('Maximal-Activation Biological Benchmark' pp. 021004-6 to -7). Pdftotext renders the decimal point of math-mode numbers in this PDF as ':' (e.g. '5:50' = 5.50, '22:8 ms' = 22.8 ms). Defaults tau_A = 10 ms, tau_D = 40 ms are attributed in the text to Thelen 2003, which itself prints 15 and 50 ms. The fitted values come from rat soleus (Krylow and Sandercock data), not human muscle. The main text does not print the default tendon strain at F0 or passive-curve constants (Figure 3 only)."
 
 [degroote2016]
 citation = "De Groote F, Kinney AL, Rao AV, Fregly BJ (2016) Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Ann Biomed Eng 44(10):2922-2936."
@@ -304,7 +304,7 @@ url = "https://link.springer.com/content/pdf/10.1007/s10439-016-1591-9.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0 (stated in the article)"
-notes = "CC BY 4.0 (stated in the article)"
+notes = "Values read from it are in reference/measurements: e_multi_activation_time_constants.csv (Methods, 'Muscle-tendon dynamics', p. 2924). Assumed model constants only. Force-length, force-velocity and tendon curve expressions are in the online supplement, which was not fetched."
 
 [maganaris1999]
 citation = "Maganaris CN, Paul JP (1999) In vivo human tendon mechanical properties. J Physiol 521(1):307-313."
@@ -313,7 +313,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2269645/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract and Results (quoted sentences)). Tibialis anterior tendon, 5 males, electrical stimulation, values mean +/- SEM. Lower confidence than raw-text sources. WebFetch reported that the page gives no hysteresis percentage; the abstract of maganaris2002 attributes 19% hysteresis to the tibialis anterior tendon."
 
 [magnusson2001]
 citation = "Magnusson SP, Aagaard P, Rosager S, Dyhre-Poulsen P, Kjaer M (2001) Load-displacement properties of the human triceps surae aponeurosis in vivo. J Physiol 531(1):277-288."
@@ -322,7 +322,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2278435/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract, Results, Discussion (quoted sentences)). PubMed lists the authors without Rosager and records an erratum (J Physiol 532:894); OpenAlex and the reference list of millard2013 include Rosager. Results give quadratic-fit R2 0.97 where the abstract says 0.98."
 
 [persad2021]
 citation = "Persad LS, Binder-Markey BI, Shin AY, Kaufman KR, Lieber RL (2021) In vivo human gracilis whole-muscle passive stress-sarcomere strain relationship. J Exp Biol 224(17):jeb242722."
@@ -331,7 +331,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443864/"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (c 2021 The Company of Biologists Ltd)"
-notes = "not stated (c 2021 The Company of Biologists Ltd)"
+notes = "Values read from it are in reference/measurements: e_persad2021_gracilis_passive.csv (Abstract; Results (quoted sentences)). Only JC1 and JC4 have tension, sarcomere length and stress in text. Passive modulus is printed in MPa (44.8 to 125.7) although stresses are tens of kPa; the unit looks inconsistent and is recorded as printed with a warning. Exponential fit constants are in a figure image (not read)."
 
 [maganaris2002]
 citation = "Maganaris CN, Paul JP (2002) Tensile properties of the in vivo human gastrocnemius tendon. J Biomech 35(12):1639-1646."
@@ -340,7 +340,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=12
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract). Full text paywalled. Abstract gives elongation and strain at 87.5 and 875 N, Young's modulus 1.16 +/- 0.15 GPa, hysteresis 18 +/- 3 %; dispersion type not stated. Full paper is reported (abstract) to contain the force-elongation curve."
 
 [magnusson2003]
 citation = "Magnusson SP, Hansen P, Aagaard P, Brønd J, Dyhre-Poulsen P, Bojsen-Moller J, Kjaer M (2003) Differential strain patterns of the human gastrocnemius aponeurosis and free tendon, in vivo. Acta Physiol Scand 177(2):185-195."
@@ -349,7 +349,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=12
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract (Results)). Free Achilles tendon strain 8.0 +/- 1.2 % versus aponeurosis 1.4 +/- 0.4 % at 2641 N; n = 5; dispersion type not stated."
 
 [loren1995]
 citation = "Loren GJ, Lieber RL (1995) Tendon biomechanical properties enhance human wrist muscle specialization. J Biomech 28(7):791-799."
@@ -358,7 +358,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=76
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract); e_multi_specific_tension.csv (Abstract (assumed 22.5 N/cm2)). Full text paywalled; no copy found on the authors' lab site (its PDF index starts in 2002). The paper is reported (abstract) to contain strain at P0 for all five prime wrist movers (ECRB, ECRL, ECU, FCR, FCU) and elongation-to-failure data; only the FCU and ECRL extremes are in the abstract."
 
 [ker1981]
 citation = "Ker RF (1981) Dynamic tensile properties of the plantaris tendon of sheep (Ovis aries). J Exp Biol 93:283-302."
@@ -367,7 +367,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=72
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract, points 2-3). Publisher PDF is behind a bot challenge for curl. Abstract: tangent modulus about 1.65 GN/m2, energy dissipation about 7%, 0.22-11 Hz."
 
 [bennett1986]
 citation = "Bennett MB, Ker RF, Dimery NJ, Alexander RMcN (1986) Mechanical properties of various mammalian tendons. J Zool 209(4):537-548."
@@ -376,7 +376,7 @@ url = "https://api.openalex.org/works/https://doi.org/10.1111/j.1469-7998.1986.t
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract); d_multi_tendon_failure.csv (Abstract). Closed access; not indexed in PubMed. Abstract: tangent modulus about 1.5 GPa above 30 MPa, energy dissipation 6-11 %, tensile strength at least 100 MPa. OpenAlex and Crossref spell the third author 'Imery'."
 
 [mcgough1996]
 citation = "McGough RL, Debski RE, Taskiran E, Fu FH, Woo SL (1996) Mechanical properties of the long head of the biceps tendon. Knee Surg Sports Traumatol Arthrosc 3(4):226-229."
@@ -385,7 +385,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=87
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract); d_multi_tendon_failure.csv (Abstract). Only arm-tendon source obtained with modulus, ultimate stress and ultimate strain (long head of biceps, n = 7 fresh-frozen tendons)."
 
 [smart2018a]
 citation = "Smart RR, Baudry S, Fedorov A, Kuzyk SL, Jakobi JM (2018) Influence of biceps brachii tendon mechanical properties on elbow flexor force steadiness in young and old males. Scand J Med Sci Sports 28(3):983-991."
@@ -394,7 +394,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract). Full text is reported (abstract) to contain distal biceps tendon strain and stress at 2.5-80 % MVC for young and old males; not read."
 
 [smart2018b]
 citation = "Smart RR, Kohn S, Richardson CM, Jakobi JM (2018) Influence of forearm orientation on biceps brachii tendon mechanics and elbow flexor force steadiness. J Biomech 76:129-135."
@@ -403,7 +403,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_properties.csv (Abstract). Full text is reported (abstract) to contain distal biceps tendon stress, strain and stiffness in supinated, neutral and pronated forearm positions; not read."
 
 [idler2006]
 citation = "Idler CS, Montgomery WH 3rd, Lindsey DP, Badua PA, Wynne GF, Yerby SA (2006) Distal biceps tendon repair: a biomechanical comparison of intact tendon and 2 repair techniques. Am J Sports Med 34(6):968-974."
@@ -412,7 +412,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_failure.csv (Abstract (Results)); d_multi_tendon_properties.csv (Abstract (Results)). Intact distal biceps tendon pulled from the radial tuberosity: failure 204.3 +/- 76.9 N, maximum 221.7 +/- 65.9 N, stiffness 30.1 +/- 12.4 N/mm."
 
 [petre2011]
 citation = "Petre BM, Grutter PW, Rose DM, Belkoff SM, McFarland EG, Petersen SA (2011) Triceps tendons: a biomechanical comparison of intact and repaired strength. J Shoulder Elbow Surg 20(2):213-218."
@@ -421,7 +421,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: d_multi_tendon_failure.csv (Abstract (Results)). Intact distal triceps tendon average failure load 1741 N in 8 specimens."
 
 [maganaris2001]
 citation = "Maganaris CN, Baltzopoulos V, Ball D, Sargeant AJ (2001) In vivo specific tension of human skeletal muscle. J Appl Physiol 90(3):865-872."
@@ -430,7 +430,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: e_multi_specific_tension.csv (Abstract). Publisher PDF behind a bot challenge. Soleus 150 kN/m2 and tibialis anterior 155 kN/m2 (data set A); data set B values are called unrealistic by the authors."
 
 [obrien2010]
 citation = "O'Brien TD, Reeves ND, Baltzopoulos V, Jones DA, Maganaris CN (2010) In vivo measurements of muscle specific tension in adults and children. Exp Physiol 95(1):202-210."
@@ -439,7 +439,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: e_multi_specific_tension.csv (Abstract). Quadriceps specific tension 54-59.8 N/cm2 in men, women, boys and girls."
 
 [hauraix2015]
 citation = "Hauraix H, Nordez A, Guilhem G, Rabita G, Dorel S (2015) In vivo maximal fascicle-shortening velocity during plantar flexion in humans. J Appl Physiol 119(11):1262-1271."
@@ -448,7 +448,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: e_multi_force_velocity_parameters.csv (Abstract). Gastrocnemius medialis maximal fascicle-shortening velocity 18.8-43.3 cm/s across 31 subjects (absolute, not per fibre length)."
 
 [bottinelli1996]
 citation = "Bottinelli R, Canepari M, Pellegrino MA, Reggiani C (1996) Force-velocity properties of human skeletal muscle fibres: myosin heavy chain isoform and temperature dependence. J Physiol 495(2):573-586."
@@ -457,7 +457,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=88
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: e_multi_force_velocity_parameters.csv (Abstract, point 4). The full paper is reported (abstract) to contain Vmax, a/Po-type curvature, optimal velocity and specific tension per fibre type (I, IIA, IIB) at 12 C for 67 fibres; those tables could not be read (scanned PDF not retrievable by curl or WebFetch)."
 
 [kawakami1994]
 citation = "Kawakami Y, Nakazawa K, Fujimoto T, Nozaki D, Miyashita M, Fukunaga T (1994) Specific tension of elbow flexor and extensor muscles based on magnetic resonance imaging. Eur J Appl Physiol Occup Physiol 68(2):139-147."
@@ -466,7 +466,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=81
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Abstract has no specific-tension numbers. It states (four men): PCSA of triceps 1.9 times that of total flexors; flexor torque contributions brachialis 47 %, biceps 34 %, brachioradialis 19 %; specific tension similar for flexors and extensors (which disagrees with buchanan1995). Full text paywalled; reported to contain MRI-based PCSA, moment arms and specific tension for elbow flexors and extensors."
 
 [fukunaga1996]
 citation = "Fukunaga T, Roy RR, Shellock FG, Hodgson JA, Edgerton VR (1996) Specific tension of human plantar flexors and dorsiflexors. J Appl Physiol 80(1):158-165."
@@ -475,7 +475,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=88
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Abstract gives peak tendon forces (plantar flexors 3,623 +/- 136 N, dorsiflexors 832 +/- 19 N; 8 men) and states specific tension was more than twofold higher in dorsiflexors; no specific-tension numbers in the abstract, so nothing was recorded."
 
 [dekoning1985]
 citation = "de Koning FL, Binkhorst RA, Vos JA, van 't Hof MA (1985) The force-velocity relationship of arm flexion in untrained males and females and arm-trained athletes. Eur J Appl Physiol Occup Physiol 54(1):89-94."
@@ -484,7 +484,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Arm-specific force-velocity source. Abstract: Hill-equation parameters (maximal static moment M0, maximal angular velocity omega0, maximal power P0, concavity H) for arm flexion in 123 untrained males, 110 untrained females and 48 arm-trained athletes; only relative differences are in the abstract (no absolute values), so nothing was recorded. Full text paywalled."
 
 [kojima1991]
 citation = "Kojima T (1991) Force-velocity relationship of human elbow flexors in voluntary isotonic contraction under heavy loads. Int J Sports Med 12(2):208-213."
@@ -493,7 +493,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=18
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Arm-specific. Abstract: seven men, loads 0-90 % of maximum isometric force at 90 deg elbow angle; Hill equation fitted well up to 90 % Fo and predicted an isometric force 6 % (mean) larger than observed. No Hill constants in the abstract; nothing recorded."
 
 [winters1988]
 citation = "Winters JM, Stark L (1988) Estimated mechanical properties of synergistic muscles involved in movements of a variety of human joints. J Biomech 21(12):1027-1041."
@@ -502,7 +502,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=25
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Abstract has no numbers. Reported (abstract) to contain estimated Hill-model parameter values for a large number of muscles at several joints. Full text paywalled."
 
 [edgerton1990]
 citation = "Edgerton VR, Apor P, Roy RR (1990) Specific tension of human elbow flexor muscles. Acta Physiol Hung 75(3):205-216."
@@ -510,7 +510,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=23
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Abstract has no numbers. buchanan1995 uses its elbow-muscle PCSA values. No DOI listed in PubMed."
 
 [kolz2015]
 citation = "Kolz CW, Suter T, Henninger HB (2015) Regional mechanical properties of the long head of the biceps tendon. Clin Biomech 30(9):940-945."
@@ -519,7 +519,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Abstract has no numbers. Reported (abstract) to contain elastic modulus and tensile strength of the long head of biceps tendon by region (intra-articular, suprapectoral, subpectoral)."
 
 [winters2011]
 citation = "Winters TM, Takahashi M, Lieber RL, Ward SR (2011) Whole muscle length-tension relationships are accurately modeled as scaled sarcomeres in rabbit hindlimb muscles. J Biomech 44:109-115."
@@ -528,7 +528,7 @@ url = "https://muscle2.ucsd.edu/pubs/pdf/Winters_JB_2011.pdf"
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead, known from its abstract; no data table takes a value from it. Rabbit TA, EDL, EDII. Abstract-level findings: active length-tension width (FWHM) scales with normalised fibre length (slope 0.68); the generic Hill/Zajac passive curve did not predict measured passive tension well (ICC 0.70 +/- 0.07). No dataset extracted (animal data, values mostly in figures)."
 
 [ward2020]
 citation = "Ward SR, Winters TM, O'Connor SM, Lieber RL (2020) Non-linear scaling of passive mechanical properties in fibers, bundles, fascicles and whole rabbit muscles. Front Physiol 11:211."
@@ -537,7 +537,7 @@ url = "https://muscle2.ucsd.edu/pubs/pdf/Ward_FrontPhys_2020.pdf"
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in the lines read (Frontiers journal)"
-notes = "not stated in the lines read (Frontiers journal)"
+notes = "A lead, known from its abstract; no data table takes a value from it. Rabbit passive modulus across size scales (whole muscle 10- to 100-fold higher than fibres). No dataset extracted."
 
 [zajac1989]
 citation = "Zajac FE (1989) Muscle and tendon: properties, models, scaling, and application to biomechanics and motor control. Crit Rev Biomed Eng 17(4):359-411."
@@ -545,7 +545,7 @@ url = "https://scholar.google.com/scholar?q=Zajac+FE+1989+Muscle+and+tendon+prop
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Citation details as printed in the reference lists of thelen2003 and millard2013. Widely reported to contain the generic dimensionless musculotendon curves, tendon strain at maximum isometric force and activation-dynamics constants; none of those values were recorded because the paper was not read."
 
 [wilkie1949]
 citation = "Wilkie DR (1949) The relation between force and velocity in human muscle. J Physiol 110(3-4):249-280. (often cited as 1950)"
@@ -554,7 +554,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1392741/"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. The key human elbow-flexor force-velocity study. It could not be read, so no Hill constants were recorded."
 
 [ralston1949]
 citation = "Ralston HJ, Polissar MJ, et al. (1949) Dynamic features of human isolated voluntary muscle in isometric and free contractions. J Appl Physiol 1(7):526-533."
@@ -562,7 +562,7 @@ doi = "10.1152/jappl.1949.1.7.526"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. No abstract in PubMed; publisher site behind a bot challenge."
 
 [winters1985]
 citation = "Winters JM, Stark L (1985) Analysis of fundamental human movement patterns through the use of in-depth antagonistic muscle models. IEEE Trans Biomed Eng 32(10):826-839."
@@ -570,7 +570,7 @@ doi = "10.1109/TBME.1985.325498"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Paywalled."
 
 [winters1995]
 citation = "Winters JM (1995) An improved muscle-reflex actuator for use in large-scale neuromusculoskeletal models. Ann Biomed Eng 23:359-374."
@@ -578,7 +578,7 @@ url = "https://scholar.google.com/scholar?q=Winters+JM+1995+An+improved+muscle+r
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Cited by thelen2003 as the origin of its activation/deactivation time constants (15/50 ms), passive strain 0.60, lengthening force ratio 1.4 and Af 0.25."
 
 [proske1987]
 citation = "Proske U, Morgan DL (1987) Tendon stiffness: methods of measurement and significance for the control of movement. A review. J Biomech 20:75-82."
@@ -586,7 +586,7 @@ url = "https://scholar.google.com/scholar?q=Proske+U+Morgan+DL+1987+Tendon+stiff
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Cited by thelen2003 for tendon strain 0.04 at maximum isometric force and the toe-region limit (normalised force 0.33)."
 
 [hasson2012]
 citation = "Hasson CJ, Caldwell GE (2012) Effects of age on mechanical properties of dorsiflexor and plantarflexor muscles. Ann Biomed Eng 40(5):1088-1101."
@@ -594,7 +594,7 @@ doi = "10.1007/s10439-011-0481-4"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Listed as a possible source of subject-specific Hill parameters (force-velocity, series elasticity) for human ankle muscles."
 
 [camilleri2005]
 citation = "Camilleri MJ, Hull ML (2005) Are the maximum shortening velocity and the shape parameter in a Hill-type model of whole muscle related to activation? J Biomech 38(11):2172-2180."
@@ -602,7 +602,7 @@ doi = "10.1016/j.jbiomech.2004.09.037"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Paywalled."
 
 [close1972]
 citation = "Close RI (1972) Dynamic properties of mammalian skeletal muscles. Physiol Rev 52(1):129-197."
@@ -610,7 +610,7 @@ doi = "10.1152/physrev.1972.52.1.129"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Cited by ward2006 (with Powell et al. 1984) for the 22.5 N/cm2 specific tension."
 
 [ker1988]
 citation = "Ker RF, Alexander RMcN, Bennett MB (1988) Why are mammalian tendons so thick? J Zool 216(2):309-324."
@@ -618,7 +618,7 @@ doi = "10.1111/j.1469-7998.1988.tb02432.x"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Closed access; reported to compare tendon stresses in life with tendon strength across mammalian muscles."
 
 [friden2010]
 citation = "Fridén J, Shillito MC, Chehab EF, Finneran JJ, Ward SR, Lieber RL (2010) Mechanical feasibility of immediate mobilization of the brachioradialis muscle after tendon transfer. J Hand Surg 35A:1473-1478."
@@ -627,7 +627,7 @@ url = "https://muscle2.ucsd.edu/pubs/pdf/Friden_JHS_2010.pdf"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Measures tension across a brachioradialis-to-FPL tendon-transfer repair over wrist and elbow angles in 8 cadaveric arms (abstract opening); not native tendon material properties, so left unread."
 
 [pappas2002]
 citation = "Pappas GP, Asakawa DS, Delp SL, Zajac FE, Drace JE (2002). Nonuniform shortening in the biceps brachii during elbow flexion. Journal of Applied Physiology 92(6):2381-2389."
@@ -636,7 +636,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Pappas2002.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (publisher copyright; author-lab copy)"
-notes = "not stated (publisher copyright; author-lab copy)"
+notes = "Values read from it are in reference/measurements: f_pappas2002_biceps_shortening.csv (Table 2 (p. 2385); Results text pp. 2384-2385; abstract); f_pappas2002_subjects_architecture.csv (Table 1 (p. 2382); Methods pp. 2382-2384; Results p. 2386; Discussion p. 2387). Cine phase-contrast MRI, 12 subjects (10 M, 2 F), repeated elbow flexion from 7 +/- 5 deg to 86 +/- 5 deg against 5% and 15% MVC and passively. Only Table 1, Table 2 and numbers printed in the text were recorded; the shortening-versus-position curves (Figs 5-7) were not digitised. Internal inconsistency worth knowing: Methods give height range 160-188 cm while Table 1 gives mean 181.9 +/- 11.6 cm. Results text also states centerline shortening averaged < 5% at ~0.15 LM and 20-35% at 0.4-0.7 LM (not tabulated in the CSV because they are bounds, not means)."
 
 [hallock2018]
 citation = "Hallock LA, Kato A, Bajcsy R (2018). Empirical Quantification and Modeling of Muscle Deformation: Toward Ultrasound-Driven Assistive Device Control. IEEE International Conference on Robotics and Automation (ICRA) 2018, first page 1825."
@@ -645,7 +645,7 @@ url = "https://laurahallock.org/publication/hallock2018icra/files/hallock2018icr
 read = "full"
 verified = "2026-11-13"
 licence = "not stated on the preprint (IEEE copyright for the published version); the associated data set is CC BY 4.0, see openarm_simtk"
-notes = "not stated on the preprint (IEEE copyright for the published version); the associated data set is CC BY 4.0, see openarm_simtk"
+notes = "Values read from it are in reference/measurements: f_hallock2018_biceps_csa_deformation.csv (Sections III-A, IV-A, IV-B and Table I of the preprint). OpenArm 1.0 paper. One male subject (age 25, 55 kg, 1.6 m); volumetric ultrasound of the biceps at elbow flexion 30, 60, 90 deg, fully supported and with 227 g and 954 g at the wrist. The CSA / thickness / eccentricity profiles along the muscle are figures only; just the handful of numbers printed in the text were recorded. DOI taken from an OpenAlex title search, not from the preprint itself."
 
 [hallock2020]
 citation = "Hallock LA, Velu A, Schwartz A, Bajcsy R (2020). Muscle deformation correlates with output force during isometric contraction. IEEE RAS/EMBS International Conference on Biomedical Robotics and Biomechatronics (BioRob) 2020, first page 1188."
@@ -654,7 +654,7 @@ url = "https://laurahallock.org/publication/hallock2020biorob/files/hallock2020b
 read = "full"
 verified = "2026-11-13"
 licence = "not stated on the preprint; data and code released on SimTK (see openarm_simtk)"
-notes = "not stated on the preprint; data and code released on SimTK (see openarm_simtk)"
+notes = "Values read from it are in reference/measurements: f_hallock2020_brachioradialis_force_correlation.csv (Table I of the preprint (example time series, Sub1, 25 deg elbow flexion)). Brachioradialis (not biceps) cross-section tracked by 2D ultrasound during isometric elbow-flexion force pulses; 5 subjects (2 F, 3 M; four aged 18-24, one aged 83). Printed numbers are correlation coefficients, not absolute thickness or area. Useful as trend evidence only. Table II (contour-tracking error) was not transcribed: not a muscle measurement."
 
 [hallock2021]
 citation = "Hallock LA, Sud B, Mitchell C, Hu E, Ahamed F, Velu A, Schwartz A, Bajcsy R (2021). Toward Real-Time Muscle Force Inference and Device Control via Optical-Flow-Tracked Muscle Deformation. IEEE Transactions on Neural Systems and Rehabilitation Engineering 29:2625."
@@ -663,7 +663,7 @@ url = "https://laurahallock.org/publication/hallock2021tnsre/files/hallock2021tn
 read = "full"
 verified = "2026-11-13"
 licence = "OpenAlex lists the published article as gold open access, CC BY; the IEEE PDF itself returned HTTP 418 to curl, so the author preprint was used"
-notes = "OpenAlex lists the published article as gold open access, CC BY; the IEEE PDF itself returned HTTP 418 to curl, so the author preprint was used"
+notes = "No data table takes a value from it. Brachioradialis thickness tracked by optical flow during isometric elbow flexion in 10 subjects (7 F, 3 M); the paper reports force-deformation correlations and controller performance, no tabulated thickness values. Time series are in the OpenArm Multisensor 2.0 package (openarm_simtk)."
 
 [openarm_simtk]
 citation = "OpenArm: Volumetric & Time Series Models of Muscle Deformation (SimTK project; packages OpenArm 1.0 [2018-11-28], OpenArm 2.0 [2019-04-24], OpenArm Multisensor 1.0 and 2.0). Associated papers: hallock2018; Nozik Y, Hallock LA, et al. (2019) OpenArm 2.0, EMBC 2019, doi 10.1109/embc.2019.8857669; hallock2020; hallock2021."
@@ -671,7 +671,7 @@ url = "https://simtk.org/frs/?group_id=1617 ; https://simtk.org/projects/openarm
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution 4.0 International (stated in the 'View License' text of each package on the downloads page)"
-notes = "Creative Commons Attribution 4.0 International (stated in the 'View License' text of each package on the downloads page)"
+notes = "No data table takes a value from it. As described on the downloads page: OpenArm 1.0 = full volumetric ultrasound + motion-capture scans of the arm for three subjects under 20 force and elbow-angle conditions, with nine Sub1 scans annotated (humerus, biceps brachii, parts of ulna, radius, deltoid, brachialis, brachioradialis). OpenArm 2.0 = ten subjects under 20 force and elbow-angle conditions plus 12 scans of one more subject; ground-truth biceps and humerus segmentation for one full subject set, neural-network segmentations for all. Multisensor 1.0/2.0 = 2D time-series ultrasound of the brachioradialis with sEMG and force. This is the only source found that could yield biceps cross-section versus elbow angle AND load, but the numbers have to be computed from the released volumes; none are printed. The Nozik 2019 paper was not fetched."
 
 [hodges2003]
 citation = "Hodges PW, Pengel LHM, Herbert RD, Gandevia SC (2003). Measurement of muscle contraction with ultrasound imaging. Muscle & Nerve 27(6):682-692."
@@ -680,7 +680,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=76
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: f_hodges2003_ultrasound_sensitivity.csv (Abstract). The full text is reported (by its abstract) to give biceps brachii and brachialis thickness, pennation and fascicle length at contraction levels from 0 to 100% MVC. Those thickness-versus-%MVC values are the data item F asked for and were NOT READ (paywalled)."
 
 [rudroff2008]
 citation = "Rudroff T, Staudenmann D, Enoka RM (2008). Electromyographic measures of muscle activation and changes in muscle architecture of human elbow flexors during fatiguing contractions. Journal of Applied Physiology 104(6):1720-1726."
@@ -689,7 +689,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=27
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "Values read from it are in reference/measurements: f_rudroff2008_elbow_flexor_thickness_fatigue.csv (Abstract). Ten subjects, sustained isometric contraction at 20% MVC to task failure; abstract gives brachialis and brachioradialis thickness and brachialis pennation as 'a to b' changes over the task. Elbow angle is not stated in the abstract."
 
 [nelson2016]
 citation = "Nelson CM, Dewald JPA, Murray WM (2016). In vivo measurements of biceps brachii and triceps brachii fascicle lengths using extended field-of-view ultrasound. Journal of Biomechanics 49(9):1948-1952."
@@ -698,7 +698,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-13"
 licence = "BioC record states: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (PMC author manuscript; no open licence)"
-notes = "BioC record states: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (PMC author manuscript; no open licence)"
+notes = "Values read from it are in reference/measurements: f_nelson2016_fascicle_length_vs_elbow.csv (Results paragraphs 1 and 3; Methods (subjects, postures)). Eleven subjects (6 F, 5 M, age 23-71), both arms, muscles relaxed, elbow at 25, 55 and 80 deg flexion. Per-posture mean fascicle lengths are shown only in Figure 3 and were not digitised; the text gives the mean change with extension (with SE, printed '.23' and '.19') and the overall range. The only table in the paper is reliability ICCs (not transcribed)."
 
 [asakawa2002jmmb]
 citation = "Asakawa DS, Pappas GP, Drace JE, Delp SL (2002). Aponeurosis length and fascicle insertion angles of the biceps brachii. Journal of Mechanics in Medicine and Biology 2:449."
@@ -707,7 +707,7 @@ url = "https://api.openalex.org/works/https://doi.org/10.1152/japplphysiol.00843
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Reported by pappas2002 (its reference 36) to contain ultrasound measurements of biceps brachii fascicle architecture and aponeurosis length with the elbow extended and flexed 90 deg in the same 12 subjects (distal aponeurosis 7 +/- 1 cm, LM 20 +/- 2 cm are quoted from it)."
 
 [fukunaga2001]
 citation = "Fukunaga T, Miyatani M, Tachi M, Kouzaki M, et al. (2001). Muscle volume is a major determinant of joint torque in humans. Acta Physiologica Scandinavica 172:249."
@@ -716,7 +716,7 @@ url = "https://api.openalex.org/works?search=... (bibliographic lookup only)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Not read; listed as a lead. Per its title it relates elbow muscle volume to joint torque. Author list after the fourth name not retrieved."
 
 [deleva1996]
 citation = "de Leva P (1996). Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters. Journal of Biomechanics 29(9):1223-1230."
@@ -725,7 +725,7 @@ url = "https://ebm.ufabc.edu.br/wp-content/uploads/2013/12/Leva-1996.pdf"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated (Elsevier copyright; copy hosted on a university course site)"
-notes = "not stated (Elsevier copyright; copy hosted on a university course site)"
+notes = "Values read from it are in reference/measurements: g_deleva1996_table4_arm_segments.csv (Table 4, p. 1228 (upper arm, forearm, hand rows incl. alternative endpoints)); g_deleva1996_tables1_2_arm_landmarks.csv (Table 1 and Table 2 (p. 1225); text p. 1229). Scanned PDF with OCR layer: endpoint abbreviations are garbled in the OCR (e.g. 'SK*' for SJC) and were taken from the page image. The Table 4 caption prints the female stature as '173.5 m' (misprint; recorded as 1.735 m with the printed string kept alongside); male stature 1.741 m. Subjects: 100 male and 15 female Caucasian subjects (mean ages 24 and 19 yr), mostly physical-education undergraduates, from Zatsiorsky et al. Segment length / stature is NOT printed: the CSV column segment_length_over_stature_DERIVED_BY_US is our division of the two printed means. Only arm rows were transcribed."
 
 [clauser1969]
 citation = "Clauser CE, McConville JT, Young JW (August 1969). Weight, Volume, and Center of Mass of Segments of the Human Body. AMRL-TR-69-70, Aerospace Medical Research Laboratory, Wright-Patterson Air Force Base, Ohio."
@@ -733,7 +733,7 @@ url = "https://ntrs.nasa.gov/api/citations/19700027497/downloads/19700027497.pdf
 read = "full"
 verified = "2026-11-13"
 licence = "not stated in the pages read (US Air Force technical report distributed by NASA NTRS, record 19700027497)"
-notes = "not stated in the pages read (US Air Force technical report distributed by NASA NTRS, record 19700027497)"
+notes = "Values read from it are in reference/measurements: g_clauser1969_arm_segment_ratios.csv (Tables 12, 19, 20, 21, 22 (PDF pp. 53, 60-63): ratio blocks at the foot of each table); g_clauser1969_tables24_25_cadaver_study_comparison.csv (Table 24 (PDF p. 67, printed p. 59) and Table 25 (PDF p. 68, printed p. 60), arm rows). Thirteen male cadavers: stature 172.72 +/- 5.94 cm, weight 66.52 +/- 8.70 kg, mean age 49.31 yr (age SD illegible in OCR). Tables 24-25 are Clauser's compilation of earlier cadaver studies and are the only route by which Dempster (1955) values were obtained here. Table 25 prints the forearm CM ratio of 'This Study' as '3.90' - a misprint (Table 21 gives 38.96); the numeric cell is left empty in the CSV. The step-wise regression equations predicting segment weight and CM from anthropometry (Tables 9-22) exist but were NOT transcribed: dot-matrix digits are too easily misread. Table numbers 20-22 are inferred from the report's sequence."
 
 [duarte_bmc_bsp]
 citation = "Duarte M, Watanabe RN. BMClab/BMC GitHub repository: notebook body_segment_parameters.py and data files BSP_DempsterWinter.txt, BSPlandmarks_Dempster.txt, BSP_ZdeLeva.txt. The notebook describes the first table as 'the anthropometric model of Dempster (1955) with some parameters adapted by Winter (2009)'."
@@ -741,7 +741,7 @@ url = "https://raw.githubusercontent.com/BMClab/BMC/master/data/BSP_DempsterWint
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution 4.0 International (repository LICENSE.txt)"
-notes = "Creative Commons Attribution 4.0 International (repository LICENSE.txt)"
+notes = "Values read from it are in reference/measurements: g_duarte_winter_dempster_arm_segments.csv (data/BSP_DempsterWinter.txt rows Hand, Forearm, Upper arm, Forearm hand, Total arm; landmarks from data/BSPlandmarks_Dempster.txt). SECONDARY source. It stands in for Winter's Table 4.1, which was not read: neither Winter (2009) nor Dempster (1955) was fetched, so these numbers carry the repository authors' transcription risk. Author names are those printed at the head of the notebook file. BSP_ZdeLeva.txt was used only as an independent cross-check of deleva1996 (it agrees exactly for the arm rows)."
 
 [vidt2012]
 citation = "Vidt ME, Daly M, Miller ME, Davis CC, Marsh AP, Saul KR. Characterizing upper limb muscle volume and strength in older adults: A comparison with young adults. Journal of Biomechanics 45(2):334-341 (year given as 2011 by OpenAlex and 2013 by the PMC/BioC record; cited as 2012 in the task brief)."
@@ -750,7 +750,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-13"
 licence = "BioC record states: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (PMC author manuscript; no open licence)"
-notes = "BioC record states: 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (PMC author manuscript; no open licence)"
+notes = "Values read from it are in reference/measurements: g_vidt2012_table1_older_adult_subjects.csv (Table 1); g_vidt2012_table3_older_adult_muscle_volumes.csv (Table 3); g_vidt2012_table4_volume_fraction_and_joint_moment.csv (Table 4 (test postures from Table 5)); c_vidt2012_text_values.csv (Results text). Eighteen healthy older adults (8 F, 10 M by the subject codes; cohort 75.1 +/- 4.3 yr). MRI muscle volumes for 22 muscles or groups plus isometric joint moments. No regression of volume on height or body mass is printed. Text statements recorded in the report: total upper-limb muscle volume in older adults was 16.5% lower than in young adults despite similar body mass; functional-group volume explained on average 40.6% of the variation in isometric joint moment in older adults against 81.0% in young adults. The Table 3 footnote labels (WE/WF) appear swapped in the source and are quoted verbatim in the CSV notes. Table 4 also carries joint-strength values relevant to item C."
 
 [dempster1955]
 citation = "Dempster WT (1955). Space requirements of the seated operator: geometrical, kinematic, and mechanical aspects of the body, with special reference to the limbs. WADC Technical Report 55-159, Wright-Patterson Air Force Base, Ohio (AD-087-892)."
@@ -758,7 +758,7 @@ url = "https://apps.dtic.mil/sti/tr/pdf/AD0087892.pdf (HTTP 403 to curl) ; https
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Citation as given in the duarte_bmc_bsp notebook. Reported by clauser1969 (Tables 24-25) and by duarte_bmc_bsp to contain segment mass fractions, CM positions and radii of gyration from eight male cadavers; those second-hand values are in the g_clauser1969 and g_duarte files."
 
 [winter2009]
 citation = "Winter DA (2009). Biomechanics and Motor Control of Human Movement, 4th ed. Wiley, Hoboken."
@@ -766,7 +766,7 @@ url = "none"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Citation as given in the duarte_bmc_bsp notebook. Reported there to hold the Dempster-based segment table (mass fraction, CM, radii of gyration) transcribed in g_duarte_winter_dempster_arm_segments.csv. Its segment-length-as-fraction-of-stature diagram (after Drillis and Contini) was NOT obtained from any source."
 
 [chandler1975]
 citation = "Chandler RF, Clauser CE, McConville JT, Reynolds HM, Young JW (1975). Investigation of inertial properties of the human body (AMRL TR 74-137). Wright-Patterson Air Force Base, Ohio (NTIS No. AD-A016 485). Citation as printed in the reference list of deleva1996."
@@ -774,7 +774,7 @@ url = "https://apps.dtic.mil/sti/tr/pdf/ADA016485.pdf (HTTP 403 to curl)"
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Reported by deleva1996 to contain cadaver anthropometry used for the acromion-radiale and stylion-metacarpale proportions."
 
 [dumas2007]
 citation = "Dumas R, Cheze L, Verriest JP. Adjustments to McConville et al. and Young et al. body segment inertial parameters. Journal of Biomechanics 40:543 (OpenAlex publication year 2006); corrigendum listed on HAL as hal-01977176."
@@ -783,7 +783,7 @@ url = "https://api.openalex.org/works/https://doi.org/10.1016/j.jbiomech.2006.02
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "not stated"
+notes = "A lead that was not read; no data table takes a value from it. Per its title, joint-centre-referenced segment inertial parameters adjusted from McConville et al. and Young et al.; a corrigendum exists, so any later use must take the corrected tables."
 
 [nasa_anthro_source_book_v1]
 citation = "Anthropometric Source Book. Volume 1: Anthropometry for Designers (NTRS record 19790003563; deleva1996 cites Volume II of the same source book as Webb Associates' Staff (1978), NASA RP-1024); its chapter 'The Inertial Properties of the Body and Its Segments' is NTRS record 19790003567 (no separate download)."
@@ -791,4 +791,4 @@ url = "https://ntrs.nasa.gov/api/citations/search?q=Anthropometric%20Source%20Bo
 read = "not read"
 verified = "2026-11-13"
 licence = "not stated (NASA publication)"
-notes = "not stated (NASA publication)"
+notes = "A lead that was not read; no data table takes a value from it. Open and likely the best single free compilation of segment mass, CM and inertia tables with regression equations; worth a dedicated download if regression-based (rather than fixed-fraction) segment scaling is wanted."
