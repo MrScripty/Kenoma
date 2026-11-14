@@ -11,7 +11,9 @@ mod tissue_shapes;
 
 use std::error::Error;
 
-use biomech::tissue::extension::{Aggregation, Extension, ExtensionError, TiedNode};
+use biomech::tissue::extension::{
+    Aggregation, Extension, ExtensionError, TiedNode, MAX_AGGREGATION_STEPS,
+};
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::solid::{equilibrium, Curvature, Material, NewtonOptions, SolidError};
 use biomech::tissue::sparse::Held;
@@ -40,31 +42,83 @@ fn material() -> Material {
 }
 
 #[test]
-fn every_cut_cube_of_a_bar_reaches_a_whole_cube_and_only_outer_nodes_are_tied() -> TestResult {
+fn the_cut_cubes_of_a_bar_near_a_whole_cube_reach_it_and_only_outer_nodes_are_tied() -> TestResult {
     let (lattice, aggregation) = bar(0.013, 0.005)?;
     let cells = lattice.cells();
+    let whole = |cell: usize| cells[cell].fill >= 1.0 - 1e-9;
     assert!(aggregation.interior_count() > 0);
-    assert_eq!(aggregation.unreached_count(), 0);
-    for (index, root) in aggregation.roots.iter().enumerate() {
-        let root = root.ok_or("a cube with no root")?;
-        // The root is whole, and within three face steps.
-        assert!(cells[root].fill >= 1.0 - 1e-9);
-        let steps: usize = (0..3)
-            .map(|axis| cells[index].index[axis].abs_diff(cells[root].index[axis]))
-            .sum();
-        assert!(steps <= 3, "cube {index} is {steps} steps from its root");
-    }
-    // A node is tied exactly when no whole cube has it as a corner.
-    let mut on_whole = vec![false; lattice.nodes().len()];
-    for cell in cells.iter().filter(|cell| cell.fill >= 1.0 - 1e-9) {
-        for &node in &cell.nodes {
-            on_whole[node] = true;
+    // Fewest face steps from each cube to a whole cube, through the lattice.
+    let mut distance: Vec<usize> = (0..cells.len())
+        .map(|cell| if whole(cell) { 0 } else { usize::MAX })
+        .collect();
+    for _ in 0..cells.len() {
+        let mut changed = false;
+        for cell in 0..cells.len() {
+            for axis in 0..3 {
+                for side in [-1_i64, 1] {
+                    let mut at = cells[cell].index.map(|i| i as i64);
+                    at[axis] += side;
+                    if at[axis] < 0 {
+                        continue;
+                    }
+                    if let Some(other) = lattice.cell_at(at.map(|i| i as usize)) {
+                        let through = distance[other].saturating_add(1);
+                        if through < distance[cell] {
+                            distance[cell] = through;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+        if !changed {
+            break;
         }
     }
-    for (node, whole) in on_whole.iter().enumerate() {
-        assert_eq!(aggregation.extension.is_tied(node), !whole, "node {node}");
+    for (index, root) in aggregation.roots.iter().enumerate() {
+        // A cube has a root exactly when a whole cube is within the reach,
+        // and its root is whole and within that many face steps.
+        assert_eq!(
+            root.is_some(),
+            distance[index] <= MAX_AGGREGATION_STEPS,
+            "cube {index}"
+        );
+        if let Some(root) = *root {
+            assert!(whole(root));
+            let steps: usize = (0..3)
+                .map(|axis| cells[index].index[axis].abs_diff(cells[root].index[axis]))
+                .sum();
+            assert!(
+                steps <= MAX_AGGREGATION_STEPS,
+                "cube {index}: {steps} steps"
+            );
+        }
     }
-    assert!(aggregation.free_outer.is_empty());
+    // A node is tied exactly when no whole cube has it as a corner and a
+    // cube with a root does.
+    let mut on_whole = vec![false; lattice.nodes().len()];
+    let mut on_reached = vec![false; lattice.nodes().len()];
+    for (index, cell) in cells.iter().enumerate() {
+        for &node in &cell.nodes {
+            on_whole[node] |= whole(index);
+            on_reached[node] |= aggregation.roots[index].is_some();
+        }
+    }
+    for node in 0..on_whole.len() {
+        assert_eq!(
+            aggregation.extension.is_tied(node),
+            !on_whole[node] && on_reached[node],
+            "node {node}"
+        );
+    }
+    println!(
+        "{} cubes, {} whole, {} not reached; {} nodes tied, {} outer nodes left free",
+        cells.len(),
+        aggregation.interior_count(),
+        aggregation.unreached_count(),
+        aggregation.extension.tied().len(),
+        aggregation.free_outer.len()
+    );
     Ok(())
 }
 

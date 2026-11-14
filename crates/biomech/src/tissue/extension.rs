@@ -53,11 +53,23 @@
 //! - The paper's Lemma 2.2 bounds the aggregates when every cut cube reaches
 //!   an interior cube in at most `γ_max` face steps, and takes `γ_max = 3` in
 //!   three dimensions (every cut cube shares a corner with an interior one);
-//!   cubes that would break the bound are to be eliminated. Tissue cannot be
-//!   eliminated: a cube further than [`MAX_AGGREGATION_STEPS`] from any
-//!   interior cube (a tendon thinner than a cube, the thin end of a belly)
-//!   keeps its corners free, as without the method, and so do outer nodes
-//!   that only such cubes hold.
+//!   cubes that would break the bound are to be eliminated. Here the bound
+//!   is two face steps ([`MAX_AGGREGATION_STEPS`]): a cube that shares an
+//!   edge with a whole cube is reached, one that shares only a corner is
+//!   not. The reason is measured, not taken from the paper. The farther a
+//!   node lies from its root, the larger the root's shape functions are
+//!   there: up to 4 in size two steps out, up to 8 three steps out (the
+//!   paper's constants grow with the norm of this extension, its Lemma 5.1).
+//!   With three steps, the relaxed brachioradialis on 8 mm cubes pressing on
+//!   bone at 86° of elbow flexion left 14 to 53 N unbalanced after 150
+//!   iterations, however small the turn was made; with two steps, or with
+//!   the bones taken away, it balanced in a few iterations. The spindle of
+//!   `tests/tissue_belly.rs` pulls the same with two steps as with three, to
+//!   within 0.01 of its line muscle on every lattice.
+//! - Tissue cannot be eliminated: a cube further than
+//!   [`MAX_AGGREGATION_STEPS`] from any interior cube (a tendon thinner than
+//!   a cube, the thin end of a belly) keeps its corners free, as without the
+//!   method, and so do outer nodes that only such cubes hold.
 //! - Nodes the caller names as *independent* (the nodes a body is bound by,
 //!   which are held where a bone puts them) are never tied, outer or not:
 //!   the paper imposes boundary values weakly, by Nitsche's method, which
@@ -72,9 +84,9 @@ use super::sparse::BlockMatrix;
 /// paper's `K ⊂ Ω`, with room for rounding in the measured fraction.
 pub const INTERIOR_FILL: f64 = 1.0 - 1e-9;
 
-/// Most face steps from a cut cube to its root: the paper's `γ_max` for
-/// three dimensions.
-pub const MAX_AGGREGATION_STEPS: usize = 3;
+/// Most face steps from a cut cube to its root: the paper's `γ_max`, taken
+/// as two rather than its three; see the module description.
+pub const MAX_AGGREGATION_STEPS: usize = 2;
 
 /// Why an extension could not be built.
 #[derive(Debug, thiserror::Error, PartialEq)]

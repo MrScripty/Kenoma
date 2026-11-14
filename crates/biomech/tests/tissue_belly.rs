@@ -854,10 +854,10 @@ fn measure_the_belly_law_with_outer_nodes_tied() -> TestResult {
 ///
 /// Measured (body ÷ line), bound at its ends, each cube's energy over its
 /// tissue: with the outer nodes free 0.794, 0.909, 0.930, 0.931, 0.940 on
-/// 7.5, 5, 3.75, 3 and 2.5 mm; tied 0.940, 0.944, 0.967, 0.956, 0.963.
-/// Held at its end planes instead, tied: 0.910, 0.965, 0.974, 0.976, 0.974
-/// (each cube's energy spread over the cube: 0.945, 0.983, 0.984, 0.980,
-/// 0.979).
+/// 7.5, 5, 3.75, 3 and 2.5 mm; tied 0.932, 0.943, 0.968, 0.956 on 7.5 to
+/// 3 mm (with roots up to three face steps away instead of two: 0.940,
+/// 0.944, 0.967, 0.956, and 0.963 on 2.5 mm). Held at its end planes
+/// instead, tied: 0.909, 0.964, 0.976, 0.976.
 #[test]
 #[ignore = "a measurement that takes minutes"]
 fn measure_the_spindle_with_its_outer_nodes_tied() -> TestResult {
@@ -937,7 +937,7 @@ fn measure_the_spindle_with_its_outer_nodes_tied() -> TestResult {
 ///
 /// Measured (body ÷ line) on 7.5, 5, 3.75 and 2.5 mm: free 0.801, 0.829,
 /// 0.916, 0.946; tied to whole cubes 0.801 (no cube is whole, nothing is
-/// tied), 0.979, 0.974, 0.980; tied with `η₀ = 0.5` 0.801, 0.831, 0.928,
+/// tied), 0.979, 0.961, 0.979; tied with `η₀ = 0.5` 0.801, 0.831, 0.928,
 /// 0.957. A cut cube made a root has outer corners of its own, which are
 /// then free again: the threshold gives back most of what tying gains, and
 /// whole cubes only is the rule kept ([`Aggregation::of`]). Where no cube is
@@ -1064,12 +1064,12 @@ fn a_spindle_bound_at_its_ends_with_its_outer_nodes_tied_pulls_alike_on_coarse_a
     // the outer nodes of its cut cubes free it pulls 0.79 of its line muscle
     // on 7.5 mm cubes and 0.91 on 5 mm: a shortfall in proportion to the
     // cube. With them tied to the whole cubes beside them
-    // (`biomech::tissue::extension`) it pulls 0.940 and 0.944, and 0.967 and
-    // 0.956 on 3.75 and 3 mm (`measure_the_spindle_with_its_outer_nodes_tied`)
-    // and 0.963 on 2.5 mm: within 0.03 on every lattice, with no trend.
-    // Held at its end planes and free to narrow there, tied, it pulls 0.965
-    // to 0.976 on 5 to 2.5 mm; the rest of what is left comes from how the
-    // ends are bound, not from the size of the cubes.
+    // (`biomech::tissue::extension`) it pulls 0.932 and 0.943, and 0.968 and
+    // 0.956 on 3.75 and 3 mm (`measure_the_spindle_with_its_outer_nodes_tied`):
+    // within 0.04 on every lattice, with no trend. Held at its end planes
+    // and free to narrow there, tied, it pulls 0.964 to 0.976 on 5 to 3 mm;
+    // the rest of what is left comes from how the ends are bound, not from
+    // the size of the cubes.
     let mut ratios = Vec::new();
     for spacing in [0.0075, 0.005] {
         let (spindle, axis, _, _) = bound_spindle(spacing, 0.0)?;
