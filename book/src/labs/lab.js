@@ -72,7 +72,11 @@ const UP = new THREE.Vector3(0, 1, 0);
 class SceneView {
   constructor(host, camera) {
     this.host = host;
-    this.home = camera;
+    // The view the lab asks for: where "Reset view" returns to.
+    this.home = { ...camera, target: [...camera.target], extent: [...camera.extent] };
+    // A view the lab asks for as its scene moves, which `home` glides towards.
+    this.wanted = null;
+    this.glidedAt = 0;
     this.canvas = el('canvas');
     this.labels = el('div', { class: 'klab-labels', 'aria-hidden': 'true' });
     host.append(this.canvas, this.labels);
@@ -113,7 +117,55 @@ class SceneView {
     }
   }
 
+  // A lab whose scene moves about asks to be kept in view. The view glides
+  // to what it asks for, or goes there at once when `snap` is set; whatever
+  // the reader has turned or zoomed is kept.
+  follow(camera, snap = false) {
+    this.wanted = camera;
+    this.home.azimuth = camera.azimuth;
+    this.home.elevation = camera.elevation;
+    if (snap) this.arrive(1);
+  }
+
+  // Moves the requested view the fraction `blend` of the way to the one the
+  // lab wants now. Returns whether it has not yet arrived.
+  arrive(blend) {
+    const wanted = this.wanted;
+    if (!wanted) return false;
+    const zoomed = this.distance / this.fitDistance();
+    let apart = 0;
+    const towards = (from, to) => from.map((value, index) => {
+      apart = Math.max(apart, Math.abs(to[index] - value) * (1 - blend));
+      return value + (to[index] - value) * blend;
+    });
+    this.home.target = towards(this.home.target, wanted.target);
+    this.home.extent = towards(this.home.extent, wanted.extent);
+    const settled = apart <= 1e-4;
+    if (settled) {
+      this.home.target = [...wanted.target];
+      this.home.extent = [...wanted.extent];
+    }
+    this.target = new THREE.Vector3(...this.home.target);
+    this.distance = this.fitDistance() * (Number.isFinite(zoomed) ? zoomed : 1);
+    this.placeCamera();
+    return !settled;
+  }
+
+  // One frame of the glide: closes on the wanted view with a time constant
+  // of 0.15 s, whatever the frame rate.
+  glide(now) {
+    if (!this.wanted || !this.gliding) { this.glidedAt = now; return; }
+    const elapsed = Math.min(Math.max((now - this.glidedAt) / 1000, 0), 0.1);
+    this.glidedAt = now;
+    this.gliding = this.arrive(1 - Math.exp(-elapsed / 0.15));
+  }
+
   resetView() {
+    if (this.wanted) {
+      this.home.target = [...this.wanted.target];
+      this.home.extent = [...this.wanted.extent];
+      this.gliding = false;
+    }
     this.azimuth = THREE.MathUtils.degToRad(this.home.azimuth);
     this.elevation = THREE.MathUtils.degToRad(this.home.elevation);
     this.distance = this.fitDistance();
@@ -361,6 +413,7 @@ class SceneView {
   }
 
   render() {
+    this.glide(performance.now());
     if (!this.dirty) return;
     this.dirty = false;
     this.renderer.render(this.scene, this.camera);
@@ -613,7 +666,18 @@ class KenomaLab extends HTMLElement {
     ]));
     this.notice.textContent = frame.notice;
     if (frame.notice && this.playing) this.setPlaying(false);
-    if (this.sceneView) { this.sceneView.draw(frame.scene, palette); this.sceneView.render(); }
+    if (this.sceneView) {
+      // A lab whose scene moves about says what must stay in view; the first
+      // answer is taken at once and later ones are glided to.
+      const wanted = this.lab.view ? JSON.parse(this.lab.view()) : null;
+      if (wanted) {
+        this.sceneView.follow(wanted, !this.followed);
+        this.sceneView.gliding = this.followed === true;
+        this.followed = true;
+      }
+      this.sceneView.draw(frame.scene, palette);
+      this.sceneView.render();
+    }
     this.drawPlots();
     if (this.sceneView && !this.rendering) {
       this.rendering = true;

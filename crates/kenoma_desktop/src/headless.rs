@@ -14,8 +14,8 @@ use egui::mutex::RwLock;
 
 use crate::gpu::{Gpu, GpuError};
 use crate::lab_scene;
-use crate::scene3d::{read_texture_rgba8, ReadbackError, COLOR_FORMAT};
-use crate::session::Session;
+use crate::scene3d::{read_texture_rgba8, Framing, ReadbackError, COLOR_FORMAT};
+use crate::session::{Session, SettingError};
 use crate::theme::{Palette, Theme};
 use crate::viewport::{self, Viewport, ViewportError};
 use crate::workbench::{Graphics, Workbench};
@@ -48,6 +48,13 @@ pub struct ScreenshotRequest {
     pub steps: u32,
     pub theme: Theme,
     pub subject: Subject,
+    /// Controls to change before stepping, in order: a control's name and
+    /// the value to give it, as text. A slider takes a number; a choice takes
+    /// the text of one of its options or the option's number, counted from 0.
+    pub settings: Vec<(String, String)>,
+    /// Azimuth and elevation to look from, in whole degrees, in place of the
+    /// direction the lab asks for.
+    pub direction: Option<[i32; 2]>,
 }
 
 /// A captured image and what it shows.
@@ -75,6 +82,8 @@ pub enum HeadlessError {
     #[error("the lab stopped while stepping: {0}")]
     Step(String),
     #[error(transparent)]
+    Setting(#[from] SettingError),
+    #[error(transparent)]
     Viewport(#[from] ViewportError),
     #[error("the interface could not be drawn: {0}")]
     Interface(String),
@@ -100,6 +109,26 @@ pub fn capture_with(gpu: &Gpu, request: &ScreenshotRequest) -> Result<Screenshot
     }
 }
 
+/// Applies the request's settings in order, then presses Step as often as
+/// it asks, stopping at the first error.
+fn prepare(session: &mut Session, request: &ScreenshotRequest) -> Result<(), HeadlessError> {
+    for (name, value) in &request.settings {
+        session.set_named(name, value)?;
+    }
+    step(session, request.steps)
+}
+
+/// The framing a session's lab asks for, looked at from the request's
+/// direction if it gives one.
+fn framing(session: &Session, request: &ScreenshotRequest) -> Framing {
+    let mut framing = lab_scene::framing(session.view());
+    if let Some([azimuth, elevation]) = request.direction {
+        framing.azimuth = (azimuth as f32).to_radians();
+        framing.elevation = (elevation as f32).to_radians();
+    }
+    framing
+}
+
 /// Presses Step `steps` times, stopping at the first error.
 fn step(session: &mut Session, steps: u32) -> Result<(), HeadlessError> {
     for _ in 0..steps {
@@ -117,14 +146,12 @@ fn capture_viewport(
     request: &ScreenshotRequest,
 ) -> Result<Screenshot, HeadlessError> {
     let mut session = Session::open(&request.lab)?;
-    step(&mut session, request.steps)?;
+    prepare(&mut session, request)?;
 
     let palette = Palette::of(request.theme);
     let [width, height] = request.size;
     let mut viewport = Viewport::new(&gpu.device, &gpu.queue);
-    viewport
-        .camera_mut()
-        .set_home(lab_scene::framing(&session.description().camera));
+    viewport.camera_mut().set_home(framing(&session, request));
     viewport.set_assets(session.assets())?;
     let frame = viewport.draw_lab(&session.frame().scene, palette, request.size, 1.0)?;
     let texture = viewport.texture_id(&gpu.device, &mut painter.renderer.write());
@@ -169,7 +196,13 @@ fn capture_window(
         return Err(LabError::UnknownLab(request.lab.clone()).into());
     }
     if let Some(session) = workbench.session_mut() {
-        step(session, request.steps)?;
+        prepare(session, request)?;
+    }
+    // The window opened on the lab's first view; go straight to the one it
+    // asks for now, from the direction the request names.
+    let wanted = workbench.session().map(|session| framing(session, request));
+    if let Some(wanted) = wanted {
+        workbench.look_from(wanted);
     }
 
     let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, |ui| workbench.ui(ui))?;

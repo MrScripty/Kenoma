@@ -47,6 +47,12 @@ impl LabHandle {
         to_json(&self.lab.assets())
     }
 
+    /// JSON camera that fits the scene as it is now, or `null` when the
+    /// description's camera is the one to use. The viewer follows it.
+    pub fn view(&self) -> Result<String, JsError> {
+        to_json(&self.lab.view())
+    }
+
     pub fn set(&mut self, control: &str, value: f64) -> Result<(), JsError> {
         self.lab.set(control, value).map_err(js_error)
     }

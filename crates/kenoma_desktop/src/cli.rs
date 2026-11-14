@@ -10,12 +10,17 @@ Usage:
   kenoma                      Open the application window.
   kenoma --list-labs          Print the name of every laboratory, one per line.
   kenoma --screenshot <lab> --out <file.png> [--size <W>x<H>] [--steps <N>] [--dark]
-                             [--window]
+                             [--window] [--set <control>=<value>]... [--view <A>,<E>]
                               Render the lab's 3D view, with its labels, to a PNG
-                              without opening a window. --steps presses Step N
-                              times first (default 0); --size defaults to 1280x800;
-                              --dark uses the dark theme; --window captures the
-                              whole application window instead of only the 3D view.
+                              without opening a window. --set changes a control
+                              first and may be repeated: a number for a slider,
+                              the text of an option (or its number from 0) for a
+                              choice. --steps then presses Step N times (default
+                              0); --size defaults to 1280x800; --dark uses the dark
+                              theme; --window captures the whole application window
+                              instead of only the 3D view; --view looks from azimuth
+                              A and elevation E, in whole degrees, instead of the
+                              direction the lab asks for.
   kenoma --smoke-frames <N>   Open the window, show every lab in turn for N frames
                               in total, then exit. Exits 0 only if every frame drew.
   kenoma --help               Print this text.";
@@ -74,6 +79,8 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
     let mut steps = None;
     let mut dark = false;
     let mut whole_window = false;
+    let mut settings = Vec::new();
+    let mut direction = None;
 
     while let Some(argument) = arguments.next() {
         let chosen = match argument.as_str() {
@@ -127,6 +134,29 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 whole_window = true;
                 None
             }
+            "--set" => {
+                let value = value_of("--set", &mut arguments)?;
+                let setting = value
+                    .split_once('=')
+                    .filter(|(name, _)| !name.is_empty())
+                    .map(|(name, wanted)| (name.to_owned(), wanted.to_owned()));
+                settings.push(setting.ok_or(CliError::InvalidValue {
+                    flag: "--set",
+                    value,
+                    expected: "<control>=<value>",
+                })?);
+                None
+            }
+            "--view" => {
+                let value = value_of("--view", &mut arguments)?;
+                direction = Some(parse_direction(&value).ok_or(CliError::InvalidValue {
+                    flag: "--view",
+                    value,
+                    expected:
+                        "<azimuth>,<elevation> in whole degrees, the elevation from -83 to 83",
+                })?);
+                None
+            }
             other => return Err(CliError::UnknownArgument(other.to_owned())),
         };
         if let Some((flag, command)) = chosen {
@@ -149,6 +179,8 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 } else {
                     Subject::Viewport
                 },
+                settings,
+                direction,
             },
             out: out.ok_or(CliError::MissingOut)?,
         }),
@@ -159,6 +191,8 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 ("--steps", steps.is_some()),
                 ("--dark", dark),
                 ("--window", whole_window),
+                ("--set", !settings.is_empty()),
+                ("--view", direction.is_some()),
             ];
             let stray = screenshot_only.iter().find(|(_, given)| *given);
             if let Some(flag) = stray.map(|(flag, _)| *flag) {
@@ -167,6 +201,16 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
             Ok(mode.map_or(Command::Window, |(_, command)| command))
         }
     }
+}
+
+/// Parses `<azimuth>,<elevation>` in whole degrees. The elevation must be
+/// one the camera can hold (it never looks straight down or up).
+fn parse_direction(text: &str) -> Option<[i32; 2]> {
+    let (azimuth, elevation) = text.split_once(',')?;
+    let azimuth = azimuth.trim().parse::<i32>().ok()?;
+    let elevation = elevation.trim().parse::<i32>().ok()?;
+    ((-3600..=3600).contains(&azimuth) && (-83..=83).contains(&elevation))
+        .then_some([azimuth, elevation])
 }
 
 /// Parses `<width>x<height>`.
@@ -214,6 +258,8 @@ mod tests {
                     steps: 0,
                     theme: Theme::Light,
                     subject: Subject::Viewport,
+                    settings: Vec::new(),
+                    direction: None,
                 },
                 out: PathBuf::from("/tmp/force.png"),
             })
@@ -242,9 +288,54 @@ mod tests {
                     steps: 20,
                     theme: Theme::Dark,
                     subject: Subject::Window,
+                    settings: Vec::new(),
+                    direction: None,
                 },
                 out: PathBuf::from("a.png"),
             })
+        );
+    }
+
+    #[test]
+    fn screenshot_settings_are_kept_in_order_and_a_direction_is_read() {
+        let parsed = parse_words(&[
+            "--screenshot",
+            "whole-arm",
+            "--out",
+            "a.png",
+            "--set",
+            "muscle=triceps long",
+            "--set",
+            "elbow_flexion=30",
+            "--view",
+            "-90,10",
+        ]);
+        let Ok(Command::Screenshot { request, .. }) = parsed else {
+            panic!("expected a screenshot, found {parsed:?}");
+        };
+        assert_eq!(
+            request.settings,
+            vec![
+                ("muscle".to_owned(), "triceps long".to_owned()),
+                ("elbow_flexion".to_owned(), "30".to_owned()),
+            ]
+        );
+        assert_eq!(request.direction, Some([-90, 10]));
+        // A value may itself hold an equals sign; a name may not be empty.
+        assert_eq!(
+            parse_words(&["--screenshot", "x", "--out", "a.png", "--set", "=3"]),
+            Err(CliError::InvalidValue {
+                flag: "--set",
+                value: "=3".into(),
+                expected: "<control>=<value>",
+            })
+        );
+        assert_eq!(parse_direction("28, 6"), Some([28, 6]));
+        assert_eq!(parse_direction("28"), None);
+        assert_eq!(parse_direction("0,90"), None);
+        assert_eq!(
+            parse_words(&["--set", "a=1"]),
+            Err(CliError::NeedsScreenshot("--set"))
         );
     }
 

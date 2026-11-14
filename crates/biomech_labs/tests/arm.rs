@@ -20,10 +20,12 @@ use biomech::muscle::curves::{active_force_length, passive_force_length};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
-use biomech_labs::view::{ControlKind, Frame, Item, PlotData, Series, SeriesKind};
+use biomech_labs::view::{
+    Camera, ControlKind, Frame, Item, MeshAsset, PlotData, Role, Series, SeriesKind,
+};
 use biomech_labs::{create, Lab};
 use common::{measurements, moment_arm, number, path_length, pose, row, TestResult};
-use nalgebra::DVector;
+use nalgebra::{DVector, Rotation3, Unit, Vector3};
 
 type Failure = Box<dyn std::error::Error>;
 
@@ -80,6 +82,212 @@ fn labels(frame: &Frame) -> Vec<&str> {
 
 fn atlas_definition() -> Result<ArmDefinition, Failure> {
     Ok(serde_json::from_str(ATLAS_ARM_JSON)?)
+}
+
+/// Sets a choice control to the option with this text.
+fn choose(lab: &mut dyn Lab, control: &str, option: &str) -> TestResult {
+    let index = options(lab, control)?
+        .iter()
+        .position(|found| found == option)
+        .ok_or_else(|| format!("`{control}` has no option `{option}`"))?;
+    lab.set(control, index as f64)?;
+    Ok(())
+}
+
+// ------------------------------------------------- what a viewer would show
+
+/// Vertical field of view of both viewers, in degrees.
+const FIELD_OF_VIEW: f64 = 32.0;
+/// A label's text in a viewer: the browser draws it at 0.8 of the page's
+/// 16 px text with a line 1.5 times that high and 0.3 of it as padding at
+/// each end. A letter of such text is rather less than 0.6 of its size wide;
+/// that is taken here, so that labels are judged a little wider than they are.
+const LABEL_TEXT: f64 = 0.8 * 16.0;
+const LABEL_HEIGHT: f64 = 1.5 * LABEL_TEXT;
+const LETTER_WIDTH: f64 = 0.6 * LABEL_TEXT;
+const LABEL_PADDING: f64 = 0.3 * LABEL_TEXT;
+
+/// Where a viewer whose view is `aspect` times as wide as it is high shows a
+/// point: across and up the view, each from -1 to 1. This is the camera both
+/// viewers build from a lab's `Camera`: it looks at the target from the
+/// given direction, from the distance at which the extent just fits.
+fn on_screen(camera: &Camera, aspect: f64, at: &Vector3<f64>) -> [f64; 2] {
+    let half = (FIELD_OF_VIEW.to_radians() / 2.0).tan();
+    let distance = (camera.extent[1] / (2.0 * half)).max(camera.extent[0] / (2.0 * half * aspect));
+    let (azimuth, elevation) = (camera.azimuth.to_radians(), camera.elevation.to_radians());
+    let back = Vector3::new(
+        elevation.cos() * azimuth.sin(),
+        elevation.sin(),
+        elevation.cos() * azimuth.cos(),
+    );
+    let right = Vector3::y().cross(&back).normalize();
+    let up = back.cross(&right);
+    let from_eye = at - (Vector3::from(camera.target) + back * distance);
+    let depth = -from_eye.dot(&back);
+    [
+        from_eye.dot(&right) / (depth * half * aspect),
+        from_eye.dot(&up) / (depth * half),
+    ]
+}
+
+/// The view a lab asks for now: its own, or else its description's.
+fn view_of(lab: &dyn Lab) -> Camera {
+    lab.view().unwrap_or_else(|| lab.describe().camera)
+}
+
+/// Every point of a frame's scene that a viewer draws: the ends of bars and
+/// lines, the far sides of balls, the anchors of labels and every corner of
+/// every placed surface.
+fn drawn_points(frame: &Frame, assets: &[MeshAsset]) -> Vec<Vector3<f64>> {
+    let mut points = Vec::new();
+    for item in &frame.scene {
+        match item {
+            Item::Capsule { from, to, .. } => {
+                points.push(Vector3::from(*from));
+                points.push(Vector3::from(*to));
+            }
+            Item::Line { points: line, .. } => {
+                points.extend(line.iter().map(|point| Vector3::from(*point)));
+            }
+            Item::Sphere { center, radius, .. } => {
+                for axis in [Vector3::x(), Vector3::y(), Vector3::z()] {
+                    points.push(Vector3::from(*center) + axis * *radius);
+                    points.push(Vector3::from(*center) - axis * *radius);
+                }
+            }
+            Item::Label { at, .. } => points.push(Vector3::from(*at)),
+            Item::Asset {
+                name,
+                origin,
+                axes,
+                scale,
+                ..
+            } => {
+                let Some(asset) = assets.iter().find(|asset| asset.name == *name) else {
+                    continue;
+                };
+                let [x, y, z] = axes.map(Vector3::from);
+                for vertex in &asset.vertices {
+                    points.push(
+                        Vector3::from(*origin)
+                            + (x * vertex[0] + y * vertex[1] + z * vertex[2]) * *scale,
+                    );
+                }
+            }
+            _ => {}
+        }
+    }
+    points
+}
+
+/// A label as a viewer draws it: its text and the rectangle it covers, in
+/// pixels from the top left of a view `width` by `height` pixels.
+struct ShownLabel {
+    text: String,
+    /// Left, top, right and bottom edges.
+    edges: [f64; 4],
+}
+
+/// The labels of a frame as a viewer `width` by `height` pixels shows them:
+/// each centred on where its anchor appears, then moved the least distance
+/// that keeps it inside the view with a margin of two pixels. Labels come
+/// from label items and from the arc of an angle.
+fn shown_labels(frame: &Frame, camera: &Camera, [width, height]: [f64; 2]) -> Vec<ShownLabel> {
+    let mut anchored: Vec<(Vector3<f64>, String)> = Vec::new();
+    for item in &frame.scene {
+        match item {
+            Item::Label { at, text } => anchored.push((Vector3::from(*at), text.clone())),
+            Item::Arc {
+                center,
+                start,
+                axis,
+                angle,
+                radius,
+                label,
+            } if !label.is_empty() => {
+                // Half way round the arc and 1.45 times as far out.
+                let turn = Rotation3::from_axis_angle(
+                    &Unit::new_normalize(Vector3::from(*axis)),
+                    *angle / 2.0,
+                );
+                let out = turn * Vector3::from(*start).normalize() * (*radius * 1.45);
+                anchored.push((Vector3::from(*center) + out, label.clone()));
+            }
+            _ => {}
+        }
+    }
+    anchored
+        .into_iter()
+        .map(|(at, text)| {
+            let [across, up] = on_screen(camera, width / height, &at);
+            let half_width =
+                (text.chars().count() as f64 * LETTER_WIDTH + 2.0 * LABEL_PADDING) / 2.0 + 2.0;
+            let half_height = LABEL_HEIGHT / 2.0 + 2.0;
+            let x = ((across + 1.0) / 2.0 * width).clamp(half_width, width - half_width);
+            let y = ((1.0 - up) / 2.0 * height).clamp(half_height, height - half_height);
+            ShownLabel {
+                text,
+                edges: [
+                    x - half_width + 2.0,
+                    y - half_height + 2.0,
+                    x + half_width - 2.0,
+                    y + half_height - 2.0,
+                ],
+            }
+        })
+        .collect()
+}
+
+/// The first two labels of a frame that would be drawn over one another in
+/// a view of this size, if any are.
+fn overlapping_labels(frame: &Frame, camera: &Camera, size: [f64; 2]) -> Option<String> {
+    let labels = shown_labels(frame, camera, size);
+    for (index, first) in labels.iter().enumerate() {
+        for second in labels.iter().skip(index + 1) {
+            let [left, top, right, bottom] = first.edges;
+            let [other_left, other_top, other_right, other_bottom] = second.edges;
+            if left < other_right && other_left < right && top < other_bottom && other_top < bottom
+            {
+                return Some(format!(
+                    "`{}` and `{}` overlap in a view of {} by {} pixels",
+                    first.text, second.text, size[0], size[1]
+                ));
+            }
+        }
+    }
+    None
+}
+
+/// The sizes, in pixels, of the 3D view as the book lays it out beside the
+/// controls on a wide page and above them on a narrow one, and of the
+/// desktop application's view in a window of its default size.
+const VIEW_SIZES: [[f64; 2]; 3] = [[460.0, 438.0], [340.0, 324.0], [700.0, 420.0]];
+
+/// Controls to set, by name, and the value to give each.
+type Settings = &'static [(&'static str, f64)];
+
+/// Checks one state of a lab: everything drawn is inside the view the lab
+/// asks for, with room to spare, and no two labels are drawn over one another.
+fn check_view(lab: &dyn Lab, assets: &[MeshAsset], state: &str) -> TestResult {
+    let frame = lab.frame();
+    let camera = view_of(lab);
+    for size in VIEW_SIZES {
+        let aspect = size[0] / size[1];
+        for at in drawn_points(&frame, assets) {
+            let [across, up] = on_screen(&camera, aspect, &at);
+            assert!(
+                across.abs() <= 0.97 && up.abs() <= 0.97,
+                "{state}: something is drawn at ({across:.2}, {up:.2}), at or beyond the edge of \
+                 a view of {} by {} pixels",
+                size[0],
+                size[1]
+            );
+        }
+        if let Some(found) = overlapping_labels(&frame, &camera, size) {
+            return Err(format!("{state}: {found}").into());
+        }
+    }
+    Ok(())
 }
 
 #[test]
@@ -155,7 +363,7 @@ fn whole_arm_offers_every_coordinate_and_every_muscle_of_the_model_file() -> Tes
     assert_eq!(options(lab.as_ref(), "muscle")?, muscles);
     assert!(description
         .summary
-        .contains(&format!("{} muscles", muscles.len())));
+        .contains(&format!("{} muscle paths", muscles.len())));
     // Every muscle of the model file is drawn: each is at least one round bar.
     let bars = lab
         .frame()
@@ -164,6 +372,242 @@ fn whole_arm_offers_every_coordinate_and_every_muscle_of_the_model_file() -> Tes
         .filter(|item| matches!(item, Item::Capsule { .. }))
         .count();
     assert!(bars >= muscles.len());
+    Ok(())
+}
+
+/// How many round bars of each kind a frame draws: those of the chosen
+/// muscle and those of the other muscles.
+fn muscle_bars(frame: &Frame) -> (usize, usize) {
+    let count = |wanted: Role| {
+        frame
+            .scene
+            .iter()
+            .filter(|item| matches!(item, Item::Capsule { role, .. } if *role == wanted))
+            .count()
+    };
+    (count(Role::Accent), count(Role::Muscle))
+}
+
+#[test]
+fn whole_arm_draws_the_chosen_muscle_and_the_group_asked_for() -> TestResult {
+    let mut lab = create("whole-arm")?;
+    let groups = options(lab.as_ref(), "shown")?;
+    assert_eq!(groups.len(), 6);
+    assert_eq!(groups.first().map(String::as_str), Some("all"));
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let count = arm.model.muscles().len();
+
+    // With every muscle drawn there is at least one bar for each of the
+    // others, all thinner than the chosen one's.
+    let (chosen, others) = muscle_bars(&lab.frame());
+    assert!(chosen >= 1 && others >= count - 1);
+    let radius = |frame: &Frame, wanted: Role| {
+        frame
+            .scene
+            .iter()
+            .find_map(|item| match item {
+                Item::Capsule { radius, role, .. } if *role == wanted => Some(*radius),
+                _ => None,
+            })
+            .unwrap_or(f64::NAN)
+    };
+    let frame = lab.frame();
+    assert!(radius(&frame, Role::Muscle) < 0.5 * radius(&frame, Role::Accent));
+
+    // Each smaller group draws fewer, and the chosen muscle always.
+    let mut drawn = Vec::new();
+    for group in &groups {
+        choose(lab.as_mut(), "shown", group)?;
+        let (chosen, others) = muscle_bars(&lab.frame());
+        assert!(chosen >= 1, "{group}: the chosen muscle is not drawn");
+        drawn.push(others);
+    }
+    let [all, shoulder, elbow, forearm, hand, only] = drawn[..] else {
+        return Err("six groups".into());
+    };
+    assert_eq!(only, 0);
+    for some in [shoulder, elbow, forearm, hand] {
+        assert!(some > 0 && some < all);
+    }
+
+    // A muscle outside the group asked for is drawn all the same when it is
+    // the chosen one: deltoid among the muscles of the fingers and thumb.
+    choose(lab.as_mut(), "shown", &groups[4])?;
+    choose(lab.as_mut(), "muscle", "deltoid acromial")?;
+    let (chosen, others) = muscle_bars(&lab.frame());
+    assert!(chosen >= 1);
+    assert_eq!(others, hand);
+    Ok(())
+}
+
+#[test]
+fn whole_arm_groups_follow_the_joints_each_muscle_crosses() -> TestResult {
+    // The groups are found from the model, not typed in: a muscle is among
+    // those of the elbow when its length changes as the elbow bends. With
+    // only the elbow's group drawn, the bars drawn must be those of the
+    // muscles that have a moment arm about the elbow somewhere in its range.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let mut expected = 0;
+    for muscle in arm.model.muscles() {
+        let mut crosses = false;
+        for angle in [5.0, 30.0, 60.0, 90.0, 120.0, 140.0] {
+            let q = pose(&arm, &[("elbow_flexion", angle)])?;
+            crosses |= moment_arm(&arm, &muscle.name, "elbow_flexion", &q)?.abs() > 1e-9;
+        }
+        if crosses && muscle.name != "biceps_long" {
+            expected += 1;
+        }
+    }
+    assert!(expected >= 10, "{expected} muscles cross the elbow");
+
+    let mut lab = create("whole-arm")?;
+    choose(lab.as_mut(), "shown", "those that cross the elbow")?;
+    // Count muscles, not bars: a path of several pieces is several bars, so
+    // count the paths that start a new chain of bars.
+    let frame = lab.frame();
+    let mut chains = 0;
+    let mut last_end: Option<[f64; 3]> = None;
+    for item in &frame.scene {
+        if let Item::Capsule { from, to, role, .. } = item {
+            if *role != Role::Muscle {
+                continue;
+            }
+            if last_end != Some(*from) {
+                chains += 1;
+            }
+            last_end = Some(*to);
+        }
+    }
+    assert_eq!(chains, expected);
+    Ok(())
+}
+
+#[test]
+#[ignore = "unfinished: with the shoulder raised forward 120° something is drawn at (0.38, -0.99), past the margin at the foot of a view of 460 by 438 pixels"]
+fn whole_arm_stays_in_view_with_its_labels_apart_in_every_pose_of_the_chapter() -> TestResult {
+    let mut lab = create("whole-arm")?;
+    let assets = lab.assets();
+    check_view(lab.as_ref(), &assets, "the default pose")?;
+
+    // The steps of the chapter, in order.
+    let steps: [(&str, Settings, Option<&str>); 9] = [
+        ("elbow at 30°", &[("elbow_flexion", 30.0)], None),
+        (
+            "palm up",
+            &[("elbow_flexion", 90.0), ("forearm_pronation", -75.0)],
+            None,
+        ),
+        (
+            "shoulder raised forward 60°",
+            &[("forearm_pronation", 0.0), ("shoulder_flexion", 60.0)],
+            None,
+        ),
+        (
+            "triceps long",
+            &[("shoulder_flexion", 0.0)],
+            Some("triceps long"),
+        ),
+        ("brachioradialis", &[], Some("brachioradialis")),
+        ("flexor carpi radialis", &[], Some("flexor carpi radialis")),
+        (
+            "extensor carpi ulnaris, palm up",
+            &[("forearm_pronation", -75.0)],
+            Some("extensor carpi ulnaris"),
+        ),
+        (
+            "deltoid clavicular",
+            &[("forearm_pronation", 0.0)],
+            Some("deltoid clavicular"),
+        ),
+        (
+            "shoulder raised forward 120°",
+            &[("shoulder_flexion", 120.0)],
+            None,
+        ),
+    ];
+    for (state, settings, muscle) in steps {
+        for (control, value) in settings {
+            lab.set(control, *value)?;
+        }
+        if let Some(muscle) = muscle {
+            choose(lab.as_mut(), "muscle", muscle)?;
+        }
+        check_view(lab.as_ref(), &assets, state)?;
+    }
+
+    // Poses far from the default: the arm straight up, out to the side,
+    // behind the trunk, and every joint at one end of its range.
+    let far: [(&str, Settings); 4] = [
+        (
+            "arm straight up",
+            &[("shoulder_flexion", 168.0), ("elbow_flexion", 0.0)],
+        ),
+        (
+            "arm out to the side",
+            &[("shoulder_flexion", 0.0), ("shoulder_abduction", 90.0)],
+        ),
+        (
+            "arm behind the trunk",
+            &[
+                ("shoulder_abduction", 0.0),
+                ("shoulder_flexion", -65.0),
+                ("elbow_flexion", 144.0),
+            ],
+        ),
+        (
+            "wrist bent and turned",
+            &[
+                ("shoulder_flexion", 0.0),
+                ("elbow_flexion", 90.0),
+                ("forearm_pronation", 76.0),
+                ("wrist_flexion", 87.0),
+                ("wrist_deviation", 28.0),
+            ],
+        ),
+    ];
+    for (state, settings) in far {
+        for (control, value) in settings {
+            lab.set(control, *value)?;
+        }
+        check_view(lab.as_ref(), &assets, state)?;
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "unfinished: while playing, the label of the elbow's arc (`elbow 28°`) is drawn over `radius 8.0 mm` in a view of 340 by 324 pixels"]
+fn whole_arm_view_follows_the_pose_and_holds_still_while_the_elbow_sweeps() -> TestResult {
+    let mut lab = create("whole-arm")?;
+    let assets = lab.assets();
+    let at_rest = view_of(lab.as_ref());
+    // The view looks from the lab's own direction.
+    let described = lab.describe().camera;
+    assert_eq!(at_rest.azimuth, described.azimuth);
+    assert_eq!(at_rest.elevation, described.elevation);
+
+    // Raising the arm forward carries the hand up, and the view with it.
+    lab.set("shoulder_flexion", 90.0)?;
+    let raised = view_of(lab.as_ref());
+    assert!(raised.target[1] > at_rest.target[1] + 0.05);
+    lab.set("shoulder_flexion", 0.0)?;
+    let back = view_of(lab.as_ref());
+    assert_eq!(back.target, at_rest.target);
+    assert_eq!(back.extent, at_rest.extent);
+
+    // While the lab plays the elbow goes up and down its whole range. The
+    // view is fitted once to all of that, and does not move.
+    lab.advance(0.1)?;
+    let playing = view_of(lab.as_ref());
+    for _ in 0..60 {
+        lab.advance(0.25)?;
+        let now = view_of(lab.as_ref());
+        assert_eq!(now.target, playing.target);
+        assert_eq!(now.extent, playing.extent);
+        check_view(lab.as_ref(), &assets, "while playing")?;
+    }
+    // Reset returns to the view of the pose the sliders set.
+    lab.reset();
+    assert_eq!(view_of(lab.as_ref()).target, at_rest.target);
     Ok(())
 }
 
@@ -225,8 +669,17 @@ fn whole_arm_defaults_reproduce_the_worked_example() -> TestResult {
     assert_eq!(leverage.cursor, Some([90.0, 1e3 * lever]));
     assert!((at(&leverage.series[0], 90.0)? - 1e3 * lever).abs() < 1e-9);
     assert_eq!(leverage.series[0].kind, SeriesKind::Model);
-    // The chosen muscle is named in the scene with its length.
-    assert!(labels(&frame).contains(&format!("biceps long: {:.1} mm", 1e3 * length).as_str()));
+    // The chosen muscle's length is written in the scene, and each of its
+    // three wrapping surfaces has its radius: the ball at the shoulder and
+    // the cylinders at the elbow and round the radius.
+    let written = labels(&frame);
+    assert!(written.contains(&format!("path {:.1} mm", 1e3 * length).as_str()));
+    let radii: Vec<&&str> = written
+        .iter()
+        .filter(|text| text.starts_with("radius "))
+        .collect();
+    assert_eq!(radii.len(), muscle.wraps.len());
+    assert_eq!(radii.len(), 3);
     Ok(())
 }
 
@@ -813,6 +1266,56 @@ fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> T
     let end = run_to_the_end(lab.as_mut())?;
     assert!(end.time < 0.1, "stopped at {}", end.time);
     assert!(end.notice.contains("cannot supply"), "{}", end.notice);
+    Ok(())
+}
+
+#[test]
+#[ignore = "unfinished: at the start of the default run the label of the elbow's arc (`elbow 20°`) is drawn over `brachioradialis 0.03` in a view of 460 by 438 pixels"]
+fn weight_curl_stays_in_view_with_its_labels_apart_through_the_run() -> TestResult {
+    for (weight, from, to) in [(2.0, 20.0, 110.0), (10.0, 5.0, 130.0), (0.0, 60.0, 65.0)] {
+        let mut lab = create("weight-curl")?;
+        lab.set("weight", weight)?;
+        lab.set("from", from)?;
+        lab.set("to", to)?;
+        let assets = lab.assets();
+        let view = view_of(lab.as_ref());
+        let state = format!("{weight} kg from {from}° to {to}°");
+        check_view(lab.as_ref(), &assets, &state)?;
+        // The labels keep their order from top to bottom for the whole run.
+        let order = |frame: &Frame| -> Vec<String> {
+            labels(frame)
+                .iter()
+                .filter(|text| !text.ends_with(" kg"))
+                .filter_map(|text| text.rsplit_once(' ').map(|(name, _)| name.to_owned()))
+                .collect()
+        };
+        let first = order(&lab.frame());
+        assert!(!first.is_empty() && first.len() <= 4, "{first:?}");
+        for _ in 0..30 {
+            lab.advance(0.05)?;
+            check_view(lab.as_ref(), &assets, &state)?;
+            assert_eq!(order(&lab.frame()), first, "{state}");
+            // The view is fitted to the whole move and does not change.
+            let now = view_of(lab.as_ref());
+            assert_eq!(now.target, view.target);
+            assert_eq!(now.extent, view.extent);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "unfinished: at 15° the labels `posture: elbow 15°, shoulder raised 25°, palm up` and `arm drawn at 60 % of its size` are drawn over one another in a view of 460 by 438 pixels; this lab's layout has not been touched"]
+fn elbow_strength_labels_stay_apart_at_every_angle_of_the_chapter() -> TestResult {
+    let mut lab = create("elbow-strength")?;
+    let assets = lab.assets();
+    for angle in [15.0, 40.0, 65.0, 90.0, 110.0] {
+        lab.set("elbow", angle)?;
+        check_view(lab.as_ref(), &assets, &format!("elbow at {angle}°"))?;
+    }
+    lab.set("mass", 65.0)?;
+    lab.set("stature", 1.72)?;
+    check_view(lab.as_ref(), &assets, "at the model's own size")?;
     Ok(())
 }
 

@@ -127,6 +127,8 @@ fn bones_and_muscles_can_be_seen_in_both_themes() {
                 steps: 10,
                 theme,
                 subject: Subject::Viewport,
+                settings: Vec::new(),
+                direction: None,
             };
             let shot = match headless::capture_with(&gpu, &request) {
                 Ok(shot) => shot,

@@ -8,7 +8,7 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ArmError};
 use nalgebra::{DVector, Vector3};
 
-use crate::view::{Item, PlotSpec, Readout, Role, Series, SeriesKind, Source};
+use crate::view::{Camera, Item, PlotSpec, Readout, Role, Series, SeriesKind, Source};
 use crate::LabError;
 
 /// The coordinate every lab here bends the elbow with.
@@ -170,6 +170,157 @@ pub(super) fn with_muscles(mut definition: ArmDefinition, keep: &[bool]) -> ArmD
 
 pub(super) fn point(v: &Vector3<f64>) -> [f64; 3] {
     [v.x, v.y, v.z]
+}
+
+/// Room left round a fitted scene, as a fraction of its size.
+const VIEW_MARGIN: f64 = 0.08;
+/// Least height between two labels of a column, as a fraction of the height
+/// of the view: a little more than a line of label text in a small view.
+const LABEL_SPACING: f64 = 0.075;
+
+/// The part of a scene that must stay in view, as a camera looking from a
+/// lab's home direction sees it.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Region {
+    /// The middle of the region.
+    pub(super) centre: Vector3<f64>,
+    /// Unit vectors to the right and up, as that camera sees them.
+    pub(super) right: Vector3<f64>,
+    pub(super) up: Vector3<f64>,
+    /// Half the region's width across the view.
+    pub(super) half_width: f64,
+    /// Radius of the ball about `centre` that holds the whole region.
+    pub(super) radius: f64,
+}
+
+impl Region {
+    /// The region that `points` fill, seen from the direction of `home`.
+    /// `None` when there are no points.
+    pub(super) fn around(home: &Camera, points: &[Vector3<f64>]) -> Option<Self> {
+        let (azimuth, elevation) = (home.azimuth.to_radians(), home.elevation.to_radians());
+        // From the point looked at towards the camera, then the camera's own
+        // right and up: the same construction both viewers use.
+        let back = Vector3::new(
+            elevation.cos() * azimuth.sin(),
+            elevation.sin(),
+            elevation.cos() * azimuth.cos(),
+        );
+        let right = Vector3::y().cross(&back).normalize();
+        let up = back.cross(&right);
+        let mut low = Vector3::repeat(f64::INFINITY);
+        let mut high = Vector3::repeat(f64::NEG_INFINITY);
+        for found in points {
+            let seen = Vector3::new(found.dot(&right), found.dot(&up), found.dot(&back));
+            low = low.inf(&seen);
+            high = high.sup(&seen);
+        }
+        if points.is_empty() {
+            return None;
+        }
+        let middle = (low + high) / 2.0;
+        let centre = right * middle.x + up * middle.y + back * middle.z;
+        let radius = points
+            .iter()
+            .map(|found| (found - centre).norm())
+            .fold(0.0, f64::max);
+        Some(Self {
+            centre,
+            right,
+            up,
+            half_width: (high.x - low.x) / 2.0,
+            radius,
+        })
+    }
+
+    /// The point `across` metres to the right of the region's middle and
+    /// `above` metres above it, at the middle's depth.
+    pub(super) fn at(&self, across: f64, above: f64) -> Vector3<f64> {
+        self.centre + self.right * across + self.up * above
+    }
+
+    /// How far `found` lies to the right of the region's middle and above it.
+    pub(super) fn seen(&self, found: &Vector3<f64>) -> (f64, f64) {
+        let offset = found - self.centre;
+        (offset.dot(&self.right), offset.dot(&self.up))
+    }
+
+    /// Width and height of the view that [`Self::camera`] asks for.
+    pub(super) fn extent(&self) -> f64 {
+        2.0 * self.radius * (1.0 + VIEW_MARGIN)
+    }
+
+    /// The camera that keeps the whole region in view with a margin: it looks
+    /// at the region's middle from the direction of `home`, and asks for room
+    /// for the ball that holds the region, so that the region stays in view
+    /// however the reader turns it.
+    pub(super) fn camera(&self, home: &Camera) -> Camera {
+        Camera {
+            target: point(&self.centre),
+            extent: [self.extent(), self.extent()],
+            azimuth: home.azimuth,
+            elevation: home.elevation,
+        }
+    }
+}
+
+/// One label of a column: its text and the thing in the scene it names.
+pub(super) struct Tag {
+    pub(super) text: String,
+    pub(super) names: Vector3<f64>,
+}
+
+/// The region that `points` fill with a strip `gap` metres wide added down
+/// its left side, for a column of labels (see [`label_column`]).
+pub(super) fn region_with_label_column(
+    home: &Camera,
+    points: &[Vector3<f64>],
+    gap: f64,
+) -> Option<Region> {
+    let inner = Region::around(home, points)?;
+    let mut all = points.to_vec();
+    all.push(inner.at(-inner.half_width - gap, 0.0));
+    Region::around(home, &all)
+}
+
+/// Puts `tags` in order of the height of what they name, highest first, as
+/// [`label_column`] wants them.
+pub(super) fn highest_first(region: &Region, tags: &mut [Tag]) {
+    tags.sort_by(|a, b| region.seen(&b.names).1.total_cmp(&region.seen(&a.names).1));
+}
+
+/// Sets `tags` in a column down the left edge of `region`, in the order
+/// given from the top, each as near the height of the thing it names as the
+/// others allow, with a thin line from the label to that thing. Labels are
+/// kept a line of text apart and above the foot of the view. Returns where
+/// the labels were put.
+pub(super) fn label_column(
+    scene: &mut Vec<Item>,
+    region: &Region,
+    tags: Vec<Tag>,
+) -> Vec<Vector3<f64>> {
+    let spacing = LABEL_SPACING * region.extent();
+    let across = -region.half_width;
+    let mut heights: Vec<f64> = tags.iter().map(|tag| region.seen(&tag.names).1).collect();
+    // Push down whatever is too close to the label above it, then, if the
+    // column now reaches below the view, push up from the foot.
+    let mut above = f64::INFINITY;
+    for found in &mut heights {
+        *found = found.min(above - spacing);
+        above = *found;
+    }
+    let mut below = -region.radius - spacing;
+    for found in heights.iter_mut().rev() {
+        *found = found.max(below + spacing);
+        below = *found;
+    }
+    let mut placed = Vec::with_capacity(tags.len());
+    for (tag, above) in tags.into_iter().zip(heights) {
+        let at = region.at(across, above);
+        scene.push(line(&[at, tag.names], Role::Guide));
+        scene.push(label(&at, tag.text));
+        placed.push(at);
+    }
+    placed
 }
 
 /// A muscle drawn along its path as a chain of round bars.

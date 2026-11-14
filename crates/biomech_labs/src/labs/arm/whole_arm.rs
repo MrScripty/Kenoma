@@ -1,5 +1,5 @@
-//! The whole arm model in any pose: bones, every muscle's path, and the
-//! length and leverage of one chosen muscle.
+//! The whole arm model in any pose: bones, muscle paths, and the length and
+//! leverage of one chosen muscle.
 
 use biomech::multibody::Kinematics;
 use biomech::path::PathState;
@@ -10,9 +10,10 @@ use nalgebra::{DVector, Vector3};
 use super::bones::{Bones, Layout};
 use super::measured::{peak_moment_arm, MURRAY_2002};
 use super::support::{
-    arm_error, atlas_arm, cite, coordinate, coordinate_label, elbow_arc, label, landmark, line,
-    measured_series, midpoint, model_series, model_sources, muscle_paths, plot_spec, readout,
-    skeleton_error, sweep, tube, words, ELBOW,
+    arm_error, atlas_arm, cite, coordinate, coordinate_label, elbow_arc, highest_first,
+    label_column, line, measured_series, midpoint, model_series, model_sources, muscle_paths,
+    muscles_crossing, plot_spec, readout, region_with_label_column, skeleton_error, sweep, tube,
+    words, Region, Tag, ELBOW,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, MeshAsset, PlotData, Readout, Role};
@@ -24,7 +25,85 @@ const SWEEP_PERIOD: f64 = 12.0;
 const CURVE_STEP: usize = 2;
 /// Radius of a muscle's drawn line, in metres: the chosen one and the rest.
 const CHOSEN_RADIUS: f64 = 0.005;
-const OTHER_RADIUS: f64 = 0.003;
+const OTHER_RADIUS: f64 = 0.002;
+/// Width of the strip kept down the left of the arm for labels, in metres.
+const LABEL_STRIP: f64 = 0.16;
+/// The direction the arm is first seen from: from its outer side and a
+/// little in front. The view itself is fitted to the pose (see `view`).
+const HOME: Camera = Camera {
+    target: [0.21, 1.0, 0.2],
+    extent: [0.92, 0.88],
+    azimuth: 28.0,
+    elevation: 6.0,
+};
+/// The body that carries the shoulder blade and collar bone.
+const TRUNK: &str = "thorax";
+
+/// Which muscles are drawn beside the chosen one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Shown {
+    All,
+    Shoulder,
+    Elbow,
+    ForearmAndWrist,
+    Hand,
+    OnlyChosen,
+}
+
+impl Shown {
+    const ALL: [Self; 6] = [
+        Self::All,
+        Self::Shoulder,
+        Self::Elbow,
+        Self::ForearmAndWrist,
+        Self::Hand,
+        Self::OnlyChosen,
+    ];
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Shoulder => "those that cross the shoulder",
+            Self::Elbow => "those that cross the elbow",
+            Self::ForearmAndWrist => "those that turn the forearm or move the wrist",
+            Self::Hand => "those with tendons to the fingers and thumb",
+            Self::OnlyChosen => "none: only the chosen one",
+        }
+    }
+}
+
+/// What a muscle acts on, found from the model: the joints at which its
+/// length changes, and whether its tendon runs on to a finger or the thumb.
+#[derive(Clone, Copy, Debug, Default)]
+struct Reach {
+    shoulder: bool,
+    elbow: bool,
+    forearm_or_wrist: bool,
+    hand: bool,
+}
+
+impl Reach {
+    fn within(self, shown: Shown) -> bool {
+        match shown {
+            Shown::All => true,
+            Shown::Shoulder => self.shoulder,
+            Shown::Elbow => self.elbow,
+            // The muscles of the fingers and thumb cross the wrist too; they
+            // have a group of their own.
+            Shown::ForearmAndWrist => self.forearm_or_wrist && !self.hand,
+            Shown::Hand => self.hand,
+            Shown::OnlyChosen => false,
+        }
+    }
+}
+
+/// Whether a muscle's name says its tendon runs to a finger or the thumb:
+/// the anatomical names of those muscles all hold one of these words.
+fn moves_fingers(name: &str) -> bool {
+    ["digitorum", "digiti", "indicis", "pollicis"]
+        .iter()
+        .any(|word| name.contains(word))
+}
 /// The default elbow angle and muscle, which the chapter's example uses.
 const DEFAULT_ELBOW: f64 = 90.0;
 const DEFAULT_MUSCLE: &str = "biceps_long";
@@ -35,6 +114,8 @@ pub(crate) struct WholeArmLab {
     panel: Panel,
     /// Index of the elbow among the joint coordinates.
     elbow: usize,
+    /// What each muscle acts on, in model order.
+    reach: Vec<Reach>,
     /// Moment arm of the chosen muscle about the elbow (millimetres) against
     /// elbow angle (degrees), the other joints being as the sliders set them.
     curve: Vec<[f64; 2]>,
@@ -78,11 +159,37 @@ impl WholeArmLab {
         let options: Vec<&str> = names.iter().map(String::as_str).collect();
         let chosen = arm.muscle(DEFAULT_MUSCLE).unwrap_or(0);
         panel = panel.choice("muscle", "Muscle to read", &options, chosen);
+        let groups: Vec<&str> = Shown::ALL.iter().map(|shown| shown.label()).collect();
+        panel = panel.choice("shown", "Other muscles drawn", &groups, 0);
+
+        // The joints at which each muscle's length changes, the others being
+        // at zero.
+        let mut reach = vec![Reach::default(); arm.model.muscles().len()];
+        let rest = DVector::zeros(arm.coordinates.len());
+        for (index, found) in arm.coordinates.iter().enumerate() {
+            let crossing = muscles_crossing(&arm, index, &rest);
+            for (reach, crosses) in reach.iter_mut().zip(crossing) {
+                if !crosses {
+                    continue;
+                }
+                if found.name.starts_with("shoulder") {
+                    reach.shoulder = true;
+                } else if found.name == ELBOW {
+                    reach.elbow = true;
+                } else {
+                    reach.forearm_or_wrist = true;
+                }
+            }
+        }
+        for (reach, muscle) in reach.iter_mut().zip(arm.model.muscles()) {
+            reach.hand = moves_fingers(&muscle.name);
+        }
         let mut lab = Self {
             arm,
             bones,
             panel,
             elbow,
+            reach,
             curve: Vec::new(),
             time: 0.0,
         };
@@ -92,6 +199,42 @@ impl WholeArmLab {
 
     fn chosen(&self) -> usize {
         self.panel.get("muscle") as usize
+    }
+
+    fn shown(&self) -> Shown {
+        Shown::ALL
+            .get(self.panel.get("shown") as usize)
+            .copied()
+            .unwrap_or(Shown::All)
+    }
+
+    /// The space the arm fills, with a strip down its left for labels. While
+    /// the lab plays, that is the space the arm sweeps through as the elbow
+    /// goes up and down its range, so that the view holds still.
+    fn region(&self) -> Option<Region> {
+        let (low, high) = self.elbow_limits();
+        let angles: Vec<f64> = if self.time > 0.0 {
+            (0..=4)
+                .map(|step| low + (high - low) * f64::from(step) / 4.0)
+                .collect()
+        } else {
+            vec![self.elbow_angle()]
+        };
+        let mut points = Vec::new();
+        for angle in angles {
+            let kinematics = self
+                .arm
+                .model
+                .skeleton()
+                .kinematics(&self.pose(angle))
+                .ok()?;
+            points.extend(
+                self.bones
+                    .outline(&self.arm, &kinematics, &Layout::life_size(), None)
+                    .ok()?,
+            );
+        }
+        region_with_label_column(&HOME, &points, LABEL_STRIP)
     }
 
     /// The elbow slider's limits, in degrees.
@@ -150,15 +293,16 @@ impl WholeArmLab {
             .collect()
     }
 
-    /// The surface the chosen muscle's path lies on, drawn as a wire outline
-    /// with its radius.
-    fn draw_wrapping_surface(
+    /// The surfaces the chosen muscle's path lies on, each drawn as a wire
+    /// outline. Returns a label for each, with its radius.
+    fn draw_wrapping_surfaces(
         &self,
         scene: &mut Vec<Item>,
         kinematics: &Kinematics,
-    ) -> Result<(), LabError> {
+    ) -> Result<Vec<Tag>, LabError> {
+        let mut tags = Vec::new();
         let Some(definition) = self.arm.definition.muscles.get(self.chosen()) else {
-            return Ok(());
+            return Ok(tags);
         };
         for wrap in &definition.wraps {
             let body = self.arm.body(&wrap.body).ok_or_else(|| {
@@ -210,12 +354,12 @@ impl WholeArmLab {
                     Role::Guide,
                 ));
             }
-            scene.push(label(
-                &(centre + half + Vector3::new(-0.2, 0.0, 0.0)),
-                format!("wrapping radius {:.1} mm", 1e3 * radius),
-            ));
+            tags.push(Tag {
+                text: format!("radius {:.1} mm", 1e3 * radius),
+                names: centre,
+            });
         }
-        Ok(())
+        Ok(tags)
     }
 
     /// Readouts for the chosen muscle and, when its fibres would be slack or
@@ -308,11 +452,12 @@ impl Lab for WholeArmLab {
             title: "The whole arm: bones, muscle paths and leverage".into(),
             summary: format!(
                 "The right arm of one man, built from an anatomy atlas: {} joint angles and \
-                 {muscles} muscles, each muscle one line held off the joints by a wrapping \
-                 surface. The plot shows the chosen muscle's leverage at the elbow as the elbow \
-                 bends; playing the lab bends and straightens it. The shoulder blade is fixed, \
-                 the elbow is an ideal hinge, the hand is one rigid piece and a muscle has no \
-                 thickness.",
+                 {muscles} muscle paths, each one line held off the joints by wrapping surfaces. \
+                 The chosen muscle is drawn thick, with its length and the wire outlines and \
+                 radii of its wrapping surfaces; the plot shows its leverage at the elbow as the \
+                 elbow bends, and playing the lab bends and straightens it. The shoulder blade \
+                 is fixed, the elbow is an ideal hinge, the hand is one rigid piece and a muscle \
+                 has no thickness.",
                 self.arm.coordinates.len()
             ),
             controls: self.panel.controls(),
@@ -323,18 +468,17 @@ impl Lab for WholeArmLab {
                 "moment arm (mm)",
             )],
             sources,
-            camera: Camera {
-                target: [0.21, 1.0, 0.2],
-                extent: [0.92, 0.88],
-                azimuth: 28.0,
-                elevation: 6.0,
-            },
+            camera: HOME,
             frame_seconds: 1.0 / 60.0,
         }
     }
 
     fn assets(&self) -> Vec<MeshAsset> {
         self.bones.assets()
+    }
+
+    fn view(&self) -> Option<Camera> {
+        self.region().map(|region| region.camera(&HOME))
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {
@@ -373,21 +517,32 @@ impl Lab for WholeArmLab {
                 notice = error.to_string();
             }
             let paths = muscle_paths(&self.arm, &q, &kinematics);
+            let shown = self.shown();
             let mut unsolved = Vec::new();
+            let mut tags = Vec::new();
             for (index, (path, muscle)) in paths.iter().zip(self.arm.model.muscles()).enumerate() {
+                let drawn = index == chosen
+                    || self
+                        .reach
+                        .get(index)
+                        .is_some_and(|reach| reach.within(shown));
                 match path {
                     Ok(path) if index == chosen => {
                         tube(&mut scene, &path.points, CHOSEN_RADIUS, Role::Accent);
                         if let Some(middle) = midpoint(&path.points) {
-                            scene.push(label(
-                                &(middle + Vector3::new(0.15, 0.03, 0.0)),
-                                format!("{}: {:.1} mm", words(&muscle.name), 1e3 * path.length),
-                            ));
+                            tags.push(Tag {
+                                text: format!("path {:.1} mm", 1e3 * path.length),
+                                names: middle,
+                            });
                         }
                         cursor = Some([angle, 1e3 * path.moment_arms[self.elbow]]);
                     }
-                    Ok(path) => tube(&mut scene, &path.points, OTHER_RADIUS, Role::Muscle),
-                    Err(_) => unsolved.push(words(&muscle.name)),
+                    Ok(path) if drawn => {
+                        tube(&mut scene, &path.points, OTHER_RADIUS, Role::Muscle);
+                    }
+                    Ok(_) => {}
+                    Err(_) if drawn => unsolved.push(words(&muscle.name)),
+                    Err(_) => {}
                 }
             }
             if let Some(path) = paths.get(chosen) {
@@ -401,17 +556,30 @@ impl Lab for WholeArmLab {
                     unsolved.join(", ")
                 );
             }
-            if let Err(error) = self.draw_wrapping_surface(&mut scene, &kinematics) {
-                notice = error.to_string();
+            match self.draw_wrapping_surfaces(&mut scene, &kinematics) {
+                Ok(found) => tags.extend(found),
+                Err(error) => notice = error.to_string(),
             }
             if let Ok(arc) = elbow_arc(&self.arm, &kinematics, angle) {
                 scene.push(arc);
             }
-            if let Ok(shoulder) = landmark(&self.arm, "shoulder_centre", &kinematics) {
-                scene.push(label(
-                    &(shoulder + Vector3::new(0.0, 0.07, 0.0)),
-                    "shoulder blade and collar bone: fixed",
-                ));
+            // The shoulder blade and collar bone, which do not move: named at
+            // the middle of the space they fill.
+            if let Ok(fixed) =
+                self.bones
+                    .outline(&self.arm, &kinematics, &Layout::life_size(), Some(TRUNK))
+            {
+                if !fixed.is_empty() {
+                    let middle = fixed.iter().sum::<Vector3<f64>>() / fixed.len() as f64;
+                    tags.push(Tag {
+                        text: "fixed to the trunk".into(),
+                        names: middle,
+                    });
+                }
+            }
+            if let Some(region) = self.region() {
+                highest_first(&region, &mut tags);
+                label_column(&mut scene, &region, tags);
             }
         }
 

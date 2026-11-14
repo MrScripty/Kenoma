@@ -176,6 +176,21 @@ pub(super) struct Bones {
     assets: Vec<MeshAsset>,
     /// Name of the body that carries each asset, in the same order.
     bodies: Vec<String>,
+    /// The lowest and highest corner of the box round each asset, in the
+    /// asset's own frame, in the same order.
+    boxes: Vec<[Vector3<f64>; 2]>,
+}
+
+/// The lowest and highest corner of the box round a surface's corners.
+fn bounding_box(asset: &MeshAsset) -> [Vector3<f64>; 2] {
+    let mut low = Vector3::repeat(f64::INFINITY);
+    let mut high = Vector3::repeat(f64::NEG_INFINITY);
+    for vertex in &asset.vertices {
+        let vertex = Vector3::from(*vertex);
+        low = low.inf(&vertex);
+        high = high.sup(&vertex);
+    }
+    [low, high]
 }
 
 impl Bones {
@@ -201,7 +216,48 @@ impl Bones {
                 bodies.push(body.name.clone());
             }
         }
-        Ok(Self { assets, bodies })
+        let boxes = assets.iter().map(bounding_box).collect();
+        Ok(Self {
+            assets,
+            bodies,
+            boxes,
+        })
+    }
+
+    /// Points that mark out the space the bones fill where `arm` has them in
+    /// the pose `kinematics`: the eight corners of the box round each bone,
+    /// carried with the bone. With `only`, the bones of that body alone.
+    pub(super) fn outline(
+        &self,
+        arm: &Arm,
+        kinematics: &Kinematics,
+        layout: &Layout,
+        only: Option<&str>,
+    ) -> Result<Vec<Vector3<f64>>, LabError> {
+        let mut points = Vec::new();
+        for (body, [low, high]) in self.bodies.iter().zip(&self.boxes) {
+            if only.is_some_and(|wanted| wanted != body) {
+                continue;
+            }
+            let link = arm
+                .body(body)
+                .ok_or_else(|| LabError::Model(format!("the arm has no body `{body}`")))?
+                .link;
+            let rotation = kinematics.rotation(link).map_err(skeleton_error)?;
+            let origin = kinematics.origin(link).map_err(skeleton_error)?;
+            for corner in 0..8 {
+                let pick = |bit: usize, axis: usize| {
+                    if corner >> bit & 1 == 0 {
+                        low[axis]
+                    } else {
+                        high[axis]
+                    }
+                };
+                let local = Vector3::new(pick(0, 0), pick(1, 1), pick(2, 2)) * layout.scale;
+                points.push(layout.point(&(origin + rotation * local)));
+            }
+        }
+        Ok(points)
     }
 
     pub(super) fn assets(&self) -> Vec<MeshAsset> {
