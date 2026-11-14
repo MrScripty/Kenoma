@@ -12,5 +12,7 @@ pub mod direct;
 pub mod element;
 pub mod fibre;
 pub mod material;
+pub mod outer_faces;
+pub mod pointwise_volume;
 pub mod solid;
 pub mod sparse;

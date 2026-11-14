@@ -1,0 +1,77 @@
+**Area moment of inertia** — a measure, in m⁴, of how far the area of a bar's cross-section is spread from its centre line; for a rectangle of width $w$ and height $h$ it is $w\,h^3/12$.
+
+**Beam theory** — the description of a slender bar by the bending of its centre line alone; it gives the deflection of a bar fixed at one end and loaded at the other as $F\,L^3/(3\,E\,I)$.
+
+**Brick** — an element with six faces and eight corners.
+
+**Bulk modulus** — the pressure needed for each unit of the fraction of volume lost, written $\kappa$, in pascals; a large value means a material that is hard to squeeze.
+
+**Converged** — said of a search for balance that has stopped because its residual is below the tolerance.
+
+**Curvature** — the rate of change of a slope: the second derivative of a quantity.
+
+**Deformation** — the rule that says where every point of a body's reference shape has gone.
+
+**Deformation gradient** — the matrix $F$ that carries a small arrow drawn in the material to the arrow joining the same bits of material in the deformed shape.
+
+**Deformed shape** — the shape a body has now.
+
+**Elastic** — said of a material that gives back all the work done on it, so that what it has stored depends only on how it is deformed now.
+
+**Element** — one of the small pieces into which a body is cut so that its shape can be described by the positions of their corners.
+
+**Equilibrium** — the state of a body in which the forces on every part of it add up to zero.
+
+**Fibre direction** — a unit vector $\mathbf{a}_0$, drawn in the material in its reference shape, that points along the fibres.
+
+**Fibre stretch** — the stretch ratio of the fibres: the length of what the deformation gradient makes of the fibre direction, $\lambda_f = |F\,\mathbf{a}_0|$.
+
+**Finite element method** — the way of describing a deformable body by cutting it into elements and keeping only the positions of their nodes as unknowns.
+
+**Ground substance** — the soft material in which the fibres of a tissue lie; in the simulator, a neo-Hookean solid.
+
+**Incompressible** — said of a material whose volume cannot change; tissue, whose volume changes very little, is called nearly incompressible.
+
+**Interpolation** — the rule that gives the position of a point inside an element as a weighted average of the positions of the element's corners.
+
+**Line search** — the shortening of a step, here by repeated halving, until the potential energy has fallen.
+
+**Locking** — the far too stiff response of an element whose corners cannot produce a deformation that keeps the volume at every sample point.
+
+**Mean volume ratio** — a brick's volume now divided by its volume in the reference shape, written $\theta$: the average of the volume ratios at its sample points.
+
+**Neo-Hookean solid** — the material whose stored energy density is half its shear modulus times the amount by which the sum of the squared stretch ratios exceeds 3.
+
+**Newton's method** — a search for the lowest point of a function that fits a parabola, or a bowl in many dimensions, to the function at the present place and steps to the bottom of it.
+
+**Node** — a corner of an element; neighbouring elements share the nodes where they meet.
+
+**Nominal stress** — force divided by the cross-section that carries it in the reference shape, in pascals.
+
+**Potential energy** — for a body and its loads, the stored energy of the body minus, for each loaded node, the load times how far the node has gone along it; written $\Pi$, in joules.
+
+**Quadratic convergence** — the behaviour of a search in which each step roughly squares the error of the one before, so that the number of correct digits about doubles at every step.
+
+**Reference shape** — the shape of a body that all changes are measured from.
+
+**Residual** — the largest unbalanced force on any free coordinate of any node, in newtons.
+
+**Sample point** — one of the eight places inside a brick at which the deformation gradient and the energy density are worked out; engineers call them integration points.
+
+**Shear modulus** — the shear stress needed for each unit of shear strain, written $\mu$, in pascals; a small value means a material that is easy to push out of shape.
+
+**Shear strain** — the sideways displacement of the top of a sheared block divided by its height.
+
+**Shear stress** — the force along a face divided by the area of that face, in pascals.
+
+**Stiffness matrix** — the table $K$ whose entry in row $i$ and column $j$ says how much the force on coordinate $i$ changes for each unit that coordinate $j$ moves.
+
+**Stored energy density** — the energy stored in a piece of deformed material divided by the volume the piece had in the reference shape, written $W$, in joules per cubic metre.
+
+**Stretch ratio** — the length of a line drawn in the material now, divided by its length in the reference shape, written $\lambda$.
+
+**Tolerance** — the size of residual, set in advance, below which a search for balance stops.
+
+**True stress** — force divided by the cross-section that carries it in the deformed shape, in pascals.
+
+**Volume ratio** — the volume of a small piece of material now divided by its volume in the reference shape, written $J$; it is the determinant of the deformation gradient.
