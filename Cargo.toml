@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig"]
+members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig", "crates/biomech"]
 resolver = "2"
 
 [workspace.package]
@@ -12,6 +12,7 @@ glam = { version = "0.30", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 rusqlite = { version = "0.38", features = ["bundled"] }
+nalgebra = "0.35"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

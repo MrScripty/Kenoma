@@ -1,0 +1,13 @@
+[package]
+name = "biomech"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Musculoskeletal mechanics: rigid skeleton dynamics, muscle, tendon, ligament, joint and tissue models. No I/O, windowing or browser dependencies."
+
+[dependencies]
+nalgebra.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

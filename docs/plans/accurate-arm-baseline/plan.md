@@ -1,0 +1,106 @@
+# Accurate arm baseline
+
+- **Plan status:** Active
+- **Operation in force:** `start` given by the repository owner on 2026-11-13 ("continue with each slice … you are go to do all of it").
+- **Branch:** `feature/accurate-arm-baseline`, private, from `origin/main` at `66e76ca`. Integration owner: repository owner. Target: `main`. Terminal disposition: merge when the plan is accepted.
+- **Ledger:** [execution-ledger.md](execution-ledger.md) · **Issues:** [issues.md](issues.md) · **Reports:** [reports/](reports/)
+
+## Objective
+
+A physically accurate, research-backed simulation of the human arm in which motion comes only from muscle actuation, delivered in three forms that share one Rust implementation:
+
+1. a native desktop application (egui) for serious work,
+2. a principles-first book on GitHub Pages whose interactive 3D labs run the same code through WebAssembly,
+3. a headless core that can later generate training data.
+
+The minimum model is a complete 3D right arm: bones, muscles, tendons, ligaments and joint cartilage. Muscles redistribute their volume as they contract, tissues collide instead of passing through each other, and the arm can lift and move a weight.
+
+Out of scope: real-time speed, the learned surrogate model, and anything beyond the right arm.
+
+## Constraints and assumptions
+
+- Accuracy first, teaching clarity second, speed last.
+- Every parameter and reference value carries a citation. A value chosen by us is labelled as chosen.
+- A chapter is finished only when its explanation, its lab (running the simulator's own code) and its accuracy test against a published measurement all exist.
+- Each later stage keeps passing the earlier stages' tests.
+- The existing `education/` tree, its receipts and old branches are left untouched. Nothing is deleted or archived without the owner's explicit yes.
+- Workspace lints stay in force: no `unsafe`, no `unwrap`/`expect`, no unchecked indexing outside narrowly allowed numeric kernels.
+
+## Binding decisions
+
+| # | Decision | Owner |
+|---|---|---|
+| D1 | The simulator is the product, so its physics is implemented here in Rust. Established engines (OpenSim; FEBio if needed) are used only as differential test oracles. Linear algebra comes from established crates. | this plan |
+| D2 | One physics crate, `crates/biomech`, with no I/O, windowing or browser dependency. Two thin front ends: `crates/biomech_wasm` (book labs) and `crates/kenoma_desktop` (egui, native). | this plan |
+| D3 | Fidelity is introduced in five stages: (1) muscle straight onto bone with an ideal hinge; (2) tendon between muscle and bone; (3) several muscles with wrapping paths on a 3D skeleton; (4) real joints with bone-surface contact, ligaments and a cartilage layer; (5) deformable 3D tissue with contact, cartilage as a solid. | repository owner, 2026-11-13 |
+| D4 | The skeleton uses minimal (joint) coordinates. A real joint is a six-coordinate joint held by contact and ligaments. | this plan |
+| D5 | Model inputs live in `models/`; measurements used only to judge the model live in `reference/`. Both carry provenance and a source id resolved in `reference/sources.toml`. | this plan |
+| D6 | The new book is a fresh tree in `book/` built with mdBook; data, proofs and build notes are appendices. The old book stays published until the new one passes its gates. | repository owner, 2026-11-13 |
+| D7 | Lean statements are about the laws the code implements, and each proved property is mirrored by a test on the Rust code. | repository owner, 2026-11-13 |
+
+Composed-design review: **applicable**; see [reports/composed-design.md](reports/composed-design.md).
+
+## Acceptance claims
+
+| ID | Observable criterion | Evidence kind · environment · mode | Status |
+|---|---|---|---|
+| A1 | Fibre force, activation and tendon curves equal their published definitions, and muscle–tendon force matches OpenSim on the Arm26 model within 1% | contract (differential) · not-applicable · automated | pending |
+| A2 | Elbow flexor and extensor moment arms fall within the measured ranges reported by Murray et al. over 20–120° | integration · not-applicable · automated | pending |
+| A3 | Maximum isometric elbow torque versus angle falls within published strength data | integration · not-applicable · automated | pending |
+| A4 | Tendon strain at peak isometric force is within the published range | focused · not-applicable · automated | pending |
+| A5 | The 1D arm lifts and moves a held mass under muscle excitation alone, with energy accounted for | system · not-applicable · automated | pending |
+| A6 | Real elbow: joint stays congruent under load, ligament strains stay below published failure strain, and laxity is within published measurements | integration · not-applicable · automated | pending |
+| A7 | 3D muscles: volume change below 2%, fixed-end force within 5% of the 1D model, and no surface interpenetration in any recorded run | system · not-applicable · automated | pending |
+| A8 | 3D arm lifts and moves a held mass through tissue forces alone; muscle thickness follows the trend of the in-vivo recording | system · not-applicable · automated | pending |
+| A9 | Every lab in the built book loads its WebAssembly and runs without errors in a real browser | user-workflow · representative (Chromium) · automated | pending |
+| A10 | The desktop app starts natively, renders the arm and steps the simulation | user-workflow · required-real (this workstation) · either | pending |
+| A11 | Every parameter and reference value resolves to an entry in `reference/sources.toml` | contract · not-applicable · automated | pending |
+| A12 | Registered Lean statements compile with no custom axioms | release-artifact · representative · automated | pending |
+| A13 | The new book is live on GitHub Pages | release-artifact · required-real (GitHub) · either | pending |
+
+**Plan acceptance status:** pending.
+
+## Current phase
+
+M0 — foundations.
+
+## Next slice
+
+M0.1: scaffold `crates/biomech`, the `reference/` and `models/` data layout with citation checking, and start research acquisition.
+
+## Milestones
+
+| ID | Goal | Write set | Gate | State |
+|---|---|---|---|---|
+| M0 | Foundations: crates scaffold, data layout with sources, OpenSim oracle tooling, research acquisition | `crates/biomech*`, `reference/`, `models/`, `tools/oracles/`, `docs/plans/accurate-arm-baseline/` | workspace builds and tests; A11 check exists | Active |
+| M1 | Stage 1: activation and fibre force (length, speed) on an ideal hinge; book parts 1–3 opening chapters; lab shell (WASM + viewer) | `crates/biomech`, `crates/biomech_wasm`, `book/` | A1 (fibre part), first labs pass A9 | Planned |
+| M2 | Stage 2: tendon and fibre–tendon equilibrium | same | A1, A4 | Planned |
+| M3 | Stage 3: 3D skeleton dynamics, wrapping paths, all arm muscles in 1D, task control; desktop app first version | plus `crates/kenoma_desktop`, `models/arm/` | A2, A3, A5, A10 (first) | Planned |
+| M4 | Stage 4: real joints — bone-surface contact, cartilage layer, ligaments | same | A6 | Planned |
+| M5 | Stage 5: deformable muscles, tendons, ligaments and cartilage with fibres, volume preservation, contact and two-way coupling; full 3D arm | same | A7, A8 | Planned |
+| M6 | Scaling the model with height and mass | same | scaled models stay within A2–A3 ranges | Planned |
+| M7 | Book complete, Lean statements, Pages deployment | `book/`, `proofs/`, `.github/workflows/` | A9, A12, A13 | Planned |
+
+Each milestone also delivers its book chapters and labs.
+
+## Concurrent work
+
+Research and data acquisition run as delegated, read-mostly tasks. Each owns one staging directory and one report; nothing else is written by a delegate. The plan owner reviews and promotes staged data serially.
+
+| Task | Primary write set | Report |
+|---|---|---|
+| R1 muscle, tendon and strength reference data | `reference/_staging/muscle-tendon/` | `reports/r1-muscle-tendon-data.md` |
+| R2 OpenSim oracle tooling and upper-limb model sources | `.tools/` (ignored), `tools/oracles/`, `reference/_staging/opensim/` | `reports/r2-opensim-oracle.md` |
+| R3 joint, ligament and cartilage data and geometry sources | `reference/_staging/joints/` | `reports/r3-joint-ligament-cartilage.md` |
+| R4 full right-upper-limb atlas geometry | `models/_staging/atlas/` | `reports/r4-atlas-geometry.md` |
+
+## Blockers
+
+None.
+
+## Re-plan triggers
+
+- A required measurement or licensed geometry cannot be obtained.
+- OpenSim cannot be provisioned as an oracle.
+- A stage cannot meet its acceptance claim with the chosen method.
+- The owner changes scope or order.

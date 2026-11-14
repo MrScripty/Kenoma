@@ -1,0 +1,436 @@
+//! A tree of rigid links in joint coordinates.
+//!
+//! Each link is attached to its parent (or to the fixed world) by a joint with
+//! zero or one degree of freedom. Joints with several degrees of freedom are
+//! built from massless intermediate links. The algorithms are the recursive
+//! Newton–Euler and composite-rigid-body algorithms of Featherstone, *Rigid
+//! Body Dynamics Algorithms* (2008), tables 5.1 and 6.2, written in link
+//! coordinates.
+
+use nalgebra::{DMatrix, DVector, Matrix3, Matrix6, Vector3, Vector6};
+
+use crate::spatial::{
+    cross_force, cross_motion, force_at_point, motion, rotation_about, spatial_inertia, Xform,
+};
+
+/// Tolerance for unit axes and orthonormal frames supplied by a caller.
+const FRAME_TOLERANCE: f64 = 1e-9;
+
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum MultibodyError {
+    #[error("link {link}: parent {parent} is not an earlier link")]
+    UnknownParent { link: usize, parent: usize },
+    #[error("link {link}: joint axis must have unit length")]
+    AxisNotUnit { link: usize },
+    #[error("link {link}: frame rotation must be orthonormal with determinant +1")]
+    FrameNotRotation { link: usize },
+    #[error("link {link}: mass must be finite and non-negative")]
+    InvalidMass { link: usize },
+    #[error("link {link}: inertia about the centre of mass must be symmetric and finite")]
+    InvalidInertia { link: usize },
+    #[error("expected {expected} values but received {found}")]
+    WrongLength { expected: usize, found: usize },
+    #[error("the mass matrix is not positive definite in this configuration")]
+    SingularMassMatrix,
+    #[error("link {link} does not exist")]
+    UnknownLink { link: usize },
+}
+
+/// How a link moves relative to its parent.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Joint {
+    /// No relative motion.
+    Fixed,
+    /// Rotation about a unit axis given in the link frame; the coordinate is an angle in radians.
+    Revolute { axis: Vector3<f64> },
+    /// Translation along a unit axis given in the link frame; the coordinate is a distance in metres.
+    Prismatic { axis: Vector3<f64> },
+}
+
+impl Joint {
+    fn subspace(&self) -> Option<Vector6<f64>> {
+        match self {
+            Joint::Fixed => None,
+            Joint::Revolute { axis } => Some(motion(axis, &Vector3::zeros())),
+            Joint::Prismatic { axis } => Some(motion(&Vector3::zeros(), axis)),
+        }
+    }
+
+    fn transform(&self, coordinate: f64) -> Xform {
+        match self {
+            Joint::Fixed => Xform::identity(),
+            Joint::Revolute { axis } => Xform {
+                rotation: rotation_about(axis, coordinate).transpose(),
+                origin: Vector3::zeros(),
+            },
+            Joint::Prismatic { axis } => Xform {
+                rotation: Matrix3::identity(),
+                origin: axis * coordinate,
+            },
+        }
+    }
+}
+
+/// Description of one link, used to build a [`Multibody`].
+#[derive(Clone, Debug)]
+pub struct LinkSpec {
+    pub name: String,
+    /// Index of the parent link, or `None` when the link hangs from the world.
+    pub parent: Option<usize>,
+    pub joint: Joint,
+    /// Columns are the link's axes, at zero joint coordinate, expressed in the parent frame.
+    pub rotation_in_parent: Matrix3<f64>,
+    /// Position of the link's origin (the joint) in the parent frame, in metres.
+    pub origin_in_parent: Vector3<f64>,
+    pub mass: f64,
+    /// Centre of mass in the link frame, in metres.
+    pub com: Vector3<f64>,
+    /// Rotational inertia about the centre of mass in link axes, in kg·m².
+    pub inertia_about_com: Matrix3<f64>,
+}
+
+#[derive(Clone, Debug)]
+struct Link {
+    name: String,
+    parent: Option<usize>,
+    joint: Joint,
+    tree: Xform,
+    coordinate: Option<usize>,
+    mass: f64,
+    com: Vector3<f64>,
+    inertia: Matrix6<f64>,
+}
+
+/// World pose of every link for one configuration.
+#[derive(Clone, Debug)]
+pub struct Kinematics {
+    rotations: Vec<Matrix3<f64>>,
+    origins: Vec<Vector3<f64>>,
+}
+
+impl Kinematics {
+    /// Rotation taking link coordinates to world coordinates.
+    pub fn rotation(&self, link: usize) -> Result<&Matrix3<f64>, MultibodyError> {
+        self.rotations
+            .get(link)
+            .ok_or(MultibodyError::UnknownLink { link })
+    }
+
+    /// World position of the link origin.
+    pub fn origin(&self, link: usize) -> Result<&Vector3<f64>, MultibodyError> {
+        self.origins
+            .get(link)
+            .ok_or(MultibodyError::UnknownLink { link })
+    }
+
+    /// World position of a point given in link coordinates.
+    pub fn point(&self, link: usize, local: &Vector3<f64>) -> Result<Vector3<f64>, MultibodyError> {
+        Ok(self.origin(link)? + self.rotation(link)? * local)
+    }
+
+    /// The spatial force, in link coordinates, of a world-frame `force`
+    /// applied to `link` at the world-frame `point`.
+    pub fn force_on_link(
+        &self,
+        link: usize,
+        force: &Vector3<f64>,
+        point: &Vector3<f64>,
+    ) -> Result<Vector6<f64>, MultibodyError> {
+        let to_link = self.rotation(link)?.transpose();
+        Ok(force_at_point(
+            &(to_link * force),
+            &(to_link * (point - self.origin(link)?)),
+        ))
+    }
+}
+
+/// A validated tree of rigid links with uniform gravity.
+#[derive(Clone, Debug)]
+pub struct Multibody {
+    links: Vec<Link>,
+    coordinates: usize,
+    gravity: Vector3<f64>,
+}
+
+impl Multibody {
+    /// Builds a model. Links must be listed parents first.
+    pub fn new(specs: &[LinkSpec], gravity: Vector3<f64>) -> Result<Self, MultibodyError> {
+        let mut links = Vec::with_capacity(specs.len());
+        let mut coordinates = 0;
+        for (index, spec) in specs.iter().enumerate() {
+            if let Some(parent) = spec.parent {
+                if parent >= index {
+                    return Err(MultibodyError::UnknownParent {
+                        link: index,
+                        parent,
+                    });
+                }
+            }
+            match spec.joint {
+                Joint::Revolute { axis } | Joint::Prismatic { axis } => {
+                    if (axis.norm() - 1.0).abs() > FRAME_TOLERANCE {
+                        return Err(MultibodyError::AxisNotUnit { link: index });
+                    }
+                }
+                Joint::Fixed => {}
+            }
+            let r = spec.rotation_in_parent;
+            let orthonormal = (r.transpose() * r - Matrix3::identity()).norm() <= FRAME_TOLERANCE;
+            if !orthonormal || (r.determinant() - 1.0).abs() > FRAME_TOLERANCE {
+                return Err(MultibodyError::FrameNotRotation { link: index });
+            }
+            if !spec.mass.is_finite() || spec.mass < 0.0 {
+                return Err(MultibodyError::InvalidMass { link: index });
+            }
+            let inertia = spec.inertia_about_com;
+            let symmetric = (inertia - inertia.transpose()).norm() <= FRAME_TOLERANCE;
+            if !symmetric || inertia.iter().any(|value| !value.is_finite()) {
+                return Err(MultibodyError::InvalidInertia { link: index });
+            }
+            let coordinate = match spec.joint {
+                Joint::Fixed => None,
+                Joint::Revolute { .. } | Joint::Prismatic { .. } => {
+                    coordinates += 1;
+                    Some(coordinates - 1)
+                }
+            };
+            links.push(Link {
+                name: spec.name.clone(),
+                parent: spec.parent,
+                joint: spec.joint,
+                tree: Xform {
+                    rotation: r.transpose(),
+                    origin: spec.origin_in_parent,
+                },
+                coordinate,
+                mass: spec.mass,
+                com: spec.com,
+                inertia: spatial_inertia(spec.mass, &spec.com, &inertia),
+            });
+        }
+        Ok(Self {
+            links,
+            coordinates,
+            gravity,
+        })
+    }
+
+    /// Number of joint coordinates.
+    pub fn coordinate_count(&self) -> usize {
+        self.coordinates
+    }
+
+    pub fn link_count(&self) -> usize {
+        self.links.len()
+    }
+
+    /// Index of the link with this name, if any.
+    pub fn link_index(&self, name: &str) -> Option<usize> {
+        self.links.iter().position(|link| link.name == name)
+    }
+
+    /// The coordinate driven by this link's joint, if the joint moves.
+    pub fn coordinate_of(&self, link: usize) -> Option<usize> {
+        self.links.get(link).and_then(|l| l.coordinate)
+    }
+
+    pub fn gravity(&self) -> &Vector3<f64> {
+        &self.gravity
+    }
+
+    fn check(&self, values: &DVector<f64>) -> Result<(), MultibodyError> {
+        if values.len() == self.coordinates {
+            Ok(())
+        } else {
+            Err(MultibodyError::WrongLength {
+                expected: self.coordinates,
+                found: values.len(),
+            })
+        }
+    }
+
+    fn check_external(&self, external: &[Vector6<f64>]) -> Result<(), MultibodyError> {
+        if external.is_empty() || external.len() == self.links.len() {
+            Ok(())
+        } else {
+            Err(MultibodyError::WrongLength {
+                expected: self.links.len(),
+                found: external.len(),
+            })
+        }
+    }
+
+    fn link_transform(link: &Link, q: &DVector<f64>) -> Xform {
+        let coordinate = link.coordinate.map_or(0.0, |index| q[index]);
+        link.tree.then(&link.joint.transform(coordinate))
+    }
+
+    /// World pose of every link.
+    pub fn kinematics(&self, q: &DVector<f64>) -> Result<Kinematics, MultibodyError> {
+        self.check(q)?;
+        let mut rotations: Vec<Matrix3<f64>> = Vec::with_capacity(self.links.len());
+        let mut origins: Vec<Vector3<f64>> = Vec::with_capacity(self.links.len());
+        for link in &self.links {
+            let x = Self::link_transform(link, q);
+            let (parent_rotation, parent_origin) = match link.parent {
+                Some(p) => (rotations[p], origins[p]),
+                None => (Matrix3::identity(), Vector3::zeros()),
+            };
+            rotations.push(parent_rotation * x.rotation.transpose());
+            origins.push(parent_origin + parent_rotation * x.origin);
+        }
+        Ok(Kinematics { rotations, origins })
+    }
+
+    /// Joint forces that produce the accelerations `qdd` at state `(q, qd)`.
+    ///
+    /// `external` is either empty or holds, for every link, the spatial force
+    /// applied to it in link coordinates (see [`Kinematics::force_on_link`]).
+    /// Gravity is included.
+    pub fn inverse_dynamics(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+        qdd: &DVector<f64>,
+        external: &[Vector6<f64>],
+    ) -> Result<DVector<f64>, MultibodyError> {
+        self.check(q)?;
+        self.check(qd)?;
+        self.check(qdd)?;
+        self.check_external(external)?;
+        let count = self.links.len();
+        let mut transforms = Vec::with_capacity(count);
+        let mut velocity: Vec<Vector6<f64>> = Vec::with_capacity(count);
+        let mut acceleration: Vec<Vector6<f64>> = Vec::with_capacity(count);
+        let mut force: Vec<Vector6<f64>> = Vec::with_capacity(count);
+        // Gravity enters as an upward acceleration of the fixed base.
+        let base_acceleration = motion(&Vector3::zeros(), &(-self.gravity));
+        for (index, link) in self.links.iter().enumerate() {
+            let x = Self::link_transform(link, q);
+            let (parent_velocity, parent_acceleration) = match link.parent {
+                Some(p) => (velocity[p], acceleration[p]),
+                None => (Vector6::zeros(), base_acceleration),
+            };
+            let (joint_velocity, joint_acceleration) =
+                match (link.joint.subspace(), link.coordinate) {
+                    (Some(s), Some(c)) => (s * qd[c], s * qdd[c]),
+                    _ => (Vector6::zeros(), Vector6::zeros()),
+                };
+            let v = x.motion_to_child(&parent_velocity) + joint_velocity;
+            let a = x.motion_to_child(&parent_acceleration)
+                + joint_acceleration
+                + cross_motion(&v, &joint_velocity);
+            let mut f = link.inertia * a + cross_force(&v, &(link.inertia * v));
+            if !external.is_empty() {
+                f -= external[index];
+            }
+            transforms.push(x);
+            velocity.push(v);
+            acceleration.push(a);
+            force.push(f);
+        }
+        let mut tau = DVector::zeros(self.coordinates);
+        for index in (0..count).rev() {
+            let link = &self.links[index];
+            if let (Some(s), Some(c)) = (link.joint.subspace(), link.coordinate) {
+                tau[c] = s.dot(&force[index]);
+            }
+            if let Some(p) = link.parent {
+                let carried = transforms[index].force_to_parent(&force[index]);
+                force[p] += carried;
+            }
+        }
+        Ok(tau)
+    }
+
+    /// The joint-space mass matrix at configuration `q`.
+    pub fn mass_matrix(&self, q: &DVector<f64>) -> Result<DMatrix<f64>, MultibodyError> {
+        self.check(q)?;
+        let count = self.links.len();
+        let transforms: Vec<Xform> = self
+            .links
+            .iter()
+            .map(|link| Self::link_transform(link, q))
+            .collect();
+        let mut composite: Vec<Matrix6<f64>> = self.links.iter().map(|link| link.inertia).collect();
+        for index in (0..count).rev() {
+            if let Some(p) = self.links[index].parent {
+                let x = transforms[index].motion_matrix();
+                let carried = x.transpose() * composite[index] * x;
+                composite[p] += carried;
+            }
+        }
+        let mut mass = DMatrix::zeros(self.coordinates, self.coordinates);
+        for (index, link) in self.links.iter().enumerate() {
+            let (Some(s), Some(c)) = (link.joint.subspace(), link.coordinate) else {
+                continue;
+            };
+            let mut f = composite[index] * s;
+            mass[(c, c)] = s.dot(&f);
+            let mut current = index;
+            while let Some(p) = self.links[current].parent {
+                f = transforms[current].force_to_parent(&f);
+                current = p;
+                let ancestor = &self.links[current];
+                if let (Some(sa), Some(ca)) = (ancestor.joint.subspace(), ancestor.coordinate) {
+                    let value = f.dot(&sa);
+                    mass[(c, ca)] = value;
+                    mass[(ca, c)] = value;
+                }
+            }
+        }
+        Ok(mass)
+    }
+
+    /// Joint accelerations produced by joint forces `tau` and `external` link forces.
+    pub fn forward_dynamics(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+        tau: &DVector<f64>,
+        external: &[Vector6<f64>],
+    ) -> Result<DVector<f64>, MultibodyError> {
+        self.check(tau)?;
+        let zero = DVector::zeros(self.coordinates);
+        let bias = self.inverse_dynamics(q, qd, &zero, external)?;
+        let factor = self
+            .mass_matrix(q)?
+            .cholesky()
+            .ok_or(MultibodyError::SingularMassMatrix)?;
+        Ok(factor.solve(&(tau - bias)))
+    }
+
+    /// Kinetic energy, summed link by link (independent of [`Self::mass_matrix`]).
+    pub fn kinetic_energy(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<f64, MultibodyError> {
+        self.check(q)?;
+        self.check(qd)?;
+        let mut velocity: Vec<Vector6<f64>> = Vec::with_capacity(self.links.len());
+        let mut energy = 0.0;
+        for link in &self.links {
+            let x = Self::link_transform(link, q);
+            let parent_velocity = link.parent.map_or_else(Vector6::zeros, |p| velocity[p]);
+            let joint_velocity = match (link.joint.subspace(), link.coordinate) {
+                (Some(s), Some(c)) => s * qd[c],
+                _ => Vector6::zeros(),
+            };
+            let v = x.motion_to_child(&parent_velocity) + joint_velocity;
+            energy += 0.5 * v.dot(&(link.inertia * v));
+            velocity.push(v);
+        }
+        Ok(energy)
+    }
+
+    /// Gravitational potential energy, zero when every centre of mass is at the world origin.
+    pub fn potential_energy(&self, q: &DVector<f64>) -> Result<f64, MultibodyError> {
+        let kinematics = self.kinematics(q)?;
+        let mut energy = 0.0;
+        for (index, link) in self.links.iter().enumerate() {
+            energy -= link.mass * self.gravity.dot(&kinematics.point(index, &link.com)?);
+        }
+        Ok(energy)
+    }
+}

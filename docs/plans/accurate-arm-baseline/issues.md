@@ -1,0 +1,7 @@
+# Issues — accurate arm baseline
+
+| ID | Severity | Evidence | Relation to objective | Owner · boundary | Disposition | Verification needed | Revisit trigger |
+|---|---|---|---|---|---|---|---|
+| I1 | High | The BodyParts3D index in `education/data/elbow-v1/sources/bodyparts_isa_element_parts.txt` has no limb ligaments and no articular cartilage | The objective requires anatomically correct ligaments and cartilage | plan owner · `models/` | Fix in M4: build ligament bundles from published attachment footprints and cartilage as an offset layer on articular bone surfaces with published thickness; label as constructed; research task R3 looks for licensed geometry first | Attachment sites and thickness each cite a source; A6 | R3 finds usable licensed geometry |
+| I2 | Medium | Workspace clippy lint `indexing_slicing = "deny"` | Numeric kernels index arrays heavily | plan owner · `crates/biomech` | Clippy 1.92 also flags nalgebra's checked element access, so the lint is allowed for the whole `biomech` crate and its tests, with the reason stated in `lib.rs`; `unsafe`, `unwrap` and `expect` stay denied, and sizes are validated with typed errors at the crate boundary | `cargo clippy` clean | Lint policy changes |
+| I3 | Medium | Old book and about 309 MB of receipts remain in `education/` | They are superseded once the new book is accepted | repository owner | Deferred: untouched until the owner decides | none | New book passes A9 and A13 |
