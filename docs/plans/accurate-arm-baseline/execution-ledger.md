@@ -78,3 +78,11 @@ Decisions:
 Delegated and running: remaining forearm, hand and shoulder muscles; the real elbow (stage 4); chapters and labs for the stage 1 and 2 models and for leverage, load sharing and ligaments.
 
 Next for the plan owner: the arm as a laboratory (book and desktop), the stage-3 chapter, then the stage-5 design (tissue bodies from the atlas surfaces, fibre fields, contact).
+
+## 2026-11-13 — decision: muscle strength from the subject's own muscle volumes
+
+Measured on the atlas surfaces, the subject's muscle volumes differ widely from the generic model whose peak forces had been copied (biceps 169.5 cm³, brachialis 76.7, brachioradialis 79.1, triceps 327.3; Holzbaur 2007's ten adults average 143.7, 143.7, 65.1 and 372.1). Keeping the copied forces would mean a force per unit of muscle volume that differs several-fold between muscles, and the three-dimensional tissue model, whose force is stress times cross-section, could not agree with the line model.
+
+Decision: peak force = one specific tension (50.8 N/cm², fitted by Saul et al. 2015 to in-vivo volumes of young men) × the muscle's enclosed atlas volume ÷ its optimal fibre length. Strength is then compared with measurements after scaling the model to the measured group's stature and body mass (`ArmDefinition::scaled`: lengths with stature, masses with body mass, peak force with mass over stature). The one calibrated number, the elbow flexors' fibre length at 10°, is re-derived under the new forces. The change is being made by the delegated muscle task, which owns the builder for now; acceptance claim A3 and issue I14 are re-evaluated when it lands.
+
+Also done by the plan owner since the last entry: issues I5 (mathematics stylesheet and fonts vendored) and I12 (two fragile spots in the core) fixed; the book's remaining parts outlined (58 chapters); proportional scaling of the arm (milestone M6's mechanism) added with tests.
