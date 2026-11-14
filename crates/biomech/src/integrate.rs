@@ -68,6 +68,9 @@ pub enum IntegrationError<E> {
 /// `observe` is called after every accepted step with the new time and state.
 /// If the derivative fails at a trial point inside a step, the step is retried
 /// shorter; the failure is returned only when no step is short enough.
+///
+/// An interval shorter than the minimum step (1e-12 s) is taken in a single
+/// step, and an interval of zero length returns the starting state.
 pub fn dopri5<E>(
     derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
     t0: f64,
@@ -126,7 +129,16 @@ pub fn dopri5<E>(
 
     let mut t = t0;
     let mut y = y0.clone();
-    let mut h = (t1 - t0) / 100.0;
+    // An interval shorter than the minimum step is taken in one step. A longer
+    // one starts with a hundredth of itself, which for a short interval is
+    // also below the minimum step. A step is too small only when error
+    // control has driven it below both the minimum and that first step.
+    let mut h = if t1 - t0 < MINIMUM_STEP {
+        t1 - t0
+    } else {
+        (t1 - t0) / 100.0
+    };
+    let smallest = MINIMUM_STEP.min(h);
     let mut k1 = eval(t, &y)?;
     while t < t1 {
         h = h.min(t1 - t);
@@ -168,7 +180,7 @@ pub fn dopri5<E>(
             Ok(found) => found,
             Err(error) => {
                 h *= 0.2;
-                if h < MINIMUM_STEP {
+                if h < smallest {
                     return Err(error);
                 }
                 continue;
@@ -201,10 +213,10 @@ pub fn dopri5<E>(
             0.9 * error_norm.powf(-0.2)
         };
         h *= factor.clamp(0.2, 5.0);
-        if h < MINIMUM_STEP && t < t1 {
+        if h < smallest && t < t1 {
             return Err(IntegrationError::StepTooSmall {
                 time: t,
-                minimum: MINIMUM_STEP,
+                minimum: smallest,
             });
         }
     }
@@ -434,6 +446,9 @@ pub struct ImplicitReport {
 /// The Jacobian is formed by finite differences, so this is intended for
 /// systems of at most a few hundred states. `observe` is called after every
 /// accepted step.
+///
+/// An interval shorter than the minimum step (1e-13 s) is taken in a single
+/// step, and an interval of zero length returns the starting state.
 pub fn tr_bdf2<E>(
     derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
     t0: f64,
@@ -455,6 +470,9 @@ pub fn tr_bdf2<E>(
     let mut report = ImplicitReport::default();
     let mut t = t0;
     let mut y = y0.clone();
+    // The first step is a hundredth of the interval but never below the
+    // minimum step; clipped to what is left of the interval just below, that
+    // takes an interval shorter than the minimum step in one step.
     let mut h = ((t1 - t0) / 100.0).max(MINIMUM_STEP);
     let mut f0 = eval(t, &y)?;
     while t < t1 {
@@ -804,6 +822,104 @@ mod tests {
         let (loose, tight) = (error(1e-5), error(1e-8));
         assert!(tight < loose / 10.0, "loose {loose}, tight {tight}");
         assert!(tight < 1e-6);
+    }
+
+    /// Intervals around and far below both integrators' minimum steps, as
+    /// `(start, length)` in seconds. Each length is exactly representable at its start.
+    const SHORT_INTERVALS: [(f64, f64); 6] = [
+        (0.0, 1e-17),
+        (0.0, 4e-14),
+        (0.0, 5e-13),
+        (0.0, 7e-12),
+        (0.0, 6e-11),
+        (0.25, 1.0 / 1_125_899_906_842_624.0), // 2⁻⁵⁰ s, about 9e-16 s
+    ];
+
+    #[test]
+    fn dopri5_takes_an_interval_shorter_than_its_minimum_step_in_one_step() {
+        let tolerance = Tolerance {
+            absolute: 1e-10,
+            relative: 1e-10,
+        };
+        let start = DVector::from_vec(vec![1.0, 0.0]);
+        for (t0, length) in SHORT_INTERVALS {
+            let (mut steps, mut last) = (0, t0);
+            let end = dopri5(
+                &mut oscillator,
+                t0,
+                t0 + length,
+                &start,
+                tolerance,
+                &mut |t, _| {
+                    steps += 1;
+                    last = t;
+                },
+            );
+            let end = match end {
+                Ok(end) => end,
+                Err(error) => panic!("{length} s from {t0} s: {error}"),
+            };
+            // The last step ends on the end time, to within rounding of the sum of several steps.
+            assert!(
+                (last - (t0 + length)).abs() <= 4.0 * f64::EPSILON * (t0 + length),
+                "{length} s from {t0} s ended at {last}"
+            );
+            // Over so short a time the speed has changed by −length and the position not at all.
+            assert_eq!(end[0], 1.0);
+            assert!((end[1] + length).abs() < 1e-6 * length);
+            if length < 1e-12 {
+                assert_eq!(steps, 1, "{length} s from {t0} s");
+            }
+        }
+        // No time at all: the starting state comes back and no step is reported.
+        let mut steps = 0;
+        let same = dopri5(&mut oscillator, 0.7, 0.7, &start, tolerance, &mut |_, _| {
+            steps += 1;
+        });
+        assert!(matches!(same, Ok(end) if end == start));
+        assert_eq!(steps, 0);
+    }
+
+    #[test]
+    fn tr_bdf2_takes_an_interval_shorter_than_its_minimum_step_in_one_step() {
+        let tolerance = Tolerance {
+            absolute: 1e-10,
+            relative: 1e-10,
+        };
+        let start = DVector::from_vec(vec![1.0, 0.0]);
+        for (t0, length) in SHORT_INTERVALS {
+            let mut last = t0;
+            let result = tr_bdf2(
+                &mut oscillator,
+                t0,
+                t0 + length,
+                &start,
+                tolerance,
+                &mut |t, _| last = t,
+            );
+            let (end, report) = match result {
+                Ok(found) => found,
+                Err(error) => panic!("{length} s from {t0} s: {error}"),
+            };
+            // The last step ends on the end time, to within rounding of the sum of several steps.
+            assert!(
+                (last - (t0 + length)).abs() <= 4.0 * f64::EPSILON * (t0 + length),
+                "{length} s from {t0} s ended at {last}"
+            );
+            assert_eq!(end[0], 1.0);
+            assert!((end[1] + length).abs() < 1e-6 * length);
+            if length < 1e-13 {
+                assert_eq!(
+                    (report.accepted_steps, report.rejected_steps),
+                    (1, 0),
+                    "{length} s from {t0} s"
+                );
+            }
+        }
+        let same = tr_bdf2(&mut oscillator, 0.7, 0.7, &start, tolerance, &mut |_, _| {});
+        assert!(
+            matches!(same, Ok((end, report)) if end == start && report == ImplicitReport::default())
+        );
     }
 
     /// How closely the fixed-step implicit rules solve their step equations in these tests.
