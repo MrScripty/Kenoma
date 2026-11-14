@@ -71,7 +71,7 @@ The muscle model of this part of the book needs four numbers for each muscle: th
 
 **Optimal fibre length and pennation angle** are copied from the table of a published model of the arm, which took them from published studies of dissected arms ([Holzbaur et al. 2005, Table 1 and its footnotes](../appendix/sources.md#holzbaur2005)). They are other people's fibres on this man's bones.
 
-**Maximum isometric force** is worked out from this man's own muscles, in two steps. [The fibre as a force generator](hill-model.md) gave the rule: force is specific tension times physiological cross-sectional area, and that area is the muscle's volume divided by its optimal fibre length. The volume is the volume enclosed by the muscle's surface in the atlas. The specific tension is one value for every muscle, 50.8 N/cm², the value that best turned the muscle volumes of five young men, measured by magnetic resonance imaging, into the joint strengths measured in the same men ([Saul et al. 2015, Methods 2.1.3](../appendix/sources.md#saul2015)):
+**Maximum isometric force** is worked out from this man's own muscles, in two steps. [What a muscle is](anatomy.md) gave the rule: force is specific tension times physiological cross-sectional area, and that area is the muscle's volume divided by its optimal fibre length. The volume is the volume enclosed by the muscle's surface in the atlas. The specific tension is one value for every muscle, 50.8 N/cm², the value that best turned the muscle volumes of five young men, measured by magnetic resonance imaging, into the joint strengths measured in the same men ([Saul et al. 2015, Methods 2.1.3](../appendix/sources.md#saul2015)):
 
 $$ F_0 = 50.8\ \text{N/cm}^2 \times \frac{V}{l_0} $$
 

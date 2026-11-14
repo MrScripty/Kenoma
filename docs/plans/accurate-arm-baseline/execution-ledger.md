@@ -111,3 +111,25 @@ Merged and re-verified (workspace tests, clippy, registry at 343 sources, book b
 Operations: the shared disk filled completely (3.1 TB drive) during these merges; the build caches of finished worktrees were deleted (about 50 GB) and dependencies are now built without debug information.
 
 Known follow-ups: the stage-3 and checking chapters quote strength numbers that will change when muscle forces are taken from atlas volumes (the delegated muscle task); the tissue solver stalls when fibres shorten below about 0.52 of optimal length (passed to the tissue task); the arm is small in the lab view because room is kept for the hanging arm.
+
+## 2026-11-13 — stage 5 machinery merged
+
+Merged from the delegated task (ten commits) and re-verified (488 tests in the simulator, arm and lab crates; clippy; WebAssembly build; 55 labs):
+- `tissue/lattice.rs`: a body on a regular lattice from a closed surface, each cut cell weighted by its filled fraction (volume error below 0.05 (h/R)² for ball, cylinder and bent tube; whole cells overshoot by 17–94 %), with the surface embedded in the lattice.
+- `tissue/fibre_field.rs`, `regions.rs`: fibre directions from a Laplace solution between the attachments (within 2.5° of the tangent of a bent tube; exact on an aligned cylinder), cross-sectional area along the muscle, tendon and muscle regions from that area.
+- `tissue/rate.rs`: fibres that feel their own speed through an implicit step; a uniform block reproduces the one-dimensional force at each length and speed within 0.5 % of peak force; issue I7's case now converges below a derived time step.
+- `tissue/contact.rs`: penalty contact against a rigid obstacle's distance grid and between two deformable bodies, with exact gradient and Hessian; reaction equals load to 1e-6; force against Hertz's law within 5 % on the largest block.
+- Fix: the fibre energy is now consistent with the fibre stress to 2e-12 of peak stress over 0.25–1.8 of optimal length (it was off by up to 1.6 % below 0.45), which removes a stall of the solver at short fibre lengths found while writing the tissue chapters.
+
+Delegated next: the atlas muscles as tissue bodies attached to the skeleton and the elbow driven by tissue (claims A7 and A8); three chapters on the machinery; the six chapters on real joints; the chapter "What a muscle is". Still running: the remaining muscles of the line model.
+
+## 2026-11-14 — the whole arm in one dimension is assembled
+
+Merged and re-verified (simulator, arm, lab and desktop tests; clippy; registry at 353 sources; book build; 64 labs in headless Chromium):
+- The remaining muscles: 45 muscle units in all over the shoulder, elbow, forearm, wrist and hand, each built from its atlas surface by general rules (attachment areas on sets of bones, tendons held at named levels, wrapping round the elbow, the wrist's two axes, bone shafts and the head of the humerus, several surfaces per span). Latissimus dorsi, absent from the atlas release in use, is borrowed from Seth 2019's model (issue I23).
+- Peak force from the subject's own muscle volumes (50.8 N/cm² × volume ÷ fibre length); strength compared after scaling to the measured group. A3 satisfied on the new basis; A5 satisfied with rigid tendons (all seven joints, 1 kg). The build report gained a section stating every comparison and every known failure.
+- Chapters and labs merged since the last entry: real joints (6 chapters, 8 labs), "What a muscle is" (1 chapter, 1 lab; plane cuts through closed surfaces added to the geometry code). 52 of the 58 chapters in the outline are written.
+
+Open after this merge: the shoulder (I21), paths inside bone at range ends (I22), the borrowed latissimus dorsi (I23), named wrist and forearm deviations (I24), slow load sharing (I25, delegated), controller lag on light joints (I26), five very short tendons (I10).
+
+Delegated and running: the atlas muscles as tissue bodies and the tissue-driven elbow (A7, A8); three chapters on the tissue machinery; a faster load-sharing solver with identical results; regeneration of the stage-3 and checking chapters' numbers, a clearer arm view, a visual review of the 45 paths, and the chapters "The arm, piece by piece", "Fitting the arm to a person" and "What the model leaves out".

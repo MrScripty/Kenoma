@@ -62,7 +62,10 @@ pub struct LoadSharing {
 /// *Numerical Optimization*, 2nd ed., chapter 17): a moderate penalty on the
 /// mismatch is minimised repeatedly while a multiplier accumulates the
 /// remaining mismatch, which drives it to zero when the request is feasible.
-/// A request beyond the muscles' strength leaves a `shortfall`.
+/// A request beyond the muscles' strength leaves a `shortfall`. With several
+/// joints, each joint's shortfall is counted as a fraction of the strongest
+/// muscle's capacity at that joint, and the sum of the squares of those
+/// fractions is what is made least.
 pub fn share_load(
     capacity: &DMatrix<f64>,
     passive: &DVector<f64>,
@@ -70,11 +73,33 @@ pub fn share_load(
 ) -> LoadSharing {
     const PENALTY: f64 = 10.0;
     const OUTER_ITERATIONS: usize = 2000;
+    // A joint whose strongest muscle has less than this fraction of the
+    // strongest capacity anywhere is scaled like the strongest joint.
+    const POWERLESS: f64 = 1e-9;
     let muscles = capacity.ncols();
-    // Work with joint forces scaled by the strongest muscle's capacity.
-    let scale = capacity.amax().max(f64::MIN_POSITIVE);
-    let matrix = capacity / scale;
-    let needed = (wanted - passive) / scale;
+    // Work with each joint's forces scaled by the strongest capacity at that
+    // joint. The multiplier of a joint settles at a rate set by the square
+    // of its scaled capacities, so under one scale for all joints a joint
+    // with weak muscles (forearm rotation beside the shoulder) settles
+    // thousands of times more slowly than one with strong muscles. The
+    // answer to a request within the muscles' strength does not depend on
+    // the scales; the shortfall of one beyond it is the least in these
+    // scaled units.
+    let overall = capacity.amax().max(f64::MIN_POSITIVE);
+    let mut matrix = capacity.clone();
+    let mut needed = wanted - passive;
+    for (joint, mut row) in matrix.row_iter_mut().enumerate() {
+        let own = row.amax();
+        let scale = if own > POWERLESS * overall {
+            own
+        } else {
+            overall
+        };
+        row /= scale;
+        if let Some(value) = needed.get_mut(joint) {
+            *value /= scale;
+        }
+    }
     let q = matrix.transpose() * &matrix * PENALTY + DMatrix::identity(muscles, muscles);
     let mut multiplier = DVector::zeros(needed.len());
     let mut activations = DVector::zeros(muscles);
@@ -172,5 +197,59 @@ mod tests {
         assert!((result.activations[0] - 1.0).abs() < 1e-12);
         assert!((result.activations[1] - 1.0).abs() < 1e-12);
         assert!((result.shortfall[0] - 20.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_weak_joint_beside_a_strong_one_is_met() {
+        // Two joints whose muscles differ a hundredfold in capacity, as a
+        // shoulder and a forearm do. No activation reaches a limit, so the
+        // answer is the closed form a = Cᵀ(CCᵀ)⁻¹τ.
+        let capacity = DMatrix::from_row_slice(2, 4, &[40.0, 30.0, 35.0, 0.0, 0.3, 0.2, 0.1, 0.4]);
+        let wanted = DVector::from_vec(vec![12.0, 0.15]);
+        let result = share_load(&capacity, &DVector::zeros(2), &wanted);
+        assert!(result.converged);
+        assert!(result.shortfall.amax() < 1e-10);
+        let gram = &capacity * capacity.transpose();
+        let determinant = gram[(0, 0)] * gram[(1, 1)] - gram[(0, 1)] * gram[(1, 0)];
+        let multiplier = DVector::from_vec(vec![
+            (gram[(1, 1)] * wanted[0] - gram[(0, 1)] * wanted[1]) / determinant,
+            (gram[(0, 0)] * wanted[1] - gram[(1, 0)] * wanted[0]) / determinant,
+        ]);
+        let closed_form = capacity.transpose() * multiplier;
+        assert!(closed_form.iter().all(|a| *a > 0.0 && *a < 1.0));
+        assert!((&result.activations - &closed_form).amax() < 1e-9);
+    }
+
+    #[test]
+    fn joints_that_cannot_both_be_met_miss_by_equal_fractions_of_their_strength() {
+        // One muscle crosses two joints, with 20 N·m of capacity at the first
+        // and 1 N·m at the second. The first joint wants half its activation
+        // and the second all of it. Counting each miss as a fraction of the
+        // joint's strongest capacity, (a − ½)² + (a − 1)² is least at a = ¾.
+        // (Counted in N·m it would be least at a = 201/401, and the second
+        // joint would get half of what it wants.)
+        let capacity = DMatrix::from_row_slice(2, 1, &[20.0, 1.0]);
+        let wanted = DVector::from_vec(vec![10.0, 1.0]);
+        let result = share_load(&capacity, &DVector::zeros(2), &wanted);
+        assert!(result.converged);
+        assert!((result.activations[0] - 0.75).abs() < 1e-6);
+        assert!((result.shortfall[0] + 5.0).abs() < 1e-4);
+        assert!((result.shortfall[1] - 0.25).abs() < 1e-5);
+    }
+
+    #[test]
+    fn a_joint_no_muscle_acts_on_keeps_its_whole_request_as_shortfall() {
+        let capacity = DMatrix::from_row_slice(2, 2, &[20.0, 10.0, 0.0, 0.0]);
+        let wanted = DVector::from_vec(vec![8.0, 3.0]);
+        let result = share_load(&capacity, &DVector::zeros(2), &wanted);
+        assert!(result.converged);
+        // The solver stops when the size of the whole mismatch stops
+        // changing. The second joint's 3 N·m never shrinks, and beside it
+        // the first joint's remainder changes that size only at second
+        // order, so the first joint is met to about 1e-7 N·m, not to rounding.
+        assert!((result.activations[0] - 8.0 * 20.0 / 500.0).abs() < 1e-7);
+        assert!((result.activations[1] - 8.0 * 10.0 / 500.0).abs() < 1e-7);
+        assert!(result.shortfall[0].abs() < 1e-6);
+        assert!((result.shortfall[1] - 3.0).abs() < 1e-12);
     }
 }

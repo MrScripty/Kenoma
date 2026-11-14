@@ -14,7 +14,7 @@
 use nalgebra::{DVector, Vector3, Vector6};
 
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
-use crate::wrap::{wrap, Obstacle, WrapError};
+use crate::wrap::{wrap, wrap_sequence, Obstacle, WrapError};
 
 /// A point of a muscle path, fixed to a link.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -25,6 +25,8 @@ pub struct PathPoint {
 }
 
 /// An obstacle the path must pass around between two consecutive points.
+/// Several obstacles between the same two points are passed in the order
+/// they are listed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PathWrap {
     /// The obstacle lies between path points `after_point` and `after_point + 1`.
@@ -55,8 +57,6 @@ pub enum PathError {
         "a wrap refers to the span after point {after_point}, but the path has {points} points"
     )]
     WrapOutOfRange { after_point: usize, points: usize },
-    #[error("more than one wrap is attached to the span after point {after_point}")]
-    DuplicateWrap { after_point: usize },
     #[error(transparent)]
     Wrap(#[from] WrapError),
     #[error(transparent)]
@@ -93,28 +93,25 @@ impl MusclePath {
         Self::with_wraps(points, Vec::new())
     }
 
-    /// A path with obstacles. Each span between consecutive points may have at most one.
+    /// A path with obstacles. The obstacles between two consecutive points
+    /// are passed in the order they are listed in `wraps`.
     pub fn with_wraps(points: Vec<PathPoint>, wraps: Vec<PathWrap>) -> Result<Self, PathError> {
         if points.len() < 2 {
             return Err(PathError::TooFewPoints);
         }
-        for (index, item) in wraps.iter().enumerate() {
+        for item in &wraps {
             if item.after_point + 1 >= points.len() {
                 return Err(PathError::WrapOutOfRange {
                     after_point: item.after_point,
                     points: points.len(),
                 });
             }
-            if wraps[..index]
-                .iter()
-                .any(|other| other.after_point == item.after_point)
-            {
-                return Err(PathError::DuplicateWrap {
-                    after_point: item.after_point,
-                });
-            }
         }
         Ok(Self { points, wraps })
+    }
+
+    pub fn wraps(&self) -> &[PathWrap] {
+        &self.wraps
     }
 
     /// The obstacle of a wrap in world coordinates.
@@ -135,6 +132,21 @@ impl MusclePath {
                 axis: rotation * axis,
                 radius,
                 sense,
+            },
+            Obstacle::Spool {
+                point,
+                axis,
+                radius,
+                sense,
+                least_turn,
+                ends,
+            } => Obstacle::Spool {
+                point: kinematics.point(item.link, &point)?,
+                axis: rotation * axis,
+                radius,
+                sense,
+                least_turn,
+                ends,
             },
         })
     }
@@ -177,22 +189,40 @@ impl MusclePath {
         for index in 0..world.len() - 1 {
             let (a, b) = (self.points[index].link, self.points[index + 1].link);
             let (from, to) = (world[index], world[index + 1]);
-            let wrapped = match self.wraps.iter().find(|item| item.after_point == index) {
-                Some(item) => wrap(&from, &to, &Self::world_obstacle(item, kinematics)?)?
-                    .map(|found| (item.link, found)),
-                None => None,
-            };
-            match wrapped {
-                Some((link, found)) => {
-                    // The surface carries the path between the two tangent
-                    // points; the obstacle's link feels the two tangent pulls.
-                    length += straight(&from, a, &found.first, link)?;
-                    length += found.arc_length;
-                    length += straight(&found.second, link, &to, b)?;
-                    polyline.extend(found.arc);
+            let mut here = self.wraps.iter().filter(|item| item.after_point == index);
+            let wrapped: Vec<_> = match (here.next(), here.next()) {
+                (None, _) => Vec::new(),
+                (Some(item), None) => wrap(&from, &to, &Self::world_obstacle(item, kinematics)?)?
+                    .map(|found| (item.link, found))
+                    .into_iter()
+                    .collect(),
+                (Some(_), Some(_)) => {
+                    let items: Vec<&PathWrap> = self
+                        .wraps
+                        .iter()
+                        .filter(|item| item.after_point == index)
+                        .collect();
+                    let obstacles = items
+                        .iter()
+                        .map(|item| Self::world_obstacle(item, kinematics))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    items
+                        .iter()
+                        .zip(wrap_sequence(&from, &to, &obstacles)?)
+                        .filter_map(|(item, found)| found.map(|found| (item.link, found)))
+                        .collect()
                 }
-                None => length += straight(&from, a, &to, b)?,
+            };
+            // Each surface carries the path between its two tangent points;
+            // the obstacle's link feels the two tangent pulls.
+            let (mut at, mut link) = (from, a);
+            for (surface_link, found) in wrapped {
+                length += straight(&at, link, &found.first, surface_link)?;
+                length += found.arc_length;
+                polyline.extend(found.arc);
+                (at, link) = (found.second, surface_link);
             }
+            length += straight(&at, link, &to, b)?;
             polyline.push(to);
         }
         Ok(UnitTension {

@@ -74,9 +74,17 @@ impl ArmDefinition {
                         scale3(centre, length);
                         *radius *= length;
                     }
-                    Surface::Cylinder { point, radius, .. } => {
+                    Surface::Cylinder {
+                        point,
+                        radius,
+                        ends,
+                        ..
+                    } => {
                         scale3(point, length);
                         *radius *= length;
+                        for end in ends.iter_mut().flatten() {
+                            *end *= length;
+                        }
                     }
                 }
             }

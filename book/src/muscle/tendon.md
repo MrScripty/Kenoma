@@ -2,7 +2,7 @@
 
 **The question.** When a muscle pulls on its tendon, how far does the tendon stretch, and why should a simulator care about a few millimetres?
 
-Fibres do not attach to bone. They attach to tendon, and the tendon attaches to bone, so every newton a fibre produces passes through a tendon first. A tendon is stiff but not rigid. The little it stretches is enough to change the length and the speed of the fibres behind it, and so, through the curves of the earlier chapters, their force.
+Most fibres do not attach to bone. They attach to tendon, and the tendon attaches to bone, so the force a fibre produces passes through a tendon first. Where a muscle is anchored to bone over a broad fleshy area, as the brachialis is on the humerus, the tendon in the path is short ([What a muscle is](anatomy.md)). A tendon is stiff but not rigid. The little it stretches is enough to change the length and the speed of the fibres behind it, and so, through the curves of the earlier chapters, their force.
 
 By the end you will be able to find the force in a tendon from its length, its stiffness at that length, and the energy stored in it.
 

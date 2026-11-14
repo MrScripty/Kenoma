@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
-"""Prepares the bone surfaces drawn by the laboratories.
+"""Prepares the bone and muscle surfaces drawn by the laboratories.
 
-    decimate_bones.py          write crates/biomech_labs/assets/bones/ and assets/arm/
+    decimate_bones.py          write crates/biomech_labs/assets/bones/, assets/arm/ and assets/muscles/
     decimate_bones.py --check  fail if the committed files differ from what this script writes
 
-Two sets of surfaces are written, all from BodyParts3D 4.0 files kept in
+Three sets of surfaces are written, all from BodyParts3D 4.0 files kept in
 models/atlas/bodyparts3d/original/release4.0_isa_obj99:
 
 - assets/bones/: the humerus, radius and ulna of the skeleton laboratories;
 - assets/arm/: every other surface that models/arm/arm.json lists under
   `bodies[].meshes`, one file per atlas element, named by its file id, with a
   manifest (manifest.csv) of what was done to each. The list is read from the
-  model file, so the set follows the model.
+  model file, so the set follows the model;
+- assets/muscles/: the muscle surfaces named in MUSCLES, which the laboratory
+  of the chapter "What a muscle is" cuts open, with a manifest of their own.
 
-A surface with at most LIMIT triangles is copied byte for byte. A larger one
-is welded (vertices at the same position are merged) and reduced to TARGET
-triangles by quadric-error edge collapse (Garland and Heckbert 1997). Units
-and axes are not changed: the output is still in atlas millimetres. Only the
-standard library is used, and the result is the same on every run.
+A bone surface with at most LIMIT triangles is copied byte for byte. A larger
+one is welded (vertices at the same position are merged) and reduced to
+TARGET triangles by quadric-error edge collapse (Garland and Heckbert 1997).
+
+A muscle surface is never copied byte for byte, because two thirds of an
+atlas muscle file is vertex normals that no laboratory reads. It is welded,
+the specks the atlas's own polygon reduction left behind (pieces that enclose
+no volume) are dropped, and the normals are not written. That changes neither
+the shape nor the enclosed volume. A muscle with more than MUSCLE_LIMIT
+triangles is then reduced to MUSCLE_TARGET by the same edge collapse. Edge
+collapse wears a rounded surface down a little, so afterwards every vertex is
+moved outward along its normal by the one distance (a few hundredths of a
+millimetre) at which the surface again encloses the volume the atlas gives it.
+
+Units and axes are not changed: the output is still in atlas millimetres.
+Only the standard library is used, and the result is the same on every run.
 """
 import hashlib
 import heapq
@@ -31,9 +44,35 @@ ASSETS = ROOT / "crates" / "biomech_labs" / "assets"
 OUTPUT = ASSETS / "bones"
 ARM_OUTPUT = ASSETS / "arm"
 ARM_MODEL = ROOT / "models" / "arm" / "arm.json"
+MUSCLE_OUTPUT = ASSETS / "muscles"
 BONES = (("humerus", "FJ3368"), ("radius", "FJ3349"), ("ulna", "FJ3391"))
 LIMIT = 3000
 TARGET = 2000
+# The muscles the laboratory of "What a muscle is" can cut: the long head of
+# biceps brachii, brachialis, brachioradialis and the long head of triceps
+# brachii.
+MUSCLES = ("FJ1478", "FJ1486", "FJ1487", "FJ1479")
+# The other heads of biceps and triceps. Their surfaces are not written; the
+# manifest records their volumes, which the laboratory adds to the long
+# heads' when it compares a whole muscle with published measurements.
+OTHER_HEADS = ("FJ1512", "FJ1477", "FJ1480")
+MUSCLE_LIMIT = 1500
+MUSCLE_TARGET = 500
+# A piece of surface enclosing less than this, in cubic centimetres, is a speck.
+SPECK_CM3 = 1e-6
+MUSCLE_MANIFEST_COLUMNS = (
+    "file",
+    "atlas_file_id",
+    "concept_id",
+    "english_name",
+    "source_triangles",
+    "triangles",
+    "source_volume_cm3",
+    "volume_cm3",
+    "change",
+    "source_sha256",
+    "sha256",
+)
 MANIFEST_COLUMNS = (
     "file",
     "atlas_file_id",
@@ -272,6 +311,155 @@ def prepare(name, file_id):
     return data, note, facts
 
 
+def solid_pieces(vertices, faces):
+    """The faces of the pieces of a welded surface that enclose a volume, and
+    the number of pieces that do not. Faces keep their order."""
+    parent = list(range(len(vertices)))
+
+    def root(index):
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    for face in faces:
+        lowest = min(root(index) for index in face)
+        for index in face:
+            parent[root(index)] = lowest
+    pieces = {}
+    for face in faces:
+        pieces.setdefault(root(face[0]), []).append(face)
+    solid = {
+        piece for piece, members in pieces.items()
+        if enclosed_volume_cm3(vertices, members) >= SPECK_CM3
+    }
+    return [face for face in faces if root(face[0]) in solid], len(pieces) - len(solid)
+
+
+def inflated(vertices, faces, target_cm3):
+    """The vertices moved along their normals by the one distance at which
+    the surface encloses `target_cm3`, and that distance in millimetres.
+
+    A vertex's normal is the mean of the normals of the faces round it,
+    weighted by their areas. Moving every vertex outward by a small distance
+    adds that distance times the surface area to the volume, to first order,
+    so a few steps of that estimate settle on the distance."""
+    normals = [[0.0, 0.0, 0.0] for _ in vertices]
+    for face in faces:
+        weighted = face_normal(vertices, face)
+        for index in face:
+            normals[index] = [a + b for a, b in zip(normals[index], weighted)]
+    for index, normal in enumerate(normals):
+        length = dot(normal, normal) ** 0.5
+        normals[index] = [value / length for value in normal] if length > 0.0 else [0.0, 0.0, 0.0]
+
+    def moved(distance):
+        return [
+            tuple(value + distance * along for value, along in zip(vertex, normal))
+            for vertex, normal in zip(vertices, normals)
+        ]
+
+    distance = 0.0
+    for _ in range(8):
+        now = moved(distance)
+        area_mm2 = sum(0.5 * dot(n, n) ** 0.5 for n in (face_normal(now, face) for face in faces))
+        missing_mm3 = 1000.0 * (target_cm3 - enclosed_volume_cm3(now, faces))
+        distance += missing_mm3 / area_mm2
+    return moved(distance), distance
+
+
+def compact(vertices, faces):
+    """The vertices the faces use, in their first order, and the faces renumbered."""
+    used = sorted({index for face in faces for index in face})
+    remap = {old: new for new, old in enumerate(used)}
+    return [vertices[index] for index in used], [tuple(remap[index] for index in face) for face in faces]
+
+
+def prepare_muscle(file_id):
+    """The bytes to store for one atlas muscle and the facts about them."""
+    source = (SOURCE / f"{file_id}.obj").read_bytes()
+    text = source.decode("utf-8")
+    vertices, faces = read_obj(text)
+    volume = enclosed_volume_cm3(vertices, faces)
+    name = header_field(text, "English name")
+    facts = {
+        "atlas_file_id": file_id,
+        "concept_id": header_field(text, "Concept ID"),
+        "english_name": name,
+        "source_triangles": len(faces),
+        "source_volume_cm3": f"{volume:.1f}",
+        "source_sha256": sha256(source),
+    }
+    welded, kept = weld(vertices, faces)
+    kept, specks = solid_pieces(welded, kept)
+    welded, kept = compact(welded, kept)
+    change = "vertices at the same position merged; "
+    if specks:
+        change += f"{specks} speck{'s' if specks > 1 else ''} enclosing no volume dropped; "
+    change += "vertex normals not kept"
+    if len(kept) > MUSCLE_LIMIT:
+        whole = len(kept)
+        welded, kept = decimate(welded, kept, MUSCLE_TARGET)
+        welded, outward = inflated(welded, kept, enclosed_volume_cm3(vertices, faces))
+        change += (
+            f"; reduced from {whole} to {len(kept)} triangles by quadric-error edge collapse"
+            f"; every vertex then moved {outward:.3f} mm outward along its normal, which"
+            " restores the enclosed volume"
+        )
+        # A hundredth of a millimetre, finer than any screen.
+        rows = ["v " + " ".join(f"{value:.2f}" for value in vertex) for vertex in welded]
+        welded = [tuple(float(field) for field in row.split()[1:]) for row in rows]
+    else:
+        change += "; shape unchanged"
+        # The shortest text that reads back as the same number, which for an
+        # untouched vertex is the atlas's own.
+        rows = ["v " + " ".join(repr(value) for value in vertex) for vertex in welded]
+    lines = [
+        f"# {name}: BodyParts3D 4.0 element {file_id}, prepared by tools/meshes/decimate_bones.py:",
+        f"# {change}.",
+        f"# {ATTRIBUTION}.",
+        "# https://creativecommons.org/licenses/by/4.0/",
+        f"# Source file SHA-256: {sha256(source)}",
+        "# Units and axes as in the atlas: millimetres; x toward the left, y toward the back, z up.",
+    ]
+    lines += rows
+    lines += ["f " + " ".join(str(index + 1) for index in face) for face in kept]
+    data = ("\n".join(lines) + "\n").encode("utf-8")
+    written = enclosed_volume_cm3(welded, kept)
+    facts.update(
+        file=f"muscles/{file_id}.obj",
+        triangles=len(kept),
+        volume_cm3=f"{written:.1f}",
+        change=change,
+        sha256=sha256(data),
+    )
+    note = (
+        f"{name}: {file_id}, {len(faces)} triangles written as {len(kept)}; "
+        f"enclosed volume {volume:.2f} cm3 written as {written:.2f} cm3; {len(data)} bytes"
+    )
+    return data, note, facts
+
+
+def volume_only(file_id):
+    """The manifest row of an atlas muscle whose surface is not written."""
+    source = (SOURCE / f"{file_id}.obj").read_bytes()
+    text = source.decode("utf-8")
+    vertices, faces = read_obj(text)
+    return {
+        "file": "",
+        "atlas_file_id": file_id,
+        "concept_id": header_field(text, "Concept ID"),
+        "english_name": header_field(text, "English name"),
+        "source_triangles": len(faces),
+        "triangles": "",
+        "source_volume_cm3": f"{enclosed_volume_cm3(vertices, faces):.1f}",
+        "volume_cm3": "",
+        "change": "surface not written; volume recorded for comparison of whole muscles",
+        "source_sha256": sha256(source),
+        "sha256": "",
+    }
+
+
 def arm_surfaces():
     """(file id, model body) of every surface the arm model draws that is not
     already one of the three skeleton-laboratory bones, in the model's order."""
@@ -328,6 +516,30 @@ def main():
                     path.unlink()
     total = sum(row["triangles"] for row in rows)
     print(f"arm: {len(rows)} surfaces, {total} triangles")
+
+    muscle_rows = []
+    for file_id in MUSCLES:
+        data, note, facts = prepare_muscle(file_id)
+        store(MUSCLE_OUTPUT / f"{file_id}.obj", data)
+        muscle_rows.append(facts)
+        print(f"{note}\n  source sha256 {facts['source_sha256']}\n  output sha256 {facts['sha256']}")
+    muscle_rows += [volume_only(file_id) for file_id in OTHER_HEADS]
+    manifest = [",".join(MUSCLE_MANIFEST_COLUMNS)]
+    manifest += [
+        ",".join(csv_field(row[column]) for column in MUSCLE_MANIFEST_COLUMNS) for row in muscle_rows
+    ]
+    store(MUSCLE_OUTPUT / "manifest.csv", ("\n".join(manifest) + "\n").encode("utf-8"))
+    # A muscle no longer named above must not stay behind.
+    wanted = {f"{file_id}.obj" for file_id in MUSCLES} | {"manifest.csv"}
+    if MUSCLE_OUTPUT.is_dir():
+        for path in sorted(MUSCLE_OUTPUT.iterdir()):
+            if path.name not in wanted:
+                if check:
+                    problems.append(f"{path.relative_to(ROOT)} is not produced by this script")
+                else:
+                    path.unlink()
+    total = sum(row["triangles"] for row in muscle_rows if row["file"])
+    print(f"muscles: {len(MUSCLES)} surfaces, {total} triangles")
     if problems:
         sys.exit("\n".join(problems))
 

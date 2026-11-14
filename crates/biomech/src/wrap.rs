@@ -35,12 +35,40 @@ pub enum Obstacle {
         radius: f64,
         sense: Sense,
     },
+    /// A circular cylinder through `point` along the unit vector `axis` that
+    /// a cord winds onto and off as the bodies turn, like a tendon on the
+    /// shaft of a bone.
+    ///
+    /// With a fixed sense, the turn about the axis from the first point to
+    /// the second is taken between `least_turn` and a full turn more
+    /// (radians). Zero gives the [`Obstacle::Cylinder`]'s rule, a turn of
+    /// nought to a full turn. A negative value lets the second point fall
+    /// that far behind the first, where the cord has unwound and the path is
+    /// straight; a positive value lets the cord wind that much more than a
+    /// full turn.
+    ///
+    /// With `ends` the cylinder has a finite length: it reaches from the
+    /// first to the second of those heights along the axis, measured from
+    /// `point`. The path winds round it while it meets and leaves the
+    /// surface between the ends. A path that would touch the surface beyond
+    /// an end, or that has an end point inside the cylinder's continuation
+    /// beyond an end, is left straight.
+    Spool {
+        point: Vector3<f64>,
+        axis: Vector3<f64>,
+        radius: f64,
+        sense: Sense,
+        least_turn: f64,
+        ends: Option<(f64, f64)>,
+    },
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum WrapError {
     #[error("a path point lies inside the wrapping obstacle")]
     PointInside,
+    #[error("the path around {obstacles} obstacles in a row did not settle")]
+    NotSettled { obstacles: usize },
 }
 
 /// The part of a path that lies on an obstacle.
@@ -61,7 +89,19 @@ pub struct Wrapped {
 /// distance `ds`. Returns the direction of travel (+1 counter-clockwise), the
 /// polar angle of the first tangent point and the arc angle, or `None` when
 /// the path does not touch the circle.
-fn around_circle(dp: f64, ds: f64, phi_s: f64, r: f64, sense: Sense) -> Option<(f64, f64, f64)> {
+///
+/// With a fixed sense the turn from `p` to `s` is taken in the full turn
+/// that starts at `least_turn`: zero means `s` is never behind `p`; a
+/// negative value lets `s` fall that far behind `p`, where the path is
+/// straight, before it counts as a full turn ahead.
+fn around_circle(
+    dp: f64,
+    ds: f64,
+    phi_s: f64,
+    r: f64,
+    sense: Sense,
+    least_turn: f64,
+) -> Option<(f64, f64, f64)> {
     let (alpha_p, alpha_s) = ((r / dp).acos(), (r / ds).acos());
     let counter = phi_s.rem_euclid(TAU);
     let direction = match sense {
@@ -79,6 +119,11 @@ fn around_circle(dp: f64, ds: f64, phi_s: f64, r: f64, sense: Sense) -> Option<(
         counter
     } else {
         (TAU - counter).rem_euclid(TAU)
+    };
+    let travel = if sense == Sense::Shortest {
+        travel
+    } else {
+        least_turn + (travel - least_turn).rem_euclid(TAU)
     };
     let arc = travel - alpha_p - alpha_s;
     (arc > 0.0).then_some((direction, direction * alpha_p, arc))
@@ -123,7 +168,8 @@ pub fn wrap(
                 e1.cross(&helper).normalize()
             };
             let phi_s = b.dot(&e2).atan2(b.dot(&e1));
-            let Some((_, first_angle, arc)) = around_circle(dp, ds, phi_s, radius, Sense::Positive)
+            let Some((_, first_angle, arc)) =
+                around_circle(dp, ds, phi_s, radius, Sense::Positive, 0.0)
             else {
                 return Ok(None);
             };
@@ -143,43 +189,134 @@ pub fn wrap(
             axis,
             radius,
             sense,
-        } => {
-            let (a, b) = (p - point, s - point);
-            let (zp, zs) = (a.dot(&axis), b.dot(&axis));
-            let (a_flat, b_flat) = (a - axis * zp, b - axis * zs);
-            let (dp, ds) = (a_flat.norm(), b_flat.norm());
-            if dp <= radius || ds <= radius {
-                return Err(WrapError::PointInside);
-            }
-            // (e1, e2, axis) is right-handed, so counter-clockwise in the
-            // (e1, e2) plane is a positive rotation about the axis.
-            let e1 = a_flat / dp;
-            let e2 = axis.cross(&e1);
-            let phi_s = b_flat.dot(&e2).atan2(b_flat.dot(&e1));
-            let Some((direction, first_angle, arc)) = around_circle(dp, ds, phi_s, radius, sense)
-            else {
-                return Ok(None);
+        } => around_cylinder(p, s, &point, &axis, radius, (sense, 0.0), None),
+        Obstacle::Spool {
+            point,
+            axis,
+            radius,
+            sense,
+            least_turn,
+            ends,
+        } => around_cylinder(p, s, &point, &axis, radius, (sense, least_turn), ends),
+    }
+}
+
+/// The path round a cylinder through `point` along `axis`, winding in the
+/// sense given with the turn counted from `least_turn`; with `ends` the
+/// cylinder reaches only between those heights along the axis, and a path
+/// that would touch it beyond either end is left straight (see
+/// [`Obstacle::Spool`]).
+fn around_cylinder(
+    p: &Vector3<f64>,
+    s: &Vector3<f64>,
+    point: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    radius: f64,
+    (sense, least_turn): (Sense, f64),
+    ends: Option<(f64, f64)>,
+) -> Result<Option<Wrapped>, WrapError> {
+    let (a, b) = (p - point, s - point);
+    let (zp, zs) = (a.dot(axis), b.dot(axis));
+    let (a_flat, b_flat) = (a - axis * zp, b - axis * zs);
+    let (dp, ds) = (a_flat.norm(), b_flat.norm());
+    let between_ends = |z: f64| ends.is_none_or(|(low, high)| (low..=high).contains(&z));
+    for (distance, z) in [(dp, zp), (ds, zs)] {
+        if distance <= radius {
+            return if between_ends(z) {
+                Err(WrapError::PointInside)
+            } else {
+                Ok(None)
             };
-            // Unrolled, the whole path is a straight line, so height changes
-            // in proportion to distance travelled around the axis.
-            let (lead_in, on_surface) = ((dp * dp - radius * radius).sqrt(), radius * arc);
-            let flat_length = lead_in + on_surface + (ds * ds - radius * radius).sqrt();
-            let slope = (zs - zp) / flat_length;
-            let at = |fraction: f64| {
-                let angle = first_angle + direction * arc * fraction;
-                point
-                    + (e1 * angle.cos() + e2 * angle.sin()) * radius
-                    + axis * (zp + slope * (lead_in + on_surface * fraction))
-            };
-            let count = samples(arc);
-            Ok(Some(Wrapped {
-                first: at(0.0),
-                second: at(1.0),
-                arc_length: on_surface * (1.0 + slope * slope).sqrt(),
-                arc: (0..=count).map(|i| at(i as f64 / count as f64)).collect(),
-            }))
         }
     }
+    // (e1, e2, axis) is right-handed, so counter-clockwise in the
+    // (e1, e2) plane is a positive rotation about the axis.
+    let e1 = a_flat / dp;
+    let e2 = axis.cross(&e1);
+    let phi_s = b_flat.dot(&e2).atan2(b_flat.dot(&e1));
+    let Some((direction, first_angle, arc)) =
+        around_circle(dp, ds, phi_s, radius, sense, least_turn)
+    else {
+        return Ok(None);
+    };
+    // Unrolled, the whole path is a straight line, so height changes
+    // in proportion to distance travelled around the axis.
+    let (lead_in, on_surface) = ((dp * dp - radius * radius).sqrt(), radius * arc);
+    let flat_length = lead_in + on_surface + (ds * ds - radius * radius).sqrt();
+    let slope = (zs - zp) / flat_length;
+    let height = |fraction: f64| zp + slope * (lead_in + on_surface * fraction);
+    if !(between_ends(height(0.0)) && between_ends(height(1.0))) {
+        return Ok(None);
+    }
+    let at = |fraction: f64| {
+        let angle = first_angle + direction * arc * fraction;
+        point + (e1 * angle.cos() + e2 * angle.sin()) * radius + axis * height(fraction)
+    };
+    let count = samples(arc);
+    Ok(Some(Wrapped {
+        first: at(0.0),
+        second: at(1.0),
+        arc_length: on_surface * (1.0 + slope * slope).sqrt(),
+        arc: (0..=count).map(|i| at(i as f64 / count as f64)).collect(),
+    }))
+}
+
+/// Sweeps over the obstacles before [`wrap_sequence`] gives up.
+const MAX_SWEEPS: usize = 500;
+/// A sweep that moves no contact point further than this (metres) ends the search.
+const SETTLED: f64 = 1e-13;
+
+/// How far the contact of a path with one obstacle moved between two sweeps.
+fn moved(before: &Option<Wrapped>, after: &Option<Wrapped>) -> f64 {
+    match (before, after) {
+        (None, None) => 0.0,
+        (Some(a), Some(b)) => (a.first - b.first).norm().max((a.second - b.second).norm()),
+        _ => f64::INFINITY,
+    }
+}
+
+/// The shortest path from `p` to `s` that passes around several obstacles in
+/// the order given: for each obstacle `None` when the path does not touch
+/// it, otherwise the part of the path that lies on it.
+///
+/// The path is found one obstacle at a time: the path around an obstacle is
+/// the single-obstacle path ([`wrap`]) between where the path leaves the
+/// obstacle before it and where it meets the obstacle after it. Each such
+/// step shortens the whole path, so repeating it over all obstacles settles
+/// on the taut path, where every straight piece is tangent to the surfaces
+/// it joins (Garner & Pandy 2000 solve their two-obstacle sets by iteration
+/// in the same way).
+pub fn wrap_sequence(
+    p: &Vector3<f64>,
+    s: &Vector3<f64>,
+    obstacles: &[Obstacle],
+) -> Result<Vec<Option<Wrapped>>, WrapError> {
+    let mut found: Vec<Option<Wrapped>> = vec![None; obstacles.len()];
+    for _ in 0..MAX_SWEEPS {
+        let mut largest: f64 = 0.0;
+        for (index, obstacle) in obstacles.iter().enumerate() {
+            let from = found[..index]
+                .iter()
+                .rev()
+                .flatten()
+                .next()
+                .map_or(*p, |before| before.second);
+            let to = found[index + 1..]
+                .iter()
+                .flatten()
+                .next()
+                .map_or(*s, |after| after.first);
+            let next = wrap(&from, &to, obstacle)?;
+            largest = largest.max(moved(&found[index], &next));
+            found[index] = next;
+        }
+        if largest < SETTLED {
+            return Ok(found);
+        }
+    }
+    Err(WrapError::NotSettled {
+        obstacles: obstacles.len(),
+    })
 }
 
 #[cfg(test)]
@@ -272,6 +409,213 @@ mod tests {
         assert!(
             (total(&p, &s, &make(Sense::Negative)) - (tangents + r * (TAU - phi))).abs() < 1e-14
         );
+    }
+
+    #[test]
+    fn a_cord_that_has_unwound_from_a_spool_is_straight() {
+        // A cord winds positively onto a spool as its far end turns. Turned
+        // back past the point where the cord lifts off, the cord is straight
+        // for as far back as `least_turn` allows; the plain cylinder winds
+        // it nearly a full turn instead. Beyond `least_turn` the spool does
+        // too.
+        let (r, d) = (0.02, 0.07);
+        let spool = |least_turn: f64| Obstacle::Spool {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Positive,
+            least_turn,
+            ends: None,
+        };
+        let rod = spool(-1.0);
+        let cylinder = Obstacle::Cylinder {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Positive,
+        };
+        let p = Vector3::new(d, 0.0, 0.0);
+        let at = |phi: f64| Vector3::new(d * phi.cos(), d * phi.sin(), 0.0);
+        let reach = 2.0 * (r / d).acos();
+        // Ahead of the first point both agree: straight until the line
+        // touches, wound after.
+        let same =
+            |phi: f64| (total(&p, &at(phi), &rod) - total(&p, &at(phi), &cylinder)).abs() < 1e-14;
+        for phi in [0.2, reach - 0.1, reach + 0.1, 3.5] {
+            assert!(same(phi), "at {phi} rad");
+        }
+        assert_eq!(wrap(&p, &at(reach - 0.1), &rod), Ok(None));
+        assert!(matches!(wrap(&p, &at(reach + 0.1), &rod), Ok(Some(_))));
+        // Up to one radian behind it the rod's cord is straight.
+        for phi in [-0.2, -0.9] {
+            assert_eq!(wrap(&p, &at(phi), &rod), Ok(None), "at {phi} rad");
+            assert!(total(&p, &at(phi), &cylinder) > 2.0 * r * PI);
+        }
+        // Further behind, it counts as most of a turn ahead.
+        assert!(same(-1.1));
+        assert!(matches!(wrap(&p, &at(-1.1), &rod), Ok(Some(_))));
+        // With `least_turn` zero the spool is the plain cylinder.
+        for phi in [-0.9, 0.2, 3.5] {
+            assert_eq!(
+                wrap(&p, &at(phi), &spool(0.0)),
+                wrap(&p, &at(phi), &cylinder)
+            );
+        }
+        // A positive `least_turn` winds more than a full turn.
+        let expected = 2.0 * (d * d - r * r).sqrt() + r * (TAU + 0.5 - reach);
+        assert!((total(&p, &at(0.5), &spool(1.0)) - expected).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_spool_with_ends_is_a_cylinder_between_them_and_nothing_beyond() {
+        let (r, d, h) = (0.02, 0.07, 0.05);
+        let phi: f64 = 2.8;
+        let rod = |from: f64, to: f64| Obstacle::Spool {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Shortest,
+            least_turn: 0.0,
+            ends: Some((from, to)),
+        };
+        let cylinder = Obstacle::Cylinder {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Shortest,
+        };
+        let p = Vector3::new(d, 0.0, 0.0);
+        let s = Vector3::new(d * phi.cos(), d * phi.sin(), h);
+        // The path touches the surface between heights 0 and h.
+        assert_eq!(wrap(&p, &s, &rod(-0.01, 0.06)), wrap(&p, &s, &cylinder));
+        assert!(total(&p, &s, &cylinder) > (p - s).norm() + 1e-4);
+        // A rod that ends below where the path would leave it carries nothing.
+        assert_eq!(wrap(&p, &s, &rod(-0.01, 0.02)), Ok(None));
+        assert_eq!(wrap(&p, &s, &rod(0.03, 0.06)), Ok(None));
+        // A point on the axis beyond the rod's end is not inside it; one
+        // between the ends is.
+        let above = Vector3::new(0.001, 0.0, 0.1);
+        assert_eq!(wrap(&above, &s, &rod(-0.01, 0.06)), Ok(None));
+        let within = Vector3::new(0.001, 0.0, 0.03);
+        assert_eq!(
+            wrap(&within, &s, &rod(-0.01, 0.06)),
+            Err(WrapError::PointInside)
+        );
+    }
+
+    fn total_around(p: &Vector3<f64>, s: &Vector3<f64>, obstacles: &[Obstacle]) -> f64 {
+        let found = match wrap_sequence(p, s, obstacles) {
+            Ok(found) => found,
+            Err(error) => panic!("{error}"),
+        };
+        let (mut at, mut length) = (*p, 0.0);
+        for wrapped in found.iter().flatten() {
+            length += (wrapped.first - at).norm() + wrapped.arc_length;
+            at = wrapped.second;
+        }
+        length + (s - at).norm()
+    }
+
+    #[test]
+    fn a_path_over_two_pulleys_is_two_quarter_turns_and_three_straight_pieces() {
+        // Two cylinders of radius r along z, their axes 2d apart. A cord
+        // rises a height m beside the first, passes over the top of both and
+        // drops a height m beside the second: flat length 2m + 2d + pi r,
+        // and it also climbs h along the axes.
+        let (r, d, m, h) = (0.02, 0.05, 0.07, 0.03);
+        let pulley = |x: f64| Obstacle::Cylinder {
+            point: Vector3::new(x, 0.0, 0.0),
+            axis: Vector3::z(),
+            radius: r,
+            // Left, over the top, to the right is a clockwise turn about +z.
+            sense: Sense::Negative,
+        };
+        let p = Vector3::new(-d - r, -m, 0.0);
+        let s = Vector3::new(d + r, -m, h);
+        let flat = 2.0 * m + 2.0 * d + PI * r;
+        let pulleys = [pulley(-d), pulley(d)];
+        let length = total_around(&p, &s, &pulleys);
+        assert!((length - flat.hypot(h)).abs() < 1e-12, "{length}");
+
+        // The straight piece between the pulleys is tangent to both.
+        let found = match wrap_sequence(&p, &s, &pulleys) {
+            Ok(found) => found,
+            Err(error) => panic!("{error}"),
+        };
+        let (Some(Some(first)), Some(Some(second))) = (found.first(), found.get(1)) else {
+            panic!("both pulleys should carry the cord");
+        };
+        let between = second.first - first.second;
+        let radial = |at: &Vector3<f64>, x: f64| Vector3::new(at.x - x, at.y, 0.0);
+        assert!(between.dot(&radial(&first.second, -d)).abs() < 1e-12);
+        assert!(between.dot(&radial(&second.first, d)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn an_obstacle_clear_of_the_path_changes_nothing() {
+        let touched = Obstacle::Sphere {
+            center: Vector3::new(0.0, 0.01, 0.0),
+            radius: 0.03,
+        };
+        let clear = Obstacle::Cylinder {
+            point: Vector3::new(0.0, -0.2, 0.0),
+            axis: Vector3::z(),
+            radius: 0.02,
+            sense: Sense::Shortest,
+        };
+        let (p, s) = (
+            Vector3::new(-0.1, 0.0, 0.01),
+            Vector3::new(0.12, 0.0, -0.02),
+        );
+        let alone = total(&p, &s, &touched);
+        assert!(
+            alone > (p - s).norm() + 1e-4,
+            "the sphere should be in the way"
+        );
+        assert_eq!(total_around(&p, &s, &[touched]), alone);
+        assert_eq!(total_around(&p, &s, &[clear, touched]), alone);
+        assert_eq!(total_around(&p, &s, &[touched, clear]), alone);
+        assert_eq!(total_around(&p, &s, &[]), (p - s).norm());
+    }
+
+    #[test]
+    fn the_path_over_a_sphere_and_a_cylinder_is_the_shortest_through_their_contacts() {
+        // Moving the path a little between the two obstacles cannot shorten
+        // a taut path: compare with paths forced through nearby points.
+        let sphere = Obstacle::Sphere {
+            center: Vector3::new(-0.04, 0.0, 0.0),
+            radius: 0.025,
+        };
+        let cylinder = Obstacle::Cylinder {
+            point: Vector3::new(0.05, 0.01, 0.0),
+            axis: Vector3::new(0.2, 0.1, 1.0).normalize(),
+            radius: 0.015,
+            sense: Sense::Negative,
+        };
+        let (p, s) = (
+            Vector3::new(-0.12, -0.02, 0.01),
+            Vector3::new(0.11, -0.03, 0.02),
+        );
+        let obstacles = [sphere, cylinder];
+        let taut = total_around(&p, &s, &obstacles);
+        let found = match wrap_sequence(&p, &s, &obstacles) {
+            Ok(found) => found,
+            Err(error) => panic!("{error}"),
+        };
+        let (Some(Some(on_sphere)), Some(Some(on_cylinder))) = (found.first(), found.get(1)) else {
+            panic!("both obstacles should carry the path");
+        };
+        // A path made to pass through a point q between the obstacles: taut
+        // from p to q round the sphere, and from q to s round the cylinder.
+        let through = |q: &Vector3<f64>| total(&p, q, &sphere) + total(q, &s, &cylinder);
+        let middle = (on_sphere.second + on_cylinder.first) / 2.0;
+        assert!((through(&middle) - taut).abs() < 1e-12);
+        for offset in [Vector3::x(), Vector3::y(), Vector3::z()] {
+            for sign in [-1.0, 1.0] {
+                let detour = through(&(middle + offset * (sign * 1e-3)));
+                assert!(detour >= taut - 1e-13, "{detour} is shorter than {taut}");
+            }
+        }
     }
 
     #[test]

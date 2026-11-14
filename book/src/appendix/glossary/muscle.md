@@ -20,6 +20,8 @@
 
 **Attachment area** — the part of a muscle's surface that lies on the bone it attaches to.
 
+**Belly** — the thick middle part of a muscle, between its tendons.
+
 **Bisection** — a way of solving an equation by repeatedly halving a range that is known to contain the answer.
 
 **Calibrated value** — a number in a model set so that the model reproduces a named measurement, which can then no longer serve as a test of the model.
@@ -56,7 +58,11 @@
 
 **Extension** — a movement that straightens a joint.
 
+**Fascicle** — one of the bundles of muscle fibres, lying side by side, that a muscle's belly is made of.
+
 **Fibre excursion** — the change in the length of a muscle's fibres over a stated range of joint motion, often given as a fraction of their optimal length.
+
+**Fibre length** — the length of a bundle of muscle fibres from one of its ends to the other; what published tables, and this book, mean by the length of a fibre.
 
 **Fibril** — one of the many strands inside a muscle fibre, each a chain of sarcomeres.
 
@@ -76,13 +82,19 @@
 
 **Geodesic** — the shortest path between two points that stays on a surface: an arc of a great circle on a ball, a screw-shaped curve on a cylinder.
 
+**Head** — one of the separate parts in which some muscles begin, each with its own origin; the biceps has two and the triceps three.
+
 **Hill's hyperbola** — A. V. Hill's 1938 relation between load and shortening speed, $(P + a)(v + b) = (P_0 + a)\,b$.
 
 **Hill-type model** — a muscle model made of a contractile element that follows force–length and force–velocity curves, with one spring beside it and another in series.
 
 **Implicit rule** — a time-stepping rule in which the rates at the end of the step appear, so that every step means solving an equation. It can be built to stay stable however long the step.
 
-**Insertion** — the attachment of a muscle–tendon unit farther from the trunk.
+**In parallel** — lying side by side and fastened to the same two things, so that the forces of the parts add and the parts change length together.
+
+**In series** — joined end to end, so that the same force passes through each part and the parts' changes of length add.
+
+**Insertion** — the attachment of a muscle–tendon unit farther from the trunk, usually on the bone that moves.
 
 **Inverse dynamics** — using the equations of motion backwards: finding the joint torques that produce a wanted acceleration.
 
@@ -120,6 +132,8 @@
 
 **Muscle path** — the chain of points, each fixed to one bone, along which a muscle–tendon unit runs from origin to insertion, passing round any wrapping surfaces on the way.
 
+**Muscle volume** — the space a muscle's tissue takes up, $V$, in cubic centimetres.
+
 **Muscle–tendon unit** — a muscle's fibres and its tendon joined end to end, from one bone attachment to the other.
 
 **Normalised fibre length** — fibre length divided by optimal fibre length, written $\widetilde l$.
@@ -128,9 +142,7 @@
 
 **Optimal fibre length** — the fibre length $l_0$, in metres, at which a fully active fibre holds its greatest force.
 
-**Origin** — the place where a muscle is fixed to the bone that stays still.
-
-**Origin (of a muscle)** — the attachment of a muscle–tendon unit nearer the trunk.
+**Origin (of a muscle)** — the attachment of a muscle–tendon unit nearer the trunk, usually on the bone that stays still.
 
 **Parallel elastic element** — the spring beside the contractile element in a Hill-type model; it produces the passive force.
 
