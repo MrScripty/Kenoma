@@ -189,6 +189,37 @@ fn forearm_and_wrist_muscles_act_as_anatomy_says() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
+    // Gray 1918 (p. 323) has the extensors of the forearm assisting
+    // extension of the elbow. In the model three of them straighten the
+    // elbow only near full extension and bend it at a right angle, with the
+    // forearm in neutral rotation: a deviation stated in the build report.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let straight = pose(&arm, &[("elbow_flexion", 0.0)])?;
+    let bent = pose(&arm, &[("elbow_flexion", 90.0)])?;
+    for (muscle, at_right_angle) in [
+        ("extensor_carpi_radialis_brevis", 15.8),
+        ("extensor_carpi_ulnaris", 3.9),
+        ("extensor_digitorum", 6.7),
+    ] {
+        let extended = moment_arm(&arm, muscle, "elbow_flexion", &straight)?;
+        let flexed = moment_arm(&arm, muscle, "elbow_flexion", &bent)?;
+        println!(
+            "{muscle}: elbow flexion moment arm {:.1} mm straight, {:.1} mm at 90°",
+            extended * 1e3,
+            flexed * 1e3
+        );
+        assert!(extended < 0.0, "{muscle} straight: {:.1} mm", extended * 1e3);
+        assert!(
+            (flexed * 1e3 - at_right_angle).abs() < 0.05,
+            "{muscle} at 90°: {:.1} mm",
+            flexed * 1e3
+        );
+    }
+    Ok(())
+}
+
 /// The model's wrist moment arms beside those measured: about flexion and
 /// about deviation, each as the mean over the sweep and at neutral.
 struct WristArms {
