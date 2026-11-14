@@ -69,7 +69,7 @@ Repeating the search at other activations:
 
 In [the chapter on length](force-length.md) an isometric contraction was one at fixed fibre length. Outside the laboratory the word is used for a contraction in which the joint does not move. The table shows that these are different things. The ends of the unit never moved, yet between rest and full activity the fibres shortened by 10.2 mm, 8 % of their optimal length, and the tendon took up the difference.
 
-This has been seen directly. With the elbow held still, ultrasound showed the junction between the biceps and its tendon moving by more than a centimetre at 80 % of greatest effort ([Smart et al. 2021, Results](../appendix/sources.md#smart2021)), and the fibres of the brachialis swinging from 9° to about 25° as they shortened ([Herbert & Gandevia 1995, Summary](../appendix/sources.md#herbert-gandevia-1995)).
+This has been seen directly. With the elbow held still, ultrasound showed the junction between the biceps and its tendon moving by more than a centimetre at 80 % of greatest effort ([Smart et al. 2021, Results](../appendix/sources.md#smart2021)), and the fibres of the brachialis swinging from 9° to about 25° as they shortened ([Herbert & Gandevia 1995, Summary](../appendix/sources.md#herbert1995)).
 
 ## The rigid-tendon shortcut
 

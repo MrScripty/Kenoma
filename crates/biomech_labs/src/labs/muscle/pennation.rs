@@ -125,7 +125,7 @@ impl Lab for PennationLab {
                     "Specific tension of 140 N/cm² used with those cross-sections.",
                 ),
                 source(
-                    "herbert-gandevia-1995",
+                    "herbert1995",
                     "Living brachialis thickens as it contracts, and its fibres rotate more than this model predicts.",
                 ),
             ],
