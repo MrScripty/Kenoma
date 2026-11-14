@@ -61,7 +61,7 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 
 | Task | Command |
 |---|---|
-| The simulator's and the arm's tests (about 25 minutes) | `cargo test -p biomech -p biomech_arm --no-fail-fast` |
+| The simulator's and the arm's tests (a few minutes) | `cargo test -p biomech -p biomech_arm --no-fail-fast` |
 | Every laboratory's tests | `cargo test -p biomech_labs` |
 | Every laboratory, loaded and exercised in headless Chromium | `node tools/labcheck/labcheck.mjs` |
 | Every cited source is registered | `python3 tools/book/sources.py check` |

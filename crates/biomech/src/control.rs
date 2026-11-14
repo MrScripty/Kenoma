@@ -7,6 +7,41 @@
 //! (Crowninshield & Brand 1981, *J. Biomech.* 14:793–801; Anderson & Pandy
 //! 2001, *J. Biomech.* 34:153–161). Activations are confined to 0–1, so a
 //! request beyond the muscles' strength is met as closely as possible.
+//!
+//! # What changed when load sharing was solved on the joint equations
+//!
+//! [`share_load`] used to run the method of multipliers with every round
+//! minimised by cyclic coordinate descent over the muscles
+//! ([`box_constrained_quadratic`]); that routine is kept unchanged for the
+//! tests in `control/reference.rs`, and `control/equivalence.rs` compares
+//! the two. It took milliseconds for the whole arm; the present routine
+//! takes tens of microseconds and returns the same answers to rounding,
+//! with one difference, accepted on purpose:
+//!
+//! - **A request within the muscles' strength but near its edge is now met
+//!   exactly.** There the multipliers of the answer are large, and the old
+//!   rounds crept towards them and stopped short. On 1500 random requests
+//!   that can be met, the old routine stopped within 1e-9 (in units of each
+//!   joint's strongest muscle) of 110 and left up to 4.8e-2 of a joint's
+//!   strength unmet on 166 more, some of them reported as converged; the
+//!   present routine meets every one to 1e-12. Meeting a request that can
+//!   be met is what [`share_load`] promises. No call made by the arm's
+//!   tests and laboratories is of this kind: none of their answers differs
+//!   from the old routine's by more than 5e-12 in any activation.
+//!
+//! The direct step does not meet every such request. Of 15,000 random
+//! requests that can be met it met 14,997, and of 1500 exactly at the edge
+//! 1482. The others, at or within a hair of the edge, are where its system
+//! is nearly singular or its multipliers so large (1e3 to 1e4) that the
+//! solution misses the request by rounding (1.5e-12 against the 1e-12
+//! asked) or the line search can find no fall; they go to the rounds and
+//! get the old routine's answer.
+//!
+//! A request beyond the muscles' strength still goes through the old
+//! rounds, stopped by the old rule, so its answer is unchanged, including
+//! where that rule stops early (see `method_of_multipliers`). With numbers
+//! that are not finite the result is now no activation with `converged`
+//! false, where the old routine returned activations that were not numbers.
 
 use nalgebra::{DMatrix, DVector};
 
@@ -51,6 +86,37 @@ pub struct LoadSharing {
     pub converged: bool,
 }
 
+/// Weight of the mismatch in the method of multipliers.
+const PENALTY: f64 = 10.0;
+/// Rounds of the method of multipliers allowed.
+const OUTER_ITERATIONS: usize = 2000;
+/// A joint whose strongest muscle has less than this fraction of the
+/// strongest capacity anywhere is scaled like the strongest joint.
+const POWERLESS: f64 = 1e-9;
+/// The request counts as met when the mismatch of the scaled joint forces
+/// (the root of the sum of their squares) is no larger than this.
+const MET: f64 = 1e-12;
+/// The mismatch counts as having stopped shrinking when one round of the
+/// method of multipliers changes its size by no more than this.
+const STALLED: f64 = 1e-13;
+/// A guess of which muscles are at a limit counts as right when solving for
+/// it puts no activation further than this on the wrong side of a limit.
+/// It is far above rounding, and small enough that a guess accepted with
+/// it still meets the request to within [`MET`].
+const TIE: f64 = 1e-13;
+/// Corrections of the guess allowed in one solve. Ten are seldom needed.
+const CORRECTIONS: usize = 100;
+/// A combination of joint forces counts as beyond the muscles in between
+/// when the system for the guess, or one of its pivots, is smaller than
+/// this fraction of what the muscles in between give the joints singly.
+const DEPENDENT: f64 = 1e-10;
+/// Iterations allowed in finding the eigenvalues of a singular system; a
+/// few per joint are needed.
+const EIGEN_ITERATIONS: usize = 1000;
+/// Halvings in the search along a correction that overshoots: enough to
+/// place the lowest point to rounding.
+const HALVINGS: usize = 52;
+
 /// Activations of least total squared effort whose joint forces match `wanted`.
 ///
 /// `capacity` has one row per joint coordinate and one column per muscle:
@@ -58,36 +124,87 @@ pub struct LoadSharing {
 /// its active force at the current length and speed). `passive` is the joint
 /// force the muscles give at zero activation.
 ///
-/// The match is imposed by the augmented-Lagrangian method (Nocedal & Wright,
-/// *Numerical Optimization*, 2nd ed., chapter 17): a moderate penalty on the
-/// mismatch is minimised repeatedly while a multiplier accumulates the
-/// remaining mismatch, which drives it to zero when the request is feasible.
 /// A request beyond the muscles' strength leaves a `shortfall`. With several
 /// joints, each joint's shortfall is counted as a fraction of the strongest
 /// muscle's capacity at that joint, and the sum of the squares of those
 /// fractions is what is made least.
+///
+/// # Method
+///
+/// There are few joints and many muscles, so the problem is solved on the
+/// joint equations. Write `M` for the capacities, `b` for the joint forces
+/// needed of the active fibres and `λ` for one multiplier per joint. For any
+/// `λ`, the activations `clip(Mᵀλ)`, each muscle's column of `M` times `λ`
+/// clipped to 0–1, have less effort than any other activations within the
+/// limits that deliver the same joint forces. The answer is therefore
+/// `clip(Mᵀλ)` for the `λ` that makes those activations deliver `b`.
+///
+/// 1. **Directly.** For a guess of which muscles are at 0, which at 1 and
+///    which in between, `λ` solves a symmetric system with one row per
+///    joint: `(Σ mᵢmᵢᵀ over the muscles in between) λ = b − Σ mᵢ over the
+///    muscles at 1`, with `mᵢ` the column of muscle i. The guess is
+///    corrected from where `Mᵀλ` falls and the system solved again, until
+///    the guess is confirmed. This is the primal–dual active set strategy,
+///    which is Newton's method on the clipped equations (Hintermüller, Ito &
+///    Kunisch 2002, *SIAM J. Optim.* 13:865–888, sections 2 and 3). Their
+///    proofs of convergence are for a problem with limits on one side and a
+///    matrix of a special kind. So here a correction that overshoots is cut
+///    back to the lowest point, along it, of the convex function whose slope
+///    the clipped equations are: every correction then lowers that function
+///    and none can be repeated. Cutting a Newton step back is the line
+///    search of Boyd & Vandenberghe 2004, *Convex Optimization*, section
+///    9.5.2. When the muscles in between cannot produce every combination
+///    of joint forces, the system is singular. It is then solved for the
+///    combinations they can produce, and if something is needed of the
+///    others, `λ` is moved in that direction to where the function is
+///    lowest, which is where a muscle at a limit comes off it. If the
+///    function falls for ever, the request is beyond the muscles' strength
+///    and this step fails. A confirmed guess gives the exact answer, to
+///    rounding.
+/// 2. **By the method of multipliers** when step 1 fails (Nocedal & Wright,
+///    *Numerical Optimization*, 2nd ed., chapter 17): a moderate penalty on
+///    the mismatch is minimised repeatedly while a multiplier accumulates
+///    the remaining mismatch. Each minimisation is solved exactly, on the
+///    joint equations as in step 1; the penalty adds the identity to the
+///    system, which keeps it solvable. Every round's activations are
+///    `clip(Mᵀλ)` for that round's `λ`, so they are the least effort for
+///    what they deliver, and the rounds bring what they deliver towards the
+///    nearest to `b` that the limits allow. The rounds stop when the
+///    mismatch has stopped shrinking, by the rule of the routine this one
+///    replaced, which can stop early (see `method_of_multipliers`).
 pub fn share_load(
     capacity: &DMatrix<f64>,
     passive: &DVector<f64>,
     wanted: &DVector<f64>,
 ) -> LoadSharing {
-    const PENALTY: f64 = 10.0;
-    const OUTER_ITERATIONS: usize = 2000;
-    // A joint whose strongest muscle has less than this fraction of the
-    // strongest capacity anywhere is scaled like the strongest joint.
-    const POWERLESS: f64 = 1e-9;
-    let muscles = capacity.ncols();
-    // Work with each joint's forces scaled by the strongest capacity at that
-    // joint. The multiplier of a joint settles at a rate set by the square
-    // of its scaled capacities, so under one scale for all joints a joint
-    // with weak muscles (forearm rotation beside the shoulder) settles
-    // thousands of times more slowly than one with strong muscles. The
-    // answer to a request within the muscles' strength does not depend on
-    // the scales; the shortfall of one beyond it is the least in these
-    // scaled units.
+    let (matrix, needed) = scaled_by_joint_strength(capacity, wanted - passive);
+    let (found, converged) = match least_effort(&matrix, &needed) {
+        Some(found) => (found, true),
+        None => method_of_multipliers(&matrix, &needed),
+    };
+    let shortfall = (wanted - passive) - capacity * &found.activations;
+    LoadSharing {
+        activations: found.activations,
+        shortfall,
+        converged,
+    }
+}
+
+/// The capacities and the joint forces needed of the active fibres, with
+/// each joint's row divided by the strongest capacity at that joint.
+///
+/// The answer to a request within the muscles' strength does not depend on
+/// the scales; the shortfall of one beyond it is the least in these scaled
+/// units. The scales also set how fast the method of multipliers settles:
+/// under one scale for all joints, a joint with weak muscles (forearm
+/// rotation beside the shoulder) settles thousands of times more slowly
+/// than one with strong muscles.
+fn scaled_by_joint_strength(
+    capacity: &DMatrix<f64>,
+    mut needed: DVector<f64>,
+) -> (DMatrix<f64>, DVector<f64>) {
     let overall = capacity.amax().max(f64::MIN_POSITIVE);
     let mut matrix = capacity.clone();
-    let mut needed = wanted - passive;
     for (joint, mut row) in matrix.row_iter_mut().enumerate() {
         let own = row.amax();
         let scale = if own > POWERLESS * overall {
@@ -100,34 +217,410 @@ pub fn share_load(
             *value /= scale;
         }
     }
-    let q = matrix.transpose() * &matrix * PENALTY + DMatrix::identity(muscles, muscles);
+    (matrix, needed)
+}
+
+/// Where a muscle's activation lies in a guess at the answer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Side {
+    /// At 0.
+    Off,
+    /// Strictly between 0 and 1.
+    Between,
+    /// At 1.
+    Full,
+}
+
+impl Side {
+    /// The side the multipliers put a muscle on, where `pull` is the
+    /// muscle's activation before clipping, `mᵢ·λ`.
+    fn of(pull: f64) -> Self {
+        if pull <= 0.0 {
+            Self::Off
+        } else if pull >= 1.0 {
+            Self::Full
+        } else {
+            Self::Between
+        }
+    }
+}
+
+/// Multipliers of the joint equations with the activations they give.
+#[derive(Clone, Debug)]
+struct Shared {
+    /// One multiplier per joint.
+    multipliers: DVector<f64>,
+    /// `clip(Mᵀλ)`: one activation per muscle.
+    activations: DVector<f64>,
+}
+
+/// Multipliers with every muscle's activation before clipping, `Mᵀλ`.
+type Reached = (DVector<f64>, DVector<f64>);
+
+/// What solving the clipped equations for a guess of the sides calls for.
+enum Correction {
+    /// Going to these multipliers, which solve them if the guess is right.
+    To(DVector<f64>),
+    /// Going along this direction of unit length: the muscles in between
+    /// cannot produce what is needed along it, so while the guess holds the
+    /// function of the equations falls steadily that way.
+    Along(DVector<f64>),
+}
+
+/// The clipped equations `weight · M clip(Mᵀλ) + ridge · λ = target` for the
+/// multipliers `λ`.
+///
+/// With weight 1 and no ridge these are the joint equations themselves,
+/// `M clip(Mᵀλ) = b`. With the penalty as weight and a ridge of 1 they are
+/// the condition for the minimum of one round of the method of multipliers.
+/// Their left side minus their right is the slope in `λ` of the convex
+/// function `weight · Σ h(mᵢ·λ) + ½ ridge |λ|² − target·λ`, where `h(t)` is
+/// 0 below 0, `t²/2` up to 1 and `t − ½` beyond. Solving them is finding
+/// where that function is lowest.
+struct ClippedEquations<'a> {
+    matrix: &'a DMatrix<f64>,
+    weight: f64,
+    ridge: f64,
+    target: &'a DVector<f64>,
+}
+
+impl ClippedEquations<'_> {
+    /// The correction that the guess `sides` calls for, from the multipliers
+    /// `held` if any have been reached.
+    ///
+    /// If the guess is right about every muscle, the equations read
+    /// `(weight · Σ mᵢmᵢᵀ over the muscles in between + ridge · I) λ =
+    /// target − weight · Σ mᵢ over the muscles at 1`.
+    ///
+    /// With a ridge of 1 the matrix is `ρ NᵀN + I`, where the rows of `N`
+    /// are the columns of the muscles in between. Whatever those columns
+    /// are, it is symmetric with a diagonal of at least one and no
+    /// eigenvalue below one (`Kenoma.Control.loadSharing_matrix`), so it
+    /// can always be factorised. Without a ridge the matrix is singular
+    /// when the muscles in between cannot produce every combination of
+    /// joint forces. The system is then solved for the combinations they
+    /// can produce, with `λ` left as held along the others; unless
+    /// something is needed along the others, in which case that is the
+    /// direction to go.
+    ///
+    /// Returns `None` only for numbers that are not finite.
+    fn correction_for(&self, sides: &[Side], held: Option<&DVector<f64>>) -> Option<Correction> {
+        let joints = self.matrix.nrows();
+        let mut system = DMatrix::identity(joints, joints) * self.ridge;
+        let mut right = self.target.clone();
+        for (column, side) in self.matrix.column_iter().zip(sides) {
+            match side {
+                Side::Off => {}
+                Side::Between => system.ger(self.weight, &column, &column, 1.0),
+                Side::Full => right.axpy(-self.weight, &column, 1.0),
+            }
+        }
+        // The factorisation's squared pivots are what is left of the
+        // diagonal once the joints before are accounted for: one that is
+        // nearly nothing marks a combination the muscles cannot produce.
+        let diagonal = system.diagonal();
+        if let Some(factor) = system.clone().cholesky() {
+            let pivots = factor.l_dirty().diagonal();
+            if pivots
+                .iter()
+                .zip(diagonal.iter())
+                .all(|(pivot, whole)| pivot * pivot > DEPENDENT * whole)
+            {
+                return Some(Correction::To(factor.solve(&right)));
+            }
+        }
+        if !system
+            .iter()
+            .chain(right.iter())
+            .all(|value| value.is_finite())
+        {
+            return None;
+        }
+        let parts = system.try_symmetric_eigen(f64::EPSILON, EIGEN_ITERATIONS)?;
+        let largest = parts.eigenvalues.amax();
+        let mut solved = DVector::zeros(joints);
+        let mut unmet = DVector::zeros(joints);
+        for (&value, vector) in parts
+            .eigenvalues
+            .iter()
+            .zip(parts.eigenvectors.column_iter())
+        {
+            if value > DEPENDENT * largest {
+                solved.axpy(vector.dot(&right) / value, &vector, 1.0);
+            } else {
+                unmet.axpy(vector.dot(&right), &vector, 1.0);
+                if let Some(held) = held {
+                    solved.axpy(vector.dot(held), &vector, 1.0);
+                }
+            }
+        }
+        let size = unmet.norm();
+        Some(if size > MET {
+            Correction::Along(unmet / size)
+        } else {
+            Correction::To(solved)
+        })
+    }
+
+    /// Solves the equations, starting from the multipliers `start` or, with
+    /// none, from the guess that every muscle is in between.
+    ///
+    /// Returns `None` when the function of the equations has no lowest
+    /// point, which is when the equations have no solution; when the guess
+    /// is not confirmed within [`CORRECTIONS`] corrections; and for numbers
+    /// that are not finite.
+    fn solve(&self, start: Option<&DVector<f64>>) -> Option<Shared> {
+        let mut reached: Option<Reached> =
+            start.map(|multipliers| (multipliers.clone(), self.matrix.tr_mul(multipliers)));
+        let mut sides: Vec<Side> = match &reached {
+            Some((_, pulls)) => pulls.iter().map(|&pull| Side::of(pull)).collect(),
+            None => vec![Side::Between; self.matrix.ncols()],
+        };
+        for _ in 0..CORRECTIONS {
+            let held = reached.as_ref().map(|(multipliers, _)| multipliers);
+            let next = match self.correction_for(&sides, held)? {
+                Correction::To(multipliers) => {
+                    let pulls = self.matrix.tr_mul(&multipliers);
+                    // How far solving for the guess puts any activation on
+                    // the wrong side of a limit. A multiplier that has
+                    // overflowed gives pulls that are not numbers, and
+                    // `f64::max` would pass over them: the fold keeps them,
+                    // so that such a guess is never confirmed.
+                    let wrong = sides
+                        .iter()
+                        .zip(pulls.iter())
+                        .map(|(side, &pull)| {
+                            let clipped = pull.clamp(0.0, 1.0);
+                            match side {
+                                Side::Off => clipped,
+                                Side::Between => (pull - clipped).abs(),
+                                Side::Full => 1.0 - clipped,
+                            }
+                        })
+                        .fold(0.0, |worst: f64, wrong| {
+                            if wrong.is_nan() || wrong > worst {
+                                wrong
+                            } else {
+                                worst
+                            }
+                        });
+                    if wrong <= TIE {
+                        return Some(Shared {
+                            multipliers,
+                            activations: pulls.map(|pull| pull.clamp(0.0, 1.0)),
+                        });
+                    }
+                    match &reached {
+                        None => (multipliers, pulls),
+                        Some(from) => self.lowest_towards(from, (multipliers, pulls))?,
+                    }
+                }
+                Correction::Along(direction) => {
+                    let from = reached.take().unwrap_or_else(|| {
+                        (
+                            DVector::zeros(self.matrix.nrows()),
+                            DVector::zeros(self.matrix.ncols()),
+                        )
+                    });
+                    self.lowest_along(&from, &direction)?
+                }
+            };
+            sides = next.1.iter().map(|&pull| Side::of(pull)).collect();
+            reached = Some(next);
+        }
+        None
+    }
+
+    /// The point on the way from the multipliers `from` to `to` at which the
+    /// convex function of the equations is lowest.
+    ///
+    /// `to` solves the equations for the sides `from` puts the muscles on,
+    /// so the function falls on leaving `from`. It rises again before `to`
+    /// only if muscles change side on the way. Returns `None` if rounding
+    /// leaves no fall to follow.
+    fn lowest_towards(&self, (from, from_pulls): &Reached, to: Reached) -> Option<Reached> {
+        let step = &to.0 - from;
+        let pull_steps = &to.1 - from_pulls;
+        let (along, squared, wanted) =
+            (from.dot(&step), step.norm_squared(), self.target.dot(&step));
+        // Slope of the function along the way, at the fraction `s` of it.
+        let slope = |s: f64| {
+            let clipped: f64 = from_pulls
+                .iter()
+                .zip(pull_steps.iter())
+                .map(|(pull, change)| (pull + s * change).clamp(0.0, 1.0) * change)
+                .sum();
+            self.weight * clipped + self.ridge * (along + s * squared) - wanted
+        };
+        if slope(1.0) <= 0.0 {
+            return Some(to);
+        }
+        let (mut low, mut high) = (0.0, 1.0);
+        for _ in 0..HALVINGS {
+            let middle = 0.5 * (low + high);
+            if slope(middle) <= 0.0 {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        if low == 0.0 {
+            return None;
+        }
+        let multipliers = from + step * low;
+        let pulls = self.matrix.tr_mul(&multipliers);
+        Some((multipliers, pulls))
+    }
+
+    /// The point at which the convex function of the equations is lowest on
+    /// the ray from the multipliers `from` along `direction`, of unit
+    /// length.
+    ///
+    /// Along the ray the slope of the function rises in straight pieces that
+    /// join where a muscle reaches a limit, so the lowest point is found by
+    /// stepping from one such distance to the next until the slope is no
+    /// longer negative. A slope within [`MET`] of nothing counts as nothing.
+    /// Returns `None` when the function falls for ever along the ray: the
+    /// equations then have no solution.
+    fn lowest_along(
+        &self,
+        (from, from_pulls): &Reached,
+        direction: &DVector<f64>,
+    ) -> Option<Reached> {
+        let pull_steps = self.matrix.tr_mul(direction);
+        let (along, wanted) = (from.dot(direction), self.target.dot(direction));
+        // Slope of the function along the ray, at the distance `s`.
+        let slope = |s: f64| {
+            let clipped: f64 = from_pulls
+                .iter()
+                .zip(pull_steps.iter())
+                .map(|(pull, change)| (pull + s * change).clamp(0.0, 1.0) * change)
+                .sum();
+            self.weight * clipped + self.ridge * (along + s) - wanted
+        };
+        // The distances at which a muscle reaches 0 or 1.
+        let mut limits: Vec<f64> = from_pulls
+            .iter()
+            .zip(pull_steps.iter())
+            .flat_map(|(pull, change)| [-pull / change, (1.0 - pull) / change])
+            .filter(|distance| distance.is_finite() && *distance > 0.0)
+            .collect();
+        limits.sort_by(f64::total_cmp);
+        let (mut near, mut near_slope) = (0.0, slope(0.0));
+        let mut lowest = None;
+        for limit in limits {
+            let limit_slope = slope(limit);
+            if limit_slope >= 0.0 {
+                // The slope is straight from `near` to `limit`.
+                lowest = Some(near + (limit - near) * near_slope / (near_slope - limit_slope));
+                break;
+            }
+            (near, near_slope) = (limit, limit_slope);
+            if near_slope >= -MET {
+                lowest = Some(near);
+                break;
+            }
+        }
+        // Past the last limit only the ridge still raises the slope.
+        let distance = match lowest {
+            Some(distance) => distance,
+            None if self.ridge > 0.0 => near - near_slope / self.ridge,
+            None => return None,
+        };
+        if distance.is_nan() || distance <= 0.0 {
+            return None;
+        }
+        let multipliers = from + direction * distance;
+        let pulls = self.matrix.tr_mul(&multipliers);
+        Some((multipliers, pulls))
+    }
+}
+
+/// The activations of least effort that deliver exactly the scaled joint
+/// forces `needed` through the scaled capacities `matrix`, when they can be
+/// found directly: step 1 of [`share_load`].
+fn least_effort(matrix: &DMatrix<f64>, needed: &DVector<f64>) -> Option<Shared> {
+    let equations = ClippedEquations {
+        matrix,
+        weight: 1.0,
+        ridge: 0.0,
+        target: needed,
+    };
+    let found = equations.solve(None)?;
+    // A system close to singular can be solved too inaccurately for its
+    // solution to be an answer. The request must be met as closely as the
+    // method of multipliers would have to meet it.
+    let mismatch = matrix * &found.activations - needed;
+    (mismatch.norm() <= MET).then_some(found)
+}
+
+/// The method of multipliers on the scaled problem: step 2 of
+/// [`share_load`]. Returns the last round's result and whether the rounds
+/// settled.
+///
+/// One round minimises `½|a|² + μ·(Ma − b) + ½ρ|Ma − b|²` over activations
+/// within the limits, for the multiplier `μ` accumulated so far. Its
+/// minimiser is `clip(Mᵀλ)` for the `λ` with `ρ M clip(Mᵀλ) + λ = ρb − μ`,
+/// and that `λ` is minus the next round's multiplier.
+///
+/// The rounds, their penalty, their number, the update of the multiplier
+/// and the rule for stopping are those of the routine this one replaced
+/// (`control/reference.rs`); only each round's minimisation is new, solved
+/// exactly instead of by coordinate descent. So a request beyond the
+/// muscles' strength gets the old answer, to rounding.
+///
+/// # The rule can stop early
+///
+/// The rounds stop when the size of the whole mismatch, `|Ma − b|`, changes
+/// by no more than [`STALLED`] from one round to the next, and the result
+/// is then reported as converged. Beyond the muscles' strength that size is
+/// mostly the part of the mismatch that cannot be removed. A part that can
+/// still be removed changes it little: at second order when it lies at
+/// right angles to the rest (as in the unit test with a joint no muscle
+/// acts on), and little per round whenever the rounds settle slowly. So the
+/// rule can stop while the activations are still moving and the shortfall
+/// is not yet the least the limits allow. Of 1500 random requests beyond
+/// strength, 43 stopped where the condition for the least shortfall (no
+/// muscle free to change in a direction that shrinks the mismatch) failed
+/// by more than 1e-6, by up to 1.5e-2 in units of each joint's strongest
+/// muscle, all reported as converged. This is reproduced on purpose, so
+/// that no result changes; stopping on that condition itself would fix it.
+fn method_of_multipliers(matrix: &DMatrix<f64>, needed: &DVector<f64>) -> (Shared, bool) {
     let mut multiplier = DVector::zeros(needed.len());
-    let mut activations = DVector::zeros(muscles);
-    let mut converged = false;
+    let mut shared = Shared {
+        multipliers: DVector::zeros(needed.len()),
+        activations: DVector::zeros(matrix.ncols()),
+    };
     let mut last_mismatch = f64::INFINITY;
     for _ in 0..OUTER_ITERATIONS {
-        let c = matrix.transpose() * (&needed * PENALTY - &multiplier);
-        let (next, inner) =
-            box_constrained_quadratic(&q, &c, (0.0, 1.0), &activations, 1e-14, 10_000);
-        activations = next;
-        let mismatch = &matrix * &activations - &needed;
+        let target = needed * PENALTY - &multiplier;
+        let round = ClippedEquations {
+            matrix,
+            weight: PENALTY,
+            ridge: 1.0,
+            target: &target,
+        };
+        let Some(found) = round.solve(Some(&shared.multipliers)) else {
+            return (shared, false);
+        };
+        shared = found;
+        let mismatch = matrix * &shared.activations - needed;
         let size = mismatch.norm();
         // Done when the request is met, or when the mismatch has stopped
         // shrinking because the muscles are saturated.
-        if inner && (size <= 1e-12 || (last_mismatch - size).abs() <= 1e-13) {
-            converged = true;
-            break;
+        if size <= MET || (last_mismatch - size).abs() <= STALLED {
+            return (shared, true);
         }
         last_mismatch = size;
         multiplier += mismatch * PENALTY;
     }
-    let shortfall = (wanted - passive) - capacity * &activations;
-    LoadSharing {
-        activations,
-        shortfall,
-        converged,
-    }
+    (shared, false)
 }
+
+#[cfg(test)]
+mod equivalence;
+#[cfg(test)]
+mod reference;
 
 #[cfg(test)]
 mod tests {

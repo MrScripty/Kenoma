@@ -427,7 +427,7 @@ hypotheses = "Q symmetric and positive semidefinite with positive diagonal; lowe
 id = "control.share-load-matrix"
 lean = "Kenoma.Control.loadSharing_matrix"
 file = "Kenoma/Control.lean"
-statement = "The matrix rho M^T M + I that share_load passes to the solver is symmetric, has every diagonal entry at least one and satisfies v^T Q v >= v^T v."
+statement = "The matrix rho N^T N + I of each round of share_load's method of multipliers (the rows of N are the scaled capacities of the muscles between their limits) is symmetric, has every diagonal entry at least one and satisfies v^T Q v >= v^T v."
 rust_item = "biomech::control::share_load"
 rust_test = "share_load_copes_with_dependent_and_powerless_muscles"
 hypotheses = "The penalty rho is not negative; any capacity matrix, including one with zero or repeated columns."

@@ -6,16 +6,17 @@
 //! gravity, optional viscous joint damping and any passive force elements
 //! (ligaments, joint contact) added with [`Model::with_elements`].
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use nalgebra::{DVector, Vector6};
 
 use crate::joint::{element_forces, ElementError, ElementKind, ForceElement, SkeletonState};
-use crate::multibody::{Multibody, MultibodyError};
+use crate::multibody::{Kinematics, Multibody, MultibodyError};
 use crate::muscle::activation::activation_rate;
 use crate::muscle::curves::{passive_energy, tendon_energy};
 use crate::muscle::unit::{MuscleError, MuscleParameters, MuscleState};
-use crate::path::{MusclePath, PathError};
+use crate::path::{MusclePath, PathError, PathState};
 
 /// How tendons are treated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,6 +78,111 @@ pub struct Model {
     damping: DVector<f64>,
     /// Passive forces between bodies: ligaments and joint contact.
     elements: Vec<Arc<dyn ForceElement>>,
+}
+
+/// Where a call finds the muscles' paths in its pose.
+pub(crate) enum Paths<'a> {
+    /// Each is found when it is needed, from the skeleton's kinematics in
+    /// the pose.
+    Find(Kinematics),
+    /// All have been found already, in the order of the muscles.
+    Found(&'a [PathState]),
+}
+
+/// Muscle paths remembered for the poses met most recently, so that calls
+/// of one model's [`Model::evaluate`], [`Model::track`] and
+/// [`Model::track_coordinates`] in the same pose find them only once.
+///
+/// With load sharing solved on the joint equations, finding the muscles'
+/// paths is the largest part of what those calls cost, and each call finds
+/// them afresh. Yet the derivative of a tracked model calls two of them in
+/// one state, and the finite-difference Jacobian of an implicit integrator
+/// calls them in states that differ only in joint speeds, activations or
+/// tendon forces, which share one pose. The memo finds the paths once for
+/// each pose and hands them to every call in it.
+///
+/// It borrows the one model it serves, so it can neither serve another
+/// model nor outlive a change to this one. It reuses paths only for a pose
+/// equal in every bit to the one they were found in: for any other pose,
+/// even one differing in the last bit of a coordinate or by the sign of a
+/// zero, they are found afresh. When the paths of a state cannot be found
+/// (a state of the wrong length, a path that cannot be formed), the call is
+/// left to the model's own method, which reports what is wrong. So every
+/// call returns exactly what the model's method of the same name returns,
+/// errors included. The memo is plain owned data with nothing shared or
+/// hidden: each caller keeps its own.
+#[derive(Clone, Debug)]
+pub struct PathMemo<'a> {
+    model: &'a Model,
+    /// The poses remembered, the one used most recently last: the bits of
+    /// each coordinate, with every muscle's path in that pose.
+    poses: Vec<(Vec<u64>, Vec<PathState>)>,
+    /// How many times paths have been found for a pose not remembered.
+    found: usize,
+}
+
+impl<'a> PathMemo<'a> {
+    /// A memo for `model`, remembering nothing yet.
+    pub fn new(model: &'a Model) -> Self {
+        Self {
+            model,
+            poses: Vec::new(),
+            found: 0,
+        }
+    }
+
+    /// The model served.
+    pub fn model(&self) -> &'a Model {
+        self.model
+    }
+
+    /// How many times paths have been found for a pose not remembered.
+    pub fn poses_found(&self) -> usize {
+        self.found
+    }
+
+    /// The paths in the pose of `state`, found unless that pose is
+    /// remembered; nothing if they cannot be found.
+    ///
+    /// A Jacobian's columns meet the pose of the state it is taken at, then
+    /// one shifted pose per coordinate, then that first pose again; one more
+    /// pose than coordinates is remembered so that the first survives, and
+    /// one more to spare.
+    pub(crate) fn paths_of(&mut self, state: &DVector<f64>) -> Option<&[PathState]> {
+        let model = self.model;
+        if state.len() != model.state_len() {
+            return None;
+        }
+        let coordinates = model.skeleton.coordinate_count();
+        let q = state.rows(0, coordinates).into_owned();
+        let bits: Vec<u64> = q.iter().map(|value| value.to_bits()).collect();
+        match self.poses.iter().position(|(pose, _)| *pose == bits) {
+            Some(at) => {
+                let used = self.poses.remove(at);
+                self.poses.push(used);
+            }
+            None => {
+                let paths = model.muscle_paths(&q).ok()?;
+                self.found += 1;
+                if self.poses.len() > coordinates + 1 {
+                    self.poses.remove(0);
+                }
+                self.poses.push((bits, paths));
+            }
+        }
+        self.poses.last().map(|(_, paths)| paths.as_slice())
+    }
+
+    /// [`Model::evaluate`], with the paths of the state's pose found once.
+    pub fn evaluate(
+        &mut self,
+        state: &DVector<f64>,
+        excitations: &[f64],
+    ) -> Result<Evaluation, ModelError> {
+        let model = self.model;
+        let found = self.paths_of(state);
+        model.evaluate_with(state, excitations, found)
+    }
 }
 
 /// What each muscle is doing in one state.
@@ -344,11 +450,78 @@ impl Model {
             .collect()
     }
 
+    /// Every muscle's path in pose `q`, in the order of the muscles.
+    pub(crate) fn muscle_paths(&self, q: &DVector<f64>) -> Result<Vec<PathState>, ModelError> {
+        let paths = self.paths_in(q, None)?;
+        (0..self.muscles.len())
+            .map(|index| self.path(&paths, index, q).map(Cow::into_owned))
+            .collect()
+    }
+
+    /// Where the muscles' paths in pose `q` are to come from: `found`, when
+    /// they have been found for exactly this pose already, or otherwise the
+    /// skeleton's kinematics in the pose, from which each is found when it
+    /// is needed.
+    pub(crate) fn paths_in<'a>(
+        &self,
+        q: &DVector<f64>,
+        found: Option<&'a [PathState]>,
+    ) -> Result<Paths<'a>, ModelError> {
+        Ok(match found {
+            Some(found) => Paths::Found(found),
+            None => Paths::Find(self.skeleton.kinematics(q)?),
+        })
+    }
+
+    /// The path of muscle `index` in pose `q`, from `paths`.
+    pub(crate) fn path<'a>(
+        &self,
+        paths: &'a Paths<'_>,
+        index: usize,
+        q: &DVector<f64>,
+    ) -> Result<Cow<'a, PathState>, ModelError> {
+        let muscle = self.muscles.get(index).ok_or(ModelError::WrongLength {
+            expected: self.muscles.len(),
+            found: index + 1,
+        })?;
+        match paths {
+            Paths::Find(kinematics) => muscle
+                .path
+                .state_in(&self.skeleton, q, kinematics)
+                .map(Cow::Owned)
+                .map_err(|source| ModelError::Path {
+                    muscle: muscle.name.clone(),
+                    source,
+                }),
+            Paths::Found(found) => {
+                found
+                    .get(index)
+                    .map(Cow::Borrowed)
+                    .ok_or(ModelError::WrongLength {
+                        expected: self.muscles.len(),
+                        found: found.len(),
+                    })
+            }
+        }
+    }
+
     /// Time derivative of `state` under the given muscle excitations (0–1).
     pub fn evaluate(
         &self,
         state: &DVector<f64>,
         excitations: &[f64],
+    ) -> Result<Evaluation, ModelError> {
+        self.evaluate_with(state, excitations, None)
+    }
+
+    /// [`Model::evaluate`], with the muscles' paths in the state's pose
+    /// taken from `found` when given. `found` must hold the paths of
+    /// exactly that pose, as [`PathMemo`] ensures.
+    pub(crate) fn evaluate_with(
+        &self,
+        state: &DVector<f64>,
+        excitations: &[f64],
+        found: Option<&[PathState]>,
     ) -> Result<Evaluation, ModelError> {
         let (n, m) = (self.skeleton.coordinate_count(), self.muscles.len());
         if excitations.len() != m {
@@ -363,18 +536,12 @@ impl Model {
             activations,
             tendon_forces,
         } = self.unpack(state)?;
-        let kinematics = self.skeleton.kinematics(&q)?;
+        let paths = self.paths_in(&q, found)?;
         let mut derivative = DVector::zeros(state.len());
         let mut joint_forces = DVector::zeros(n);
         let mut reports = Vec::with_capacity(m);
         for (index, muscle) in self.muscles.iter().enumerate() {
-            let path = muscle
-                .path
-                .state_in(&self.skeleton, &q, &kinematics)
-                .map_err(|source| ModelError::Path {
-                    muscle: muscle.name.clone(),
-                    source,
-                })?;
+            let path = self.path(&paths, index, &q)?;
             // Tension does positive work as the path shortens: dL/dt = −r·q̇.
             let velocity = -path.moment_arms.dot(&qd);
             let activation = activations[index];
@@ -407,7 +574,10 @@ impl Model {
             reports.push(MuscleReport {
                 length: path.length,
                 velocity,
-                moment_arms: path.moment_arms,
+                moment_arms: match path {
+                    Cow::Owned(path) => path.moment_arms,
+                    Cow::Borrowed(path) => path.moment_arms.clone(),
+                },
                 state: muscle_state,
             });
         }

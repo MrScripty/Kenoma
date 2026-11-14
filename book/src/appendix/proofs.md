@@ -117,9 +117,12 @@ More muscles cross a joint than it needs, so the simulator picks the activations
 Proofs: [Control.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Control.lean)
 
 - **Sharing in proportion to strength is the least-effort answer.** If muscle $i$ can give torque $k_i$ at full activation, the activations $a_i = \tau k_i / \sum_j k_j^2$ give exactly the torque $\tau$, and any other set that gives $\tau$ costs more, by exactly the squared distance between the two sets. So this answer is the best and the only best, for any number of muscles. *Used for:* the exact answer the load-sharing solver is compared with when no muscle reaches full activation.
-- **Each small step of the solver is the best possible move for the one activation it changes.** The step sets one activation to the bottom of a bowl-shaped curve, or to the nearest limit if the bottom lies outside 0 to 1, and no allowed value does better.
-- **When the solver stops, it has the best answer.** A set of activations that no such step can improve is the least-cost set within the limits, not merely a place where progress stalled.
-- **The solver's working matrix is always safe to use.** It is symmetric, its diagonal entries are at least 1, so the solver never divides by zero, and it has exactly one best answer, even when two muscles are identical or one has no leverage.
+- **The matrices the load-sharing solver works with are always safe to use.** For a request beyond the muscles' strength, each round solves a small set of equations with one row per joint, built from the muscles that are between their limits. Its matrix is symmetric, its diagonal entries are at least 1, and the equations have exactly one solution, even when two muscles are identical or one has no leverage.
+
+Two more properties belong to an older solver, which improved one activation at a time (`box_constrained_quadratic`). Load sharing no longer uses it, but it is kept as the routine the present one is compared with, answer for answer.
+
+- **Each small step of that solver is the best possible move for the one activation it changes.** The step sets one activation to the bottom of a bowl-shaped curve, or to the nearest limit if the bottom lies outside 0 to 1, and no allowed value does better.
+- **When that solver stops, it has the best answer.** A set of activations that no such step can improve is the least-cost set within the limits, not merely a place where progress stalled.
 
 ## Deformable tissue
 
