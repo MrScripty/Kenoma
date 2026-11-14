@@ -1,0 +1,18 @@
+[package]
+name = "biomech_labs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Teaching laboratories built on the biomech crate: each lab describes its controls, readouts, 3D scene and plots without depending on any renderer."
+
+[dependencies]
+biomech = { path = "../biomech" }
+nalgebra.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

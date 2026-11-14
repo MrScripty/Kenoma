@@ -1,0 +1,16 @@
+[book]
+title = "Kenoma: Mechanics of the Moving Arm"
+authors = ["Kenoma contributors"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../target/book"
+create-missing = false
+
+[preprocessor.katex]
+after = ["links"]
+
+[output.html]
+git-repository-url = "https://github.com/MrScripty/Kenoma"
+site-url = "/Kenoma/"

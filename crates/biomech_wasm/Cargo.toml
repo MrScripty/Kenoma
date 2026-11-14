@@ -1,0 +1,18 @@
+[package]
+name = "biomech_wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly bindings that expose the biomech laboratories to the book's browser viewer."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+biomech_labs = { path = "../biomech_labs" }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "0.2"
+
+[lints]
+workspace = true

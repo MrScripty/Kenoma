@@ -1,0 +1,59 @@
+//! WebAssembly bindings for the laboratories.
+//!
+//! The browser viewer creates a [`LabHandle`] by name and exchanges JSON text
+//! with it. All physics stays in Rust; the viewer only draws.
+
+use biomech_labs::{Lab, LabError};
+use wasm_bindgen::prelude::*;
+
+fn js_error(error: LabError) -> JsError {
+    JsError::new(&error.to_string())
+}
+
+fn to_json<T: serde::Serialize>(value: &T) -> Result<String, JsError> {
+    serde_json::to_string(value).map_err(|error| JsError::new(&error.to_string()))
+}
+
+/// JSON array of the available lab names, in book order.
+#[wasm_bindgen]
+pub fn lab_names() -> Result<String, JsError> {
+    to_json(&biomech_labs::names())
+}
+
+/// One running laboratory.
+#[wasm_bindgen]
+pub struct LabHandle {
+    lab: Box<dyn Lab>,
+}
+
+#[wasm_bindgen]
+impl LabHandle {
+    #[wasm_bindgen(constructor)]
+    pub fn new(name: &str) -> Result<LabHandle, JsError> {
+        Ok(Self {
+            lab: biomech_labs::create(name).map_err(js_error)?,
+        })
+    }
+
+    /// JSON description: title, controls, plots, sources and camera.
+    pub fn describe(&self) -> Result<String, JsError> {
+        to_json(&self.lab.describe())
+    }
+
+    pub fn set(&mut self, control: &str, value: f64) -> Result<(), JsError> {
+        self.lab.set(control, value).map_err(js_error)
+    }
+
+    pub fn reset(&mut self) {
+        self.lab.reset();
+    }
+
+    pub fn advance(&mut self, seconds: f64) -> Result<(), JsError> {
+        self.lab.advance(seconds).map_err(js_error)
+    }
+
+    /// JSON frame: time, readouts, scene items, plot data and any notice.
+    pub fn frame(&self) -> Result<String, JsError> {
+        to_json(&self.lab.frame())
+    }
+}

@@ -1,0 +1,40 @@
+# Every published source used by the book, the models and the reference data.
+#
+# One table per source. The table name is the source id used everywhere else.
+#   authors, title, year, venue   bibliographic details
+#   url                           where the source was read
+#   doi                           when one exists
+#   access                        "open", "paywalled" or "book"
+#   verified                      date the details were checked against the source or a registry
+#   notes                         what this project takes from the source
+
+[dourmashkin-newtons-laws]
+authors = "Dourmashkin P."
+title = "Classical Mechanics: MIT 8.01 Course Notes. Chapter 7: Newton's Laws of Motion"
+year = 2022
+venue = "MIT OpenCourseWare"
+url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter7.pdf"
+access = "open"
+verified = "2026-11-13"
+notes = "Sections 7.3–7.4: the second law for constant mass, and action–reaction pairs."
+
+[dourmashkin-energy-work]
+authors = "Dourmashkin P."
+title = "Classical Mechanics: MIT 8.01 Course Notes. Chapter 13: Energy, Kinetic Energy, and Work"
+year = 2022
+venue = "MIT OpenCourseWare"
+url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter13.pdf"
+access = "open"
+verified = "2026-11-13"
+notes = "Sections 13.2–13.6: kinetic energy, work, and the work–energy relation."
+
+[hairer-geometric-2006]
+authors = "Hairer E., Lubich C., Wanner G."
+title = "Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations, 2nd edition"
+year = 2006
+venue = "Springer"
+doi = "10.1007/3-540-30666-8"
+url = "https://doi.org/10.1007/3-540-30666-8"
+access = "book"
+verified = "2026-11-13"
+notes = "Chapter I: energy drift of the explicit Euler method and bounded energy error of the symplectic Euler method on oscillators and the pendulum."

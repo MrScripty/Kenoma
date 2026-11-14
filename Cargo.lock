@@ -26,6 +26,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "biomech_labs"
+version = "0.1.0"
+dependencies = [
+ "biomech",
+ "nalgebra",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "biomech_wasm"
+version = "0.1.0"
+dependencies = [
+ "biomech_labs",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,58 @@
+//! Teaching laboratories.
+//!
+//! A lab owns one small physical model and describes, without reference to any
+//! renderer, what a reader can change (controls), what the model reports
+//! (readouts, a 3D scene, plots) and which published values the result should
+//! be compared with. The book's browser viewer and the desktop application
+//! both draw these descriptions.
+
+// See the `biomech` crate root: element access is the basic numeric operation.
+#![allow(clippy::indexing_slicing)]
+
+mod labs;
+pub mod view;
+
+use view::{Description, Frame};
+
+/// Why a lab rejected a request.
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum LabError {
+    #[error("there is no lab named `{0}`")]
+    UnknownLab(String),
+    #[error("this lab has no control named `{0}`")]
+    UnknownControl(String),
+    #[error("control `{name}` accepts values from {min} to {max}; received {value}")]
+    OutOfRange {
+        name: String,
+        value: f64,
+        min: f64,
+        max: f64,
+    },
+    #[error("the model could not advance: {0}")]
+    Model(String),
+}
+
+/// One interactive laboratory.
+pub trait Lab {
+    /// What the lab is, and the controls, plots and sources it offers.
+    fn describe(&self) -> Description;
+    /// Changes one control. The model keeps its current time and state unless
+    /// the control's description says that changing it restarts the experiment.
+    fn set(&mut self, control: &str, value: f64) -> Result<(), LabError>;
+    /// Returns the model to its initial state, keeping the control values.
+    fn reset(&mut self);
+    /// Advances simulated time.
+    fn advance(&mut self, seconds: f64) -> Result<(), LabError>;
+    /// The current time, readouts, scene and plot data.
+    fn frame(&self) -> Frame;
+}
+
+/// Names of every available lab, in book order.
+pub fn names() -> Vec<&'static str> {
+    labs::names()
+}
+
+/// Creates a lab in its default state.
+pub fn create(name: &str) -> Result<Box<dyn Lab>, LabError> {
+    labs::create(name)
+}
