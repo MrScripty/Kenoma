@@ -1,6 +1,6 @@
 //! Explicit time integration of first-order systems `dy/dt = f(t, y)`.
 
-use nalgebra::DVector;
+use nalgebra::{DMatrix, DVector};
 
 /// One classical fourth-order Runge–Kutta step of size `h`.
 pub fn rk4_step<E>(
@@ -161,6 +161,159 @@ pub fn dopri5<E>(
     Ok(y)
 }
 
+/// The two implicit stage increments of a TR-BDF2 step and the new state.
+type Stages = (DVector<f64>, DVector<f64>, DVector<f64>);
+
+/// Why [`tr_bdf2`] stopped before reaching the end time.
+#[derive(Debug, thiserror::Error)]
+pub enum ImplicitError<E> {
+    #[error("the derivative failed: {0}")]
+    Derivative(E),
+    #[error("step size fell below {minimum} s at t = {time} s")]
+    StepTooSmall { time: f64, minimum: f64 },
+}
+
+/// Counts of work done by [`tr_bdf2`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ImplicitReport {
+    pub accepted_steps: usize,
+    pub rejected_steps: usize,
+    pub jacobians: usize,
+}
+
+/// Integrates a stiff system from `t0` to `t1` with the TR-BDF2 method: each
+/// step is a trapezoidal stage to `t + γh` followed by a second-order backward
+/// differentiation stage to `t + h`, with `γ = 2 − √2`. The method is
+/// second-order accurate and damps arbitrarily fast components (L-stable), so
+/// its step is limited by accuracy rather than by the stiffest part of the
+/// system; an embedded third-order formula estimates the error and sets the
+/// step (Bank et al. 1985, *IEEE Trans. Electron Devices* 32:1992–2007; Hosea
+/// & Shampine 1996, *Appl. Numer. Math.* 20:21–37).
+///
+/// The Jacobian is formed by finite differences, so this is intended for
+/// systems of at most a few hundred states. `observe` is called after every
+/// accepted step.
+pub fn tr_bdf2<E>(
+    derivative: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
+    t0: f64,
+    t1: f64,
+    y0: &DVector<f64>,
+    tolerance: Tolerance,
+    observe: &mut impl FnMut(f64, &DVector<f64>),
+) -> Result<(DVector<f64>, ImplicitReport), ImplicitError<E>> {
+    const MINIMUM_STEP: f64 = 1e-13;
+    const NEWTON_ITERATIONS: usize = 8;
+    let gamma = 2.0 - std::f64::consts::SQRT_2;
+    let d = gamma / 2.0;
+    let w = std::f64::consts::SQRT_2 / 4.0;
+    // Third-order companion weights minus the method's own weights.
+    let error_weights = [(1.0 - w) / 3.0 - w, (3.0 * w + 1.0) / 3.0 - w, d / 3.0 - d];
+    let n = y0.len();
+    let mut eval = |t: f64, y: &DVector<f64>| derivative(t, y).map_err(ImplicitError::Derivative);
+    let scale_of = |a: &DVector<f64>, b: &DVector<f64>, i: usize| {
+        tolerance.absolute + tolerance.relative * a[i].abs().max(b[i].abs())
+    };
+
+    let mut report = ImplicitReport::default();
+    let mut t = t0;
+    let mut y = y0.clone();
+    let mut h = ((t1 - t0) / 100.0).max(MINIMUM_STEP);
+    let mut f0 = eval(t, &y)?;
+    while t < t1 {
+        h = h.min(t1 - t);
+        // Finite-difference Jacobian at the start of the step.
+        let mut jacobian = DMatrix::zeros(n, n);
+        for column in 0..n {
+            let delta = 1e-7 * y[column].abs().max(1e-3);
+            let mut shifted = y.clone();
+            shifted[column] += delta;
+            jacobian.set_column(column, &((eval(t, &shifted)? - &f0) / delta));
+        }
+        report.jacobians += 1;
+        let factor = (DMatrix::identity(n, n) - &jacobian * (d * h)).lu();
+
+        // Solves z = h f(time, base + d z) by Newton's method from `guess`.
+        let mut stage = |time: f64,
+                         base: &DVector<f64>,
+                         guess: DVector<f64>|
+         -> Result<Option<DVector<f64>>, ImplicitError<E>> {
+            let mut z = guess;
+            for _ in 0..NEWTON_ITERATIONS {
+                let point = base + &z * d;
+                let residual = &z - eval(time, &point)? * h;
+                let Some(change) = factor.solve(&residual) else {
+                    return Ok(None);
+                };
+                z -= &change;
+                let size = (0..n)
+                    .map(|i| (change[i] * d / scale_of(&point, &point, i)).abs())
+                    .fold(0.0, f64::max);
+                if !size.is_finite() {
+                    return Ok(None);
+                }
+                if size < 1e-3 {
+                    return Ok(Some(z));
+                }
+            }
+            Ok(None)
+        };
+
+        let z1 = &f0 * h;
+        let attempt = (|| -> Result<Option<Stages>, ImplicitError<E>> {
+            let Some(z2) = stage(t + gamma * h, &(&y + &z1 * d), z1.clone())? else {
+                return Ok(None);
+            };
+            let base = &y + &z1 * w + &z2 * w;
+            let Some(z3) = stage(t + h, &base, z2.clone())? else {
+                return Ok(None);
+            };
+            let candidate = &base + &z3 * d;
+            Ok(Some((z2, z3, candidate)))
+        })()?;
+
+        let (error_norm, accepted) = match attempt {
+            None => (f64::INFINITY, None),
+            Some((z2, z3, candidate)) => {
+                let raw = &z1 * error_weights[0] + &z2 * error_weights[1] + &z3 * error_weights[2];
+                // Filtering the estimate through the iteration matrix keeps it
+                // meaningful for very stiff components (Hosea & Shampine 1996).
+                let estimate = factor.solve(&raw).unwrap_or(raw);
+                let squared: f64 = (0..n)
+                    .map(|i| (estimate[i] / scale_of(&y, &candidate, i)).powi(2))
+                    .sum();
+                ((squared / n.max(1) as f64).sqrt(), Some((z3, candidate)))
+            }
+        };
+        match accepted {
+            Some((z3, candidate)) if error_norm <= 1.0 => {
+                t += h;
+                y = candidate;
+                f0 = z3 / h; // the last stage is the derivative at the new point
+                report.accepted_steps += 1;
+                observe(t, &y);
+            }
+            _ => report.rejected_steps += 1,
+        }
+        let factor_h = if error_norm.is_finite() {
+            if error_norm == 0.0 {
+                5.0
+            } else {
+                0.9 * error_norm.powf(-1.0 / 3.0)
+            }
+        } else {
+            0.25
+        };
+        h *= factor_h.clamp(0.2, 5.0);
+        if h < MINIMUM_STEP && t < t1 {
+            return Err(ImplicitError::StepTooSmall {
+                time: t,
+                minimum: MINIMUM_STEP,
+            });
+        }
+    }
+    Ok((y, report))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -209,5 +362,93 @@ mod tests {
         assert!((y[0] - 10.0_f64.cos()).abs() < 1e-8);
         assert!((y[1] + 10.0_f64.sin()).abs() < 1e-8);
         assert!(steps > 10);
+    }
+
+    /// Robertson's chemical kinetics problem: three reaction rates spanning
+    /// nine orders of magnitude (Robertson 1966; Hairer & Wanner, *Solving
+    /// Ordinary Differential Equations II*, section IV.1).
+    fn robertson(_: f64, y: &DVector<f64>) -> Result<DVector<f64>, Infallible> {
+        let (a, b, c) = (0.04 * y[0], 1e4 * y[1] * y[2], 3e7 * y[1] * y[1]);
+        Ok(DVector::from_vec(vec![-a + b, a - b - c, c]))
+    }
+
+    #[test]
+    fn tr_bdf2_matches_the_explicit_solver_on_a_stiff_problem_with_far_fewer_steps() {
+        let start = DVector::from_vec(vec![1.0, 0.0, 0.0]);
+        let mut explicit_steps = 0;
+        let reference = dopri5(
+            &mut robertson,
+            0.0,
+            4.0,
+            &start,
+            Tolerance {
+                absolute: 1e-13,
+                relative: 1e-10,
+            },
+            &mut |_, _| explicit_steps += 1,
+        );
+        let reference = match reference {
+            Ok(y) => y,
+            Err(error) => panic!("explicit integration failed: {error}"),
+        };
+        let result = tr_bdf2(
+            &mut robertson,
+            0.0,
+            4.0,
+            &start,
+            Tolerance {
+                absolute: 1e-11,
+                relative: 1e-7,
+            },
+            &mut |_, _| {},
+        );
+        let (y, report) = match result {
+            Ok(found) => found,
+            Err(error) => panic!("implicit integration failed: {error}"),
+        };
+        for i in 0..3 {
+            let scale = reference[i].abs().max(1e-6);
+            assert!(
+                (y[i] - reference[i]).abs() < 1e-4 * scale,
+                "component {i}: implicit {}, explicit {}",
+                y[i],
+                reference[i]
+            );
+        }
+        // Mass is conserved by the reactions.
+        assert!((y.sum() - 1.0).abs() < 1e-9);
+        assert!(
+            report.accepted_steps * 10 < explicit_steps,
+            "implicit took {} steps, explicit {explicit_steps}",
+            report.accepted_steps
+        );
+    }
+
+    #[test]
+    fn tr_bdf2_is_second_order_accurate() {
+        // On the oscillator, tightening the tolerance by 1000 should cut the
+        // error by roughly 100 for a second-order method with a third-order
+        // error estimate; require at least a tenfold improvement and a small
+        // final error.
+        let error = |tolerance: f64| {
+            let result = tr_bdf2(
+                &mut oscillator,
+                0.0,
+                3.0,
+                &DVector::from_vec(vec![1.0, 0.0]),
+                Tolerance {
+                    absolute: tolerance,
+                    relative: tolerance,
+                },
+                &mut |_, _| {},
+            );
+            match result {
+                Ok((y, _)) => (y[0] - 3.0_f64.cos()).abs(),
+                Err(error) => panic!("{error}"),
+            }
+        };
+        let (loose, tight) = (error(1e-5), error(1e-8));
+        assert!(tight < loose / 10.0, "loose {loose}, tight {tight}");
+        assert!(tight < 1e-6);
     }
 }
