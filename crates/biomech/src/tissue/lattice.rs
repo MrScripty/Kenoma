@@ -108,6 +108,8 @@ pub enum LatticeError {
     Mesh(#[from] BvhError),
     #[error(transparent)]
     Solid(#[from] SolidError),
+    #[error(transparent)]
+    Extension(#[from] super::extension::ExtensionError),
 }
 
 /// One cube of the lattice.

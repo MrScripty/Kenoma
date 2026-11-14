@@ -101,6 +101,7 @@ use biomech::tissue::coupled::{
     points_away_from_nodes, BodyTie, CoupledError, CoupledTissue, CouplingSettings, LinkObstacle,
     NodeForces, TissueBody, TouchSurface,
 };
+use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
 use biomech::tissue::lattice::{
@@ -152,6 +153,11 @@ pub struct BodySettings {
     /// where its stiffness jumps from nothing to its full value, and the
     /// search for the first balance then makes no headway.
     pub resting_activation: f64,
+    /// Whether the outer nodes of the cubes the surface cuts (the corners
+    /// that belong to no whole cube) follow the whole cubes beside them
+    /// instead of being unknowns ([`biomech::tissue::extension`], step 8 of
+    /// the module description). The bound nodes are never tied.
+    pub tie_outer_nodes: bool,
 }
 
 impl BodySettings {
@@ -164,6 +170,7 @@ impl BodySettings {
             bone_grid_spacing: 0.0015,
             distance_band: 0.012,
             resting_activation: 0.02,
+            tie_outer_nodes: false,
         }
     }
 }
@@ -285,6 +292,14 @@ pub struct BodyFacts {
     /// line through the centres of the neighbouring stations, in radians:
     /// zero for fibres that run along the muscle.
     pub mean_fibre_angle: f64,
+    /// With [`BodySettings::tie_outer_nodes`] (zero without): the whole
+    /// cubes, the cubes further than three face steps from any whole cube,
+    /// the outer nodes tied, and the outer nodes left free (bound, or held
+    /// only by unreached cubes).
+    pub interior_cubes: usize,
+    pub unreached_cubes: usize,
+    pub tied_nodes: usize,
+    pub free_outer_nodes: usize,
 }
 
 /// A muscle built as a body, before it is bound to a skeleton.
@@ -730,6 +745,10 @@ impl MuscleBody {
             } else {
                 0.0
             },
+            interior_cubes: 0,
+            unreached_cubes: 0,
+            tied_nodes: 0,
+            free_outer_nodes: 0,
         }
     }
 }
@@ -1046,6 +1065,33 @@ impl TissueArm {
                     muscle: body.name.clone(),
                     source,
                 })?;
+            // The outer nodes tied to the whole cubes beside them (step 8).
+            let mut facts = body.facts;
+            let solid = if settings.tie_outer_nodes {
+                let bound: Vec<usize> = body
+                    .attachments
+                    .iter()
+                    .map(|attachment| attachment.node)
+                    .collect();
+                let aggregation = Aggregation::of(&body.lattice, &bound).map_err(|source| {
+                    TissueArmError::Lattice {
+                        muscle: body.name.clone(),
+                        source: source.into(),
+                    }
+                })?;
+                facts.interior_cubes = aggregation.interior_count();
+                facts.unreached_cubes = aggregation.unreached_count();
+                facts.tied_nodes = aggregation.extension.tied().len();
+                facts.free_outer_nodes = aggregation.free_outer.len();
+                solid
+                    .with_extension(aggregation.extension)
+                    .map_err(|source| TissueArmError::Lattice {
+                        muscle: body.name.clone(),
+                        source: source.into(),
+                    })?
+            } else {
+                solid
+            };
             let bound = body
                 .attachments
                 .iter()
@@ -1085,7 +1131,7 @@ impl TissueArm {
             infos.push(BodyInfo {
                 name: body.name,
                 line: body.line,
-                facts: body.facts,
+                facts,
                 fibres: regions
                     .cells
                     .iter()

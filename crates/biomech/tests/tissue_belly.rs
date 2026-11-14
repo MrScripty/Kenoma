@@ -223,6 +223,15 @@ fn pull(shape: &Shape, solid: &Solid, change: f64, activation: f64) -> Result<f6
     }
     let mut state = solid.assemble(&x, &[activation], None)?;
     solid.carry(&mut state.gradient);
+    if std::env::var("SPINDLE_VOLUME").is_ok() {
+        println!(
+            "VOLUME | change {change:+.4} m | activation {activation} | whole body {:+.4} % | \
+             cubes {:.4}–{:.4} |",
+            100.0 * (state.total_volume_ratio - 1.0),
+            state.volume_ratio_range.0,
+            state.volume_ratio_range.1
+        );
+    }
     Ok(shape
         .insertion
         .iter()
@@ -265,10 +274,22 @@ fn worst_against_the_line(
     shape: &Shape,
     active: &[f64],
 ) -> Result<(f64, f64), Box<dyn Error>> {
+    worst_against_the_line_as(name, shape, active, false)
+}
+
+/// As [`worst_against_the_line`], with the outer nodes of the cut cubes
+/// tied ([`tied`]) when `tie` is set.
+fn worst_against_the_line_as(
+    name: &str,
+    shape: &Shape,
+    active: &[f64],
+    tie: bool,
+) -> Result<(f64, f64), Box<dyn Error>> {
     let muscle = one_dimensional(shape);
     let body = solid(shape, |station| {
         Ok(Box::new(muscle.fibre(shape.stations.area[station])?))
     })?;
+    let body = if tie { tied(shape, body)?.0 } else { body };
     let mut worst = [0.0_f64; 2];
     println!(
         "| shape | activation | normalised fibre length | body pull | line pull | ground \
@@ -303,6 +324,16 @@ fn a_prism_with_belly_fibres_pulls_as_its_one_dimensional_muscle() -> TestResult
     assert!(
         active < 0.01 && passive < 0.01,
         "the prism is {active} (active) and {passive} (passive) from the line muscle"
+    );
+    // With the outer nodes of its cut cubes tied to the whole cubes beside
+    // them (`biomech::tissue::extension`), the same to four figures (0.31 %
+    // and 0.65 %): the prism's stretch is even, which the tied nodes follow
+    // exactly.
+    let (tied_active, tied_passive) =
+        worst_against_the_line_as("prism", &prism, &[0.7, 0.85, 1.0], true)?;
+    assert!(
+        (tied_active - active).abs() < 1e-3 && (tied_passive - passive).abs() < 1e-3,
+        "tied: {tied_active} (active) and {tied_passive} (passive)"
     );
     Ok(())
 }
@@ -339,6 +370,17 @@ fn a_spindle_with_belly_fibres_pulls_nearly_as_its_one_dimensional_muscle_and_on
     assert!(
         active < 0.06 && passive < 0.05,
         "the spindle is {active} (active) and {passive} (passive) from the line muscle"
+    );
+    // With the outer nodes of its cut cubes tied to the whole cubes beside
+    // them (`biomech::tissue::extension`) most of that difference goes:
+    // fully active 1.5 % short, relaxed within 1.0 %. Much of what is
+    // described above was the cut cubes' outer corners, which nothing held,
+    // not the straightening of the bowed fibres alone.
+    let (tied_active, tied_passive) =
+        worst_against_the_line_as("spindle", &spindle, &[0.85], true)?;
+    assert!(
+        tied_active < 0.02 && tied_passive < 0.015,
+        "tied: the spindle is {tied_active} (active) and {tied_passive} (passive) from the line muscle"
     );
 
     // The same spindle with the fibre law the arm used before: the specific
@@ -757,6 +799,32 @@ fn measure_the_spindle_bound_as_the_arm_is() -> TestResult {
     Ok(())
 }
 
+/// The prism's and the spindle's belly law against their line muscles (as
+/// the two tests above), with the outer nodes of the cut cubes free and
+/// tied. Run with
+/// `SPINDLE_VOLUME=1 cargo test -p biomech --test tissue_belly -- --ignored --nocapture belly_law`.
+#[test]
+#[ignore = "a measurement that takes a minute"]
+fn measure_the_belly_law_with_outer_nodes_tied() -> TestResult {
+    let prism = shape(|_| 0.015)?;
+    let spindle = shape(|z| 0.0095 + 0.0055 * (PI * z / LENGTH).sin())?;
+    for (name, body, active) in [
+        ("prism", &prism, &[0.7, 0.85, 1.0][..]),
+        ("spindle", &spindle, &[0.85][..]),
+    ] {
+        for tie in [false, true] {
+            let (active, passive) = worst_against_the_line_as(name, body, active, tie)?;
+            println!(
+                "WORST | {name} | outer nodes {} | active {:.4} | passive {:.4} |",
+                if tie { "tied" } else { "free" },
+                active,
+                passive
+            );
+        }
+    }
+    Ok(())
+}
+
 /// The spindle bound at its ends as the arm's bodies are, on lattices from
 /// 7.5 to 3 mm, with the outer nodes of its cut cubes tied to the whole cubes
 /// beside them (`biomech::tissue::extension`), against the same spindle with
@@ -893,8 +961,10 @@ fn a_spindle_bound_at_its_ends_with_its_outer_nodes_tied_pulls_alike_on_coarse_a
     // cube. With them tied to the whole cubes beside them
     // (`biomech::tissue::extension`) it pulls 0.940 and 0.944, and 0.967 and
     // 0.956 on 3.75 and 3 mm (`measure_the_spindle_with_its_outer_nodes_tied`):
-    // within 0.03 on every lattice, with no trend. What is left, about 5 %,
-    // is not the lattice's.
+    // within 0.03 on every lattice, with no trend. Held at its end planes and
+    // free to narrow there, tied, it pulls 0.98 to 0.985 on 5 to 3 mm; what
+    // is left below that comes from how the ends are bound, not from the
+    // size of the cubes.
     let mut ratios = Vec::new();
     for spacing in [0.0075, 0.005] {
         let (spindle, axis, _, _) = bound_spindle(spacing, 0.0)?;

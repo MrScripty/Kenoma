@@ -121,6 +121,19 @@ fn deepest_any(
     Ok(deepest)
 }
 
+/// The body settings of the measurements on cubes of edge `spacing`:
+/// `TISSUE_OUTER=tied` ties the outer nodes of the cut cubes, `free` leaves
+/// them free; unset, as [`BodySettings::with_spacing`] has it.
+fn body_settings(spacing: f64) -> BodySettings {
+    let mut settings = BodySettings::with_spacing(spacing);
+    match std::env::var("TISSUE_OUTER").as_deref() {
+        Ok("tied") => settings.tie_outer_nodes = true,
+        Ok("free") => settings.tie_outer_nodes = false,
+        _ => {}
+    }
+    settings
+}
+
 /// Pull of body `index` on the bone of its insertion, in newtons.
 fn insertion_pull(bodies: &TissueArm, index: usize, load: &TissueLoad) -> f64 {
     let link = bodies.bodies[index].insertion_link;
@@ -246,7 +259,7 @@ fn measure_at_pace(
         tissue,
         &[name],
         &Contact::all(),
-        &BodySettings::with_spacing(spacing),
+        &body_settings(spacing),
         &SolveSettings {
             // `TISSUE_ITERATIONS` allows each search more iterations.
             max_iterations: std::env::var("TISSUE_ITERATIONS")
