@@ -1,12 +1,5 @@
-# Every published source used by the book, the models and the reference data.
-#
-# One table per source. The table name is the source id used everywhere else.
-#   authors, title, year, venue   bibliographic details
-#   url                           where the source was read
-#   doi                           when one exists
-#   access                        "open", "paywalled" or "book"
-#   verified                      date the details were checked against the source or a registry
-#   notes                         what this project takes from the source
+# Sources for the rigid-mechanics part of the book.
+# Format: see reference/sources/README.md.
 
 [dourmashkin-newtons-laws]
 authors = "Dourmashkin P."

@@ -34,7 +34,7 @@ Out of scope: real-time speed, the learned surrogate model, and anything beyond 
 | D2 | One physics crate, `crates/biomech`, with no I/O, windowing or browser dependency. Two thin front ends: `crates/biomech_wasm` (book labs) and `crates/kenoma_desktop` (egui, native). | this plan |
 | D3 | Fidelity is introduced in five stages: (1) muscle straight onto bone with an ideal hinge; (2) tendon between muscle and bone; (3) several muscles with wrapping paths on a 3D skeleton; (4) real joints with bone-surface contact, ligaments and a cartilage layer; (5) deformable 3D tissue with contact, cartilage as a solid. | repository owner, 2026-11-13 |
 | D4 | The skeleton uses minimal (joint) coordinates. A real joint is a six-coordinate joint held by contact and ligaments. | this plan |
-| D5 | Model inputs live in `models/`; measurements used only to judge the model live in `reference/`. Both carry provenance and a source id resolved in `reference/sources.toml`. | this plan |
+| D5 | Model inputs live in `models/`; measurements used only to judge the model live in `reference/`. Both carry provenance and a source id resolved in the registry `reference/sources/`. | this plan |
 | D6 | The new book is a fresh tree in `book/` built with mdBook; data, proofs and build notes are appendices. The old book stays published until the new one passes its gates. | repository owner, 2026-11-13 |
 | D7 | Lean statements are about the laws the code implements, and each proved property is mirrored by a test on the Rust code. | repository owner, 2026-11-13 |
 
@@ -54,7 +54,7 @@ Composed-design review: **applicable**; see [reports/composed-design.md](reports
 | A8 | 3D arm lifts and moves a held mass through tissue forces alone; muscle thickness follows the trend of the in-vivo recording | system · not-applicable · automated | pending |
 | A9 | Every lab in the built book loads its WebAssembly and runs without errors in a real browser | user-workflow · representative (Chromium) · automated | pending |
 | A10 | The desktop app starts natively, renders the arm and steps the simulation | user-workflow · required-real (this workstation) · either | pending |
-| A11 | Every parameter and reference value resolves to an entry in `reference/sources.toml` | contract · not-applicable · automated | pending |
+| A11 | Every parameter and reference value resolves to an entry in the registry `reference/sources/` | contract · not-applicable · automated | pending |
 | A12 | Registered Lean statements compile with no custom axioms | release-artifact · representative · automated | pending |
 | A13 | The new book is live on GitHub Pages | release-artifact · required-real (GitHub) · either | pending |
 

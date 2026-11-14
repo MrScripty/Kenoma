@@ -63,7 +63,16 @@ fn every_lab_describes_itself_consistently() -> TestResult {
 
 #[test]
 fn every_lab_source_is_in_the_registry() -> TestResult {
-    let registry = include_str!("../../../reference/sources.toml");
+    // The registry is every .toml file under reference/sources/.
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../reference/sources");
+    let mut registry = String::from("\n");
+    for entry in std::fs::read_dir(folder)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "toml") {
+            registry.push_str(&std::fs::read_to_string(path)?);
+            registry.push('\n');
+        }
+    }
     for name in names() {
         for source in create(name)?.describe().sources {
             let header = format!("\n[{}]\n", source.id);
