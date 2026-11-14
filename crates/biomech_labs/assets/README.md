@@ -102,11 +102,10 @@ Four muscle surfaces that the laboratory of the chapter "What a muscle is"
 cuts with a plane (`src/labs/muscle/anatomy.rs`). They are compiled into the
 laboratories with `include_str!`. The deformable-tissue laboratories
 `lattice-from-surface` and `fibre-field` lay the long head of biceps over a
-lattice of bricks (`src/labs/tissue/surfaces.rs`); for now they read
-`tissue/FJ1478.obj`, a byte-for-byte copy of the atlas file (SHA-256
-`2442d2b5ac30c5da42e72eeff83d143df51c7617001cbc6552096a504f29bc07`), because
-the curves they carry were recorded on that copy. In the atlas each surface includes the
-muscle's tendon; nothing here separates the two.
+lattice of bricks (`src/labs/tissue/surfaces.rs`); they read the same
+`muscles/FJ1478.obj`, and the curves the first of them carries were recorded
+on it. In the atlas each surface includes the muscle's tendon; nothing here
+separates the two.
 
 | File | Atlas element | Muscle | Triangles | Enclosed volume | How it was made |
 |---|---|---|---|---|---|

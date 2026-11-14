@@ -81,16 +81,16 @@ const TUBE: &[Recorded] = &[
     [2.0, 21.7488, 0.0242],
 ];
 const BICEPS: &[Recorded] = &[
-    [12.0, 233.0769, 1.7398],
+    [12.0, 233.0769, 1.7391],
     [10.0, 187.0342, 1.1588],
     [8.0, 139.2147, 0.8201],
-    [7.0, 119.9017, 0.6608],
+    [7.0, 119.9017, 0.6606],
     [6.0, 100.4797, 0.4397],
     [5.0, 79.3963, 0.3212],
-    [4.0, 64.6612, 0.1912],
+    [4.0, 64.6612, 0.1909],
     [3.0, 45.4100, 0.1115],
     [2.5, 37.2971, 0.0798],
-    [2.0, 29.3539, 0.0513],
+    [2.0, 29.3456, 0.0513],
 ];
 
 /// What laying the present lattice over the present shape gave.
@@ -330,7 +330,9 @@ impl Lab for LatticeVolumeLab {
                 ),
                 source(
                     "bodyparts3d-2009",
-                    "Surface of the long head of the right biceps, atlas element FJ1478.",
+                    "Surface of the long head of the right biceps, atlas element FJ1478, with \
+                     corners stored twice merged, two specks that enclose no volume dropped and \
+                     its shading normals not kept; no point of it was moved.",
                 ),
             ],
             camera: Camera {

@@ -388,7 +388,9 @@ impl Lab for FibreFieldLab {
                 ),
                 source(
                     "bodyparts3d-2009",
-                    "Surface of the long head of the right biceps, atlas element FJ1478.",
+                    "Surface of the long head of the right biceps, atlas element FJ1478, with \
+                     corners stored twice merged, two specks that enclose no volume dropped and \
+                     its shading normals not kept; no point of it was moved.",
                 ),
             ],
             camera: Camera {

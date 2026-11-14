@@ -18,7 +18,7 @@
 //! | Laboratory | Body | First picture | A change of a control |
 //! |---|---|---|---|
 //! | `lattice-from-surface` | 64 to 2,456 bricks, none solved | 30 ms | 15 to 60 ms; the muscle on 4 mm bricks 330 ms |
-//! | `fibre-field` | 540 to 1,370 bricks; one potential each | 60 ms | first choice of a shape 90 to 240 ms; the threshold under 1 ms |
+//! | `fibre-field` | 540 to 1,371 bricks; one potential each | 60 ms | first choice of a shape 90 to 240 ms; the threshold under 1 ms |
 //! | `falling-side-block` | 16 bricks, 45 nodes | 15 ms | a time step 7 to 13 ms; one hard step above the limit 320 ms |
 //! | `shortening-block` | 16 bricks, 45 nodes | 220 ms | a time step 5 ms; a new activation 210 ms |
 //! | `ball-contact` | 216 bricks, 343 nodes | 250 ms | an indentation 130 to 350 ms; a penalty 100 ms |
@@ -354,6 +354,49 @@ fn lattice_lab_draws_the_surface_or_the_staircase_and_refines_while_it_plays() -
     Ok(())
 }
 
+#[test]
+fn lattice_lab_reads_what_the_steps_of_the_chapter_quote() -> TestResult {
+    let mut lab = create("lattice-from-surface")?;
+    // The ball on 4 mm bricks: its emptiest brick holds a thousandth of a
+    // brick, and 24 bricks are below the minimum weight.
+    lab.set("spacing", 4.0)?;
+    expect(lab.as_ref(), "Smallest filled fraction", 9.76e-4, 5e-7)?;
+    expect(
+        lab.as_ref(),
+        "Bricks filled less than the minimum weight of 0.02",
+        24.0,
+        0.0,
+    )?;
+    // The bent tube on 5 mm bricks has a brick three billionths full.
+    set_all(lab.as_mut(), &[("shape", 2.0), ("spacing", 5.0)])?;
+    expect(lab.as_ref(), "Smallest filled fraction", 2.96e-9, 5e-12)?;
+    // The long head of the biceps: the atlas surface with its repeated
+    // vertices merged and two specks dropped, 1,416 triangles holding
+    // 95.46 cm³. On 6 mm bricks it has 886 bricks, 184 of them whole,
+    // holding 191.4 cm³ counted whole and 95.88 cm³ by filled fractions;
+    // on 4 mm bricks, the finest the lab builds, 2,456 bricks.
+    assert_eq!(
+        asset_mesh(lab.as_ref(), "biceps-long-head")?
+            .triangles()
+            .len(),
+        1416
+    );
+    set_all(lab.as_mut(), &[("shape", 3.0), ("spacing", 6.0)])?;
+    expect(lab.as_ref(), "Bricks", 886.0, 0.0)?;
+    expect(lab.as_ref(), "Bricks wholly inside the surface", 184.0, 0.0)?;
+    expect(lab.as_ref(), "Volume inside the surface", 95.46, 5e-3)?;
+    expect(
+        lab.as_ref(),
+        "Volume of the bricks counted whole",
+        191.4,
+        0.05,
+    )?;
+    expect(lab.as_ref(), "Volume by filled fractions", 95.88, 5e-3)?;
+    lab.set("spacing", 4.0)?;
+    expect(lab.as_ref(), "Bricks", 2456.0, 0.0)?;
+    Ok(())
+}
+
 // ------------------------------------------------- fibres from the shape alone
 
 #[test]
@@ -467,19 +510,41 @@ fn fibre_field_lab_follows_a_bend_and_reports_the_muscle_the_chapter_quotes() ->
 
     // The long head of the biceps from the atlas on 5 mm bricks, as the
     // chapter quotes it: with a quarter as the threshold, 123.9 mm of
-    // tendon at the shoulder end, a belly of 161.0 mm and 92.4 mm of
-    // tendon at the elbow end, 377.4 mm in all.
+    // tendon at the shoulder end, a belly of 161.1 mm and 92.4 mm of
+    // tendon at the elbow end, 377.4 mm in all. The surface is the atlas
+    // file with its repeated vertices merged and two specks dropped: 1,416
+    // triangles.
     lab.set("shape", 3.0)?;
+    assert_eq!(
+        asset_mesh(lab.as_ref(), "biceps-long-head")?
+            .triangles()
+            .len(),
+        1416
+    );
     expect(lab.as_ref(), "Length along the fibres", 377.4, 0.05)?;
-    expect(lab.as_ref(), "Largest cross-section", 743.8, 0.05)?;
+    expect(lab.as_ref(), "Largest cross-section", 744.5, 0.05)?;
     expect(lab.as_ref(), "Tendon at the origin end", 123.9, 0.05)?;
-    expect(lab.as_ref(), "Muscle belly", 161.0, 0.06)?;
+    expect(lab.as_ref(), "Muscle belly", 161.1, 0.05)?;
     expect(lab.as_ref(), "Tendon at the insertion end", 92.4, 0.05)?;
     // The three parts are the whole, and a higher threshold calls more of
-    // the body tendon.
+    // the body tendon. The chapter quotes the two tendons at a tenth and at
+    // a half, and their sum at 0.3 beside cadaver arms: 224.9 mm.
+    let quoted = [
+        (0.1, [111.3, 73.3]),
+        (0.25, [123.9, 92.4]),
+        (0.3, [129.6, 95.3]),
+        (0.5, [142.0, 111.6]),
+    ];
     let mut tendon = 0.0;
-    for threshold in [0.1, 0.25, 0.3, 0.5] {
+    for (threshold, [origin_end, insertion_end]) in quoted {
         lab.set("threshold", threshold)?;
+        expect(lab.as_ref(), "Tendon at the origin end", origin_end, 0.05)?;
+        expect(
+            lab.as_ref(),
+            "Tendon at the insertion end",
+            insertion_end,
+            0.05,
+        )?;
         let parts = read(lab.as_ref(), "Tendon at the origin end")?
             + read(lab.as_ref(), "Muscle belly")?
             + read(lab.as_ref(), "Tendon at the insertion end")?;
@@ -488,8 +553,7 @@ fn fibre_field_lab_follows_a_bend_and_reports_the_muscle_the_chapter_quotes() ->
         assert!(now > tendon, "threshold {threshold}: tendon {now} mm");
         tendon = now;
         if threshold == 0.3 {
-            // The chapter's comparison with cadaver arms: 224.9 mm.
-            assert!((now - 224.9).abs() < 0.1, "tendon {now} mm");
+            assert!((now - 224.9).abs() < 0.05, "tendon {now} mm");
         }
     }
     // Play raises the threshold from the smallest to the largest value.
