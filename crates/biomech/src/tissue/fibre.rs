@@ -19,8 +19,9 @@
 //! passive fibre curve and the tendon curve have exact integrals
 //! ([`passive_energy`], [`tendon_energy`]) and those are used. The active
 //! force–length curve has none; it is integrated by the eight-point
-//! Gauss–Legendre rule on panels no wider than [`LENGTH_PANEL`], which is
-//! exact to rounding for this curve. (An earlier version applied the rule
+//! Gauss–Legendre rule on panels no wider than 0.05 optimal lengths (the
+//! constant `LENGTH_PANEL` below gives the reason), which is exact to
+//! rounding for this curve. (An earlier version applied the rule
 //! once to the whole stretch from the reference length. With the reference
 //! at optimal length its derivative then differed from the stress by 5e-4
 //! of the peak stress for fibres between 0.45 and 0.52 of optimal length
