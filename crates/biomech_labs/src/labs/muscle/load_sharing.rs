@@ -6,7 +6,7 @@ use biomech::control::share_load;
 use nalgebra::{DMatrix, DVector, Vector3};
 
 use super::leverage_kit::{
-    arrow, label, line, panel as flat, plot, readout, series, sphere, trimmed, Upright,
+    arrow, label, line, panel as flat, plot, readout, series, sphere, trimmed,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, PlotData, Role, SeriesKind, Source};
@@ -196,17 +196,15 @@ impl LoadSharingLab {
 
     fn scene(&self, wanted: f64, least: &Pattern, chosen: &Pattern) -> Vec<Item> {
         let opposing = self.panel.get("opposing");
-        let mut scene = Upright {
-            at: (-0.05, 0.0),
-            height: 1.0,
+        let mut scene = vec![Item::Ruler {
+            from: [-0.05, 0.0, 0.0],
+            to: [-0.05, 1.0, 0.0],
             ticks: 10,
             major: 5,
             value_from: 0.0,
             value_to: 1.0,
-            unit: "",
-            number_gap: -0.2,
-        }
-        .items();
+            unit: String::new(),
+        }];
         scene.push(label(&Vector3::new(0.1, 1.2, 0.0), "activation"));
         scene.push(line(
             &[Vector3::new(-0.05, 0.0, 0.0), Vector3::new(3.75, 0.0, 0.0)],

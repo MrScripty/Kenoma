@@ -271,7 +271,7 @@ impl Lab for StressLab {
         scene.extend(self.block.brick_lines(&self.x, Role::Guide));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.07, -0.022, front, 0.005, 2));
-        scene.extend(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
+        scene.push(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
         scene.extend([
             label([-0.004, 0.024, 0.0], "fixed plate"),
             label([0.5 * LENGTH, -0.5 * SIDE - 0.003, -0.5 * SIDE], "at rest"),

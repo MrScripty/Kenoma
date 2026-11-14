@@ -422,7 +422,7 @@ impl Lab for BendingLab {
             Err(error) => notice = error.to_string(),
         }
         scene.push(ruler_mm(0.0, 0.06, -0.027, front, 0.005, 2));
-        scene.extend(upright_ruler_mm(
+        scene.push(upright_ruler_mm(
             LENGTH + 0.024,
             -0.02,
             0.005,

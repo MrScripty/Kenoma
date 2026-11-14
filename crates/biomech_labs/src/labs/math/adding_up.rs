@@ -2,7 +2,7 @@
 
 use nalgebra::Vector3;
 
-use super::{label, line, number, readout, ribbon, Scale};
+use super::{label, line, number, readout, ribbon};
 use crate::labs::Panel;
 use crate::view::{
     Camera, Description, Frame, Item, PlotData, PlotSpec, Role, Series, SeriesKind, Source,
@@ -249,20 +249,15 @@ impl Lab for AddingUpLab {
             value_to: DURATION,
             unit: "s".into(),
         }];
-        scene.extend(
-            Scale {
-                from: Vector3::zeros(),
-                to: Vector3::new(0.0, GRAPH_HEIGHT, 0.0),
-                across: -Vector3::x(),
-                ticks: 8,
-                major: 2,
-                value_from: 0.0,
-                value_to: curve.top_speed,
-                unit: "m/s",
-                number_gap: 0.42,
-            }
-            .items(),
-        );
+        scene.push(Item::Ruler {
+            from: [0.0; 3],
+            to: [0.0, GRAPH_HEIGHT, 0.0],
+            ticks: 8,
+            major: 2,
+            value_from: 0.0,
+            value_to: curve.top_speed,
+            unit: "m/s".into(),
+        });
         scene.extend([
             label(
                 &Vector3::new(TIME_SCALE * DURATION * 0.5, -0.62, 0.0),

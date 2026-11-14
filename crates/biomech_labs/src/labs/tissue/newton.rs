@@ -275,7 +275,7 @@ impl Lab for NewtonLab {
         scene.extend(self.block.fibre_lines(&self.x, Axis::X, Role::Tendon));
         scene.extend(self.block.outline(|p| *p, Role::Reference));
         scene.push(ruler_mm(0.0, 0.06, -0.022, front, 0.005, 2));
-        scene.extend(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
+        scene.push(upright_ruler_mm(-0.012, -0.02, 0.02, front, 0.005, 2));
         // The largest unbalanced force met so far in the search is drawn
         // `LONGEST_ARROW` long, so a trial shape that is badly out of
         // balance does not fill the view with arrows.

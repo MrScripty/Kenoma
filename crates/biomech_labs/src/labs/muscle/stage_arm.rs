@@ -567,8 +567,9 @@ pub(super) fn centimetres(metres: f64) -> String {
 
 /// A ruler from `from` along the unit direction `along`, with a tick every
 /// centimetre and a number every `major` ticks, counting from zero at `from`.
-/// Ticks and numbers are on the side `across` points to. The viewer's own
-/// ruler draws its ticks upright, so it cannot mark a slanted length.
+/// Ticks and numbers are on the side `across` points to. The viewers' own
+/// ruler ([`crate::view::Item::Ruler`]) numbers a slanted ruler on its lower
+/// side; this one lets the lab keep the numbers clear of the arm.
 pub(super) fn centimetre_ruler(
     from: Vector3<f64>,
     along: Vector3<f64>,

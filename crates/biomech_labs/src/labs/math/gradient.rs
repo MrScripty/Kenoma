@@ -3,7 +3,7 @@
 use biomech::integrate::rk4_step;
 use nalgebra::{DVector, Vector3};
 
-use super::{arrow, label, line, number, readout, sphere, Scale};
+use super::{arrow, label, line, number, readout, sphere};
 use crate::labs::{Panel, Trace};
 use crate::view::{
     Camera, Description, Frame, Item, PlotData, PlotSpec, Role, Series, SeriesKind, Source,
@@ -273,20 +273,15 @@ impl Lab for GradientLab {
             ),
         ];
         // Heights are read off a ruler standing at the back left corner.
-        scene.extend(
-            Scale {
-                from: Vector3::new(-HALF_WIDTH, 0.0, -HALF_WIDTH),
-                to: Vector3::new(-HALF_WIDTH, 1.5, -HALF_WIDTH),
-                across: -Vector3::x(),
-                ticks: 3,
-                major: 1,
-                value_from: 0.0,
-                value_to: 1.5,
-                unit: "m",
-                number_gap: 0.26,
-            }
-            .items(),
-        );
+        scene.push(Item::Ruler {
+            from: [-HALF_WIDTH, 0.0, -HALF_WIDTH],
+            to: [-HALF_WIDTH, 1.5, -HALF_WIDTH],
+            ticks: 3,
+            major: 1,
+            value_from: 0.0,
+            value_to: 1.5,
+            unit: "m".into(),
+        });
         // Contours: rings of equal height, like those on a walking map.
         scene.extend(CONTOURS.map(Self::contour));
         // The two walks through the marker: along x with z held fixed, and

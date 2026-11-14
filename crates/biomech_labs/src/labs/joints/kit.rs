@@ -106,9 +106,10 @@ pub(super) fn ruler(
     }
 }
 
-/// A numbered ruler standing upright, which the viewer's own ruler does not
-/// draw well: ticks run sideways and the numbers sit `number_gap` beside the
-/// line (to its left when negative).
+/// A numbered ruler standing upright: ticks run sideways and the numbers sit
+/// `number_gap` beside the line (to its left when negative). The viewers' own
+/// ruler ([`crate::view::Item::Ruler`]) always numbers an upright ruler on
+/// its left; this one is for numbers on the right.
 pub(super) struct Upright<'a> {
     pub at: (f64, f64),
     pub height: f64,

@@ -544,7 +544,7 @@ impl Lab for BallContactLab {
             0.004,
             3,
         ));
-        scene.extend(upright_ruler_mm(
+        scene.push(upright_ruler_mm(
             -HALF_WIDTH - 0.006,
             -DEPTH,
             0.0,

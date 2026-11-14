@@ -8,7 +8,6 @@ use nalgebra::Vector3;
 use super::elbow::Definitions;
 use super::kit::{
     label, line, model_error, plot, readout, ruler, series, source, sphere, stopped, trimmed,
-    Upright,
 };
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, PlotData, Role, SeriesKind};
@@ -233,19 +232,13 @@ impl SurfaceFitLab {
             label(&at(26.5, -4.4), "lateral"),
             label(&at(2.0, -4.4), "position along the axis"),
         ];
-        scene.extend(
-            Upright {
-                at: (-26.0 * MM, 0.0),
-                height: 14.0 * MM,
-                ticks: 14,
-                major: 4,
-                value_from: 0.0,
-                value_to: 14.0,
-                unit: "mm",
-                number_gap: -2.2 * MM,
-            }
-            .items(),
-        );
+        scene.push(ruler(
+            (-26.0 * MM, 0.0),
+            (-26.0 * MM, 14.0 * MM),
+            (14, 4),
+            (0.0, 14.0),
+            "mm",
+        ));
         for point in self.trochlea.iter().chain(&self.capitellum) {
             scene.push(sphere(&at(point[0], point[1]), 0.24 * MM, Role::Accent));
         }
