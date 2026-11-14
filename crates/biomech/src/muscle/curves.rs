@@ -94,6 +94,25 @@ pub fn tendon_length(force: f64, strain_at_one: f64) -> f64 {
     ((force + c3) / c1).ln() / tendon_stiffness(strain_at_one) + c2
 }
 
+/// Area under the passive force–length curve from its zero (normalised
+/// length 0.2) to `l`: the passive elastic energy of the fibres divided by
+/// maximum isometric force × optimal fibre length.
+pub fn passive_energy(l: f64, strain_at_one: f64) -> f64 {
+    let rate = PASSIVE_SHAPE / strain_at_one;
+    let offset = (rate * (MIN_NORM_FIBER_LENGTH - 1.0)).exp();
+    let denominator = PASSIVE_SHAPE.exp() - offset;
+    (((rate * (l - 1.0)).exp() - offset) / rate - offset * (l - MIN_NORM_FIBER_LENGTH))
+        / denominator
+}
+
+/// Area under the tendon curve from slack length to `l`: the tendon's elastic
+/// energy divided by maximum isometric force × tendon slack length.
+pub fn tendon_energy(l: f64, strain_at_one: f64) -> f64 {
+    let [c1, c2, c3] = TENDON;
+    let k = tendon_stiffness(strain_at_one);
+    c1 / k * ((k * (l - c2)).exp() - (k * (1.0 - c2)).exp()) - c3 * (l - 1.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -130,6 +149,21 @@ mod tests {
         for l in [0.995, 1.0, 1.02, 1.05] {
             slope_matches(|x| tendon_force(x, 0.049), l);
         }
+    }
+
+    #[test]
+    fn energies_are_the_integrals_of_the_force_curves() {
+        let h = 1e-6;
+        for l in [0.6, 1.0, 1.3, 1.55] {
+            let slope = (passive_energy(l + h, 0.6) - passive_energy(l - h, 0.6)) / (2.0 * h);
+            assert!((slope - passive_force_length(l, 0.6).0).abs() < 1e-8);
+        }
+        for l in [1.0, 1.02, 1.045] {
+            let slope = (tendon_energy(l + h, 0.049) - tendon_energy(l - h, 0.049)) / (2.0 * h);
+            assert!((slope - tendon_force(l, 0.049).0).abs() < 1e-8);
+        }
+        assert_eq!(passive_energy(0.2, 0.6), 0.0);
+        assert_eq!(tendon_energy(1.0, 0.049), 0.0);
     }
 
     #[test]

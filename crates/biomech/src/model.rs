@@ -9,6 +9,7 @@ use nalgebra::DVector;
 
 use crate::multibody::{Multibody, MultibodyError};
 use crate::muscle::activation::activation_rate;
+use crate::muscle::curves::{passive_energy, tendon_energy};
 use crate::muscle::unit::{MuscleError, MuscleParameters, MuscleState};
 use crate::path::{MusclePath, PathError};
 
@@ -89,6 +90,31 @@ pub struct Evaluation {
     /// Joint forces from all muscles together.
     pub muscle_joint_forces: DVector<f64>,
     pub muscles: Vec<MuscleReport>,
+    /// Power the active fibres deliver, in watts: active fibre force times
+    /// shortening speed, summed over muscles. Negative when active fibres are
+    /// being stretched and absorb energy.
+    pub active_power: f64,
+    /// Power removed by joint damping, in watts.
+    pub damping_power: f64,
+}
+
+/// Mechanical energy held by the model in one state, in joules.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Energy {
+    /// Kinetic energy of the skeleton.
+    pub kinetic: f64,
+    /// Gravitational potential energy of the skeleton.
+    pub gravitational: f64,
+    /// Elastic energy stored in stretched tendons.
+    pub tendon: f64,
+    /// Elastic energy stored in passively stretched fibres.
+    pub passive_fibre: f64,
+}
+
+impl Energy {
+    pub fn total(&self) -> f64 {
+        self.kinetic + self.gravitational + self.tendon + self.passive_fibre
+    }
 }
 
 impl Model {
@@ -301,6 +327,11 @@ impl Model {
                 state: muscle_state,
             });
         }
+        let active_power: f64 = reports
+            .iter()
+            .map(|report| -report.state.active_fiber_force * report.state.fiber_velocity)
+            .sum();
+        let damping_power = self.damping.component_mul(&qd).dot(&qd);
         let applied = &joint_forces - self.damping.component_mul(&qd);
         let qdd = self.skeleton.forward_dynamics(&q, &qd, &applied, &[])?;
         derivative.rows_mut(0, n).copy_from(&qd);
@@ -309,6 +340,56 @@ impl Model {
             derivative,
             muscle_joint_forces: joint_forces,
             muscles: reports,
+            active_power,
+            damping_power,
+        })
+    }
+
+    /// Mechanical energy of the model in `state`.
+    pub fn energy(&self, state: &DVector<f64>) -> Result<Energy, ModelError> {
+        let StateParts {
+            q,
+            qd,
+            activations,
+            tendon_forces,
+        } = self.unpack(state)?;
+        let kinematics = self.skeleton.kinematics(&q)?;
+        let (mut tendon, mut passive_fibre) = (0.0, 0.0);
+        for (index, muscle) in self.muscles.iter().enumerate() {
+            let path = muscle
+                .path
+                .state_in(&self.skeleton, &q, &kinematics)
+                .map_err(|source| ModelError::Path {
+                    muscle: muscle.name.clone(),
+                    source,
+                })?;
+            let wrap = |source| ModelError::Muscle {
+                muscle: muscle.name.clone(),
+                source,
+            };
+            let p = &muscle.parameters;
+            let state = match self.tendon {
+                Tendon::Rigid => p
+                    .rigid_tendon(path.length, 0.0, activations[index])
+                    .map_err(wrap)?,
+                Tendon::Stretchy => {
+                    p.tendon_force_rate(path.length, 0.0, activations[index], tendon_forces[index])
+                        .map_err(wrap)?
+                        .1
+                }
+            };
+            tendon += p.max_isometric_force
+                * p.tendon_slack_length
+                * tendon_energy(1.0 + state.tendon_strain, p.tendon_strain_at_one_norm_force);
+            passive_fibre += p.max_isometric_force
+                * p.optimal_fiber_length
+                * passive_energy(state.norm_fiber_length, p.passive_strain_at_one_norm_force);
+        }
+        Ok(Energy {
+            kinetic: self.skeleton.kinetic_energy(&q, &qd)?,
+            gravitational: self.skeleton.potential_energy(&q)?,
+            tendon,
+            passive_fibre,
         })
     }
 }

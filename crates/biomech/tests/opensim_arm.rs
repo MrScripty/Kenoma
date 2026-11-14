@@ -253,3 +253,59 @@ fn link_specs(
 ) -> Result<Vec<LinkSpec>, Box<dyn Error>> {
     common::link_specs(description, locked).map(|(specs, _, _)| specs)
 }
+
+#[test]
+fn energy_gained_by_the_arm_equals_the_work_done_by_the_active_fibres() -> TestResult {
+    // With no joint damping, everything the mechanical energy gains (motion,
+    // height, stretched tendons, stretched passive fibres) must have been
+    // delivered by the active fibres. Integrate the fibre power alongside the
+    // state and compare. This holds for the model itself, whatever OpenSim does.
+    for tendon in [Tendon::Rigid, Tendon::Stretchy] {
+        let (arm, _) = model(MODEL, &HashMap::new(), tendon)?;
+        let q = DVector::from_vec(vec![0.2, 0.5]);
+        let activations = [0.05, 0.05, 0.05, 0.3, 0.3, 0.3];
+        let excitations = [0.02, 0.02, 0.02, 0.7, 0.6, 0.5];
+        let tendon_forces = if tendon == Tendon::Stretchy {
+            arm.tendon_equilibrium(&q, &activations)?
+        } else {
+            Vec::new()
+        };
+        let start = arm.pack(&q, &DVector::zeros(2), &activations, &tendon_forces)?;
+        let n = start.len();
+        // Augment the state with the accumulated active work.
+        let mut augmented = DVector::zeros(n + 1);
+        augmented.rows_mut(0, n).copy_from(&start);
+        let mut derivative = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
+            let evaluation = arm.evaluate(&y.rows(0, n).into_owned(), &excitations)?;
+            let mut dy = DVector::zeros(n + 1);
+            dy.rows_mut(0, n).copy_from(&evaluation.derivative);
+            dy[n] = evaluation.active_power;
+            Ok(dy)
+        };
+        let tolerance = Tolerance {
+            absolute: 1e-11,
+            relative: 1e-11,
+        };
+        let end = dopri5(
+            &mut derivative,
+            0.0,
+            0.15,
+            &augmented,
+            tolerance,
+            &mut |_, _| {},
+        )?;
+        let before = arm.energy(&start)?.total();
+        let after = arm.energy(&end.rows(0, n).into_owned())?.total();
+        let work = end[n];
+        assert!(
+            work > 1.0,
+            "{tendon:?}: the flexors should do appreciable work, did {work} J"
+        );
+        assert!(
+            (after - before - work).abs() < 1e-6 * work,
+            "{tendon:?}: energy gained {} J, fibre work {work} J",
+            after - before
+        );
+    }
+    Ok(())
+}
