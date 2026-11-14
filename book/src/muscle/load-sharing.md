@@ -131,7 +131,7 @@ Other ways of delivering 9.8 N·m cost more. Biceps alone needs $9.8 \div 24 = 0
 
 ## From a task to excitations
 
-A torque is not yet a task. A task is a motion: raise the hand from here to there in one second. Getting the simulated arm to do it takes four steps, repeated at every instant. The scheme is called **computed muscle control**, and the four stages below are those of [Thelen et al. 2003, section 2.2](../appendix/sources.md#thelen-cmc-2003). The simulator's version is `Model::track` in `crates/biomech/src/task.rs`.
+A torque is not yet a task. A task is a motion: raise the hand from here to there in one second. Getting the simulated arm to do it takes four steps, repeated at every instant. The scheme is called **computed muscle control**, and the four stages below are those of [Thelen et al. 2003, section 2.2](../appendix/sources.md#thelen-cmc-2003). The simulator's version is `Model::track_ahead` in `crates/biomech/src/task.rs`.
 
 **Step 1: the acceleration that is wanted.** The target motion says, for each instant, what the joint angle $q_\text{t}$, its speed $\dot q_\text{t}$ and its acceleration $\ddot q_\text{t}$ should be. One dot over a symbol marks its rate of change with time, and two dots the rate of change of that rate. If the arm were exactly on target, asking for the target's acceleration would keep it there. It never is exactly on target, so a correction is added for how far off it is and how fast it is drifting:
 
@@ -143,7 +143,25 @@ In words: the target's acceleration, plus a push back towards the target that gr
 
 **Step 3: the activations that give that torque.** This is the load sharing of this chapter. The capacity of each muscle is worked out afresh at every instant from its moment arm, its length and its speed ([The fibre as a force generator](hill-model.md)).
 
-**Step 4: the excitations that give those activations.** Activation cannot jump: it follows excitation, the signal from the nerve, with a delay ([Switching a muscle on and off](activation.md)). So each muscle is given the excitation, between 0 and 1, that moves its activation towards the wanted value within a short time, here 0.02 s.
+The length that sets a fibre's force is the fibres' own, and when the tendon stretches that is the length of the whole unit less the tendon's ([Balancing fibre against tendon](fibre-tendon-balance.md)). A loaded tendon is longer than its slack length. Taking it at slack length, as the rigid-tendon simplification does, puts the fibres too long and gives them the wrong force: 6 % too much in the worked example of that chapter. So the controller holds each tendon at the length its present tension stretches it to. That tension is part of the state of the model, and the tendon's curve turns it into a length. The tendon is held at that length for the instant, so each muscle's pull still grows in a straight line with its activation, as the sharing above assumes. The reckoning is then exact whenever the tendon's length is not changing, as when the arm holds still. That is where it matters most. While the arm moves, the correction of step 1 absorbs an error in the reckoning. Once the arm holds still, the correction can make up an error in torque only by asking for more, and it asks for more only in proportion to how far the joint is from its target. So the joint settles short of its target, where the extra torque the correction asks for equals the error.
+
+**Step 4: the excitations that give those activations.** Activation cannot jump: it follows excitation, the signal from the nerve, with a delay ([Switching a muscle on and off](activation.md)). So each muscle is given the excitation, between 0 and 1, that changes its activation $a$ at the rate
+
+$$ \frac{da}{dt} = \frac{a_\text{wanted} - a}{T} $$
+
+where $T = 0.02$ s is the **activation horizon**. In words: close the gap at the pace that would close it in $T$. When an excitation between 0 and 1 can give this rate, the rule of [Switching a muscle on and off](activation.md) gives it exactly; when none can, the nearest one is used.
+
+This is a chase of the kind met in that chapter, with $T$ as its time constant, and a chase lags behind a moving target. Suppose the wanted activation rises steadily, by $c$ every second. The activation settles to rising at the same rate $c$, and by the rule that needs a gap of $a_\text{wanted} - a = c\,T$. But $c\,T$ is how far the wanted activation rises in the time $T$. So at every instant the activation is the value that was wanted $T$ earlier, and the muscles deliver the torques that were wanted 0.02 s before.
+
+A late torque is a wrong torque, wrong by as much as the wanted torque has changed in 0.02 s. A torque error $\Delta\tau$ on a joint gives an error in angular acceleration of $\Delta\tau / I$, where $I$ is the [rotational inertia](../rigid/torque.md) of what the joint turns. The same small error therefore throws a light part, such as the hand, much further than a heavy one, and in a chain the late torques at the shoulder and elbow push on the light parts beyond them as well. The correction of step 1 pulls each joint back, but only after it has strayed.
+
+The cure is to ask now for what will be wanted when the activation arrives. The rate becomes
+
+$$ \frac{da}{dt} = \frac{a_\text{wanted}(t + T) - a}{T} $$
+
+where $a_\text{wanted}(t + T)$ is the activation wanted at the time $T$ from now. If the wanted activation rises steadily, $a_\text{wanted}(t + T) = a_\text{wanted}(t) + c\,T$. With the activation on its wanted value, $a = a_\text{wanted}(t)$, the rate is $c\,T / T = c$: exactly the rate of the wanted value, so the activation stays on it and no lag is left. For a wanted activation that does not change steadily, a smaller error remains.
+
+To know what will be wanted at $t + T$, the controller needs the arm's state then. It predicts it: each joint is moved on by what its target moves in the time $T$, and its speed changed by what the target's speed changes, so its error from the target is carried forward as it is. Steps 1 to 3 are then worked for that instant: with the target's acceleration then, with gravity and the muscles' leverage in the predicted pose, and with the correction of step 1 for the error there is now. For the lift in the laboratory below, asking for the activations wanted at the present instant leaves the elbow up to 0.10° from its target; asking for those wanted $T$ ahead, 0.01°. On the light joints of the forearm and wrist in [the whole arm](whole-arm-1d.md#all-seven-joints-at-once), the same lag costs several degrees.
 
 The excitations go into the model, the model is [stepped forward in time](../rigid/time-stepping.md), and the four steps are repeated from the new state. In a published test of the scheme, a pedalling model with 30 muscles followed measured motion to within 1° ([Thelen et al. 2003, abstract](../appendix/sources.md#thelen-cmc-2003)).
 
@@ -181,12 +199,12 @@ The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/
 
 <kenoma-lab name="reach-task"></kenoma-lab>
 
-1. **Check the worked example.** Press **Play** and let the lift finish. Half a second in, the target passes 60°. At the end the elbow reads 100.0° and was never more than 0.10° from its target. The load has gained 0.389 m, a little less than 0.390 m because the hinge of this elbow is not quite level, and with it 7.63 J.
+1. **Check the worked example.** Press **Play** and let the lift finish. Half a second in, the target passes 60°. At the end the elbow reads 100.0° and was never more than 0.01° from its target. The load has gained 0.389 m, a little less than 0.390 m because the hinge of this elbow is not quite level, and with it 7.63 J.
 2. **Read the energy account.** The fibres did 11.58 J of work. The arm and load gained 11.02 J and the joint took 0.56 J; the line "Work − energy gained − energy lost" reads zero. Of the 11.02 J, 7.63 J is the load's and most of the rest is the forearm's own rise.
-3. **Read the activations.** The flexors start at about 0.14, 0.13 and 0.07, which is what it takes to hold the load at 20°. They rise during the lift and settle at about 0.24, 0.14 and 0.18 to hold it at 100°. Triceps stays at 0.01, the lowest value the controller uses. Gravity does the braking. The scene still shows triceps pulling with 132 N at the end: bending the elbow has stretched its fibres, and stretched fibres pull without being switched on ([How a fibre makes force: length](force-length.md)). The flexors have to overcome that pull as well.
-4. **Predict, then check.** Remove the load. How much work will the fibres do? The forearm still has to be raised: 3.95 J.
-5. **Lift fast.** Put the load back to 2 kg and allow 0.4 s. Now the flexors go above 0.7 and then drop almost to nothing while triceps switches on to stop the forearm. The arm strays 1.7° from the target, and at one point the muscles fall 6.3 N·m short of what stage 2 asked for. The fibre work rises above 13 J and then falls back to 12.5 J: active fibres that are being stretched take energy out again.
-6. **Lift something heavy.** Allow 1 s again and raise the load. Up to 9 kg the arm follows the target. At 10 kg a shortfall appears, and at 12 kg the arm lags its target by 10° before catching up.
+3. **Read the activations.** The flexors start at about 0.14, 0.13 and 0.07, which is what it takes to hold the load at 20°. They rise during the lift and settle at about 0.24, 0.13 and 0.18 to hold it at 100°. Triceps stays at 0.01, the lowest value the controller uses. Gravity does the braking. The scene still shows triceps pulling with 132 N at the end: bending the elbow has stretched its fibres, and stretched fibres pull without being switched on ([How a fibre makes force: length](force-length.md)). The flexors have to overcome that pull as well.
+4. **Predict, then check.** Remove the load. How much work will the fibres do? The forearm still has to be raised: 3.94 J.
+5. **Lift fast.** Put the load back to 2 kg and allow 0.4 s. Now the flexors go above 0.7 and then drop almost to nothing while triceps switches on to stop the forearm. The arm strays no more than 0.34° from the target, and the muscles never fall short of what step 2 asks for. The fibre work rises above 13 J and then falls back to 12.4 J: active fibres that are being stretched take energy out again.
+6. **Lift something heavy.** Allow 1 s again and raise the load. Up to 9 kg the arm follows the target. At 10 kg a shortfall appears, and at 12 kg the arm lags its target by 9° before catching up.
 
 ## Check against measurement
 
@@ -200,8 +218,8 @@ The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/
 
 - **Other rules for sharing.** Least squared activation is one criterion among several. Thelen and co-authors point to [Crowninshield and Brand 1981](../appendix/sources.md#crowninshield1981) for the idea of settling redundancy with such a criterion, and for evidence from walking in favour of the sum of squared muscle stresses, a stress being a force divided by the muscle's cross-section ([Thelen et al. 2003, sections 2.2 and 4](../appendix/sources.md#thelen-cmc-2003)). The 1981 paper itself was not read for this book.
 - **Reasons to co-contract.** Least effort never switches on an antagonist. People do, for example to steady a joint. The laboratory lets you add co-contraction by hand; nothing in the model chooses it.
-- **Planning ahead.** Each instant is solved on its own. A muscle that will be needed in a moment is not warmed up in advance, which is one reason the fast lift falls short.
-- **Stretching tendons in the controller.** Step 3 works out each muscle's capacity as if its tendon were at slack length. When tendons stretch ([Stage 2](muscle-tendon-bone.md)) that is an approximation, and the correction in step 1 absorbs the difference.
+- **Planning further ahead.** The controller looks one activation horizon, 0.02 s, ahead and no further. A muscle that will be needed later in the move is not warmed up in advance.
+- **A tendon that changes length within the instant.** Step 3 holds each tendon at its present length. While a tendon is lengthening or shortening that is an approximation, and the correction in step 1 absorbs the difference.
 - **Limits of the joint.** Nothing stops this elbow at the ends of its range. The [next chapter](ligaments.md) adds the tissue that does.
 
 ## Summary
@@ -210,6 +228,6 @@ The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/
 - Co-contraction leaves the net torque unchanged and raises every tension, which presses the joint together and makes it harder to disturb.
 - Static optimisation picks the pattern with the least sum of squared activations. Agonists are switched on in proportion to their capacity, $a_i = \tau k_i / \sum k^2$, antagonists stay off, and a muscle that reaches 1 hands the remainder to the others.
 - A request beyond the muscles' strength leaves a shortfall.
-- A task becomes excitations in four steps: wanted acceleration with error correction, inverse dynamics, load sharing, and excitations that steer each activation to its share.
+- A task becomes excitations in four steps: wanted acceleration with error correction, inverse dynamics, load sharing, and excitations that steer each activation to its share. Asking for the activations wanted one activation horizon ahead removes the lag the steering would otherwise leave.
 
 **Next:** muscles are not the only tissue that crosses a joint. [Ligaments](ligaments.md) tie bone to bone and pull only when stretched.

@@ -118,7 +118,7 @@ The strains of the five bundles were followed from 10° to 130° with the joint 
 
 ### Cartilage
 
-**Overlap.** The pressure law of [the contact chapter](contact.md) is for overlaps that are a small share of the layer's thickness, and the model is held to a quarter. Bending through the range, the deepest overlap is 4.8% of the thickness with the forearm hanging, 7.4% under 134 N along the forearm, 9.3% with the triceps and brachialis pulling, and 10.1% during the curl described below. One case in the lab passes the quarter, the cut ligament of step 4, and the varus torque at 60° comes close, with 23.7%.
+**Overlap.** The pressure law of [the contact chapter](contact.md) is for overlaps that are a small share of the layer's thickness, and the model is held to a quarter. Bending through the range, the deepest overlap is 4.8% of the thickness with the forearm hanging, 7.4% under 134 N along the forearm, 9.3% with the triceps and brachialis pulling, and 9.9% during the curl described below. One case in the lab passes the quarter, the cut ligament of step 4, and the varus torque at 60° comes close, with 23.7%.
 
 **Pressure and area.** Under 134 N along the forearm the radius carries 158 to 161 N between 30° and 90°. The greatest pressure on its dish is 1.65 to 1.68 MPa, and the area in contact is 208 mm². Loads of 50 to 200 N through the head of the radius in elbows from donors gave greatest pressures of 1.34 to 3.84 MPa over contact areas of 30 to 83 mm² ([Kim and Miller 2016](../appendix/sources.md#kimmiller2016); only the abstract was read). The model's pressure is inside the measured range and its contact area is more than twice the largest measured. That is the mark of a constructed surface: the model's dish is a perfect mate of the capitellum and touches it everywhere at once, where a real dish touches over a part.
 
@@ -132,16 +132,16 @@ The arm is given a task on which it can be compared with the hinged arm of Stage
 
 | | Hinged arm | Real elbow |
 |---|---|---|
-| Largest departure from the wanted bend | 0.166° | 0.162° |
+| Largest departure from the wanted bend | 0.014° | 0.021° |
 | Bend at the end | 110.00° | 110.00° |
-| Work done by the muscle fibres | 9.509 J | 9.595 J |
-| Time steps taken | 815 | 2,518 |
+| Work done by the muscle fibres | 9.507 J | 9.593 J |
+| Time steps taken | 725 | 2,410 |
 
-The curl succeeds as it did on the hinge. The fibres do 1% more work. The joint stays together: the slides stay within 1.01 mm and the tip and twist within 2.6°. The real elbow needs three times as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
+The curl succeeds as it did on the hinge. The fibres do 1% more work. The joint stays together: the slides stay within 1.00 mm and the tip and twist within 2.6°. The real elbow needs three times as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
 
-What the hinge could not report is this: the force of the forearm on the humerus through the two cartilage contacts peaks at 357 N, at 24° of bend, early in the lift. Of that, 284 N passes between ulna and humerus and 77 N between radius and humerus; the two do not point the same way, so they add to less than their sum. Holding at 110° at the end, the force is 213 N. The weight in the hand is $2 \times 9.81 = 19.6$ N. The joint carries 18.2 times that at the peak and 10.8 times that while holding.
+What the hinge could not report is this: the force of the forearm on the humerus through the two cartilage contacts peaks at 356 N, at 25° of bend, early in the lift. Of that, 282 N passes between ulna and humerus and 78 N between radius and humerus; the two do not point the same way, so they add to less than their sum. Holding at 110° at the end, the force is 213 N. The weight in the hand is $2 \times 9.81 = 19.6$ N. The joint carries 18.1 times that at the peak and 10.8 times that while holding.
 
-The lab's last load separates the two parts of the peak. Held still at 24°, the joint carries 254 N; held at 110° it carries the same 213 N as at the end of the curl. The remaining 100 N or so of the peak is the extra muscle force that sets the weight moving.
+The lab's last load separates the two parts of the peak. Held still at 25°, the joint carries 255 N; held at 110° it carries the same 213 N as at the end of the curl. The remaining 100 N or so of the peak is the extra muscle force that sets the weight moving.
 
 No measurement of the force inside a living elbow was read for this book. Other models give forces of the same size. A model used to test artificial elbows gives 450 N for bending and straightening with a 2.3 kg weight in the hand, 20 times the weight, according to a review ([Meijering et al. 2023](../appendix/sources.md#meijering2023), which notes that the studies it gathers do not say between which bones the force acts; the abstract of the study itself, [King et al. 2019](../appendix/sources.md#king2019), confirms the task and prints no force). A second gives a peak of 1,511 N between ulna and humerus for a 100 N weight, 15 times the weight, near 10° of bend ([Varadarajan and Kincaid 2019, Table 1](../appendix/sources.md#varadarajan2019)). The muscles that bend the elbow pull hard at short levers to hold a small weight at a long one, and the joint carries the difference.
 
@@ -151,13 +151,13 @@ No measurement of the force inside a living elbow was read for this book. Other 
 
 | Over the curl | Energy |
 |---|---|
-| Work done by the muscle fibres | 9.595 J |
-| Lost to the damping of the bend | −0.707 J |
+| Work done by the muscle fibres | 9.593 J |
+| Lost to the damping of the bend | −0.705 J |
 | Turned to heat in ligaments and cartilage | −0.001 J |
 | Left over | 8.887 J |
 | Gained by the model, counted from its state at the end | 8.887 J |
 
-The last two lines are computed separately and agree to better than a thousandth of a joule. At the end of the curl, 3.8 mJ is stored in the ligaments and 9.3 mJ in the cartilage. Those are small beside 9 J, and the account would not close without them. With the resistance to speed switched off, a body held by ligaments and cartilage alone passes energy to and fro between its stores and loses none.
+The last two lines are computed separately and agree to better than a thousandth of a joule. At the end of the curl, 3.9 mJ is stored in the ligaments and 9.3 mJ in the cartilage. Those are small beside 9 J, and the account would not close without them. With the resistance to speed switched off, a body held by ligaments and cartilage alone passes energy to and fro between its stores and loses none.
 
 ## What this model leaves out
 
@@ -181,6 +181,6 @@ Every shortcoming met in this part is gathered here.
 - It is still very nearly a hinge. Its turning axis wanders by 2.2° to 4.3° and 0.5 to 1.1 mm through a bend, inside the 5.7° and 2.0 mm measured. Of the eighteen muscle paths that cross it, fourteen keep their moment arms to within 1.9 mm. Four forearm muscles that begin far out on the inner side of the elbow lose up to 3.1 mm at 120°.
 - Under 2 N·m of valgus it opens 2.6° to 1.7° from 30° to 120°, within two standard deviations of measurement at each bend. The gap between its surfaces was chosen to bring this about, so it is a calibration. Its stiffness beyond 2 N·m, 2.3 N·m per degree, does not depend on that choice and lies within the measured spread.
 - Its ligaments are strained close to the published failure strain under small loads and past it at the end of the bend, and a cut ligament opens it far more than was measured: it has no capsule and no bony stop.
-- Curling 2 kg loads the joint with up to 357 N, eighteen times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
+- Curling 2 kg loads the joint with up to 356 N, eighteen times the weight in the hand, and the energy account closes with the energy of ligaments and cartilage included.
 
 **Next:** bones, joints, ligaments and cartilage are in place, and every muscle is still a line. The next part gives tissue a volume, beginning with [Measuring a change of shape](../tissue/deformation.md).
