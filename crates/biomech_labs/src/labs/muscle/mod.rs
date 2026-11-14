@@ -1,6 +1,7 @@
 //! Labs for the one-dimensional muscle, tendon and ligament part of the book.
 
 mod activation;
+mod anatomy;
 mod balance;
 mod fibre_force;
 mod fibre_load;
@@ -28,6 +29,7 @@ mod stage_arm;
 use crate::{Lab, LabError};
 
 pub(crate) const NAMES: &[&str] = &[
+    "muscle-cross-section",
     "sarcomere",
     "fibre-load",
     "activation",
@@ -56,6 +58,7 @@ fn boxed<L: Lab + 'static>(lab: Result<L, LabError>) -> Option<Result<Box<dyn La
 
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
     match name {
+        "muscle-cross-section" => boxed(anatomy::MuscleCrossSectionLab::new()),
         "sarcomere" => boxed(Ok(sarcomere::SarcomereLab::new())),
         "fibre-load" => boxed(Ok(fibre_load::FibreLoadLab::new())),
         "activation" => boxed(Ok(activation::ActivationLab::new())),
