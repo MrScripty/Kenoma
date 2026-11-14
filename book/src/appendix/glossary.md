@@ -17,3 +17,7 @@ Terms are listed by the part of the book that introduces them.
 ## Muscle, tendon and ligament in one dimension
 
 {{#include glossary/muscle.md}}
+
+## Solving
+
+{{#include glossary/solving.md}}

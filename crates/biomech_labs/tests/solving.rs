@@ -56,8 +56,8 @@ const TR_BDF2: f64 = 2.0;
 /// Rate of the decay in the lab, per second.
 const RATE: f64 = 100.0;
 
-/// The amplification factor of TR-BDF2 on y′ = −k y, written out from the
-/// chapter's formula: (1 − (√2 − 1) hk) ÷ (1 + (1 − √½) hk)².
+/// The amplification factor of TR-BDF2 on y′ = −λ y, written out from the
+/// chapter's formula: (1 − (√2 − 1) hλ) ÷ (1 + (1 − √½) hλ)².
 fn tr_bdf2_factor(hk: f64) -> f64 {
     let root = std::f64::consts::SQRT_2;
     (1.0 - (root - 1.0) * hk) / (1.0 + (1.0 - 0.5 * root) * hk).powi(2)
@@ -65,18 +65,18 @@ fn tr_bdf2_factor(hk: f64) -> f64 {
 
 #[test]
 fn stiff_decay_lab_reproduces_the_hand_worked_steps() -> TestResult {
-    // k = 100 per second and a step of 25 ms: h k = 2.5, past explicit Euler's
+    // λ = 100 per second and a step of 25 ms: h λ = 2.5, past explicit Euler's
     // limit of 2. Explicit Euler multiplies by 1 − 2.5 = −1.5 at every step.
     let mut lab = create("stiff-decay")?;
     let frame = lab.frame();
-    close(readout(&frame, "Step × rate, h k")?, 2.5, 1e-12)?;
+    close(readout(&frame, "Step × rate, h λ")?, 2.5, 1e-12)?;
     close(
         readout(&frame, "One step multiplies the value by")?,
         -1.5,
         1e-12,
     )?;
     close(
-        readout(&frame, "Explicit Euler's step limit, 2 ÷ k")?,
+        readout(&frame, "Explicit Euler's step limit, 2 ÷ λ")?,
         20.0,
         1e-12,
     )?;
@@ -129,7 +129,7 @@ fn stiff_decay_rules_follow_their_closed_forms_and_only_explicit_euler_can_grow(
             lab.set("rule", rule)?;
             lab.set("step", step_ms)?;
             // After n steps the value is the factor to the power n, and the
-            // exact value is e^(−k t).
+            // exact value is e^(−λ t).
             let mut expected = 1.0;
             for _ in 0..6 {
                 if !lab.frame().notice.is_empty() {

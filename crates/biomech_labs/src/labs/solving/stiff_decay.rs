@@ -1,4 +1,4 @@
-//! One fast decay, `y′ = −k y`, stepped by an explicit rule and two implicit ones.
+//! One fast decay, `y′ = −λ y`, stepped by an explicit rule and two implicit ones.
 
 use std::convert::Infallible;
 
@@ -207,7 +207,7 @@ impl StiffDecayLab {
             format!(
                 "Stopped: the computed value has grown past {RUNAWAY:.0} times its start, while \
                  the true value only shrinks. The step is longer than explicit Euler's limit of \
-                 2 ÷ k = {:.0} ms.",
+                 2 ÷ λ = {:.0} ms.",
                 2e3 / RATE
             )
         } else if self.steps() >= LAST_STEP {
@@ -223,8 +223,8 @@ impl Lab for StiffDecayLab {
         Description {
             name: "stiff-decay".into(),
             title: "One fast decay, three stepping rules".into(),
-            summary: "A value that decays toward zero at k = 100 per second, as a tendon's force \
-                      settles toward its balance: y′ = −k y, starting from 1. The pale curve is \
+            summary: "A value that decays toward zero at a rate λ = 100 per second, as a tendon's \
+                      force settles toward its balance: y′ = −λ y, starting from 1. The pale curve is \
                       the exact decay. Each press of Step takes one step of the chosen size with \
                       the chosen rule. Nothing else is modelled: one number, one rate."
                 .into(),
@@ -239,7 +239,7 @@ impl Lab for StiffDecayLab {
                 plot_spec(
                     "amplification",
                     "What one step multiplies the value by",
-                    "step × rate, h k",
+                    "step × rate, h λ",
                     "amplification factor",
                 ),
             ],
@@ -313,12 +313,12 @@ impl Lab for StiffDecayLab {
         Frame {
             time,
             readouts: vec![
-                readout("Step × rate, h k", hk, ""),
+                readout("Step × rate, h λ", hk, ""),
                 readout("One step multiplies the value by", factor, ""),
                 readout("Steps taken", self.steps() as f64, ""),
                 readout("Computed value", value, ""),
                 readout("Exact value", exact, ""),
-                readout("Explicit Euler's step limit, 2 ÷ k", 2e3 / RATE, "ms"),
+                readout("Explicit Euler's step limit, 2 ÷ λ", 2e3 / RATE, "ms"),
             ],
             scene: self.scene(),
             plots: vec![
@@ -351,7 +351,7 @@ impl Lab for StiffDecayLab {
                     name: "amplification".into(),
                     series: vec![
                         series(
-                            "exact: e to the power −h k",
+                            "exact: e to the power −h λ",
                             curve(&f64::exp, PLOT_FLOOR),
                             SeriesKind::Exact,
                         ),

@@ -18,8 +18,10 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 const MODEL: &str = "arm26-nowrap";
 const TABLE: &str = "f_forward_f6_compliant_tendon_load_2kg.csv";
-/// Error each integrator is allowed in one step, absolute and relative.
+/// Error each integrator is allowed in one step, absolute and relative: the
+/// usual allowance, and a hundredth of it.
 const TOLERANCE: f64 = 1e-6;
+const TIGHT: f64 = 1e-8;
 
 /// What one integration of the lift cost and where it ended.
 struct Run {
@@ -61,7 +63,7 @@ fn loaded_arm(tendon_strain: f64) -> Result<Model, Box<dyn Error>> {
 /// Integrates the table's run from its first row to its last time with both
 /// integrators. Returns the explicit run, the implicit run and the elbow
 /// angle the table ends at.
-fn lift(tendon_strain: f64) -> Result<(Run, Run, f64), Box<dyn Error>> {
+fn lift(tendon_strain: f64, allowed: f64) -> Result<(Run, Run, f64), Box<dyn Error>> {
     let arm = loaded_arm(tendon_strain)?;
     let samples = rows(MODEL, TABLE)?;
     let (first, last) = (&samples[0], &samples[samples.len() - 1]);
@@ -87,8 +89,8 @@ fn lift(tendon_strain: f64) -> Result<(Run, Run, f64), Box<dyn Error>> {
     let start = arm.pack(&q, &DVector::zeros(1), &activations, &tendon_forces)?;
     let end_time = number(last, "time_s")?;
     let tolerance = Tolerance {
-        absolute: TOLERANCE,
-        relative: TOLERANCE,
+        absolute: allowed,
+        relative: allowed,
     };
     let mut runs = Vec::new();
     for implicit in [false, true] {
@@ -131,7 +133,7 @@ fn lift(tendon_strain: f64) -> Result<(Run, Run, f64), Box<dyn Error>> {
 
 #[test]
 fn both_integrators_follow_opensim_and_the_implicit_one_takes_a_tenth_of_the_steps() -> TestResult {
-    let (explicit, implicit, table) = lift(0.049)?;
+    let (explicit, implicit, table) = lift(0.049, TOLERANCE)?;
     println!(
         "tendon strain 4.9 %: explicit {} steps, {} evaluations, {:.1e}° from OpenSim; \
          implicit {} steps, {} evaluations, {:.1e}° from OpenSim",
@@ -161,8 +163,8 @@ fn both_integrators_follow_opensim_and_the_implicit_one_takes_a_tenth_of_the_ste
 
 #[test]
 fn a_stiffer_tendon_costs_the_explicit_integrator_steps_and_the_implicit_one_none() -> TestResult {
-    let (explicit_own, implicit_own, _) = lift(0.049)?;
-    let (explicit_stiff, implicit_stiff, _) = lift(0.01)?;
+    let (explicit_own, implicit_own, _) = lift(0.049, TOLERANCE)?;
+    let (explicit_stiff, implicit_stiff, _) = lift(0.01, TOLERANCE)?;
     println!(
         "tendon strain 1 %: explicit {} steps, {} evaluations; implicit {} steps, {} evaluations",
         explicit_stiff.steps,
@@ -181,5 +183,35 @@ fn a_stiffer_tendon_costs_the_explicit_integrator_steps_and_the_implicit_one_non
             .to_degrees()
             < 0.01
     );
+    Ok(())
+}
+
+#[test]
+fn asked_for_a_hundredth_of_the_error_the_explicit_integrator_is_the_cheaper() -> TestResult {
+    let (explicit, implicit, table) = lift(0.049, TIGHT)?;
+    let (explicit_loose, implicit_loose, _) = lift(0.049, TOLERANCE)?;
+    println!(
+        "tolerance 1e-8: explicit {} steps, {} evaluations, {:.1e}° from OpenSim; \
+         implicit {} steps, {} evaluations, {:.1e}° from OpenSim",
+        explicit.steps,
+        explicit.evaluations,
+        (explicit.angle - table).abs().to_degrees(),
+        implicit.steps,
+        implicit.evaluations,
+        (implicit.angle - table).abs().to_degrees(),
+    );
+    // The explicit rule's step is held by stability, so the tighter allowance
+    // costs it almost nothing. The implicit rule is of order two with an
+    // error estimate of order three: a hundredth of the error takes it about
+    // the cube root of a hundred, 4.6, times the steps.
+    assert!(explicit.steps < explicit_loose.steps + explicit_loose.steps / 10);
+    let growth = implicit.steps as f64 / implicit_loose.steps as f64;
+    assert!(
+        (4.0..5.2).contains(&growth),
+        "implicit steps grew {growth}-fold"
+    );
+    assert!(implicit.evaluations > explicit.evaluations);
+    assert!((implicit.angle - table).abs().to_degrees() < 1e-3);
+    assert!((explicit.angle - table).abs().to_degrees() < 1e-6);
     Ok(())
 }

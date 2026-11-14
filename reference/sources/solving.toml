@@ -89,3 +89,12 @@ access = "partial"
 read = "abstract"
 verified = "2026-11-13"
 notes = "Bibliographic details and abstract from the Crossref record: the paper sets out practical guidelines for the verification and validation of neuromusculoskeletal models and simulations. Read level: the abstract was read directly. Section 1.1 (definitions) was checked through two machine-made extractions of the PubMed Central page, which agreed that, following the ASME, verification is put as the question 'are we solving the equations correctly?' and validation as 'are we solving the correct equations?'. The full text was not read, and nothing else is taken from it."
+
+["faer-0.24"]
+citation = "faer: a linear algebra library for Rust, by sarah quiñones. Version 0.24.4, as published on crates.io and built into the desktop simulator."
+url = "https://crates.io/crates/faer/0.24.4"
+access = "open"
+read = "abstract"
+verified = "2026-11-13"
+licence = "MIT (stated in the crate manifest)"
+notes = "Read level: the crate manifest (name, version, author, licence, repository https://codeberg.org/sarah-quinones/faer) and the parts of the source the simulator calls were read; the rest of the library was not. In src/sparse/solvers.rs, SymbolicLlt::try_new computes the symbolic Cholesky factorisation with default settings; in src/sparse/linalg/cholesky.rs the default of SymmetricOrdering is Amd, documented there as 'approximate minimum degree ordering. default option', and the factorisation parameters name it the fill-reducing permutation. Used for: the statement that the desktop simulator's sparse Cholesky factorisation chooses an order of elimination that keeps fill-in small."
