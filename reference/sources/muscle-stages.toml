@@ -1,0 +1,27 @@
+# Sources added for the two stage chapters of the muscle part of the book
+# (a muscle straight onto bone; muscle, tendon, bone).
+# Format: see reference/sources/README.md.
+
+[opensim-degrootefregly2016muscle]
+citation = "Dembia C, Bianco N. DeGrooteFregly2016Muscle.h, in the OpenSim core libraries (opensim-org/opensim-core), release tag 4.6. Copyright 2005-2020 Stanford University and the Authors."
+url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Actuators/DeGrooteFregly2016Muscle.h"
+read = "full"
+verified = "2026-11-13"
+licence = "Apache-2.0 (stated in the file header)"
+notes = "The class comment and property declarations of the muscle model the simulator follows: tendon strain of 0.049 at one normalised force ('rather than 0.0474'), passive fibre strain of 0.6 at one normalised force, activation and deactivation time constants of 0.015 s and 0.060 s, the smoothing value 0.1 of the published model, the statement that the curve parameters were adjusted so that the active force-length curve passes through (1, 1) and the force-velocity curve through (-1, 0) and (0, 1), the non-zero passive fibre force at optimal fibre length, and the use of normalised tendon force as the state of a stretchy tendon. The same file is one of those covered by the entry opensim-core-4.6."
+
+[driscoll-braun-fnc-stiffness]
+citation = "Driscoll TA, Braun RJ. Fundamentals of Numerical Computation, online edition, section 11.4: Stiffness. The page read shows no publication year; the printed Julia edition is recorded in this registry under driscoll-braun-fnc."
+url = "https://fncbook.com/stiffness"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated on the page"
+notes = "Section 11.4: a problem is called stiff when its time step is dictated by stability rather than accuracy; stiffness is a matter of degree. Subsections 11.4.1-11.4.2: the growth of a small disturbance of a solution is governed by the Jacobian, and its eigenvalues multiplied by the time step must lie in the solver's stability region. Subsection 11.4.3 (Observation 11.4.2): one over the size of an eigenvalue is a characteristic timescale, and any explicit integrator imposes a time step in proportion to the shortest one. Subsection 11.4.4: with an A-stable method the step can be chosen for accuracy alone. Only this section was read."
+
+[openstax-anatomy-forearm-movers]
+citation = "Betts JG, Young KA, Wise JA, Johnson E, Poe B, Kruse DH, Korol O, Johnson JE, Womble M, DeSaix P. Anatomy and Physiology 2e. OpenStax, Houston, Texas, 2022. Section 11.5, Muscles of the Pectoral Girdle and Upper Limbs: subsection Muscles That Move the Forearm."
+url = "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-SA 4.0 (stated on the page)"
+notes = "The running text of the subsection: the biceps brachii, brachialis and brachioradialis flex the forearm at the elbow; the biceps has two heads and crosses the shoulder and elbow joints, and also flexes the arm at the shoulder; the brachialis lies deep to the biceps; these muscles form the anterior compartment of the arm; the triceps brachii and anconeus extend the forearm. Only this subsection's text was read; the section's tables of origins and insertions are images and were not read."

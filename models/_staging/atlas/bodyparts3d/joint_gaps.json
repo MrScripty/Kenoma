@@ -1,0 +1,136 @@
+{
+ "release": "release4.0_isa_obj99",
+ "note": "Smallest bone-to-bone surface distance in the atlas pose; zero with a non-zero inside count means the bones interpenetrate.",
+ "joints": [
+  {
+   "joint": "sternoclavicular",
+   "bone_a": "clavicle",
+   "file_a": "FJ3362",
+   "bone_b": "manubrium",
+   "file_b": "FJ3290",
+   "minimum_surface_distance_m": 2.3441737979809853e-06,
+   "samples_within_3mm": 539,
+   "samples_inside_the_other_bone": 352
+  },
+  {
+   "joint": "acromioclavicular",
+   "bone_a": "clavicle",
+   "file_a": "FJ3362",
+   "bone_b": "scapula",
+   "file_b": "FJ3384",
+   "minimum_surface_distance_m": 0.0011197967414266613,
+   "samples_within_3mm": 227,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "glenohumeral",
+   "bone_a": "humerus",
+   "file_a": "FJ3368",
+   "bone_b": "scapula",
+   "file_b": "FJ3384",
+   "minimum_surface_distance_m": 0.0005760744793354421,
+   "samples_within_3mm": 1139,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "humero-ulnar",
+   "bone_a": "humerus",
+   "file_a": "FJ3368",
+   "bone_b": "ulna",
+   "file_b": "FJ3391",
+   "minimum_surface_distance_m": 0.00026193064477887196,
+   "samples_within_3mm": 238,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "humero-radial",
+   "bone_a": "humerus",
+   "file_a": "FJ3368",
+   "bone_b": "radius",
+   "file_b": "FJ3349",
+   "minimum_surface_distance_m": 0.004378185396831433,
+   "samples_within_3mm": 0,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "radio-ulnar (proximal and distal)",
+   "bone_a": "radius",
+   "file_a": "FJ3349",
+   "bone_b": "ulna",
+   "file_b": "FJ3391",
+   "minimum_surface_distance_m": 0.001429460026766396,
+   "samples_within_3mm": 86,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "radiocarpal: radius-scaphoid",
+   "bone_a": "radius",
+   "file_a": "FJ3349",
+   "bone_b": "scaphoid",
+   "file_b": "FJ3383",
+   "minimum_surface_distance_m": 0.0005157321483676979,
+   "samples_within_3mm": 135,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "radiocarpal: radius-lunate",
+   "bone_a": "radius",
+   "file_a": "FJ3349",
+   "bone_b": "lunate",
+   "file_b": "FJ3374",
+   "minimum_surface_distance_m": 0.004805286705084797,
+   "samples_within_3mm": 0,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "ulnocarpal: ulna-triquetral",
+   "bone_a": "ulna",
+   "file_a": "FJ3391",
+   "bone_b": "triquetral",
+   "file_b": "FJ3390",
+   "minimum_surface_distance_m": 0.0058271371375622815,
+   "samples_within_3mm": 0,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "scaphoid-lunate",
+   "bone_a": "scaphoid",
+   "file_a": "FJ3383",
+   "bone_b": "lunate",
+   "file_b": "FJ3374",
+   "minimum_surface_distance_m": 1.1242517708431995e-05,
+   "samples_within_3mm": 112,
+   "samples_inside_the_other_bone": 2
+  },
+  {
+   "joint": "first carpometacarpal: trapezium-first metacarpal",
+   "bone_a": "trapezium",
+   "file_a": "FJ3388",
+   "bone_b": "first metacarpal",
+   "file_b": "FJ3350",
+   "minimum_surface_distance_m": 8.473447658517087e-06,
+   "samples_within_3mm": 202,
+   "samples_inside_the_other_bone": 36
+  },
+  {
+   "joint": "third carpometacarpal: capitate-third metacarpal",
+   "bone_a": "capitate",
+   "file_a": "FJ3361",
+   "bone_b": "third metacarpal",
+   "file_b": "FJ3354",
+   "minimum_surface_distance_m": 4.367102751279147e-05,
+   "samples_within_3mm": 302,
+   "samples_inside_the_other_bone": 0
+  },
+  {
+   "joint": "third metacarpophalangeal",
+   "bone_a": "third metacarpal",
+   "file_a": "FJ3354",
+   "bone_b": "proximal phalanx of middle finger",
+   "file_b": "FJ3325",
+   "minimum_surface_distance_m": 1.3648437457562102e-05,
+   "samples_within_3mm": 201,
+   "samples_inside_the_other_bone": 3
+  }
+ ]
+}

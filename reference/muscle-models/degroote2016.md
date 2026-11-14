@@ -1,6 +1,6 @@
 # De Groote 2016 muscle, paper and OpenSim `DeGrooteFregly2016Muscle`
 
-**Paper:** De Groote F, Kinney AL, Rao AV, Fregly BJ. Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Ann Biomed Eng 44(10):2922–2936, 2016, doi:10.1007/s10439-016-1591-9 (CC BY 4.0). Source id `degroote2016-paper` (main text, PMC5043004 XML) and `degroote2016-supplement` (Online Supplement PDF, equations S1–S31 and Table 1).
+**Paper:** De Groote F, Kinney AL, Rao AV, Fregly BJ. Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Ann Biomed Eng 44(10):2922–2936, 2016, doi:10.1007/s10439-016-1591-9 (CC BY 4.0). Source id `degroote2016` (main text, PMC5043004 XML) and `degroote2016-supplement` (Online Supplement PDF, equations S1–S31 and Table 1).
 **Code:** opensim-core at tag `4.6` (commit `52094cc61c3e795552c658e34a73d083f4662c6b`), source id `opensim-core-4.6`, files `OpenSim/Actuators/DeGrooteFregly2016Muscle.h` and `.cpp`. Raw URL `https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/<path>`.
 
 `Source:` gives a paper equation/table or a file and line range at tag 4.6. `Quote:` is verbatim. Paper equations were transcribed from the article XML (main text) and from the rendered supplement pages.

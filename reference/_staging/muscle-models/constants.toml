@@ -1,0 +1,1347 @@
+# Constants of three Hill-type muscle-tendon formulations (staging).
+#
+# Layout: [formulation.name] with value, unit, source_id, locator.
+#   source_id  resolves in sources.toml.
+#   locator    for code: "<path> L<first>-<last>" at opensim-core tag 4.6;
+#              for papers: section / equation / table / page.
+#   quote      verbatim text at the locator (present for every value read from code).
+#   derived    true when the value was computed here from other entries
+#              (compute_checkpoints.py); `expression` says how.
+# Units: "1" means dimensionless; "lopt/s" means optimal fibre lengths per second.
+# No value in this file comes from memory. The Thelen 2003 paper was not
+# obtained, so every "thelen2003*" entry is what OpenSim's source contains.
+
+# =============================================================================
+# Thelen 2003 as implemented in OpenSim::Thelen2003Muscle (defaults)
+# =============================================================================
+
+[thelen2003.FmaxTendonStrain]
+value = 0.04
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L179-179"
+quote = "constructProperty_FmaxTendonStrain(0.04); // was 0.033"
+
+[thelen2003.FmaxMuscleStrain]
+value = 0.6
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L180-180"
+quote = "constructProperty_FmaxMuscleStrain(0.6);"
+
+[thelen2003.KshapeActive]
+value = 0.45
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L181-181"
+quote = "constructProperty_KshapeActive(0.45);"
+
+[thelen2003.KshapePassive]
+value = 5.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L182-182"
+quote = "constructProperty_KshapePassive(5.0);"
+
+[thelen2003.Af]
+value = 0.25
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L183-183"
+quote = "constructProperty_Af(0.25);"
+
+[thelen2003.Flen]
+value = 1.4
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L184-184"
+quote = "constructProperty_Flen(1.4);    //was 1.8,"
+
+[thelen2003.fv_linear_extrap_threshold]
+value = 0.95
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L185-185"
+quote = "constructProperty_fv_linear_extrap_threshold(0.95);"
+
+[thelen2003.maximum_pennation_angle]
+value = 1.4706289056333368
+unit = "rad"
+expression = "acos(0.1)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L186-187"
+quote = "constructProperty_maximum_pennation_angle(acos(0.1));"
+
+[thelen2003.activation_time_constant]
+value = 0.015
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L188-188"
+quote = "constructProperty_activation_time_constant(0.015);"
+
+[thelen2003.deactivation_time_constant]
+value = 0.050
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L189-189"
+quote = "constructProperty_deactivation_time_constant(0.050);"
+
+[thelen2003.minimum_activation]
+value = 0.01
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L190-190"
+quote = "constructProperty_minimum_activation(0.01);"
+
+[thelen2003.minimum_activation_lower_limit]
+value = 0.01
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L103-105"
+quote = "OPENSIM_THROW_IF_FRMOBJ(get_minimum_activation() < 0.01,"
+
+[thelen2003.max_contraction_velocity]
+value = 10.0
+unit = "lopt/s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Simulation/Model/Muscle.cpp L154-154"
+quote = "constructProperty_max_contraction_velocity(10.0);"
+
+[thelen2003.default_activation]
+value = 0.05
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Simulation/Model/ActivationFiberLengthMuscle.cpp L60-60"
+quote = "constructProperty_default_activation(0.05);"
+
+[thelen2003.activation_tau_offset]
+value = 0.5
+unit = "1"
+note = "tau = t_act*(0.5 + 1.5*a) or t_deact/(0.5 + 1.5*a)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/MuscleFirstOrderActivationDynamicModel.cpp L82-84"
+quote = "get_activation_time_constant() * (0.5 + 1.5*activation) :"
+
+[thelen2003.activation_tau_slope]
+value = 1.5
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/MuscleFirstOrderActivationDynamicModel.cpp L82-84"
+quote = "get_deactivation_time_constant() / (0.5 + 1.5*activation);"
+
+[thelen2003.tendon_kToe]
+value = 3.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1284-1284"
+quote = "double kToe = 3.0;"
+
+[thelen2003.tendon_Ftoe]
+value = 0.33
+unit = "1"
+expression = "33.0/100.0"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1285-1285"
+quote = "double Ftoe = 33.0/100.0;"
+
+[thelen2003.tendon_eToe_over_FmaxTendonStrain]
+value = 0.6086155378758797
+unit = "1"
+derived = true
+expression = "99*exp(3)/(166*exp(3) - 67); toe/linear switch strain = this * FmaxTendonStrain"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1286-1287"
+quote = "double eToe = (0.99e2*e0*t1) / (0.166e3*t1 - 0.67e2);"
+
+[thelen2003.tendon_klin_times_FmaxTendonStrain]
+value = 1.7118717395263434
+unit = "1"
+derived = true
+expression = "0.67/(1 - 99*exp(3)/(166*exp(3) - 67)); linear stiffness = this / FmaxTendonStrain"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1289-1290"
+quote = "* 1.0/(e0 - (0.99e2*e0*t1) / (0.166e3*t1 - 0.67e2));"
+
+[thelen2003.tendon_eToe_default]
+value = 0.02434462151503519
+unit = "1"
+derived = true
+expression = "eToe for FmaxTendonStrain = 0.04"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1286-1287"
+
+[thelen2003.tendon_klin_default]
+value = 42.796793488158585
+unit = "1"
+derived = true
+expression = "klin for FmaxTendonStrain = 0.04"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1289-1290"
+
+[thelen2003.fv_velocity_scale_at_zero_activation]
+value = 0.25
+unit = "1"
+note = "velocity scale factor (0.25 + 0.75*a)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1545-1545"
+quote = "dlceN = (0.25 + 0.75*a)*(Fm-afl)/b;"
+
+[thelen2003.fv_velocity_scale_activation_slope]
+value = 0.75
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1545-1545"
+quote = "dlceN = (0.25 + 0.75*a)*(Fm-afl)/b;"
+
+[thelen2003.fv_eccentric_factor]
+value = 2.0
+unit = "1"
+note = "b = (2 + 2/Af)*(a*fal*Flen - Fm)/(Flen - 1) on the lengthening branch"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1541-1541"
+quote = "b = ((2+2/af)*(afl*flen-Fm))/(flen-1);"
+
+[thelen2003.initial_equilibrium_tolerance_fraction_of_Fiso]
+value = 1e-8
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L338-339"
+quote = "const double tol = max( 1e-8*getMaxIsometricForce(),"
+
+[thelen2003.initial_equilibrium_max_iterations]
+value = 20
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L341-341"
+quote = "int maxIter = 20;  //Should this be user settable?"
+
+[thelen2003.initial_equilibrium_start_tendon_length_over_slack]
+value = 1.01
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L741-741"
+quote = "double tl  = getTendonSlackLength()*1.01;"
+
+[thelen2003.minimum_fiber_length_fraction_when_max_pennation_zero]
+value = 0.01
+unit = "1"
+note = "used only if maximum_pennation_angle <= SimTK::SignificantReal; otherwise minimum fibre length = lopt*sin(alpha0)/sin(maximum_pennation_angle), which is 0 for alpha0 = 0"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/MuscleFixedWidthPennationModel.cpp L114-118"
+quote = "m_minimumFiberLength = get_optimal_fiber_length()*0.01;"
+
+# =============================================================================
+# Thelen2003Muscle values overridden by the Arm26 model (all six actuators)
+# =============================================================================
+
+[thelen2003_arm26.max_contraction_velocity]
+value = 10.0
+unit = "lopt/s"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1080 (TRIlong; same for the other five muscles)"
+
+[thelen2003_arm26.FmaxTendonStrain]
+value = 0.033
+unit = "1"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1082"
+
+[thelen2003_arm26.FmaxMuscleStrain]
+value = 0.6
+unit = "1"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1084"
+
+[thelen2003_arm26.KshapeActive]
+value = 0.5
+unit = "1"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1086"
+
+[thelen2003_arm26.KshapePassive]
+value = 4.0
+unit = "1"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1088"
+
+[thelen2003_arm26.Af]
+value = 0.3
+unit = "1"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1090"
+
+[thelen2003_arm26.Flen]
+value = 1.8
+unit = "1"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1092"
+
+[thelen2003_arm26.activation_time_constant]
+value = 0.01
+unit = "s"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1094"
+
+[thelen2003_arm26.deactivation_time_constant]
+value = 0.04
+unit = "s"
+source_id = "arm26-osim"
+locator = "education/data/elbow-v1/sources/arm26.osim L1096"
+
+[thelen2003_arm26.tendon_eToe]
+value = 0.02008431274990403
+unit = "1"
+derived = true
+expression = "eToe for FmaxTendonStrain = 0.033"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1286-1287"
+
+[thelen2003_arm26.tendon_klin]
+value = 51.874901197767976
+unit = "1"
+derived = true
+expression = "klin for FmaxTendonStrain = 0.033"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle.cpp L1289-1290"
+
+# =============================================================================
+# Thelen2003Muscle_Deprecated defaults (pre-rewrite implementation)
+# =============================================================================
+
+[thelen2003_deprecated.activation_time_constant]
+value = 0.01
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L72-72"
+quote = "constructProperty_activation_time_constant(0.01);"
+
+[thelen2003_deprecated.deactivation_time_constant]
+value = 0.04
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L73-73"
+quote = "constructProperty_deactivation_time_constant(0.04);"
+
+[thelen2003_deprecated.Vmax]
+value = 10.0
+unit = "lopt/s"
+note = "maximum contraction velocity at full activation"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L74-74"
+quote = "constructProperty_Vmax(10.0);"
+
+[thelen2003_deprecated.Vmax0]
+value = 5.0
+unit = "lopt/s"
+note = "maximum contraction velocity at low activation"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L75-75"
+quote = "constructProperty_Vmax0(5.0);"
+
+[thelen2003_deprecated.FmaxTendonStrain]
+value = 0.033
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L76-76"
+quote = "constructProperty_FmaxTendonStrain(0.033);"
+
+[thelen2003_deprecated.FmaxMuscleStrain]
+value = 0.6
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L77-77"
+quote = "constructProperty_FmaxMuscleStrain(0.6);"
+
+[thelen2003_deprecated.KshapeActive]
+value = 0.5
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L78-78"
+quote = "constructProperty_KshapeActive(0.5);"
+
+[thelen2003_deprecated.KshapePassive]
+value = 4.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L79-79"
+quote = "constructProperty_KshapePassive(4.0);"
+
+[thelen2003_deprecated.damping]
+value = 0.05
+unit = "1"
+note = "added to b in the force-velocity relation: v = (Fv - Fa)/(b + damping)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L80-80"
+quote = "constructProperty_damping(0.05);"
+
+[thelen2003_deprecated.Af]
+value = 0.3
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L81-81"
+quote = "constructProperty_Af(0.3);"
+
+[thelen2003_deprecated.Flen]
+value = 1.8
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L82-82"
+quote = "constructProperty_Flen(1.8);"
+
+[thelen2003_deprecated.tendon_toe_strain_over_FmaxTendonStrain]
+value = 0.609
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L205-205"
+quote = "double ToeStrain = 0.609*getFmaxTendonStrain();"
+
+[thelen2003_deprecated.tendon_toe_force]
+value = 0.333333
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L206-206"
+quote = "double ToeForce = 0.333333;"
+
+[thelen2003_deprecated.tendon_klin_times_FmaxTendonStrain]
+value = 1.712
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L207-207"
+quote = "double klin = 1.712/getFmaxTendonStrain();"
+
+[thelen2003_deprecated.tendon_KToe]
+value = 3
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L204-204"
+quote = "double KToe = 3;"
+
+[thelen2003_deprecated.tendon_residual_stiffness]
+value = 0.001
+unit = "1"
+note = "tendon_force += 0.001*(1 + strain)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Thelen2003Muscle_Deprecated.cpp L218-218"
+quote = "tendon_force+=0.001*(1.+tendon_strain);"
+
+# =============================================================================
+# Millard 2013: muscle-level values
+# =============================================================================
+
+[millard2013.activation_time_constant]
+value = 0.010
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L261-261"
+quote = "constructProperty_activation_time_constant(0.010);"
+
+[millard2013.deactivation_time_constant]
+value = 0.040
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L262-262"
+quote = "constructProperty_deactivation_time_constant(0.040);"
+
+[millard2013.paper_activation_time_constant]
+value = 0.010
+unit = "s"
+source_id = "millard2013-paper"
+locator = "Sec. 2.1, text after Eq. (3), p. 021004-2: 'set to 10 ms and 40 ms by default [39]'"
+
+[millard2013.paper_deactivation_time_constant]
+value = 0.040
+unit = "s"
+source_id = "millard2013-paper"
+locator = "Sec. 2.1, text after Eq. (3), p. 021004-2: 'set to 10 ms and 40 ms by default [39]'"
+
+[millard2013.minimum_activation]
+value = 0.01
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L263-263"
+quote = "constructProperty_minimum_activation(0.01);"
+
+[millard2013.fiber_damping]
+value = 0.1
+unit = "1"
+note = "beta; damping force = Fiso*beta*normalised fibre velocity. Paper Sec. 2.3 gives the same default"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L257-257"
+quote = "constructProperty_fiber_damping(0.1); //damped model used by default"
+
+[millard2013.minimum_nonzero_damping]
+value = 0.001
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L33-33"
+quote = "const double MIN_NONZERO_DAMPING_COEFFICIENT = 0.001;"
+
+[millard2013.maximum_pennation_angle]
+value = 1.4706289056333368
+unit = "rad"
+expression = "acos(0.1); paper Sec. 2.2: 84.26 deg"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L265-265"
+quote = "constructProperty_maximum_pennation_angle(acos(0.1));"
+
+[millard2013.default_activation]
+value = 0.05
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L258-258"
+quote = "constructProperty_default_activation(0.05);"
+
+[millard2013.max_contraction_velocity]
+value = 10.0
+unit = "lopt/s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Simulation/Model/Muscle.cpp L154-154"
+quote = "constructProperty_max_contraction_velocity(10.0);"
+
+[millard2013.undamped_minimum_active_force_length_value]
+value = 0.1
+unit = "1"
+note = "enforced only for elastic tendon without damping"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L346-351"
+quote = "falCurve.setMinValue(0.1);"
+
+[millard2013.inverse_fv_end_slope_fraction_of_near_slope]
+value = 0.5
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L479-480"
+quote = "double eccSlopeAtVmaxFvInv  = eccSlopeNearVmax*0.5;"
+
+[millard2013.damped_newton_tolerance_fraction_of_Fiso]
+value = 1.0e-10
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L149-150"
+quote = "double tol  = 1.0e-10 * fiso;"
+
+[millard2013.damped_newton_max_iterations]
+value = 20
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L149-149"
+quote = "int maxIter = 20; // this routine converges quickly; 20 is quite generous"
+
+[millard2013.initial_equilibrium_tolerance_fraction_of_Fiso]
+value = 1e-8
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L766-766"
+quote = "const double tol = max(1e-8*getMaxIsometricForce(), SimTK::SignificantReal*10);"
+
+[millard2013.initial_equilibrium_max_iterations]
+value = 200
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L768-768"
+quote = "int maxIter = 200;"
+
+# ---- Millard: active force-length curve --------------------------------------
+
+[millard2013.afl_min_norm_active_fiber_length]
+value = 0.4441
+unit = "1"
+expression = "0.47 - 0.0259"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L75-75"
+quote = "constructProperty_min_norm_active_fiber_length(0.47-0.0259);"
+
+[millard2013.afl_transition_norm_fiber_length]
+value = 0.73
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L76-76"
+quote = "constructProperty_transition_norm_fiber_length(0.73); //was 0.6259"
+
+[millard2013.afl_max_norm_active_fiber_length]
+value = 1.8123
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L80-80"
+quote = "constructProperty_max_norm_active_fiber_length(1.8123);"
+
+[millard2013.afl_shallow_ascending_slope]
+value = 0.8616
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L81-81"
+quote = "constructProperty_shallow_ascending_slope(0.8616);"
+
+[millard2013.afl_minimum_value]
+value = 0.1
+unit = "1"
+note = "curve default; the default (damped) muscle resets it to 0"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L82-82"
+quote = "constructProperty_minimum_value(0.1);"
+
+[millard2013.afl_minimum_value_in_default_muscle]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L402-407"
+quote = "falCurve.setMinValue(0.0);"
+
+[millard2013.afl_peak_norm_fiber_length]
+value = 1.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L106-115"
+quote = "get_transition_norm_fiber_length(),"
+
+[millard2013.afl_curviness]
+value = 1.0
+unit = "1"
+note = "fixed in the factory call (second literal 1.0)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ActiveForceLengthCurve.cpp L106-115"
+quote = "get_shallow_ascending_slope(),"
+
+[millard2013.afl_shoulder_half_width_fraction]
+value = 0.05
+unit = "1"
+note = "xDelta = 0.05*x2"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L100-100"
+quote = "double xDelta = 0.05*x2; //half the width of the sarcomere 0.0259,"
+
+[millard2013.afl_steep_limb_slope_factor]
+value = 1.25
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L111-111"
+quote = "double dydx01= 1.25*(y1-y0)/(x1-x0);//(y1-y0)/(x1-(x0+xDelta));"
+
+# ---- Millard: force-velocity curve -------------------------------------------
+
+[millard2013.fv_concentric_slope_at_vmax]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L77-77"
+quote = "constructProperty_concentric_slope_at_vmax(0.0);"
+
+[millard2013.fv_concentric_slope_near_vmax]
+value = 0.25
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L78-78"
+quote = "constructProperty_concentric_slope_near_vmax(0.25);"
+
+[millard2013.fv_isometric_slope]
+value = 5.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L79-79"
+quote = "constructProperty_isometric_slope(5.0);"
+
+[millard2013.fv_eccentric_slope_at_vmax]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L80-80"
+quote = "constructProperty_eccentric_slope_at_vmax(0.0);"
+
+[millard2013.fv_eccentric_slope_near_vmax]
+value = 0.15
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L81-81"
+quote = "constructProperty_eccentric_slope_near_vmax(0.15); //guess for now"
+
+[millard2013.fv_max_eccentric_velocity_force_multiplier]
+value = 1.4
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L82-82"
+quote = "constructProperty_max_eccentric_velocity_force_multiplier(1.4);"
+
+[millard2013.fv_concentric_curviness]
+value = 0.6
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L83-83"
+quote = "constructProperty_concentric_curviness(0.6);"
+
+[millard2013.fv_eccentric_curviness]
+value = 0.9
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/ForceVelocityCurve.cpp L84-84"
+quote = "constructProperty_eccentric_curviness(0.9);"
+
+[millard2013.fv_near_vmax_norm_velocity_concentric]
+value = -0.9
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L238-238"
+quote = "double xNearC = -0.9;"
+
+[millard2013.fv_near_vmax_norm_velocity_eccentric]
+value = 0.9
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L247-247"
+quote = "double xNearE = 0.9;"
+
+[millard2013.fv_inverse_concentric_slope_at_vmax_in_muscle]
+value = 0.125
+unit = "1"
+derived = true
+expression = "0.5 * fv_concentric_slope_near_vmax"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L479-480"
+
+[millard2013.fv_inverse_eccentric_slope_at_vmax_in_muscle]
+value = 0.075
+unit = "1"
+derived = true
+expression = "0.5 * fv_eccentric_slope_near_vmax"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/Millard2012EquilibriumMuscle.cpp L479-480"
+
+# ---- Millard: passive fibre force-length curve -------------------------------
+
+[millard2013.fpe_strain_at_zero_force]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/FiberForceLengthCurve.cpp L75-75"
+quote = "constructProperty_strain_at_zero_force(0.0);"
+
+[millard2013.fpe_strain_at_one_norm_force]
+value = 0.7
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/FiberForceLengthCurve.cpp L76-76"
+quote = "constructProperty_strain_at_one_norm_force(0.7);"
+
+[millard2013.fpe_stiffness_at_one_norm_force]
+value = 2.857142857142857
+unit = "1"
+expression = "2.0/(strain_at_one_norm_force - strain_at_zero_force)"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/FiberForceLengthCurve.cpp L130-130"
+quote = "m_stiffnessAtOneNormForceInUse = 2.0/(e1-e0);"
+
+[millard2013.fpe_stiffness_at_low_force]
+value = 0.2
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/FiberForceLengthCurve.cpp L131-131"
+quote = "m_stiffnessAtLowForceInUse     = 0.2;"
+
+[millard2013.fpe_curviness]
+value = 0.75
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/FiberForceLengthCurve.cpp L142-142"
+quote = "m_curvinessInUse = 0.75;"
+
+# ---- Millard: tendon force-length curve --------------------------------------
+
+[millard2013.fse_strain_at_one_norm_force]
+value = 0.049
+unit = "1"
+note = "the paper gives no number for this default"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/TendonForceLengthCurve.cpp L84-87"
+quote = "constructProperty_strain_at_one_norm_force(0.049);"
+
+[millard2013.fse_stiffness_at_one_norm_force]
+value = 28.06122448979592
+unit = "1"
+expression = "1.375/strain_at_one_norm_force"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/TendonForceLengthCurve.cpp L137-137"
+quote = "m_stiffnessAtOneNormForceInUse = 1.375/e0;"
+
+[millard2013.fse_norm_force_at_toe_end]
+value = 0.6666666666666666
+unit = "1"
+expression = "2.0/3.0"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/TendonForceLengthCurve.cpp L138-138"
+quote = "m_normForceAtToeEndInUse       = 2.0/3.0;"
+
+[millard2013.fse_curviness]
+value = 0.5
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/TendonForceLengthCurve.cpp L139-139"
+quote = "m_curvinessInUse               = 0.5;"
+
+[millard2013.fse_toe_end_norm_tendon_length]
+value = 1.037121212121212
+unit = "1"
+derived = true
+expression = "(fToe - 1)/kIso + 1 + eIso; the Bezier section ends here and the curve is linear above"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L725-726"
+quote = "double xToe = (yToe-1)/kIso + xIso;"
+
+# ---- Millard: Bezier factory --------------------------------------------------
+
+[millard2013.bezier_curviness_scale_offset]
+value = 0.1
+unit = "1"
+note = "c = 0.1 + 0.8*curviness"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L54-58"
+quote = "double c = 0.1 + 0.8*curviness;"
+
+[millard2013.bezier_curviness_scale_slope]
+value = 0.8
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunctionFactory.cpp L54-58"
+quote = "double c = 0.1 + 0.8*curviness;"
+
+[millard2013.bezier_u_tolerance_in_machine_epsilons]
+value = 100
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunction.cpp L44-44"
+quote = "static constexpr double UTOL = std::numeric_limits<double>::epsilon() * 1e2;"
+
+[millard2013.bezier_u_max_iterations]
+value = 20
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Common/SmoothSegmentedFunction.cpp L46-46"
+quote = "static constexpr int MAXITER = 20;"
+
+# ---- Millard: values fitted in the paper's benchmarks (not defaults) ---------
+
+[millard2013.paper_rat_soleus_vmax_damped]
+value = 5.50
+unit = "lopt/s"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-6"
+
+[millard2013.paper_rat_soleus_vmax_equilibrium]
+value = 5.32
+unit = "lopt/s"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
+
+[millard2013.paper_rat_soleus_vmax_rigid_tendon]
+value = 9.86
+unit = "lopt/s"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
+
+[millard2013.paper_rat_soleus_activation_time_constant_damped]
+value = 0.0228
+unit = "s"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-6"
+
+[millard2013.paper_rat_soleus_activation_time_constant_equilibrium]
+value = 0.0240
+unit = "s"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
+
+[millard2013.paper_rat_soleus_activation_time_constant_rigid_tendon]
+value = 0.0378
+unit = "s"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
+
+[millard2013.paper_rat_soleus_damping_damped]
+value = 0.016
+unit = "1"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-6"
+
+[millard2013.paper_rat_soleus_damping_rigid_tendon]
+value = 0.024
+unit = "1"
+source_id = "millard2013-paper"
+locator = "Sec. 3, Maximal-Activation Biological Benchmark, p. 021004-7"
+
+# =============================================================================
+# De Groote 2016: paper and supplement
+# =============================================================================
+
+[degroote2016_paper.activation_time_constant]
+value = 0.015
+unit = "s"
+source_id = "degroote2016-paper"
+locator = "section Musculoskeletal Model, text after Eq. (2)"
+
+[degroote2016_paper.deactivation_time_constant]
+value = 0.060
+unit = "s"
+source_id = "degroote2016-paper"
+locator = "section Musculoskeletal Model, text after Eq. (2)"
+
+[degroote2016_paper.activation_smoothing_b]
+value = 0.1
+unit = "1"
+source_id = "degroote2016-paper"
+locator = "section Musculoskeletal Model, text after Eq. (2)"
+
+[degroote2016_paper.kT]
+value = 35.0
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S1)"
+
+[degroote2016_paper.c1]
+value = 0.200
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S1)"
+
+[degroote2016_paper.c2]
+value = 0.995
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S1)"
+
+[degroote2016_paper.c3]
+value = 0.250
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S1)"
+
+[degroote2016_paper.b11]
+value = 0.815
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b21]
+value = 1.055
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b31]
+value = 0.162
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b41]
+value = 0.063
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b12]
+value = 0.433
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b22]
+value = 0.717
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b32]
+value = -0.030
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b42]
+value = 0.200
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b13]
+value = 0.100
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b23]
+value = 1.000
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b33]
+value = 0.354
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.b43]
+value = 0.000
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S2)"
+
+[degroote2016_paper.kpe]
+value = 4.0
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S3)"
+
+[degroote2016_paper.e0]
+value = 0.6
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S3)"
+
+[degroote2016_paper.d1]
+value = -0.318
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S4)"
+
+[degroote2016_paper.d2]
+value = -8.149
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S4)"
+
+[degroote2016_paper.d3]
+value = -0.374
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S4)"
+
+[degroote2016_paper.d4]
+value = 0.886
+unit = "1"
+source_id = "degroote2016-supplement"
+locator = "Table 1, p. 2; Eq. (S4)"
+
+[degroote2016_paper.tendon_strain_at_one_norm_force]
+value = 0.047359470392808856
+unit = "1"
+derived = true
+expression = "c2 + ln((1 + c3)/c1)/kT - 1 with the Table 1 values"
+source_id = "degroote2016-supplement"
+locator = "Eq. (S1), Table 1"
+
+[degroote2016_paper.kT_stiff_tendon_limit]
+value = 1000.0
+unit = "1"
+note = "used only for the comparison with static optimisation"
+source_id = "degroote2016-paper"
+locator = "section Analysis of Results: 'from 35 to 1000'"
+
+[degroote2016_paper.time_constants_limit_test]
+value = 0.005
+unit = "s"
+note = "both time constants, used only for the comparison with static optimisation"
+source_id = "degroote2016-paper"
+locator = "section Analysis of Results: 'time constants of 5 ms instead of 15 and 60 ms'"
+
+# =============================================================================
+# De Groote 2016 as implemented in OpenSim::DeGrooteFregly2016Muscle
+# =============================================================================
+
+[degroote2016_opensim.activation_time_constant]
+value = 0.015
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L72-72"
+quote = "constructProperty_activation_time_constant(0.015);"
+
+[degroote2016_opensim.deactivation_time_constant]
+value = 0.060
+unit = "s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L73-73"
+quote = "constructProperty_deactivation_time_constant(0.060);"
+
+[degroote2016_opensim.activation_dynamics_smoothing]
+value = 0.1
+unit = "1"
+note = "the header recommends 10"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L82-82"
+quote = "constructProperty_activation_dynamics_smoothing(0.1);"
+
+[degroote2016_opensim.activation_dynamics_smoothing_recommended]
+value = 10.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L101-104"
+quote = "match the originally published model, but a value of 10 is recommended"
+
+[degroote2016_opensim.fiber_damping]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L77-77"
+quote = "constructProperty_fiber_damping(0.0);"
+
+[degroote2016_opensim.active_force_width_scale]
+value = 1.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L76-76"
+quote = "constructProperty_active_force_width_scale(1.0);"
+
+[degroote2016_opensim.passive_fiber_strain_at_one_norm_force]
+value = 0.6
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L78-78"
+quote = "constructProperty_passive_fiber_strain_at_one_norm_force(0.6);"
+
+[degroote2016_opensim.tendon_strain_at_one_norm_force]
+value = 0.049
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L79-79"
+quote = "constructProperty_tendon_strain_at_one_norm_force(0.049);"
+
+[degroote2016_opensim.default_activation]
+value = 0.5
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L74-74"
+quote = "constructProperty_default_activation(0.5);"
+
+[degroote2016_opensim.default_normalized_tendon_force]
+value = 0.5
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L75-75"
+quote = "constructProperty_default_normalized_tendon_force(0.5);"
+
+[degroote2016_opensim.max_contraction_velocity]
+value = 10.0
+unit = "lopt/s"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Simulation/Model/Muscle.cpp L154-154"
+quote = "constructProperty_max_contraction_velocity(10.0);"
+
+[degroote2016_opensim.b11]
+value = 0.8150671134243542
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L950-950"
+quote = "constexpr static double b11 = 0.8150671134243542;"
+
+[degroote2016_opensim.b21]
+value = 1.055033428970575
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L951-951"
+quote = "constexpr static double b21 = 1.055033428970575;"
+
+[degroote2016_opensim.b31]
+value = 0.162384573599574
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L952-952"
+quote = "constexpr static double b31 = 0.162384573599574;"
+
+[degroote2016_opensim.b41]
+value = 0.063303448465465
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L953-953"
+quote = "constexpr static double b41 = 0.063303448465465;"
+
+[degroote2016_opensim.b12]
+value = 0.433004984392647
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L954-954"
+quote = "constexpr static double b12 = 0.433004984392647;"
+
+[degroote2016_opensim.b22]
+value = 0.716775413397760
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L955-955"
+quote = "constexpr static double b22 = 0.716775413397760;"
+
+[degroote2016_opensim.b32]
+value = -0.029947116970696
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L956-956"
+quote = "constexpr static double b32 = -0.029947116970696;"
+
+[degroote2016_opensim.b42]
+value = 0.200356847296188
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L957-957"
+quote = "constexpr static double b42 = 0.200356847296188;"
+
+[degroote2016_opensim.b13]
+value = 0.1
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L958-958"
+quote = "constexpr static double b13 = 0.1;"
+
+[degroote2016_opensim.b23]
+value = 1.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L959-959"
+quote = "constexpr static double b23 = 1.0;"
+
+[degroote2016_opensim.b33]
+value = 0.353553390593274
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L960-960"
+quote = "constexpr static double b33 = 0.353553390593274; // 0.5 * sqrt(0.5)"
+
+[degroote2016_opensim.b43]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L961-961"
+quote = "constexpr static double b43 = 0.0;"
+
+[degroote2016_opensim.kPE]
+value = 4.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L966-966"
+quote = "constexpr static double kPE = 4.0;"
+
+[degroote2016_opensim.c1]
+value = 0.200
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L970-970"
+quote = "constexpr static double c1 = 0.200;"
+
+[degroote2016_opensim.c2]
+value = 1.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L976-976"
+quote = "constexpr static double c2 = 1.0;"
+
+[degroote2016_opensim.c3]
+value = 0.200
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L979-979"
+quote = "constexpr static double c3 = 0.200;"
+
+[degroote2016_opensim.kT_default]
+value = 36.566519780164434
+unit = "1"
+derived = true
+expression = "ln((1 + c3)/c1)/(1 + tendon_strain_at_one_norm_force - c2) = ln(6)/0.049"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L891-894"
+quote = "return log((1.0 + c3) / c1) /"
+
+[degroote2016_opensim.d1]
+value = -0.3211346127989808
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L989-989"
+quote = "constexpr static double d1 = -0.3211346127989808;"
+
+[degroote2016_opensim.d2]
+value = -8.149
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L990-990"
+quote = "constexpr static double d2 = -8.149;"
+
+[degroote2016_opensim.d3]
+value = -0.374
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L991-991"
+quote = "constexpr static double d3 = -0.374;"
+
+[degroote2016_opensim.d4]
+value = 0.8825327733249912
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L992-992"
+quote = "constexpr static double d4 = 0.8825327733249912;"
+
+[degroote2016_opensim.min_norm_fiber_length]
+value = 0.2
+unit = "1"
+note = "also the length at which the passive curve is zero"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L994-994"
+quote = "constexpr static double m_minNormFiberLength = 0.2;"
+
+[degroote2016_opensim.max_norm_fiber_length]
+value = 1.8
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L995-995"
+quote = "constexpr static double m_maxNormFiberLength = 1.8;"
+
+[degroote2016_opensim.min_norm_tendon_force]
+value = 0.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L997-997"
+quote = "constexpr static double m_minNormTendonForce = 0.0;"
+
+[degroote2016_opensim.max_norm_tendon_force]
+value = 5.0
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.h L998-998"
+quote = "constexpr static double m_maxNormTendonForce = 5.0;"
+
+[degroote2016_opensim.initial_equilibrium_bisection_tolerance]
+value = 1e-10
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L595-596"
+quote = "m_minNormTendonForce, m_maxNormTendonForce, 1e-10, 100);"
+
+[degroote2016_opensim.initial_equilibrium_bisection_max_iterations]
+value = 100
+unit = "1"
+source_id = "opensim-core-4.6"
+locator = "OpenSim/Actuators/DeGrooteFregly2016Muscle.cpp L595-596"
+quote = "m_minNormTendonForce, m_maxNormTendonForce, 1e-10, 100);"
+
+# =============================================================================
+# Hill 1938: characteristic equation (P + a)(v + b) = (P0 + a) b
+# =============================================================================
+
+[hill1938.a_over_P0_mean]
+value = 0.25
+unit = "1"
+note = "frog sartorius, mean of eleven experiments, average variation 10%"
+source_id = "hill1938-paper"
+locator = "p. 160: 'In eleven experiments the mean value of a/P0 was about 0.25'"
+
+[hill1938.b_over_length_at_0C]
+value = 0.33
+unit = "1/s"
+note = "frog sartorius at 0 degrees C; b is proportional to muscle length"
+source_id = "hill1938-paper"
+locator = "p. 161: 'the mean value of b/l was about 0.33/sec.'"
+
+[hill1938.a_over_P0_fig12_example]
+value = 0.22
+unit = "1"
+source_id = "hill1938-paper"
+locator = "Fig. 12 caption, p. 177: 'a/P0 = 0.22, b = 1.03 cm./sec. = 0.27 length/sec.'"
+
+[hill1938.b_over_length_fig12_example]
+value = 0.27
+unit = "1/s"
+source_id = "hill1938-paper"
+locator = "Fig. 12 caption, p. 177: 'a/P0 = 0.22, b = 1.03 cm./sec. = 0.27 length/sec.'"

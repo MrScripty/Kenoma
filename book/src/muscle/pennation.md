@@ -8,7 +8,7 @@ By the end you will be able to find the angle of the fibres at any muscle length
 
 ## What pennation is
 
-In the muscles we have drawn so far, the fibres run straight from one tendon to the other. In many muscles they do not. The tendon spreads into a broad sheet inside the muscle or on its surface, called an **aponeurosis**, and the fibres run obliquely from one sheet to another, side by side, like the barbs on one side of a feather. Such a muscle is **pennate**, and the angle between its fibres and the line of pull of its tendon is the **pennation angle**, $\alpha$ (the Greek letter alpha) ([Herbert & Gandevia 1995, Introduction](../appendix/sources.md#herbert-gandevia-1995); [Murray et al. 2000, Methods](../appendix/sources.md#murray2000)).
+In the muscles we have drawn so far, the fibres run straight from one tendon to the other. In many muscles they do not. The tendon spreads into a broad sheet inside the muscle or on its surface, called an **aponeurosis**, and the fibres run obliquely from one sheet to another, side by side, like the barbs on one side of a feather. Such a muscle is **pennate**, and the angle between its fibres and the line of pull of its tendon is the **pennation angle**, $\alpha$ (the Greek letter alpha) ([Herbert & Gandevia 1995, Introduction](../appendix/sources.md#herbert1995); [Murray et al. 2000, Methods](../appendix/sources.md#murray2000)).
 
 ## Why slant the fibres?
 
@@ -30,7 +30,7 @@ The pronator teres is the smaller muscle, yet it has more than twice the cross-s
 
 ### Two kinds of cross-section
 
-Cut straight across a muscle, at right angles to its length, and measure the area of the cut: that is the **anatomical cross-sectional area**, the area seen in a scan. In a muscle with straight fibres the cut passes through every fibre once. In a pennate muscle it misses many fibres and passes through the rest at a slant. The physiological cross-sectional area is defined to count every fibre: it stands for the sum of the cross-sections of all the fibres, and it is almost never equal to an area seen in any single slice ([Lieber & Fridén 2000, p. 1650](../appendix/sources.md#lieber-friden-2000)). It is computed, not seen: volume, or mass divided by density, over fibre length.
+Cut straight across a muscle, at right angles to its length, and measure the area of the cut: that is the **anatomical cross-sectional area**, the area seen in a scan. In a muscle with straight fibres the cut passes through every fibre once. In a pennate muscle it misses many fibres and passes through the rest at a slant. The physiological cross-sectional area is defined to count every fibre: it stands for the sum of the cross-sections of all the fibres, and it is almost never equal to an area seen in any single slice ([Lieber & Fridén 2000, p. 1650](../appendix/sources.md#lieber2000)). It is computed, not seen: volume, or mass divided by density, over fibre length.
 
 Published definitions differ in one detail: some multiply by the cosine of the pennation angle and some do not. The values used in this book do not ([Murray et al. 2000, Methods](../appendix/sources.md#murray2000)). When taking a PCSA from a paper, check which was done.
 
@@ -46,7 +46,7 @@ For small angles the loss is small: $\cos 13° = 0.974$. At 30° it is 0.866.
 
 ## The angle changes as the muscle shortens
 
-The pennation angle is not fixed. When a pennate muscle shortens, its fibres swing to a steeper angle. The simulator describes this with the simplest model that captures it, the **constant-thickness model** ([De Groote et al. 2016, equations 5–6](../appendix/sources.md#degroote2016-paper)). It assumes that the fibres are straight and parallel, and that the two tendon sheets stay parallel and the same distance apart. That distance is the **thickness** of the belly, $w$.
+The pennation angle is not fixed. When a pennate muscle shortens, its fibres swing to a steeper angle. The simulator describes this with the simplest model that captures it, the **constant-thickness model** ([De Groote et al. 2016, equations 5–6](../appendix/sources.md#degroote2016)). It assumes that the fibres are straight and parallel, and that the two tendon sheets stay parallel and the same distance apart. That distance is the **thickness** of the belly, $w$.
 
 **Step 1: thickness.** A fibre of length $l$ at angle $\alpha$ spans the gap between the sheets, so by the definition of the sine, $w = l\sin\alpha$. At the optimal fibre length $l_0$ the angle has a known value $\alpha_0$, so
 
@@ -103,14 +103,14 @@ The lab shows the belly of the pronator teres between its two tendon sheets. The
 
 **Angles in cadavers.** In ten cadaver arms the pennation angles at optimal length were: brachioradialis, both heads of the biceps and brachialis 0°; extensor carpi radialis longus 1 ± 2°; triceps lateral head 8 ± 2°; triceps long head 10 ± 3°; pronator teres 13 ± 6° ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)). With these values the cosine costs an elbow muscle under 3 % of its force at optimal length.
 
-**Angles in living muscle.** Ultrasound in eight volunteers gave a different picture of the brachialis. Relaxed, its fibres lay at 9.0 ± 2.0°, not 0°. In a maximal effort with the elbow held at a right angle they swung to between 22° and 30°, mean 24.7 ± 2.4° ([Herbert & Gandevia 1995, Summary](../appendix/sources.md#herbert-gandevia-1995)). At 24.7° the cosine is 0.909, a loss of 9 %.
+**Angles in living muscle.** Ultrasound in eight volunteers gave a different picture of the brachialis. Relaxed, its fibres lay at 9.0 ± 2.0°, not 0°. In a maximal effort with the elbow held at a right angle they swung to between 22° and 30°, mean 24.7 ± 2.4° ([Herbert & Gandevia 1995, Summary](../appendix/sources.md#herbert1995)). At 24.7° the cosine is 0.909, a loss of 9 %.
 
-**The constant-thickness model against that measurement.** The same authors tested this very model. Starting from 9.1°, fibres that shorten by 30 % should, by Step 2, reach $\sin\alpha = \sin 9.1° / 0.7$, which is 13.1°: a gain of 4°. They measured a gain of 15°. To produce that on this model the fibres would have to shorten by 61 %, which the authors call impossibly large ([p. 530](../appendix/sources.md#herbert-gandevia-1995)). They also saw why the model fails: the muscle became thicker as it contracted. The constant-thickness model underestimates how far fibres rotate, in this muscle by a factor of about four.
+**The constant-thickness model against that measurement.** The same authors tested this very model. Starting from 9.1°, fibres that shorten by 30 % should, by Step 2, reach $\sin\alpha = \sin 9.1° / 0.7$, which is 13.1°: a gain of 4°. They measured a gain of 15°. To produce that on this model the fibres would have to shorten by 61 %, which the authors call impossibly large ([p. 530](../appendix/sources.md#herbert1995)). They also saw why the model fails: the muscle became thicker as it contracted. The constant-thickness model underestimates how far fibres rotate, in this muscle by a factor of about four.
 
 ## What this model leaves out
 
 - **Thickening.** A real belly bulges when it shortens, and its tendon sheets move apart. A model in which muscle keeps its volume is built in the later part of the book on deformable tissue.
-- **Curved and varied fibres.** Here every fibre is straight and at the same angle. Real muscles have fibres at several angles, and fibres that curve as the muscle contracts ([Lieber & Fridén 2000, p. 1648](../appendix/sources.md#lieber-friden-2000); [Herbert & Gandevia 1995, p. 530](../appendix/sources.md#herbert-gandevia-1995)).
+- **Curved and varied fibres.** Here every fibre is straight and at the same angle. Real muscles have fibres at several angles, and fibres that curve as the muscle contracts ([Lieber & Fridén 2000, p. 1648](../appendix/sources.md#lieber2000); [Herbert & Gandevia 1995, p. 530](../appendix/sources.md#herbert1995)).
 - **Stretch of the tendon sheets.** The sheets are rigid here. The tendon outside the belly becomes a spring in [Tendon: a stiff spring in series](tendon.md); the sheets inside it never do.
 - **The skeleton.** What sets the room available for the belly is the position of the bones, which enters in [Stage 1: a muscle straight onto bone](muscle-on-bone.md).
 

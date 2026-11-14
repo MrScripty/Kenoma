@@ -30,6 +30,14 @@ def load():
             if key in sources:
                 problems.append(f"{path.name}: source id {key} is registered twice")
             sources[key] = entry
+    by_doi = {}
+    for key, entry in sources.items():
+        doi = (entry.get("doi") or "").strip().lower()
+        if not doi:
+            continue
+        first = by_doi.setdefault(doi, key)
+        if first != key and entry.get("same_doi_as") != first and sources[first].get("same_doi_as") != key:
+            problems.append(f"{key}: the same DOI is already registered as {first}")
     for key, entry in sources.items():
         missing = [field for field in REQUIRED if not entry.get(field)]
         if missing:
