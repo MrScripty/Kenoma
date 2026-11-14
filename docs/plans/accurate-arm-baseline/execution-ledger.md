@@ -239,3 +239,9 @@ Leverage is a matter of the model, and a finer lattice does not change it. At 90
 The curls: 2 kg peaks at 96.7° and ends 21° short (it was 93.2° and 24°); 1 kg 97.0° and 17° short. The thickness measurement stopped at a search that did not converge.
 
 Next, in two parts. Force, delegated: hold the outer corners of cut cubes by continuing the deformation of the tissue-bearing cubes beside them, a published method for unfitted lattices, tested first on the spindle bound at its ends. Leverage: research first (R7, delegated: where and how the elbow muscles' tendons attach, measured moment arms, passive resistance, and how published three-dimensional muscle models pass force to bone), then the engineering.
+
+## 2026-11-14 — research R7 and one controller for the one-dimensional arm merged
+
+R7 (`reports/r7-elbow-attachments.md`, 62 sources, four tables): published footprints where brachialis, biceps and triceps attach, independent moment arms, passive elbow resistance, and how published finite-element muscle models pass force to bone. None of those models binds a body by proximity to bone; each fixes a footprint or a tendon end and lets the rest slide. The report recommends the same, with a stiffer tendon inside each body, and gives targets (`i_elbow_body_targets.csv`) to judge the bodies by instead of their line muscles. Many anatomical sources were read as abstracts only and are registered so.
+
+I33 merged and re-verified (769 tests, 18 ignored; 74 laboratory placements; 59 proofs; 438 sources): every one-dimensional run uses the corrected controller and tracks more closely; the chapters' numbers were regenerated and are held by tests, including two that were already wrong. Remaining on the old form: the tissue elbow. The tissue arm's fourth round (force in cut cubes) was interrupted by a connection error and resumed.
