@@ -1,0 +1,17 @@
+subject,sex,statistic,age_yr,age_orig,age_orig_unit,height_m,height_orig,height_orig_unit,height_percentile,body_mass_kg,body_mass_orig,body_mass_orig_unit,weight_percentile,humerus_length_m,humerus_length_orig,humerus_length_orig_unit,radius_length_m,radius_length_orig,radius_length_orig_unit,ulna_length_m,ulna_length_orig,ulna_length_orig_unit,arm_length_m,arm_length_orig,arm_length_orig_unit,arm_circumference_m,arm_circumference_orig,arm_circumference_orig_unit,forearm_circumference_m,forearm_circumference_orig,forearm_circumference_orig_unit,locator,source_id
+F1,female,individual,24,24,yr,1.575,157.5,cm,20,49.9,49.9,kg,5,0.297,29.7,cm,0.21,21.0,cm,0.234,23.4,cm,0.507,50.7,cm,0.267,26.7,cm,0.209,20.9,cm,"Table 1, p. 743",holzbaur2007vol
+F2,female,individual,36,36,yr,1.626,162.6,cm,50,49.9,49.9,kg,5,0.312,31.2,cm,0.231,23.1,cm,0.258,25.8,cm,0.543,54.3,cm,0.252,25.2,cm,0.217,21.7,cm,"Table 1, p. 743",holzbaur2007vol
+F3,female,individual,30,30,yr,1.626,162.6,cm,50,59,59.0,kg,40,0.312,31.2,cm,0.222,22.2,cm,0.249,24.9,cm,0.534,53.4,cm,0.272,27.2,cm,0.239,23.9,cm,"Table 1, p. 743",holzbaur2007vol
+F4,female,individual,24,24,yr,1.651,165.1,cm,65,52.2,52.2,kg,10,0.321,32.1,cm,0.231,23.1,cm,0.246,24.6,cm,0.552,55.2,cm,0.259,25.9,cm,0.215,21.5,cm,"Table 1, p. 743",holzbaur2007vol
+M1,male,individual,28,28,yr,1.727,172.7,cm,35,72.6,72.6,kg,30,0.351,35.1,cm,0.243,24.3,cm,0.276,27.6,cm,0.594,59.4,cm,0.335,33.5,cm,0.275,27.5,cm,"Table 1, p. 743",holzbaur2007vol
+M2,male,individual,27,27,yr,1.753,175.3,cm,50,83.9,83.9,kg,70,0.315,31.5,cm,0.234,23.4,cm,0.261,26.1,cm,0.549,54.9,cm,0.355,35.5,cm,0.285,28.5,cm,"Table 1, p. 743",holzbaur2007vol
+M3,male,individual,37,37,yr,1.753,175.3,cm,50,93,93.0,kg,90,0.342,34.2,cm,0.252,25.2,cm,0.282,28.2,cm,0.594,59.4,cm,0.351,35.1,cm,0.299,29.9,cm,"Table 1, p. 743",holzbaur2007vol
+F5,female,individual,26,26,yr,1.778,177.8,cm,99,72.6,72.6,kg,90,0.342,34.2,cm,0.246,24.6,cm,0.27,27.0,cm,0.588,58.8,cm,0.315,31.5,cm,0.255,25.5,cm,"Table 1, p. 743",holzbaur2007vol
+M4,male,individual,27,27,yr,1.778,177.8,cm,65,72.6,72.6,kg,30,0.345,34.5,cm,0.258,25.8,cm,0.279,27.9,cm,0.603,60.3,cm,0.341,34.1,cm,0.28,28.0,cm,"Table 1, p. 743",holzbaur2007vol
+M5,male,individual,27,27,yr,1.88,188.0,cm,97,86.2,86.2,kg,75,0.381,38.1,cm,0.27,27.0,cm,0.303,30.3,cm,0.651,65.1,cm,0.352,35.2,cm,0.293,29.3,cm,"Table 1, p. 743",holzbaur2007vol
+mean female,female,mean,28,28.0,yr,1.651,165.1,cm,56.8,56.7,56.7,kg,30.0,0.317,31.7,cm,0.228,22.8,cm,0.251,25.1,cm,0.545,54.5,cm,0.273,27.3,cm,0.227,22.7,cm,"Table 1, p. 743",holzbaur2007vol
+mean female,female,sd,5.1,5.1,yr,0.076,7.6,cm,28.7,9.6,9.6,kg,36.6,0.017,1.7,cm,0.013,1.3,cm,0.013,1.3,cm,0.029,2.9,cm,0.025,2.5,cm,0.019,1.9,cm,"Table 1, p. 743",holzbaur2007vol
+mean male,male,mean,29.2,29.2,yr,1.778,177.8,cm,59.4,81.6,81.6,kg,59.0,0.347,34.7,cm,0.251,25.1,cm,0.28,28.0,cm,0.598,59.8,cm,0.347,34.7,cm,0.286,28.6,cm,"Table 1, p. 743",holzbaur2007vol
+mean male,male,sd,4.4,4.4,yr,0.06,6.0,cm,23.5,8.9,8.9,kg,27.5,0.024,2.4,cm,0.014,1.4,cm,0.015,1.5,cm,0.036,3.6,cm,0.008,0.8,cm,0.01,1.0,cm,"Table 1, p. 743",holzbaur2007vol
+mean total,both,mean,28.6,28.6,yr,1.715,171.5,cm,58.1,69.2,69.2,kg,44.5,0.332,33.2,cm,0.24,24.0,cm,0.266,26.6,cm,0.572,57.2,cm,0.31,31.0,cm,0.257,25.7,cm,"Table 1, p. 743",holzbaur2007vol
+mean total,both,sd,4.5,4.5,yr,0.093,9.3,cm,24.8,15.8,15.8,kg,34.1,0.025,2.5,cm,0.018,1.8,cm,0.02,2.0,cm,0.042,4.2,cm,0.043,4.3,cm,0.034,3.4,cm,"Table 1, p. 743",holzbaur2007vol

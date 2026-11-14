@@ -7,7 +7,7 @@ title = "Classical Mechanics: MIT 8.01 Course Notes. Chapter 7: Newton's Laws of
 year = 2022
 venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter7.pdf"
-access = "open"
+read = "full"
 verified = "2026-11-13"
 notes = "Sections 7.3–7.4: the second law for constant mass, and action–reaction pairs."
 
@@ -17,7 +17,7 @@ title = "Classical Mechanics: MIT 8.01 Course Notes. Chapter 13: Energy, Kinetic
 year = 2022
 venue = "MIT OpenCourseWare"
 url = "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter13.pdf"
-access = "open"
+read = "full"
 verified = "2026-11-13"
 notes = "Sections 13.2–13.6: kinetic energy, work, and the work–energy relation."
 
@@ -28,6 +28,6 @@ year = 2006
 venue = "Springer"
 doi = "10.1007/3-540-30666-8"
 url = "https://doi.org/10.1007/3-540-30666-8"
-access = "book"
+read = "registry"
 verified = "2026-11-13"
 notes = "Chapter I: energy drift of the explicit Euler method and bounded energy error of the symplectic Euler method on oscillators and the pendulum."

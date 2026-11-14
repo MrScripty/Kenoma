@@ -1,0 +1,970 @@
+# Sources for joint, ligament and cartilage data (reference/joints/).
+# Format: see reference/sources/README.md.
+
+[camp2018]
+citation = "Camp CL, Jahandar H, Sinatro AM, Imhauser CW, Altchek DW, Dines JS. Quantitative Anatomic Analysis of the Medial Ulnar Collateral Ligament Complex of the Elbow. Orthop J Sports Med 2018;6:2325967118762751."
+doi = "10.1177/2325967118762751"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5888833/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-ND 4.0"
+notes = "author list checked against the article page header; primary source for medial ligament footprints"
+
+[rahman2018mcl]
+citation = "Rahman M, Cil A, Stylianou AP. Medial Collateral Ligament Deficiency of the Elbow Joint: A Computational Approach. Bioengineering (Basel) 2018;5(4):84."
+doi = "10.3390/bioengineering5040084"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6316890/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "CC BY 4.0"
+
+[rahman2018msk]
+citation = "Rahman M, Sharifi Renani M, Cil A, Stylianou AP. Musculoskeletal Model Development of the Elbow Joint with an Experimental Evaluation. Bioengineering (Basel) 2018;5(2):31."
+doi = "10.3390/bioengineering5020031"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6027184/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "CC BY 4.0"
+
+[labott2018]
+citation = "Labott JR, Aibinder WR, Dines JS, Camp CL. Understanding the medial ulnar collateral ligament of the elbow: Review of native ligament anatomy and function. World J Orthop 2018;9(6):78-84."
+doi = "10.5312/wjo.v9.i6.78"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6033709/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC 4.0"
+notes = "review; values from it are marked SECONDARY"
+
+[terzini2017]
+citation = "Terzini M, Zanetti EM, Audenino AL, Putame G, Gastaldi L, et al. Multibody modelling of ligamentous and bony stabilizers in the human elbow. Muscles Ligaments Tendons J 2017;7(4):493-502."
+doi = "10.11138/mltj/2017.7.4.493"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5908325/"
+read = "full"
+verified = "2026-11-13"
+licence = "Copyright 2017 CIC Edizioni Internazionali (no CC licence seen)"
+notes = "author list truncated in the index record"
+
+[beason2025]
+citation = "Beason DP, Colberg RE, Kimbrel BK, Rothermich MA, et al. Is Ulnar Collateral Ligament Strength Proportional to Height and Weight? Orthop J Sports Med 2025;13:23259671241312211."
+doi = "10.1177/23259671241312211"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11822835/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-ND 4.0"
+notes = "CC BY-NC-ND 4.0"
+
+[vantrigt2021]
+citation = "Van Trigt B, Vliegen LW, Leenen TA, Veeger DH. The ulnar collateral ligament loading paradox between in-vitro and in-vivo studies on baseball pitching (narrative review). Int Biomech 2021;8(1):19-29."
+doi = "10.1080/23335432.2021.1916405"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8130712/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "review; values from it are marked SECONDARY"
+
+[nimura2024]
+citation = "Nimura A, Shimura H, Hoshika S, Fukai A, Akita K. Elbow anatomy in perspective of joint capsule and surrounding aponeuroses: a narrative review. JSES Int 2024;8:654-660."
+doi = "10.1016/j.jseint.2024.01.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11064712/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "narrative review of the group's own cadaveric work"
+
+[kamineni2015]
+citation = "Kamineni S, Bachoura A, Sasaki K, Reilly D, Harris KN, et al. Inner Synovial Membrane Footprint of the Anterior Elbow Capsule: An Arthroscopic Boundary. Anat Res Int 2015;2015:426974."
+doi = "10.1155/2015/426974"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4561978/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "Creative Commons Attribution License"
+notes = "Creative Commons Attribution License"
+
+[tenhave2025]
+citation = "Ten Have FAJ, Boekholt SH, Schep NW, Damman J, et al. The nature of the annular ligament: a scoping review and histological analysis using a dual approach. JSES Int 2025;9:2161-2169."
+doi = "10.1016/j.jseint.2025.07.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12828208/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY"
+notes = "read; no quantitative values extracted"
+
+[carrillo2020]
+citation = "Carrillo F, Suter S, Casari FA, Sutter R, Nagy L, et al. Digitalization of the IOM: A comprehensive cadaveric study for obtaining three-dimensional models and morphological properties of the forearm's interosseous membrane. Sci Rep 2020;10:6401."
+doi = "10.1038/s41598-020-63436-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7156465/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "dataset at 10.5281/zenodo.3725911 (see geometry sources)"
+
+[jang2021]
+citation = "Jang SH, Kim KW, Jang HS, Kim YS, Kim H, Kim Y. Topographical measurement of the attachments of the central band of the interosseous membrane on interosseous crests of the radius and ulna. Clin Shoulder Elb 2021;24:253-260."
+doi = "10.5397/cise.2021.00451"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8651595/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "Creative Commons Attribution Non-Commercial License"
+notes = "title completed from index record (truncated there); specimen count not captured"
+
+[matthias2016]
+citation = "Matthias R, Wright TW. Interosseous Membrane of the Forearm. J Wrist Surg 2016;5:188-193."
+doi = "10.1055/s-0036-1584326"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4959899/"
+read = "full"
+verified = "2026-11-13"
+licence = "not captured"
+notes = "review read; no quantitative values extracted"
+
+[lamas2023]
+citation = "Lamas C, Morro R, Da Ponte A, Llusa M. Anatomic and Biomechanical Study of the Forearm Interosseous Membrane, Distal Oblique Bundle, and Triangular Fibrocartilage Complex. J Hand Surg Glob Online 2023;5:774-778."
+doi = "10.1016/j.jhsg.2023.06.003"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10721496/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-ND"
+notes = "title ending completed from index record (truncated there)"
+
+[angelis2019]
+citation = "Angelis S, Apergis E, Vynichakis G, Triantafyllou S, et al. Anatomic Characteristics of the Distal Oblique Bundle of the Interosseous Membrane of the Forearm. Cureus 2019;11:e3964."
+doi = "10.7759/cureus.3964"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6436668/"
+read = "full"
+verified = "2026-11-13"
+licence = "Creative Commons Attribution License"
+notes = "Creative Commons Attribution License"
+
+[hohenberger2023]
+citation = "Hohenberger G, Pirrung F, Hammer N, Niestrawska JA, et al. Distal oblique bundle influence on distal radioulnar joint stability: a biomechanical study. Sci Rep 2023;13:21718."
+doi = "10.1038/s41598-023-48875-y"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10709441/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "read; only relative-change results, not tabulated"
+
+[miyamura2019]
+citation = "Miyamura S, Sakai T, Oka K, Abe S, Shigi A, Tanaka H, et al. Regional Distribution of Articular Cartilage Thickness in the Elbow Joint: A 3-Dimensional Study in Elderly Humans. JB JS Open Access 2019;4:e0011."
+doi = "10.2106/jbjs.oa.19.00011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6766381/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-ND 4.0"
+notes = "per-point tables are in Appendix 3 (not fetched)"
+
+[carlson2023]
+citation = "Carlson CG, Chen A, Patterson K, Ablove RH. Glenohumeral Cartilage Thickness: Implications in Prosthetic Design and Osteochondral Allograft Transplantation. Cartilage 2023;14:278-284."
+doi = "10.1177/19476035231154504"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10601562/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC 4.0"
+notes = "title ending completed from index record"
+
+[menze2025]
+citation = "Menze J, Croci E, Andersen MS, Hess H, Lund ME, et al. Advancing musculoskeletal shoulder modeling: reflecting glenohumeral translation with bony, ligamentous, and muscular stability constraints. Front Bioeng Biotechnol 2025;13:1441530."
+doi = "10.3389/fbioe.2025.1441530"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11983330/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY"
+notes = "CC BY"
+
+[huang2005]
+citation = "Huang CY, Stankiewicz A, Ateshian GA, Mow VC. Anisotropy, inhomogeneity, and tension-compression nonlinearity of human glenohumeral cartilage in finite deformation. J Biomech 2005;38:799-809."
+doi = "10.1016/j.jbiomech.2004.05.006"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3786419/"
+read = "full"
+verified = "2026-11-13"
+licence = "author manuscript in PMC (no open licence stated)"
+notes = "author manuscript in PMC (no open licence stated)"
+
+[jones2015]
+citation = "Jones BK, Durney KM, Hung CT, Ateshian GA. The friction coefficient of shoulder joints remains remarkably low over 24 h of loading. J Biomech 2015;48:3945-3949."
+doi = "10.1016/j.jbiomech.2015.09.029"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4707938/"
+read = "full"
+verified = "2026-11-13"
+licence = "author manuscript in PMC (licence text not shown)"
+notes = "direct download was blocked by a browser check; values came through the fetch tool's summariser - verify before citing"
+
+[schleich2017]
+citation = "Schleich C, Bittersohl B, Antoch G, Krauspe R, Zilkens C, et al. Thickness Distribution of Glenohumeral Joint Cartilage. Cartilage 2017;8:105-111."
+doi = "10.1177/1947603516651669"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5358826/"
+read = "full"
+verified = "2026-11-13"
+licence = "not captured"
+notes = "values came through the fetch tool's summariser - verify before citing"
+
+[bei2004]
+citation = "Bei Y, Fregly BJ. Multibody dynamic simulation of knee contact mechanics. Med Eng Phys 2004;26:777-789."
+doi = "10.1016/j.medengphy.2004.07.004"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1680082/"
+read = "full"
+verified = "2026-11-13"
+licence = "author manuscript in PMC"
+notes = "elastic-foundation method reference (knee)"
+
+[zou2022]
+citation = "Zou D, Hu X, An KN, Dai K, Yu X, Gong W, Tsai TY. Distal Humeral Trochlear Geometry Associated With the Spatial Variation of the Dynamic Elbow Flexion Axis. Front Bioeng Biotechnol 2022;10:850198."
+doi = "10.3389/fbioe.2022.850198"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9263270/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY"
+notes = "CC BY"
+
+[liu2022]
+citation = "Liu H, Kholinne E, Sun Y, Liu T, Tan J. The dynamic rotation axis of ulnohumeral joint during active flexion-extension. BMC Musculoskelet Disord 2022;23:152."
+doi = "10.1186/s12891-022-05102-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8848841/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "title may continue beyond what the index record showed"
+
+[griswold2023]
+citation = "Griswold BG, Steflik MJ, Adams BG, Hebert-Davies J, et al. Radius of curvature of the radial head matches the capitellum: a magnetic resonance imaging analysis. JSES Int 2023;7:668-672."
+doi = "10.1016/j.jseint.2023.02.009"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10328745/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-ND"
+notes = "title ending reconstructed from truncated index record ('a magnetic re...')"
+
+[naghdbishi2025]
+citation = "Naghdbishi F, Ghouchani A, Safshekan F, Ghayyad K, et al. Effects of Prosthesis Shape and Material on the Contact Mechanics (title truncated in index record). Arch Bone Jt Surg 2025;13:497-508."
+doi = "10.22038/abjs.2025.86429.3931"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12432824/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "Creative Commons Attribution-Noncommercial 4.0"
+notes = "Creative Commons Attribution-Noncommercial 4.0"
+
+[marques2021]
+citation = "Marques R, Melchor J, Sanchez-Montesinos I, Roda O, Rus G, et al. Biomechanical Finite Element Method Model of the Proximal Carpal Row and Experimental Validation. Front Physiol 2021;12:749372."
+doi = "10.3389/fphys.2021.749372"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8819096/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY"
+notes = "model files at 10.5281/zenodo.5607291"
+
+[numaguchi2021]
+citation = "Numaguchi K, Momma D, Matsui Y, Oohinata J, Yamaguchi et al. Changes in elbow joint contact area in symptomatic valgus instability of the elbow. Sci Rep 2021;11:19782."
+doi = "10.1038/s41598-021-99193-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8492740/fullTextXML"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "title ending may be truncated"
+
+[miguel2017]
+citation = "Miguel-Andres I, Alonso-Rasgado T, Walmsley A, Watts AC. Effect of Anconeus Muscle Blocking on Elbow Kinematics: Electromyographic, Inertial Sensors and Finite Element Study. Ann Biomed Eng 2017;45:775-788."
+doi = "10.1007/s10439-016-1715-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5331076/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0"
+notes = "CC BY 4.0"
+
+[xu2022]
+citation = "Xu G, Chen W, Yang Z, Yang J, Liang Z, Li W. Finite Element Analysis of Elbow Joint Stability by Different Flexion Angles of the Annular Ligament. Orthop Surg 2022;14:2837-2844."
+doi = "10.1111/os.13452"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9627061/"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY-NC-ND 4.0"
+notes = "CC BY-NC-ND 4.0"
+
+[stylianou2021]
+citation = "Stylianou A. Computational approaches to study elbow biomechanics. Ann Joint 2021;6 (published 15 January 2021)."
+doi = "10.21037/aoj.2020.04.01"
+url = "https://aoj.amegroups.org/article/view/5964/html"
+read = "full"
+verified = "2026-11-13"
+licence = "not captured"
+notes = "review; values from it are marked SECONDARY"
+
+[yang2024]
+citation = "Yang S, Wang F, Zhang B, Ye Z, Guan H, Zhang X, et al. CT-based measurement and analysis of distal humerus morphology (title truncated in index record). BMC Musculoskelet Disord 2024;25:760."
+doi = "10.1186/s12891-024-07858-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11445982/fullTextXML"
+read = "not read"
+verified = "2026-11-13"
+licence = "not captured"
+notes = "candidate source for distal humerus dimensions"
+
+[fisk2007thesis]
+citation = "Fisk JP. Development and Validation of a Computational Musculoskeletal Model of the Elbow Joint. MS thesis, Virginia Commonwealth University, 2007."
+doi = "10.25772/VGG9-S470"
+url = "https://scholarscompass.vcu.edu/etd/1434/"
+read = "abstract"
+verified = "2026-11-13"
+licence = "(c) The Author"
+notes = "PDF link exists but returned HTTP 403 to automated download; contains the ligament and contact parameter tables"
+
+[spratley2009thesis]
+citation = "Spratley E. The Design and Validation of a Computational Rigid Body Model of the Elbow. MS thesis, Virginia Commonwealth University, 2009."
+doi = "10.25772/F31E-7158"
+url = "https://scholarscompass.vcu.edu/etd/1998/"
+read = "abstract"
+verified = "2026-11-13"
+licence = "(c) The Author"
+notes = "PDF returned HTTP 403 to automated download"
+
+[regan1991]
+citation = "Regan WD, Korinek SL, Morrey BF, An KN. Biomechanical study of ligaments around the elbow joint. Clin Orthop Relat Res 1991;(271):170-179."
+doi = "10.1097/00003086-199110000-00023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1914292%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "key primary for elbow ligament stiffness/failure/taut arcs - table values NOT READ"
+
+[morrey1985]
+citation = "Morrey BF, An KN. Functional anatomy of the ligaments of the elbow. Clin Orthop Relat Res 1985;(201):84-90."
+doi = "10.1097/00003086-198512000-00015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4064425%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[morrey1983]
+citation = "Morrey BF, An KN. Articular and ligamentous contributions to the stability of the elbow joint. Am J Sports Med 1983;11(5):315-319."
+doi = "10.1177/036354658301100506"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:6638246%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[fuss1991]
+citation = "Fuss FK. The ulnar collateral ligament of the human elbow joint. Anatomy, function and biomechanics. J Anat 1991;175:203-212."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2050566%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "free in PMC as scanned page images"
+notes = "PDF blocked by a browser check; body text is images only"
+
+[callaway1997]
+citation = "Callaway GH, Field LD, Deng XH, Torzilli PA, O'Brien SJ, Altchek DW, Warren RF. Biomechanical evaluation of the medial collateral ligament of the elbow. J Bone Joint Surg Am 1997;79(8):1223-1231."
+doi = "10.2106/00004623-199708000-00015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9278083%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[floris1998]
+citation = "Floris S, Olsen BS, Dalstra M, Sojbjerg JO, Sneppen O. The medial collateral ligament of the elbow joint: anatomy and kinematics. J Shoulder Elbow Surg 1998;7(4):345-351."
+doi = "10.1016/s1058-2746(98)90021-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9752642%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[dugas2007]
+citation = "Dugas JR, Ostrander RV, Cain EL, Kingsley D, Andrews JR. Anatomy of the anterior bundle of the ulnar collateral ligament. J Shoulder Elbow Surg 2007;16(5):657-660."
+doi = "10.1016/j.jse.2006.11.009"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17583541%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[camp2019]
+citation = "Camp CL, Fu M, Jahandar H, Desai VS, Sinatro AM, Altchek DW, Dines JS. The lateral collateral ligament complex of the elbow: quantitative anatomic analysis of the lateral ulnar collateral, radial collateral, and annular ligaments. J Shoulder Elbow Surg 2019;28(4):665-670."
+doi = "10.1016/j.jse.2018.09.019"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30527739%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "RCL and annular ligament footprints are in the full text - NOT READ"
+
+[frangiamore2018]
+citation = "Frangiamore SJ, Moatshe G, Kruckeberg BM, Civitarese DM, et al. Qualitative and Quantitative Analyses of the Dynamic and Static Stabilizers of the Medial Elbow: An Anatomic Study. Am J Sports Med 2018;46:687-694."
+doi = "10.1177/0363546517743749"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29266961%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[hackl2016]
+citation = "Hackl M, Bercher M, Wegmann K, Muller LP, Dargel J. Functional anatomy of the lateral collateral ligament of the elbow. Arch Orthop Trauma Surg 2016;136:1031-1037."
+doi = "10.1007/s00402-016-2479-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27245451%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[moritomo2007]
+citation = "Moritomo H, Murase T, Arimitsu S, Oka K, Yoshikawa H, Sugamoto K. The in vivo isometric point of the lateral ligament of the elbow. J Bone Joint Surg Am 2007;89:2011-2017."
+doi = "10.2106/jbjs.f.00868"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17768199%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[olsen1996]
+citation = "Olsen BS, Vaesel MT, Sojbjerg JO, Helmig P, Sneppen O. Lateral collateral ligament of the elbow joint: anatomy and kinematics. J Shoulder Elbow Surg 1996;5(2 Pt 1):103-112."
+doi = "10.1016/s1058-2746(96)80004-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8742873%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[seki2002]
+citation = "Seki A, Olsen BS, Jensen SL, Eygendaal D, Sojbjerg JO. Functional anatomy of the lateral collateral ligament complex of the elbow: configuration of Y and its role. J Shoulder Elbow Surg 2002;11(1):53-59."
+doi = "10.1067/mse.2002.119389"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11845150%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[dunning2001]
+citation = "Dunning CE, Zarzour ZD, Patterson SD, Johnson JA, King GJ. Ligamentous stabilizers against posterolateral rotatory instability of the elbow. J Bone Joint Surg Am 2001;83(12):1823-1828."
+doi = "10.2106/00004623-200112000-00009"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11741061%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[bozkurt2005]
+citation = "Bozkurt M, Acar HI, Apaydin N, Leblebicioglu G, Elhan A, et al. The annular ligament: an anatomical study. Am J Sports Med 2005;33:114-118."
+doi = "10.1177/0363546504266070"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15611007%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[tubbs2006]
+citation = "Tubbs RS, Shoja MM, Khaki AA, Lyerly M, Loukas M, O'Neil JT, et al. The morphology and function of the quadrate ligament. Folia Morphol (Warsz) 2006;65:225-227."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16988920%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[tubbs2007]
+citation = "Tubbs RS, O'Neil JT, Key CD, Zarzour JG, Fulghum SB, Kim EJ, et al. The oblique cord of the forearm in man. Clin Anat 2007;20:411-415."
+doi = "10.1002/ca.20346"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16683244%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[reichel2013]
+citation = "Reichel LM, Morales OA. Gross anatomy of the elbow capsule: a cadaveric study. J Hand Surg Am 2013;38:110-116."
+doi = "10.1016/j.jhsa.2012.09.031"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23200220%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[sojbjerg1987]
+citation = "Sojbjerg JO, Ovesen J, Nielsen S. Experimental elbow instability after transection of the medial collateral ligament. Clin Orthop Relat Res 1987;(218):186-190."
+doi = "10.1097/00003086-198705000-00026"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3568478%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[hotchkiss1987]
+citation = "Hotchkiss RN, Weiland AJ. Valgus stability of the elbow. J Orthop Res 1987;5(3):372-377."
+doi = "10.1002/jor.1100050309"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3625360%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[morrey1991]
+citation = "Morrey BF, Tanaka S, An KN. Valgus stability of the elbow. A definition of primary and secondary constraints. Clin Orthop Relat Res 1991;(265):187-195."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2009657%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[safran2005]
+citation = "Safran MR, McGarry MH, Shin S, Han S, Lee TQ. Effects of elbow flexion and forearm rotation on valgus laxity of the elbow. J Bone Joint Surg Am 2005;87(9):2065-2074."
+doi = "10.2106/jbjs.d.02045"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16140822%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[hotchkiss1989]
+citation = "Hotchkiss RN, An KN, Sowa DT, Basta S, Weiland AJ. An anatomic and mechanical study of the interosseous membrane of the forearm: pathomechanics of proximal migration of the radius. J Hand Surg Am 1989;14(2 Pt 1):256-261."
+doi = "10.1016/0363-5023(89)90017-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2703671%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "index record lists 'cc by-nc-nd'"
+notes = "index record lists 'cc by-nc-nd'"
+
+[pfaeffle1996]
+citation = "Pfaeffle HJ, Tomaino MM, Grewal R, Xu J, Boardman ND, Woo SL, Herndon JH. Tensile properties of the interosseous membrane of the human forearm. J Orthop Res 1996;14(5):842-845."
+doi = "10.1002/jor.1100140525"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8893782%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[skahen1997]
+citation = "Skahen JR, Palmer AK, Werner FW, Fortino MD. The interosseous membrane of the forearm: anatomy and function. J Hand Surg Am 1997;22(6):981-985."
+doi = "10.1016/s0363-5023(97)80036-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9471064%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[noda2009]
+citation = "Noda K, Goto A, Murase T, Sugamoto K, Yoshikawa H, Moritomo H. Interosseous membrane of the forearm: an anatomical study of ligament attachment locations. J Hand Surg Am 2009;34(3):415-422."
+doi = "10.1016/j.jhsa.2008.10.025"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19211201%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[moritomo2009]
+citation = "Moritomo H, Noda K, Goto A, Murase T, Yoshikawa H, Sugamoto K. Interosseous membrane of the forearm: length change of ligaments during forearm rotation. J Hand Surg Am 2009;34(4):685-691."
+doi = "10.1016/j.jhsa.2009.01.015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19345871%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[schuind1991]
+citation = "Schuind F, An KN, Berglund L, Rey R, Cooney WP, Linscheid RL, Chao EY. The distal radioulnar ligaments: a biomechanical study. J Hand Surg Am 1991;16(6):1106-1114."
+doi = "10.1016/s0363-5023(10)80075-9"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1748757%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[markolf1998]
+citation = "Markolf KL, Lamey D, Yang S, Meals R, Hotchkiss R. Radioulnar load-sharing in the forearm. A study in cadavera. J Bone Joint Surg Am 1998;80:879-888."
+doi = "10.2106/00004623-199806000-00012"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9655106%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[bigliani1992]
+citation = "Bigliani LU, Pollock RG, Soslowsky LJ, Flatow EL, Pawluk RJ, Mow VC. Tensile properties of the inferior glenohumeral ligament. J Orthop Res 1992;10(2):187-197."
+doi = "10.1002/jor.1100100205"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1740736%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[ticker1996]
+citation = "Ticker JB, Bigliani LU, Soslowsky LJ, Pawluk RJ, Flatow EL, Mow VC. Inferior glenohumeral ligament: geometric and strain-rate dependent properties. J Shoulder Elbow Surg 1996;5(4):269-279."
+doi = "10.1016/s1058-2746(96)80053-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8872924%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[boardman1996]
+citation = "Boardman ND, Debski RE, Warner JJ, Taskiran E, Maddox L, Imhoff AB, Fu FH, Woo SL. Tensile properties of the superior glenohumeral and coracohumeral ligaments. J Shoulder Elbow Surg 1996;5(4):249-254."
+doi = "10.1016/s1058-2746(96)80050-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8872921%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[obrien1990]
+citation = "O'Brien SJ, Neves MC, Arnoczky SP, Rozbruck SR, Dicarlo EF, et al. The anatomy and histology of the inferior glenohumeral ligament complex of the shoulder. Am J Sports Med 1990;18:449-456."
+doi = "10.1177/036354659001800501"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2252083%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[soslowsky1994]
+citation = "Soslowsky LJ, An CH, Johnston SP, Carpenter JE. Geometric and mechanical properties of the coracoacromial ligament and their relationship to rotator cuff disease. Clin Orthop Relat Res 1994:10-17."
+doi = "10.1097/00003086-199407000-00003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8020201%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "issue number not shown in index record"
+
+[smith2008]
+citation = "Smith CD, Masouros SD, Hill AM, Wallace AL, Amis AA, Bull AM. Tensile properties of the human glenoid labrum. J Anat 2008;212:49-54."
+doi = "10.1111/j.1469-7580.2007.00832.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18031481%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[carey2000]
+citation = "Carey J, Small CF, Pichora DR. In situ compressive properties of the glenoid labrum. J Biomed Mater Res 2000;51:711-716."
+doi = "10.1002/1097-4636(20000915)51:4<711::aid-jbm20>3.0.co;2-z"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10880120%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract view was truncated after the superior-anterior cartilage value"
+
+[savelberg1992]
+citation = "Savelberg HH, Kooloos JG, Huiskes R, Kauer JM. Stiffness of the ligaments of the human wrist joint. J Biomech 1992;25:369-376."
+doi = "10.1016/0021-9290(92)90256-z"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1583016%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[nowalk1991]
+citation = "Nowalk MD, Logan SE. Distinguishing biomechanical properties of intrinsic and extrinsic human wrist ligaments. J Biomech Eng 1991;113:85-93."
+doi = "10.1115/1.2894089"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2020180%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[feipel1997]
+citation = "Feipel V, Rooze M. The capsular ligaments of the wrist. Eur J Morphol 1997;35:87-94."
+doi = "10.1076/ejom.35.2.87.13069"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9253586%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract has no measurements"
+
+[schenck1994]
+citation = "Schenck RC, Athanasiou KA, Constantinides G, Gomez E. A biomechanical analysis of articular cartilage of the human elbow and a potential relationship to osteochondritis dissecans. Clin Orthop Relat Res 1994;(299):305-312."
+doi = "10.1097/00003086-199402000-00042"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8119034%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "the only elbow cartilage material-property source found; numbers NOT READ"
+
+[graichen2000]
+citation = "Graichen H, Springer V, Flaman T, Stammberger T, Glaser C, Englmeier KH, Reiser M, Eckstein F. Validation of high-resolution water-excitation magnetic resonance imaging for quantitative assessment of thin cartilage layers. Osteoarthritis Cartilage 2000;8(2):106-114."
+doi = "10.1053/joca.1999.0278"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10772240%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[springer1998]
+citation = "Springer V, Graichen H, Stammberger T, Englmeier KH, Reiser M, Eckstein F. [Noninvasive analysis of cartilage volume and cartilage thickness in the human elbow joint using MRI]. Ann Anat 1998;180(4):331-338."
+doi = "10.1016/s0940-9602(98)80038-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9728274%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "German-language article"
+
+[yeung2015]
+citation = "Yeung C, Deluce S, Willing R, Johnson M, King GJ, Athwal GS. Regional Variations in Cartilage Thickness of the Radial Head: Implications for Prosthesis Design. J Hand Surg Am 2015;40:2364-71.e1."
+doi = "10.1016/j.jhsa.2015.09.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26527596%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[giannicola2017]
+citation = "Giannicola G, Spinello P, Scacchi M, Gumina S. Cartilage thickness of distal humerus and its relationships with bone dimensions: magnetic resonance imaging bilateral study in healthy elbows. J Shoulder Elbow Surg 2017;26:e128-e136."
+doi = "10.1016/j.jse.2016.10.012"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28131685%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[soslowsky1992]
+citation = "Soslowsky LJ, Flatow EL, Bigliani LU, Mow VC. Articular geometry of the glenohumeral joint. Clin Orthop Relat Res 1992;(285):181-190."
+doi = "10.1097/00003086-199212000-00023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1446435%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract: mating radii within 2 mm in 88% and within 3 mm in all; sphericity deviation <1% of radius; thickness numbers not in abstract"
+
+[athanasiou1991]
+citation = "Athanasiou KA, Rosenwasser MP, Buckwalter JA, Malinin TI, Mow VC. Interspecies comparisons of in situ intrinsic mechanical properties of distal femoral cartilage. J Orthop Res 1991;9(3):330-340."
+doi = "10.1002/jor.1100090304"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2010837%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract has no numbers; no value recorded"
+
+[blankevoort1991]
+citation = "Blankevoort L, Kuiper JH, Huiskes R, Grootenboer HJ. Articular contact in a three-dimensional model of the knee. J Biomech 1991;24(11):1019-1031."
+doi = "10.1016/0021-9290(91)90019-j"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1761580%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract has no numbers; method described qualitatively"
+
+[weiss2001]
+citation = "Weiss JA, Gardiner JC. Computational modeling of ligament mechanics. Crit Rev Biomed Eng 2001;29(3):303-371."
+doi = "10.1615/critrevbiomedeng.v29.i3.20"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11730098%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract has no numbers"
+
+[bottlang2000]
+citation = "Bottlang M, Madey SM, Steyers CM, Marsh JL, Brown TD. Assessment of elbow joint kinematics in passive motion by electromagnetic motion tracking. J Orthop Res 2000;18:195-202."
+doi = "10.1002/jor.1100180206"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10815819%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[ericson2003]
+citation = "Ericson A, Arndt A, Stark A, Wretenberg P, Lundberg A. Variation in the position and orientation of the elbow flexion axis. J Bone Joint Surg Br 2003;85:538-544."
+doi = "10.1302/0301-620x.85b4.13925"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12793560%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[london1981]
+citation = "London JT. Kinematics of the elbow. J Bone Joint Surg Am 1981;63(4):529-535."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7217119%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[morrey1976]
+citation = "Morrey BF, Chao EY. Passive motion of the elbow joint. J Bone Joint Surg Am 1976;58(4):501-508."
+doi = "10.2106/00004623-197658040-00013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1270470%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[vanroy2005]
+citation = "Van Roy P, Baeyens JP, Fauvart D, Lanssiers R, Clarijs JP. Arthro-kinematics of the elbow: study of the carrying angle. Ergonomics 2005;48:1645-1656."
+doi = "10.1080/00140130500101361"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16338730%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[an1984]
+citation = "An KN, Morrey BF, Chao EY. Carrying angle of the human elbow joint. J Orthop Res 1984;1:369-378."
+doi = "10.1002/jor.1100010405"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:6491786%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[shiba1988]
+citation = "Shiba R, Sorbie C, Siu DW, Bryant JT, Cooke TD, Wevers HW. Geometry of the humeroulnar joint. J Orthop Res 1988;6(6):897-906."
+doi = "10.1002/jor.1100060614"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3171770%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[tay2010]
+citation = "Tay SC, van Riet R, Kazunari T, Amrami KK, An KN, Berger RA. In-vivo kinematic analysis of forearm rotation using helical axis analysis. Clin Biomech (Bristol) 2010;25:655-659."
+doi = "10.1016/j.clinbiomech.2010.03.010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20483515%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[king2001]
+citation = "King GJ, Zarzour ZD, Patterson SD, Johnson JA. An anthropometric study of the radial head: implications in the design of a prosthesis. J Arthroplasty 2001;16:112-116."
+doi = "10.1054/arth.2001.16499"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11172280%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[sabo2011]
+citation = "Sabo MT, McDonald CP, Ng J, Ferreira LM, Johnson JA, King GJ. A morphological analysis of the humeral capitellum with an interest in prosthesis design. J Shoulder Elbow Surg 2011;20:880-884."
+doi = "10.1016/j.jse.2011.01.007"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21454099%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[morrey1988]
+citation = "Morrey BF, An KN, Stormont TJ. Force transmission through the radial head. J Bone Joint Surg Am 1988;70(2):250-256."
+doi = "10.2106/00004623-198870020-00014"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3343271%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[goel1982]
+citation = "Goel VK, Singh D, Bijlani V. Contact areas in human elbow joints. J Biomech Eng 1982;104(3):169-175."
+doi = "10.1115/1.3138344"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7120939%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[stormont1985]
+citation = "Stormont TJ, An KN, Morrey BF, Chao EY. Elbow joint contact study: comparison of techniques. J Biomech 1985;18(5):329-336."
+doi = "10.1016/0021-9290(85)90288-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4008503%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "abstract: silicone casting judged best technique; no numbers"
+
+[eckstein1995]
+citation = "Eckstein F, Merz B, Muller-Gerbl M, Holzknecht N, Pleier M, et al. Morphomechanics of the humero-ulnar joint: II. Concave incongruity determines the distribution of load and subchondral mineralization. Anat Rec 1995;243:327-335."
+doi = "10.1002/ar.1092430307"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8579252%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "title ending completed from truncated index record; part I (contact areas and pressures) NOT READ"
+
+[wiegner1986]
+citation = "Wiegner AW, Watts RL. Elastic properties of muscles measured at the elbow in man: I. Normal controls. J Neurol Neurosurg Psychiatry 1986;49(10):1171-1176."
+doi = "10.1136/jnnp.49.10.1171"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3783178%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "free in PMC as scanned page images"
+notes = "free in PMC as scanned page images"
+
+[hayes1977]
+citation = "Hayes KC, Hatze H. Passive visco-elastic properties of the structures spanning the human elbow joint. Eur J Appl Physiol Occup Physiol 1977;37(4):265-274."
+doi = "10.1007/bf00430956"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:598364%20AND%20SRC:MED&resultType=core&format=json"
+read = "not read"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "index record has no abstract; nothing recorded"
+
+[fisk2009]
+citation = "Fisk JP, Wayne JS. Development and validation of a computational musculoskeletal model of the elbow and forearm. Ann Biomed Eng 2009;37(4):803-812."
+doi = "10.1007/s10439-009-9637-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19156525%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[spratley2011]
+citation = "Spratley EM, Wayne JS. Computational model of the human elbow and forearm: application to complex varus instability. Ann Biomed Eng 2011;39:1084-1091."
+doi = "10.1007/s10439-010-0224-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21132368%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[rahman2016mep]
+citation = "Rahman M, Cil A, Stylianou AP. Prediction of elbow joint contact mechanics in the multibody framework. Med Eng Phys 2016;38(3):257-266."
+doi = "10.1016/j.medengphy.2015.12.012"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26832391%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "holds the zero-load lengths and specimen cartilage thicknesses reused by rahman2018mcl"
+
+[rahman2016jor]
+citation = "Rahman M, Cil A, Bogener JW, Stylianou AP. Lateral collateral ligament deficiency of the elbow joint: A modeling approach. J Orthop Res 2016;34(9):1645-1655."
+doi = "10.1002/jor.23165"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26763801%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[renani2017]
+citation = "Renani MS, Rahman M, Cil A, Stylianou AP. Ulna-humerus contact mechanics: Finite element analysis and experimental measurements using a tactile pressure sensor. Med Eng Phys 2017;50:22-28."
+doi = "10.1016/j.medengphy.2017.08.010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28890302%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[willing2013]
+citation = "Willing RT, Lalone EA, Shannon H, Johnson JA, King GJ. Validation of a finite element model of the human elbow for determining cartilage contact mechanics. J Biomech 2013;46(10):1767-1771."
+doi = "10.1016/j.jbiomech.2013.04.001"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23664239%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[kimmiller2016]
+citation = "Kim S, Carl Miller M. Validation of a Finite Element Humeroradial Joint Model of Contact Pressure Using Fuji Pressure Sensitive Film. J Biomech Eng 2016;138."
+doi = "10.1115/1.4031976"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26548777%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "not stated in what was read"
+
+[kusins2016]
+citation = "Kusins JR, Willing R, King GJ, Ferreira LM. Development of a Computational Elbow Model with Experimental Validation of Kinematics and Muscle Forces. J Appl Biomech 2016;32(4):407-414."
+doi = "10.1123/jab.2015-0115"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26957523%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "validated on a linked implant phantom, not native joint contact"
+
+[spinner1970]
+citation = "Spinner M, Kaplan EB. The quadrate ligament of the elbow - its relationship to the stability of the proximal radio-ulnar joint. Acta Orthop Scand 1970;41:632-647."
+doi = "10.3109/17453677008991554"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:5516553%20AND%20SRC:MED&resultType=core&format=json"
+read = "not read"
+verified = "2026-11-13"
+licence = "not stated in what was read"
+notes = "index record has no abstract"

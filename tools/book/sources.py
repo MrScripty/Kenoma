@@ -7,6 +7,7 @@
 
 The registry (reference/sources/*.toml) is the only place a citation is written out.
 """
+import csv
 import pathlib
 import re
 import sys
@@ -15,7 +16,9 @@ import tomllib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "reference" / "sources"
 PAGE = ROOT / "book" / "src" / "appendix" / "sources.md"
-REQUIRED = ("authors", "title", "year", "venue", "access", "verified", "notes")
+REQUIRED = ("read", "verified", "notes")
+STRUCTURED = ("authors", "title", "year", "venue")
+READ_LEVELS = ("full", "abstract", "registry", "not read")
 LINK = re.compile(r"appendix/sources\.(?:md|html)#([A-Za-z0-9_.-]+)")
 DATA_ID = re.compile(r"^\s*source(?:_id)?\s*=\s*\"([^\"]+)\"", re.M)
 
@@ -31,6 +34,10 @@ def load():
         missing = [field for field in REQUIRED if not entry.get(field)]
         if missing:
             problems.append(f"{key}: missing {', '.join(missing)}")
+        if not entry.get("citation") and not all(entry.get(field) for field in STRUCTURED):
+            problems.append(f"{key}: needs a citation, or authors, title, year and venue")
+        if entry.get("read") not in READ_LEVELS:
+            problems.append(f"{key}: read must be one of {', '.join(READ_LEVELS)}")
         if not entry.get("url") and not entry.get("doi"):
             problems.append(f"{key}: needs a url or a doi")
     return sources, problems
@@ -47,10 +54,12 @@ def render(sources):
     for key in sorted(sources):
         s = sources[key]
         link = f"https://doi.org/{s['doi']}" if s.get("doi") else s["url"]
+        citation = s.get("citation") or f"{s['authors']} ({s['year']}). *{s['title']}*. {s['venue']}."
+        depth = {"full": "", "abstract": " Only the abstract was read.", "registry": " Only the bibliographic record was checked.", "not read": " Not read; listed as a lead."}[s["read"]]
         lines += [
             f'<p id="{key}"><strong>{key}</strong></p>',
             "",
-            f"{s['authors']} ({s['year']}). *{s['title']}*. {s['venue']}. <{link}>",
+            f"{citation} <{link}>{depth}",
             "",
             f"Used for: {s['notes']}",
             "",
@@ -71,12 +80,28 @@ def check(sources):
             for key in DATA_ID.findall(path.read_text(encoding="utf-8")):
                 if key not in sources:
                     problems.append(f"{path.relative_to(ROOT)}: unknown source id {key}")
+    # Data tables name their source in a `source_id` column.
+    for folder in ("models", "reference"):
+        for path in sorted((ROOT / folder).rglob("*.csv")):
+            if "_staging" in path.parts:
+                continue
+            with path.open(encoding="utf-8", newline="") as handle:
+                reader = csv.DictReader(handle)
+                if "source_id" not in (reader.fieldnames or []):
+                    continue
+                cells = {row["source_id"] or "" for row in reader}
+            for cell in cells:
+                for key in filter(None, (part.strip() for part in re.split(r"[;|]", cell))):
+                    if key not in sources:
+                        problems.append(f"{path.relative_to(ROOT)}: unknown source id {key}")
     return problems
 
 
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     sources, problems = load()
+    if problems:
+        sys.exit("\n".join(problems))
     if command == "render":
         render(sources)
     elif command == "check":

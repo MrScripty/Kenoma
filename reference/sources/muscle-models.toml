@@ -1,0 +1,93 @@
+# Sources for the muscle model definitions (reference/muscle-models/).
+# Format: see reference/sources/README.md.
+
+["opensim-core-4.6"]
+citation = "OpenSim core libraries (opensim-org/opensim-core), release tag 4.6. The NOTICE file at the tag asks users to cite: Delp SL, Anderson FC, Arnold AS, Loan P, Habib A, John CT, Guendelman E, Thelen DG. OpenSim: Open-source Software to Create and Analyze Dynamic Simulations of Movement. IEEE Transactions on Biomedical Engineering (2007); and Seth A, Sherman M, Reinbolt JA, Delp SL. OpenSim: a musculoskeletal modeling and simulation framework for in silico investigations and exchange. Procedia IUTAM (2011)."
+url = "https://github.com/opensim-org/opensim-core/tree/4.6"
+read = "full"
+verified = "2026-11-13"
+licence = "Apache-2.0 (LICENSE.txt and NOTICE at the tag)"
+notes = "Authority for all three implementations: Thelen2003Muscle (and Thelen2003Muscle_Deprecated), Millard2012EquilibriumMuscle with its curve classes and the quintic Bezier factory, DeGrooteFregly2016Muscle. Per-file URLs and SHA-256 are in the [[file]] entries."
+
+["opensim-core-4.5.2"]
+citation = "OpenSim core libraries (opensim-org/opensim-core), release tag 4.5.2."
+url = "https://github.com/opensim-org/opensim-core/tree/4.5.2"
+read = "full"
+verified = "2026-11-13"
+licence = "Apache-2.0"
+notes = "Comparison only. The 36 source files listed under [[file]] were diffed against tag 4.6: 33 identical; Thelen2003Muscle.cpp, Millard2012EquilibriumMuscle.cpp and SmoothSegmentedFunction.cpp differ only in namespace qualification, braces and constexpr (no equation or constant changed). Line numbers in this folder are for tag 4.6."
+
+["opensim-4.6-conda-binary"]
+citation = "OpenSim 4.6 Python bindings, conda package opensim-4.6-py312np24, as installed on this workstation under .tools/opensim-env."
+url = "https://scholar.google.com/scholar?q=OpenSim+4+6+Python+bindings+conda+package+opensim+4+6+py312np24+as+installed+o"
+read = "not read"
+verified = "2026-11-13"
+licence = "Apache-2.0"
+notes = "Differential cross-check only (crosscheck_opensim.py, output in crosscheck_opensim_output.txt). No constant was taken from it. Its build commit differs from the 4.6 tag commit (GitHub compare 4e5ffda9c...4.6: 37 files changed, none of them a file listed in [[file]])."
+
+[thelen2003-paper]
+citation = "Thelen DG. Adjustment of muscle mechanics model parameters to simulate dynamic contractions in older adults. Journal of Biomechanical Engineering 125(1):70-77, 2003."
+doi = "10.1115/1.1531112"
+url = "https://doi.org/10.1115/1.1531112"
+read = "not read"
+verified = "2026-11-13"
+licence = "closed access (OpenAlex: oa_status closed, no repository copy)"
+notes = "Nothing. The paper could not be obtained, so no equation, constant or statement in this folder is taken from it. Bibliographic data are from the Crossref record for the DOI. Everything labelled Thelen here is what OpenSim's source says or does."
+
+[millard2013-paper]
+citation = "Millard M, Uchida T, Seth A, Delp SL. Flexing computational muscle: modeling and simulation of musculotendon dynamics. Journal of Biomechanical Engineering 135(2):021005, 2013."
+doi = "10.1115/1.4023390"
+url = "https://nmbl.stanford.edu/publications/pdf/Millard2013.pdf"
+read = "full"
+verified = "2026-11-13"
+licence = "Copyright 2013 ASME; the PDF footer reads 'Redistribution subject to ASME license or copyright'. Not redistributed here; short quotations only."
+notes = "The publisher's PDF hosted by the authors' laboratory was used. The PMC copy (PMC3705831) could not be read: the PMC web page returned a CAPTCHA, NCBI efetch returned metadata only with the comment 'The publisher of this article does not allow downloading of the full text in XML form', and Europe PMC returned HTTP 500/403. The running page footer of the PDF reads '021004-1 ... 021004-11' whereas Crossref gives article number 021005 for this DOI."
+
+[degroote2016-paper]
+citation = "De Groote F, Kinney AL, Rao AV, Fregly BJ. Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Annals of Biomedical Engineering 44(10):2922-2936, 2016."
+doi = "10.1007/s10439-016-1591-9"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5043004&rettype=xml"
+read = "full"
+verified = "2026-11-13"
+licence = "CC BY 4.0 (stated in the article and in the Crossref record)"
+notes = "Main-text equations (1)-(7): tanh-blended activation dynamics with its constants, Hill model structure, pennation and equilibrium relations; stated bounds; tendon stiffness values used in the limit test."
+
+[degroote2016-supplement]
+citation = "De Groote F, Kinney AL, Rao AV, Fregly BJ. Online Supplement to: Evaluation of direct collocation optimal control problem formulations for solving the muscle redundancy problem. Electronic supplementary material 10439_2016_1591_MOESM1_ESM.pdf."
+doi = "10.1007/s10439-016-1591-9"
+url = "https://static-content.springer.com/esm/art%3A10.1007%2Fs10439-016-1591-9/MediaObjects/10439_2016_1591_MOESM1_ESM.pdf"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated in the file (the article it belongs to is CC BY 4.0)"
+notes = "Equations (S1)-(S4) and Table 1: tendon, active force-length, passive force-length and force-velocity curves with all coefficients; (S5)-(S31): the four formulations of contraction dynamics."
+
+[hill1938-paper]
+citation = "Hill AV. The heat of shortening and the dynamic constants of muscle. Proceedings of the Royal Society of London. Series B - Biological Sciences 126(843):136-195, 1938."
+doi = "10.1098/rspb.1938.0050"
+url = "https://math.nyu.edu/~peskin/eb_lecture_notes/Hill_AV_1938.pdf"
+read = "full"
+verified = "2026-11-13"
+licence = "not stated in the file (scan carries the banner 'Downloaded from http://rspb.royalsocietypublishing.org/ on February 24, 2018')"
+notes = "The characteristic force-velocity equation, Eqs. (1) and (2) on p. 161, and the reported values of a/P0 and b for frog sartorius."
+
+[arm26-osim]
+citation = "Arm26 OpenSim model. The OpenSim Development Team (Reinbolt J, Seth A, Habib A, Hamner S), adapted from Holzbaur KRS, Murray WM, Delp SL. A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control. Annals of Biomedical Engineering 33:829-840, 2005 (credits and publication as written in the file)."
+url = "https://scholar.google.com/scholar?q=Arm26+OpenSim+model+The+OpenSim+Development+Team+Reinbolt+J+Seth+A+Habib+A+"
+read = "not read"
+verified = "2026-11-13"
+licence = "CC BY 3.0 (stated in the file's <credits>)"
+notes = "The Thelen2003Muscle property values that the six Arm26 actuators override (FmaxTendonStrain, KshapeActive, KshapePassive, Af, Flen, time constants, max_contraction_velocity); the 'arm26' variant in checkpoints.csv."
+
+[bibliographic-apis]
+citation = "Crossref REST API records for 10.1115/1.1531112, 10.1115/1.4023390, 10.1007/s10439-016-1591-9 and 10.1098/rspb.1938.0050; OpenAlex record for 10.1115/1.1531112; NCBI PMC ID converter record for 10.1007/s10439-016-1591-9."
+url = "https://api.crossref.org/works/<doi> ; https://api.openalex.org/works/doi:10.1115/1.1531112 ; https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids=10.1007/s10439-016-1591-9&format=json"
+read = "full"
+verified = "2026-11-13"
+notes = "Volume, issue, pages, article numbers, access status and the PMCID. No model constant."
+
+[opensim-docs-thelen]
+citation = "OpenSim documentation (Confluence), page 'Thelen 2003 Muscle Model'."
+url = "https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089814"
+read = "full"
+verified = "2026-11-13"
+notes = "Consulted to see whether it adds to the source-code documentation; it repeats the Thelen2003Muscle.h class comment and its equations did not render in the fetched text. No value was taken from it."
