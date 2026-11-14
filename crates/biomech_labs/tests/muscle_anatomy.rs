@@ -9,6 +9,8 @@
 //! What is typed in is how the chapter prints those results.
 
 // The helpers the arm model's own tests use to read the measurement tables.
+// Some of them index into the model's lists, which nothing else here does.
+#[allow(clippy::indexing_slicing)]
 #[path = "../../biomech_arm/tests/common/mod.rs"]
 mod common;
 

@@ -257,6 +257,8 @@ struct Muscle {
     choice: &'static Choice,
     /// The surface in scene coordinates.
     mesh: TriangleMesh,
+    /// The same surface as the asset the scene places.
+    asset: MeshAsset,
     /// The point of the long axis at the muscle's origin end.
     start: Vector3<f64>,
     /// Unit vector along the muscle, from its origin end to its insertion end.
@@ -333,6 +335,7 @@ impl Muscle {
 
         let mut muscle = Self {
             choice,
+            asset: asset(choice.surface, &mesh)?,
             mesh,
             start,
             along,
@@ -748,15 +751,10 @@ impl MuscleCrossSectionLab {
             scene.push(band);
         }
 
-        // A ruler along the muscle, zero at its origin end, with the
-        // muscle's name and volume at its head.
+        // A ruler along the muscle, zero at its origin end.
         let ruler_from = muscle.start + beside * muscle.ruler_gap;
         let ticks = (100.0 * muscle.length).floor() as u32;
         scene.extend(centimetre_ruler(ruler_from, along, beside, ticks, 5));
-        scene.push(label(
-            point(&(ruler_from - along * 0.028 + beside * 0.05)),
-            format!("{}: {:.1} cm³", muscle.choice.label, muscle.volume),
-        ));
         for (end, name) in [(&muscle.origin, "origin"), (&muscle.insertion, "insertion")] {
             scene.push(Item::Sphere {
                 center: point(end),
@@ -766,10 +764,10 @@ impl MuscleCrossSectionLab {
             scene.push(label(point(&(end - beside * 0.045)), name));
         }
 
-        // The cut itself, enlarged, beside the arm. A line runs from the
-        // cut square across to the ruler, where it marks the cut's distance,
-        // and on to the enlarged drawing.
-        let inset = Vector3::new(0.0, 0.05, 0.0) + right * 0.27;
+        // The cut itself, enlarged, beside the arm, under the muscle's name
+        // and volume. A line runs from the cut square across to the ruler,
+        // where it marks the cut's distance, and on to the enlarged drawing.
+        let inset = Vector3::new(0.0, 0.04, 0.0) + right * 0.3;
         let reach = 0.01 * INSET_SCALE * 0.5 * INSET_RULER_CM;
         let area = section.map_or(0.0, |section| 1e4 * section.signed_area.max(0.0));
         let on_ruler = on_axis + beside * (muscle.ruler_gap + 0.012);
@@ -786,22 +784,26 @@ impl MuscleCrossSectionLab {
             from: point(&(below - right * reach)),
             to: point(&(below + right * reach)),
             ticks: INSET_RULER_CM as u32,
-            major: 2,
+            major: 3,
             value_from: 0.0,
             value_to: INSET_RULER_CM,
             unit: "cm".into(),
         });
+        scene.push(label(
+            point(&(inset + Vector3::y() * (reach + 0.07))),
+            format!("{}: {:.1} cm³", muscle.choice.label, muscle.volume),
+        ));
         scene.push(label(
             point(&(inset + Vector3::y() * (reach + 0.03))),
             format!("cut at {:.1} cm: {area:.2} cm²", 100.0 * distance),
         ));
         scene.push(label(
             point(&(below - Vector3::y() * 0.045)),
-            format!("seen from the origin end, {INSET_SCALE:.0}× life size"),
+            format!("drawn {INSET_SCALE:.0}× life size"),
         ));
         scene.push(label(
-            point(&(below - Vector3::y() * 0.07)),
-            "front of the arm to the right",
+            point(&(below - Vector3::y() * 0.075)),
+            "front of arm to the right",
         ));
         scene
     }
@@ -860,8 +862,8 @@ impl Lab for MuscleCrossSectionLab {
                 ),
             ],
             camera: Camera {
-                target: [0.118, 0.03, -0.055],
-                extent: [0.54, 0.66],
+                target: [0.1, 0.03, -0.047],
+                extent: [0.62, 0.66],
                 azimuth: AZIMUTH,
                 elevation: 4.0,
             },
@@ -870,15 +872,9 @@ impl Lab for MuscleCrossSectionLab {
     }
 
     fn assets(&self) -> Vec<MeshAsset> {
-        let mut assets: Vec<MeshAsset> = self.bones.iter().map(|bone| bone.asset.clone()).collect();
-        // The muscle surfaces were validated when they were measured; one
-        // that cannot be an asset is left out and so is not drawn.
-        assets.extend(
-            self.muscles
-                .iter()
-                .filter_map(|muscle| asset(muscle.choice.surface, &muscle.mesh).ok()),
-        );
-        assets
+        let bones = self.bones.iter().map(|bone| &bone.asset);
+        let muscles = self.muscles.iter().map(|muscle| &muscle.asset);
+        bones.chain(muscles).cloned().collect()
     }
 
     fn set(&mut self, control: &str, value: f64) -> Result<(), LabError> {

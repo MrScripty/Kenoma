@@ -10,7 +10,7 @@ By the end you will be able to turn a muscle's volume and the length of its fibr
 
 Rest your forearm on a table with the palm up, and lay your other hand on the front of your upper arm. Bend the elbow against a little resistance and the muscle under your hand hardens. Now press the back of your hand down into the table, as if to straighten the elbow. The front of the upper arm goes soft and the back of it hardens.
 
-A muscle is fastened at its two ends, and when it is switched on it pulls those ends toward each other. That is all it can do. It cannot push them apart, any more than a rope can. A joint that one muscle has bent is straightened by something else: by gravity, or by another muscle on the other side of the joint. At the elbow the muscles in front, the biceps, the brachialis and the brachioradialis, bend it, and the triceps behind straightens it ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)). Every joint the simulator moves has muscles on both sides for this reason.
+A muscle is fastened at its two ends, and when it is switched on it pulls those ends toward each other. That is all it can do. It cannot push them apart, any more than a rope can. A joint that one muscle has bent is straightened by something else: by gravity, or by another muscle on the other side of the joint. At the elbow the muscles in front, the biceps, the brachialis and the brachioradialis, bend it, and the triceps behind straightens it ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)). That is why muscles come in opposing groups, and why a simulator needs both groups before it can move a joint both ways.
 
 Why a muscle can pull and cannot push is a matter of its smallest parts, which only ever draw together. [The next chapter](force-length.md) opens them up.
 
@@ -19,7 +19,7 @@ Why a muscle can pull and cannot push is a matter of its smallest parts, which o
 Take a muscle apart, from large to small ([Gray 1918, pp. 373–375](../appendix/sources.md#gray1918)).
 
 - The thick red middle of a muscle is its **belly**.
-- The belly is made of bundles that can be seen without a microscope; they are the grain in a piece of meat. One bundle of fibres is a **fascicle**.
+- The belly is made of bundles lying side by side, the strands that a piece of cooked meat pulls apart into. One bundle is a **fascicle**.
 - A fascicle is a strand of fibres lying side by side. A **muscle fibre** is one muscle cell ([Bolaños & Calderón 2022, section 3.1](../appendix/sources.md#bolanos2022)): a thread between 0.01 and 0.1 mm across ([Gray 1918, p. 373](../appendix/sources.md#gray1918)).
 - Inside a fibre run many thinner strands, the **fibrils**. Each fibril is a chain of identical short units joined end to end, and one unit is a **sarcomere**. The sarcomere is the smallest part that pulls.
 
@@ -96,7 +96,7 @@ The **volume** of a muscle, $V$, is the space its tissue takes up. In living peo
 
 ### Physiological cross-sectional area
 
-Now put the two rules to work. Picture the muscle as $N$ fibres side by side, each of length $l$, and each with a cut end of area $a$.
+Now put the two rules to work. Picture the muscle as $N$ fibres side by side, each of length $l$, in centimetres, and each with a cut end of area $a$, in square centimetres.
 
 **Step 1: count the muscle.** One fibre is a thread of volume $a \times l$. The muscle is $N$ of them:
 
@@ -158,23 +158,23 @@ Take the long head of the biceps. Its surface is made of some 1,400 triangles, a
 
 A force of 418 N is the weight of about 43 kg. That is the pull along the tendon, not what the hand can lift: the hand is much farther from the elbow than the tendon is, and [Stage 1](muscle-on-bone.md) works out what reaches it.
 
-One thing in this sum is known to be off. The atlas draws each tendon as part of its muscle's surface, so the 95.5 cm³ includes tendon. The surface is 35.3 cm long. For the first 9.5 cm from the shoulder and the last 7.6 cm before the elbow it is a cord: its cut there is a tenth of the belly's largest or less, except where it flares onto the shoulder blade. Those two ends hold 5.6 cm³, about 6 % of the whole. The thick part between them is 18.2 cm long, and the fibres, at 11.6 cm, are about two thirds of that.
+One thing in this sum is known to be off. The atlas draws each tendon as part of its muscle's surface, so the 95.5 cm³ includes tendon. The surface is 35.3 cm long. For the first 9.5 cm at the shoulder end and the last 7.6 cm at the elbow end it is a cord: its cut there is a tenth of the belly's largest or less, except where it flares onto the shoulder blade. Those two ends hold 5.6 cm³, about 6 % of the whole. The thick part between them is 18.2 cm long, and the fibres, at 11.6 cm, are about two thirds of that.
 
 ## Try it
 
-The lab shows one muscle of the atlas on the bones of the same arm, seen from the outer side. A grey plate cuts the muscle at right angles to its length, and the purple shape to the right is that cut, drawn three times life size. **Play** slides the cut along the muscle.
+The lab shows one muscle of the atlas on the bones of the same arm, seen from the outer side. A grey plate cuts the muscle at right angles to its length, and the ruler beside the muscle measures where, from the muscle's origin end. The purple shape to the right is the cut itself, seen from the origin end and drawn three times life size. **Play** slides the cut along the muscle.
 
 <kenoma-lab name="muscle-cross-section"></kenoma-lab>
 
 1. **Check the worked example.** With the long head of the biceps chosen, the readouts give a volume of 95.46 cm³, an optimal fibre length of 11.60 cm, a physiological cross-sectional area of 8.229 cm² and a maximum isometric force of 418.0 N.
 2. **Find the belly and the tendons.** The cut starts halfway along, 17.63 cm from the origin end, with an area of 7.840 cm². Before moving it, say where the cut will be largest and how small it will be near the ends. Slide it. The largest cut is 7.886 cm², at 51.5 % of the length, 18.15 cm along. At 10 % of the length the cut is 0.181 cm²: that is tendon.
-3. **Add up the slices.** Press **Play**. The first plot is the area of the cut at every position. The second adds those areas up from the origin end, a thin slice at a time, as in [Adding up small pieces](../math/integrals.md). It climbs fastest where the cut is largest and ends at the muscle's volume, 95.4 cm³: a volume is the sum of its slices.
+3. **Add up the slices.** Press **Play**. The first plot is the area of the cut at every position. The second adds those areas up from the origin end, a thin slice at a time, as in [Adding up small pieces](../math/integrals.md). It climbs fastest where the cut is largest, and it ends at the muscle's volume: a volume is the sum of its slices.
 4. **Predict, then check.** If the fibres were half as long, what would the cross-section and the force be? Set the fibre length to 50 %. The area doubles to 16.46 cm² and the force to 836.1 N. On the first plot the dashed block, which has the same volume as the muscle and is one fibre long, becomes half as long and twice as tall.
 5. **Compare the two kinds of cross-section.** Put the fibre length back to 100 %. The dashed block is 8.229 cm² tall, higher than any point of the curve: no straight cut through this muscle is as large as its physiological cross-section, because the fibres are shorter than the belly.
-6. **Try the measured spread of fibre length.** In six dissected arms the fibres of this muscle were between 7.8 and 16.6 cm long ([Murray et al. 2000, Table 3](../appendix/sources.md#murray2000)). Set the slider to 67 % and then to 143 % of the published value: the force goes from 623.9 N to 292.3 N.
+6. **Try the measured spread of fibre length.** In six arms from cadavers the fibres of this muscle were between 7.8 and 16.6 cm long ([Murray et al. 2000, Table 3](../appendix/sources.md#murray2000)). Set the slider to 67 % and then to 143 % of the published value: the force goes from 623.9 N to 292.3 N.
 7. **A short, thick muscle.** Choose the brachialis. Its volume is smaller than the biceps head's, 76.71 cm³, and its fibres are shorter, 8.600 cm. Predict which of the two is stronger, then read it off: 8.920 cm² and 453.1 N.
 8. **A long, thin muscle.** Choose the brachioradialis: 79.09 cm³ of muscle with fibres 17.30 cm long gives 4.572 cm² and 232.3 N. It has about the brachialis's volume, half its force and twice its range.
-9. **Compare with living people.** For each muscle the markers at the right of the second plot are the volume measured in ten adults: the mean, and one standard deviation (SD) either side of it. The standard deviation is the usual measure of how widely a group is spread. The measurements are of whole muscles, so for the long heads of the biceps and of the triceps a dashed line shows the atlas's whole muscle, all heads together. Find the muscle whose atlas volume falls outside the markers.
+9. **Compare with living people.** For each muscle the markers at the right of the second plot are the volume measured in ten adults: the mean, and one standard deviation (SD) either side of it. The standard deviation is the typical distance of one person's value from the group's mean ([Scaling a skeleton to a person](../skeleton/scaling.md)). The measurements are of whole muscles, so for the long heads of the biceps and of the triceps a dashed line shows the atlas's whole muscle, all heads together. Find the muscle whose atlas volume falls outside the markers.
 
 ## Check against measurement
 
@@ -193,7 +193,7 @@ The standard deviations are large because the ten people were of very different 
 
 This is what it means to build a model on one person. Force follows volume, so the model inherits that person's proportions, and they cannot be corrected by scaling the whole arm up or down. With the atlas volume the brachialis gets $76.7 \div 8.6 \times 50.8 = 453$ N. With the measured mean it would get $143.7 \div 8.6 \times 50.8 = 849$ N.
 
-**Fibre length.** The 11.6 cm of the worked example is one value from a range. In six dissected arms the long head's fibres averaged 12.8 cm with a standard deviation of 3.2 cm ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)), and in eleven living adults, seen by ultrasound at three elbow angles, the bundles at the front of the muscle were between 8.3 and 15.5 cm long ([Nelson et al. 2016, Results](../appendix/sources.md#nelson2016)). Force is in inverse proportion to fibre length, so this spread alone moves the answer by tens of percent, as step 6 showed.
+**Fibre length.** The 11.6 cm of the worked example is one value from a range. In those six arms the long head's fibres averaged 12.8 cm with a standard deviation of 3.2 cm ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000)), and in eleven living adults, seen by ultrasound at three elbow angles, the bundles at the front of the muscle were between 8.3 and 15.5 cm long ([Nelson et al. 2016, Results](../appendix/sources.md#nelson2016)). Force is in inverse proportion to fibre length, so this spread alone moves the answer by tens of percent, as step 6 showed.
 
 **Specific tension.** Published values, in newtons per square centimetre:
 
@@ -211,7 +211,7 @@ This is what it means to build a model on one person. Force follows volume, so t
 
 The values for people span a factor of ten, from 15 to 148. In a living person a specific tension cannot be measured directly. It is a force divided by an area, and neither can be reached: the force is worked back from the strength of a joint through the leverage of every muscle that crosses it, and the area is a volume divided by a fibre length. An error in any of those lands in the specific tension. Specific tension is among the least certain numbers in the whole model, and since $F_0$ is in proportion to it, every force the simulator produces carries that uncertainty. [The next chapter](force-length.md) shows that a specific tension also has to be used with the kind of cross-section it was derived for.
 
-**The same muscle, four answers.** For the long head of the biceps, the next chapters use 350 N, which is a cross-section of 2.5 cm² from dissected arms times 140 N/cm² ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000); [Holzbaur et al. 2005, Methods](../appendix/sources.md#holzbaur2005)). This chapter found 418 N from the atlas. The model fitted to five young men gives 525.1 N ([Saul et al. 2015, Table 3](../appendix/sources.md#saul2015)), and the model before it 624.3 N ([Holzbaur et al. 2005, Table 1](../appendix/sources.md#holzbaur2005)), the value the two stage chapters of this part use. Each follows from published numbers by a stated rule, and the largest is 1.8 times the smallest.
+**The same muscle, four answers.** For the long head of the biceps, the next chapters use 350 N, which is a cross-section of 2.5 cm² from cadaver arms times 140 N/cm² ([Murray et al. 2000, Table 2](../appendix/sources.md#murray2000); [Holzbaur et al. 2005, Methods](../appendix/sources.md#holzbaur2005)). This chapter found 418 N from the atlas, by the rule that [Stage 3](whole-arm-1d.md) applies to every muscle of the book's arm. The model fitted to five young men gives 525.1 N ([Saul et al. 2015, Table 3](../appendix/sources.md#saul2015)), and the model before it 624.3 N ([Holzbaur et al. 2005, Table 1](../appendix/sources.md#holzbaur2005)), the value that [Stage 1](muscle-on-bone.md) and [Stage 2](muscle-tendon-bone.md) use. Each follows from published numbers by a stated rule, and the largest is 1.8 times the smallest.
 
 ## What this model leaves out
 
