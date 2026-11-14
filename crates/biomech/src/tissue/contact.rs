@@ -39,6 +39,26 @@
 //! derivative there, and the contact switches on at `d = 0` with a jump in
 //! stiffness; Newton's method copes with both through its line search.
 //!
+//! # What is tested, and what that leaves unguarded
+//!
+//! Only the contact points are tested: a point that lies in the other body
+//! is pushed out, and nothing else is looked at. With the surface's
+//! vertices as the only points ([`ContactSurface::new`]) two things follow.
+//! A vertex that lies on the other body's surface (as the end rings of two
+//! cylinders lie on each other's flat ends) is on that body, not in it, and
+//! carries no force. And the surface between two vertices can lie inside
+//! the other body while both vertices are out of it. In
+//! `tests/tissue_contact_overlap.rs` two cylinders with vertices one cube
+//! (2.5 mm) apart overlap by 0.25 mm beside their ends while the contact
+//! finds 11 of the 15 vertices that are inside and reports a deepest
+//! penetration of 0.012 mm.
+//!
+//! [`ContactSurface::with_triangle_centres`] adds a point at the centre of
+//! every triangle; in the same scene the surfaces then overlap by 0.023 mm
+//! and the contact reports 0.023 mm. The depth a contact reports is in any
+//! case its own account, of the points it found; the overlap of two
+//! deformed surfaces is measured independently by [`super::overlap`].
+//!
 //! # A smoother distance for deep contact
 //!
 //! Across a face between two cells of the grid the trilinear interpolant

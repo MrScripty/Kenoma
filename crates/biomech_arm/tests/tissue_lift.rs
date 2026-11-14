@@ -104,6 +104,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
         &SolveSettings::default(),
         ElbowSettings {
             load,
+            // `TISSUE_STEP` (seconds) tries another step of skeleton and
+            // tissue together than the 5 ms of the measurements.
+            time_step: number("TISSUE_STEP", ElbowSettings::default().time_step),
             ..ElbowSettings::default()
         },
     )?)

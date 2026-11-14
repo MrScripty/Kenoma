@@ -65,10 +65,12 @@
 //! # Where bodies are built
 //!
 //! Bodies are built when they are needed, from the surfaces in the tissue
-//! definition, and are not stored. The definition is 1.0 MB of text for the
-//! nine elbow muscles and three bones; building all nine bodies with their
-//! distance grids at 5 mm takes a few seconds (measured in
-//! `tests/tissue_muscles.rs`), a small part of any run that uses them. Built
+//! definition, and are not stored. The definition is 0.72 MB of text for the
+//! nine elbow muscles and three bones. Building all nine bodies with the
+//! distance grids of the bones and of each other takes about 2.5 s on 8 mm
+//! cubes (printed by `tests/tissue_muscles.rs`), and the nine lattices,
+//! fibre fields and regions alone about 1.5 s on 5 mm cubes (the builder's
+//! report): a small part of any run that uses them. Built
 //! bodies would be larger than the surfaces they come from (cubes, fibre
 //! directions, embedded points, distance grids of bones: several megabytes
 //! per spacing), would fix the spacing, and would still need the surfaces
