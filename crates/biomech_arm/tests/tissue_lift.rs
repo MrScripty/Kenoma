@@ -121,7 +121,17 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             muscles,
         },
         &BodySettings::with_spacing(number("TISSUE_SPACING", 0.008)),
-        &SolveSettings::default(),
+        &SolveSettings {
+            // `TISSUE_CONTACT=mesh` keeps paired muscles apart against each
+            // other's triangles, `surface` against the reconstructed
+            // surfaces.
+            pair_mesh_reach: match std::env::var("TISSUE_CONTACT").as_deref() {
+                Ok("mesh") => Some(number("TISSUE_REACH", 1.0)),
+                Ok("surface") => None,
+                _ => SolveSettings::default().pair_mesh_reach,
+            },
+            ..SolveSettings::default()
+        },
         ElbowSettings {
             load,
             // `TISSUE_STEP` (seconds) tries another step of skeleton and

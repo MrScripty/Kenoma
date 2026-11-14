@@ -773,6 +773,13 @@ fn measure_overlap_in_the_atlas_pose() -> TestResult {
                     .and_then(|text| text.parse().ok())
                     .or(SolveSettings::default().pair_surface_radius)
             },
+            // `TISSUE_CONTACT=mesh` keeps them apart against each other's
+            // triangles, looking `TISSUE_REACH` cubes (one) from the surface.
+            pair_mesh_reach: if how == "mesh" {
+                Some(numbers_from_env("TISSUE_REACH", &[1.0])[0])
+            } else {
+                SolveSettings::default().pair_mesh_reach
+            },
             ..SolveSettings::default()
         },
     )?;
@@ -809,7 +816,15 @@ fn report_overlap(bodies: &TissueArm) {
                 .overlap(x, y)
                 .ok()
                 .flatten()
-                .map_or(f64::NAN, |found| found.deepest * 1e3)
+                .map_or("none".to_string(), |found| {
+                    format!(
+                        "{:.2} mm at ({:.1}, {:.1}, {:.1})",
+                        found.deepest * 1e3,
+                        found.at.x * 1e3,
+                        found.at.y * 1e3,
+                        found.at.z * 1e3
+                    )
+                })
         };
         let radius = |x: usize| {
             bodies
@@ -817,8 +832,72 @@ fn report_overlap(bodies: &TissueArm) {
                 .surface_radius(x)
                 .map_or(f64::NAN, |r| r * 1e3)
         };
+        // The deformed triangles read as the mesh contact reads them, at
+        // the deepest point the independent measure finds.
+        let read = |x: usize, y: usize| -> String {
+            let Ok(Some(found)) = bodies.overlap(x, y) else {
+                return String::new();
+            };
+            let positions = bodies.tissue.surface_positions(y);
+            let vertices: Vec<biomech::tissue::contact::ContactPoint> = (0..positions.len())
+                .map(|i| biomech::tissue::contact::ContactPoint {
+                    nodes: [i; 8],
+                    weights: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                    area: 0.0,
+                })
+                .collect();
+            let mesh = biomech::tissue::mesh_contact::CarriedMesh::new(
+                vertices,
+                bodies.bodies[y].triangles.clone(),
+            );
+            let nothing = biomech::tissue::contact::ContactSurface { points: Vec::new() };
+            let contact = biomech::tissue::mesh_contact::MeshContact {
+                surface: &nothing,
+                other: &mesh,
+                settings: biomech::tissue::contact::ContactSettings {
+                    stiffness: 1.0,
+                    offset: 0.0,
+                },
+                reach: 0.008,
+            };
+            // A's contact points as the contact builds them, at A's nodes.
+            let nearest = bodies
+                .tissue
+                .body(x)
+                .and_then(|body| body.touch.as_ref())
+                .map(|touch| {
+                    let (surface, _) =
+                        biomech::tissue::contact::ContactSurface::with_triangle_centres(
+                            &touch.lattice,
+                            &touch.surface,
+                            &touch.triangles,
+                            0,
+                        );
+                    let nodes = bodies.tissue.positions(x);
+                    surface
+                        .points
+                        .iter()
+                        .map(|point| point.position(nodes))
+                        .map(|p| ((p - found.at).norm(), p))
+                        .min_by(|a, b| a.0.total_cmp(&b.0))
+                });
+            let nearest = nearest.flatten();
+            format!(
+                " (mesh reading there {:?} mm; nearest contact point {:?} mm away, reading {:?} mm)",
+                contact.distance(&positions, &found.at).map(|d| d * 1e3),
+                nearest.map(|n| n.0 * 1e3),
+                nearest.and_then(|n| contact.distance(&positions, &n.1)).map(|d| d * 1e3)
+            )
+        };
         println!(
-            "| {} – {} | {:.2} mm | {:.2} mm | {:.1} mm | {:.1} mm |",
+            "READ {} – {}:{}{}",
+            bodies.bodies[a].name,
+            bodies.bodies[b].name,
+            read(a, b),
+            read(b, a)
+        );
+        println!(
+            "| {} – {} | {} | {} | {:.1} mm | {:.1} mm |",
             bodies.bodies[a].name,
             bodies.bodies[b].name,
             depth(a, b),
@@ -2643,6 +2722,61 @@ fn turning_report(
         text,
         "TURN {tag} | moment on the forearm from these forces {forearm_moment:+.3} N·m |"
     )?;
+    // Cube by cube over the belly, each cube by its own law: how far its
+    // fibres are from their optimal length, by volume.
+    {
+        let touch = body.touch.as_ref().ok_or("no lattice")?;
+        let h = touch.lattice.spacing();
+        let mut samples = Vec::new();
+        for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+            let Some(law) = info.fibres[cube] else {
+                continue;
+            };
+            let mut gradient = nalgebra::Matrix3::zeros();
+            for (corner, &node) in cell.nodes.iter().enumerate() {
+                let sign = |axis: usize| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+                gradient +=
+                    x[node] * (Vector3::new(sign(0), sign(1), sign(2)) / (4.0 * h)).transpose();
+            }
+            let stretch = (gradient * body.solid.elements()[cube].fibre).norm();
+            let centre = cell.nodes.iter().map(|&n| x[n]).sum::<Vector3<f64>>() / 8.0;
+            samples.push((
+                law.norm_length(stretch),
+                cell.fill * h.powi(3),
+                law.length_gain(),
+                centre,
+            ));
+        }
+        samples.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let total: f64 = samples.iter().map(|s| s.1).sum();
+        let percentile = |share: f64| {
+            let mut running = 0.0;
+            samples
+                .iter()
+                .find(|s| {
+                    running += s.1;
+                    running >= share * total
+                })
+                .map_or(f64::NAN, |s| s.0)
+        };
+        let long: f64 = samples.iter().filter(|s| s.0 > 1.2).map(|s| s.1).sum();
+        if let Some(last) = samples.last() {
+            let (s, nn, w) = frame(&last.3);
+            writeln!(
+                text,
+                "TURN {tag} | fibres cube by cube: normalised length {:.2}, {:.2}, {:.2}, {:.2} (10th, \
+                 50th, 90th, 99th percentile by volume); {:.1} % of the volume beyond 1.2; longest \
+                 {:.2} with gain {:.3} at ({s:.1}, {nn:.1}, {w:.1}) mm |",
+                percentile(0.1),
+                percentile(0.5),
+                percentile(0.9),
+                percentile(0.99),
+                100.0 * long / total.max(1e-30),
+                last.0,
+                last.2,
+            )?;
+        }
+    }
     // Station by station.
     let slabs = bodies.slab_account(0, &forces).ok_or("no slab account")?;
     let belly = info.belly_stations.unwrap_or((0, 0));

@@ -1016,6 +1016,10 @@ pub struct SolveSettings {
     /// than the medial head of triceps is thick (about 8 mm), and settling
     /// then pushed the long head 7 mm into it.
     pub pair_surface_radius: Option<f64>,
+    /// When set, paired muscles are kept apart against each other's
+    /// deformed triangles instead ([`biomech::tissue::mesh_contact`]),
+    /// looking at points within this many cubes of the surface pressed on.
+    pub pair_mesh_reach: Option<f64>,
 }
 
 impl Default for SolveSettings {
@@ -1046,6 +1050,7 @@ impl Default for SolveSettings {
             max_halvings: 4,
             max_contact_updates: 10,
             pair_surface_radius: Some(2.0),
+            pair_mesh_reach: None,
         }
     }
 }
@@ -1356,6 +1361,9 @@ impl TissueArm {
         )?;
         if let Some(factor) = solve.pair_surface_radius {
             tissue = tissue.with_surface_pairs(factor);
+        }
+        if let Some(cubes) = solve.pair_mesh_reach {
+            tissue = tissue.with_mesh_pairs(cubes * settings.spacing);
         }
         tissue.augmentation = Augmentation {
             tolerance: DEFAULT_PENETRATION_FRACTION * settings.spacing,

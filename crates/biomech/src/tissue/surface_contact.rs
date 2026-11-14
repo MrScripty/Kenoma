@@ -22,9 +22,14 @@
 //! Shewchuk 2004, *Interpolating and approximating implicit surfaces from
 //! polygon soup*, ACM Trans. Graph. 23(3); Kolluri 2008, *Provably good
 //! moving least squares*, ACM Trans. Algorithms 4(2); `shen2004-imls`,
-//! `kolluri2008-mls`), in the mean-plane form of the point-set surfaces of
-//! Adamson and Alexa (2003, `adamson-alexa-2003`; none of the three was
-//! read for this code, which is held by its own tests):
+//! `kolluri2008-mls`; neither was read for this code, which is held by its
+//! own tests), in the mean-plane form of the point-set surfaces of Adamson
+//! and Alexa (*Approximating bounded, non-orientable surfaces from points*,
+//! SMI 2004, Section 3, read in full; `adamson-alexa-2004`): the distance
+//! from a plane through a weighted mean of the samples. Their normal is the
+//! direction of least weighted covariance of the samples; here it is the
+//! weighted mean of the triangles' own normals, a choice of this module
+//! (their Section 8 allows any normal that is smooth in the input):
 //!
 //! ```text
 //! f(x) = n̄(x)·(x − ā(x)),   ā = Σⱼ θⱼ cⱼ / Σⱼ θⱼ,   n̄ = Σⱼ θⱼ nⱼ / |Σⱼ θⱼ nⱼ|,

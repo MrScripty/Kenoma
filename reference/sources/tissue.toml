@@ -58,7 +58,15 @@ doi = "10.1109/smi.2003.1199627"
 url = "https://doi.org/10.1109/smi.2003.1199627"
 read = "registry"
 verified = "2026-11-14"
-notes = "Bibliographic details checked against a Crossref search record; the paper was not read in this session, so it is a lead. Cited for the mean-plane form of a point-set surface, f(x) = n(x).(x - a(x)) with a(x) a weighted mean of the sample positions and n(x) a weighted mean of their normals, which crates/biomech/src/tissue/surface_contact.rs evaluates over the triangle centres of a deformed body's surface; that the definition is the one in this paper is from memory and was not checked against its text. No number is taken from it."
+notes = "Bibliographic details checked against a Crossref search record; no open copy of this paper was found (its text was not read), so it is a lead. It was cited first, from memory, for the mean-plane form of a point-set surface that crates/biomech/src/tissue/surface_contact.rs evaluates. Checked on 2026-11-14 against the same authors' adamson-alexa-2004, read in full: that paper states the definition (its Section 3) 'as defined in [1]', their Eurographics Symposium on Geometry Processing 2003 paper 'Approximating and intersecting surfaces from points' (no open copy reached either: the course copy at Stanford failed certificate checks), and cites this paper ([2]) only for a property of its enclosing balls. The attribution has moved to adamson-alexa-2004. No number is taken from it."
+
+[adamson-alexa-2004]
+citation = "Adamson A, Alexa M. Approximating bounded, non-orientable surfaces from points. Proceedings Shape Modeling International 2004 (SMI 2004), Genova, IEEE."
+doi = "10.1109/smi.2004.1314511"
+url = "https://www.cs.jhu.edu/~misha/Fall13b/Papers/Adamson04.pdf"
+read = "full"
+verified = "2026-11-14"
+notes = "Read in full (text of the course copy at the url; the derivations of Appendices A and B not checked). Section 3 restates the authors' point-set surface: the zero set of f(x) = n(x).(x - a(x)), 'the distance of x to a plane with normal n(x) through the weighted average of points a(x)', with a(x) = sum_i p_i theta(|p_i - x|) / sum_i theta(|p_i - x|) (Eq. 4) and theta a monotone decreasing weight of local support (a spline approximating a Gaussian); there n(x) is the direction of smallest weighted covariance of the points (Eqs. 5-6), and Section 8 notes that 'any normal computation that is smooth in the input' could be used instead. Cited for the mean-plane form that crates/biomech/src/tissue/surface_contact.rs evaluates over the triangle centres of a deformed body's surface. That module's normal is different (the weighted mean of the triangles' own unit normals, smooth in their positions), as are its weight (a polynomial cut off at a radius) and its fading where the sum of weights is small (the paper bounds a surface by the off-centre value |x - a(x)|, Section 5, not by the sum of weights, which it calls a bad idea because it depends on the sampling density); those are the module's choices. No number is taken from it."
 
 [kolluri2008-mls]
 citation = "Kolluri R. Provably good moving least squares. ACM Transactions on Algorithms 4(2):1-25, 2008."
