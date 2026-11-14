@@ -1,6 +1,7 @@
 //! Labs for the one-dimensional muscle, tendon and ligament part of the book.
 
-// Stage 1 and stage 2: one muscle, with and without a stretchy tendon, on one arm.
+// Stage 1 and stage 2: one muscle on one arm, first with a tendon that cannot
+// stretch, then with the tendon as a spring.
 mod fixed_end_contraction;
 mod muscle_on_bone_geometry;
 mod muscle_on_bone_lift;

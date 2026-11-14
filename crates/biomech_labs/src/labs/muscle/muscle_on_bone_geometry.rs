@@ -15,7 +15,7 @@ use crate::{Lab, LabError};
 const BEND_RATE: f64 = 20.0 * std::f64::consts::PI / 180.0;
 /// Angle between plotted samples, in degrees.
 const PLOT_STEP: u32 = 2;
-/// Elbow flexion strength of five men pooled, as a fraction of its peak:
+/// Greatest torque bending the elbow, five men pooled, as a fraction of its peak:
 /// half the peak at 30° and the peak at 97° (Buchanan 1995, pp. 531–532).
 const MEASURED_SHAPE: [[f64; 2]; 2] = [[30.0, 0.5], [97.0, 1.0]];
 
@@ -132,11 +132,12 @@ impl Lab for MuscleOnBoneGeometryLab {
         Description {
             name: "muscle-on-bone-geometry".into(),
             title: "One muscle across a hinge, held still".into(),
-            summary: "The long head of the biceps as one straight line from the shoulder blade \
-                      to the forearm, with a tendon that cannot stretch, crossing an ideal hinge \
-                      at the elbow. The arm is held still at each angle. Press Play and the \
-                      elbow bends steadily to 130°. The other elbow muscles, tendon stretch and \
-                      the bending of the muscle's path around bone are left out."
+            summary: "The long head of the biceps as one straight line from above the shoulder \
+                      to the forearm, crossing an ideal hinge at the elbow. Its tendon cannot \
+                      stretch and is drawn half at each end of the fibres. The arm is held \
+                      still at each angle. Press Play and the elbow bends steadily to 130°. The \
+                      other elbow muscles, tendon stretch and the bending of the muscle's path \
+                      around bone are left out."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![
@@ -172,8 +173,8 @@ impl Lab for MuscleOnBoneGeometryLab {
                 },
                 Source {
                     id: "buchanan1995".into(),
-                    used_for: "Measured elbow flexion strength against angle: its peak and its \
-                               value at 30°."
+                    used_for: "Measured greatest torque bending the elbow against angle: its \
+                               peak and its value at 30°."
                         .into(),
                 },
             ],
@@ -289,15 +290,16 @@ impl Lab for MuscleOnBoneGeometryLab {
                 PlotData {
                     name: "length".into(),
                     series: vec![
-                        series(
-                            "law of cosines",
-                            exact(length_by_cosines),
-                            SeriesKind::Exact,
-                        ),
+                        // The dashed exact curve is drawn last, on top of the model's.
                         series(
                             "model: origin to insertion",
                             self.curve(|sample| 100.0 * sample.length),
                             SeriesKind::Model,
+                        ),
+                        series(
+                            "law of cosines",
+                            exact(length_by_cosines),
+                            SeriesKind::Exact,
                         ),
                     ],
                     cursor: Some([degrees, 100.0 * now.length]),
@@ -306,14 +308,14 @@ impl Lab for MuscleOnBoneGeometryLab {
                     name: "moment-arm".into(),
                     series: vec![
                         series(
-                            "perpendicular distance",
-                            exact(moment_arm_by_triangle),
-                            SeriesKind::Exact,
-                        ),
-                        series(
                             "model: shortening per radian",
                             self.curve(|sample| 100.0 * sample.moment_arm),
                             SeriesKind::Model,
+                        ),
+                        series(
+                            "perpendicular distance",
+                            exact(moment_arm_by_triangle),
+                            SeriesKind::Exact,
                         ),
                     ],
                     cursor: Some([degrees, 100.0 * now.moment_arm]),
@@ -343,7 +345,7 @@ impl Lab for MuscleOnBoneGeometryLab {
                             SeriesKind::Model,
                         ),
                         Series {
-                            label: "measured: all elbow flexors together".into(),
+                            label: "measured: all the muscles that bend the elbow".into(),
                             points: MEASURED_SHAPE.to_vec(),
                             kind: SeriesKind::Measured,
                             source: Some("buchanan1995".into()),

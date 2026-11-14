@@ -17,12 +17,14 @@ use crate::{Lab, LabError};
 const SLOW_MOTION: f64 = 0.1;
 /// The run ends after this many simulated seconds.
 const LAST_TIME: f64 = 1.5;
+/// Longest simulated time between two plotted points, in seconds.
+const PLOT_INTERVAL: f64 = 0.001;
 /// Display length of a force arrow, in metres per newton.
 const FORCE_SCALE: f64 = 2.0e-4;
 /// Angle between samples of the steady torque curve, in degrees.
 const ANGLE_STEP: usize = 5;
-/// Elongation of the distal biceps tendon during steady isometric elbow
-/// flexion at 70°, in millimetres against force as a percentage of maximum
+/// Elongation of the distal biceps tendon during steady efforts to bend the
+/// elbow, held at 70°, in millimetres against force as a percentage of maximum
 /// voluntary force (Smart et al. 2021, Results p. 7).
 const MEASURED_STRETCH: [[f64; 2]; 4] = [[5.0, 2.78], [10.0, 3.98], [60.0, 13.88], [80.0, 15.47]];
 
@@ -322,11 +324,11 @@ impl Lab for FixedEndContractionLab {
             name: "fixed-end-contraction".into(),
             title: "A contraction with both ends held".into(),
             summary: "The long head of the biceps with its tendon as a spring, drawn straightened \
-                      out along a ruler with the fibres first. The elbow is locked, so the two \
-                      ends cannot move; at the start the muscle rests, and from then on it \
-                      receives the excitation on the slider. Shown ten times slower than life. \
-                      The spread of the real tendon over both ends of the muscle, and its \
-                      slow creep under a steady load, are left out."
+                      out along a ruler: all the fibres, then all the tendon. The elbow is \
+                      locked, so the two ends cannot move. At the start the muscle rests, and \
+                      from then on it receives the excitation on the slider. Shown ten times \
+                      slower than life. The energy a real tendon loses each time it is \
+                      stretched and let go is left out."
                 .into(),
             controls: self.panel.controls(),
             plots: vec![
@@ -369,8 +371,8 @@ impl Lab for FixedEndContractionLab {
                 },
                 Source {
                     id: "smart2021".into(),
-                    used_for: "Measured stretch of the distal biceps tendon during steady \
-                               isometric elbow flexion at 70°."
+                    used_for: "Measured stretch of the biceps tendon at the elbow during \
+                               steady efforts to bend the elbow, held at 70°."
                         .into(),
                 },
             ],
@@ -403,11 +405,17 @@ impl Lab for FixedEndContractionLab {
             return Ok(());
         }
         let left = LAST_TIME - self.stretchy.time();
-        let step = (seconds.max(0.0) * SLOW_MOTION).min(left);
+        let mut remaining = (seconds.max(0.0) * SLOW_MOTION).min(left);
         let excitation = self.panel.get("excitation");
-        let taken = self.stretchy.advance(step, excitation)?;
-        self.rigid.advance(taken, excitation)?;
-        self.record()
+        // Record often enough for smooth plots, however long the request.
+        while remaining > 0.0 && self.stretchy.stop().is_none() {
+            let step = remaining.min(PLOT_INTERVAL);
+            let taken = self.stretchy.advance(step, excitation)?;
+            self.rigid.advance(taken, excitation)?;
+            self.record()?;
+            remaining -= step;
+        }
+        Ok(())
     }
 
     fn frame(&self) -> Frame {

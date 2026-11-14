@@ -17,6 +17,8 @@ use crate::{Lab, LabError};
 const SLOW_MOTION: f64 = 0.25;
 /// The run ends after this many simulated seconds.
 const LAST_TIME: f64 = 4.0;
+/// Longest simulated time between two plotted points, in seconds.
+const PLOT_INTERVAL: f64 = 0.005;
 /// Display length of the hand's velocity arrow, in metres per (metre per second).
 const VELOCITY_SCALE: f64 = 0.05;
 
@@ -220,9 +222,15 @@ impl Lab for MuscleOnBoneLiftLab {
             return Ok(());
         }
         let left = LAST_TIME - self.run.time();
-        let step = (seconds.max(0.0) * SLOW_MOTION).min(left);
-        self.run.advance(step, self.panel.get("excitation"))?;
-        self.record()
+        let mut remaining = (seconds.max(0.0) * SLOW_MOTION).min(left);
+        // Record often enough for smooth plots, however long the request.
+        while remaining > 0.0 && self.run.stop().is_none() {
+            let step = remaining.min(PLOT_INTERVAL);
+            self.run.advance(step, self.panel.get("excitation"))?;
+            self.record()?;
+            remaining -= step;
+        }
+        Ok(())
     }
 
     fn frame(&self) -> Frame {

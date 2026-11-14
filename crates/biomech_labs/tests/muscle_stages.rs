@@ -552,6 +552,113 @@ fn the_forearm_comes_to_rest_where_the_static_balance_says() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn stage_one_chapter_states_what_its_labs_show() -> TestResult {
+    // The table of the chapter: full activation, held still at seven angles.
+    // Columns: angle, muscle length (cm), fibre length ÷ optimal, active
+    // factor, passive factor, force (N), moment arm (cm), torque (N·m).
+    let rows = [
+        [0.0, 41.70, 1.250, 0.690, 0.097, 491.0, 0.0, 0.0],
+        [30.0, 41.14, 1.202, 0.791, 0.070, 537.4, 2.114, 11.36],
+        [60.0, 39.56, 1.066, 0.984, 0.028, 631.8, 3.807, 24.05],
+        [80.0, 38.10, 0.940, 0.971, 0.012, 613.9, 4.495, 27.60],
+        [90.0, 37.30, 0.870, 0.908, 0.008, 571.6, 4.663, 26.65],
+        [120.0, 34.89, 0.663, 0.570, 0.002, 356.9, 4.317, 15.41],
+        [130.0, 34.17, 0.601, 0.306, 0.001, 191.5, 3.899, 7.47],
+    ];
+    let mut lab = create("muscle-on-bone-geometry")?;
+    for [angle, length, ratio, active, passive, force, arm, torque] in rows {
+        lab.set("angle", angle)?;
+        let lab = lab.as_ref();
+        expect(lab, "Muscle length", length, 5e-3)?;
+        expect(lab, "Fibre length ÷ optimal fibre length", ratio, 5e-4)?;
+        expect(lab, "Active force–length factor", active, 5e-4)?;
+        expect(lab, "Passive force–length factor", passive, 5e-4)?;
+        expect(lab, "Muscle force", force, 0.05)?;
+        expect(lab, "Moment arm: perpendicular distance", arm, 5e-4)?;
+        expect(lab, "Muscle torque", torque, 5e-3)?;
+    }
+    // The fibres are at their optimal length near 71°; the moment arm is
+    // greatest, and equal to the insertion distance, at 97°.
+    lab.set("angle", 71.0)?;
+    expect(
+        lab.as_ref(),
+        "Fibre length ÷ optimal fibre length",
+        1.0,
+        2e-3,
+    )?;
+    lab.set("angle", 97.0)?;
+    expect(
+        lab.as_ref(),
+        "Moment arm: perpendicular distance",
+        4.700,
+        5e-4,
+    )?;
+    // The heaviest load: 7 kg can be held at 90°, 7.5 kg cannot.
+    set_all(lab.as_mut(), &[("angle", 90.0), ("load", 7.0)])?;
+    expect(lab.as_ref(), "Activation needed to hold still", 0.977, 5e-4)?;
+    lab.set("load", 7.5)?;
+    expect(lab.as_ref(), "Activation needed to hold still", 1.039, 5e-4)?;
+    // With 2 kg and activation 0.35 the muscle wins between about 40° and 89°.
+    set_all(lab.as_mut(), &[("load", 2.0), ("activation", 0.35)])?;
+    let frame = lab.frame();
+    let muscle = plotted(&frame, "torque", 0)?;
+    let needed = plotted(&frame, "torque", 1)?;
+    let wins = |angle: f64| -> Result<bool, String> {
+        Ok(along(&muscle, angle)? > along(&needed, angle)?)
+    };
+    assert!(!wins(38.0)? && wins(42.0)? && wins(87.0)? && !wins(91.0)?);
+
+    // The lift without a load, and the lift that just succeeds.
+    let unloaded = played("muscle-on-bone-lift", &[("load", 0.0)])?;
+    close("unloaded arrival", unloaded.frame().time, 0.237, 5e-4)?;
+    expect(unloaded.as_ref(), "Angular velocity", 14.49, 5e-3)?;
+    expect(unloaded.as_ref(), "Kinetic energy gained", 7.912, 5e-4)?;
+    expect(
+        unloaded.as_ref(),
+        "Gravitational energy gained",
+        4.588,
+        5e-4,
+    )?;
+    let loaded = played("muscle-on-bone-lift", &[])?;
+    expect(loaded.as_ref(), "Force–velocity factor", 0.508, 5e-4)?;
+    expect(
+        loaded.as_ref(),
+        "Fibre length ÷ optimal fibre length",
+        0.601,
+        5e-4,
+    )?;
+    let slow = played("muscle-on-bone-lift", &[("excitation", 0.45)])?;
+    let frame = slow.frame();
+    let highest = plotted(&frame, "angle", 0)?
+        .iter()
+        .fold(0.0, |best: f64, [_, angle]| best.max(*angle));
+    assert!(highest > 120.0 && highest < 130.0, "swung to {highest}°");
+    expect(slow.as_ref(), "Elbow angle", 114.6, 0.1)?;
+    expect(slow.as_ref(), "Kinetic energy gained", 0.0, 1e-3)?;
+
+    // The four elbow flexors of Holzbaur et al. (2005): maximum isometric
+    // force times average moment arm, and the long head's part of the sum.
+    let file = "b_holzbaur2005_table1_muscle_parameters.csv";
+    let mut products = Vec::new();
+    for muscle in ["BIClong", "BICshort", "BRA", "BRD"] {
+        let cell = |column: &str| published(file, column, |row| is(row, "abbreviation", muscle));
+        products.push(cell("peak_force_N")? * cell("average_moment_arm_m")?);
+    }
+    for (product, printed) in products.iter().zip([22.5, 15.7, 17.8, 14.9]) {
+        close("force times average moment arm", *product, printed, 0.05)?;
+    }
+    let total: f64 = products.iter().sum();
+    close("the four flexors together", total, 71.0, 0.5)?;
+    close(
+        "the long head's part",
+        products.first().map_or(0.0, |long| long / total),
+        0.32,
+        5e-3,
+    )?;
+    Ok(())
+}
+
 // ------------------------------------------- stage 2: muscle, tendon, bone
 
 /// The muscle of both chapters, built from the published table.
@@ -913,6 +1020,9 @@ fn fibre_lengths_against_measurements_in_living_arms() -> TestResult {
         long_head(row) && starts(row, "statistic", "range")
     })?;
     assert_eq!(change, 0.025);
+    for (length, printed) in [(extended, 0.1387), (neutral, 0.1254), (flexed, 0.1082)] {
+        close("resting fibre length", length, printed, 5e-5)?;
+    }
     for length in [extended, neutral, flexed] {
         assert!(
             shortest < length && length < longest,
@@ -923,8 +1033,8 @@ fn fibre_lengths_against_measurements_in_living_arms() -> TestResult {
     close(
         "fibre length change, 80° to 25°",
         extended - flexed,
-        0.0304,
-        2e-4,
+        0.0305,
+        1e-4,
     )?;
     close(
         "model over measured",
@@ -1039,11 +1149,7 @@ fn a_resting_muscle_on_a_stretchy_tendon_is_stiff_to_step() -> TestResult {
         (430..=460).contains(&explicit),
         "explicit steps: {explicit}"
     );
-    assert!(
-        implicit.accepted_steps <= 6,
-        "implicit steps: {}",
-        implicit.accepted_steps
-    );
+    assert_eq!(implicit.accepted_steps, 4);
     // Fully active, the same explicit rule needs far fewer.
     let mut active_rate = |_: f64, y: &DVector<f64>| -> Result<DVector<f64>, MuscleError> {
         let force = y.get(0).copied().unwrap_or(f64::NAN);
@@ -1062,7 +1168,156 @@ fn a_resting_muscle_on_a_stretchy_tendon_is_stiff_to_step() -> TestResult {
         tolerance,
         &mut |_, _| relaxed += 1,
     )?;
-    assert!(relaxed < 40, "explicit steps when fully active: {relaxed}");
+    assert!(
+        (15..20).contains(&relaxed),
+        "explicit steps when fully active: {relaxed}"
+    );
+    // A tendon five times as stiff corrects its errors five times as fast.
+    let mut stiff = muscle;
+    stiff.tendon_strain_at_one_norm_force = 0.01;
+    let balance = stiff.equilibrium(length, 0.0, 0.01)?.tendon_force / stiff.max_isometric_force;
+    let slope = (stiff
+        .tendon_force_rate(length, 0.0, 0.01, balance + 1e-7)?
+        .0
+        - stiff
+            .tendon_force_rate(length, 0.0, 0.01, balance - 1e-7)?
+            .0)
+        / 2e-7;
+    close("decay rate at rest, stiff tendon", -slope, 7200.0, 50.0)?;
+    close(
+        "limit on the Euler step, stiff tendon",
+        -2.0 / slope,
+        0.00028,
+        5e-6,
+    )?;
+    Ok(())
+}
+
+#[test]
+fn stage_two_chapter_states_what_its_labs_show() -> TestResult {
+    // The delay: 0.05 s after the step.
+    let mut lab = create("fixed-end-contraction")?;
+    for _ in 0..10 {
+        lab.advance(0.05)?; // ten presses of Step
+    }
+    close("time after ten steps", lab.frame().time, 0.05, 1e-9)?;
+    expect(lab.as_ref(), "Force on the bones", 435.5, 0.05)?;
+    expect(
+        lab.as_ref(),
+        "Force with a tendon that cannot stretch",
+        545.2,
+        0.05,
+    )?;
+    expect(lab.as_ref(), "Force–velocity factor", 0.852, 5e-4)?;
+    // Elbow locked at 30°, where the fibres of stage 1 are too long.
+    let long = played("fixed-end-contraction", &[("angle", 30.0)])?;
+    expect(long.as_ref(), "Force on the bones", 623.9, 0.05)?;
+    expect(
+        long.as_ref(),
+        "Force with a tendon that cannot stretch",
+        537.4,
+        0.05,
+    )?;
+    expect(
+        long.as_ref(),
+        "Fibres shorter than at the start by",
+        11.09,
+        5e-3,
+    )?;
+    expect(
+        long.as_ref(),
+        "Fibre length ÷ optimal fibre length",
+        1.087,
+        5e-4,
+    )?;
+    // The steady torque curves: the table of the chapter, their crossing and their peaks.
+    let frame = long.frame();
+    let stretchy = plotted(&frame, "torque", 0)?;
+    let rigid = plotted(&frame, "torque", 1)?;
+    for (angle, cord, spring) in [
+        (30.0, 11.36, 13.19),
+        (60.0, 24.05, 23.59),
+        (75.0, 27.43, 24.74),
+        (90.0, 26.65, 23.40),
+        (110.0, 21.45, 14.73),
+    ] {
+        close("torque with a cord", along(&rigid, angle)?, cord, 5e-3)?;
+        close(
+            "torque with a spring",
+            along(&stretchy, angle)?,
+            spring,
+            5e-3,
+        )?;
+    }
+    assert!(along(&stretchy, 55.0)? > along(&rigid, 55.0)?);
+    assert!(along(&stretchy, 60.0)? < along(&rigid, 60.0)?);
+    let peak = |curve: &[[f64; 2]]| {
+        curve.iter().fold(
+            [0.0, 0.0],
+            |best, point| if point[1] > best[1] { *point } else { best },
+        )
+    };
+    assert_eq!(
+        peak(&stretchy).map(|v| (v * 10.0).round() / 10.0),
+        [75.0, 24.7]
+    );
+    assert_eq!(
+        peak(&rigid).map(|v| (v * 10.0).round() / 10.0),
+        [80.0, 27.6]
+    );
+    // Stiffer and softer tendons at 70°.
+    for (strain, shortening, force) in [(1.0, 2.53, 631.3), (10.0, 22.98, 518.8)] {
+        let lab = played("fixed-end-contraction", &[("strain", strain)])?;
+        expect(
+            lab.as_ref(),
+            "Fibres shorter than at the start by",
+            shortening,
+            5e-3,
+        )?;
+        expect(lab.as_ref(), "Force on the bones", force, 0.05)?;
+    }
+
+    // Tendon against fibre for the two muscles of the chapter's table.
+    let file = "b_holzbaur2005_table1_muscle_parameters.csv";
+    for (muscle, ratio, stretch) in [("BIClong", 2.34, 0.115), ("BRA", 0.63, 0.031)] {
+        let cell = |column: &str| published(file, column, |row| is(row, "abbreviation", muscle));
+        let found = cell("tendon_slack_length_m")? / cell("optimal_fiber_length_m")?;
+        close("tendon-to-fibre ratio", found, ratio, 5e-3)?;
+        close(
+            "stretch over optimal fibre length",
+            0.049 * found,
+            stretch,
+            5e-4,
+        )?;
+    }
+
+    // The lift: a tenth of a second in, the fibres have shortened and the
+    // forearm has hardly moved.
+    let lift = played("muscle-tendon-lift", &[])?;
+    let frame = lift.frame();
+    let at =
+        |series: usize| -> Result<f64, String> { along(&plotted(&frame, "lengths", series)?, 0.1) };
+    close("muscle shorter by, at 0.1 s", -at(0)?, 0.3, 0.05)?;
+    close("fibres shorter by, at 0.1 s", -at(1)?, 10.5, 0.05)?;
+    close("tendon longer by, at 0.1 s", at(2)?, 10.2, 0.05)?;
+    let greatest = |series: usize| -> Result<f64, String> {
+        Ok(plotted(&frame, "force", series)?
+            .iter()
+            .fold(0.0, |best: f64, [_, force]| best.max(*force)))
+    };
+    close("greatest force with a spring", greatest(0)?, 577.0, 0.5)?;
+    close("greatest force with a cord", greatest(1)?, 493.5, 0.5)?;
+    let stiff = played("muscle-tendon-lift", &[("strain", 1.0)])?;
+    close("arrival with a 1 % tendon", stiff.frame().time, 0.516, 5e-4)?;
+    let held = played("muscle-tendon-lift", &[("excitation", 0.5)])?;
+    expect(held.as_ref(), "Elbow angle", 110.0, 0.5)?;
+    expect(
+        held.as_ref(),
+        "Elbow angle with a tendon that cannot stretch",
+        130.0,
+        1e-6,
+    )?;
+    expect(held.as_ref(), "Tendon energy gained", 0.49, 5e-3)?;
     Ok(())
 }
 

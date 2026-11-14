@@ -18,6 +18,8 @@ use crate::{Lab, LabError};
 const SLOW_MOTION: f64 = 0.25;
 /// The run ends after this many simulated seconds.
 const LAST_TIME: f64 = 4.0;
+/// Longest simulated time between two plotted points, in seconds.
+const PLOT_INTERVAL: f64 = 0.005;
 /// Display length of the hand's velocity arrow, in metres per (metre per second).
 const VELOCITY_SCALE: f64 = 0.05;
 
@@ -269,11 +271,17 @@ impl Lab for MuscleTendonLiftLab {
             return Ok(());
         }
         let left = LAST_TIME - self.run.time();
-        let step = (seconds.max(0.0) * SLOW_MOTION).min(left);
+        let mut remaining = (seconds.max(0.0) * SLOW_MOTION).min(left);
         let excitation = self.panel.get("excitation");
-        let taken = self.run.advance(step, excitation)?;
-        self.rigid.advance(taken, excitation)?;
-        self.record()
+        // Record often enough for smooth plots, however long the request.
+        while remaining > 0.0 && self.run.stop().is_none() {
+            let step = remaining.min(PLOT_INTERVAL);
+            let taken = self.run.advance(step, excitation)?;
+            self.rigid.advance(taken, excitation)?;
+            self.record()?;
+            remaining -= step;
+        }
+        Ok(())
     }
 
     fn frame(&self) -> Frame {
@@ -332,6 +340,7 @@ impl Lab for MuscleTendonLiftLab {
             None => String::new(),
         };
         let strain_at_max = 0.01 * self.panel.get("strain");
+        let [_, rest_fibre, _] = self.rest;
         let history = &self.history;
         Frame {
             time,
@@ -392,7 +401,7 @@ impl Lab for MuscleTendonLiftLab {
                         model_series("fibres", &history.fibre_change),
                         model_series("tendon", &history.tendon_change),
                     ],
-                    cursor: Some([time, 1000.0 * (now.muscle.fiber_length - self.rest[1])]),
+                    cursor: Some([time, 1000.0 * (now.muscle.fiber_length - rest_fibre)]),
                 },
                 PlotData {
                     name: "energy".into(),

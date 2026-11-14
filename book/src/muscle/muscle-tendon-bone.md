@@ -10,7 +10,7 @@ By the end you will be able to say how far the fibres shorten against a stretchi
 
 The arm, the person and the muscle are those of Stage 1: the long head of the biceps, running in a straight line from 0.37 m above the elbow to 0.047 m below it, with maximum isometric force $F_0 = 624.3$ N, optimal fibre length $l_0 = 0.116$ m and tendon slack length $l_s = 0.272$ m ([Holzbaur et al. 2005, table 1](../appendix/sources.md#holzbaur2005)). The elbow angle still fixes the muscle length $L$ from origin to insertion, by the law of cosines.
 
-What it no longer fixes is how that length is divided. The fibres, of length $l_f$, and the tendon, of length $l_t$, lie end to end, and this muscle's fibres run straight along its tendon, so
+What it no longer fixes is how that length is divided. The fibres, of length $l_f$, and the tendon, of length $l_t$, lie end to end. This muscle's fibres run straight along its tendon, with a pennation angle of zero ([Fibres at an angle](pennation.md) gives the rule for muscles whose fibres slant), so
 
 $$ L = l_f + l_t $$
 
@@ -20,7 +20,7 @@ The tendon's force comes from its stretch. Its strain $\varepsilon$ is its stret
 
 $$ F_t = F_0 \times 0.2\,\big(e^{k\varepsilon} - 1\big), \qquad k = \frac{\ln 6}{\varepsilon_0} $$
 
-In words: the tendon force is zero at slack length and climbs ever more steeply with strain, and the constant $k$ is chosen so that the force reaches the maximum isometric force $F_0$ at the strain $\varepsilon_0$. The form of the curve is that of [De Groote et al. 2016, supplement, equation S1](../appendix/sources.md#degroote2016-supplement), with the constants of [OpenSim 4.6](../appendix/sources.md#opensim-degrootefregly2016muscle), where $\varepsilon_0 = 0.049$: the tendon is 4.9 % longer than slack when it carries $F_0$. That makes $k = 36.57$.
+Here $e^{x}$ is the exponential function, the number $e \approx 2.718$ raised to the power $x$, and $\ln 6 = 1.792$ is the power to which $e$ must be raised to give 6. In words: the tendon force is zero at slack length and climbs ever more steeply with strain, and the constant $k$ is chosen so that the force reaches the maximum isometric force $F_0$ at the strain $\varepsilon_0$, where the bracket is $6 - 1 = 5$. The form of the curve is that of [De Groote et al. 2016, supplement, equation S1](../appendix/sources.md#degroote2016-supplement), with the constants of [OpenSim 4.6](../appendix/sources.md#opensim-degrootefregly2016muscle), where $\varepsilon_0 = 0.049$: the tendon is 4.9 % longer than slack when it carries $F_0$. That makes $k = 36.57$.
 
 For this muscle 4.9 % of 0.272 m is 13.3 mm. The fibres are only 116 mm long at their best, so the stretch of the tendon is worth more than a tenth of their length.
 
@@ -69,7 +69,7 @@ Three things have happened that Stage 1 could not show.
 | Quantity | Calculation | Result |
 |---|---|---|
 | Tendon strain | $28.4945 \div 27.2 - 1$ | 0.04759 |
-| Tendon force | $624.3 \times 0.2 \times (e^{36.57 \times 0.04759} - 1)$ | 587 N |
+| Tendon force | $624.3 \times 0.2 \times (e^{36.57 \times 0.04759} - 1) = 124.86 \times (e^{1.7404} - 1) = 124.86 \times 4.700$ | 587 N |
 | Fibre length ÷ optimal | $(38.8593 - 28.4945) \div 11.6$ | 0.8935 |
 | Factors read from the curves at 0.8935 | | $f_L = 0.931$, $f_P = 0.0089$ |
 | Fibre force, at rest so $f_V = 1$ | $624.3 \times (1 \times 0.931 + 0.0089)$ | 587 N |
@@ -94,8 +94,8 @@ The lab draws the muscle straightened out along a ruler, with all the fibres at 
 
 1. **Check the worked example.** Before pressing anything, the fibre length reads 11.56 cm and the tendon length 27.30 cm. Press **Play** and let the run finish. The force on the bones settles at 586.7 N against 636.5 N for a tendon that cannot stretch, the fibres are 11.98 mm shorter than at the start, the tendon strain is 4.759 %, and the factors read 0.931 and 0.009. The work done by the active fibres is 2.644 J, the tendon has gained 2.740 J and the passive fibres −0.096 J.
 2. **Watch the delay.** Press **Reset**, then **Step** until $t = 0.05$ s. The force reads 435.5 N against 545.2 N, and the force–velocity factor reads 0.852: the fibres are still shortening.
-3. **Predict, then check.** Lock the elbow at 30° instead, where the fibres of Stage 1 are too long, at 1.202 of their optimal length. Will the stretchy tendon give more force than the cord, or less? Play it: 623.9 N against 537.4 N. Shortening by 11.09 mm has brought the fibres to 1.087 of optimal, nearer their best.
-4. **Read the torque plot.** It shows where every such contraction ends, at every angle, for both tendons. The stretchy tendon gives the greater torque below 57° and the smaller torque above it, and its peak is lower and earlier: 24.7 N·m at 75° against 27.6 N·m at 80°.
+3. **Predict, then check.** Lock the elbow at 30° instead, where the fibres of Stage 1 are too long, at 1.202 of their optimal length. Will the tendon that stretches give more force than the cord, or less? Play it: 623.9 N against 537.4 N. Shortening by 11.09 mm has brought the fibres to 1.087 of optimal, nearer their best.
+4. **Read the torque plot.** It shows where every such contraction ends, at every angle, for both tendons. The tendon that stretches gives the greater torque below 57° and the smaller torque above it, and its peak is lower and earlier: 24.7 N·m at 75° against 27.6 N·m at 80°.
 5. **Stiffen the tendon.** Set the elbow back to 70° and the tendon strain at maximum isometric force to 1 %. Predict how far the fibres will shorten. They shorten 2.53 mm and the force is 631.3 N, within 1 % of Stage 1. At 10 % they shorten 22.98 mm and the force falls to 518.8 N.
 6. **Let go.** Play a run at 4.9 % until the force has settled, then pull the excitation down to its lowest value. The tendon energy gained and the work done by the active fibres both return to zero: the fibres, still partly active while the tendon pulls them out, take back what they gave.
 
@@ -112,7 +112,7 @@ In words: the tendon's stretch under the muscle's greatest force, as a fraction 
 | Biceps, long head | 27.2 cm | 11.6 cm | 2.34 | 0.115 |
 | Brachialis | 5.4 cm | 8.6 cm | 0.63 | 0.031 |
 
-The brachialis flexes the same joint, but with a tendon a fifth as long. Its fibres give up 3 % of their length to their tendon at full force; those of the long head give up 11.5 %. For the brachialis the cord of Stage 1 is a fair description. For the biceps it is not.
+The brachialis lies under the biceps and bends the same joint ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)), but with a tendon a fifth as long. Its fibres give up 3 % of their length to their tendon at full force; those of the long head give up 11.5 %. For the brachialis the cord of Stage 1 is a fair description. For the biceps it is not.
 
 The effect on the joint is a shift of the whole torque curve. At every angle the fibres of the fully active muscle are shorter than Stage 1 says, by up to 0.115 of their optimal length. Where they were too long, shortening helps; where they were already short, it hurts.
 
@@ -130,11 +130,11 @@ In the labs the slider changes $\varepsilon_0$ and leaves the tendon's length al
 
 Now free the elbow and repeat the lift of Stage 1: forearm, hand and a 2 kg load let go at rest at 20°, excitation 1. The energy account gains one term, for the second spring:
 
-$$ \text{work done by the active fibres} = \text{kinetic} + \text{gravitational} + \text{tendon} + \text{passive fibre energy gained} $$
+$$ \begin{aligned} \text{work done by the active fibres} = {} & \text{kinetic energy gained} + \text{gravitational energy gained} \\ & + \text{tendon energy gained} + \text{passive fibre energy gained} \end{aligned} $$
 
 In words: every joule the active fibres deliver is found again as motion, as height, or as stretch of one of the two springs.
 
-The lift begins with a fixed-end contraction. A tenth of a second after the excitation is switched on, the fibres have shortened by 10.6 mm, yet the muscle as a whole is only 0.3 mm shorter: the forearm has hardly moved, and the other 10.3 mm has gone into the tendon. By 0.13 s the tendon holds 2.63 J more than at the start and pulls on the forearm with 577 N. The muscle of Stage 1 never exceeds 494 N in this lift, because at these angles its fibres are too long, and the stretched tendon has let these fibres shorten toward their best length.
+The lift begins with a fixed-end contraction. A tenth of a second after the excitation is switched on, the fibres have shortened by 10.5 mm, yet the muscle as a whole is only 0.3 mm shorter: the forearm has hardly moved, and the other 10.2 mm has gone into the tendon. By 0.13 s the tendon holds 2.63 J more than at the start and pulls on the forearm with 577 N. The muscle of Stage 1 never exceeds 494 N in this lift, because at these angles its fibres are too long, whereas the stretched tendon has let the fibres of Stage 2 shorten toward their best length.
 
 Then the forearm gathers speed, the force falls, and the tendon shortens again, handing its energy on to the forearm. The forearm reaches 130° after 0.500 s, 0.024 s sooner than in Stage 1, turning at 6.56 rad/s instead of 6.66. At that moment:
 
@@ -146,7 +146,7 @@ Then the forearm gathers speed, the force falls, and the tendon shortens again, 
 | Passive fibre energy gained | −0.89 J | −0.77 J |
 | Work done by the active fibres | 20.87 J | 20.85 J |
 
-Of the 2.63 J the tendon held at its fullest, all but 0.06 J has been passed on. The tendon did not add energy to the lift. It took energy early, when the forearm could not yet use it, and paid it out later.
+Of the 2.63 J the tendon held at its fullest, all but 0.06 J has been passed on. The tendon acted as a store: it took energy early, when the forearm could not yet use it, and paid it out later. The work done by the active fibres is almost the same in the two stages.
 
 ## Try it: the lift with a tendon that stretches
 
@@ -182,24 +182,24 @@ In words: the step must be shorter than twice the time the fastest correction ta
 
 Equations like these are called **stiff**: the step is dictated by the need to stay stable and not by the accuracy wanted ([Driscoll and Braun, section 11.4](../appendix/sources.md#driscoll-braun-fnc-stiffness)). The same section gives the general picture. Each way a small error can die away has its own time, $1/\lambda$; a rule that works only from rates it already knows, an **explicit** rule, must keep its step in proportion to the shortest of those times; and a rule built to stay stable however fast the errors die can choose its step for accuracy alone. Such a rule is **implicit**: the rates at the end of the step, which are not yet known, appear in it, so every step means solving an equation.
 
-The simulator has both kinds. Over one second of rest with the elbow locked, its explicit rule, which adjusts its own step to keep the error small, is forced by stability to take 447 steps where the fully active muscle needs 18. Its implicit rule takes 4.
+The simulator has both kinds. Over one second of rest with the elbow locked, its explicit rule, which adjusts its own step to keep the error small, is forced by stability to take about 450 steps where the fully active muscle needs fewer than 20. Its implicit rule takes 4.
 
 A stiffer tendon makes this worse, because $\lambda$ grows with the tendon's stiffness: at 1 % strain at maximum isometric force, $\lambda$ at rest is 7200 per second and the simple rule needs steps shorter than 0.28 ms. In the limit of a tendon that cannot stretch at all, the step would have to be zero, and that is why Stage 1 is built as a separate model with no tendon equation, and not as Stage 2 with a very stiff spring.
 
 ## Check against measurement
 
-**Tendon strain at the muscle's greatest force.** The model's tendon is 4.9 % longer than slack at $F_0$; in the fixed-end contraction at 70° it reaches 4.76 %. The tables this book draws on hold no such measurement for the biceps tendon. They hold three for other tendons, each made in a different way. [Magnusson et al. 2001](../appendix/sources.md#magnusson2001) followed the calf's tendon and its sheet-like continuation with ultrasound in five men pushing as hard as they could, and found strains of 4.4 ± 0.5 % and 5.6 ± 0.4 % at two measuring sites. [Maganaris and Paul 1999](../appendix/sources.md#maganaris1999) found 2.5 ± 0.4 % in the tendon of the tibialis anterior, a muscle that acts at the ankle, in five men at the strongest electrical stimulation they tolerated. [Ward et al. 2006](../appendix/sources.md#ward2006) pulled finger tendons taken from cadavers to the greatest tension their muscles were estimated to give and found 1.20 ± 0.38 %. The model's value sits with the calf, at the top of these measurements.
+**Tendon strain at the muscle's greatest force.** The model's tendon is 4.9 % longer than slack at $F_0$; in the fixed-end contraction at 70° it reaches 4.76 %. The tables this book draws on hold no such measurement for the biceps tendon. They hold three for other tendons, each made in a different way. [Magnusson et al. 2001](../appendix/sources.md#magnusson2001) followed by ultrasound the Achilles tendon and the sheet of tendon above it, on which the calf muscles end, in five men pushing as hard as they could, and found strains of 4.4 ± 0.5 % and 5.6 ± 0.4 % at two measuring sites (mean ± standard error). [Maganaris and Paul 1999](../appendix/sources.md#maganaris1999) found 2.5 ± 0.4 % (mean ± standard error) in the tendon of the tibialis anterior, a muscle that acts at the ankle, in five men at the strongest electrical stimulation they tolerated. [Ward et al. 2006](../appendix/sources.md#ward2006) pulled finger tendons taken from cadavers to the greatest tension their muscles were estimated to give and found 1.20 ± 0.38 % (mean ± standard deviation). The model's value sits with the calf, at the top of these measurements.
 
-**Stretch of the biceps tendon with the elbow held.** [Smart et al. 2021](../appendix/sources.md#smart2021) followed the junction between the biceps and its tendon at the elbow with ultrasound while people held steady efforts with the elbow bent 70° from straight. In nine young men the tendon had lengthened by 13.88 ± 4.15 mm at 60 % of their greatest effort and by 15.47 ± 4.38 mm at 80 %; in nine older men by 9.78 ± 2.27 mm and 11.26 ± 3.50 mm. Taking the muscle to work at the same percentage of its own greatest force, the model's tendon lengthens by 9.0 mm and 10.6 mm. It is stiffer than the young men's tendons by a little more than one of their standard deviations, and close to the older men's. At small efforts the model is too stiff as well: 0.6 mm and 1.9 mm at 5 % and 10 %, where 2.78 ± 1.94 mm and 3.98 ± 2.42 mm were measured across all groups. The lab plots these points beside the model's curve.
+**Stretch of the biceps tendon with the elbow held.** [Smart et al. 2021](../appendix/sources.md#smart2021) followed the junction between the biceps and its tendon at the elbow with ultrasound while people held steady efforts with the elbow bent 70° from straight. In nine young men the tendon had lengthened by 13.88 ± 4.15 mm at 60 % of their greatest effort and by 15.47 ± 4.38 mm at 80 % (mean ± standard deviation); in nine older men by 9.78 ± 2.27 mm and 11.26 ± 3.50 mm. Taking the muscle to work at the same percentage of its own greatest force, the model's tendon lengthens by 9.0 mm and 10.6 mm. It is stiffer than the young men's tendons by a little more than one of their standard deviations, and close to the older men's. At small efforts the model is too stiff as well: 0.6 mm and 1.9 mm at 5 % and 10 %, where 2.78 ± 1.94 mm and 3.98 ± 2.42 mm were measured across all groups. The lab plots these points beside the model's curve.
 
-**Fibre length in a relaxed arm.** [Nelson et al. 2016](../appendix/sources.md#nelson2016) measured the fibre bundles of the long head by ultrasound in eleven people with their arms relaxed, at three elbow positions given as 25°, 55° and 80°. The lengths ranged from 8.26 cm to 15.51 cm over all subjects and positions, and grew by 2.50 ± 0.23 cm as the elbow was extended. The model's resting fibres are 13.87, 12.54 and 10.82 cm long at those angles, inside the measured range, and grow by 3.05 cm, a fifth more than measured.
+**Fibre length in a relaxed arm.** [Nelson et al. 2016](../appendix/sources.md#nelson2016) measured the fibre bundles of the long head by ultrasound in eleven people with their arms relaxed, at three elbow positions given as 25°, 55° and 80°. The lengths ranged from 8.26 cm to 15.51 cm over all subjects and positions, and grew by 2.50 ± 0.23 cm (mean ± standard error) as the elbow was extended. The model's resting fibres are 13.87, 12.54 and 10.82 cm long at those angles, inside the measured range, and grow by 3.05 cm, a fifth more than measured.
 
-**Shortening during a bend.** [Pappas et al. 2002, table 2](../appendix/sources.md#pappas2002) used magnetic resonance imaging to follow pieces of the biceps while twelve people bent the elbow from 7° to 86° against light loads, 5 % and 15 % of the most they could hold. Halfway along the muscle, on its centreline, the tissue shortened by 26.3 ± 6.3 % and 28.2 ± 6.1 % of its length. The model's fibres, held at activations of 0.05 and 0.15, shorten by 27.7 % and 28.4 % between those angles. The same study found that the shortening was far from even: near the tendon at the elbow it was 7.3 % and 3.7 %, and along the front surface of the muscle 21 %. A model with one fibre length cannot show that.
+**Shortening during a bend.** [Pappas et al. 2002, table 2](../appendix/sources.md#pappas2002) used magnetic resonance imaging to follow pieces of the biceps while twelve people bent the elbow from 7° to 86° against light loads, 5 % and 15 % of the most they could hold. Halfway along the muscle, on its centreline, the tissue shortened by 26.3 ± 6.3 % and 28.2 ± 6.1 % of its length (mean ± standard deviation). The model's fibres, held at activations of 0.05 and 0.15, shorten by 27.7 % and 28.4 % between those angles. The same study found that the shortening was far from even: near the tendon at the elbow it was 7.3 % and 3.7 %, and along the front surface of the muscle 21 %. A model with one fibre length cannot show that.
 
 ## What this model leaves out
 
 - **Energy lost in the tendon.** This tendon gives back every joule it stores. The abstract of [Maganaris and Paul 2002](../appendix/sources.md#maganaris2002) reports that the calf tendon of living people returned 18 % less than was put in.
-- **Where the tendon is.** A real muscle has tendon at both ends and a sheet of tendon running into the muscle, which stretch by different amounts, as the measurements of Pappas show. Here it is one spring.
+- **Different parts of a tendon.** The model's tendon is one spring with one strain. The abstract of [Magnusson et al. 2003](../appendix/sources.md#magnusson2003) reports that in the calf, under one force, the free tendon stretched by 8.0 % and the sheet of tendon above it by 1.4 %.
 - **Uneven fibres.** Every fibre here has the same length and shortens by the same fraction.
 - **The bend in the path, the other muscles, the ends of the range, the shoulder and a controller**, as in Stage 1. [Leverage: moment arms and wrapping paths](moment-arms.md), [Many muscles, one joint](load-sharing.md), [Ligaments: passive ties](ligaments.md) and [Stage 3](whole-arm-1d.md) add them.
 
@@ -209,6 +209,6 @@ A stiffer tendon makes this worse, because $\lambda$ grows with the tendon's sti
 - The model carries one more number through time, the tendon force. Its rate of change is the tendon's stiffness times the speed at which the tendon is stretching.
 - In a fixed-end contraction the fibres shorten and the tendon lengthens by the same amount. For the long head of the biceps that is 12 mm, a tenth of the fibres' optimal length, and it costs 8 % of the force at 70°.
 - A tendon matters in proportion to its stretch at full force divided by the optimal fibre length. It moves the peak of the torque curve toward the straight arm, and in a lift it stores energy early and returns it later.
-- A resting muscle on a stretchy tendon corrects errors in milliseconds, which makes the equations stiff: an explicit stepping rule must take steps that short, and an implicit rule need not.
+- A resting muscle on a tendon that stretches corrects errors in milliseconds, which makes the equations stiff: an explicit stepping rule must take steps that short, and an implicit rule need not.
 
 **Next:** the straight line from origin to insertion gave this muscle no leverage with the arm straight; real muscles bend round bone: [Leverage: moment arms and wrapping paths](moment-arms.md).

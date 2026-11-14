@@ -23,7 +23,7 @@ The person is a man 1.741 m tall with a mass of 73.0 kg, the averages of the gro
 | Their rotational inertia about the elbow | 0.0753 kg·m² |
 | Centre of mass of the hand, where a load is held | 0.337 m from the elbow |
 
-The muscle is the long head of the biceps, the muscle on the front of the upper arm. Its numbers are those of [Holzbaur et al. 2005, table 1](../appendix/sources.md#holzbaur2005):
+The muscle is the long head of the biceps. The biceps is one of the muscles in the front of the upper arm that bend the elbow, and it has two heads ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)). The numbers of its long head are those of [Holzbaur et al. 2005, table 1](../appendix/sources.md#holzbaur2005):
 
 | Quantity | Symbol | Value |
 |---|---|---|
@@ -32,7 +32,7 @@ The muscle is the long head of the biceps, the muscle on the front of the upper 
 | Tendon slack length, the length of the tendon when nothing pulls on it | $l_s$ | 0.272 m |
 | Pennation angle, the angle between the fibres and the tendon | | 0° |
 
-A muscle's **origin** is where it is fixed to the bone that stays still, and its **insertion** is where it is fixed to the bone it moves. In the body the long head starts on the shoulder blade, curves over the top of the upper arm bone and ends on the forearm just below the elbow. The model makes two simplifications.
+A muscle's **origin** is where it is fixed to the bone that stays still, and its **insertion** is where it is fixed to the bone it moves. In the body the biceps crosses the shoulder as well as the elbow ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)), so the long head begins above the shoulder joint, beyond the top of the upper arm, and ends on the forearm. The model makes two simplifications.
 
 **The path is one straight line.** The origin is placed on the line of the upper arm, a distance $d_O = 0.37$ m above the elbow, and the insertion on the forearm, a distance $d_I = 0.047$ m from the elbow. The second number is the greatest leverage measured for the biceps, 4.7 cm ([Murray et al. 2000, table 2](../appendix/sources.md#murray2000)); a later section shows why the insertion distance and the greatest leverage are the same thing for a straight muscle. The first number is chosen so that the straight line is as long as the muscle: it puts the fibres at their optimal length when the elbow is bent about 71°.
 
@@ -89,7 +89,7 @@ $$ 2L\,\frac{dL}{d\theta} = -2\,d_O\,d_I\sin\theta \qquad\text{so}\qquad \frac{d
 
 In words: **the moment arm is the length by which the muscle shortens for each radian the elbow bends.**
 
-This is no accident of the triangle. Suppose the elbow bends by a small angle while the muscle pulls with force $F$. The muscle shortens by $r$ times that angle, and a force does work equal to itself times the distance moved ([Energy and work](../rigid/energy.md)), so the muscle does work $F\,r$ times the angle. A torque turning through an angle does work equal to torque times angle. The two are the same work, so the torque must be $F\,r$. A muscle with a large moment arm turns the joint strongly and, for the same reason, must shorten a long way to turn it.
+The same is true of any muscle on any path, and the reason is work. Suppose the elbow bends by a small angle while the muscle pulls with force $F$. The muscle shortens by $r$ times that angle, and a force does work equal to itself times the distance moved ([Energy and work](../rigid/energy.md)), so the muscle does work $F\,r$ times the angle. A torque turning through an angle does work equal to torque times angle. The two are the same work, so the torque must be $F\,r$. A muscle with a large moment arm turns the joint strongly and, for the same reason, must shorten a long way to turn it.
 
 Two special angles are worth knowing.
 
@@ -134,7 +134,7 @@ The elbow is at 90°, so $\cos\theta = 0$ and $\sin\theta = 1$. The muscle is fu
 
 ## Holding a load
 
-Gravity pulls down on the forearm and hand at their centre of mass, and on the load at the hand. With the elbow at angle $\theta$ each of those points lies a distance $\sin\theta$ times its distance from the elbow in front of the hinge, so the torque that would hold them is
+Gravity pulls down on the forearm and hand at their centre of mass, and on the load at the hand. With the elbow at angle $\theta$ each of those points lies in front of the hinge by its distance from the elbow times $\sin\theta$, so the torque that would hold them is
 
 $$ \tau_{hold} = (m\,d + M\,d_h)\,g\,\sin\theta $$
 
@@ -182,7 +182,7 @@ The force in motion is therefore
 
 $$ F = F_0\,\big(a\,f_L\,f_V + f_P\big) $$
 
-and the activation itself follows the excitation by the rule of [De Groote et al. 2016, equations 1–2](../appendix/sources.md#degroote2016-paper), rising with a time constant of 0.015 s and falling with one of 0.060 s. Those authors keep the activation at or above 0.01, and so does this model: a resting muscle here has an activation of 0.01. No formula gives the motion in one line any more. The simulator steps through time, as in [Stepping through time](../rigid/time-stepping.md), working round the loop at every step.
+and the activation itself follows the excitation by the rule of [De Groote et al. 2016, equations 1–2](../appendix/sources.md#degroote2016-paper), rising with a time constant of 0.015 s and falling with one of 0.060 s. Those authors keep the activation at or above 0.01, and so does this model: a resting muscle here has an activation of 0.01. With every quantity depending on the others, the motion has to be found a little at a time. The simulator steps through time, as in [Stepping through time](../rigid/time-stepping.md), working round the loop at every step.
 
 **Worked example: the first instant.** The forearm is let go at rest at 20° with 2 kg in the hand and the muscle at rest.
 
@@ -196,13 +196,13 @@ and the activation itself follows the excitation by the rule of [De Groote et al
 | Muscle torque | $56.9 \times 0.01435$ | 0.817 N·m |
 | Holding torque | $9.511 \times \sin 20°$ | 3.253 N·m |
 | Rotational inertia | $0.0753 + 2 \times 0.337^2$ | 0.3025 kg·m² |
-| Rate of change of angular velocity | $(0.817 - 3.253) \div 0.3025$ | −8.05 rad/s² |
+| Angular acceleration, the rate of change of $\omega$ | $(0.817 - 3.253) \div 0.3025$ | −8.05 rad/s² |
 
 At the first instant the forearm starts to sink. Whether it then rises depends on how fast the activation climbs.
 
 ## Where the energy goes
 
-A second way to follow a movement is to ask what each joule of work turned into. The energy chapter showed that the work done on a body equals the energy it gains. Here the body gains energy of two kinds: kinetic energy, the energy of motion, $\tfrac{1}{2}I\omega^2$, and gravitational energy, weight times height gained.
+A second way to follow a movement is to ask what each joule of work turned into. [Energy and work](../rigid/energy.md) showed that the work done on a body equals the energy it gains. Here the body gains energy of two kinds: kinetic energy, the energy of motion, $\tfrac{1}{2}I\omega^2$, and gravitational energy, weight times height gained.
 
 The muscle delivers power, work per second, equal to its torque times the angular velocity. Since the torque is $F\,r$ and $r\,\omega$ is the speed at which the muscle shortens, that power is the muscle force times its shortening speed. The force has two parts, and they are different in kind.
 
@@ -211,7 +211,7 @@ The muscle delivers power, work per second, equal to its torque times the angula
 
 Put together:
 
-$$ \text{work done by the active fibres} = \text{kinetic energy gained} + \text{gravitational energy gained} + \text{passive fibre energy gained} $$
+$$ \begin{aligned} \text{work done by the active fibres} = {} & \text{kinetic energy gained} + \text{gravitational energy gained} \\ & + \text{passive fibre energy gained} \end{aligned} $$
 
 In words: every joule the active fibres deliver is found again as motion, as height, or as stretch of the passive spring. The last term is negative in a lift, because the fibres shorten and the spring hands energy over.
 
@@ -224,7 +224,7 @@ In words: every joule the active fibres deliver is found again as motion, as hei
 | Passive fibre energy gained | from the passive curve, between fibre lengths 1.228 and 0.601 of optimal | −0.89 J |
 | Total | $15.05 + 6.71 - 0.89$ | 20.87 J |
 
-The first line uses the fact that the height of each mass above the elbow is its distance from the elbow times $-\cos\theta$, so the 9.511 N·m of the holding torque at 90° is also the weight times distance that multiplies the change of cosine. The simulator adds up the work of the active fibres separately, step by step, and arrives at the same 20.87 J.
+The first line needs a word. Each mass hangs below the elbow by its distance from the elbow times $\cos\theta$, so bending from 20° to 130° raises it by that distance times $\cos 20° - \cos 130°$. Weight times distance, added over forearm, hand and load, is the same 9.511 N·m that appeared as the holding torque at 90°. The simulator adds up the work of the active fibres separately, step by step, and arrives at the same 20.87 J.
 
 ## Try it: one muscle lifts the forearm
 
@@ -241,21 +241,21 @@ The lab lets the forearm go at 20° with the muscle at rest and then sends the m
 
 ## Check against measurement
 
-**Leverage.** [Murray et al. 2000, table 2](../appendix/sources.md#murray2000) measured the moment arm of the biceps on ten arms from cadavers: a peak of 4.7 ± 0.4 cm and an average of 3.7 ± 0.3 cm between 20° and 120°. The model's peak is 4.7 cm because the insertion was placed there. Its average over the same range is the shortening divided by the angle turned, $6.56\ \text{cm} \div 1.745\ \text{rad} = 3.76$ cm, inside the measured spread. The same paper reports that the fibres of the long head change length by 56 % of their optimal length over those 100° ([Results, p. 949](../appendix/sources.md#murray2000)); in the model the change is $6.56 \div 11.6 = 56.5$ %. A straight line with the right insertion distance reproduces how far the real muscle shortens.
+**Leverage.** [Murray et al. 2000, table 2](../appendix/sources.md#murray2000) measured the moment arm of the biceps on ten arms from cadavers: a peak of 4.7 ± 0.4 cm and an average of 3.7 ± 0.3 cm between 20° and 120° (mean ± standard deviation). The model's peak is 4.7 cm because the insertion was placed there. Its average over the same range is the shortening divided by the angle turned, $6.56\ \text{cm} \div 1.745\ \text{rad} = 3.76$ cm, inside the measured spread. The same paper reports that the fibres of the long head change length by 56 % of their optimal length over those 100° ([Results, p. 949](../appendix/sources.md#murray2000)); in the model the change is $6.56 \div 11.6 = 56.5$ %. A straight line with the right insertion distance reproduces how far the real muscle shortens.
 
-**Shape of the strength curve.** [Buchanan 1995](../appendix/sources.md#buchanan1995) measured the greatest elbow flexion torque men could produce at angles from about 25° to 130°. For five subjects taken together the torque peaked at 97°, for a typical subject at 90°, and at 30° it had fallen to half its peak (Results, pp. 531–532). The model's single muscle peaks earlier, at 80°, and at 30° gives 41 % of its peak. The lab plots the two measured points beside the model's curve.
+**Shape of the strength curve.** [Buchanan 1995](../appendix/sources.md#buchanan1995) measured the greatest torque with which men could bend the elbow, at angles from about 25° to 130°. For five subjects taken together the torque peaked at 97°, for a typical subject at 90°, and at 30° it had fallen to half its peak (Results, pp. 531–532). The model's single muscle peaks earlier, at 80°, and at 30° gives 41 % of its peak. The lab plots the two measured points beside the model's curve.
 
-**Size.** [Holzbaur et al. 2007, table 1](../appendix/sources.md#holzbaur2007mom) measured the greatest flexion torque at 90° in ten adults: 79.5 ± 8.1 N·m on average for the five men and 31.9 ± 5.5 N·m for the five women. The model gives 26.65 N·m at 90°, a third of the men's average. That is the size to expect of one muscle among several. The table of [Holzbaur et al. 2005](../appendix/sources.md#holzbaur2005) lists four muscles in its elbow group that flex the elbow: the two heads of the biceps, the brachialis and the brachioradialis. Multiplying each one's maximum isometric force by the average moment arm printed beside it gives 22.5, 15.7, 17.8 and 14.9 N·m, about 71 N·m together, of which the long head's part is 32 %.
+**Size.** [Holzbaur et al. 2007, table 1](../appendix/sources.md#holzbaur2007mom) measured the greatest torque bending the elbow at 90° in ten adults: 79.5 ± 8.1 N·m for the five men and 31.9 ± 5.5 N·m for the five women (mean ± standard deviation). The model gives 26.65 N·m at 90°, a third of the men's average. That is the size to expect of one muscle among several. The table of [Holzbaur et al. 2005](../appendix/sources.md#holzbaur2005) lists four muscles in its elbow group that bend the elbow: the two heads of the biceps, the brachialis and the brachioradialis. Multiplying each one's maximum isometric force by the average moment arm printed beside it gives 22.5, 15.7, 17.8 and 14.9 N·m, about 71 N·m together, of which the long head's part is 32 %.
 
 So the model has the right leverage and about the right share of the strength, and its torque falls away too early as the elbow bends and too steeply as it straightens. The next section lists the reasons.
 
 ## What this model leaves out
 
 - **Tendon stretch.** A real tendon lengthens under load, so the fibres are shorter than this chapter says whenever the muscle pulls hard, and that moves the whole torque curve. [Tendon: a stiff spring in series](tendon.md) and [Stage 2](muscle-tendon-bone.md) add it.
-- **The bend in the path.** The real biceps wraps over bone at both ends, so it keeps some leverage with the arm straight, where this straight line has none. [Leverage: moment arms and wrapping paths](moment-arms.md) adds it.
-- **The other muscles.** Three more flexors share the load, each with its own leverage and its own best angle, and the muscles on the back of the arm pull the other way. [Many muscles, one joint](load-sharing.md) adds them.
-- **The ends of the range.** The ideal hinge turns freely for ever. A real elbow is stopped at both ends by bone and by the tissues around the joint, among them the ligaments of [Ligaments: passive ties](ligaments.md).
-- **The shoulder.** The long head also crosses the shoulder, which is held fixed here. [Stage 3](whole-arm-1d.md) frees it.
+- **The bend in the path.** A real muscle does not run in one straight line from origin to insertion. Where it bends round bone its leverage changes, most of all near the straight arm, where this line has none. [Leverage: moment arms and wrapping paths](moment-arms.md) adds it.
+- **The other muscles.** The brachialis and the brachioradialis bend the elbow too, each with its own leverage and its own best angle, and the triceps straightens it ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)). [Many muscles, one joint](load-sharing.md) adds them.
+- **The ends of the range.** The ideal hinge turns freely for ever, and a real elbow does not. [Ligaments: passive ties](ligaments.md) adds what holds a joint within its range.
+- **The shoulder.** The biceps also bends the arm at the shoulder, which is held fixed here. [Stage 3](whole-arm-1d.md) frees it.
 - **A controller.** Nothing here chooses the excitation to reach a target. [Stage 3](whole-arm-1d.md) adds that as well.
 
 ## Summary
