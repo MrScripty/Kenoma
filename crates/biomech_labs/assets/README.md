@@ -96,17 +96,70 @@ The other 28 files are byte-for-byte copies; the largest is the right clavicle
 at 1,146 triangles. Together the 29 files hold 12,868 triangles in 773 kB, of
 which about 370 kB is vertex normals that the laboratories do not read.
 
+## `muscles/`: muscle surfaces of the arm
+
+Four muscle surfaces that the laboratory of the chapter "What a muscle is"
+cuts with a plane (`src/labs/muscle/anatomy.rs`). They are compiled into the
+laboratories with `include_str!`. In the atlas each surface includes the
+muscle's tendon; nothing here separates the two.
+
+| File | Atlas element | Muscle | Triangles | Enclosed volume | How it was made |
+|---|---|---|---|---|---|
+| `muscles/FJ1478.obj` | FJ1478 (FMA37686) | long head of right biceps brachii | 1,416 | 95.5 cm³, as in the atlas | welded, 2 specks dropped, normals not kept; shape unchanged |
+| `muscles/FJ1486.obj` | FJ1486 (FMA37668) | right brachialis | 1,000 | 76.7 cm³ (atlas 76.7) | welded, 4 specks dropped, normals not kept, reduced from 1,738 triangles |
+| `muscles/FJ1487.obj` | FJ1487 (FMA38486) | right brachioradialis | 1,000 | 78.8 cm³ (atlas 79.1) | welded, normals not kept, reduced from 4,874 triangles |
+| `muscles/FJ1479.obj` | FJ1479 (FMA37699) | long head of right triceps brachii | 1,000 | 133.2 cm³ (atlas 133.2) | welded, 1 speck dropped, normals not kept, reduced from 1,586 triangles |
+
+**Attribution.** As for `bones/`: BodyParts3D, © The Database Center for Life
+Science licensed under CC Attribution 4.0 International
+(<https://creativecommons.org/licenses/by/4.0/>), release 4.0, IS-A archive
+with 99 % polygon reduction, source id `bodyparts3d-2009`. Each file's header
+comment carries the attribution, the changes made and the SHA-256 of the
+atlas file it was made from.
+
+**Changes made.** None of these files is a byte-for-byte copy.
+
+- *Vertex normals are not kept.* An atlas muscle file gives every vertex a
+  normal, and repeats a vertex wherever two normals meet; that is about two
+  thirds of the file, and the laboratories read none of it.
+- *Vertices at the same position are merged*, which leaves the surface as it
+  was and makes it one closed sheet as far as its vertex numbers can tell.
+- *Specks are dropped.* The atlas's own polygon reduction left a few stray
+  pieces on these surfaces: pairs of triangles back to back, or slivers of
+  four to eight triangles, each enclosing no volume.
+- *Three surfaces are reduced* to 1,000 triangles by quadric-error edge
+  collapse, with positions written to a hundredth of a millimetre. A surface
+  of at most 1,500 triangles is not reduced.
+
+The first three changes move no point of the surface: the long head of biceps
+encloses 95.4563 cm³ before and after, and its vertex positions are written
+exactly as the atlas writes them. The reduction does change the shape
+slightly; the table gives the enclosed volume of each reduced surface beside
+the atlas's.
+
+`muscles/manifest.csv`, written by the script, has one row per file: atlas
+file id, FMA concept id and English name, triangle counts and enclosed volumes
+before and after, the change made, and the SHA-256 of the source and of the
+file here. It has three further rows, without a file, for the short head of
+biceps (FJ1512, 74.0 cm³) and the lateral and medial heads of triceps (FJ1477,
+129.9 cm³; FJ1480, 64.1 cm³). The laboratory adds those volumes to the long
+heads' when it sets the atlas beside measurements of whole muscles; the
+laboratory's tests recompute all seven volumes from the atlas files.
+
+Together the four files are 119 kB.
+
 ## Regenerating
 
 ```sh
-python3 tools/meshes/decimate_bones.py          # rewrites bones/*.obj, arm/*.obj and arm/manifest.csv
+python3 tools/meshes/decimate_bones.py          # rewrites bones/*.obj, arm/*.obj, muscles/*.obj and the two manifests
 python3 tools/meshes/decimate_bones.py --check  # fails if any of them is out of date
 python3 tools/meshes/bone_landmarks.py          # prints the joint landmarks
 ```
 
 Both scripts use only the Python standard library and give the same result on
-every run. A surface with at most 3,000 triangles is copied; a larger one is
-welded and reduced to 2,000.
+every run. A bone surface with at most 3,000 triangles is copied; a larger one
+is welded and reduced to 2,000. Muscle surfaces are prepared as described
+above.
 
 ## Joint landmarks of the skeleton laboratories
 
