@@ -15,7 +15,7 @@ use super::material::{FibreLaw, FibreResponse};
 use crate::muscle::curves::{active_force_length, passive_force_length, tendon_force};
 
 /// Nodes and weights of the eight-point Gauss–Legendre rule on [−1, 1].
-const GAUSS: [(f64, f64); 8] = [
+pub(super) const GAUSS: [(f64, f64); 8] = [
     (-0.960_289_856_497_536_3, 0.101_228_536_290_376_26),
     (-0.796_666_477_413_626_7, 0.222_381_034_453_374_48),
     (-0.525_532_409_916_329, 0.313_706_645_877_887_3),

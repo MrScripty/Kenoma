@@ -30,7 +30,46 @@ pub struct FibreResponse {
 
 /// How a family of fibres stores energy as it is stretched and activated.
 pub trait FibreLaw {
+    /// The response of fibres held still at `stretch`.
     fn response(&self, stretch: f64, activation: f64) -> FibreResponse;
+
+    /// The response at the end of a time step of `time_step` seconds that
+    /// began with the fibres at `previous_stretch`, for laws whose stress
+    /// depends on how fast the fibres change length. The rate is the
+    /// backward difference `(stretch − previous_stretch) / time_step`.
+    /// During the step the previous stretch is a fixed number, so the
+    /// stress is a function of the current stretch alone and has a
+    /// potential; `energy` is that potential (to within a constant that
+    /// depends only on the previous stretch) and `stiffness` the derivative
+    /// of the stress with respect to the current stretch, rate term
+    /// included.
+    ///
+    /// A law that does not depend on rate need not implement this: by
+    /// default the step is ignored.
+    fn response_over_step(
+        &self,
+        stretch: f64,
+        activation: f64,
+        _previous_stretch: f64,
+        _time_step: f64,
+    ) -> FibreResponse {
+        self.response(stretch, activation)
+    }
+}
+
+/// A fibre law during one time step that began at a known stretch: the law
+/// [`isochoric_response`] sees when the tissue is stepped through time.
+pub(super) struct OverStep<'a> {
+    pub(super) law: &'a dyn FibreLaw,
+    pub(super) previous_stretch: f64,
+    pub(super) time_step: f64,
+}
+
+impl FibreLaw for OverStep<'_> {
+    fn response(&self, stretch: f64, activation: f64) -> FibreResponse {
+        self.law
+            .response_over_step(stretch, activation, self.previous_stretch, self.time_step)
+    }
 }
 
 /// Why a deformation cannot be evaluated.

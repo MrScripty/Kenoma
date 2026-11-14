@@ -14,7 +14,7 @@
 
 use nalgebra::{Matrix3, SMatrix, SVector, Vector3};
 
-use super::material::{isochoric_response, FibreLaw, MaterialError};
+use super::material::{isochoric_response, FibreLaw, MaterialError, OverStep};
 
 /// Corner `n` sits at local coordinates `(±1, ±1, ±1)` with signs taken from
 /// the bits of `n`: bit 0 for x, bit 1 for y, bit 2 for z.
@@ -129,14 +129,62 @@ pub struct ElementResponse {
     pub min_point_volume_ratio: f64,
     /// Mean isochoric fibre stretch over the Gauss points (1 without fibres).
     pub fibre_stretch: f64,
+    /// Isochoric fibre stretch at each Gauss point (1 without fibres).
+    pub point_fibre_stretch: [f64; 8],
+}
+
+/// The time step an element is evaluated over, for fibre laws that depend
+/// on the rate of stretch.
+#[derive(Clone, Copy, Debug)]
+pub struct FibreStep<'a> {
+    /// Isochoric fibre stretch at each Gauss point when the step began.
+    pub previous_stretch: &'a [f64; 8],
+    /// Length of the step, in seconds.
+    pub time_step: f64,
 }
 
 impl Brick {
-    /// Evaluates the element at the current corner positions `x`.
+    /// Evaluates the element at the current corner positions `x`, with the
+    /// fibres held still (no dependence on rate).
     pub fn evaluate(
         &self,
         x: &[Vector3<f64>; 8],
         material: &ElementMaterial<'_>,
+    ) -> Result<ElementResponse, MaterialError> {
+        self.evaluate_over_step(x, material, None)
+    }
+
+    /// The isochoric fibre stretch `J^(-1/3) |F a₀|` at each Gauss point for
+    /// corner positions `x` and reference fibre direction `direction`.
+    pub fn fibre_stretches(
+        &self,
+        x: &[Vector3<f64>; 8],
+        direction: &Vector3<f64>,
+    ) -> Result<[f64; 8], MaterialError> {
+        let mut stretches = [1.0; 8];
+        for (stretch, grads) in stretches.iter_mut().zip(&self.gradients) {
+            let mut f = Matrix3::zeros();
+            for (corner, grad) in x.iter().zip(grads) {
+                f += corner * grad.transpose();
+            }
+            let j = f.determinant();
+            if j.is_nan() || j <= 0.0 {
+                return Err(MaterialError::Inverted(j));
+            }
+            *stretch = j.powf(-1.0 / 3.0) * (f * direction).norm();
+        }
+        Ok(stretches)
+    }
+
+    /// Evaluates the element at the current corner positions `x`. When
+    /// `step` is given, the fibre law is evaluated over that time step
+    /// ([`FibreLaw::response_over_step`]) from the stretch each Gauss point
+    /// had when the step began.
+    pub fn evaluate_over_step(
+        &self,
+        x: &[Vector3<f64>; 8],
+        material: &ElementMaterial<'_>,
+        step: Option<&FibreStep<'_>>,
     ) -> Result<ElementResponse, MaterialError> {
         let volume = self.reference_volume();
         let mut energy = 0.0;
@@ -149,16 +197,28 @@ impl Brick {
         let mut current_volume = 0.0;
         let mut min_point_volume_ratio = f64::INFINITY;
         let mut fibre_stretch = 0.0;
+        let mut point_fibre_stretch = [1.0; 8];
 
-        for (grads, &weight) in self.gradients.iter().zip(&self.weights) {
+        for (g, (grads, &weight)) in self.gradients.iter().zip(&self.weights).enumerate() {
             let mut f = Matrix3::zeros();
             for (corner, grad) in x.iter().zip(grads) {
                 f += corner * grad.transpose();
             }
-            let fibre = material
-                .fibre
-                .as_ref()
-                .map(|(direction, law, activation)| (direction, *law, *activation));
+            let over_step = match (&material.fibre, step) {
+                (Some((_, law, _)), Some(step)) => Some(OverStep {
+                    law: *law,
+                    previous_stretch: step.previous_stretch[g],
+                    time_step: step.time_step,
+                }),
+                _ => None,
+            };
+            let fibre = material.fibre.as_ref().map(|(direction, law, activation)| {
+                let law: &dyn FibreLaw = match &over_step {
+                    Some(stepped) => stepped,
+                    None => *law,
+                };
+                (direction, law, *activation)
+            });
             let point = isochoric_response(&f, material.shear_modulus, fibre)?;
             let j = point.volume_ratio;
             // F is invertible because J > 0 was checked by `isochoric_response`.
@@ -170,6 +230,7 @@ impl Brick {
             current_volume += weight * j;
             min_point_volume_ratio = min_point_volume_ratio.min(j);
             fibre_stretch += weight * point.fibre_stretch / volume;
+            point_fibre_stretch[g] = point.fibre_stretch;
 
             for a in 0..8 {
                 let force = point.stress * grads[a];
@@ -220,6 +281,7 @@ impl Brick {
             volume_ratio: theta,
             min_point_volume_ratio,
             fibre_stretch,
+            point_fibre_stretch,
         })
     }
 }
