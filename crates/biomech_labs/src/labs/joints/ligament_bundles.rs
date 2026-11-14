@@ -231,7 +231,8 @@ impl LigamentBundlesLab {
                     .map(|[at, length]| [*at, 100.0 * law.state(*length).strain])
                     .collect(),
             );
-            if law.state(self.path_state(other, angle)?.length).force > 0.0 {
+            // A bundle exactly at its slack length carries nothing worth counting.
+            if law.state(self.path_state(other, angle)?.length).force > 0.01 {
                 taut_now += 1;
             }
         }
