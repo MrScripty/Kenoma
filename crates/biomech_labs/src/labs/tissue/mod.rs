@@ -9,10 +9,14 @@ mod bending;
 mod block;
 mod bulge;
 mod deformation;
+mod fibre_field;
 mod fibres;
+mod lattice_view;
+mod lattice_volume;
 mod newton;
 mod newton_line;
 mod stress;
+mod surfaces;
 mod tendon;
 
 use biomech::tissue::fibre::MuscleFibre;
@@ -33,6 +37,8 @@ pub(crate) const NAMES: &[&str] = &[
     "brick-bending",
     "newton-one-variable",
     "newton-steps",
+    "lattice-from-surface",
+    "fibre-field",
 ];
 
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
@@ -48,6 +54,8 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "brick-bending" => Some(boxed(bending::BendingLab::new())),
         "newton-one-variable" => Some(boxed(newton_line::NewtonLineLab::new())),
         "newton-steps" => Some(boxed(newton::NewtonLab::new())),
+        "lattice-from-surface" => Some(boxed(lattice_volume::LatticeVolumeLab::new())),
+        "fibre-field" => Some(boxed(fibre_field::FibreFieldLab::new())),
         _ => None,
     }
 }

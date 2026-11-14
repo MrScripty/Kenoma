@@ -1,0 +1,2 @@
+file,atlas_file_id,concept_id,english_name,used_by,source_triangles,triangles,source_volume_cm3,volume_cm3,change,source_sha256,sha256
+muscles/FJ1478.obj,FJ1478,FMA37686,Long head of right biceps brachii,lattice-from-surface and fibre-field laboratories,1426,1426,95.5,95.5,copied byte for byte,2442d2b5ac30c5da42e72eeff83d143df51c7617001cbc6552096a504f29bc07,2442d2b5ac30c5da42e72eeff83d143df51c7617001cbc6552096a504f29bc07
