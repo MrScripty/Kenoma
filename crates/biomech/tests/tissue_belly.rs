@@ -830,7 +830,16 @@ fn measure_the_belly_law_with_outer_nodes_tied() -> TestResult {
 /// beside them (`biomech::tissue::extension`), against the same spindle with
 /// them free: fully active at 0.85 of optimal length, against its line
 /// muscle. Run with
-/// `cargo test -p biomech --test tissue_belly -- --ignored --nocapture tied`.
+/// `cargo test -p biomech --test tissue_belly -- --ignored --nocapture tied`
+/// (`SPINDLE_SPACINGS`, millimetres separated by commas, chooses the
+/// lattices).
+///
+/// Measured (body ÷ line), bound at its ends, each cube's energy over its
+/// tissue: with the outer nodes free 0.794, 0.909, 0.930, 0.931, 0.940 on
+/// 7.5, 5, 3.75, 3 and 2.5 mm; tied 0.940, 0.944, 0.967, 0.956, 0.963.
+/// Held at its end planes instead, tied: 0.910, 0.965, 0.974, 0.976, 0.974
+/// (each cube's energy spread over the cube: 0.945, 0.983, 0.984, 0.980,
+/// 0.979).
 #[test]
 #[ignore = "a measurement that takes minutes"]
 fn measure_the_spindle_with_its_outer_nodes_tied() -> TestResult {
@@ -960,11 +969,11 @@ fn a_spindle_bound_at_its_ends_with_its_outer_nodes_tied_pulls_alike_on_coarse_a
     // on 7.5 mm cubes and 0.91 on 5 mm: a shortfall in proportion to the
     // cube. With them tied to the whole cubes beside them
     // (`biomech::tissue::extension`) it pulls 0.940 and 0.944, and 0.967 and
-    // 0.956 on 3.75 and 3 mm (`measure_the_spindle_with_its_outer_nodes_tied`):
-    // within 0.03 on every lattice, with no trend. Held at its end planes and
-    // free to narrow there, tied, it pulls 0.98 to 0.985 on 5 to 3 mm; what
-    // is left below that comes from how the ends are bound, not from the
-    // size of the cubes.
+    // 0.956 on 3.75 and 3 mm (`measure_the_spindle_with_its_outer_nodes_tied`)
+    // and 0.963 on 2.5 mm: within 0.03 on every lattice, with no trend.
+    // Held at its end planes and free to narrow there, tied, it pulls 0.965
+    // to 0.976 on 5 to 2.5 mm; the rest of what is left comes from how the
+    // ends are bound, not from the size of the cubes.
     let mut ratios = Vec::new();
     for spacing in [0.0075, 0.005] {
         let (spindle, axis, _, _) = bound_spindle(spacing, 0.0)?;

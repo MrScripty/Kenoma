@@ -515,7 +515,7 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
     assert_eq!(first.bodies.len(), 9);
     assert_eq!(first.obstacles, ["humerus", "ulna", "radius"]);
     assert_eq!(first.pairs, second.pairs);
-    let mut nodes = 0;
+    let (mut nodes, mut tied) = (0, 0);
     for (index, body) in first.bodies.iter().enumerate() {
         assert_eq!(
             first.tissue.positions(index),
@@ -541,8 +541,20 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
             body.name
         );
         assert!(body.facts.belly > 0.03, "{}", body.name);
+        // The outer nodes of its cut cubes follow its whole cubes
+        // (`biomech::tissue::extension`); the bound nodes are never tied.
+        let built = first.tissue.body(index).ok_or("no body")?;
+        let extension = built.solid.extension().ok_or("no tied nodes")?;
+        assert_eq!(extension.tied().len(), body.facts.tied_nodes);
+        for attachment in &built.attachments {
+            assert!(!extension.is_tied(attachment.node), "{}", body.name);
+        }
+        tied += body.facts.tied_nodes;
         nodes += body.facts.nodes;
     }
+    // On cubes this coarse the thin pronator teres has no whole cube, and
+    // nothing of it is tied; the other bodies have hundreds of tied nodes.
+    assert!(tied > nodes / 5, "{tied} of {nodes} nodes tied");
     // The short head joins the long head: one group holds every body.
     assert_eq!(first.tissue.group_count(), 1);
     println!(
@@ -588,17 +600,20 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     assert!(cases[1].body_force > 5.0 * cases[0].body_force);
     assert!(cases[3].body_force > cases[1].body_force);
     assert!(cases[3].line_force > cases[1].line_force);
-    // The body is still weaker than the line muscle, though each station of
-    // its belly is as strong as the line muscle (`biomech::tissue::belly`):
-    // half active it pulls 0.68 of the line muscle's pull in the atlas pose
-    // and 0.78 at 60° (0.63 and 0.72 before each cut cube's energy was taken over
-    // the tissue it holds). Between 0.4 and 0.9; the measurements below give the
-    // whole table and where the rest is lost.
+    // The body is still a little weaker than the line muscle, though each
+    // station of its belly is as strong as the line muscle
+    // (`biomech::tissue::belly`): half active it pulls 0.90 of the line
+    // muscle's pull in the atlas pose and 0.96 at 60°. It pulled 0.63 and
+    // 0.72 with each cut cube's energy spread over the cube and its outer
+    // nodes free, and 0.68 and 0.78 with the energy over the tissue alone,
+    // before the outer nodes were tied to the whole cubes beside them
+    // (`biomech::tissue::extension`). Between 0.85 and 1; the measurements
+    // below give the whole table.
+    print_cases("triceps_long", 0.008, &cases);
     for case in [&cases[1], &cases[3]] {
         let ratio = case.body_force / case.line_force;
-        assert!(ratio > 0.4 && ratio < 0.9, "body over line {ratio}");
+        assert!(ratio > 0.85 && ratio < 1.0, "body over line {ratio}");
     }
-    print_cases("triceps_long", 0.008, &cases);
     println!(
         "κ {:.3}, tendon strain at peak force {:.4}",
         bodies.bodies[0].facts.length_gain, bodies.bodies[0].facts.tendon_strain
@@ -1913,9 +1928,11 @@ fn measure_what_building_finds_on_each_lattice() -> TestResult {
     let arm = elbow_arm(&tissue, &names)?;
     println!(
         "| muscle | cube | nodes | bound (origin, insertion) | belly | origin tendon | insertion \
-         tendon | κ | mean belly area | smallest | largest | muscle volume in cut cubes |"
+         tendon | κ | mean belly area | smallest | largest | muscle volume in cut cubes | whole \
+         cubes | outer nodes tied | outer nodes left free | cubes no whole cube reaches | tendon \
+         volume in cubes no whole cube reaches |"
     );
-    println!("|---|---|---|---|---|---|---|---|---|---|---|---|");
+    println!("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
     for name in &names {
         for spacing in numbers_from_env("TISSUE_SPACINGS", &[8.0, 6.0, 5.0, 4.0, 3.0]) {
             let muscle = tissue.muscle(name).ok_or("no muscle")?;
@@ -1927,18 +1944,32 @@ fn measure_what_building_finds_on_each_lattice() -> TestResult {
             )?;
             let facts = &body.facts;
             let cube = body.lattice.spacing().powi(3);
+            let bound: Vec<usize> = body.attachments.iter().map(|a| a.node).collect();
+            let aggregation = biomech::tissue::extension::Aggregation::of(&body.lattice, &bound)?;
             let (mut cut, mut all) = (0.0, 0.0);
-            for (cell, region) in body.lattice.cells().iter().zip(&body.regions.cells) {
+            let (mut tendon_unreached, mut tendon) = (0.0, 0.0);
+            for ((cell, region), root) in body
+                .lattice
+                .cells()
+                .iter()
+                .zip(&body.regions.cells)
+                .zip(&aggregation.roots)
+            {
                 if *region == biomech::tissue::regions::Region::Muscle {
                     all += cell.fill * cube;
                     if cell.fill < 0.99 {
                         cut += cell.fill * cube;
                     }
+                } else {
+                    tendon += cell.fill * cube;
+                    if root.is_none() {
+                        tendon_unreached += cell.fill * cube;
+                    }
                 }
             }
             println!(
                 "| {name} | {spacing:.0} mm | {} | {}, {} | {:.1} mm | {:.1} mm | {:.1} mm | {:.3} | \
-                 {:.2} cm² | {:.2} cm² | {:.2} cm² | {:.0} % |",
+                 {:.2} cm² | {:.2} cm² | {:.2} cm² | {:.0} % | {} | {} | {} | {} | {:.0} % |",
                 facts.nodes,
                 facts.origin_nodes,
                 facts.insertion_nodes,
@@ -1950,6 +1981,11 @@ fn measure_what_building_finds_on_each_lattice() -> TestResult {
                 facts.smallest_belly_area * 1e4,
                 facts.largest_area * 1e4,
                 100.0 * cut / all,
+                aggregation.interior_count(),
+                aggregation.extension.tied().len(),
+                aggregation.free_outer.len(),
+                aggregation.unreached_count(),
+                100.0 * tendon_unreached / tendon.max(f64::MIN_POSITIVE),
             );
         }
     }

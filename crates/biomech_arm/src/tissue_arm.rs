@@ -67,6 +67,20 @@
 //!    muscle (82 % of brachialis's muscle volume lies in cut cubes), and it
 //!    was the larger part of a body's shortfall in force against its line
 //!    muscle (`tests/tissue_muscles.rs`, `biomech/tests/tissue_belly.rs`).
+//! 8. **Outer nodes tied.** The corners of the cut cubes that belong to no
+//!    whole cube are not unknowns: each follows the trilinear map of a whole
+//!    cube beside it, continued outward (the aggregated unfitted finite
+//!    element method, [`biomech::tissue::extension`]). Left free, they form
+//!    strands along the fibres that end, where the body tapers, with
+//!    nothing beyond them; the strands slide until the fibres beside them
+//!    are slack, and the body loses force in proportion to the size of the
+//!    cubes. The bound nodes are never tied, and a part of a body further
+//!    than three cubes from any whole cube (a thin tendon) keeps its nodes
+//!    free. Measured on brachialis and the long heads of biceps and triceps
+//!    at 12° and 90°, fully active on 8 mm cubes, this took a body's pull
+//!    from 0.61–0.70 of its line muscle's to 0.85–1.04, and the pull no
+//!    longer rises steadily as the cubes shrink (`tests/tissue_muscles.rs`). [`BodySettings::tie_outer_nodes`] turns
+//!    the step off.
 //!
 //! The line muscle's peak force is computed here, not read: the specific
 //! tension times the volume enclosed by the muscle's atlas surface, over the
@@ -156,7 +170,8 @@ pub struct BodySettings {
     /// Whether the outer nodes of the cubes the surface cuts (the corners
     /// that belong to no whole cube) follow the whole cubes beside them
     /// instead of being unknowns ([`biomech::tissue::extension`], step 8 of
-    /// the module description). The bound nodes are never tied.
+    /// the module description). The bound nodes are never tied. On in
+    /// [`Self::with_spacing`]; off builds the bodies as before.
     pub tie_outer_nodes: bool,
 }
 
@@ -170,7 +185,7 @@ impl BodySettings {
             bone_grid_spacing: 0.0015,
             distance_band: 0.012,
             resting_activation: 0.02,
-            tie_outer_nodes: false,
+            tie_outer_nodes: true,
         }
     }
 }
