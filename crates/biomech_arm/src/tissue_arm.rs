@@ -1024,9 +1024,10 @@ pub struct SolveSettings {
     /// thickness would be read against its far side). Held against planes
     /// with pressures updated after each balance ([`Self::pair_planes`]),
     /// all nine bodies with their 20 neighbouring pairs settle in the atlas
-    /// pose (deepest overlap afterwards 0.18 mm by the independent measure;
-    /// `tests/tissue_muscles.rs`, `measure_overlap_in_the_atlas_pose`), and
-    /// the curls of `tests/tissue_lift.rs` run with it.
+    /// pose on 8 mm cubes in 584 s (deepest overlap afterwards 0.30 mm by
+    /// the independent measure; `tests/tissue_muscles.rs`,
+    /// `measure_overlap_in_the_atlas_pose`), and the curls of
+    /// `tests/tissue_lift.rs` run with it.
     pub pair_mesh_reach: Option<f64>,
     /// Penalty of the contact between paired muscles, in pascals per metre
     /// of penetration; `None` for [`pair_penalty`]'s rule.

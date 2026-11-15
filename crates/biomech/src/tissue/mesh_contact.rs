@@ -98,7 +98,17 @@
 //! with `TISSUE_CONTACT=mesh`), with the penalty of
 //! `biomech_arm::tissue_arm::pair_penalty` (1.25e9 Pa/m) and held planes:
 //! the two heads of biceps with brachialis settle in six stages in 70 s,
-//! deepest overlap by the independent measure 0.38 mm.
+//! deepest overlap by the independent measure 0.38 mm, and 0.17 mm after
+//! the relaxed elbow is turned on to 20° a degree at a time; the three
+//! heads of triceps settle to 0.03 mm and turn to 20° with 0.06 mm; all
+//! nine bodies with their 20 neighbouring pairs settle in 584 s, deepest
+//! overlap 0.30 mm (`TISSUE_TURN=20` with `measure_overlap_in_the_atlas_pose`).
+//! Two things had to be got right for that: each pressure is updated from
+//! the gap against the plane the point was held by in the balance found
+//! ([`MeshContact::held_gaps`]; updated from the gap against the triangles
+//! instead, it handed points pressures they had not pushed with, and one
+//! degree of turning drove points of the front muscles 8 mm into each
+//! other), and the side is read from the winding number (above).
 
 use std::collections::HashMap;
 
