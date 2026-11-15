@@ -239,3 +239,14 @@ value_mm = 7.4
 kind = "measured"
 source = "wegmann2022"
 note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip. The medial head's deep, muscular insertion lies next beyond the capsule (Wegmann 2022; Kamineni 2024)."
+
+[[footprints]]
+muscle = "brachioradialis"
+end = "origin"
+from = "lateral_epicondyle"
+
+[footprints.start]
+value_mm = 45.2
+kind = "measured"
+source = "bernholt2020"
+note = "Brachioradialis arises from the upper two-thirds of the lateral supracondylar ridge and extensor carpi radialis longus from the lower third (Gray 1918, pp. 451-452; p. 211: the ridge's anterior lip gives origin to brachioradialis above and extensor carpi radialis longus below; read in full): the origin of brachioradialis begins where that of extensor carpi radialis longus ends. Bernholt et al. 2020 (read in full; 10 cadaveric arms, Table 2) put the most proximal point of the ECRL's humeral origin 45.2 mm (95 % CI 39.2-51.2) proximal to the lateral epicondyle along the humeral shaft's axis; no measurement of the brachioradialis origin itself was found (research R7, section 6). The atlas's surface of brachioradialis lies within the contact reach of the humerus from 5.7 mm below the epicondyle to 96.3 mm above it, over the ECRL's origin too (the atlas's ECRL surface touches the humerus from 4.3 mm below to 48.7 mm above it, 461 mm2, where Bernholt measured 451 mm2); bound there, the body of brachioradialis was held at the elbow's axis and turned the elbow toward extension when bent (issue I36). The upper end is the atlas's: Gray adds the lateral intermuscular septum, which is not bone."

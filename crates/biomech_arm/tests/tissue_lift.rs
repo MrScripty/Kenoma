@@ -31,7 +31,11 @@
 //! biceps with brachialis had not finished after twenty minutes, so the
 //! measurements still run without it. `TISSUE_PAIRS=3` (the three flexor
 //! pairs and the three triceps pairs), `2` (the flexor pairs) or `1`
-//! (every neighbouring pair) switches it on to try again.
+//! (every neighbouring pair) switches it on to try again, and
+//! `TISSUE_CONTACT=mesh` keeps the pairs apart against each other's
+//! deformed triangles instead (`biomech::tissue::mesh_contact`, which says
+//! how far that got: it settles the flexors only with a tenth of the
+//! penalty, and the triceps not, before a curl).
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -121,7 +125,17 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             muscles,
         },
         &BodySettings::with_spacing(number("TISSUE_SPACING", 0.008)),
-        &SolveSettings::default(),
+        &SolveSettings {
+            // `TISSUE_CONTACT=mesh` keeps paired muscles apart against each
+            // other's triangles, `surface` against the reconstructed
+            // surfaces.
+            pair_mesh_reach: match std::env::var("TISSUE_CONTACT").as_deref() {
+                Ok("mesh") => Some(number("TISSUE_REACH", 1.0)),
+                Ok("surface") => None,
+                _ => SolveSettings::default().pair_mesh_reach,
+            },
+            ..SolveSettings::default()
+        },
         ElbowSettings {
             load,
             // `TISSUE_STEP` (seconds) tries another step of skeleton and

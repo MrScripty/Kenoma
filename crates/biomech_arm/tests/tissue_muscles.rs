@@ -773,6 +773,13 @@ fn measure_overlap_in_the_atlas_pose() -> TestResult {
                     .and_then(|text| text.parse().ok())
                     .or(SolveSettings::default().pair_surface_radius)
             },
+            // `TISSUE_CONTACT=mesh` keeps them apart against each other's
+            // triangles, looking `TISSUE_REACH` cubes (one) from the surface.
+            pair_mesh_reach: if how == "mesh" {
+                Some(numbers_from_env("TISSUE_REACH", &[1.0])[0])
+            } else {
+                SolveSettings::default().pair_mesh_reach
+            },
             ..SolveSettings::default()
         },
     )?;
@@ -809,7 +816,15 @@ fn report_overlap(bodies: &TissueArm) {
                 .overlap(x, y)
                 .ok()
                 .flatten()
-                .map_or(f64::NAN, |found| found.deepest * 1e3)
+                .map_or("none".to_string(), |found| {
+                    format!(
+                        "{:.2} mm at ({:.1}, {:.1}, {:.1})",
+                        found.deepest * 1e3,
+                        found.at.x * 1e3,
+                        found.at.y * 1e3,
+                        found.at.z * 1e3
+                    )
+                })
         };
         let radius = |x: usize| {
             bodies
@@ -817,8 +832,72 @@ fn report_overlap(bodies: &TissueArm) {
                 .surface_radius(x)
                 .map_or(f64::NAN, |r| r * 1e3)
         };
+        // The deformed triangles read as the mesh contact reads them, at
+        // the deepest point the independent measure finds.
+        let read = |x: usize, y: usize| -> String {
+            let Ok(Some(found)) = bodies.overlap(x, y) else {
+                return String::new();
+            };
+            let positions = bodies.tissue.surface_positions(y);
+            let vertices: Vec<biomech::tissue::contact::ContactPoint> = (0..positions.len())
+                .map(|i| biomech::tissue::contact::ContactPoint {
+                    nodes: [i; 8],
+                    weights: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                    area: 0.0,
+                })
+                .collect();
+            let mesh = biomech::tissue::mesh_contact::CarriedMesh::new(
+                vertices,
+                bodies.bodies[y].triangles.clone(),
+            );
+            let nothing = biomech::tissue::contact::ContactSurface { points: Vec::new() };
+            let contact = biomech::tissue::mesh_contact::MeshContact {
+                surface: &nothing,
+                other: &mesh,
+                settings: biomech::tissue::contact::ContactSettings {
+                    stiffness: 1.0,
+                    offset: 0.0,
+                },
+                reach: 0.008,
+            };
+            // A's contact points as the contact builds them, at A's nodes.
+            let nearest = bodies
+                .tissue
+                .body(x)
+                .and_then(|body| body.touch.as_ref())
+                .map(|touch| {
+                    let (surface, _) =
+                        biomech::tissue::contact::ContactSurface::with_triangle_centres(
+                            &touch.lattice,
+                            &touch.surface,
+                            &touch.triangles,
+                            0,
+                        );
+                    let nodes = bodies.tissue.positions(x);
+                    surface
+                        .points
+                        .iter()
+                        .map(|point| point.position(nodes))
+                        .map(|p| ((p - found.at).norm(), p))
+                        .min_by(|a, b| a.0.total_cmp(&b.0))
+                });
+            let nearest = nearest.flatten();
+            format!(
+                " (mesh reading there {:?} mm; nearest contact point {:?} mm away, reading {:?} mm)",
+                contact.distance(&positions, &found.at).map(|d| d * 1e3),
+                nearest.map(|n| n.0 * 1e3),
+                nearest.and_then(|n| contact.distance(&positions, &n.1)).map(|d| d * 1e3)
+            )
+        };
         println!(
-            "| {} – {} | {:.2} mm | {:.2} mm | {:.1} mm | {:.1} mm |",
+            "READ {} – {}:{}{}",
+            bodies.bodies[a].name,
+            bodies.bodies[b].name,
+            read(a, b),
+            read(b, a)
+        );
+        println!(
+            "| {} – {} | {} | {} | {:.1} mm | {:.1} mm |",
             bodies.bodies[a].name,
             bodies.bodies[b].name,
             depth(a, b),
@@ -936,7 +1015,9 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
 /// (the body's length along its fibres, [`TissueArm::length_along_fibres`],
 /// against the line muscle's path) between each two angles. Run with
 /// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture passive`
-/// (`TISSUE_ANGLES` gives other angles, `TISSUE_MUSCLES` other muscles).
+/// (`TISSUE_ANGLES` gives other angles, `TISSUE_MUSCLES` other muscles,
+/// `TISSUE_ACTIVATION` another activation than the resting one, and
+/// `TISSUE_SPACING` another cube).
 #[test]
 #[ignore = "a measurement that takes minutes"]
 fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
@@ -971,7 +1052,11 @@ fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
                         lengths.push((bodies.length_along_fibres(0).unwrap_or(f64::NAN), line));
                     };
                     let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
-                    measure(tissue, name, spacing, angles, &[RESTING], inspect)
+                    // `TISSUE_ACTIVATION` measures at another activation
+                    // than the resting one: the leverage by length change
+                    // of the active body.
+                    let activation = numbers_from_env("TISSUE_ACTIVATION", &[RESTING])[0];
+                    measure(tissue, name, spacing, angles, &[activation], inspect)
                         .map(|(_, cases)| (cases, lengths))
                         .map_err(|error| error.to_string())
                 })
@@ -2459,6 +2544,519 @@ fn measure_what_building_finds_on_each_lattice() -> TestResult {
                 aggregation.unreached_count(),
                 100.0 * tendon_unreached / tendon.max(f64::MIN_POSITIVE),
             );
+        }
+    }
+    Ok(())
+}
+
+/// How body 0 of `bodies` turns the elbow in the state just measured, in the
+/// plane the elbow turns in. Positions are given in a frame at the elbow's
+/// axis: `s` along the forearm (toward the centre of the insertion's bound
+/// nodes, square to the axis), `n` square to it and to the axis (the axis
+/// crossed with the forearm's direction) and `w` along the axis, in
+/// millimetres; a force's moment about the axis is `s F_n − n F_s`. The
+/// lines give: the moment of the insertion's binding and of the contact
+/// with each bone, beside the tissue's own account of the joint force; the
+/// contact with each forearm bone summed in 20 mm bands along the forearm;
+/// for every third station the centre of its nodes, the tension carried
+/// across its insertion-side face and the moment that force has about the
+/// axis (from the forces on every node beyond the cut), with their ratio,
+/// the lever of the tension where it crosses that station; the extent of
+/// the bound origin up the humerus; and the line muscle's path.
+fn turning_report(
+    arm: &Arm,
+    bodies: &TissueArm,
+    case: &Case,
+    load: &TissueLoad,
+) -> Result<String, Box<dyn Error>> {
+    use nalgebra::Vector3;
+    use std::fmt::Write as _;
+    let info = &bodies.bodies[0];
+    let body = bodies.tissue.body(0).ok_or("no body")?;
+    let q = elbow(case.angle);
+    let skeleton = arm.model.skeleton();
+    let forces = bodies
+        .tissue
+        .node_forces(skeleton, &q, &[vec![case.activation]])?
+        .into_iter()
+        .next()
+        .ok_or("no forces")?;
+    let x = bodies.tissue.positions(0);
+    let (on_axis, u) = elbow_axis(arm, &q)?;
+    let insertion: Vec<usize> = body
+        .attachments
+        .iter()
+        .filter(|a| Some(a.link) == info.insertion_link)
+        .map(|a| a.node)
+        .collect();
+    let origin: Vec<usize> = body
+        .attachments
+        .iter()
+        .filter(|a| Some(a.link) == info.origin_link)
+        .map(|a| a.node)
+        .collect();
+    let centroid = |nodes: &[usize]| {
+        nodes.iter().map(|&n| x[n]).sum::<Vector3<f64>>() / nodes.len().max(1) as f64
+    };
+    let square = |v: Vector3<f64>| v - u * v.dot(&u);
+    let e_s = square(centroid(&insertion) - on_axis)
+        .try_normalize(1e-12)
+        .ok_or("insertion on the axis")?;
+    let e_n = u.cross(&e_s);
+    let frame = |p: &Vector3<f64>| {
+        let d = p - on_axis;
+        (1e3 * d.dot(&e_s), 1e3 * d.dot(&e_n), 1e3 * d.dot(&u))
+    };
+    let moment = |p: &Vector3<f64>, f: &Vector3<f64>| (p - on_axis).cross(f).dot(&u);
+    let axis_distance = |p: &Vector3<f64>| square(p - on_axis).norm();
+    // Forces carried from tied nodes to the nodes they follow, for the
+    // bindings (moments are the same either way: the carrying is exact for
+    // a rigid motion).
+    let mut solid = forces.solid.clone();
+    body.solid.carry(&mut solid);
+    let mut applied = vec![Vector3::zeros(); x.len()];
+    for list in &forces.obstacles {
+        let mut carried = list.clone();
+        body.solid.carry(&mut carried);
+        for (sum, f) in applied.iter_mut().zip(carried) {
+            *sum += f;
+        }
+    }
+    let mut text = String::new();
+    let tag = format!(
+        "{} {:.0} mm {:.0}° a{:.2}",
+        info.name,
+        bodies.settings.spacing * 1e3,
+        case.angle,
+        case.activation
+    );
+    // The insertion: what the bound nodes pull the bone with.
+    let (mut f_ins, mut m_ins) = (Vector3::zeros(), 0.0);
+    for &n in &insertion {
+        let on_bone = applied[n] - solid[n];
+        f_ins += on_bone;
+        m_ins += moment(&x[n], &on_bone);
+    }
+    let (s, nn, w) = frame(&centroid(&insertion));
+    writeln!(
+        text,
+        "TURN {tag} | joint force {:+.3} N·m (contact {:+.3}) | insertion pull {:.1} N, (s, n, w) \
+         components ({:+.2}, {:+.2}, {:+.2}), moment {:+.3} N·m, lever {:+.1} mm, its bound nodes' \
+         centre at ({s:.1}, {nn:.1}, {w:.1}) mm |",
+        load.joint_forces[0],
+        load.contact_joint_forces[0],
+        f_ins.norm(),
+        f_ins.dot(&e_s) / f_ins.norm(),
+        f_ins.dot(&e_n) / f_ins.norm(),
+        f_ins.dot(&u) / f_ins.norm(),
+        m_ins,
+        1e3 * m_ins / f_ins.norm(),
+    )?;
+    let mut forearm_moment = m_ins;
+    for (bone, list) in forces.obstacles.iter().enumerate() {
+        let (mut total, mut m, mut weighted, mut weight, mut count) =
+            (Vector3::zeros(), 0.0, Vector3::zeros(), 0.0, 0);
+        let mut bands: std::collections::BTreeMap<i64, (f64, f64, f64)> = Default::default();
+        for (n, f) in list.iter().enumerate() {
+            if f.norm() < 1e-9 {
+                continue;
+            }
+            let on_bone = -f;
+            total += on_bone;
+            let mn = moment(&x[n], &on_bone);
+            m += mn;
+            weighted += x[n] * f.norm();
+            weight += f.norm();
+            count += 1;
+            let band = (frame(&x[n]).0 / 20.0).floor() as i64;
+            let entry = bands.entry(band).or_default();
+            entry.0 += on_bone.norm();
+            entry.1 += mn;
+            entry.2 += frame(&x[n]).1 * on_bone.norm();
+        }
+        // A bone turns with the elbow when its place changes as the elbow
+        // turns.
+        let link = bodies.tissue.obstacles()[bone].link;
+        let turned = skeleton.kinematics(&elbow(case.angle + 1.0))?;
+        let moves = (turned.origin(link)? - skeleton.kinematics(&q)?.origin(link)?).norm() > 1e-9
+            || turned.rotation(link)? != skeleton.kinematics(&q)?.rotation(link)?;
+        if moves {
+            forearm_moment += m;
+        }
+        if count == 0 {
+            continue;
+        }
+        let (s, nn, w) = frame(&(weighted / weight));
+        writeln!(
+            text,
+            "TURN {tag} | contact on {} ({}): {count} nodes, net {:.1} N (sum {:.1} N), (s, n, w) \
+             components ({:+.1}, {:+.1}, {:+.1}) N, moment {:+.3} N·m, centre of pressure ({s:.1}, \
+             {nn:.1}, {w:.1}) mm |",
+            bodies.obstacles[bone],
+            if moves {
+                "turns with the elbow"
+            } else {
+                "held"
+            },
+            total.norm(),
+            weight,
+            total.dot(&e_s),
+            total.dot(&e_n),
+            total.dot(&u),
+            m,
+        )?;
+        if moves {
+            for (band, (sum, mb, nsum)) in &bands {
+                writeln!(
+                    text,
+                    "TURN {tag} | {} band s {}–{} mm: {sum:.1} N, moment {mb:+.3} N·m, mean n {:.1} mm |",
+                    bodies.obstacles[bone],
+                    band * 20,
+                    band * 20 + 20,
+                    nsum / sum.max(1e-12)
+                )?;
+            }
+        }
+    }
+    writeln!(
+        text,
+        "TURN {tag} | moment on the forearm from these forces {forearm_moment:+.3} N·m |"
+    )?;
+    // Cube by cube over the belly, each cube by its own law: how far its
+    // fibres are from their optimal length, by volume.
+    {
+        let touch = body.touch.as_ref().ok_or("no lattice")?;
+        let h = touch.lattice.spacing();
+        let mut samples = Vec::new();
+        for (cube, cell) in touch.lattice.cells().iter().enumerate() {
+            let Some(law) = info.fibres[cube] else {
+                continue;
+            };
+            let mut gradient = nalgebra::Matrix3::zeros();
+            for (corner, &node) in cell.nodes.iter().enumerate() {
+                let sign = |axis: usize| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+                gradient +=
+                    x[node] * (Vector3::new(sign(0), sign(1), sign(2)) / (4.0 * h)).transpose();
+            }
+            let stretch = (gradient * body.solid.elements()[cube].fibre).norm();
+            let centre = cell.nodes.iter().map(|&n| x[n]).sum::<Vector3<f64>>() / 8.0;
+            samples.push((
+                law.norm_length(stretch),
+                cell.fill * h.powi(3),
+                law.length_gain(),
+                centre,
+            ));
+        }
+        samples.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let total: f64 = samples.iter().map(|s| s.1).sum();
+        let percentile = |share: f64| {
+            let mut running = 0.0;
+            samples
+                .iter()
+                .find(|s| {
+                    running += s.1;
+                    running >= share * total
+                })
+                .map_or(f64::NAN, |s| s.0)
+        };
+        let long: f64 = samples.iter().filter(|s| s.0 > 1.2).map(|s| s.1).sum();
+        if let Some(last) = samples.last() {
+            let (s, nn, w) = frame(&last.3);
+            writeln!(
+                text,
+                "TURN {tag} | fibres cube by cube: normalised length {:.2}, {:.2}, {:.2}, {:.2} (10th, \
+                 50th, 90th, 99th percentile by volume); {:.1} % of the volume beyond 1.2; longest \
+                 {:.2} with gain {:.3} at ({s:.1}, {nn:.1}, {w:.1}) mm |",
+                percentile(0.1),
+                percentile(0.5),
+                percentile(0.9),
+                percentile(0.99),
+                100.0 * long / total.max(1e-30),
+                last.0,
+                last.2,
+            )?;
+        }
+    }
+    // Station by station.
+    let slabs = bodies.slab_account(0, &forces).ok_or("no slab account")?;
+    let belly = info.belly_stations.unwrap_or((0, 0));
+    for slab in slabs.iter().step_by(3) {
+        // The force the cut delivers to the part beyond it balances the
+        // external forces on that part.
+        let m_cut: f64 = -(0..x.len())
+            .filter(|&n| info.station_of_node[n] > slab.station)
+            .map(|n| moment(&x[n], &forces.solid[n]))
+            .sum::<f64>();
+        let pull = -slab.carried_vector;
+        let tension = pull.norm();
+        let radial = square(slab.centre - on_axis).try_normalize(1e-12);
+        let tangential = radial.map(|r| u.cross(&r));
+        let (s, nn, w) = frame(&slab.centre);
+        writeln!(
+            text,
+            "TURN {tag} | station {} ({}) | centre ({s:.1}, {nn:.1}, {w:.1}) mm, {:.1} mm from the \
+             axis | carried {tension:.1} N | moment of it {m_cut:+.3} N·m, lever {:+.1} mm | its \
+             direction against the tangent {:+.2}, against the radius {:+.2} |",
+            slab.station,
+            if slab.station < belly.0 {
+                "origin tendon"
+            } else if slab.station > belly.1 {
+                "insertion tendon"
+            } else {
+                "belly"
+            },
+            1e3 * axis_distance(&slab.centre),
+            1e3 * m_cut / tension.max(1e-12),
+            tangential.map_or(f64::NAN, |t| pull.dot(&t) / tension.max(1e-12)),
+            radial.map_or(f64::NAN, |r| pull.dot(&r) / tension.max(1e-12)),
+        )?;
+    }
+    // The bound origin, up the humerus.
+    if let Some(e_h) = square(centroid(&origin) - on_axis).try_normalize(1e-12) {
+        let heights: Vec<f64> = origin
+            .iter()
+            .map(|&n| 1e3 * (x[n] - on_axis).dot(&e_h))
+            .collect();
+        let nearest = origin
+            .iter()
+            .map(|&n| 1e3 * axis_distance(&x[n]))
+            .fold(f64::INFINITY, f64::min);
+        let (s, nn, w) = frame(&centroid(&origin));
+        writeln!(
+            text,
+            "TURN {tag} | bound origin: {} nodes from {:.1} to {:.1} mm up the humerus from the \
+             axis (centre {:.1} mm, at ({s:.1}, {nn:.1}, {w:.1}) mm), nearest {nearest:.1} mm from \
+             the axis |",
+            origin.len(),
+            heights.iter().copied().fold(f64::INFINITY, f64::min),
+            heights.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+            1e3 * (centroid(&origin) - on_axis).dot(&e_h),
+        )?;
+    }
+    let path = arm.model.muscles()[info.line.index]
+        .path
+        .state(skeleton, &q)?;
+    let points: Vec<String> = path
+        .points
+        .iter()
+        .map(|p| {
+            let (s, nn, w) = frame(p);
+            format!("({s:.0}, {nn:.0}, {w:.0})")
+        })
+        .collect();
+    writeln!(
+        text,
+        "TURN {tag} | line path {} | line moment arm {:+.1} mm |",
+        points.join(" "),
+        1e3 * path.moment_arms[0]
+    )?;
+    Ok(text)
+}
+
+/// How each chosen body turns the elbow ([`turning_report`]): alone on
+/// cubes of `TISSUE_SPACING` (8 mm), relaxed and fully active at each of
+/// `TISSUE_ANGLES` (12°, 90°, 110°, 130°); with `TISSUE_PICTURES` set, its
+/// pictures too. Run with
+/// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture turns`.
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_how_a_body_turns_the_elbow() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| "brachioradialis".into());
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 90.0, 110.0, 130.0]);
+    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+    let activations = numbers_from_env("TISSUE_ACTIVATIONS", &[RESTING, 1.0]);
+    let mut outcomes: Vec<Result<String, String>> = Vec::new();
+    std::thread::scope(|scope| {
+        let running: Vec<_> = names
+            .iter()
+            .map(|name| {
+                let (tissue, angles, activations) = (&tissue, &angles, &activations);
+                scope.spawn(move || {
+                    let mut text = String::new();
+                    let inspect =
+                        |arm: &Arm, bodies: &TissueArm, case: &Case, load: &TissueLoad| {
+                            match turning_report(arm, bodies, case, load) {
+                                Ok(report) => text.push_str(&report),
+                                Err(error) => text.push_str(&format!("TURN failed: {error}\n")),
+                            }
+                            if let Ok(directory) = std::env::var("TISSUE_PICTURES") {
+                                let info = &bodies.bodies[0];
+                                let pull = load.bodies[0]
+                                    .attachments
+                                    .iter()
+                                    .filter(|entry| Some(entry.link) == info.insertion_link)
+                                    .map(|entry| entry.force)
+                                    .sum();
+                                if let Err(error) = draw_state(arm, bodies, case, pull, &directory)
+                                {
+                                    text.push_str(&format!("TURN picture failed: {error}\n"));
+                                }
+                            }
+                        };
+                    measure(tissue, name, spacing, angles, activations, inspect)
+                        .map(|_| text)
+                        .map_err(|error| format!("{name}: {error}"))
+                })
+            })
+            .collect();
+        for handle in running {
+            outcomes.push(
+                handle
+                    .join()
+                    .unwrap_or_else(|_| Err("the measurement panicked".into())),
+            );
+        }
+    });
+    let mut failures = Vec::new();
+    for outcome in outcomes {
+        match outcome {
+            Ok(text) => print!("{text}"),
+            Err(error) => failures.push(error),
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    Ok(())
+}
+
+/// How well the smooth surface of [`biomech::tissue::surface_contact`]
+/// reads each paired body in the atlas pose: for the surface vertices of
+/// body A that lie within half the radius of body B's reconstructed surface
+/// (as B's own triangles give the distance), the coherence of B's triangle
+/// normals within the radius, `|Σ θ n| / Σ θ` (one on a flat face; near zero
+/// where the triangles of two opposite faces of a thin part of B fall within
+/// the radius and their normals cancel), and the reconstructed distance
+/// beside the exact one. `TISSUE_MUSCLES` chooses the bodies (the three
+/// flexors on the front of the upper arm by default), `TISSUE_RADIUS` the
+/// radius factor (2), `TISSUE_NEAR` a point (millimetres, `x,y,z`) to
+/// describe what lies near it.
+#[test]
+#[ignore = "a measurement that takes seconds"]
+fn measure_how_the_smooth_surfaces_read_each_other() -> TestResult {
+    use biomech::tissue::overlap::DeformedSurface;
+    use nalgebra::Vector3;
+    let tissue = TissueDefinition::atlas()?;
+    let chosen = std::env::var("TISSUE_MUSCLES")
+        .unwrap_or_else(|_| "biceps_long,biceps_short,brachialis".into());
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let factor = numbers_from_env("TISSUE_RADIUS", &[2.0])[0];
+    let near = numbers_from_env("TISSUE_NEAR", &[]);
+    let sided = numbers_from_env("TISSUE_SIDED", &[]).first().copied();
+    let meshes = names
+        .iter()
+        .map(|name| -> Result<_, Box<dyn Error>> {
+            Ok(tissue.muscle(name).ok_or("no muscle")?.surface.mesh()?)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    println!(
+        "| A | B | B's radius | A's points within R/2 of B | coherence below 0.9 | below 0.5 | \
+         least coherence: where (mm), exact distance, read distance |"
+    );
+    println!("|---|---|---|---|---|---|---|");
+    for (a, mesh_a) in meshes.iter().enumerate() {
+        for (b, mesh_b) in meshes.iter().enumerate() {
+            if a == b {
+                continue;
+            }
+            let triangles = mesh_b.triangles();
+            let v = mesh_b.vertices();
+            let mut centres = Vec::new();
+            let mut normals = Vec::new();
+            let mut areas = Vec::new();
+            for t in triangles {
+                let [p, q, r] = t.map(|i| v[i as usize]);
+                let m = (q - p).cross(&(r - p));
+                centres.push((p + q + r) / 3.0);
+                normals.push(m.normalize());
+                areas.push(0.5 * m.norm());
+            }
+            let radius = factor * (areas.iter().sum::<f64>() / areas.len() as f64).sqrt();
+            let exact = DeformedSurface::new(v, triangles)?;
+            let read = |x: &Vector3<f64>| {
+                let (mut sum, mut centre, mut normal) = (0.0, Vector3::zeros(), Vector3::zeros());
+                for ((c, n), area) in centres.iter().zip(&normals).zip(&areas) {
+                    let q = (x - c).norm_squared() / (radius * radius);
+                    if q < 1.0 {
+                        // `TISSUE_SIDED` (a fraction δ of the radius): the
+                        // triangles more than δ R in front of the point fade
+                        // out, gone at 2 δ R.
+                        let sided = sided.map_or(1.0, |delta: f64| {
+                            let h = (x - c).dot(n) / (delta * radius);
+                            let t = (h + 2.0).clamp(0.0, 1.0);
+                            t * t * t * (10.0 - 15.0 * t + 6.0 * t * t)
+                        });
+                        let theta = area * (1.0 - q).powi(3) * sided;
+                        sum += theta;
+                        centre += c * theta;
+                        normal += n * theta;
+                    }
+                }
+                (sum > 0.0).then(|| {
+                    let coherence = normal.norm() / sum;
+                    let value = (normal / normal.norm()).dot(&(x - centre / sum));
+                    (coherence, value)
+                })
+            };
+            let (mut close, mut below9, mut below5) = (0, 0, 0);
+            let mut least = (f64::INFINITY, Vector3::zeros(), 0.0, 0.0);
+            let mut worst = 0.0_f64;
+            for x in mesh_a.vertices() {
+                let depth = exact.depth(x);
+                let outside = centres
+                    .iter()
+                    .map(|c| (x - c).norm())
+                    .fold(f64::INFINITY, f64::min);
+                let distance = if depth > 0.0 { -depth } else { outside };
+                if distance.abs() > 0.5 * radius {
+                    continue;
+                }
+                let Some((coherence, value)) = read(x) else {
+                    continue;
+                };
+                close += 1;
+                below9 += usize::from(coherence < 0.9);
+                below5 += usize::from(coherence < 0.5);
+                if coherence < least.0 {
+                    least = (coherence, *x, distance, value);
+                }
+                if distance < 0.0 && distance > -0.25 * radius {
+                    worst = worst.max((value - distance).abs());
+                }
+            }
+            println!(
+                "| {} | {} | {:.1} mm | {close} | {below9} | {below5} | {:.2}: ({:.1}, {:.1}, \
+                 {:.1}), {:+.2} mm, {:+.2} mm | largest error of the read depth of points inside within R/4: {:.2} mm |",
+                names[a],
+                names[b],
+                radius * 1e3,
+                least.0,
+                least.1.x * 1e3,
+                least.1.y * 1e3,
+                least.1.z * 1e3,
+                least.2 * 1e3,
+                least.3 * 1e3,
+                worst * 1e3
+            );
+            if near.len() == 3 {
+                let point = Vector3::new(near[0], near[1], near[2]) * 1e-3;
+                let depth = exact.depth(&point);
+                let nearest = centres
+                    .iter()
+                    .map(|c| (point - c).norm())
+                    .fold(f64::INFINITY, f64::min);
+                println!(
+                    "near ({:.1}, {:.1}, {:.1}) mm, B = {}: nearest triangle centre {:.2} mm \
+                     (inside by {:.2} mm), read {:?}",
+                    near[0],
+                    near[1],
+                    near[2],
+                    names[b],
+                    nearest * 1e3,
+                    depth * 1e3,
+                    read(&point).map(|(c, v)| (c, v * 1e3))
+                );
+            }
         }
     }
     Ok(())

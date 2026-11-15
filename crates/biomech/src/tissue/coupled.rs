@@ -66,6 +66,7 @@ use super::contact::{
     ObstacleContact, RigidObstacle, Smooth,
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
+use super::mesh_contact::{CarriedMesh, MeshContact};
 use super::newton::{minimise, minimise_each, Problem};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
@@ -370,6 +371,10 @@ struct Group {
     /// between bodies is against reconstructed surfaces
     /// ([`CoupledTissue::with_surface_pairs`]).
     carried: Vec<Option<Carried>>,
+    /// The surface of each body as other bodies press on it, with the reach
+    /// of the contact, when contact between bodies is against the deformed
+    /// triangles themselves ([`CoupledTissue::with_mesh_pairs`]).
+    meshes: Vec<Option<(CarriedMesh, f64)>>,
     /// Ties between bodies of the group: the tied body, the body tied into,
     /// and the tie numbered for the group.
     ties: Vec<(usize, usize, Tie)>,
@@ -487,6 +492,7 @@ struct GroupTerms<'a> {
 enum PairTerm<'a> {
     Cubes(Smooth<BodyContact<'a>>),
     Surface(SurfaceContact<'a>),
+    Mesh(MeshContact<'a>),
 }
 
 impl PairTerm<'_> {
@@ -498,6 +504,11 @@ impl PairTerm<'_> {
                 deepest: found.deepest,
                 touching: found.touching,
             }),
+            Self::Mesh(term) => term.load(x).map(|found| super::contact::BodyLoad {
+                force: found.force,
+                deepest: found.deepest,
+                touching: found.touching,
+            }),
         }
     }
 
@@ -505,6 +516,7 @@ impl PairTerm<'_> {
         match self {
             Self::Cubes(term) => term.deepest_penetration(x),
             Self::Surface(term) => term.deepest_penetration(x),
+            Self::Mesh(term) => term.deepest_penetration(x),
         }
     }
 }
@@ -520,6 +532,7 @@ impl super::system::EnergyTerm for PairTerm<'_> {
         match self {
             Self::Cubes(term) => term.accumulate(x, gradient, stiffness, curvature),
             Self::Surface(term) => term.accumulate(x, gradient, stiffness, curvature),
+            Self::Mesh(term) => term.accumulate(x, gradient, stiffness, curvature),
         }
     }
 }
@@ -658,6 +671,7 @@ impl CoupledTissue {
                     held: Vec::new(),
                     surfaces: Vec::new(),
                     carried: Vec::new(),
+                    meshes: Vec::new(),
                     ties: Vec::new(),
                 });
             }
@@ -673,6 +687,7 @@ impl CoupledTissue {
             }
             group.held.extend(held);
             group.carried.push(None);
+            group.meshes.push(None);
             group.surfaces.push(body.touch.as_ref().map(|touch| {
                 let (mut surface, owners) = ContactSurface::with_triangle_centres(
                     &touch.lattice,
@@ -1010,6 +1025,19 @@ impl CoupledTissue {
                 stiffness: self.settings.body_stiffness,
                 offset: self.pair_offsets[pair],
             };
+            if let Some((mesh, reach)) = &group.meshes[slot_b] {
+                body_terms.push((
+                    a,
+                    b,
+                    PairTerm::Mesh(MeshContact {
+                        surface,
+                        other: mesh,
+                        settings,
+                        reach: *reach,
+                    }),
+                ));
+                continue;
+            }
             if let Some(carried) = &group.carried[slot_b] {
                 body_terms.push((
                     a,
@@ -1377,6 +1405,34 @@ impl CoupledTissue {
                         areas,
                         radius: radius_factor * mean.sqrt(),
                     });
+                }
+            }
+        }
+        self
+    }
+
+    /// Keeps paired bodies apart against each other's deformed triangles
+    /// ([`MeshContact`]), looking at points within `reach` (metres) of the
+    /// surface pressed on. Takes the place of [`Self::with_surface_pairs`].
+    pub fn with_mesh_pairs(mut self, reach: f64) -> Self {
+        let pressed: Vec<usize> = self.directed_pairs.iter().map(|&(_, b)| b).collect();
+        for group in &mut self.groups {
+            for (slot, &body) in group.bodies.iter().enumerate() {
+                if !pressed.contains(&body) {
+                    continue;
+                }
+                let Some(touch) = &self.bodies[body].touch else {
+                    continue;
+                };
+                // Every triangle, as for the reconstructed surfaces: a
+                // surface with holes where it is bound would not be closed.
+                let vertices =
+                    ContactSurface::new(&touch.lattice, &touch.surface, group.offsets[slot]).points;
+                if let Some(entry) = group.meshes.get_mut(slot) {
+                    *entry = Some((CarriedMesh::new(vertices, touch.triangles.clone()), reach));
+                }
+                if let Some(entry) = group.carried.get_mut(slot) {
+                    *entry = None;
                 }
             }
         }

@@ -18,6 +18,7 @@ pub mod fibre;
 pub mod fibre_field;
 pub mod lattice;
 pub mod material;
+pub mod mesh_contact;
 pub mod motion;
 pub mod newton;
 pub mod outer_faces;
