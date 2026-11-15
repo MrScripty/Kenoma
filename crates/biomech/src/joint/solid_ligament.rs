@@ -42,6 +42,10 @@ use crate::tissue::contact::{
     ContactSettings, ContactSurface, ObstacleContact, RigidObstacle, Smooth,
 };
 use crate::tissue::coupled::LinkObstacle;
+use crate::tissue::layer_contact::{
+    pair, pairing_change, LayerContact, LayerFace, LayerLoad, LayerPoint, Pairing,
+    PAIRING_TOLERANCE,
+};
 use crate::tissue::newton::{minimise_reusing, Factorisation};
 use crate::tissue::solid::{Curvature, NewtonOptions, NewtonReport, Solid, SolidError};
 use crate::tissue::sparse::{BlockMatrix, Held};
@@ -93,6 +97,24 @@ pub struct EmbeddedTie {
     pub area: f64,
 }
 
+/// One body's articular face pressed on another's: a layer of joint
+/// cartilage on the layer of the opposite bone
+/// ([`crate::tissue::layer_contact`]). Node indices are each body's own.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LayerContactSpec {
+    pub name: String,
+    /// The body whose points press, and the points.
+    pub slave: usize,
+    pub points: Vec<LayerPoint>,
+    /// The body whose face is pressed on, and the face.
+    pub master: usize,
+    pub face: LayerFace,
+    /// Penalty, in pascals per metre of overlap.
+    pub stiffness: f64,
+    /// Points further than this from the face are not paired, in metres.
+    pub reach: f64,
+}
+
 /// How the bodies are solved.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolidLigamentSettings {
@@ -140,6 +162,15 @@ pub struct SolidLigamentState {
     pub binding_forces: Vec<Vec<Vector3<f64>>>,
     /// Force each body applies to each obstacle it touches, world coordinates.
     pub contact_forces: Vec<Vec<Vector3<f64>>>,
+    /// Wrench each body applies to each link through its bindings and its
+    /// contacts, by link index, in the form [`ForceElement::apply`] adds
+    /// them (moment then force, in the link's frame): the body's own share
+    /// of the element's joint forces, by
+    /// [`Multibody::generalized_force`].
+    pub wrenches: Vec<Vec<Vector6<f64>>>,
+    /// What each contact between layers is doing
+    /// ([`SolidLigaments::with_layer_contacts`]), by name.
+    pub layer_loads: Vec<(String, LayerLoad)>,
     /// Stored energy of the tissue and its contacts and ties, in joules.
     pub energy: f64,
     pub solve: NewtonReport,
@@ -154,6 +185,8 @@ struct Cache {
     /// The direct solver's analysis, kept from one balance to the next: the
     /// bodies' pattern does not change between poses.
     factorisation: Factorisation,
+    /// The pairing of every contact between layers at `x`.
+    pairings: Vec<Vec<Option<Pairing>>>,
 }
 
 /// Ligament bodies bound to a skeleton; see the module description.
@@ -167,9 +200,16 @@ pub struct SolidLigaments {
     /// Contact patches with node indices in that numbering.
     patches: Vec<(usize, ContactPatch)>,
     held: Vec<Held>,
+    /// Contacts between layers, with node indices in the numbering of all
+    /// bodies together.
+    layers: Vec<LayerContactSpec>,
     pub settings: SolidLigamentSettings,
     cache: Mutex<Cache>,
 }
+
+/// Rounds of pairing again and balancing a contact between layers may take
+/// in one pose (see [`crate::tissue::layer_contact`]).
+const PAIRING_ROUNDS: usize = 12;
 
 impl std::fmt::Debug for SolidLigaments {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -209,6 +249,8 @@ pub enum SolidLigamentError {
     UnknownBody { body: usize, count: usize },
     #[error("the starting pose has {found} coordinates; the skeleton has {expected}")]
     WrongPose { expected: usize, found: usize },
+    #[error("contact `{name}`: {message}")]
+    Layer { name: String, message: String },
 }
 
 /// Zero-length springs between a node and a material point of another body.
@@ -356,14 +398,82 @@ impl SolidLigaments {
             offsets,
             patches,
             held,
+            layers: Vec::new(),
             settings,
             cache: Mutex::new(Cache {
                 q: start,
                 x,
                 last: None,
                 factorisation: Factorisation::default(),
+                pairings: Vec::new(),
             }),
         })
+    }
+
+    /// The bodies with contacts between their faces (layers of cartilage),
+    /// paired in the bodies' reference shapes.
+    pub fn with_layer_contacts(
+        mut self,
+        contacts: Vec<LayerContactSpec>,
+    ) -> Result<Self, SolidLigamentError> {
+        let mut shifted = Vec::with_capacity(contacts.len());
+        for mut contact in contacts {
+            let failed = |message: &str| SolidLigamentError::Layer {
+                name: contact.name.clone(),
+                message: message.into(),
+            };
+            let (Some(&slave), Some(&master)) = (
+                self.offsets.get(contact.slave),
+                self.offsets.get(contact.master),
+            ) else {
+                return Err(failed("names a body the element does not have"));
+            };
+            let count = |body: usize| self.bodies[body].solid.node_count();
+            if contact.face.nodes.len() != contact.face.rows * contact.face.columns {
+                return Err(failed("the face's grid does not match its nodes"));
+            }
+            if contact
+                .points
+                .iter()
+                .any(|p| p.node >= count(contact.slave))
+                || contact
+                    .face
+                    .nodes
+                    .iter()
+                    .any(|&n| n >= count(contact.master))
+            {
+                return Err(failed("a node is out of range"));
+            }
+            for point in &mut contact.points {
+                point.node += slave;
+            }
+            for node in &mut contact.face.nodes {
+                *node += master;
+            }
+            shifted.push(contact);
+        }
+        let name = self.name.clone();
+        let cache = self
+            .cache
+            .get_mut()
+            .map_err(|_| SolidLigamentError::Layer {
+                name,
+                message: "the cache is unusable".into(),
+            })?;
+        cache.pairings = shifted
+            .iter()
+            .map(|contact| {
+                pair(
+                    &contact.face,
+                    &contact.points,
+                    &cache.x,
+                    None,
+                    contact.reach,
+                )
+            })
+            .collect();
+        self.layers = shifted;
+        Ok(self)
     }
 
     pub fn bodies(&self) -> &[LigamentBody] {
@@ -430,40 +540,111 @@ impl SolidLigaments {
         kinematics: &Kinematics,
         x: &mut [Vector3<f64>],
         factorisation: &mut Factorisation,
+        pairings: &mut Vec<Vec<Option<Pairing>>>,
     ) -> Result<NewtonReport, String> {
         for (node, target) in self.targets(kinematics).map_err(|e| e.to_string())? {
             x[node] = target;
         }
         let terms = self.contact_terms(kinematics).map_err(|e| e.to_string())?;
-        let mut system = System::new();
-        let activations = [0.0];
-        for body in &self.bodies {
-            system.add_body(&body.solid, &activations, None);
-        }
-        for (_, _, term) in &terms {
-            system.add_term(term);
-        }
-        if !self.ties.ties.is_empty() {
-            system.add_term(&self.ties);
-        }
         let loads = vec![Vector3::zeros(); x.len()];
-        let report = minimise_reusing(
-            &system,
-            x,
-            &self.held,
-            &loads,
-            &self.settings.newton,
-            factorisation,
-        )
-        .map_err(|e| e.to_string())?;
-        if report.converged {
-            Ok(report)
+        // With contacts between layers: paired again and balanced again
+        // until a balance starts in balance with its pairing.
+        let rounds = if self.layers.is_empty() {
+            1
         } else {
-            Err(format!(
-                "the tissue did not balance: {} iterations left {:.3e} N",
-                report.iterations, report.residual
-            ))
+            PAIRING_ROUNDS
+        };
+        let mut last = None;
+        if !self.layers.is_empty() {
+            *pairings = self
+                .layers
+                .iter()
+                .zip(pairings.iter())
+                .map(|(contact, previous)| {
+                    pair(
+                        &contact.face,
+                        &contact.points,
+                        x,
+                        Some(previous),
+                        contact.reach,
+                    )
+                })
+                .collect();
         }
+        for _ in 0..rounds {
+            let layer_terms: Vec<LayerContact<'_>> = self
+                .layers
+                .iter()
+                .zip(pairings.iter())
+                .map(|(contact, pairing)| LayerContact {
+                    points: &contact.points,
+                    face: &contact.face,
+                    pairing,
+                    stiffness: contact.stiffness,
+                    offset: 0.0,
+                })
+                .collect();
+            let mut system = System::new();
+            let activations = [0.0];
+            for body in &self.bodies {
+                system.add_body(&body.solid, &activations, None);
+            }
+            for (_, _, term) in &terms {
+                system.add_term(term);
+            }
+            if !self.ties.ties.is_empty() {
+                system.add_term(&self.ties);
+            }
+            for term in &layer_terms {
+                system.add_term(term);
+            }
+            let report = minimise_reusing(
+                &system,
+                x,
+                &self.held,
+                &loads,
+                &self.settings.newton,
+                factorisation,
+            )
+            .map_err(|e| e.to_string())?;
+            if !report.converged {
+                return Err(format!(
+                    "the tissue did not balance: {} iterations left {:.3e} N",
+                    report.iterations, report.residual
+                ));
+            }
+            last = Some(report);
+            if self.layers.is_empty() {
+                break;
+            }
+            // Paired again in the shape found; balanced again unless the
+            // new pairing moves no overlap by more than the tolerance.
+            let fresh: Vec<Vec<Option<Pairing>>> = self
+                .layers
+                .iter()
+                .zip(pairings.iter())
+                .map(|(contact, previous)| {
+                    pair(
+                        &contact.face,
+                        &contact.points,
+                        x,
+                        Some(previous),
+                        contact.reach,
+                    )
+                })
+                .collect();
+            let change = layer_terms
+                .iter()
+                .zip(&fresh)
+                .map(|(term, new)| pairing_change(term, new, x))
+                .fold(0.0, f64::max);
+            drop(layer_terms);
+            if change < PAIRING_TOLERANCE {
+                break;
+            }
+            *pairings = fresh;
+        }
+        last.ok_or_else(|| "no balance was tried".into())
     }
 
     /// Carries the tissue from the cached pose to `q` and balances it there.
@@ -494,12 +675,13 @@ impl SolidLigaments {
         let mut last_error = String::new();
         for _ in 0..=self.settings.max_halvings {
             let mut x = cache.x.clone();
+            let mut pairings = cache.pairings.clone();
             let mut outcome = Ok(None);
             for step in 1..=steps {
                 let fraction = step as f64 / steps as f64;
                 let between = &cache.q + (q - &cache.q) * fraction;
                 let kinematics = skeleton.kinematics(&between)?;
-                match self.balance(&kinematics, &mut x, &mut cache.factorisation) {
+                match self.balance(&kinematics, &mut x, &mut cache.factorisation, &mut pairings) {
                     Ok(report) => outcome = Ok(Some(report)),
                     Err(error) => {
                         outcome = Err(error);
@@ -510,6 +692,7 @@ impl SolidLigaments {
             match outcome {
                 Ok(Some(report)) => {
                     cache.x = x;
+                    cache.pairings = pairings;
                     cache.q = q.clone();
                     return Ok((report, steps));
                 }
@@ -529,6 +712,7 @@ impl SolidLigaments {
         q: &DVector<f64>,
         kinematics: &Kinematics,
         x: &[Vector3<f64>],
+        pairings: &[Vec<Option<Pairing>>],
         forces: &mut [Vector6<f64>],
         (solve, steps): (NewtonReport, usize),
     ) -> Result<SolidLigamentState, ElementError> {
@@ -548,29 +732,42 @@ impl SolidLigaments {
         if !self.ties.ties.is_empty() {
             system.add_term(&self.ties);
         }
+        let layer_terms: Vec<LayerContact<'_>> = self
+            .layers
+            .iter()
+            .zip(pairings)
+            .map(|(contact, pairing)| LayerContact {
+                points: &contact.points,
+                face: &contact.face,
+                pairing,
+                stiffness: contact.stiffness,
+                offset: 0.0,
+            })
+            .collect();
+        for term in &layer_terms {
+            system.add_term(term);
+        }
         let evaluation = system
             .evaluate(x, None, Curvature::Exact)
             .map_err(|e| failed(e.to_string()))?;
         let links = skeleton.link_count();
         let mut binding_forces = vec![vec![Vector3::zeros(); links]; self.bodies.len()];
-        for ((body, offset), record) in self
+        let mut wrenches = vec![vec![Vector6::zeros(); links]; self.bodies.len()];
+        for (((body, offset), record), wrench) in self
             .bodies
             .iter()
             .zip(&self.offsets)
             .zip(binding_forces.iter_mut())
+            .zip(wrenches.iter_mut())
         {
             for binding in &body.bindings {
                 let node = offset + binding.node;
                 // The energy's derivative at a held node is the force that
                 // holds it; the tissue pulls on the bone with the opposite.
                 let force = -evaluation.gradient[node];
-                add_wrench(
-                    kinematics,
-                    binding.link,
-                    &force,
-                    &x[node].cross(&force),
-                    forces,
-                )?;
+                let moment = x[node].cross(&force);
+                add_wrench(kinematics, binding.link, &force, &moment, forces)?;
+                add_wrench(kinematics, binding.link, &force, &moment, wrench)?;
                 if let Some(entry) = record.get_mut(binding.link) {
                     *entry += force;
                 }
@@ -583,7 +780,15 @@ impl SolidLigaments {
             let link = self.obstacles[*obstacle].link;
             let moment = load.moment + load.about.cross(&load.force);
             add_wrench(kinematics, link, &load.force, &moment, forces)?;
-            contact_forces[*body][*obstacle] += load.force;
+            if let Some(wrench) = wrenches.get_mut(*body) {
+                add_wrench(kinematics, link, &load.force, &moment, wrench)?;
+            }
+            if let Some(entry) = contact_forces
+                .get_mut(*body)
+                .and_then(|row| row.get_mut(*obstacle))
+            {
+                *entry += load.force;
+            }
         }
         Ok(SolidLigamentState {
             q: q.clone(),
@@ -595,6 +800,13 @@ impl SolidLigaments {
                 .collect(),
             binding_forces,
             contact_forces,
+            wrenches,
+            layer_loads: self
+                .layers
+                .iter()
+                .zip(&layer_terms)
+                .map(|(contact, term)| (contact.name.clone(), term.load(x)))
+                .collect(),
             energy: evaluation.energy,
             solve,
             steps,
@@ -622,11 +834,13 @@ impl ForceElement for SolidLigaments {
         })?;
         let solved = self.solve_at(state.skeleton, state.q, &mut cache)?;
         let x = cache.x.clone();
+        let pairings = cache.pairings.clone();
         let found = self.loads(
             state.skeleton,
             state.q,
             state.kinematics,
             &x,
+            &pairings,
             forces,
             solved,
         )?;
@@ -765,6 +979,18 @@ mod tests {
         let (skeleton, ligaments) = scene();
         let q = DVector::from_vec(vec![0.0, 0.08, 0.4e-3]);
         let (joint, _) = joint_forces_and_energy(&skeleton, &ligaments, &q);
+        // The bodies' own wrenches add up to the element's.
+        let Some(state) = ligaments.last_state() else {
+            panic!("no state was kept");
+        };
+        let mut summed = DVector::zeros(3);
+        for wrench in &state.wrenches {
+            match skeleton.generalized_force(&q, wrench) {
+                Ok(share) => summed += share,
+                Err(error) => panic!("{error}"),
+            }
+        }
+        assert!((summed - &joint).amax() < 1e-9 * joint.amax().max(1e-3));
         for coordinate in 0..3 {
             let step = if coordinate == 1 { 1e-5 } else { 1e-6 };
             let (mut plus, mut minus) = (q.clone(), q.clone());
