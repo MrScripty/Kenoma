@@ -1,0 +1,1263 @@
+# Sources on the elbow's ligaments, capsule and cartilage as three-dimensional solids: footprints, length,
+# width and thickness along each structure, fibre directions and how they change with flexion; tissue
+# material (elbow where measured, knee and shoulder analogues otherwise); cartilage thickness and material;
+# finite-element elbow models; validation targets.
+# Collected 2026-11-14 for docs/plans/accurate-arm-baseline/reports/r8-elbow-ligaments-3d.md.
+# Format: see reference/sources/README.md. Tables: reference/measurements/i_elbow_ligament_*.csv,
+# i_elbow_cartilage.csv, i_elbow_fe_ligament_models.csv, i_elbow_ligament_validation.csv.
+#
+# read:   full      body text and tables read directly (the notes say when only some parts were)
+#         abstract  only the indexed abstract was read
+#         registry  only the bibliographic record was confirmed
+#         not read  a lead: located but not readable (the notes say why)
+# Downloaded copies were kept outside the repository (session scratch space, not committed).
+
+# ---------------------------------------------------------------- Medial collateral ligament complex and the anterior and posterior capsule (geometry)
+
+[ikezu2020]
+citation = "Ikezu M, Edama M, Matsuzawa K, Kaneko F, Shimizu S, Hirabayashi R, Kageyama I (2020). Morphological Features of the Ulnar Collateral Ligament of the Elbow and Common Tendon of Flexor-Pronator Muscles. Orthopaedic Journal of Sports Medicine 8(9):2325967120952415."
+doi = "10.1177/2325967120952415"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7509733/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (text, Tables 1-3; figures are photographs and drawings). 56 embalmed elbows of 31 Japanese donors (82 +/- 11 y; 36 male, 20 female sides); common tendon studied in 34. Classified the AB (type I separable and superficial to PB and capsule 78.6%, type II in one layer with them 21.4%), the PB (I separable 50%, IIa/IIb one edge fused 10.7%/12.5%, III inseparable from capsule 26.8%) and the flexor-pronator common tendon (I separable from AB 52.9%, II one layer 47.1%); all type II forms only in males (Table 2). Measured only type-I structures at 90 deg flexion, supinated, with calipers and a MicroScribe footprint digitiser (Table 3): AB length 21.8 +/- 3.3 mm, width proximal/middle/distal 3.9/4.8/6.5 mm, mid thickness 1.9 +/- 0.4 mm, humeral/ulnar footprint 24.8/79.9 mm2; PB length 12.6 +/- 2.2 mm, widths 4.4/4.7/6.9 mm, thickness 1.0 +/- 0.3 mm, footprints 18.7/10.8 mm2; anterior common tendon length 32.8 mm, thickness 2.4 mm; posterior common tendon 37.3 mm, 1.0 mm; shared humeral tendon attachment 106.4 mm2. Table 3 also compiles earlier studies (Morrey 1985, Regan 1991, Timmerman 1994, Cage 1995, Floris 1998, Beckett 2000, Eygendaal 2002, Gurbuz 2005, Safran 2005, Dugas 2007, Farrow 2011/2014, Otoshi 2014, Camp 2018, Frangiamore 2018, Dutton 2019); those rows are marked secondary. The Otoshi thickness entry (proximal 10.0, distal 1.1 mm) looks mis-printed."
+
+[potau2026]
+citation = "Potau JM, Casado A, Rodriguez P, Garcia-Cuesta M, Ciurana N, de Paz FJ, Barbosa M, San Jose IJ, Cabo R, Pastor JF (2026). Quantitative Study of Elbow Ligaments in Modern Humans (Homo sapiens) and Common Chimpanzees (Pan troglodytes). American Journal of Biological Anthropology 190(3):e70324."
+doi = "10.1002/ajpa.70324"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13397044/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (text and Table 1). Six unfixed cryopreserved human upper limbs (all male, 81-91 y) and six chimpanzee limbs. Each ligament excised and weighed (0.001 g) and its thickness measured at its central region with a calliper after removal. Human Table 1: thickness UCLA 3.3 +/- 0.7, UCLP 2.1 +/- 0.5, UCLT 1.3 +/- 0.4, RCL 2.5 +/- 0.8, LUCL 3.0 +/- 0.3, AL 2.1 +/- 0.4 mm; per-specimen masses (UCLA 0.47-0.69 g, UCLP 0.40-0.70 g, UCLT 0.10-0.25 g); MCL complex 54.7% of total ligament mass. Distinct anterior and posterior subunits of the UCLA in humans. The lateral-side values are recorded here only in these notes (other sub-task's structures). Tension was assessed qualitatively by forceps at the ends of range; no angles reported. Also used in R8 for: Read in full (text and the whole of Table 1). Six human upper limbs (all male, 81-91 y, mean 85.7, cryopreserved unfixed) and six chimpanzee limbs. Each ligament (UCL anterior/posterior/transverse, RCL, LUCL, annular) excised, weighed (0.001 g) and its thickness measured at the central region with a digital caliper. Taken for humans only (Table 1): thickness RCL 2.5 +/- 0.8, LUCL 3.0 +/- 0.3, annular 2.1 +/- 0.4 mm; individual masses of RCL, LUCL, annular ligament; qualitative tension (RCL and anterior UCL fibres taut in extension, LUCL in flexion, by forceps). Very old donors; n = 6; masses could check the volume of a modelled solid. Chimpanzee values not taken."
+
+[gong2025]
+citation = "Gong MF, Wilps TJ, Abrams JG, Dorn S, Parekh JN, Hughes TH, Robertson CM, Meunier MJ, Ward SR (2025). An ultrasound and shear wave elastography study: effect of grip on medial elbow joint morphology during valgus stress. BMC Musculoskeletal Disorders 26:199."
+doi = "10.1186/s12891-025-08343-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11863580/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Read in full (text, Table 2). 13 healthy non-throwing adults (18-40 y), elbow 30 deg flexed and supinated in a Telos device, 100 N valgus, graded grip. UCL thickness measured at the most medial apex of the trochlea, perpendicular to the ligament: 1.30 +/- 0.26 mm (men 1.40, women 1.21), unchanged by load or grip; ulnohumeral gap 2.22/2.15 mm rising to about 3.0 mm under valgus; UCL shear-wave velocity 5.18 / 4.68 m/s. The Discussion explains that the pitcher series (6.15 mm, Ciccotti 2014) measure to cortical bone and more proximally, which is why their values are much larger."
+
+[solitro2021]
+citation = "Solitro GF, Fattori R, Smidt K, Nguyen C, Morandi MM, Barton RS (2021). Role of the transverse ligament of the ulnar collateral ligament of the elbow: a biomechanical study. JSES International 5(3):549-553."
+doi = "10.1016/j.jseint.2021.01.009"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8178616/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (text; figures are graphs). 12 fresh-frozen elbows (71.8 +/- 19.8 y, 11 M), 90 deg flexion, humeral internal-rotation torque to 5 N m in an Instron. Intact UCL-complex joint stiffness 1.52 +/- 0.51 N m/deg, unchanged by 33/66/100% transverse-ligament section; neutral zone grew 0.38/0.59/0.77 deg with TL section and to 3.69 deg after full AOL section; AOL sectioning lowered stiffness to 1.26 N m/deg. Introduction describes the TL as running from olecranon to coronoid, the AOL anterior band taut 0-60 deg and posterior band 90-120 deg (citing others). Bibliographic details from the Europe PMC record. Also used in R8 for: Twelve elbows (71.8 y), 90 deg, humeral internal-rotation torque 0.5-5 N·m opening the medial side, capsule and LCL kept. Stiffness intact 1.52 ± 0.51 N·m/deg; after TL and full AOL section 1.26 ± 0.32; neutral zone 0.38-0.77 deg with TL cuts and 3.69 ± 1.65 deg after full AOL section (Results). Rows in validation_rows.csv."
+
+[tribst2012]
+citation = "Tribst MF, Zoppi Filho A, Camargo Filho JCS, Sassi D, de Carvalho Junior AE (2012). Anatomical and functional study of the medial collateral ligament complex of the elbow. Acta Ortopedica Brasileira 20(6):334-338."
+doi = "10.1590/S1413-78522012000600004"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3861950/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "Creative Commons Attribution Non-Commercial (version not stated)"
+notes = "Read in full (text, Tables 1-2). 40 fresh cadaver elbows (22-74 y). Qualitative anatomy taken: three FDS expansions (to medial epicondyle, to the coronoid tubercle at the MCL insertion, and one reinforcing the MCL); the PB forms the floor of the ulnar canal. Sectioning under gravity valgus: no opening until the anterior band was cut; largest openings at 50-70 deg. The openings are printed in centimetres (up to 2.88), which is implausible for a joint gap; not used numerically."
+
+[acosta2019]
+citation = "Acosta Batlle J, Cerezal L, Lopez Parra MD, Alba B, Resano S, Blazquez Sanchez J (2019). The elbow: review of anatomy and common collateral ligament complex pathology using MRI. Insights into Imaging 10:43."
+doi = "10.1186/s13244-019-0725-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6447645/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Pictorial review, read in full (anatomy sections). Qualitative only: AB from inferior margin of medial epicondyle to sublime tubercle with superficial and deep layers, the superficial layer associated with deep FDS fibres; PB from posterior medial epicondyle to medial olecranon, floor of the cubital tunnel, MCL bulges superficially in flexion; transverse bundle from proximal medial olecranon to just distal to the coronoid; accessory UCL from the posterior capsule to the transverse bundle in 23% (citing others); distal AB insertion may normally lie up to 3 mm distal to the cartilage. Its 33%/54% valgus shares are quoted from Morrey and An (secondary, not used)."
+
+[barco2017]
+citation = "Barco R, Sanchez P, Morrey ME, Morrey BF, Sanchez-Sotelo J (2017). The distal triceps tendon insertional anatomy - implications for surgery. JSES Open Access 1(2):98-103."
+doi = "10.1016/j.jses.2017.05.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6340860/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (text, Tables I-II). Ten fresh-frozen limbs (5 pairs; 72.4 y), calliper. Posterior capsule extends from the medial to the lateral column and from its olecranon insertion to the margin of the olecranon fossa; olecranon footprint broadest centrally; area 1.5 +/- 0.3 cm2; Table II per-specimen width 17.3-25.6 mm and height 4.1-9.7 mm (means 21.9 and 6.8 mm, our arithmetic); capsule starts 0.4 +/- 0.2 cm from the olecranon tip. Triceps deep (medial head) and superficial insertions 1.2 and 2.8 cm2 (other sub-task's structure). Wegmann 2022 quotes this paper's areas; this is the first direct read."
+
+[hoshika2019]
+citation = "Hoshika S, Nimura A, Yamaguchi R, Nasu H, Yamaguchi K, Sugaya H, Akita K (2019). Medial elbow anatomy: A paradigm shift for UCL injury prevention and management. Clinical Anatomy 32(3):379-389."
+doi = "10.1002/ca.23322"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC6850211&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY (per Europe PMC and OpenAlex records)"
+notes = "Abstract only. The paper is open access, but Europe PMC returned a server error for the XML, and the PMC page, the Europe PMC PDF render and the Wiley PDF all returned browser checks; not worked around. Abstract: 23 embalmed elbows (10 macroscopic, 6 histology, 7 micro-CT); two tendinous septa (PT-FDS and FDS-FCU) join the medial brachialis tendon and the deep FDS and FCU aponeuroses into a tendinous complex that cannot be separated histologically; the humeroulnar capsule under it attaches on the sublime tubercle with a width of 7 mm. Nimura 2024 (registered, full) summarises the same findings."
+
+[ciccotti2014]
+citation = "Ciccotti MG, Atanda A, Nazarian LN, Dodson CC, Holmes L, Cohen SB (2014). Stress sonography of the ulnar collateral ligament of the elbow in professional baseball pitchers: a 10-year study. American Journal of Sports Medicine 42(3):544-551."
+doi = "10.1177/0363546513516592"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24473498%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated (PMC author manuscript PMC4131844; XML not served)"
+notes = "Abstract only. 368 professional pitchers, 736 stress-ultrasound studies at 30 deg, 150 N valgus. UCL thickness 6.15 mm dominant vs 4.82 mm nondominant; stressed gap 4.56 vs 3.72 mm. Full text exists as a PMC author manuscript but Europe PMC returned a server error and PMC a browser check."
+
+[nazarian2003]
+citation = "Nazarian LN, McShane JM, Ciccotti MG, O'Kane PL, Harwood MI (2003). Dynamic US of the anterior band of the ulnar collateral ligament of the elbow in asymptomatic major league baseball pitchers. Radiology 227(1):149-154."
+doi = "10.1148/radiol.2271020288"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12616000%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 26 asymptomatic major-league pitchers, 13 MHz ultrasound, 30 deg flexion. AB thickness at rest 6.3 +/- 1.1 mm pitching vs 5.3 +/- 1.0 mm nonpitching; under stress 6.3 vs 4.8 mm; joint width at rest 2.8 vs 2.5 mm, under stress 4.2 vs 3.0 mm."
+
+[atanda2016]
+citation = "Atanda A, Averill LW, Wallace M, Niiler TA, Nazarian LN, Ciccotti MG (2016). Factors Related to Increased Ulnar Collateral Ligament Thickness on Stress Sonography of the Elbow in Asymptomatic Youth and Adolescent Baseball Pitchers. American Journal of Sports Medicine 44(12):3179-3187."
+doi = "10.1177/0363546516661010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27587742%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 102 pitchers aged 12-18. UCL thickness 4.40 mm dominant vs 4.11 mm nondominant; 4.13 mm at 12-14 y vs 4.96 mm at 15-18 y; thickness correlated with age, weight and pitch volume."
+
+[smith2025]
+citation = "Smith C, Dowling B, Williams E, Magrini M, Pennartz K, Johnson QR, Luera MJ (2025). Influence of Throwing Kinematics on Ulnar Collateral Ligament Thickness in Collegiate Baseball Players. Orthopaedic Journal of Sports Medicine 13(4):23259671251326030."
+doi = "10.1177/23259671251326030"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40291631%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND (per Europe PMC record)"
+notes = "Abstract only (PMC12032499; Europe PMC XML returned a server error). 22 collegiate players. Thickness printed as 0.618 +/- 0.038 vs 0.581 +/- 0.047 mm (throwing vs nonthrowing), ten times below every other ultrasound series: probably centimetres. Not usable until the full text is read."
+
+[husarik2010]
+citation = "Husarik DB, Saupe N, Pfirrmann CW, Jost B, Hodler J, Zanetti M (2010). Ligaments and plicae of the elbow: normal MR imaging variability in 60 asymptomatic subjects. Radiology 257(1):185-194."
+doi = "10.1148/radiol.10092163"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20697117%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 60 asymptomatic volunteers (22-51 y), 1.5 T. Median (90th percentile) thickness: anterior UCL 2.5 (3.5) mm, posterior UCL 1.0 (1.7) mm, RCL 1.9 (2.8) mm, LUCL 2.3 (3.8) mm, annular 1.0 (1.3) mm. Posterior UCL fully visible in 97%. Lateral values left to the lateral-complex sub-task (noted here only). Also used in R8 for: Abstract only; the publisher page returned HTTP 403 and was not worked around. 60 asymptomatic volunteers 22-51 y, 1.5 T MRI. Taken: median (90th percentile) thickness RCL 1.9 (2.8), lateral UCL 2.3 (3.8), annular 1.0 (1.3), anterior UCL 2.5 (3.5), posterior UCL 1.0 (1.7) mm. Where thickness was measured along each ligament is not in the abstract."
+
+[munshi2004]
+citation = "Munshi M, Pretterklieber ML, Chung CB, Haghighi P, Cho JH, Trudell DJ, Resnick D (2004). Anterior bundle of ulnar collateral ligament: evaluation of anatomic relationships by using MR imaging, MR arthrography, and gross anatomic and histologic analysis. Radiology 231(3):797-803."
+doi = "10.1148/radiol.2313030560"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15105452%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 9 specimens. AB is a uniform layer of parallel collagen from the base of the medial epicondyle to the sublime tubercle, separated from the FDS tendon by a synovial layer; distal insertion 3 and 4 mm distal to the articular margin in two histology specimens."
+
+[yoshida2017]
+citation = "Yoshida M, Goto H, Takenaga T, Tsuchiya A, Sugimoto K, Musahl V, Fu F, Otsuka T (2017). Anterior and posterior bands of the anterior bundle in the elbow ulnar collateral ligament: ultrasound anatomy. Journal of Shoulder and Elbow Surgery 26(10):1803-1809."
+doi = "10.1016/j.jse.2017.05.025"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28735845%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 18 cadaveric elbows. Band directions in the lateral view 10 +/- 4 deg (anterior band) and 24 +/- 9 deg (posterior band); inclination at the medial epicondyle 61 and 67 deg; at the sublime tubercle 14 and 44 deg. The reference axes for these angles are in the full text, not read."
+
+[rausch2019]
+citation = "Rausch V, Wegmann S, Hackl M, Leschinger T, Neiss WF, Scaal M, Muller LP, Wegmann K (2019). Insertional anatomy of the anterior medial collateral ligament on the sublime tubercle of the elbow. Journal of Shoulder and Elbow Surgery 28(3):555-560."
+doi = "10.1016/j.jse.2018.08.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30391185%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 86 embalmed elbows. Baseline = line from the lesser sigmoid notch perpendicular to the ulnar ridge; coronoid tip 4.0 +/- 1.3 mm from it; most ventral extension of the AMCL 3.7 +/- 2.6 mm from it; horizontal distance from the ventral AMCL edge to the coronoid tip 13.7 +/- 2.5 mm."
+
+[farrow2011]
+citation = "Farrow LD, Mahoney AJ, Stefancin JJ, Taljanovic MS, Sheppard JE, Schickendantz MS (2011). Quantitative analysis of the medial ulnar collateral ligament ulnar footprint and its relationship to the ulnar sublime tubercle. American Journal of Sports Medicine 39(9):1936-1941."
+doi = "10.1177/0363546511406220"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21555509%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 10 fresh-frozen elbows, 100 dry ulnae, 10 CT. Ligament length 53.9 mm; ulnar soft-tissue footprint 29.2 mm; a bony MCL ridge runs distally from the sublime tubercle to just medial of the brachialis insertion, mean length 24.5 mm, present in all specimens. R3 had these numbers only second-hand via camp2018."
+
+[miyake2012]
+citation = "Miyake J, Moritomo H, Masatomi T, Kataoka T, Murase T, Yoshikawa H, Sugamoto K (2012). In vivo and 3-dimensional functional anatomy of the anterior bundle of the medial collateral ligament of the elbow. Journal of Shoulder and Elbow Surgery 21(8):1006-1012."
+doi = "10.1016/j.jse.2011.07.018"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22036537%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 4 healthy elbows, CT in 5 positions, AMCL split into 9 virtual ligaments: 4 isometric (origins spread along the flexion axis in the coronal plane; medial origins to the posterior tubercle, lateral origins to its anterior part), 3 with origins proximal to the axis taut only in extension, 2 distal to the axis taut only in flexion. Length-versus-angle numbers are in the full text, not read."
+
+[armstrong2004]
+citation = "Armstrong AD, Ferreira LM, Dunning CE, Johnson JA, King GJ (2004). The medial collateral ligament of the elbow is not isometric: an in vitro biomechanical study. American Journal of Sports Medicine 32(1):85-90."
+doi = "10.1177/0363546503258886"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14754728%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 12 cadaveric elbows, gravity valgus, passive supinated flexion, electromagnetic tracking of hundreds of attachment-point pairs. Smallest length change 2.8 +/- 1.2 mm (0.7-5.2); no isometric fibre; near-isometric areas on the lateral part of the epicondylar attachment near the flexion axis. Also used in R8 for: Twelve elbows, gravity-valgus supinated passive flexion, electromagnetic tracking, hundreds of footprint points: smallest length change 2.8 ± 1.2 mm (0.7-5.2); most nearly isometric points on the lateral humeral footprint near the flexion axis."
+
+[ochi1999]
+citation = "Ochi N, Ogura T, Hashizume H, Shigeyama Y, Senda M, Inoue H (1999). Anatomic relation between the medial collateral ligament of the elbow and the humero-ulnar joint axis. Journal of Shoulder and Elbow Surgery 8(1):6-10."
+doi = "10.1016/s1058-2746(99)90046-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10077788%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. Microdissected MCL fibre bundles; projected length of the deep middle bundle of the AOL isometric through flexion; its proximal end lies almost on the humero-ulnar axis. No numbers in the abstract."
+
+[ciccotti2009]
+citation = "Ciccotti MG, Siegler S, Kuri JA, Thinnes JH, Murphy DJ (2009). Comparison of the biomechanical profile of the intact ulnar collateral ligament with the modified Jobe and the Docking reconstructed elbow: an in vitro study. American Journal of Sports Medicine 37(5):974-981."
+doi = "10.1177/0363546508331136"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19270190%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 10 pairs of cadaver elbows; only the resting length of the anterior portion of the AB stayed isometric through the range; native valgus laxity and coupling vs reconstructions. No numbers in the abstract."
+
+[kamineni2004]
+citation = "Kamineni S, ElAttrache NS, O'Driscoll SW, Ahmad CS, Hirohara H, Neale PG, An KN, Morrey BF (2004). Medial collateral ligament strain with partial posteromedial olecranon resection. A biomechanical study. Journal of Bone and Joint Surgery Am 86(11):2424-2430."
+doi = "10.2106/00004623-200411000-00010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15523013%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 7 cadaveric elbows; strain gauges on the anterior and posterior bands of the AB (averaged); AB strain rose with flexion angle, valgus torque (hand weight + 1.75 / 3.5 N m) and with >3 mm posteromedial olecranon resection; two ruptured after 9 mm. Strain values are in the full text, not read."
+
+[kimata2019]
+citation = "Kimata K, Yasui M, Yokota H, Hirai S, Naito M, Nakano T (2019). Transverse ligament of the elbow joint: an anatomic study of cadavers. Journal of Shoulder and Elbow Surgery 28(11):2253-2258."
+doi = "10.1016/j.jse.2019.04.048"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31307895%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 60 elbows. TL present in all and always continuous with the AOL: type I into the distal half of the AOL (73.3%), type II into the whole AOL (26.7%, commoner in women); TL fibres enter the AOL perpendicularly. Attachment coordinates of the TL ends are not in the abstract."
+
+[shukla2016]
+citation = "Shukla DR, Golan E, Nasser P, Culbertson M, Hausman M (2016). Importance of the posterior bundle of the medial ulnar collateral ligament. Journal of Shoulder and Elbow Surgery 25(11):1868-1873."
+doi = "10.1016/j.jse.2016.04.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27282737%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 5 cadaveric elbows under an external-rotation moment and valgus force; after AB section the proximal joint space rose 4.2 +/- 0.6 mm at 30 deg and 2.6 +/- 0.3 mm at 60 deg without dislocation; after PB section all dislocated."
+
+[babasiz2026]
+citation = "Babasiz T, Wegmann K, Rausch V, Leschinger T, Muller LP, Ott N (2026). Influence of anteromedial facet defects of the coronoids process on the posterior bundle of the medial collateral ligament in human cadaveric specimens. Journal of Shoulder and Elbow Surgery 35(5):e631-e639."
+doi = "10.1016/j.jse.2025.09.004"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41115567%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY (per Europe PMC record; no PMC full text found)"
+notes = "Abstract only. 9 fresh-frozen elbows, 3 N m varus at 30/60/90 deg, strain gauges. pMCL strain highest at 30 deg, supinated, intact coronoid: 171.72 +/- 110.5 um/m; the aMCL stayed relaxed under varus."
+
+[timmerman1994]
+citation = "Timmerman LA, Andrews JR (1994). Histology and arthroscopic anatomy of the ulnar collateral ligament of the elbow. American Journal of Sports Medicine 22(5):667-673."
+doi = "10.1177/036354659402200515"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7810791%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. The medial capsule has two collagen layers; the PB is distinct collagen bundles within the capsular layers; the AB is a similar thickening plus a superficial ligament complex. Arthroscopy sees only the anterior 20-30% of the AB and posterior 30-50% of the PB. Its thickness values (AB 4-8 mm, PB 2-3 mm) were read only second-hand in ikezu2020."
+
+[luhmann2022]
+citation = "Luhmann P, Kremer T, Siemers F, Rein S (2022). Comparative histomorphological analysis of elbow ligaments and capsule. Clinical Anatomy 35(8):1070-1084."
+doi = "10.1002/ca.23913"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35527503%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 11 elbows. RCL and anterior UCL densely packed parallel fibres; posterior UCL mixed tight and loose parallel; posterior capsule interlaced mixed fibres; anterior capsule the most elastic fibres; anterior UCL fewest. Qualitative only. Also used in R8 for: 11 human elbows; histology of anterior and posterior capsule, annular ligament, RCL and UCL anterior/posterior/transverse parts. AUCL, RCL and AL densely parallel with few elastic fibres; anterior capsule richer in elastic fibres; posterior capsule interlaced. Qualitative only. Author spelled Lühmann."
+
+[odriscoll1992]
+citation = "O'Driscoll SW, Jaloszynski R, Morrey BF, An KN (1992). Origin of the medial ulnar collateral ligament. Journal of Hand Surgery Am 17(1):164-168."
+doi = "10.1016/0363-5023(92)90135-c"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1538101%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 10 elbows. Anterior MCL arises exclusively from the anteroinferior surface of the medial epicondyle, not the condyle; only 20% of epicondylar width in the coronal plane can be removed without violating it."
+
+[otoshi2014]
+citation = "Otoshi K, Kikuchi S, Shishido H, Konno S (2014). The proximal origins of the flexor-pronator muscles and their role in the dynamic stabilization of the elbow joint: an anatomical study. Surgical and Radiologic Anatomy 36(3):289-294."
+doi = "10.1007/s00276-013-1168-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23884470%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 52 formalin-fixed elbows. PT, FCR, PL and FDS form an anterior common tendon attached to the medial epicondyle and joint capsule just anterior and parallel to the AOL, histologically similar to it; ulnar head of PT (92.3%) from the anterior edge of the sublime tubercle, its upper part continuous with thickened capsule anterior to the AOL. Its width/thickness values were read only second-hand in ikezu2020, where the thickness entry looks mis-printed."
+
+[davidson1995]
+citation = "Davidson PA, Pink M, Perry J, Jobe FW (1995). Functional anatomy of the flexor pronator muscle group in relation to the medial collateral ligament of the elbow. American Journal of Sports Medicine 23(2):245-250."
+doi = "10.1177/036354659502300220"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7778713%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 11 specimens at 30, 90 and 120 deg. FCU is the predominant muscle over the MCL in most and the only one at 120 deg; FDS the other significant contributor."
+
+[shimura2016]
+citation = "Shimura H, Nimura A, Nasu H, Fujishiro H, Imatani J, Okawa A, Akita K (2016). Joint capsule attachment to the coronoid process of the ulna: an anatomic study with implications regarding the type 1 fractures of the coronoid process of the O'Driscoll classification. Journal of Shoulder and Elbow Surgery 25(9):1517-1522."
+doi = "10.1016/j.jse.2016.01.024"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27039672%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 17 embalmed elbows. Capsular attachment length on the coronoid 11.9 mm radial side vs 6.1 mm ulnar side; bone thickness at the tip from the capsule edge 1.9 mm, with cartilage 4.7 mm; capsule thickness 0.6/0.3 mm at the proximal attachment and 2.6/1.7 mm at the coronoid tip (2 samples). This is the primary source behind the nimura2024 coronoid numbers R3 recorded as secondary."
+
+[fukai2022]
+citation = "Fukai A, Nimura A, Tsutsumi M, Fujishiro H, Fujita K, Imatani J, Akita K (2022). Lateral Ulnar Collateral Ligament of the Elbow Joint: Reconsideration of Anatomy in Terms of Connection with Surrounding Fibrous Structures. Journal of Bone and Joint Surgery Am 104(15):1370-1379."
+doi = "10.2106/jbjs.21.01406"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35594488%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND (per Europe PMC/OpenAlex; publisher page returned a browser check)"
+notes = "Abstract only. 24 embalmed elbows; capsule detached and thickness mapped by micro-CT. Capsulo-aponeurotic membrane 4.8 +/- 1.2 mm vs anterior humeroradial capsule 1.3 +/- 0.4 mm and posterior humeroradial capsule 2.5 +/- 0.9 mm; attaches to distal EDC/EDM origin, lateral coronoid and posterior radial notch. Lateral-complex content belongs to the other sub-task; recorded here for the capsule thicknesses. Also used in R8 for: Abstract only (journal page blocked; also summarised qualitatively in nimura2024, read in full). 24 embalmed elbows, micro-CT thickness of the detached capsule. Taken: capsulo-aponeurotic membrane (capsule + supinator aponeurosis) 4.8 +/- 1.2 mm thick, anterior humeroradial capsule 1.3 +/- 0.4, posterior 2.5 +/- 0.9 mm; attachments: lateral epicondyle (distal EDC/EDM origin, fibrocartilaginous), radial side of coronoid, posterior radial notch; LUCL = posterior part joined by EDC and ECU deep aponeuroses."
+
+[hogan1994]
+citation = "Hogan MJ, Rupich RC, Bruder JB, Barr LL (1994). Age-related variability in elbow joint capsule thickness in asymptomatic children and adults. Journal of Ultrasound in Medicine 13(3):211-213."
+doi = "10.7863/jum.1994.13.3.211"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7932979%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 53 elbows, transverse posterior ultrasound. Capsule thickness under 1 mm at 1 month-2 y, just over 1 mm at 2-15 y, approaching 2 mm at 15 y and older. Also used in R8 for: 53 asymptomatic elbows, posterior transverse ultrasound. Capsule thickness <1 mm at 1 month-2 y, just over 1 mm at 2-15 y, approaching 2 mm at and after 15 y. Only elbow capsule thickness number found."
+
+[odriscoll1990]
+citation = "O'Driscoll SW, Morrey BF, An KN (1990). Intraarticular pressure and capacity of the elbow. Arthroscopy 6(2):100-103."
+doi = "10.1016/0749-8063(90)90007-z"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2363775%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 13 thawed fresh-frozen elbows. Capsular capacity 23 +/- 4 ml; lowest intra-articular pressure at 80 deg; rupture at 80 +/- 42 mm Hg. Pressure-volume compliance values are in the full text, not read."
+
+[gallay1993]
+citation = "Gallay SH, Richards RR, O'Driscoll SW (1993). Intraarticular capacity and compliance of stiff and normal elbows. Arthroscopy 9(1):9-13."
+doi = "10.1016/s0749-8063(05)80336-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8442838%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. In vivo at surgery: 10 normal and 8 stiff elbows. Capacity 14 +/- 2 ml normal vs 6 +/- 3 ml stiff; stiff compliance 15% of normal; minimum pressure and maximum compliance at 70 deg."
+
+[nielsen1999]
+citation = "Nielsen KK, Olsen BS (1999). No stabilizing effect of the elbow joint capsule. A kinematic study. Acta Orthopaedica Scandinavica 70(1):6-8."
+doi = "10.3109/17453679909000947"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10191738%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 7 cadaveric elbows with collateral ligaments intact: sequential anterior and posterior capsule transection gave no change in laxity. Also used in R8 for: 7 cadaveric elbows with collaterals intact; sequential anterior then posterior capsule transection gave no change in laxity. Bears on how stiff a capsule solid must be."
+
+[edwards2018]
+citation = "Edwards DS, Arshad MS, Luokkala T, Kedgley AE, Watts AC (2018). The contribution of the posterolateral capsule to elbow joint stability: a cadaveric biomechanical investigation. Journal of Shoulder and Elbow Surgery 27(7):1178-1184."
+doi = "10.1016/j.jse.2018.02.045"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29685388%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read"
+notes = "Abstract only. 8 cadavers, posterior drawer to 50 N at 0-90 deg; a simulated Osborne-Cotterill lesion (posterior capsule attached to the back of the capitellum) increased radial-head displacement at 30-60 deg, less than LCL section. Displacement values are in the full text."
+
+[wang2023capsule]
+citation = "Wang F, Wang J, Li M, Hu J, Song K, Zhang J, Fan Y (2023). Biomechanical study of the effect of traction on elbow joint capsule contracture. Mathematical Biosciences and Engineering 20(12):21451-21466."
+doi = "10.3934/mbe.2023949"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:38124605%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated in what was read (journal is open access)"
+notes = "Abstract only. FE elbow model with total, anterior and posterior capsular contracture over 30-80 deg flexion; anterior contracture raised posterior capsule peak stress 1.3 times. The capsule material law and parameters (the thing this task most needs) are in the full text, not read: a lead for the FE/material sub-tasks."
+
+[hoshika2021]
+citation = "Hoshika S, Matsuki K, Izumi T, Takeuchi Y, Takahashi N, Sugaya H (2021). Validation study of novel grading system for ulnar collateral ligament injury of the elbow with high-resolution magnetic resonance imaging. JSES International 5(5):936-941."
+doi = "10.1016/j.jseint.2021.05.011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8411072/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full; MRI grading and ultrasound medial joint distance in 130 players. No ligament geometry; no rows taken."
+
+[erickson2019]
+citation = "Erickson BJ, Fu M, Meyers K, Camp CL, Altchek DW, Coleman SH, Dines JS (2019). The Middle and Distal Aspects of the Ulnar Footprint of the Medial Ulnar Collateral Ligament of the Elbow Do Not Provide Significant Resistance to Valgus Stress: A Biomechanical Study. Orthopaedic Journal of Sports Medicine 7(2):2325967118825294."
+doi = "10.1177/2325967118825294"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30800692%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND (per Europe PMC)"
+notes = "Abstract only (PMC6378449: Europe PMC XML server error; SAGE PDF browser check). 15 arms; middle and distal thirds of the ulnar footprint gave no significant gap resistance at 5 N m; the proximal third is the main load path. Footprint lengths are in the full text. Qualitative: supports loading the AB solid mainly through the proximal third of its ulnar footprint."
+
+[beckett2000]
+citation = "Beckett KS, McConnell P, Lagopoulos M, Newman RJ (2000). Variations in the normal anatomy of the collateral ligaments of the human elbow joint. Journal of Anatomy 197(3):507-511."
+doi = "10.1046/j.1469-7580.2000.19730507.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11117635%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated (PMC1468150; Europe PMC XML server error)"
+notes = "Abstract only: standard medial-ligament appearance in no more than half of specimens. Its lengths (AB 26.7, PB 23.2 mm) were read second-hand in ikezu2020."
+
+[chin2021]
+citation = "Chin K, Hussain S, Mazis G, Arya A (2021). Clinical anatomy and biomechanics of the elbow. Journal of Clinical Orthopaedics and Trauma 19:101485."
+doi = "10.1016/j.jcot.2021.101485"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8258984/"
+read = "not read"
+verified = "2026-11-14"
+licence = "not stated"
+notes = "Not read (Europe PMC XML server error; PMC browser check). A search-engine summary says it paraphrases Reichel 2013, naming an anterolateral band from the lateral supracondylar ridge toward the annular ligament and an anteromedial band; that is not a read value and nothing is taken from it."
+
+[munemori2026]
+citation = "Munemori M, Numaguchi K, Momma D, Kodama A, Goto K, Kondo E, Adachi N, Iwasaki N (2026). Association Between Computed Tomography-Derived Hounsfield Units of the Ulnar Collateral Ligament and Valgus Laxity in Professional Baseball Players. Orthopaedic Journal of Sports Medicine 14(8):23259671261472961."
+doi = "10.1177/23259671261472961"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13530732/fullTextXML"
+read = "not read"
+verified = "2026-11-14"
+licence = "not stated"
+notes = "Open-access lead; Europe PMC returned no XML. May hold CT-derived UCL dimensions."
+
+# ---------------------------------------------------------------- Lateral collateral complex, annular and quadrate ligaments, proximal interosseous membrane (geometry)
+
+[kim2002]
+citation = "Kim PT, Isogai S, Murakami G, Wada T, Aoki M, Yamashita T, Ishii S (2002). The lateral collateral ligament complex and related muscles act as a dynamic stabilizer as well as a static supporting structure at the elbow joint: an anatomical and experimental study. Okajimas Folia Anatomica Japonica 79(2-3):55-61."
+doi = "10.2535/ofaj.79.55"
+url = "https://www.jstage.jst.go.jp/article/ofaj/79/2+3/79_2+3_55/_pdf/-char/en"
+read = "full"
+verified = "2026-11-14"
+licence = "not stated (free PDF on J-STAGE)"
+notes = "Scanned PDF without a text layer; pages 56-59 were read visually from rendered page images (no OCR, no figure digitising). 71 formalin-perfused elbows from 42 Japanese cadavers, 55-94 y. Taken (p.58-59 text): LUCL types typical 20%, vestigial 66% (ends on distal margin of annular ligament, continues as intermuscular septum), absent 14%; typical LUCL 63.5 +/- 8.5 mm long, 3.3 +/- 1.2 mm wide at midpoint; vestigial 41.7 +/- 4.8 and 2.7 +/- 0.6 mm; RCL 16.9 +/- 2.9 mm long and 5.8 +/- 1.3 mm wide at 90 deg, narrowest at origin, fan-shaped onto superficial lateral annular ligament; epicondyle-to-annular distance 15.6 (0 deg), 16.8 (90 deg), 16.3 (135 deg) mm; epicondyle-to-radial-head 15.1 to 18.1 mm (0 to 90 deg). Pages 60-61 (discussion, references) not read. Fig. 4 curve not digitised."
+
+[barnes2018]
+citation = "Barnes JW, Chouhan VL, Egekeze NC, Rinaldi CE, Cil A (2018). The annular ligament-revisited. Journal of Shoulder and Elbow Surgery 27(1):e16-e19."
+doi = "10.1016/j.jse.2017.07.031"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28993111%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only (paywalled). 19 elbows (7 fresh-frozen, 12 embalmed). Taken: annular ligament 9.5 +/- 1.4 mm wide anteriorly; superior oblique band (15/19) 3.9 +/- 1.0 x 10.5 +/- 3.8 mm; inferior oblique band (13/19) 3.6 +/- 1.1 x 11.4 +/- 4.2 mm, inserting on anterior proximal ulna rather than supinator crest; anterior oblique band (8/19) 3.8 +/- 1.7 mm wide; three layers (LUCL/RCL, oblique bands, capsule); accessory LCL = thickening from supinator insertion to annular ligament and bicipital fossa floor. Full text would give band positions; not read."
+
+[traverso2026]
+citation = "Traverso A, Vismara V, Cassin S, Rojero-Gil EK, Lante E, Sainiuc MA, Zagarella A, Randelli PS, Arrigoni P (2026). Functional shape of the proximal radioulnar joint: anatomical characterization through Alpha and Beta angles. JSES Reviews, Reports, and Techniques 6:100695."
+doi = "10.1016/j.xrrt.2026.100695"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12995880/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY"
+notes = "Read in full. 104 healthy elbows, axial CT at the most proximal complete radial-head cut, elbow at 45 deg. Taken: Beta angle (arc of radial head subtended by the radial notch margins, from head centre) 81.25 +/- 11.04 deg (range 56.5-122.95); Alpha angle (notch concavity) 139.82 +/- 10.08 deg; inverse correlation. Used to set the arc the annular ligament must cover (our arithmetic about 279 deg)."
+
+[mingo2025]
+citation = "Mingo DB, Ramirez GP, Garcia AM, Alberdi MT, Munoz DN, Abad MP, et al. (2025). Annular ligament instability in lateral elbow pathology: objective confirmation through a cadaveric study. Muscles 4(3):39."
+doi = "10.3390/muscles4030039"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12452533/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Read in full. 25 cadaver upper limbs (12 M, 13 F, 87.4 y). Elbow fixed at 90 deg; micrometer probe hooked between annular ligament and radial head apex; axial traction 1, 2, 3 kg in neutral, 60 deg pronation, 60 deg supination. Taken: Table 1 (distribution of displacement at 3 kg neutral) and Table 2 (mean displacement 0.1-1.4 mm by load and position; supination largest); failure at 4 kg in one pilot specimen. A compliance measure, not geometry; handed on to the material-property agent."
+
+[hayami2017]
+citation = "Hayami N, Omokawa S, Iida A, Kraisarin J, Moritomo H, Mahakkanukrauh P, Shimizu T, Kawamura K, Tanaka Y (2017). Biomechanical study of isolated radial head dislocation. BMC Musculoskeletal Disorders 18(1):470."
+doi = "10.1186/s12891-017-1829-1"
+url = "https://bmcmusculoskeletdisord.biomedcentral.com/articles/10.1186/s12891-017-1829-1"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Read in full on the publisher page (Europe PMC XML empty). 5 fresh-frozen arms, elbow 90 deg, electromagnetic tracking, sequential sectioning: anterior capsule, annular ligament, quadrate ligament, proximal half of IOM. Taken: annular section -> lateral displacement (+46%); + quadrate -> posterior (+67%) and lateral (+74%) in neutral; anterior dislocation only after proximal IOM section; anatomical annular attachment just distal to the radial notch. Quotes Spinner and Wiley for quadrate check-rein behaviour (secondary)."
+
+[tada2026]
+citation = "Tada T, Sukegawa K, Metoki Y, Hirukawa K, Mizuhashi T, Onuma K, et al. (2026). Is the annular ligament disrupted in Monteggia fracture-dislocations? A cadaveric mechanistic study. JSES International 10:101798."
+doi = "10.1016/j.jseint.2026.101798"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13715306/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (results and methods). 12 fresh-frozen adult limbs, humeroulnar fixed at 90 deg, simulated anterior Monteggia. Taken: radial head escaped beneath the distal margin of the intact annular ligament in 11/12; one partial tear at the capsule-annular junction. Qualitative only."
+
+[tan2015]
+citation = "Tan J, Mu M, Liao G, Zhao Y, Li J (2015). Biomechanical analysis of the annular ligament in Monteggia fractures using finite element models. Journal of Orthopaedic Surgery and Research 10:30."
+doi = "10.1186/s13018-015-0170-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4354748/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY"
+notes = "Methods read. FE model from CT of 2 cadaveric forearms; annular ligament built as a hollow cylinder plus two cuboid arms 1.5 mm thick, Boolean-subtracted from the bones; ligament E = 50 MPa, nu = 0.3 (from literature). Model assumptions, not measurements. Results (displacement ratios) not taken. Also used in R8 for: Two cadaver forearms CT'd prone and supine. Annular ligament built as a 1.5 mm hollow cylinder plus two cuboids around the radial head contour (authors: too delicate to extract from CT); tetrahedra (ligament 10,788 / 12,878 elements); ligament E 50 MPa nu 0.3, bonded to bone; Abaqus. Displacements only, no validation."
+
+[vannitamby2025]
+citation = "Vannitamby K, Fleet CT, Prada C, Johnson JA, King GJW (2025). An in-vitro biomechanical comparison of annular ligament repair and reconstructions to restore radial head stability in anterior Monteggia fractures. JSES International 9(1):313-319."
+doi = "10.1016/j.jseint.2024.12.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11784446/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Methods and discussion read (8 cadaver arms, elbow simulator, sequential section of central IOM, proximal IOM, annular and quadrate ligaments). No geometric values; nothing taken. Registered so that the read is not repeated."
+
+[stewart2009]
+citation = "Stewart B, Harish S, Oomen G, Wainman B, Popowich T, Moro JK (2009). Sonography of the lateral ulnar collateral ligament of the elbow: study of cadavers and healthy volunteers. American Journal of Roentgenology 193(6):1615-1619."
+doi = "10.2214/AJR.09.2812"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19933656%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only; publisher page HTTP 403. 35 healthy volunteers (both elbows) plus 4 cadavers for dye confirmation. Taken: LUCL 1.2 mm thick over the radial head; 1.7 mm (women) and 1.6 mm (men) at the humeral attachment."
+
+[noriego2023]
+citation = "Noriego D, Carrera A, Tubbs RS, Guibernau J, San Millan M, Iwanaga J, Cateura A, Sanudo J, Reina F (2023). The lateral ulnar collateral ligament: anatomical and structural study for clinical application in the diagnosis and treatment of elbow lateral ligament injuries. Clinical Anatomy 36(6):866-874."
+doi = "10.1002/ca.23991"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:36509693%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND (per Europe PMC record); publisher page returned HTTP 403"
+notes = "Abstract only. 55 fresh-frozen elbows dissected, US and MRI before dissection, 10 plastinated. Taken: LUCL total length 48.50 mm at 90 deg, 46.76 at maximum flexion, 44.10 at full extension; fused with common extensor tendon and radial ligament; three insertion variants; stretched in flexion and supination. Full text (widths, insertion variants with frequencies) not read."
+
+[saengsirinavin2022]
+citation = "Saengsirinavin P, Ratanalekha R, Piempuk N, Sriratanavudhi C, Jongthanakamol T, Jaroenporn W (2022). The lateral collateral ligament complex of the elbow in a Thai population: an anatomical study of 56 cadaveric specimens. Journal of Hand Surgery (European Volume) 47(9):959-964."
+doi = "10.1177/17531934221112545"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35850573%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 56 cadaveric elbows. Taken: centre of LCL complex origin 3 mm anterior and 4 mm inferior to the apex of the lateral epicondyle, 4 mm deep. Sex differences in LUCL origin height and insertion position (values not in abstract)."
+
+[takigawa2005]
+citation = "Takigawa N, Ryu J, Kish VL, Kinoshita M, Abe M (2005). Functional anatomy of the lateral collateral ligament complex of the elbow: morphology and strain. Journal of Hand Surgery (British) 30(2):143-147."
+doi = "10.1016/j.jhsb.2004.09.016"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15757766%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 26 fresh-frozen cadavers. Taken: third LUCL insertion type (broad single expansion with thin membranous fibres); in-situ strain in proximal LUCL fibres starts near 32 deg flexion and peaks at 50-60 deg; distal fibres smaller; forearm rotation has little effect. Also used in R8 for: Twenty-six cadavers: LUCL proximal-fibre strain starts near 32 deg flexion, peaks at 50-60 deg; distal fibres smaller; forearm rotation little effect; three LUCL insertion types."
+
+[imatani1999]
+citation = "Imatani J, Ogura T, Morito Y, Hashizume H, Inoue H (1999). Anatomic and histologic studies of lateral collateral ligament complex of the elbow joint. Journal of Shoulder and Elbow Surgery 8(6):625-627."
+doi = "10.1016/S1058-2746(99)90102-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10633901%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 15 cadavers, gross and histological cross sections. Qualitative: LUCL is a slender thickening of the posterolateral capsuloligamentous layer, adherent to supinator, extensors, their fascia and anconeus, posterior to the RCL."
+
+[wegmann2015]
+citation = "Wegmann K, Burkhart KJ, Bingoel AS, Ries C, Neiss WF, Mueller LP (2015). Anatomic relations between the lateral collateral ligament and the radial head: implications for arthroscopic resection of the synovial fold of the elbow. Knee Surgery, Sports Traumatology, Arthroscopy 23(11):3421-3425."
+doi = "10.1007/s00167-014-3091-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25026927%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 34 formalin-fixed arms. Taken: radial head diameter 21.2 +/- 2.3 mm; LCL overlays the lateral 25% (max 40%) of the posterior radial head border; medial LCL border projects 5.3 +/- 1.6 mm onto the head."
+
+[hannouche1999]
+citation = "Hannouche D, Begue T (1999). Functional anatomy of the lateral collateral ligament complex of the elbow. Surgical and Radiologic Anatomy 21(3):187-191."
+doi = "10.1007/BF01630899"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10431332%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 20 specimens; anterior and medial LCL bundles share a common proximal course with the annular ligament; morphometric values not in abstract (lead for full text)."
+
+[sanal2009b]
+citation = "Sanal HT, Chen L, Haghighi P, Trudell DJ, Resnick DL (2009). Annular ligament of the elbow: MR arthrography appearance with anatomic and histologic correlation. American Journal of Roentgenology 193(2):W122-W126."
+doi = "10.2214/AJR.08.1887"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19620413%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 6 fresh cadaveric elbows, MR arthrography, sections, histology. Anterior ulnar attachment a single band; posterior attachment fenestrated in 2/6; annular ligament continuous with capsule, LCL complex and supinator. Distinct from sanal2009 (brachialis paper)."
+
+[stavinoha2020]
+citation = "Stavinoha T, Cannamela P, Ganley T, Shea K (2020). Pediatric elbow collateral and annular ligament anatomy: a CT-based cadaveric study. Orthopaedic Journal of Sports Medicine 8(4 suppl 3) (meeting abstract)."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC7238828&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND"
+notes = "Meeting abstract; two elbows of one 3-year-old. Annular ligament ulnar attachments 4.5-5.3 mm from coronoid tip; LUCL origin 3.43 mm from lateral epicondyle. PAEDIATRIC; for scale checks only."
+
+[mcginley2004]
+citation = "McGinley JC, Roach N, Gaughan JP, Kozin SH (2004). Forearm interosseous membrane imaging and anatomy. Skeletal Radiology 33(10):561-568."
+doi = "10.1007/s00256-004-0795-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15338212%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 12 cadaver forearms, MRI vs laser micrometer. Taken: main bundle 2.18 +/- 0.20 mm (laser), 1.86 +/- 0.25 (MRI); dorsal oblique bundle 2.93 +/- 0.77 (laser), 3.30 +/- 1.64 (MRI); thickness increases progressively proximally, more on the radial side."
+
+[nakamura1999b]
+citation = "Nakamura T, Yabe Y, Horiuchi Y (1999). Functional anatomy of the interosseous membrane of the forearm - dynamic changes during rotation. Hand Surgery 4(1):67-73."
+doi = "10.1142/S0218810499000034"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11089159%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 15 fresh-frozen cadavers. IOM = tendinous part (3-10 bundles, proximal third of radius to distal quarter of ulna), thin membranous part proximal and distal, and a single dorsal oblique accessory cord (proximal quarter of ulna to middle radius); the oblique cord is palmar and separate from the IOM; IOM bends along the rotation axis in pronation and supination. Different paper from the registered nakamura1999 (Clin Biomech)."
+
+[nakamura2000]
+citation = "Nakamura T, Yabe Y, Horiuchi Y, Seki T, Yamazaki N (2000). Normal kinematics of the interosseous membrane during forearm pronation-supination - a three-dimensional MRI study. Hand Surgery 5(1):1-10."
+doi = "10.1142/S0218810400000077"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11089182%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. In vivo 3-D MRI. Membranous part deforms (wavy) in pronation; tendinous part stays straight; deformation around the dorsal oblique cord at maximum pronation; at max pronation (75 deg) radius translates 1.8 mm palmarly and rotates 4.0 deg ulnarward."
+
+[ono2024]
+citation = "Ono T, Iwamoto K, Monma M, Takahashi M, Tomita K (2024). Morphological changes in the interosseous membrane of the forearm during forearm rotation. Journal of Physical Therapy Science 36(11):739-744."
+doi = "10.1589/jpts.36.739"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC11527470&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND"
+notes = "Abstract only (Europe PMC full-text XML was empty). 17 healthy forearms, open MRI, shoulder abducted and externally rotated 90 deg. IOM angle 141.7 +/- 0.83 deg (dorsal convex, pronation) and -141.6 +/- 0.64 deg (palmar convex, supination)."
+
+[rein2020]
+citation = "Rein S, Kremer T, Houschyar KS, Siemers F, Philipps H (2020). Structural topography of the interosseous membrane of the human forearm. Annals of Anatomy 231:151547."
+doi = "10.1016/j.aanat.2020.151547"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32512201%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only. 11 cadaver forearms, six IOM parts incl. proximal oblique cord (POC) and DOAC. POC absent in 2/11; POC narrower than CB/DAB/PAB; no significant thickness differences between parts; POC and DOB richer in elastic fibres. Lengths/widths/thicknesses are in the full text (lead)."
+
+[fujita1995]
+citation = "Fujita M (1995). An anatomical study on the interosseous membrane of the forearm [Japanese]. Nihon Seikeigeka Gakkai Zasshi 69(10):938-950."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8551096%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "English abstract only. 117 forearms, 60 cadavers (mean 73 y). Main cord-like portion at 39.6-54.8% of radius and 21.9-42.1% of ulna from distal; accessory cord-like portion (57.8%) at 48.9-53.3% radius and 56.9-61.8% ulna."
+
+[farr2015]
+citation = "Farr LD, Werner FW, McGrattan ML, Zwerling SR, Harley BJ (2015). Anatomy and biomechanics of the forearm interosseous membrane. Journal of Hand Surgery (American) 40(6):1145-1151.e2."
+doi = "10.1016/j.jhsa.2014.12.025"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25703865%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only; central band (not proximal). 8 cadaver forearms: CB length shorter in supination than neutral; native CB angle 22 deg; transverse graft 1.6 mm shorter in supination. No row taken (outside the proximal-IOM brief); recorded as a lead."
+
+[mak2014]
+citation = "Mak S, Beltran LS, Bencardino J, Orr J, Jazrawi L, Cerezal L, Beltran J (2014). MRI of the annular ligament of the elbow: review of anatomic considerations and pathologic findings in patients with posterolateral elbow instability. American Journal of Roentgenology 203(6):1272-1279."
+doi = "10.2214/AJR.13.12263"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25415705%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Abstract only, no numbers. Review of annular ligament anatomy on MRI; lead for annular shape (funnel) and attachment descriptions."
+
+[martin1958]
+citation = "Martin BF (1958). The annular ligament of the superior radio-ulnar joint. Journal of Anatomy 92(3):473-482."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:13563324%20AND%20SRC:MED&resultType=core&format=json"
+read = "not read"
+verified = "2026-11-14"
+licence = "free scanned copy on PMC (PMC1245018)"
+notes = "Not read: scanned article; the Europe PMC PDF render returned HTTP 403 and was not worked around. Classic description of the annular ligament's strata, distal attachment to the radial neck and its shape; likely source for the 'narrower distally' (funnel) statement."
+
+[fliegel2023]
+citation = "Fliegel BE, Ekblad J, Varacallo MA (2023). Anatomy, Shoulder and Upper Limb, Elbow Annular Ligament. In: StatPearls. Treasure Island (FL): StatPearls Publishing."
+url = "https://pubmed.ncbi.nlm.nih.gov/30860729/"
+read = "not read"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0 (StatPearls standard)"
+notes = "Not read: NCBI Bookshelf returned a browser check. A search snippet says the ring attaches to the anterior and posterior margins of the radial notch and forms about four-fifths of a circle; not used as a number."
+
+[kaplan1964]
+citation = "Kaplan EB (1964). The quadrate ligament of the radio-ulnar joint of the elbow. Bulletin of the Hospital for Joint Diseases 25:126-130."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14216089%20AND%20SRC:MED&resultType=core&format=json"
+read = "registry"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Not read; quoted in tubbs2006 as giving quadrate ligament length 12-15 mm and width 8-10 mm (secondary, recorded in the tubbs2006 row notes)."
+
+# ---------------------------------------------------------------- Ligament, capsule and cartilage material; cartilage thickness
+
+[smith2019]
+citation = "Smith MV, Castile RM, Brophy RH, Dewan A, Bernholt D, Lake SP (2019). Mechanical Properties and Microstructural Collagen Alignment of the Ulnar Collateral Ligament During Dynamic Loading. Am J Sports Med 47(1):151-157."
+doi = "10.1177/0363546518812416"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30495972%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "The only tissue-level stress-strain study of the elbow UCL found. 34 fresh cadaveric specimens; anterior and posterior bundles sectioned longitudinally, preconditioned, ramp-and-hold stress relaxation, ramp to failure with polarized-light imaging. Abstract gives medians (IQR): toe modulus AB 2.73 (1.1-5.6) vs PB 0.65 (0.44-1.5) MPa; linear modulus AB 13.77 (4.8-40.7) vs PB 1.96 (0.58-9.3) MPa. Failure stress, failure strain, cross-section and relaxation were NOT read (paywalled). Mean/SD versions and relaxation percentages are quoted in huang2023 Table 1."
+
+[huang2023]
+citation = "Huang D, Foster L, Stone M, Kulber D, Metzger MF (2023). Biomechanical Properties of Knee Medial Collateral Ligament Compared to Palmaris Longus for Ulnar Collateral Ligament Reconstruction. Ann Biomed Eng 51(8):1795-1801."
+doi = "10.1007/s10439-023-03188-z"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10326149/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "8 aseptically processed knee MCL allograft strips (male, 25.9 +/- 3.4 y in Methods, 28 +/- 7 in Table 1) and 8 palmaris longus strips (male, 48 y); 20 mm gauge; preconditioning 1.5-4.5%; 5% strain held 300 s; ramp to failure 1%/s. Table 1: kMCL toe 110.4 +/- 38.2 MPa, linear 213.8 +/- 63.7 MPa, relaxation 28.0 +/- 6.5%; PL 136.6, 358.7 MPa, 43.9%. Table 1 also quotes Smith 2019 native UCL bundles as mean/SD (AB toe 3.6 +/- 3.0, linear 23.2 +/- 23.2 MPa, relaxation 34.5 +/- 8.7%; PB 1.5, 5.6 MPa, 37.7%) and Solon 2022 PL/gracilis values. Discussion: kMCL yield strain ~25%. Citation checked against the Europe PMC record."
+
+[jordan2022]
+citation = "Jordan DB, Kharlamov A, Schimoler PJ, DeMeo PJ, Miller MC (2022). Valgus fatigue and nonlinear damage accretion of the anterior bundle of the elbow medial collateral ligament (AMCL). J Biomech 137:111094."
+doi = "10.1016/j.jbiomech.2022.111094"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35489236%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "11 pairs of cadaveric elbows. Abstract: AMCL tensile failure load in vertical elongation 595.3 +/- 201.9 N at 90 deg; middle-band max stretch 1.066 +/- 0.017 rising to 1.076 +/- 0.018 near fatigue failure; cycles to failure 3211 and 25063 at 90% and 80% of estimated failure torque. Donor ages, cross-section and stress-strain data NOT read."
+
+[jordan2019]
+citation = "Jordan D, Schimoler P, Kharlamov A, DeMeo PJ, Miller MC (2019). Correlation of Force to Deformation of the Anterior Bundle of the Medial Collateral Ligament Through Consideration of Band Laxity. J Orthop Res 37:2027-2034."
+doi = "10.1002/jor.24344"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31081556%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "8 cadaveric elbows; AMCL treated as three bands, vertical distraction at four flexion angles, retested after two longitudinal transections. Abstract: largest laxity posterior band 1.9 mm at full extension, anterior band 2.4 mm at full flexion; whole AMCL stiffest at 60 deg with ~150 N for 2% elongation. Band force-elongation curves and the four angles NOT read."
+
+[reynolds2024]
+citation = "Reynolds AW, Jordan D, Schimoler PJ, DeMeo PJ, Casagranda B, Peterson WM, Miller MC (2024). Shear wave elastography ultrasound does not quantify mechanical properties of the ulnar collateral ligament of the elbow. J Ultrasound 27(3):441-447."
+doi = "10.1007/s40477-022-00768-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:36790657%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed (PMC record PMC11333415 holds abstract only)"
+notes = "11 fresh-frozen cadaver arms: SWE at 4 points along the UCL anterior band at several loads and 30/60/90 deg, then optical-marker mechanical stiffness. SWE stiffness was three orders of magnitude below mechanical and uncorrelated (R2 0.004, 0.001, 0.15). Use: SWE numbers for the UCL are not tissue moduli."
+
+[yoshikawa2022]
+citation = "Yoshikawa T, Inui A, Mifune Y, Nishimoto H, Yamaura K, Mukohara S, Shinohara I, Hoshino Y, Matsuishita T, Kuroda R (2022). Assessment of the Ulnar Collateral Ligament of the Elbow Using Ultrasonic Shear Wave Elastography in Professional Baseball Players. Orthop J Sports Med 10(12):23259671221138134."
+doi = "10.1177/23259671221138134"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9756359/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "35 professional baseball players (18-26 y), both arms, supine, shoulder abducted 90 deg, elbow 30 deg; Aixplorer SWE. UCL elasticity 34.9 +/- 11.6 kPa dominant vs 43.3 +/- 10.6 kPa non-dominant; thickness 6.0 +/- 1.4 vs 5.3 +/- 1.3 mm; gravity-stress gap difference 0.81 vs 0.52 mm. In vivo lead/comparison only (see reynolds2024)."
+
+[quapp1998]
+citation = "Quapp KM, Weiss JA (1998). Material characterization of human medial collateral ligament. J Biomech Eng 120(6):757-763."
+doi = "10.1115/1.2834890"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10412460%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "10 human cadaveric knee MCLs; punched specimens tested along and transverse to the fibres with optical strain. Abstract: longitudinal strength 38.6 +/- 4.8 MPa, ultimate strain 17.1 +/- 1.5%, tangent modulus 332.2 +/- 58.3 MPa; transverse 1.7 +/- 0.5 MPa, 11.7 +/- 0.9%, 11.0 +/- 3.6 MPa. The fitted constitutive coefficients of the three models are NOT in the abstract and were not read. Peters 2018 misquotes the transverse ultimate strain as 1.7%."
+
+[gardiner2003]
+citation = "Gardiner JC, Weiss JA (2003). Subject-specific finite element analysis of the human medial collateral ligament during valgus knee loading. J Orthop Res 21(6):1098-1106."
+doi = "10.1016/s0736-0266(03)00113-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14554224%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "8 male knees, valgus at 0/30/60 deg, MCL excised for in situ strain and material tests; transversely isotropic hyperelastic FE. Abstract: R2 0.83/0.72/0.66 vs measured strains; average material properties performed as well as subject-specific (R2 0.99), average in situ strain did not (R2 0.44/0.35/0.33). Population-average coefficients read only as quoted in ellis2006 (C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa)."
+
+[gardiner2001]
+citation = "Gardiner JC, Weiss JA, Rosenberg TD (2001). Strain in the human medial collateral ligament during valgus loading of the knee. Clin Orthop Relat Res (391):266-274."
+doi = "10.1097/00003086-200110000-00031"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11603680%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "8 male cadaver knees, +/-10 N m varus-valgus at 0/30/60/90 deg, strain in 12 surface regions. Abstract qualitative (highest strain posterior near femoral insertion at extension). The full-extension in situ stretch table is read only as reproduced in dhaher2010 Table B1 (1.015-1.058)."
+
+[ellis2006]
+citation = "Ellis BJ, Lujan TJ, Dalton MS, Weiss JA (2006). Medial collateral ligament insertion site and contact forces in the ACL-deficient knee. J Orthop Res 24(4):800-810."
+doi = "10.1002/jor.20102"
+url = "https://boisestate.edu/coen-ntm/wp-content/uploads/sites/683/2020/01/ellis_2006_jor-mcl-finite-element.pdf"
+read = "full"
+verified = "2026-11-14"
+licence = "closed (Wiley); copy hosted on a university lab web page"
+notes = "Subject-specific knee MCL FE (NIKE3D). Methods give the strain energy W = F1(I1~) + F2(lambda~) + K/2 (ln J)^2 with neo-Hookean matrix and piecewise exponential-linear fibre, and the population-average Gardiner coefficients C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa; K two orders above C1. In situ strain applied from stress-free lengths measured after excision (10 min in saline). Read via pdftotext."
+
+[lujan2007]
+citation = "Lujan TJ, Dalton MS, Thompson BM, Ellis BJ, Weiss JA (2007). Effect of ACL deficiency on MCL strains and joint kinematics. J Biomech Eng 129(3):386-392."
+doi = "10.1115/1.2720915"
+url = "https://boisestate.edu/coen-ntm/wp-content/uploads/sites/683/2020/01/lujan_2007_jbme-mcl-experimental.pdf"
+read = "full"
+verified = "2026-11-14"
+licence = "closed (ASME); copy hosted on a university lab web page"
+notes = "Cadaver knees, 18 MCL marker pairs, stress-free reference after excision. Using in situ gauge lengths at 0 and 30 deg underpredicted strain by 2.7 +/- 0.1% and 1.1 +/- 0.1% (i.e. mean in situ strain). Max mid-longitudinal strain under valgus ~4.4%; quotes microtrauma onset 5.2% (Provenzano 2002, rat) and rupture ~18% (Quapp 1998). Specimen count not taken."
+
+[weiss2002]
+citation = "Weiss JA, Gardiner JC, Bonifasi-Lista C (2002). Ligament material behavior is nonlinear, viscoelastic and rate-independent under shear loading. J Biomech 35(7):943-950."
+doi = "10.1016/s0021-9290(02)00041-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12052396%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Human MCL in simple shear along fibres. Abstract: peak load fell >40% in 30 min relaxation, unaffected by strain rate 1.3-130 %/s; transversely isotropic model with exponential matrix fitted by FE; shear modulus rose with shear strain to 1.72 +/- 0.4871 MPa. Coefficients NOT read."
+
+[bonifasilista2005]
+citation = "Bonifasi-Lista C, Lake SP, Small MS, Weiss JA (2005). Viscoelastic properties of the human medial collateral ligament under longitudinal, transverse and shear loading. J Orthop Res 23(1):67-76."
+doi = "10.1016/j.orthres.2004.06.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15607877%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Human MCL incremental stress relaxation and sinusoidal oscillation in longitudinal, transverse and shear modes. Abstract: at least two relaxation times; stresses 60-80% of initial after 1000 s; relaxation faster at lowest strain; dynamic stiffness rises modestly with frequency. Relaxation spectra and moduli NOT read. Its longitudinal data were refitted by dhaher2010."
+
+[pioletti1998]
+citation = "Pioletti DP, Rakotomanana LR, Benvenuti JF, Leyvraz PF (1998). Viscoelastic constitutive law in large deformations: application to human knee ligaments and tendons. J Biomech 31(8):753-757."
+doi = "10.1016/s0021-9290(98)00077-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9796676%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Large-deformation viscoelastic law (two elastic, one viscous parameter) fitted to human cruciate ligament and patellar tendon at several strain rates. No numbers in abstract. Companion Pioletti and Rakotomanana 2000 (J Biomech 33:1729, doi 10.1016/s0021-9290(00)00128-7, abstract read) supports strain-time separability (QLV) for ACL below 16% strain and PCL below 12%."
+
+[untaroiu2005]
+citation = "Untaroiu C, Darvish K, Crandall J, Deng B, Wang JT (2005). Identification of viscoelastic properties of human medial collateral ligament using finite element optimization. ISB XXth Congress - ASB 29th Annual Meeting, Cleveland, abstract 637."
+url = "https://media.isbweb.org/images/conf/2005/abstracts/0637.pdf"
+read = "full"
+verified = "2026-11-14"
+licence = "not stated"
+notes = "Two-page conference abstract, one bone-MCL-bone specimen; transversely isotropic quasi-linear viscoelastic model (Weiss form + 3-term Prony) optimised with LS-Opt. Table 1: K 3.75 GPa, C1 7.85 MPa, C3 0.25 MPa, C4 60.4, C5 307.5 MPa, lambda* 1.055, S1-S3 0.15/0.026/0.348, T1-T3 100/11710/162633 ms. Peak dynamic force +15% at 0.1 mm/ms. n = 1, not peer-reviewed."
+
+[dhaher2010]
+citation = "Dhaher YY, Kwon TH, Barry M (2010). The effect of connective tissue material uncertainties on knee joint mechanics under isolated loading conditions. J Biomech 43(16):3118-3125."
+doi = "10.1016/j.jbiomech.2010.08.005"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3641768"
+read = "full"
+verified = "2026-11-14"
+licence = "PMC author manuscript"
+notes = "Knee FE sensitivity study. Eq. 1: W = c1(I1-3) + c2/(2c3)[exp(c3(I4-1)^2)-1] + (J-1)^2/D1 for I4 >= 1 (Limbert form). Table 2 coefficients fitted to Pioletti (ACL, PCL) and Bonifasi-Lista 2005 (MCL): MCL c1 1.0, c2 35 (SD 17.5), c3 = 0.4 c2 (units not printed). Appendix Tables B1-B3: in situ stretch at full extension for MCL (Gardiner 2001: 1.015-1.058), ACL and LCL (Pena 2006). Cartilage 12 MPa, nu 0.45; patellar tendon neo-Hookean 55.9 MPa."
+
+[henninger2019]
+citation = "Henninger HB, Ellis BJ, Scott SA, Weiss JA (2019). Contributions of elastic fibers, collagen, and extracellular matrix to the multiaxial mechanics of ligament. J Mech Behav Biomed Mater 99:118-126."
+doi = "10.1016/j.jmbbm.2019.07.018"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7474469"
+read = "full"
+verified = "2026-11-14"
+licence = "PMC author manuscript"
+notes = "PORCINE MCL (n = 8 per test) refit of earlier transverse, shear and longitudinal data, with and without elastase. Four-part uncoupled strain energy: Veronda-Westmann base and elastin matrices plus Weiss piecewise exponential-linear collagen and elastic-fibre families. Tables 3-5: matrix C1 0.0003/0.0012 MPa, C2 39.2/30.0; collagen C3 0.0096 MPa, C4 67.0, C5 107.8 MPa; elastic fibre C3 0.0395, C4 43.5, C5 10.7 MPa; lambda* 1.082. Elastin bears up to 30% of longitudinal and 70% of transverse/shear stress."
+
+[moore2010]
+citation = "Moore SM, Ellis B, Weiss JA, McMahon PJ, Debski RE (2010). The glenohumeral capsule should be evaluated as a sheet of fibrous tissue: a validated finite element model. Ann Biomed Eng 38(1):66-76."
+doi = "10.1007/s10439-009-9834-7"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2819238"
+read = "full"
+verified = "2026-11-14"
+licence = "PMC author manuscript"
+notes = "One cadaveric shoulder: inverse-FE isotropic hypoelastic coefficients per capsular region (E 2.05-4.92 MPa, nu 0.4995; table), shell mesh of the whole capsule, validation against a 7 x 11 marker grid on the IGHL (mean strain 14.3 +/- 15.5%, peak 54.9%) at 60 deg abduction, 52 deg ER, 25 N anterior load. Continuous model matched within 5% strain; discrete band model did not. Best analogue for building the elbow capsule as one sheet."
+
+[voycheck2010]
+citation = "Voycheck CA, Rainis EJ, McMahon PJ, Weiss JA, Debski RE (2010). Effects of region and sex on the mechanical properties of the glenohumeral capsule during uniaxial extension. J Appl Physiol 108(6):1711-1718."
+doi = "10.1152/japplphysiol.01175.2009"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20395545%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed (PMC2886678 holds abstract only)"
+notes = "Glenohumeral capsule axillary pouch and posterior capsule, inverse FE fit of a hyperelastic law (not named in abstract). C1 0.23-0.49 MPa, C2 7.2-8.2, no region or sex difference. Number of specimens and model form NOT read."
+
+[elkins2011]
+citation = "Elkins JM, Stroud NJ, Rudert MJ, Tochigi Y, Pedersen DR, Ellis BJ, Callaghan JJ, Weiss JA, Brown TD (2011). The capsule's contribution to total hip construct stability - a finite element analysis. J Orthop Res 29(11):1642-1648."
+doi = "10.1002/jor.21435"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3160501"
+read = "full"
+verified = "2026-11-14"
+licence = "PMC author manuscript"
+notes = "Hip capsule as hexahedral solid (9,744 elements) with Gasser-Ogden-Holzapfel fibre model in 27 regions, fibre directions from CT-marked tubes on one cadaver; coefficients fitted to a distraction test but NOT printed in the text read. Thickness 1-6 mm (baseline 3.5 mm); 1 mm capsule gives 53% of baseline dislocation resistance. Method precedent for a solid, regionally fibre-reinforced capsule."
+
+[hewitt2001]
+citation = "Hewitt J, Guilak F, Glisson R, Vail TP (2001). Regional material properties of the human hip joint capsule ligaments. J Orthop Res 19(3):359-364."
+doi = "10.1016/s0736-0266(00)00035-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11398846%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "10 iliofemoral and 10 ischiofemoral ligament specimens to failure. Abstract: Young's moduli 76.1-285.8 MPa by region; Poisson's ratio ~1.4; failure stress and strain values NOT in abstract."
+
+[stewart2002]
+citation = "Stewart KJ, Edmonds-Wilson RH, Brand RA, Brown TD (2002). Spatial distribution of hip capsule structural and material properties. J Biomech 35(11):1491-1498."
+doi = "10.1016/s0021-9290(02)00091-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12413968%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Both hips of 5 cadavers, capsule cut into 8 sectors: structural stiffness, failure load, strength, tangent modulus. No numbers in abstract. Companion Stewart, Pedersen, Callaghan, Brown 2004 Iowa Orthop J 24:1-8 (PMC1888426, scanned, abstract only) put a hyperelastic capsule in a THA FE model."
+
+[cohen2007]
+citation = "Cohen MS, Schimmel DR, Masuda K, Hastings H, Muehleman C (2007). Structural and biochemical evaluation of the elbow capsule after trauma. J Shoulder Elbow Surg 16(4):484-490."
+doi = "10.1016/j.jse.2006.06.018"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17368926%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed (PMC2080784 abstract only)"
+notes = "37 contracture capsules vs 7 normal donor capsules: contracture capsules significantly thicker, collagen disorganised. Thickness numbers NOT in abstract."
+
+[castile2022]
+citation = "Castile RM, Cannon PC, Smith MV, Brophy RH, Lake SP (2022). Donor age and sex have limited effects on the mechanical and microstructural properties of human connective tissues. J Orthop Res 40(8):1844-1852."
+doi = "10.1002/jor.25200"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:34676910%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Lead: same laboratory and protocol as smith2019; tendons, ligaments and capsules from human donors (which joints not stated in abstract - may include elbow UCL and capsule). No numbers in abstract. Worth obtaining for a tissue-level capsule modulus."
+
+[solon2022]
+citation = "Solon LF, Castile RM, Smith MV, Lake SP (2022). Mechanical properties and microstructural organization of common ulnar collateral ligament grafts: Palmaris longus and gracilis tendons. J Orthop Res 40(8):1865-1871."
+doi = "10.1002/jor.25209"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:34786748%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "13 PL and 11 gracilis tendons, same protocol as smith2019. Abstract says grafts have larger moduli than native UCL (no numbers). Table values quoted in huang2023 (PL toe 10.5, linear 192.2 MPa)."
+
+[galbusera2014]
+citation = "Galbusera F, Freutel M, Duerselen L, D'Aiuto M, Croce D, Villa T, Sansone V, Innocenti B (2014). Material models and properties in the finite element analysis of knee ligaments: a literature review. Front Bioeng Biotechnol 2:54."
+doi = "10.3389/fbioe.2014.00054"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4235075/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Review of knee-ligament FE: 1D models' parameters are inconsistent; for 3D solids the Weiss 1996 fibre-reinforced model (with Quapp 1998 data) is most used, Pena implemented it in ABAQUS, Limbert 2004 builds pre-strain into the law, HGO used once (Westermann 2013), Pioletti viscoelastic law. Recommends wider data sources and validation. No numeric rows taken."
+
+[peters2018]
+citation = "Peters AE, Akhtar R, Comerford EJ, Bates KT (2018). Tissue material properties and computational modelling of the human tibiofemoral joint: a critical review. PeerJ 6:e4298."
+doi = "10.7717/peerj.4298"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5787350/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Review with tables of human knee cartilage compressive moduli (Table 1) and ligament tensile properties (Table 3). Rows taken as SECONDARY: Trent 1976 MCL/LCL stiffness and failure, Robinson 2005 SMCL/DMCL/PMC failure, Butler 1986 moduli, Shepherd and Seedhom 1999a 6.0-11.8 MPa, other indentation ranges. Contains a transcription error (Quapp transverse ultimate strain given as 1.7%, abstract says 11.7%)."
+
+[salinas2023]
+citation = "Salinas EY, Otarola GA, Kwon H, Wang D, Hu JC, Athanasiou KA (2023). Topographical Characterization of the Young, Healthy Human Femoral Medial Condyle. Cartilage 14(3):338-350."
+doi = "10.1177/19476035221141421"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10601569"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC 4.0"
+notes = "5 young healthy donors (26.2 +/- 5.6 y), medial femoral condyle anterior/central/posterior. Creep indentation (flat porous 1 mm) with biphasic FE fit: aggregate modulus 777/602/379 kPa, shear modulus 442/349/223 kPa (Poisson and permeability fitted but not printed in text). Tensile E full thickness 22.9/7.0/11.6 MPa. Unconfined relaxation: instantaneous modulus at 10% 1357/767/691 kPa (printed relaxation moduli exceed these - inconsistent). Boundary friction 0.22-0.26."
+
+[keenan2009]
+citation = "Keenan KE, Kourtis LC, Besier TF, Lindsey DP, Gold GE, Delp SL, Beaupre GS (2009). New resource for the computation of cartilage biphasic material properties with the interpolant response surface method. Comput Methods Biomech Biomed Engin 12(4):415-422."
+doi = "10.1080/10255840802654319"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2858459"
+read = "full"
+verified = "2026-11-14"
+licence = "PMC author manuscript"
+notes = "One fresh-frozen human tibia, 5 creep-indentation sites (Athanasiou-type rig, 2 mm porous indenter, 0.35 N), poroelastic FE response surface. Table 3: aggregate modulus 0.48-1.58 MPa, Poisson's ratio 0.00-0.05, permeability 1.7-5.4 x 10^-15 m^4/(N s), thickness 1.14-2.70 mm. Notes Froimson 1997 found nu = 0 at 100 of 127 sites."
+
+[shepherd1997]
+citation = "Shepherd DE, Seedhom BB (1997). A technique for measuring the compressive modulus of articular cartilage under physiological loading rates with preliminary results. Proc Inst Mech Eng H 211(2):155-165."
+doi = "10.1243/0954411971534278"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9184456%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "5 human knees: compressive modulus at 20 ms 4.4-27 MPa, 32-75% above the 2 s value."
+
+[shepherd1999]
+citation = "Shepherd DE, Seedhom BB (1999). The 'instantaneous' compressive modulus of human articular cartilage in joints of the lower limb. Rheumatology (Oxford) 38(2):124-132."
+doi = "10.1093/rheumatology/38.2.124"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10342624%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "11 sets of hip, knee and ankle. Abstract: ankle modulus > hip and knee; modulus correlates with site stress (r = 0.82). No numbers in abstract; range 6.0-11.8 MPa read as quoted in peters2018. Companion thickness paper Shepherd and Seedhom 1999 Ann Rheum Dis 58:27-34 (doi 10.1136/ard.58.1.27, abstract read): thinner cartilage is stiffer."
+
+[harris2012]
+citation = "Harris MD, Anderson AE, Henak CR, Ellis BJ, Peters CL, Weiss JA (2012). Finite element prediction of cartilage contact stresses in normal human hips. J Orthop Res 30(7):1133-1139."
+doi = "10.1002/jor.22040"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3348968"
+read = "full"
+verified = "2026-11-14"
+licence = "PMC author manuscript"
+notes = "10 normal hips, subject-specific FE. Cartilage homogeneous isotropic nearly incompressible neo-Hookean, G = 13.6 MPa, K = 1359 MPa (nu 0.495), cited to their validated earlier model; peak contact stress 7-8.7 MPa, average ~1 MPa across activities."
+
+[miyake2026]
+citation = "Miyake T, Miyamura S, Shiode R, Iwahashi T, Kazui A, Yamamoto N, Kondo H, Tanaka H, Okada S, Murase T, Oka K (2026). MRI-based 3D cartilage modelling in the elbow joint: a validation study with potential for biomechanical modelling. Bone Joint Res 15(7):811-821."
+doi = "10.1302/2046-3758.157.bjr-2025-0545.r2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13341216/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "7 formalin-fixed elbows; 3D MRI cartilage models vs laser scan + hypochlorite dissolution (Miyamura method). Median thickness MRI/laser: humerus 1.15/1.25, radial head 1.15/1.03, ulna 1.06/1.05 mm; LoA within about one voxel. FE (80 N) with nearly incompressible linear elastic cartilage (values in supplementary, not read). Quotes cadaver peak pressures 0.6-1.4 MPa ulnohumeral (80-140 N) and 2.3 MPa radiocapitellar (100 N). Route to subject-specific cartilage layers."
+
+[swedberg2014thesis]
+citation = "Swedberg A (2014). Continuum description of the time- and strain-dependent Poisson's ratio of ligament under finite deformation. MS thesis, University of Utah."
+url = "https://collections.lib.utah.edu/dl_files/58/de/58de576254256be96a72fce5e85060a6237964a2.pdf"
+read = "full"
+verified = "2026-11-14"
+licence = "All rights reserved (thesis)"
+notes = "Thesis behind Swedberg et al. 2014 J Biomech (PMC4179457, not read). Shows ligament/tendon Poisson's ratios far above 0.5 under fibre-direction tension (rabbit MCL data) which incompressible fibre-reinforced laws cannot reproduce; proposes a compressible law (Table 3.1 model parameters, not a measurement). No rows taken; cited in notes."
+
+[weiss2005]
+citation = "Weiss JA, Gardiner JC, Ellis BJ, Lujan TJ, Phatak NS (2005). Three-dimensional finite element modeling of ligaments: technical aspects. Med Eng Phys 27(10):845-861."
+doi = "10.1016/j.medengphy.2005.05.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16085446%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Method review for 3-D ligament FE: geometry from images, transversely isotropic constitutive models, a method to apply in situ strain, verification and validation. No numbers in abstract. Best methods reference for a solid elbow ligament; full text not reached."
+
+# ---------------------------------------------------------------- Finite-element elbow models and validation targets
+
+[strafun2018]
+citation = "Strafun S, Levadnyi I, Makarov V, Awrejcewicz J. Comparative Biomechanical Analysis of Stress-Strain State of the Elbow Joint After Displaced Radial Head Fractures. J Med Biol Eng 2018;38:618-."
+doi = "10.1007/s40846-017-0334-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6061104/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Five CT elbow models (patients aged 65 ± 22 y). Abaqus, about 135,000 C3D8 hexahedra; cartilage built by Boolean operations at a uniform 1 mm; MCL and LCL as solid elements placed 'according to the literature' (no segmentation, no thickness stated). Table 1: ligament E 366 MPa, nu 0.499, UTS 25 MPa; cartilage E printed as 1000 MPa with nu 0.07 (suspect); cortical 18 GPa, cancellous 400 MPa. Lagrange-multiplier surface contact, mu 0.1. Muscle forces 40/20/20 N plus 20 N at ligament insertions; flexion 0-120 deg. Outputs only (radial head contact stress <= 2 MPa, MCL stress 6 MPa); no experimental validation. Rows in fe_rows.csv."
+
+[kamei2021]
+citation = "Kamei K, Sasaki E, Fujisaki K, Harada Y, Yamamoto Y, Ishibashi Y, et al. Ulnar collateral ligament dysfunction increases stress on the humeral capitellum: a finite element analysis. JSES Int 2021;5:307-."
+doi = "10.1016/j.jseint.2020.10.022"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7910738/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "CT of five healthy men (27.6 y) at 90 deg flexion; Mechanical Finder; anterior bundle as truss elements (toe 0 N/mm, linear 72.3 N/mm; laxity variants), cartilage = bone offset 2 mm, E 10 MPa nu 0.49, gap elements; linear tetrahedra 2-4 mm plus 0.01 mm cortical shells; 40 N·m valgus. Spring-type contrast model; no validation. Also quotes in vivo ultrasound medial gaps from Hattori et al. (5.0 / 6.2 / 7.0 mm), recorded as secondary."
+
+[safran2025]
+citation = "Šafran J, Pavlacký T, Marcián P, Herůfek R, Veselý R. Analysing plate fixation of a comminuted fracture of the proximal ulna in relation to the elbow joint: a finite element study. J Orthop Surg Res 2025;20:712."
+doi = "10.1186/s13018-025-06031-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12302834/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Ansys elbow with plate; ligaments and muscles as tension-only LINK180 springs (no stiffness values printed); cartilage uniform 1 mm, E 50 MPa nu 0.45, frictionless; 1.4-1.5 million SOLID187 tetrahedra. Spring-ligament contrast."
+
+[zhao2026]
+citation = "Zhao J, Liu Y, Xu Q, Niu C, Yu B. Biomechanical stability of coronoid fractures with different fragment heights in the terrible triad of the elbow: CT measurement and finite element analysis. Front Bioeng Biotechnol 2026."
+doi = "10.3389/fbioe.2026.1864231"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13434131/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Coronoid-only FE with K-wires; no ligaments or capsule (stated as a limitation). Listed as a negative result for solid-ligament modelling."
+
+[szmit2020]
+citation = "Szmit J. An Investigation on the Influences of Radial Head Hemiarthroplasty Stem Fixation Techniques on Articular Mechanics. MESc thesis, The University of Western Ontario, 2020. Electronic Thesis and Dissertation Repository 7589."
+url = "https://ir.lib.uwo.ca/etd/7589"
+read = "full"
+verified = "2026-11-14"
+licence = "© author 2020 (no open licence stated); numbers from text only"
+notes = "Chapter 2 describes the Western Ontario FE lineage of Willing 2013 (willing2013): ten cadaveric elbows CT'd intact and again disarticulated in air; cartilage segmented at -500 HU and bone at +250 HU; quad surface mesh 0.45 mm max edge, hexahedral cartilage mesh by custom code; cartilage nonlinear elastic with K 0.31 MPa, G 0.37 MPa derived from Schenck's aggregate modulus 0.8 MPa and nu 0.07; bone 1 mm linear tetrahedra, E = 8345 rho_app^1.5, nu 0.3; cartilage tied to bone; penalty contact; 100 N on the radius. Quotes Willing's validation (areas within 10% of casting). Native contact values are in figures only. No ligaments in this model. Chapter 3 reviews radiocapitellar Tekscan studies (Casanova, Backman, Cohn) as secondary values. PDF from uwo.scholaris.ca."
+
+[wang2021]
+citation = "Wang F, Jia S, Li M, Pan K, Zhang J, Fan Y. Effect of the medial collateral ligament and the lateral ulnar collateral ligament injury on elbow stability: a finite element analysis. Comput Methods Biomech Biomed Engin 2021."
+doi = "10.1080/10255842.2021.1898601"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33715549%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Human elbow FE model said to be validated against previous experimental data; ligament injury states over flexion; anterior bundle most stressed, posterior bundle secondary, LUCL injury raises ulnar cartilage stress. Ligament representation and constants not in abstract."
+
+[wang2023]
+citation = "Wang F, Wang H, Li M, Jia S, Wang J, Zhang J, Fan Y. The role of the joint capsule in the stability of the elbow joint. Med Biol Eng Comput 2023."
+doi = "10.1007/s11517-023-02774-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:36723782%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "FE elbow with joint capsule and active muscle; six capsule-injury cases during flexion. Medial posterior capsule injury: ulnar cartilage peak stress about 1.8 x intact at 60 deg; posterior capsule injuries: capsule stress 40% of intact. Capsule material and geometry not in abstract. A priority for a library request: one of very few FE elbow models with a capsule."
+
+[pan2019]
+citation = "Pan K, Wang F, Zhang J, Li M, Shi P, Cao Z, Zhou J. [Finite element analysis on biomechanical properties of medial collateral ligament of elbow joint under different flexion angles]. Sheng Wu Yi Xue Gong Cheng Xue Za Zhi 2019."
+doi = "10.7507/1001-5515.201709018"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31232542%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "not stated (PMC9929957 exists but is not in the open-access subset; XML not served)"
+notes = "Chinese-language FE model from CT; ligaments and cartilage constructed in pre-processor by anatomy; validated at 0 deg neutral against experimental data; MCL bundle stresses at 15-135 deg (anterior > posterior > transverse). Predecessor of wang2021/wang2023."
+
+[kahmann2023]
+citation = "Kahmann SL, Sas A, Große Hokamp N, van Lenthe GH, Müller LP, et al. A combined experimental and finite element analysis of the human elbow under loads of daily living. J Biomech 2023;111766."
+doi = "10.1016/j.jbiomech.2023.111766"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:37633217%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed (FH Aachen repository listing returned HTTP 403)"
+notes = "Eight cadaveric elbows loaded to 1000 N in extension with Tekscan and optical tracking; eight matching CT FE models driven by measured displacements. Pressure distribution moderate correlation, stiffness moderate-excellent; peak pressure, contact area and radius load share need better cartilage and soft-tissue representation. Strong validation design to copy."
+
+[langohr2015]
+citation = "Langohr GD, Willing R, Medley JB, King GJ, Johnson JA. Contact analysis of the native radiocapitellar joint compared with axisymmetric and nonaxisymmetric radial head hemiarthroplasty. J Shoulder Elbow Surg 2015."
+doi = "10.1016/j.jse.2014.12.011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25725964%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Fifteen CT-derived intact cadaveric elbows (Willing lineage), Abaqus, 100 N, +/-90 deg rotation, 0/45/90/135 deg flexion; native radiocapitellar contact area and peak stress computed but not printed in the abstract."
+
+[sharifikia2018]
+citation = "Sharifi Kia D, Willing R. Applying a Hybrid Experimental-Computational Technique to Study Elbow Joint Ligamentous Stabilizers. J Biomech Eng 2018."
+doi = "10.1115/1.4039674"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29570751%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Cadaver elbows on a robot with parametric virtual ligaments replacing native ones; tuned virtual ligaments restored kinematics and laxity to within 2 deg; AMCL and RCL primary soft-tissue stabilisers. Virtual-ligament parameters in the closed full text."
+
+[kork2024]
+citation = "Kork SA, Youssef K, Said S, ElSayed F, Karar A, Al-Barakeh Z, et al. Investigating Elbow Dislocation and Instability: A 3D Finite Element Analysis Approach. Preprint (Research Square / Preprints.org) 2024."
+doi = "10.21203/rs.3.rs-4761515/v1"
+url = "https://www.preprints.org/manuscript/202405.1982/v1"
+read = "abstract"
+verified = "2026-11-14"
+licence = "CC BY (preprint record)"
+notes = "Quasi-static FE of elbow dislocation at 30/45/60/90 deg flexion in pronation and supination; three stages of dislocation; bony failure before ligament tear. Preprints.org PDF download returned HTTP 403 (not worked around). Companion cadaver study is alkork2025. Also DOI 10.20944/preprints202405.1982.v1."
+
+[takatori2002]
+citation = "Takatori K, Hashizume H, Wake H, Inoue H, Nagayama N. Analysis of stress distribution in the humeroradial joint. J Orthop Sci 2002."
+doi = "10.1007/s007760200116"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12486468%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Fifteen cadaveric elbows, loads perpendicular to the radial head, pronation/neutral/supination, 0-90 deg; pressure film, tactile sensor and 3-D FE gave similar patterns (lateral in supination, medial in neutral/pronation). No numbers in abstract."
+
+[merz1997]
+citation = "Merz B, Eckstein F, Hillebrand S, Putz R. Mechanical implications of humero-ulnar incongruity - finite element analysis and experiment. J Biomech 1997."
+doi = "10.1016/s0021-9290(97)00014-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9239551%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "2-D FE of the humero-ulnar joint at 90 deg (resisted extension) against casts and Fuji Prescale: >2 MPa ventrally and dorsally, <0.5 MPa in the depth of the notch (bicentric); 2.9 MPa tensile stress in ulnar subchondral bone. Supports modelling the physiological incongruity rather than congruent surfaces."
+
+[buford2012]
+citation = "Buford WL, Snijders JW, Patel VV, Curry CM, Smith BA. Specimen specific, 3D modeling of the elbow - prediction of strain in the medial collateral ligament. Conf Proc IEEE Eng Med Biol Soc 2012."
+doi = "10.1109/embc.2012.6346682"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23366643%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Twelve cadaver elbows, digitised MCL footprints, B-spline fibre paths in a kinematic model: two populations, anterior part stretching in flexion vs in extension. Line model."
+
+[bauer2026]
+citation = "Bauer JA, Rajan R, Singh R, Megalla M, Grace Z, Maindon A, et al. Biomechanical evaluation of the gravity varus test in a cadaveric model of posterolateral rotatory instability of the elbow. JSES Int 2026;10:101792."
+doi = "10.1016/j.jseint.2026.101792"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13678077/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Twelve limbs (71 y), gravity varus flexion-extension with Fastrak, intact then LUCL+RCL released as one sleeve (annular ligament and capsule kept). Ulnar external rotation increase in supination: 6.36 deg (95% CI 5.72-7.01) over 40-60 deg, peak 6.74 ± 1.20 at 45 deg; in pronation -0.26 deg. Intact supination-pronation difference 1.92 deg. Tables I-II give per-angle values (Table I text read; per-angle rows beyond those quoted in Results not extracted)."
+
+[kwak2021]
+citation = "Kwak JM, Rotman D, Lievano JR, Fitzsimmons JS, O'Driscoll SW, et al. Ultrasonographic Measurement of Elbow Varus Laxity With a Sequential Injury Model of the Lateral Collateral Ligament-Capsular Complex. Orthop J Sports Med 2021;9:23259671211048941."
+doi = "10.1177/23259671211048941"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8586189/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Eight limbs (84 y), gravity varus, forearm pronated, medial column osteotomy plated. Radiocapitellar gap increase vs intact after cutting anterior 1/3, 2/3 and all of the LCL-capsular complex: 1, 2, 4 mm at 30 deg; 0, 1, 2 mm at 90 deg (Table 2, rounded to mm; SEM 0.9 mm)."
+
+[michinobu2024]
+citation = "Michinobu R, Ogawa T, Yoshii Y, Ikumi A, Ikeda K, Tsuge H, et al. Optimal Limb Position for the Stress Ultrasound Evaluation of Elbow Valgus Laxity in Baseball Players. Orthop J Sports Med 2024;12:23259671231221523."
+doi = "10.1177/23259671231221523"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10878233/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "In vivo, 18 young male college players. Medial joint space at rest and under 2.5 kgf at the proximal wrist, at 90 and 30 deg flexion, both arms. Non-throwing side: 90 deg 3.8 -> 5.1 mm (laxity 1.3 ± 0.8); 30 deg 4.7 -> 5.4 mm (0.8 ± 0.6). Throwing side laxity 1.9 ± 0.7 and 1.1 ± 0.7 mm (Results). Moment arm not printed."
+
+[vantrigt2024]
+citation = "van Trigt B, Goethem JV, van den Bekerom MMPJ, Veeger DHEJ, et al. The ulnar collateral ligament response to valgus stress, repetitive pitching, and elbow muscle contraction in asymptomatic baseball pitchers. JSES Rev Rep Tech 2024;4:189-."
+doi = "10.1016/j.xrrt.2023.11.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11065662/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Fifteen pitchers (13 analysed), TELOS 0/50/100 N at 30 deg flexion, supinated, ultrasound humeroulnar gap 3.01 (0.77) to 4.24 (1.11) mm across conditions; per-condition means in a figure only. Authors convert 50/100 N to about 12.5/25 N·m (25 cm arm). Distinct from the registered vantrigt2021 review."
+
+[jo2021]
+citation = "Jo YH, Lee BG, Lee CH, Lee KH, Kim DH, Kim DS, Kim SJ. Radiocapitellar joint pressures following transradial amputation increase during elbow motion. Sci Rep 2021;11:13897."
+doi = "10.1038/s41598-021-92743-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8260786/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Ten limbs (72.3 y) in a five-servomotor tendon-loading simulator, Tekscan 6900 in the radiocapitellar joint at 0/45/90 deg flexion and neutral/40 pronation/40 supination. Normal limbs: contact area 39-60 mm2 (Table 2), mean pressure 354-1052 kPa (Table 4), peak 549-2468 kPa (Table 5). Joint force not measured."
+
+[asik2022]
+citation = "Aşık MO, Akdemir M, Turgut N, Ünal AM, Özkan M, Ekin A. The load transfer effect of monopolar and bipolar radial head prosthesis designs on capitellar cartilage: A comparative biomechanical cadaver study. Acta Orthop Traumatol Turc 2022;56(1):58-63."
+doi = "10.5152/j.aott.2021.20410"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12462855/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC 4.0"
+notes = "Six elbows (78 y), 100 N axial compression, custom load cell in the radiocapitellar joint (capitellar cartilage shaved 1 mm; annular ligament and capsule transected). Native radiocapitellar force 38.4-74.9 N of 100 N over 0-120 deg flexion and three forearm positions, peak at 30 deg, higher in pronation (Table 1, no SD)."
+
+[alkork2025]
+citation = "Al Kork S, Youssef K, Said S, Beyrouthy T, Amirouche F, et al. Biomechanical investigation of elbow dislocation: comparative analysis using Papio anubis baboon and human cadaver models. Front Bioeng Biotechnol 2025."
+doi = "10.3389/fbioe.2025.1630615"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13045525/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Twenty-one human limbs (muscles excised; collateral ligaments and capsule kept). Dislocation load: hyperextension 600 ± 85 N (n=4); axial at 5-45 deg 1942 ± 610 N (n=14); 90 deg 2766 ± 198 N with humeral fracture, no dislocation (n=2). Table 8 group counts and means are internally inconsistent. Baboon data not taken. Not an FE paper despite the title search hit."
+
+[matsuura2021]
+citation = "Matsuura Y, Takamura T, Sugiura S, Matsuyama Y, Suzuki T, et al. Evaluation of anterior oblique ligament tension at the elbow joint angle - a cadaver study. J Shoulder Elbow Surg 2021."
+doi = "10.1016/j.jse.2020.05.033"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32565411%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Ten elbows (83.7 y): AOL anterior and posterior band lengths at 0-120 deg in 15 deg steps, then tensile tests to convert to tension. AB shortens and PB lengthens with flexion, equal at 60-75 deg; tensions balance near 60 deg. Written explicitly as FE input data; a high-value library request."
+
+[ferreira2017]
+citation = "Ferreira LM, King GJW, Johnson JA. In-Vitro Quantification of Medial Collateral Ligament Tension in the Elbow. J Appl Biomech 2017."
+doi = "10.1123/jab.2016-0101"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28253068%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Seven limbs in an active motion simulator with an AMCL tension transducer, 20-120 deg: tension rises 20-70 deg in the valgus position, not beyond; higher in valgus than vertical arm position; active and passive similar. Magnitudes not in abstract."
+
+[levin2004]
+citation = "Levin JS, Zheng N, Dugas J, Cain EL, Andrews JR. Posterior olecranon resection and ulnar collateral ligament strain. J Shoulder Elbow Surg 2004."
+doi = "10.1016/j.jse.2003.09.010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14735077%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Ten arms, three valgus loads at 70 and 90 deg: UCL strain rises with load and is larger at 90 than 70 deg; resection effect not significant. Strain values in closed full text."
+
+[lee2008]
+citation = "Lee YS, Alcid JG, McGarry MH, ElAttrache NS, Lee TQ. Effect of olecranon resection on joint stability and strain of the medial ulnar collateral ligament. Orthopedics 2008."
+doi = "10.3928/01477447-20080701-14"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19292390%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-14"
+licence = "closed"
+notes = "Seven elbows with capsuloligamentous structures only; varus-valgus angulation, rotation and anterior bundle length at 30/60/90 deg for 0/4/8 mm posteromedial olecranon resection. No numbers in abstract."
+
+[panero2019]
+citation = "Panero E, Gastaldi L, Terzini M, Bignardi C, Sard A, et al. Biomechanical Role and Motion Contribution of Ligaments and Bony Constraints in the Elbow Stability: A Preliminary Study. Bioengineering 2019;6:68."
+doi = "10.3390/bioengineering6030068"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6784216/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY 4.0"
+notes = "Two specimens, manual surgeon manoeuvre (forces not measured), ulna deflection from the flexion plane after posterior bundle section and coronoid osteotomy (Table 2, mm). Not usable as a quantitative target because the load is unknown; kept as a lead (companion of terzini2017)."
+
+[otto2023]
+citation = "Otto A, Muench LN, Mehl J, Baldino JB, Murphy M, Obopilwe E, et al. Dual Bracing for Ulnar Collateral Ligament Injuries Restores Native Valgus Laxity and Native Medial Joint Gapping of the Elbow. Orthop J Sports Med 2023."
+doi = "10.1177/23259671231179179"
+url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC10291402/unicode"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND"
+notes = "Twenty-one elbows (57 y), 25 N at 12 cm (3 N·m) valgus at 0-120 deg, motion capture valgus angle and gap, native vs repairs. Native values only in figures (not readable as text). Useful protocol: 5 DOF free, only flexion constrained."
+
+[urch2019]
+citation = "Urch E, Limpisvasti O, ElAttrache NS, Itami Y, McGarry MH, et al. Biomechanical Evaluation of a Modified Internal Brace Construct for the Treatment of Ulnar Collateral Ligament Injuries. Orthop J Sports Med 2019;7:2325967119874135."
+doi = "10.1177/2325967119874135"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6775552/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Eight matched pairs (58.5 y, men), forearm weight 0.5 N·m valgus, MicroScribe, intact / anterior bundle cut / repaired at 0-120 deg: laxity values only in figures. Load-to-failure Table 1 is for repaired constructs only (not native)."
+
+[coutinho2023]
+citation = "Coutinho DV, Fatehi A, Nazzal EM, Baratz ME, Kaufmann RA. Comparing Static Stability of Native Elbow With Static Stability of Novel Bidirectional Ligament Reconstruction at Different Degrees of Elbow Flexion. J Hand Surg Glob Online 2023;5:318-."
+doi = "10.1016/j.jhsg.2023.02.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10264855/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Native and reconstructed elbows under forearm weight plus 13.3 N at the wrist; Tables 1-2 give epicondyle-to-bolt distances (cm) at 0-120 deg, which the authors say cannot identify laxity because the reference point is not isometric. Not taken as a target."
+
+[dee2022]
+citation = "Dee DT, Hung VT, Schamblin CJ, Lupica GM, Hitchens HR, McGarry MH, et al. Radiocapitellar Contact Characteristics After Osteochondral Defect Repair Using a Novel Hybrid Reconstructive Procedure. Orthop J Sports Med 2022;10:23259671221083582."
+doi = "10.1177/23259671221083582"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8941709/fullTextXML"
+read = "full"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND 4.0"
+notes = "Ten elbows (67 y), radiocapitellar Tekscan at 45 deg, neutral, 25/50/75 N compression, intact vs defects. Intact values only in figures; Tekscan saturation about 1.57 MPa limits peak pressure. Not taken."
+
+[dodson2013]
+citation = "Dodson C, Nazarian L, Ciccotti M, Cohen S, Hammoud S, Ciccotti M, et al. Sequential Sectioning of the Ulnar Collateral Ligament of the Elbow in Cadaveric Arms with Ulnohumeral Laxity Assessed by Dynamic Ultrasonography. Orthop J Sports Med 2013 (meeting abstract)."
+url = "https://europepmc.org/article/PMC/PMC4588929"
+read = "not read"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND (record)"
+notes = "Meeting abstract; neither the Europe PMC XML nor the BioC service returned text. Likely contains ultrasound gap after sequential UCL sectioning - a candidate validation target."
+
+[hamsayeh2025]
+citation = "Hamsayeh Abbasi Niasar E, Li L. Implication of region-dependent material properties of articular cartilage in the contact mechanics of porcine knee joint. BMC Musculoskelet Disord 2025."
+doi = "10.1186/s12891-025-08290-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC11827382&resultType=core&format=json"
+read = "registry"
+verified = "2026-11-14"
+licence = "CC BY-NC-ND"
+notes = "PMC11827382 named in the brief: it is a PORCINE KNEE study, not elbow. Not read further."
