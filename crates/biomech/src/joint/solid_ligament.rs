@@ -711,8 +711,7 @@ impl SolidLigaments {
         skeleton: &Multibody,
         q: &DVector<f64>,
         kinematics: &Kinematics,
-        x: &[Vector3<f64>],
-        pairings: &[Vec<Option<Pairing>>],
+        (x, pairings): (&[Vector3<f64>], &[Vec<Option<Pairing>>]),
         forces: &mut [Vector6<f64>],
         (solve, steps): (NewtonReport, usize),
     ) -> Result<SolidLigamentState, ElementError> {
@@ -839,8 +838,7 @@ impl ForceElement for SolidLigaments {
             state.skeleton,
             state.q,
             state.kinematics,
-            &x,
-            &pairings,
+            (&x, &pairings),
             forces,
             solved,
         )?;

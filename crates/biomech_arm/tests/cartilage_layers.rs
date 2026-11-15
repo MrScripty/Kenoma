@@ -236,6 +236,9 @@ fn the_elbow_keeps_its_foundation_unless_layers_are_asked_for() -> TestResult {
 // ---------------------------------------------------------------------------
 // Against measurement.
 
+/// A balanced pose and what the joint is doing in it.
+type Loaded = (DVector<f64>, ElbowState);
+
 /// An axial load on the forearm in pose `rest`: `force` newtons along the
 /// forearm's long axis towards the elbow, at a point on it 200 mm distal of
 /// the joint, the turns held (as in a testing machine) and the slides free.
@@ -243,7 +246,7 @@ fn axially_loaded(
     model: &RealElbow,
     rest: &DVector<f64>,
     force: f64,
-) -> Result<Option<(DVector<f64>, ElbowState)>, Box<dyn Error>> {
+) -> Result<Option<Loaded>, Box<dyn Error>> {
     let c = model.coordinates;
     let definition = &model.definition;
     let axis = Vector3::from(definition.joints[5].axis).normalize();

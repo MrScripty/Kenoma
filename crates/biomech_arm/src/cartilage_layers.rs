@@ -165,17 +165,9 @@ impl LayerDefinition {
 }
 
 /// How the layers are solved.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct CartilageOptions {
     pub settings: SolidLigamentSettings,
-}
-
-impl Default for CartilageOptions {
-    fn default() -> Self {
-        Self {
-            settings: SolidLigamentSettings::default(),
-        }
-    }
 }
 
 /// The layers made into a force element of an arm.

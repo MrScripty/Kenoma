@@ -399,14 +399,14 @@ pub fn pairing_change(
 /// overlap under a pressure of 1 MPa at the penalty of 10¹² Pa/m).
 pub const PAIRING_TOLERANCE: f64 = 1e-9;
 
+/// A point's gap, the normal, and the five nodes with the coefficients of
+/// the gap's derivative (`∂g/∂x_node = c n`).
+type GapReading = (f64, Vector3<f64>, [(usize, f64); 5]);
+
 impl LayerContact<'_> {
     /// The gap of point `index` under its pairing, and the nodes and
     /// coefficients of its derivative (`∂g/∂x_node = c n`).
-    fn gap(
-        &self,
-        x: &[Vector3<f64>],
-        index: usize,
-    ) -> Option<(f64, Vector3<f64>, [(usize, f64); 5])> {
+    fn gap(&self, x: &[Vector3<f64>], index: usize) -> Option<GapReading> {
         let pairing = self.pairing.get(index).copied().flatten()?;
         let point = self.points.get(index)?;
         let corners = self.face.corners(pairing.cell);

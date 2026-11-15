@@ -1424,6 +1424,9 @@ fn cutting_the_capsule_against_nielsen() -> TestResult {
 // ---------------------------------------------------------------------------
 // Round 3, step 1: where the valgus stiffness at 90° comes from.
 
+/// An element's name, its joint force on one coordinate, and a note.
+type Share = (String, f64, String);
+
 /// The joint force on coordinate `coordinate` of every element of the elbow
 /// in pose `q` (each ligament body through its bindings and contacts, each
 /// line bundle, each pair of joint surfaces), with a note on each: the
@@ -1433,7 +1436,7 @@ fn shares_of_the_valgus_moment(
     model: &RealElbow,
     q: &DVector<f64>,
     coordinate: usize,
-) -> Result<Vec<(String, f64, String)>, Box<dyn Error>> {
+) -> Result<Vec<Share>, Box<dyn Error>> {
     use biomech::joint::{ForceElement, SkeletonState};
     let skeleton = model.arm.model.skeleton();
     let kinematics = skeleton.kinematics(q)?;
