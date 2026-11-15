@@ -1352,6 +1352,9 @@ impl CoupledTissue {
             let mut pair_updates = Vec::new();
             let mut plane_updates = Vec::new();
             let mut deepest = 0.0_f64;
+            // Where the deepest point is, for the trace: the body it
+            // belongs to, what it is in, and its place.
+            let mut deepest_at = String::new();
             let mut before = 0.0;
             for (group, shape) in self.groups.iter().zip(&shapes) {
                 let terms = self.terms(group, kinematics)?;
@@ -1368,7 +1371,20 @@ impl CoupledTissue {
                             gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
                         })
                         .collect();
-                    deepest = gaps.iter().flatten().fold(deepest, |d, &gap| d.max(-gap));
+                    for (point, gap) in gaps.iter().enumerate() {
+                        if let Some(gap) = gap.filter(|gap| -gap > deepest) {
+                            deepest = -gap;
+                            if self.trace.is_some() {
+                                let at = term.contact.0.surface.points[point].position(shape);
+                                deepest_at = format!(
+                                    "body {body} in obstacle {obstacle} at ({:.1}, {:.1}, {:.1}) mm",
+                                    at.x * 1e3,
+                                    at.y * 1e3,
+                                    at.z * 1e3
+                                );
+                            }
+                        }
+                    }
                     updates.push((*body, *obstacle, new));
                 }
                 // Paired bodies kept apart against each other's triangles
@@ -1384,9 +1400,13 @@ impl CoupledTissue {
                     else {
                         continue;
                     };
+                    // Each point's new pressure is the one it pushed with in
+                    // the balance found, against the plane it was held by;
+                    // how deep it lies is read against the triangles.
                     let gaps = term.gaps(shape)?;
+                    let held = term.held_gaps(shape)?;
                     let k = term.stiffness();
-                    let new: Vec<f64> = gaps
+                    let new: Vec<f64> = held
                         .iter()
                         .enumerate()
                         .map(|(point, gap)| {
@@ -1394,14 +1414,27 @@ impl CoupledTissue {
                             gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
                         })
                         .collect();
-                    deepest = gaps.iter().flatten().fold(deepest, |d, &gap| d.max(-gap));
+                    for (point, gap) in gaps.iter().enumerate() {
+                        if let Some(gap) = gap.filter(|gap| -gap > deepest) {
+                            deepest = -gap;
+                            if self.trace.is_some() {
+                                let at = term.surface.points[point].position(shape);
+                                deepest_at = format!(
+                                    "body {a} in body {b} (point {point}) at ({:.1}, {:.1}, {:.1}) mm",
+                                    at.x * 1e3,
+                                    at.y * 1e3,
+                                    at.z * 1e3
+                                );
+                            }
+                        }
+                    }
                     pair_updates.push((pair, new));
                     if self.pair_planes {
                         plane_updates.push((pair, term.freeze(shape)?));
                     }
                 }
             }
-            self.report(&[], Some(deepest));
+            self.report(&[], Some((deepest, deepest_at)));
             if deepest <= self.augmentation.tolerance {
                 break;
             }
@@ -1442,13 +1475,13 @@ impl CoupledTissue {
     /// Passes a line about a search (`reports`, one for each group) or an
     /// update of the pressures (`deepest` penetration found) to
     /// [`Self::trace`].
-    fn report(&self, reports: &[(NewtonReport, usize)], deepest: Option<f64>) {
+    fn report(&self, reports: &[(NewtonReport, usize)], deepest: Option<(f64, String)>) {
         let Some(trace) = self.trace else {
             return;
         };
-        if let Some(deepest) = deepest {
+        if let Some((deepest, at)) = deepest {
             trace(&format!(
-                "contact pressures: deepest point {:.3} mm in",
+                "contact pressures: deepest point {:.3} mm in, {at}",
                 deepest * 1e3
             ));
         }

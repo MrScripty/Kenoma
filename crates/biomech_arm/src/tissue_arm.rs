@@ -1019,6 +1019,14 @@ pub struct SolveSettings {
     /// When set, paired muscles are kept apart against each other's
     /// deformed triangles instead ([`biomech::tissue::mesh_contact`]),
     /// looking at points within this many cubes of the surface pressed on.
+    /// One cube by default (a construction: a cube is the finest the
+    /// lattice resolves, and a point deeper than half the other body's
+    /// thickness would be read against its far side). Held against planes
+    /// with pressures updated after each balance ([`Self::pair_planes`]),
+    /// all nine bodies with their 20 neighbouring pairs settle in the atlas
+    /// pose (deepest overlap afterwards 0.18 mm by the independent measure;
+    /// `tests/tissue_muscles.rs`, `measure_overlap_in_the_atlas_pose`), and
+    /// the curls of `tests/tissue_lift.rs` run with it.
     pub pair_mesh_reach: Option<f64>,
     /// Penalty of the contact between paired muscles, in pascals per metre
     /// of penetration; `None` for [`pair_penalty`]'s rule.
@@ -1078,7 +1086,7 @@ impl Default for SolveSettings {
             max_halvings: 4,
             max_contact_updates: 10,
             pair_surface_radius: Some(2.0),
-            pair_mesh_reach: None,
+            pair_mesh_reach: Some(1.0),
             pair_stiffness: None,
             pair_planes: true,
         }

@@ -538,17 +538,41 @@ impl MeshContact<'_> {
         Ok(gaps)
     }
 
+    /// The gap of each point of A beyond the offset as the contact reads it
+    /// now: against its held plane when planes are held ([`Self::frozen`]),
+    /// else against B's surface; `None` for a point not looked at. The
+    /// pressure the point pushed with in a balance is that of this gap.
+    pub fn held_gaps(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<f64>>, SolidError> {
+        let mut gaps = vec![None; self.surface.points.len()];
+        for (index, gap, ..) in self.readings(x, self.settings.offset, true)? {
+            gaps[index] = Some(gap);
+        }
+        Ok(gaps)
+    }
+
     /// The plane of each point of A in shape `x`, for [`Self::frozen`]: the
     /// closest point of B's surface and the direction of the signed distance
     /// there; `None` for a point beyond the reach.
+    ///
+    /// A point inside B whose new direction turns against the plane it is
+    /// held by now (a negative dot product) keeps that plane: inside a thin
+    /// part of B the closest point can lie on the far face, and a plane
+    /// taken there would push the point on through B. The side a point
+    /// entered from is the side it is pushed back to (a construction).
     pub fn freeze(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<FrozenPlane>>, SolidError> {
         let mut planes = vec![None; self.surface.points.len()];
-        for (index, _, normal, triangle, weights) in self.readings(x, 0.0, false)? {
-            planes[index] = Some(FrozenPlane {
-                triangle,
-                weights,
-                normal,
-            });
+        for (index, value, normal, triangle, weights) in self.readings(x, 0.0, false)? {
+            let held = self
+                .frozen
+                .and_then(|frozen| frozen.get(index).copied().flatten());
+            planes[index] = match held {
+                Some(plane) if value < 0.0 && plane.normal.dot(&normal) < 0.0 => Some(plane),
+                _ => Some(FrozenPlane {
+                    triangle,
+                    weights,
+                    normal,
+                }),
+            };
         }
         Ok(planes)
     }

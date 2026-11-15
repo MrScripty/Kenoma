@@ -112,7 +112,9 @@ fn peak_memory_megabytes() -> f64 {
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
-    let muscles = match number("TISSUE_PAIRS", 0.0) as usize {
+    // Every neighbouring pair of muscles is kept apart unless
+    // `TISSUE_PAIRS` says otherwise (0: none).
+    let muscles = match number("TISSUE_PAIRS", 1.0) as usize {
         0 => MuscleContact::None,
         1 => MuscleContact::Near,
         2 => MuscleContact::Between(&FLEXOR_PAIRS),

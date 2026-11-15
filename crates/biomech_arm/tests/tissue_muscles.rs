@@ -811,6 +811,21 @@ fn measure_overlap_in_the_atlas_pose() -> TestResult {
             load.deepest_in_body * 1e3
         );
         table(&bodies);
+        // `TISSUE_TURN` (degrees) then turns the relaxed elbow there a
+        // degree each 10 ms and measures again.
+        if let Some(&target) = numbers_from_env("TISSUE_TURN", &[]).first() {
+            let from = q[0].to_degrees();
+            let turns = ((target - from).abs().ceil() as usize).max(1);
+            let resting = bodies.activations(&resting);
+            for turn in 1..=turns {
+                let angle = from + (target - from) * turn as f64 / turns as f64;
+                bodies
+                    .tissue
+                    .step(arm.model.skeleton(), &elbow(angle), &resting, 0.01)?;
+            }
+            println!("turned to {target:.1}°");
+            table(&bodies);
+        }
     }
     Ok(())
 }
