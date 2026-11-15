@@ -10,6 +10,7 @@
 #![allow(clippy::indexing_slicing)]
 
 pub mod definition;
+pub mod ligament_solids;
 pub mod real_elbow;
 mod scaling;
 pub mod tissue_arm;
