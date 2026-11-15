@@ -69,9 +69,9 @@ citation = "Nimura A, Shimura H, Hoshika S, Fukai A, Akita K. Elbow anatomy in p
 doi = "10.1016/j.jseint.2024.01.006"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11064712/fullTextXML"
 read = "full"
-verified = "2026-11-13"
+verified = "2026-11-14"
 licence = "CC BY 4.0"
-notes = "narrative review of the group's own cadaveric work"
+notes = "narrative review of the group's own cadaveric work Re-read in full on 2026-11-14 (R8). The UCL section (Figs 8-10, from Hoshika et al. 2019): the PT-FDS tendinous septum arises from the anterior wall of the medial epicondyle, runs to the anterior base of the sublime tubercle and turns into the FDS deep aponeurosis over the capsule; the medial part of the brachialis tendon joins its base; septum, brachialis tendon and FDS deep aponeurosis form one tendinous complex over the capsule, and the anterior bundle of the UCL is the grossly separated collagen of that complex and the capsule. The coronoid capsule numbers (6 mm from the tip, attachment 6 and 12 mm long) are the authors' own Shimura 2016 data (registered as shimura2016). The lateral capsule is a capsulo-aponeurotic membrane (from Fukai 2022, registered as fukai2022); its micro-CT thickness map is shown only as a colour figure."
 
 [kamineni2015]
 citation = "Kamineni S, Bachoura A, Sasaki K, Reilly D, Harris KN, et al. Inner Synovial Membrane Footprint of the Anterior Elbow Capsule: An Arthroscopic Boundary. Anat Res Int 2015;2015:426974."
@@ -150,9 +150,9 @@ citation = "Miyamura S, Sakai T, Oka K, Abe S, Shigi A, Tanaka H, et al. Regiona
 doi = "10.2106/jbjs.oa.19.00011"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6766381/fullTextXML"
 read = "full"
-verified = "2026-11-13"
+verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
-notes = "per-point tables are in Appendix 3 (not fetched)"
+notes = "20 elderly, formalin-embalmed cadaveric elbows with normal cartilage. Each bone was laser-scanned with its cartilage, and again after the cartilage had been dissolved in hypochlorite; thickness is the minimum distance between the two surfaces. Main text: regional means for the capitellum, trochlea and intermediate region, the coronoid, olecranon and bare area, the radial notch, and the radial head dish and side (rows in reference/joints cartilage.csv). The supplementary material (https://links.lww.com/JBJSOA/A109, read as text on 2026-11-14 for R8): Appendix 1 defines the measurement grids (11 sagittal by 12 radial planes on the humerus; C1-C5, O1-O5 and planes 6-11 on the trochlear notch; a 4 x 4 grid on the proximal sigmoid notch; 12 radial planes by 5 circumferences on the radial head dish and 5 levels on its side). Appendix 2 validates against microscopy on 6 humeri (donors 74-95 y): absolute error 0.024 +/- 0.017 mm (1.80 +/- 1.65 %) at 24 points. Appendix 3 gives medians, IQRs and specimen ranges by region and zone (Tables I, II, IV, V) and partial correlations of thickness with position on the ulna (Table III: the radial notch thickens anteriorly and proximally). Appendix 3 does NOT contain per-point tables; per-point values appear only as colour maps. Median rows are in reference/measurements/i_elbow_cartilage.csv. Licence CC BY-NC-ND 4.0; numbers quoted from text."
 
 [carlson2023]
 citation = "Carlson CG, Chen A, Patterson K, Ablove RH. Glenohumeral Cartilage Thickness: Implications in Prosthetic Design and Osteochondral Allograft Transplantation. Cartilage 2023;14:278-284."
@@ -452,11 +452,11 @@ notes = "Values read from it are in reference/joints: ligaments.csv."
 
 [tubbs2006]
 citation = "Tubbs RS, Shoja MM, Khaki AA, Lyerly M, Loukas M, O'Neil JT, et al. The morphology and function of the quadrate ligament. Folia Morphol (Warsz) 2006;65:225-227."
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16988920%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-13"
-licence = "not stated in what was read"
-notes = "Values read from it are in reference/joints: ligaments.csv; stability.csv."
+url = "https://journals.viamedica.pl/folia_morphologica/article/download/16087/12725"
+read = "full"
+verified = "2026-11-14"
+licence = "not stated (Copyright 2006 Via Medica; free download)"
+notes = "Read in full on 2026-11-14 for R8 (3 pages, text; publisher PDF). 30 formalin-fixed cadavers (60 sides), 50-85 y (mean 77). Anterior capsule opened, annular ligament transected and retracted, radius retracted laterally. Quadrate ligament present in all, distinct from the circumferential annular fibres, uniform in thickness (no anterior/middle/posterior difference), not cribriform. Length 11 mm (8-14), width 8 mm (4-11), thickness 1 mm (1-2). Attaches the medial neck of the radius to the lateral ulna just inferior to the radial notch; laterally blends into the annular ligament where that attaches to the anterior and posterior aspects of the notch. Most taut at a mean 95 deg (85-98) supination and 30 deg (20-35) pronation; after transection supination increased 12 deg mean (10-20) and pronation 6 deg (5-8); no side or sex difference. Quotes Kaplan 1964: 12-15 mm long, 8-10 mm wide (secondary). No distances to bony landmarks. Results, Discussion, Figs 1-2. Rows in reference/measurements/i_elbow_ligament_geometry.csv; earlier abstract-level rows in reference/joints ligaments.csv and stability.csv."
 
 [tubbs2007]
 citation = "Tubbs RS, O'Neil JT, Key CD, Zarzour JG, Fulghum SB, Kim EJ, et al. The oblique cord of the forearm in man. Clin Anat 2007;20:411-415."
@@ -954,8 +954,8 @@ notes = "validated on a linked implant phantom, not native joint contact"
 [spinner1970]
 citation = "Spinner M, Kaplan EB. The quadrate ligament of the elbow - its relationship to the stability of the proximal radio-ulnar joint. Acta Orthop Scand 1970;41:632-647."
 doi = "10.3109/17453677008991554"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:5516553%20AND%20SRC:MED&resultType=core&format=json"
-read = "not read"
-verified = "2026-11-13"
-licence = "not stated in what was read"
-notes = "index record has no abstract"
+url = "https://actaorthop.org/actao/article/download/29965/34841/83434"
+read = "full"
+verified = "2026-11-14"
+licence = "not stated (freely downloadable journal archive)"
+notes = "Read in full on 2026-11-14 for R8 (16 pages, text; Acta Orthopaedica free archive PDF; the Taylor & Francis DOI page returned HTTP 403 and was not used). 50 elbows, fresh and preserved, sequential sectioning and simulated Monteggia lesions, plus 25 clinical cases. Quadrate ligament (of Denuce): from the lateral side of the proximal ulna just distal to the proximal radio-ulnar joint to the radial neck just distal to the articular margin, the radial attachment in line with the bicipital tuberosity; anterior and posterior borders, the anterior denser and stronger, the centre thin. In full supination the anterior border is taut and wraps the neck, drawing the head into the notch, posterior slack; in full pronation the posterior fibres are taut, anterior slack; lax in neutral. Orbicular (annular) ligament reinforced by anterior and posterior components of the RCL. Anterior radial head dislocation with intact ulna required division of the orbicular ligament, the posterior quadrate border and the oblique cord with the proximal 1/3-1/2 of the interosseous membrane. One adult radial head measured 1 inch by 7/8 inch (Fig. 1). No ligament dimensions."
