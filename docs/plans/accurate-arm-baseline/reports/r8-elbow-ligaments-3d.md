@@ -234,7 +234,8 @@ What they have in common:
 - Their moduli are literature carry-overs, paired with arbitrary CAD cross-sections, so the bundle stiffness they imply is unknown. The ligament stresses they report should not be used as targets.
 - ν = 0.499 on linear tetrahedra invites volumetric locking **(inference)**.
 - Solid-ligament models use friction μ = 0.1. Cartilage contact models are frictionless. Measured friction is 0.001–0.006 (R3).
-- No open elbow FE model file (FEBio, ArtiSynth, SimTK) was found. An Exeter repository record of an MRI-based elbow model returned an empty response to automated access.
+- No open elbow FE model file (FEBio, ArtiSynth, SimTK) was found. The Exeter record of an MRI-based elbow model is Charnley, Akrami, Javadi et al. 2018, a conference paper (https://ore.exeter.ac.uk/repository/handle/10871/37005). It covers one 21-year-old male, with cartilage layers and the medial and radial collateral ligaments. Only its metadata was seen; no model file was found.
+- Z-Anatomy (opened 2026-11-14; see the R3 table) has elbow ligament and capsule meshes. They are low-poly hand-modelled sheets 0.5 mm thick, with no bands, no lateral ulnar collateral ligament and no cartilage. They are not a geometric reference.
 - The registry's `zhang2022` and `yang2024` are not FE elbow models (a tendon-allograft study and a distal-humerus CT study). PMC11827382 is a porcine knee study.
 
 ## 5. Validation targets for solid ligaments
