@@ -21,12 +21,15 @@
 //! For a point `x` of body A, `p` is the point of B's deformed surface
 //! closest to `x` ([`crate::geometry::bvh::Bvh::closest_point_within`]),
 //! and the signed distance is `g = s |x − p|`, with `s` negative where `x`
-//! lies inside B. The side is read from the normal of the feature `p` lies
-//! on: a triangle's own normal where `p` is inside a triangle, the sum of
-//! the two triangles' normals where it is on an edge, and the sum of the
-//! normals of the triangles round a vertex, each weighted by its angle
-//! there, where it is at a vertex (a construction; the tests check the side
-//! against the winding number of the closed surface). Only points within
+//! lies inside B. The side is read from the winding number of B's closed
+//! deformed surface ([`crate::geometry::winding`]), as the measure of
+//! overlap reads it. (It was read from the normal of the closest feature,
+//! angle-weighted round a vertex: in the eighth round, settling the arm's
+//! nine bodies, points of the lateral head of triceps a cube from the
+//! medial head were read as 8 mm inside it.) The normal of the feature `p`
+//! lies on (a triangle's own normal inside a triangle, the sum of the two
+//! triangles' normals on an edge, the angle-weighted sum round a vertex)
+//! gives the direction only for a point on the surface itself. Only points within
 //! [`MeshContact::reach`] of B are looked at: a point deeper in B than half
 //! B's thickness would be read against B's far side.
 //!
@@ -105,12 +108,17 @@ use super::contact::{ContactPoint, ContactSettings, ContactSurface};
 use super::solid::{Curvature, SolidError};
 use super::sparse::BlockMatrix;
 use super::system::EnergyTerm;
-use crate::geometry::bvh::Bvh;
 use crate::geometry::mesh::TriangleMesh;
+use crate::geometry::winding::WindingTree;
 
 /// Barycentric weights below this count as zero when the side is read: the
 /// closest point then lies on an edge or at a vertex.
 const ON_FEATURE: f64 = 1e-9;
+
+/// A point this close to the other body's surface, in metres, is read
+/// against the normal of its closest feature rather than the winding
+/// number, which is not defined on the surface itself.
+const ON_SURFACE: f64 = 1e-9;
 
 /// The surface of the body that is pressed on, as the system's nodes carry
 /// it, with which triangles meet at each edge and vertex.
@@ -158,7 +166,7 @@ impl CarriedMesh {
             .map(|vertex| vertex.position(x))
             .collect();
         let mesh = TriangleMesh::new(positions.clone(), self.triangles.clone()).ok()?;
-        let tree = Bvh::build(&mesh).ok()?;
+        let tree = WindingTree::new(&mesh).ok()?;
         let normals = self
             .triangles
             .iter()
@@ -328,7 +336,7 @@ impl SampleSurface {
 struct Placed {
     positions: Vec<Vector3<f64>>,
     normals: Vec<Vector3<f64>>,
-    tree: Bvh,
+    tree: WindingTree,
 }
 
 /// Penalty contact between the surface points of one body and the deformed
@@ -401,12 +409,19 @@ impl MeshContact<'_> {
         placed: &Placed,
         point: &Vector3<f64>,
     ) -> Option<(f64, Vector3<f64>, usize, [f64; 3])> {
-        let found = placed.tree.closest_point_within(point, self.reach)?;
+        let found = placed.tree.bvh().closest_point_within(point, self.reach)?;
         let side = self
             .other
             .side_normal(placed, found.triangle, found.barycentric);
         let offset = point - found.point;
-        let inside = offset.dot(&side) < 0.0;
+        // The side from the winding number of the closed surface; the
+        // normal of the closest feature serves only where the point lies on
+        // the surface.
+        let inside = if found.distance > ON_SURFACE {
+            placed.tree.inside(point)
+        } else {
+            offset.dot(&side) < 0.0
+        };
         let sign = if inside { -1.0 } else { 1.0 };
         let direction = offset.try_normalize(1e-12).map_or_else(
             || side.try_normalize(0.0).unwrap_or_else(Vector3::zeros),
@@ -554,25 +569,14 @@ impl MeshContact<'_> {
     /// closest point of B's surface and the direction of the signed distance
     /// there; `None` for a point beyond the reach.
     ///
-    /// A point inside B whose new direction turns against the plane it is
-    /// held by now (a negative dot product) keeps that plane: inside a thin
-    /// part of B the closest point can lie on the far face, and a plane
-    /// taken there would push the point on through B. The side a point
-    /// entered from is the side it is pushed back to (a construction).
     pub fn freeze(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<FrozenPlane>>, SolidError> {
         let mut planes = vec![None; self.surface.points.len()];
-        for (index, value, normal, triangle, weights) in self.readings(x, 0.0, false)? {
-            let held = self
-                .frozen
-                .and_then(|frozen| frozen.get(index).copied().flatten());
-            planes[index] = match held {
-                Some(plane) if value < 0.0 && plane.normal.dot(&normal) < 0.0 => Some(plane),
-                _ => Some(FrozenPlane {
-                    triangle,
-                    weights,
-                    normal,
-                }),
-            };
+        for (index, _, normal, triangle, weights) in self.readings(x, 0.0, false)? {
+            planes[index] = Some(FrozenPlane {
+                triangle,
+                weights,
+                normal,
+            });
         }
         Ok(planes)
     }
