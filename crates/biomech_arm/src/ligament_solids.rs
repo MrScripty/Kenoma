@@ -45,7 +45,20 @@ pub const LIGAMENTS_SCHEMA: u32 = 1;
 
 /// How far outside its contact a surface point must start to take part in
 /// it, in metres (chosen: a twentieth of a millimetre).
-const CLEAR_AT_START: f64 = 5e-5;
+pub const CLEAR_AT_START: f64 = 5e-5;
+
+/// The distance grid every obstacle is read through (chosen: 0.4 mm
+/// spacing). Its narrow band must reach beyond the largest contact offset by
+/// at least `√3` spacings, where the interpolated value stops being exact
+/// (`biomech::geometry::sdf`): the lateral ulnar collateral ligament is kept
+/// 3.3 mm off the radius (the annular ligament and cartilage under it), so
+/// the band is 5 mm, and the grid reaches 6 mm beyond the bone's box. The
+/// builder lays bodies clear of their contacts as this grid reads them.
+pub const OBSTACLE_GRID: SdfSettings = SdfSettings {
+    spacing: 0.4e-3,
+    padding: 6e-3,
+    narrow_band: Some(5e-3),
+};
 
 /// The ligament bodies of one joint. Positions are in the world frame in
 /// the arm's reference pose, in metres; moduli in pascals.
@@ -62,6 +75,42 @@ pub struct LigamentSolidsDefinition {
     pub obstacles: Vec<ObstacleDefinition>,
     /// Nodes of one body held to the material of another.
     pub ties: Vec<TieDefinition>,
+    /// The proximal radio-ulnar joint, for an elbow whose radius is free to
+    /// shift on the ulna (`ElbowOptions::radius_free`): the annular
+    /// ligament holds the radial head in the ulna's radial notch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radioulnar: Option<RadioulnarDefinition>,
+    pub provenance: Vec<Provenance>,
+}
+
+/// The proximal radio-ulnar joint: the radial head's circumference, a
+/// cylinder about the forearm's axis on the radius, bears on the radial
+/// notch of the ulna through their cartilage; the radius may slide on the
+/// ulna square to the forearm's axis. World frame, reference pose, metres.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct RadioulnarDefinition {
+    /// Unit directions of the radius's two slides on the ulna: towards the
+    /// notch, and square to it and to the forearm's axis.
+    pub slides: [[f64; 3]; 2],
+    /// Largest slide either way, in metres.
+    pub slide_range: f64,
+    /// A point on the forearm's axis (the radial head's centre) and the
+    /// axis's direction, towards the elbow.
+    pub axis_point: [f64; 3],
+    pub axis: [f64; 3],
+    /// Radius of the head's cartilage surface about the axis.
+    pub radius: f64,
+    /// The notch covers the head between these positions along the axis
+    /// from `axis_point`, and between these angles from `zero_direction`
+    /// (right-hand rule about the axis).
+    pub notch_along: [f64; 2],
+    pub notch_angles: [f64; 2],
+    pub zero_direction: [f64; 3],
+    pub notch_grid: [usize; 2],
+    /// Gap left between the two cartilage surfaces in the reference pose.
+    pub clearance: f64,
+    pub cartilage: crate::real_elbow::CartilageDefinition,
     pub provenance: Vec<Provenance>,
 }
 
@@ -444,15 +493,8 @@ impl LigamentSolids {
                 found.triangles.clone(),
             )
             .map_err(|error| failed(error.to_string()))?;
-            let distance = SignedDistanceGrid::build(
-                &mesh,
-                &SdfSettings {
-                    spacing: 0.4e-3,
-                    padding: 3e-3,
-                    narrow_band: Some(2.5e-3),
-                },
-            )
-            .map_err(|error| failed(error.to_string()))?;
+            let distance = SignedDistanceGrid::build(&mesh, &OBSTACLE_GRID)
+                .map_err(|error| failed(error.to_string()))?;
             obstacles.push(LinkObstacle { link, distance });
             obstacle_origins.push(origin);
         }

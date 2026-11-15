@@ -40,6 +40,18 @@ radial_head_mm = [1.06, 0.28]
 source = "miyamura2019"
 note = "Constructed from measurements. The cartilage of the radial head's circumference (the proximal radio-ulnar joint) has median thicknesses 1.06, 0.74, 0.51, 0.44 and 0.28 mm from its proximal to its distal level in 20 elderly embalmed elbows by laser scanning (Appendix tables; read in full). The annular ligament's inner face is laid that far off the atlas radius, varying linearly from 1.06 mm at the ring's top to 0.28 mm at its bottom, and its contact with the radius keeps it there."
 
+[radioulnar]
+head_cartilage_mm = 0.61
+notch_cartilage_mm = 0.92
+clearance_mm = 0.05
+slide_mm = 5.0
+notch_grid = [6, 10]
+head_margin_mm = 1.0
+note = "Constructed, for the elbow whose radius is freed on the ulna (round 2; the default elbow keeps the forearm's rotation hinge, which stands for both radio-ulnar joints). The radius may slide on the ulna in the two directions square to the forearm's axis (towards the radial notch and across it); its slide along the axis and its tilt stay held, standing for the interosseous membrane and the distal radio-ulnar joint, which are not modelled. The radial head's circumference is a cylinder of the atlas head's radius (elbow-report.md) and its cartilage about the forearm's axis; the notch covers the measured arc centred on the direction from the axis to the atlas ulna, over the rows of the annular ligament where the atlas head's mean radius about the axis is within head_margin_mm of its full radius (chosen; above and below them the head rounds off into its rim and narrows into its neck); the two cartilages bear on each other through the same elastic foundation and material as the other two pairs of joint surfaces (elbow-spec.toml, contact.material), the gap between them in the atlas pose chosen. The annular ligament, bound to the ulna at the notch's margins, is then what keeps the head in the notch."
+[radioulnar.cartilage]
+source = "miyamura2019"
+note = "Mean cartilage thickness by laser scanning in 20 elderly embalmed elbows (read in full): the radial head's circumference (the radio-ulnar surface) has medians 1.06, 0.74, 0.51, 0.44 and 0.28 mm from its proximal to its distal level (Appendix 3, Table V), whose mean is 0.61 mm (our arithmetic); the radial notch of the ulna 0.92 mm (SD 0.67) on average, thickest (2.49 mm) at its anteroproximal edge (Results, paragraph 2). Their sum, 1.53 mm, is the foundation's thickness."
+
 # ---------------------------------------------------------------------------
 # The medial collateral ligament.
 
@@ -190,8 +202,10 @@ widths_mm = [3.3, 3.3, 14.77]
 thickness_mm = 1.26
 footprints_mm2 = [16.6, 13.6]
 stiffness_n_per_mm = 57.0
-contact = false
+contact = true
 origin_on_axis = true
+insertion_below_joint_line_mm = 24.4
+fused_to_ring = true
 [structures.origin]
 anterior_distal_lateral_mm = [7.1, 9.8, -2.4]
 source = "bernholt2020"
@@ -199,7 +213,7 @@ note = "Not used to place the origin in this round (origin_on_axis), for the rea
 [structures.insertion]
 anterior_distal_lateral_mm = [1.4, 0.0, -1.2]
 source = "bernholt2020"
-note = "Centre of the ulnar footprint 1.4 mm anterior, 2.4 mm proximal and 1.2 mm medial of the supinator tubercle (Table 3; read in full); the tubercle is taken as the line model's supinator crest point (elbow-spec.toml, attachments.lateral_ulnar_insertion), and the point is moved to the nearest point of the atlas ulna. The band passes behind the radial head over the annular ligament, through a point posterolateral of the head at the ring's middle height (constructed)."
+note = "Centre of the ulnar footprint 1.4 mm anterior, 2.4 mm proximal and 1.2 mm medial of the supinator tubercle, and the tubercle 26.8 mm below the radiocapitellar joint line, so the footprint's centre 24.4 mm below it (Table 3; read in full). Placed (round 2) on the supinator crest of the atlas ulna 24.4 mm below the top of the atlas radial head along the forearm's axis (the crest taken as the most lateral point of the ulna's section there), then 1.4 mm anterior and 1.2 mm medial, and moved to the nearest point of the atlas ulna. Round 1 used the line model's crest point (elbow-spec.toml, attachments.lateral_ulnar_insertion, from an abstract), which lies 9.7 mm below the joint line: the band was 31.3 mm from footprint centre to footprint centre, against 44.1 to 48.5 mm measured (noriego2023). The band passes behind the radial head over the annular ligament, through a point posterolateral of the head at the ring's middle height (constructed), and is fused with the ring there: its deep face within 0.6 mm of the ring's outer face is tied to the ring's material (constructed; the ligament is fused with the annular ligament in 40 % and joined to it by membrane in 23.6 % of 55 elbows, noriego2023, read in full, and R8 section 6.4 recommends one lateral sheet bonded round the ring). Its deep face is kept out of the humerus and ulna by 0.5 mm and out of the radius by the ring's thickness and the cartilage besides."
 [structures.widths]
 source = "noriego2023"
 note = "Width 14.77 mm (SD 7.15) at the ulnar insertion, 54 elbows (read in full), and 3.3 mm (SD 1.2) at its midpoint in the 20 % of elbows where kim2002 (read in full) found it complete; the origin's width is taken as the midpoint's (constructed)."
@@ -213,7 +227,7 @@ note = "Humeral 16.6 mm² (95 % CI 13.1-20.2) and ulnar 13.6 mm² (95 % CI 6.8-2
 source = "miguel2017"
 note = "Calibration target: 57.0 N/mm (Methods; read in full), the same in Terzini et al. 2017 (registry id terzini2017). The band wraps the radial head, so its factor is set from its size."
 [structures.reference]
-rule = "atlas_pose"
+rule = "taut_along_path"
 [structures.reference_note]
 source = "noriego2023"
-note = "Chosen, as the line model: each column is just taut in the atlas pose, its origin on the flexion axis. Noriego et al. 2023 (read in full) measure the ligament 9 % shorter at 0 degrees and 3.6 % shorter at 130 degrees than at 90 degrees (44.10, 48.50 and 46.76 mm), and most sources describe it slack in extension and taut in flexion; that behaviour is not built in this round."
+note = "Chosen, as the line model: each column is just taut in the atlas pose, its origin on the flexion axis, along its taut path (the shortest path between its ends round a ball of the radial head's radius, the ring and the cartilage), not along the band as laid. Round 1 took the laid shape as stress-free; the band, laid in curves along the bone, was 12 to 36 % longer than the chord of its ends, so it had to straighten through the radial head by several millimetres before it carried load (with bone contact off, as it was; ligament-solid-report.md, round 2). Noriego et al. 2023 (read in full) measure the ligament 9 % shorter at 0 degrees and 3.6 % shorter at 130 degrees than at 90 degrees (44.10, 48.50 and 46.76 mm), and most sources describe it slack in extension and taut in flexion; that behaviour is not built."
