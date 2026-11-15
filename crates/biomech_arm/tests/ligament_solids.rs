@@ -578,7 +578,8 @@ fn the_elbow_keeps_its_line_bundles_unless_bodies_are_asked_for() -> TestResult 
     let bodies = elbow(true, &[])?;
     assert!(bodies.ligaments.is_empty());
     let solids = bodies.solid_ligaments.as_ref().ok_or("no bodies")?;
-    assert_eq!(solids.bodies().len(), 5);
+    // Five ligaments and the capsule's two sheets (round 2).
+    assert_eq!(solids.bodies().len(), 7);
     // The bodies have their drawn shape, unloaded but for their reference
     // stretch, in the atlas pose.
     let state = bodies
@@ -595,7 +596,16 @@ fn the_elbow_keeps_its_line_bundles_unless_bodies_are_asked_for() -> TestResult 
         .iter()
         .map(|body| body.name.as_str())
         .collect();
-    assert_eq!(names, ["annular", "lcl_radial", "lcl_lateral_ulnar"]);
+    assert_eq!(
+        names,
+        [
+            "annular",
+            "lcl_radial",
+            "lcl_lateral_ulnar",
+            "capsule_anterior",
+            "capsule_posterior"
+        ]
+    );
     Ok(())
 }
 
@@ -1245,6 +1255,115 @@ fn gravity_varus_against_bauer_and_kwak() -> TestResult {
                 1e3 * q[c.slides[0]],
                 1e3 * q[c.slides[1]],
                 1e3 * q[c.slides[2]],
+                started.elapsed().as_secs_f64()
+            );
+        }
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Round 2, step 3: the capsule.
+
+#[test]
+fn the_capsule_is_two_sheets_of_the_measured_thickness_tied_where_it_meets_the_ligaments(
+) -> TestResult {
+    let definition = LigamentSolidsDefinition::atlas()?;
+    for (name, thickness) in [("capsule_anterior", 1.3), ("capsule_posterior", 2.5)] {
+        let sheet = definition.structure(name).ok_or("no sheet")?;
+        let matrix = sheet.matrix.ok_or("the capsule has no matrix of its own")?;
+        let facts = &sheet.facts;
+        println!(
+            "{name}: {} × {} × {} bricks, {:.2} mm thick, {:.0} mm³; middle meridian {:.1} mm as laid; C1 {:.3} MPa; {} nodes bound, {} kept out of bones",
+            facts.divisions[0],
+            facts.divisions[1],
+            facts.divisions[2],
+            1e3 * facts.thickness,
+            1e9 * facts.volume,
+            1e3 * facts.free_length,
+            1e-6 * matrix.c1,
+            sheet.bound.len(),
+            sheet.contacts.iter().map(|c| c.nodes.len()).sum::<usize>()
+        );
+        assert!((facts.thickness * 1e3 - thickness).abs() < 1e-9);
+        assert!(facts.divisions[2] >= 2);
+        // The glenohumeral capsule's mean modulus (moore2010), E = 6 C1.
+        assert!((6.0 * matrix.c1 * 1e-6 - 2.97).abs() < 1e-6);
+    }
+    let into = |from: &str, sheet: &str| {
+        definition
+            .ties
+            .iter()
+            .filter(|tie| tie.from.starts_with(from) && tie.into == sheet)
+            .count()
+    };
+    println!(
+        "ties: anterior sheet into the annular ligament {}, anterior bundle into the anterior sheet {}, posterior bundle into the posterior sheet {}",
+        definition
+            .ties
+            .iter()
+            .filter(|tie| tie.from == "capsule_anterior" && tie.into == "annular")
+            .count(),
+        into("mcl_anterior_bundle", "capsule_anterior"),
+        into("mcl_posterior_bundle", "capsule_posterior")
+    );
+    assert!(into("capsule_anterior", "annular") > 0);
+    Ok(())
+}
+
+#[test]
+#[ignore = "long (round 2, step 3): run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn cutting_the_capsule_against_nielsen() -> TestResult {
+    // nielsen1999 (abstract): in 7 cadaveric elbows with the collateral
+    // ligaments intact, cutting the anterior and then the posterior capsule
+    // changed no laxity. Here: valgus and varus under 2 N·m at 30° and 90°,
+    // with the capsule and with both sheets cut.
+    let which = std::env::var("CAPSULE_CUT").ok();
+    for cut in [false, true] {
+        if which.as_deref().is_some_and(|w| (w == "1") != cut) {
+            continue;
+        }
+        let names: &[&str] = if cut { &["capsule"] } else { &[] };
+        let model = elbow_with(solid_options(names, false)?, [0.0; 3])?;
+        let c = model.coordinates;
+        for angle in [30.0, 90.0] {
+            let started = Instant::now();
+            let Ok(at_rest) = rest(&model, angle) else {
+                println!("capsule cut {cut}, {angle:.0}°: no rest pose");
+                continue;
+            };
+            let mut shown = Vec::new();
+            for (name, moment) in [("valgus", 2.0), ("varus", -2.0)] {
+                let loads = Loads {
+                    coordinate_forces: vec![(c.valgus, moment)],
+                    ..Loads::default()
+                };
+                shown.push(match balance(&model, &at_rest, &c.free(), &loads)? {
+                    Some(found) => format!(
+                        "{name} {:.2}°",
+                        (found.q[c.valgus] - at_rest[c.valgus]).to_degrees().abs()
+                    ),
+                    None => format!("{name}: no balance"),
+                });
+            }
+            let mut capsule = String::new();
+            if let (Some(tissue), Some(solids)) =
+                (model.solid_state(&at_rest)?, &model.solid_ligaments)
+            {
+                let humerus = model.arm.body("humerus").ok_or("no humerus")?.link;
+                for (body, forces) in solids.bodies().iter().zip(&tissue.binding_forces) {
+                    if body.name.starts_with("capsule") {
+                        capsule.push_str(&format!(
+                            "; at rest {} pulls {:.1} N on the humerus",
+                            body.name,
+                            forces[humerus].norm()
+                        ));
+                    }
+                }
+            }
+            println!(
+                "capsule cut {cut}, {angle:.0}°, 2 N·m: {}{capsule} [{:.0} s]",
+                shown.join(", "),
                 started.elapsed().as_secs_f64()
             );
         }

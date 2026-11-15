@@ -43,6 +43,8 @@ use biomech_arm::real_elbow::CartilageDefinition;
 use nalgebra::{Matrix3, Vector3};
 use serde::Deserialize;
 
+mod capsule;
+
 use crate::atlas::Atlas;
 use crate::skeleton::round;
 use crate::{emit, read, BuildError};
@@ -77,6 +79,7 @@ struct Spec {
     clearance: ClearanceSpec,
     cartilage: CartilageSpec,
     radioulnar: RadioulnarSpec,
+    capsule: capsule::CapsuleSpec,
     structures: Vec<StructureSpec>,
 }
 
@@ -1391,6 +1394,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
             footprint_areas: [0.0, 0.0],
             divisions: [around, up, through],
         },
+        matrix: None,
         provenance: vec![
             provenance("height", "chosen", &ring.height),
             provenance("opening over the radial notch", "measured", &ring.notch),
@@ -1993,6 +1997,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 footprint_bodies: [humerus_body.into(), insertion_body.into()],
                 sections,
                 facts,
+                matrix: None,
                 provenance: sources,
             },
             tie_nodes,
@@ -2000,7 +2005,54 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         });
     }
 
-    // Ties of the radial collateral ligament into the annular ligament.
+    // The capsule, its meridians ending on the ulna or tied into the
+    // annular ligament's top edge.
+    let ring_top: Vec<Vector3<f64>> = {
+        let order: Vec<usize> = if posterior_end_is_last {
+            (0..=around).collect()
+        } else {
+            (0..=around).rev().collect()
+        };
+        order
+            .into_iter()
+            .map(|m| ring_nodes[ring_index(m, 0, through / 2)])
+            .collect()
+    };
+    let sheets = capsule::build(
+        &spec.capsule,
+        context,
+        &capsule::Bones {
+            humerus: &humerus,
+            ulna: &ulna,
+            radius: &radius,
+            ring_top,
+            medial_epicondyle: context.atlas.landmark("medial_epicondyle")?,
+            lateral_epicondyle,
+            olecranon_tip: context.atlas.landmark("olecranon_tip")?,
+            trochlea_centre: context.atlas.landmark("trochlea_centre")?,
+            bodies: context.bodies,
+            under: ["mcl_anterior_bundle", "mcl_posterior_bundle"].map(|name| {
+                built
+                    .iter()
+                    .find(|item| item.structure.name == name)
+                    .map(|item| {
+                        item.structure
+                            .footprint_centres
+                            .map(|node| vector(&item.structure.nodes[node]))
+                    })
+            }),
+        },
+    )?;
+    for sheet in sheets {
+        built.push(Built {
+            structure: sheet.structure,
+            tie_nodes: sheet.ring_ties,
+            lines: sheet.lines,
+        });
+    }
+
+    // Ties of the radial collateral ligament, the lateral ulnar collateral
+    // ligament and the capsule into the annular ligament.
     let mut ties = Vec::new();
     for item in &built {
         for &(node, area) in &item.tie_nodes {
@@ -2034,6 +2086,41 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
             });
         }
     }
+    // The anterior and posterior bundles fused with the capsule distal to
+    // the joint line.
+    let mut capsule_ties = Vec::new();
+    for bundle in built
+        .iter()
+        .filter(|item| item.structure.name.starts_with("mcl"))
+    {
+        for sheet in built
+            .iter()
+            .filter(|item| item.structure.name.starts_with("capsule"))
+        {
+            capsule_ties.extend(capsule::bundle_ties(
+                &spec.capsule,
+                context,
+                &bundle.structure,
+                &sheet.structure,
+            ));
+        }
+    }
+    let mut counts = Vec::new();
+    for bundle in ["mcl_anterior_bundle", "mcl_posterior_bundle"] {
+        for sheet in ["capsule_anterior", "capsule_posterior"] {
+            let count = capsule_ties
+                .iter()
+                .filter(|tie| tie.from == bundle && tie.into == sheet)
+                .count();
+            counts.push(format!("{bundle} into {sheet} {count}"));
+        }
+    }
+    let capsule_tie_line = format!(
+        "Ties of the medial bundles into the capsule (distal to the joint line, {:.1} mm proximal of the sublime tubercle): {}.",
+        spec.capsule.joint_line_above_tubercle_mm,
+        counts.join(", ")
+    );
+    ties.extend(capsule_ties);
 
     // Calibration.
     let mut definition = LigamentSolidsDefinition {
@@ -2069,6 +2156,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 source: String::new(),
                 note: spec.calibration.note.clone(),
             },
+            capsule::provenance_of(&spec.capsule),
         ],
     };
     let knee = law_of(&law)
@@ -2085,6 +2173,10 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         // volume over its length; the matrix adds about 6 C₁ (our arithmetic).
         let modulus = target * facts.free_length / (facts.free_volume / facts.free_length);
         let mut scale = ((modulus - 6.0 * law.c1) / secant).max(1e-3);
+        if structure.matrix.is_some() {
+            // The capsule has no fibres to calibrate.
+            continue;
+        }
         let by_pull = structure.name.starts_with("mcl") || structure.name.starts_with("lcl_radial");
         let mut measured = f64::NAN;
         if by_pull {
@@ -2180,9 +2272,10 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     }
     let _ = writeln!(
         report,
-        "- Ties: {} nodes of the radial collateral ligament's insertion and {} of the lateral ulnar collateral ligament's deep face over the ring held to the annular ligament's material.",
+        "- Ties: {} nodes of the radial collateral ligament's insertion, {} of the lateral ulnar collateral ligament's deep face over the ring and {} of the capsule's distal edge held to the annular ligament's material. {capsule_tie_line}",
         definition.ties.iter().filter(|tie| tie.from.starts_with("lcl_radial")).count(),
-        definition.ties.iter().filter(|tie| tie.from.starts_with("lcl_lateral_ulnar")).count()
+        definition.ties.iter().filter(|tie| tie.from.starts_with("lcl_lateral_ulnar")).count(),
+        definition.ties.iter().filter(|tie| tie.from.starts_with("capsule")).count()
     );
     let _ = writeln!(report, "- {radioulnar_line}");
     let _ = writeln!(report, "\n## Calibration\n");

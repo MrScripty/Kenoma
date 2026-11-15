@@ -167,7 +167,20 @@ pub struct StructureDefinition {
     /// for a body that is not a band.
     pub sections: Vec<Vec<usize>>,
     pub facts: StructureFacts,
+    /// When set, the body is an isotropic matrix with no fibres (the joint
+    /// capsule), instead of the shared law with its fibres scaled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matrix: Option<MatrixDefinition>,
     pub provenance: Vec<Provenance>,
+}
+
+/// An isotropic, nearly incompressible neo-Hookean matrix, in pascals:
+/// `W = C₁(Ĩ₁ − 3) + K/2 (ln J)²`.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MatrixDefinition {
+    pub c1: f64,
+    pub bulk_modulus: f64,
 }
 
 /// One brick.
@@ -332,21 +345,32 @@ impl StructureDefinition {
         let law = law
             .law()
             .with_fibre_scale(fibre_scale.unwrap_or(self.fibre_scale));
-        let materials: Vec<Material> = self
-            .bands
-            .iter()
-            .map(|band| {
-                law.material(if slack_free {
-                    1.0
-                } else {
-                    band.reference_stretch
+        let materials: Vec<Material> = match &self.matrix {
+            Some(matrix) => self
+                .bands
+                .iter()
+                .map(|_| Material {
+                    shear_modulus: 2.0 * matrix.c1,
+                    bulk_modulus: matrix.bulk_modulus,
+                    fibre_law: None,
                 })
-            })
-            .collect::<Result<_, _>>()
-            .map_err(|source| LigamentSolidsError::Law {
-                structure: self.name.clone(),
-                source,
-            })?;
+                .collect(),
+            None => self
+                .bands
+                .iter()
+                .map(|band| {
+                    law.material(if slack_free {
+                        1.0
+                    } else {
+                        band.reference_stretch
+                    })
+                })
+                .collect::<Result<_, _>>()
+                .map_err(|source| LigamentSolidsError::Law {
+                    structure: self.name.clone(),
+                    source,
+                })?,
+        };
         let elements = self
             .elements
             .iter()
