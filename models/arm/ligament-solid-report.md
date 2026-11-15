@@ -6,8 +6,348 @@ or *constructed*) and in the build's own report, `ligament-build-report.md`.
 The numbers below were measured by the tests in
 `crates/biomech_arm/tests/ligament_solids.rs`; the long ones are `#[ignore]`d
 and their outputs are copied here (logs of round 2 were kept in the
-session's scratch directory, not in the repository). Round 2 comes first;
-round 1 follows unchanged except where a note says what round 2 changed.
+session's scratch directory, not in the repository). Round 3 comes first,
+then round 2 and round 1, unchanged except where a note says what a later
+round changed. The cartilage layers of round 3 are reported here too; their
+tests are in `crates/biomech_arm/tests/cartilage_layers.rs`.
+
+# Round 3
+
+Three steps were asked for: find and mend the over-stiffness at 90° (with
+a rest pose at 120° with the capsule, and better ties of the capsule to the
+medial bundles if feasible); build the cartilage as a solid layer; re-run
+every validation for the lines, round 2 and round 3. Round 2 was re-run from
+its own definition (`git show 132dc71:models/arm/ligaments.json`, given to
+the tests as `LIGAMENTS_JSON`) and reproduced every number of its report
+that was re-run, to the hundredth.
+
+## Step 1: the over-stiffness at 90°
+
+### What was measured
+
+`diagnose_the_valgus_stiffness_at_90_degrees` (new) splits the joint force
+on the valgus coordinate between every body (its bindings and contacts:
+`SolidLigamentState::wrenches`, new), every line bundle and every pair of
+joint surfaces, at rest at 90°, under 2 N·m of valgus (liu2022mcl's force
+control) and with 5° held (roth2021's displacement control); tokens cut
+bodies or lay the LUCL stress-free. Valgus under 2 N·m at 90°, and at rest
+the pull on the humerus and the joint contact:
+
+| Model | Valgus at 2 N·m | Held 5° | At rest: LUCL / AB / PB / RCL / posterior, anterior capsule (N on the humerus) | Humero-ulnar, humero-radial contact at rest | Shares of the 2 N·m: humero-radial / humero-ulnar / AB / LUCL |
+|---|---|---|---|---|---|
+| Lines | 2.21° | 9.24 N·m | 1.3 / 10.2 / 0 / 1.4 / – | 12.1 N, 0 N | 0.69 / 0.45 / 0.81 / 0.02 N·m |
+| Round 2, all bodies | 1.11° | 8.48 | 26.2 / 22.2 / 13.2 / 8.7 / 17.0, 6.8 | 44.6 N, 16.2 N | 0.98 / 0.58 / 0.36 / 0.07 |
+| Round 2, capsule cut | 1.35° | 8.15 | 26.6 / 22.0 / 13.3 / 8.6 / – | 41.0 N, 21.4 N | 0.96 / 0.48 / 0.47 / 0.08 |
+| Round 2, posterior capsule cut | 1.46° | 8.03 | 26.6 / 22.0 / 13.4 / 8.7 / –, 6.8 | 37.7 N, 20.3 N | 0.92 / 0.47 / 0.52 / 0.09 |
+| Round 2, LUCL stress-free as laid | 1.13° | – | 12.2 / 21.6 / 12.9 / 8.5 / 17.0, 6.8 | 40.6 N, 8.2 N | 0.88 / 0.74 / 0.32 / 0.04 |
+| Round 2, LUCL cut | 4.71° | – | – / 14.5 / 8.9 / 11.5 / 18.5, 6.7 | 29.5 N, 9.1 N (joint off its seat: slides +1.1, −0.9, −0.6 mm, axial −7.4°) | 0.70 / 0.70 / 0.46 / – |
+| Round 2, LUCL and capsule cut | 5.57° | 1.36 | – / 13.5 / 8.2 / 12.4 / – | 21.8 N, 15.1 N (slides +1.4, −1.3, −0.8 mm, axial −8.5°) | 0.68 / 0.56 / 0.58 / – |
+| Fabric capsule only | 1.30° | 8.22 | 26.5 / 22.0 / 13.3 / 8.6 / 2.7, 0.5 | 41.9 N, 20.6 N | 0.97 / 0.50 / 0.44 / 0.08 |
+| **Round 3** (fabric capsule, LUCL as laid) | **1.35°** | **8.01** | 12.5 / 21.4 / 13.0 / 8.4 / 2.7, 0.5 | 37.9 N, 13.2 N | 0.88 / 0.66 / 0.40 / 0.05 |
+
+(Measured: 2.52 ± 0.80°, liu2022mcl; 6.23 ± 1.30 and 7.11 ± 3.15 N·m,
+roth2021.)
+
+### What it shows
+
+1. **Bone contact, not a ligament, takes most of the valgus moment.** In
+   every model the radial head on the capitellum takes 0.7–1.0 N·m of the
+   2 N·m and the trochlea 0.45–0.75 N·m; the anterior bundle 0.3–0.8 N·m.
+   The bodies' joint is stiffer than the lines' because it is pressed
+   together harder at rest: 45 + 16 N of contact against the lines' 12 +
+   0 N. A pressed joint resists a turn until one side lifts off.
+2. **The ligament bodies, not the capsule, press it.** At rest at 90° the
+   anterior bundle pulls 22 N (the line band 10 N), the posterior bundle
+   13 N while pressing 20 N on the trochlea it wraps, the lateral ulnar
+   band 26 N, the radial collateral 9 N. Cutting the whole capsule makes the
+   joint 0.24° laxer; cutting the LUCL makes it 3.6° laxer, but by letting
+   the joint fall 2 mm off its seat, not by removing a preload: the LUCL at
+   12 N instead of 26 N changes nothing (1.13° against 1.11°).
+3. **The lateral ulnar band's preload was a construction error.** Round 2's
+   reference stretch (1.022–1.084) came from a ball path round the radial
+   head shorter than the band's own path, so the band was strained 2–8 %
+   in the atlas pose, pulling 12.7 N at 0° and 6.5 N at 30°, against the
+   spec's stated rule (just taut in the atlas pose) and against the sources
+   (slack in extension). `measure_a_band_stretch_along_its_own_path_on_the_hinge`
+   (new) carried the band alone, stress-free as laid, from 0 to 30°: its
+   fibre stretch stayed within 0.4 % of one in every column, so as laid it is
+   just taut along its own path there.
+4. **The capsule's 17 N was a material artefact.** The posterior sheet,
+   built slack up to 110–120°, pulled 17 N at rest at 90°: a continuum sheet
+   drawn bulging 21 mm cannot change its curvature without stretching in its
+   plane, and the isotropic neo-Hookean of the shoulder capsule's tensile
+   modulus resists that as it resists tension.
+5. **The posterior bundle's 13 N is its matrix, not its fibres.** Carried
+   alone on the hinge stress-free as laid, its columns lengthen 10–15 % by
+   100°; its reference stretches (0.78–0.86) leave every fibre slack at 90°
+   (total stretch 0.88–0.92), so the 13 N is the knee-MCL matrix (C₁ 1.44
+   MPa, an analogue) stretched 12 % in a slack band wrapping the trochlea.
+   No elbow measurement says how much a slack band resists; not changed.
+
+### What was changed (on the grounds above)
+
+- **The capsule is a fabric** (`[capsule.fabric]` in `ligament-spec.toml`;
+  `StructureDefinition::fabric`, new): every brick twice over the same
+  nodes, with tension-only fibres along the meridians (taut when a
+  meridian is as long as drawn, the round-2 length rule) and across the
+  sheet (taut as drawn), each in half the energy, the fibre term of the
+  shared law scaled so that its linear region has moore2010's 2.97 MPa
+  (factor 0.00636 on C₃, C₅), in a matrix of C₁ 0.01 MPa (chosen). On the
+  hinge the sheets pull 0.1–2.5 N over 0–95°; at rest at 90° 2.7 and 0.5 N
+  (round 2: 17.0 and 6.8 N). Geometry, attachments and lengths unchanged.
+- **The LUCL is stress-free as laid** (rule `atlas_pose`, reference stretch
+  1.000 in every column), slack in extension and lengthening in flexion as
+  Noriego et al. measure it (44.1, 48.5, 46.8 mm at 0, 90, 130°). At rest
+  it pulls 12.5 N at 90° (round 2: 26.2 N).
+- Not changed: the anterior bundle's reference angles (chosen in round 1
+  with the 90° tests in view), the posterior bundle (finding 5), the RCL.
+
+The two changes bring the elbow at 90° from 1.11° to 1.35° under 2 N·m and
+from 8.48 to 8.01 N·m at 5°; **both still fail** (2.52 ± 0.80°; 6.23 ± 1.30
+and 7.11 ± 3.15 N·m). At 30° they bring liu2022mcl's laxity to 4.87°
+(4.76 ± 1.86°; round 2 3.87°). What is left at 90° is the compression of the
+joint by the anterior and posterior bundles and the lateral bodies,
+findings 2 and 5.
+
+### The capsule at 120° and its ties to the medial bundles
+
+Not measured. The run that would have reached 120° (liu2022mcl's fourth
+angle) was stopped at 60° when the shared drive fell below 3 GB (see
+"Where the runs stopped"). On the hinge, carried from the atlas pose, the
+fabric sheets pull 0.1–2.5 N up to 95° and the search converged at every
+5° step (`trace_the_bodies_through_flexion_on_the_hinge`, stopped at 95°
+for the same reason); round 2's sheet already pulled 17 N at 90°, so the
+fabric removes the load that the search could not balance at 120° in
+round 2, but whether it now balances there is open.
+
+The ties were not improved. hoshika2019 fuses the capsule with the anterior
+bundle only distal to the ulnohumeral joint line; the bundle's deep face
+there is its ulnar footprint, a 12.3 mm strip from the sublime tubercle,
+already bonded to the ulna, as is the sheet's distal row. Ties there would
+join two bonded parts and carry nothing; more ties proximal to the joint
+line would contradict the source (a synovial reflection separates them).
+The posterior sheet still does not reach under the posterior bundle.
+
+## Step 2: cartilage as a solid layer
+
+### Design
+
+- **Layers** (`crates/arm_builder/src/cartilage.rs`, `models/arm/cartilage-spec.toml`,
+  `cartilage.json`, `cartilage-build-report.md`): on the humerus over the
+  fitted trochlea (surface of revolution, 19.4 mm × 325°) and capitellum
+  (ball, 273° × −60 to +53° of latitude), each covering what the forearm's
+  layer passes over from 0 to 135° of flexion, 5° more each way; on the ulna
+  over the trochlear notch's 180°; on the radius over its dish (60.8° about
+  the fitted pole). The forearm layers are the mates of the humeral layers
+  in the atlas pose, the elbow's clearance off them, as the foundation's
+  patches are, so the fit of the joint is the foundation's. Each deep face is
+  bonded to its bone (Kahmann et al. tie cartilage to bone too).
+- **Thickness**: miyamura2019's medians, by zone: trochlea 0.87 / 1.08 /
+  0.79 mm anterior / inferior / posterior, capitellum 1.05 / 1.23 / 0.67 mm,
+  straight between the zones' middles (constructed); notch 1.04 mm at the
+  coronoid to 0.78 mm at the olecranon; dish 0.75, 0.76, 0.79, 0.90, 1.15 mm
+  from its deepest point to its rim. The deep faces are the fitted bone
+  surfaces (the elbow's cartilage surfaces less 0.96 and 1.08 mm).
+- **Material**: Kahmann et al. 2023 (read in full): linear elastic E fitted
+  to their specimens' stiffness over 4–16 MPa, best at 6 MPa, ν fixed at 0.4,
+  layer 0.7–1.1 mm; used here as the neo-Hookean matrix of the same
+  small-strain moduli (G 2.14 MPa, K 10 MPa). It is a fitted short-time
+  modulus, not a tissue test.
+- **Contact between two deformable layers** (`crates/biomech/src/tissue/layer_contact.rs`,
+  new): each node of the forearm layer's articular face is paired with the
+  closest point of the humeral layer's face (a grid of bilinear cells),
+  and while the pairing holds its gap along the face's normal is linear in
+  five nodes: a frictionless penalty (10¹² Pa/m, ~80 times a millimetre
+  layer's own stiffness per area) with exact gradient and Hessian and
+  action equal to reaction. After each balance the element pairs again and
+  balances again until a new pairing moves no overlap by more than a
+  nanometre; the normal is interpolated from the nodes, because with each
+  cell's own normal a point on a cell edge flipped between cells by 40 nm
+  and the pairing never settled. `SolidLigaments::with_layer_contacts` puts
+  such contacts between any of its bodies; the cartilage is its own
+  element. (A kept symbolic factorisation was reused for a changed pattern
+  with the same number of blocks and crashed the solver; the contact
+  therefore declares no couplings and its blocks are compared one by one.)
+- **Bricks**: 4,528 (trochlea 43 × 16 × 2, capitellum 44 × 18 × 2, notch
+  24 × 16 × 2, dish 20 × 20 × 2), 4,938 free nodes, against round 2's
+  estimate of 20,000 for three through at 0.3 mm. Two through, not R8's
+  three, by `two_bricks_through_a_layer_carry_nearly_what_four_do`: two
+  bonded 1 mm layers pressed by a 20 mm ball carry 7.79 N with four bricks
+  through, 7.92 N with two (1.7 %) and 8.57 N with one (10 %); the
+  thin-layer foundation of the same moduli gives 9.09 N (edge bulging makes
+  the solids softer). 1.25 mm across (chosen) puts 40–60 nodes in roth2021's
+  68 mm² patch. The humeral layers cover only the swept region, which
+  halves them.
+- **Selectable**: `ElbowOptions::cartilage` (`CartilageModel::Foundation`
+  by default, unchanged; `CartilageModel::Layers`). With the layers the
+  humero-ulnar and humero-radial foundation pairs are not elements;
+  `RealElbow::state` reports the layers' contacts in their place. The
+  proximal radio-ulnar joint (radius freed) keeps its foundation, and a
+  replaced clearance is refused.
+
+### Against measurement
+
+Ligaments as lines (the bodies with the layers cost two balances an hour;
+see Cost), forearm supinated, the turns held and the three slides free,
+the load along the forearm's axis 200 mm distal of the joint
+(`axial_load_against_kahmann_and_asik`):
+
+| Load, flexion | Measured | Foundation (round 2's surfaces) | Layers |
+|---|---|---|---|
+| 100 N, 0°: radial share | 55 % (asik2022) | 0.0 % (radial head not touching) | 7.4 % |
+| 250 N, 0°: radial share | – | 10.9 % | 22.4 % |
+| 500 N, 0° | – | 23.4 %; peak 3.25 MPa | not reached |
+| 1000 N, 0°: radial share; peak pressure | 57.2 ± 18.2 %; 10.1 ± 3.3 MPa (kahmann2023) | 34.1 % (within 2 SD); 4.67 MPa (below) | not reached |
+| 100 N, 30 / 60 / 90 / 120°: radial share | 69 / 63 / 44 / 38 % (asik2022) | 0.0 / 2.9 / 4.4 / 1.2 % (far below) | not reached |
+| Contact area, 250 N, 0°: ulnar, radial | – | 226, 95 mm² | 325, 159 mm² |
+| Mean / peak pressure, 250 N, 0°: ulnar; radial | – | 0.99 / 2.36; 0.33 / 0.67 MPa | 0.60 / 2.11; 0.39 / 0.87 MPa |
+
+- The layers spread the load: at 250 N they touch over 44 % more of the
+  ulna and 67 % more of the radius than the foundation, at lower mean
+  pressure, and the radial head takes twice the foundation's share. Both
+  models load the radius far less than the cadavers at low loads
+  (kahmann2023 itself found contact incomplete below about 400 N, and two
+  of its specimens had no radiocapitellar contact up to 300–400 N). The
+  share in flexion (asik2022, 38–69 %) is missed by an order of magnitude
+  with the foundation; the layers were not run in flexion. The cause lies
+  in the joint's fit, not its cartilage: the radial head sits 0.41 mm off
+  the capitellum (the chosen clearance, I17) and is rigidly hinged to the
+  ulna, so the ulna's notch takes the load first.
+- roth2021's ulnohumeral patch at 5° held (68 ± 38 mm², mean 0.75, peak
+  1.59 MPa) and jo2021's radiocapitellar patches (39–60 mm², mean
+  0.35–1.05, peak 0.55–2.47 MPa, under muscle loads the registry gives only
+  in part) were not reached with the layers: the run was at its third
+  15° step towards 90° when it was stopped. For comparison, with the
+  foundation and the round-3 bodies at 5° held the ulnohumeral contact is
+  33 mm², mean 3.0 MPa, peak 6.73 MPa (about half the area and four times
+  the peak of roth2021); with the lines 31 mm², peak 5.38 MPa.
+
+### Where it stands
+
+Built, selectable and tested in its parts; validated only partly. Done:
+the layers and their builder, the contact between two deformable layers
+and its tests (forces, projection, pairing, convergence through the
+thickness), the elbow option, and the axial-load test at 0° up to 250 N.
+Not done: the axial test at 500 and 1000 N and in flexion with the layers,
+roth2021's contact patch and any ligament test with the layers (each
+balance of the layered elbow took 5–8 minutes with the lines on a loaded
+machine; with the bodies as well it would be twice that), jo2021 (its
+tendon loads are only partly registered). To finish: re-run
+`axial_load_against_kahmann_and_asik` and `valgus_contact_patch_against_roth`
+(`AXIAL_ONLY=layers`, `ROTH_ONLY=layers`, `BODIES=1`), and any ligament
+test with `CARTILAGE=layers`.
+
+## Step 3: every validation
+
+All three models through the same harness as round 2. "Round 2" is the
+round-2 definition re-run; "round 3" the bodies of this round (capsule a
+fabric, LUCL as laid), with the elastic foundation. A dash: not reached
+before the runs were stopped (see below); round-2 values not re-run are
+quoted from its report in brackets.
+
+| Test | Measured | Lines | Round 2 | Round 3 |
+|---|---|---|---|---|
+| roth2021, 90°, torque at 5° valgus, intact | 6.23 ± 1.30; 7.11 ± 3.15 N·m | 9.24 | 8.48 | **8.01** (still above the first; within 1 SD of the second) |
+| roth2021, slope 0–5°, intact | 2.29 ± 0.57; 2.16 ± 0.88 N·m/° | 1.58 | 1.68 | 1.57 (within 1 SD of the second) |
+| roth2021, 5° after AB release | 1.90 ± 0.54; 3.31 ± 1.82 N·m | 0.89 | [2.40] | – |
+| roth2021, slope after release | 0.91 ± 0.34; 1.24 ± 0.65 | 0.12 | [0.51] | – |
+| solitro2021, 90°, stiffness 0.5–5 N·m, intact | 1.52 ± 0.51 N·m/° | 2.19 | 1.61 | – |
+| solitro2021, AB (and TL) cut | 1.26 ± 0.32 N·m/° | 0.27 | [0.21] | – |
+| huffman2023, AB strain at 5 N·m, 90° | 8.1 ± 5.7 %; 6.4 ± 3.9 % | 8.1 % | 8.0 % | – |
+| liu2022mcl, valgus at 2 N·m, 30° | 4.76 ± 1.86° | 2.61° | 3.87° | **4.87° (within 0.1° of the mean)** |
+| 60° | 3.70 ± 0.95° | 2.39° | 2.63° | **3.06° (within 1 SD)** |
+| 90° | 2.52 ± 0.80° | 2.21° | 1.11° | **1.35°** (diagnosis run; still below 1.72) |
+| 120° | 1.17 ± 0.70° | 1.67° | [no rest pose] | – |
+| nielsen1999: cutting the capsule, valgus / varus at 30° | no change | – | 3.87 → 4.11° / 5.28 → 5.41° | 4.87° / 7.19° kept; cut not reached (capsule pulls 0.1 N at rest) |
+| the same at 90° | no change | – | 1.11 → 1.35° / 2.99 → 2.94° (18 % valgus) | cut not reached; the fabric capsule takes 0.001 N·m of the 2 N·m (round 2: 0.006 N·m, and 0.24° by cutting) |
+| kwak2021 proxy: 2 N·m varus, 30° | (no direct target) | 3.45° | 5.28° | 7.19° |
+| 90° | | 2.93° | 2.99° | – |
+| lateral complex cut, 30° / 90° | opens 4 / 2 mm more | without limit | [without limit] | – |
+| Gravity varus, intact: varus at 30 / 45 / 60 / 90° | – | 4.21 / 4.12 / 3.81 / 2.63° | 5.03 / 4.80 / 4.20 / 1.61° | 7.34 / 6.96 / 6.19 / 3.49° |
+| the same: ulnar axial turn | – | −1.71 / −2.32 / −2.99 / −4.20° | −2.39 / −3.38 / −4.11 / −4.17° | −3.92 / −4.85 / −5.56 / −5.98° |
+| bauer2026: RCL and LUCL cut, 30 / 45 / 60 / 90° | +6.36° (5.72–7.01) more external turn | falls to 90–94° of varus | falls to 60–62° of varus (gap 27–31 mm), turn −8.9 / −17.0 / −24.9 / −42.5°: a dislocation | – |
+| the same, annular cut too | – | – | 68–71° of varus | – |
+| Radius freed, 30°: varus / valgus at 2 N·m | – | – | 5.56° / 4.17° (ring on the head 30.8 / 11.3 N) | – |
+| Radius hinged, 30°: varus / valgus | – | – | 5.28° / 3.87° | 7.19° / 4.87° |
+| Radius hinged, 90° | – | – | 2.99° / 1.11° | – |
+
+What the comparison shows:
+
+- **Medial side.** Round 3 meets liu2022mcl at 30° and 60° within one
+  standard deviation (round 2 was below at 60°) and brings the torque at
+  5° and the laxity at 90° towards the measurements, but both still fail:
+  the joint at 90° is pressed together by the anterior and posterior
+  bundles and the lateral bodies (Step 1, findings 2 and 5).
+- **Lateral side.** The LUCL as laid makes the joint laxer in varus (7.19°
+  at 30°, against 5.28° in round 2 and 3.45° for the lines) and under
+  gravity varus (7.3° at 30°). No measurement of the intact joint's varus
+  laxity was found (kwak2021 and bauer2026 measure changes after cuts), so
+  this is a move away from the lines, not from a measurement.
+- **Capsule.** It now carries 0.1–2.7 N at rest at 30° and 90° and takes
+  0.001 N·m of a 2 N·m valgus moment at 90°, which is what nielsen1999's
+  "no change on cutting" asks of it; the cut runs themselves were not
+  reached.
+
+### Where the runs stopped
+
+The shared drive fell from 8.6 GB to 1.7 GB during the session (other
+work), below the 3 GB at which this task was to stop. The worktree's
+`target/` was deleted (2.8 GB free afterwards) and the remaining runs, which
+wrote only to the scratch directory, were stopped: round 3's liu2022mcl at
+90° and 120°, the AB-released and force-control halves of the 90° test,
+kwak2021 at 90° and with the lateral complex cut, the cut states of the
+gravity test, the freed radius and the capsule cut; round 2's liu2022mcl at
+120° and kwak2021's cut state; the cartilage runs above. The final
+`cargo test -p biomech -p biomech_arm -p arm_builder` could not be built
+for the same reason (see the hand-over).
+
+## Cost
+
+- **Bodies.** Unchanged in kind: a balance of the seven-body elbow took
+  5–8 minutes with 20 runs sharing the 24-thread machine (round 2: 4–10
+  with eight). The fabric doubles the capsule's bricks (each brick is two
+  elements over the same nodes) without changing the nodes; no slowdown was
+  seen.
+- **Cartilage layers.** 4,528 bricks, 4,938 free nodes, an element of its
+  own. With the lines, two balances (rest at 15° and 30°) took 903 s
+  against 0.1 s with the foundation, on the loaded machine; a balance near
+  the start pose converges in one Newton iteration and two to four pairing
+  rounds. With the bodies as well, a test would take twice as long as the
+  body tests, which already take one to two hours each.
+- **Diagnosis.** Each variant of `diagnose_the_valgus_stiffness_at_90_degrees`
+  took 7–60 minutes.
+
+## What round 3 makes inaccurate elsewhere
+
+Not edited (outside this task's files):
+
+- `docs/plans/accurate-arm-baseline/issues.md`, I39: "cartilage is not
+  built" (it is, as selectable layers); "Fails: torque at 5° valgus intact
+  8.48 N·m" (8.01 now) and "liu2022mcl at 90° 1.11° (2.52; 30° and 60° give
+  3.87° and 2.63°...)" (1.35°; 4.87° and 3.06°); "varus at 2 N·m
+  5.41°/2.94°" (7.19° at 30° now); "Cutting the capsule changes laxity by
+  18 % at 90°" (the fabric capsule carries 0.1–2.7 N at rest; the cut was
+  not re-run); "the capsule's material is an assumption from the shoulder"
+  (now a tension-only fabric of that modulus, a construction); "Next: solid
+  cartilage, the over-stiffness at 90° (LUCL preload, posterior capsule)"
+  (both addressed; the over-stiffness remains, from the bundles'
+  compression).
+- `docs/plans/accurate-arm-baseline/plan.md`, M5: wherever cartilage is
+  named as not built, or the capsule as an isotropic sheet.
+- `docs/plans/accurate-arm-baseline/reports/r8-elbow-ligaments-3d.md`
+  section 6.8, "Use at least 3 elements through the thickness" (two are
+  used, after the convergence test above) and "Nearly incompressible
+  neo-Hookean, E ≈ 10 MPa, ν ≈ 0.49" (Kahmann et al.'s 6 MPa and 0.4 are
+  used); section 6.5's "Glenohumeral-analogue material" (now its modulus in
+  a tension-only fabric); and section 3's list of how FE models treat
+  cartilage (a fourth way: two layers in node-to-face contact) still
+  describes the literature correctly.
+- Round 2 of this report, Step 1, "Its reference stretch is new: each
+  column just taut ... along its taut path round a ball" and the spec rule
+  `taut_along_path`: no body uses that rule now. Step 3's "Material.
+  Glenohumeral analogue ... no fibres" describes round 2's capsule only.
+- `README.md`'s stage-4 row ("the atlas has no ligaments or cartilage, so
+  both are constructed") still holds.
 
 # Round 2
 
