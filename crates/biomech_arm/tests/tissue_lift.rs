@@ -13,29 +13,22 @@
 //!
 //! # Muscle against muscle
 //!
-//! In these runs the bodies are kept out of the bones but not out of each
-//! other, and how far they then overlap is measured and printed. Contact
-//! between bodies works on simple shapes (`biomech/tests/tissue_skeleton.rs`)
-//! and removes the atlas's overlap between the biceps heads and brachialis
-//! (1.2 mm, six solves, 53 s). It could not be carried through a motion:
-//! with every neighbouring pair (20 pairs) the first of those solves
-//! stalled with 0.6 N unbalanced where four muscles converge on the radius,
-//! and with the three pairs on the front of the upper arm a one-degree turn
-//! of the elbow was still unsolved after ten minutes. Those runs kept the
-//! bodies apart cube by cube, whose force jumps where a point crosses from
-//! one of the other body's cubes to the next. Paired bodies are now kept
-//! apart against each other's reconstructed surface
-//! (`biomech::tissue::surface_contact`), whose force does not jump; it
-//! removes the atlas's overlap between the three heads of triceps (deepest
-//! 3.58 mm to 1.73 mm, six solves, 206 s), but settling the two heads of
-//! biceps with brachialis had not finished after twenty minutes, so the
-//! measurements still run without it. `TISSUE_PAIRS=3` (the three flexor
-//! pairs and the three triceps pairs), `2` (the flexor pairs) or `1`
-//! (every neighbouring pair) switches it on to try again, and
-//! `TISSUE_CONTACT=mesh` keeps the pairs apart against each other's
-//! deformed triangles instead (`biomech::tissue::mesh_contact`, which says
-//! how far that got: it settles the flexors only with a tenth of the
-//! penalty, and the triceps not, before a curl).
+//! The bodies are kept out of the bones and out of each other: every two
+//! bodies whose surfaces come within a cube of each other in the atlas pose
+//! (20 pairs on 8 mm cubes) are kept apart against each other's deformed
+//! triangles, each point held against a plane taken at the start of each
+//! solve and again after each update of its pressure
+//! (`biomech::tissue::mesh_contact`), with the penalty of
+//! `biomech_arm::tissue_arm::pair_penalty`. How far any two surfaces then
+//! overlap is measured independently and printed. Without it (as in the
+//! seventh round) the surfaces overlapped up to 17.9 mm, the short head of
+//! biceps in the long head next to where it is tied into it, already
+//! 13.3 mm at the start of the curl (`measure_where_the_recorded_bodies_overlap`
+//! on that round's recording). `TISSUE_PAIRS=0` leaves the muscles free of
+//! each other again, `2` keeps only the flexor pairs and `3` the flexor and
+//! triceps pairs apart; `TISSUE_CONTACT=surface` uses the reconstructed
+//! surfaces of `biomech::tissue::surface_contact` instead of the triangles.
+//! `TISSUE_TRACE` prints a line after every search of the tissue.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
