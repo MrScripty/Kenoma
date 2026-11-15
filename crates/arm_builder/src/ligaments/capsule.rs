@@ -29,8 +29,8 @@ use biomech::tissue::element::Brick;
 use biomech::tissue::lattice::trilinear_weights;
 use biomech_arm::definition::Provenance;
 use biomech_arm::ligament_solids::{
-    BandDefinition, BoundDefinition, ContactDefinition, ElementDefinition, MatrixDefinition,
-    StructureDefinition, StructureFacts, TieDefinition,
+    BandDefinition, BoundDefinition, ContactDefinition, ElementDefinition, FabricDefinition,
+    MatrixDefinition, StructureDefinition, StructureFacts, TieDefinition,
 };
 
 use super::{list, local_in, mm, provenance, BoneSurface, Context, Lay, Noted, Probe, MM, RAMP};
@@ -53,6 +53,11 @@ pub(super) struct CapsuleSpec {
     youngs_modulus_mpa: f64,
     bulk_over_c1: f64,
     material: Noted,
+    /// When given, the sheet is a fabric (round 3): two families of fibres
+    /// that carry tension only, of the stated modulus in their linear
+    /// region, in a soft matrix of this C₁.
+    #[serde(default)]
+    fabric: Option<FabricSpec>,
     /// Each meridian is as long as its taut path at its longest over this
     /// arc of flexion.
     taut_arc_deg: [f64; 2],
@@ -67,6 +72,14 @@ pub(super) struct CapsuleSpec {
     fusion: Noted,
     anterior: SheetSpec,
     posterior: SheetSpec,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FabricSpec {
+    matrix_c1_mpa: f64,
+    source: String,
+    note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -323,6 +336,7 @@ enum End {
 /// Builds the two sheets.
 pub(super) fn build(
     spec: &CapsuleSpec,
+    law_c5_mpa: f64,
     context: &Context<'_>,
     bones: &Bones<'_>,
 ) -> Result<Vec<Sheet>, BuildError> {
@@ -332,14 +346,16 @@ pub(super) fn build(
         ("capsule_posterior", &spec.posterior, false, bones.under[1]),
     ] {
         sheets.push(build_sheet(
-            spec, context, bones, name, sheet, front, under,
+            spec, law_c5_mpa, context, bones, name, sheet, front, under,
         )?);
     }
     Ok(sheets)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_sheet(
     spec: &CapsuleSpec,
+    law_c5_mpa: f64,
     context: &Context<'_>,
     bones: &Bones<'_>,
     name: &str,
@@ -831,11 +847,37 @@ fn build_sheet(
 
     // The material: the glenohumeral capsule's mean modulus, as a
     // neo-Hookean matrix (E = 6 C₁ when incompressible).
-    let c1 = spec.youngs_modulus_mpa * 1e6 / 6.0;
+    // As a fabric (round 3): the same modulus in the fibres' linear region
+    // (the shared law's C₅ scaled to it), in a soft matrix.
+    let c1 = match &spec.fabric {
+        Some(fabric) => fabric.matrix_c1_mpa * 1e6,
+        None => spec.youngs_modulus_mpa * 1e6 / 6.0,
+    };
     let matrix = MatrixDefinition {
         c1: round(c1),
         bulk_modulus: round(spec.bulk_over_c1 * c1),
     };
+    let fabric = spec.fabric.as_ref().map(|_| FabricDefinition {
+        fibre_scale: round(spec.youngs_modulus_mpa / law_c5_mpa),
+    });
+    let mut sources = vec![
+        provenance("thickness", "measured", &sheet.thickness),
+        provenance("humeral line", "measured", &sheet.humeral),
+        provenance("distal line", "measured", &sheet.distal),
+        provenance("footprints", "constructed", &spec.footprints),
+        provenance("length of each meridian", "constructed", &spec.taut),
+        provenance("material", "assumed", &spec.material),
+    ];
+    if let Some(fabric) = &spec.fabric {
+        sources.push(provenance(
+            "fabric",
+            "constructed",
+            &Noted {
+                source: fabric.source.clone(),
+                note: fabric.note.clone(),
+            },
+        ));
+    }
     let middle = across / 2;
     let span: Vec<f64> = (0..columns).map(|j| path_length(&grid[j])).collect();
     let lines = vec![format!(
@@ -901,14 +943,8 @@ fn build_sheet(
             divisions: [rows, across, through],
         },
         matrix: Some(matrix),
-        provenance: vec![
-            provenance("thickness", "measured", &sheet.thickness),
-            provenance("humeral line", "measured", &sheet.humeral),
-            provenance("distal line", "measured", &sheet.distal),
-            provenance("footprints", "constructed", &spec.footprints),
-            provenance("length of each meridian", "constructed", &spec.taut),
-            provenance("material", "assumed", &spec.material),
-        ],
+        fabric,
+        provenance: sources,
     };
     Ok(Sheet {
         structure,

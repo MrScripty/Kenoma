@@ -14,12 +14,14 @@ use std::time::Instant;
 
 use biomech::joint::statics::{StaticSettings, StaticSolution, StaticsError};
 use biomech::model::Tendon;
+use biomech_arm::cartilage_layers::CartilageOptions;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::ligament_solids::{
     pull_stiffness, LigamentSolidOptions, LigamentSolidsDefinition,
 };
 use biomech_arm::real_elbow::{
-    ElbowDefinition, ElbowError, ElbowOptions, LigamentModel, Loads, RealElbow, ATLAS_ELBOW_JSON,
+    CartilageModel, ElbowDefinition, ElbowError, ElbowOptions, LigamentModel, Loads, RealElbow,
+    ATLAS_ELBOW_JSON,
 };
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -33,6 +35,36 @@ const HELD: [&str; 6] = [
     "wrist_flexion",
     "wrist_deviation",
 ];
+
+/// The ligament bodies the validation runs use: the atlas bodies, or those
+/// of the file named by `LIGAMENTS_JSON` (round 2's, written from the
+/// history, to re-run its validation; ligament-solid-report.md, round 3).
+fn chosen_definition() -> Result<LigamentSolidsDefinition, Box<dyn Error>> {
+    match std::env::var("LIGAMENTS_JSON") {
+        Ok(path) => Ok(LigamentSolidsDefinition::from_json(
+            &std::fs::read_to_string(path)?,
+        )?),
+        Err(_) => Ok(LigamentSolidsDefinition::atlas()?),
+    }
+}
+
+/// The bodies of [`chosen_definition`] with the given options.
+fn chosen_solids(options: LigamentSolidOptions) -> Result<LigamentModel, Box<dyn Error>> {
+    Ok(LigamentModel::Solids {
+        definition: Box::new(chosen_definition()?),
+        options,
+    })
+}
+
+/// The joint surfaces the validation runs use: the elastic foundation, or
+/// with `CARTILAGE=layers` the solid layers of round 3.
+fn chosen_cartilage() -> Result<CartilageModel, Box<dyn Error>> {
+    if std::env::var("CARTILAGE").is_ok_and(|v| v == "layers") {
+        Ok(CartilageModel::atlas_layers(CartilageOptions::default())?)
+    } else {
+        Ok(CartilageModel::Foundation)
+    }
+}
 
 fn definitions() -> Result<(ArmDefinition, ElbowDefinition), Box<dyn Error>> {
     Ok((
@@ -48,10 +80,11 @@ fn elbow(solid: bool, cut: &[&str]) -> Result<RealElbow, Box<dyn Error>> {
     let options = ElbowOptions {
         cut: cut.iter().map(|name| name.to_string()).collect(),
         ligaments: if solid {
-            LigamentModel::atlas_solids(LigamentSolidOptions::default())?
+            chosen_solids(LigamentSolidOptions::default())?
         } else {
             LigamentModel::Lines
         },
+        cartilage: chosen_cartilage()?,
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -328,7 +361,7 @@ fn anterior_bundle_span(elbow: &RealElbow, q: &DVector<f64>) -> Result<f64, Box<
         let index = solids
             .body("mcl_anterior_bundle")
             .ok_or("no anterior bundle")?;
-        let definition = biomech_arm::ligament_solids::LigamentSolidsDefinition::atlas()?;
+        let definition = chosen_definition()?;
         let structure = definition
             .structure("mcl_anterior_bundle")
             .ok_or("no anterior bundle")?;
@@ -789,7 +822,7 @@ fn lateral_bodies(
             .join("; "));
     };
     let solids = model.solid_ligaments.as_ref().ok_or("no bodies")?;
-    let definition = LigamentSolidsDefinition::atlas()?;
+    let definition = chosen_definition()?;
     let humerus = model.arm.body("humerus").ok_or("no humerus")?.link;
     let ulna = model.arm.body("ulna").ok_or("no ulna")?.link;
     let radius = model.arm.body("radius").ok_or("no radius")?.link;
@@ -1023,10 +1056,11 @@ fn sensitivity_of_the_valgus_response_to_the_reference_stretch() -> TestResult {
         let (mut arm, definition) = definitions()?;
         arm.gravity = [0.0; 3];
         let options = ElbowOptions {
-            ligaments: LigamentModel::atlas_solids(LigamentSolidOptions {
+            ligaments: chosen_solids(LigamentSolidOptions {
                 reference_strain_factor: factor,
                 ..LigamentSolidOptions::default()
             })?,
+            cartilage: chosen_cartilage()?,
             ..ElbowOptions::default()
         };
         let model = RealElbow::assemble(arm.holding(&HELD), definition, Tendon::Rigid, &options)?;
@@ -1066,7 +1100,8 @@ fn elbow_with(options: ElbowOptions, gravity: [f64; 3]) -> Result<RealElbow, Box
 fn solid_options(cut: &[&str], radius_free: bool) -> Result<ElbowOptions, Box<dyn Error>> {
     Ok(ElbowOptions {
         cut: cut.iter().map(|name| name.to_string()).collect(),
-        ligaments: LigamentModel::atlas_solids(LigamentSolidOptions::default())?,
+        ligaments: chosen_solids(LigamentSolidOptions::default())?,
+        cartilage: chosen_cartilage()?,
         radius_free,
         ..ElbowOptions::default()
     })
@@ -1219,6 +1254,7 @@ fn gravity_varus_against_bauer_and_kwak() -> TestResult {
         } else {
             ElbowOptions {
                 cut: cut.iter().map(|s| s.to_string()).collect(),
+                cartilage: chosen_cartilage()?,
                 ..ElbowOptions::default()
             }
         };
@@ -1287,8 +1323,22 @@ fn the_capsule_is_two_sheets_of_the_measured_thickness_tied_where_it_meets_the_l
         );
         assert!((facts.thickness * 1e3 - thickness).abs() < 1e-9);
         assert!(facts.divisions[2] >= 2);
-        // The glenohumeral capsule's mean modulus (moore2010), E = 6 C1.
-        assert!((6.0 * matrix.c1 * 1e-6 - 2.97).abs() < 1e-6);
+        // The glenohumeral capsule's mean modulus (moore2010): round 3 puts
+        // it in the linear region of a fabric's fibres (C5 times the
+        // fabric's factor) in a soft matrix; round 2 had E = 6 C1.
+        match sheet.fabric {
+            Some(fabric) => {
+                let c5 = definition.law.c5 * fabric.fibre_scale;
+                println!(
+                    "{name}: a fabric, fibres' linear-region modulus {:.2} MPa, matrix C1 {:.3} MPa",
+                    c5 * 1e-6,
+                    matrix.c1 * 1e-6
+                );
+                assert!((c5 * 1e-6 - 2.97).abs() < 1e-3);
+                assert!(matrix.c1 < 0.05 * 2.97e6 / 6.0);
+            }
+            None => assert!((6.0 * matrix.c1 * 1e-6 - 2.97).abs() < 1e-6),
+        }
     }
     let into = |from: &str, sheet: &str| {
         definition
@@ -1368,5 +1418,270 @@ fn cutting_the_capsule_against_nielsen() -> TestResult {
             );
         }
     }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Round 3, step 1: where the valgus stiffness at 90° comes from.
+
+/// An element's name, its joint force on one coordinate, and a note.
+type Share = (String, f64, String);
+
+/// The joint force on coordinate `coordinate` of every element of the elbow
+/// in pose `q` (each ligament body through its bindings and contacts, each
+/// line bundle, each pair of joint surfaces), with a note on each: the
+/// contact's force, area and peak pressure, or a body's pull on the
+/// humerus, ulna and radius.
+fn shares_of_the_valgus_moment(
+    model: &RealElbow,
+    q: &DVector<f64>,
+    coordinate: usize,
+) -> Result<Vec<Share>, Box<dyn Error>> {
+    use biomech::joint::{ForceElement, SkeletonState};
+    let skeleton = model.arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let state = SkeletonState {
+        skeleton,
+        q,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let mut shares = Vec::new();
+    let mut pairs = vec![model.humeroulnar.clone()];
+    pairs.extend(model.humeroradial.iter().cloned());
+    pairs.extend(model.radioulnar.iter().cloned());
+    for pair in pairs {
+        let mut forces = vec![nalgebra::Vector6::zeros(); skeleton.link_count()];
+        pair.apply(&state, &mut forces)?;
+        let joint = skeleton.generalized_force(q, &forces)?;
+        let contact = pair.state(&state)?;
+        shares.push((
+            pair.name.clone(),
+            joint[coordinate],
+            format!(
+                "{:.1} N, area {:.0} mm², peak {:.2} MPa",
+                contact.force_on_surface.norm(),
+                1e6 * contact.area,
+                1e-6 * contact.peak_pressure
+            ),
+        ));
+    }
+    for line in &model.ligaments {
+        let mut forces = vec![nalgebra::Vector6::zeros(); skeleton.link_count()];
+        line.apply(&state, &mut forces)?;
+        let joint = skeleton.generalized_force(q, &forces)?;
+        shares.push((
+            line.name.clone(),
+            joint[coordinate],
+            format!("{:.1} N", line.state(&state)?.tension),
+        ));
+    }
+    if let (Some(tissue), Some(solids)) = (model.solid_state(q)?, &model.solid_ligaments) {
+        let link = |name: &str| model.arm.body(name).map(|b| b.link).ok_or("no bone");
+        let (humerus, ulna, radius) = (link("humerus")?, link("ulna")?, link("radius")?);
+        for (index, body) in solids.bodies().iter().enumerate() {
+            let joint = skeleton.generalized_force(q, &tissue.wrenches[index])?;
+            let pulls = &tissue.binding_forces[index];
+            let pressed: f64 = tissue.contact_forces[index].iter().map(|f| f.norm()).sum();
+            shares.push((
+                body.name.clone(),
+                joint[coordinate],
+                format!(
+                    "pulls humerus {:.1} N, ulna {:.1} N, radius {:.1} N; presses bones {:.1} N",
+                    pulls[humerus].norm(),
+                    pulls[ulna].norm(),
+                    pulls[radius].norm(),
+                    pressed
+                ),
+            ));
+        }
+    }
+    Ok(shares)
+}
+
+/// A variant of the elbow for the diagnosis, from comma-separated tokens:
+/// `lines` (the line model), `cut=name` (bodies or bundles left out), and
+/// `lucl_laid` (the lateral ulnar collateral ligament stress-free as laid).
+fn diagnosis_model(tokens: &str) -> Result<RealElbow, Box<dyn Error>> {
+    let mut cut = Vec::new();
+    let mut lines = false;
+    let mut definition = chosen_definition()?;
+    for token in tokens.split(',').filter(|t| !t.is_empty()) {
+        if let Some(name) = token.strip_prefix("cut=") {
+            cut.push(name.to_string());
+        } else if token == "lines" {
+            lines = true;
+        } else if token == "lucl_laid" {
+            let structure = definition
+                .structures
+                .iter_mut()
+                .find(|s| s.name == "lcl_lateral_ulnar")
+                .ok_or("no lateral ulnar collateral ligament")?;
+            for band in &mut structure.bands {
+                band.reference_stretch = 1.0;
+            }
+        } else {
+            return Err(format!("unknown token `{token}`").into());
+        }
+    }
+    let options = ElbowOptions {
+        cut,
+        ligaments: if lines {
+            LigamentModel::Lines
+        } else {
+            LigamentModel::Solids {
+                definition: Box::new(definition),
+                options: LigamentSolidOptions::default(),
+            }
+        },
+        cartilage: chosen_cartilage()?,
+        ..ElbowOptions::default()
+    };
+    elbow_with(options, [0.0; 3])
+}
+
+#[test]
+#[ignore = "diagnostic (round 3, step 1): run with --ignored --nocapture; DIAG_MODEL=tokens (see diagnosis_model), DIAG_ANGLE=90"]
+fn diagnose_the_valgus_stiffness_at_90_degrees() -> TestResult {
+    let tokens = std::env::var("DIAG_MODEL").unwrap_or_default();
+    let angle: f64 = std::env::var("DIAG_ANGLE")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(90.0);
+    let model = diagnosis_model(&tokens)?;
+    let c = model.coordinates;
+    let started = Instant::now();
+    let at_rest = rest(&model, angle)?;
+    let show = |title: &str, q: &DVector<f64>| -> Result<Vec<(String, f64)>, Box<dyn Error>> {
+        let shares = shares_of_the_valgus_moment(&model, q, c.valgus)?;
+        println!(
+            "[{tokens}] {angle:.0}°, {title} [{:.0} s]: valgus {:+.2}°, slides {:+.2} {:+.2} {:+.2} mm, axial {:+.2}°",
+            started.elapsed().as_secs_f64(),
+            (q[c.valgus] - at_rest[c.valgus]).to_degrees(),
+            1e3 * q[c.slides[0]],
+            1e3 * q[c.slides[1]],
+            1e3 * q[c.slides[2]],
+            q[c.axial].to_degrees()
+        );
+        for (name, moment, text) in &shares {
+            println!("    {name}: valgus moment {moment:+.3} N·m; {text}");
+        }
+        Ok(shares.into_iter().map(|(n, m, _)| (n, m)).collect())
+    };
+    let at = show("rest", &at_rest)?;
+    let loads = Loads {
+        coordinate_forces: vec![(c.valgus, 2.0)],
+        ..Loads::default()
+    };
+    let pushed = balance(&model, &at_rest, &c.free(), &loads)?.ok_or("no balance under 2 N·m")?;
+    let under = show("2 N·m valgus", &pushed.q)?;
+    let turned = (pushed.q[c.valgus] - at_rest[c.valgus]).to_degrees();
+    for ((name, before), (_, after)) in at.iter().zip(&under) {
+        println!(
+            "    {name}: takes {:+.3} N·m of the 2 N·m ({:+.3} N·m/°)",
+            -(after - before),
+            -(after - before) / turned
+        );
+    }
+    let free: Vec<usize> = c.free().into_iter().filter(|i| *i != c.valgus).collect();
+    let mut q = at_rest.clone();
+    q[c.valgus] = at_rest[c.valgus] + 5.0_f64.to_radians();
+    let held = balance(&model, &q, &free, &Loads::default())?.ok_or("no balance at 5°")?;
+    println!(
+        "[{tokens}] held at 5°: {:.2} N·m",
+        -held.net_force[c.valgus]
+    );
+    let _ = show("held 5° valgus", &held.q)?;
+    Ok(())
+}
+
+#[test]
+#[ignore = "diagnostic (round 3, step 1): run with --ignored --nocapture; BAND=name, BAND_ARC=0,100"]
+fn measure_a_band_stretch_along_its_own_path_on_the_hinge() -> TestResult {
+    // One body alone, every fibre stress-free as laid (reference stretch
+    // one), carried on the hinge over the arc: the mean fibre stretch of
+    // each column at each angle, and its largest. A column made just taut
+    // where its own path is longest has reference stretch one over that.
+    let name = std::env::var("BAND").unwrap_or_else(|_| "mcl_posterior_bundle".into());
+    let arc: Vec<f64> = std::env::var("BAND_ARC")
+        .map(|v| v.split(',').filter_map(|s| s.parse().ok()).collect())
+        .unwrap_or_else(|_| vec![0.0, 100.0]);
+    let definition = chosen_definition()?;
+    let structure = definition.structure(&name).ok_or("no such body")?.clone();
+    let others: Vec<String> = definition
+        .structures
+        .iter()
+        .filter(|s| s.name != name)
+        .map(|s| s.name.clone())
+        .collect();
+    let (mut arm, elbow_definition) = definitions()?;
+    arm.gravity = [0.0; 3];
+    let options = ElbowOptions {
+        ligaments: LigamentModel::Solids {
+            definition: Box::new(definition),
+            options: LigamentSolidOptions {
+                cut: others,
+                reference_strain_factor: 0.0,
+                ..LigamentSolidOptions::default()
+            },
+        },
+        ..ElbowOptions::default()
+    };
+    let model = RealElbow::assemble(
+        arm.holding(&HELD),
+        elbow_definition,
+        Tendon::Rigid,
+        &options,
+    )?;
+    let c = model.coordinates;
+    let mut q = model.arm.reference_pose();
+    let mut largest = vec![(0.0_f64, 0.0_f64); structure.bands.len()];
+    let mut angle = arc[0];
+    while angle <= arc[1] + 1e-9 {
+        q[c.flexion] = angle.to_radians();
+        let state = model.solid_state(&q)?.ok_or("no bodies")?;
+        let stretches = structure.fibre_stretches(&state.positions[0])?;
+        let mut sums = vec![(0.0, 0.0); structure.bands.len()];
+        for (element, points) in structure.elements.iter().zip(&stretches) {
+            for stretch in points {
+                sums[element.band].0 += stretch;
+                sums[element.band].1 += 1.0;
+            }
+        }
+        let means: Vec<f64> = sums.iter().map(|(s, n)| s / n).collect();
+        for (band, mean) in means.iter().enumerate() {
+            if *mean > largest[band].0 {
+                largest[band] = (*mean, angle);
+            }
+        }
+        println!(
+            "{name} {angle:5.1}°: mean fibre stretch by column {}",
+            means
+                .iter()
+                .map(|m| format!("{m:.4}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        angle += 5.0;
+    }
+    println!(
+        "{name}: largest {}; just taut there: reference stretch {} (built {})",
+        largest
+            .iter()
+            .map(|(m, a)| format!("{m:.4} at {a:.0}°"))
+            .collect::<Vec<_>>()
+            .join(", "),
+        largest
+            .iter()
+            .map(|(m, _)| format!("{:.4}", 1.0 / m))
+            .collect::<Vec<_>>()
+            .join(", "),
+        structure
+            .bands
+            .iter()
+            .map(|b| format!("{:.4}", b.reference_stretch))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
     Ok(())
 }

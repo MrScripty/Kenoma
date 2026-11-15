@@ -17,6 +17,7 @@ pub mod extension;
 pub mod fibre;
 pub mod fibre_field;
 pub mod lattice;
+pub mod layer_contact;
 pub mod material;
 pub mod mesh_contact;
 pub mod motion;

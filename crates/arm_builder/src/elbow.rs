@@ -1668,6 +1668,21 @@ pub fn build(
         crest: attached.crest,
         lateral_origin: attached.lateral_origin,
         cartilage: cartilage(0.0),
+    })?;
+    let flexion = definition
+        .joints
+        .get(3)
+        .ok_or_else(|| BuildError::Spec("the elbow has no flexion joint".into()))?;
+    crate::cartilage::build(&crate::cartilage::Context {
+        directory,
+        check,
+        definition: &definition,
+        anterior: triad.anterior,
+        proximal: triad.proximal,
+        flexion_axis: Vector3::from(flexion.axis),
+        reference_angle: flexion.reference_angle,
+        trochlea_mm: spec.contact.thickness.trochlea_mm,
+        capitellum_mm: spec.contact.thickness.capitellum_mm,
     })
 }
 
