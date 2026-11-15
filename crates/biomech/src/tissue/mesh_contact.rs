@@ -76,7 +76,13 @@
 //! sequence NIKE3D's manual describes for its augmented Lagrangian (an
 //! equilibrium is found, the constraint updated, the step repeated;
 //! `nike3d-manual-1995`, p. 2-8), with the plane taken again at each
-//! repetition.
+//! repetition. A plane keeps its pressure while the point stays closest to
+//! the same triangle; a point whose closest triangle has changed keeps, as
+//! well as its new plane, the old one that still carries pressure ([`MeshContact::freeze`]).
+//! Held against one face of an edge of B at a time, a point of the long
+//! head of biceps in the 2 kg curl was pushed out through one face into the
+//! region of the other and back with every update (0.76 and 0.50 mm deep
+//! in turn), so that most steps used every update allowed.
 //!
 //! # Which points press
 //!
@@ -359,19 +365,35 @@ pub struct MeshContact<'a> {
     /// Points further than this from the other body's surface, on either
     /// side, are not looked at, in metres.
     pub reach: f64,
-    /// Contact pressure carried by each point of `surface`, in pascals: the
-    /// multipliers of the augmented Lagrangian, as for contact with bone
-    /// ([`super::contact::Augmented`]). A point beyond the end of the list
-    /// has none; with none at all the contact is the plain penalty.
+    /// Contact pressure carried by each point of `surface` (or, when planes
+    /// are held, by each held plane), in pascals: the multipliers of the
+    /// augmented Lagrangian, as for contact with bone
+    /// ([`super::contact::Augmented`]). One beyond the end of the list is
+    /// zero; with none at all the contact is the plain penalty.
     pub multipliers: &'a [f64],
-    /// When set, each point of `surface` is held against the plane through
-    /// the point of the other body's surface it was closest to when the
-    /// planes were taken ([`Self::freeze`]): the closest triangle, the
-    /// barycentric place on it and the direction are fixed, and the gap is
-    /// linear in the nodes; a point without a plane is not looked at. See
-    /// the module description.
-    pub frozen: Option<&'a [Option<FrozenPlane>]>,
+    /// When set, the points of `surface` are held against these planes
+    /// instead of B's triangles ([`Self::freeze`]): each through the point
+    /// of B's surface a point was closest to when it was taken, with the
+    /// triangle, the barycentric place on it and the direction fixed, so
+    /// that the gap is linear in the nodes. A point may be held by two (the
+    /// faces either side of an edge of B); a point without a plane is not
+    /// looked at. See the module description.
+    pub frozen: Option<&'a [HeldPlane]>,
 }
+
+/// A plane one point of A is held against: the point's index in `surface`
+/// and the plane.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeldPlane {
+    pub point: usize,
+    pub plane: FrozenPlane,
+}
+
+/// One reading of a point against B: the index of its multiplier (the
+/// point's, or its held plane's), the point, its gap beyond the offset, the
+/// unit gradient of the gap with respect to the point, and the triangle of
+/// B and the barycentric place on it the gap is read against.
+type Reading = (usize, usize, f64, Vector3<f64>, usize, [f64; 3]);
 
 /// Where one point of A was held against B when the planes were taken: the
 /// triangle of B and the barycentric place on it closest to the point, and
@@ -386,7 +408,8 @@ pub struct FrozenPlane {
 /// One of A's points that B pushes on: the pressure on it, and the
 /// gradient of the gap with respect to every node it depends on.
 struct Hit {
-    index: usize,
+    /// The point of A, by its index in `surface`.
+    point: usize,
     /// Contact pressure, `max(0, λ − k g)`, in pascals.
     pressure: f64,
     /// Gradient of the gap with respect to A's point.
@@ -449,13 +472,12 @@ impl MeshContact<'_> {
     /// reach of B, with the point's index, the unit gradient with respect to
     /// the point, and the triangle and barycentric weights of the closest
     /// point.
-    #[allow(clippy::type_complexity)]
     fn readings(
         &self,
         x: &[Vector3<f64>],
         offset: f64,
         use_frozen: bool,
-    ) -> Result<Vec<(usize, f64, Vector3<f64>, usize, [f64; 3])>, SolidError> {
+    ) -> Result<Vec<Reading>, SolidError> {
         let largest = self
             .surface
             .points
@@ -471,15 +493,13 @@ impl MeshContact<'_> {
             });
         }
         if let (Some(frozen), true) = (self.frozen, use_frozen) {
-            // The gap against each point's plane: linear in the nodes.
-            return Ok(self
-                .surface
-                .points
+            // The gap against each held plane: linear in the nodes.
+            return Ok(frozen
                 .iter()
-                .zip(frozen)
                 .enumerate()
-                .filter_map(|(index, (point, plane))| {
-                    let plane = plane.as_ref()?;
+                .filter_map(|(index, held)| {
+                    let point = self.surface.points.get(held.point)?;
+                    let plane = &held.plane;
                     let corners = self.other.triangles.get(plane.triangle)?;
                     let on: Vector3<f64> = corners
                         .iter()
@@ -494,6 +514,7 @@ impl MeshContact<'_> {
                     let gap = plane.normal.dot(&(point.position(x) - on));
                     Some((
                         index,
+                        held.point,
                         gap + offset,
                         plane.normal,
                         plane.triangle,
@@ -513,7 +534,7 @@ impl MeshContact<'_> {
             .filter_map(|(index, point)| {
                 self.signed(&placed, &point.position(x)).map(
                     |(value, normal, triangle, weights)| {
-                        (index, value + offset, normal, triangle, weights)
+                        (index, index, value + offset, normal, triangle, weights)
                     },
                 )
             })
@@ -523,13 +544,13 @@ impl MeshContact<'_> {
     fn hits(&self, x: &[Vector3<f64>], offset: f64) -> Result<Vec<Hit>, SolidError> {
         let k = self.settings.stiffness;
         let mut hits = Vec::new();
-        for (index, gap, normal, triangle, weights) in self.readings(x, offset, true)? {
+        for (index, at, gap, normal, triangle, weights) in self.readings(x, offset, true)? {
             let multiplier = self.multipliers.get(index).copied().unwrap_or(0.0);
             let pressure = super::contact::contact_pressure(multiplier, k, gap);
             if pressure <= 0.0 {
                 continue;
             }
-            let point = &self.surface.points[index];
+            let point = &self.surface.points[at];
             let mut nodes: HashMap<usize, Vector3<f64>> = HashMap::new();
             for (node, weight) in &point.nodes {
                 *nodes.entry(*node).or_insert_with(Vector3::zeros) += normal * *weight;
@@ -543,7 +564,7 @@ impl MeshContact<'_> {
             let mut nodes: Vec<(usize, Vector3<f64>)> = nodes.into_iter().collect();
             nodes.sort_unstable_by_key(|(node, _)| *node);
             hits.push(Hit {
-                index,
+                point: at,
                 pressure,
                 normal,
                 nodes,
@@ -557,38 +578,83 @@ impl MeshContact<'_> {
     /// held; `None` for a point beyond the reach.
     pub fn gaps(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<f64>>, SolidError> {
         let mut gaps = vec![None; self.surface.points.len()];
-        for (index, gap, ..) in self.readings(x, self.settings.offset, false)? {
-            gaps[index] = Some(gap);
+        for (_, point, gap, ..) in self.readings(x, self.settings.offset, false)? {
+            gaps[point] = Some(gap);
         }
         Ok(gaps)
     }
 
-    /// The gap of each point of A beyond the offset as the contact reads it
-    /// now: against its held plane when planes are held ([`Self::frozen`]),
-    /// else against B's surface; `None` for a point not looked at. The
-    /// pressure the point pushed with in a balance is that of this gap.
+    /// The gap beyond the offset of each multiplier's reading as the
+    /// contact reads it now: of each held plane when planes are held
+    /// ([`Self::frozen`]), else of each point against B's surface; `None`
+    /// where nothing is read. The pressure pushed with in a balance is that
+    /// of this gap.
     pub fn held_gaps(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<f64>>, SolidError> {
-        let mut gaps = vec![None; self.surface.points.len()];
-        for (index, gap, ..) in self.readings(x, self.settings.offset, true)? {
-            gaps[index] = Some(gap);
+        let count = self
+            .frozen
+            .map_or(self.surface.points.len(), |frozen| frozen.len());
+        let mut gaps = vec![None; count];
+        for (index, _, gap, ..) in self.readings(x, self.settings.offset, true)? {
+            if let Some(entry) = gaps.get_mut(index) {
+                *entry = Some(gap);
+            }
         }
         Ok(gaps)
     }
 
-    /// The plane of each point of A in shape `x`, for [`Self::frozen`]: the
-    /// closest point of B's surface and the direction of the signed distance
-    /// there; `None` for a point beyond the reach.
-    ///
-    pub fn freeze(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<FrozenPlane>>, SolidError> {
-        let mut planes = vec![None; self.surface.points.len()];
-        for (index, _, normal, triangle, weights) in self.readings(x, 0.0, false)? {
-            planes[index] = Some(FrozenPlane {
-                triangle,
-                weights,
-                normal,
-            });
+    /// The planes to hold the points of A against in shape `x`
+    /// ([`Self::frozen`]), with the pressure each carries, given the
+    /// pressure `pressures[i]` each plane now held carries (as updated after
+    /// a balance). Each point within the reach of B is held against the
+    /// plane through its closest point of B, with the pressure of the plane
+    /// it already has on the same triangle (none otherwise); and, besides,
+    /// against the one of its present planes on another triangle that
+    /// carries the most pressure, if any does. A point inside B near an
+    /// edge is then held against both faces: held against one at a time it
+    /// is pushed out through one face into the region of the other, and
+    /// back, with each update (a construction).
+    pub fn freeze(
+        &self,
+        x: &[Vector3<f64>],
+        pressures: &[f64],
+    ) -> Result<(Vec<HeldPlane>, Vec<f64>), SolidError> {
+        let mut present: Vec<Vec<(FrozenPlane, f64)>> = vec![Vec::new(); self.surface.points.len()];
+        if let Some(frozen) = self.frozen {
+            for (held, pressure) in frozen.iter().zip(pressures) {
+                if let Some(list) = present.get_mut(held.point) {
+                    list.push((held.plane, *pressure));
+                }
+            }
         }
-        Ok(planes)
+        let (mut planes, mut carried) = (Vec::new(), Vec::new());
+        for (_, point, _, normal, triangle, weights) in self.readings(x, 0.0, false)? {
+            let list = &present[point];
+            let same = list
+                .iter()
+                .find(|(plane, _)| plane.triangle == triangle)
+                .map_or(0.0, |(_, pressure)| *pressure);
+            planes.push(HeldPlane {
+                point,
+                plane: FrozenPlane {
+                    triangle,
+                    weights,
+                    normal,
+                },
+            });
+            carried.push(same);
+            if let Some((plane, pressure)) = list
+                .iter()
+                .filter(|(plane, pressure)| plane.triangle != triangle && *pressure > 0.0)
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+            {
+                planes.push(HeldPlane {
+                    point,
+                    plane: *plane,
+                });
+                carried.push(*pressure);
+            }
+        }
+        Ok((planes, carried))
     }
 
     /// The penalty stiffness, in pascals per metre.
@@ -604,14 +670,14 @@ impl MeshContact<'_> {
             touching: 0,
         };
         for hit in self.hits(x, self.settings.offset)? {
-            load.force -= hit.normal * (hit.pressure * self.surface.points[hit.index].area);
+            load.force -= hit.normal * (hit.pressure * self.surface.points[hit.point].area);
             load.touching += 1;
         }
         // How deep, against B's surface itself.
         load.deepest = self
             .readings(x, self.settings.offset, false)?
             .iter()
-            .map(|reading| -reading.1)
+            .map(|reading| -reading.2)
             .fold(0.0, f64::max);
         Ok(load)
     }
@@ -622,7 +688,7 @@ impl MeshContact<'_> {
         Ok(self
             .readings(x, 0.0, false)?
             .iter()
-            .map(|reading| -reading.1)
+            .map(|reading| -reading.2)
             .fold(0.0, f64::max))
     }
 }
@@ -639,15 +705,23 @@ impl EnergyTerm for MeshContact<'_> {
         // pressure `p = max(0, λ − k g)` (as for contact with bone); without,
         // `½ k A g²` where it penetrates.
         let k = self.settings.stiffness;
+        let area_of = |index: usize| {
+            let point = match self.frozen {
+                Some(frozen) => frozen.get(index).map(|held| held.point),
+                None => Some(index),
+            };
+            point
+                .and_then(|point| self.surface.points.get(point))
+                .map_or(0.0, |point| point.area)
+        };
         let mut energy: f64 = self
-            .surface
-            .points
+            .multipliers
             .iter()
-            .zip(self.multipliers)
-            .map(|(point, multiplier)| -0.5 * point.area * multiplier * multiplier / k)
+            .enumerate()
+            .map(|(index, multiplier)| -0.5 * area_of(index) * multiplier * multiplier / k)
             .sum();
         for hit in self.hits(x, self.settings.offset)? {
-            let area = self.surface.points[hit.index].area;
+            let area = self.surface.points[hit.point].area;
             energy += 0.5 * area * hit.pressure * hit.pressure / k;
             for (node, slope) in &hit.nodes {
                 gradient[*node] -= slope * (hit.pressure * area);

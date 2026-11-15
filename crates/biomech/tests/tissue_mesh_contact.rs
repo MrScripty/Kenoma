@@ -235,8 +235,7 @@ fn held_planes_give_the_true_contact_where_taken_and_a_smooth_energy() -> TestRe
     let mut x = shaken(b_lattice.nodes(), 3.0e-4, 0.0);
     x.extend(shaken(a_lattice.nodes(), 2.0e-4, 7.0));
     let a_samples = SampleSurface::from_contact(&a_surface);
-    let pressures = vec![2.0e3; a_surface.points.len()];
-    let free = MeshContact {
+    let plain = MeshContact {
         surface: &a_samples,
         other: &b,
         settings: ContactSettings {
@@ -244,12 +243,26 @@ fn held_planes_give_the_true_contact_where_taken_and_a_smooth_energy() -> TestRe
             offset: 0.0,
         },
         reach: 0.004,
-        multipliers: &pressures,
+        multipliers: &[],
         frozen: None,
     };
-    let planes = free.freeze(&x)?;
+    // Taken with no planes held before, each point within the reach gets
+    // one plane and no pressure; each is given 2 kPa, and so is each point
+    // within the reach when read against the triangles.
+    let (planes, carried) = plain.freeze(&x, &[])?;
+    assert!(carried.iter().all(|pressure| *pressure == 0.0));
+    let mut pressures = vec![0.0; a_samples.points.len()];
+    for held in &planes {
+        pressures[held.point] = 2.0e3;
+    }
+    let free = MeshContact {
+        multipliers: &pressures,
+        ..plain
+    };
+    let plane_pressures = vec![2.0e3; planes.len()];
     let held = MeshContact {
         frozen: Some(&planes),
+        multipliers: &plane_pressures,
         ..free
     };
     let inside = free

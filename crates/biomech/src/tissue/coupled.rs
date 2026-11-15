@@ -66,7 +66,7 @@ use super::contact::{
     ObstacleContact, RigidObstacle, Smooth,
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
-use super::mesh_contact::{CarriedMesh, FrozenPlane, MeshContact, SampleSurface};
+use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
 use super::newton::{minimise, minimise_each, Problem};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
@@ -353,7 +353,7 @@ pub struct TissueShape {
     /// the state: against the obstacles, and between paired bodies.
     multipliers: Vec<Vec<Vec<f64>>>,
     pair_multipliers: Vec<Vec<f64>>,
-    pair_planes: Vec<Vec<Option<FrozenPlane>>>,
+    pair_planes: Vec<Vec<HeldPlane>>,
 }
 
 /// Bodies solved together, and their shape.
@@ -410,7 +410,7 @@ pub struct CoupledTissue {
     pair_multipliers: Vec<Vec<f64>>,
     /// The plane each contact point of the first body of each directed pair
     /// is held against ([`Self::pair_planes`]); empty until first taken.
-    pair_frozen: Vec<Vec<Option<FrozenPlane>>>,
+    pair_frozen: Vec<Vec<HeldPlane>>,
     /// Whether paired bodies kept apart against each other's triangles are
     /// held against planes taken at the start of each solve and taken again
     /// at each update of the pressures ([`MeshContact::frozen`]), instead of
@@ -1436,9 +1436,12 @@ impl CoupledTissue {
                             }
                         }
                     }
-                    pair_updates.push((pair, new));
                     if self.pair_planes {
-                        plane_updates.push((pair, term.freeze(shape)?));
+                        let (planes, carried) = term.freeze(shape, &new)?;
+                        plane_updates.push((pair, planes));
+                        pair_updates.push((pair, carried));
+                    } else {
+                        pair_updates.push((pair, new));
                     }
                 }
             }
@@ -1553,12 +1556,13 @@ impl CoupledTissue {
                     .iter()
                     .position(|pair| pair == &(*a, *b))
                 {
-                    planes.push((pair, term.freeze(shape)?));
+                    planes.push((pair, term.freeze(shape, term.multipliers)?));
                 }
             }
         }
-        for (pair, list) in planes {
+        for (pair, (list, carried)) in planes {
             self.pair_frozen[pair] = list;
+            self.pair_multipliers[pair] = carried;
         }
         let mut after = 0.0;
         for (group, shape) in self.groups.iter().zip(shapes) {
