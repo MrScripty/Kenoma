@@ -36,11 +36,14 @@ use biomech::tissue::weiss_maker::WeissMaker;
 use biomech_arm::definition::Provenance;
 use biomech_arm::ligament_solids::{
     pull_stiffness, BandDefinition, BoundDefinition, ContactDefinition, ElementDefinition,
-    LawDefinition, LigamentSolidsDefinition, ObstacleDefinition, StructureDefinition,
-    StructureFacts, TieDefinition, LIGAMENTS_SCHEMA,
+    LawDefinition, LigamentSolidsDefinition, ObstacleDefinition, RadioulnarDefinition,
+    StructureDefinition, StructureFacts, TieDefinition, LIGAMENTS_SCHEMA,
 };
+use biomech_arm::real_elbow::CartilageDefinition;
 use nalgebra::{Matrix3, Vector3};
 use serde::Deserialize;
+
+mod capsule;
 
 use crate::atlas::Atlas;
 use crate::skeleton::round;
@@ -75,7 +78,26 @@ struct Spec {
     calibration: CalibrationSpec,
     clearance: ClearanceSpec,
     cartilage: CartilageSpec,
+    radioulnar: RadioulnarSpec,
+    capsule: capsule::CapsuleSpec,
     structures: Vec<StructureSpec>,
+}
+
+/// The proximal radio-ulnar joint, for an elbow whose radius is freed.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RadioulnarSpec {
+    /// Mean cartilage of the radial head's circumference and of the notch.
+    head_cartilage_mm: f64,
+    notch_cartilage_mm: f64,
+    cartilage: Noted,
+    clearance_mm: f64,
+    slide_mm: f64,
+    notch_grid: [usize; 2],
+    /// The notch spans the levels where the atlas head's mean radius is
+    /// within this of its full radius.
+    head_margin_mm: f64,
+    note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -180,6 +202,12 @@ enum Reference {
     SlackArc { arc_deg: [f64; 2] },
     /// Just taut in the atlas pose.
     AtlasPose,
+    /// Just taut in the atlas pose along the taut path between its ends
+    /// (round the radial head for the band that passes behind it), not
+    /// along the band as laid: a band laid in curves along the bone is
+    /// longer than that path, and with its laid shape stress-free it would
+    /// have to straighten by the difference before carrying load.
+    TautAlongPath,
 }
 
 #[derive(Debug, Deserialize)]
@@ -218,6 +246,15 @@ struct StructureSpec {
     /// offsets from the epicondyle.
     #[serde(default)]
     origin_on_axis: bool,
+    /// For the lateral ulnar collateral ligament: the insertion is placed on
+    /// the supinator crest this far below the radiocapitellar joint line,
+    /// instead of at the line model's crest point.
+    #[serde(default)]
+    insertion_below_joint_line_mm: Option<f64>,
+    /// Whether the deep face is tied to the annular ligament where it lies
+    /// over it.
+    #[serde(default)]
+    fused_to_ring: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -259,6 +296,60 @@ const RAMP: f64 = 4.0e-3;
 
 /// Spacing of the distance grid the bands are laid on, in metres.
 const LAY_SPACING: f64 = 1.5e-3;
+
+/// A band's deep face within this of the annular ligament's outer face is
+/// fused with it (chosen).
+const FUSE_REACH: f64 = 0.6e-3;
+
+/// Distance from a bone, as the element reads it, within which the
+/// obstacle's triangles are kept (chosen).
+const OBSTACLE_REACH: f64 = 15.0e-3;
+
+/// How far beyond its cartilage the annular ligament's inner face is laid,
+/// as the element's distance grid reads the radius (chosen: the element's
+/// starting clearance and 0.02 mm more, so that every point takes part; the
+/// contact surface itself lies 0.02 mm inside the cartilage's surface).
+const RING_CLEAR: f64 = biomech_arm::ligament_solids::CLEAR_AT_START + 0.02e-3;
+
+/// The triangles of `mesh` within [`OBSTACLE_REACH`] of any of `near`.
+fn near_triangles(mesh: &TriangleMesh, near: &[Vector3<f64>]) -> Vec<[u32; 3]> {
+    mesh.triangles()
+        .iter()
+        .filter(|triangle| {
+            triangle.iter().any(|&vertex| {
+                let p = mesh.vertices()[vertex as usize];
+                near.iter().any(|q| (p - q).norm() < OBSTACLE_REACH)
+            })
+        })
+        .copied()
+        .collect()
+}
+
+/// The vertices and triangles of `mesh` near `near`, renumbered.
+fn cropped_mesh(mesh: &TriangleMesh, near: &[Vector3<f64>]) -> (Vec<Vector3<f64>>, Vec<[u32; 3]>) {
+    let keep = near_triangles(mesh, near);
+    let mut used: Vec<u32> = keep.iter().flatten().copied().collect();
+    used.sort_unstable();
+    used.dedup();
+    let renumber = |vertex: u32| used.binary_search(&vertex).map(|i| i as u32).unwrap_or(0);
+    (
+        used.iter().map(|&v| mesh.vertices()[v as usize]).collect(),
+        keep.iter().map(|t| t.map(renumber)).collect(),
+    )
+}
+
+/// The distance grid the element will read `mesh` through, cropped as the
+/// element's obstacle is to the triangles near `near`.
+fn element_grid(
+    mesh: &TriangleMesh,
+    near: &[Vector3<f64>],
+) -> Result<SignedDistanceGrid, BuildError> {
+    let (vertices, triangles) = cropped_mesh(mesh, near);
+    let cropped =
+        TriangleMesh::new(vertices, triangles).map_err(|e| BuildError::Atlas(e.to_string()))?;
+    SignedDistanceGrid::build(&cropped, &biomech_arm::ligament_solids::OBSTACLE_GRID)
+        .map_err(|e| BuildError::Atlas(e.to_string()))
+}
 
 impl BoneSurface {
     /// The bone near `near` (within `reach`).
@@ -864,6 +955,8 @@ pub struct Context<'a> {
     pub crest: Vector3<f64>,
     /// Where the fitted axis leaves the lateral side of the humerus.
     pub lateral_origin: Vector3<f64>,
+    /// The elbow's cartilage material (its thickness is replaced).
+    pub cartilage: CartilageDefinition,
 }
 
 impl Context<'_> {
@@ -1025,6 +1118,45 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     }
     let cartilage =
         |l: usize| cartilage_top + (cartilage_bottom - cartilage_top) * l as f64 / up as f64;
+    // The ring's inner face must start clear of its contact with the radius
+    // as the element reads the radius (its distance grid), or the element
+    // drops the point from the contact: laid along rays on the faceted atlas
+    // surface and smoothed, most of the face started a few hundredths of a
+    // millimetre inside it (round 1: 38 of 259 points took part). Each ray is
+    // lengthened until the face is the cartilage and a margin outside the
+    // grid's surface.
+    let pushed = {
+        let inner: Vec<Vector3<f64>> = (0..=around)
+            .flat_map(|m| {
+                let bone_radius = &bone_radius;
+                let heights = &heights;
+                let angles = &angles;
+                (0..=up).map(move |l| {
+                    centre + axis * heights[l] + direction(angles[m]) * (bone_radius[m][l])
+                })
+            })
+            .collect();
+        let grid = element_grid(context.radius, &inner)?;
+        let mut largest: f64 = 0.0;
+        for (m, &angle) in angles.iter().enumerate() {
+            for (l, &h) in heights.iter().enumerate() {
+                for _ in 0..4 {
+                    let at =
+                        centre + axis * h + direction(angle) * (bone_radius[m][l] + cartilage(l));
+                    let Some((value, _, _)) = smooth_interpolant(&grid, &at) else {
+                        break;
+                    };
+                    let short = cartilage(l) + RING_CLEAR - value;
+                    if short <= 0.0 {
+                        break;
+                    }
+                    bone_radius[m][l] += short;
+                    largest = largest.max(short);
+                }
+            }
+        }
+        largest
+    };
     let ring_thickness = ring_spec.thickness_mm * MM;
     let ring_index = |m: usize, l: usize, k: usize| (l * (through + 1) + k) * (around + 1) + m;
     let mut ring_nodes = vec![Vector3::zeros(); (around + 1) * (up + 1) * (through + 1)];
@@ -1123,6 +1255,80 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     }
     let ring_free_length = (2.0 * PI - gap) * (context.head_radius + 0.5 * ring_thickness);
 
+    // The proximal radio-ulnar joint: the head's cartilage surface, a
+    // cylinder of the head's radius and its cartilage, against the notch,
+    // which covers the measured arc centred on the direction of the ulna and
+    // the levels of the ring's rows where the atlas head is within the
+    // stated margin of its full radius (above and below them the head
+    // rounds off into its rim and its neck).
+    let pruj = &spec.radioulnar;
+    let head_surface = context.head_radius + pruj.head_cartilage_mm * MM;
+    let half_arc = 0.5 * gap;
+    let full: Vec<f64> = heights
+        .iter()
+        .enumerate()
+        .filter(|(l, _)| {
+            let mean =
+                bone_radius.iter().map(|row| row[*l]).sum::<f64>() / bone_radius.len() as f64;
+            mean >= context.head_radius - pruj.head_margin_mm * MM
+        })
+        .map(|(_, &h)| h)
+        .collect();
+    let notch_low = full.iter().copied().fold(f64::INFINITY, f64::min);
+    let notch_high = full.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    if !notch_low.is_finite() || notch_high - notch_low <= 2.0 * MM {
+        return Err(BuildError::Atlas(
+            "the atlas radial head has no side wall at its full radius".into(),
+        ));
+    }
+    let radioulnar = RadioulnarDefinition {
+        slides: [list(&first), list(&second)],
+        slide_range: round(pruj.slide_mm * MM),
+        axis_point: list(&centre),
+        axis: list(&axis),
+        radius: round(head_surface),
+        notch_along: [round(notch_low), round(notch_high)],
+        notch_angles: [round(-half_arc), round(half_arc)],
+        zero_direction: list(&first),
+        notch_grid: pruj.notch_grid,
+        clearance: round(pruj.clearance_mm * MM),
+        cartilage: CartilageDefinition {
+            thickness: round((pruj.head_cartilage_mm + pruj.notch_cartilage_mm) * MM),
+            ..context.cartilage.clone()
+        },
+        provenance: vec![
+            provenance("cartilage", "measured", &pruj.cartilage),
+            provenance(
+                "notch arc",
+                "measured",
+                &Noted {
+                    source: ring.notch.source.clone(),
+                    note: ring.notch.note.clone(),
+                },
+            ),
+            Provenance {
+                of: "joint".into(),
+                kind: "constructed".into(),
+                source: String::new(),
+                note: pruj.note.clone(),
+            },
+        ],
+    };
+    let radioulnar_line = format!(
+        "**proximal radio-ulnar joint** (used only with the radius freed on the ulna) — the head's cartilage surface a cylinder of {:.2} mm radius about the forearm's axis (the atlas head's {:.2} mm and {:.2} mm of cartilage), the notch covering {:.1}° of it from {:.1} to {:.1} mm along the axis from the head's centre ({:.1} mm high, where the atlas head is within {:.1} mm of its full radius), the two cartilages {:.2} mm together, {:.2} mm apart in the atlas pose; the radius may slide {:.0} mm either way square to the axis.",
+        mm(head_surface),
+        mm(context.head_radius),
+        pruj.head_cartilage_mm,
+        ring.notch_arc_deg,
+        mm(notch_low),
+        mm(notch_high),
+        mm(notch_high - notch_low),
+        pruj.head_margin_mm,
+        pruj.head_cartilage_mm + pruj.notch_cartilage_mm,
+        pruj.clearance_mm,
+        pruj.slide_mm
+    );
+
     let mut built: Vec<Built> = Vec::new();
     let mut ring_lines = Vec::new();
     ring_lines.push(format!(
@@ -1143,6 +1349,12 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         ring_volume * 1e9,
         posterior_rows,
         mm(posterior_rows as f64 * arc_step)
+    ));
+    ring_lines.push(format!(
+        "{}: the inner face laid up to {:.2} mm further out along its rays than the smoothed atlas radius gives, so that it starts {:.2} mm clear of its contact as the element's distance grid reads the radius.",
+        ring_spec.name,
+        mm(pushed),
+        mm(RING_CLEAR + 0.02 * MM)
     ));
     let ring_definition = StructureDefinition {
         name: ring_spec.name.clone(),
@@ -1182,6 +1394,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
             footprint_areas: [0.0, 0.0],
             divisions: [around, up, through],
         },
+        matrix: None,
         provenance: vec![
             provenance("height", "chosen", &ring.height),
             provenance("opening over the radial notch", "measured", &ring.notch),
@@ -1206,6 +1419,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     });
 
     // The bands.
+    let mut lucl_insertion_level: Option<f64> = None;
     for structure in &spec.structures {
         if structure.place == Place::Annular {
             continue;
@@ -1283,10 +1497,37 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                             0.0,
                         )
                     };
-                    let insertion = ulna.onto(
-                        &context.offset(&context.crest, end.anterior_distal_lateral_mm),
-                        0.0,
-                    );
+                    let crest = match structure.insertion_below_joint_line_mm {
+                        // The supinator crest at the measured level below
+                        // the radiocapitellar joint line (the top of the
+                        // radial head): the most lateral point of the atlas
+                        // ulna's section there.
+                        Some(below) => {
+                            let level = top - below * MM;
+                            let sideways =
+                                (context.lateral - axis * context.lateral.dot(&axis)).normalize();
+                            context
+                                .ulna
+                                .vertices()
+                                .iter()
+                                .filter(|v| ((*v - centre).dot(&axis) - level).abs() < 1.5 * MM)
+                                .max_by(|a, b| {
+                                    (*a - centre)
+                                        .dot(&sideways)
+                                        .total_cmp(&(*b - centre).dot(&sideways))
+                                })
+                                .copied()
+                                .ok_or_else(|| {
+                                    BuildError::Atlas(format!(
+                                        "the atlas ulna has no section {below} mm below the radial head"
+                                    ))
+                                })?
+                        }
+                        None => context.crest,
+                    };
+                    let insertion =
+                        ulna.onto(&context.offset(&crest, end.anterior_distal_lateral_mm), 0.0);
+                    lucl_insertion_level = Some((top - (insertion - centre).dot(&axis)) / MM);
                     // Behind the radial head, over the annular ligament.
                     let behind = -context.anterior + context.lateral;
                     let behind = (behind - axis * behind.dot(&axis)).normalize();
@@ -1417,6 +1658,26 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 }
             }
         }
+        // Where the band passes over the annular ligament it is fused with it
+        // (the lateral ulnar collateral ligament): its deep face there is
+        // tied to the ring's material.
+        if structure.fused_to_ring {
+            for i in free_start + 1..free_end {
+                for j in 0..=band.across {
+                    let node = band.index(i, j, 0);
+                    let p = band.nodes[node];
+                    let offset = p - centre;
+                    let along = offset.dot(&axis);
+                    let found = outer.probe(&p);
+                    let within = along <= ring_top && along >= ring_top - height;
+                    if within && found.signed.abs() < FUSE_REACH {
+                        let step = (band.centreline[i + 1] - band.centreline[i - 1]).norm() * 0.5;
+                        let edge = if j == 0 || j == band.across { 0.5 } else { 1.0 };
+                        tie_nodes.push((node, band.widths[i] / band.across as f64 * step * edge));
+                    }
+                }
+            }
+        }
         // Contact: the deep face of the free span is kept out of the bones
         // it passes.
         let mut contacts = Vec::new();
@@ -1527,7 +1788,9 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                         }
                         longest
                     }
-                    Reference::AtlasPose => column_length(j, atlas_degrees),
+                    Reference::AtlasPose | Reference::TautAlongPath => {
+                        column_length(j, atlas_degrees)
+                    }
                 };
                 // The same measure in the atlas pose, so that the column's
                 // strain at an angle is its chord's (the arc of a band laid
@@ -1548,9 +1811,32 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                     100.0 * toward_front(j),
                     strains.join(" / ")
                 ));
+                // The column as laid, along the middle of its thickness.
+                let laid: f64 = (free_start..free_end)
+                    .map(|i| {
+                        let at = |i: usize| {
+                            (band.nodes[band.index(i, j, middle_layer)]
+                                + band.nodes[band.index(i, j + 1, middle_layer)])
+                                * 0.5
+                        };
+                        (at(i + 1) - at(i)).norm()
+                    })
+                    .sum();
+                let reference_stretch = if structure.reference == Reference::TautAlongPath {
+                    laid / zero_load
+                } else {
+                    atlas / zero_load
+                };
+                if structure.place == Place::LateralUlnar {
+                    column_notes.push(format!(
+                        "column {j} laid {:.1} mm long, its taut path in the atlas pose {:.1} mm",
+                        mm(laid),
+                        mm(atlas)
+                    ));
+                }
                 BandDefinition {
                     name: format!("column {j}"),
-                    reference_stretch: round(atlas / zero_load),
+                    reference_stretch: round(reference_stretch),
                 }
             })
             .collect();
@@ -1618,6 +1904,32 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
             structure.name,
             column_notes.join("; ")
         ));
+        if structure.place == Place::RadialCollateral {
+            let origin = band.nodes[origin_centre] - lateral_epicondyle;
+            lines.push(format!(
+                "{}: the origin footprint's centre lies {:.1} mm anterior, {:.1} mm distal and {:.1} mm lateral of the atlas lateral epicondyle (bernholt2020: 6.6 mm anterior, 5.6 mm distal, 1.6 mm medial).",
+                structure.name,
+                mm(origin.dot(&context.anterior)),
+                -mm(origin.dot(&context.proximal)),
+                mm(origin.dot(&context.lateral)),
+            ));
+        }
+        if structure.place == Place::LateralUlnar {
+            if let Some(level) = lucl_insertion_level {
+                // Where the band starts relative to the lateral epicondyle,
+                // and how far its insertion lies below the joint line.
+                let origin = band.nodes[origin_centre] - lateral_epicondyle;
+                lines.push(format!(
+                    "{}: the insertion footprint's centre lies {:.1} mm below the radiocapitellar joint line (the top of the atlas radial head) along the forearm's axis (bernholt2020: 24.4 mm, the tubercle 26.8 mm); the origin footprint's centre lies {:.1} mm anterior, {:.1} mm distal and {:.1} mm lateral of the atlas lateral epicondyle (bernholt2020: 7.1 mm anterior, 9.8 mm distal, 2.4 mm medial); the band's middle line is {:.1} mm long from footprint centre to footprint centre (noriego2023: 44.1 / 48.5 / 46.8 mm at 0 / 90 / 130°).",
+                    structure.name,
+                    level,
+                    mm(origin.dot(&context.anterior)),
+                    -mm(origin.dot(&context.proximal)),
+                    mm(origin.dot(&context.lateral)),
+                    mm(arc_length(&band.centreline[origin_row..=insertion_row]))
+                ));
+            }
+        }
         if structure.place == Place::AnteriorBundle {
             // Which origin edge runs to which part of the insertion.
             let edge = |j: usize, i: usize| band.nodes[band.index(i, j, 0)];
@@ -1685,6 +1997,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 footprint_bodies: [humerus_body.into(), insertion_body.into()],
                 sections,
                 facts,
+                matrix: None,
                 provenance: sources,
             },
             tie_nodes,
@@ -1692,7 +2005,54 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         });
     }
 
-    // Ties of the radial collateral ligament into the annular ligament.
+    // The capsule, its meridians ending on the ulna or tied into the
+    // annular ligament's top edge.
+    let ring_top: Vec<Vector3<f64>> = {
+        let order: Vec<usize> = if posterior_end_is_last {
+            (0..=around).collect()
+        } else {
+            (0..=around).rev().collect()
+        };
+        order
+            .into_iter()
+            .map(|m| ring_nodes[ring_index(m, 0, through / 2)])
+            .collect()
+    };
+    let sheets = capsule::build(
+        &spec.capsule,
+        context,
+        &capsule::Bones {
+            humerus: &humerus,
+            ulna: &ulna,
+            radius: &radius,
+            ring_top,
+            medial_epicondyle: context.atlas.landmark("medial_epicondyle")?,
+            lateral_epicondyle,
+            olecranon_tip: context.atlas.landmark("olecranon_tip")?,
+            trochlea_centre: context.atlas.landmark("trochlea_centre")?,
+            bodies: context.bodies,
+            under: ["mcl_anterior_bundle", "mcl_posterior_bundle"].map(|name| {
+                built
+                    .iter()
+                    .find(|item| item.structure.name == name)
+                    .map(|item| {
+                        item.structure
+                            .footprint_centres
+                            .map(|node| vector(&item.structure.nodes[node]))
+                    })
+            }),
+        },
+    )?;
+    for sheet in sheets {
+        built.push(Built {
+            structure: sheet.structure,
+            tie_nodes: sheet.ring_ties,
+            lines: sheet.lines,
+        });
+    }
+
+    // Ties of the radial collateral ligament, the lateral ulnar collateral
+    // ligament and the capsule into the annular ligament.
     let mut ties = Vec::new();
     for item in &built {
         for &(node, area) in &item.tie_nodes {
@@ -1726,6 +2086,41 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
             });
         }
     }
+    // The anterior and posterior bundles fused with the capsule distal to
+    // the joint line.
+    let mut capsule_ties = Vec::new();
+    for bundle in built
+        .iter()
+        .filter(|item| item.structure.name.starts_with("mcl"))
+    {
+        for sheet in built
+            .iter()
+            .filter(|item| item.structure.name.starts_with("capsule"))
+        {
+            capsule_ties.extend(capsule::bundle_ties(
+                &spec.capsule,
+                context,
+                &bundle.structure,
+                &sheet.structure,
+            ));
+        }
+    }
+    let mut counts = Vec::new();
+    for bundle in ["mcl_anterior_bundle", "mcl_posterior_bundle"] {
+        for sheet in ["capsule_anterior", "capsule_posterior"] {
+            let count = capsule_ties
+                .iter()
+                .filter(|tie| tie.from == bundle && tie.into == sheet)
+                .count();
+            counts.push(format!("{bundle} into {sheet} {count}"));
+        }
+    }
+    let capsule_tie_line = format!(
+        "Ties of the medial bundles into the capsule (distal to the joint line, {:.1} mm proximal of the sublime tubercle): {}.",
+        spec.capsule.joint_line_above_tubercle_mm,
+        counts.join(", ")
+    );
+    ties.extend(capsule_ties);
 
     // Calibration.
     let mut definition = LigamentSolidsDefinition {
@@ -1735,6 +2130,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         structures: built.iter().map(|item| item.structure.clone()).collect(),
         obstacles: Vec::new(),
         ties,
+        radioulnar: Some(radioulnar),
         provenance: vec![
             Provenance {
                 of: "law".into(),
@@ -1760,6 +2156,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 source: String::new(),
                 note: spec.calibration.note.clone(),
             },
+            capsule::provenance_of(&spec.capsule),
         ],
     };
     let knee = law_of(&law)
@@ -1776,6 +2173,10 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         // volume over its length; the matrix adds about 6 C₁ (our arithmetic).
         let modulus = target * facts.free_length / (facts.free_volume / facts.free_length);
         let mut scale = ((modulus - 6.0 * law.c1) / secant).max(1e-3);
+        if structure.matrix.is_some() {
+            // The capsule has no fibres to calibrate.
+            continue;
+        }
         let by_pull = structure.name.starts_with("mcl") || structure.name.starts_with("lcl_radial");
         let mut measured = f64::NAN;
         if by_pull {
@@ -1850,30 +2251,12 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         if near.is_empty() {
             continue;
         }
-        let reach = 15.0 * MM;
-        let keep: Vec<[u32; 3]> = mesh
-            .triangles()
-            .iter()
-            .filter(|triangle| {
-                triangle.iter().any(|&vertex| {
-                    let p = mesh.vertices()[vertex as usize];
-                    near.iter().any(|q| (p - q).norm() < reach)
-                })
-            })
-            .copied()
-            .collect();
-        let mut used: Vec<u32> = keep.iter().flatten().copied().collect();
-        used.sort_unstable();
-        used.dedup();
-        let renumber = |vertex: u32| used.binary_search(&vertex).map(|i| i as u32).unwrap_or(0);
+        let (vertices, triangles) = cropped_mesh(mesh, &near);
         obstacles.push(ObstacleDefinition {
             name: name.into(),
             body: body.into(),
-            vertices: used
-                .iter()
-                .map(|&v| list(&mesh.vertices()[v as usize]))
-                .collect(),
-            triangles: keep.iter().map(|t| t.map(renumber)).collect(),
+            vertices: vertices.iter().map(list).collect(),
+            triangles,
         });
     }
     definition.obstacles = obstacles;
@@ -1889,9 +2272,12 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     }
     let _ = writeln!(
         report,
-        "- Ties: {} nodes of the radial collateral ligament's insertion held to the annular ligament's material.",
-        definition.ties.len()
+        "- Ties: {} nodes of the radial collateral ligament's insertion, {} of the lateral ulnar collateral ligament's deep face over the ring and {} of the capsule's distal edge held to the annular ligament's material. {capsule_tie_line}",
+        definition.ties.iter().filter(|tie| tie.from.starts_with("lcl_radial")).count(),
+        definition.ties.iter().filter(|tie| tie.from.starts_with("lcl_lateral_ulnar")).count(),
+        definition.ties.iter().filter(|tie| tie.from.starts_with("capsule")).count()
     );
+    let _ = writeln!(report, "- {radioulnar_line}");
     let _ = writeln!(report, "\n## Calibration\n");
     let _ = writeln!(
         report,

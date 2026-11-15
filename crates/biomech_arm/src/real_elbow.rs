@@ -6,7 +6,11 @@
 //! cartilage-covered joint surfaces pressing on each other, the collateral
 //! ligaments, and the muscles. The radius stays on the ulna by the forearm's
 //! rotation hinge, which stands for the annular ligament and the
-//! radio-ulnar joints, and its head bears on the capitellum.
+//! radio-ulnar joints, and its head bears on the capitellum. With the
+//! ligaments as bodies the radius can instead be freed to slide on the ulna
+//! square to the forearm's axis ([`ElbowOptions::radius_free`]): its head
+//! then bears on the ulna's radial notch and is held there by the annular
+//! ligament.
 //!
 //! The elbow is described by a second definition file
 //! ([`ElbowDefinition`], `models/arm/elbow.json`, written by the
@@ -57,6 +61,9 @@ const WRAP_MARGIN: f64 = 2e-3;
 const SLIDE_STEP: f64 = 1e-3;
 /// Characteristic step of a turning coordinate when solving for balance, in radians.
 const TURN_STEP: f64 = 0.05;
+
+/// Names of the radius's two slides on the ulna when it is freed.
+pub const RADIUS_SLIDES: [&str; 2] = ["radius_shift_to_notch", "radius_shift_across_notch"];
 
 /// The elbow definition file. Positions and directions are in the world
 /// frame in the arm's reference pose, in metres.
@@ -235,6 +242,11 @@ pub enum ElbowError {
     Skeleton(#[from] MultibodyError),
     #[error(transparent)]
     Solids(#[from] LigamentSolidsError),
+    #[error(
+        "the radius can be freed on the ulna only with ligament bodies whose definition \
+         describes the proximal radio-ulnar joint: the annular ligament must hold it"
+    )]
+    RadiusNeedsRing,
 }
 
 /// What holds the elbow's bones together besides cartilage contact.
@@ -276,6 +288,12 @@ pub struct ElbowOptions {
     pub damped: bool,
     /// Line bundles (the default) or deformable bodies.
     pub ligaments: LigamentModel,
+    /// Whether the radius may slide on the ulna square to the forearm's
+    /// axis, its head bearing on the radial notch and held by the annular
+    /// ligament, instead of turning on the forearm's hinge alone. Needs
+    /// ligament bodies; two coordinates are added
+    /// ([`ElbowCoordinates::radius_slides`]).
+    pub radius_free: bool,
 }
 
 impl Default for ElbowOptions {
@@ -286,6 +304,7 @@ impl Default for ElbowOptions {
             clearance: None,
             damped: true,
             ligaments: LigamentModel::Lines,
+            radius_free: false,
         }
     }
 }
@@ -299,6 +318,10 @@ pub struct ElbowCoordinates {
     pub valgus: usize,
     /// The third turn, about the long axis of the forearm.
     pub axial: usize,
+    /// The radius's two slides on the ulna, when it is freed
+    /// ([`ElbowOptions::radius_free`]): towards the radial notch, and
+    /// across it.
+    pub radius_slides: Option<[usize; 2]>,
 }
 
 impl ElbowCoordinates {
@@ -306,6 +329,24 @@ impl ElbowCoordinates {
     pub fn loose(&self) -> [usize; 5] {
         let [x, y, z] = self.slides;
         [x, y, z, self.valgus, self.axial]
+    }
+
+    /// The five loose coordinates and, when the radius is freed, its two
+    /// slides on the ulna.
+    pub fn free(&self) -> Vec<usize> {
+        let mut free = self.loose().to_vec();
+        if let Some(slides) = self.radius_slides {
+            free.extend(slides);
+        }
+        free
+    }
+
+    /// Whether `index` is one of the slides (of the ulna or the radius).
+    pub fn is_slide(&self, index: usize) -> bool {
+        self.slides.contains(&index)
+            || self
+                .radius_slides
+                .is_some_and(|slides| slides.contains(&index))
     }
 }
 
@@ -340,6 +381,8 @@ pub struct ElbowState {
     pub ligaments: Vec<(String, BundleState)>,
     pub humeroulnar: ContactState,
     pub humeroradial: Option<ContactState>,
+    /// The radial head on the radial notch, when the radius is freed.
+    pub radioulnar: Option<ContactState>,
 }
 
 impl ElbowState {
@@ -360,6 +403,8 @@ pub struct RealElbow {
     pub coordinates: ElbowCoordinates,
     pub humeroulnar: Arc<ContactPair>,
     pub humeroradial: Option<Arc<ContactPair>>,
+    /// The radial head on the radial notch, when the radius is freed.
+    pub radioulnar: Option<Arc<ContactPair>>,
     /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
@@ -462,7 +507,42 @@ impl RealElbow {
         tendon: Tendon,
         options: &ElbowOptions,
     ) -> Result<Self, ElbowError> {
-        let mut arm = Arm::assemble(elbow.applied_to(arm)?, tendon)?;
+        let radioulnar = if options.radius_free {
+            let LigamentModel::Solids { definition, .. } = &options.ligaments else {
+                return Err(ElbowError::RadiusNeedsRing);
+            };
+            Some(
+                definition
+                    .radioulnar
+                    .clone()
+                    .ok_or(ElbowError::RadiusNeedsRing)?,
+            )
+        } else {
+            None
+        };
+        let mut arm = elbow.applied_to(arm)?;
+        if let Some(joint) = &radioulnar {
+            let body = arm
+                .bodies
+                .iter_mut()
+                .find(|body| body.name == elbow.radius)
+                .ok_or_else(|| ElbowError::UnknownBody(elbow.radius.clone()))?;
+            let slide = |name: &str, axis: &[f64; 3]| JointDefinition {
+                coordinate: name.into(),
+                kind: JointKind::Slide,
+                axis: *axis,
+                reference_angle: 0.0,
+                range: [-joint.slide_range, joint.slide_range],
+                source: String::new(),
+            };
+            let mut joints = vec![
+                slide(RADIUS_SLIDES[0], &joint.slides[0]),
+                slide(RADIUS_SLIDES[1], &joint.slides[1]),
+            ];
+            joints.append(&mut body.joints);
+            body.joints = joints;
+        }
+        let mut arm = Arm::assemble(arm, tendon)?;
         let index = |joint: usize| {
             arm.coordinate(&elbow.joints[joint].coordinate)
                 .ok_or_else(|| ElbowError::Joints {
@@ -474,6 +554,16 @@ impl RealElbow {
             flexion: index(3)?,
             valgus: index(4)?,
             axial: index(5)?,
+            radius_slides: match &radioulnar {
+                Some(_) => {
+                    let find = |name: &str| {
+                        arm.coordinate(name)
+                            .ok_or_else(|| ElbowError::UnknownBody(name.into()))
+                    };
+                    Some([find(RADIUS_SLIDES[0])?, find(RADIUS_SLIDES[1])?])
+                }
+                None => None,
+            },
         };
         let body = |name: &str| {
             arm.body(name)
@@ -572,6 +662,42 @@ impl RealElbow {
             None
         };
 
+        let radioulnar = match &radioulnar {
+            Some(joint) => {
+                let head = Revolution {
+                    point: vector(&joint.axis_point),
+                    axis: vector(&joint.axis).normalize(),
+                    profile: Profile {
+                        centre: 0.0,
+                        half_width: 1.0,
+                        coefficients: vec![joint.radius],
+                    },
+                };
+                let notch = head.patch(
+                    (joint.notch_along[0], joint.notch_along[1]),
+                    (joint.notch_angles[0], joint.notch_angles[1]),
+                    &vector(&joint.zero_direction).normalize(),
+                    (joint.notch_grid[0], joint.notch_grid[1]),
+                    joint.clearance,
+                );
+                let (viscous, depth) = damping(&joint.cartilage);
+                Some(Arc::new(ContactPair {
+                    name: "radioulnar".into(),
+                    surface_link: radius,
+                    surface: ArticularSurface::Revolution(Revolution {
+                        point: head.point - radius_origin,
+                        ..head
+                    }),
+                    patch_link: ulna,
+                    points: shifted(notch, ulna_origin),
+                    foundation: foundation(&joint.cartilage),
+                    damping: viscous,
+                    damping_depth: depth,
+                }))
+            }
+            None => None,
+        };
+
         let solids = match &options.ligaments {
             LigamentModel::Lines => {
                 for prefix in &options.cut {
@@ -631,6 +757,9 @@ impl RealElbow {
         if let Some(pair) = &humeroradial {
             elements.push(pair.clone());
         }
+        if let Some(pair) = &radioulnar {
+            elements.push(pair.clone());
+        }
         for ligament in &ligaments {
             elements.push(ligament.clone());
         }
@@ -644,6 +773,7 @@ impl RealElbow {
             coordinates,
             humeroulnar,
             humeroradial,
+            radioulnar,
             ligaments,
             solid_ligaments: solids,
         })
@@ -686,6 +816,10 @@ impl RealElbow {
             ligaments,
             humeroulnar: self.humeroulnar.state(&state)?,
             humeroradial: match &self.humeroradial {
+                Some(pair) => Some(pair.state(&state)?),
+                None => None,
+            },
+            radioulnar: match &self.radioulnar {
                 Some(pair) => Some(pair.state(&state)?),
                 None => None,
             },
@@ -771,11 +905,11 @@ impl RealElbow {
         observer: &mut dyn FnMut(&StaticIterate),
     ) -> Result<StaticSolution, ElbowError> {
         let model = &self.arm.model;
-        let slides = self.coordinates.slides;
+        let coordinates = self.coordinates;
         let step: Vec<f64> = free
             .iter()
             .map(|index| {
-                if slides.contains(index) {
+                if coordinates.is_slide(*index) {
                     SLIDE_STEP
                 } else {
                     TURN_STEP

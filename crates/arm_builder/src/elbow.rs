@@ -1667,6 +1667,7 @@ pub fn build(
         posterior_insertion: attached.posterior_insertion,
         crest: attached.crest,
         lateral_origin: attached.lateral_origin,
+        cartilage: cartilage(0.0),
     })
 }
 

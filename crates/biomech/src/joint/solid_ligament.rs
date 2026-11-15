@@ -42,7 +42,7 @@ use crate::tissue::contact::{
     ContactSettings, ContactSurface, ObstacleContact, RigidObstacle, Smooth,
 };
 use crate::tissue::coupled::LinkObstacle;
-use crate::tissue::newton::minimise;
+use crate::tissue::newton::{minimise_reusing, Factorisation};
 use crate::tissue::solid::{Curvature, NewtonOptions, NewtonReport, Solid, SolidError};
 use crate::tissue::sparse::{BlockMatrix, Held};
 use crate::tissue::system::{EnergyTerm, System};
@@ -110,9 +110,13 @@ impl Default for SolidLigamentSettings {
     fn default() -> Self {
         Self {
             newton: NewtonOptions {
-                // A tenth of a micronewton: well below the out-of-balance
-                // force a statics search of the skeleton accepts.
-                force_tolerance: 1e-7,
+                // A micronewton: well below the out-of-balance force a
+                // statics search of the skeleton accepts (10 µN for a slide
+                // at its default tolerance), and above the floor that
+                // rounding leaves on the elbow's seven bodies (the search
+                // stalled at 0.25 µN with a tenth of a micronewton asked,
+                // round 2).
+                force_tolerance: 1e-6,
                 max_iterations: 200,
                 linear_tolerance: 1e-10,
                 max_linear_iterations: 20_000,
@@ -147,6 +151,9 @@ struct Cache {
     q: DVector<f64>,
     x: Vec<Vector3<f64>>,
     last: Option<SolidLigamentState>,
+    /// The direct solver's analysis, kept from one balance to the next: the
+    /// bodies' pattern does not change between poses.
+    factorisation: Factorisation,
 }
 
 /// Ligament bodies bound to a skeleton; see the module description.
@@ -354,6 +361,7 @@ impl SolidLigaments {
                 q: start,
                 x,
                 last: None,
+                factorisation: Factorisation::default(),
             }),
         })
     }
@@ -421,6 +429,7 @@ impl SolidLigaments {
         &self,
         kinematics: &Kinematics,
         x: &mut [Vector3<f64>],
+        factorisation: &mut Factorisation,
     ) -> Result<NewtonReport, String> {
         for (node, target) in self.targets(kinematics).map_err(|e| e.to_string())? {
             x[node] = target;
@@ -438,8 +447,15 @@ impl SolidLigaments {
             system.add_term(&self.ties);
         }
         let loads = vec![Vector3::zeros(); x.len()];
-        let report = minimise(&system, x, &self.held, &loads, &self.settings.newton)
-            .map_err(|e| e.to_string())?;
+        let report = minimise_reusing(
+            &system,
+            x,
+            &self.held,
+            &loads,
+            &self.settings.newton,
+            factorisation,
+        )
+        .map_err(|e| e.to_string())?;
         if report.converged {
             Ok(report)
         } else {
@@ -483,7 +499,7 @@ impl SolidLigaments {
                 let fraction = step as f64 / steps as f64;
                 let between = &cache.q + (q - &cache.q) * fraction;
                 let kinematics = skeleton.kinematics(&between)?;
-                match self.balance(&kinematics, &mut x) {
+                match self.balance(&kinematics, &mut x, &mut cache.factorisation) {
                     Ok(report) => outcome = Ok(Some(report)),
                     Err(error) => {
                         outcome = Err(error);

@@ -194,6 +194,25 @@ pub fn minimise_each(problems: &mut [Problem<'_>]) -> Vec<Result<NewtonReport, S
     }
 }
 
+/// The symbolic analysis of the direct solver, kept from one search to the
+/// next ([`minimise_reusing`]). A caller that solves the same system again
+/// and again (the same bodies, terms and held coordinates, in a new pose)
+/// saves the analysis of every search after the first; the analysis is
+/// redone whenever the matrix's pattern or the held coordinates change, so
+/// a stale one is never used.
+#[derive(Default)]
+pub struct Factorisation {
+    direct: Direct,
+}
+
+impl std::fmt::Debug for Factorisation {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Factorisation")
+            .finish_non_exhaustive()
+    }
+}
+
 /// Moves the free coordinates of `x` to the shape that minimises the
 /// system's energy less the work of the loads.
 ///
@@ -211,6 +230,27 @@ pub fn minimise(
     held: &[Held],
     loads: &[Vector3<f64>],
     options: &NewtonOptions,
+) -> Result<NewtonReport, SolidError> {
+    minimise_reusing(
+        system,
+        x,
+        held,
+        loads,
+        options,
+        &mut Factorisation::default(),
+    )
+}
+
+/// [`minimise`], keeping the direct solver's symbolic analysis in
+/// `factorisation` for the next search of the same system. The result is
+/// exactly what [`minimise`] gives.
+pub fn minimise_reusing(
+    system: &System<'_>,
+    x: &mut [Vector3<f64>],
+    held: &[Held],
+    loads: &[Vector3<f64>],
+    options: &NewtonOptions,
+    factorisation: &mut Factorisation,
 ) -> Result<NewtonReport, SolidError> {
     let count = system.node_count();
     for length in [x.len(), held.len(), loads.len()] {
@@ -255,7 +295,7 @@ pub fn minimise(
     };
     let mut stiffness = system.stiffness_pattern();
     let mut positive_stiffness = system.stiffness_pattern();
-    let mut direct = Direct::default();
+    let direct = &mut factorisation.direct;
     let mut linear_iterations = 0;
     let mut positive_steps = 0;
     let mut state = system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;

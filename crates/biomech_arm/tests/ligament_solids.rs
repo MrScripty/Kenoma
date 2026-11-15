@@ -242,7 +242,7 @@ fn rest(elbow: &RealElbow, angle: f64) -> Result<DVector<f64>, Box<dyn Error>> {
     let steps = (angle / 15.0).ceil().max(1.0) as usize;
     for step in 1..=steps {
         q[c.flexion] = (angle * step as f64 / steps as f64).to_radians();
-        q = balance(elbow, &q, &c.loose(), &Loads::default())?
+        q = balance(elbow, &q, &c.free(), &Loads::default())?
             .ok_or("no rest pose")?
             .q;
     }
@@ -257,7 +257,7 @@ fn held_valgus(
     degrees: &[f64],
 ) -> Result<Vec<f64>, Box<dyn Error>> {
     let c = elbow.coordinates;
-    let free = [c.slides[0], c.slides[1], c.slides[2], c.axial];
+    let free: Vec<usize> = c.free().into_iter().filter(|i| *i != c.valgus).collect();
     let mut q = rest.clone();
     let mut moments = Vec::with_capacity(degrees.len());
     for turn in degrees {
@@ -289,7 +289,7 @@ fn valgus_under(
             coordinate_forces: vec![(c.valgus, *moment)],
             ..Loads::default()
         };
-        match balance(elbow, &q, &c.loose(), &loads)? {
+        match balance(elbow, &q, &c.free(), &loads)? {
             Some(found) => {
                 out.push(Some((found.q[c.valgus] - rest[c.valgus]).to_degrees()));
                 q = found.q;
@@ -408,7 +408,7 @@ fn valgus_at_90_degrees_against_roth_huffman_and_solitro() -> TestResult {
                     coordinate_forces: vec![(c.valgus, 5.0)],
                     ..Loads::default()
                 };
-                if let Some(found) = balance(model, &at_rest, &c.loose(), &pushed)? {
+                if let Some(found) = balance(model, &at_rest, &c.free(), &pushed)? {
                     let span = anterior_bundle_span(model, &found.q)?;
                     println!(
                         "{} intact, 90°, 5 N·m valgus: anterior bundle attachments {:.2} → {:.2} mm, strain {:.1} % (huffman2023: 8.1 SD 5.7 and 6.4 SD 3.9 %)",
@@ -578,7 +578,8 @@ fn the_elbow_keeps_its_line_bundles_unless_bodies_are_asked_for() -> TestResult 
     let bodies = elbow(true, &[])?;
     assert!(bodies.ligaments.is_empty());
     let solids = bodies.solid_ligaments.as_ref().ok_or("no bodies")?;
-    assert_eq!(solids.bodies().len(), 5);
+    // Five ligaments and the capsule's two sheets (round 2).
+    assert_eq!(solids.bodies().len(), 7);
     // The bodies have their drawn shape, unloaded but for their reference
     // stretch, in the atlas pose.
     let state = bodies
@@ -595,7 +596,16 @@ fn the_elbow_keeps_its_line_bundles_unless_bodies_are_asked_for() -> TestResult 
         .iter()
         .map(|body| body.name.as_str())
         .collect();
-    assert_eq!(names, ["annular", "lcl_radial", "lcl_lateral_ulnar"]);
+    assert_eq!(
+        names,
+        [
+            "annular",
+            "lcl_radial",
+            "lcl_lateral_ulnar",
+            "capsule_anterior",
+            "capsule_posterior"
+        ]
+    );
     Ok(())
 }
 
@@ -635,7 +645,7 @@ fn varus_opening_of_the_radiocapitellar_joint_against_kwak() -> TestResult {
                     coordinate_forces: vec![(c.valgus, -2.0)],
                     ..Loads::default()
                 };
-                let shown = match balance(&model, &at_rest, &c.loose(), &loads)? {
+                let shown = match balance(&model, &at_rest, &c.free(), &loads)? {
                     Some(found) => format!(
                         "varus {:.2}°, radiocapitellar gap {:.2} → {:.2} mm",
                         -(found.q[c.valgus] - at_rest[c.valgus]).to_degrees(),
@@ -707,6 +717,302 @@ fn diagnose_where_the_valgus_moment_goes_at_90_degrees() -> TestResult {
     Ok(())
 }
 
+// ---------------------------------------------------------------------------
+// The lateral side: why the bodies do not hold varus (round 2).
+
+/// Length of a band's middle line through the centroids of its sections,
+/// and the straight distance between its footprint centres, in shape `x`.
+fn band_path_and_chord(
+    structure: &biomech_arm::ligament_solids::StructureDefinition,
+    x: &[nalgebra::Vector3<f64>],
+) -> (f64, f64) {
+    let centroid = |elements: &[usize]| {
+        let mut sum = nalgebra::Vector3::zeros();
+        let mut count = 0.0;
+        for &element in elements {
+            for &node in &structure.elements[element].nodes {
+                sum += x[node];
+                count += 1.0;
+            }
+        }
+        sum / count
+    };
+    let points: Vec<_> = structure.sections.iter().map(|s| centroid(s)).collect();
+    let path = points.windows(2).map(|w| (w[1] - w[0]).norm()).sum();
+    let [from, to] = structure.footprint_centres;
+    (path, (x[to] - x[from]).norm())
+}
+
+/// Largest and mean fibre stretch over the stress-free length (the measured
+/// stretch times the band's reference stretch) of a body's elements.
+fn fibre_stretch_summary(
+    structure: &biomech_arm::ligament_solids::StructureDefinition,
+    x: &[nalgebra::Vector3<f64>],
+) -> Result<(f64, f64), Box<dyn Error>> {
+    let stretches = structure.fibre_stretches(x)?;
+    let (mut largest, mut sum, mut count) = (0.0_f64, 0.0, 0.0);
+    for (element, points) in structure.elements.iter().zip(&stretches) {
+        let reference = structure.bands[element.band].reference_stretch;
+        for stretch in points {
+            let total = stretch * reference;
+            largest = largest.max(total);
+            sum += total;
+            count += 1.0;
+        }
+    }
+    Ok((largest, sum / count))
+}
+
+/// One line per lateral body in pose `q`: fibre stretch, pull on the
+/// humerus and on the ulna, path and chord, contact force, and for the
+/// radial collateral ligament how far its tied end has moved off the ulna
+/// since `rest` (the annular ligament's give).
+fn lateral_bodies(
+    model: &RealElbow,
+    q: &DVector<f64>,
+    rest: &DVector<f64>,
+    rest_tissue: Option<&biomech::joint::solid_ligament::SolidLigamentState>,
+) -> Result<String, Box<dyn Error>> {
+    let Some(state) = model.solid_state(q)? else {
+        let state = model.state(q)?;
+        return Ok(state
+            .ligaments
+            .iter()
+            .map(|(name, bundle)| {
+                format!(
+                    "{name} {:.1} N (length {:.2} mm)",
+                    bundle.tension,
+                    1e3 * bundle.length
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("; "));
+    };
+    let solids = model.solid_ligaments.as_ref().ok_or("no bodies")?;
+    let definition = LigamentSolidsDefinition::atlas()?;
+    let humerus = model.arm.body("humerus").ok_or("no humerus")?.link;
+    let ulna = model.arm.body("ulna").ok_or("no ulna")?.link;
+    let radius = model.arm.body("radius").ok_or("no radius")?.link;
+    let skeleton = model.arm.model.skeleton();
+    let (now, then) = (skeleton.kinematics(q)?, skeleton.kinematics(rest)?);
+    let mut parts = Vec::new();
+    for (index, body) in solids.bodies().iter().enumerate() {
+        if !(body.name.starts_with("lcl") || body.name == "annular") {
+            continue;
+        }
+        let structure = definition.structure(&body.name).ok_or("no structure")?;
+        let x = &state.positions[index];
+        let (largest, mean) = fibre_stretch_summary(structure, x)?;
+        let mut text = format!(
+            "{}: fibre stretch largest {largest:.4}, mean {mean:.4}; pull on humerus {:.1} N, ulna {:.1} N, radius {:.1} N; contact {:.1} N",
+            body.name,
+            state.binding_forces[index][humerus].norm(),
+            state.binding_forces[index][ulna].norm(),
+            state.binding_forces[index][radius].norm(),
+            state.contact_forces[index]
+                .iter()
+                .map(|f| f.norm())
+                .sum::<f64>()
+        );
+        if !structure.sections.is_empty() {
+            let (path, chord) = band_path_and_chord(structure, x);
+            let (built, built_chord) = band_path_and_chord(
+                structure,
+                &structure
+                    .nodes
+                    .iter()
+                    .map(|p| nalgebra::Vector3::new(p[0], p[1], p[2]))
+                    .collect::<Vec<_>>(),
+            );
+            text.push_str(&format!(
+                "; middle line {:.2} mm (built {:.2}), footprint chord {:.2} mm (built {:.2})",
+                1e3 * path,
+                1e3 * built,
+                1e3 * chord,
+                1e3 * built_chord
+            ));
+        }
+        if body.name == "lcl_radial" {
+            if let Some(before) = rest_tissue {
+                let tied: Vec<usize> = definition
+                    .ties
+                    .iter()
+                    .filter(|tie| tie.from == "lcl_radial")
+                    .map(|tie| tie.node)
+                    .collect();
+                let (r0, o0) = (then.rotation(ulna)?, then.origin(ulna)?);
+                let (r1, o1) = (now.rotation(ulna)?, now.origin(ulna)?);
+                let mut moved = 0.0_f64;
+                for node in &tied {
+                    let p0 = before.positions[index][*node];
+                    let carried = r1 * (r0.transpose() * (p0 - o0)) + o1;
+                    moved = moved.max((x[*node] - carried).norm());
+                }
+                text.push_str(&format!(
+                    "; tied end off the ulna by up to {:.2} mm since rest",
+                    1e3 * moved
+                ));
+            }
+        }
+        parts.push(text);
+    }
+    Ok(parts.join("\n    "))
+}
+
+#[test]
+fn every_contact_point_the_definition_names_takes_part() -> TestResult {
+    // A contact point that starts within the contact's reach of the bone,
+    // as the element's distance grid reads it, is dropped when the element
+    // is built. Count what is kept against what the definition names.
+    let definition = LigamentSolidsDefinition::atlas()?;
+    let model = elbow(true, &[])?;
+    let solids = model.solid_ligaments.as_ref().ok_or("no bodies")?;
+    for body in solids.bodies() {
+        let structure = definition.structure(&body.name).ok_or("no structure")?;
+        for (named, kept) in structure.contacts.iter().zip(&body.contacts) {
+            println!(
+                "{} against {}: {} of {} points take part (offset {:.2} mm)",
+                body.name,
+                named.obstacle,
+                kept.surface.points.len(),
+                named.nodes.len(),
+                1e3 * named.offset
+            );
+            // Round 1 kept 38 of the annular ligament's 259 points.
+            assert!(
+                kept.surface.points.len() as f64 >= 0.98 * named.nodes.len() as f64,
+                "{} against {}",
+                body.name,
+                named.obstacle
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "diagnostic (round 2, step 1): run with --ignored --nocapture; LATERAL_CUT=name,name cuts bodies, LATERAL_ANGLES=30,90"]
+fn diagnose_the_lateral_side_under_varus() -> TestResult {
+    let cut: Vec<String> = std::env::var("LATERAL_CUT")
+        .map(|v| {
+            v.split(',')
+                .filter(|s| !s.is_empty())
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default();
+    let angles: Vec<f64> = std::env::var("LATERAL_ANGLES")
+        .map(|v| v.split(',').filter_map(|s| s.parse().ok()).collect())
+        .unwrap_or_else(|_| vec![30.0, 90.0]);
+    let solid = std::env::var("LATERAL_LINES").map_or(true, |v| v != "1");
+    let cut: Vec<&str> = cut.iter().map(String::as_str).collect();
+    let flag = |name: &str| std::env::var(name).is_ok_and(|v| v == "1");
+    let model = if solid && (flag("LATERAL_RCL_ON_ULNA") || flag("LATERAL_LUCL_LAID")) {
+        let mut definition = LigamentSolidsDefinition::atlas()?;
+        if flag("LATERAL_RCL_ON_ULNA") {
+            // The radial collateral ligament's tied end bound to the ulna
+            // instead (the line model's attachment): how much of the
+            // lateral laxity is the annular ligament's give.
+            let tied: Vec<usize> = definition
+                .ties
+                .iter()
+                .filter(|tie| tie.from == "lcl_radial")
+                .map(|tie| tie.node)
+                .collect();
+            definition.ties.retain(|tie| tie.from != "lcl_radial");
+            let structure = definition
+                .structures
+                .iter_mut()
+                .find(|s| s.name == "lcl_radial")
+                .ok_or("no radial collateral ligament")?;
+            for node in tied {
+                structure
+                    .bound
+                    .push(biomech_arm::ligament_solids::BoundDefinition {
+                        node,
+                        body: "ulna".into(),
+                    });
+            }
+        }
+        if flag("LATERAL_LUCL_LAID") {
+            // The lateral ulnar collateral ligament stress-free as laid.
+            let structure = definition
+                .structures
+                .iter_mut()
+                .find(|s| s.name == "lcl_lateral_ulnar")
+                .ok_or("no lateral ulnar collateral ligament")?;
+            for band in &mut structure.bands {
+                band.reference_stretch = 1.0;
+            }
+        }
+        let (mut arm, elbow_definition) = definitions()?;
+        arm.gravity = [0.0; 3];
+        RealElbow::assemble(
+            arm.holding(&HELD),
+            elbow_definition,
+            Tendon::Rigid,
+            &ElbowOptions {
+                cut: cut.iter().map(|name| name.to_string()).collect(),
+                ligaments: LigamentModel::Solids {
+                    definition: Box::new(definition),
+                    options: LigamentSolidOptions::default(),
+                },
+                ..ElbowOptions::default()
+            },
+        )?
+    } else {
+        elbow(solid, &cut)?
+    };
+    let c = model.coordinates;
+    for angle in angles {
+        let started = Instant::now();
+        let at_rest = rest(&model, angle)?;
+        let tissue = model.solid_state(&at_rest)?;
+        let gap = |q: &DVector<f64>| -> Result<f64, Box<dyn Error>> {
+            Ok(model
+                .state(q)?
+                .humeroradial
+                .ok_or("no radial head")?
+                .smallest_gap)
+        };
+        println!(
+            "{} cut {cut:?}, {angle:.0}°, rest [{:.0} s]: radiocapitellar gap {:.2} mm\n    {}",
+            label(solid),
+            started.elapsed().as_secs_f64(),
+            1e3 * gap(&at_rest)?,
+            lateral_bodies(&model, &at_rest, &at_rest, tissue.as_ref())?
+        );
+        let mut q = at_rest.clone();
+        for moment in [0.5, 1.0, 2.0] {
+            let loads = Loads {
+                coordinate_forces: vec![(c.valgus, -moment)],
+                ..Loads::default()
+            };
+            match balance(&model, &q, &c.free(), &loads)? {
+                Some(found) => {
+                    q = found.q;
+                    println!(
+                        "  {moment} N·m varus: {:.2}°, slides {:+.2} {:+.2} {:+.2} mm, axial {:+.2}°, gap {:.2} mm [{:.0} s]\n    {}",
+                        -(q[c.valgus] - at_rest[c.valgus]).to_degrees(),
+                        1e3 * (q[c.slides[0]] - at_rest[c.slides[0]]),
+                        1e3 * (q[c.slides[1]] - at_rest[c.slides[1]]),
+                        1e3 * (q[c.slides[2]] - at_rest[c.slides[2]]),
+                        (q[c.axial] - at_rest[c.axial]).to_degrees(),
+                        1e3 * gap(&q)?,
+                        started.elapsed().as_secs_f64(),
+                        lateral_bodies(&model, &q, &at_rest, tissue.as_ref())?
+                    );
+                }
+                None => {
+                    println!("  {moment} N·m varus: no balance");
+                    break;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 #[test]
 #[ignore = "long: run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
 fn sensitivity_of_the_valgus_response_to_the_reference_stretch() -> TestResult {
@@ -738,6 +1044,329 @@ fn sensitivity_of_the_valgus_response_to_the_reference_stretch() -> TestResult {
                 .join(" / "),
             started.elapsed().as_secs_f64()
         );
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Round 2: the radius freed on the ulna, and gravity varus.
+
+/// The elbow with the given options, other joints held, with `gravity`.
+fn elbow_with(options: ElbowOptions, gravity: [f64; 3]) -> Result<RealElbow, Box<dyn Error>> {
+    let (mut arm, elbow) = definitions()?;
+    arm.gravity = gravity;
+    Ok(RealElbow::assemble(
+        arm.holding(&HELD),
+        elbow,
+        Tendon::Rigid,
+        &options,
+    )?)
+}
+
+fn solid_options(cut: &[&str], radius_free: bool) -> Result<ElbowOptions, Box<dyn Error>> {
+    Ok(ElbowOptions {
+        cut: cut.iter().map(|name| name.to_string()).collect(),
+        ligaments: LigamentModel::atlas_solids(LigamentSolidOptions::default())?,
+        radius_free,
+        ..ElbowOptions::default()
+    })
+}
+
+#[test]
+fn the_radius_is_freed_on_the_ulna_only_with_the_ligament_bodies() -> TestResult {
+    // With the lines nothing would hold the radial head in the notch.
+    let lines = elbow_with(
+        ElbowOptions {
+            radius_free: true,
+            ..ElbowOptions::default()
+        },
+        [0.0; 3],
+    );
+    assert!(matches!(lines, Err(error) if error.to_string().contains("annular")));
+    let hinged = elbow_with(solid_options(&[], false)?, [0.0; 3])?;
+    assert!(hinged.coordinates.radius_slides.is_none() && hinged.radioulnar.is_none());
+    let freed = elbow_with(solid_options(&[], true)?, [0.0; 3])?;
+    let slides = freed.coordinates.radius_slides.ok_or("no slides")?;
+    assert_eq!(
+        freed.arm.coordinates.len(),
+        hinged.arm.coordinates.len() + 2
+    );
+    assert_eq!(freed.coordinates.free().len(), 7);
+    assert!(slides.iter().all(|i| freed.coordinates.is_slide(*i)));
+    // In the atlas pose the head sits in the notch with the stated gap and
+    // carries nothing.
+    let q = freed.arm.reference_pose();
+    let state = freed.state(&q)?;
+    let pruj = state.radioulnar.ok_or("no radio-ulnar joint")?;
+    let definition = LigamentSolidsDefinition::atlas()?;
+    let joint = definition.radioulnar.ok_or("no joint in the definition")?;
+    println!(
+        "radio-ulnar joint in the atlas pose: smallest gap {:.3} mm (clearance {:.3} mm), force {:.2} N",
+        1e3 * pruj.smallest_gap,
+        1e3 * joint.clearance,
+        pruj.force_on_surface.norm()
+    );
+    assert!((pruj.smallest_gap - joint.clearance).abs() < 1e-6);
+    assert!(pruj.force_on_surface.norm() < 1e-9);
+    Ok(())
+}
+
+/// One line about the radius on the ulna in pose `q`: its slides, the
+/// notch's and the ring's push on it.
+fn radius_on_ulna(model: &RealElbow, q: &DVector<f64>) -> Result<String, Box<dyn Error>> {
+    let c = model.coordinates;
+    let Some([a, b]) = c.radius_slides else {
+        return Ok(String::new());
+    };
+    let state = model.state(q)?;
+    let pruj = state.radioulnar.ok_or("no radio-ulnar joint")?;
+    let mut ring = 0.0;
+    if let (Some(tissue), Some(solids)) = (model.solid_state(q)?, &model.solid_ligaments) {
+        if let Some(index) = solids.body("annular") {
+            ring = tissue.contact_forces[index].iter().map(|f| f.norm()).sum();
+        }
+    }
+    Ok(format!(
+        "radius slid {:+.2} mm towards the notch and {:+.2} mm across it; notch on head {:.1} N (gap {:.2} mm), ring on head {:.1} N",
+        1e3 * q[a],
+        1e3 * q[b],
+        pruj.force_on_surface.norm(),
+        1e3 * pruj.smallest_gap,
+        ring
+    ))
+}
+
+#[test]
+#[ignore = "long (round 2, step 2): run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn the_annular_ligament_holds_the_freed_radius() -> TestResult {
+    for radius_free in [false, true] {
+        let model = elbow_with(solid_options(&[], radius_free)?, [0.0; 3])?;
+        let c = model.coordinates;
+        for angle in [30.0, 90.0] {
+            let started = Instant::now();
+            let Ok(at_rest) = rest(&model, angle) else {
+                println!("radius free {radius_free}, {angle:.0}°: no rest pose");
+                continue;
+            };
+            println!(
+                "radius free {radius_free}, {angle:.0}°, rest [{:.0} s]: {}",
+                started.elapsed().as_secs_f64(),
+                radius_on_ulna(&model, &at_rest)?
+            );
+            for (name, moment) in [("varus", -2.0), ("valgus", 2.0)] {
+                let loads = Loads {
+                    coordinate_forces: vec![(c.valgus, moment)],
+                    ..Loads::default()
+                };
+                let shown = match balance(&model, &at_rest, &c.free(), &loads)? {
+                    Some(found) => format!(
+                        "{:.2}°; {}",
+                        (found.q[c.valgus] - at_rest[c.valgus]).to_degrees().abs(),
+                        radius_on_ulna(&model, &found.q)?
+                    ),
+                    None => "no balance".into(),
+                };
+                println!(
+                    "  2 N·m {name}: {shown} [{:.0} s]",
+                    started.elapsed().as_secs_f64()
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Gravity along the elbow's flexion axis, towards the medial side: the
+/// humerus held with its epicondylar axis vertical, lateral side up, and
+/// the forearm free under its own weight (the gravity varus test).
+fn gravity_varus(elbow: &ElbowDefinition) -> [f64; 3] {
+    let axis = nalgebra::Vector3::from(elbow.joints[3].axis).normalize();
+    let g = -9.80665 * axis;
+    [g.x, g.y, g.z]
+}
+
+#[test]
+#[ignore = "long (round 2): run with --ignored --nocapture; GRAVITY_ONLY=0,2 picks models; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn gravity_varus_against_bauer_and_kwak() -> TestResult {
+    // bauer2026: humerus fixed with its epicondylar axis vertical, forearm
+    // supinated and free under gravity; releasing the lateral ulnar and
+    // radial collateral ligaments (annular ligament and capsule kept)
+    // turned the ulna 6.36° (95 % CI 5.72-7.01) further into external
+    // rotation over 40-60° of flexion. kwak2021 (forearm pronated; here
+    // supinated, a proxy): cutting the whole lateral complex (with the
+    // annular ligament) widened the radiocapitellar joint by 4 mm (2-5) at
+    // 30° and 2 mm (2-3) at 90°.
+    let (_, definition) = definitions()?;
+    let gravity = gravity_varus(&definition);
+    let angles = [30.0, 45.0, 60.0, 90.0];
+    let models: Vec<(&str, bool, Vec<&str>)> = vec![
+        ("lines", false, vec![]),
+        ("lines", false, vec!["lcl"]),
+        ("bodies", true, vec![]),
+        ("bodies", true, vec!["lcl"]),
+        ("bodies", true, vec!["lcl", "annular"]),
+    ];
+    let only = std::env::var("GRAVITY_ONLY").ok();
+    for (index, (name, solid, cut)) in models.iter().enumerate() {
+        if only
+            .as_ref()
+            .is_some_and(|only| !only.split(',').any(|s| s == index.to_string()))
+        {
+            continue;
+        }
+        let options = if *solid {
+            solid_options(cut, false)?
+        } else {
+            ElbowOptions {
+                cut: cut.iter().map(|s| s.to_string()).collect(),
+                ..ElbowOptions::default()
+            }
+        };
+        let model = elbow_with(options, gravity)?;
+        let c = model.coordinates;
+        let started = Instant::now();
+        let mut q = at_flexion(&model, 0.0);
+        let mut last = 0.0;
+        for angle in angles {
+            // Reached from the last angle in steps of at most 15°.
+            let steps = ((angle - last) / 15.0_f64).ceil().max(1.0) as usize;
+            let mut held = true;
+            for step in 1..=steps {
+                q[c.flexion] = (last + (angle - last) * step as f64 / steps as f64).to_radians();
+                match balance(&model, &q, &c.free(), &Loads::default())? {
+                    Some(found) => q = found.q,
+                    None => {
+                        held = false;
+                        break;
+                    }
+                }
+            }
+            last = angle;
+            if !held {
+                println!("{name} cut {cut:?}, {angle:.0}°: no balance under gravity varus");
+                break;
+            }
+            let state = model.state(&q)?;
+            println!(
+                "{name} cut {cut:?}, {angle:.0}°: varus {:.2}°, axial {:+.2}° (external negative), radiocapitellar gap {:.2} mm, slides {:+.2} {:+.2} {:+.2} mm [{:.0} s]",
+                -q[c.valgus].to_degrees(),
+                q[c.axial].to_degrees(),
+                1e3 * state.humeroradial.ok_or("no radial head")?.smallest_gap,
+                1e3 * q[c.slides[0]],
+                1e3 * q[c.slides[1]],
+                1e3 * q[c.slides[2]],
+                started.elapsed().as_secs_f64()
+            );
+        }
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Round 2, step 3: the capsule.
+
+#[test]
+fn the_capsule_is_two_sheets_of_the_measured_thickness_tied_where_it_meets_the_ligaments(
+) -> TestResult {
+    let definition = LigamentSolidsDefinition::atlas()?;
+    for (name, thickness) in [("capsule_anterior", 1.3), ("capsule_posterior", 2.5)] {
+        let sheet = definition.structure(name).ok_or("no sheet")?;
+        let matrix = sheet.matrix.ok_or("the capsule has no matrix of its own")?;
+        let facts = &sheet.facts;
+        println!(
+            "{name}: {} × {} × {} bricks, {:.2} mm thick, {:.0} mm³; middle meridian {:.1} mm as laid; C1 {:.3} MPa; {} nodes bound, {} kept out of bones",
+            facts.divisions[0],
+            facts.divisions[1],
+            facts.divisions[2],
+            1e3 * facts.thickness,
+            1e9 * facts.volume,
+            1e3 * facts.free_length,
+            1e-6 * matrix.c1,
+            sheet.bound.len(),
+            sheet.contacts.iter().map(|c| c.nodes.len()).sum::<usize>()
+        );
+        assert!((facts.thickness * 1e3 - thickness).abs() < 1e-9);
+        assert!(facts.divisions[2] >= 2);
+        // The glenohumeral capsule's mean modulus (moore2010), E = 6 C1.
+        assert!((6.0 * matrix.c1 * 1e-6 - 2.97).abs() < 1e-6);
+    }
+    let into = |from: &str, sheet: &str| {
+        definition
+            .ties
+            .iter()
+            .filter(|tie| tie.from.starts_with(from) && tie.into == sheet)
+            .count()
+    };
+    println!(
+        "ties: anterior sheet into the annular ligament {}, anterior bundle into the anterior sheet {}, posterior bundle into the posterior sheet {}",
+        definition
+            .ties
+            .iter()
+            .filter(|tie| tie.from == "capsule_anterior" && tie.into == "annular")
+            .count(),
+        into("mcl_anterior_bundle", "capsule_anterior"),
+        into("mcl_posterior_bundle", "capsule_posterior")
+    );
+    assert!(into("capsule_anterior", "annular") > 0);
+    Ok(())
+}
+
+#[test]
+#[ignore = "long (round 2, step 3): run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn cutting_the_capsule_against_nielsen() -> TestResult {
+    // nielsen1999 (abstract): in 7 cadaveric elbows with the collateral
+    // ligaments intact, cutting the anterior and then the posterior capsule
+    // changed no laxity. Here: valgus and varus under 2 N·m at 30° and 90°,
+    // with the capsule and with both sheets cut.
+    let which = std::env::var("CAPSULE_CUT").ok();
+    for cut in [false, true] {
+        if which.as_deref().is_some_and(|w| (w == "1") != cut) {
+            continue;
+        }
+        let names: &[&str] = if cut { &["capsule"] } else { &[] };
+        let model = elbow_with(solid_options(names, false)?, [0.0; 3])?;
+        let c = model.coordinates;
+        for angle in [30.0, 90.0] {
+            let started = Instant::now();
+            let Ok(at_rest) = rest(&model, angle) else {
+                println!("capsule cut {cut}, {angle:.0}°: no rest pose");
+                continue;
+            };
+            let mut shown = Vec::new();
+            for (name, moment) in [("valgus", 2.0), ("varus", -2.0)] {
+                let loads = Loads {
+                    coordinate_forces: vec![(c.valgus, moment)],
+                    ..Loads::default()
+                };
+                shown.push(match balance(&model, &at_rest, &c.free(), &loads)? {
+                    Some(found) => format!(
+                        "{name} {:.2}°",
+                        (found.q[c.valgus] - at_rest[c.valgus]).to_degrees().abs()
+                    ),
+                    None => format!("{name}: no balance"),
+                });
+            }
+            let mut capsule = String::new();
+            if let (Some(tissue), Some(solids)) =
+                (model.solid_state(&at_rest)?, &model.solid_ligaments)
+            {
+                let humerus = model.arm.body("humerus").ok_or("no humerus")?.link;
+                for (body, forces) in solids.bodies().iter().zip(&tissue.binding_forces) {
+                    if body.name.starts_with("capsule") {
+                        capsule.push_str(&format!(
+                            "; at rest {} pulls {:.1} N on the humerus",
+                            body.name,
+                            forces[humerus].norm()
+                        ));
+                    }
+                }
+            }
+            println!(
+                "capsule cut {cut}, {angle:.0}°, 2 N·m: {}{capsule} [{:.0} s]",
+                shown.join(", "),
+                started.elapsed().as_secs_f64()
+            );
+        }
     }
     Ok(())
 }
