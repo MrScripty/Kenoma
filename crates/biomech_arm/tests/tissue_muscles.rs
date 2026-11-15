@@ -2756,6 +2756,7 @@ fn turning_report(
                 cell.fill * h.powi(3),
                 law.length_gain(),
                 centre,
+                cube,
             ));
         }
         samples.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -2785,6 +2786,71 @@ fn turning_report(
                 100.0 * long / total.max(1e-30),
                 last.0,
                 last.2,
+            )?;
+        }
+        // The cubes whose fibres are beyond 1.2 of optimal length beside
+        // all muscle cubes, in the atlas pose: the angle of their fibres to
+        // the line muscle's path where it passes nearest, and their
+        // distance from the nearest node bound at the origin.
+        let reference = touch.lattice.nodes();
+        let atlas = arm.reference_pose();
+        let path = arm.model.muscles()[info.line.index]
+            .path
+            .state(skeleton, &atlas)?;
+        let segments: Vec<(Vector3<f64>, Vector3<f64>)> = path
+            .points
+            .windows(2)
+            .filter_map(|pair| match pair {
+                [a, b] if (b - a).norm() > 1e-9 => Some((*a, *b)),
+                _ => None,
+            })
+            .collect();
+        let describe = |cube: usize| -> Option<(f64, f64)> {
+            let cell = touch.lattice.cells().get(cube)?;
+            let centre = cell
+                .nodes
+                .iter()
+                .map(|&n| reference[n])
+                .sum::<Vector3<f64>>()
+                / 8.0;
+            let along = segments
+                .iter()
+                .map(|(a, b)| {
+                    let d = b - a;
+                    let t = ((centre - a).dot(&d) / d.norm_squared()).clamp(0.0, 1.0);
+                    ((a + d * t - centre).norm(), d.normalize())
+                })
+                .min_by(|p, q| p.0.total_cmp(&q.0))?
+                .1;
+            let fibre = body.solid.elements()[cube].fibre;
+            let angle = fibre.dot(&along).abs().clamp(0.0, 1.0).acos().to_degrees();
+            let near = origin
+                .iter()
+                .map(|&n| (reference[n] - centre).norm())
+                .fold(f64::INFINITY, f64::min);
+            Some((angle, near))
+        };
+        let summary = |chosen: &[&(f64, f64, f64, Vector3<f64>, usize)]| {
+            let (mut angle, mut near, mut weight) = (0.0, 0.0, 0.0);
+            for sample in chosen {
+                if let Some((a, d)) = describe(sample.4) {
+                    angle += a * sample.1;
+                    near += d * sample.1;
+                    weight += sample.1;
+                }
+            }
+            (angle / weight.max(1e-30), 1e3 * near / weight.max(1e-30))
+        };
+        let stretched: Vec<_> = samples.iter().filter(|s| s.0 > 1.2).collect();
+        let every: Vec<_> = samples.iter().collect();
+        if !stretched.is_empty() {
+            let (a1, d1) = summary(&stretched);
+            let (a0, d0) = summary(&every);
+            writeln!(
+                text,
+                "TURN {tag} | cubes beyond 1.2: fibres {a1:.1}° to the line path in the atlas \
+                 pose and {d1:.1} mm from the nearest bound origin node (all \
+                 muscle cubes: {a0:.1}°, {d0:.1} mm), by volume |"
             )?;
         }
     }
