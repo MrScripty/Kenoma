@@ -100,15 +100,50 @@ impl DirectSolver {
     /// free coordinates is not positive definite (or cannot be factorised
     /// for any other reason).
     pub fn solve(&self, matrix: &BlockMatrix, rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        self.factorise(matrix)?.solve(rhs)
+    }
+
+    /// The numeric factorisation of a matrix the analysis
+    /// [matches](Self::matches), kept to solve with many right-hand sides.
+    /// `None` when `K` restricted to the free coordinates is not positive
+    /// definite (or cannot be factorised for any other reason).
+    pub fn factorise(&self, matrix: &BlockMatrix) -> Option<Factor> {
+        let factor = match &self.symbolic {
+            None => None,
+            Some(symbolic) => {
+                let sparse = self.lower_triangle(matrix)?;
+                Some(
+                    Llt::try_new_with_symbolic(symbolic.clone(), sparse.as_ref(), Side::Lower)
+                        .ok()?,
+                )
+            }
+        };
+        Some(Factor {
+            index: self.index.clone(),
+            count: self.count,
+            factor,
+        })
+    }
+}
+
+/// A factorised matrix ([`DirectSolver::factorise`]).
+pub struct Factor {
+    index: Vec<[usize; 3]>,
+    count: usize,
+    /// `None` when nothing is free.
+    factor: Option<Llt<usize, f64>>,
+}
+
+impl Factor {
+    /// Solves `K d = b` on the free coordinates; zero on the held ones.
+    /// `None` when `b` has the wrong length or the solution is not finite.
+    pub fn solve(&self, rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
         if rhs.len() != self.index.len() {
             return None;
         }
-        let Some(symbolic) = &self.symbolic else {
+        let Some(factor) = &self.factor else {
             return Some(vec![Vector3::zeros(); rhs.len()]);
         };
-        let sparse = self.lower_triangle(matrix)?;
-        let factor =
-            Llt::try_new_with_symbolic(symbolic.clone(), sparse.as_ref(), Side::Lower).ok()?;
         let mut solution = Mat::<f64>::zeros(self.count, 1);
         for (node, value) in rhs.iter().enumerate() {
             for axis in 0..3 {

@@ -213,6 +213,120 @@ impl std::fmt::Debug for Factorisation {
     }
 }
 
+/// The stiffness of a system in balance, factorised once, for the response
+/// of its free coordinates to small changes of its held ones and of its
+/// terms (a bone moved a little): the first-order change of shape, at the
+/// cost of one evaluation of the forces and one solve with the kept factor
+/// instead of a search. Exact to first order in the change, so the forces
+/// of shapes found with it differ from those of balanced shapes by the
+/// square of the change; meant for the finite differences that estimate a
+/// derivative of the forces, not for balances.
+pub struct LinearResponse {
+    #[cfg(not(target_arch = "wasm32"))]
+    factor: super::direct::Factor,
+}
+
+impl LinearResponse {
+    /// The response of `system` about shape `x` (in balance, or close to
+    /// it), with `held` coordinates. The exact stiffness is used when it is
+    /// positive definite on the free coordinates, otherwise the positive
+    /// stiffness ([`Curvature::Positive`]). `None` when neither can be
+    /// factorised, when nodes follow others ([`System::extension`]), and in
+    /// the browser build, which has no direct solver.
+    pub fn at(
+        system: &System<'_>,
+        x: &[Vector3<f64>],
+        held: &[Held],
+        factorisation: &mut Factorisation,
+    ) -> Result<Option<Self>, SolidError> {
+        if !system.extension().is_empty() {
+            return Ok(None);
+        }
+        let count = system.node_count();
+        if x.len() != count || held.len() != count {
+            return Err(SolidError::WrongLength {
+                expected: count,
+                found: x.len().min(held.len()),
+            });
+        }
+        Self::factorised(system, x, held, factorisation)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn factorised(
+        system: &System<'_>,
+        x: &[Vector3<f64>],
+        held: &[Held],
+        factorisation: &mut Factorisation,
+    ) -> Result<Option<Self>, SolidError> {
+        let direct = &mut factorisation.direct;
+        let mut factorise = |matrix: &BlockMatrix| {
+            let reusable = direct
+                .solver
+                .as_ref()
+                .is_some_and(|solver| solver.matches(matrix, held));
+            if !reusable {
+                direct.solver = super::direct::DirectSolver::analyse(matrix, held);
+            }
+            direct.solver.as_ref()?.factorise(matrix)
+        };
+        let mut stiffness = system.stiffness_pattern();
+        system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
+        if let Some(factor) = factorise(&stiffness) {
+            return Ok(Some(Self { factor }));
+        }
+        let mut positive = system.stiffness_pattern();
+        system.evaluate(x, Some(&mut positive), Curvature::Positive)?;
+        positive.add_to_diagonal(POSITIVE_SHIFT * positive.largest_diagonal());
+        Ok(factorise(&positive).map(|factor| Self { factor }))
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn factorised(
+        _system: &System<'_>,
+        _x: &[Vector3<f64>],
+        _held: &[Held],
+        _factorisation: &mut Factorisation,
+    ) -> Result<Option<Self>, SolidError> {
+        Ok(None)
+    }
+
+    /// Moves the free coordinates of `x` by one step of the kept stiffness
+    /// against the out-of-balance force of `system` at `x` under `loads`:
+    /// to first order, the shape in balance with the held coordinates and
+    /// the terms as they now are. Returns the largest out-of-balance force
+    /// before the step.
+    pub fn respond(
+        &self,
+        system: &System<'_>,
+        x: &mut [Vector3<f64>],
+        held: &[Held],
+        loads: &[Vector3<f64>],
+    ) -> Result<f64, SolidError> {
+        let state = system.evaluate(x, None, Curvature::Exact)?;
+        let (residual, largest) = free_residual(&state.gradient, loads, held);
+        let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
+        let step = self.solve(&downhill).ok_or(SolidError::WrongLength {
+            expected: x.len(),
+            found: downhill.len(),
+        })?;
+        for (p, d) in x.iter_mut().zip(&step) {
+            *p += d;
+        }
+        Ok(largest)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn solve(&self, rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        self.factor.solve(rhs)
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn solve(&self, _rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        None
+    }
+}
+
 /// Moves the free coordinates of `x` to the shape that minimises the
 /// system's energy less the work of the loads.
 ///
