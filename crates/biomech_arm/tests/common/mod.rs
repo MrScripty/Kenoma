@@ -72,6 +72,15 @@ pub fn number(row: &HashMap<String, String>, column: &str) -> Result<f64, Box<dy
         .map_err(|_| format!("column {column}: `{text}` is not a number").into())
 }
 
+/// Whether a long run is to include `value`: always, unless the environment
+/// variable `var` is set, and then only if its comma-separated list names
+/// `value`. Lets the parts of a long validation run separately.
+pub fn wanted(var: &str, value: &str) -> bool {
+    std::env::var(var).map_or(true, |list| {
+        list.split(',').any(|item| item.trim() == value)
+    })
+}
+
 /// A pose with the named coordinates set (degrees) and all others zero.
 pub fn pose(arm: &Arm, degrees: &[(&str, f64)]) -> Result<DVector<f64>, Box<dyn Error>> {
     let mut q = DVector::zeros(arm.coordinates.len());
