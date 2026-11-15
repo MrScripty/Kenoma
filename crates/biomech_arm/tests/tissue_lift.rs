@@ -46,6 +46,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use biomech::model::{Energy, Tendon};
+use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
     line_definition, BodySettings, Contact, MuscleContact, SolveSettings,
@@ -117,7 +118,7 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
         2 => MuscleContact::Between(&FLEXOR_PAIRS),
         _ => MuscleContact::Between(&PAIRS),
     };
-    Ok(TissueElbow::new(
+    let mut elbow = TissueElbow::new(
         &definition,
         &tissue,
         &Contact {
@@ -134,6 +135,11 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
                 Ok("surface") => None,
                 _ => SolveSettings::default().pair_mesh_reach,
             },
+            // `TISSUE_PAIR_PENALTY` (pascals per metre) gives the contact
+            // between muscles another penalty than its rule.
+            pair_stiffness: std::env::var("TISSUE_PAIR_PENALTY")
+                .ok()
+                .and_then(|text| text.parse().ok()),
             ..SolveSettings::default()
         },
         ElbowSettings {
@@ -150,7 +156,12 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             },
             ..ElbowSettings::default()
         },
-    )?)
+    )?;
+    // `TISSUE_TRACE` prints a line after each search of the tissue.
+    if std::env::var("TISSUE_TRACE").is_ok() {
+        elbow.bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
+    }
+    Ok(elbow)
 }
 
 /// The line model the tissue elbow is compared with: the nine muscles that
@@ -668,6 +679,193 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     );
     // Muscles that are not kept apart overlap; by how much is printed above
     // and is not asserted.
+    Ok(())
+}
+
+/// Where and when the bodies of the recorded curl
+/// (`models/arm/recordings/elbow-curl.kenrun`) lie inside each other: for
+/// each frame, the deepest sample of each body inside each other body
+/// (outside the attachment zones, as the curl measures it), where along
+/// the body that sample lies (its station, 0 at the origin and 1 at the
+/// insertion), and how far apart the middles of the bellies of the two
+/// heads of biceps are. Reads the recording; solves nothing.
+#[test]
+#[ignore = "a measurement that takes about a minute"]
+fn measure_where_the_recorded_bodies_overlap() -> TestResult {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("models")
+        .join("arm")
+        .join("recordings")
+        .join(std::env::var("TISSUE_RECORDING").unwrap_or_else(|_| "elbow-curl.kenrun".into()));
+    let recording = Recording::from_bytes(&std::fs::read(path)?)?;
+    let elbow = build(2.0)?;
+    let bodies = &elbow.bodies;
+    let count = bodies.bodies.len();
+    let active = |index: usize| -> Vec<bool> {
+        bodies
+            .tissue
+            .body(index)
+            .and_then(|body| body.touch.as_ref())
+            .map(|touch| touch.active.clone())
+            .unwrap_or_default()
+    };
+    let actives: Vec<Vec<bool>> = (0..count).map(active).collect();
+    // Samples of body `a` in one frame: its active vertices and the centres
+    // of triangles whose three vertices are active, each with its station
+    // as a fraction of the body's stations.
+    let samples = |a: usize, surface: &[Vector3<f64>]| -> Vec<(Vector3<f64>, f64)> {
+        let info = &bodies.bodies[a];
+        let stations = info.stations.count().max(1) as f64;
+        let place = |vertex: usize| (info.station_of_point[vertex] as f64 + 0.5) / stations;
+        let mut list: Vec<(Vector3<f64>, f64)> = surface
+            .iter()
+            .enumerate()
+            .filter(|(vertex, _)| actives[a].get(*vertex).copied() == Some(true))
+            .map(|(vertex, point)| (*point, place(vertex)))
+            .collect();
+        for corners in &info.triangles {
+            if corners
+                .iter()
+                .all(|&c| actives[a].get(c as usize).copied() == Some(true))
+            {
+                let centre = corners
+                    .iter()
+                    .map(|&c| surface[c as usize])
+                    .sum::<Vector3<f64>>()
+                    / 3.0;
+                let mean = corners.iter().map(|&c| place(c as usize)).sum::<f64>() / 3.0;
+                list.push((centre, mean));
+            }
+        }
+        list
+    };
+    let names: Vec<&str> = bodies.bodies.iter().map(|b| b.name.as_str()).collect();
+    let long = bodies.body("biceps_long").ok_or("no biceps_long")?;
+    let short = bodies.body("biceps_short").ok_or("no biceps_short")?;
+    // Centre of the surface vertices of body `a` between two station
+    // fractions.
+    let middle = |a: usize, surface: &[Vector3<f64>], (from, to): (f64, f64)| {
+        let info = &bodies.bodies[a];
+        let stations = info.stations.count().max(1) as f64;
+        let chosen: Vec<&Vector3<f64>> = surface
+            .iter()
+            .enumerate()
+            .filter(|(vertex, _)| {
+                let place = (info.station_of_point[*vertex] as f64 + 0.5) / stations;
+                place >= from && place <= to
+            })
+            .map(|(_, point)| point)
+            .collect();
+        chosen.iter().copied().sum::<Vector3<f64>>() / chosen.len().max(1) as f64
+    };
+    println!(
+        "| time | elbow | deepest overlaps over 1 mm: A in B, depth, station of A, samples of A \
+         inside B | biceps heads: distance between the middles of their bellies (40–60 % of each) \
+         |\n|---|---|---|---|"
+    );
+    // The atlas pose as built, before anything is solved, then the frames.
+    let atlas = Frame {
+        time: f64::NAN,
+        q: vec![elbow.q],
+        target: Vec::new(),
+        joint_forces: Vec::new(),
+        activations: Vec::new(),
+        pulls: Vec::new(),
+        surfaces: (0..count)
+            .map(|index| bodies.tissue.surface_positions(index))
+            .collect(),
+    };
+    for frame in std::iter::once(&atlas).chain(&recording.frames) {
+        let mut found = Vec::new();
+        for b in 0..count {
+            let other = DeformedSurface::new(&frame.surfaces[b], &bodies.bodies[b].triangles)?;
+            for a in (0..count).filter(|&a| a != b) {
+                let (mut deepest, mut station, mut inside) = (0.0_f64, 0.0, 0);
+                for (point, place) in samples(a, &frame.surfaces[a]) {
+                    let depth = other.depth(&point);
+                    if depth > 0.0 {
+                        inside += 1;
+                    }
+                    if depth > deepest {
+                        deepest = depth;
+                        station = place;
+                    }
+                }
+                if deepest > 1e-3 {
+                    found.push((deepest, a, b, station, inside));
+                }
+            }
+        }
+        found.sort_by(|x, y| y.0.total_cmp(&x.0));
+        let text: Vec<String> = found
+            .iter()
+            .map(|(depth, a, b, station, inside)| {
+                format!(
+                    "{} in {} {:.1} mm at {:.2} ({inside})",
+                    names[*a],
+                    names[*b],
+                    depth * 1e3,
+                    station
+                )
+            })
+            .collect();
+        // How the short head's points that lie deeper than 5 mm in the long
+        // head got there: their stations, and how far they and the long
+        // head's surface near them moved from the atlas pose.
+        let other = DeformedSurface::new(&frame.surfaces[long], &bodies.bodies[long].triangles)?;
+        let (mut deep, mut moved, mut stations) = (0, Vector3::zeros(), (1.0_f64, 0.0_f64));
+        let mut moved_long = Vector3::zeros();
+        let short_now = &frame.surfaces[short];
+        for (vertex, point) in short_now.iter().enumerate() {
+            if actives[short].get(vertex).copied() != Some(true) || other.depth(point) < 5e-3 {
+                continue;
+            }
+            deep += 1;
+            moved += point - atlas.surfaces[short][vertex];
+            let info = &bodies.bodies[short];
+            let place = (info.station_of_point[vertex] as f64 + 0.5) / info.stations.count() as f64;
+            stations = (stations.0.min(place), stations.1.max(place));
+            // The long head's nearest vertex in the atlas pose.
+            let nearest = atlas.surfaces[long]
+                .iter()
+                .enumerate()
+                .min_by(|x, y| {
+                    (x.1 - atlas.surfaces[short][vertex])
+                        .norm()
+                        .total_cmp(&(y.1 - atlas.surfaces[short][vertex]).norm())
+                })
+                .map_or(0, |(index, _)| index);
+            moved_long += frame.surfaces[long][nearest] - atlas.surfaces[long][nearest];
+        }
+        if deep > 0 {
+            let n = deep as f64;
+            println!(
+                "  short head deeper than 5 mm in the long head: {deep} vertices, stations \
+                 {:.2}–{:.2}, moved from the atlas pose by ({:.1}, {:.1}, {:.1}) mm; the long \
+                 head's surface next to them in the atlas pose by ({:.1}, {:.1}, {:.1}) mm",
+                stations.0,
+                stations.1,
+                moved.x / n * 1e3,
+                moved.y / n * 1e3,
+                moved.z / n * 1e3,
+                moved_long.x / n * 1e3,
+                moved_long.y / n * 1e3,
+                moved_long.z / n * 1e3
+            );
+        }
+        let apart = (middle(long, &frame.surfaces[long], (0.4, 0.6))
+            - middle(short, &frame.surfaces[short], (0.4, 0.6)))
+        .norm();
+        println!(
+            "| {:.2} s | {:.1}° | {} | {:.1} mm |",
+            frame.time,
+            frame.q.first().copied().unwrap_or(f64::NAN).to_degrees(),
+            text.join("; "),
+            apart * 1e3
+        );
+    }
     Ok(())
 }
 

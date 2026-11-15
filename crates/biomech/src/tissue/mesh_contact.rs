@@ -44,32 +44,58 @@
 //!
 //! # Energy and forces
 //!
-//! The energy is the penalty of [`super::contact`], `½ k A g²` for
-//! `g + offset < 0`, its gradient exact with respect to A's point and B's
-//! three corners, carried to the nodes of the lattices by their trilinear
-//! weights. The stiffness given to the search is the Gauss–Newton part
-//! `k A ∇g ∇gᵀ`, as in [`super::surface_contact`]. Action equals reaction:
-//! the force on B's corners sums to minus the force on A's point.
+//! The energy is that of [`super::contact`] with a pressure `λ` carried by
+//! each point (the augmented Lagrangian, as for contact with bone; none
+//! gives the plain penalty): `A (p² − λ²) / 2k` with `p = max(0, λ − k g)`,
+//! `g` the gap beyond the offset. Its gradient is exact with respect to A's
+//! point and B's three corners, carried to the nodes of the lattices by
+//! their weights. The stiffness given to the search is the Gauss–Newton part
+//! `k A ∇g ∇gᵀ`. Action equals reaction: the force on B's corners sums to
+//! minus the force on A's point.
 //!
-//! # What it does on the atlas arm, so far
+//! # Held planes
+//!
+//! Against the triangles themselves the force on a point inside B turns
+//! where its closest feature changes, so the energy has creases, and a
+//! search whose answer lies on a crease cannot bring the force there below
+//! the jump (round seven: settling the front muscles crawled with 0.1–0.2 N
+//! left after 400 iterations; the triceps stopped with no step down). With
+//! [`MeshContact::frozen`] each point is held instead against the plane
+//! through the point of B it was closest to when the planes were taken
+//! ([`MeshContact::freeze`]): the triangle, the place on it and the
+//! direction are fixed, so the gap is linear in the nodes, the energy has
+//! no crease, and its Gauss–Newton stiffness is its exact second derivative.
+//! Where the planes are taken they give the same energy and forces as the
+//! triangles (`tests/tissue_mesh_contact.rs`). The tissue takes them at the
+//! start of every solve and again, with the pressures, after each balance
+//! ([`super::coupled::CoupledTissue::pair_planes`]), until no point lies
+//! deeper in B than the tolerance by B's triangles themselves: the
+//! sequence NIKE3D's manual describes for its augmented Lagrangian (an
+//! equilibrium is found, the constraint updated, the step repeated;
+//! `nike3d-manual-1995`, p. 2-8), with the plane taken again at each
+//! repetition.
+//!
+//! # Which points press
+//!
+//! The overlap of two bodies is judged at the vertices of A's surface and
+//! at the chord centres of its triangles, the mean of their three deformed
+//! vertices ([`super::overlap`]). The point of the lattice at which a
+//! triangle's reference centre is embedded ([`ContactSurface::with_triangle_centres`])
+//! drifts from that chord as the cubes deform: on the atlas arm, 1.66 mm at
+//! the triangle where the measure found the long head of biceps 1.80 mm in
+//! brachialis while the contact's own points were 0.52 mm in. The points
+//! that press are therefore the vertices and the chord centres
+//! ([`SampleSurface::with_chord_centres`]), each centre carried by the 24
+//! nodes of its three vertices.
+//!
+//! # What it does on the atlas arm
 //!
 //! Measured on 8 mm cubes, relaxed, in the atlas pose
 //! (`biomech_arm/tests/tissue_muscles.rs`, `measure_overlap_in_the_atlas_pose`
-//! with `TISSUE_CONTACT=mesh`). With the penalty of the contact with bone
-//! (sized for 1 MPa at a twentieth of a cube), settling the two heads of
-//! biceps with brachialis passes five of its six stages and then crawls at
-//! one node of the long head's belly, 0.1 to 0.2 N unbalanced after 400
-//! iterations; the same with only one body of each pair pressing on the
-//! other. With a tenth of that penalty (an experiment, not a sourced
-//! value) it settles: deepest penetration 0.52 mm by the contact's own
-//! account. The independent measure of [`super::overlap`] still finds the
-//! long head 1.80 mm inside brachialis at one triangle centre, where the
-//! chord of the deformed triangle lies 1.66 mm from the contact's point at
-//! that triangle's embedded centre. Settling the three heads of triceps
-//! with it at a tenth of the penalty, before a curl, stopped after 56
-//! iterations with 0.29 N unbalanced: the line search found no step down,
-//! as it can at the turn of the force where a point inside crosses from one
-//! closest triangle to the next. It is therefore not used in the curls.
+//! with `TISSUE_CONTACT=mesh`), with the penalty of
+//! `biomech_arm::tissue_arm::pair_penalty` (1.25e9 Pa/m) and held planes:
+//! the two heads of biceps with brachialis settle in six stages in 70 s,
+//! deepest overlap by the independent measure 0.38 mm.
 
 use std::collections::HashMap;
 
@@ -196,6 +222,108 @@ fn corner_angle(positions: &[Vector3<f64>], triangle: [u32; 3], vertex: u32) -> 
     u.angle(&v)
 }
 
+/// A point of the surface of the body that presses: the nodes that carry
+/// it with their weights, and the area it stands for.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SamplePoint {
+    pub nodes: Vec<(usize, f64)>,
+    /// Reference area of surface the point stands for, in square metres.
+    pub area: f64,
+}
+
+impl SamplePoint {
+    /// Where the point is when the system's nodes are at `x`.
+    pub fn position(&self, x: &[Vector3<f64>]) -> Vector3<f64> {
+        self.nodes
+            .iter()
+            .map(|(node, weight)| x[*node] * *weight)
+            .sum()
+    }
+}
+
+/// The points of one body that press on another.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct SampleSurface {
+    pub points: Vec<SamplePoint>,
+}
+
+impl SampleSurface {
+    /// The points of a [`ContactSurface`] as they are.
+    pub fn from_contact(surface: &ContactSurface) -> Self {
+        Self {
+            points: surface
+                .points
+                .iter()
+                .map(|point| SamplePoint {
+                    nodes: point.nodes.iter().copied().zip(point.weights).collect(),
+                    area: point.area,
+                })
+                .collect(),
+        }
+    }
+
+    /// The vertices of a surface (`vertices`, as [`ContactSurface::new`]
+    /// carries them, at `reference` in the reference shape) that `active`
+    /// flags, and the centre of each triangle whose three vertices are
+    /// flagged, taken as the mean of its three deformed vertices: the chord
+    /// centre, where the measure of overlap ([`super::overlap`]) samples a
+    /// triangle, not the point of the lattice the triangle's reference
+    /// centre was embedded at, which drifts from the chord as the cubes
+    /// deform (1.66 mm on the atlas arm, the module description). The
+    /// areas are shared as [`ContactSurface::with_triangle_centres`] shares
+    /// them: a centre takes half its triangle's area and the three vertices
+    /// the rest.
+    pub fn with_chord_centres(
+        vertices: &ContactSurface,
+        reference: &[Vector3<f64>],
+        triangles: &[[u32; 3]],
+        active: &[bool],
+    ) -> Self {
+        let mut points = Self::from_contact(vertices).points;
+        let flagged = |vertex: u32| active.get(vertex as usize).copied() == Some(true);
+        let mut centres = Vec::new();
+        for corners in triangles {
+            let [a, b, c] = corners.map(|corner| corner as usize);
+            let (Some(pa), Some(pb), Some(pc)) =
+                (reference.get(a), reference.get(b), reference.get(c))
+            else {
+                continue;
+            };
+            if a >= points.len() || b >= points.len() || c >= points.len() {
+                continue;
+            }
+            let area = 0.5 * (pb - pa).cross(&(pc - pa)).norm();
+            for corner in [a, b, c] {
+                points[corner].area -= area / 6.0;
+            }
+            if !corners.iter().all(|&corner| flagged(corner)) {
+                continue;
+            }
+            let mut nodes: HashMap<usize, f64> = HashMap::new();
+            for corner in [a, b, c] {
+                for (node, weight) in &points[corner].nodes {
+                    *nodes.entry(*node).or_insert(0.0) += weight / 3.0;
+                }
+            }
+            let mut nodes: Vec<(usize, f64)> = nodes.into_iter().collect();
+            nodes.sort_unstable_by_key(|(node, _)| *node);
+            centres.push(SamplePoint {
+                nodes,
+                area: 0.5 * area,
+            });
+        }
+        // Each vertex as its flag says.
+        let mut kept: Vec<SamplePoint> = points
+            .into_iter()
+            .enumerate()
+            .filter(|(vertex, _)| active.get(*vertex).copied() == Some(true))
+            .map(|(_, point)| point)
+            .collect();
+        kept.extend(centres);
+        Self { points: kept }
+    }
+}
+
 /// The other body's surface in one shape.
 struct Placed {
     positions: Vec<Vector3<f64>>,
@@ -207,22 +335,42 @@ struct Placed {
 /// triangles of another; see the module description. An [`EnergyTerm`].
 #[derive(Clone, Copy, Debug)]
 pub struct MeshContact<'a> {
-    pub surface: &'a ContactSurface,
+    pub surface: &'a SampleSurface,
     pub other: &'a CarriedMesh,
     pub settings: ContactSettings,
     /// Points further than this from the other body's surface, on either
     /// side, are not looked at, in metres.
     pub reach: f64,
+    /// Contact pressure carried by each point of `surface`, in pascals: the
+    /// multipliers of the augmented Lagrangian, as for contact with bone
+    /// ([`super::contact::Augmented`]). A point beyond the end of the list
+    /// has none; with none at all the contact is the plain penalty.
+    pub multipliers: &'a [f64],
+    /// When set, each point of `surface` is held against the plane through
+    /// the point of the other body's surface it was closest to when the
+    /// planes were taken ([`Self::freeze`]): the closest triangle, the
+    /// barycentric place on it and the direction are fixed, and the gap is
+    /// linear in the nodes; a point without a plane is not looked at. See
+    /// the module description.
+    pub frozen: Option<&'a [Option<FrozenPlane>]>,
 }
 
-/// One of A's points inside B: its depth and the gradient of the gap with
-/// respect to every node it depends on.
+/// Where one point of A was held against B when the planes were taken: the
+/// triangle of B and the barycentric place on it closest to the point, and
+/// the unit direction of the signed distance there (outward from B).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FrozenPlane {
+    pub triangle: usize,
+    pub weights: [f64; 3],
+    pub normal: Vector3<f64>,
+}
+
+/// One of A's points that B pushes on: the pressure on it, and the
+/// gradient of the gap with respect to every node it depends on.
 struct Hit {
     index: usize,
-    /// Penetration beyond the offset, in metres.
-    depth: f64,
-    /// The gap with the offset, negative.
-    gap: f64,
+    /// Contact pressure, `max(0, λ − k g)`, in pascals.
+    pressure: f64,
     /// Gradient of the gap with respect to A's point.
     normal: Vector3<f64>,
     nodes: Vec<(usize, Vector3<f64>)>,
@@ -272,12 +420,22 @@ impl MeshContact<'_> {
         ))
     }
 
-    fn hits(&self, x: &[Vector3<f64>], offset: f64) -> Result<Vec<Hit>, SolidError> {
+    /// The signed gap (beyond `offset`) of every point of A within the
+    /// reach of B, with the point's index, the unit gradient with respect to
+    /// the point, and the triangle and barycentric weights of the closest
+    /// point.
+    #[allow(clippy::type_complexity)]
+    fn readings(
+        &self,
+        x: &[Vector3<f64>],
+        offset: f64,
+        use_frozen: bool,
+    ) -> Result<Vec<(usize, f64, Vector3<f64>, usize, [f64; 3])>, SolidError> {
         let largest = self
             .surface
             .points
             .iter()
-            .flat_map(|point| point.nodes)
+            .flat_map(|point| point.nodes.iter().map(|(node, _)| *node))
             .chain(self.other.vertices.iter().flat_map(|vertex| vertex.nodes))
             .max()
             .map_or(0, |node| node + 1);
@@ -287,21 +445,68 @@ impl MeshContact<'_> {
                 found: x.len(),
             });
         }
+        if let (Some(frozen), true) = (self.frozen, use_frozen) {
+            // The gap against each point's plane: linear in the nodes.
+            return Ok(self
+                .surface
+                .points
+                .iter()
+                .zip(frozen)
+                .enumerate()
+                .filter_map(|(index, (point, plane))| {
+                    let plane = plane.as_ref()?;
+                    let corners = self.other.triangles.get(plane.triangle)?;
+                    let on: Vector3<f64> = corners
+                        .iter()
+                        .zip(plane.weights)
+                        .map(|(&corner, share)| {
+                            self.other
+                                .vertices
+                                .get(corner as usize)
+                                .map_or_else(Vector3::zeros, |vertex| vertex.position(x) * share)
+                        })
+                        .sum();
+                    let gap = plane.normal.dot(&(point.position(x) - on));
+                    Some((
+                        index,
+                        gap + offset,
+                        plane.normal,
+                        plane.triangle,
+                        plane.weights,
+                    ))
+                })
+                .collect());
+        }
         let Some(placed) = self.other.place(x) else {
             return Ok(Vec::new());
         };
+        Ok(self
+            .surface
+            .points
+            .iter()
+            .enumerate()
+            .filter_map(|(index, point)| {
+                self.signed(&placed, &point.position(x)).map(
+                    |(value, normal, triangle, weights)| {
+                        (index, value + offset, normal, triangle, weights)
+                    },
+                )
+            })
+            .collect())
+    }
+
+    fn hits(&self, x: &[Vector3<f64>], offset: f64) -> Result<Vec<Hit>, SolidError> {
+        let k = self.settings.stiffness;
         let mut hits = Vec::new();
-        for (index, point) in self.surface.points.iter().enumerate() {
-            let Some((value, normal, triangle, weights)) = self.signed(&placed, &point.position(x))
-            else {
-                continue;
-            };
-            let gap = value + offset;
-            if gap >= 0.0 {
+        for (index, gap, normal, triangle, weights) in self.readings(x, offset, true)? {
+            let multiplier = self.multipliers.get(index).copied().unwrap_or(0.0);
+            let pressure = super::contact::contact_pressure(multiplier, k, gap);
+            if pressure <= 0.0 {
                 continue;
             }
+            let point = &self.surface.points[index];
             let mut nodes: HashMap<usize, Vector3<f64>> = HashMap::new();
-            for (node, weight) in point.nodes.iter().zip(&point.weights) {
+            for (node, weight) in &point.nodes {
                 *nodes.entry(*node).or_insert_with(Vector3::zeros) += normal * *weight;
             }
             for (corner, share) in self.other.triangles[triangle].iter().zip(weights) {
@@ -314,13 +519,43 @@ impl MeshContact<'_> {
             nodes.sort_unstable_by_key(|(node, _)| *node);
             hits.push(Hit {
                 index,
-                depth: -gap,
-                gap,
+                pressure,
                 normal,
                 nodes,
             });
         }
         Ok(hits)
+    }
+
+    /// The signed gap of each point of A beyond the offset (negative where
+    /// it penetrates), against B's surface itself whether or not planes are
+    /// held; `None` for a point beyond the reach.
+    pub fn gaps(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<f64>>, SolidError> {
+        let mut gaps = vec![None; self.surface.points.len()];
+        for (index, gap, ..) in self.readings(x, self.settings.offset, false)? {
+            gaps[index] = Some(gap);
+        }
+        Ok(gaps)
+    }
+
+    /// The plane of each point of A in shape `x`, for [`Self::frozen`]: the
+    /// closest point of B's surface and the direction of the signed distance
+    /// there; `None` for a point beyond the reach.
+    pub fn freeze(&self, x: &[Vector3<f64>]) -> Result<Vec<Option<FrozenPlane>>, SolidError> {
+        let mut planes = vec![None; self.surface.points.len()];
+        for (index, _, normal, triangle, weights) in self.readings(x, 0.0, false)? {
+            planes[index] = Some(FrozenPlane {
+                triangle,
+                weights,
+                normal,
+            });
+        }
+        Ok(planes)
+    }
+
+    /// The penalty stiffness, in pascals per metre.
+    pub fn stiffness(&self) -> f64 {
+        self.settings.stiffness
     }
 
     /// The force A's points exert on B in shape `x`, and how deep they are.
@@ -331,11 +566,15 @@ impl MeshContact<'_> {
             touching: 0,
         };
         for hit in self.hits(x, self.settings.offset)? {
-            let scale = self.settings.stiffness * self.surface.points[hit.index].area;
-            load.force += hit.normal * (scale * hit.gap);
-            load.deepest = load.deepest.max(hit.depth);
+            load.force -= hit.normal * (hit.pressure * self.surface.points[hit.index].area);
             load.touching += 1;
         }
+        // How deep, against B's surface itself.
+        load.deepest = self
+            .readings(x, self.settings.offset, false)?
+            .iter()
+            .map(|reading| -reading.1)
+            .fold(0.0, f64::max);
         Ok(load)
     }
 
@@ -343,9 +582,9 @@ impl MeshContact<'_> {
     /// offset, in metres.
     pub fn deepest_penetration(&self, x: &[Vector3<f64>]) -> Result<f64, SolidError> {
         Ok(self
-            .hits(x, 0.0)?
+            .readings(x, 0.0, false)?
             .iter()
-            .map(|hit| hit.depth)
+            .map(|reading| -reading.1)
             .fold(0.0, f64::max))
     }
 }
@@ -358,14 +597,25 @@ impl EnergyTerm for MeshContact<'_> {
         mut stiffness: Option<&mut BlockMatrix>,
         _curvature: Curvature,
     ) -> Result<f64, SolidError> {
-        let mut energy = 0.0;
+        // With multipliers the energy of a point is `A (p² − λ²) / 2k`, its
+        // pressure `p = max(0, λ − k g)` (as for contact with bone); without,
+        // `½ k A g²` where it penetrates.
+        let k = self.settings.stiffness;
+        let mut energy: f64 = self
+            .surface
+            .points
+            .iter()
+            .zip(self.multipliers)
+            .map(|(point, multiplier)| -0.5 * point.area * multiplier * multiplier / k)
+            .sum();
         for hit in self.hits(x, self.settings.offset)? {
-            let scale = self.settings.stiffness * self.surface.points[hit.index].area;
-            energy += 0.5 * scale * hit.gap * hit.gap;
+            let area = self.surface.points[hit.index].area;
+            energy += 0.5 * area * hit.pressure * hit.pressure / k;
             for (node, slope) in &hit.nodes {
-                gradient[*node] += slope * (scale * hit.gap);
+                gradient[*node] -= slope * (hit.pressure * area);
             }
             if let Some(matrix) = stiffness.as_deref_mut() {
+                let scale = k * area;
                 for (row, row_slope) in &hit.nodes {
                     for (column, column_slope) in &hit.nodes {
                         let block: Matrix3<f64> = row_slope * column_slope.transpose() * scale;

@@ -12,7 +12,7 @@ use std::error::Error;
 use biomech::geometry::winding::WindingTree;
 use biomech::tissue::contact::{ContactSettings, ContactSurface};
 use biomech::tissue::lattice::{Lattice, LatticeSettings};
-use biomech::tissue::mesh_contact::{CarriedMesh, MeshContact};
+use biomech::tissue::mesh_contact::{CarriedMesh, MeshContact, SampleSurface};
 use biomech::tissue::solid::Curvature;
 use biomech::tissue::sparse::BlockMatrix;
 use biomech::tissue::system::EnergyTerm;
@@ -77,13 +77,15 @@ fn mesh_contact_forces_are_the_derivatives_of_its_energy_and_balance_exactly() -
         let mut x = shaken(b_lattice.nodes(), 3.0e-4, 0.0);
         x.extend(shaken(a_lattice.nodes(), 2.0e-4, 7.0));
         let contact = MeshContact {
-            surface: &a_surface,
+            surface: &SampleSurface::from_contact(&a_surface),
             other: &b,
             settings: ContactSettings {
                 stiffness: 1.0e8,
                 offset: 0.0,
             },
             reach: 0.004,
+            multipliers: &[],
+            frozen: None,
         };
         let evaluate = |x: &[Vector3<f64>]| -> Result<EnergyAndGradient, Box<dyn Error>> {
             let mut gradient = vec![Vector3::zeros(); x.len()];
@@ -154,7 +156,7 @@ fn the_distance_is_exact_on_a_face_and_its_side_agrees_with_the_winding_number()
         [12, 12, 4],
     )?;
     let (lattice, b) = carried(&block, 0.005, 0)?;
-    let nothing = ContactSurface { points: Vec::new() };
+    let nothing = SampleSurface::default();
     let contact = MeshContact {
         surface: &nothing,
         other: &b,
@@ -163,6 +165,8 @@ fn the_distance_is_exact_on_a_face_and_its_side_agrees_with_the_winding_number()
             offset: 0.0,
         },
         reach: 0.005,
+        multipliers: &[],
+        frozen: None,
     };
     for (dx, dy, dz) in [
         (0.0, 0.0, -0.001),
@@ -202,5 +206,167 @@ fn the_distance_is_exact_on_a_face_and_its_side_agrees_with_the_winding_number()
     }
     assert!(tested > 1500, "{tested} points tested");
     assert_eq!(disagreements, 0, "of {tested} points");
+    Ok(())
+}
+
+#[test]
+fn held_planes_give_the_true_contact_where_taken_and_a_smooth_energy() -> TestResult {
+    // A's block 1.5 mm inside B's upper face and over B's edge, so that some
+    // points are closest to an edge or a vertex of B; both bodies shaken;
+    // every point carries a pressure of 2 kPa. With the planes taken in this
+    // shape the energy and the forces are those of the contact against B's
+    // triangles (1e-12 and 1e-9 of the largest force); the forces are the
+    // derivatives of the energy (1e-6 of the largest); and the stiffness
+    // given to the search is the exact second derivative: a small move
+    // changes the forces by the stiffness times the move (1e-6 of the
+    // change), which the contact against the triangles themselves does not
+    // promise where a point's closest feature changes.
+    let b_mesh =
+        tissue_shapes::box_surface(Vector3::zeros(), Vector3::new(0.02, 0.02, 0.01), [8, 8, 4])?;
+    let (b_lattice, b) = carried(&b_mesh, 0.005, 0)?;
+    let b_count = b_lattice.nodes().len();
+    let a_mesh = tissue_shapes::box_surface(
+        Vector3::new(-0.004, -0.003, 0.0085),
+        Vector3::new(0.01, 0.01, 0.006),
+        [8, 8, 4],
+    )?;
+    let a_lattice = Lattice::from_surface(&a_mesh, &LatticeSettings::with_spacing(0.0025))?;
+    let a_surface = ContactSurface::new(&a_lattice, &a_lattice.embed_surface(&a_mesh)?, b_count);
+    let mut x = shaken(b_lattice.nodes(), 3.0e-4, 0.0);
+    x.extend(shaken(a_lattice.nodes(), 2.0e-4, 7.0));
+    let a_samples = SampleSurface::from_contact(&a_surface);
+    let pressures = vec![2.0e3; a_surface.points.len()];
+    let free = MeshContact {
+        surface: &a_samples,
+        other: &b,
+        settings: ContactSettings {
+            stiffness: 1.0e8,
+            offset: 0.0,
+        },
+        reach: 0.004,
+        multipliers: &pressures,
+        frozen: None,
+    };
+    let planes = free.freeze(&x)?;
+    let held = MeshContact {
+        frozen: Some(&planes),
+        ..free
+    };
+    let inside = free
+        .gaps(&x)?
+        .iter()
+        .flatten()
+        .filter(|g| **g < 0.0)
+        .count();
+    assert!(inside > 10, "{inside} points inside B");
+    let evaluate = |contact: &MeshContact<'_>,
+                    x: &[Vector3<f64>]|
+     -> Result<EnergyAndGradient, Box<dyn Error>> {
+        let mut gradient = vec![Vector3::zeros(); x.len()];
+        let energy = contact.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+        Ok((energy, gradient))
+    };
+    let (free_energy, free_gradient) = evaluate(&free, &x)?;
+    let (energy, gradient) = evaluate(&held, &x)?;
+    let largest = gradient.iter().map(|g| g.norm()).fold(0.0, f64::max);
+    assert!(
+        (energy - free_energy).abs() < 1e-12 * free_energy.abs(),
+        "{energy} against {free_energy}"
+    );
+    for (held_force, free_force) in gradient.iter().zip(&free_gradient) {
+        assert!((held_force - free_force).norm() < 1e-9 * largest);
+    }
+    let h = 1e-9;
+    for node in 0..x.len() {
+        for axis in 0..3 {
+            let (mut plus, mut minus) = (x.clone(), x.clone());
+            plus[node][axis] += h;
+            minus[node][axis] -= h;
+            let slope = (evaluate(&held, &plus)?.0 - evaluate(&held, &minus)?.0) / (2.0 * h);
+            assert!(
+                (slope - gradient[node][axis]).abs() < 1e-6 * largest,
+                "node {node} axis {axis}: energy slope {slope}, gradient {}",
+                gradient[node][axis]
+            );
+        }
+    }
+    let groups: Vec<[usize; 8]> = Vec::new();
+    let mut matrix = BlockMatrix::for_elements(x.len(), &groups);
+    let mut scratch = vec![Vector3::zeros(); x.len()];
+    held.accumulate(&x, &mut scratch, Some(&mut matrix), Curvature::Exact)?;
+    let direction: Vec<Vector3<f64>> = (0..x.len())
+        .map(|n| {
+            let n = n as f64;
+            Vector3::new((0.9 * n).cos(), (1.7 * n).sin(), (2.9 * n).cos()) * 1e-9
+        })
+        .collect();
+    let moved: Vec<Vector3<f64>> = x.iter().zip(&direction).map(|(p, d)| p + d).collect();
+    let (_, after) = evaluate(&held, &moved)?;
+    let predicted = matrix.multiply(&direction);
+    let size = after
+        .iter()
+        .zip(&gradient)
+        .map(|(a, g)| (a - g).norm())
+        .fold(0.0, f64::max);
+    assert!(size > 0.0);
+    for ((a, g), p) in after.iter().zip(&gradient).zip(&predicted) {
+        assert!(
+            ((a - g) - p).norm() < 1e-6 * size,
+            "{:?} against {p:?}",
+            a - g
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn chord_centres_lie_at_the_mean_of_their_deformed_vertices_and_keep_the_area() -> TestResult {
+    // A block of 10 × 10 × 6 mm on 2.5 mm cubes, its nodes shaken by 0.5
+    // mm. With every vertex flagged, the points stand for the surface's
+    // whole area (1e-12 of it) and each triangle's centre is the mean of its
+    // three deformed vertices (1e-12 m), where the measure of overlap
+    // samples it; a vertex left unflagged drops out with the centres of its
+    // triangles.
+    let mesh =
+        tissue_shapes::box_surface(Vector3::zeros(), Vector3::new(0.01, 0.01, 0.006), [8, 8, 4])?;
+    let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(0.0025))?;
+    let embedded = lattice.embed_surface(&mesh)?;
+    let vertices = ContactSurface::new(&lattice, &embedded, 0);
+    let reference: Vec<Vector3<f64>> = embedded
+        .points
+        .iter()
+        .map(|point| lattice.position(point, lattice.nodes()))
+        .collect();
+    let triangles = mesh.triangles().to_vec();
+    let all = vec![true; reference.len()];
+    let samples = SampleSurface::with_chord_centres(&vertices, &reference, &triangles, &all);
+    let area: f64 = triangles
+        .iter()
+        .map(|t| {
+            let [a, b, c] = t.map(|v| reference[v as usize]);
+            0.5 * (b - a).cross(&(c - a)).norm()
+        })
+        .sum();
+    let total: f64 = samples.points.iter().map(|p| p.area).sum();
+    assert!(
+        (total - area).abs() < 1e-12 * area,
+        "{total} against {area}"
+    );
+    assert_eq!(samples.points.len(), reference.len() + triangles.len());
+    let x = shaken(lattice.nodes(), 5.0e-4, 3.0);
+    let moved: Vec<Vector3<f64>> = vertices.points.iter().map(|p| p.position(&x)).collect();
+    for (point, corners) in samples.points[reference.len()..].iter().zip(&triangles) {
+        let chord = corners
+            .iter()
+            .map(|&c| moved[c as usize])
+            .sum::<Vector3<f64>>()
+            / 3.0;
+        assert!((point.position(&x) - chord).norm() < 1e-12);
+    }
+    let mut some = all.clone();
+    some[0] = false;
+    let fewer = SampleSurface::with_chord_centres(&vertices, &reference, &triangles, &some);
+    let around = triangles.iter().filter(|t| t.contains(&0)).count();
+    assert_eq!(fewer.points.len(), samples.points.len() - 1 - around);
     Ok(())
 }
