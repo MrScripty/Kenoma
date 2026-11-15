@@ -577,7 +577,11 @@ impl TissueElbow {
         // (`CoupledTissue::augmentation_energy` sums the changes); taken
         // off, the 1 kg curl's fibre account missed 0.232 J, of which the
         // updates were 0.245 J; left in, it closes to -0.013 J
-        // (`tests/tissue_lift.rs` prints both).
+        // (`tests/tissue_lift.rs` prints both). With the muscles kept
+        // apart too (their pressures and held planes updated in place as
+        // well), left in it misses +0.185 J of 9.17 J with 1 kg and
+        // -0.171 J of 13.25 J with 2 kg on 8 mm cubes; taken off, +0.858
+        // and +0.465 J. Why it no longer closes as well is not known.
         Ok(self
             .bodies
             .tissue

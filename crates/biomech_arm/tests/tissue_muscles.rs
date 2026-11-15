@@ -780,9 +780,18 @@ fn measure_overlap_in_the_atlas_pose() -> TestResult {
             } else {
                 SolveSettings::default().pair_mesh_reach
             },
+            // `TISSUE_PAIR_PENALTY` (pascals per metre) gives the contact
+            // between muscles another penalty than its rule.
+            pair_stiffness: std::env::var("TISSUE_PAIR_PENALTY")
+                .ok()
+                .and_then(|text| text.parse().ok()),
             ..SolveSettings::default()
         },
     )?;
+    // `TISSUE_TRACE` prints a line after each search of the tissue.
+    if std::env::var("TISSUE_TRACE").is_ok() {
+        bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
+    }
     let table = |bodies: &TissueArm| {
         report_overlap(bodies);
     };
@@ -802,6 +811,21 @@ fn measure_overlap_in_the_atlas_pose() -> TestResult {
             load.deepest_in_body * 1e3
         );
         table(&bodies);
+        // `TISSUE_TURN` (degrees) then turns the relaxed elbow there a
+        // degree each 10 ms and measures again.
+        if let Some(&target) = numbers_from_env("TISSUE_TURN", &[]).first() {
+            let from = q[0].to_degrees();
+            let turns = ((target - from).abs().ceil() as usize).max(1);
+            let resting = bodies.activations(&resting);
+            for turn in 1..=turns {
+                let angle = from + (target - from) * turn as f64 / turns as f64;
+                bodies
+                    .tissue
+                    .step(arm.model.skeleton(), &elbow(angle), &resting, 0.01)?;
+            }
+            println!("turned to {target:.1}°");
+            table(&bodies);
+        }
     }
     Ok(())
 }
@@ -850,7 +874,7 @@ fn report_overlap(bodies: &TissueArm) {
                 vertices,
                 bodies.bodies[y].triangles.clone(),
             );
-            let nothing = biomech::tissue::contact::ContactSurface { points: Vec::new() };
+            let nothing = biomech::tissue::mesh_contact::SampleSurface::default();
             let contact = biomech::tissue::mesh_contact::MeshContact {
                 surface: &nothing,
                 other: &mesh,
@@ -859,6 +883,8 @@ fn report_overlap(bodies: &TissueArm) {
                     offset: 0.0,
                 },
                 reach: 0.008,
+                multipliers: &[],
+                frozen: None,
             };
             // A's contact points as the contact builds them, at A's nodes.
             let nearest = bodies
@@ -2745,6 +2771,7 @@ fn turning_report(
                 cell.fill * h.powi(3),
                 law.length_gain(),
                 centre,
+                cube,
             ));
         }
         samples.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -2774,6 +2801,71 @@ fn turning_report(
                 100.0 * long / total.max(1e-30),
                 last.0,
                 last.2,
+            )?;
+        }
+        // The cubes whose fibres are beyond 1.2 of optimal length beside
+        // all muscle cubes, in the atlas pose: the angle of their fibres to
+        // the line muscle's path where it passes nearest, and their
+        // distance from the nearest node bound at the origin.
+        let reference = touch.lattice.nodes();
+        let atlas = arm.reference_pose();
+        let path = arm.model.muscles()[info.line.index]
+            .path
+            .state(skeleton, &atlas)?;
+        let segments: Vec<(Vector3<f64>, Vector3<f64>)> = path
+            .points
+            .windows(2)
+            .filter_map(|pair| match pair {
+                [a, b] if (b - a).norm() > 1e-9 => Some((*a, *b)),
+                _ => None,
+            })
+            .collect();
+        let describe = |cube: usize| -> Option<(f64, f64)> {
+            let cell = touch.lattice.cells().get(cube)?;
+            let centre = cell
+                .nodes
+                .iter()
+                .map(|&n| reference[n])
+                .sum::<Vector3<f64>>()
+                / 8.0;
+            let along = segments
+                .iter()
+                .map(|(a, b)| {
+                    let d = b - a;
+                    let t = ((centre - a).dot(&d) / d.norm_squared()).clamp(0.0, 1.0);
+                    ((a + d * t - centre).norm(), d.normalize())
+                })
+                .min_by(|p, q| p.0.total_cmp(&q.0))?
+                .1;
+            let fibre = body.solid.elements()[cube].fibre;
+            let angle = fibre.dot(&along).abs().clamp(0.0, 1.0).acos().to_degrees();
+            let near = origin
+                .iter()
+                .map(|&n| (reference[n] - centre).norm())
+                .fold(f64::INFINITY, f64::min);
+            Some((angle, near))
+        };
+        let summary = |chosen: &[&(f64, f64, f64, Vector3<f64>, usize)]| {
+            let (mut angle, mut near, mut weight) = (0.0, 0.0, 0.0);
+            for sample in chosen {
+                if let Some((a, d)) = describe(sample.4) {
+                    angle += a * sample.1;
+                    near += d * sample.1;
+                    weight += sample.1;
+                }
+            }
+            (angle / weight.max(1e-30), 1e3 * near / weight.max(1e-30))
+        };
+        let stretched: Vec<_> = samples.iter().filter(|s| s.0 > 1.2).collect();
+        let every: Vec<_> = samples.iter().collect();
+        if !stretched.is_empty() {
+            let (a1, d1) = summary(&stretched);
+            let (a0, d0) = summary(&every);
+            writeln!(
+                text,
+                "TURN {tag} | cubes beyond 1.2: fibres {a1:.1}° to the line path in the atlas \
+                 pose and {d1:.1} mm from the nearest bound origin node (all \
+                 muscle cubes: {a0:.1}°, {d0:.1} mm), by volume |"
             )?;
         }
     }
@@ -2831,6 +2923,28 @@ fn turning_report(
             heights.iter().copied().fold(f64::INFINITY, f64::min),
             heights.iter().copied().fold(f64::NEG_INFINITY, f64::max),
             1e3 * (centroid(&origin) - on_axis).dot(&e_h),
+        )?;
+        // Where along the origin the body pulls on the humerus: the
+        // force-weighted height of the bound nodes, and the share of the
+        // pull taken by the nodes within 10 mm of the axis's height.
+        let pulls: Vec<f64> = origin.iter().map(|&n| solid[n].norm()).collect();
+        let total: f64 = pulls.iter().sum();
+        let weighted: f64 = pulls.iter().zip(&heights).map(|(f, h)| f * h).sum();
+        let low: f64 = pulls
+            .iter()
+            .zip(&heights)
+            .filter(|(_, h)| h.abs() < 10.0)
+            .map(|(f, _)| f)
+            .sum();
+        let resultant: Vector3<f64> = origin.iter().map(|&n| solid[n]).sum();
+        writeln!(
+            text,
+            "TURN {tag} | origin pull: {total:.1} N over its nodes (resultant {:.1} N), centre of \
+             pull {:.1} mm up the humerus; {:.0} % of it on the nodes within 10 mm of the axis's \
+             height |",
+            resultant.norm(),
+            weighted / total.max(1e-12),
+            100.0 * low / total.max(1e-12)
         )?;
     }
     let path = arm.model.muscles()[info.line.index]
@@ -3057,6 +3171,129 @@ fn measure_how_the_smooth_surfaces_read_each_other() -> TestResult {
                     read(&point).map(|(c, v)| (c, v * 1e3))
                 );
             }
+        }
+    }
+    Ok(())
+}
+
+/// Whether each body's fibres run along its line muscle (issue I38): for
+/// every cube, in the atlas pose, the angle between its fibre direction and
+/// the line muscle's path where the path passes nearest the cube's centre,
+/// and whether the fibre points from origin toward insertion as the path
+/// does (the fibre law reads only `|F a|`, so a reversed direction would
+/// change nothing, but a turned one would). Percentiles by tissue volume,
+/// for the tendon of origin, the belly and the tendon of insertion apart. `TISSUE_MUSCLES` chooses the
+/// bodies (every one by default), `TISSUE_SPACING` the cubes (8 mm).
+#[test]
+#[ignore = "a measurement that takes seconds"]
+fn measure_fibre_directions_against_the_line_paths() -> TestResult {
+    use biomech::tissue::regions::Region;
+    use biomech_arm::tissue_arm::MuscleBody;
+    use nalgebra::Vector3;
+    let tissue = TissueDefinition::atlas()?;
+    let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_default();
+    let names: Vec<&str> = if chosen.is_empty() {
+        tissue.muscles.iter().map(|m| m.name.as_str()).collect()
+    } else {
+        chosen.split(',').map(str::trim).collect()
+    };
+    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+    let arm = elbow_arm(&tissue, &names)?;
+    let q = arm.reference_pose();
+    println!(
+        "| muscle | cubes | angle to the line path: 10th, 50th, 90th percentile, largest | volume \
+         turned beyond 30°, 45° | volume pointing back along the path |\n|---|---|---|---|---|"
+    );
+    for name in &names {
+        let muscle = tissue.muscle(name).ok_or("no such muscle")?;
+        let body = MuscleBody::build(&arm, &tissue, muscle, &BodySettings::with_spacing(spacing))?;
+        let path = arm.model.muscles()[body.line.index]
+            .path
+            .state(arm.model.skeleton(), &q)?;
+        let segments: Vec<(Vector3<f64>, Vector3<f64>)> = path
+            .points
+            .windows(2)
+            .filter_map(|pair| match pair {
+                [a, b] => Some((*a, *b)),
+                _ => None,
+            })
+            .filter(|(a, b)| (b - a).norm() > 1e-9)
+            .collect();
+        let distance = |centre: &Vector3<f64>, (a, b): &(Vector3<f64>, Vector3<f64>)| {
+            let d = b - a;
+            let t = ((centre - a).dot(&d) / d.norm_squared()).clamp(0.0, 1.0);
+            (a + d * t - centre).norm()
+        };
+        for region in [
+            Region::OriginTendon,
+            Region::Muscle,
+            Region::InsertionTendon,
+        ] {
+            let mut rows: Vec<(f64, f64, bool)> = Vec::new();
+            for (cell, cube) in body.lattice.cells().iter().enumerate() {
+                if body.regions.cells[cell] != region {
+                    continue;
+                }
+                let centre = cube
+                    .nodes
+                    .iter()
+                    .map(|&n| body.lattice.nodes()[n])
+                    .sum::<Vector3<f64>>()
+                    / 8.0;
+                let Some((a, b)) = segments
+                    .iter()
+                    .min_by(|x, y| distance(&centre, x).total_cmp(&distance(&centre, y)))
+                else {
+                    continue;
+                };
+                let along = (b - a).normalize();
+                let cosine = body.field.directions()[cell].dot(&along);
+                rows.push((
+                    cosine.abs().clamp(0.0, 1.0).acos().to_degrees(),
+                    cube.fill,
+                    cosine < 0.0,
+                ));
+            }
+            if rows.is_empty() {
+                continue;
+            }
+            rows.sort_by(|x, y| x.0.total_cmp(&y.0));
+            let total: f64 = rows.iter().map(|r| r.1).sum();
+            let percentile = |share: f64| {
+                let mut running = 0.0;
+                rows.iter()
+                    .find(|r| {
+                        running += r.1;
+                        running >= share * total
+                    })
+                    .map_or(f64::NAN, |r| r.0)
+            };
+            let beyond = |angle: f64| {
+                100.0
+                    * rows
+                        .iter()
+                        .filter(|r| r.0 > angle)
+                        .map(|r| r.1)
+                        .sum::<f64>()
+                    / total
+            };
+            let back = 100.0 * rows.iter().filter(|r| r.2).map(|r| r.1).sum::<f64>() / total;
+            println!(
+                "| {name} ({}) | {} | {:.1}°, {:.1}°, {:.1}°, {:.1}° | {:.1} %, {:.1} % | {back:.1} \
+                 % |",
+                match region {
+                    Region::OriginTendon => "origin tendon",
+                    Region::Muscle => "muscle",
+                    Region::InsertionTendon => "insertion tendon",
+                },
+                rows.len(),
+                percentile(0.1),
+                percentile(0.5),
+                percentile(0.9),
+                rows.last().map_or(f64::NAN, |r| r.0),
+                beyond(30.0),
+                beyond(45.0)
+            );
         }
     }
     Ok(())

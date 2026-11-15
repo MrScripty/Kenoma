@@ -1019,7 +1019,44 @@ pub struct SolveSettings {
     /// When set, paired muscles are kept apart against each other's
     /// deformed triangles instead ([`biomech::tissue::mesh_contact`]),
     /// looking at points within this many cubes of the surface pressed on.
+    /// One cube by default (a construction: a cube is the finest the
+    /// lattice resolves, and a point deeper than half the other body's
+    /// thickness would be read against its far side). Held against planes
+    /// with pressures updated after each balance ([`Self::pair_planes`]),
+    /// all nine bodies with their 20 neighbouring pairs settle in the atlas
+    /// pose on 8 mm cubes in 584 s (deepest overlap afterwards 0.30 mm by
+    /// the independent measure; `tests/tissue_muscles.rs`,
+    /// `measure_overlap_in_the_atlas_pose`), and the curls of
+    /// `tests/tissue_lift.rs` run with it.
     pub pair_mesh_reach: Option<f64>,
+    /// Penalty of the contact between paired muscles, in pascals per metre
+    /// of penetration; `None` for [`pair_penalty`]'s rule.
+    pub pair_stiffness: Option<f64>,
+    /// Whether muscles kept apart against each other's triangles are held
+    /// against planes taken at the start of each solve and at each update
+    /// of the contact pressures ([`biomech::tissue::coupled::CoupledTissue::pair_planes`]).
+    pub pair_planes: bool,
+}
+
+/// Scale factor of [`pair_penalty`]: the default of the penalty formulation
+/// of LS-DYNA (Theory Manual R14, section 29.7.1, below eq. 29.19:
+/// "normally defaulted to .10"; `lsdyna-theory-r14`, read in that
+/// section), and the scale factor Webb et al. 2014 give for the penalty
+/// contact of their finite-element shoulder muscles (`webb2014`).
+pub const PAIR_PENALTY_SCALE: f64 = 0.1;
+
+/// The penalty of contact between two muscles on cubes of edge `spacing`,
+/// from the muscle's bulk modulus `bulk`, in pascals per metre: the rule of
+/// the penalty contact of NIKE3D and DYNA3D as the LS-DYNA Theory Manual
+/// states it (section 29.7.1, eq. 29.18), `k = f K A² / V` (a force per
+/// metre of penetration) for a brick element of face area `A` and volume
+/// `V`, here a cube of the lattice (`A² / V` is its edge), and divided by
+/// the area a contact point stands for, as the contact here is a pressure:
+/// `f K / h`. On 8 mm cubes with the muscle's bulk modulus (1.0e8 Pa,
+/// `models/arm/tissue-spec.toml`) it is 1.25e9 Pa/m, half the penalty of
+/// contact with bone.
+pub fn pair_penalty(bulk: f64, spacing: f64) -> f64 {
+    PAIR_PENALTY_SCALE * bulk / spacing
 }
 
 impl Default for SolveSettings {
@@ -1050,7 +1087,9 @@ impl Default for SolveSettings {
             max_halvings: 4,
             max_contact_updates: 10,
             pair_surface_radius: Some(2.0),
-            pair_mesh_reach: None,
+            pair_mesh_reach: Some(1.0),
+            pair_stiffness: None,
+            pair_planes: true,
         }
     }
 }
@@ -1354,7 +1393,9 @@ impl TissueArm {
                     max_linear_iterations: 20_000,
                 },
                 obstacle_stiffness: penalty,
-                body_stiffness: penalty,
+                body_stiffness: solve.pair_stiffness.unwrap_or_else(|| {
+                    pair_penalty(tissue.constants.muscle_bulk_modulus.value, settings.spacing)
+                }),
                 tie_stiffness: penalty,
                 max_halvings: solve.max_halvings,
             },
@@ -1364,6 +1405,7 @@ impl TissueArm {
         }
         if let Some(cubes) = solve.pair_mesh_reach {
             tissue = tissue.with_mesh_pairs(cubes * settings.spacing);
+            tissue.pair_planes = solve.pair_planes;
         }
         tissue.augmentation = Augmentation {
             tolerance: DEFAULT_PENETRATION_FRACTION * settings.spacing,
