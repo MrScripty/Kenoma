@@ -1,11 +1,377 @@
-# The elbow's ligaments as deformable bodies: first round (issue I39)
+# The elbow's ligaments and capsule as deformable bodies (issue I39)
 
 Written by hand, 2026-11-15. What the bodies are and how they were built is
 in `ligament-spec.toml` (every value with its source or the word *chosen*
 or *constructed*) and in the build's own report, `ligament-build-report.md`.
 The numbers below were measured by the tests in
 `crates/biomech_arm/tests/ligament_solids.rs`; the long ones are `#[ignore]`d
-and their outputs are copied here.
+and their outputs are copied here (logs of round 2 were kept in the
+session's scratch directory, not in the repository). Round 2 comes first;
+round 1 follows unchanged except where a note says what round 2 changed.
+
+# Round 2
+
+Five steps were asked for: find why the lateral side does not hold varus
+and mend it; free the radius on the ulna so that the annular ligament
+carries load; build the capsule; cartilage as a solid layer if time
+remained; and re-run every validation for both models. Steps 1 to 3 and 5
+were done; step 4 was not (see Step 4). The bodies now number seven:
+the five ligaments of round 1 and the capsule's two sheets.
+
+## Step 1: the lateral side
+
+### What was measured
+
+Round 1 gave 15.1° of varus at 30° and 8.7° at 90° under 2 N·m, against
+3.45° and 2.93° for the lines (no direct measurement of intact varus laxity
+was found; the lines are the comparison). The new diagnostic
+`diagnose_the_lateral_side_under_varus` prints, for each lateral body at
+rest and under 0.5, 1 and 2 N·m of varus, its fibre stretch over its
+stress-free length, its pull on each bone, its contact force, the length of
+its middle line against the chord of its footprint centres, and how far the
+radial collateral ligament's tied end has moved off the ulna. With it (30°,
+2 N·m varus, all five coordinates free, no gravity):
+
+| Model | Varus | LUCL pull on humerus | RCL pull on humerus | RCL's tied end off the ulna |
+|---|---|---|---|---|
+| Lines | 3.45° | 22.6 N | 24.7 N | (fixed to the ulna) |
+| Round 1 | 15.07° | 32.7 N | 14.4 N | 8.9 mm |
+| Round 1, RCL cut | 16.65° | 48.5 N | – | – |
+| Round 1, LUCL cut | 36.45° | – | 53.1 N | 22.9 mm |
+| Ring contact mended, 5 mm band, LUCL inserted 24.4 mm below the joint line and kept out of bone | 17.29° | 16.7 N | 28.5 N | 9.6 mm |
+| the same, the RCL's tied end bound to the ulna instead | 5.51° | 7.0 N | 37.9 N | 0 |
+| **Round 2: the same, LUCL fused with the ring and just taut along its path** | **5.41°** | 37.0 N | 4.0 N | 3.3 mm |
+| Round 2, the RCL's tied end bound to the ulna | 3.99° | 26.7 N | 16.2 N | 0 |
+| Round 2, LUCL stress-free as laid | 7.22° | 36.5 N | 6.5 N | 4.5 mm |
+
+At 90°: lines 2.93°, round 1 8.7°, round 2 2.94°, round 2 with the RCL
+bound to the ulna 1.07°, with the LUCL stress-free as laid 4.80°.
+
+### The causes
+
+1. **The lateral ulnar collateral ligament straightened through the radial
+   head before it carried load.** It had no bone contact and was laid in
+   curves along the bone: its middle line was 40.8 mm long against a 31.3 mm
+   chord between its footprint centres. With the RCL cut, 2 N·m of varus
+   at 30° pulled the chord from 31.3 to 38.3 mm while the middle line grew
+   only from 40.6 to 42.8 mm (5 %): the band carried 48.5 N only after its
+   ends had moved 7 mm apart, and the joint turned 16.7°.
+2. **Its contact could not have worked.** The radius contact keeps the band
+   3.27 mm off the bone (the ring and the cartilage under it), but the
+   obstacles' distance grid had a 2.5 mm narrow band, beyond which every
+   value is clamped to 2.5 mm; no point could start clear of a 3.27 mm
+   contact, so all would have been dropped or pushed with no direction. This
+   is the likeliest reason the round-1 search "did not balance" with the
+   LUCL's contact on.
+3. **The radial collateral ligament pulled on a ring that gave way.** The
+   annular ligament, laid along rays onto the faceted atlas radius and then
+   smoothed, started a few hundredths of a millimetre inside its own
+   contact as the element's distance grid reads the radius, so the element
+   dropped those points: **38 of its 259 inner-face points took part**. The
+   RCL's tied end moved 3.8 mm off the ulna under 0.5 N·m and 8.9 mm under
+   2 N·m (23 mm with the LUCL cut): the RCL, calibrated at 15.5 N/mm, acted
+   through a ring that gave about 1 N/mm. Binding the RCL's tied end to the
+   ulna (the line model's attachment) instead brought varus at 30° from
+   17.3° to 5.5°.
+4. **The LUCL inserted too high, so it was too short.** Its insertion lay
+   9.7 mm below the radiocapitellar joint line (the line model's crest
+   point, from an abstract), against 24.4 mm for the footprint's centre
+   (2.4 mm above the supinator tubercle, which is 26.8 mm below the line;
+   bernholt2020, read in full): footprint centres 31.3 mm apart against
+   44.1–48.5 mm measured (noriego2023).
+5. **Not causes.** The flexion-axis origin of both lateral bands lies 5.7 mm
+   anterior, 5.6 mm distal and 4.1 mm deep of the atlas lateral epicondyle,
+   against 6.6, 5.6 and 1.6 mm for the RCL's measured footprint centre
+   (bernholt2020): within a millimetre except 2.5 mm in depth. The RCL's
+   reference stretch (slack below 60°, mean fibre stretch 0.92 at rest at
+   30°) leaves it carrying little at 30° (4 N under 2 N·m), as Kim et al.
+   2002 measure it lengthening 8 % from 0 to 90°; it was kept. The missing
+   capsule (step 3) changes varus by
+   0.05–0.13° (below).
+
+### What was changed
+
+- The obstacles' distance grid is shared by the builder and the element
+  (`OBSTACLE_GRID`: 0.4 mm spacing, 5 mm narrow band, 6 mm padding), and
+  the annular ligament's inner face is laid along its rays until it is 0.07
+  mm outside its cartilage as that grid reads the radius (it moved up to
+  0.69 mm): all 259 points take part (a test now asserts at least 98 % of
+  every body's points take part).
+- The LUCL inserts on the supinator crest 24.4 mm below the top of the
+  atlas radial head (24.8 mm as placed), 1.4 mm anterior and 1.2 mm medial
+  (bernholt2020); footprint centres 46.1 mm apart (noriego2023: 44.1 / 48.5
+  / 46.8 mm), middle line 53.3 mm (kim2002: 63.5 mm).
+- Its deep face is kept 0.5 mm off the humerus and ulna and a ring and
+  cartilage further off the radius, and where it lies within 0.6 mm of the
+  ring it is tied to the ring's material (11 nodes): fused in 40 % and
+  joined by membrane in 23.6 % of 55 elbows (noriego2023), and R8 section
+  6.4's one lateral sheet bonded round the ring.
+- Its reference stretch is new: each column just taut in the atlas pose
+  along its taut path round a ball of the head, ring and cartilage
+  (1.022–1.084), not as laid. This is still a construction: the ball path
+  is shorter than the band's real path over the bones, so the band pulls
+  6.5 N on the humerus at rest at 30° (the line LUCL 0.1 N), 12.7 N at 0°.
+  An attempt to measure the taut path by pulling the laid line tight over
+  the bones themselves gave 75–80 mm (the radius's 3.3 mm layer engulfs
+  the crest the band inserts on) and was not kept.
+- The RCL is unchanged: tied into the ring.
+
+Varus at 2 N·m with the bodies (no capsule): **5.41° at 30° and 2.94° at
+90°** (round 1 15.1° and 8.7°; lines 3.45° and 2.93°). The ring still gives
+3.3 mm at the RCL's tied end; the rest of the gap to the lines at 30° is the
+RCL's slackness there and that give.
+
+## Step 2: the radius freed on the ulna
+
+`ElbowOptions::radius_free` (default false; only with ligament bodies,
+otherwise an error, since nothing would hold the head) gives the radius two
+slides on the ulna square to the forearm's axis (towards the radial notch
+and across it), ahead of its rotation hinge, and adds a third pair of joint
+surfaces: the radial head's cartilage surface, a cylinder of the atlas
+head's 10.32 mm radius plus 0.61 mm of cartilage, against the notch, which
+covers 81.25° of it (traverso2026) over the 6.3 mm where the atlas head is
+within a millimetre of its full radius; the two cartilages are 1.53 mm
+together (miyamura2019: 0.61 mm mean on the head's circumference, 0.92 mm
+in the notch) on the same elastic foundation as the other pairs
+(rahman2018mcl), 0.05 mm apart in the atlas pose (chosen). The slide along
+the axis and the tilts stay held, standing for the interosseous membrane and
+the distal radio-ulnar joint, which are not modelled. `ElbowCoordinates`
+gains `radius_slides` and `free()`. Nothing in the stage-4 elbow blocked
+it; existing tests are unchanged because the option is off by default.
+
+Measured (`the_annular_ligament_holds_the_freed_radius`, bodies without the
+capsule, 2 N·m):
+
+| | 30° varus | 30° valgus | 90° varus | 90° valgus |
+|---|---|---|---|---|
+| Radius hinged | 5.41° | 4.11° | 2.94° | 1.35° |
+| Radius freed | 5.74° | 4.46° | 3.03° | 1.56° |
+| Radius's slides (to the notch, across) | −0.04, −0.39 mm | −0.65, −0.59 mm | +0.08, −0.09 mm | −0.34, −0.61 mm |
+| Notch on the head | 42.8 N | 0.0 N | 42.5 N | 2.3 N |
+| Ring on the head | 31.7 N | 13.8 N | 38.0 N | 28.2 N |
+
+At rest the ring presses 4.3 N (30°) and 22.9 N (90°) on the head and the
+notch 4.0 and 10.9 N. The annular ligament now carries load: under varus
+the RCL and LUCL pull the ring, which pulls the head into the notch; under
+valgus the head moves 0.65 mm out of the notch, held by the ring alone.
+The freed radius makes the joint 0.1–0.35° more lax. Cost: 38 min for the
+eight balances of both models.
+
+## Step 3: the capsule
+
+Two sheets, `capsule_anterior` and `capsule_posterior`
+(`crates/arm_builder/src/ligaments/capsule.rs`; spec `[capsule]`):
+
+- **Attachments.** Anterior, on the humerus: the synovial double arch of
+  kamineni2015 (read in full) scaled to the atlas line (63.8 mm against
+  66.8 mm): medial edge at 34.8 % of the transepicondylar line, apex over
+  the coronoid fossa at 46.9 % and 11.6 mm above it, nadir 60.7 % and 3.6
+  mm, apex over the radial fossa 67.3 % and 13.5 mm, lateral edge 6.5 mm
+  from the lateral epicondyle; the edges' heights are not printed and are
+  put on the line (constructed). On the forearm: the sublime tubercle
+  (hoshika2019: the capsule reaches the cartilage there), 6 mm below the
+  coronoid's tip (shimura2016 abstract, via nimura2024), on laterally at
+  that level while the ulna is there, then the annular ligament's top
+  edge, to which 35 nodes are tied (the capsule is the ring's inner stratum,
+  martin1958). Its medial edge runs beneath the anterior bundle, from the
+  bundle's origin to its insertion, with two meridians between (constructed,
+  so that the AB can be tied to it). Posterior: on the humerus from 30 to
+  80 % of the line, round the olecranon fossa 5 mm above the atlas
+  olecranon's tip (gray1918, words: constructed); on the olecranon its
+  footprint 21.9 mm wide, from 4 to 10.8 mm beyond the tip (barco2017).
+- **Thickness** 1.3 mm anteriorly and 2.5 mm posteriorly (fukai2022),
+  two bricks through; bricks about 2 mm along; 17 × 15 × 2 and 26 × 10 × 2
+  bricks (1,030 in all), bound over one row on the humerus and two on the
+  forearm, kept 0.5 mm off the bones.
+- **Material.** Glenohumeral analogue: the mean of moore2010's five
+  regional moduli, E 2.97 MPa, as a neo-Hookean matrix (C₁ = E / 6 =
+  0.495 MPa), bulk modulus 100 C₁; no fibres. `StructureDefinition` may now
+  carry such a matrix of its own.
+- **Length (constructed).** Each meridian is as long as its taut path
+  between its attachments, laid 1 mm off the bones with the forearm turned
+  every 10°, at its longest over 0–120°, and is drawn in the atlas pose
+  bulging out by a smooth bump that makes up the difference. The anterior
+  meridians are longest at 0° (bulging up to 5.2 mm), the posterior ones at
+  110–120° (41.5–61.8 mm as laid against 20–26 mm of bone-hugging path in
+  the atlas pose, bulging up to 21 mm, more than the 9 mm by which the
+  posterior capsule stands off the fossa at 90° in vivo, yamamoto2026). So
+  the capsule is slack between full extension and 120°, as a capsule of
+  23 ml capacity, least tense at 70–80° (odriscoll1990, abstract), would be
+  in mid-range. A first try with 0–140° gave a 23 mm bulge.
+- **Ties.** The medial bundles' deep faces are tied to the sheet where they
+  lie within it or up to two layers of bricks beneath it, distal to a joint
+  line 3.5 mm proximal of the sublime tubercle (hoshika2019; munshi2004,
+  abstract). Only **2 nodes of the anterior bundle** meet the anterior sheet
+  there, and none of the posterior bundle meets the posterior sheet (its
+  medial edge was not run under the PB: the bricks there twisted and could
+  not be mended). The requested fusion is therefore nearly absent.
+- **Building it** needed a whole-sheet relaxation (meridians laid singly,
+  then pushed off the bones and smoothed along and across together) and
+  smoothed normals; even so the attachment lines turn sharply on the faceted
+  atlas and one or two rounds of local smoothing mend twisted bricks.
+
+### Against nielsen1999 (`cutting_the_capsule_against_nielsen`)
+
+Bodies, radius hinged, 2 N·m:
+
+| | 30° valgus | 30° varus | 90° valgus | 90° varus | Capsule's pull on the humerus at rest (anterior, posterior) |
+|---|---|---|---|---|---|
+| Capsule kept | 3.87° | 5.28° | 1.11° | 2.99° | 3.6 and 3.5 N at 30°; 6.8 and 17.0 N at 90° |
+| Capsule cut | 4.11° | 5.41° | 1.35° | 2.94° | – |
+
+Cutting the capsule with the ligaments intact changes varus by 0.05–0.13°
+and valgus by 0.24° (6 %) at 30° and 0.24° (18 %) at 90°. nielsen1999
+(abstract, 7 elbows, no numbers read) found no change; the model's change is
+small at 30° but not at 90°, where the posterior sheet is already pulling
+17 N at rest although its meridians were built to be just taut at 110–120°:
+a sheet bulging 21 mm out from the bones is stiff in bending and stretching
+across, so it carries load before its meridians straighten. The capsule is
+therefore not yet slack in mid-range, as the construction intended. It did
+not hold the joint with the lateral complex cut (below), though under
+gravity varus with the RCL and LUCL cut it caught the forearm at about 60°
+of varus instead of letting it hang at 90°.
+
+
+## Step 4: cartilage as a solid layer (not done)
+
+Not attempted for lack of time. What it needs, for the record: a layer on
+each of the five articular surfaces with the Miyamura regional medians
+(0.28–2.49 mm), at least three bricks through it, so elements of about
+0.3 mm and some 20,000 bricks for the humeroulnar and humeroradial pairs
+alone, twenty times the ligaments and capsule together; and frictionless
+contact between two deformable layers, which the tissue code has only as a
+body against a rigid distance field (a layer on one side against the other
+bone's surface outset by its cartilage would be the way within the present
+solver). At the present cost of a balance (below) such a model could not be
+validated in a session. The elastic foundation stays. jo2021, roth2021's
+contact patch and the Kahmann 2023 numbers (10.1 ± 3.3 MPa peak at 1000 N,
+radius share 57.2 ± 18.2 %) were not checked.
+
+## Step 5: every validation, both models
+
+Both models through the same harness as round 1 (`rest` in 15° steps, no
+gravity, forearm supinated, radius hinged, five loose coordinates free;
+displacement control with valgus held). "Round 2" is the elbow with all
+seven bodies (the default `LigamentModel::atlas_solids`); runs of 18–90
+minutes each, eight at a time on the 24-thread machine.
+
+| Test | Measured | Lines | Round 1 bodies | Round 2 bodies |
+|---|---|---|---|---|
+| roth2021, 90°, torque at 5° valgus, intact | 6.23 ± 1.30; 7.11 ± 3.15 N·m | 9.24 | 5.36 | 8.48 (above the first, within 1 SD of the second) |
+| roth2021, slope 0–5°, intact | 2.29 ± 0.57; 2.16 ± 0.88 N·m/° | 1.58 | 0.91 | 1.68 (within 1 SD of the second) |
+| roth2021, 5° after AB release | 1.90 ± 0.54; 3.31 ± 1.82 N·m | 0.89 | 1.91 | **2.40 (within 1 SD of both)** |
+| roth2021, slope after release | 0.91 ± 0.34; 1.24 ± 0.65 | 0.12 | 0.38 | 0.51 (within 2 SD) |
+| solitro2021, 90°, stiffness 0.5–5 N·m, intact | 1.52 ± 0.51 N·m/° | 2.19 | 1.43 | **1.61 (within 1 SD)** |
+| solitro2021, AB (and TL) cut | 1.26 ± 0.32 N·m/° | 0.27 | 0.18 | 0.21 (far below; 22.4° at 5 N·m) |
+| huffman2023, AB strain at 5 N·m, 90° | 8.1 ± 5.7 %; 6.4 ± 3.9 % | 8.1 % | 9.8 % | **8.0 % (within 1 SD)** |
+| huffman2023, intact stiffness | 1.60–1.64 N·m/° | 2.19 | 1.43 | **1.61** |
+| liu2022mcl, valgus at 2 N·m, 30° | 4.76 ± 1.86° | 2.61° | 5.34° | **3.87° (within 1 SD)** |
+| 60° | 3.70 ± 0.95° | 2.39° | 4.37° | 2.63° (within 2 SD) |
+| 90° | 2.52 ± 0.80° | 2.21° | 2.86° | 1.11° (below 1.72) |
+| 120° | 1.17 ± 0.70° | 1.67° | 1.52° | no rest pose (the search failed on the way to 120°) |
+| kwak2021 proxy: 2 N·m varus, 30° | (no direct target) | 3.45° | 15.1° | 5.28° |
+| 90° | | 2.93° | 8.7° | 2.99° |
+| lateral complex (LCL, annular) cut, 30° | joint opens 4 mm (2–5) more | without limit | without limit | without limit (no balance) |
+| 90° | 2 mm (2–3) more | without limit | no rest pose | no rest pose |
+| Gravity varus (bauer2026's set-up, supinated), intact: varus at 30 / 45 / 60 / 90° | – | 4.21 / 4.12 / 3.81 / 2.63° | – | 5.03 / 4.80 / 4.20 / 1.61° |
+| the same: ulnar axial turn (external negative) | – | −1.71 / −2.32 / −2.99 / −4.20° | – | −2.39 / −3.38 / −4.11 / −4.17° |
+| bauer2026: further external turn after cutting RCL and LUCL, 40–60° | +6.36° (5.72–7.01) | the joint falls to 94° of varus | – | the joint falls to 60° of varus (radiocapitellar gap 27–31 mm); external turn grows by 13.6 / 20.8° at 45 / 60°: a dislocation, not a comparable value |
+
+Without the capsule (round 2's ligaments alone) the gravity-varus rows were
+5.21 / 4.97 / 4.34 / 1.66° and −2.36 / −3.36 / −4.18 / −4.63°, and with the
+RCL and LUCL (or the whole lateral complex) cut the forearm fell to 90° of
+varus.
+
+What the comparison shows:
+
+- **Lateral side.** Mended: varus at 2 N·m is within 2° of the lines at 30°
+  and equal at 90°. The cut states still fail for both models in the same
+  way: with the lateral complex cut nothing in either model resists varus
+  (the medial ligament slackens as the joint hinges on its medial side). In
+  the cadavers of kwak2021 and bauer2026 the forearm's extensor and supinator
+  muscles, which arise on the lateral epicondyle and were left in place, and
+  the remaining capsule hold the opening to millimetres; this model has no
+  passive muscle in these tests, and its capsule, slack by construction, does
+  not catch the joint until it has dislocated. That is the structural gap
+  behind "opens without limit", in the lines as in the bodies.
+- **Medial side at 90°.** Round 2 is stiffer than round 1 and much nearer
+  the measured slopes (1.68 against 0.91 N·m/° through rest; solitro and
+  huffman stiffness 1.61 against 1.52–1.64), the neutral zone has gone
+  (0.19° under 0.5 N·m against 1.7°), the AB strain is on the mean, and the
+  released-AB torque is within one SD of both series; but the torque at 5°
+  (8.48 N·m) is now above roth2021's first series and the valgus laxity at
+  90° (1.11°) below liu2022mcl. The change comes from the lateral side and
+  the capsule compressing the joint: at rest at 90° the LUCL pulls 12–13 N
+  (its ball-path reference stretch, above) and the posterior capsule 17 N.
+- **Flexion.** The valgus laxity still falls with flexion (3.9, 2.6, 1.1°
+  at 30, 60, 90°; measured 4.8, 3.7, 2.5°) but now falls too fast; at 120°
+  the seven-body elbow found no rest pose. Without the capsule it does (in
+  602 s; varus there 0.77° under 2 N·m): the posterior sheet, built to be
+  just taut at 110–120°, is what the search could not balance.
+- **Still failing**, as in round 1: the stiffness with the AB cut (0.21
+  against 1.26 N·m/°), for want of the flexor-pronator mass and the
+  transverse ligament.
+
+
+## Cost
+
+- **What changed.** The element keeps the direct solver's symbolic
+  analysis from one balance to the next (`newton::minimise_reusing`, redone
+  whenever the pattern or held coordinates change), and its Newton search
+  asks for a micronewton instead of a tenth of one. The second was not
+  optional: with the capsule's sheets the search stalled at 0.25 µN, a
+  rounding floor, ran its 200 iterations, halved its steps four times and
+  failed at the first pose after about 15 minutes. A micronewton is a tenth
+  of the out-of-balance force a statics search accepts on a slide at its
+  default tolerance. The varus test at 30° without the capsule gave the
+  same angles and slides to 0.01° and 0.01 mm either way, the rest pose in
+  181 s against 274 s (the slower run shared the machine with more jobs, so
+  the saving is not cleanly measured). No second solver was written.
+- **What it costs now.** With all seven bodies (3,000 nodes and more than
+  2,300 bricks) a 5° turn of the elbow on its hinge takes 14–19 s, 11 Newton
+  iterations of which 5 or 6 use the positive stiffness (the exact one is
+  not positive definite); round 1's five bodies took about 7 s. A balance of the elbow (the statics
+  search, eleven tissue balances an iteration) took 4–10 minutes with eight
+  such runs sharing the machine; the validation runs above took 21 minutes
+  (gravity varus, four angles) to 89 minutes (liu2022mcl, failed at 120°)
+  each, against under a second for the lines.
+- **Where the time goes.** Half of every balance's Newton iterations fall
+  back on the positive (eigenvalue-clipped) stiffness, which converges
+  linearly. A clear further win would be a stiffness for the statics search
+  from the tissue's own Hessian (its Schur complement on the bound nodes)
+  instead of eleven finite-difference balances per iteration; that is a
+  change to how the statics search gets its stiffness, not a second solver,
+  but it was not attempted.
+
+## What round 2 makes inaccurate elsewhere
+
+Not edited (outside this task's files):
+
+- `docs/plans/accurate-arm-baseline/issues.md`, I39: "capsule and
+  cartilage are not built" (the capsule is); "fails: ... the whole lateral
+  side (15.1°/8.7° at 2 N·m varus; opens without limit with the lateral
+  complex cut)" (5.4°/2.9° now; the cut joint still opens without limit);
+  "Next: lateral side, capsule, solid cartilage, freeing the radius on the
+  ulna" (all but cartilage done).
+- `docs/plans/accurate-arm-baseline/plan.md`, M5: "the lateral side of the
+  solid ligaments (it fails passive varus tests), the capsule as a
+  deformable sheet, ... the radius freed on the ulna so the annular
+  ligament carries load" (done as options); "five ligament solids" (seven
+  bodies).
+- `docs/plans/accurate-arm-baseline/execution-ledger.md`, the round-1 entry
+  is history, but its "the LUCL is 31.3 mm long" and "Deferred: ...
+  capsule, radio-ulnar freedom, ... LUCL bone contact" no longer describe
+  the model.
+- `models/arm/elbow-spec.toml`, `attachments.lateral_ulnar_insertion`: the
+  line model's LUCL insertion (from an abstract) lies 9.7 mm below the
+  radiocapitellar line, against 24.4 mm in bernholt2020 (read in full); the
+  line model was left as it is so that its validated results stand.
+- R8 (`reports/r8-elbow-ligaments-3d.md`) section 6.5's "tie the AB and PB
+  to its medial part" is followed only in form (2 nodes).
+- README's stage-4 row ("the atlas has no ligaments or cartilage, so both
+  are constructed") still holds.
+
+# Round 1
 
 ## What was built
 
@@ -194,7 +560,7 @@ What the comparison shows:
   and 4.25°. The result depends on the constructed reference stretch about
   as much as the measurements spread.
 - **AB released.** With the anterior bundle cut, the bodies meet roth2021's torque at 5° (1.91 N·m against 1.90 and 3.31), where the lines fall below (0.89 N·m), but both models are far too lax under force control (solitro2021: 0.18 and 0.27 against 1.26 N·m/°): nothing but the posterior bundle and the bony fit is left to hold the medial side, and neither model has the capsule, the flexor-pronator mass or the transverse ligament that hold the cadaver joint (solitro2021 finds the AB and TL cut together only 17 % softer).
-- **Lateral side.** The lateral bodies do not hold varus: 15° at 30° and
+- **Lateral side** (round 2 found and mended the causes; see Round 2, step 1). The lateral bodies do not hold varus: 15° at 30° and
   8.7° at 90° under 2 N·m, against 3.5° and 2.9° for the lines. The lateral
   ulnar collateral ligament has no contact in this round (with contact the
   tissue search did not balance at the first pose), so under load it
@@ -222,6 +588,8 @@ What the comparison shows:
   on the flexion axis, every reference stretch, and the mesh.
 
 ## Deferred, and why
+
+(Round 2 built the capsule, the LUCL's bone contact and its fusion with the ring, and the radius free on the ulna as an option, and kept the factorisation between balances; see Round 2. The rest of this list stands.)
 
 - **Transverse ligament.** Both its ends are on the ulna, a rigid body, so
   it would carry nothing; solitro2021 finds cutting it does not change
