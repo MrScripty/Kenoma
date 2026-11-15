@@ -37,6 +37,9 @@ use biomech::multibody::MultibodyError;
 use nalgebra::{DVector, Matrix3, Vector3, Vector6};
 use serde::{Deserialize, Serialize};
 
+use crate::cartilage_layers::{
+    CartilageLayers, CartilageLayersDefinition, CartilageLayersError, CartilageOptions,
+};
 use crate::definition::{
     ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
 };
@@ -242,6 +245,10 @@ pub enum ElbowError {
     Skeleton(#[from] MultibodyError),
     #[error(transparent)]
     Solids(#[from] LigamentSolidsError),
+    #[error(transparent)]
+    Cartilage(#[from] CartilageLayersError),
+    #[error("the cartilage layers are built for the elbow's own clearance; it cannot be replaced")]
+    LayersKeepClearance,
     #[error(
         "the radius can be freed on the ulna only with ligament bodies whose definition \
          describes the proximal radio-ulnar joint: the annular ligament must hold it"
@@ -274,6 +281,30 @@ impl LigamentModel {
     }
 }
 
+/// How the joint surfaces press on each other.
+#[derive(Clone, Debug, PartialEq)]
+pub enum CartilageModel {
+    /// Two rigid surfaces through an elastic foundation (the default,
+    /// [`biomech::joint::contact`]).
+    Foundation,
+    /// Solid layers of cartilage bonded to the bones, pressing on each
+    /// other ([`crate::cartilage_layers`]).
+    Layers {
+        definition: Box<CartilageLayersDefinition>,
+        options: CartilageOptions,
+    },
+}
+
+impl CartilageModel {
+    /// The layers built for the atlas elbow.
+    pub fn atlas_layers(options: CartilageOptions) -> Result<Self, CartilageLayersError> {
+        Ok(Self::Layers {
+            definition: Box::new(CartilageLayersDefinition::atlas()?),
+            options,
+        })
+    }
+}
+
 /// Variations of the elbow, for experiments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ElbowOptions {
@@ -294,6 +325,10 @@ pub struct ElbowOptions {
     /// ligament bodies; two coordinates are added
     /// ([`ElbowCoordinates::radius_slides`]).
     pub radius_free: bool,
+    /// The elastic foundation (the default) or solid layers of cartilage
+    /// for the humero-ulnar and humero-radial joints. The proximal
+    /// radio-ulnar joint, when the radius is freed, keeps its foundation.
+    pub cartilage: CartilageModel,
 }
 
 impl Default for ElbowOptions {
@@ -305,6 +340,7 @@ impl Default for ElbowOptions {
             damped: true,
             ligaments: LigamentModel::Lines,
             radius_free: false,
+            cartilage: CartilageModel::Foundation,
         }
     }
 }
@@ -409,6 +445,10 @@ pub struct RealElbow {
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
     pub solid_ligaments: Option<Arc<SolidLigaments>>,
+    /// The cartilage layers, when the joint surfaces are solid layers; the
+    /// pairs `humeroulnar` and `humeroradial` are then not elements of the
+    /// arm (they are kept for their geometry).
+    pub cartilage_layers: Option<Arc<SolidLigaments>>,
 }
 
 fn vector(v: &[f64; 3]) -> Vector3<f64> {
@@ -753,9 +793,37 @@ impl RealElbow {
             }));
         }
 
-        let mut elements: Vec<Arc<dyn ForceElement>> = vec![humeroulnar.clone()];
-        if let Some(pair) = &humeroradial {
-            elements.push(pair.clone());
+        let layers = match &options.cartilage {
+            CartilageModel::Foundation => None,
+            CartilageModel::Layers {
+                definition,
+                options: chosen,
+            } => {
+                if options.clearance.is_some() {
+                    return Err(ElbowError::LayersKeepClearance);
+                }
+                let mut kept = (**definition).clone();
+                if !options.radial_head {
+                    kept.contacts
+                        .retain(|contact| contact.name != "humeroradial");
+                }
+                Some(Arc::new(CartilageLayers::element(
+                    &arm,
+                    &kept,
+                    chosen,
+                    arm.reference_pose(),
+                )?))
+            }
+        };
+        let mut elements: Vec<Arc<dyn ForceElement>> = Vec::new();
+        match &layers {
+            Some(layers) => elements.push(layers.clone()),
+            None => {
+                elements.push(humeroulnar.clone());
+                if let Some(pair) = &humeroradial {
+                    elements.push(pair.clone());
+                }
+            }
         }
         if let Some(pair) = &radioulnar {
             elements.push(pair.clone());
@@ -776,7 +844,30 @@ impl RealElbow {
             radioulnar,
             ligaments,
             solid_ligaments: solids,
+            cartilage_layers: layers,
         })
+    }
+
+    /// What the cartilage layers are doing with the arm at rest in pose `q`
+    /// (they are balanced there first); `None` with the elastic foundation.
+    pub fn cartilage_state(
+        &self,
+        q: &DVector<f64>,
+    ) -> Result<Option<SolidLigamentState>, ElbowError> {
+        let Some(layers) = &self.cartilage_layers else {
+            return Ok(None);
+        };
+        let skeleton = self.arm.model.skeleton();
+        let kinematics = skeleton.kinematics(q)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let mut forces = vec![Vector6::zeros(); skeleton.link_count()];
+        layers.apply(&state, &mut forces)?;
+        Ok(layers.last_state())
     }
 
     /// What the ligament bodies are doing with the arm at rest in pose `q`
@@ -812,13 +903,37 @@ impl RealElbow {
         for ligament in &self.ligaments {
             ligaments.push((ligament.name.clone(), ligament.state(&state)?));
         }
+        // With cartilage layers, the two joints as the layers' contacts
+        // report them.
+        let layered = self.cartilage_state(q)?;
+        let from_layers = |name: &str| -> Option<ContactState> {
+            let found = layered.as_ref()?;
+            let (_, load) = found.layer_loads.iter().find(|(n, _)| n == name)?;
+            Some(ContactState {
+                force_on_surface: load.force,
+                moment_on_surface: load.moment,
+                total_pressure_force: load.total_pressure_force,
+                area: load.area,
+                peak_pressure: load.peak_pressure,
+                peak_depth: (-load.smallest_gap).max(0.0),
+                smallest_gap: load.smallest_gap,
+                energy: 0.0,
+                dissipation: 0.0,
+            })
+        };
+        let humeroulnar = match from_layers("humeroulnar") {
+            Some(found) => found,
+            None => self.humeroulnar.state(&state)?,
+        };
+        let humeroradial = match (&self.humeroradial, layered.is_some()) {
+            (Some(_), true) => from_layers("humeroradial"),
+            (Some(pair), false) => Some(pair.state(&state)?),
+            (None, _) => None,
+        };
         Ok(ElbowState {
             ligaments,
-            humeroulnar: self.humeroulnar.state(&state)?,
-            humeroradial: match &self.humeroradial {
-                Some(pair) => Some(pair.state(&state)?),
-                None => None,
-            },
+            humeroulnar,
+            humeroradial,
             radioulnar: match &self.radioulnar {
                 Some(pair) => Some(pair.state(&state)?),
                 None => None,

@@ -9,6 +9,7 @@
 // basic operation of this code, and sizes are checked where data enters.
 #![allow(clippy::indexing_slicing)]
 
+pub mod cartilage_layers;
 pub mod definition;
 pub mod ligament_solids;
 pub mod real_elbow;

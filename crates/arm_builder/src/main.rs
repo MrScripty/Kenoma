@@ -14,6 +14,7 @@
 
 mod atlas;
 mod borrowed;
+mod cartilage;
 mod clearance;
 mod elbow;
 mod ligaments;
