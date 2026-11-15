@@ -171,7 +171,22 @@ pub struct StructureDefinition {
     /// capsule), instead of the shared law with its fibres scaled.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matrix: Option<MatrixDefinition>,
+    /// With a matrix of its own: the body is also a fabric of two families
+    /// of fibres that carry tension only, one along each element's fibre
+    /// direction (with its band's reference stretch) and one across it in
+    /// the sheet (taut as drawn), with the shared law's fibre term scaled
+    /// by this factor (round 3's capsule).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fabric: Option<FabricDefinition>,
     pub provenance: Vec<Provenance>,
+}
+
+/// The two fibre families of a fabric body.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct FabricDefinition {
+    /// Factor on the shared law's C₃ and C₅.
+    pub fibre_scale: f64,
 }
 
 /// An isotropic, nearly incompressible neo-Hookean matrix, in pascals:
@@ -342,9 +357,11 @@ impl StructureDefinition {
         fibre_scale: Option<f64>,
         slack_free: bool,
     ) -> Result<Solid, LigamentSolidsError> {
-        let law = law
-            .law()
-            .with_fibre_scale(fibre_scale.unwrap_or(self.fibre_scale));
+        let shared = law.law();
+        let law = shared.with_fibre_scale(fibre_scale.unwrap_or(self.fibre_scale));
+        if let (Some(matrix), Some(fabric)) = (&self.matrix, &self.fabric) {
+            return self.fabric_solid(&shared, matrix, fabric, slack_free);
+        }
         let materials: Vec<Material> = match &self.matrix {
             Some(matrix) => self
                 .bands
@@ -387,6 +404,79 @@ impl StructureDefinition {
                 structure: self.name.clone(),
                 source,
             }
+        })
+    }
+
+    /// A fabric body: every brick twice over the same nodes, once with the
+    /// fibres along its fibre direction (its band's reference stretch) and
+    /// once with the fibres across it in the sheet (taut as drawn), each
+    /// with half the matrix, so that the matrix is counted once.
+    fn fabric_solid(
+        &self,
+        law: &WeissMaker,
+        matrix: &MatrixDefinition,
+        fabric: &FabricDefinition,
+        slack_free: bool,
+    ) -> Result<Solid, LigamentSolidsError> {
+        let failed = |source| LigamentSolidsError::Law {
+            structure: self.name.clone(),
+            source,
+        };
+        let law = law.with_fibre_scale(fabric.fibre_scale);
+        let half = |reference: f64| -> Result<Material, LigamentSolidsError> {
+            Ok(Material {
+                shear_modulus: matrix.c1,
+                bulk_modulus: 0.5 * matrix.bulk_modulus,
+                fibre_law: Some(Box::new(law.fibre(reference).map_err(failed)?)),
+            })
+        };
+        let mut materials = Vec::with_capacity(self.bands.len() + 1);
+        for band in &self.bands {
+            materials.push(half(if slack_free {
+                1.0
+            } else {
+                band.reference_stretch
+            })?);
+        }
+        let across_material = materials.len();
+        materials.push(half(1.0)?);
+        let nodes: Vec<Vector3<f64>> = self.nodes.iter().map(vector).collect();
+        let mut elements = Vec::with_capacity(2 * self.elements.len());
+        for element in &self.elements {
+            let along = vector(&element.fibre).normalize();
+            // The brick's two edge directions in the sheet (corner bits 0
+            // and 1): the one less aligned with the fibre, made square to it.
+            let edge = |bit: usize| {
+                let mut sum = Vector3::zeros();
+                for corner in 0..8 {
+                    if corner & (1 << bit) == 0 {
+                        sum += nodes[element.nodes[corner | (1 << bit)]]
+                            - nodes[element.nodes[corner]];
+                    }
+                }
+                sum
+            };
+            let (first, second) = (edge(0), edge(1));
+            let pick = if first.normalize().dot(&along).abs() < second.normalize().dot(&along).abs()
+            {
+                first
+            } else {
+                second
+            };
+            let across = (pick - along * pick.dot(&along)).normalize();
+            for (fibre, material) in [(along, element.band), (across, across_material)] {
+                elements.push(Element {
+                    nodes: element.nodes,
+                    material,
+                    fibre,
+                    activation_group: 0,
+                    fill: 1.0,
+                });
+            }
+        }
+        Solid::new(nodes, elements, materials).map_err(|source| LigamentSolidsError::Solid {
+            structure: self.name.clone(),
+            source,
         })
     }
 

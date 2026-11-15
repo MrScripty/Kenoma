@@ -1395,6 +1395,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
             divisions: [around, up, through],
         },
         matrix: None,
+        fabric: None,
         provenance: vec![
             provenance("height", "chosen", &ring.height),
             provenance("opening over the radial notch", "measured", &ring.notch),
@@ -1998,6 +1999,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 sections,
                 facts,
                 matrix: None,
+                fabric: None,
                 provenance: sources,
             },
             tie_nodes,
@@ -2020,6 +2022,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     };
     let sheets = capsule::build(
         &spec.capsule,
+        spec.law.c5_mpa,
         context,
         &capsule::Bones {
             humerus: &humerus,
