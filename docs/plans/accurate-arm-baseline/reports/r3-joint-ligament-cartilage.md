@@ -242,7 +242,7 @@ Single-study or weak:
 | Hayes and Hatze 1977 | passive elbow torque versus angle | not read (no abstract) |
 | Wiegner and Watts 1986 | passive stiffness detail | abstract only; PMC holds scanned pages |
 | Reichel and Morales 2013 | positions of the six capsular bands | abstract only |
-| Spinner and Kaplan 1970 | quadrate ligament footprints | not read |
+| Spinner and Kaplan 1970 | quadrate ligament footprints | read in full in R8. Martin 1958 (n = 30, full) found no distinct quadrate ligament; see R8 section 1.2 |
 | Weiss and Gardiner 2001; Blankevoort 1991; Athanasiou 1991 | ligament and contact modelling parameters, knee cartilage properties | abstract only, no numbers |
 | Soslowsky 1992 | glenohumeral radii and cartilage thickness | abstract only |
 | Hollister 1994; Mow reviews; Eckstein contact-pressure paper | forearm axis, cartilage properties, humeroulnar contact | not located or not fetched |
