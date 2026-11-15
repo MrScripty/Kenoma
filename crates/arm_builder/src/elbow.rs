@@ -1644,7 +1644,29 @@ pub fn build(
     if !check {
         print!("{report}");
     }
-    Ok(())
+    crate::ligaments::build(&crate::ligaments::Context {
+        atlas,
+        directory,
+        check,
+        humerus: &humerus,
+        ulna: &ulna,
+        radius: &radius,
+        bodies: [humerus_body, ulna_body, &spec.bones.radius.body],
+        anterior: triad.anterior,
+        proximal: triad.proximal,
+        lateral: triad.lateral,
+        axis_point: humeral.axis.point,
+        axis: humeral.axis.direction,
+        reference_angle: hinge.reference_angle,
+        radial_head: frames.radial_head,
+        forearm_axis: frames.forearm_axis,
+        head_radius: head.radius,
+        anterior_origin: attached.anterior_origin,
+        tubercle: attached.tubercle,
+        posterior_origin: attached.posterior_origin,
+        posterior_insertion: attached.posterior_insertion,
+        crest: attached.crest,
+    })
 }
 
 /// Pressure per unit depth of a cartilage pair, in N/mm³.

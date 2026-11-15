@@ -22,6 +22,7 @@ use biomech::joint::contact::{
     PatchPoint, Profile, Revolution,
 };
 use biomech::joint::ligament::{BundleState, LigamentBundle};
+use biomech::joint::solid_ligament::{SolidLigamentState, SolidLigaments};
 use biomech::joint::statics::{
     StaticIterate, StaticProblem, StaticSettings, StaticSolution, StaticsError,
 };
@@ -34,6 +35,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::definition::{
     ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
+};
+use crate::ligament_solids::{
+    LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
 };
 use crate::{path_on, Arm, ArmError, ATLAS_ARM_JSON};
 
@@ -229,6 +233,33 @@ pub enum ElbowError {
     Statics(#[from] StaticsError),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
+    #[error(transparent)]
+    Solids(#[from] LigamentSolidsError),
+}
+
+/// What holds the elbow's bones together besides cartilage contact.
+#[derive(Clone, Debug, PartialEq)]
+pub enum LigamentModel {
+    /// The line bundles of the elbow definition
+    /// ([`biomech::joint::ligament::LigamentBundle`]).
+    Lines,
+    /// The deformable bodies of a ligament definition
+    /// ([`crate::ligament_solids`]), in place of every line bundle; the
+    /// elbow's `cut` applies to them by name.
+    Solids {
+        definition: Box<LigamentSolidsDefinition>,
+        options: LigamentSolidOptions,
+    },
+}
+
+impl LigamentModel {
+    /// The bodies built from the anatomy atlas, with the given options.
+    pub fn atlas_solids(options: LigamentSolidOptions) -> Result<Self, LigamentSolidsError> {
+        Ok(Self::Solids {
+            definition: Box::new(LigamentSolidsDefinition::atlas()?),
+            options,
+        })
+    }
 }
 
 /// Variations of the elbow, for experiments.
@@ -243,6 +274,8 @@ pub struct ElbowOptions {
     pub clearance: Option<f64>,
     /// Whether the dashpots of ligaments and cartilage act.
     pub damped: bool,
+    /// Line bundles (the default) or deformable bodies.
+    pub ligaments: LigamentModel,
 }
 
 impl Default for ElbowOptions {
@@ -252,6 +285,7 @@ impl Default for ElbowOptions {
             radial_head: true,
             clearance: None,
             damped: true,
+            ligaments: LigamentModel::Lines,
         }
     }
 }
@@ -326,7 +360,10 @@ pub struct RealElbow {
     pub coordinates: ElbowCoordinates,
     pub humeroulnar: Arc<ContactPair>,
     pub humeroradial: Option<Arc<ContactPair>>,
+    /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
+    /// The ligament bodies, when the elbow is held by them.
+    pub solid_ligaments: Option<Arc<SolidLigaments>>,
 }
 
 fn vector(v: &[f64; 3]) -> Vector3<f64> {
@@ -535,17 +572,33 @@ impl RealElbow {
             None
         };
 
-        for prefix in &options.cut {
-            if !elbow
-                .ligaments
-                .iter()
-                .any(|ligament| ligament.name.starts_with(prefix.as_str()))
-            {
-                return Err(ElbowError::UnknownLigament(prefix.clone()));
+        let solids = match &options.ligaments {
+            LigamentModel::Lines => {
+                for prefix in &options.cut {
+                    if !elbow
+                        .ligaments
+                        .iter()
+                        .any(|ligament| ligament.name.starts_with(prefix.as_str()))
+                    {
+                        return Err(ElbowError::UnknownLigament(prefix.clone()));
+                    }
+                }
+                None
             }
-        }
+            LigamentModel::Solids {
+                definition,
+                options: solid_options,
+            } => {
+                let mut chosen = solid_options.clone();
+                chosen.cut.extend(options.cut.iter().cloned());
+                let start = arm.reference_pose();
+                Some(Arc::new(LigamentSolids::element(
+                    &arm, definition, &chosen, start,
+                )?))
+            }
+        };
         let mut ligaments = Vec::new();
-        for ligament in &elbow.ligaments {
+        for ligament in elbow.ligaments.iter().filter(|_| solids.is_none()) {
             if options
                 .cut
                 .iter()
@@ -581,6 +634,9 @@ impl RealElbow {
         for ligament in &ligaments {
             elements.push(ligament.clone());
         }
+        if let Some(solids) = &solids {
+            elements.push(solids.clone());
+        }
         arm.model = arm.model.with_elements(elements);
         Ok(Self {
             arm,
@@ -589,7 +645,27 @@ impl RealElbow {
             humeroulnar,
             humeroradial,
             ligaments,
+            solid_ligaments: solids,
         })
+    }
+
+    /// What the ligament bodies are doing with the arm at rest in pose `q`
+    /// (they are balanced there first); `None` when the ligaments are lines.
+    pub fn solid_state(&self, q: &DVector<f64>) -> Result<Option<SolidLigamentState>, ElbowError> {
+        let Some(solids) = &self.solid_ligaments else {
+            return Ok(None);
+        };
+        let skeleton = self.arm.model.skeleton();
+        let kinematics = skeleton.kinematics(q)?;
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let mut forces = vec![Vector6::zeros(); skeleton.link_count()];
+        solids.apply(&state, &mut forces)?;
+        Ok(solids.last_state())
     }
 
     /// What ligaments and cartilage are doing with the arm at rest in pose `q`.

@@ -94,7 +94,7 @@ pub struct EmbeddedTie {
 }
 
 /// How the bodies are solved.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SolidLigamentSettings {
     pub newton: NewtonOptions,
     /// Penalty between tissue and bone, in pascals per metre of penetration.

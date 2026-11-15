@@ -1,0 +1,218 @@
+# The elbow's ligaments as deformable solids (issue I39, first round).
+#
+# `cargo run -p arm_builder` combines this file with the atlas bones and the
+# attachment points of the real elbow (elbow-spec.toml) and writes
+# ligaments.json and ligament-build-report.md beside it. Every `source` is an
+# id in the registry reference/sources/. A value chosen or constructed for
+# this model rather than taken from a source says so in its note. What the
+# bodies do is reported in ligament-solid-report.md.
+
+name = "Elbow ligament bodies on BodyParts3D release 4.0"
+
+[law]
+source = "ellis2006"
+c1_mpa = 1.44
+c3_mpa = 0.57
+c4 = 48.0
+c5_mpa = 467.1
+lambda_star = 1.062
+bulk_over_c1 = 100.0
+note = "Analogue (human knee MCL). The Weiss–Maker transversely isotropic hyperelastic law, W = F1(I1~) + F2(lambda~) + K/2 (ln J)^2 with dF1/dI1~ = C1 and the piecewise exponential-linear fibre term, and the population-average coefficients of Gardiner and Weiss 2003 (registry id gardiner2003, abstract only) as quoted by Ellis et al. 2006 (Methods, 'Constitutive Model', equations 1 and 2; read in full): C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa, and a bulk modulus two orders of magnitude above C1. C6 is not printed; it is set so that the fibre stress is continuous at lambda*. C1, C4, lambda* and K are used as printed; C3 and C5 are multiplied by one calibrated factor for each body (see [calibration]), because no tissue test of an elbow ligament was read in full."
+
+[mesh]
+element_length_mm = 1.2
+through = 2
+note = "Chosen. Every band is cut into bricks about 1.2 mm long, two through its thickness (the thinnest band, the posterior bundle at 1.0 mm, has bricks 0.5 mm thick) and the stated number across its width; the annular ligament into the stated numbers around and up and two through. Two bricks through the thickness is the least that lets a band bend; the bricks keep a mean volume ratio each (the mean-dilatation brick of crates/biomech/src/tissue/element.rs), which keeps the nearly incompressible tissue from locking."
+
+[calibration]
+window = [0.07, 0.10]
+steps = 10
+tolerance = 0.005
+note = "Calibrated, not validated. Each body's C3 and C5 are multiplied by one factor so that the body is as stiff as the spring the line model gives the same ligament (the targets are under each body). A band that runs straight between its footprints (the bundles of the medial ligament and the radial collateral ligament) is pulled: its origin footprint held, its insertion footprint (or the nodes tied into the annular ligament) moved along the line between the footprint centres, every reference stretch set to one; the stiffness is the slope of force against displacement between strains of 7 and 10 % of the free span, beyond the toe of the fibres (lambda* 1.062), and the factor is scaled until it is within half a per cent of the target. A body that wraps a bone (the lateral ulnar collateral ligament round the radial head, the annular ligament round it) would only straighten if pulled so; its factor is set from its own size instead, k = E A / L with A the free span's volume over its length L and E the fibres' mean slope over the same strains plus 6 C1 for the matrix (our arithmetic)."
+
+[clearance]
+free_mm = 1.0
+contact_mm = 0.5
+note = "Constructed. Between its footprints a band's deep face is laid 1.0 mm off the bone, for the joint capsule and cartilage beneath it (the anterior capsule over the humeroradial joint is 1.3 mm thick by micro-CT, registry id fukai2022, read in full; the capsule is not a body in this round). Where contact is switched on, the free span's deep face is kept at least 0.5 mm outside the bone (and, over the radial head, a further ring thickness and the mean cartilage outside the radius, standing for the annular ligament it lies on: the two bodies are not kept out of each other)."
+
+[cartilage]
+radial_head_mm = [1.06, 0.28]
+source = "miyamura2019"
+note = "Constructed from measurements. The cartilage of the radial head's circumference (the proximal radio-ulnar joint) has median thicknesses 1.06, 0.74, 0.51, 0.44 and 0.28 mm from its proximal to its distal level in 20 elderly embalmed elbows by laser scanning (Appendix tables; read in full). The annular ligament's inner face is laid that far off the atlas radius, varying linearly from 1.06 mm at the ring's top to 0.28 mm at its bottom, and its contact with the radius keeps it there."
+
+# ---------------------------------------------------------------------------
+# The medial collateral ligament.
+
+[[structures]]
+name = "mcl_anterior_bundle"
+place = "anterior_bundle"
+across = 4
+widths_mm = [3.9, 4.8, 6.5]
+thickness_mm = 2.5
+footprints_mm2 = [24.8, 79.9]
+stiffness_n_per_mm = 72.3
+contact = true
+insertion_beyond = true
+[structures.widths]
+source = "ikezu2020"
+note = "Width 3.9 (SD 0.7), 4.8 (SD 0.9) and 6.5 (SD 1.2) mm at the proximal (humeral attachment), intermediate and distal (ulnar attachment) sites, 44 embalmed elbows at 90 degrees (Table 3; read in full). Placed at the origin, the middle and the insertion of the free span; the width between follows the parabola through the three."
+[structures.thickness]
+source = "potau2026"
+note = "Chosen within the range of the full-text measurements, as R8 section 1.1 recommends: 1.9 mm (SD 0.4) by calliper at the intermediate site in 44 embalmed elbows (registry id ikezu2020, read in full) and 3.3 mm (SD 0.7) by calliper on the excised ligament in 6 fresh-frozen elbows (Potau et al. 2026, read in full). A magnetic-resonance median of 2.5 mm (registry id husarik2010) was read in the abstract only and is not used as a source. Uniform along the band."
+[structures.footprints]
+source = "ikezu2020"
+note = "Humeral 24.8 (SD 8.5) mm² and ulnar 79.9 (SD 21.2) mm² footprints, the separable part (Table 3; read in full). Each footprint is a patch of the band's deep face as wide as the band's end and as long as its area over that width. The humeral patch is centred on the line model's origin of the anterior bundle (placed from camp2018, elbow-spec.toml, attachments.anterior_bundle_origin); the ulnar patch begins at the line model's sublime tubercle and runs on distally along the ulna (constructed: the insertion is a strip running distally from just below the articular margin, R8 section 1.1). The band's deep face over each patch and its end face are bound to the bone."
+[structures.stiffness]
+source = "miguel2017"
+note = "Calibration target, not a validation: the 72.3 N/mm spring of Miguel-Andres et al. 2017 (Methods, material properties; read in full), the two 36.15 N/mm bands of the line model (Terzini et al. 2017, registry id terzini2017, Table I), both from Regan et al. 1991 (registry id regan1991, abstract only)."
+[structures.reference]
+rule = "taut_across"
+anterior_deg = 60.0
+posterior_deg = 90.0
+[structures.reference_note]
+source = "terzini2017"
+note = "Constructed, column by column across the band's width. Each column's stress-free length is the length its chord (between the middles of its ends at the edges of the free span) has with the forearm turned about the fitted axis to an angle that runs across the width from 60 degrees at the anterior edge to 90 degrees at the posterior edge; its reference stretch is its chord's length in the atlas pose over that. On these footprints every column's chord lengthens with flexion, by 9 to 30 % between the atlas pose and 90 degrees (ligament-build-report.md), so a column taut in extension is strained beyond the fibres' straightening stretch (6.2 %) at 90 degrees and holds tens of newtons there at rest. Two rules were tried first and not kept: the knee-like 2.7 % at the anterior edge in extension with 2.15 mm of slack at the posterior edge that R8 section 6.7 recommends (Lujan et al. 2007, registry id lujan2007, read in full; Jordan et al. 2019, registry id jordan2019, abstract only), which left the posterior columns strained by 18 % and the band holding several hundred newtons with the elbow at rest at 90 degrees; and the line model's bands made continuous, taut from 0 degrees at the anterior edge to 85 degrees at the posterior edge (Terzini et al. 2017, registry id terzini2017, Table I), which left the anterior columns strained by 10 to 13 % at 90 degrees. The angles kept (60 and 90 degrees) were chosen so that the band is in the toe of its fibres at rest at 90 degrees, where the validation tests are; the anterior and posterior band lengths of the AB are reported to cross at 60 to 75 degrees (matsuura2021, abstract only, a lead). The angles are therefore a choice made with the tests at 90 degrees in view, and the valgus laxity against flexion depends on them; ligament-solid-report.md reports how much. No in situ strain of an elbow ligament has been measured."
+
+[[structures]]
+name = "mcl_posterior_bundle"
+place = "posterior_bundle"
+across = 4
+widths_mm = [4.4, 4.7, 6.9]
+thickness_mm = 1.0
+footprints_mm2 = [18.7, 10.8]
+stiffness_n_per_mm = 52.2
+contact = true
+insertion_medial_mm = 3.0
+[structures.widths]
+source = "ikezu2020"
+note = "Width 4.4 (SD 1.0), 4.7 (SD 1.4) and 6.9 (SD 1.8) mm at the proximal, intermediate and distal sites (Table 3; read in full): a fan."
+[structures.thickness]
+source = "ikezu2020"
+note = "1.0 mm (SD 0.3) by calliper at the intermediate site (Table 3; read in full). Potau et al. 2026 (registry id potau2026) measure 2.1 mm on the excised ligament."
+[structures.footprints]
+source = "ikezu2020"
+note = "Humeral 18.7 (SD 3.5) mm² and ulnar 10.8 (SD 2.3) mm² (Table 3; read in full), placed as for the anterior bundle at the line model's posterior bundle origin and insertion, which were chosen so that their distances through flexion match camp2018 (elbow-spec.toml, attachments.posterior_bundle_lengths); the ulnar footprint's position is not published in coordinates (R8 section 1.1)."
+[structures.stiffness]
+source = "miguel2017"
+note = "Calibration target: 52.2 N/mm for the posterior part of the medial ligament (Methods; read in full), as the line model."
+[structures.reference]
+rule = "slack_arc"
+arc_deg = [0.0, 100.0]
+[structures.reference_note]
+source = "terzini2017"
+note = "Constructed, column by column: each column across the band is just taut where its chord, with the forearm turning about the fitted axis, is longest between 0 and 100 degrees; Terzini et al. 2017 (Table I; read in full) give the bundle's anterior band as active from 80 and its posterior band from 100 degrees in neutral loading, targets from Regan et al. 1991 (abstract only). The line model's single band uses 80 degrees. With 80 degrees the body, which wraps the back of the trochlea where its chord does not, held 72 N with the elbow at rest at 90 degrees (pressing 35 N on the humerus), where the line bundle is slack; the later band's angle was taken instead, after seeing that."
+
+# ---------------------------------------------------------------------------
+# The lateral side: radial collateral ligament, lateral ulnar collateral
+# ligament, annular ligament.
+
+[[structures]]
+name = "annular"
+place = "annular"
+across = 6
+widths_mm = [9.5, 9.5, 9.5]
+thickness_mm = 2.1
+footprints_mm2 = [0.0, 0.0]
+stiffness_n_per_mm = 28.5
+contact = true
+[structures.widths]
+source = ""
+note = "The ring's height; see [structures.ring.height]."
+[structures.thickness]
+source = "potau2026"
+note = "2.1 mm (SD 0.4) by calliper at the central region of the excised ligament, 6 fresh-frozen elbows (Results; read in full). A magnetic-resonance median of 1.0 mm (registry id husarik2010) was read in the abstract only."
+[structures.footprints]
+source = ""
+note = "The ring's ends are bound to the ulna; see [structures.ring.attachments]."
+[structures.stiffness]
+source = "miguel2017"
+note = "Calibration target: 28.5 N/mm for the annular ligament (Methods; read in full); Terzini et al. 2017 (registry id terzini2017) give two bands of 28.5 N/mm. The ring cannot be pulled straight, so its factor is set from its size: the stiffness of the ring's 279 degrees pulled along their length."
+[structures.reference]
+rule = "atlas_pose"
+[structures.reference_note]
+source = ""
+note = "Chosen: just taut in the atlas pose, wrapped round the head without stress."
+[structures.ring]
+notch_arc_deg = 81.25
+height_mm = 9.5
+top_below_head_mm = 1.0
+posterior_attachment_mm = 2.5
+around = 40
+up = 6
+[structures.ring.notch]
+source = "traverso2026"
+note = "The radial notch covers 81.25 degrees (SD 11.04) of the radial head, measured from the head's centre to the notch's anterior and posterior edges on axial CT (Table; read in full). The ring covers the rest, 278.75 degrees, centred on the side away from the ulna; the notch's direction is taken as the direction from the forearm's axis to the closest point of the atlas ulna at the ring's middle."
+[structures.ring.height]
+source = "barnes2018"
+note = "Chosen: 9.5 mm (SD 1.4), the anterior width of the annular ligament in the abstract of Barnes et al. 2018 (abstract only, a lead; no full text gives the height). The ring's top edge lies 1.0 mm below the most proximal point of the atlas radial head (constructed), so that it covers the head's circumference and the top of the neck; its inner face follows the atlas radius, so the ring narrows where the head does. The funnel Martin 1958 (registry id martin1958) describes in words is not dimensioned anywhere and is not built beyond that."
+[structures.ring.attachments]
+source = "martin1958"
+note = "Constructed from a description. Both ends of the ring are bound to the ulna over their end faces, at the notch's anterior and posterior margins; the posterior end is bound over a further 2.5 mm, for the attachment Martin 1958 (30 dissections; read in full) describes on a rough ridge 2 to 3 mm behind the notch. The deep band, the lower edge's loose attachment to the neck and the quadrate ligament are not built."
+
+[[structures]]
+name = "lcl_radial"
+place = "radial_collateral"
+across = 4
+widths_mm = [5.8, 5.8, 8.7]
+thickness_mm = 2.5
+footprints_mm2 = [44.3, 20.0]
+stiffness_n_per_mm = 15.5
+contact = true
+[structures.origin]
+anterior_distal_lateral_mm = [6.6, 5.6, -1.6]
+source = "bernholt2020"
+note = "Centre of the humeral footprint 6.6 mm anterior, 5.6 mm distal and 1.6 mm medial (deep) of the lateral epicondyle, 10 male elbows by 3-D digitiser (Table 3; read in full); placed from the atlas's lateral epicondyle landmark along the atlas frame's directions and moved to the nearest point of the atlas humerus."
+[structures.widths]
+source = "kim2002"
+note = "Width 5.8 mm (SD 1.3) at its midpoint, 71 embalmed elbows at 90 degrees (read in full from page images). The ligament is narrowest at its origin and fans onto the annular ligament (kim2002, words); the origin's width is taken as the midpoint's and the insertion's as one and a half times it (constructed: no width at either end was read)."
+[structures.thickness]
+source = "potau2026"
+note = "2.5 mm (SD 0.8) by calliper at the central region of the excised ligament (read in full). With the annular ligament's 2.1 mm beneath it, the lateral layer over the radial head is 4.6 mm thick, beside the 4.8 mm (SD 1.2) of the lateral capsulo-aponeurotic membrane by micro-CT (registry id fukai2022, read in full; our comparison)."
+[structures.footprints]
+source = "bernholt2020"
+note = "Humeral footprint 44.3 mm² (95 % CI 34.1-54.4; Table 3; read in full). The ligament has no bony insertion: it blends into the annular ligament (bernholt2020, kim2002, words); its last 20 mm² of deep face (constructed) are tied to the annular ligament's material, on the ring's lateral face a third of its height below its top (chosen)."
+[structures.stiffness]
+source = "miguel2017"
+note = "Calibration target: 15.5 N/mm (Methods; read in full), as the line model. Terzini et al. 2017 (registry id terzini2017) give two bands of 23.25 N/mm, three times as much; the two models cite the same origin and disagree."
+[structures.reference]
+rule = "slack_arc"
+arc_deg = [0.0, 135.0]
+[structures.reference_note]
+source = "kim2002"
+note = "Constructed: each column is just taut where its chord is longest between 0 and 135 degrees, the range over which Kim et al. 2002 (read in full) measured its length to the annular ligament, longest at 90 degrees (15.6, 16.8 and 16.3 mm at 0, 90 and 135 degrees). The line model's radial collateral ligament arises on the flexion axis and is just taut in the atlas pose at every angle; on the measured footprint (bernholt2020) the columns' chords lengthen with flexion (ligament-build-report.md), so a band just taut in the atlas pose would be strained by up to 30 % at 90 degrees."
+
+[[structures]]
+name = "lcl_lateral_ulnar"
+place = "lateral_ulnar"
+across = 4
+widths_mm = [3.3, 3.3, 14.77]
+thickness_mm = 1.26
+footprints_mm2 = [16.6, 13.6]
+stiffness_n_per_mm = 57.0
+contact = false
+[structures.origin]
+anterior_distal_lateral_mm = [7.1, 9.8, -2.4]
+source = "bernholt2020"
+note = "Centre of the humeral footprint 7.1 mm anterior, 9.8 mm distal and 2.4 mm medial of the lateral epicondyle (Table 3; read in full), placed as for the radial collateral ligament."
+[structures.insertion]
+anterior_distal_lateral_mm = [1.4, 0.0, -1.2]
+source = "bernholt2020"
+note = "Centre of the ulnar footprint 1.4 mm anterior, 2.4 mm proximal and 1.2 mm medial of the supinator tubercle (Table 3; read in full); the tubercle is taken as the line model's supinator crest point (elbow-spec.toml, attachments.lateral_ulnar_insertion), and the point is moved to the nearest point of the atlas ulna. The band passes behind the radial head over the annular ligament, through a point posterolateral of the head at the ring's middle height (constructed)."
+[structures.widths]
+source = "noriego2023"
+note = "Width 14.77 mm (SD 7.15) at the ulnar insertion, 54 elbows (read in full), and 3.3 mm (SD 1.2) at its midpoint in the 20 % of elbows where kim2002 (read in full) found it complete; the origin's width is taken as the midpoint's (constructed)."
+[structures.thickness]
+source = "noriego2023"
+note = "1.26 mm (SD 0.36) by calliper in dissection, 54 elbows (read in full); Potau et al. 2026 (registry id potau2026) measure 3.0 mm on the excised ligament of 6."
+[structures.footprints]
+source = "bernholt2020"
+note = "Humeral 16.6 mm² (95 % CI 13.1-20.2) and ulnar 13.6 mm² (95 % CI 6.8-20.3) footprints (Table 3; read in full); the ulnar patch is as wide as the fanned insertion and correspondingly short."
+[structures.stiffness]
+source = "miguel2017"
+note = "Calibration target: 57.0 N/mm (Methods; read in full), the same in Terzini et al. 2017 (registry id terzini2017). The band wraps the radial head, so its factor is set from its size."
+[structures.reference]
+rule = "slack_arc"
+arc_deg = [0.0, 130.0]
+[structures.reference_note]
+source = "noriego2023"
+note = "Constructed: each column is just taut where its length round the radial head (its chord wrapped on a ball of the head's radius plus the annular ligament and cartilage, the forearm turning about the fitted axis) is longest between 0 and 130 degrees, so that it is slack in extension and tightens towards its longest; Noriego et al. 2023 (read in full) measure the ligament longest at 90 degrees (44.10, 48.50 and 46.76 mm at 0, 90 and 130 degrees)."

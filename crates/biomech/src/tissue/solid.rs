@@ -645,7 +645,7 @@ pub(super) fn direct_step(
 }
 
 /// Settings for [`equilibrium`].
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NewtonOptions {
     /// The search stops when no free coordinate has an unbalanced force above this, in newtons.
     pub force_tolerance: f64,
