@@ -429,6 +429,12 @@ pub struct CoupledTissue {
     pub augmentation: Augmentation,
 }
 
+/// Updates of the contact pressures in one solve that may fail to lower
+/// the deepest penetration below the least found so far before the
+/// updates stop (a construction: two, so that one update that makes it
+/// worse may be followed by one that makes it better).
+const STALLED_UPDATES: usize = 2;
+
 /// The augmented Lagrangian treatment of contact with obstacles, and
 /// between paired bodies kept apart against each other's triangles
 /// ([`CoupledTissue::with_mesh_pairs`]; `nike3d-manual-1995`, p. 2-8) (Simo and
@@ -1345,6 +1351,8 @@ impl CoupledTissue {
         let (mut shapes, mut reports) =
             self.solve_groups(kinematics, activations, histories, starts, true)?;
         self.report(&reports, None);
+        // The least depth found so far, and how many updates since it fell.
+        let (mut least, mut stalled) = (f64::INFINITY, 0);
         for _ in 0..self.augmentation.max_updates {
             // Each point's new pressure in the shapes found, the deepest
             // penetration, and the energy there before the update.
@@ -1437,6 +1445,20 @@ impl CoupledTissue {
             self.report(&[], Some((deepest, deepest_at)));
             if deepest <= self.augmentation.tolerance {
                 break;
+            }
+            // Updates that no longer bring the deepest point nearer the
+            // surface are stopped after `STALLED_UPDATES` of them: where a
+            // point is held against one face of the other body's edge and
+            // then the other, alternately, the depth goes back and forth
+            // (0.76 and 0.50 mm for one point of the long head of biceps
+            // in brachialis on 8 mm cubes) and more updates change nothing.
+            if deepest < least {
+                (least, stalled) = (deepest, 0);
+            } else {
+                stalled += 1;
+                if stalled >= STALLED_UPDATES {
+                    break;
+                }
             }
             for (body, obstacle, new) in updates {
                 self.multipliers[body][obstacle] = new;
