@@ -1,0 +1,786 @@
+//! Ligaments as deformable bodies bound to bone, as a force element.
+//!
+//! A [`super::ligament::LigamentBundle`] is a line between two bone points.
+//! Here each ligament is a solid of bricks ([`crate::tissue::solid::Solid`])
+//! with its own fibre directions and fibre law: some of its nodes are bound
+//! to bones over its footprints and move with them, the rest take the shape
+//! that balances the tissue's forces, as in [`crate::tissue::attached`]. Its
+//! surface may be kept out of bones ([`crate::tissue::contact`]), and part
+//! of one body may be tied to the material of another (a ligament that ends
+//! in another ligament, as the radial collateral ligament ends in the
+//! annular ligament).
+//!
+//! The tissue has no mass and no rate here: in every pose of the skeleton it
+//! is in the shape of least stored energy, found by the tissue's own search
+//! ([`crate::tissue::newton::minimise`]) from the shape found in the last
+//! pose. Each bound node pulls on its bone with minus the force that holds
+//! it, and each bone the tissue presses on is pushed back by minus the
+//! contact force; those are the element's forces on the links. Because the
+//! free nodes are balanced, the joint forces they give are minus the
+//! derivative of the stored energy with respect to the joint coordinates
+//! (virtual work), which this module's tests check against a difference of
+//! energies.
+//!
+//! # Carrying the tissue to a new pose
+//!
+//! The search must start from a shape with no brick inside out. When the
+//! skeleton has moved far since the last pose (a statics search that jumps
+//! from one flexion angle to the next) the bound nodes are carried in steps
+//! of at most [`SolidLigamentSettings::largest_move`], each step solved; if a
+//! step fails the number of steps is doubled, up to
+//! [`SolidLigamentSettings::max_halvings`] times. Between the poses a
+//! statics search compares (a step of a micrometre) the start is the last
+//! balance and one search does.
+
+use std::sync::Mutex;
+
+use nalgebra::{DVector, Vector3, Vector6};
+
+use super::{add_wrench, ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
+use crate::multibody::{Kinematics, Multibody};
+use crate::tissue::contact::{
+    ContactSettings, ContactSurface, ObstacleContact, RigidObstacle, Smooth,
+};
+use crate::tissue::coupled::LinkObstacle;
+use crate::tissue::newton::minimise;
+use crate::tissue::solid::{Curvature, NewtonOptions, NewtonReport, Solid, SolidError};
+use crate::tissue::sparse::{BlockMatrix, Held};
+use crate::tissue::system::{EnergyTerm, System};
+
+/// A node of a body bound to a link of the skeleton.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Binding {
+    /// Node index in the body's solid.
+    pub node: usize,
+    /// Link the node moves with.
+    pub link: usize,
+    /// The node's position in the link's frame, in metres.
+    pub location: Vector3<f64>,
+}
+
+/// Part of a body's surface kept out of one obstacle.
+#[derive(Clone, Debug)]
+pub struct ContactPatch {
+    /// Index of the obstacle in [`SolidLigaments::new`]'s list.
+    pub obstacle: usize,
+    /// The points, with node indices in the body's own numbering.
+    pub surface: ContactSurface,
+    /// The obstacle's surface moved inwards by this much, in metres: a
+    /// negative value keeps the points that far outside the bone (a layer
+    /// of cartilage that is not modelled as a body).
+    pub offset: f64,
+}
+
+/// One ligament.
+pub struct LigamentBody {
+    pub name: String,
+    pub solid: Solid,
+    pub bindings: Vec<Binding>,
+    pub contacts: Vec<ContactPatch>,
+}
+
+/// A node of one body held to a material point of another: the point that
+/// lay in the same place in the reference shape, as the trilinear weights of
+/// eight nodes of the other body give it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EmbeddedTie {
+    pub body: usize,
+    pub node: usize,
+    pub into: usize,
+    pub nodes: [usize; 8],
+    pub weights: [f64; 8],
+    /// Area of surface the node stands for, in square metres.
+    pub area: f64,
+}
+
+/// How the bodies are solved.
+#[derive(Clone, Copy, Debug)]
+pub struct SolidLigamentSettings {
+    pub newton: NewtonOptions,
+    /// Penalty between tissue and bone, in pascals per metre of penetration.
+    pub contact_stiffness: f64,
+    /// Stiffness of the ties between bodies, in pascals per metre of separation.
+    pub tie_stiffness: f64,
+    /// Longest a bound node is carried in one step to a new pose, in metres.
+    pub largest_move: f64,
+    pub max_halvings: usize,
+}
+
+impl Default for SolidLigamentSettings {
+    fn default() -> Self {
+        Self {
+            newton: NewtonOptions {
+                // A tenth of a micronewton: well below the out-of-balance
+                // force a statics search of the skeleton accepts.
+                force_tolerance: 1e-7,
+                max_iterations: 200,
+                linear_tolerance: 1e-10,
+                max_linear_iterations: 20_000,
+            },
+            contact_stiffness: 1e11,
+            tie_stiffness: 1e12,
+            largest_move: 1e-3,
+            max_halvings: 4,
+        }
+    }
+}
+
+/// What the bodies were doing at the last pose solved.
+#[derive(Clone, Debug)]
+pub struct SolidLigamentState {
+    pub q: DVector<f64>,
+    /// Node positions of every body, in world coordinates.
+    pub positions: Vec<Vec<Vector3<f64>>>,
+    /// Force each body applies to each link through its bindings, in world
+    /// coordinates, by link index (zero for links it is not bound to).
+    pub binding_forces: Vec<Vec<Vector3<f64>>>,
+    /// Force each body applies to each obstacle it touches, world coordinates.
+    pub contact_forces: Vec<Vec<Vector3<f64>>>,
+    /// Stored energy of the tissue and its contacts and ties, in joules.
+    pub energy: f64,
+    pub solve: NewtonReport,
+    /// Steps the last change of pose was carried in.
+    pub steps: usize,
+}
+
+struct Cache {
+    q: DVector<f64>,
+    x: Vec<Vector3<f64>>,
+    last: Option<SolidLigamentState>,
+}
+
+/// Ligament bodies bound to a skeleton; see the module description.
+pub struct SolidLigaments {
+    name: String,
+    bodies: Vec<LigamentBody>,
+    obstacles: Vec<LinkObstacle>,
+    ties: NodeTies,
+    /// First node of each body in the numbering of all bodies together.
+    offsets: Vec<usize>,
+    /// Contact patches with node indices in that numbering.
+    patches: Vec<(usize, ContactPatch)>,
+    held: Vec<Held>,
+    pub settings: SolidLigamentSettings,
+    cache: Mutex<Cache>,
+}
+
+impl std::fmt::Debug for SolidLigaments {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("SolidLigaments")
+            .field("name", &self.name)
+            .field(
+                "bodies",
+                &self
+                    .bodies
+                    .iter()
+                    .map(|body| &body.name)
+                    .collect::<Vec<_>>(),
+            )
+            .field("obstacles", &self.obstacles.len())
+            .finish()
+    }
+}
+
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum SolidLigamentError {
+    #[error("body `{body}`: node {node} is out of range ({count} nodes)")]
+    UnknownNode {
+        body: String,
+        node: usize,
+        count: usize,
+    },
+    #[error("body `{body}`: node {node} is bound twice")]
+    BoundTwice { body: String, node: usize },
+    #[error("body `{body}`: a contact names obstacle {obstacle}, but there are {count}")]
+    UnknownObstacle {
+        body: String,
+        obstacle: usize,
+        count: usize,
+    },
+    #[error("a tie names body {body}, but there are {count}")]
+    UnknownBody { body: usize, count: usize },
+    #[error("the starting pose has {found} coordinates; the skeleton has {expected}")]
+    WrongPose { expected: usize, found: usize },
+}
+
+/// Zero-length springs between a node and a material point of another body.
+struct NodeTies {
+    /// In the numbering of all bodies: the node, the eight nodes and weights
+    /// of the point, and `k A`.
+    ties: Vec<(usize, [usize; 8], [f64; 8], f64)>,
+}
+
+impl NodeTies {
+    fn separation(
+        &self,
+        tie: &(usize, [usize; 8], [f64; 8], f64),
+        x: &[Vector3<f64>],
+    ) -> Vector3<f64> {
+        let (node, nodes, weights, _) = tie;
+        let mut point = Vector3::zeros();
+        for (other, weight) in nodes.iter().zip(weights) {
+            point += x[*other] * *weight;
+        }
+        x[*node] - point
+    }
+}
+
+impl EnergyTerm for NodeTies {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<&mut BlockMatrix>,
+        _curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        let mut energy = 0.0;
+        for tie in &self.ties {
+            let (node, nodes, weights, k) = *tie;
+            let gap = self.separation(tie, x);
+            energy += 0.5 * k * gap.norm_squared();
+            gradient[node] += gap * k;
+            for (other, weight) in nodes.iter().zip(&weights) {
+                gradient[*other] -= gap * (k * weight);
+            }
+            if let Some(matrix) = stiffness.as_deref_mut() {
+                // The tie is linear in the nodes: its second derivative is
+                // k cᵢ cⱼ I with c = 1 for the node and −w for the others.
+                let mut members = vec![(node, 1.0)];
+                members.extend(nodes.iter().zip(&weights).map(|(n, w)| (*n, -*w)));
+                for &(row, a) in &members {
+                    for &(column, b) in &members {
+                        matrix.add(row, column, &(nalgebra::Matrix3::identity() * (k * a * b)));
+                    }
+                }
+            }
+        }
+        Ok(energy)
+    }
+}
+
+impl SolidLigaments {
+    /// Binds `bodies` to a skeleton carrying `obstacles`, with `ties`
+    /// between them. `start` is the skeleton pose in which every body has
+    /// its reference shape (the pose its mesh was drawn in).
+    pub fn new(
+        name: impl Into<String>,
+        bodies: Vec<LigamentBody>,
+        obstacles: Vec<LinkObstacle>,
+        ties: &[EmbeddedTie],
+        start: DVector<f64>,
+        settings: SolidLigamentSettings,
+    ) -> Result<Self, SolidLigamentError> {
+        let mut offsets = Vec::with_capacity(bodies.len());
+        let mut x = Vec::new();
+        let mut held = Vec::new();
+        let mut patches = Vec::new();
+        for (index, body) in bodies.iter().enumerate() {
+            let offset = x.len();
+            offsets.push(offset);
+            let count = body.solid.node_count();
+            x.extend_from_slice(body.solid.reference());
+            let mut flags = vec![[false; 3]; count];
+            for binding in &body.bindings {
+                let flag =
+                    flags
+                        .get_mut(binding.node)
+                        .ok_or_else(|| SolidLigamentError::UnknownNode {
+                            body: body.name.clone(),
+                            node: binding.node,
+                            count,
+                        })?;
+                if flag[0] {
+                    return Err(SolidLigamentError::BoundTwice {
+                        body: body.name.clone(),
+                        node: binding.node,
+                    });
+                }
+                *flag = [true; 3];
+            }
+            held.extend(flags);
+            for patch in &body.contacts {
+                if patch.obstacle >= obstacles.len() {
+                    return Err(SolidLigamentError::UnknownObstacle {
+                        body: body.name.clone(),
+                        obstacle: patch.obstacle,
+                        count: obstacles.len(),
+                    });
+                }
+                let mut shifted = patch.clone();
+                for point in &mut shifted.surface.points {
+                    for node in &mut point.nodes {
+                        if *node >= count {
+                            return Err(SolidLigamentError::UnknownNode {
+                                body: body.name.clone(),
+                                node: *node,
+                                count,
+                            });
+                        }
+                        *node += offset;
+                    }
+                }
+                patches.push((index, shifted));
+            }
+        }
+        let mut list = Vec::with_capacity(ties.len());
+        for tie in ties {
+            for body in [tie.body, tie.into] {
+                if body >= bodies.len() {
+                    return Err(SolidLigamentError::UnknownBody {
+                        body,
+                        count: bodies.len(),
+                    });
+                }
+            }
+            let (from, into) = (offsets[tie.body], offsets[tie.into]);
+            list.push((
+                from + tie.node,
+                tie.nodes.map(|node| into + node),
+                tie.weights,
+                settings.tie_stiffness * tie.area,
+            ));
+        }
+        Ok(Self {
+            name: name.into(),
+            bodies,
+            obstacles,
+            ties: NodeTies { ties: list },
+            offsets,
+            patches,
+            held,
+            settings,
+            cache: Mutex::new(Cache {
+                q: start,
+                x,
+                last: None,
+            }),
+        })
+    }
+
+    pub fn bodies(&self) -> &[LigamentBody] {
+        &self.bodies
+    }
+
+    /// Index of the body called `name`.
+    pub fn body(&self, name: &str) -> Option<usize> {
+        self.bodies.iter().position(|body| body.name == name)
+    }
+
+    /// What the bodies were doing in the last pose solved.
+    pub fn last_state(&self) -> Option<SolidLigamentState> {
+        self.cache.lock().ok().and_then(|cache| cache.last.clone())
+    }
+
+    /// The contact terms with the skeleton in pose `kinematics`.
+    fn contact_terms<'a>(
+        &'a self,
+        kinematics: &Kinematics,
+    ) -> Result<Vec<(usize, usize, Smooth<ObstacleContact<'a>>)>, ElementError> {
+        let mut terms = Vec::with_capacity(self.patches.len());
+        for (body, patch) in &self.patches {
+            let carried = &self.obstacles[patch.obstacle];
+            terms.push((
+                *body,
+                patch.obstacle,
+                Smooth(ObstacleContact {
+                    surface: &patch.surface,
+                    obstacle: RigidObstacle {
+                        distance: &carried.distance,
+                        rotation: *kinematics.rotation(carried.link)?,
+                        translation: *kinematics.origin(carried.link)?,
+                    },
+                    settings: ContactSettings {
+                        stiffness: self.settings.contact_stiffness,
+                        offset: patch.offset,
+                    },
+                }),
+            ));
+        }
+        Ok(terms)
+    }
+
+    /// Where every bound node is in pose `kinematics`, in the numbering of
+    /// all bodies.
+    fn targets(&self, kinematics: &Kinematics) -> Result<Vec<(usize, Vector3<f64>)>, ElementError> {
+        let mut targets = Vec::new();
+        for (body, offset) in self.bodies.iter().zip(&self.offsets) {
+            for binding in &body.bindings {
+                targets.push((
+                    offset + binding.node,
+                    kinematics.point(binding.link, &binding.location)?,
+                ));
+            }
+        }
+        Ok(targets)
+    }
+
+    /// One balance of the tissue with the skeleton in pose `kinematics`,
+    /// starting from `x`.
+    fn balance(
+        &self,
+        kinematics: &Kinematics,
+        x: &mut [Vector3<f64>],
+    ) -> Result<NewtonReport, String> {
+        for (node, target) in self.targets(kinematics).map_err(|e| e.to_string())? {
+            x[node] = target;
+        }
+        let terms = self.contact_terms(kinematics).map_err(|e| e.to_string())?;
+        let mut system = System::new();
+        let activations = [0.0];
+        for body in &self.bodies {
+            system.add_body(&body.solid, &activations, None);
+        }
+        for (_, _, term) in &terms {
+            system.add_term(term);
+        }
+        if !self.ties.ties.is_empty() {
+            system.add_term(&self.ties);
+        }
+        let loads = vec![Vector3::zeros(); x.len()];
+        let report = minimise(&system, x, &self.held, &loads, &self.settings.newton)
+            .map_err(|e| e.to_string())?;
+        if report.converged {
+            Ok(report)
+        } else {
+            Err(format!(
+                "the tissue did not balance: {} iterations left {:.3e} N",
+                report.iterations, report.residual
+            ))
+        }
+    }
+
+    /// Carries the tissue from the cached pose to `q` and balances it there.
+    fn solve_at(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        cache: &mut Cache,
+    ) -> Result<(NewtonReport, usize), ElementError> {
+        let failed = |message: String| ElementError::Tissue {
+            element: self.name.clone(),
+            message,
+        };
+        if cache.q.len() != q.len() {
+            return Err(failed(format!(
+                "the pose has {} coordinates; the tissue was started with {}",
+                q.len(),
+                cache.q.len()
+            )));
+        }
+        let kinematics = skeleton.kinematics(q)?;
+        let farthest = self
+            .targets(&kinematics)?
+            .iter()
+            .map(|(node, target)| (target - cache.x[*node]).norm())
+            .fold(0.0, f64::max);
+        let mut steps = ((farthest / self.settings.largest_move).ceil() as usize).max(1);
+        let mut last_error = String::new();
+        for _ in 0..=self.settings.max_halvings {
+            let mut x = cache.x.clone();
+            let mut outcome = Ok(None);
+            for step in 1..=steps {
+                let fraction = step as f64 / steps as f64;
+                let between = &cache.q + (q - &cache.q) * fraction;
+                let kinematics = skeleton.kinematics(&between)?;
+                match self.balance(&kinematics, &mut x) {
+                    Ok(report) => outcome = Ok(Some(report)),
+                    Err(error) => {
+                        outcome = Err(error);
+                        break;
+                    }
+                }
+            }
+            match outcome {
+                Ok(Some(report)) => {
+                    cache.x = x;
+                    cache.q = q.clone();
+                    return Ok((report, steps));
+                }
+                Ok(None) => last_error = "no step was taken".into(),
+                Err(error) => last_error = error,
+            }
+            steps *= 2;
+        }
+        Err(failed(last_error))
+    }
+
+    /// The forces of the tissue on the links in pose `q` with the tissue in
+    /// shape `x`, and the record of that state.
+    fn loads(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        kinematics: &Kinematics,
+        x: &[Vector3<f64>],
+        forces: &mut [Vector6<f64>],
+        (solve, steps): (NewtonReport, usize),
+    ) -> Result<SolidLigamentState, ElementError> {
+        let failed = |message: String| ElementError::Tissue {
+            element: self.name.clone(),
+            message,
+        };
+        let terms = self.contact_terms(kinematics)?;
+        let mut system = System::new();
+        let activations = [0.0];
+        for body in &self.bodies {
+            system.add_body(&body.solid, &activations, None);
+        }
+        for (_, _, term) in &terms {
+            system.add_term(term);
+        }
+        if !self.ties.ties.is_empty() {
+            system.add_term(&self.ties);
+        }
+        let evaluation = system
+            .evaluate(x, None, Curvature::Exact)
+            .map_err(|e| failed(e.to_string()))?;
+        let links = skeleton.link_count();
+        let mut binding_forces = vec![vec![Vector3::zeros(); links]; self.bodies.len()];
+        for ((body, offset), record) in self
+            .bodies
+            .iter()
+            .zip(&self.offsets)
+            .zip(binding_forces.iter_mut())
+        {
+            for binding in &body.bindings {
+                let node = offset + binding.node;
+                // The energy's derivative at a held node is the force that
+                // holds it; the tissue pulls on the bone with the opposite.
+                let force = -evaluation.gradient[node];
+                add_wrench(
+                    kinematics,
+                    binding.link,
+                    &force,
+                    &x[node].cross(&force),
+                    forces,
+                )?;
+                if let Some(entry) = record.get_mut(binding.link) {
+                    *entry += force;
+                }
+            }
+        }
+        let mut contact_forces =
+            vec![vec![Vector3::zeros(); self.obstacles.len()]; self.bodies.len()];
+        for (body, obstacle, term) in &terms {
+            let load = term.load(x);
+            let link = self.obstacles[*obstacle].link;
+            let moment = load.moment + load.about.cross(&load.force);
+            add_wrench(kinematics, link, &load.force, &moment, forces)?;
+            contact_forces[*body][*obstacle] += load.force;
+        }
+        Ok(SolidLigamentState {
+            q: q.clone(),
+            positions: self
+                .bodies
+                .iter()
+                .zip(&self.offsets)
+                .map(|(body, offset)| x[*offset..offset + body.solid.node_count()].to_vec())
+                .collect(),
+            binding_forces,
+            contact_forces,
+            energy: evaluation.energy,
+            solve,
+            steps,
+        })
+    }
+}
+
+impl ForceElement for SolidLigaments {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn kind(&self) -> ElementKind {
+        ElementKind::Ligament
+    }
+
+    fn apply(
+        &self,
+        state: &SkeletonState<'_>,
+        forces: &mut [Vector6<f64>],
+    ) -> Result<ElementLoad, ElementError> {
+        let mut cache = self.cache.lock().map_err(|_| ElementError::Tissue {
+            element: self.name.clone(),
+            message: "the tissue's state was left unusable by a failed solve".into(),
+        })?;
+        let solved = self.solve_at(state.skeleton, state.q, &mut cache)?;
+        let x = cache.x.clone();
+        let found = self.loads(
+            state.skeleton,
+            state.q,
+            state.kinematics,
+            &x,
+            forces,
+            solved,
+        )?;
+        let energy = found.energy;
+        cache.last = Some(found);
+        Ok(ElementLoad {
+            energy,
+            dissipation: 0.0,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use nalgebra::Matrix3;
+
+    use super::*;
+    use crate::multibody::{Joint, LinkSpec};
+    use crate::tissue::solid::Material;
+    use crate::tissue::weiss_maker::WeissMaker;
+
+    /// Two links: a fixed base and an arm turning about z through the
+    /// origin, then sliding along x; a block of ligament tissue spans the gap
+    /// between a footprint on the base and one on the arm.
+    fn scene() -> (Multibody, SolidLigaments) {
+        let base = LinkSpec {
+            name: "base".into(),
+            parent: None,
+            joint: Joint::Prismatic { axis: Vector3::y() },
+            rotation_in_parent: Matrix3::identity(),
+            origin_in_parent: Vector3::zeros(),
+            mass: 1.0,
+            com: Vector3::zeros(),
+            inertia_about_com: Matrix3::identity() * 1e-3,
+        };
+        let turn = LinkSpec {
+            name: "turn".into(),
+            parent: Some(0),
+            joint: Joint::Revolute { axis: Vector3::z() },
+            rotation_in_parent: Matrix3::identity(),
+            origin_in_parent: Vector3::zeros(),
+            mass: 0.0,
+            com: Vector3::zeros(),
+            inertia_about_com: Matrix3::zeros(),
+        };
+        let arm = LinkSpec {
+            name: "arm".into(),
+            parent: Some(1),
+            joint: Joint::Prismatic { axis: Vector3::x() },
+            rotation_in_parent: Matrix3::identity(),
+            origin_in_parent: Vector3::zeros(),
+            mass: 1.0,
+            com: Vector3::new(0.02, 0.0, 0.0),
+            inertia_about_com: Matrix3::identity() * 1e-3,
+        };
+        let skeleton = match Multibody::new(&[base, turn, arm], Vector3::zeros()) {
+            Ok(skeleton) => skeleton,
+            Err(error) => panic!("{error}"),
+        };
+        let law = WeissMaker::knee_mcl().with_fibre_scale(0.2);
+        let material: Material = match law.material(1.02) {
+            Ok(material) => material,
+            Err(error) => panic!("{error}"),
+        };
+        let size = Vector3::new(10e-3, 3e-3, 1.5e-3);
+        let origin = Vector3::new(-2e-3, 5e-3, 0.0);
+        let solid = match Solid::block(origin, size, [5, 2, 2], material, Vector3::x()) {
+            Ok(solid) => solid,
+            Err(error) => panic!("{error}"),
+        };
+        let mut bindings = Vec::new();
+        for (node, at) in solid.reference().iter().enumerate() {
+            let local = at.x - origin.x;
+            if local < 2.5e-3 {
+                bindings.push(Binding {
+                    node,
+                    link: 0,
+                    location: *at,
+                });
+            } else if local > size.x - 2.5e-3 {
+                bindings.push(Binding {
+                    node,
+                    link: 2,
+                    location: *at,
+                });
+            }
+        }
+        let body = LigamentBody {
+            name: "block".into(),
+            solid,
+            bindings,
+            contacts: Vec::new(),
+        };
+        let ligaments = match SolidLigaments::new(
+            "test",
+            vec![body],
+            Vec::new(),
+            &[],
+            DVector::zeros(3),
+            SolidLigamentSettings::default(),
+        ) {
+            Ok(ligaments) => ligaments,
+            Err(error) => panic!("{error}"),
+        };
+        (skeleton, ligaments)
+    }
+
+    fn joint_forces_and_energy(
+        skeleton: &Multibody,
+        ligaments: &SolidLigaments,
+        q: &DVector<f64>,
+    ) -> (DVector<f64>, f64) {
+        let kinematics = match skeleton.kinematics(q) {
+            Ok(kinematics) => kinematics,
+            Err(error) => panic!("{error}"),
+        };
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let mut forces = vec![Vector6::zeros(); skeleton.link_count()];
+        let load = match ligaments.apply(&state, &mut forces) {
+            Ok(load) => load,
+            Err(error) => panic!("{error}"),
+        };
+        match skeleton.generalized_force(q, &forces) {
+            Ok(joint) => (joint, load.energy),
+            Err(error) => panic!("{error}"),
+        }
+    }
+
+    #[test]
+    fn the_joint_forces_are_minus_the_derivative_of_the_stored_energy() {
+        let (skeleton, ligaments) = scene();
+        let q = DVector::from_vec(vec![0.0, 0.08, 0.4e-3]);
+        let (joint, _) = joint_forces_and_energy(&skeleton, &ligaments, &q);
+        for coordinate in 0..3 {
+            let step = if coordinate == 1 { 1e-5 } else { 1e-6 };
+            let (mut plus, mut minus) = (q.clone(), q.clone());
+            plus[coordinate] += step;
+            minus[coordinate] -= step;
+            let (_, above) = joint_forces_and_energy(&skeleton, &ligaments, &plus);
+            let (_, below) = joint_forces_and_energy(&skeleton, &ligaments, &minus);
+            let numeric = -(above - below) / (2.0 * step);
+            assert!(
+                (numeric - joint[coordinate]).abs() < 1e-4 * joint.amax().max(1e-3),
+                "coordinate {coordinate}: −dE/dq {numeric} against {}",
+                joint[coordinate]
+            );
+        }
+        // Pulled straight out, the tissue pulls the arm back along x.
+        let straight = DVector::from_vec(vec![0.0, 0.0, 0.4e-3]);
+        let (pulled, _) = joint_forces_and_energy(&skeleton, &ligaments, &straight);
+        assert!(pulled[2] < 0.0, "{pulled}");
+        // Action equals reaction: moving the whole skeleton (the base's
+        // slide) costs nothing.
+        assert!(joint[0].abs() < 1e-6 * joint.amax());
+    }
+
+    #[test]
+    fn a_large_change_of_pose_is_carried_in_steps() {
+        let (skeleton, ligaments) = scene();
+        let q = DVector::from_vec(vec![0.0, 0.5, 2e-3]);
+        let _ = joint_forces_and_energy(&skeleton, &ligaments, &q);
+        let Some(state) = ligaments.last_state() else {
+            panic!("no state was kept");
+        };
+        assert!(state.steps >= 2, "{} steps", state.steps);
+        assert!(state.solve.converged);
+    }
+}

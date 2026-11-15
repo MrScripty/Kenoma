@@ -14,10 +14,13 @@
 //! - [`ligament::LigamentBundle`]: a band along a path between bone points.
 //! - [`contact::ContactPair`]: a cartilage layer pressed between two smooth
 //!   joint surfaces (elastic foundation).
+//! - [`solid_ligament::SolidLigaments`]: ligaments as deformable bodies
+//!   bound to the bones over their footprints.
 //! - [`statics`]: the pose in which all forces balance.
 
 pub mod contact;
 pub mod ligament;
+pub mod solid_ligament;
 pub mod statics;
 
 use std::fmt::Debug;
@@ -119,6 +122,8 @@ pub enum ElementError {
     Path { element: String, source: PathError },
     #[error("element `{element}`: link {link} does not exist in the skeleton")]
     UnknownLink { element: String, link: usize },
+    #[error("element `{element}`: {message}")]
+    Tissue { element: String, message: String },
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
 }
