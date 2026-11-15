@@ -1247,7 +1247,8 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                         humerus.onto(&context.lateral_origin, 0.0)
                     } else {
                         humerus.onto(
-                            &context.offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
+                            &context
+                                .offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
                             0.0,
                         )
                     };
@@ -1277,7 +1278,8 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                         humerus.onto(&context.lateral_origin, 0.0)
                     } else {
                         humerus.onto(
-                            &context.offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
+                            &context
+                                .offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
                             0.0,
                         )
                     };

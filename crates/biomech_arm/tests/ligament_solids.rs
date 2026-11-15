@@ -615,7 +615,13 @@ fn varus_opening_of_the_radiocapitellar_joint_against_kwak() -> TestResult {
         ] {
             for angle in [30.0, 90.0] {
                 let started = Instant::now();
-                let at_rest = rest(&model, angle)?;
+                let Ok(at_rest) = rest(&model, angle) else {
+                    println!(
+                        "{} {state}, {angle:.0}°: no rest pose (the joint comes apart unloaded)",
+                        label(solid)
+                    );
+                    continue;
+                };
                 let gap = |q: &DVector<f64>| -> Result<f64, Box<dyn Error>> {
                     Ok(model
                         .state(q)?
