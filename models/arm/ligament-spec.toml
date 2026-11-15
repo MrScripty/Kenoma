@@ -158,10 +158,11 @@ thickness_mm = 2.5
 footprints_mm2 = [44.3, 20.0]
 stiffness_n_per_mm = 15.5
 contact = true
+origin_on_axis = true
 [structures.origin]
 anterior_distal_lateral_mm = [6.6, 5.6, -1.6]
 source = "bernholt2020"
-note = "Centre of the humeral footprint 6.6 mm anterior, 5.6 mm distal and 1.6 mm medial (deep) of the lateral epicondyle, 10 male elbows by 3-D digitiser (Table 3; read in full); placed from the atlas's lateral epicondyle landmark along the atlas frame's directions and moved to the nearest point of the atlas humerus."
+note = "Not used to place the origin in this round (origin_on_axis): the footprint is centred, as the line model's lateral origin, where the fitted axis of the joint surfaces leaves the humerus (elbow-spec.toml, attachments.lateral_origin; Morrey and An 1985, registry id morrey1985, abstract only). The measured centre, 6.6 mm anterior, 5.6 mm distal and 1.6 mm medial (deep) of the lateral epicondyle in 10 male elbows by 3-D digitiser (Bernholt et al. 2020, Table 3; read in full), placed from the atlas's lateral epicondyle landmark along the atlas frame's directions, was tried first: there the band's chords lengthened by 7 to 30 % between the atlas pose and 90 degrees, so that the band had to be slack over most of the arc, and the elbow held by bodies opened 26.6 degrees in varus under 2 N·m at 30 degrees (the line model 3.5 degrees). The measured offsets are kept here, and the area of the footprint is the measured one."
 [structures.widths]
 source = "kim2002"
 note = "Width 5.8 mm (SD 1.3) at its midpoint, 71 embalmed elbows at 90 degrees (read in full from page images). The ligament is narrowest at its origin and fans onto the annular ligament (kim2002, words); the origin's width is taken as the midpoint's and the insertion's as one and a half times it (constructed: no width at either end was read)."
@@ -176,10 +177,10 @@ source = "miguel2017"
 note = "Calibration target: 15.5 N/mm (Methods; read in full), as the line model. Terzini et al. 2017 (registry id terzini2017) give two bands of 23.25 N/mm, three times as much; the two models cite the same origin and disagree."
 [structures.reference]
 rule = "slack_arc"
-arc_deg = [0.0, 135.0]
+arc_deg = [0.0, 60.0]
 [structures.reference_note]
 source = "kim2002"
-note = "Constructed: each column is just taut where its chord is longest between 0 and 135 degrees, the range over which Kim et al. 2002 (read in full) measured its length to the annular ligament, longest at 90 degrees (15.6, 16.8 and 16.3 mm at 0, 90 and 135 degrees). The line model's radial collateral ligament arises on the flexion axis and is just taut in the atlas pose at every angle; on the measured footprint (bernholt2020) the columns' chords lengthen with flexion (ligament-build-report.md), so a band just taut in the atlas pose would be strained by up to 30 % at 90 degrees."
+note = "Constructed: each column is just taut where its chord is longest between 0 and 60 degrees. Even with the origin's footprint centred on the flexion axis the band's columns, which begin at the footprint's edge 3.8 mm from its centre, lengthen with flexion: their chords are 12 to 30 % longer at 90 than in the atlas pose (ligament-build-report.md), against the 8 % from 0 to 90 degrees that Kim et al. 2002 (read in full) measure from the epicondyle to the annular ligament (15.6, 16.8 and 16.3 mm at 0, 90 and 135 degrees). Just taut in the atlas pose, as the line model, the band would be strained beyond its fibres' straightening at 90 degrees; just taut at its longest over the whole arc it was slack over most of it. The arc's end (60 degrees) is a choice between the two."
 
 [[structures]]
 name = "lcl_lateral_ulnar"
@@ -190,10 +191,11 @@ thickness_mm = 1.26
 footprints_mm2 = [16.6, 13.6]
 stiffness_n_per_mm = 57.0
 contact = false
+origin_on_axis = true
 [structures.origin]
 anterior_distal_lateral_mm = [7.1, 9.8, -2.4]
 source = "bernholt2020"
-note = "Centre of the humeral footprint 7.1 mm anterior, 9.8 mm distal and 2.4 mm medial of the lateral epicondyle (Table 3; read in full), placed as for the radial collateral ligament."
+note = "Not used to place the origin in this round (origin_on_axis), for the reason given under the radial collateral ligament: the footprint is centred where the fitted axis leaves the humerus. The measured centre is 7.1 mm anterior, 9.8 mm distal and 2.4 mm medial of the lateral epicondyle (Bernholt et al. 2020, Table 3; read in full)."
 [structures.insertion]
 anterior_distal_lateral_mm = [1.4, 0.0, -1.2]
 source = "bernholt2020"
@@ -211,8 +213,7 @@ note = "Humeral 16.6 mm² (95 % CI 13.1-20.2) and ulnar 13.6 mm² (95 % CI 6.8-2
 source = "miguel2017"
 note = "Calibration target: 57.0 N/mm (Methods; read in full), the same in Terzini et al. 2017 (registry id terzini2017). The band wraps the radial head, so its factor is set from its size."
 [structures.reference]
-rule = "slack_arc"
-arc_deg = [0.0, 130.0]
+rule = "atlas_pose"
 [structures.reference_note]
 source = "noriego2023"
-note = "Constructed: each column is just taut where its length round the radial head (its chord wrapped on a ball of the head's radius plus the annular ligament and cartilage, the forearm turning about the fitted axis) is longest between 0 and 130 degrees, so that it is slack in extension and tightens towards its longest; Noriego et al. 2023 (read in full) measure the ligament longest at 90 degrees (44.10, 48.50 and 46.76 mm at 0, 90 and 130 degrees)."
+note = "Chosen, as the line model: each column is just taut in the atlas pose, its origin on the flexion axis. Noriego et al. 2023 (read in full) measure the ligament 9 % shorter at 0 degrees and 3.6 % shorter at 130 degrees than at 90 degrees (44.10, 48.50 and 46.76 mm), and most sources describe it slack in extension and taut in flexion; that behaviour is not built in this round."

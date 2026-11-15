@@ -15,7 +15,9 @@ use std::time::Instant;
 use biomech::joint::statics::{StaticSettings, StaticSolution, StaticsError};
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::ligament_solids::LigamentSolidOptions;
+use biomech_arm::ligament_solids::{
+    pull_stiffness, LigamentSolidOptions, LigamentSolidsDefinition,
+};
 use biomech_arm::real_elbow::{
     ElbowDefinition, ElbowError, ElbowOptions, LigamentModel, Loads, RealElbow, ATLAS_ELBOW_JSON,
 };
@@ -445,6 +447,291 @@ fn valgus_laxity_against_flexion_against_liu() -> TestResult {
                 started.elapsed().as_secs_f64()
             );
         }
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Shape, resolution and calibration.
+
+#[test]
+fn the_bodies_have_the_measured_shape_and_two_bricks_through_their_thickness() -> TestResult {
+    let definition = LigamentSolidsDefinition::atlas()?;
+    // Published values the shapes are compared with (mm): footprint centre
+    // to footprint centre at 90°, the widths and thickness used.
+    let published = [
+        (
+            "mcl_anterior_bundle",
+            "21.8 (SD 3.3) mm at 90°, ikezu2020; 20.3-22.6 mm over 0-90°, camp2018",
+            [3.9, 4.8, 6.5],
+            2.5,
+        ),
+        (
+            "mcl_posterior_bundle",
+            "12.6 (SD 2.2) mm at 90°, ikezu2020; 15.0-16.4 mm, camp2018",
+            [4.4, 4.7, 6.9],
+            1.0,
+        ),
+        (
+            "lcl_radial",
+            "16.9 (SD 2.9) mm at 90°, kim2002",
+            [5.8, 5.8, 8.7],
+            2.5,
+        ),
+        (
+            "lcl_lateral_ulnar",
+            "48.5 (SD 6.8) mm at 90°, noriego2023; 63.5 mm, kim2002",
+            [3.3, 3.3, 14.77],
+            1.26,
+        ),
+    ];
+    for (name, length, widths, thickness) in published {
+        let structure = definition.structure(name).ok_or("missing body")?;
+        let facts = &structure.facts;
+        println!(
+            "{name}: footprint centres {:.1} mm apart at the atlas pose, {:.1} mm at 90° ({length}); free span {:.1} mm; width {:.1} / {:.1} / {:.1} mm (used {:?}); thickness {:.2} mm; middle section {:.1} mm²; volume {:.0} mm³; {} × {} × {} bricks",
+            1e3 * facts.centre_distance,
+            1e3 * facts.centre_distance_at_90,
+            1e3 * facts.free_length,
+            1e3 * facts.widths[0],
+            1e3 * facts.widths[1],
+            1e3 * facts.widths[2],
+            widths,
+            1e3 * facts.thickness,
+            1e6 * facts.middle_section,
+            1e9 * facts.volume,
+            facts.divisions[0],
+            facts.divisions[1],
+            facts.divisions[2]
+        );
+        // The band is as wide as measured where it was measured, and as thick.
+        for (found, wanted) in facts.widths.iter().zip(widths) {
+            assert!(
+                (found * 1e3 - wanted).abs() < 0.02 * wanted,
+                "{name}: width {found}"
+            );
+        }
+        assert!((facts.thickness * 1e3 - thickness).abs() < 1e-9);
+        // At least two bricks through the thickness, so the band can bend.
+        assert!(facts.divisions[2] >= 2, "{name}");
+    }
+    // The anterior bundle's middle section against the 12-39 mm² of R8
+    // section 6.2 (width times thickness, and the ultrasound value of
+    // beason2025 as an upper bound).
+    let anterior = definition
+        .structure("mcl_anterior_bundle")
+        .ok_or("missing body")?;
+    let section = 1e6 * anterior.facts.middle_section;
+    assert!((12.0..=39.0).contains(&section), "{section} mm²");
+    let ring = definition.structure("annular").ok_or("missing ring")?;
+    println!(
+        "annular: {:.0}° of ring, {:.1} mm high, {:.2} mm thick, {:.1} mm round its middle, volume {:.0} mm³; {} × {} × {} bricks",
+        360.0 - 81.25,
+        1e3 * ring.facts.widths[0],
+        1e3 * ring.facts.thickness,
+        1e3 * ring.facts.free_length,
+        1e9 * ring.facts.volume,
+        ring.facts.divisions[0],
+        ring.facts.divisions[1],
+        ring.facts.divisions[2]
+    );
+    assert!(ring.facts.divisions[2] >= 2);
+    Ok(())
+}
+
+#[test]
+fn each_straight_band_is_as_stiff_as_the_spring_it_was_calibrated_to() -> TestResult {
+    let definition = LigamentSolidsDefinition::atlas()?;
+    for name in ["mcl_anterior_bundle", "mcl_posterior_bundle", "lcl_radial"] {
+        let structure = definition.structure(name).ok_or("missing body")?;
+        let pull = pull_stiffness(
+            &definition,
+            structure,
+            structure.fibre_scale,
+            [0.07, 0.10],
+            10,
+        )?;
+        println!(
+            "{name}: pulled, {:.2} N/mm between 7 and 10 % of the free span (target {:.2} N/mm); force at 2, 5 and 10 %: {}",
+            1e-3 * pull.stiffness,
+            1e-3 * structure.stiffness_target,
+            [1, 4, 9]
+                .iter()
+                .filter_map(|i| pull.points.get(*i))
+                .map(|(_, force)| format!("{force:.1} N"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        assert!(
+            (pull.stiffness / structure.stiffness_target - 1.0).abs() < 0.01,
+            "{name}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn the_elbow_keeps_its_line_bundles_unless_bodies_are_asked_for() -> TestResult {
+    let lines = elbow(false, &[])?;
+    assert!(lines.solid_ligaments.is_none());
+    assert_eq!(lines.ligaments.len(), 5);
+    let bodies = elbow(true, &[])?;
+    assert!(bodies.ligaments.is_empty());
+    let solids = bodies.solid_ligaments.as_ref().ok_or("no bodies")?;
+    assert_eq!(solids.bodies().len(), 5);
+    // The bodies have their drawn shape, unloaded but for their reference
+    // stretch, in the atlas pose.
+    let state = bodies
+        .solid_state(&bodies.arm.reference_pose())?
+        .ok_or("no state")?;
+    assert!(state.solve.converged && state.steps == 1);
+    // Cutting by name works on the bodies as on the lines.
+    let cut = elbow(true, &["mcl"])?;
+    let names: Vec<&str> = cut
+        .solid_ligaments
+        .as_ref()
+        .ok_or("no bodies")?
+        .bodies()
+        .iter()
+        .map(|body| body.name.as_str())
+        .collect();
+    assert_eq!(names, ["annular", "lcl_radial", "lcl_lateral_ulnar"]);
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn varus_opening_of_the_radiocapitellar_joint_against_kwak() -> TestResult {
+    // kwak2021: under gravity varus with the forearm pronated, cutting the
+    // whole lateral ligament-capsule complex widened the radiocapitellar
+    // joint by 4 mm (95 % CI 2-5) at 30° and 2 mm (2-3) at 90°. Here: 2 N·m
+    // of varus with the forearm held supinated as in the atlas; a proxy,
+    // printed and not asserted.
+    for solid in [false, true] {
+        let cut: &[&str] = if solid { &["lcl", "annular"] } else { &["lcl"] };
+        for (state, model) in [
+            ("intact", elbow(solid, &[])?),
+            ("lateral complex cut", elbow(solid, cut)?),
+        ] {
+            for angle in [30.0, 90.0] {
+                let started = Instant::now();
+                let at_rest = rest(&model, angle)?;
+                let gap = |q: &DVector<f64>| -> Result<f64, Box<dyn Error>> {
+                    Ok(model
+                        .state(q)?
+                        .humeroradial
+                        .ok_or("no radial head")?
+                        .smallest_gap)
+                };
+                let before = gap(&at_rest)?;
+                let c = model.coordinates;
+                let loads = Loads {
+                    coordinate_forces: vec![(c.valgus, -2.0)],
+                    ..Loads::default()
+                };
+                let shown = match balance(&model, &at_rest, &c.loose(), &loads)? {
+                    Some(found) => format!(
+                        "varus {:.2}°, radiocapitellar gap {:.2} → {:.2} mm",
+                        -(found.q[c.valgus] - at_rest[c.valgus]).to_degrees(),
+                        1e3 * before,
+                        1e3 * gap(&found.q)?
+                    ),
+                    None => "no balance (the joint opens without limit)".into(),
+                };
+                println!(
+                    "{} {state}, {angle:.0}°, 2 N·m varus: {shown} [{:.0} s]",
+                    label(solid),
+                    started.elapsed().as_secs_f64()
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "diagnostic: run with --ignored --nocapture"]
+fn diagnose_where_the_valgus_moment_goes_at_90_degrees() -> TestResult {
+    for solid in [false, true] {
+        let model = elbow(solid, &[])?;
+        let c = model.coordinates;
+        let at_rest = rest(&model, 90.0)?;
+        let humerus = model.arm.body("humerus").ok_or("no humerus")?.link;
+        for (how, free) in [
+            (
+                "slides and axial free",
+                vec![c.slides[0], c.slides[1], c.slides[2], c.axial],
+            ),
+            ("pure turn", Vec::new()),
+        ] {
+            for turn in [0.0, 2.5, 5.0] {
+                let mut q = at_rest.clone();
+                q[c.valgus] += f64::to_radians(turn);
+                let found = balance(&model, &q, &free, &Loads::default())?.ok_or("no balance")?;
+                let state = model.state(&found.q)?;
+                let ulnar = state.humeroulnar;
+                let radial = state.humeroradial.ok_or("no radial head")?;
+                let mut text = format!(
+                    "{} {how}, {turn:.1}°: moment {:.2} N·m; slides {:.2} {:.2} {:.2} mm; humero-ulnar {:.0} N, area {:.0} mm², peak {:.2} MPa; humero-radial {:.0} N",
+                    label(solid),
+                    -found.net_force[c.valgus],
+                    1e3 * (found.q[c.slides[0]] - at_rest[c.slides[0]]),
+                    1e3 * (found.q[c.slides[1]] - at_rest[c.slides[1]]),
+                    1e3 * (found.q[c.slides[2]] - at_rest[c.slides[2]]),
+                    ulnar.force_on_surface.norm(),
+                    1e6 * ulnar.area,
+                    1e-6 * ulnar.peak_pressure,
+                    radial.force_on_surface.norm()
+                );
+                if let (Some(tissue), Some(solids)) =
+                    (model.solid_state(&found.q)?, &model.solid_ligaments)
+                {
+                    for (body, forces) in solids.bodies().iter().zip(&tissue.binding_forces) {
+                        text.push_str(&format!("; {} {:.1} N", body.name, forces[humerus].norm()));
+                    }
+                } else {
+                    for (name, bundle) in &state.ligaments {
+                        text.push_str(&format!("; {name} {:.1} N", bundle.tension));
+                    }
+                }
+                println!("{text}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn sensitivity_of_the_valgus_response_to_the_reference_stretch() -> TestResult {
+    // The reference strains λ₀ − 1 of every column are constructed; here
+    // they are scaled (1: as built; 0.5: half the slack and half the
+    // stretch; 0: every fibre just taut in the atlas pose).
+    for factor in [0.5, 0.0] {
+        let (mut arm, definition) = definitions()?;
+        arm.gravity = [0.0; 3];
+        let options = ElbowOptions {
+            ligaments: LigamentModel::atlas_solids(LigamentSolidOptions {
+                reference_strain_factor: factor,
+                ..LigamentSolidOptions::default()
+            })?,
+            ..ElbowOptions::default()
+        };
+        let model = RealElbow::assemble(arm.holding(&HELD), definition, Tendon::Rigid, &options)?;
+        let started = Instant::now();
+        let at_rest = rest(&model, 90.0)?;
+        let moments = held_valgus(&model, &at_rest, &[1.0, 2.0, 3.0, 4.0, 5.0])?;
+        let turned = valgus_under(&model, &at_rest, &[0.5, 2.0, 5.0])?;
+        println!(
+            "reference strains × {factor}: 90°, valgus held 1..5°: {} N·m; under 0.5 / 2 / 5 N·m: {}° [{:.0} s]",
+            moments.iter().map(|m| format!("{m:.2}")).collect::<Vec<_>>().join(", "),
+            turned
+                .iter()
+                .map(|t| t.map_or("–".into(), |d| format!("{d:.2}")))
+                .collect::<Vec<_>>()
+                .join(" / "),
+            started.elapsed().as_secs_f64()
+        );
     }
     Ok(())
 }

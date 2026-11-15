@@ -213,6 +213,11 @@ struct StructureSpec {
     /// How far medial of the line model's insertion the footprint is laid.
     #[serde(default)]
     insertion_medial_mm: f64,
+    /// Whether the origin is centred where the fitted axis leaves the
+    /// humerus (the line model's lateral origin) instead of at the measured
+    /// offsets from the epicondyle.
+    #[serde(default)]
+    origin_on_axis: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -454,6 +459,17 @@ struct BandInput<'a> {
     through: usize,
     element_length: f64,
 }
+
+/// Where a band is laid: its control points, the surfaces under its
+/// origin and insertion, what its free span is kept out of, and the body
+/// its insertion is on.
+type Laying<'a> = (
+    Vec<Vector3<f64>>,
+    &'a dyn Lay,
+    &'a dyn Lay,
+    Vec<(&'a dyn Lay, f64)>,
+    &'a str,
+);
 
 /// A band of bricks.
 struct Band {
@@ -846,6 +862,8 @@ pub struct Context<'a> {
     pub posterior_origin: Vector3<f64>,
     pub posterior_insertion: Vector3<f64>,
     pub crest: Vector3<f64>,
+    /// Where the fitted axis leaves the lateral side of the humerus.
+    pub lateral_origin: Vector3<f64>,
 }
 
 impl Context<'_> {
@@ -984,8 +1002,8 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
     // The atlas surface is faceted; the ring follows it smoothed (chosen).
     for _ in 0..2 {
         let copy = bone_radius.clone();
-        for m in 0..=around {
-            for l in 0..=up {
+        for (m, row) in bone_radius.iter_mut().enumerate() {
+            for (l, value) in row.iter_mut().enumerate() {
                 let mut sum = 0.0;
                 let mut weight = 0.0;
                 for (dm, dl, w) in [
@@ -1001,7 +1019,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                         weight += w;
                     }
                 }
-                bone_radius[m][l] = sum / weight;
+                *value = sum / weight;
             }
         }
     }
@@ -1192,105 +1210,110 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         if structure.place == Place::Annular {
             continue;
         }
-        let (controls, origin_surface, insertion_surface, obstacles, insertion_body): (
-            Vec<Vector3<f64>>,
-            &dyn Lay,
-            &dyn Lay,
-            Vec<(&dyn Lay, f64)>,
-            &str,
-        ) = match structure.place {
-            Place::AnteriorBundle => (
-                vec![context.anterior_origin, context.tubercle],
-                &humerus,
-                &ulna,
-                vec![(&humerus, free_clearance), (&ulna, free_clearance)],
-                ulna_body,
-            ),
-            Place::PosteriorBundle => (
-                vec![
-                    context.posterior_origin,
-                    // The line model's insertion lies at the edge of the
-                    // trochlear notch, where the atlas surface turns from
-                    // the olecranon's medial face to the joint; the band's
-                    // footprint is laid on the medial face, at the nearest
-                    // point of the ulna to a point the stated distance
-                    // medial of it (constructed).
-                    ulna.onto(
-                        &(context.posterior_insertion
-                            - context.lateral * (structure.insertion_medial_mm * MM)),
-                        0.0,
-                    ),
-                ],
-                &humerus,
-                &ulna,
-                vec![(&humerus, free_clearance), (&ulna, free_clearance)],
-                ulna_body,
-            ),
-            Place::RadialCollateral => {
-                let offsets = structure.origin.as_ref().ok_or_else(|| {
-                    BuildError::Spec(format!("`{}` needs an origin offset", structure.name))
-                })?;
-                let origin = humerus.onto(
-                    &context.offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
-                    0.0,
-                );
-                // It ends on the annular ligament's lateral face, a third of
-                // the ring's height below its top (chosen).
-                let sideways = (context.lateral - axis * context.lateral.dot(&axis)).normalize();
-                let at = centre + axis * (ring_top - height / 3.0) + sideways * context.head_radius;
-                let insertion = outer.onto(&at, 0.0);
-                (
-                    vec![origin, insertion],
-                    &humerus,
-                    &outer,
-                    vec![(&humerus, free_clearance), (&outer, 0.0)],
-                    ring_spec.name.as_str(),
-                )
-            }
-            Place::LateralUlnar => {
-                let offsets = structure.origin.as_ref().ok_or_else(|| {
-                    BuildError::Spec(format!("`{}` needs an origin offset", structure.name))
-                })?;
-                let end = structure.insertion.as_ref().ok_or_else(|| {
-                    BuildError::Spec(format!("`{}` needs an insertion offset", structure.name))
-                })?;
-                let origin = humerus.onto(
-                    &context.offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
-                    0.0,
-                );
-                let insertion = ulna.onto(
-                    &context.offset(&context.crest, end.anterior_distal_lateral_mm),
-                    0.0,
-                );
-                // Behind the radial head, over the annular ligament.
-                let behind = -context.anterior + context.lateral;
-                let behind = (behind - axis * behind.dot(&axis)).normalize();
-                // The band is laid off the radius by the annular ligament's
-                // thickness and the cartilage (the ring itself has edges
-                // the band would catch on; the smoothed bone has none).
-                let over_ring =
-                    ring_thickness + 0.5 * (cartilage_top + cartilage_bottom) + 0.2 * MM;
-                let via = radius.onto(
-                    &(centre
-                        + axis * (ring_top - 0.5 * height)
-                        + behind * (2.0 * context.head_radius)),
-                    over_ring,
-                );
-                (
-                    vec![origin, via, insertion],
+        let (controls, origin_surface, insertion_surface, obstacles, insertion_body): Laying<'_> =
+            match structure.place {
+                Place::AnteriorBundle => (
+                    vec![context.anterior_origin, context.tubercle],
                     &humerus,
                     &ulna,
-                    // Laid through the point over the ring, the band is
-                    // pushed off nothing else (the radius lies beside its
-                    // insertion, and pushing the band off it there bends
-                    // the band back on itself); contact keeps it off the
-                    // radius when it moves.
-                    vec![(&humerus, free_clearance)],
+                    vec![(&humerus, free_clearance), (&ulna, free_clearance)],
                     ulna_body,
-                )
-            }
-            Place::Annular => continue,
-        };
+                ),
+                Place::PosteriorBundle => (
+                    vec![
+                        context.posterior_origin,
+                        // The line model's insertion lies at the edge of the
+                        // trochlear notch, where the atlas surface turns from
+                        // the olecranon's medial face to the joint; the band's
+                        // footprint is laid on the medial face, at the nearest
+                        // point of the ulna to a point the stated distance
+                        // medial of it (constructed).
+                        ulna.onto(
+                            &(context.posterior_insertion
+                                - context.lateral * (structure.insertion_medial_mm * MM)),
+                            0.0,
+                        ),
+                    ],
+                    &humerus,
+                    &ulna,
+                    vec![(&humerus, free_clearance), (&ulna, free_clearance)],
+                    ulna_body,
+                ),
+                Place::RadialCollateral => {
+                    let offsets = structure.origin.as_ref().ok_or_else(|| {
+                        BuildError::Spec(format!("`{}` needs an origin offset", structure.name))
+                    })?;
+                    let origin = if structure.origin_on_axis {
+                        humerus.onto(&context.lateral_origin, 0.0)
+                    } else {
+                        humerus.onto(
+                            &context.offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
+                            0.0,
+                        )
+                    };
+                    // It ends on the annular ligament's lateral face, a third of
+                    // the ring's height below its top (chosen).
+                    let sideways =
+                        (context.lateral - axis * context.lateral.dot(&axis)).normalize();
+                    let at =
+                        centre + axis * (ring_top - height / 3.0) + sideways * context.head_radius;
+                    let insertion = outer.onto(&at, 0.0);
+                    (
+                        vec![origin, insertion],
+                        &humerus,
+                        &outer,
+                        vec![(&humerus, free_clearance), (&outer, 0.0)],
+                        ring_spec.name.as_str(),
+                    )
+                }
+                Place::LateralUlnar => {
+                    let offsets = structure.origin.as_ref().ok_or_else(|| {
+                        BuildError::Spec(format!("`{}` needs an origin offset", structure.name))
+                    })?;
+                    let end = structure.insertion.as_ref().ok_or_else(|| {
+                        BuildError::Spec(format!("`{}` needs an insertion offset", structure.name))
+                    })?;
+                    let origin = if structure.origin_on_axis {
+                        humerus.onto(&context.lateral_origin, 0.0)
+                    } else {
+                        humerus.onto(
+                            &context.offset(&lateral_epicondyle, offsets.anterior_distal_lateral_mm),
+                            0.0,
+                        )
+                    };
+                    let insertion = ulna.onto(
+                        &context.offset(&context.crest, end.anterior_distal_lateral_mm),
+                        0.0,
+                    );
+                    // Behind the radial head, over the annular ligament.
+                    let behind = -context.anterior + context.lateral;
+                    let behind = (behind - axis * behind.dot(&axis)).normalize();
+                    // The band is laid off the radius by the annular ligament's
+                    // thickness and the cartilage (the ring itself has edges
+                    // the band would catch on; the smoothed bone has none).
+                    let over_ring =
+                        ring_thickness + 0.5 * (cartilage_top + cartilage_bottom) + 0.2 * MM;
+                    let via = radius.onto(
+                        &(centre
+                            + axis * (ring_top - 0.5 * height)
+                            + behind * (2.0 * context.head_radius)),
+                        over_ring,
+                    );
+                    (
+                        vec![origin, via, insertion],
+                        &humerus,
+                        &ulna,
+                        // Laid through the point over the ring, the band is
+                        // pushed off nothing else (the radius lies beside its
+                        // insertion, and pushing the band off it there bends
+                        // the band back on itself); contact keeps it off the
+                        // radius when it moves.
+                        vec![(&humerus, free_clearance)],
+                        ulna_body,
+                    )
+                }
+                Place::Annular => continue,
+            };
         let widths = structure.widths_mm.map(|w| w * MM);
         let footprints = [
             structure.footprints_mm2[0] * MM * MM / widths[0],

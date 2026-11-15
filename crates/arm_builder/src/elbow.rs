@@ -1666,6 +1666,7 @@ pub fn build(
         posterior_origin: attached.posterior_origin,
         posterior_insertion: attached.posterior_insertion,
         crest: attached.crest,
+        lateral_origin: attached.lateral_origin,
     })
 }
 
