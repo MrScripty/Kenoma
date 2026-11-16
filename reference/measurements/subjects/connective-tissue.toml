@@ -2530,7 +2530,10 @@ basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
 
 [fisse2021]
 source = "fisse2021"
-tables = ["k_multi_neurovascular_r10a"]
+# Its rows of k_multi_neurovascular_r10a were transcribed from a table under non-commercial terms and
+# used by nothing; report R11 moved them to the local reference/sources/extra-citations on
+# 2026-11-16. The record keeps the study population and names no committed table.
+tables = []
 provenance = "primary"
 read = "full"
 n_subjects = 4186
@@ -2706,7 +2709,10 @@ basis = "Methods and Results of the Europe PMC XML, 2026-11-16."
 
 [wang2023skin]
 source = "wang2023skin"
-tables = ["k_multi_skin_r10a"]
+# Its rows of k_multi_skin_r10a were transcribed from a table under non-commercial terms and
+# used by nothing; report R11 moved them to the local reference/sources/extra-citations on
+# 2026-11-16. The record keeps the study population and names no committed table.
+tables = []
 provenance = "primary"
 read = "full"
 n_subjects = 189

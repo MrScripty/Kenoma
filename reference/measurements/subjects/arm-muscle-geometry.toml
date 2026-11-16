@@ -1040,7 +1040,10 @@ basis = "Methods and Results, Europe PMC full-text XML, 2026-11-16."
 
 [park2023-supinator]
 source = "park2023-supinator"
-tables = ["f_multi_muscle_shape_r10b"]
+# Its rows of f_multi_muscle_shape_r10b were transcribed from a table under non-commercial terms and
+# used by nothing; report R11 moved them to the local reference/sources/extra-citations on
+# 2026-11-16. The record keeps the study population and names no committed table.
+tables = []
 provenance = "primary"
 read = "full"
 n_subjects = 31

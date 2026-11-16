@@ -65,7 +65,7 @@ table), says so in the quantity's `note`.
 | Field | Form | Meaning |
 |---|---|---|
 | `source` | source id | The source whose rows the record covers |
-| `tables` | list of table names | Every table (file stem) whose rows from `source` the record covers |
+| `tables` | list of table names | Every table (file stem) whose rows from `source` the record covers; empty when all of them were withdrawn to the local `reference/sources/extra-citations` (a comment above it says so) |
 | `rows` | text, optional | Which of those rows, when the source has several populations |
 | `provenance` | `"primary"`, or text beginning `"secondary"` | Secondary: the subject data are read in another source (`"secondary: huang2023 reporting the donors of smith2019"`) |
 | `read` | `full`, `abstract`, `registry` or `not read` | How much of the text these fields were read from (the registry's depth, unless a part was read since; `basis` says) |
