@@ -955,3 +955,147 @@ read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed)"
 notes = "Abstract only (closed). Tendon-excursion moment arms of 10 shoulder muscles in horizontal flexion and three planes of elevation (Mayo Clinic); latissimus among the largest depressor moment arms. A second multi-specimen moment-arm series for the latissimus beside ackland2008, not readable. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[ae1992]
+citation = "Ae M., Tang H. P., Yokoi T. (1992). 日本人アスリートの身体部分慣性特性の推定 [Estimation of inertia properties of the body segments in Japanese athletes]. バイオメカニズム (Biomechanisms) 11:23-33."
+doi = "10.3951/biomechanisms.11.23"
+url = "https://www.jstage.jst.go.jp/article/biomechanisms/11/0/11_KJ00004275252/_pdf/-char/ja"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (free full text on J-STAGE; scanned NII-ELS PDF)"
+notes = "Second living-subject set of segment inertia with all three radii of gyration, from 215 male and 80 female Japanese university athletes (mean 19.9 y; men 175.1 cm, 69.6 kg). Geometric method (elliptical plates from two photographs, Clauser densities), not imaging. Segment ends: upper arm acromion to elbow joint centre; forearm elbow to wrist joint centre (the same ends as de Leva's forearm); hand wrist joint centre to the third MCP joint. Radii about X (frontal, left-right), Y (sagittal, antero-posterior) and Z (long) axes through the CoM, as % of segment length; Table 2 read from the page image. The integrator must map X/Y to de Leva's 'transverse'/'sagittal' labels by axis direction, not by name. The nearest population to the atlas subject (a Japanese man of 22 y, 172.8 cm, 65 kg). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[okada1996]
+citation = "Okada H., Ae M., Fujii N., Morioka Y. (1996). 日本人高齢者の身体部分慣性特性 [Body segment inertia properties of Japanese elderly]. バイオメカニズム (Biomechanisms) 13:125-139."
+doi = "10.3951/biomechanisms.13.125"
+url = "https://www.jstage.jst.go.jp/article/biomechanisms/13/0/13_KJ00004275341/_pdf/-char/ja"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (free full text on J-STAGE)"
+notes = "Older-adult counterpart of ae1992 by the same group and method: 90 men (75.1 y, 158.3 cm, 57.1 kg) and 89 women (73.0 y, 146.7 cm, 50.9 kg), Japanese. Same segment ends (acromion, elbow and wrist joint centres, third MCP joint) and axes (X frontal left-right, Y antero-posterior, Z long). Densities chosen per subject from Dempster's and Chandler's cadavers. Forearm CoM 42.7 % and long-axis radius 11.2 % in men, close to the young athletes; the upper arm's CoM is more distal (54.9 against 52.9 %). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[chambers2010]
+citation = "Chambers A. J., Sukits A. L., McCrory J. L., Cham R. (2010). The effect of obesity and gender on body segment parameters in older adults. Clinical Biomechanics 25(2):131-136."
+doi = "10.1016/j.clinbiomech.2009.10.015"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2820296&retmode=xml"
+read = "full"
+verified = "2026-11-15"
+licence = "NIH author manuscript in PMC ('available for text mining ... fair use'); no CC licence"
+notes = "DXA of 83 healthy adults aged 65-86 (8 subgroups by sex, BMI <=30 or >30, and age 65-75 or >75; Table 1 gives age, height, mass and BMI per group; 94 % Caucasian). Dominant side, supine. Upper arm from the acromion (the text says 'midpoint of the right and left acromion', the companion paper chambers2011 calls this the shoulder joint centre estimate) along a trunk/upper-arm plane through acromion and axilla to the elbow joint centre; forearm elbow to wrist joint centre. Mass %BM, length %stature, CoM %length from the proximal end and the frontal-plane radius of gyration only (no long-axis value). Hands excluded. Values per subgroup, mean (SD). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[chambers2011]
+citation = "Chambers A. J., Sukits A. L., McCrory J. L., Cham R. (2011). Differences in geriatric anthropometric data between DXA-based subject-specific estimates and non-age-specific traditional regression models. Journal of Applied Biomechanics 27(3):197-206."
+doi = "10.1123/jab.27.3.197"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4886334&retmode=xml"
+read = "full"
+verified = "2026-11-15"
+licence = "NIH author manuscript in PMC; no CC licence"
+notes = "Same 83 older adults as chambers2010; Table 2 gives, per subgroup, the percentage difference (DXA - de Leva)/de Leva for segment length, mass, CoM and frontal radius of gyration. Method was significant for every variable except forearm mass. Upper-arm CoM -10.5 to -14.0 %, upper-arm k -2.4 to -7.6 %, forearm CoM -1.2 to -3.6 %. Group values, no spread printed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[merrill2019]
+citation = "Merrill Z., Perera S., Cham R. (2019). Predictive regression modeling of body segment parameters using individual-based anthropometric measurements. Journal of Biomechanics 96:109349."
+doi = "10.1016/j.jbiomech.2019.109349"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=6905426&retmode=xml"
+read = "full"
+verified = "2026-11-15"
+licence = "NIH author manuscript in PMC; no CC licence"
+notes = "280 working adults (148 women) aged 21-70 (44.9 +/- 13.4), recruited across four BMI classes; DXA segments as chambers2010. Only the error tables are readable (the coefficient tables are images not in the XML): de Leva's predictions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (mass), 39.7 % (radius of gyration), and for the forearm by 9.8, 11.6 and 59.8 %. The large k differences reflect different segment ends and planes as much as tissue. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[smith2018]
+citation = "Smith S. H. L., Bull A. M. J. (2018). Rapid calculation of bespoke body segment parameters using 3D infra-red scanning. Medical Engineering & Physics 62:36-45."
+doi = "10.1016/j.medengphy.2018.10.001"
+url = "https://spiral.imperial.ac.uk/bitstreams/17082ee0-8173-4bd4-8c01-d37ff54be30a/download"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "95 living adults (62 men, 34 y, 1.78 m, 78.2 kg; 33 women) scanned with a Kinect-based 3D scanner; segments cut by surface planes, not joint centres (upper arm from an armpit-acromion plane, which keeps lateral shoulder tissue in the arm); uniform literature densities. Sexes pooled, both sides (n = 190 segments). Upper arm 3.08 % BM with CoM 39.8 % of its length; forearm 1.68 %, 42.8 %. Shows how the upper-arm CoM depends on where the shoulder end is cut. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[malone2016]
+citation = "Malone P. S., Shaw O. G., Lees V. C. (2016). Anatomic relationships of the distal and proximal radioulnar joints articulating surface areas and of the radius and ulna bone volumes - implications for biomechanical studies of the distal and proximal radioulnar joints and forearm bones. Frontiers in Bioengineering and Biotechnology 4:61."
+doi = "10.3389/fbioe.2016.00061"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4942467/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY"
+notes = "Measured split of forearm bone between radius and ulna: 44 matched pairs of dry radius and ulna (Manchester dissection-room half skeletons; donor age and sex not given) by water displacement. Mean ulna 28 ml (16.5-40.0), radius 23 ml (14.0-34.0); radius:ulna 0.81, r = 0.95; with the olecranon excluded the radius is 1.04 of the remaining ulna. Radius share of the two bones 0.45 (computed here). Also PRUJ and DRUJ articular areas in 24 fresh-frozen forearms (82.56 and 80.75 mm2). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[hong2021]
+citation = "Hong E., Kwak D. S., Kim I. B. (2021). Morphological symmetry of the radius and ulna - can contralateral forearm bones utilize as a reliable template for the opposite side? PLoS ONE 16(10):e0258232."
+doi = "10.1371/journal.pone.0258232"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8494372/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "CT of 132 Korean donors (61 women, mean 62 y; 71 men, mean 60 y, 164.14 cm), both sides, from the Catholic Digital Human Library; solid 3D models (Mimics), volumes and lengths in Matlab. Table 1: men radius 45.99 (SD 6.83) and ulna 53.23 (6.89) cm3; women 31.95 (5.99) and 37.30 (6.49). Radius:ulna 0.86 in both sexes (computed here), share of the two bones 0.46. Whether the solid model includes the medullary cavity is not stated; the text and table means differ slightly (both recorded). No left-right difference. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[kitsoulis2010]
+citation = "Kitsoulis P., Paraskevas G., Iliou K., Kanavaros P., Marini A. (2010). Clinical study of the factors affecting radioulnar deviation of the wrist joint. BMC Musculoskeletal Disorders 11:9."
+doi = "10.1186/1471-2474-11-9"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2836282/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 2.0"
+notes = "300 Greek students (157 men, 143 women; 18-24 y, mean 21.7), both hands, ACTIVE maximum deviation with the forearm pronated and strapped, on a table-printed goniometer centred per Kapandji. Overall means: radial 28.5, ulnar 45 deg; left hand radial 29.0 (SD 8.3, range 11-64), total arc 74.7 (SD 15.8, 38-135). Sex, handedness, music and past fracture had no effect; manual workers had more left radial deviation. Sex-specific means are in an additional file not read. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[almaskari2026]
+citation = "Al Maskari M., Al Khusaibi M., Al Harsoosi N., Al Kaabi J., Das S. (2026). Study of wrist joint movements, hand dimensions, and comparison to grip strength among Omani medical students: a pilot study. Journal of Functional Morphology and Kinesiology 11(3):356."
+doi = "10.3390/jfmk11030356"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13608598/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY"
+notes = "162 Omani medical students (81 men, 81 women, 18-25 y), active deviation with a manual goniometer (axis over the capitate). Means only as 'approximately' in the text (ulnar 39, radial 19 deg); men had larger deviation than women. Inter-rater reliability in men was poor (ICC 0.36-0.43), so the values are weak. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[behnoush2016]
+citation = "Behnoush B., Tavakoli N., Bazmi E., Nateghi Fard F., Pourgharib Shahi M. H., Okazi A., Mokhtari T. (2016). Smartphone and universal goniometer for measurement of elbow joint motions: a comparative study. Asian Journal of Sports Medicine 7(2):e30668."
+doi = "10.5812/asjsm.30668"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5003314/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC 4.0"
+notes = "60 healthy Iranian adults (47 men, 13 women; 42.3 +/- 11.4 y), ACTIVE forearm rotation of the dominant arm, seated with the arm at the side, universal goniometer with a pen held as the axis, and a smartphone inclinometer. Pronation 73.54 (SD 4.35), supination 67.15 (SD 7.09) deg; the elbow angle is not stated. Supination is much lower than in other series, perhaps from the pen-grip method; a reliability study rather than a normative one. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[zwerus2019]
+citation = "Zwerus E. L., Willigenburg N. W., Scholtes V. A., Somford M. P., Eygendaal D., van den Bekerom M. P. (2019). Normative values and affecting factors for the elbow range of motion. Shoulder & Elbow 11(3):215-224."
+doi = "10.1177/1758573217728711"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31210794%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (free in PMC6555111, not machine-readable here)"
+notes = "Lead with numbers from the abstract: 352 healthy adults (47.2 % men), universal goniometer, active and passive, both sides. Active dominant pronation 80, supination 87 deg; passive ranges 3-5 deg larger; men smaller than women. Gives both active and passive ranges in one population, so it can settle the active-passive question for forearm rotation once the tables are read. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[fan2019]
+citation = "Fan S., Cepek J., Symonette C., Ross D., Chinchalkar S., Grant A. (2019). Variation of grip strength and wrist range of motion with forearm rotation in healthy young volunteers aged 23 to 30. Journal of Hand and Microsurgery 11(2):88-93."
+doi = "10.1055/s-0038-1676134"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31413492%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (PMC6692155, not machine-readable here)"
+notes = "Lead: 30 healthy volunteers aged 23-30, goniometer, wrist deviation measured at three forearm positions. Radial deviation in men depends strongly on forearm rotation (about 16 deg supinated, 24 deg pronated); women's ulnar deviation 44.6 supinated, 33.2 pronated (non-dominant). Men's ulnar values and all SDs are in the body, not read. Shows that a deviation limit needs the forearm position stated. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[cheng2000]
+citation = "Cheng C. K., Chen H. H., Chen C. S., Chen C. L., Chen C. Y. (2000). Segment inertial properties of Chinese adults determined from magnetic resonance imaging. Clinical Biomechanics 15(8):559-566."
+doi = "10.1016/S0268-0033(00)00016-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10936427%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed; Unpaywall: no open copy)"
+notes = "Lead: the only MRI segment-inertia study of Asian adults found; 8 men aged 26 (SD 4), MRI at 20 mm intervals, inertia about three anatomical axes. Abstract gives only the upper-arm mass share (4.0 %). Full text closed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[durkin2003]
+citation = "Durkin J. L., Dowling J. J. (2003). Analysis of body segment parameter differences between four human populations and the estimation errors of four popular mathematical models. Journal of Biomechanical Engineering 125(4):515-522."
+doi = "10.1115/1.1590359"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12968576%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Lead: DXA segment parameters (mass, CoM, frontal radius of gyration) for five segments in four populations; significant population differences in all except hand mass; no numbers in the abstract. Closed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+
+[shaaban2008]
+citation = "Shaaban H., Pereira C., Williams R., Lees V. C. (2008). The effect of elbow position on the range of supination and pronation of the forearm. Journal of Hand Surgery (European Volume) 33(1):3-8."
+doi = "10.1177/1753193407087862"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18332013%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Lead: 50 volunteers (25 men, 25 women), custom jig; supination increases and pronation decreases as the elbow flexes (p < 0.001), so the forearm-rotation limits depend on elbow angle. No numbers in the abstract. Closed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."

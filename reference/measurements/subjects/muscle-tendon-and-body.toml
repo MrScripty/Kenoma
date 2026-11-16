@@ -3301,3 +3301,688 @@ method_class = ["cadaver muscle architecture", "isolated muscle or fibre experim
 method_detail = "Fibre length normalised to 2.2 um sarcomere length, muscle mass and pinnation angle gave CSA; in situ tetanic Po of 11 muscles compared with CSA x 22.5 N/cm2."
 basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
 population = "not applicable"
+
+[ae1992-men]
+source = "ae1992"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'men' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 215
+n_specimens = 215
+subject_type = ["living"]
+age_y = { mean = 19.9, sd = 1.1, min = 18, max = 23 }
+height_m = { mean = 1.751, sd = 0.073, min = 1.564, max = 1.981, note = "printed in cm: 175.1, SD 7.3, range 156.4-198.1" }
+body_mass_kg = { mean = 69.6, sd = 8.6, min = 51.2, max = 96.4 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 215, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "athlete (university athletes from 15 clubs, Olympic to below-average level)"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "Front and mirror side photographs (35 mm, 15 m) in swimsuit and cap; body modelled as 2 cm thick elliptical plates (Jensen's model as applied by Yokoi); uniform density per segment equal to Clauser et al.'s values; mass, CoM and principal moments of inertia about frontal (X), sagittal (Y) and long (Z) axes through the CoM."
+basis = "Data round 3 (2026-11-15): J-STAGE PDF (scanned, Japanese, with English summary): methods 2.1-2.2.3, Figure 2 (segment end points), Table 1 (subjects), Table 2 (segment coefficients) read from the page images rendered with pdftoppm; English summary via pdftotext. Regression Tables 5-7 not transcribed."
+population = "Japanese university athletes"
+
+[ae1992-women]
+source = "ae1992"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'women' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 80
+n_specimens = 80
+subject_type = ["living"]
+age_y = { mean = 19.9, sd = 1.2, min = 18, max = 24 }
+height_m = { mean = 1.617, sd = 0.066, min = 1.478, max = 1.832, note = "printed in cm: 161.7, SD 6.6, range 147.8-183.2" }
+body_mass_kg = { mean = 56.1, sd = 7.5, min = 39.3, max = 79.4 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 80, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "athlete (university athletes from 10 clubs)"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "as for men"
+basis = "Data round 3 (2026-11-15): J-STAGE PDF (scanned, Japanese, with English summary): methods 2.1-2.2.3, Figure 2 (segment end points), Table 1 (subjects), Table 2 (segment coefficients) read from the page images rendered with pdftoppm; English summary via pdftotext. Regression Tables 5-7 not transcribed."
+population = "Japanese university athletes"
+
+[okada1996-men]
+source = "okada1996"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'men' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 90
+n_specimens = 90
+subject_type = ["living"]
+age_y = { mean = 75.1, sd = 5.4, min = 61.9, max = 86.2 }
+height_m = { mean = 1.583, sd = 0.067, min = 1.403, max = 1.741, note = "printed in cm" }
+body_mass_kg = { mean = 57.1, sd = 10.6, min = 36.8, max = 86.5 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 90, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "Front and mirror side photographs in swimsuit; Jensen elliptical-plate model as in ae1992; for each subject the segment densities were chosen from 26 cadaver density sets (Dempster 7 cadavers, Chandler 6, left and right) as the set whose predicted body mass best matched the measured mass (mean error -0.07 +/- 0.54 % in men)."
+basis = "Data round 3 (2026-11-15): J-STAGE PDF (scanned, Japanese): pp. 126-129 (model, Figure 1 segment end points, Table 1 subjects, density choice, Table 2 segment coefficients) read from page images; regression and comparison Tables 3-6 not transcribed."
+population = "Japanese older adults"
+
+[okada1996-women]
+source = "okada1996"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'women' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 89
+n_specimens = 89
+subject_type = ["living"]
+age_y = { mean = 73.0, sd = 4.7, min = 61.3, max = 82.8 }
+height_m = { mean = 1.467, sd = 0.05, min = 1.371, max = 1.574, note = "printed in cm" }
+body_mass_kg = { mean = 50.9, sd = 8.2, min = 31.6, max = 69.8 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 89, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "older adults"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "as for men"
+basis = "Data round 3 (2026-11-15): J-STAGE PDF (scanned, Japanese): pp. 126-129 (model, Figure 1 segment end points, Table 1 subjects, density choice, Table 2 segment coefficients) read from page images; regression and comparison Tables 3-6 not transcribed."
+population = "Japanese older adults"
+
+[chambers2010-female-old-non-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'female old non-obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = 70.36, sd = 2.42, min = 66.95, max = 73.48 }
+height_m = { mean = 1.63, sd = 0.03, min = 1.58, max = 1.69 }
+body_mass_kg = { mean = 65.8, sd = 7.94, min = 54.4, max = 76.5 }
+bmi = { mean = 24.82, sd = 3.68, min = 19.86, max = 28.97 }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 8, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-female-old-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'female old obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 70.88, sd = 2.35, min = 66.69, max = 73.66 }
+height_m = { mean = 1.59, sd = 0.06, min = 1.47, max = 1.71 }
+body_mass_kg = { mean = 87.78, sd = 14.78, min = 70.4, max = 124.2 }
+bmi = { mean = 34.72, sd = 4.57, min = 31.18, max = 47.03 }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 10, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-female-elderly-non-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'female elderly non-obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = 13
+subject_type = ["living"]
+age_y = { mean = 79.23, sd = 2.94, min = 75.1, max = 85.66 }
+height_m = { mean = 1.57, sd = 0.07, min = 1.46, max = 1.66 }
+body_mass_kg = { mean = 61.17, sd = 6.52, min = 52.2, max = 72.8 }
+bmi = { mean = 25.0, sd = 2.79, min = 20.41, max = 29.76 }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 13, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-female-elderly-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'female elderly obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 79.47, sd = 2.76, min = 75.65, max = 83.68 }
+height_m = { mean = 1.56, sd = 0.08, min = 1.46, max = 1.67 }
+body_mass_kg = { mean = 83.6, sd = 10.92, min = 65.3, max = 105.6 }
+bmi = { mean = 34.11, sd = 3.09, min = 30.18, max = 39.41 }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 11, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-male-old-non-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'male old non-obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["living"]
+age_y = { mean = 69.84, sd = 3.28, min = 65.68, max = 74.97 }
+height_m = { mean = 1.72, sd = 0.08, min = 1.62, max = 1.82 }
+body_mass_kg = { mean = 80.29, sd = 12.6, min = 67.0, max = 97.0 }
+bmi = { mean = 26.99, sd = 1.98, min = 25.28, max = 29.61 }
+body_fat_percent = "not reported"
+sex = { male = 7, female = 0, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-male-old-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'male old obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 70.59, sd = 2.64, min = 66.46, max = 74.99 }
+height_m = { mean = 1.74, sd = 0.06, min = 1.64, max = 1.85 }
+body_mass_kg = { mean = 102.0, sd = 11.5, min = 88.7, max = 122.5 }
+bmi = { mean = 33.75, sd = 2.09, min = 30.85, max = 38.15 }
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-male-elderly-non-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'male elderly non-obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 79.08, sd = 3.15, min = 75.58, max = 85.02 }
+height_m = { mean = 1.74, sd = 0.05, min = 1.64, max = 1.81 }
+body_mass_kg = { mean = 78.39, sd = 10.0, min = 56.0, max = 97.1 }
+bmi = { mean = 25.94, sd = 2.9, min = 19.75, max = 29.71 }
+body_fat_percent = "not reported"
+sex = { male = 14, female = 0, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2010-male-elderly-obese]
+source = "chambers2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'male elderly obese' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 78.49, sd = 2.02, min = 76.41, max = 82.24 }
+height_m = { mean = 1.73, sd = 0.06, min = 1.62, max = 1.82 }
+body_mass_kg = { mean = 102.1, sd = 18.14, min = 83.3, max = 133.81 }
+bmi = { mean = 33.97, sd = 4.2, min = 30.14, max = 41.26 }
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "dominant side analysed"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) supine; 3.9 cm slices perpendicular to the bone; assumed densities bone 2.5-3.0, fat 0.9, lean 1.08 g/cc; frontal-plane CoM and radius of gyration only."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-5."
+population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
+
+[chambers2011]
+source = "chambers2011"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 83
+n_specimens = 83
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 65.68, max = 85.66, note = "group means 69.84-79.47 (Table 1)" }
+height_m = { mean = "not reported", sd = "not reported", min = 1.46, max = 1.85, note = "group means 1.56-1.74" }
+body_mass_kg = { mean = "not reported", sd = "not reported", min = 52.2, max = 133.81, note = "group means 61.17-102.10" }
+bmi = { mean = "not reported", sd = "not reported", min = 19.75, max = 47.03 }
+body_fat_percent = "not reported"
+sex = { male = 41, female = 42, unit = "subjects", note = "sum of the Table 1 group sizes" }
+side = "dominant"
+dominance = "dominant"
+condition = "healthy, screened for metal implants"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "DXA as chambers2010; upper arm from 'shoulder joint center (estimated as the midpoint of the right and left acromion)' to the elbow joint centre; compared with de Leva (1996) predictions for the same people."
+basis = "Data round 3 (2026-11-15): Whole author manuscript via NCBI efetch XML: methods, results, discussion, Tables 1-2."
+population = "Pittsburgh, USA"
+
+[merrill2019]
+source = "merrill2019"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 280
+n_specimens = 280
+subject_type = ["living"]
+age_y = { mean = 44.9, sd = 13.4, min = 21, max = 70 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "recruited in four strata: 18.5-25, 25-30, 30-40, >=40" }
+body_fat_percent = "not reported"
+sex = { male = 132, female = 148, unit = "subjects" }
+side = "dominant (self-reported) side analysed"
+dominance = "dominant"
+condition = "healthy working adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "anthropometry"]
+method_detail = "Whole-body DXA (Hologic QDR 1000/W) segmented as chambers2010; about 78 anthropometric measurements; regression models of mass, CoM and frontal radius of gyration validated on a held-out test set and compared with de Leva."
+basis = "Data round 3 (2026-11-15): Author manuscript via NCBI efetch XML: methods, results, discussion, Tables 7-8. Tables 2-6 (regression coefficients) are empty in the XML (images) and were not read."
+population = "American working adults, Pittsburgh; stratified by sex, age group and BMI"
+
+[smith2018-men]
+source = "smith2018"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'men' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 62
+n_specimens = 124
+subject_type = ["living"]
+age_y = { mean = 34, sd = 13, min = 18, max = 71 }
+height_m = { mean = 1.78, sd = 0.07, min = 1.62, max = 1.92 }
+body_mass_kg = { mean = 78.2, sd = 10.5, min = 59.2, max = 106.7 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 62, female = 0, unit = "subjects" }
+side = "both sides (190 limb segments in all)"
+dominance = "not reported"
+condition = "volunteers (health criteria not stated in what was read)"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "Styku 3D infra-red body scanner (Microsoft Kinect on a rotating platform), skin-tight clothing, anatomical stance; manual landmarks; segment volume x literature density; mass corrected to measured body mass."
+basis = "Data round 3 (2026-11-15): Published PDF from Imperial's Spiral repository via pdftotext: methods, Tables 1, 2, 4, 5, discussion; Figure 5 (moments of inertia) is a chart and was not read."
+population = "Imperial College London volunteers"
+
+[smith2018-women]
+source = "smith2018"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'women' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 33
+n_specimens = 66
+subject_type = ["living"]
+age_y = { mean = 32, sd = 10, min = 19, max = 64 }
+height_m = { mean = 1.66, sd = 0.06, min = 1.53, max = 1.8 }
+body_mass_kg = { mean = 62.1, sd = 9.6, min = 48.8, max = 89.0 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 33, unit = "subjects" }
+side = "both sides"
+dominance = "not reported"
+condition = "volunteers"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "as for men"
+basis = "Data round 3 (2026-11-15): Published PDF from Imperial's Spiral repository via pdftotext: methods, Tables 1, 2, 4, 5, discussion; Figure 5 (moments of inertia) is a chart and was not read."
+population = "Imperial College London volunteers"
+
+[malone2016-dry-bones-volumes]
+source = "malone2016"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'dry bones (volumes)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = "44 forearms (matched radius-ulna pairs)"
+n_specimens = 88
+subject_type = ["skeletal (dry bone)"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "dissection-room half skeletons; damaged or porous bones excluded"
+preparation = "dry bone; volume by water displacement in a 500 ml cylinder (scale 0.5 ml); only bones without water ingress through foramina included; ulna re-measured submerged only to the base of the olecranon"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Fluid displacement volume of each dry radius and ulna, matched pairs; paired t-test, Pearson r, Bland-Altman."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: abstract, methods, results, discussion."
+population = "University of Manchester dissection room collection"
+
+[malone2016-fresh-frozen-forearms-joint-surface-areas]
+source = "malone2016"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'fresh-frozen forearms (joint surface areas)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 24
+n_specimens = 24
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 18, max = 65, note = "inclusion range" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "no history of upper-limb pathology; pre-dissection radiographs"
+preparation = "soft tissue dissected and dissolved with detergent; laser scanning (Omega Scanner)"
+method_class = ["cadaver imaging"]
+method_detail = "3D laser scans of the sigmoid notch and radial notch; areas traced in Avizo."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: abstract, methods, results, discussion."
+population = "LifeLegacy Foundation, Arizona"
+
+[hong2021-women]
+source = "hong2021"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'women' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 61
+n_specimens = "61 bilateral radius-ulna sets"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 62, sd = "not reported", min = "not reported", max = "not reported" }
+height_m = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "printed '156.09 164.14 cm' (garbled in the source)" }
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 61, unit = "donors" }
+side = "both"
+dominance = "not reported"
+condition = "CT without forearm fracture or deformity"
+preparation = "whole-body cadaver CT (Catholic Digital Human Library), 120 kV, pixel 0.33-0.42 mm, slices < 0.75 mm"
+method_class = ["cadaver imaging"]
+method_detail = "Solid 3D bone models in Mimics 22; length and volume computed in Matlab; left mirrored and registered to right (ICP)."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: methods, results, Tables 1-3."
+population = "Korean donors, Catholic University of Korea"
+
+[hong2021-men]
+source = "hong2021"
+tables = ["g_multi_segments_and_ranges_round3"]
+rows = "rows with group 'men' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 71
+n_specimens = "71 bilateral radius-ulna sets"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 60, sd = "not reported", min = "not reported", max = "not reported" }
+height_m = { mean = 1.6414, sd = "not reported", min = "not reported", max = "not reported", note = "printed 164.14 cm" }
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 71, female = 0, unit = "donors" }
+side = "both"
+dominance = "not reported"
+condition = "as for women"
+preparation = "as for women"
+method_class = ["cadaver imaging"]
+method_detail = "as for women"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: methods, results, Tables 1-3."
+population = "Korean donors"
+
+[nagaoka2002]
+source = "nagaoka2002"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["living"]
+age_y = { mean = 22, sd = "not applicable", min = "not applicable", max = "not applicable" }
+height_m = { mean = 1.728, sd = "not applicable", min = "not applicable", max = "not applicable", note = "volunteer 172.8 cm; voxel model 1,732 mm" }
+body_mass_kg = { mean = 65.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not reported"
+body_fat_percent = { mean = 22.2, sd = "not applicable", min = "not applicable", max = "not applicable", note = "computed here from the model's fat mass 14,444.7 g / 65.0 kg; not printed" }
+sex = { male = 1, female = 0, unit = "subjects" }
+side = "not applicable"
+dominance = "not reported"
+condition = "healthy volunteer chosen from applicants as closest to the Japanese average for ages 18-30 (171.4 cm, 63.3 kg)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body MRI (GE Signa Advantage Lx 1.5 T, Kitasato University Hospital), scanned in blocks over several days with a fixture to hold posture; manual segmentation into 51 tissues; 2 mm voxels; body dimensions measured on the model with INTAGE."
+basis = "Data round 3 (2026-11-15): J-STAGE PDF (Japanese) via pdftotext -raw: sections 1-5; Tables 3 and 4 read from the page image (p. 243). The text layer garbles the author list; the registered citation is kept."
+population = "Japanese"
+
+[kitsoulis2010]
+source = "kitsoulis2010"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 300
+n_specimens = 600
+subject_type = ["living"]
+age_y = { mean = 21.7, sd = "not reported", min = 18, max = 24 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 157, female = 143, unit = "subjects" }
+side = "both hands measured"
+dominance = "255 right-handed, 45 left-handed"
+condition = "healthy; 139 musicians, 83 athletes, 38 manual workers; 48 with previous fracture; no rheumatoid arthritis"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "ACTIVE maximum radial and ulnar deviation; forearm pronated and strapped to the desk; enlarged goniometer printed on the table (30 x 45 cm), centre of rotation per Kapandji (third metacarpal axis at the midpoint between the styloids); hand kept flat; two observers."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: methods, results, Tables 1-14, discussion. Additional file 1 (sex-specific means) not read."
+population = "University of Ioannina, Greece"
+
+[almaskari2026]
+source = "almaskari2026"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 162
+n_specimens = 162
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18, max = 25 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 81, female = 81, unit = "subjects" }
+side = "dominant hand (for anthropometry; ROM side not stated)"
+dominance = "not reported"
+condition = "healthy medical students without upper-limb surgery"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "ACTIVE maximum radial and ulnar deviation, manual goniometer with axis over the capitate, stationary arm on the dorsal forearm midline, moving arm along the third metacarpal; two observers."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: methods, results, Table 1 (reliability), discussion. Mean ROM values appear only in Figure 12 (a chart) and as approximate values in the text."
+population = "Omani undergraduates, Sultan Qaboos University"
+
+[behnoush2016]
+source = "behnoush2016"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 60
+n_specimens = 60
+subject_type = ["living"]
+age_y = { mean = 42.25, sd = 11.39, min = 22, max = 72, note = "the limitations section says the maximum age was 57 y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 47, female = 13, unit = "subjects" }
+side = "dominant arm"
+dominance = "dominant"
+condition = "healthy, no chronic orthopaedic disorders"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "ACTIVE pronation and supination of the dominant forearm, seated, arm along the body, start thumb-up; universal plastic goniometer (360 deg, 1 deg) with a pen gripped to mark the axis, and a smartphone inclinometer app; three forensic-medicine specialists, three trials each."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: methods, results, Tables 1-3."
+population = "Tehran, Iran (Tehran University of Medical Sciences)"
+
+[zwerus2019]
+source = "zwerus2019"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 352
+n_specimens = 704
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", note = "abstract: 47.2 % male, 52.8 % female" }
+side = "both"
+dominance = "dominant values in the abstract"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "Active and passive ROM, bilateral, universal goniometer (abstract)."
+basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST and NCBI efetch. The PMC page could be seen only through an automated page summary (which said elbow at 90 deg flexion with the upper arm held to the body, and gave sex-specific values); those numbers were not taken."
+population = "not read"
+
+[fan2019]
+source = "fan2019"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 30
+n_specimens = 60
+subject_type = ["living"]
+age_y = { mean = "not read", sd = "not read", min = 23, max = 30 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "dominant and non-dominant"
+dominance = "both reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "Standard goniometers; wrist ROM at full supination, neutral and full pronation of the forearm; active or passive not stated in the abstract."
+basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST and NCBI efetch."
+population = "not read"
+
+[cheng2000]
+source = "cheng2000"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = 26, sd = 4, min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 8, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body MRI at 20 mm intervals; tissues thresholded per slice; volume, mass, CoM and moments of inertia about anatomical axes."
+basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST."
+population = "Chinese (Taiwan)"
+
+[durkin2003]
+source = "durkin2003"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "DXA; frontal-plane mass, CoM and radius of gyration of five segments; regression equations; four populations (not described in the abstract)."
+basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST."
+population = "not read"
+
+[shaaban2008]
+source = "shaaban2008"
+tables = ["g_multi_segments_and_ranges_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 50
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 25, female = 25, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "volunteers"
+preparation = "not applicable"
+method_class = ["goniometry"]
+method_detail = "Custom jig constraining shoulder and wrist; supination and pronation at elbow full extension, 45 deg, 90 deg and full flexion."
+basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST."
+population = "not read"

@@ -55,6 +55,12 @@ value = "65.0 kg (Japanese average 63.3 kg for ages 18-30)"
 subjects = "one adult Japanese male volunteer (TARO)"
 method = "published model physique"
 used = true
+[[parameter.candidates]]
+source = "nagaoka2002"
+cohort = "nagaoka2002"
+value = "TARO volunteer 22 y, 172.8 cm, 65.0 kg (voxel model 1,732 mm tall; model fat 14.4 kg, muscle 26.6 kg, bone 11.2 kg)"
+subjects = "1 living, 1 M, 0 F, 22 y"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "spec.toml:activation.activation_time_s"
@@ -410,6 +416,18 @@ value = "forearm as one segment (mass fraction of body mass; Table 4)"
 subjects = "100 male and 15 female Caucasian students (Zatsiorsky data), mean ages 24 and 19 y"
 method = "anthropometry (gamma-ray scanning, as adjusted)"
 note = "Gives the whole forearm, not the split."
+[[parameter.candidates]]
+source = "malone2016"
+cohort = "malone2016-dry-bones-volumes"
+value = "dry-bone radius:ulna volume 0.81 (n = 44 pairs), i.e. the radius is 0.45 of the two bones' volume; 1.04 with the olecranon excluded"
+subjects = "dry bones (volumes): skeletal (dry bone) (44 forearms (matched radius-ulna pairs)); fresh-frozen forearms (joint surface areas): 24 cadaveric fresh-frozen"
+method = "cadaver dissection measurement; cadaver imaging"
+[[parameter.candidates]]
+source = "hong2021"
+cohort = "hong2021-women"
+value = "CT bone volumes, men: radius 45.99 (SD 6.83), ulna 53.23 (6.89) cm3, radius 0.46 of the two bones"
+subjects = "women: 61 cadaveric, preservation not reported, 0 M, 61 F, 62 y; men: 71 cadaveric, preservation not reported, 71 M, 0 F, 60 y"
+method = "cadaver imaging"
 
 [[parameter]]
 key = "spec.toml:segments.grip_offset_m"
@@ -542,6 +560,26 @@ value = "pronation 76.9 (95% CI 75.6-78.2), supination 85.0 (83.8-86.2); women 8
 subjects = "114 healthy US men aged 20-44 (mean 32), passive, universal goniometer"
 method = "goniometry"
 used = true
+[[parameter.candidates]]
+source = "behnoush2016"
+cohort = "behnoush2016"
+value = "active pronation 73.5 (SD 4.4), supination 67.2 (SD 7.1) deg, 60 adults (47 men) aged 22-72"
+subjects = "60 living, 47 M, 13 F, 42.25 y"
+method = "goniometry"
+[[parameter.candidates]]
+source = "zwerus2019"
+cohort = "zwerus2019"
+value = "active pronation 80, supination 87 deg (352 adults, dominant side); passive 3-5 deg larger (abstract)"
+subjects = "352 living"
+method = "goniometry"
+note = "abstract only"
+[[parameter.candidates]]
+source = "shaaban2008"
+cohort = "shaaban2008"
+value = "see the table"
+subjects = "50 living, 25 M, 25 F"
+method = "goniometry"
+note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:coordinates.wrist_flexion.range_deg"
@@ -619,6 +657,25 @@ value = "daily tasks required up to 40 deg ulnar and 17 deg radial deviation (ab
 subjects = "40 normal subjects (20 men, 20 women), biaxial electrogoniometer"
 method = "in vivo kinematics"
 cohort = "ryu1991"
+[[parameter.candidates]]
+source = "kitsoulis2010"
+cohort = "kitsoulis2010"
+value = "active radial 28.5, ulnar 45 deg (300 young adults, forearm pronated); left radial 29.0 (SD 8.3), total arc 74.7 (SD 15.8)"
+subjects = "300 living, 157 M, 143 F, 21.7 y"
+method = "goniometry"
+[[parameter.candidates]]
+source = "almaskari2026"
+cohort = "almaskari2026"
+value = "active ulnar about 39, radial about 19 deg (162 Omani students 18-25)"
+subjects = "162 living, 81 M, 81 F"
+method = "goniometry"
+[[parameter.candidates]]
+source = "fan2019"
+cohort = "fan2019"
+value = "men's radial deviation 15-16 deg supinated, 24-25 deg pronated (abstract)"
+subjects = "30 living"
+method = "goniometry"
+note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:borrowed.seth2019.*"
@@ -5656,10 +5713,10 @@ kind = "evidence argues for another value"
 text = "The radius's share, 0.1745, is the ratio of two model masses (saul2015, whose ulna body carries the ulna and, in that model, more of the forearm than the bone); no measured split of forearm mass between radius and ulna is registered, so the number rests on a modelling convention, not on tissue. It is recorded as a gap rather than a conflict."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep 0.1745 until a measured split is registered."
-basis = "Chosen: no measured radius-to-ulna mass ratio is registered."
-population = "Not applicable (model masses)."
-changes = "None."
+value = "0.45 (as radius-share-bone-volume)."
+basis = "The measured bone-volume share (malone2016 0.45, hong2021 0.46) replaces a ratio of model masses; the soft tissue's split is assumed to follow the bone's."
+population = "176 forearms' bones (malone2016, hong2021)."
+changes = "As radius-share-bone-volume."
 
 [[finding]]
 id = "shoulder-external-rotation-position"
@@ -5680,10 +5737,10 @@ kind = "evidence argues for another value"
 text = "The ulnar-deviation limit, 28.3 deg, is an active range read in an abstract (chung1986). Daily tasks were measured to need 40 deg of ulnar deviation (ryu1991), the passive cadaver range at 2 N m is 42.3 (SD 7.2) (crisco2011) and a goniometer series gives 39.4 (SD 11.8) (lendner2019, lead only): the model's limit lies two SD below the cadaver value and below what everyday tasks use. The radial limit, 18.6, agrees with crisco2011 (20.5, SD 9.0)."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Ulnar deviation about 40 deg, radial deviation 18.6-20.5 deg."
-basis = "Chosen to cover the passive range the model's limit stands for: crisco2011 42.3 (SD 7.2) at 2 N m, ryu1991's 40 deg used in daily tasks, lendner2019 39.4 (lead); chung1986's active 28.3 lies two SD below the passive values."
-population = "Cadaveric wrists (crisco2011) and living adults (ryu1991, lendner2019)."
-changes = "The wrist-deviation grid of fibre_lengths_stay_within_reach_over_the_ranges_of_motion and wrist_moment_arms_compared_with_measurements (atlas_forearm.rs): 12 deg more ulnar deviation to cover."
+value = "Ulnar deviation 40 deg, radial deviation 24 deg."
+basis = "Pooled, n-weighted, over the three active series in living adults: ulnar kitsoulis2010 45 (n 300), almaskari2026 39 (n 162), chung1986 28.3 (n 120): (45*300 + 39*162 + 28.3*120)/582 = 39.9 deg; radial 28.5, 19 and 18.6: 23.8 deg (our arithmetic). The passive cadaver values (crisco2011 42.3 and 20.5 at 2 N m) agree; fan2019 (abstract) shows radial deviation about 8 deg larger with the forearm pronated than supinated, so the limit belongs with a stated forearm rotation."
+population = "582 living young adults (Greek, Omani and Korean students and adults; 18-49 y; goniometry); 300 of them (kitsoulis2010: 157 M, 143 F, 21.7 y) carry half the weight."
+changes = "The wrist-deviation grid of fibre_lengths_stay_within_reach_over_the_ranges_of_motion and wrist_moment_arms_compared_with_measurements (atlas_forearm.rs): 12 deg more ulnar and 5 deg more radial deviation to cover."
 
 [[finding]]
 id = "wrist-and-shoulder-ranges-active-vs-passive"
@@ -5692,9 +5749,9 @@ kind = "conflict"
 text = "The ranges mix passive (CDC, moromizato2016) and active (chung1986) measurements, and Japanese, US and Korean samples. Moromizato's passive wrist flexion and extension (87.0 and 79.0 deg) exceed the active values of chung1986 (73.9, 65.9) by about two of chung's SDs and the cadaver values of crisco2011 (65.2, 64.2); passive and active ranges differ by method, not by error, and the model should state which it means. Moromizato's abduction (179.8, SD 1.2) looks like a ceiling."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "State every range as passive and take passive values throughout: wrist flexion 87 and extension 79 deg (moromizato2016) kept; abduction kept at the 179.8 deg ceiling."
-basis = "Chosen by definition: the model's ranges bound the poses the joint can be put in, which is the passive range; active values (chung1986) are a different quantity."
-population = "Living Japanese adults (moromizato2016) and US adults (CDC)."
+value = "State every range as passive. Wrist flexion 87 and extension 79 deg (moromizato2016) kept; wrist deviation as wrist-ulnar-deviation-low; forearm rotation kept at the CDC's 76.9 pronation and 85.0 supination (zwerus2019: active 80 and 87 deg, passive 3-5 deg more, 352 adults; behnoush2016's 67.2 deg supination by a pen-grip method is left out); abduction kept at the 179.8 deg ceiling."
+basis = "Chosen by definition: the model's ranges bound the poses the joint can be put in, the passive range; for forearm rotation zwerus2019's active-passive gap of 3-5 deg puts the CDC's values near the passive range."
+population = "Living adults: CDC men 20-44 y (114), moromizato2016 (Japanese adults), zwerus2019 (352 adults, abstract)."
 changes = "Only the wrist-deviation range changes (wrist-ulnar-deviation-low)."
 
 [[finding]]
@@ -5912,3 +5969,15 @@ value = "Refit the single specific tension by saul2015's method (living volumes 
 basis = "Chosen on method: a measured whole-muscle value (persad2024's quality-weighted 26.8, IQR 20-43; the best-corrected quadriceps studies 27-36; the one corrected elbow-flexor study 28) applied to this model's cross-sections would weaken it by about half against holzbaur2007mom's subjects, because the model's cross-sections are volume over fibre lengths that are partly longer than measured; refitting after the fibre lengths are corrected keeps the builder's definition and moves the constant toward the measured range by however much the fibre lengths were inflating it."
 population = "The refit: 5 young men of holzbaur2007vol and holzbaur2007mom (or all 10 subjects, 5 M, 5 F, 28.6 y). The prior: living adults, mostly young men's quadriceps (persad2024's 30 studies)."
 changes = "Every muscle's peak force scales with it: all strength comparisons (elbow_strength_compared_with_frey_law_2012, elbow_strength_compared_with_each_man_of_holzbaur_2007, shoulder_strength_compared_with_each_man_of_holzbaur_2007, wrist_strength_compared_with_measurements), the activations of every lift and hold test, and the tissue arm's peak fibre stress."
+
+[[finding]]
+id = "radius-share-bone-volume"
+kind = "evidence argues for another value"
+parameters = ["spec.toml:segments.radius_share_of_forearm"]
+text = "Two bone studies now measure the split between radius and ulna: dry radius 23 ml against ulna 28 ml, ratio 0.81 (r 0.95), radius 0.45 of the two (malone2016, 44 matched pairs, water displacement; 1.04 with the olecranon excluded), and by CT radius 45.99 (SD 6.83) against ulna 53.23 (SD 6.89) cm3 in men, ratio 0.86 in both sexes, radius share 0.46 (hong2021, 132 Korean donors). The model's 0.1745 (radius to ulna 0.21, from MoBL-ARMS model masses) is less than half of the bones' share. These are bone volumes, not segment masses: no measured split of the forearm's soft tissue between the two bodies was found."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "0.45, the radius's share of the two bones' volume."
+basis = "Constructed: n-weighted bone-volume share, (0.45*44 + 0.46*132)/176 = 0.46, rounded down to 0.45 because malone2016 measured mass-matched dry pairs (our arithmetic); it assumes the forearm's soft tissue divides between the bodies as the bone does, which no source measures."
+population = "44 dry radius-ulna pairs (malone2016; donors not reported) and 132 Korean donors (71 M, 61 F; 60-62 y; CT; hong2021)."
+changes = "The radius body's mass rises about 2.6 times and the ulna's falls: forearm rotation's inertia (forearm_rotation_moment_arms_compared_with_measurements is unaffected; the whole-arm forearm-rotation stray in the_whole_arm_moves_a_held_kilogram_to_a_target_pose and the real elbow's freed-radius tests change)."
