@@ -38,3 +38,6 @@ __pycache__/
 # unresolved) must not be committed.
 /models/_staging/
 /reference/_staging/
+
+# Local-only material that may not be distributed: share-alike data, BodyParts3D release 3.0 (issue I48)
+/local/
