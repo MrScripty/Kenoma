@@ -103,6 +103,20 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
         // the activations wanted at the present instant, and with tendons
         // reckoned at slack length, the same runs strayed 0.166° and 0.253°,
         // and the second ended 0.119° short.
+        //
+        // Failing with stretching tendons since modelling round M-A (issue
+        // I47), left failing: 0.20° (0.21° with each tendon reckoned at its
+        // present rate of stretch). The error lags the target as the lift
+        // starts (up to 0.20° behind at 0.1-0.2 s) and overshoots it after
+        // (0.16° at 0.4 s): the tendon force lags activation, with a time
+        // constant of the fibres' force-velocity damping over the tendon's
+        // stiffness. The measured biceps tendon (11 per cent strain at peak
+        // force, 4.9 before) and the measured force-velocity curve, twice as
+        // steep at rest, both lengthen it: with each tendon reckoned as held
+        // still, a strain of 4.9 per cent gave a stray of 0.067°, the
+        // published curve 0.110° and a correction of 30 s⁻¹ 0.118°. The controller does not reckon with
+        // that lag; planning the tendon forces is work for a controller
+        // round.
         assert!(
             largest_error.to_degrees() < 0.1,
             "{tendon:?}: strayed {:.2}° from the target motion",
