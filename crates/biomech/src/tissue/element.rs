@@ -14,7 +14,7 @@
 
 use nalgebra::{Matrix3, SMatrix, SVector, Vector3};
 
-use super::material::{isochoric_response, FibreLaw, MaterialError, OverStep};
+use super::material::{invertible, isochoric_response, FibreLaw, MaterialError, OverStep};
 
 /// Corner `n` sits at local coordinates `(±1, ±1, ±1)` with signs taken from
 /// the bits of `n`: bit 0 for x, bit 1 for y, bit 2 for z.
@@ -103,6 +103,16 @@ impl Brick {
     }
 }
 
+/// The deformation gradient at a Gauss point whose shape-function gradients
+/// are `grads`, with the corners at `x`.
+fn deformation_gradient(x: &[Vector3<f64>; 8], grads: &[Vector3<f64>; 8]) -> Matrix3<f64> {
+    let mut f = Matrix3::zeros();
+    for (corner, grad) in x.iter().zip(grads) {
+        f += corner * grad.transpose();
+    }
+    f
+}
+
 /// Material of one element.
 pub struct ElementMaterial<'a> {
     /// Shear modulus of the ground substance, in pascals.
@@ -152,6 +162,16 @@ impl Brick {
         material: &ElementMaterial<'_>,
     ) -> Result<ElementResponse, MaterialError> {
         self.evaluate_over_step(x, material, None)
+    }
+
+    /// The error [`Self::evaluate_part`] returns for corner positions `x`,
+    /// if it fails, found without evaluating the material: the first Gauss
+    /// point whose deformation is not invertible. Every response the
+    /// material gives is otherwise defined.
+    pub fn inversion(&self, x: &[Vector3<f64>; 8]) -> Option<MaterialError> {
+        self.gradients
+            .iter()
+            .find_map(|grads| invertible(&deformation_gradient(x, grads)).err())
     }
 
     /// The isochoric fibre stretch `J^(-1/3) |F a₀|` at each Gauss point for
@@ -233,10 +253,7 @@ impl Brick {
         let mut point_fibre_stretch = [1.0; 8];
 
         for (g, (grads, &weight)) in self.gradients.iter().zip(&weights).enumerate() {
-            let mut f = Matrix3::zeros();
-            for (corner, grad) in x.iter().zip(grads) {
-                f += corner * grad.transpose();
-            }
+            let f = deformation_gradient(x, grads);
             let over_step = match (&material.fibre, step) {
                 (Some((_, law, _)), Some(step)) => Some(OverStep {
                     law: *law,
@@ -446,6 +463,38 @@ mod tests {
             }
         }
         assert!((exact - exact.transpose()).norm() < 1e-9 * exact.norm());
+    }
+
+    #[test]
+    fn the_inversion_found_without_the_material_is_the_error_of_the_evaluation() {
+        // Corners pushed through the brick one at a time, further each
+        // time: wherever the evaluation fails, the check finds the same
+        // error (the same Gauss point's determinant, to the bit), and
+        // wherever it succeeds, the check finds nothing.
+        let brick = match Brick::new(&reference()) {
+            Ok(brick) => brick,
+            Err(error) => panic!("{error}"),
+        };
+        let law = TestFibre;
+        let mut failures = 0;
+        for corner in 0..8 {
+            for step in 0..12 {
+                let mut x = deformed();
+                let through = x[7 - corner] - x[corner];
+                x[corner] += through * (0.15 * step as f64);
+                let evaluated = brick.evaluate(&x, &material(&law)).err();
+                let checked = brick.inversion(&x);
+                match (evaluated, checked) {
+                    (None, None) => {}
+                    (Some(MaterialError::Inverted(a)), Some(MaterialError::Inverted(b))) => {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                        failures += 1;
+                    }
+                    other => panic!("corner {corner}, step {step}: {other:?}"),
+                }
+            }
+        }
+        assert!(failures > 10, "{failures} failures");
     }
 
     #[test]

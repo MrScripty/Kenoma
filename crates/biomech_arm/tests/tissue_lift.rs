@@ -1,15 +1,17 @@
 //! The elbow moved by the tissue of its muscles: acceptance claim A8.
 //!
-//! The two measurements are the ignored tests. Run them with several
-//! threads (the bodies that do not touch are then solved side by side):
+//! The two measurements are the ignored tests. Run them optimised and with
+//! several threads (`cargo measure`, an alias in `.cargo/config.toml`; the
+//! results are the same bit for bit as with `cargo test`):
 //!
 //! ```text
-//! cargo test -p biomech_arm --features parallel --test tissue_lift -- --ignored --nocapture measure
+//! cargo measure -p biomech_arm --test tissue_lift -- --ignored --nocapture measure
 //! ```
 //!
 //! The lattice spacing is 8 mm unless the environment variable
 //! `TISSUE_SPACING` gives another (in metres). The curl writes its
-//! recording to `models/arm/recordings/elbow-curl.kenrun`.
+//! recording to `models/arm/recordings/elbow-curl.kenrun`, or to the file
+//! `TISSUE_RECORDING_OUT` names (a run to compare with the recording).
 //!
 //! # Muscle against muscle
 //!
@@ -39,6 +41,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use biomech::model::{Energy, Tendon};
+use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
@@ -156,7 +159,34 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     if std::env::var("TISSUE_TRACE").is_ok() {
         elbow.bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
     }
+    elbow.bodies.tissue.path = path()?;
     Ok(elbow)
+}
+
+/// The ways of reaching the tissue's balance that change its path, named in
+/// `TISSUE_PATH` as a list (round P2's prototypes, off unless named;
+/// `biomech::tissue::coupled::TissuePath`): `positive=N` (N steps with the
+/// positive stiffness after the exact one fails), `absolute` (the
+/// absolute-value eigenvalue filter), `predictor`, `pressures=F` (stop the
+/// pressure updates below a relative change F).
+fn path() -> Result<TissuePath, Box<dyn Error>> {
+    let mut path = TissuePath::default();
+    let Ok(list) = std::env::var("TISSUE_PATH") else {
+        return Ok(path);
+    };
+    for item in list.split(',').filter(|item| !item.is_empty()) {
+        match item.split_once('=') {
+            Some(("positive", steps)) => {
+                path.newton.positive_steps_after_failure = steps.parse()?
+            }
+            Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
+            None if item == "absolute" => path.newton.absolute_eigenvalues = true,
+            None if item == "predictor" => path.newton.predictor = true,
+            _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
+        }
+    }
+    println!("path-changing ways: {path:?}");
+    Ok(path)
 }
 
 /// The line model the tissue elbow is compared with: the nine muscles that
@@ -631,8 +661,12 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         bytes.len(),
         recording.header.step * 1e6
     );
-    // Only the claim's run is recorded: 2 kg on 8 mm cubes.
-    if (load - 2.0).abs() < 1e-9 && (elbow.bodies.settings.spacing - 0.008).abs() < 1e-12 {
+    // Only the claim's run is recorded: 2 kg on 8 mm cubes; or any run to
+    // the file `TISSUE_RECORDING_OUT` names, leaving the recording as it is.
+    if let Ok(path) = std::env::var("TISSUE_RECORDING_OUT") {
+        std::fs::write(&path, &bytes)?;
+        println!("written to {path}");
+    } else if (load - 2.0).abs() < 1e-9 && (elbow.bodies.settings.spacing - 0.008).abs() < 1e-12 {
         std::fs::create_dir_all(&directory)?;
         std::fs::write(directory.join("elbow-curl.kenrun"), &bytes)?;
         println!("written to models/arm/recordings/elbow-curl.kenrun");

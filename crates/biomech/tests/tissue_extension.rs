@@ -15,9 +15,10 @@ use biomech::tissue::extension::{
     Aggregation, Extension, ExtensionError, TiedNode, MAX_AGGREGATION_STEPS,
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
+use biomech::tissue::newton::{minimise_reusing, minimise_with, Factorisation, PathOptions};
 use biomech::tissue::solid::{equilibrium, Curvature, Material, NewtonOptions, SolidError};
-use biomech::tissue::sparse::Held;
-use biomech::tissue::system::System;
+use biomech::tissue::sparse::{BlockMatrix, Held};
+use biomech::tissue::system::{KeptStiffness, NodeSpring, NodeSprings, System};
 use nalgebra::{Matrix3, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -219,6 +220,291 @@ fn the_reduced_stiffness_is_the_derivative_of_the_carried_forces() -> TestResult
         scale = scale.max(change.norm());
     }
     assert!(worst < 1e-4 * scale, "{worst} against {scale}");
+    Ok(())
+}
+
+#[test]
+fn the_positive_stiffness_from_the_kept_bricks_is_the_evaluated_one_bit_for_bit() -> TestResult {
+    // Two tied bars, one squeezed and twisted so that many of its bricks
+    // have negative curvature, and springs on some nodes (a term, whose
+    // part is evaluated again). The positive stiffness formed from the
+    // bricks' stiffnesses kept by the exact evaluation is the one a
+    // positive evaluation gives, to the last bit; and it is not the exact
+    // stiffness.
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let count = lattice.nodes().len();
+    let springs = NodeSprings {
+        springs: (0..2 * count)
+            .step_by(7)
+            .map(|node| NodeSpring {
+                node,
+                anchor: Vector3::new(0.001, 0.0, 0.0),
+                stiffness: Vector3::new(10.0, 20.0, 30.0),
+            })
+            .collect(),
+    };
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&solid, &activations, None);
+    system.add_body(&solid, &activations, None);
+    system.add_term(&springs);
+    let extension = system.extension();
+    let mut x: Vec<Vector3<f64>> = lattice
+        .nodes()
+        .iter()
+        .map(|p| {
+            let turn = 30.0 * p.z;
+            Vector3::new(
+                p.x * turn.cos() - p.y * turn.sin(),
+                p.x * turn.sin() + p.y * turn.cos(),
+                0.7 * p.z + 0.002 * (900.0 * p.x).sin(),
+            )
+        })
+        .chain(
+            lattice
+                .nodes()
+                .iter()
+                .map(|p| p + Vector3::new(0.03, 0.0, 0.0)),
+        )
+        .collect();
+    extension.place(&mut x);
+    let mut exact = system.stiffness_pattern();
+    let mut kept = KeptStiffness::default();
+    let state = system.evaluate_keeping(&x, &mut exact, &mut kept)?;
+    let mut evaluated = system.stiffness_pattern();
+    let again = system.evaluate(&x, Some(&mut evaluated), Curvature::Positive)?;
+    assert_eq!(state.energy.to_bits(), again.energy.to_bits());
+    let mut formed = system.stiffness_pattern();
+    system.positive_stiffness(&x, &kept, &mut formed)?;
+    let bits = |matrix: &BlockMatrix| -> Vec<(usize, usize, Vec<u64>)> {
+        matrix
+            .blocks()
+            .map(|(row, column, block)| (row, column, block.iter().map(|v| v.to_bits()).collect()))
+            .collect()
+    };
+    assert_eq!(bits(&evaluated), bits(&formed));
+    assert_ne!(bits(&evaluated), bits(&exact));
+    // Kept in another shape, the stiffnesses are not used.
+    let moved: Vec<Vector3<f64>> = x.iter().map(|p| p * 1.001).collect();
+    let mut elsewhere = system.stiffness_pattern();
+    system.evaluate(&moved, Some(&mut elsewhere), Curvature::Positive)?;
+    let mut formed = system.stiffness_pattern();
+    system.positive_stiffness(&moved, &kept, &mut formed)?;
+    assert_eq!(bits(&elsewhere), bits(&formed));
+    Ok(())
+}
+
+#[test]
+fn a_system_of_bodies_sums_each_body_as_the_body_alone_does_bit_for_bit() -> TestResult {
+    // Three bodies of different sizes in different shapes, one of them
+    // stepped over time (its fibres' rate counts). The system's energy is
+    // the bodies' energies added in order, and its forces and stiffness on
+    // each body's nodes are the body's own, to the last bit, whether the
+    // bricks of all bodies are evaluated together (the `parallel` feature)
+    // or body by body.
+    let (lattice, _) = bar(0.013, 0.005)?;
+    let (small, _) = bar(0.009, 0.004)?;
+    let tissue = |_| CellTissue {
+        material: 0,
+        fibre: Vector3::z(),
+        activation_group: 0,
+    };
+    let solids = [
+        lattice.solid(vec![material()], tissue)?,
+        small.solid(vec![material()], tissue)?,
+        lattice.solid(vec![material()], tissue)?,
+    ];
+    let shapes: Vec<Vec<Vector3<f64>>> = solids
+        .iter()
+        .enumerate()
+        .map(|(index, solid)| {
+            let k = 1.0 + index as f64;
+            solid
+                .reference()
+                .iter()
+                .map(|p| p + Vector3::new(0.01 * k * p.z, 0.0, 0.03 * p.z + k * p.x * p.x))
+                .collect()
+        })
+        .collect();
+    let history = solids[1].fibre_history(solids[1].reference(), 0.005)?;
+    let activations = [0.3];
+    let mut system = System::new();
+    for (index, solid) in solids.iter().enumerate() {
+        system.add_body(solid, &activations, (index == 1).then_some(&history));
+    }
+    let x: Vec<Vector3<f64>> = shapes.iter().flatten().copied().collect();
+    let mut stiffness = system.stiffness_pattern();
+    let state = system.evaluate(&x, Some(&mut stiffness), Curvature::Exact)?;
+    let mut energy = 0.0;
+    let mut offset = 0;
+    for (index, (solid, shape)) in solids.iter().zip(&shapes).enumerate() {
+        let mut own = solid.stiffness_pattern();
+        let alone = if index == 1 {
+            solid.assemble_over_step(shape, &activations, &history, Some(&mut own))?
+        } else {
+            solid.assemble(shape, &activations, Some(&mut own))?
+        };
+        energy += alone.energy;
+        for (node, force) in alone.gradient.iter().enumerate() {
+            for axis in 0..3 {
+                assert_eq!(
+                    force[axis].to_bits(),
+                    state.gradient[offset + node][axis].to_bits()
+                );
+            }
+        }
+        for (row, column, block) in own.blocks() {
+            let found = stiffness
+                .blocks()
+                .find(|(r, c, _)| (*r, *c) == (row + offset, column + offset))
+                .map(|(_, _, found)| *found)
+                .ok_or("a block of the body is missing")?;
+            for (a, b) in block.iter().zip(found.iter()) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+        offset += solid.node_count();
+    }
+    assert_eq!(energy.to_bits(), state.energy.to_bits());
+
+    // A brick turned inside out in the second body and another in the
+    // third: the system reports the second body's, as that body alone
+    // reports it, with and without the stiffness.
+    let mut x = x;
+    let second = solids[0].node_count();
+    let third = second + solids[1].node_count();
+    for (offset, solid) in [(second, &solids[1]), (third, &solids[2])] {
+        let nodes = solid.elements()[solid.elements().len() / 2].nodes;
+        x[offset + nodes[0]] = x[offset + nodes[7]] + Vector3::new(1e-3, 1e-3, 1e-3);
+    }
+    let alone = solids[1]
+        .assemble_over_step(&x[second..third], &activations, &history, None)
+        .err()
+        .ok_or("the second body fails")?;
+    for with_stiffness in [false, true] {
+        let mut matrix = system.stiffness_pattern();
+        let found = system
+            .evaluate(&x, with_stiffness.then_some(&mut matrix), Curvature::Exact)
+            .err()
+            .ok_or("the system fails")?;
+        assert_eq!(found, alone);
+    }
+    Ok(())
+}
+
+#[test]
+fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult {
+    // A tied bar whose ends are turned against each other and pulled, in
+    // two searches, the second from the first's balance (where the
+    // predictor has a factor to start from). The bar has one balance: each
+    // way of choosing the steps (round P2's prototypes) reaches it, to well
+    // within what the force tolerance allows, and the default way is the
+    // one `minimise_reusing` takes, bit for bit.
+    let (lattice, _) = bar(0.013, 0.005)?;
+    let ends = lattice.nodes_where(|p| p.z < 1e-9 || p.z > 0.06 - 1e-9);
+    let aggregation = Aggregation::of(&lattice, &ends)?;
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&solid, &activations, None);
+    let mut held: Vec<Held> = vec![[false; 3]; lattice.nodes().len()];
+    for &node in &ends {
+        held[node] = [true; 3];
+    }
+    let loads = vec![Vector3::zeros(); held.len()];
+    let options = NewtonOptions {
+        force_tolerance: 1e-6,
+        max_iterations: 200,
+        linear_tolerance: 1e-12,
+        max_linear_iterations: 20_000,
+    };
+    // The far end turned by `angle` about the bar's axis and pulled.
+    let moved = |x: &mut [Vector3<f64>], angle: f64, pull: f64| {
+        for &node in &ends {
+            let p = lattice.nodes()[node];
+            if p.z > 0.03 {
+                let (sin, cos) = angle.sin_cos();
+                x[node] = Vector3::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos, p.z + pull);
+            }
+        }
+    };
+    // The balance reached, and the iterations it took.
+    type Reached = (Vec<Vector3<f64>>, usize);
+    let solve = |path: &PathOptions| -> Result<Reached, Box<dyn Error>> {
+        let mut factorisation = Factorisation::default();
+        let mut x = lattice.nodes().to_vec();
+        let mut iterations = 0;
+        for (angle, pull) in [(0.6, 0.004), (1.2, 0.008)] {
+            moved(&mut x, angle, pull);
+            let report = minimise_with(
+                &system,
+                &mut x,
+                &held,
+                &loads,
+                &options,
+                path,
+                &mut factorisation,
+            )?;
+            assert!(report.converged, "{path:?}: {report:?}");
+            iterations += report.iterations;
+        }
+        Ok((x, iterations))
+    };
+    let (reference, _) = solve(&PathOptions::default())?;
+    let mut plain = lattice.nodes().to_vec();
+    let mut factorisation = Factorisation::default();
+    for (angle, pull) in [(0.6, 0.004), (1.2, 0.008)] {
+        moved(&mut plain, angle, pull);
+        minimise_reusing(
+            &system,
+            &mut plain,
+            &held,
+            &loads,
+            &options,
+            &mut factorisation,
+        )?;
+    }
+    for (a, b) in reference.iter().zip(&plain) {
+        for axis in 0..3 {
+            assert_eq!(a[axis].to_bits(), b[axis].to_bits());
+        }
+    }
+    for path in [
+        PathOptions {
+            positive_steps_after_failure: 4,
+            ..PathOptions::default()
+        },
+        PathOptions {
+            absolute_eigenvalues: true,
+            ..PathOptions::default()
+        },
+        PathOptions {
+            predictor: true,
+            ..PathOptions::default()
+        },
+    ] {
+        let (x, iterations) = solve(&path)?;
+        let apart = x
+            .iter()
+            .zip(&reference)
+            .map(|(a, b)| (a - b).norm())
+            .fold(0.0, f64::max);
+        println!("{path:?}: {iterations} iterations, {apart:.2e} m from the default's balance");
+        assert!(apart < 1e-7, "{path:?}: {apart} m");
+    }
     Ok(())
 }
 

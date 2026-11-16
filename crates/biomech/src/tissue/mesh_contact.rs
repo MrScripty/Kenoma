@@ -542,13 +542,35 @@ impl MeshContact<'_> {
     }
 
     fn hits(&self, x: &[Vector3<f64>], offset: f64) -> Result<Vec<Hit>, SolidError> {
+        let readings = self.readings(x, offset, true)?;
+        // Each reading's hit is made apart from the others (on several
+        // threads with the `parallel` feature), in the order of the
+        // readings.
+        #[cfg(feature = "parallel")]
+        let hits = {
+            use rayon::prelude::*;
+            readings
+                .into_par_iter()
+                .with_min_len(READINGS_PER_TASK)
+                .filter_map(|reading| self.hit(reading))
+                .collect()
+        };
+        #[cfg(not(feature = "parallel"))]
+        let hits = readings
+            .into_iter()
+            .filter_map(|reading| self.hit(reading))
+            .collect();
+        Ok(hits)
+    }
+
+    /// The hit a reading makes, if its point presses.
+    fn hit(&self, (index, at, gap, normal, triangle, weights): Reading) -> Option<Hit> {
         let k = self.settings.stiffness;
-        let mut hits = Vec::new();
-        for (index, at, gap, normal, triangle, weights) in self.readings(x, offset, true)? {
+        {
             let multiplier = self.multipliers.get(index).copied().unwrap_or(0.0);
             let pressure = super::contact::contact_pressure(multiplier, k, gap);
             if pressure <= 0.0 {
-                continue;
+                return None;
             }
             let point = &self.surface.points[at];
             let mut nodes: HashMap<usize, Vector3<f64>> = HashMap::new();
@@ -563,14 +585,13 @@ impl MeshContact<'_> {
             }
             let mut nodes: Vec<(usize, Vector3<f64>)> = nodes.into_iter().collect();
             nodes.sort_unstable_by_key(|(node, _)| *node);
-            hits.push(Hit {
+            Some(Hit {
                 point: at,
                 pressure,
                 normal,
                 nodes,
-            });
+            })
         }
-        Ok(hits)
     }
 
     /// The signed gap of each point of A beyond the offset (negative where
@@ -692,6 +713,10 @@ impl MeshContact<'_> {
             .fold(0.0, f64::max))
     }
 }
+
+/// Readings given to one task when their hits are made on several threads.
+#[cfg(feature = "parallel")]
+const READINGS_PER_TASK: usize = 32;
 
 impl EnergyTerm for MeshContact<'_> {
     fn accumulate(

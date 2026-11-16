@@ -3,7 +3,13 @@
 //! the passive elbow they hold against cadaver laxity tests, beside the
 //! line-bundle elbow on the same tests.
 //!
-//! Run with `--nocapture` to see the tables.
+//! Run with `--nocapture` to see the tables. Run the long ignored ones
+//! optimised and with several threads, which gives the same numbers bit for
+//! bit (`cargo measure`, an alias in `.cargo/config.toml`), for example
+//!
+//! ```text
+//! cargo measure -p biomech_arm --test ligament_solids -- --ignored --nocapture valgus_at_90
+//! ```
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 

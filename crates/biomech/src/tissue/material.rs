@@ -79,6 +79,20 @@ pub enum MaterialError {
     Inverted(f64),
 }
 
+/// The determinant and inverse of a deformation gradient, or the error
+/// [`isochoric_response`] reports for it: the only way a point's response
+/// fails.
+pub fn invertible(f: &Matrix3<f64>) -> Result<(f64, Matrix3<f64>), MaterialError> {
+    let j = f.determinant();
+    if j.is_nan() || j <= 0.0 {
+        return Err(MaterialError::Inverted(j));
+    }
+    let Some(inverse) = f.try_inverse() else {
+        return Err(MaterialError::Inverted(j));
+    };
+    Ok((j, inverse))
+}
+
 /// The shape-changing response evaluated at one point.
 #[derive(Clone, Copy, Debug)]
 pub struct PointResponse {
@@ -143,13 +157,7 @@ pub fn isochoric_response(
     shear_modulus: f64,
     fibre: Option<(&Vector3<f64>, &dyn FibreLaw, f64)>,
 ) -> Result<PointResponse, MaterialError> {
-    let j = f.determinant();
-    if j.is_nan() || j <= 0.0 {
-        return Err(MaterialError::Inverted(j));
-    }
-    let Some(inverse) = f.try_inverse() else {
-        return Err(MaterialError::Inverted(j));
-    };
+    let (j, inverse) = invertible(f)?;
     let h = inverse.transpose();
     let scale = j.powf(-2.0 / 3.0);
 

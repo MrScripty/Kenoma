@@ -89,10 +89,10 @@
 //!   the paper imposes boundary values weakly, by Nitsche's method, which
 //!   this code does not use.
 
-use nalgebra::Vector3;
+use nalgebra::{Matrix3, Vector3};
 
 use super::lattice::{trilinear_weights, Lattice};
-use super::sparse::BlockMatrix;
+use super::sparse::{BlockMatrix, Pattern};
 
 /// A cube counts as interior when its filled fraction is at least this: the
 /// paper's `K ⊂ Ω`, with room for rounding in the measured fraction.
@@ -296,17 +296,212 @@ impl Extension {
     /// of tied nodes are left empty; a solver must treat them as held.
     pub fn reduce(&self, full: &BlockMatrix, out: &mut BlockMatrix) {
         for (row, column, block) in full.blocks() {
-            let (rows, row_weights, row_count) = self.targets(row);
-            let (columns, column_weights, column_count) = self.targets(column);
-            for a in 0..row_count {
-                for b in 0..column_count {
-                    out.add(
-                        rows[a],
-                        columns[b],
-                        &(block * (row_weights[a] * column_weights[b])),
-                    );
+            self.spread(row, column, block, out);
+        }
+    }
+
+    /// Adds the part of `Eᵀ K E` that block `(row, column)` of `K` makes.
+    fn spread(&self, row: usize, column: usize, block: &Matrix3<f64>, out: &mut BlockMatrix) {
+        let (rows, row_weights, row_count) = self.targets(row);
+        let (columns, column_weights, column_count) = self.targets(column);
+        for a in 0..row_count {
+            for b in 0..column_count {
+                out.add(
+                    rows[a],
+                    columns[b],
+                    &(block * (row_weights[a] * column_weights[b])),
+                );
+            }
+        }
+    }
+
+    /// Where each block of a matrix with the pattern of `full` goes when
+    /// reduced into a matrix with the pattern of `out`
+    /// ([`Reduction::reduce`]).
+    pub fn reduction(&self, full: &BlockMatrix, out: &BlockMatrix) -> Reduction {
+        let out_blocks = out.pattern_block_count();
+        // Each part of the reduction in the order [`Self::reduce`] adds it:
+        // the full matrix's blocks in the order of its slots, each spread
+        // over its row's and column's unknowns in turn.
+        let parts = |visit: &mut dyn FnMut(usize, usize, usize, f64)| {
+            for (source, (row, column)) in full.pattern_entries().enumerate() {
+                let (rows, row_weights, row_count) = self.targets(row);
+                let (columns, column_weights, column_count) = self.targets(column);
+                for a in 0..row_count {
+                    for b in 0..column_count {
+                        visit(
+                            source,
+                            rows[a],
+                            columns[b],
+                            row_weights[a] * column_weights[b],
+                        );
+                    }
                 }
             }
+        };
+        let mut start = vec![0_usize; out_blocks + 1];
+        let mut outside = Vec::new();
+        parts(
+            &mut |source, row, column, weight| match out.slot(row, column) {
+                Some(slot) => start[slot + 1] += 1,
+                None => outside.push((source, row, column, weight)),
+            },
+        );
+        for slot in 0..out_blocks {
+            start[slot + 1] += start[slot];
+        }
+        let mut sources = vec![0_u32; start[out_blocks]];
+        let mut weights = vec![0.0; start[out_blocks]];
+        let mut next = start.clone();
+        parts(&mut |source, row, column, weight| {
+            if let Some(slot) = out.slot(row, column) {
+                sources[next[slot]] = source as u32;
+                weights[next[slot]] = weight;
+                next[slot] += 1;
+            }
+        });
+        Reduction {
+            full: full.pattern(),
+            out: out.pattern(),
+            start,
+            sources,
+            weights,
+            outside,
+        }
+    }
+}
+
+/// How a matrix over every node is reduced to the unknowns, `Eᵀ K E`, for
+/// matrices of one pattern reduced into matrices of another, worked out
+/// once ([`Extension::reduction`]).
+///
+/// [`Extension::reduce`] spreads every block of the full matrix over the
+/// unknowns its row and column stand for, finding each target block by a
+/// search. Here each block of the reduced pattern instead knows which blocks
+/// of the full pattern reach it, with which weights, in the order
+/// [`Extension::reduce`] adds them; it is then the same sum, formed in the
+/// same order from zero, and so the same bit for bit, and the blocks can be
+/// formed side by side (with the `parallel` feature). The parts that fall
+/// outside the reduced pattern, and the full matrix's blocks outside its own
+/// pattern (contact between bodies), are added afterwards in the same order
+/// as there.
+#[derive(Clone, Debug)]
+pub struct Reduction {
+    /// The patterns the reduction was worked out for.
+    full: Pattern,
+    out: Pattern,
+    /// The parts of reduced slot `s` are `start[s]..start[s + 1]`.
+    start: Vec<usize>,
+    /// The full matrix's slot and the weight of each part.
+    sources: Vec<u32>,
+    weights: Vec<f64>,
+    /// Parts of the full pattern that fall outside the reduced pattern, in
+    /// order: full slot, row, column, weight.
+    outside: Vec<(usize, usize, usize, f64)>,
+}
+
+/// Reduced blocks given to one task when they are formed on several
+/// threads.
+#[cfg(feature = "parallel")]
+const BLOCKS_PER_TASK: usize = 512;
+
+/// Bands of rows the parts outside the patterns are added in, side by side
+/// ([`BlockMatrix::add_in_bands`]): enough to keep every thread busy.
+#[cfg(feature = "parallel")]
+const BANDS: usize = 64;
+
+#[cfg(feature = "parallel")]
+impl Reduction {
+    /// The parts outside the reduced pattern and the full matrix's blocks
+    /// outside its own pattern, added in bands of the reduced matrix's rows
+    /// side by side. Each band adds, of every part, what falls in its rows,
+    /// in the order [`Reduction::reduce`] adds the parts one after another,
+    /// so every block is the same sum. `None`, and nothing added, when `out`
+    /// already holds blocks outside its pattern.
+    fn spread_in_bands(
+        &self,
+        extension: &Extension,
+        full: &BlockMatrix,
+        out: &mut BlockMatrix,
+    ) -> Option<()> {
+        let blocks = full.pattern_blocks();
+        let extras: Vec<(usize, usize, &Matrix3<f64>)> = full.extra_entries().collect();
+        out.add_in_bands(BANDS, |band| {
+            let rows = band.rows();
+            for &(source, row, column, weight) in &self.outside {
+                if rows.contains(&row) {
+                    band.add(row, column, &(blocks[source] * weight));
+                }
+            }
+            for &(row, column, block) in &extras {
+                let (targets, row_weights, row_count) = extension.targets(row);
+                let (columns, column_weights, column_count) = extension.targets(column);
+                for a in 0..row_count {
+                    if !rows.contains(&targets[a]) {
+                        continue;
+                    }
+                    for b in 0..column_count {
+                        band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        );
+                    }
+                }
+            }
+        })
+    }
+}
+
+impl Reduction {
+    /// Whether the reduction was worked out for matrices with the patterns
+    /// of `full` and `out`.
+    pub fn fits(&self, full: &BlockMatrix, out: &BlockMatrix) -> bool {
+        self.full.matches(full) && self.out.matches(out)
+    }
+
+    /// Overwrites `out` with `Eᵀ K E`, `K` being `full`, exactly as
+    /// [`Extension::reduce`] adds it to a cleared matrix. `extension` must
+    /// be the one the reduction was worked out with, and the matrices must
+    /// have its patterns ([`Self::fits`]); otherwise the reduction is done
+    /// by [`Extension::reduce`].
+    pub fn reduce(&self, extension: &Extension, full: &BlockMatrix, out: &mut BlockMatrix) {
+        out.clear();
+        if !self.fits(full, out) {
+            extension.reduce(full, out);
+            return;
+        }
+        let blocks = full.pattern_blocks();
+        let form = |(slot, value): (usize, &mut Matrix3<f64>)| {
+            let mut sum = Matrix3::zeros();
+            for part in self.start[slot]..self.start[slot + 1] {
+                sum += blocks[self.sources[part] as usize] * self.weights[part];
+            }
+            *value = sum;
+        };
+        #[cfg(feature = "parallel")]
+        {
+            use rayon::prelude::*;
+            out.pattern_blocks_mut()
+                .par_iter_mut()
+                .enumerate()
+                .with_min_len(BLOCKS_PER_TASK)
+                .for_each(form);
+        }
+        #[cfg(not(feature = "parallel"))]
+        out.pattern_blocks_mut()
+            .iter_mut()
+            .enumerate()
+            .for_each(form);
+        #[cfg(feature = "parallel")]
+        if self.spread_in_bands(extension, full, out).is_some() {
+            return;
+        }
+        for &(source, row, column, weight) in &self.outside {
+            out.add(row, column, &(blocks[source] * weight));
+        }
+        for (row, column, block) in full.extra_entries() {
+            extension.spread(row, column, block, out);
         }
     }
 }
@@ -468,5 +663,68 @@ impl Aggregation {
     /// Number of cubes no interior cube reaches.
     pub fn unreached_count(&self) -> usize {
         self.roots.iter().filter(|root| root.is_none()).count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A pseudo-random number in (−1, 1) from `state`.
+    fn next(state: &mut u64) -> f64 {
+        *state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (*state >> 11) as f64 / (1u64 << 52) as f64 - 1.0
+    }
+
+    #[test]
+    fn the_planned_reduction_is_the_searched_one_bit_for_bit() {
+        // Twelve nodes in three groups of four; nodes 1, 5 and 9 follow
+        // others (with weights that do not round evenly), and blocks are
+        // added both inside the full pattern and outside it, as contact
+        // between bodies adds them. The reduced pattern leaves out one
+        // group's coupling, so that some parts fall outside it too.
+        let count = 12;
+        let groups = [[0usize, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]];
+        let tied = [(1, [0, 2, 3, 4]), (5, [4, 6, 7, 8]), (9, [8, 10, 11, 0])].map(
+            |(node, [a, b, c, d])| TiedNode {
+                node,
+                masters: [a, b, c, d, a, b, c, d],
+                weights: [0.3, 0.1, 0.2, 0.15, 0.05, 0.07, 0.08, 0.05],
+            },
+        );
+        let Ok(extension) = Extension::new(count, tied.to_vec()) else {
+            panic!("the extension is valid");
+        };
+        let mut full = BlockMatrix::for_elements(count, &groups);
+        let mapped: Vec<Vec<usize>> = extension
+            .map_groups(groups[..2].iter().map(|group| &group[..]))
+            .collect();
+        let pattern = BlockMatrix::for_elements(count, &mapped);
+        let mut state = 7;
+        for _ in 0..400 {
+            let row = (next(&mut state).abs() * count as f64) as usize % count;
+            let column = (next(&mut state).abs() * count as f64) as usize % count;
+            let block = Matrix3::from_fn(|_, _| next(&mut state) * 1e4);
+            full.add(row, column, &block);
+        }
+        assert!(full.extra_block_count() > 0);
+        let reduction = extension.reduction(&full, &pattern);
+        assert!(!reduction.outside.is_empty());
+        let mut searched = pattern.clone();
+        extension.reduce(&full, &mut searched);
+        let mut planned = pattern.clone();
+        planned.add(3, 7, &Matrix3::identity()); // overwritten
+        reduction.reduce(&extension, &full, &mut planned);
+        let searched: Vec<_> = searched.blocks().map(|(r, c, b)| (r, c, *b)).collect();
+        let planned: Vec<_> = planned.blocks().map(|(r, c, b)| (r, c, *b)).collect();
+        assert_eq!(searched.len(), planned.len());
+        for ((r, c, a), (s, d, b)) in searched.iter().zip(&planned) {
+            assert_eq!((r, c), (s, d));
+            for (x, y) in a.iter().zip(b.iter()) {
+                assert_eq!(x.to_bits(), y.to_bits());
+            }
+        }
     }
 }

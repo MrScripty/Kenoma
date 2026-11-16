@@ -16,9 +16,13 @@
 
 use std::sync::OnceLock;
 
-use nalgebra::{Matrix3, Vector3};
+use nalgebra::{Matrix3, SMatrix, Vector3};
 
-use super::extension::Extension;
+#[cfg(feature = "parallel")]
+use super::element::ElementResponse;
+use super::extension::{Extension, Reduction};
+#[cfg(feature = "parallel")]
+use super::solid::BRICKS_PER_TASK;
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
@@ -73,6 +77,8 @@ pub struct System<'a> {
     /// term forgets them.
     full: OnceLock<BlockMatrix>,
     reduced: OnceLock<BlockMatrix>,
+    /// How the first reduces into the second, made with them.
+    reduction: OnceLock<Reduction>,
 }
 
 /// A system's energy and its derivative in one shape.
@@ -124,6 +130,7 @@ impl<'a> System<'a> {
     fn forget_patterns(&mut self) {
         self.full = OnceLock::new();
         self.reduced = OnceLock::new();
+        self.reduction = OnceLock::new();
     }
 
     pub fn node_count(&self) -> usize {
@@ -141,16 +148,27 @@ impl<'a> System<'a> {
         if self.extension.is_empty() {
             return self.full_pattern();
         }
-        self.reduced
-            .get_or_init(|| {
-                let groups = self.groups();
-                let mapped: Vec<Vec<usize>> = self
-                    .extension
-                    .map_groups(groups.iter().map(|group| &group[..]))
-                    .collect();
-                BlockMatrix::for_elements(self.node_count, &mapped)
-            })
-            .clone()
+        self.reduced_pattern().clone()
+    }
+
+    /// The pattern of the unknowns, when nodes are tied.
+    fn reduced_pattern(&self) -> &BlockMatrix {
+        self.reduced.get_or_init(|| {
+            let groups = self.groups();
+            let mapped: Vec<Vec<usize>> = self
+                .extension
+                .map_groups(groups.iter().map(|group| &group[..]))
+                .collect();
+            BlockMatrix::for_elements(self.node_count, &mapped)
+        })
+    }
+
+    /// How a matrix over every node reduces to the unknowns.
+    fn reduction(&self) -> &Reduction {
+        self.reduction.get_or_init(|| {
+            self.extension
+                .reduction(self.full_pattern_ref(), self.reduced_pattern())
+        })
     }
 
     fn groups(&self) -> Vec<[usize; 8]> {
@@ -171,9 +189,12 @@ impl<'a> System<'a> {
 
     /// The pattern over every node, tied or not.
     fn full_pattern(&self) -> BlockMatrix {
+        self.full_pattern_ref().clone()
+    }
+
+    fn full_pattern_ref(&self) -> &BlockMatrix {
         self.full
             .get_or_init(|| BlockMatrix::for_elements(self.node_count, &self.groups()))
-            .clone()
     }
 
     /// The system's energy and gradient in shape `x`. When `stiffness` is
@@ -184,6 +205,135 @@ impl<'a> System<'a> {
         stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<Evaluation, SolidError> {
+        self.evaluate_with(x, stiffness, curvature, None)
+    }
+
+    /// As [`Self::evaluate`] with the exact stiffness ([`Curvature::Exact`]),
+    /// keeping in `kept` each brick's stiffness, so that the positive
+    /// stiffness in the same shape can be formed from them
+    /// ([`Self::positive_stiffness`]) without evaluating the bricks again.
+    pub fn evaluate_keeping(
+        &self,
+        x: &[Vector3<f64>],
+        stiffness: &mut BlockMatrix,
+        kept: &mut KeptStiffness,
+    ) -> Result<Evaluation, SolidError> {
+        kept.x.clear();
+        kept.bodies.resize_with(self.bodies.len(), Vec::new);
+        let evaluation =
+            self.evaluate_with(x, Some(stiffness), Curvature::Exact, Some(&mut kept.bodies))?;
+        kept.x.extend_from_slice(x);
+        Ok(evaluation)
+    }
+
+    /// Overwrites `stiffness` with the system's positive stiffness
+    /// ([`Curvature::Positive`]) in shape `x`: the matrix
+    /// `self.evaluate(x, Some(stiffness), Curvature::Positive)` gives, bit
+    /// for bit. When `kept` was kept by [`Self::evaluate_keeping`] in this
+    /// same shape, the bricks' part is formed from it, removing each
+    /// brick's negative curvature from the stiffness already evaluated
+    /// (most iterations of the tissue's searches need both: the exact
+    /// stiffness is tried first and is often not positive definite);
+    /// otherwise the system is evaluated again.
+    pub fn positive_stiffness(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        stiffness: &mut BlockMatrix,
+    ) -> Result<(), SolidError> {
+        self.positive_stiffness_filtered(x, kept, stiffness, EigenFilter::Clamp)
+    }
+
+    /// As [`Self::evaluate`] without the stiffness, keeping each brick's
+    /// stiffness in `kept` for [`Self::positive_stiffness`] in the same
+    /// shape, without assembling the exact stiffness.
+    pub fn evaluate_kept_only(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &mut KeptStiffness,
+    ) -> Result<Evaluation, SolidError> {
+        kept.x.clear();
+        kept.bodies.resize_with(self.bodies.len(), Vec::new);
+        let evaluation = self.evaluate_with(x, None, Curvature::Exact, Some(&mut kept.bodies))?;
+        kept.x.extend_from_slice(x);
+        Ok(evaluation)
+    }
+
+    /// [`Self::positive_stiffness`], each brick's negative curvature removed
+    /// as `filter` says. [`EigenFilter::Clamp`] gives exactly
+    /// [`Self::positive_stiffness`]; the terms add their own positive parts
+    /// in either case.
+    pub fn positive_stiffness_filtered(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        stiffness: &mut BlockMatrix,
+        filter: EigenFilter,
+    ) -> Result<(), SolidError> {
+        let same_shape = kept.x.len() == x.len()
+            && kept.x.iter().zip(x).all(|(a, b)| {
+                a.iter()
+                    .zip(b.iter())
+                    .all(|(p, q)| p.to_bits() == q.to_bits())
+            });
+        let complete = kept.bodies.len() == self.bodies.len()
+            && self
+                .bodies
+                .iter()
+                .zip(&kept.bodies)
+                .all(|(body, bricks)| bricks.len() == body.solid.elements().len());
+        if !(same_shape && complete) {
+            if filter == EigenFilter::Clamp {
+                self.evaluate(x, Some(stiffness), Curvature::Positive)?;
+                return Ok(());
+            }
+            let mut fresh = KeptStiffness::default();
+            self.evaluate_kept_only(x, &mut fresh)?;
+            return self.positive_stiffness_filtered(x, &fresh, stiffness, filter);
+        }
+        if self.extension.is_empty() {
+            return self.gather_positive(x, kept, stiffness, filter);
+        }
+        let mut full = self.full_pattern();
+        self.gather_positive(x, kept, &mut full, filter)?;
+        self.reduction().reduce(&self.extension, &full, stiffness);
+        Ok(())
+    }
+
+    /// The positive stiffness over every node, the bricks' part from
+    /// `kept`, in the order [`Self::gather`] adds it.
+    fn gather_positive(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        matrix: &mut BlockMatrix,
+        filter: EigenFilter,
+    ) -> Result<(), SolidError> {
+        matrix.clear();
+        for (body, bricks) in self.bodies.iter().zip(&kept.bodies) {
+            body.solid
+                .accumulate_positive(bricks, matrix, body.offset, filter)
+                .ok_or(SolidError::WrongLength {
+                    expected: body.solid.elements().len(),
+                    found: bricks.len(),
+                })?;
+        }
+        // The terms' energies and forces are not wanted, only their part of
+        // the matrix.
+        let mut gradient = vec![Vector3::zeros(); x.len()];
+        for term in &self.terms {
+            term.accumulate(x, &mut gradient, Some(matrix), Curvature::Positive)?;
+        }
+        Ok(())
+    }
+
+    fn evaluate_with(
+        &self,
+        x: &[Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+        keep: Option<&mut [Vec<SMatrix<f64, 24, 24>>]>,
+    ) -> Result<Evaluation, SolidError> {
         if x.len() != self.node_count {
             return Err(SolidError::WrongLength {
                 expected: self.node_count,
@@ -191,37 +341,67 @@ impl<'a> System<'a> {
             });
         }
         if self.extension.is_empty() {
-            return self.gather(x, stiffness, curvature);
+            return self.gather(x, stiffness, curvature, keep);
         }
         // With tied nodes, the stiffness over every node is gathered first
         // and reduced to the unknowns.
         let Some(reduced) = stiffness else {
-            let mut evaluation = self.gather(x, None, curvature)?;
+            let mut evaluation = self.gather(x, None, curvature, keep)?;
             self.extension.carry(&mut evaluation.gradient);
             return Ok(evaluation);
         };
         let mut full = self.full_pattern();
-        let mut evaluation = self.gather(x, Some(&mut full), curvature)?;
+        let mut evaluation = self.gather(x, Some(&mut full), curvature, keep)?;
         self.extension.carry(&mut evaluation.gradient);
-        reduced.clear();
-        self.extension.reduce(&full, reduced);
+        self.reduction().reduce(&self.extension, &full, reduced);
         Ok(evaluation)
     }
 
     /// The energy, and its derivative and second derivative with respect to
-    /// every node, tied or not.
+    /// every node, tied or not; with `keep`, each body's bricks'
+    /// stiffnesses are kept there.
     fn gather(
         &self,
         x: &[Vector3<f64>],
         mut stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
+        mut keep: Option<&mut [Vec<SMatrix<f64, 24, 24>>]>,
     ) -> Result<Evaluation, SolidError> {
         if let Some(matrix) = stiffness.as_deref_mut() {
             matrix.clear();
         }
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
-        for body in &self.bodies {
+        #[cfg(feature = "parallel")]
+        {
+            let curvature = if keep.is_some() {
+                Curvature::Exact
+            } else {
+                curvature
+            };
+            let (mut responses, mut unusable) =
+                self.respond_bodies(x, stiffness.is_some() || keep.is_some(), curvature);
+            for (index, body) in self.bodies.iter().enumerate() {
+                if unusable.as_ref().is_some_and(|(first, _)| *first == index) {
+                    if let Some((_, error)) = unusable.take() {
+                        return Err(error);
+                    }
+                }
+                let nodes = body.offset..body.offset + body.solid.node_count();
+                let count = body.solid.elements().len();
+                energy += body
+                    .solid
+                    .add_responses(
+                        responses.by_ref().take(count),
+                        &mut gradient[nodes],
+                        stiffness.as_deref_mut().map(|matrix| (matrix, body.offset)),
+                        keep.as_deref_mut().and_then(|kept| kept.get_mut(index)),
+                    )?
+                    .energy;
+            }
+        }
+        #[cfg(not(feature = "parallel"))]
+        for (index, body) in self.bodies.iter().enumerate() {
             let nodes = body.offset..body.offset + body.solid.node_count();
             energy += body
                 .solid
@@ -232,6 +412,7 @@ impl<'a> System<'a> {
                     &mut gradient[nodes],
                     stiffness.as_deref_mut().map(|matrix| (matrix, body.offset)),
                     curvature,
+                    keep.as_deref_mut().and_then(|kept| kept.get_mut(index)),
                 )?
                 .energy;
         }
@@ -240,6 +421,127 @@ impl<'a> System<'a> {
         }
         Ok(Evaluation { energy, gradient })
     }
+}
+
+/// Bricks checked for a failure by one task: a check takes about a
+/// microsecond.
+#[cfg(feature = "parallel")]
+const CHECKS_PER_TASK: usize = 128;
+
+#[cfg(feature = "parallel")]
+impl System<'_> {
+    /// The response of every brick of every body in shape `x`, in the order
+    /// of the bodies and their bricks, found on several threads as one
+    /// task: a body of a few hundred bricks alone leaves most threads idle
+    /// at its end. Only the bodies before the first whose inputs are
+    /// unusable are evaluated; that body and its error are returned too, as
+    /// is the first brick that would fail, without the responses, when the
+    /// stiffness is not wanted.
+    /// Adding the responses body by body in this order
+    /// ([`Solid::add_responses`]) gives every sum of [`Solid::accumulate`]
+    /// in its order, so the result is the same bit for bit.
+    #[allow(clippy::type_complexity)]
+    fn respond_bodies(
+        &self,
+        x: &[Vector3<f64>],
+        with_hessian: bool,
+        curvature: Curvature,
+    ) -> (
+        std::vec::IntoIter<Result<ElementResponse, SolidError>>,
+        Option<(usize, SolidError)>,
+    ) {
+        use rayon::prelude::*;
+        let mut unusable = None;
+        let mut starts = vec![0];
+        for (index, body) in self.bodies.iter().enumerate() {
+            let nodes = body.offset..body.offset + body.solid.node_count();
+            if let Err(error) = x
+                .get(nodes)
+                .ok_or(SolidError::WrongLength {
+                    expected: body.offset + body.solid.node_count(),
+                    found: x.len(),
+                })
+                .and_then(|part| {
+                    body.solid
+                        .check(part, body.solid.node_count(), body.history)
+                })
+            {
+                unusable = Some((index, error));
+                break;
+            }
+            starts.push(starts[index] + body.solid.elements().len());
+        }
+        let total = starts.last().copied().unwrap_or(0);
+        let place = |brick: usize| {
+            // The body the brick belongs to: the last whose first brick is
+            // at or before it.
+            let index = starts.partition_point(|&start| start <= brick) - 1;
+            (index, brick - starts[index])
+        };
+        // Without the stiffness, a brick turned inside out (a step of a line
+        // search taken too far) is the common failure, and the bricks'
+        // evaluation the larger cost: the first brick in order that would
+        // fail is found first, cheaply, and the error it would give is
+        // returned without evaluating the others. With the stiffness the
+        // shape has been accepted, and nothing is expected to fail.
+        if !with_hessian {
+            let first = (0..total)
+                .into_par_iter()
+                .with_min_len(CHECKS_PER_TASK)
+                .find_map_first(|brick| {
+                    let (index, brick) = place(brick);
+                    let body = &self.bodies[index];
+                    let nodes = body.offset..body.offset + body.solid.node_count();
+                    body.solid
+                        .failure(brick, &x[nodes], body.activations)
+                        .map(|error| (index, error))
+                });
+            if let Some((index, error)) = first {
+                return (Vec::new().into_iter(), Some((index, error)));
+            }
+        }
+        let respond = |brick: usize| {
+            let (index, brick) = place(brick);
+            let body = &self.bodies[index];
+            let nodes = body.offset..body.offset + body.solid.node_count();
+            body.solid.respond(
+                brick,
+                &x[nodes],
+                body.activations,
+                body.history,
+                with_hessian,
+                curvature,
+            )
+        };
+        let responses: Vec<Result<ElementResponse, SolidError>> = (0..total)
+            .into_par_iter()
+            .with_min_len(BRICKS_PER_TASK)
+            .map(respond)
+            .collect();
+        (responses.into_iter(), unusable)
+    }
+}
+
+/// How a brick's negative curvature is removed for the positive stiffness.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum EigenFilter {
+    /// Negative eigenvalues set to zero ([`Curvature::Positive`]).
+    #[default]
+    Clamp,
+    /// Every eigenvalue replaced by its absolute value
+    /// (`chen2024-abs-eigen`): a path-changing prototype
+    /// ([`super::newton::PathOptions::absolute_eigenvalues`]).
+    Absolute,
+}
+
+/// Each brick's stiffness in one shape, as [`System::evaluate_keeping`]
+/// kept it, for [`System::positive_stiffness`] in the same shape.
+#[derive(Clone, Debug, Default)]
+pub struct KeptStiffness {
+    /// The shape the stiffnesses were kept in; empty when none are kept.
+    x: Vec<Vector3<f64>>,
+    /// Each body's bricks' stiffnesses, in the order of the bricks.
+    bodies: Vec<Vec<SMatrix<f64, 24, 24>>>,
 }
 
 /// A linear spring between a node and a fixed point, with its own stiffness

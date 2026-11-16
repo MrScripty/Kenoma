@@ -46,3 +46,13 @@ opt-level = 2
 # Dependencies are never stepped through in a debugger here, and their debug
 # information is most of the size of the build directory.
 debug = false
+
+# The long measurements (the ignored tests, run with `cargo measure`; see
+# `.cargo/config.toml`). `cargo test` builds in the `dev` profile, with debug
+# assertions and many code-generation units; the release build evaluates the
+# tissue's bricks about three times faster and gives the same numbers bit for
+# bit (docs/plans/accurate-arm-baseline/reports/p1-solver-performance.md,
+# sections 4 and P2). Line tables let a profiler name the code.
+[profile.measure]
+inherits = "release"
+debug = "line-tables-only"
