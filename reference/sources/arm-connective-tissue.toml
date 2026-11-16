@@ -820,3 +820,270 @@ read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
 notes = "Abstract only. 33 dried humeri and 10 cadaveric elbows (MRI with anatomic correlation). Taken: ECRB, EDC and EDM share an origin on the superior aspect of the lateral epicondyle; ECU arises posteroinferiorly; RCL and LUCL attachments indistinguishable; up to six osseous landmarks."
+
+# --- Open 3D datasets with the arm's soft tissues segmented, and their terms (agent D) ---------
+
+# R10a agent D: open 3D datasets with arm connective and other soft tissues segmented.
+# One table per new source. Reused ids (already registered): openarm_simtk, carrillo2020,
+# neumann2023, holzbaur2007vol, doherty2022. See findings.md.
+
+[neumann2018]
+citation = "Neumann EE, Owings TM, Schimmoeller T, Nagle TF, Colbrunn RW, Landis B, Jelovsek JE, Wong M, Ku JP, Erdemir A (2018). Reference data on thickness and mechanics of tissue layers and anthropometry of musculoskeletal extremities. Scientific Data 5:180193."
+doi = "10.1038/sdata.2018.193"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6154283/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article); data CC BY 4.0 (archive.simtk.org/multis landing page, via doi 10.18735/S5R97F)"
+notes = "Data descriptor of the MULTIS in vivo set. Read: Methods, Data Records, Technical Validation, Usage Notes, Tables 1-3. 100 living adults (50 M, 50 F); per-subject age, sex, ethnicity, race, activity level, height (cm), mass (kg) in a subject XML (Table 1 key). Modality: freehand B-mode ultrasound (Acuson S3000, 14L5 or 9L4 probe) instrumented with a 6-axis load cell, right arm and leg, 12 circumferences x 4 directions = 48 anatomical sites (upper arm UA, lower arm LA: proximal, central, distal x anterior, posterior, medial, lateral) and 8 indentation sites. Derived data: manually placed boundaries transducer/skin, skin/fat, fat/muscle, muscle/bone as XML thicknesses. Nothing is segmented in 3D: no fascia, septa, vessels or nerves; deep fascia is only the fat/muscle boundary (the paper notes muscle fascia can mimic a bone boundary). Arm target bone: humerus (UA); radius, ulna medially (LA) (Table 3). Thickness repeatability (Technical Validation): intra-observer mean absolute difference 0.16 skin, 0.49 fat, 0.48 muscle mm. Access: originally account-approved site; static archive http://archive.simtk.org/multis/ is open and states CC BY 4.0. Committable. Use: subcutaneous layer and skin thickness around the arm by subject size (R9 already uses neumann2023 for this)."
+
+[schimmoeller2020]
+citation = "Schimmoeller T, Neumann EE, Owings TM, Nagle TF, Colbrunn RW, Landis B, Jelovsek JE, Hing T, Ku JP, Erdemir A (2020). Reference data on in vitro anatomy and indentation response of tissue layers of musculoskeletal extremities. Scientific Data 7(1):20."
+doi = "10.1038/s41597-020-0358-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6962198/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article); data CC BY 4.0 (archive.simtk.org/multisgamma/license.txt)"
+notes = "Data descriptor of the MULTIS in vitro set. Read: Specimen overview, CT and MR acquisition, Data Records, Usage Notes. Right arm and leg of 9 cadaver donors (4 F, 5 M), mean age 51.6 y (range 39-65), mean BMI 23 (range 19-25); exclusion: limb injury or surgery, BMI outside 18-29. Per-donor age, sex, ethnicity, race, height, mass in the donor XML (opened for CMULTIS004-1: 56 y, female, 157.48 cm, 58.97 kg). Frozen at -20 C, imaged next day. CT: Siemens SOMATOM Definition Edge, 0.6 mm slices, in-plane 0.51-0.59 mm, whole arm in one pass (NIfTI). MRI: 3T Skyra, T1 and T1 fat-saturated, 2 mm slices with 1 mm gap, 0.5 mm in-plane, stitched per segment (NIfTI). Plus ultrasound with Optotrak-tracked probe registered to CT/MR via bone markers. Landing page says 'all imaging sets and relevant segmentations were included'; the files named *_seg_01.nii were checked here (CMULTIS004-1 whole-arm MRI seg: 512x432x175 voxels, 0.469x0.469x3.0 mm, labels 1-7 of about 3,000-3,700 voxels each): small blobs consistent with the registration fiducials, not tissues (inference, U). So no skin, fat, fascia, vessel or nerve segmentation is supplied; raw images only. Open download, no registration. Committable (CC BY 4.0)."
+
+[multis-simtk]
+citation = "Erdemir A, Neumann EE, Schimmoeller T et al. Reference Models for Multi-Layer Tissue Structures (MULTIS). SimTK project 1032; static archives archive.simtk.org/multis (in vivo, doi 10.18735/S5R97F) and archive.simtk.org/multisgamma (in vitro, doi 10.18735/JHE9-JH38)."
+url = "https://simtk.org/projects/multis ; http://archive.simtk.org/multisgamma/ ; http://archive.simtk.org/multis/"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 ('This data is made available under a Creative Commons Attribution 4.0 International License'; license.txt: 'Operation MULTIS ... is licensed under a Creative Commons Attribution 4.0 International License')"
+notes = "Read: project page, downloads page licence texts (CC BY 4.0 for InVitroTissueThickness, LayerEffectOnStiffness, Lumped Models), archive landing pages, TestingNotes.txt, directory listings for donor CMULTIS004-1 (CT, MRI, Registration, Configuration). In vitro donors CMULTIS004-1 to 012-1 (9). Per donor: CT/<id>_WA_CT.nii (whole arm, ~600 MB) and _seg_01.nii; MRI/<id>_WA_MRI_T1.nii, _FS.nii and _T1_seg_01.nii (~77 MB each). One segmentation file opened (see schimmoeller2020): fiducial-sized labels only. Open HTTP download; files committable under CC BY 4.0 (size aside)."
+
+[browne2024hravasc]
+citation = "Browne K, Schlehlein H (2024). 3D Reference Organ for Blood Vasculature, Male v1.3 (doi 10.48539/HBM473.XTPP.725) and Female v1.3 (doi 10.48539/HBM322.KKFC.394). Human Reference Atlas, HuBMAP. From the Visible Human data (NLM)."
+doi = "10.48539/HBM473.XTPP.725"
+url = "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-male/v1.3/index.html"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, in the dataset metadata)"
+notes = "Read: JSON-LD metadata and crosswalk.csv (male 122 nodes, female 124). Named vessels stop at the brachiocephalic trunk, left subclavian artery and brachiocephalic veins; no axillary, brachial, radial, ulnar, cephalic or basilic vessel is in either crosswalk. No peripheral-nerve reference organ exists in the HRA ref-organ catalogue (listing read 2026-11-16). Not useful for arm vessels."
+
+[browne2024hraskin]
+citation = "Browne K (2024). 3D Reference Organ for Skin, Male v1.4 (doi 10.48539/HBM953.DCMN.563); Browne K, Schlehlein H (2024). 3D Reference Organ for Skin, Female v1.5 (doi 10.48539/HBM453.MVPL.398). Human Reference Atlas, HuBMAP."
+doi = "10.48539/HBM953.DCMN.563"
+url = "https://cdn.humanatlas.io/digital-objects/ref-organ/skin-male/latest/index.html"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (dataset metadata)"
+notes = "Read: metadata and crosswalk. One object, VH_M_skin (UBERON:0002097 skin of body), a whole-body skin surface from the Visible Human Male (and Female from VHF), edited (torso moved for the clavicles, space added for triceps surae, head adjusted). GLB files 3d-vh-m-skin.glb, 3d-vh-f-skin.glb. Arm coverage is inferred from 'skin of body' (not opened, U). Committable. Companion 'subcutaneous adipose tissue' organs (Schlehlein 2025, doi 10.48539/HBM344.KNDS.959 male, 10.48539/HBM747.MSDM.942 female, CC BY 4.0) contain only abdominal sampling patches (crosswalk: abdominal, LUQ, RUQ, umbilicus); no arm fat."
+
+[itis-vip]
+citation = "IT'IS Foundation. Virtual Population (ViP) V3.x and V4.0 computable human models; tissue list ViP3-x_tissue-list.txt and Yoon-sun-V4-0-tissuelist.txt; Terms and Conditions of User License Virtual Family v2.0 (2024). Gosselin MC et al. (2014) Phys Med Biol 59(18):5287-5303 is the paper the licence asks to cite (not read)."
+doi = "10.1088/0031-9155/59/18/5287"
+url = "https://itis.swiss/virtual-population/virtual-population/vip3/ ; https://itis.swiss/assets/Downloads/VirtualPopulation/Tissue-list-V4-0/Yoon-sun-V4-0-tissuelist.txt ; https://itis.swiss/assets/Downloads/VirtualPopulation/License_Agreements/LicenseAgreementv2-0_2024.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "Proprietary. V2.0 'free license' that forbids distribution of the model data or derived works (clause 2.3.2); V3/V4 commercial or academic licence (terms per IT'IS, not read here; r10b reports Sim4Life licence or quote)"
+notes = "Read: overview and ViP3/ViP4 pages (model table: Yoon-sun F 26 y 1.52 m 54.6 kg BMI 23.6; Jeduk M 33 y 1.62 m 64.5 kg; Duke M 34 y 1.77 m 70.2 kg; Ella F 26 y 1.63 m 57.3 kg; Glenn M 84 y; Fats M 37 y 119 kg; children), the V3.x tissue list (88 non-bone classes incl. Artery, Vein, Blood_vessel, Nerve, Fat, SAT, Skin, Muscle, Tendon_ligament as lumped classes) and the 1,144-line Yoon-sun V4-0 list. V4-0 names, per side: arteries axillary, brachial, radial, ulnar; veins axillary, brachial, basilic, cephalic, deep cephalic, median cubital, radial, ulnar; nerves brachial plexus, axillary, median, radial, ulnar (no musculocutaneous found by name search); individual arm muscles (biceps, brachialis, brachioradialis, triceps, anconeus, pronators, flexors, extensors); one Tendon_ligament class; SAT, Fat, Skin. Not present: any fascia, septum, aponeurosis, retinaculum, interosseous membrane, bursa or fat pad. MRI of living volunteers, 0.5 mm isotropic (page statement for V3.1). Not committable. Use: positions of arm vessels and nerves and SAT thickness in a few named subjects, under licence."
+
+[icrp2020]
+citation = "ICRP (2020). Adult mesh-type reference computational phantoms. ICRP Publication 145. Ann. ICRP 49(3). Kim CH, Yeom YS, Petoussi-Henss N, Zankl M, Bolch WE, Lee C, et al. Electronic files: 'P145 Electronic files.zip'."
+url = "https://www.icrp.org/publication.asp?id=ICRP%20Publication%20145"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (publication page and the README in the electronic files carry no licence; ICRP copyright assumed)"
+notes = "Read: publication page abstract, the zip directory (by HTTP range requests, 1.88 GB, 25 entries) and README.txt; MRCP_AM.mtl (organ list) and MRCP_AM.obj (polygon mesh, cm units) were extracted and parsed here. Two phantoms, adult male and female (ICRP reference sizes 176 cm / 73 kg and 163 cm / 60 kg, as quoted by r10c; not read in this source). Arm-relevant objects: 12200 Skin_surface plus 50 and 100 um skin layers, 11600 RST (residual soft tissue, i.e. fat and everything unlabelled), 10600 Muscle (one object for the whole body), 900 Blood_in_large_arteries and 910 Blood_in_large_veins (each one merged object for the whole body), 10400 Lymphatic_nodes_arms, humeri, ulnae and radii, wrist and hand bones. Computed here from the male OBJ: arteries have 16,512 and veins 13,889 of their vertices lateral to |x| > 20 cm, i.e. they run down the arms (x range of arteries -27.9 to 26.4 cm vs hand bones -27.7 to 26.4 cm). Vessels are not separated or named; no nerves, fascia, septa or tendons. Formats: OBJ/MTL polygon, TetGen node/ele tetrahedral. Open download; do not commit (no licence)."
+
+[hamze2020forearm]
+citation = "Hamze N, Harders M, Walzthoeni M, Carrillo F, Fuernstahl P (2020). A 3D geometric model for the human forearm. Zenodo dataset."
+doi = "10.5281/zenodo.3728255"
+url = "https://zenodo.org/records/3728255"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo licence field; no contrary text in the record)"
+notes = "Read: record and the full zip listing (1.7 MB, downloaded and parsed here). Contents: bones (radius, ulna, carpals, metacarpal; OBJ, mm units, radius 12,232 vertices), interosseous membrane ligaments as separate meshes (AB, CBD, CBP, DOAC, DOB, POC, PRUL1-2, DRUL1-2, PUCL1-3, DRCL1-2, RCAL, RCOL, SRLL, LRLL, UCL, ULL; e.g. CBD 1,254 vertices, 418 faces), landmark CSVs giving radial and ulnar insertion points of each band, TFCC disc and cartilage (pt609), a SOFA scene. The IOM bands were generated from insertion sites by the framework of hamze2022, not segmented from images. Subject: one patient-specific forearm 'pt609'; age, sex, size not reported. Committable. Use: IOM band layout and attachment lines for the forearm sheet."
+
+[hamze2020iom]
+citation = "Hamze N, Nocker L, Rauch N, Walzthoeni M, Carrillo F, Fuernstahl P, Harders M (2020). 3D models for the ligaments of the Interosseous Membrane of 5 forearms with their biomechanical simulation scenes. Zenodo dataset (with Technical Report)."
+doi = "10.5281/zenodo.3749302"
+url = "https://zenodo.org/records/3749302"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo licence field)"
+notes = "Read: record and Technical Report.pdf. 15 IOM ligaments (3 per forearm) of five fresh-frozen cadaver forearms as tetrahedral meshes, built from measured widths, thicknesses and attachment sites by the hamze2022 framework, plus SOFA stretch-test scenes. Uniform thickness per ligament (report notes real thickness varies). Donor age, sex and size not in the report (they belong to the partner cadaver study, carrillo2020). Committable."
+
+[hamze2022]
+citation = "Hamze N, Nocker L, Rauch N, Walzthoeni M, Carrillo F, Fuernstahl P, Harders M (2022). Automatic modelling of human musculoskeletal ligaments - Framework overview and model quality evaluation. Technology and Health Care 30(1)."
+doi = "10.3233/THC-202550"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.3233/thc-202550&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (not open access in Europe PMC)"
+notes = "Abstract only. Ligament shapes generated from insertion sites (statistical shape model + geometric algorithms), applied to the forearm IOM; compared with a cadaveric study of five forearms and 15 ligaments: mean square error 0.59 mm and Hausdorff distance < 7 mm with known insertion sites; insertion prediction from the SSM was unreliable (errors up to an order of magnitude larger). Lead, not a model input."
+
+[carrillo2020data]
+citation = "Carrillo F (2020). 3D models of the forearm's Interosseous membrane. Zenodo dataset (Forearm_3D_Data_download_CarrilloF_2019.zip), data of carrillo2020 (Sci Rep 10:6401)."
+doi = "10.5281/zenodo.3725911"
+url = "https://zenodo.org/records/3725911"
+read = "full"
+verified = "2026-11-16"
+licence = "Conflicting: Zenodo licence field 'cc-by-4.0', but the record text says '(c) The Balgrist 2019. Any redistribution or reproduction of part or all of the contents in any form is prohibited' except personal non-commercial use and research use with citation"
+notes = "Read: record. Five cadaveric forearms, micro-CT and standard CT; per specimen radius and ulna STL, radial and ulnar insertion points of each IOM ligament, and an STL of the whole interosseous membrane. Paper carrillo2020 is already registered. Do not commit until Balgrist confirms the CC BY 4.0 field overrides the text; use for in-house shape reference only."
+
+[peshin2023]
+citation = "Peshin S, Karakulova J, Kuchumov AG (2023). A coupled electro-mechanical approach for early diagnostic of carpal tunnel syndrome. medRxiv preprint (README says PLoS ONE 2023)."
+doi = "10.1101/2023.06.16.23291511"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1101/2023.06.16.23291511&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated in the record read"
+notes = "Abstract only: FE model of the carpal tunnel with nine flexor tendons, median nerve and connective tissue, driven by hand motion capture. Lead for the dataset peshin2023data."
+
+[peshin2023data]
+citation = "Peshin S, Kuchumov A, Karakulova J (2023). Data set for early carpal tunnel syndrome diagnostic. Zenodo dataset."
+doi = "10.5281/zenodo.8336963"
+url = "https://zenodo.org/records/8336963"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo licence field)"
+notes = "Read: record, README.txt, 3D_model/README.txt; listed the OBJ groups of 3D_model/SYS.obj (archive deleted after reading). CAD of hand and carpal tunnel built from MRI (MRI.rar, 75 MB, not opened): groups Carp\\NERVE (median nerve), Carp\\SSCT (subsynovial connective tissue), Carp\\tend* (flexor tendons), Carp\\liga* (ligaments; which ones not stated, possibly the flexor retinaculum, U), F1-F5 phalanx bones. One subject presumed; age, sex, size not reported. Smoothed CAD, not a voxel segmentation. Committable. Use: median nerve and tendon layout inside the carpal tunnel at the wrist (distal edge of our arm)."
+
+[pallareslopez2026]
+citation = "Pallares-Lopez R, Folgado D, Magana-Salgado U, Rosendorf J, Ryu E, Feigin-Almon M, et al. (2026). A multimodal biomechanics dataset with synchronized kinematics and internal tissue motions during reaching. Scientific Data 13."
+doi = "10.1038/s41597-026-07019-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13149674/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article and data: Figshare doi 10.6084/m9.figshare.31030252)"
+notes = "Read: Methods (participants, sensor placement, ultrasound tracking), Data Records, Table 1, Table 3. 36 healthy adults (15 M, 19 F, 2 non-binary), age 26.1 +- 7.3 y, height 171.6 +- 9.0 cm, mass 65.4 +- 10.8 kg, arm length 66.0 +- 4.6 cm (Table 1); per-subject fields in dataset.csv (Table 3). Transverse B-mode ultrasound of the upper arm (triceps and brachialis) during slow reaching, with 11 tracked points per frame (two on the humerus, one at the triceps-brachialis interface, four in each muscle), mocap, EMG. No 3D segmentation; no fascia points (paper names fascia only as a possible future use). Committable. Use: in-plane sliding of the triceps-brachialis boundary relative to humerus (tests muscle sliding at the posterior septum region), not shape."
+
+[hohne2025sio]
+citation = "Hoehne KH, Pflesser B, Pommert A, Riemer M, Schiemann T, Schubert R, Schumacher U, Tiede U (2025). Segmented Internal Organs of the Visible Human Male (SIO). Zenodo, NCI Imaging Data Commons."
+doi = "10.5281/zenodo.15882019"
+url = "https://zenodo.org/records/15882019 ; https://www.virtual-body.org/sio/"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Zenodo record, SIO web page, FAQ, and 'SIO Object Labels.xlsx' (202 rows, parsed here). Torso volume 573 x 330 x 774 voxels of 1 mm (slices 1256-2029 of the VHM), cryosection RGB + frozen CT + 16-bit labels. Arm labels: skin of the left/right arm (7006/7009), muscles of the left/right arm (7007/7010, all arm muscles lumped), unclassified tissue of the left/right arm (7005/7008: fat, fascia, vessels, nerves together), humerus, radius, ulna, bones of the hand, subclavian veins. How far up and down the arm the volume reaches is inferred from these labels (U). No individual arm muscle, vessel, nerve or fascia. Committable with attribution. Use: skin surface and the skin-to-muscle (subcutaneous) layer of one adult male arm in its cadaveric pose, plus the aligned cryosection colour from which fascia could be traced in-house."
+
+[hohne2008voxelman]
+citation = "Hoehne KH, Gehrmann S, Nazar T, Petersik A, Pflesser B, Pommert A, Schumacher U, Tiede U (2008). VOXEL-MAN 3D Navigator: Upper Limb. Regional and Radiological Anatomy. Springer Electronic Media (DVD); free download since 2023."
+url = "https://www.virtual-body.org/3d-navigators/upper-limb/ ; https://www.virtual-body.org/3d-navigators/downloads/"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0 (downloads page)"
+notes = "Read: product and download pages (the 2.3 GB program was not downloaded). About 320 3D objects of shoulder, arm and hand from the Visible Human Male: bones, muscles, arteries, nerves, tendons, ligaments, in 11 scenes; whether fascia, septa, aponeuroses or retinacula are separate objects is not stated (U). Windows program needing QuickTime; the underlying label volume is not released (only the torso SIO is). No derivatives may be distributed. Not committable. Use: visual cross-check of arm vessel and nerve courses."
+
+[noetscher2021]
+citation = "Noetscher GM, Serano P, Wartman WA, Fujimoto K, Makarov SN (2021). Visible Human Project female surface based computational phantom (Nelly) for radio-frequency safety evaluation in MRI coils. PLoS ONE 16(12):e0260922."
+doi = "10.1371/journal.pone.0260922"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8664205/fullTextXML"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC0 (article); models commercial via NEVA Electromagnetics (Data Availability: 'may be obtained via https://www.nevaelectromagnetics.com/')"
+notes = "Read: abstract, model description, forearm validation case, data availability. VHP-Female v3-5 CAD: 249 non-intersecting 2-manifold meshes from the VHF cryosections; subject about 60 y, about 88 kg, BMI about 36. Forearm contains humerus, ulna, radius, extensor, flexor, biceps and triceps muscle groups, radial nerve, 'various arteries and veins', fat and skin. Fascia not mentioned. Not committable (commercial)."
+
+[zhang2023cda]
+citation = "Zhang S, Wang J, Yu Y, Wu L, Zhang T (2023). Chinese Digital Arm (CDA): a high-precision digital arm for electrical stimulation simulation. Bioengineering 10(3):374."
+doi = "10.3390/bioengineering10030374"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10045417/fullTextXML"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article); Data Availability 'Not applicable' (no data released)"
+notes = "Read: abstract, segmentation and reconstruction methods, discussion, data statement. Right arm from 727 of 1,756 Chinese Visible Human images, grey-threshold segmentation into skin, fat, muscle, bone, marrow; skin thickened by about 1 mm; vessels and nerves explicitly not modelled. No data released. Not useful."
+
+[wasserthal2023]
+citation = "Wasserthal J, Breit HC, Meyer MT, et al. (2023). TotalSegmentator: robust segmentation of 104 anatomic structures in CT images. Radiology: Artificial Intelligence 5(5):e230024. Software README (TotalSegmentator, master branch) read 2026-11-16."
+doi = "10.1148/ryai.230024"
+url = "https://raw.githubusercontent.com/wasserth/TotalSegmentator/master/README.md"
+read = "full"
+verified = "2026-11-16"
+licence = "Software Apache-2.0 for open tasks; tasks appendicular_bones, tissue_types, tissue_types_mr, tissue_4_types, thigh_shoulder_muscles need a licence (free for non-commercial use, commercial on request)"
+notes = "README read (paper not read). Open tasks relevant to the arm: 'body' (body, body_trunc, body_extremities, skin) on CT, 'body_mr' (body_trunc, body_extremities). Licensed tasks: tissue_types (subcutaneous_fat, torso_fat, skeletal_muscle), tissue_4_types (adds intermuscular_fat), thigh_shoulder_muscles (deltoid, rotator cuff, coracobrachialis, teres major, triceps brachii, ...). Vessels in 'total' stop at the subclavian arteries (classes 55-56) and brachiocephalic veins; no arm vessels, no peripheral nerves, no fascia. A tool, not a dataset: could produce skin and (non-commercial) subcutaneous-fat masks on the open MULTIS arm CTs; masks made with a non-commercial model should not be committed."
+
+[nlm-vhp-terms]
+citation = "U.S. National Library of Medicine. The Visible Human Project (pages visible_human.html and getting_data.html) and NLM Terms and Conditions for data downloaded from NLM servers (last reviewed 2019-05-21)."
+url = "https://www.nlm.nih.gov/research/visible/visible_human.html ; https://www.nlm.nih.gov/databases/download/terms_and_conditions.html"
+read = "full"
+verified = "2026-11-16"
+licence = "NLM Terms and Conditions: no fee; credit 'Courtesy of the U.S. National Library of Medicine'; do not imply endorsement; redistributors must keep data current or say it may not be; no warranty. Licence agreement no longer required since 2019."
+notes = "Read: project page and terms. Male: CT 1 mm axial 512x512, MRI 4 mm, colour cryosections 2048x1216 at 0.33 mm pixel, 1 mm interval (1,871); 70 mm photos digitised 4096x2700. Female: same but cryosections at 0.33 mm interval (5,189). Raw images, no segmentation from NLM. Subject details (male about 39 y, female about 59 y) are not on these pages (U). The terms are not a CC licence but allow redistribution of derived data with the credit line, so own segmentations of fascia or septa traced on the cryosections could be committed with attribution (lead's judgement needed)."
+
+[zanatomy-github]
+citation = "Kervyn G, Zielinski M et al. Z-Anatomy, Models-of-human-anatomy repository (Readme.md, License.txt, TO DO List, Anatomy-shortcuts.py, TA2.csv), github.com/Z-Anatomy."
+url = "https://github.com/Z-Anatomy/Models-of-human-anatomy"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-SA 4.0 (Readme and License.txt), with bundled reference models under CC BY 4.0, CC BY-NC-SA 4.0 and CC BY-NC 4.0; BodyParts3D credited as CC BY-SA 2.1 JP"
+notes = "Read the public files only (the blend was not downloaded, as instructed). No public file lists the modelled structures: Anatomy-shortcuts.py is a Blender keymap, TA2.csv is the terminology list, the TO DO list asks to 'create and integrate the missing structures' and to validate the male model. Nothing in the public listing names brachial or antebrachial fascia, septa, bicipital aponeurosis, bursae, arm nerves or vessels. Shapes derive from BodyParts3D and hand modelling (r3 found hand-modelled display sheets). Share-alike: never copy or commit; visual cross-check only."
+
+[open3dmodel-anatomytool]
+citation = "Open3DModel project (AnatomyTool.org), e.g. 'Open3DModel - Arm muscles - muscles-and-bursae-and-ligament-parts-hidden - English labels' (node 63920) and 'Open3DModel - Upper limb' (node 63906)."
+url = "https://anatomytool.org/node/63920"
+read = "not read"
+verified = "2026-11-16"
+licence = "CC BY-SA (as given in web-search snippets of the model pages; page not opened because its TLS certificate had expired)"
+notes = "Known only from search-result text (P): Dutch project building on BodyParts3D and Z-Anatomy; the arm-muscle model is said to include the lateral and medial intermuscular septa of the arm, the bicipital aponeurosis and bursae. Hand-modelled, share-alike. Visual cross-check only; never commit."
+
+[austinman-voxels]
+citation = "Massey JW, Geyik CS, Choi J, Lee H-J, Techachainiran N, Hsu C, Nguyen RQ, Latson T, Ball M, Yilmaz AE. AustinMan and AustinWoman Electromagnetic Voxels (v2.3), University of Texas at Austin / TACC."
+url = "https://web.corral.tacc.utexas.edu/AustinManEMVoxels/AustinMan/faq/index.html"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 3.0 Unported; download password on request"
+notes = "Read: FAQ and conditions of use. Voxel models from the Visible Human Male and Female; 64 materials in AustinMan v2.3 (list not opened); boundaries within about 3 pixels (+-1 mm) except problem regions; 1-8 mm resolutions. Not committable. Whether arm vessels, nerves or fascia are separate materials was not checked (U)."
+
+[visible-korean-ajou]
+citation = "Chung BS, Chung MS (2018). Homepage to distribute the anatomy learning contents including Visible Korean products, comics, and books. Anat Cell Biol 51(1):7-13; Shin DS et al. (2012) J Korean Med Sci 27(8):849-856 (whole-body PDF surface models); Chung BS et al. (2018) J Korean Med Sci 33(8):e64 (hand)."
+doi = "10.5115/acb.2018.51.1.7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5890020/fullTextXML ; https://sites.google.com/view/anatomy-ajou/"
+read = "abstract"
+verified = "2026-11-16"
+licence = "Articles CC BY-NC 3.0/4.0; data: no licence stated on the download page (read via a WebFetch summary); a 2026 Zenodo release of the Visible Korean male head (doi 10.5281/zenodo.22759852) is CC BY-NC 4.0"
+notes = "Read: the three articles' methods and download statements (Europe PMC XML) and the download page summary. Visible Korean male: 33 y, 1.64 m, 55 kg, cause of death pneumonia; 8,590 sections at 0.2 mm (0.2 mm pixel) whole body. 642 surface models of the whole body in a 73 MB PDF (structure table is an image, arm content not read, U); hand: sectioned and colour-filled images of skin, hand muscles and bones, surface models; volume model 'Male - Segmented images' (7 MB) downloadable. Kim SK, Hur MS, Park JS (2024) Surg Radiol Anat (doi 10.1007/s00276-024-03410-0, abstract) used right upper limb sectioned images at 0.5 mm interval and 0.06 mm pixel and annotated 59 structures. No licence for reuse: do not commit; cryosections show fascia and could serve as an in-house visual reference."
+
+[kim2024us]
+citation = "Kim SK, Hur MS, Park JS (2024). Ultrasonographic images and correspondence with real color sectioned images of the upper limb. Surgical and Radiologic Anatomy 46."
+doi = "10.1007/s00276-024-03410-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/s00276-024-03410-0&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (preprint version CC BY, doi 10.21203/rs.3.rs-3909650/v1)"
+notes = "Abstract: 28 ultrasound planes of a volunteer's right arm matched to Visible Korean right upper limb sectioned images (24-bit, 0.5 mm interval, 0.06 mm pixel); 59 structures annotated shoulder to fingers. Shows that a high-resolution Visible Korean upper-limb section set exists; release terms unknown."
+
+[dukan2021]
+citation = "Dukan R, Uhl JF, Delmas V, Chahim M, Masmejean EH (2021). Three-dimensional reconstruction of the upper limb from anatomical slices of the Korean visible human: simulation and educational application. Surgical and Radiologic Anatomy 43."
+doi = "10.1007/s00276-021-02704-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/s00276-021-02704-x&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract: vector mesh models of the upper limb from the Korean visible human slices embedded in a 3D PDF (Diva3d virtual dissection table, commercial). Structure list not in the abstract. The Ajou download page lists 'PDF surface models: Male, by JF Uhl (48 MB)'. Lead only."
+
+[cappelletti2022]
+citation = "Cappelletti S, Caimi A, Caldiroli A, Baroni I, Votta E, Riboldi SA, Marrocco-Trischitta MM, Redaelli A, Sturla F (2022). Non-invasive estimation of vascular compliance and distensibility in the arm vessels: a novel ultrasound-based protocol. Quant Imaging Med Surg 12(7):3515-3527. Zenodo record 7585136."
+doi = "10.5281/zenodo.7585136"
+url = "https://zenodo.org/records/7585136"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated; Zenodo access restricted"
+notes = "Abstract in the Zenodo record: 30 volunteers, ultrasound cross-sectional areas of brachial and radial arteries and basilic and cephalic veins (basilic 21.5 +- 8.9 mm2, radial artery 3.4 +- 1.0 mm2). 2D sizes only, data restricted. Lead for vessel calibre, not shape."
+
+[lee2025cts]
+citation = "Lee CY (2025). Benchmark for Carpal Tunnel Syndrome Diagnosis from Ultrasound. Zenodo dataset."
+doi = "10.5281/zenodo.17408423"
+url = "https://zenodo.org/records/17408423"
+read = "registry"
+verified = "2026-11-16"
+licence = "CC BY 4.0 declared; access restricted (no files public)"
+notes = "Record only: no description beyond the title, no public files. Wrist ultrasound (median nerve) presumably; unusable without access."
+
+[kaggle-nerveseg2016]
+citation = "Kaggle (2016). Ultrasound Nerve Segmentation competition (brachial plexus in neck ultrasound), 11,143 annotated images as quoted by arXiv 2602.00763."
+url = "https://www.kaggle.com/c/ultrasound-nerve-segmentation"
+read = "not read"
+verified = "2026-11-16"
+licence = "competition rules not read (web search did not return them)"
+notes = "Known from search results only: 2D ultrasound of the brachial plexus at the neck/interscalene level, binary masks. Outside the arm segment and 2D; competition data usually carry non-redistribution rules. Not useful for arm nerve shape."
+
+[lhdl-donor1]
+citation = "Living Human Digital Library (LHDL), LHDL_Donor1: whole-body CT-based skeleton of a 78-year-old female donor, hosted on PhysiomeSpace (as described in a MedImaging news item, about 2010)."
+url = "https://mobile.medimaging.net/radiography/articles/294730562/complete-human-female-3d-skeleton-model-is-available-for-download.html"
+read = "not read"
+verified = "2026-11-16"
+licence = "LHDL licence for non-profit research, commercial licence separate (as quoted in search results)"
+notes = "Search-result information only (P): bone surfaces of one donor; no soft-tissue segmentation found; current hosting unverified. Not useful for arm soft tissue."
