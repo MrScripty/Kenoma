@@ -128,7 +128,7 @@ value = 0.049
 unit = "strain"
 quantity = "Tendon strain at which tendon force equals the maximum isometric force, for every tendon"
 derivation = "direct"
-how = "OpenSim 4.6 default of the De Groote-Fregly muscle."
+how = "OpenSim 4.6 default of the De Groote-Fregly muscle: the value MuscleParameters::new gives, which the OpenSim comparisons and the labs use. The arm model gives each muscle its own value instead (spec.toml:tendons.*, modelling round M-A, 2026-11-16), keeping this default only for brachialis and the shoulder (spec.toml:tendons.unmeasured)."
 why = "Part of the adopted muscle formulation; no arm-specific value has been chosen."
 evidence = "several sources"
 sensitivity = "Sets how much each tendon stretches; the whole-arm run with stretching tendons strayed up to 1.06 degrees at the wrist against 0.12 with rigid tendons (spec.toml findings)."
@@ -312,7 +312,7 @@ value = [-0.3211346127989808, -8.149, -0.374, 0.8825327733249912]
 unit = "1"
 quantity = "Force-velocity constants d1-d4"
 derivation = "direct"
-how = "OpenSim 4.6 De Groote-Fregly values."
+how = "The published force-velocity curve (degroote2016), kept as the muscle model's default and for the OpenSim comparisons (decision D1). The arm model carries its own curve, fitted to jones2006's a/F0 = 0.22 (spec.toml:fibre_dynamics.hill_curvature, modelling round M-A, 2026-11-16)."
 why = "The adopted formulation."
 evidence = "one source"
 [[parameter.candidates]]
@@ -441,7 +441,7 @@ kind = "evidence argues for another value"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"]
 text = "Every tendon of the arm takes 4.9 % strain at its maximum isometric force (the OpenSim default). The arm's own measurements differ by tendon and method: 1.2 +/- 0.4 % (finger flexors) and 1.8-3.7 % (wrist movers) in cadaveric tendons loaded to a predicted P0 (ward2006, loren1995; P0 from 22.5 N/cm2, less than half the model's 50.8 N/cm2), and 8.2 +/- 1.7 % in the living lateral triceps at maximal contraction (murata2008). The forearm tendons are stiffer and the triceps tendon more compliant than the default by more than the spreads."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-16: a per-muscle tendon strain in the spec, builder and model file: forearm 3-5 %, biceps 11 %, triceps 8.2 %, brachialis and shoulder 4.9 %"
 value = "Tendon-specific strains at peak force instead of one 4.9 %: about 3-5 % for the forearm and hand tendons, about 8-11 % for the distal biceps and triceps tendons."
 basis = "Constructed from the measurements: the in vitro forearm strains (ward2006 1.2 %, loren1995 1.8-3.7 %) were reckoned at P0 = PCSA x 22.5 N/cm2; at the model's 50.8 N/cm2 the same tendons would carry 2.26 times the force, about 2.7 % and 4.1-8.4 % if linear (our arithmetic). The living elbow tendons stretch 8.2 +/- 1.7 % (murata2008, triceps) and about 11-14 % (calkins2026, biceps, 8 women). One code constant cannot hold both; this needs a per-muscle parameter."
 population = "Forearm: cadaveric tendons (ward2006, 5 per tendon; loren1995). Elbow: living young adults (murata2008; calkins2026, 8 women of 24 y; smart2021, 9 men of 22 y)."
@@ -453,7 +453,7 @@ kind = "conflict"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_contraction_velocity", "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.passive_strain_at_one_norm_force"]
 text = "The maximum shortening velocity (10 L0/s) and passive strain at F0 (0.6) are assumptions of published models, not measurements; the only fits in the registry are of rat soleus (millard2013, 5.3-9.9 L0/s, depending on the model form), and thelen2003's old-adult set (8 L0/s, 0.5) is itself an assumption. The one human passive measurement registered (persad2021, gracilis in vivo) reaches 27.8 kPa at 59 % strain, about 5 % of the model's 508 kPa peak stress at that strain under a 0.6 rule (our arithmetic), so the 0.6 rule makes passive muscle far stiffer than that measurement."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept, 2026-11-16: 10 L0/s and passive strain 0.6 kept, as proposed"
 value = "Keep 10 L0/s for the composite; passive strain at F0 kept at 0.6 pending a whole-muscle human measurement of an arm muscle."
 basis = "Chosen. Vmax: no fibre-length-normalised human value at body temperature was found; single fibres at 15 C give 0.37 (type I) and 0.94 (type II) L/s (degens2025), and with arm muscles about 47 % type I by number (james2025) a fibre-type weighting needs the temperature correction (bottinelli1996 Q10 5.88) that has not been read for 37 C. Passive: the evidence conflicts by scale: FCU fibres and fascicles reach a skinned-fibre specific tension at strains of 0.38-0.46 (debruin2014, 10 controls; stiffer than 0.6) while the whole gracilis in vivo is far softer (persad2021) and slack below L0 (lieber2025); 0.6 lies between."
 population = "Living adults' biopsies (debruin2014 controls: 10, 3 M, 7 F, 44.8 y; degens2025 vastus lateralis) and gracilis patients (persad2021)."
@@ -465,7 +465,7 @@ parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_s
 kind = "evidence argues for another value"
 text = "A second in vivo arm tendon now joins murata2008's triceps (8.2 +/- 1.7 %): the distal biceps tendon of 8 young women elongates 9.0-11.3 mm (SD 3.0) at maximal voluntary flexion over a resting length of about 79 mm (calkins2026), 11-14 % by our arithmetic on the means, with a linear-region stiffness of 100-122 N/mm. Both living arm tendons stretch two to three times the 4.9 % the model gives every tendon, and five to ten times the cadaveric forearm tendons loaded to a predicted P0 (ward2006, loren1995). The in vivo strains are junction displacement over resting tendon length, with force estimated from moment arms at rest, and the in vitro strains depend on an assumed specific tension of 22.5 N/cm2; the spread between in vivo and in vitro values is larger than either study's SD."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-16: biceps 11 %, triceps 8.2 % (as tendon-strain-generic)"
 value = "As tendon-strain-generic: about 8-11 % at peak force for the distal biceps and triceps tendons."
 basis = "Pooled over the two living arm tendons: murata2008 8.2 +/- 1.7 % (triceps) and calkins2026 11-14 % (biceps; junction displacement over resting length, our arithmetic on the means); the lower end is preferred because junction displacement includes aponeurosis stretch."
 population = "Living young adults (murata2008; calkins2026, 8 women, 23.9 y)."
@@ -477,7 +477,7 @@ kind = "evidence argues for another value"
 parameters = ["code:crates/biomech/src/muscle/curves.rs::VELOCITY"]
 text = "The adopted force-velocity curve is as curved as a Hill hyperbola with a/F0 0.42-0.48 (our arithmetic: a/F0 = x F/(1 - x - F) on the code's curve at 0.1-0.7 of maximum shortening velocity, F 0.745 to 0.120). Human muscle measured in vivo at body temperature is about twice as curved: a/F0 0.22 +/- 0.02 (SE) in the adductor pollicis of 9 adults (jones2006, 37 C, stimulated), with earlier human values of 0.14-0.23 quoted there; Hill's frog sartorius gives 0.25 (hill1938-paper); human skinned fibres at 15 C are more curved still (0.066 type I, 0.099 type II; degens2025). The model therefore gives more force during shortening than these measurements (at 0.3 Vmax 0.41 of F0 against about 0.30 for a/F0 0.22; our arithmetic). No elbow-flexor curvature has been read (Wilkie 1950 was blocked)."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-16: the arm's own curve fitted to a/F0 = 0.22 (jones2006); the published VELOCITY kept for the OpenSim comparisons"
 value = "Refit the four VELOCITY constants to a Hill curvature a/F0 of about 0.22-0.25 over 0-1 Vmax on the shortening side."
 basis = "Direct from the one in vivo human value at body temperature (jones2006, 0.22 +/- 0.02 SE, n 9) with Hill's 0.25 as the upper bound; fibre values at 15 C are left out for temperature."
 population = "9 living adults (adductor pollicis; the Methods print 7, 22-55 y, 4 M), 37 C."
@@ -489,7 +489,7 @@ kind = "evidence argues for another value"
 parameters = ["code:crates/biomech/src/muscle/curves.rs::ACTIVE"]
 text = "Thin-filament lengths of human deltoid and pectoralis major (1.19-1.37 um, 4 arthroplasty patients; gokhin2012) put zero active force at 4.03-4.39 um, about 1.55-1.63 optimal lengths (their arithmetic over a 2.48-2.84 um plateau). The adopted curve still gives 0.17 at 1.55, 0.12 at 1.60 and 0.10 at 1.63 L0 (our evaluation of the code's coefficients), so its descending limb is wider than filament overlap allows. The registered gollapudi2009 abstract found human fibres broader than the sliding-filament prediction, and in vivo the gracilis follows the sliding-filament curve once normalised (wang2025, bindermarkey2023; abstracts), so the evidence on width is mixed."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept, 2026-11-16: the adopted active curve kept, as proposed"
 value = "Keep the adopted curve; if refitted, make active force reach zero near 1.6 L0 on the descending limb."
 basis = "Chosen: the filament-overlap bound (gokhin2012, full text) and the broader fibre curves (gollapudi2009, abstract) disagree; only fibre lengths beyond 1.5 L0 are affected."
 population = "4 living patients (shoulder arthroplasty biopsies; gokhin2012)."

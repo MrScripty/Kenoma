@@ -42,8 +42,7 @@ use super::solid::{FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError}
 use super::sparse::Held;
 use super::system::System;
 use crate::muscle::curves::{
-    active_force_length, force_velocity, force_velocity_inverse, passive_energy,
-    passive_force_length,
+    active_force_length, force_velocity, passive_energy, passive_force_length, ForceVelocity,
 };
 
 /// Below this normalised fibre velocity at the end of a step, the work of
@@ -136,6 +135,7 @@ impl RateMuscleFibre {
     fn active_work(&self, stretch: f64, previous_stretch: f64, time_step: f64) -> f64 {
         let r = self.fibre.reference_norm_length;
         active_work_over_step(
+            &ForceVelocity::DE_GROOTE_2016,
             r * stretch,
             r * previous_stretch,
             time_step * self.max_shortening_velocity,
@@ -146,10 +146,17 @@ impl RateMuscleFibre {
 /// `∫ f_act(l) f_v((l − lₙ) / (Δt v_max)) dl` from `previous_length` (`lₙ`)
 /// to `length`, both normalised fibre lengths: the work of fully active
 /// fibres over a time step in which they go from `lₙ` to `l`, per unit of
-/// peak force and of optimal length. `reach` is `Δt v_max`, the normalised
-/// length the fibres would cover in the step at their maximum shortening
-/// velocity.
-pub(super) fn active_work_over_step(length: f64, previous_length: f64, reach: f64) -> f64 {
+/// peak force and of optimal length, on the force–velocity curve `curve`.
+/// `reach` is `Δt v_max`, the normalised length the fibres would cover in
+/// the step at their maximum shortening velocity.
+pub(super) fn active_work_over_step(
+    curve: &ForceVelocity,
+    length: f64,
+    previous_length: f64,
+    reach: f64,
+) -> f64 {
+    let force_velocity = |v: f64| curve.value(v);
+    let force_velocity_inverse = |multiplier: f64| curve.inverse(multiplier);
     // Normalised velocity at the end of the step.
     let end = (length - previous_length) / reach;
     let active_at = |velocity: f64| active_force_length(previous_length + reach * velocity).0;

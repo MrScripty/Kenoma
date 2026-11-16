@@ -101,6 +101,9 @@ pub struct Strength {
     /// The atlas surface and the volume it encloses, in m³; `None` for a
     /// muscle the atlas does not draw.
     pub surface: Option<(String, f64)>,
+    /// For a muscle the atlas does not draw: the volume stated for it in
+    /// the specification, in m³, if its peak force is made from one.
+    pub stated_volume: Option<f64>,
     pub optimal_fibre_length: f64,
     pub peak_force: f64,
     /// Abbreviation of the muscle in the published table of volumes.
@@ -799,7 +802,7 @@ pub fn build(
                 let mapping = mappings.get(&path.model).ok_or_else(|| {
                     spec_error(muscle, format!("no borrowed model `{}`", path.model))
                 })?;
-                let placed: Vec<(String, Vector3<f64>)> = path
+                let mut placed: Vec<(String, Vector3<f64>)> = path
                     .points
                     .iter()
                     .map(|point| {
@@ -812,6 +815,35 @@ pub fn build(
                         )
                     })
                     .collect();
+                let mut described = vec![format!(
+                    "path of {} points taken from the model `{}`",
+                    placed.len(),
+                    path.model
+                )];
+                if let Some(extension) = path.extend_origin_m {
+                    // Move the first point back along the line from the
+                    // second through it; both lie on the same body.
+                    let (Some((first_body, first)), Some((second_body, second))) =
+                        (placed.first(), placed.get(1))
+                    else {
+                        return Err(spec_error(muscle, "an extended path needs two points"));
+                    };
+                    if first_body != second_body {
+                        return Err(spec_error(
+                            muscle,
+                            "an extended path's first two points must be on one body",
+                        ));
+                    }
+                    let along = (first - second).normalize();
+                    let moved = first + along * extension;
+                    if let Some(point) = placed.first_mut() {
+                        point.1 = moved;
+                    }
+                    described.push(format!(
+                        "its first point moved {:.1} mm back along its first segment",
+                        extension * 1e3
+                    ));
+                }
                 let (Some(first), Some(last)) = (placed.first(), placed.last()) else {
                     return Err(spec_error(muscle, "its borrowed path has no points"));
                 };
@@ -832,11 +864,7 @@ pub fn build(
                             })
                             .collect(),
                     },
-                    vec![format!(
-                        "path of {} points taken from the model `{}`",
-                        placed.len(),
-                        path.model
-                    )],
+                    described,
                 )
             }
             _ => {
@@ -1280,21 +1308,31 @@ pub fn build(
         let volume = surface
             .as_ref()
             .map(|(file, surface)| (file.clone(), surface.mesh.signed_volume().abs()));
-        let peak_force = match (&volume, fibres.peak_force_n) {
-            (Some((_, volume)), None) => {
+        let peak_force = match (
+            volume.as_ref().map(|(_, v)| *v),
+            fibres.peak_force_n,
+            fibres.volume_m3,
+        ) {
+            (Some(volume), None, None) | (None, None, Some(volume)) => {
                 spec.specific_tension.pa * volume / fibres.optimal_fibre_length_m
             }
-            (None, Some(force)) => force,
+            (None, Some(force), None) => force,
             _ => {
                 return Err(spec_error(
                     muscle,
-                    "its peak force comes from its atlas surface if it has one, and from                      `peak_force_n` if it has none",
+                    "its peak force comes from its atlas surface if it has one, and from \
+                     `volume_m3` or `peak_force_n` if it has none",
                 ))
             }
         };
+        let tendon = spec
+            .tendons
+            .get(&muscle.tendon)
+            .ok_or_else(|| spec_error(muscle, format!("no tendon entry `{}`", muscle.tendon)))?;
         strengths.push(Strength {
             name: muscle.name.clone(),
             surface: volume.clone(),
+            stated_volume: fibres.volume_m3,
             optimal_fibre_length: fibres.optimal_fibre_length_m,
             peak_force,
             published_volume: muscle.published.volume.clone(),
@@ -1321,6 +1359,7 @@ pub fn build(
             optimal_fibre_length: fibres.optimal_fibre_length_m,
             tendon_slack_length: 1.0, // replaced below
             pennation: round(fibres.pennation_deg.to_radians()),
+            tendon_strain_at_peak_force: tendon.strain_at_peak_force,
             points,
             wraps,
             provenance: Vec::new(),
@@ -1405,6 +1444,20 @@ pub fn build(
                         volume * 1e6
                     ),
                 },
+                None if fibres.volume_m3.is_some() => Provenance {
+                    of: "peak_force".into(),
+                    kind: "derived".into(),
+                    source: fibres.volume_source.clone().unwrap_or_default(),
+                    note: format!(
+                        "Specific tension {} N/cm² (source `{}`) times the cross-section, which \
+                         is a volume of {:.1} cm³ divided by the optimal fibre length. The atlas \
+                         does not draw this muscle; the volume is stated in the specification. {}",
+                        (spec.specific_tension.pa * 1e-3).round() / 10.0,
+                        spec.specific_tension.source,
+                        fibres.volume_m3.unwrap_or_default() * 1e6,
+                        fibres.volume_note.clone().unwrap_or_default()
+                    ),
+                },
                 None => Provenance {
                     of: "peak_force".into(),
                     kind: "measured".into(),
@@ -1447,6 +1500,12 @@ pub fn build(
                 kind: operating.kind.clone(),
                 source: operating.source.clone(),
                 note: format!("{rule} {}", operating.note),
+            },
+            Provenance {
+                of: "tendon_strain_at_peak_force".into(),
+                kind: tendon.kind.clone(),
+                source: tendon.source.clone(),
+                note: tendon.note.clone(),
             },
         ];
         report.push(format!("**{}** — {}.", muscle.name, notes.join("; ")));

@@ -319,9 +319,12 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
     let frame = lab("joint-levers", &[])?.frame();
     assert!(frame.notice.is_empty(), "{}", frame.notice);
     for (path, moment_arm, force, torque) in [
-        ("biceps long", "45.45", "331.0", "15.04"),
-        ("brachioradialis", "51.43", "229.8", "11.82"),
-        ("brachialis", "26.84", "401.3", "10.77"),
+        // Since modelling round M-A (before: biceps long 331.0 N and
+        // 15.04 N·m, brachioradialis 229.8 and 11.82, brachialis 401.3 and
+        // 10.77; both sides 64.12 and −29.26 N·m); the chapter is to follow.
+        ("biceps long", "45.45", "377.0", "17.14"),
+        ("brachioradialis", "51.43", "228.4", "11.74"),
+        ("brachialis", "26.84", "441.5", "11.85"),
         ("triceps long", "−21.79", "496.0", "−10.81"),
     ] {
         quoted(&frame, &format!("{path}: moment arm"), moment_arm)?;
@@ -332,12 +335,12 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
     quoted(
         &frame,
         "Positive side: torque of all, fully active",
-        "64.12",
+        "69.26",
     )?;
     quoted(
         &frame,
         "Negative side: torque of all, fully active",
-        "−29.26",
+        "−32.39",
     )?;
 
     // The same numbers worked out from the model file: the path's moment
@@ -429,7 +432,7 @@ fn joint_levers_compares_elbow_peaks_with_murray_2002() -> TestResult {
     quoted(&frame, "brachioradialis: measured largest, mean", "77.00")?;
     assert!(means.iter().all(|point| point[0] <= 77.0));
     // The bar of each listed path is labelled with its moment arm and torque.
-    assert!(labels(&frame).contains(&"45.5 mm, 15.04 N·m"));
+    assert!(labels(&frame).contains(&"45.5 mm, 17.14 N·m"));
     Ok(())
 }
 
@@ -755,7 +758,7 @@ fn joint_levers_lays_its_chart_out_for_a_phone() -> TestResult {
         lab.set(name, *start)?;
     }
     lab.set("joint", elbow)?;
-    assert!(labels(&lab.frame()).contains(&"45.5 mm, 15.04 N·m"));
+    assert!(labels(&lab.frame()).contains(&"45.5 mm, 17.14 N·m"));
     Ok(())
 }
 
@@ -838,17 +841,19 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     quoted(&frame, "Every length ×", "1.004")?;
     quoted(&frame, "Every muscle volume ×", "1.117")?;
     quoted(&frame, "Every maximum isometric force ×", "1.112")?;
-    quoted(&frame, "Elbow: bending: model at its own size", "49.85")?;
-    quoted(&frame, "Elbow: bending: model", "55.68")?;
+    // Since modelling round M-A (before 49.85, 55.68, 0.712, 27.14, 30.31
+    // and 0.487); the chapter is to follow.
+    quoted(&frame, "Elbow: bending: model at its own size", "55.92")?;
+    quoted(&frame, "Elbow: bending: model", "62.46")?;
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "0.712")?;
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.799")?;
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
-        "27.14",
+        "29.67",
     )?;
-    quoted(&frame, "Elbow: straightening: model", "30.31")?;
-    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.487")?;
+    quoted(&frame, "Elbow: straightening: model", "33.13")?;
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.532")?;
 
     // Independently: the arm scaled to M1 and its strength worked out with
     // the arm model's own test helpers; and the derivation of the chapter,
@@ -955,17 +960,19 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     let column = |motion: &str| -> Result<Vec<f64>, Failure> {
         men.iter().map(|frame| ratio(frame, motion)).collect()
     };
-    // Step 2: in every man the model raises the arm sideways with 0.32 to
-    // 0.53 of his strength and pulls it down harder than he did.
+    // Step 2: in every man the model raises the arm sideways with 0.33 to
+    // 0.54 of his strength (0.32 to 0.53 before modelling round M-A) and
+    // pulls it down harder than he did.
     let raising = column("Shoulder: raising sideways")?;
     let low = raising.iter().copied().fold(f64::INFINITY, f64::min);
     let high = raising.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("0.32".to_string(), "0.53".to_string())
+        ("0.33".to_string(), "0.54".to_string())
     );
-    // In five of six motions the model errs the same way for all five men;
-    // in bending the wrist towards the palm only M5 is on the other side.
+    // In four of six motions the model errs the same way for all five men;
+    // in bending the wrist towards the palm only M5 is on the other side,
+    // and since modelling round M-A in bending the elbow only M2 (1.06).
     for (motion, ..) in MOTIONS {
         let above = column(motion)?
             .into_iter()
@@ -974,6 +981,7 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         let expected = match motion {
             "Shoulder: pulling down" => 5,
             "Wrist: bending toward the palm" => 1,
+            "Elbow: bending" => 1,
             _ => 0,
         };
         assert_eq!(above, expected, "{motion}");
@@ -991,15 +999,16 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         assert_eq!(format!("{spread:.1}"), factor, "{motion}");
     }
     // Step 3: M1 and M4 weigh the same, so the model holds the same for both.
-    quoted(&men[0], "Elbow: bending: model", "55.68")?;
-    quoted(&men[3], "Elbow: bending: model", "55.68")?;
+    // 55.68 N·m before modelling round M-A.
+    quoted(&men[0], "Elbow: bending: model", "62.46")?;
+    quoted(&men[3], "Elbow: bending: model", "62.46")?;
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     // Step 4: so does F5, who is M4's size.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "55.68")?;
+    quoted(&f5, "Elbow: bending: model", "62.46")?;
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
-    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "1.84");
-    // Every woman bends the elbow less hard than the model made her size.
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.06"); // 1.84 before
+                                                                         // Every woman bends the elbow less hard than the model made her size.
     for index in 5..10 {
         assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
     }
@@ -1013,20 +1022,20 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
             .all(|point| (point[1] - slope * point[0]).abs() < 1e-9));
     }
     // Step 6: muscle volume with stature cubed.
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "0.942")?;
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.057")?; // 0.942 before modelling round M-A
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.773")?;
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.867")?; // 0.773
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.793",
+        "0.889", // 0.793
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.701",
+        "0.786", // 0.701
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.
@@ -1090,13 +1099,12 @@ fn the_tendons_and_forces_the_anatomy_chapter_singles_out() -> TestResult {
             .ok_or_else(|| format!("no muscle {name}"))?;
         Ok(arm.model.muscles()[index].parameters)
     };
-    // Fibres as long as the whole path: a tendon of 1 mm.
-    for name in [
-        "teres_major",
-        "latissimus_dorsi_inferior",
-        "pronator_quadratus",
-        "supinator",
-    ] {
+    // Fibres as long as the whole path: a tendon of 1 mm. Before modelling
+    // round M-A teres major and the lowest bundle of latissimus dorsi had
+    // one too; teres major's fibres are now no longer than the muscle
+    // measured by MRI, and the bundle's path is lengthened for its measured
+    // tendon (the chapter is to follow).
+    for name in ["pronator_quadratus", "supinator"] {
         assert!(
             (parameters(name)?.tendon_slack_length - 0.001).abs() < 1e-9,
             "{name}"

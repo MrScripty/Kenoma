@@ -11,6 +11,10 @@ pub struct Spec {
     pub name: String,
     pub subject: Subject,
     pub activation: Activation,
+    pub fibre_dynamics: FibreDynamics,
+    /// Tendon strain at peak force, by name; each muscle names the one that
+    /// applies to it.
+    pub tendons: BTreeMap<String, TendonSpec>,
     pub segments: Segments,
     /// Joint coordinates by name.
     pub coordinates: BTreeMap<String, CoordinateSpec>,
@@ -54,6 +58,29 @@ pub struct Activation {
     pub deactivation_time_s: f64,
     pub smoothing: f64,
     pub source: String,
+    pub note: String,
+}
+
+/// The fibres' force–velocity curve, as the Hill curvature it is fitted to.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FibreDynamics {
+    /// Hill's `a/F₀` that the shortening side of the curve is fitted to.
+    pub hill_curvature: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// The strain of a group of tendons when they carry the muscle's peak force.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TendonSpec {
+    pub strain_at_peak_force: f64,
+    /// `measured`, `constructed` from measurements by the rule in the note,
+    /// or `assumed` by the source named.
+    pub kind: String,
+    pub source: String,
+    pub note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -61,6 +88,14 @@ pub struct Activation {
 pub struct Segments {
     /// Registry id of the body-segment proportions used.
     pub source: String,
+    /// Centre of mass of the upper arm, as a fraction of the shoulder-to-elbow
+    /// joint-centre length from the shoulder, in place of the source's.
+    pub upper_arm_com_fraction: f64,
+    pub upper_arm_com_note: String,
+    /// Centre of mass of the forearm, as a fraction of the elbow-to-wrist
+    /// joint-centre length from the elbow, in place of the source's.
+    pub forearm_com_fraction: f64,
+    pub forearm_com_note: String,
     /// Share of the forearm segment's mass carried by the radius (the part
     /// that turns in pronation); the rest is carried by the ulna.
     pub radius_share_of_forearm: f64,
@@ -149,6 +184,12 @@ pub struct BorrowedPath {
     /// Name of the entry of `[borrowed]`.
     pub model: String,
     pub points: Vec<BorrowedPoint>,
+    /// Metres by which the first point is moved back along the line from
+    /// the second point through it: the path is lengthened on the body its
+    /// first two points are fixed to, so its length changes by this
+    /// constant amount in every pose and its leverage not at all.
+    #[serde(default)]
+    pub extend_origin_m: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -187,6 +228,9 @@ pub struct MuscleSpec {
     pub fibres: FibreSpec,
     /// Name of the entry of `[operating]` that fixes the tendon slack length.
     pub operating: String,
+    /// Name of the entry of `[tendons]` that gives the tendon's strain at
+    /// peak force.
+    pub tendon: String,
     /// The rows of the published tables this muscle is compared with in the
     /// build report.
     #[serde(default)]
@@ -320,6 +364,15 @@ pub struct FibreSpec {
     /// its peak force as its source gives it.
     #[serde(default)]
     pub peak_force_n: Option<f64>,
+    /// Or, for such a muscle: its volume in cubic metres, measured elsewhere,
+    /// from which its peak force is made by the same rule as the others'.
+    #[serde(default)]
+    pub volume_m3: Option<f64>,
+    /// Registry id and description of where `volume_m3` comes from.
+    #[serde(default)]
+    pub volume_source: Option<String>,
+    #[serde(default)]
+    pub volume_note: Option<String>,
     pub optimal_fibre_length_m: f64,
     pub pennation_deg: f64,
     pub source: String,

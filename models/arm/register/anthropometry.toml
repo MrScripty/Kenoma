@@ -1674,7 +1674,7 @@ parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_
 kind = "conflict"
 text = "The atlas arm puts the upper arm's centre of mass 57.72 % of the way from the shoulder joint centre to the elbow joint centre (de Leva's adjustment of Zatsiorsky's 100 living men, gamma-ray scanning). Dempster's cadavers as tabulated by Winter put it at 43.6 % from the glenohumeral axis, and Clauser's 13 embalmed cadavers at 51.3 % (SD 2.7) of acromion-radiale length from the acromion. The forearm's values are closer (45.74 against 43.0 and 38.96 %). The three use different segment ends, so part of the 14-point spread is definition, but the spread is about five times Clauser's SD and no registered source measures the upper arm's centre of mass between joint centres a second time. The shoulder's gravity torque from the upper arm is proportional to it."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-16: 57.72 to 50.1 % in the arm model (spec.toml:segments.upper_arm_com_fraction, as upper-arm-centre-of-mass-dxa); this table keeps de Leva's published value"
 value = "About 50 % of the shoulder-to-elbow joint-centre length (as upper-arm-centre-of-mass-dxa)."
 basis = "De Leva's 57.72 % reduced by the within-subject DXA difference of chambers2011's men (13.25 %, n-weighted over four groups; our arithmetic); every other method read (Dempster 43.6, Clauser 51.3, ae1992 52.9 and okada1996 54.9 % of acromion-to-elbow) lies on the same side of de Leva, though with other segment ends."
 population = "41 living men of 65-86 y (chambers2011, DXA); young men (ae1992) in direction only."
@@ -1686,7 +1686,7 @@ kind = "evidence argues for another value"
 parameters = ["anthropometry/segments.toml:de-leva-1996.male.forearm.com_from_proximal_end_percent_of_length"]
 text = "De Leva puts the forearm's centre of mass 45.74 % of the elbow-to-wrist joint-centre length from the elbow. Living series with the same joint-centre ends put it nearer the elbow: 41.5 % (SD 2.0) in 215 young Japanese men by the geometric method (ae1992), 42.7 % in 90 men of 75 y (okada1996), and 44.1-44.7 % by DXA in 41 men of 65-86 y (chambers2010, frontal plane); a surface-scan series with plane ends gives 42.8 % (smith2018, 95 adults). ae1992's young men lie about two of its SDs below de Leva. The long-axis radius of gyration agrees (ae1992 11.5 %, SD 1.2, against 12.1 %)."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-16: 45.74 to 42.9 % in the arm model (spec.toml:segments.forearm_com_fraction); this table keeps de Leva's published value"
 value = "42.9 % of the elbow-to-wrist joint-centre length for the composite man."
 basis = "Pooled, n-weighted, over the young men with joint-centre ends: ae1992 41.5 % (n 215) and de Leva 45.74 % (n 100): (41.5*215 + 45.74*100)/315 = 42.85 % (our arithmetic). The older series (okada1996, chambers2010) are kept for personalisation; with them the mean is 43.0 %."
 population = "315 living young men: 215 Japanese university athletes of 19.9 y (geometric method from photographs) and de Leva's 100 men of 24 y (gamma-ray scanning)."
@@ -1698,7 +1698,7 @@ kind = "evidence argues for another value"
 parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"]
 text = "Measured by DXA in 83 adults of 65-86 y, the upper arm's centre of mass lies 10.5-14.0 % (relative) nearer the shoulder than de Leva's coefficients predict for the same people, in all eight sex, age and obesity groups (chambers2011; men 12.9-14.0 %, n 41); chambers2010 gives about 50 % of the acromion-to-elbow length in its men. The geometric method gives 52.9 % of acromion-to-elbow length in 215 young men (ae1992) and 54.9 % in 90 older men (okada1996). Together with Dempster (43.6 %) and Clauser (51.3 %) every method read places the upper arm's centre of mass proximal to de Leva's 57.72 %, though the segment ends differ between methods."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied, 2026-11-16: 57.72 to 50.1 % in the arm model (spec.toml:segments.upper_arm_com_fraction); this table keeps de Leva's published value"
 value = "About 50 % of the shoulder-to-elbow length (de Leva's 57.72 % less chambers2011's 13.25 % relative difference in men)."
 basis = "Constructed from the one within-subject comparison with de Leva: the n-weighted mean of chambers2011's four male groups, (13.99*7 + 12.89*10 + 13.07*14 + 13.33*10)/41 = 13.25 %, gives 57.72 x (1 - 0.1325) = 50.1 % (our arithmetic). This supersedes the part-B proposal for upper-arm-centre-of-mass."
 population = "41 living men of 65-86 y, DXA (chambers2011); supported in direction by young men (ae1992, 215, geometric method)."

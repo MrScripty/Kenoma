@@ -1020,18 +1020,20 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     );
 
     // The numbers the chapter "Stage 4: the real elbow" quotes of the two
-    // curls, each to the digits quoted.
+    // curls, each to the digits quoted; since modelling round M-A of the
+    // arm's muscles (the chapter is to follow; the values before are in the
+    // comments).
     let quoted = [
         (
             "hinged arm: largest departure from the wanted bend, °",
             hinged.largest_error.to_degrees(),
-            0.014,
+            0.017, // 0.014
             3,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
             real.largest_error.to_degrees(),
-            0.021,
+            0.022, // 0.021
             3,
         ),
         (
@@ -1046,31 +1048,31 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             110.0,
             2,
         ),
-        ("hinged arm: fibre work, J", hinged.work, 9.507, 3),
-        ("real elbow: fibre work, J", real.work, 9.593, 3),
-        ("hinged arm: time steps", hinged.steps as f64, 725.0, 0),
-        ("real elbow: time steps", real.steps as f64, 2410.0, 0),
-        ("largest slide, mm", 1e3 * slide, 1.00, 2),
-        ("largest tip or twist, °", turn.to_degrees(), 2.6, 1),
+        ("hinged arm: fibre work, J", hinged.work, 8.579, 3), // 9.507
+        ("real elbow: fibre work, J", real.work, 8.682, 3),   // 9.593
+        ("hinged arm: time steps", hinged.steps as f64, 715.0, 0), // 725
+        ("real elbow: time steps", real.steps as f64, 2049.0, 0), // 2410
+        ("largest slide, mm", 1e3 * slide, 1.08, 2),          // 1.00
+        ("largest tip or twist, °", turn.to_degrees(), 2.0, 1), // 2.6
         (
             "deepest overlap, % of the cartilage",
             100.0 * deepest,
-            9.9,
+            11.6, // 9.9
             1,
         ),
-        ("peak joint force, N", peak_force, 356.0, 0),
-        ("bend at the peak, °", peak_angle.to_degrees(), 25.0, 0),
-        ("ulna on humerus at the peak, N", peak_parts.0, 282.0, 0),
-        ("radius on humerus at the peak, N", peak_parts.1, 78.0, 0),
-        ("joint force holding at the end, N", last_force, 213.0, 0),
-        ("peak over the weight", peak_force / weight, 18.1, 1),
-        ("holding over the weight", last_force / weight, 10.8, 1),
+        ("peak joint force, N", peak_force, 407.0, 0), // 356
+        ("bend at the peak, °", peak_angle.to_degrees(), 26.0, 0), // 25
+        ("ulna on humerus at the peak, N", peak_parts.0, 314.0, 0), // 282
+        ("radius on humerus at the peak, N", peak_parts.1, 96.0, 0), // 78
+        ("joint force holding at the end, N", last_force, 218.0, 0), // 213
+        ("peak over the weight", peak_force / weight, 20.7, 1), // 18.1
+        ("holding over the weight", last_force / weight, 11.1, 1), // 10.8
         ("damping loss, J", real.lost, 0.705, 3),
         ("heat in ligaments and cartilage, J", real.heat, 0.001, 3),
-        ("left over, J", real.work - real.lost - real.heat, 8.887, 3),
-        ("energy gained, J", real.gained, 8.887, 3),
-        ("stored in the ligaments, mJ", 1e3 * after.ligament, 3.9, 1),
-        ("stored in the cartilage, mJ", 1e3 * after.contact, 9.3, 1),
+        ("left over, J", real.work - real.lost - real.heat, 7.976, 3), // 8.887
+        ("energy gained, J", real.gained, 7.976, 3),                   // 8.887
+        ("stored in the ligaments, mJ", 1e3 * after.ligament, 3.1, 1), // 3.9
+        ("stored in the cartilage, mJ", 1e3 * after.contact, 14.8, 1), // 9.3
     ];
     let mut differ = Vec::new();
     for (what, found, said, decimals) in quoted {

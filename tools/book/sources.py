@@ -138,6 +138,12 @@ CANDIDATE_FIELDS = ("source", "value", "subjects", "method")
 # Every finding carries a derivation proposal (data round 3): advice, not a model value.
 PROPOSAL_FIELDS = ("status", "value", "basis", "population", "changes")
 PROPOSAL_STATUS = "proposal for the owner and a later modelling round; no model value is changed by it"
+# Once a modelling round has acted on a proposal its status says what was
+# done and when: "applied, 2026-11-16: ...", "kept, 2026-11-16: ...",
+# "not applied, 2026-11-16: ..." or "kept by owner decision I9, 2026-11-16".
+DECIDED_STATUS = re.compile(
+    r"^(applied|kept|not applied|kept by owner decision I\d+), \d{4}-\d{2}-\d{2}(: .+)?$"
+)
 
 
 def entry_problems(key, entry):
@@ -638,8 +644,13 @@ def check_register(sources):
         gone = [field for field in PROPOSAL_FIELDS if blank(proposal.get(field))]
         if gone:
             problems.append(f"{where}: proposal lacks {', '.join(gone)}")
-        elif proposal["status"] != PROPOSAL_STATUS:
-            problems.append(f"{where}: proposal status must be {PROPOSAL_STATUS!r}")
+        elif proposal["status"] != PROPOSAL_STATUS and not DECIDED_STATUS.match(
+            proposal["status"]
+        ):
+            problems.append(
+                f"{where}: proposal status must be {PROPOSAL_STATUS!r} or say what a "
+                "modelling round decided and when ('applied, YYYY-MM-DD: ...')"
+            )
     return problems
 
 

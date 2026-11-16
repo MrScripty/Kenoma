@@ -21,6 +21,7 @@ pub mod tissue_recording;
 
 use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};
+use biomech::muscle::curves::ForceVelocity;
 use biomech::muscle::unit::MuscleParameters;
 use biomech::path::{MusclePath, PathError, PathPoint, PathWrap};
 use biomech::spatial::rotation_about;
@@ -432,14 +433,25 @@ impl Arm {
                 });
             }
             let name = &muscle.name;
-            muscles.push(Muscle {
-                name: name.clone(),
-                parameters: MuscleParameters::new(
+            let parameters = MuscleParameters {
+                tendon_strain_at_one_norm_force: positive(
+                    name,
+                    "tendon strain at peak force",
+                    muscle.tendon_strain_at_peak_force,
+                )?,
+                force_velocity: ForceVelocity {
+                    constants: definition.fibres.force_velocity,
+                },
+                ..MuscleParameters::new(
                     positive(name, "peak force", muscle.peak_force)?,
                     positive(name, "optimal fibre length", muscle.optimal_fibre_length)?,
                     positive(name, "tendon slack length", muscle.tendon_slack_length)?,
                     muscle.pennation,
-                ),
+                )
+            };
+            muscles.push(Muscle {
+                name: name.clone(),
+                parameters,
                 path: muscle_path(muscle, &bodies)?,
                 activation_time: positive(name, "activation time", activation.activation_time_s)?,
                 deactivation_time: positive(
