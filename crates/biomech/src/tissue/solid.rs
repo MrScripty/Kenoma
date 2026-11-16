@@ -11,7 +11,7 @@
 //! potential of the step ([`FibreLaw::response_over_step`]), which depends on
 //! the shape the step began with through a [`FibreHistory`].
 
-use nalgebra::{Matrix3, Vector3};
+use nalgebra::{Matrix3, SMatrix, Vector3};
 
 use super::element::{Brick, ElementError, ElementMaterial, ElementResponse, FibreStep};
 use super::extension::Extension;
@@ -512,6 +512,7 @@ impl Solid {
             &mut gradient,
             stiffness.map(|matrix| (matrix, 0)),
             curvature,
+            None,
         )?;
         Ok(Assembly {
             energy: measures.energy,
@@ -524,7 +525,11 @@ impl Solid {
     /// Adds the solid's gradient in shape `x` to `gradient` (both hold this
     /// solid's nodes only) and, when a matrix is given, its stiffness to the
     /// matrix's blocks, the solid's node `n` being the matrix's node
-    /// `n + offset`. Nothing is cleared first.
+    /// `n + offset`. Nothing is cleared first. With `keep`,
+    /// the stiffness is that of [`Curvature::Exact`], and each brick's
+    /// stiffness as its law gives it (before its weight) is put there, in
+    /// the order of the bricks, for [`Self::accumulate_positive`].
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn accumulate(
         &self,
         x: &[Vector3<f64>],
@@ -533,7 +538,16 @@ impl Solid {
         gradient: &mut [Vector3<f64>],
         mut stiffness: Option<(&mut BlockMatrix, usize)>,
         curvature: Curvature,
+        mut keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
     ) -> Result<Measures, SolidError> {
+        if let Some(kept) = keep.as_deref_mut() {
+            kept.clear();
+        }
+        let curvature = if keep.is_some() {
+            Curvature::Exact
+        } else {
+            curvature
+        };
         for length in [x.len(), gradient.len()] {
             if length != self.reference.len() {
                 return Err(SolidError::WrongLength {
@@ -589,16 +603,10 @@ impl Solid {
                 gradient[node] += response.gradient.fixed_rows::<3>(3 * a) * weight;
             }
             if let Some((matrix, offset)) = stiffness.as_mut() {
-                for (a, &row) in element.nodes.iter().enumerate() {
-                    for (b, &column) in element.nodes.iter().enumerate() {
-                        let block: Matrix3<f64> = response
-                            .hessian
-                            .fixed_view::<3, 3>(3 * a, 3 * b)
-                            .into_owned()
-                            * weight;
-                        matrix.add(row + *offset, column + *offset, &block);
-                    }
-                }
+                self.add_brick(index, &response.hessian, matrix, *offset);
+            }
+            if let Some(kept) = keep.as_deref_mut() {
+                kept.push(response.hessian);
             }
         }
         Ok(Measures {
@@ -610,6 +618,59 @@ impl Solid {
 }
 
 impl Solid {
+    /// Adds brick `index`'s stiffness `hessian`, times its weight, to the
+    /// matrix's blocks, the solid's node `n` being the matrix's node
+    /// `n + offset`.
+    fn add_brick(
+        &self,
+        index: usize,
+        hessian: &SMatrix<f64, 24, 24>,
+        matrix: &mut BlockMatrix,
+        offset: usize,
+    ) {
+        let weight = self.weight(index);
+        let nodes = &self.elements[index].nodes;
+        for (a, &row) in nodes.iter().enumerate() {
+            for (b, &column) in nodes.iter().enumerate() {
+                let block: Matrix3<f64> =
+                    hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned() * weight;
+                matrix.add(row + offset, column + offset, &block);
+            }
+        }
+    }
+
+    /// Adds the stiffness of [`Curvature::Positive`] to the matrix's
+    /// blocks, from the bricks' own stiffnesses `kept` as
+    /// [`Self::accumulate`] kept them in some shape: the matrix that
+    /// [`Self::accumulate`] adds in that shape with [`Curvature::Positive`],
+    /// bit for bit, without evaluating the bricks again. The solid's node
+    /// `n` is the matrix's node `n + offset`. `None`, and nothing added,
+    /// when `kept` does not hold one stiffness per brick.
+    pub(super) fn accumulate_positive(
+        &self,
+        kept: &[SMatrix<f64, 24, 24>],
+        matrix: &mut BlockMatrix,
+        offset: usize,
+    ) -> Option<()> {
+        if kept.len() != self.elements.len() {
+            return None;
+        }
+        #[cfg(feature = "parallel")]
+        let positive: Vec<SMatrix<f64, 24, 24>> = {
+            use rayon::prelude::*;
+            kept.par_iter()
+                .with_min_len(BRICKS_PER_TASK)
+                .map(positive_part)
+                .collect()
+        };
+        #[cfg(not(feature = "parallel"))]
+        let positive: Vec<SMatrix<f64, 24, 24>> = kept.iter().map(positive_part).collect();
+        for (index, hessian) in positive.iter().enumerate() {
+            self.add_brick(index, hessian, matrix, offset);
+        }
+        Some(())
+    }
+
     /// The response of brick `index` in shape `x`; with `with_hessian`, its
     /// stiffness as `curvature` asks (for [`Curvature::Positive`], with its
     /// negative curvature removed).
@@ -659,22 +720,27 @@ impl Solid {
                 element: index,
                 source,
             })?;
-        // A brick whose stiffness is positive but for rounding (its rigid
-        // motions have none) keeps it: the clipping is a symmetric
-        // eigensolution, most of the cost of the positive stiffness, and
-        // would return the same matrix.
-        if with_hessian
-            && curvature == Curvature::Positive
-            && !positive_but_for_rounding(&response.hessian)
-        {
-            let eigen = response.hessian.symmetric_eigen();
-            let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
-            response.hessian = eigen.eigenvectors
-                * nalgebra::SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
-                * eigen.eigenvectors.transpose();
+        if with_hessian && curvature == Curvature::Positive {
+            response.hessian = positive_part(&response.hessian);
         }
         Ok(response)
     }
+}
+
+/// A brick's stiffness with its negative curvature removed, its negative
+/// eigenvalues set to zero ([`Curvature::Positive`]). A stiffness that is
+/// positive but for rounding (its rigid motions have none) is kept as it
+/// is: the clipping is a symmetric eigensolution, most of the cost of the
+/// positive stiffness, and would return the same matrix.
+fn positive_part(hessian: &SMatrix<f64, 24, 24>) -> SMatrix<f64, 24, 24> {
+    if positive_but_for_rounding(hessian) {
+        return *hessian;
+    }
+    let eigen = hessian.symmetric_eigen();
+    let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
+    eigen.eigenvectors
+        * SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
+        * eigen.eigenvectors.transpose()
 }
 
 /// Bricks given to one task when a body's bricks are evaluated on several

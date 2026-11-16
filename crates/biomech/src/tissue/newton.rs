@@ -29,7 +29,7 @@ use nalgebra::Vector3;
 
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
-use super::system::System;
+use super::system::{KeptStiffness, System};
 
 /// Diagonal added to the positive stiffness, as a fraction of its largest
 /// diagonal entry: keeps the factorisation defined when the removal of
@@ -271,12 +271,13 @@ impl LinearResponse {
             direct.solver.as_ref()?.factorise(matrix)
         };
         let mut stiffness = system.stiffness_pattern();
-        system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
+        let mut kept = KeptStiffness::default();
+        system.evaluate_keeping(x, &mut stiffness, &mut kept)?;
         if let Some(factor) = factorise(&stiffness) {
             return Ok(Some(Self { factor }));
         }
         let mut positive = system.stiffness_pattern();
-        system.evaluate(x, Some(&mut positive), Curvature::Positive)?;
+        system.positive_stiffness(x, &kept, &mut positive)?;
         positive.add_to_diagonal(POSITIVE_SHIFT * positive.largest_diagonal());
         Ok(factorise(&positive).map(|factor| Self { factor }))
     }
@@ -412,7 +413,11 @@ pub fn minimise_reusing(
     let direct = &mut factorisation.direct;
     let mut linear_iterations = 0;
     let mut positive_steps = 0;
-    let mut state = system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
+    // Each brick's own stiffness in the current shape, from which the
+    // positive stiffness is formed when the exact one is not positive
+    // definite.
+    let mut kept = KeptStiffness::default();
+    let mut state = system.evaluate_keeping(x, &mut stiffness, &mut kept)?;
     for iteration in 0..=options.max_iterations {
         let (residual, largest) = free_residual(&state.gradient, loads, held);
         if largest <= options.force_tolerance || iteration == options.max_iterations {
@@ -433,7 +438,7 @@ pub fn minimise_reusing(
             Some(step) => step,
             None => {
                 positive_steps += 1;
-                system.evaluate(x, Some(&mut positive_stiffness), Curvature::Positive)?;
+                system.positive_stiffness(x, &kept, &mut positive_stiffness)?;
                 positive_stiffness
                     .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal());
                 match direct.step(&positive_stiffness, &downhill, held) {
@@ -514,7 +519,7 @@ pub fn minimise_reusing(
         x.copy_from_slice(&next);
         // Keep rounding from moving the tied nodes off their places.
         extension.place(x);
-        state = system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
+        state = system.evaluate_keeping(x, &mut stiffness, &mut kept)?;
     }
     // The loop always returns from inside; this value is never produced.
     Ok(NewtonReport {

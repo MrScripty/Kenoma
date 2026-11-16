@@ -16,7 +16,7 @@
 
 use std::sync::OnceLock;
 
-use nalgebra::{Matrix3, Vector3};
+use nalgebra::{Matrix3, SMatrix, Vector3};
 
 use super::extension::{Extension, Reduction};
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
@@ -201,6 +201,100 @@ impl<'a> System<'a> {
         stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<Evaluation, SolidError> {
+        self.evaluate_with(x, stiffness, curvature, None)
+    }
+
+    /// As [`Self::evaluate`] with the exact stiffness ([`Curvature::Exact`]),
+    /// keeping in `kept` each brick's stiffness, so that the positive
+    /// stiffness in the same shape can be formed from them
+    /// ([`Self::positive_stiffness`]) without evaluating the bricks again.
+    pub fn evaluate_keeping(
+        &self,
+        x: &[Vector3<f64>],
+        stiffness: &mut BlockMatrix,
+        kept: &mut KeptStiffness,
+    ) -> Result<Evaluation, SolidError> {
+        kept.x.clear();
+        kept.bodies.resize_with(self.bodies.len(), Vec::new);
+        let evaluation =
+            self.evaluate_with(x, Some(stiffness), Curvature::Exact, Some(&mut kept.bodies))?;
+        kept.x.extend_from_slice(x);
+        Ok(evaluation)
+    }
+
+    /// Overwrites `stiffness` with the system's positive stiffness
+    /// ([`Curvature::Positive`]) in shape `x`: the matrix
+    /// `self.evaluate(x, Some(stiffness), Curvature::Positive)` gives, bit
+    /// for bit. When `kept` was kept by [`Self::evaluate_keeping`] in this
+    /// same shape, the bricks' part is formed from it, removing each
+    /// brick's negative curvature from the stiffness already evaluated
+    /// (most iterations of the tissue's searches need both: the exact
+    /// stiffness is tried first and is often not positive definite);
+    /// otherwise the system is evaluated again.
+    pub fn positive_stiffness(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        stiffness: &mut BlockMatrix,
+    ) -> Result<(), SolidError> {
+        let same_shape = kept.x.len() == x.len()
+            && kept.x.iter().zip(x).all(|(a, b)| {
+                a.iter()
+                    .zip(b.iter())
+                    .all(|(p, q)| p.to_bits() == q.to_bits())
+            });
+        let complete = kept.bodies.len() == self.bodies.len()
+            && self
+                .bodies
+                .iter()
+                .zip(&kept.bodies)
+                .all(|(body, bricks)| bricks.len() == body.solid.elements().len());
+        if !(same_shape && complete) {
+            self.evaluate(x, Some(stiffness), Curvature::Positive)?;
+            return Ok(());
+        }
+        if self.extension.is_empty() {
+            return self.gather_positive(x, kept, stiffness);
+        }
+        let mut full = self.full_pattern();
+        self.gather_positive(x, kept, &mut full)?;
+        self.reduction().reduce(&self.extension, &full, stiffness);
+        Ok(())
+    }
+
+    /// The positive stiffness over every node, the bricks' part from
+    /// `kept`, in the order [`Self::gather`] adds it.
+    fn gather_positive(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        matrix: &mut BlockMatrix,
+    ) -> Result<(), SolidError> {
+        matrix.clear();
+        for (body, bricks) in self.bodies.iter().zip(&kept.bodies) {
+            body.solid
+                .accumulate_positive(bricks, matrix, body.offset)
+                .ok_or(SolidError::WrongLength {
+                    expected: body.solid.elements().len(),
+                    found: bricks.len(),
+                })?;
+        }
+        // The terms' energies and forces are not wanted, only their part of
+        // the matrix.
+        let mut gradient = vec![Vector3::zeros(); x.len()];
+        for term in &self.terms {
+            term.accumulate(x, &mut gradient, Some(matrix), Curvature::Positive)?;
+        }
+        Ok(())
+    }
+
+    fn evaluate_with(
+        &self,
+        x: &[Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        curvature: Curvature,
+        keep: Option<&mut [Vec<SMatrix<f64, 24, 24>>]>,
+    ) -> Result<Evaluation, SolidError> {
         if x.len() != self.node_count {
             return Err(SolidError::WrongLength {
                 expected: self.node_count,
@@ -208,36 +302,38 @@ impl<'a> System<'a> {
             });
         }
         if self.extension.is_empty() {
-            return self.gather(x, stiffness, curvature);
+            return self.gather(x, stiffness, curvature, keep);
         }
         // With tied nodes, the stiffness over every node is gathered first
         // and reduced to the unknowns.
         let Some(reduced) = stiffness else {
-            let mut evaluation = self.gather(x, None, curvature)?;
+            let mut evaluation = self.gather(x, None, curvature, keep)?;
             self.extension.carry(&mut evaluation.gradient);
             return Ok(evaluation);
         };
         let mut full = self.full_pattern();
-        let mut evaluation = self.gather(x, Some(&mut full), curvature)?;
+        let mut evaluation = self.gather(x, Some(&mut full), curvature, keep)?;
         self.extension.carry(&mut evaluation.gradient);
         self.reduction().reduce(&self.extension, &full, reduced);
         Ok(evaluation)
     }
 
     /// The energy, and its derivative and second derivative with respect to
-    /// every node, tied or not.
+    /// every node, tied or not; with `keep`, each body's bricks'
+    /// stiffnesses are kept there.
     fn gather(
         &self,
         x: &[Vector3<f64>],
         mut stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
+        mut keep: Option<&mut [Vec<SMatrix<f64, 24, 24>>]>,
     ) -> Result<Evaluation, SolidError> {
         if let Some(matrix) = stiffness.as_deref_mut() {
             matrix.clear();
         }
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
-        for body in &self.bodies {
+        for (index, body) in self.bodies.iter().enumerate() {
             let nodes = body.offset..body.offset + body.solid.node_count();
             energy += body
                 .solid
@@ -248,6 +344,7 @@ impl<'a> System<'a> {
                     &mut gradient[nodes],
                     stiffness.as_deref_mut().map(|matrix| (matrix, body.offset)),
                     curvature,
+                    keep.as_deref_mut().and_then(|kept| kept.get_mut(index)),
                 )?
                 .energy;
         }
@@ -256,6 +353,16 @@ impl<'a> System<'a> {
         }
         Ok(Evaluation { energy, gradient })
     }
+}
+
+/// Each brick's stiffness in one shape, as [`System::evaluate_keeping`]
+/// kept it, for [`System::positive_stiffness`] in the same shape.
+#[derive(Clone, Debug, Default)]
+pub struct KeptStiffness {
+    /// The shape the stiffnesses were kept in; empty when none are kept.
+    x: Vec<Vector3<f64>>,
+    /// Each body's bricks' stiffnesses, in the order of the bricks.
+    bodies: Vec<Vec<SMatrix<f64, 24, 24>>>,
 }
 
 /// A linear spring between a node and a fixed point, with its own stiffness

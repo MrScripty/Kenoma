@@ -16,8 +16,8 @@ use biomech::tissue::extension::{
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::solid::{equilibrium, Curvature, Material, NewtonOptions, SolidError};
-use biomech::tissue::sparse::Held;
-use biomech::tissue::system::System;
+use biomech::tissue::sparse::{BlockMatrix, Held};
+use biomech::tissue::system::{KeptStiffness, NodeSpring, NodeSprings, System};
 use nalgebra::{Matrix3, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -219,6 +219,84 @@ fn the_reduced_stiffness_is_the_derivative_of_the_carried_forces() -> TestResult
         scale = scale.max(change.norm());
     }
     assert!(worst < 1e-4 * scale, "{worst} against {scale}");
+    Ok(())
+}
+
+#[test]
+fn the_positive_stiffness_from_the_kept_bricks_is_the_evaluated_one_bit_for_bit() -> TestResult {
+    // Two tied bars, one squeezed and twisted so that many of its bricks
+    // have negative curvature, and springs on some nodes (a term, whose
+    // part is evaluated again). The positive stiffness formed from the
+    // bricks' stiffnesses kept by the exact evaluation is the one a
+    // positive evaluation gives, to the last bit; and it is not the exact
+    // stiffness.
+    let (lattice, aggregation) = bar(0.013, 0.005)?;
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let count = lattice.nodes().len();
+    let springs = NodeSprings {
+        springs: (0..2 * count)
+            .step_by(7)
+            .map(|node| NodeSpring {
+                node,
+                anchor: Vector3::new(0.001, 0.0, 0.0),
+                stiffness: Vector3::new(10.0, 20.0, 30.0),
+            })
+            .collect(),
+    };
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&solid, &activations, None);
+    system.add_body(&solid, &activations, None);
+    system.add_term(&springs);
+    let extension = system.extension();
+    let mut x: Vec<Vector3<f64>> = lattice
+        .nodes()
+        .iter()
+        .map(|p| {
+            let turn = 30.0 * p.z;
+            Vector3::new(
+                p.x * turn.cos() - p.y * turn.sin(),
+                p.x * turn.sin() + p.y * turn.cos(),
+                0.7 * p.z + 0.002 * (900.0 * p.x).sin(),
+            )
+        })
+        .chain(
+            lattice
+                .nodes()
+                .iter()
+                .map(|p| p + Vector3::new(0.03, 0.0, 0.0)),
+        )
+        .collect();
+    extension.place(&mut x);
+    let mut exact = system.stiffness_pattern();
+    let mut kept = KeptStiffness::default();
+    let state = system.evaluate_keeping(&x, &mut exact, &mut kept)?;
+    let mut evaluated = system.stiffness_pattern();
+    let again = system.evaluate(&x, Some(&mut evaluated), Curvature::Positive)?;
+    assert_eq!(state.energy.to_bits(), again.energy.to_bits());
+    let mut formed = system.stiffness_pattern();
+    system.positive_stiffness(&x, &kept, &mut formed)?;
+    let bits = |matrix: &BlockMatrix| -> Vec<(usize, usize, Vec<u64>)> {
+        matrix
+            .blocks()
+            .map(|(row, column, block)| (row, column, block.iter().map(|v| v.to_bits()).collect()))
+            .collect()
+    };
+    assert_eq!(bits(&evaluated), bits(&formed));
+    assert_ne!(bits(&evaluated), bits(&exact));
+    // Kept in another shape, the stiffnesses are not used.
+    let moved: Vec<Vector3<f64>> = x.iter().map(|p| p * 1.001).collect();
+    let mut elsewhere = system.stiffness_pattern();
+    system.evaluate(&moved, Some(&mut elsewhere), Curvature::Positive)?;
+    let mut formed = system.stiffness_pattern();
+    system.positive_stiffness(&moved, &kept, &mut formed)?;
+    assert_eq!(bits(&elsewhere), bits(&formed));
     Ok(())
 }
 
