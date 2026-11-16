@@ -41,6 +41,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use biomech::model::{Energy, Tendon};
+use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
@@ -158,7 +159,34 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     if std::env::var("TISSUE_TRACE").is_ok() {
         elbow.bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
     }
+    elbow.bodies.tissue.path = path()?;
     Ok(elbow)
+}
+
+/// The ways of reaching the tissue's balance that change its path, named in
+/// `TISSUE_PATH` as a list (round P2's prototypes, off unless named;
+/// `biomech::tissue::coupled::TissuePath`): `positive=N` (N steps with the
+/// positive stiffness after the exact one fails), `absolute` (the
+/// absolute-value eigenvalue filter), `predictor`, `pressures=F` (stop the
+/// pressure updates below a relative change F).
+fn path() -> Result<TissuePath, Box<dyn Error>> {
+    let mut path = TissuePath::default();
+    let Ok(list) = std::env::var("TISSUE_PATH") else {
+        return Ok(path);
+    };
+    for item in list.split(',').filter(|item| !item.is_empty()) {
+        match item.split_once('=') {
+            Some(("positive", steps)) => {
+                path.newton.positive_steps_after_failure = steps.parse()?
+            }
+            Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
+            None if item == "absolute" => path.newton.absolute_eigenvalues = true,
+            None if item == "predictor" => path.newton.predictor = true,
+            _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
+        }
+    }
+    println!("path-changing ways: {path:?}");
+    Ok(path)
 }
 
 /// The line model the tissue elbow is compared with: the nine muscles that
@@ -638,8 +666,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     if let Ok(path) = std::env::var("TISSUE_RECORDING_OUT") {
         std::fs::write(&path, &bytes)?;
         println!("written to {path}");
-    } else if (load - 2.0).abs() < 1e-9 && (elbow.bodies.settings.spacing - 0.008).abs() < 1e-12
-    {
+    } else if (load - 2.0).abs() < 1e-9 && (elbow.bodies.settings.spacing - 0.008).abs() < 1e-12 {
         std::fs::create_dir_all(&directory)?;
         std::fs::write(directory.join("elbow-curl.kenrun"), &bytes)?;
         println!("written to models/arm/recordings/elbow-curl.kenrun");
