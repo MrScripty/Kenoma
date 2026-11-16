@@ -152,7 +152,7 @@
             "bone": "ulna"
           }
         },
-        "rule": "the whole area within 2 mm of the ulna, where it lies from 11 to 43.2 mm along the ulna's axis (olecranon tip to ulnar styloid tip) from the coronoid tip (start chosen, `cage1995`; length measured, `kamineni2015-brachialis`)",
+        "rule": "the whole area within 2 mm of the ulna, where it lies from 11 to 41.8 mm along the ulna's axis (olecranon tip to ulnar styloid tip) from the coronoid tip (start chosen, `cage1995`; length pooled, `kamineni2015-brachialis`)",
         "vertices": [164,165,166,167,204,205,206,207,208,209,210,236,244,245,246,277,278,279,280,281,333,337,338,339,340,341,342,343,344,345,346,347,348,387,391,392,393]
       },
       "name": "brachialis",
