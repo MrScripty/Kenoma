@@ -18,10 +18,11 @@ verified = "2026-11-13"
 licence = "not stated on the page"
 notes = "Section 11.4: a problem is called stiff when its time step is dictated by stability rather than accuracy; stiffness is a matter of degree. Subsections 11.4.1-11.4.2: the growth of a small disturbance of a solution is governed by the Jacobian, and its eigenvalues multiplied by the time step must lie in the solver's stability region. Subsection 11.4.3 (Observation 11.4.2): one over the size of an eigenvalue is a characteristic timescale, and any explicit integrator imposes a time step in proportion to the shortest one. Subsection 11.4.4: with an A-stable method the step can be chosen for accuracy alone. Only this section was read."
 
-[openstax-anatomy-forearm-movers]
-citation = "Betts JG, Young KA, Wise JA, Johnson E, Poe B, Kruse DH, Korol O, Johnson JE, Womble M, DeSaix P. Anatomy and Physiology 2e. OpenStax, Houston, Texas, 2022. Section 11.5, Muscles of the Pectoral Girdle and Upper Limbs: subsection Muscles That Move the Forearm."
-url = "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs"
+[piagkou2024]
+citation = "Piagkou M, Triantafyllou G, Koutsougeras A, Koutserimpas C, Katsogiannis D, Georgiev G, Olewnik L, Zielinska N, Tsakotos G. A bilateral four-headed brachialis muscle with a variant innervation: a cadaveric report with possible clinical implications. Surgical and Radiologic Anatomy 46(4):489-493, 2024."
+doi = "10.1007/s00276-024-03315-y"
+url = "https://europepmc.org/articles/PMC10995034"
 read = "full"
-verified = "2026-11-13"
-licence = "CC BY-NC-SA 4.0 (stated on the page)"
-notes = "The running text of the subsection: the biceps brachii, brachialis and brachioradialis flex the forearm at the elbow; the biceps has two heads and crosses the shoulder and elbow joints, and also flexes the arm at the shoulder; the brachialis lies deep to the biceps; these muscles form the anterior compartment of the arm; the triceps brachii and anconeus extend the forearm. Only this subsection's text was read; the section's tables of origins and insertions are images and were not read."
+verified = "2026-11-16"
+licence = "CC BY 4.0 (stated in the article)"
+notes = "Read in full in the Europe PMC full-text XML of PMC10995034: introduction, case description, Table 1, discussion, limitations and conclusion; the figures only through their captions. Taken, from the introduction's account of the usual anatomy, which it draws from its reference 1: the anterior compartment of the arm holds the biceps brachii, the coracobrachialis and the brachialis; the brachialis arises from the front of the lower half of the humerus, is inserted into the coronoid process and the tuberosity of the ulna, lies beneath the biceps, and is the primary flexor of the forearm. The case itself, one 84-year-old male donor with a four-headed brachialis on both sides, is a variant and is not used."
