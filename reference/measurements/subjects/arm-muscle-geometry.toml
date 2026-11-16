@@ -1376,19 +1376,19 @@ read = "full"
 n_subjects = 8
 n_specimens = "one limb per donor, 31 tendons from each"
 subject_type = ["cadaveric fresh-frozen"]
-age_y = { mean = "not read", sd = "not read", min = 49.0, max = 65.0, note = "the article prints the range; donor details are in its Supplemental Material 1, section A1.1, not read; donor values from the share-alike data set are held only locally (reference/sources/README.md)" }
-height_m = "not read"
-body_mass_kg = "not read"
-bmi = "not read"
+age_y = { mean = 56.1, sd = "not recorded", min = 49.0, max = 65.0, note = "the article prints the range; the mean is computed by us from the donor sheet of the CC BY-SA 4.0 dataset (doi 10.7910/DVN/LXN3EH), which is not distributed" }
+height_m = { mean = 1.69, sd = "not recorded", min = 1.63, max = 1.83, note = "our conversion and mean from the heights, 64-72 in, on the dataset's donor sheet (CC BY-SA 4.0; not distributed)" }
+body_mass_kg = { mean = 56.8, sd = "not recorded", min = 49.9, max = 64.9, note = "our conversion and mean from the weights, 110-143 lb, on the dataset's donor sheet (CC BY-SA 4.0; not distributed)" }
+bmi = { mean = 19.9, sd = "not recorded", min = 15.87, max = 24.54, note = "range from the dataset's donor sheet, mean computed by us (CC BY-SA 4.0; not distributed)" }
 body_fat_percent = "not reported"
 sex = { male = 5, female = 3, unit = "donors" }
 side = "one left or right limb per donor, randomly allocated"
 dominance = "not reported"
-condition = "no known history of soft-tissue musculoskeletal injuries or conditions"
+condition = "no known history of soft-tissue musculoskeletal injuries or conditions; causes of death cardiopulmonary arrest 5, cancer 1, liver failure 1, cerebrovascular 1 (counted by us from the dataset's donor sheet)"
 preparation = "fresh-frozen at -20 C, thawed 1 h at room temperature; muscle, fat and loose connective tissue removed; aponeurosis taken as the free tendon's boundary"
 method_class = ["cadaver dissection measurement", "cadaver imaging", "tensile test, tendon or muscle-tendon unit"]
 method_detail = "Ruler tendon length (1-mm increments); transverse ultrasound (Lumify L12-4) every 10 mm along the gauge length, CSA and fitted-ellipse axes reported at the free-tendon centre; tensile testing to failure at 5 % strain/s."
-basis = "Methods (Tissue Acquisition, Tendons, Specimen Preparation, Morphology Measurements, Biomechanical Testing), Europe PMC full-text XML, read again 2026-11-16. Limitations in the Discussion: limb dominance was not recorded."
+basis = "Methods (Tissue Acquisition, Tendons, Specimen Preparation, Morphology Measurements, Biomechanical Testing), Europe PMC full-text XML, read again 2026-11-16. Limitations in the Discussion: limb dominance was not recorded. Donor summaries computed by us from the donor sheet of the Dataverse dataset, read 2026-11-16."
 
 [akagi2015]
 source = "akagi2015"
