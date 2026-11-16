@@ -153,10 +153,10 @@ impl Lab for SlopeLab {
             ],
             sources: vec![
                 Source {
-                    id: "strang-herman-calculus-1".into(),
+                    id: "hartman-apex-calculus".into(),
                     used_for: "The slope of the tangent as the limit of secant slopes \
-                               (section 3.1) and the rules that give the exact slopes \
-                               (sections 3.3 and 3.5)."
+                               (section 2.1) and the rules that give the exact slopes \
+                               (sections 2.3 and 2.4)."
                         .into(),
                 },
                 Source {

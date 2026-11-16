@@ -83,9 +83,9 @@ impl Lab for DotProductLab {
                 y_label: "part of F along d (N)".into(),
             }],
             sources: vec![Source {
-                id: "strang-herman-calculus-3".into(),
+                id: "hartman-apex-calculus".into(),
                 used_for: "The dot product by components, its link to the angle between two \
-                           arrows, and the projection of one arrow on another (section 2.3)."
+                           arrows, and the projection of one arrow on another (section 10.3)."
                     .into(),
             }],
             camera: Camera {

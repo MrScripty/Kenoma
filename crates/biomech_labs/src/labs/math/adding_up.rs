@@ -172,15 +172,17 @@ impl Lab for AddingUpLab {
             ],
             sources: vec![
                 Source {
-                    id: "strang-herman-calculus-1".into(),
-                    used_for: "Area under a curve as the limit of sums of rectangles \
-                               (section 5.1) and its link with the derivative (section 5.3)."
+                    id: "hartman-apex-calculus".into(),
+                    used_for: "The integral as the area under a curve and the limit of sums of \
+                               rectangles (sections 5.2 and 5.3), its link with the derivative \
+                               (section 5.4), and the trapezoid rule with its error bound \
+                               (section 5.5)."
                         .into(),
                 },
                 Source {
-                    id: "strang-herman-calculus-2".into(),
-                    used_for: "The trapezoid rule and how its error shrinks with the number of \
-                               pieces (section 3.6)."
+                    id: "driscoll-braun-fnc".into(),
+                    used_for: "How the trapezoid rule's error shrinks with the square of the \
+                               width of the pieces (section 5.6)."
                         .into(),
                 },
             ],
