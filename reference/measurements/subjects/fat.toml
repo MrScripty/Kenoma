@@ -1990,3 +1990,51 @@ preparation = "not applicable"
 method_class = ["anthropometry", "model parameters as published"]
 method_detail = "Component inertia model of 59 geometric solids (soft tissue, bone, lung) from 95 anthropometric measurements with cadaver densities; predicted vs measured whole-body mass."
 basis = "Europe PMC abstract."
+
+# --- Research round F2 (fat layers): open data sets processed here ------------------------------
+
+[neumann2018]
+source = "neumann2018"
+tables = ["g_multi_arm_fat_thickness_open_data_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 100
+n_specimens = "100 right arms; 24 arm sites each (2,400 anatomical trials), 2,395 used"
+subject_type = ["living"]
+age_y = { mean = 40.74, sd = 16.49, min = 20.0, max = 82.0, note = "computed here from the 100 per-subject configuration files; men 42.3 (SD 16.1), women 39.2 (16.9)" }
+height_m = { mean = 1.69, sd = 0.09, min = 1.48, max = 1.93, note = "computed here; men 1.75, women 1.64" }
+body_mass_kg = { mean = 78.05, sd = 18.24, min = 46.5, max = 127.0, note = "computed here; men 83.0, women 73.1; recorded in the files as kgf" }
+bmi = { mean = 27.09, sd = 5.70, min = 17.27, max = 44.99, note = "computed here from height and mass; men 27.0 (SD 4.8), women 27.2 (6.5); BMI < 25 / 25-30 / >= 30: men 19/19/12, women 24/9/17" }
+body_fat_percent = "not reported"
+sex = { male = 50, female = 50, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "Adults of the general population (Cleveland Clinic); self-reported activity: sedentary 13, moderately active 52, active 35 (computed here)."
+preparation = "not applicable"
+method_class = ["in vivo imaging", "anthropometry"]
+method_detail = "Siemens Acuson S3000 ultrasound with 14L5 or 9L4 linear probe on a 6-axis load cell; probe along the limb at minimal force (< 2.2 N) at anterior, posterior, medial and lateral sites of the proximal, central and distal circumferences of the upper arm and forearm, supine (prone for posterior sites); skin, fat and muscle boundaries placed by hand by one trained analyst. Rows computed here from the per-trial XML files of the static release (doi 10.18735/S5R97F)."
+basis = "Paper's Methods, Data Records and Technical Validation (Europe PMC XML) and the archive's TestingNotes.txt, read 2026-11-16; demographics read from each subject's Configuration/<id>.xml. Six arm trials excluded on the testing notes (MULTIS015 runs 9-11: fat/muscle boundary unclear; runs 26 and 29: proximal/distal labels in doubt; MULTIS040 run 56: 'use caution')."
+population = "Cleveland, Ohio, USA: White 65, Black or African American 20, Asian 14, Native Hawaiian or Other Pacific Islander 1; Hispanic or Latino 8 (computed here)"
+
+[hohne2025sio]
+source = "hohne2025sio"
+tables = ["g_multi_arm_fat_thickness_open_data_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 2
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1, female = 0, unit = "subjects", note = "the Visible Human Male" }
+side = "both arms (two specimens)"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Frozen whole body, cryosectioned at 1 mm (NLM Visible Human Project); SIO aligned the downscaled cryosections to the frozen CT and segmented them; arms at the sides of the trunk."
+method_class = ["cadaver imaging", "other"]
+method_detail = "Rows computed here from the SIO 1 mm label volume: 3D truncated Euclidean distance from each outer arm-skin voxel to the arm-muscle label, less the local skin distance, binned by thirds of the arm's centreline arc length. Other: segmentation of colour cryosections by the SIO authors."
+basis = "Zenodo record 15882019 description, SIO web page and SIO Object Labels.xlsx, read 2026-11-16 (R10a) and again here; the age, height and mass of the donor are not given on these pages."
+notes = "Derived from NLM Visible Human data: credit 'Courtesy of the U.S. National Library of Medicine' applies (nlm-vhp-terms) in addition to the SIO CC BY 4.0 attribution."
