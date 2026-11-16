@@ -820,15 +820,6 @@ verified = "2026-11-16"
 licence = "CC BY-NC 3.0 (article)"
 notes = "Visible Korean male cadaver: 'age, 33 yr; cause of death, pneumonia; height, 1.64 m; weight, 55 kg'. 642 surface models, about three-quarters from 286 muscles and 187 bones, including an 'Upper limb (Right)' bookmark. Distributed as one 73 MB 3-D PDF (Adobe Reader, Windows) from anatomy.co.kr, 'free and does not require registration'. Meshes are reduced and locked inside PDF; full-resolution Mimics/STL data not stated as downloadable."
 
-[chung2018-vkh]
-citation = "Chung BS, Chung MS (2018). Homepage to distribute the anatomy learning contents including Visible Korean products, comics, and books. Anatomy and Cell Biology 51(1):7-. PMC5890020."
-doi = "10.5115/acb.2018.51.1.7"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5890020/fullTextXML"
-read = "full"
-verified = "2026-11-16"
-licence = "CC BY-NC 4.0 (article)"
-notes = "anatomy.co.kr distributes sectioned images, volume models and surface models; 'All contents in the homepage could be seen and obtained without charge or registration' and 'the downloaded files could be copied without technical or legal restriction'. No explicit data licence. The site refused our connection on 2026-11-16 (ECONNREFUSED), so current availability is unverified."
-
 [pallareslopez2026]
 citation = "Pallares-Lopez R, Folgado D, Magana-Salgado U, Rosendorf J, et al. (2026). A multimodal biomechanics dataset with synchronized kinematics and internal tissue motions during reaching. Scientific Data. PMC13149674. Data: Figshare 10.6084/m9.figshare.31030252."
 doi = "10.1038/s41597-026-07019-3"

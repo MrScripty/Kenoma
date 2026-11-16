@@ -1,0 +1,2903 @@
+# Subject and method records for the k_multi_*_r10a tables of research round R10a (connective
+# tissue of the arm). Schema: README.md.
+
+# --- Deep fascia, intermuscular septa, forearm compartments, and the tissue between muscles (agent A) ---
+
+# R10a agent A subject records (new sources). Reused: debruin2014 (records debruin2014-controls / -cerebral-palsy-patients) needs table k_multi_muscle_sliding_r10a added.
+
+[pirri2026]
+source = "pirri2026"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "not reported"
+subject_type = ["cadaveric, preservation not reported", "living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "donors and volunteers, otherwise not described"
+preparation = "H&E sections; preservation not stated"
+method_class = ["review", "histology", "in vivo imaging"]
+method_detail = "Sono-anatomical atlas: H&E sections of 10 donors and US images (Canon Aplio i800, 5-24 MHz probes) of 10 volunteers; the numbers it gives are quoted from other studies."
+basis = "Methodology section of the Europe PMC XML, 2026-11-16."
+notes = "10 donors plus 10 volunteers; n_subjects gives the donors. Rows are secondary statements (as quoted)."
+
+[stecco2008hist]
+source = "stecco2008hist"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 72
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["histology"]
+method_detail = "Histological and immunohistochemical stains of limb deep fasciae."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[stecco2009]
+source = "stecco2009"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Ten dissections of lower limbs with histology of the crural fascia; constitutive model proposed."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[stecco2008exp]
+source = "stecco2008exp"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 15
+n_specimens = 30
+subject_type = ["cadaveric fresh", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "unembalmed"
+method_class = ["cadaver dissection measurement", "in vivo imaging"]
+method_detail = "Dissection of 30 shoulders of 15 unembalmed cadavers; MRI of 20 patients."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+notes = "20 living MRI patients in addition."
+
+[stecco2007ins]
+source = "stecco2007ins"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 30
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of 30 upper limbs for tendinous insertions into the deep fascia, with traction resistance tests."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[stecco2009pl]
+source = "stecco2009pl"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 30
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "30 dissections of the palmaris longus and its relation to the antebrachial fascia; measurements with ruler (not read)."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[ortizmiguel2021]
+source = "ortizmiguel2021"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 50
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "cryopreserved (abstract)"
+method_class = ["cadaver imaging", "cadaver dissection measurement", "histology"]
+method_detail = "50 cryopreserved adult upper limbs examined by ultrasound, dissection and microscopy."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+notes = "subject_type: abstract says cryopreserved; the exact preservation code is not read."
+
+[choi2018]
+source = "choi2018"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 24
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 84.5, sd = "not reported", min = "not reported", max = "not reported", note = "mean age at death" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = 8, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "fresh-frozen; loupe magnification when needed"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Blunt dissection of the fascial plane between FCU and FDS along the ulnar nerve; length, width and thickness of the septum; elbow motion observed."
+basis = "Materials and methods, Results of the Europe PMC XML, 2026-11-16."
+
+[tubbs2009]
+source = "tubbs2009"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 25
+n_specimens = 50
+subject_type = ["cadaveric embalmed"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "bilateral, 50 sides"
+dominance = "not read"
+condition = "not read"
+preparation = "fixed (abstract)"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Bilateral dissection of the lateral arm in fixed cadavers; septum attachments, thickness and nerve relations measured."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[fleming2004]
+source = "fleming2004"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of 20 upper limbs; level where the radial nerve enters the anterior compartment relative to the epicondyle-acromion line."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[dasilva2025rn]
+source = "dasilva2025rn"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 38
+n_specimens = 76
+subject_type = ["living"]
+age_y = { mean = 35.8, sd = 19, min = 20, max = 90 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 23, sd = 3.3, min = 17, max = 34 }
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = "not reported", note = "68 % of the 76 measurements female; counts not given" }
+side = "both sides of every subject (50 % right)"
+dominance = "89 % right-handed"
+condition = "volunteers, not otherwise described"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "10 MHz linear ultrasound in prone position; tape distances from acromion, AC joint, epicondyles and olecranon fossa to the points where the radial nerve crosses the dorsal (RD) and lateral (RL) humerus."
+basis = "Methods and Table 1 of the Europe PMC XML, 2026-11-16."
+notes = "Humeral length 31.1 +/- 1.9 cm; arm circumference 26.6-29.9 cm at 5-15 cm above the epicondyle."
+
+[won2011]
+source = "won2011"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 100
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of 100 upper arms; site where the ulnar nerve pierces the medial septum measured from the medial epicondyle."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[ferremartinez2023]
+source = "ferremartinez2023"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 11
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 65, max = 89 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 5, unit = "sides", note = "printed as 6 male (55 %) and 5 female (45 %) of 11 limbs" }
+side = "4 right, 7 left"
+dominance = "not reported"
+condition = "no deformity, trauma or surgical scars"
+preparation = "cryopreserved at -20 C"
+method_class = ["cadaver imaging", "cadaver dissection measurement", "histology"]
+method_detail = "Ultrasound then dissection of the ulnar nerve course at four landmarks; six 2 x 2 cm histology samples."
+basis = "Material and Methods of the Europe PMC XML, 2026-11-16."
+
+[patra2026]
+source = "patra2026"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 23
+n_specimens = 46
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = "not reported", sd = "not reported", min = 55, max = 75 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 17, female = 6, unit = "donors" }
+side = "bilateral"
+dominance = "not reported"
+condition = "no deformity, surgery, trauma or pathology of the medial arm"
+preparation = "formalin-fixed"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Medial arm dissection; arcade of Struthers length and distance from the medial epicondyle with a digital caliper; Masson trichrome with ImageJ area fractions."
+basis = "Materials and Methods of the Europe PMC XML, 2026-11-16."
+
+[wegiel2023]
+source = "wegiel2023"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of radial nerve compression sites, including the lateral intermuscular septum."
+basis = "Lateral intermuscular septum section of the Europe PMC XML, 2026-11-16."
+
+[gedailovich2023]
+source = "gedailovich2023"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Triceps loaded through a pulley by an Instron 8874 at 10 mm/s to simulate overhead extension, in intact, fractured and retinaculum-cut states."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[bonaldi2023]
+source = "bonaldi2023"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = "4 fascia lata patches, several strips per orientation"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 54, max = 89 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 2, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "no pathologies or previous surgeries reported"
+preparation = "stored at -80 C under one year, first thaw, tested within 12 h at 19-21 C, PBS moist, 10 preconditioning cycles"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Uniaxial failure and stress-relaxation tests (Mach-1, 250 N cell) along and across the fibres of each layer; HGO two-family model fitted."
+basis = "Materials and Methods 2.1-2.2 and Tables 1-3 of the Europe PMC XML, 2026-11-16."
+
+[otsuka2018]
+source = "otsuka2018"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 12
+n_specimens = 17
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = "not reported", sd = "not reported", min = 75, max = 92 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 6, female = 6, unit = "donors" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "tensile test, tissue strips", "histology"]
+method_detail = "Caliper thickness, fibre direction classification and longitudinal/transverse tensile tests of fascia lata from four thigh sites."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[stecco2014]
+source = "stecco2014"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1
+n_specimens = "not read"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "adult donor"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Tensile tests along proximal-distal and medial-lateral directions at 120 %/s and incremental stress relaxation at 7, 9, 11 % strain for 240 s on crural fascia from one frozen donor."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[aparicigil2025]
+source = "aparicigil2025"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "15 longitudinal and 13 transverse uniaxial samples, 20 biaxial, 17 planar"
+subject_type = ["animal"]
+age_y = { mean = 1, sd = "not reported", min = "not reported", max = "not reported", note = "sheep aged 1 year" }
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = { male = "not reported", female = 0, note = "male sheep; number of animals not reported" }
+side = "not reported"
+dominance = "not applicable"
+condition = "slaughtered for another study"
+preparation = "frozen at -20 C, thawed on test day, cleaned of muscle; tested in PBS (uniaxial, biaxial) or humidified (planar)"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Uniaxial, planar tension and planar biaxial tests (Instron biaxial, 50 N cells) on sheep fascia lata with DIC; coupled and uncoupled exponential models fitted."
+basis = "Materials and methods and Results of the Europe PMC XML, 2026-11-16."
+
+[eng2014]
+source = "eng2014"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["animal"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, tissue strips", "histology"]
+method_detail = "Planar biaxial strain-controlled tests on goat fascia lata cruciform samples; histology and SEM."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[pirri2024]
+source = "pirri2024"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 50
+n_specimens = "100 limbs (50 of healthy women, 50 of patients)"
+subject_type = ["living"]
+age_y = { mean = 57.09, sd = 7.38, min = "not reported", max = "not reported", note = "healthy group 2; patients 58.43 +/- 8.74" }
+height_m = { mean = 1.683, sd = 0.0676, min = "not reported", max = "not reported", note = "healthy group 2" }
+body_mass_kg = { mean = 73.6, sd = 8.2, min = "not reported", max = "not reported", note = "healthy group 2" }
+bmi = { mean = 27.03, sd = 6.1, min = "not reported", max = "not reported", note = "healthy group 2" }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 50, unit = "subjects" }
+side = "both limbs of the 25 healthy women (50 limbs); patients affected and contralateral"
+dominance = "not reported"
+condition = "25 healthy women matched to 25 women with chronic secondary upper-limb lymphedema (stage II+)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound (5-18 and 6-15 MHz) in short axis at two levels and two regions of arm and forearm; superficial and deep fascia thickness by ImageJ."
+basis = "Participants, Ultrasound Examination Measurements and Table 1 of the Europe PMC XML, 2026-11-16."
+notes = "Rows use the healthy group only. Ranges duplicate those of pirri2021; possible overlap of data."
+
+[drees2025]
+source = "drees2025"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "frozen at -17 C within 48 h post mortem, single freeze-thaw (48 h at 4 C then 2-4 h room temperature)"
+method_class = ["other"]
+method_detail = "Simulated forearm compartment syndrome by egg-white injection deep to FDP with tourniquets at elbow and wrist; needle manometry of deep volar and dorsal compartments before and after a trans-ulnar fasciotomy."
+basis = "Methods and Results 3.1-3.3 of the Europe PMC XML, 2026-11-16."
+notes = "method_class 'other': compartment pressure-volume loading of cadaver forearms."
+
+[tharakan2016]
+source = "tharakan2016"
+tables = ["k_multi_deep_fascia_septa_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 41
+n_specimens = 41
+subject_type = ["living"]
+age_y = { mean = 9.25, sd = "not read", min = 4, max = 15.4 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "children with a forearm fracture; rows use the uninjured side"
+preparation = "not read"
+method_class = ["other"]
+method_detail = "Needle manometry of superficial volar, deep volar and dorsal compartments in both forearms of children undergoing fracture reduction."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+notes = "method_class 'other': intracompartmental needle manometry."
+
+[gillies2011]
+source = "gillies2011"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "secondary: gillies2011 reporting Lieber 2003 (lieber2003) and refs 76, 77, 79, 80"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of skeletal muscle ECM structure and mechanics; Table 1 compiles single-fibre and bundle moduli from four studies."
+basis = "Full author manuscript on PMC (Table 1 and text), 2026-11-16."
+
+[lieber2003]
+source = "lieber2003"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 30
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "21 patients without neuromuscular disorder and 9 with spasticity (upper-extremity surgery per gillies2011)"
+preparation = "not read"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Passive tests of single fibres and small fibre bundles from surgical biopsies; area fractions from sections."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+notes = "Biopsies from living patients during surgery."
+
+[meyer2011]
+source = "meyer2011"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "17 fibres, 6 fibre groups, 10 bundles"
+subject_type = ["animal"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "not reported"
+preparation = "glycerinated relaxing solution overnight; chilled dissection"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Skinned mouse 5th-toe EDL fibres, fibre groups and bundles stretched in 10 % increments with 3 min relaxation; laser diffraction sarcomere length; rule of mixtures."
+basis = "Methods and Results of the PMC author manuscript, 2026-11-16."
+
+[purslow2020]
+source = "purslow2020"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "secondary: purslow2020 reporting Schmalbruch 1974, Light and Champion 1984, Rowe, Purslow 1989"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of intramuscular connective tissue structure, composition and mechanics (mostly bovine and other animal data)."
+basis = "Full text, sections on endomysium, perimysium, composition and modelling, 2026-11-16."
+
+[gao2008]
+source = "gao2008"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 18
+n_specimens = 18
+subject_type = ["animal"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "4 months (n 7) and 28-30 months (n 11)" }
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = { male = 18, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not applicable"
+condition = "male Lewis rats"
+preparation = "not reported"
+method_class = ["tensile test, tissue strips", "histology"]
+method_detail = "Uniaxial extension of tibialis anterior epimysium in vitro; SEM of fibril arrangement and thickness at 10 locations."
+basis = "Methods and Results of the PMC author manuscript, 2026-11-16."
+
+[pirri2021crural]
+source = "pirri2021crural"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 30
+subject_type = ["living"]
+age_y = { mean = 38.07, sd = 12.38, min = "not reported", max = "not reported", note = "healthy group B (rows); basketball group 25.30 +/- 4.04" }
+height_m = { mean = 1.713, sd = 0.0676, min = "not reported", max = "not reported", note = "group B" }
+body_mass_kg = { mean = 70.6, sd = 12.2, min = "not reported", max = "not reported", note = "group B" }
+bmi = { mean = 24.05, sd = 4.03, min = "not reported", max = "not reported", note = "group B" }
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = "not reported", note = "group A 15 men; group B sex not stated" }
+side = "not reported"
+dominance = "not reported"
+condition = "15 healthy physically active adults; 15 male basketball players with recurrent ankle sprains"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode 6-15 MHz (Sonosite Edge II); crural fascia at 8 levels and epimysial fascia of tibialis anterior at mid-leg (Ant 2)."
+basis = "Participants and Table 1-2 of the Europe PMC XML, 2026-11-16."
+
+[diong2019]
+source = "diong2019"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 44, sd = 11, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 8, unit = "subjects" }
+side = "left hand"
+dominance = "not reported"
+condition = "healthy, no hand injury or surgery"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Index DIP flexion force by load cell during slow passive thumb IP flexion after three conditioning protocols of the long thumb flexor; EMG monitored."
+basis = "Materials and methods and Results of the Europe PMC XML, 2026-11-16."
+
+[kreulen2003]
+source = "kreulen2003"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "cerebral palsy, FCU transfer surgery"
+preparation = "not read"
+method_class = ["intraoperative measurement"]
+method_detail = "FCU length measured during tetanic stimulation before and after tenotomy and after dissection from its soft tissue connections."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[debruin2011]
+source = "debruin2011"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 17, sd = "not read", min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "hemiplegic cerebral palsy"
+preparation = "not read"
+method_class = ["intraoperative measurement"]
+method_detail = "Maximal wrist torque intraoperatively: intact, after FCU tenotomy proximal to the pisiform, after dissecting the belly to about half its length."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[smeulders2005]
+source = "smeulders2005"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "cerebral palsy"
+preparation = "not read"
+method_class = ["intraoperative measurement"]
+method_detail = "Active and passive force-length of distally tenotomised FCU at different wrist positions during surgery."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[zhao2024]
+source = "zhao2024"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 2
+subject_type = ["living"]
+age_y = { mean = 49, sd = "not applicable", min = "not applicable", max = "not applicable", note = "single subject" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 1, unit = "subjects" }
+side = "both shoulders (left painful, right unaffected)"
+dominance = "not reported"
+condition = "chronic left shoulder pain for 2 years; right side used for the row"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound speckle tracking of pectoralis major and minor ROIs during passive external rotation at 0.5 Hz on a bimanual trainer; lateral shear strain at the time of maximal offset, five cycles per side."
+basis = "Case presentation and methods of the Europe PMC XML, 2026-11-16."
+
+[bernabei2016]
+source = "bernabei2016"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["animal"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = { mean = 308.1, sd = "not reported", min = "not reported", max = "not reported", note = "mean body mass; SD printed but not read" }
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = { male = 14, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not applicable"
+condition = "male Wistar rats; 7 normal, 7 with an intermuscular tissue-integrating mesh"
+preparation = "anaesthetised in situ"
+method_class = ["isolated muscle or fibre experiment", "model fit"]
+method_detail = "In situ tendon forces of rat SO and LG+PL at imposed relative positions under tetanic stimulation, with selective resection of pathways; lumped stiffness model fitted."
+basis = "Methods and Results of the Europe PMC XML, 2026-11-16."
+
+[maas2010]
+source = "maas2010"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "secondary: maas2010 reporting Huijing, Maas and Sandercock rat and cat studies"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of epimuscular myofascial force transmission in rat and cat experiments."
+basis = "Full text, sections 2-4, 2026-11-16."
+
+[maas2019]
+source = "maas2019"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "secondary: maas2019 reporting animal studies"
+read = "abstract"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of epimuscular force transmission under passive conditions in animals and humans."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[huijing2011]
+source = "huijing2011"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = 27, sd = 3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.75, sd = 0.07, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 73, sd = 8, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 5, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3T Siemens Trio 3D Turbo Flash, 0.8 mm voxels, prone, ankle 90 deg in an orthosis; knee 173 vs 150 deg; Demons registration and principal strains. Seven cadavers used separately for global strain."
+basis = "MRI analysis/Subjects section of the Europe PMC XML, 2026-11-16."
+
+[yaman2013]
+source = "yaman2013"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not read"
+method_class = ["in vivo imaging"]
+method_detail = "High-resolution 3D MRI before and after hip and knee movement with the ankle fixed; Demons nonrigid registration strain tensors."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[tian2012]
+source = "tian2012"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not read"
+method_class = ["in vivo imaging"]
+method_detail = "Simultaneous ultrasound of gastrocnemius and soleus during passive knee flexion 0-90 deg with the ankle fixed at 70 or 115 deg; image correlation of fascicle length."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[heroux2021]
+source = "heroux2021"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 19
+n_specimens = 19
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "young adults"
+preparation = "not read"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound of vastus lateralis during passive knee flexion with the hip flexed or neutral; slack angle from fascicle lengthening onset."
+basis = "Abstract only, Europe PMC record, 2026-11-16; fields the abstract does not give are 'not read'."
+
+[guimberteau2025]
+source = "guimberteau2025"
+tables = ["k_multi_muscle_sliding_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "surgical patients"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Intra-tissue endoscopy (60x, 9 mm scope) during surgical procedures; descriptive images of the fibrillar network."
+basis = "Methods and Results text of the Europe PMC XML, 2026-11-16."
+notes = "method_class 'other': intraoperative endoscopic observation."
+
+# --- Aponeuroses, epicondylar common origins and the interosseous membrane (agent B) -----------
+
+# R10a agent B subject records
+
+[anderson2015]
+source = "anderson2015"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "8 + 12 forearms"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Transverse loading with sequential section (8 forearms); cyclic rotation with optical tracking and sequential section (12 forearms)."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[archambault2023]
+source = "archambault2023"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = 7
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Median nerve perineural pressure at the lacertus during automated elbow flexion by the biceps, before and after lacertus release."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[azizi2009biax]
+source = "azizi2009biax"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = 4
+subject_type = ["animal"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = { male = 0, female = 4, unit = "animals" }
+side = "not reported"
+dominance = "not applicable"
+condition = "adult wild turkeys (Meleagris gallopavo), anaesthetised, in situ"
+preparation = "sciatic nerve branch stimulated; femur fixed to a frame; ossified distal tendon clamped to an ergometer; muscle kept moist at 36-39 deg C"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Lateral gastrocnemius isotonic contractions (10-100 % Po) and passive sinusoidal stretch; biplanar 500 fps fluoroscopy of 15-20 steel markers on the superficial aponeurosis; sonomicrometry of fascicles."
+basis = "Methods and Table 1 of the PMC HTML, read 2026-11-16."
+
+[binabdrazak2020]
+source = "binabdrazak2020"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Motorised rotation jig with torque sensor; DVRT on the central bundle; intact and cut."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[blasi2019]
+source = "blasi2019"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "50 cadaver elbows (+11 validation; 44 volunteers)"
+subject_type = ["cadaveric, preservation not read", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors and healthy volunteers"
+preparation = "cryopreserved (abstract)"
+method_class = ["cadaver dissection measurement", "in vivo imaging"]
+method_detail = "Dissection of 50 cryopreserved elbows for reference values; high-resolution ultrasound validated on 11 and applied to 44 healthy volunteers."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[dragisic2025-r10a]
+source = "dragisic2025"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 6
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Common flexor origins and MCL reflected and measured from the posterior and distal ridges of the medial epicondyle."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[eng2018]
+source = "eng2018"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["animal"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = { mean = 4.25, sd = 0.21, min = "not reported", max = "not reported" }
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "adult Eastern wild turkeys, anaesthetised, in situ"
+preparation = "lateral gastrocnemius with sonomicrometry crystals; servomotor; aponeurosis incised 1 x 25 %, 1 x 100 % and 3 x 100 % of its length"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isotonic contractions at several force levels before and after aponeurosis incisions; architectural gear ratio = muscle-tendon velocity / fascicle velocity."
+basis = "Methods and Results of the PMC HTML, read 2026-11-16."
+
+[forster1999]
+source = "forster1999"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Suture excursion as an index of isometry for 25 simulated graft placements."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[gabriel2004]
+source = "gabriel2004"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "Passive rotation with an instrumented spatial linkage; insertion geometry from dissection and CT; fibre-length changes."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[greenbaum1999-r10a]
+source = "greenbaum1999"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 40
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Gross dissection of the ECRB origin and H&E / trichrome histology of 10."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[grega2020]
+source = "grega2020"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "4 porcine shoulders (relaxation) and others for biaxial (not stated)"
+n_specimens = "20 dog-bone + 9 cruciform samples"
+subject_type = ["animal"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "abattoir porcine shoulders"
+preparation = "triceps brachii aponeurosis dissected free of muscle, kept moist with PBS, graphite speckle; room-temperature testing assumed"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Uniaxial stress relaxation (two 1-2 % steps, 300 s) and planar equibiaxial tension at 0.05 %/s with DIC; inverse FE fits of five hyperelastic laws; SEM fibril alignment."
+basis = "Methods 2.1-2.4 of the engrXiv preprint, read 2026-11-16."
+
+[huang2013]
+source = "huang2013"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "100 N axial load for 30 s in three rotations; radial head resection or central band section, then both."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[hulm2024]
+source = "hulm2024"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "secondary: hulm2024 reporting arampatzis2005, iwanuma2011 and raiteri2018"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of lower-limb aponeurosis structure and mechanics with tables of strain, stiffness and modulus compiled from primary studies."
+basis = "Mechanical and material properties section and Tables 3-5 of the Europe PMC XML, read 2026-11-16; primary studies' subjects not read."
+
+[kholinne2020]
+source = "kholinne2020"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", note = "the abstract says both sexes; counts not in the abstract" }
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Custom jig rotating the forearm at constant speed; band elongation by motion tracking."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[kholinne2021]
+source = "kholinne2021"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Proximal, central and distal IOM bands in a universal testing machine."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[konschake2017]
+source = "konschake2017"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 100
+n_specimens = "100 arms (side not stated)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18.0, max = 28.0, note = "women 22.9 +/- 2.3, men 24.3 +/- 1.8 y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 22.9, sd = 3.0, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 50, female = 50, unit = "subjects" }
+side = "not reported"
+dominance = "7 left-handed (2 F)"
+condition = "healthy; no upper-limb trauma or surgery, no connective-tissue disease"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "18-6 MHz linear ultrasound (Esaote MyLab25), sitting, elbow on a table, longitudinal and two transverse planes, at rest and in isometric biceps contraction; thickness not measured."
+basis = "Materials and methods and Results of the Europe PMC XML, read 2026-11-16."
+
+[krogh2017-r10a]
+source = "krogh2017"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 264
+n_specimens = "528 elbows"
+subject_type = ["living"]
+age_y = { mean = 50.0, sd = 18.7, min = 20.0, max = 96.0 }
+height_m = { mean = 1.732, sd = 0.101, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 78.4, sd = 15.4, min = "not reported", max = "not reported" }
+bmi = { mean = 26.1, sd = 4.5, min = 16.4, max = 52.1 }
+body_fat_percent = "not reported"
+sex = { male = 132, female = 132, unit = "subjects", note = "Table 1; the text says 134 each" }
+side = "both"
+dominance = "236 right-dominant (89 %)"
+condition = "asymptomatic; no current or previous lateral elbow pain; all White"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "GE LOGIQ S8 with 15 MHz probe, sitting, elbow 90 deg, wrist pronated; tendon thickness at the plateau and 1 cm from the epicondyle tip; colour Doppler; bony spurs."
+basis = "Methods, Results and Table 1 of the Europe PMC XML, read 2026-11-16."
+
+[landa2009]
+source = "landa2009"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = "4 matched pairs"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Distal biceps repaired through a bone tunnel with or without lacertus repair; pulled to failure by a stepper motor; strength and stiffness."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[lanting2013]
+source = "lanting2013"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 6
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "In vitro forearm simulator with IOM tension measurement: native, excised and metal radial head; simulated rotation and axial load."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[levasseur2022-r10a]
+source = "levasseur2022"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 8
+n_specimens = "16 elbows (8 matched pairs)"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Standard distal biceps repair vs lacertus-augmented tendon-deficient repair; cyclic loading and load to failure."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[liang2025]
+source = "liang2025"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "1 model"
+subject_type = ["model"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "normal adult forearm CT"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Simcenter Nastran static FE of humerus, radius, ulna, carpus and central band (tied), 2 mm tetrahedra; 200 N to the wrist (160 N radius, 40 N ulna)."
+basis = "FE methods and Table 1 of the Europe PMC XML, read 2026-11-16."
+
+[luo2024]
+source = "luo2024"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = "6 right forearms"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "right"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "CT at five rotation positions; ligament lengths between insertion points on 3D bone models."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[malone2015]
+source = "malone2015"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "15 (9 with IOL sensors)"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Tekscan sensors in DRUJ and PRUJ, MicroStrain on the IOL; axial loads through pronosupination."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[manson2000]
+source = "manson2000"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 5
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial compression simulating power grip; strain across the IOL in neutral, supination, pronation."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[nimura2014-r10a]
+source = "nimura2014"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Macroscopic study of each extensor origin and of the capsule attachment deep to the ECRB origin."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[ocran2025]
+source = "ocran2025"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 82, sd = 12, min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = 5, unit = "specimens", note = "abstract states 5 females; the rest presumably male, not stated" }
+side = "5 right (of 8)"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Planar biaxial tests of 7 x 7 mm samples from three regions of each bicipital aponeurosis, aligned with the collagen direction."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[ofuchi2001]
+source = "ofuchi2001"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 4
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Pressure-sensitive rubber sensor in the humeroradial joint during rotation before and after the Sauve-Kapandji procedure and IOM incision."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[otoshi2024]
+source = "otoshi2024"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "secondary: otoshi2024 reporting otoshi2014 for the anatomy row"
+read = "full"
+n_subjects = 8
+n_specimens = "10 elbows"
+subject_type = ["living"]
+age_y = { mean = 50.2, sd = "not reported", min = 42.0, max = 53.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 6, unit = "subjects" }
+side = "6 right, 4 left (elbows)"
+dominance = "not reported"
+condition = "patients: refractory medial epicondylitis (9 elbows with ulnar neuritis)"
+preparation = "not applicable"
+method_class = ["intraoperative measurement", "literature compilation"]
+method_detail = "Surgical case series (resection and repair of the anterior common tendon); the anatomy taken here is quoted from Otoshi 2014's dissection of 52 formalin-fixed elbows."
+basis = "Materials and methods and Table I of the Europe PMC XML, read 2026-11-16."
+
+[pfaeffle2000]
+source = "pfaeffle2000"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 14
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "136 N compression to the hand with 3D load cells in the forearm and in the IOL."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[pfaeffle2005]
+source = "pfaeffle2005"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Central third dissected to bone-IOL-bone; 136 N to the hand; 3D load cells in distal radius, distal ulna, IOL, proximal radius and ulna; intact, cut and reconstructed."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[pfaeffle2006]
+source = "pfaeffle2006"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "138 N to the hand; 3D load cells; IOL intact, reconstructed, radial head excised, metal head, reconstruction cut."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[pfaeffle2006model]
+source = "pfaeffle2006model"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["model", "cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["finite-element model", "joint-level cadaver test"]
+method_detail = "Fibre-network model of the IOL on CT geometry, compared with force and optical strain measured in forearm compression."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[rabinowitz1994]
+source = "rabinowitz1994"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial compression with sequential section of IOM, TFCC and radial head; proximal radial migration and load."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[raiteri2016]
+source = "raiteri2016"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = "12 left legs"
+subject_type = ["living"]
+age_y = { mean = 24, sd = 2, min = "not reported", max = "not reported" }
+height_m = { mean = 1.75, sd = 0.07, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 69, sd = 10, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 6, unit = "subjects" }
+side = "left"
+dominance = "not reported"
+condition = "healthy, recreationally active, no lower-limb injury in 12 months"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3D freehand ultrasound of tibialis anterior (B-mode with motion capture of the probe) at rest and in isometric dorsiflexion at 5-50 % MVIC; knee extended, ankle 90 deg."
+basis = "Participants and Methods of the Europe PMC XML, read 2026-11-16."
+
+[sendur2019]
+source = "sendur2019"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 30
+n_specimens = "60 tendons"
+subject_type = ["living"]
+age_y = { mean = 30.2, sd = "not read", min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 15, female = 15, unit = "subjects" }
+side = "both"
+dominance = "not read"
+condition = "healthy volunteers without lateral epicondylitis"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo elastography"]
+method_detail = "B-mode thickness and shear-wave elastography of the common extensor tendon by two radiologists."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[shan2019]
+source = "shan2019"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = "25 triceps surae units (8 regions x 3 sites each)"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 82.2, sd = 10.1, min = 67.0, max = 92.0, note = "abstract says 67-91" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 7, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "20 % formaldehyde embalming via femoral and carotid arteries, stored at room temperature; specimens kept moist with 50 % alcohol; tested at 20-26 deg C"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Calliper thickness at 4 points; uniaxial cyclic tension (5 cycles, 25 mm/min) along and across the muscle line of action, third cycle analysed; stiffness and modulus from the linear region; hysteresis."
+basis = "Materials and methods of the Europe PMC XML, read 2026-11-16."
+
+[shang2026]
+source = "shang2026"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 2
+n_specimens = "1 model (one CT/MRI forearm, one embalmed forearm for dimensions)"
+subject_type = ["model", "cadaveric embalmed"]
+age_y = { mean = 60.0, sd = "not applicable", min = 60.0, max = 60.0, note = "both forearms from 60-y-old men" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 0, unit = "donors" }
+side = "left"
+dominance = "not reported"
+condition = "not reported"
+preparation = "MorphoSource CT (0.38 mm) and MRI of a fresh-frozen forearm; embalmed forearm dissected"
+method_class = ["finite-element model"]
+method_detail = "Ansys 19 FE forearm (672,411 4-node tetrahedra) with isotropic linear-elastic bone, muscle, tendon, ligament, IOM and cartilage; 100 N axial; validated on radiocarpal contact."
+basis = "Methods and Table 1 of the Europe PMC XML, read 2026-11-16."
+
+[shirato2017]
+source = "shirato2017"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Strain gauge at the ECRB tendon origin under wrist and finger traction at 7 elbow angles in pronation, with or without varus."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[snoeck2021]
+source = "snoeck2021"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 65, sd = 18, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = 3, unit = "specimens" }
+side = "not reported"
+dominance = "not reported"
+condition = "no macroscopic sign of elbow, forearm or muscle disorder"
+preparation = "fresh specimens from body donation; skin and subcutaneous fat reflected, lacertus and deep antebrachial fascia kept; humerus fixed in a jig; biceps, triceps and brachialis loaded by weights through nylon wires"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "Vicon stereophotogrammetry (8 cameras, 120 Hz) of bone markers fused with CT; biceps flexion and supination lever arms from the mean helical axes, intact and after superficial then deep lacertus release."
+basis = "Materials and methods of the ULB DI-fusion repository copy, read 2026-11-16."
+
+[stabile2004]
+source = "stabile2004"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "IOL specimens tested to failure along and across the fibres with video-tracked strain markers."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[tomaino2003]
+source = "tomaino2003"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Load transfer with the IOL intact, cut and reconstructed with Achilles allograft, radial head intact."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[watanabe2005]
+source = "watanabe2005"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Skin and muscle removed; radius translated volarly and dorsally with an instrumented probe under sequential IOM section in three rotations."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yamamoto2025]
+source = "yamamoto2025"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 18
+n_specimens = "25 elbows (21 analysed; 6 with micro-CT thickness)"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "Japanese donors; 4 elbows excluded for osteophytes"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "cadaver imaging", "histology"]
+method_detail = "Micro-CT, macroscopic dissection, histology and chemically debrided bone of the distal triceps; local tendon and aponeurosis thickness from micro-CT."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yamazaki2024]
+source = "yamazaki2024"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Bone-ligament-bone uniaxial tests of DAB, CB and PAB along the fibres."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yamazaki2026]
+source = "yamazaki2026"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Tension/compression sensors in radius and ulna; elbow 0-90 deg under varus or valgus; IOM load-transfer rate."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yin2024]
+source = "yin2024"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "1 model"
+subject_type = ["model"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "volunteer wrist CT"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "MSC Patran/Nastran FE of the wrist and distal forearm after a Sauve-Kapandji procedure, Tet4 solids; interosseous ligaments as 1D springs."
+basis = "Methods 2.1-2.5 of the Europe PMC XML, read 2026-11-16."
+
+[zhang2021]
+source = "zhang2021"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "10 (as printed; 20 forearms)"
+n_specimens = 20
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 63.27, sd = 7.69, min = 43.0, max = 79.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 3, unit = "donors", note = "as printed for 20 forearms; whether these are donors is not stated" }
+side = "not reported"
+dominance = "not reported"
+condition = "no fracture or degenerative lesion on fluoroscopy"
+preparation = "fresh forearms; muscles including pronator quadratus removed, leaving IOM, annular ligament, radius, ulna and wrist"
+method_class = ["joint-level cadaver test"]
+method_detail = "Electronic testing machine increasing radioulnar distance 0.5-5 mm in 0.5 mm steps in neutral, pronation and supination; intact, after proximal or central bundle resection, after reconstruction."
+basis = "Methods of the Europe PMC XML, read 2026-11-16."
+
+[zoner2010]
+source = "zoner2010"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "33 dried humeri; 10 cadaveric elbows"
+subject_type = ["skeletal (dry bone)", "cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Inspection of dry humeri for epicondylar landmarks; MRI with anatomic correlation in 10 cadaveric elbows."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+# --- Bursae, fat pads, retinacula and tendon sheaths, neurovascular bundles, and skin (agent C) ---
+
+[kato2025]
+source = "kato2025"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 40
+n_specimens = 40
+subject_type = ["living"]
+age_y = { mean = 20.0, sd = 1.6, min = "not reported", max = "not reported" }
+height_m = { mean = 1.66, sd = 0.087, min = "not reported", max = "not reported", note = "printed as 166.0 +/- 8.7 cm" }
+body_mass_kg = { mean = 58.4, sd = 8.6, min = "not reported", max = "not reported" }
+bmi = { mean = 21.1, sd = 1.8, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 23, female = 17, unit = "subjects" }
+side = "not reported"
+dominance = "dominant arm (40 limbs)"
+condition = "healthy university students without elbow trauma or hypermobility"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "GE Logiq E 8-12 MHz linear probe, long-axis posterior elbow image during active extension from 90 deg in 2 s at 50 fps; particle image velocimetry of the masked fat pad."
+basis = "Methods (study population, ultrasonography, PIV) of the Europe PMC XML, 2026-11-16."
+
+[skaf1999]
+source = "skaf1999"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Contrast-gelatin injection of the bicipitoradial bursa, radiographs and MR in supination and pronation, anatomic sections; plus MR of 8 patients (no rows from patients)."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[draghi2012]
+source = "draghi2012"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not read"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Pictorial essay on sonography of the bicipitoradial bursa; anatomical size range stated without its source in the abstract."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[bhatia2021]
+source = "bhatia2021"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy cadaveric elbows (per abstract)"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Distal biceps endoscopy through a parabiceps portal (6-point evaluation, static and dynamic rotation), then dissection."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[chen1987]
+source = "chen1987"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 63
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = "not read", sd = "not read", min = "not read", max = "not read", note = "children and adults; range not in abstract" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of elbows; bursal volume by methylene blue injection syringes; children and adults."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[mercer2007]
+source = "mercer2007"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 17
+n_specimens = 28
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = "not read", sd = "not read", min = "not read", max = "not read", note = "adults; ages not in abstract" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Macrodissection of 28 elbow joints for intra-articular inclusions (fat pads, meniscoids, capsular rims)."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[seiler1995]
+source = "seiler1995"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "histology", "in vivo imaging"]
+method_detail = "Light microscopy, multiplanar sections and Spalteholz vascular injection of cadaver tendons; CT of the radioulnar space in pronation, neutral and supination (subjects not described in abstract)."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[ivanoski2019]
+source = "ivanoski2019"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative pictorial review of normal and pathological bursae on high-resolution ultrasound."
+basis = "Whole text of the Europe PMC XML, 2026-11-16."
+
+[tamborrini2020]
+source = "tamborrini2020"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of elbow ultrasound and distal biceps sonoanatomy with cadaver correlation figures."
+basis = "Whole text of the Europe PMC XML, 2026-11-16."
+
+[shen2013]
+source = "shen2013"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a", "k_multi_skin_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 30, sd = 4, min = "not reported", max = "not reported" }
+height_m = { mean = 1.76, sd = 0.06, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 82, sd = 13, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 15, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy, no self-reported hand or wrist disorders"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Siemens Acuson S2000 Virtual Touch IQ, 9L4 at 9 MHz, transverse at the distal carpal tunnel; 2 x 2 mm ROIs on TCL, skin and thenar; 10 trials with and without transducer compression; median per subject."
+basis = "Methods (subjects, ARFI imaging, analysis) of the Europe PMC XML, 2026-11-16."
+
+[mhanna2016]
+source = "mhanna2016"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "pianists 20.4 +/- 1.6 y (n 10); controls 23.8 +/- 3.4 y (n 10); pooled not printed" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "pianists 22.5 +/- 3.6; controls 20.5 +/- 1.8" }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 20, unit = "subjects" }
+side = "right (dominant) hand"
+dominance = "right-handed"
+condition = "healthy; 10 pianists (>=10 h/week for >=8 y) and 10 non-pianists"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Siemens Virtual Touch IQ ARFI at the distal carpal tunnel (trapezium ridge to hamate hook), SWV of radial and ulnar TCL portions."
+basis = "Methods (human subjects, experimental setup) of the Europe PMC XML, 2026-11-16."
+
+[shen2012]
+source = "shen2012"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 16
+n_specimens = 16
+subject_type = ["cadaveric fresh-frozen", "living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "cadavers 51 +/- 9 y (n 8); volunteers 29 +/- 7 y (n 8)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "cadavers 24 +/- 2; volunteers 25 +/- 4" }
+body_fat_percent = "not reported"
+sex = { male = 14, female = 2, unit = "subjects", note = "cadavers 6 M 2 F; volunteers 8 M" }
+side = "not reported"
+dominance = "not reported"
+condition = "cadaveric hands; healthy male volunteers"
+preparation = "fresh-frozen hands, thawed; wrist neutral in thermoplastic splint; TCL dissected and measured by LVDT after imaging"
+method_class = ["in vivo imaging", "cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Transverse ultrasound at the hook of hamate level, TCL thickness at 4 sites by 3 operators x 2 sessions; cadaver validation against LVDT thickness of the dissected ligament."
+basis = "Methods (cadaveric specimens and healthy volunteers) and Tables 1-3 of the PMC XML, 2026-11-16."
+
+[pacek2010]
+source = "pacek2010"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Silicone casting and digitization of the TCL, 3D model; correlation with external hand dimensions."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[prantil2012]
+source = "prantil2012"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 53, sd = 13, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "no recorded musculoskeletal injury or surgery of hand and wrist"
+preparation = "TCL dissected, fixed 24 h in 10% buffered formalin, frozen at -20 C, cryosectioned at 20 um"
+method_class = ["histology", "cadaver dissection measurement"]
+method_detail = "Small angle light scattering of sections at 25, 50 and 75% depth; caliper thickness and transverse lengths at dissection."
+basis = "Methods of the PMC XML, 2026-11-16."
+
+[lakshminarayanan2019]
+source = "lakshminarayanan2019"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "women 28.4 +/- 3.9 y; men 26.1 +/- 2.4 y" }
+height_m = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "women 1.548 +/- 0.167 m; men 1.754 +/- 0.064 m" }
+body_mass_kg = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "women 56.3 +/- 9.0; men 66.8 +/- 5.6" }
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "women 21.7 +/- 2.0; men 22.2 +/- 2.0" }
+body_fat_percent = "not reported"
+sex = { male = 10, female = 10, unit = "subjects" }
+side = "right hand"
+dominance = "not reported"
+condition = "healthy, no upper-limb injury or neuromuscular disorder"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound videos at distal and proximal carpal tunnel, best frame by pattern matching; TCL boundary traced for arch width, height and area."
+basis = "Methods (subjects, data processing) of the Europe PMC XML, 2026-11-16."
+
+[mathers2016]
+source = "mathers2016"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 22
+n_specimens = "not read"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 13, female = 9, unit = "donors" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Planar biaxial testing of radial and ulnar TCL deep-layer samples; elastic moduli and stiffness."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[osamura2007]
+source = "osamura2007"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "controls without carpal tunnel syndrome"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Shear test of SSCT with a custom micro-tester; 10 control specimens from 5 cadavers (patient specimens also tested, rows only note them)."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[filius2014]
+source = "filius2014"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 77, sd = "not reported", min = 58, max = 92, note = "as printed for the specimens; printed sex counts (4 M, 7 F) total 11" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = 7, unit = "donors", note = "as printed; total does not match the 9 forearms" }
+side = "not reported"
+dominance = "not reported"
+condition = "no documented CTS or wrist fracture"
+preparation = "anatomical bequest forearms, room temperature, saline drip; FDS3 pulled by stepper actuator at 60 mm/s"
+method_class = ["cadaver tendon excursion"]
+method_detail = "Three ramp cycles at 40, 60, 90 and 120% of physiological FDS3 excursion, 15 min recovery; energy and peak-force ratios versus first cycle, compared with 2 mm/s data."
+basis = "Methods and Results of the PMC XML, 2026-11-16."
+
+[festenschrier2018]
+source = "festenschrier2018"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of SSCT biomechanics in health and carpal tunnel syndrome."
+basis = "Whole text of the Europe PMC XML, 2026-11-16."
+
+[iwamoto2006]
+source = "iwamoto2006"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 34
+subject_type = ["cadaveric fresh-frozen", "cadaveric embalmed"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "tensile test, bone-ligament-bone"]
+method_detail = "Caliper and 3D digitizer measurements of septa; bone-retinaculum-bone tensile tests to failure; compartment failure tests."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[taleisnik1984]
+source = "taleisnik1984"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the extensor retinaculum layers, compartments and septa."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[klein1999]
+source = "klein1999"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["histology"]
+method_detail = "H&E, Verhoeff-van Gieson and alcian blue staining of wrist and ankle extensor retinacula and tendon sheaths."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[palmer1985]
+source = "palmer1985"
+tables = ["k_multi_bursae_fat_pads_retinacula_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 65
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "joint-level cadaver test"]
+method_detail = "Anatomical and biomechanical study of the extensor retinaculum in 65 cadaver specimens."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[fisse2021]
+source = "fisse2021"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 4186
+n_specimens = "18226 nerve sites"
+subject_type = ["compilation", "living"]
+age_y = { mean = 42.7, sd = "not reported", min = "not reported", max = "not reported", note = "pooled mean age; all >18 y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy adults (74 studies; 23 Europe, 9 America, 35 Asia, 5 Australia, 3 Africa)"
+preparation = "not applicable"
+method_class = ["literature compilation", "in vivo imaging"]
+method_detail = "Systematic review and random-effects meta-analysis of B-mode nerve CSA (3-18 MHz) at 8 upper-limb sites; meta-regression on age, height, weight, sex share, continent, year."
+basis = "Methods and Results (included studies) of the repository PDF, 2026-11-16; mean female share 58% is printed but sex counts are not."
+
+[chen2014radial]
+source = "chen2014radial"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 200
+n_specimens = "400 arms (both measured)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18, max = 75, note = "groups 18-30 (n 80), 31-60 (n 95), 61-75 (n 25)" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not reported"
+sex = "not read"
+side = "both"
+dominance = "dominant side compared (no effect)"
+condition = "healthy; no neuropathy, upper-limb trauma or plexus injury"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Toshiba SSD-4000 10 MHz linear; radial nerve CSA traced inside the hyperechoic rim 4 cm above the lateral epicondyle and at mid-humerus."
+basis = "Methods and Results of the Europe PMC XML, 2026-11-16; Tables 1-2 (sex counts, height, weight) are images and were not read."
+
+[theeuwes2017]
+source = "theeuwes2017"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 20
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 71.8, sd = 11.61, min = 57, max = 89, note = "computed over the 20 arms in Table 1" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = 6, unit = "donors" }
+side = "both (10 left, 10 right)"
+dominance = "not reported"
+condition = "Caucasian body donors"
+preparation = "embalmed at room temperature 24-48 h post mortem; supine dissection; nerve marked with wire"
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Calibrated AP and lateral C-arm radiographs of the distal 20 cm of the humerus with the wire-marked radial nerve; ImageJ distances to medial epicondyle and capitellum-trochlea projection."
+basis = "Methods and Table 1 of the Europe PMC XML, 2026-11-16."
+
+[maruhashi2017]
+source = "maruhashi2017"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 1033
+n_specimens = 1033
+subject_type = ["living"]
+age_y = { mean = 58.6, sd = 17.0, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 23.4, sd = 3.9, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 633, female = 400, unit = "subjects" }
+side = "left arm cuff vein catheter; artery side not stated in text read"
+dominance = "not reported"
+condition = "patients: health-screening and outpatients (70.1% hypertension, 30.7% diabetes, 23.2% CVD)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "UNEXEF18G semi-automatic brachial artery ultrasound after 30 min supine rest, fasted, 22-25 C room."
+basis = "Methods (participants, protocol) and Table 1 of the Europe PMC XML, 2026-11-16."
+
+[vandepol2016]
+source = "vandepol2016"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 33
+n_specimens = "66 shoulders (36 PCHA, 28 DBA analysed)"
+subject_type = ["living"]
+age_y = { mean = 25, sd = "not reported", min = 20, max = 32 }
+height_m = { mean = 1.84, sd = "not reported", min = 1.7, max = 2.03 }
+body_mass_kg = { mean = 78, sd = "not reported", min = 58, max = 105 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 26, female = 7, unit = "subjects" }
+side = "both"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "SPI-US protocol, Philips iU22 linear 8-4/9-3 MHz; proximal PCHA and DBA diameters by two sonographers."
+basis = "Methods and Results (participants, Table 1) of the Europe PMC XML, 2026-11-16."
+
+[kim2015radial]
+source = "kim2015radial"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 44
+n_specimens = 88
+subject_type = ["living"]
+age_y = { mean = 23.17, sd = 2.16, min = "not reported", max = "not reported" }
+height_m = { mean = 1.6726, sd = 0.0804, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 59.04, sd = 7.84, min = "not reported", max = "not reported" }
+bmi = { mean = 21.01, sd = 1.27, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 23, female = 21, unit = "subjects" }
+side = "both"
+dominance = "not reported"
+condition = "healthy young adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "GE Volusion 730 Pro with 12L probe, B-mode diameter and depth and colour Doppler velocity at six marked sites along the distal radial artery."
+basis = "Methods and Tables 1-2 of the Europe PMC XML, 2026-11-16."
+
+[mukai2020]
+source = "mukai2020"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 21.8, sd = 0.6, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not reported"
+sex = "not read"
+side = "left"
+dominance = "not reported"
+condition = "healthy, no cardiovascular risk factors"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Hitachi Noblus 5-18 MHz linear at the Hueter line, sitting, forearm on desk; vein depth, max/min diameter, area before and after tourniquet; vein-nerve and vein-artery distances in ImageJ."
+basis = "Methods and Results text of the Europe PMC XML, 2026-11-16; Table 1 (demographics) is an image and was not read."
+
+[mahler2011]
+source = "mahler2011"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 52
+n_specimens = 96
+subject_type = ["living"]
+age_y = { mean = 25, sd = 4, min = "not reported", max = "not reported", note = "enrolment range 18-65" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 14, female = 38, unit = "subjects" }
+side = "both in 44, one arm in 8"
+dominance = "not reported"
+condition = "healthy volunteers (no acute illness, not pregnant, no recent venepuncture or arm thrombosis/fracture/surgery)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Sonosite 8-12 MHz linear, short axis 2-4 cm above the medial epicondyle; mean of AP and ML diameters at baseline and after four congestion maneuvers."
+basis = "Methods and Results of the Europe PMC XML, 2026-11-16."
+
+[wang2023skin]
+source = "wang2023skin"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 189
+n_specimens = 189
+subject_type = ["living"]
+age_y = { mean = 41.2, sd = 22.7, min = 22, max = 75 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 85, female = 104, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy Chinese adults, three hospitals (106 south, 83 north)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "DUB-USB 22 and 75 MHz B-mode, gel coupling, no compression; epidermis and dermis thickness and echo density at 13 sites incl. volar/dorsal forearm (10 cm below) and anterior/posterior upper arm (10 cm above the cubital fossa)."
+basis = "Methods and Tables 1-4 of the Europe PMC XML, 2026-11-16."
+
+[peperkamp2019]
+source = "peperkamp2019"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 49
+n_specimens = "6 sites per subject"
+subject_type = ["living"]
+age_y = { mean = 38.7, sd = "not reported", min = 20, max = 69 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 23, female = 26, unit = "subjects" }
+side = "dominant arm"
+dominance = "42 of 49 right-handed"
+condition = "healthy, no body lotion 24 h before"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo elastography"]
+method_detail = "DermaLab Combo: 20 MHz echo probe for dermis thickness; suction probe (1.5 mm elevation) for viscoelasticity, Young's modulus and retraction time; 4 forearm and 2 upper-arm points."
+basis = "Methods and Results of the Europe PMC XML, 2026-11-16; Fig 3 site map not read."
+
+[laurent2007]
+source = "laurent2007"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 342
+n_specimens = 342
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18, max = 70 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 137, female = 205, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy adults, Caucasian, Asian and Black"
+preparation = "not read"
+method_class = ["in vivo imaging"]
+method_detail = "20 MHz ultrasound echography of epidermis-dermis thickness at deltoid, suprascapular, waist and thigh."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[diridollou2000]
+source = "diridollou2000"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy (normal male volunteers)"
+preparation = "not read"
+method_class = ["in vivo elastography"]
+method_detail = "Suction chamber with ultrasound measuring skin surface displacement and thickness, volar forearm; taut-membrane model."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[zahouani2009]
+source = "zahouani2009"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 55, max = 70 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["in vivo elastography"]
+method_detail = "Bio-tribometer indentation and static friction at 0.5-2 g normal load (0.5-2 kPa contact pressure); dermal equivalents also tested."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[hendriks2006]
+source = "hendriks2006"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["in vivo elastography", "finite-element model"]
+method_detail = "Suction with 1, 2 and 6 mm apertures, ultrasound and OCT; two-layer FE inverse identification (completed for one subject)."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[niannaidh2012]
+source = "niannaidh2012"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 56
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, tissue strips", "histology"]
+method_detail = "Uniaxial tension of excised back skin at 0.012 1/s, digital image correlation; specimen orientation to Langer lines; histology."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[agache1980]
+source = "agache1980"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 138
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 3, max = 89 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["in vivo elastography"]
+method_detail = "Torsional device applying 2-6 deg rotation; immediate and delayed viscoelastic extensibility and relaxation, corrected for skin thickness."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."
+
+[escoffier1989]
+source = "escoffier1989"
+tables = ["k_multi_skin_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["in vivo elastography", "in vivo imaging"]
+method_detail = "Torsional extensometer (Ue, Ur, Uv, Ur/Ue, creep time) and ultrasound thickness at the forearm, across ages and sexes."
+basis = "Abstract only (Europe PMC record, 2026-11-16); methods not read."

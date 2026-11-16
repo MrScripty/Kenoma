@@ -585,11 +585,11 @@ notes = "Abstract only. In vivo 3-D MRI. Membranous part deforms (wavy) in prona
 [ono2024]
 citation = "Ono T, Iwamoto K, Monma M, Takahashi M, Tomita K (2024). Morphological changes in the interosseous membrane of the forearm during forearm rotation. Journal of Physical Therapy Science 36(11):739-744."
 doi = "10.1589/jpts.36.739"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC11527470&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-14"
+url = "https://doi.org/10.1589/jpts.36.739"
+read = "full"
+verified = "2026-11-16"
 licence = "CC BY-NC-ND"
-notes = "Abstract only (Europe PMC full-text XML was empty). 17 healthy forearms, open MRI, shoulder abducted and externally rotated 90 deg. IOM angle 141.7 +/- 0.83 deg (dorsal convex, pronation) and -141.6 +/- 0.64 deg (palmar convex, supination)."
+notes = "Read in full in round R10a (J-STAGE PDF; Europe PMC full-text XML was empty). 17 right forearms of 17 healthy participants (12 M, 5 F; 31.0 +/- 5.6 y; height 167.6 +/- 12.9 cm; Table 1). Neutral forearm: IOM almost flat at -159.6 deg at mid-forearm (row in k_multi_interosseous_membrane_r10a). The +/- values printed for pronation and supination are probably standard errors (judgement of round R10a). Earlier note (abstract): 17 healthy forearms, open MRI, shoulder abducted and externally rotated 90 deg. IOM angle 141.7 +/- 0.83 deg (dorsal convex, pronation) and -141.6 +/- 0.64 deg (palmar convex, supination)."
 
 [rein2020]
 citation = "Rein S, Kremer T, Houschyar KS, Siemers F, Philipps H (2020). Structural topography of the interosseous membrane of the human forearm. Annals of Anatomy 231:151547."

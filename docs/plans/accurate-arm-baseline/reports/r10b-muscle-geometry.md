@@ -347,7 +347,7 @@ New footprints, recorded for later bodies:
 | UNSW cuff cohort | `zhang2025-cuffatlas` | on request | 20 (11 M, 9 F) | DTI fibre tracts and meshes of the cuff |
 | Agur-lab digitisations | `mcgee2026`, `campisi2023`, `campisi2024` | on request | 8–12 embalmed | point clouds of every fibre bundle and aponeurosis |
 | Visible Human | `vhp-nlm-terms` | open; NLM Terms and Conditions | 2 | images only; no segmentation from NLM |
-| Visible Korean | `shin2012-vkh`, `chung2018-vkh`, `park2018-vkphantom` | free, no explicit data licence; meshes inside a 3-D PDF | 1 man, 33 y, 1.64 m, 55 kg | 286 muscle surfaces |
+| Visible Korean | `shin2012-vkh`, `visible-korean-ajou`, `park2018-vkphantom` | free, no explicit data licence; meshes inside a 3-D PDF | 1 man, 33 y, 1.64 m, 55 kg | 286 muscle surfaces |
 | IT'IS Virtual Family 2.0 | `itis-vf2-licence` | free licence forbidding redistribution of models or derivatives | 4 | not usable in a repository |
 | Z-Anatomy | `z-anatomy` | CC BY-SA 4.0: inspect only, never commit | derived from BodyParts3D | nothing new beyond the atlas in use |
 | Delft Shoulder and Elbow Model | `dsem-simtk` | custom use agreement, not read | 1 cadaver | attachment data (kleinbreteler1999 registered) |

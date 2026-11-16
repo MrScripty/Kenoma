@@ -421,26 +421,26 @@ basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
 
 [joshi2014]
 source = "joshi2014"
-tables = ["i_elbow_attachment_footprints"]
-rows = "the rows give the right limbs (n 16); the left limbs (n 14) are in their notes"
+tables = ["i_elbow_attachment_footprints", "k_multi_aponeuroses_origins_r10a"]
+rows = "i_elbow_attachment_footprints: the rows give the right limbs (n 16), the left limbs (n 14) in their notes; k_multi_aponeuroses_origins_r10a: both sides"
 provenance = "primary"
-read = "abstract"
-n_subjects = "not read"
+read = "full"
+n_subjects = "not reported"
 n_specimens = 30
-subject_type = ["cadaveric, preservation not read"]
-age_y = "not read"
-sex = "not read"
-height_m = "not read"
-body_mass_kg = "not read"
-bmi = "not read"
-body_fat_percent = "not read"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
 side = { right = 16, left = 14 }
-dominance = "not read"
-condition = "not read"
-preparation = "not read"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Limbs of the department's dissection collection; skin and superficial fascia over biceps removed and the aponeurosis cleaned; preservation not stated."
 method_class = ["cadaver dissection measurement", "histology"]
-method_detail = "Dissection of the bicipital aponeurosis: width at its commencement and the angle between tendon and aponeurosis, by side; histology of the aponeurosis."
-basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+method_detail = "Dissection of the bicipital aponeurosis: width at its commencement and the angle between tendon and aponeurosis, by side (Table 1); histology of the aponeurosis."
+basis = "Materials and Methods and Table 1 of the publisher PDF, read 2026-11-16 (round R10a)."
 
 [miller2025]
 source = "miller2025"

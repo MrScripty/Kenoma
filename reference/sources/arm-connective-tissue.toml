@@ -1,0 +1,1370 @@
+# Sources for the connective tissues of the arm, shoulder to wrist, other than the elbow
+# ligaments, capsule and cartilage (R8) and fat (R9): deep fascia and septa, the tissue between
+# muscles, aponeuroses and shared origins, the interosseous membrane, bursae and fat pads,
+# retinacula, neurovascular bundles, skin, and open 3D datasets with these tissues segmented
+# (research round R10a; report docs/plans/accurate-arm-baseline/reports/r10a-connective-tissue.md).
+# Format: see reference/sources/README.md.
+
+# --- Deep fascia, intermuscular septa, forearm compartments, and the tissue between muscles (agent A) ---
+
+[pirri2026]
+citation = "Pirri C, Pirri N, Petrelli L, Macchi V, Porzionato A, De Caro R, Stecco C, Ozcakar L (2026). Sono-anatomy and histology of the deep fasciae in the upper limb. Journal of Ultrasound in Medicine 45(10):2119-2140."
+doi = "10.1002/jum.70292"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13578567/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (atlas/review: 10 donors for H&E, 10 volunteers for US; no measurements of its own). Taken (qualitative or as quoted): brachial fascia adheres at the epicondyles, septa arise from it, radial nerve crosses the lateral septum about 10 cm above the elbow, triceps lateral-head expansions form the posterior elbow retinaculum, antebrachial fascia anchored to both styloids with muscle insertions proximally, deltoid fascia about 15 % elastic fibres, supraspinatus fascia 0.7 mm (Table 1). Thickness numbers in Table 2 are pirri2021's and were not re-entered."
+
+[choi2018]
+citation = "Choi PJ, Nwaogbe C, Iwanaga J, Georgiev GP, Oskouian RJ, Tubbs RS (2018). The deep fascia of the forearm and the ulnar nerve: an anatomical study. Cureus 10(6):e2842."
+doi = "10.7759/cureus.2842"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6101443/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 12 fresh-frozen cadavers (8 F, 4 M, mean 84.5 y), 24 forearms. Taken: septum between FCU and FDS 17.5 cm long (16-25), 2.5 cm wide (2-3.8), 0.35 mm thick (0.3-0.45) (Results); thinning at the proximal two-thirds/distal third junction; extent toward ulnar artery and radius."
+
+[dasilva2025rn]
+citation = "Da Silva T, Mueck D, Knop C, Merkle T (2025). Ultrasound-guided localization of the radial nerve along the humerus: providing reference points for safer upper arm surgery. Musculoskeletal Surgery 109(1):47-53."
+doi = "10.1007/s12306-024-00841-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11876194/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 38 volunteers, 76 arms, 10 MHz US prone. Taken: radial nerve lateral crossing (RL) 6.7 +/- 0.8 cm above the lateral epicondyle, 21 % of humeral length (Table 2). Authors note this is not the septal entry point and quote a cadaver value of 10.9 cm. Id suffix rn because dasilva2025 is taken."
+
+[ferremartinez2023]
+citation = "Ferre-Martinez A, Miguel-Perez M, Moller I, Ortiz-Miguel S, Perez-Bellmunt A, Ruiz N, Sanjuan X, Agullo J, Ortiz-Sagrista J, Martinoli C (2023). Possible points of ulnar nerve entrapment in the arm and forearm: an ultrasound, anatomical, and histological study. Diagnostics 13(7):1332."
+doi = "10.3390/diagnostics13071332"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10093241/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 11 limbs of 8 cryopreserved donors (65-89 y). Taken (qualitative): medial septum blends with coracobrachialis tendon at mid-shaft and inserts on the medial epicondyle (as quoted), medial head of triceps arises along its whole length, brachial fascia forms an aponeurotic arch from medial epicondyle to olecranon. Nerve sizes not taken."
+
+[patra2026]
+citation = "Patra A, Kapatia G, Chaudhary P, Asghar A, Narayan RK, Motwani R (2026). Revisiting the arcade of Struthers: a cadaveric study to explore this debatable anatomical structure as a possible site causing chronic compressive changes in the ulnar nerve. Anatomy & Cell Biology 59(2):271-278."
+doi = "10.5115/acb.25.401"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13291690/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 46 limbs of 23 formalin-fixed cadavers (17 M, 6 F, 55-75 y). Taken: arcade present in 80.43 %, length 5.23 +/- 1.13 cm, 4.82 +/- 1.25 cm from the medial epicondyle, collagen 89.3 % in aponeurotic type (Results, Table 1)."
+
+[wegiel2023]
+citation = "Wegiel A, Karauda P, Zielinska N, Tubbs RS, Olewnik L (2023). Radial nerve compression: anatomical perspective and clinical consequences. Neurosurgical Review 46(1):53."
+doi = "10.1007/s10143-023-01944-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9925568/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Narrative review; read the lateral intermuscular septum and triceps sections. Taken: septum from the greater tubercle crest to the lateral epicondyle, inserting into the annular ligament (qualitative)."
+
+[bonaldi2023]
+citation = "Bonaldi L, Berardo A, Pirri C, Stecco C, Carniel EL, Fontanella CG (2023). Mechanical characterization of human fascia lata: uniaxial tensile tests from fresh-frozen cadaver samples and constitutive modelling. Bioengineering 10(2):226."
+doi = "10.3390/bioengineering10020226"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9952725/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 4 fresh-frozen donors (2 F, 2 M, 54-89 y), anterior thigh. Taken: Young's modulus per layer and direction (Table 1: stiffer layer along fibres 55.7-191.9 MPa, across 4.5-12.5 MPa), UTS 0.5-12 MPa, strain at break 16.4 % (8.4-23.2), stress relaxation to 55-57 % at 60 s and 42-44 % at 300 s with Prony constants (Table 2), HGO constants (Table 3). Layer thickness numbers it quotes from Stecco not re-entered."
+
+[aparicigil2025]
+citation = "Aparici-Gil A, Pena E, Perez MM (2025). Uniaxial, biaxial, and planar tension properties of deep fascia and a constitutive model to simultaneously reproduce these strain states. Frontiers in Bioengineering and Biotechnology 13:1494793."
+doi = "10.3389/fbioe.2025.1494793"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12009842/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read methods and results in full. Sheep fascia lata (animal analogue). Taken: uniaxial stress at stretch 1.055, 3.96 +/- 1.15 MPa longitudinal vs 0.60 +/- 0.50 transverse; anisotropy ratios 6.08/3.21/2.12 (Table 1). Fitted coupled-exponential constants not taken (authors warn they are not unique)."
+
+[pirri2024]
+citation = "Pirri C, Pirri N, Ferraretto C, Bonaldo L, De Caro R, Masiero S, Stecco C (2024). Ultrasound imaging of the superficial and deep fasciae thickness of upper limbs in lymphedema patients versus healthy subjects. Diagnostics 14(23):2697."
+doi = "10.3390/diagnostics14232697"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11639881/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 25 healthy women and 25 women with chronic lymphedema. Taken: deep fascia thickness of the healthy group by site (Tables 7, 9). Caution: the healthy minima/maxima are identical to pirri2021's ranges, so the data may overlap; several text sentences mislabel deep as superficial; one SD (0.6004) is a misprint."
+
+[drees2025]
+citation = "Drees SM, McGarvey CR, Miller N, Kapur S, Lee A, Skie M, Bahar Moni AS (2025). Trans-ulnar single incision fasciotomy for decompression of forearm compartment syndrome: a cadaveric study. Orthopaedic Surgery 17(10):2982-2991."
+doi = "10.1111/os.70157"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12497538/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 10 fresh-frozen upper limbs. Taken: pressures after 175.5 ml egg-white and 38 ml saline loading, and after fasciotomy (Results 3.1-3.2); crude incremental compliance computed here."
+
+[gillies2011]
+citation = "Gillies AR, Lieber RL (2011). Structure and function of the skeletal muscle extracellular matrix. Muscle & Nerve 44(3):318-331."
+doi = "10.1002/mus.22094"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3177172/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (NIH author manuscript on PMC)"
+notes = "Read in full on PMC (Europe PMC XML refused). Taken: Table 1 single-fibre vs bundle moduli (human upper extremity 28.2 vs 462.5 kPa, as quoted from Lieber 2003), ECM about 5 % of bundle area, collagen 1-10 % of dry weight (as quoted)."
+
+[meyer2011]
+citation = "Meyer GA, Lieber RL (2011). Elucidation of extracellular matrix mechanics from muscle fibers and fiber bundles. Journal of Biomechanics 44(4):771-773."
+doi = "10.1016/j.jbiomech.2010.10.044"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3042517/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (NIH author manuscript on PMC)"
+notes = "Read in full on PMC. Mouse 5th-toe EDL fibres, fibre groups and bundles. Taken: ECM quadratic modulus 692 kPa/um2 assuming 5 % ECM; bundle modulus about 6x fibres; fibre groups equal to fibres (Results, Fig. 2)."
+
+[purslow2020]
+citation = "Purslow PP (2020). The structure and role of intramuscular connective tissue in muscle function. Frontiers in Physiology 11:495."
+doi = "10.3389/fphys.2020.00495"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7248366/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Review read in full. Taken (as quoted): endomysial network 0.2-1.0 um thick, basement membrane 50 nm, perimysial collagen at +/-55 deg to fibres at rest, junction plates about 300 um apart, type III collagen shares by layer; statement that no measured IMCT shear modulus exists."
+
+[gao2008]
+citation = "Gao Y, Kostrominova TY, Faulkner JA, Wineman AS (2008). Age-related changes in the mechanical properties of the epimysium in skeletal muscles of rats. Journal of Biomechanics 41(2):465-469."
+doi = "10.1016/j.jbiomech.2007.09.021"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2248272/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (NIH author manuscript on PMC)"
+notes = "Read in full on PMC. Rat tibialis anterior epimysium, 7 young and 11 old males. Taken: thickness 34.6 +/- 14.6 vs 29.7 +/- 8.6 um, linear-region stiffness +98 % with age, toe to stretch 1.2, layered fibril structure."
+
+[pirri2021crural]
+citation = "Pirri C, Fede C, Stecco A, Guidolin D, Fan C, De Caro R, Stecco C (2021). Ultrasound imaging of crural fascia and epimysial fascia thicknesses in basketball players with previous ankle sprains versus healthy subjects. Diagnostics 11(2):177."
+doi = "10.3390/diagnostics11020177"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7911860/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 15 healthy adults and 15 male basketball players. Taken: tibialis anterior epimysial fascia 0.35 +/- 0.08 mm in healthy (Table 2); crural fascia values given in the note only."
+
+[diong2019]
+citation = "Diong J, Heroux ME, Gandevia SC, Herbert RD (2019). Minimal force transmission between human thumb and index finger muscles under passive conditions. PLoS ONE 14(2):e0212496."
+doi = "10.1371/journal.pone.0212496"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6377133/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 15 healthy adults. Taken: index force rise during passive thumb flexion 0.005-0.034 N (0-0.1 % MVC) and the authors' 0.17-1.17 % of passive FPL force estimate (Results, Discussion)."
+
+[zhao2024]
+citation = "Zhao L, Huang J, Bell MAL, Raghavan P (2024). Measuring myofascial shear strain in chronic shoulder pain with ultrasound shear strain imaging: a case report. BMC Musculoskeletal Disorders 25(1):412."
+doi = "10.1186/s12891-024-07514-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11129449/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. One woman, 49 y. Taken: pectoralis major-minor shear strain 1.09 +/- 0.18 (unaffected) vs 0.40 +/- 0.09 (painful) over five passive rotation cycles; definition Eq. 1."
+
+[bernabei2016]
+citation = "Bernabei M, Maas H, van Dieen JH (2016). A lumped stiffness model of intermuscular and extramuscular myofascial pathways of force transmission. Biomechanics and Modeling in Mechanobiology 15(6):1747-1763."
+doi = "10.1007/s10237-016-0795-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5106516/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read methods and results. 14 male Wistar rats. Taken: lumped stiffness of intermuscular and neurovascular pathways (Table 1, mN/mm) and maximal epimuscular force share 7.7 % (17.7 % after mesh)."
+
+[maas2010]
+citation = "Maas H, Sandercock TG (2010). Force transmission between synergistic skeletal muscles through connective tissue linkages. Journal of Biomedicine and Biotechnology 2010:575672."
+doi = "10.1155/2010/575672"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2853902/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY (version not stated)"
+notes = "Review read in full. Taken (as quoted): rat EDL force changes +37/-39 % and up to 30 %, 5 % under physiological co-lengthening; cat soleus after tenotomy 45 % of normal moment; knee movement did not change soleus moment in intact cat."
+
+[huijing2011]
+citation = "Huijing PA, Yaman A, Ozturk C, Yucesoy CA (2011). Effects of knee joint angle on global and local strains within human triceps surae muscle: MRI analysis indicating in vivo myofascial force transmission between synergistic muscles. Surgical and Radiologic Anatomy 33(10):869-879."
+doi = "10.1007/s00276-011-0863-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3224220/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 5 healthy men, 3T MRI, knee 173 vs 150 deg, ankle fixed; 7 cadavers for global strain. Taken: soleus mean principal strains 8.5-9.4 % despite zero global strain; gastrocnemius about 10 %."
+
+[guimberteau2025]
+citation = "Guimberteau JC, Sawaya ET, Armstrong C (2025). New perspectives on the organization of living tissue and the ongoing connective tissue/fascia nomenclature debate, as revealed by intra-tissue endoscopy that provides real-time images during surgical procedures. Life 15(5):791."
+doi = "10.3390/life15050791"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12112776/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (descriptive). Taken: fibrils a few um thick, 20-100 um long, microvolumes 20-100 um (qualitative). No mechanical measurements."
+
+[stecco2008hist]
+citation = "Stecco C, Porzionato A, Lancerotto L, Stecco A, Macchi V, Day JA, De Caro R (2008). Histological study of the deep fasciae of the limbs. Journal of Bodywork and Movement Therapies 12(3):225-230."
+doi = "10.1016/j.jbmt.2008.04.041"
+url = "https://europepmc.org/abstract/MED/19083678"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). 72 specimens. Taken: mean thickness 1 mm, 2-3 layers of parallel collagen bundles separated by loose connective tissue permitting sliding."
+
+[stecco2009]
+citation = "Stecco C, Pavan PG, Porzionato A, Macchi V, Lancerotto L, Carniel EL, Natali AN, De Caro R (2009). Mechanics of crural fascia: from anatomy to constitutive modelling. Surgical and Radiologic Anatomy 31(7):523-529."
+doi = "10.1007/s00276-009-0474-2"
+url = "https://europepmc.org/abstract/MED/19242635"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 dissections. Taken: crural fascia 924 um thick, three 277.6 um collagen layers, 43 um loose layers. Model constants in the full text (not read)."
+
+[stecco2008exp]
+citation = "Stecco C, Porzionato A, Macchi V, Stecco A, Vigato E, Parenti A, Delmas V, Aldegheri R, De Caro R (2008). The expansions of the pectoral girdle muscles onto the brachial fascia: morphological aspects and spatial disposition. Cells Tissues Organs 188(3):320-329."
+doi = "10.1159/000121433"
+url = "https://europepmc.org/abstract/MED/18349526"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 30 shoulders of 15 unembalmed cadavers, MRI of 20 patients. Taken: expansions of pectoralis major, latissimus dorsi and deltoid onto the brachial fascia and septa, present in all. Sizes not in abstract."
+
+[stecco2007ins]
+citation = "Stecco C, Gagey O, Macchi V, Porzionato A, De Caro R, Aldegheri R, Delmas V (2007). Tendinous muscular insertions onto the deep fascia of the upper limb. First part: anatomical study. Morphologie 91(292):29-37."
+doi = "10.1016/j.morpho.2007.05.001"
+url = "https://europepmc.org/abstract/MED/17574470"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 30 upper limbs. Taken: list of constant tendinous insertions onto the deep fascia (qualitative). Traction-resistance values in the full text (not read)."
+
+[stecco2009pl]
+citation = "Stecco C, Lancerotto L, Porzionato A, Macchi V, Tiengo C, Parenti A, Sanudo JR, De Caro R (2009). The palmaris longus muscle and its relations with the antebrachial fascia and the palmar aponeurosis. Clinical Anatomy 22(2):221-229."
+doi = "10.1002/ca.20747"
+url = "https://europepmc.org/abstract/MED/19208432"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 30 dissections. Taken: PL tendon perforates the antebrachial fascia 4.7 +/- 1.7 cm above the bistyloid line."
+
+[ortizmiguel2021]
+citation = "Ortiz-Miguel S, Miguel-Perez M, Navarro J, Moller I, Perez-Bellmunt A, Agullo JL, Ortiz-Sagrista J, Blasi J, Martinoli C (2021). Compartments of the antebrachial fascia of the forearm: clinically relevant ultrasound, anatomical and histological findings. Surgical and Radiologic Anatomy 43(10):1569-1579."
+doi = "10.1007/s00276-021-02736-3"
+url = "https://europepmc.org/abstract/MED/33818623"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 50 cryopreserved limbs. Taken: ECU, EDM, anconeus, FCR and FCU each isolated by the antebrachial fascia (qualitative)."
+
+[tubbs2009]
+citation = "Tubbs RS, Apaydin N, Uz A, Sullivan A, Loukas M, Shoja MM, Cohen-Gadol AA (2009). Anatomy of the lateral intermuscular septum of the arm and its relationships to the radial nerve and its proximal branches. Journal of Neurosurgery 111(2):336-339."
+doi = "10.3171/2009.3.JNS09140"
+url = "https://europepmc.org/abstract/MED/19374501"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). 50 sides of 25 fixed cadavers. Taken: septum 1.0 mm thick, radial nerve defect 1 cm, posterior antebrachial cutaneous nerve piercing 5 cm above the epicondyle, lower lateral brachial cutaneous nerve 3.2 cm below the septal origin; distal attachments; ECRB origin. Septum length and width are in the full text (not read)."
+
+[fleming2004]
+citation = "Fleming P, Lenehan B, Sankar R, Folan-Curran J, Curtin W (2004). One-third, two-thirds: relationship of the radial nerve to the lateral intermuscular septum in the arm. Clinical Anatomy 17(1):26-29."
+doi = "10.1002/ca.10181"
+url = "https://europepmc.org/abstract/MED/14695584"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 20 limbs. Taken: radial nerve enters the anterior compartment within 5 mm of the distal-third point of the epicondyle-acromion line."
+
+[won2011]
+citation = "Won HS, Han SH, Oh CS, Chung IH, Kim SM, Lim SY (2011). Topographic relationship between the medial intermuscular septum and the ulnar nerve in the upper arm. Journal of Neurosurgery 114(6):1534-1537."
+doi = "10.3171/2011.1.JNS10210"
+url = "https://europepmc.org/abstract/MED/21314267"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 100 arms. Taken: ulnar nerve pierces the medial septum in the middle third of the arm; three patterns. Distances in the full text (not read)."
+
+[gedailovich2023]
+citation = "Gedailovich S, Deegan L, Hayes W, Koehler SM, Aibinder WR (2023). The medial forearm fascia and lateral forearm fascia contribute to overhead elbow extension in displaced olecranon fractures: a biomechanical study. Journal of Shoulder and Elbow Surgery 32(5):1074-1078."
+doi = "10.1016/j.jse.2023.01.005"
+url = "https://europepmc.org/abstract/MED/36736655"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 fresh-frozen limbs. Taken: elbow extension by triceps loading kept while either cubital retinaculum is intact, lost when both are cut. Forces in the full text (not read)."
+
+[otsuka2018]
+citation = "Otsuka S, Yakura T, Ohmichi Y, Ohmichi M, Naito M, Nakano T, Kawakami Y (2018). Site specificity of mechanical and structural properties of human fascia lata and their gender differences: a cadaveric study. Journal of Biomechanics 77:69-75."
+doi = "10.1016/j.jbiomech.2018.06.018"
+url = "https://europepmc.org/abstract/MED/29970229"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND (per Unpaywall; not read)"
+notes = "Abstract only: the open publisher PDF was blocked by a bot check. 17 legs of 12 cadavers (6 M, 6 F, 75-92 y). Taken: thickness by site, moduli and stiffness ranges by direction, sex difference at the medial site."
+
+[stecco2014]
+citation = "Stecco C, Pavan P, Pachera P, De Caro R, Natali A (2014). Investigation of the mechanical properties of the human crural fascia and their possible clinical implications. Surgical and Radiologic Anatomy 36(1):25-32."
+doi = "10.1007/s00276-013-1152-y"
+url = "https://europepmc.org/abstract/MED/23793789"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. One frozen donor. Taken: 40 % stress relaxation in 120 s; anterior stiffer than posterior; proximal-distal stiffer than medial-lateral."
+
+[eng2014]
+citation = "Eng CM, Pancheri FQ, Lieberman DE, Biewener AA, Dorfmann L (2014). Directional differences in the biaxial material properties of fascia lata and the implications for fascia function. Annals of Biomedical Engineering 42(6):1224-1237."
+doi = "10.1007/s10439-014-0999-3"
+url = "https://europepmc.org/abstract/MED/24647722"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (a submitted version is in the Harvard repository, not read). Goat fascia lata. Taken: longitudinal stiffer; perpendicular strain had no effect (qualitative)."
+
+[tharakan2016]
+citation = "Tharakan SJ, Subotic U, Kalisch M, Staubli G, Weber DM (2016). Compartment pressures in children with normal and fractured forearms: a preliminary report. Journal of Pediatric Orthopaedics 36(4):410-415."
+doi = "10.1097/BPO.0000000000000471"
+url = "https://europepmc.org/abstract/MED/25851687"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 41 children. Taken: uninjured-forearm pressures 9.66-12.9 mmHg by compartment."
+
+[lieber2003]
+citation = "Lieber RL, Runesson E, Einarsson F, Friden J (2003). Inferior mechanical properties of spastic muscle bundles due to hypertrophic but compromised extracellular matrix material. Muscle & Nerve 28(4):464-471."
+doi = "10.1002/mus.10446"
+url = "https://europepmc.org/abstract/MED/14506719"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 21 normal and 9 spastic surgical patients. Taken: bundle and fibre tangent moduli, area fractions and derived ECM modulus, with the caution that the abstract prints MPa/GPa where gillies2011 prints kPa for the same numbers."
+
+[kreulen2003]
+citation = "Kreulen M, Smeulders MJ, Hage JJ, Huijing PA (2003). Biomechanical effects of dissecting flexor carpi ulnaris. Journal of Bone and Joint Surgery (British) 85(6):856-859."
+doi = "10.1302/0301-620X.85B6.14071"
+url = "https://europepmc.org/abstract/MED/12931805"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 CP patients. Taken: tenotomised FCU shortened 8 mm, then 17 mm more after dissection from its connections."
+
+[debruin2011]
+citation = "de Bruin M, Smeulders MJ, Kreulen M (2011). Flexor carpi ulnaris tenotomy alone does not eliminate its contribution to wrist torque. Clinical Biomechanics 26(7):725-728."
+doi = "10.1016/j.clinbiomech.2011.03.007"
+url = "https://europepmc.org/abstract/MED/21470727"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 15 CP patients. Taken: wrist torque -18 % after tenotomy and a further -18 % after dissection."
+
+[smeulders2005]
+citation = "Smeulders MJ, Kreulen M, Hage JJ, Huijing PA, van der Horst CM (2005). Spastic muscle properties are affected by length changes of adjacent structures. Muscle & Nerve 32(2):208-215."
+doi = "10.1002/mus.20360"
+url = "https://europepmc.org/abstract/MED/15937875"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 9 CP patients. Taken: FCU up to 40 % more active force in a flexed wrist position in 4 of 9."
+
+[maas2019]
+citation = "Maas H (2019). Significance of epimuscular myofascial force transmission under passive muscle conditions. Journal of Applied Physiology 126(5):1465-1473."
+doi = "10.1152/japplphysiol.00631.2018"
+url = "https://europepmc.org/abstract/MED/30605398"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (review). Taken: passive epimuscular forces up to 15 % of active optimal force in animals; weak human evidence."
+
+[yaman2013]
+citation = "Yaman A, Ozturk C, Huijing PA, Yucesoy CA (2013). Magnetic resonance imaging assessment of mechanical interactions between human lower leg muscles in vivo. Journal of Biomechanical Engineering 135(9):091003."
+doi = "10.1115/1.4024573"
+url = "https://europepmc.org/abstract/MED/23722229"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Taken: peak local strains in isometric lower-leg muscles 23-26 % after about 25 deg knee change."
+
+[tian2012]
+citation = "Tian M, Herbert RD, Hoang P, Gandevia SC, Bilston LE (2012). Myofascial force transmission between the human soleus and gastrocnemius muscles during passive knee motion. Journal of Applied Physiology 113(4):517-523."
+doi = "10.1152/japplphysiol.00111.2012"
+url = "https://europepmc.org/abstract/MED/22723629"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 15 volunteers. Taken: estimated passive soleus force change < 5 N."
+
+[heroux2021]
+citation = "Heroux ME, Whitaker RM, Maas H, Herbert RD (2021). Negligible epimuscular myofascial force transmission between the human rectus femoris and vastus lateralis muscles in passive conditions. European Journal of Applied Physiology 121(12):3369-3377."
+doi = "10.1007/s00421-021-04801-6"
+url = "https://europepmc.org/abstract/MED/34468860"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (numbers are in formula images). 19 young adults. Taken: negligible hip-angle effect on VL slack angle."
+
+# --- Aponeuroses, epicondylar common origins and the interosseous membrane (agent B) -----------
+
+# R10a agent B: new sources (aponeuroses, common origins, interosseous membrane)
+
+[anderson2015]
+citation = "Anderson A, Werner FW, Tucci ER, Harley BJ (2015). Role of the interosseous membrane and annular ligament in stabilizing the proximal radial head. J Shoulder Elbow Surg 24(12):1926-1933."
+doi = "10.1016/j.jse.2015.05.030"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2015.05.030%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Part 1: 8 forearms loaded transversely with sequential section of central band, proximal band and annular ligament; part 2: 12 forearms rotated cyclically with optical tracking. Taken qualitatively: equal shares under pure transverse load; only central band section gave significant radial head displacement in rotation."
+
+[archambault2023]
+citation = "Archambault G, Boudier-Revéret M, Hagert E, Effatparvar MR, Sobczak S (2023). Effect of lacertus fibrosus release on perineural pressure of the median nerve at the elbow: a cadaveric study. Int Orthop 47(5):1277-1284."
+doi = "10.1007/s00264-023-05735-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00264-023-05735-8%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 7 upper limbs of 4 fresh cadavers; median nerve perineural pressure at the lacertus during automated elbow flexion by the biceps. Taken: maximal pressure 669.15 mmHg before vs 77.01 mmHg after lacertus release (mean fall 81.41 %)."
+
+[azizi2009biax]
+citation = "Azizi E, Roberts TJ (2009). Biaxial strain and variable stiffness in aponeuroses. J Physiol 587(Pt 17):4309-4318."
+doi = "10.1113/jphysiol.2009.173690"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2754367/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (PMC free article)"
+notes = "Read in full (PMC HTML: Methods, Results, Table 1, figure captions). 4 adult female wild turkeys, lateral gastrocnemius in situ, isotonic contractions 10-100 % Po and passive sinusoidal stretch; biplanar fluoroscopy of surface markers. Taken: transverse strain about 4 x longitudinal in active contraction, plateau above ~20 % Po, transverse shortening in passive stretch, longitudinal stiffness higher in active (biaxial) loading (P = 0.004); aponeurosis 4.45-5.12 x 2.37-2.50 cm. Numbers otherwise only in figures."
+
+[binabdrazak2020]
+citation = "Bin Abd Razak HR, Andy Yew KS, Bin Mohd Moideen IS, Kenny Tay XK, Howe TS, Joyce Koh SB (2020). An anatomical and biomechanical assessment of the interosseous membrane of the cadaveric forearm. J Hand Surg Eur Vol 45(4):369-374."
+doi = "10.1177/1753193419900490"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/1753193419900490%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 cadaveric forearms, motorised jig with torque sensor, DVRT on the central bundle. Taken qualitatively: strain greatest in pronation, smallest in supination; cutting the central bundle did not change torque."
+
+[blasi2019]
+citation = "Blasi M, De la Fuente J, Pérez-Bellmunt A, Zabalza O, Martínez S, Casasayas O, Miguel-Pérez M (2019). High-resolution ultrasound in the assessment of the distal biceps brachii tendinous complex. Skeletal Radiol 48(3):395-404."
+doi = "10.1007/s00256-018-3043-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00256-018-3043-0%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 50 cryopreserved cadaver elbows dissected for reference values, US validated one-to-one on 11, then 44 healthy volunteers scanned. Taken (dissection means): internal bicipital aponeurosis width 39.61 (SD 10.02) and thickness 0.75 (0.24) mm; external aponeurosis (lacertus) width 11.17 (5.84) and thickness 0.85 (0.28) mm. Distal tendon dimensions (8.38 and 2.73 mm) left to R10b. Volunteer values not in the abstract."
+
+[eng2018]
+citation = "Eng CM, Roberts TJ (2018). Aponeurosis influences the relationship between muscle gearing and force. J Appl Physiol (1985) 125(2):513-519."
+doi = "10.1152/japplphysiol.00151.2018"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6139511/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (PMC author manuscript)"
+notes = "Read in full (PMC HTML: Methods, Results). 7 wild turkeys (4.25 +/- 0.21 kg), lateral gastrocnemius in situ, isotonic contractions before and after aponeurosis incisions. Taken: high-force gear ratio 1.05 +/- 0.22 intact vs 0.82 +/- 0.15 after three full-length incisions (-19.1 %); no change at low force; Po fell 9.2 % on average."
+
+[forster1999]
+citation = "Forster RI, Sharkey NA, Szabo RM (1999). Forearm interosseous ligament isometry. J Hand Surg Am 24(3):538-545."
+doi = "10.1053/jhsu.1999.0538"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1053/jhsu.1999.0538%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 7 fresh-frozen cadavers, suture excursion for 25 graft placements. Taken: angles <= 20 deg to the ulna most isometric (9-38 deg acceptable); ulnar point at 25-30 % of ulnar length from the distal articular surface."
+
+[gabriel2004]
+citation = "Gabriel MT, Pfaeffle HJ, Stabile KJ, Tomaino MM, Fischer KJ (2004). Passive strain distribution in the interosseous ligament of the forearm: implications for injury reconstruction. J Hand Surg Am 29(2):293-298."
+doi = "10.1016/j.jhsa.2003.10.023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2003.10.023%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 cadaveric forearms, passive rotation, radius motion by spatial linkage, fibre-length change from insertion geometry. Taken qualitatively: strain greatest in supination (distal fibres), uniform in neutral, fibres slack in pronation."
+
+[grega2020]
+citation = "Grega KL, Segall RN, Vaidya AJ, Fu C, Wheatley BB (2020). Anisotropic and viscoelastic tensile mechanical properties of aponeurosis: Experimentation, modeling, and tissue microstructure. J Mech Behav Biomed Mater 110:103889."
+doi = "10.1016/j.jmbbm.2020.103889"
+url = "https://engrxiv.org/preprint/download/1072/2272"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY (engrXiv preprint)"
+notes = "Read in full in the engrXiv preprint (osf.io/r49a7) of the JMBBM article; the published version was not read. Porcine triceps brachii aponeurosis (abattoir): 20 dog-bone samples (4 shoulders) for stress relaxation, 9 cruciforms for planar equibiaxial tests with DIC, inverse FE fits in FEBio (k fixed 100 MPa), SEM. Taken: thickness, TI Ogden and two-fibre-family parameters (Table 3), stress and strain ratios, Prony QLV terms (Table 1), fibril dispersion 6.9-27.4 deg."
+
+[huang2013]
+citation = "Huang YX, Teng YJ, Yi XH, Pan J (2013). A biomechanical study on the interosseous membrane and radial head in cadaveric forearms. Acta Orthop Traumatol Turc 47(2):122-126."
+doi = "10.3944/aott.2013.2967"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.3944/aott.2013.2967%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 12 fresh-frozen upper limbs, 100 N axial in three rotations; radial head resected in 6, central band cut in 6, then both. Taken qualitatively: IOM section alone does not change radial compressive stiffness; radial head resection does."
+
+[hulm2024]
+citation = "Hulm S, Timmins RG, Hickey JT, Maniar N, Lin YC, Knaus KR, Heiderscheit BC, Blemker SS, Opar DA (2024). The Structure, Function, and Adaptation of Lower-Limb Aponeuroses: Implications for Myo-Aponeurotic Injury. Sports Med Open 10(1):133."
+doi = "10.1186/s40798-024-00789-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11668723/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read the mechanical-properties section and Tables 3-5 (Europe PMC XML). Narrative review of lower-limb aponeuroses. Taken, as quoted: medial gastrocnemius aponeurosis longitudinal strain at 100 % MVIC (Arampatzis 2005), transverse strain at 60 % MVIC (Iwanuma 2011), tibialis anterior central aponeurosis apparent stiffness 30-134 N/mm (Raiteri 2018). Its Table 5 transcribes two of Shan 2019's modulus rows inconsistently with the original."
+
+[kholinne2020]
+citation = "Kholinne E, Kwak JM, Sun Y, Koh KH, Jeon IH (2020). The role of the interosseous ligament in forearm rotation: A bio-mechanical study. J Orthop Surg (Hong Kong) 28(3):2309499020973481."
+doi = "10.1177/2309499020973481"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/2309499020973481%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY-NC (per Europe PMC)"
+notes = "Abstract only (OA licence reported but full text not retrieved). 12 frozen specimens in a rotation jig with motion tracking. Taken: 'strain' printed in mm for CB 0.08 +/- 0.04, PB 0.83 +/- 0.47, DB 0.65 +/- 0.23; CB near-isometric."
+
+[kholinne2021]
+citation = "Kholinne E, Kwak JM, Sun Y, Koh KH, Jeon IH (2021). The forearm interosseous ligament: comparative mechanical properties of the proximal, central, and distal bands. J Hand Surg Eur Vol 46(2):184-187."
+doi = "10.1177/1753193420939497"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/1753193420939497%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 12 fresh-frozen specimens, proximal, central and distal bands in tension. Taken qualitatively: CB strongest and stiffest with the lowest ultimate strain."
+
+[konschake2017]
+citation = "Konschake M, Stofferin H, Moriggl B (2017). Ultrasound visualization of an underestimated structure: the bicipital aponeurosis. Surg Radiol Anat 39(12):1317-1322."
+doi = "10.1007/s00276-017-1885-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5681602/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). 100 healthy volunteers (50 F, 22.9 +/- 2.3 y; 50 M, 24.3 +/- 1.8 y; BMI 22.9 +/- 3.0), 18-6 MHz linear probe, sitting. Taken: aponeurosis visible in all, best during isometric contraction in 97/100; thickness always below 1 mm and deliberately not measured; it bridges brachial artery and median nerve and fades into the antebrachial fascia over pronator teres; a deep layer as described by Snoeck 2014 was seen (Methods, Results, Discussion)."
+
+[landa2009]
+citation = "Landa J, Bhandari S, Strauss EJ, Walker PS, Meislin RJ (2009). The effect of repair of the lacertus fibrosus on distal biceps tendon repairs: a biomechanical, functional, and anatomic study. Am J Sports Med 37(1):120-123."
+doi = "10.1177/0363546508324694"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/0363546508324694%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 4 matched pairs of fresh-frozen upper extremities; distal biceps repaired through a bony tunnel, one side with lacertus repair; pulled to failure. Taken: failure strength (to 15 mm) 250.2 vs 158.2 N, maximum strength 256.8 vs 164.5 N, stiffness 16.36 vs 13.8 N/mm (n.s.); all failed at the bone bridge."
+
+[lanting2013]
+citation = "Lanting BA, Ferreira LM, Johnson JA, Athwal GS, King GJ (2013). The effect of excision of the radial head and metallic radial head replacement on the tension in the interosseous membrane. Bone Joint J 95-B(10):1383-1387."
+doi = "10.1302/0301-620x.95b10.31844"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1302/0301-620x.95b10.31844%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 6 cadaveric forearms in an in vitro forearm simulator: native, excised and metal radial head. Taken: IOM tension almost doubled after excision (p = 0.007); maximal in neutral (native, replaced) vs pronation (excised); faster rise under axial load after excision."
+
+[liang2025]
+citation = "Liang H, Zang J, Huang S, Wang B, Tang S, Du Z, Qi F, Guo W, Wang J, Tang X (2025). Development of a global forearm reconstruction system for post-tumor resection defects of the radius or ulna: a proof-of-concept study. Front Bioeng Biotechnol 13:1547652."
+doi = "10.3389/fbioe.2025.1547652"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12187641/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read the FE methods, Table 1 and FE results (Europe PMC XML); the implant design and clinical parts not taken. One normal adult male forearm CT; IOM represented by the central band only, E 13.4 MPa, nu 0.3, 3.5 mm thick, tied to bone; 200 N split 160/40 N; normal IOM stress 1.55 MPa."
+
+[luo2024]
+citation = "Luo C, Sun Y, Bian H, Liu H, Liu T, Tan J (2024). Length Changes in the Interosseous Membrane During Forearm Rotation: A 3-Dimensional Study In Vivo. J Hand Surg Am 49(5):486.e1-486.e5."
+doi = "10.1016/j.jhsa.2022.06.007"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2022.06.007%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 6 healthy volunteers, right forearm CT at 5 rotation positions, ligament lengths between insertion points on 3D models. Taken qualitatively: proximal central band isometric; DOB taut in neutral."
+
+[malone2015]
+citation = "Malone PS, Cooley J, Morris J, Terenghi G, Lees VC (2015). The biomechanical and functional relationships of the proximal radioulnar joint, distal radioulnar joint, and interosseous ligament. J Hand Surg Eur Vol 40(5):485-493."
+doi = "10.1177/1753193414532807"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/1753193414532807%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 15 cadaveric specimens, Tekscan in DRUJ and PRUJ, MicroStrain on the IOL in 9, axial loads through pronosupination. Taken qualitatively: IOL lax in pronation, mid-IOL peaks mid-range, distal IOL peaks in supination, strain non-linear with axial load."
+
+[manson2000]
+citation = "Manson TT, Pfaeffle HJ, Herdon JH, Tomaino MM, Fischer KJ (2000). Forearm rotation alters interosseous ligament strain distribution. J Hand Surg Am 25(6):1058-1063."
+doi = "10.1053/jhsu.2000.17869"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1053/jhsu.2000.17869%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 5 cadaveric forearms under axial compression simulating power grip; strain over the whole IOL in neutral, supination, pronation. Taken qualitatively: highest strain in neutral; proximal region more strained in neutral and pronation, distal in supination."
+
+[ocran2025]
+citation = "Ocran E, Oliver M, Agur A, Elmaraghy A, Gordon K (2025). Mechanical properties of the bicipital aponeurosis. J Mech Behav Biomed Mater 163:106876."
+doi = "10.1016/j.jmbbm.2024.106876"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jmbbm.2024.106876%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (journal closed). 8 fresh-frozen bicipital aponeuroses (82 +/- 12 y, 5 F, 5 right); three ~7 x 7 mm samples per aponeurosis (proximal, middle, distal); Cellscale planar biaxial tester, 10 preconditioning cycles at 9 % strain at 1 %/s, then to 12 % strain; modulus from the linear region. Taken: the protocol and the qualitative result that the longitudinal (collagen) modulus is significantly greater than the transverse. Moduli are not in the abstract."
+
+[ofuchi2001]
+citation = "Ofuchi S, Takahashi K, Yamagata M, Rokkaku T, Moriya H, Hara T (2001). Pressure distribution in the humeroradial joint and force transmission to the capitellum during rotation of the forearm: effects of the Sauvé-Kapandji procedure and incision of the interosseous membrane. J Orthop Sci 6(1):33-38."
+doi = "10.1007/s007760170022"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s007760170022%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 4 fresh cadaveric arms, humeroradial pressure sensor during rotation, before and after the Sauve-Kapandji procedure and IOM incision. Taken qualitatively: capitellar force rose significantly beyond 35 deg supination after IOM incision."
+
+[otoshi2024]
+citation = "Otoshi K, Kato K, Kaga T (2024). Surgical management for refractory medial epicondylitis based on the anatomical characteristics of flexor pronator origin: surgical results of 8 cases and review of the literature. JSES Rev Rep Tech 4(1):70-74."
+doi = "10.1016/j.xrrt.2023.08.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10840570/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML). Case series of 10 elbows of 8 patients (2 M, 6 F; 42-53 y) with medial epicondylitis. Taken only the anatomy, quoted from Otoshi 2014 (registered otoshi2014): anterior common tendon from the intermuscular fascia of PT, FCR, PL and FDS; posterior common tendon between FDS and FCU; the PT-FCR septum as surgical landmark. Clinical outcomes not taken."
+
+[pfaeffle2000]
+citation = "Pfaeffle HJ, Fischer KJ, Manson TT, Tomaino MM, Woo SL, Herndon JH (2000). Role of the forearm interosseous ligament: is it more than just longitudinal load transfer?. J Hand Surg Am 25(4):683-688."
+doi = "10.1053/jhsu.2000.9416"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1053/jhsu.2000.9416%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 14 cadaveric forearms loaded to 136 N through the hand with 3D load cells. Taken qualitatively: the IOL transfers load from radius to ulna and carries transverse force that keeps the bones from splaying. Shares not in the abstract."
+
+[pfaeffle2005]
+citation = "Pfaeffle HJ, Stabile KJ, Li ZM, Tomaino MM (2005). Reconstruction of the interosseous ligament restores normal forearm compressive load transfer in cadavers. J Hand Surg Am 30(2):319-325."
+doi = "10.1016/j.jhsa.2004.10.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2004.10.005%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 12 cadaveric forearms, central third dissected to bone-IOL-bone, 136 N to the hand, neutral rotation and varus-valgus. Taken: distal radius 94 +/- 3 % and proximal radius 75 +/- 2 % of hand load with the IOL intact; 92 +/- 2 % and unchanged after cutting; reconstructions 80 +/- 2 and 74 +/- 2 %; transverse IOL force about half the longitudinal."
+
+[pfaeffle2006]
+citation = "Pfaeffle HJ, Stabile KJ, Li ZM, Tomaino MM (2006). Reconstruction of the interosseous ligament unloads metallic radial head arthroplasty and the distal ulna in cadavers. J Hand Surg Am 31(2):269-278."
+doi = "10.1016/j.jhsa.2005.09.022"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2005.09.022%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 cadaveric forearms, 138 N to the hand; IOL intact, reconstructed, radial head excised, metal head, reconstruction cut. Taken: +400 % transverse force through the proximal radius after excision; +4.6 mm and +1 mm proximal migration; +50 % distal ulna and +25 % radial head load after cutting the reconstruction."
+
+[pfaeffle2006model]
+citation = "Pfaeffle HJ, Fischer KJ, Srinivasa A, Manson T, Woo SL, Tomaino M (2006). A model of stress and strain in the interosseous ligament of the forearm based on fiber network theory. J Biomech Eng 128(5):725-732."
+doi = "10.1115/1.2241730"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1115/1.2241730%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Fibre-network (cloth) model of the IOL as a ruled surface along fibre directions on CT geometry, stresses from average tensile properties, uniform in situ strain tuned to the measured neutral force; compared with optical strain in neutral. Taken qualitatively (method and predicted distributions)."
+
+[rabinowitz1994]
+citation = "Rabinowitz RS, Light TR, Havey RM, Gourineni P, Patwardhan AG, Sartori MJ, Vrbos L (1994). The role of the interosseous membrane and triangular fibrocartilage complex in forearm stability. J Hand Surg Am 19(3):385-393."
+doi = "10.1016/0363-5023(94)90050-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/0363-5023(94)90050-7%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Cadaveric forearms under axial compression with sequential IOM and TFCC section and radial head excision. Taken: up to 7 mm proximal radial migration after radial head excision; IOM midportion and TFCC both needed to restrain further migration."
+
+[raiteri2016]
+citation = "Raiteri BJ, Cresswell AG, Lichtwark GA (2016). Three-dimensional geometrical changes of the human tibialis anterior muscle and its central aponeurosis measured with three-dimensional ultrasound during isometric contractions. PeerJ 4:e2260."
+doi = "10.7717/peerj.2260"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4974924/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). 12 healthy young adults (6 M; 24 +/- 2 y; 175 +/- 7 cm; 69 +/- 10 kg), left tibialis anterior, 3D freehand ultrasound at rest and 5-50 % MVIC isometric dorsiflexion. Taken: central aponeurosis width and length change (Table 3), muscle thickness and width change (Table 2)."
+
+[sendur2019]
+citation = "Şendur HN, Cindil E, Cerit M, Demir NB, Şendur AB, Oktar SÖ (2019). Interobserver variability and stiffness measurements of normal common extensor tendon in healthy volunteers using shear wave elastography. Skeletal Radiol 48(1):137-141."
+doi = "10.1007/s00256-018-3021-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00256-018-3021-6%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 60 common extensor tendons of 30 healthy volunteers (15 F, 15 M, mean 30.2 y); B-mode and shear-wave elastography by two observers. Taken: thickness 3.57 +/- 0.36 mm; stiffness 45.28 +/- 9.82 and 45.80 +/- 9.72 kPa; correlations with weight (r 0.281) and thickness (r 0.429)."
+
+[shan2019]
+citation = "Shan X, Otsuka S, Yakura T, Naito M, Nakano T, Kawakami Y (2019). Morphological and mechanical properties of the human triceps surae aponeuroses taken from elderly cadavers: Implications for muscle-tendon interactions. PLoS One 14(2):e0211485."
+doi = "10.1371/journal.pone.0211485"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6368299/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML: Methods, Results, Tables 1-3). 25 triceps surae units from 13 formalin-embalmed donors (6 M, 7 F; 82.2 +/- 10.1 y), specimens 2-4 cm square from 8 regions x 3 sites; calliper thickness; uniaxial cyclic tension longitudinal and transverse at 25 mm/min, third cycle analysed. Taken: thickness, structural stiffness, Young's modulus and hysteresis by region, site and direction. Per-site specimen counts not given."
+
+[shirato2017]
+citation = "Shirato R, Aoki M, Iba K, Wada T, Hidaka E, Fujimiya M, Yamashita T (2017). Effect of wrist and finger flexion in relation to strain on the tendon origin of the extensor carpi radialis brevis: A cadaveric study simulating stretching exercises. Clin Biomech (Bristol) 49:1-7."
+doi = "10.1016/j.clinbiomech.2017.08.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.clinbiomech.2017.08.008%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 fresh-frozen/thawed upper extremities; strain at the ECRB tendon origin under wrist and finger traction at 7 elbow angles in pronation, with or without gravity varus. Taken: maximum strain 5.30 (SD 1.73) % (middle finger plus wrist traction, 15 deg flexion, varus)."
+
+[stabile2004]
+citation = "Stabile KJ, Pfaeffle J, Weiss JA, Fischer K, Tomaino MM (2004). Bi-directional mechanical properties of the human forearm interosseous ligament. J Orthop Res 22(3):607-612."
+doi = "10.1016/j.orthres.2003.05.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.orthres.2003.05.002%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 20 IOL specimens tested along and across the fibres to failure, video strain. Taken: modulus 515 +/- 277 vs 1.82 +/- 2.93 MPa; strength 54.1 +/- 25.2 vs 0.18 +/- 0.20 MPa; ultimate strain 16 +/- 5 vs 34 +/- 32 %."
+
+[tomaino2003]
+citation = "Tomaino MM, Pfaeffle J, Stabile K, Li ZM (2003). Reconstruction of the interosseous ligament of the forearm reduces load on the radial head in cadavers. J Hand Surg Br 28(3):267-270."
+doi = "10.1016/s0266-7681(03)00012-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/s0266-7681(03)00012-3%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Cadaveric forearms (number not in the abstract), Achilles allograft IOL reconstruction with the radial head intact. Taken: the reconstruction transferred about half the force of the intact ligament."
+
+[watanabe2005]
+citation = "Watanabe H, Berger RA, Berglund LJ, Zobitz ME, An KN (2005). Contribution of the interosseous membrane to distal radioulnar joint constraint. J Hand Surg Am 30(6):1164-1171."
+doi = "10.1016/j.jhsa.2005.06.013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2005.06.013%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 cadaveric forearms, muscles removed, instrumented probe in neutral and 60 deg pronation/supination with sequential IOM section. Taken qualitatively: distal IOM constrains the DRUJ in all positions; proximal IOM constrains the proximal radius only dorsally in pronation."
+
+[yamamoto2025]
+citation = "Yamamoto R, Nimura A, Muro S, Hoshika S, Akita K (2025). Anatomy of the distal tendinous structure of the triceps brachii: implications for the role of the triceps brachii to resist valgus elbow forces during baseball pitching. J Shoulder Elbow Surg 34(8):e672-e682."
+doi = "10.1016/j.jse.2024.11.023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2024.11.023%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (publisher, per Europe PMC and Unpaywall)"
+notes = "Abstract only: the CC BY full text at Elsevier could not be fetched from this host (Cloudflare block), so it should be read later. 25 elbows of 18 Japanese cadavers (4 excluded), micro-CT, macroscopy, histology, chemically debrided bone. Taken: distal triceps = intramuscular tendon (between long and medial heads, curving medial to lateral, inserting via fibrocartilage on the proximal and lateral facets) plus a superficial aponeurosis (attached to the lateral and medial heads as printed, merging distally with the anconeus aponeurosis); thickness 2.2 +/- 0.4 vs 0.9 +/- 0.2 mm (micro-CT, 6 specimens)."
+
+[yamazaki2024]
+citation = "Yamazaki T, Matsuura Y, Toguchi Y, Suzuki T, Ohtori S (2024). Biomechanical characterization of the central fibrous region of the forearm interosseous Membrane: Implications for finite element modeling. J Biomech 172:112204."
+doi = "10.1016/j.jbiomech.2024.112204"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jbiomech.2024.112204%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 forearms of 5 fresh-frozen cadavers; bone-ligament-bone tests of DAB, CB and PAB along the fibres, force-strain and stress-strain. Taken qualitatively: PAB softer than CB and DAB. Numbers not in the abstract."
+
+[yamazaki2026]
+citation = "Yamazaki T, Matsuura Y, Nomoto T, Ohtori S, Suzuki T (2026). Load distribution between the radius and ulna through the forearm interosseous membrane: Effects of elbow flexion and Varus-Valgus alignment. Clin Biomech (Bristol) 132:106742."
+doi = "10.1016/j.clinbiomech.2025.106742"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.clinbiomech.2025.106742%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (publisher, per Europe PMC)"
+notes = "Abstract only (CC BY full text at Elsevier blocked from this host; read later). 7 fresh-frozen forearms with force sensors in radius and ulna, elbow 0-90 deg under varus or valgus. Taken: IOM load-transfer rate 24.4 +/- 14.8 % varus vs 10.1 +/- 7.9 % valgus; no flexion effect."
+
+[yin2024]
+citation = "Yin S, Zhang C, Huang Y, Pan J, Wang X, Liu X (2024). Comparative study regarding the stability of a proximal ulnar stump with or without distal oblique bundle reconstruction during the Sauvé‒Kapandji procedure: a finite-element analysis. Front Bioeng Biotechnol 12:1482747."
+doi = "10.3389/fbioe.2024.1482747"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11743285/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read the FE methods and results (Europe PMC XML). Wrist-forearm FE from one volunteer's CT (MSC Patran, Tet4); interosseous ligaments as 1D springs; distal radioulnar ligament spring 50 N/mm (quoted from Guo 2007); DOB reconstruction tendon as a solid. Taken: how the IOM is modelled."
+
+[zhang2021]
+citation = "Zhang N, Fang JH (2021). Forearm Interosseous Membrane Maintains the Stability of Proximal Radioulnar Joint. Orthop Surg 13(1):168-174."
+doi = "10.1111/os.12859"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7862152/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML: Methods, Tables 1-6). 20 fresh forearms (text: 7 M, 3 F, 43-79 y, 63.27 +/- 7.69 y), muscles removed leaving IOM, annular ligament and wrist; proximal radioulnar joint 'load' measured on an electronic testing machine while the radioulnar distance was increased 0.5-5 mm, in three rotations, intact, after proximal or central bundle resection and after reconstruction. Taken: loads at 5 mm (Tables 1, 2, 4) and the bundle dimensions printed in Methods. The loading direction and the source of the dimensions are unclear."
+
+[zoner2010]
+citation = "Zoner CS, Buck FM, Cardoso FN, Gheno R, Trudell DJ, Randall TD, Resnick D (2010). Detailed MRI-anatomic study of the lateral epicondyle of the elbow and its tendinous and ligamentous attachments in cadavers. AJR Am J Roentgenol 195(3):629-636."
+doi = "10.2214/ajr.09.3173"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2214/ajr.09.3173%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 33 dried humeri and 10 cadaveric elbows (MRI with anatomic correlation). Taken: ECRB, EDC and EDM share an origin on the superior aspect of the lateral epicondyle; ECU arises posteroinferiorly; RCL and LUCL attachments indistinguishable; up to six osseous landmarks."
+
+# --- Open 3D datasets with the arm's soft tissues segmented, and their terms (agent D) ---------
+
+# R10a agent D: open 3D datasets with arm connective and other soft tissues segmented.
+# One table per new source. Reused ids (already registered): openarm_simtk, carrillo2020,
+# neumann2023, holzbaur2007vol, doherty2022. See findings.md.
+
+[multis-simtk]
+citation = "Erdemir A, Neumann EE, Schimmoeller T et al. Reference Models for Multi-Layer Tissue Structures (MULTIS). SimTK project 1032; static archives archive.simtk.org/multis (in vivo, doi 10.18735/S5R97F) and archive.simtk.org/multisgamma (in vitro, doi 10.18735/JHE9-JH38)."
+url = "https://simtk.org/projects/multis ; http://archive.simtk.org/multisgamma/ ; http://archive.simtk.org/multis/"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 ('This data is made available under a Creative Commons Attribution 4.0 International License'; license.txt: 'Operation MULTIS ... is licensed under a Creative Commons Attribution 4.0 International License')"
+notes = "Read: project page, downloads page licence texts (CC BY 4.0 for InVitroTissueThickness, LayerEffectOnStiffness, Lumped Models), archive landing pages, TestingNotes.txt, directory listings for donor CMULTIS004-1 (CT, MRI, Registration, Configuration). In vitro donors CMULTIS004-1 to 012-1 (9). Per donor: CT/<id>_WA_CT.nii (whole arm, ~600 MB) and _seg_01.nii; MRI/<id>_WA_MRI_T1.nii, _FS.nii and _T1_seg_01.nii (~77 MB each). One segmentation file opened (see schimmoeller2020): fiducial-sized labels only. Open HTTP download; files committable under CC BY 4.0 (size aside)."
+
+[browne2024hravasc]
+citation = "Browne K, Schlehlein H (2024). 3D Reference Organ for Blood Vasculature, Male v1.3 (doi 10.48539/HBM473.XTPP.725) and Female v1.3 (doi 10.48539/HBM322.KKFC.394). Human Reference Atlas, HuBMAP. From the Visible Human data (NLM)."
+doi = "10.48539/HBM473.XTPP.725"
+url = "https://cdn.humanatlas.io/digital-objects/ref-organ/blood-vasculature-male/v1.3/index.html"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, in the dataset metadata)"
+notes = "Read: JSON-LD metadata and crosswalk.csv (male 122 nodes, female 124). Named vessels stop at the brachiocephalic trunk, left subclavian artery and brachiocephalic veins; no axillary, brachial, radial, ulnar, cephalic or basilic vessel is in either crosswalk. No peripheral-nerve reference organ exists in the HRA ref-organ catalogue (listing read 2026-11-16). Not useful for arm vessels."
+
+[browne2024hraskin]
+citation = "Browne K (2024). 3D Reference Organ for Skin, Male v1.4 (doi 10.48539/HBM953.DCMN.563); Browne K, Schlehlein H (2024). 3D Reference Organ for Skin, Female v1.5 (doi 10.48539/HBM453.MVPL.398). Human Reference Atlas, HuBMAP."
+doi = "10.48539/HBM953.DCMN.563"
+url = "https://cdn.humanatlas.io/digital-objects/ref-organ/skin-male/latest/index.html"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (dataset metadata)"
+notes = "Read: metadata and crosswalk. One object, VH_M_skin (UBERON:0002097 skin of body), a whole-body skin surface from the Visible Human Male (and Female from VHF), edited (torso moved for the clavicles, space added for triceps surae, head adjusted). GLB files 3d-vh-m-skin.glb, 3d-vh-f-skin.glb. Arm coverage is inferred from 'skin of body' (not opened, U). Committable. Companion 'subcutaneous adipose tissue' organs (Schlehlein 2025, doi 10.48539/HBM344.KNDS.959 male, 10.48539/HBM747.MSDM.942 female, CC BY 4.0) contain only abdominal sampling patches (crosswalk: abdominal, LUQ, RUQ, umbilicus); no arm fat."
+
+[itis-vip]
+citation = "IT'IS Foundation. Virtual Population (ViP) V3.x and V4.0 computable human models; tissue list ViP3-x_tissue-list.txt and Yoon-sun-V4-0-tissuelist.txt; Terms and Conditions of User License Virtual Family v2.0 (2024). Gosselin MC et al. (2014) Phys Med Biol 59(18):5287-5303 is the paper the licence asks to cite (not read)."
+doi = "10.1088/0031-9155/59/18/5287"
+url = "https://itis.swiss/virtual-population/virtual-population/vip3/ ; https://itis.swiss/assets/Downloads/VirtualPopulation/Tissue-list-V4-0/Yoon-sun-V4-0-tissuelist.txt ; https://itis.swiss/assets/Downloads/VirtualPopulation/License_Agreements/LicenseAgreementv2-0_2024.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "Proprietary. V2.0 'free license' that forbids distribution of the model data or derived works (clause 2.3.2); V3/V4 commercial or academic licence (terms per IT'IS, not read here; r10b reports Sim4Life licence or quote)"
+notes = "Read: overview and ViP3/ViP4 pages (model table: Yoon-sun F 26 y 1.52 m 54.6 kg BMI 23.6; Jeduk M 33 y 1.62 m 64.5 kg; Duke M 34 y 1.77 m 70.2 kg; Ella F 26 y 1.63 m 57.3 kg; Glenn M 84 y; Fats M 37 y 119 kg; children), the V3.x tissue list (88 non-bone classes incl. Artery, Vein, Blood_vessel, Nerve, Fat, SAT, Skin, Muscle, Tendon_ligament as lumped classes) and the 1,144-line Yoon-sun V4-0 list. V4-0 names, per side: arteries axillary, brachial, radial, ulnar; veins axillary, brachial, basilic, cephalic, deep cephalic, median cubital, radial, ulnar; nerves brachial plexus, axillary, median, radial, ulnar (no musculocutaneous found by name search); individual arm muscles (biceps, brachialis, brachioradialis, triceps, anconeus, pronators, flexors, extensors); one Tendon_ligament class; SAT, Fat, Skin. Not present: any fascia, septum, aponeurosis, retinaculum, interosseous membrane, bursa or fat pad. MRI of living volunteers, 0.5 mm isotropic (page statement for V3.1). Not committable. Use: positions of arm vessels and nerves and SAT thickness in a few named subjects, under licence."
+
+[icrp2020]
+citation = "ICRP (2020). Adult mesh-type reference computational phantoms. ICRP Publication 145. Ann. ICRP 49(3). Kim CH, Yeom YS, Petoussi-Henss N, Zankl M, Bolch WE, Lee C, et al. Electronic files: 'P145 Electronic files.zip'."
+url = "https://www.icrp.org/publication.asp?id=ICRP%20Publication%20145"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (publication page and the README in the electronic files carry no licence; ICRP copyright assumed)"
+notes = "Read: publication page abstract, the zip directory (by HTTP range requests, 1.88 GB, 25 entries) and README.txt; MRCP_AM.mtl (organ list) and MRCP_AM.obj (polygon mesh, cm units) were extracted and parsed here. Two phantoms, adult male and female (ICRP reference sizes 176 cm / 73 kg and 163 cm / 60 kg, as quoted by r10c; not read in this source). Arm-relevant objects: 12200 Skin_surface plus 50 and 100 um skin layers, 11600 RST (residual soft tissue, i.e. fat and everything unlabelled), 10600 Muscle (one object for the whole body), 900 Blood_in_large_arteries and 910 Blood_in_large_veins (each one merged object for the whole body), 10400 Lymphatic_nodes_arms, humeri, ulnae and radii, wrist and hand bones. Computed here from the male OBJ: arteries have 16,512 and veins 13,889 of their vertices lateral to |x| > 20 cm, i.e. they run down the arms (x range of arteries -27.9 to 26.4 cm vs hand bones -27.7 to 26.4 cm). Vessels are not separated or named; no nerves, fascia, septa or tendons. Formats: OBJ/MTL polygon, TetGen node/ele tetrahedral. Open download; do not commit (no licence)."
+
+[hamze2020forearm]
+citation = "Hamze N, Harders M, Walzthoeni M, Carrillo F, Fuernstahl P (2020). A 3D geometric model for the human forearm. Zenodo dataset."
+doi = "10.5281/zenodo.3728255"
+url = "https://zenodo.org/records/3728255"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo licence field; no contrary text in the record)"
+notes = "Read: record and the full zip listing (1.7 MB, downloaded and parsed here). Contents: bones (radius, ulna, carpals, metacarpal; OBJ, mm units, radius 12,232 vertices), interosseous membrane ligaments as separate meshes (AB, CBD, CBP, DOAC, DOB, POC, PRUL1-2, DRUL1-2, PUCL1-3, DRCL1-2, RCAL, RCOL, SRLL, LRLL, UCL, ULL; e.g. CBD 1,254 vertices, 418 faces), landmark CSVs giving radial and ulnar insertion points of each band, TFCC disc and cartilage (pt609), a SOFA scene. The IOM bands were generated from insertion sites by the framework of hamze2022, not segmented from images. Subject: one patient-specific forearm 'pt609'; age, sex, size not reported. Committable. Use: IOM band layout and attachment lines for the forearm sheet."
+
+[hamze2020iom]
+citation = "Hamze N, Nocker L, Rauch N, Walzthoeni M, Carrillo F, Fuernstahl P, Harders M (2020). 3D models for the ligaments of the Interosseous Membrane of 5 forearms with their biomechanical simulation scenes. Zenodo dataset (with Technical Report)."
+doi = "10.5281/zenodo.3749302"
+url = "https://zenodo.org/records/3749302"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo licence field)"
+notes = "Read: record and Technical Report.pdf. 15 IOM ligaments (3 per forearm) of five fresh-frozen cadaver forearms as tetrahedral meshes, built from measured widths, thicknesses and attachment sites by the hamze2022 framework, plus SOFA stretch-test scenes. Uniform thickness per ligament (report notes real thickness varies). Donor age, sex and size not in the report (they belong to the partner cadaver study, carrillo2020). Committable."
+
+[hamze2022]
+citation = "Hamze N, Nocker L, Rauch N, Walzthoeni M, Carrillo F, Fuernstahl P, Harders M (2022). Automatic modelling of human musculoskeletal ligaments - Framework overview and model quality evaluation. Technology and Health Care 30(1)."
+doi = "10.3233/THC-202550"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.3233/thc-202550&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (not open access in Europe PMC)"
+notes = "Abstract only. Ligament shapes generated from insertion sites (statistical shape model + geometric algorithms), applied to the forearm IOM; compared with a cadaveric study of five forearms and 15 ligaments: mean square error 0.59 mm and Hausdorff distance < 7 mm with known insertion sites; insertion prediction from the SSM was unreliable (errors up to an order of magnitude larger). Lead, not a model input."
+
+[carrillo2020data]
+citation = "Carrillo F (2020). 3D models of the forearm's Interosseous membrane. Zenodo dataset (Forearm_3D_Data_download_CarrilloF_2019.zip), data of carrillo2020 (Sci Rep 10:6401)."
+doi = "10.5281/zenodo.3725911"
+url = "https://zenodo.org/records/3725911"
+read = "full"
+verified = "2026-11-16"
+licence = "Conflicting: Zenodo licence field 'cc-by-4.0', but the record text says '(c) The Balgrist 2019. Any redistribution or reproduction of part or all of the contents in any form is prohibited' except personal non-commercial use and research use with citation"
+notes = "Read: record. Five cadaveric forearms, micro-CT and standard CT; per specimen radius and ulna STL, radial and ulnar insertion points of each IOM ligament, and an STL of the whole interosseous membrane. Paper carrillo2020 is already registered. Do not commit until Balgrist confirms the CC BY 4.0 field overrides the text; use for in-house shape reference only."
+
+[peshin2023]
+citation = "Peshin S, Karakulova J, Kuchumov AG (2023). A coupled electro-mechanical approach for early diagnostic of carpal tunnel syndrome. medRxiv preprint (README says PLoS ONE 2023)."
+doi = "10.1101/2023.06.16.23291511"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1101/2023.06.16.23291511&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated in the record read"
+notes = "Abstract only: FE model of the carpal tunnel with nine flexor tendons, median nerve and connective tissue, driven by hand motion capture. Lead for the dataset peshin2023data."
+
+[peshin2023data]
+citation = "Peshin S, Kuchumov A, Karakulova J (2023). Data set for early carpal tunnel syndrome diagnostic. Zenodo dataset."
+doi = "10.5281/zenodo.8336963"
+url = "https://zenodo.org/records/8336963"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo licence field)"
+notes = "Read: record, README.txt, 3D_model/README.txt; listed the OBJ groups of 3D_model/SYS.obj (archive deleted after reading). CAD of hand and carpal tunnel built from MRI (MRI.rar, 75 MB, not opened): groups Carp\\NERVE (median nerve), Carp\\SSCT (subsynovial connective tissue), Carp\\tend* (flexor tendons), Carp\\liga* (ligaments; which ones not stated, possibly the flexor retinaculum, U), F1-F5 phalanx bones. One subject presumed; age, sex, size not reported. Smoothed CAD, not a voxel segmentation. Committable. Use: median nerve and tendon layout inside the carpal tunnel at the wrist (distal edge of our arm)."
+
+[hohne2025sio]
+citation = "Hoehne KH, Pflesser B, Pommert A, Riemer M, Schiemann T, Schubert R, Schumacher U, Tiede U (2025). Segmented Internal Organs of the Visible Human Male (SIO). Zenodo, NCI Imaging Data Commons."
+doi = "10.5281/zenodo.15882019"
+url = "https://zenodo.org/records/15882019 ; https://www.virtual-body.org/sio/"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Zenodo record, SIO web page, FAQ, and 'SIO Object Labels.xlsx' (202 rows, parsed here). Torso volume 573 x 330 x 774 voxels of 1 mm (slices 1256-2029 of the VHM), cryosection RGB + frozen CT + 16-bit labels. Arm labels: skin of the left/right arm (7006/7009), muscles of the left/right arm (7007/7010, all arm muscles lumped), unclassified tissue of the left/right arm (7005/7008: fat, fascia, vessels, nerves together), humerus, radius, ulna, bones of the hand, subclavian veins. How far up and down the arm the volume reaches is inferred from these labels (U). No individual arm muscle, vessel, nerve or fascia. Committable with attribution. Use: skin surface and the skin-to-muscle (subcutaneous) layer of one adult male arm in its cadaveric pose, plus the aligned cryosection colour from which fascia could be traced in-house."
+
+[hohne2008voxelman]
+citation = "Hoehne KH, Gehrmann S, Nazar T, Petersik A, Pflesser B, Pommert A, Schumacher U, Tiede U (2008). VOXEL-MAN 3D Navigator: Upper Limb. Regional and Radiological Anatomy. Springer Electronic Media (DVD); free download since 2023."
+url = "https://www.virtual-body.org/3d-navigators/upper-limb/ ; https://www.virtual-body.org/3d-navigators/downloads/"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0 (downloads page)"
+notes = "Read: product and download pages (the 2.3 GB program was not downloaded). About 320 3D objects of shoulder, arm and hand from the Visible Human Male: bones, muscles, arteries, nerves, tendons, ligaments, in 11 scenes; whether fascia, septa, aponeuroses or retinacula are separate objects is not stated (U). Windows program needing QuickTime; the underlying label volume is not released (only the torso SIO is). No derivatives may be distributed. Not committable. Use: visual cross-check of arm vessel and nerve courses."
+
+[noetscher2021]
+citation = "Noetscher GM, Serano P, Wartman WA, Fujimoto K, Makarov SN (2021). Visible Human Project female surface based computational phantom (Nelly) for radio-frequency safety evaluation in MRI coils. PLoS ONE 16(12):e0260922."
+doi = "10.1371/journal.pone.0260922"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8664205/fullTextXML"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC0 (article); models commercial via NEVA Electromagnetics (Data Availability: 'may be obtained via https://www.nevaelectromagnetics.com/')"
+notes = "Read: abstract, model description, forearm validation case, data availability. VHP-Female v3-5 CAD: 249 non-intersecting 2-manifold meshes from the VHF cryosections; subject about 60 y, about 88 kg, BMI about 36. Forearm contains humerus, ulna, radius, extensor, flexor, biceps and triceps muscle groups, radial nerve, 'various arteries and veins', fat and skin. Fascia not mentioned. Not committable (commercial)."
+
+[zhang2023cda]
+citation = "Zhang S, Wang J, Yu Y, Wu L, Zhang T (2023). Chinese Digital Arm (CDA): a high-precision digital arm for electrical stimulation simulation. Bioengineering 10(3):374."
+doi = "10.3390/bioengineering10030374"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10045417/fullTextXML"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (article); Data Availability 'Not applicable' (no data released)"
+notes = "Read: abstract, segmentation and reconstruction methods, discussion, data statement. Right arm from 727 of 1,756 Chinese Visible Human images, grey-threshold segmentation into skin, fat, muscle, bone, marrow; skin thickened by about 1 mm; vessels and nerves explicitly not modelled. No data released. Not useful."
+
+[wasserthal2023]
+citation = "Wasserthal J, Breit HC, Meyer MT, et al. (2023). TotalSegmentator: robust segmentation of 104 anatomic structures in CT images. Radiology: Artificial Intelligence 5(5):e230024. Software README (TotalSegmentator, master branch) read 2026-11-16."
+doi = "10.1148/ryai.230024"
+url = "https://raw.githubusercontent.com/wasserth/TotalSegmentator/master/README.md"
+read = "full"
+verified = "2026-11-16"
+licence = "Software Apache-2.0 for open tasks; tasks appendicular_bones, tissue_types, tissue_types_mr, tissue_4_types, thigh_shoulder_muscles need a licence (free for non-commercial use, commercial on request)"
+notes = "README read (paper not read). Open tasks relevant to the arm: 'body' (body, body_trunc, body_extremities, skin) on CT, 'body_mr' (body_trunc, body_extremities). Licensed tasks: tissue_types (subcutaneous_fat, torso_fat, skeletal_muscle), tissue_4_types (adds intermuscular_fat), thigh_shoulder_muscles (deltoid, rotator cuff, coracobrachialis, teres major, triceps brachii, ...). Vessels in 'total' stop at the subclavian arteries (classes 55-56) and brachiocephalic veins; no arm vessels, no peripheral nerves, no fascia. A tool, not a dataset: could produce skin and (non-commercial) subcutaneous-fat masks on the open MULTIS arm CTs; masks made with a non-commercial model should not be committed."
+
+[nlm-vhp-terms]
+citation = "U.S. National Library of Medicine. The Visible Human Project (pages visible_human.html and getting_data.html) and NLM Terms and Conditions for data downloaded from NLM servers (last reviewed 2019-05-21)."
+url = "https://www.nlm.nih.gov/research/visible/visible_human.html ; https://www.nlm.nih.gov/databases/download/terms_and_conditions.html"
+read = "full"
+verified = "2026-11-16"
+licence = "NLM Terms and Conditions: no fee; credit 'Courtesy of the U.S. National Library of Medicine'; do not imply endorsement; redistributors must keep data current or say it may not be; no warranty. Licence agreement no longer required since 2019."
+notes = "Read: project page and terms. Male: CT 1 mm axial 512x512, MRI 4 mm, colour cryosections 2048x1216 at 0.33 mm pixel, 1 mm interval (1,871); 70 mm photos digitised 4096x2700. Female: same but cryosections at 0.33 mm interval (5,189). Raw images, no segmentation from NLM. Subject details (male about 39 y, female about 59 y) are not on these pages (U). The terms are not a CC licence but allow redistribution of derived data with the credit line, so own segmentations of fascia or septa traced on the cryosections could be committed with attribution (lead's judgement needed)."
+
+[zanatomy-github]
+citation = "Kervyn G, Zielinski M et al. Z-Anatomy, Models-of-human-anatomy repository (Readme.md, License.txt, TO DO List, Anatomy-shortcuts.py, TA2.csv), github.com/Z-Anatomy."
+url = "https://github.com/Z-Anatomy/Models-of-human-anatomy"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-SA 4.0 (Readme and License.txt), with bundled reference models under CC BY 4.0, CC BY-NC-SA 4.0 and CC BY-NC 4.0; BodyParts3D credited as CC BY-SA 2.1 JP"
+notes = "Read the public files only (the blend was not downloaded, as instructed). No public file lists the modelled structures: Anatomy-shortcuts.py is a Blender keymap, TA2.csv is the terminology list, the TO DO list asks to 'create and integrate the missing structures' and to validate the male model. Nothing in the public listing names brachial or antebrachial fascia, septa, bicipital aponeurosis, bursae, arm nerves or vessels. Shapes derive from BodyParts3D and hand modelling (r3 found hand-modelled display sheets). Share-alike: never copy or commit; visual cross-check only."
+
+[open3dmodel-anatomytool]
+citation = "Open3DModel project (AnatomyTool.org), e.g. 'Open3DModel - Arm muscles - muscles-and-bursae-and-ligament-parts-hidden - English labels' (node 63920) and 'Open3DModel - Upper limb' (node 63906)."
+url = "https://anatomytool.org/node/63920"
+read = "not read"
+verified = "2026-11-16"
+licence = "CC BY-SA (as given in web-search snippets of the model pages; page not opened because its TLS certificate had expired)"
+notes = "Known only from search-result text (P): Dutch project building on BodyParts3D and Z-Anatomy; the arm-muscle model is said to include the lateral and medial intermuscular septa of the arm, the bicipital aponeurosis and bursae. Hand-modelled, share-alike. Visual cross-check only; never commit."
+
+[austinman-voxels]
+citation = "Massey JW, Geyik CS, Choi J, Lee H-J, Techachainiran N, Hsu C, Nguyen RQ, Latson T, Ball M, Yilmaz AE. AustinMan and AustinWoman Electromagnetic Voxels (v2.3), University of Texas at Austin / TACC."
+url = "https://web.corral.tacc.utexas.edu/AustinManEMVoxels/AustinMan/faq/index.html"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 3.0 Unported; download password on request"
+notes = "Read: FAQ and conditions of use. Voxel models from the Visible Human Male and Female; 64 materials in AustinMan v2.3 (list not opened); boundaries within about 3 pixels (+-1 mm) except problem regions; 1-8 mm resolutions. Not committable. Whether arm vessels, nerves or fascia are separate materials was not checked (U)."
+
+[visible-korean-ajou]
+citation = "Chung BS, Chung MS (2018). Homepage to distribute the anatomy learning contents including Visible Korean products, comics, and books. Anat Cell Biol 51(1):7-13; Shin DS et al. (2012) J Korean Med Sci 27(8):849-856 (whole-body PDF surface models); Chung BS et al. (2018) J Korean Med Sci 33(8):e64 (hand)."
+doi = "10.5115/acb.2018.51.1.7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5890020/fullTextXML ; https://sites.google.com/view/anatomy-ajou/"
+read = "abstract"
+verified = "2026-11-16"
+licence = "Articles CC BY-NC 3.0/4.0; data: no licence stated on the download page (read via a WebFetch summary); a 2026 Zenodo release of the Visible Korean male head (doi 10.5281/zenodo.22759852) is CC BY-NC 4.0"
+notes = "Read: the three articles' methods and download statements (Europe PMC XML) and the download page summary. Visible Korean male: 33 y, 1.64 m, 55 kg, cause of death pneumonia; 8,590 sections at 0.2 mm (0.2 mm pixel) whole body. 642 surface models of the whole body in a 73 MB PDF (structure table is an image, arm content not read, U); hand: sectioned and colour-filled images of skin, hand muscles and bones, surface models; volume model 'Male - Segmented images' (7 MB) downloadable. Kim SK, Hur MS, Park JS (2024) Surg Radiol Anat (doi 10.1007/s00276-024-03410-0, abstract) used right upper limb sectioned images at 0.5 mm interval and 0.06 mm pixel and annotated 59 structures. No licence for reuse: do not commit; cryosections show fascia and could serve as an in-house visual reference."
+
+[kim2024us]
+citation = "Kim SK, Hur MS, Park JS (2024). Ultrasonographic images and correspondence with real color sectioned images of the upper limb. Surgical and Radiologic Anatomy 46."
+doi = "10.1007/s00276-024-03410-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/s00276-024-03410-0&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (preprint version CC BY, doi 10.21203/rs.3.rs-3909650/v1)"
+notes = "Abstract: 28 ultrasound planes of a volunteer's right arm matched to Visible Korean right upper limb sectioned images (24-bit, 0.5 mm interval, 0.06 mm pixel); 59 structures annotated shoulder to fingers. Shows that a high-resolution Visible Korean upper-limb section set exists; release terms unknown."
+
+[dukan2021]
+citation = "Dukan R, Uhl JF, Delmas V, Chahim M, Masmejean EH (2021). Three-dimensional reconstruction of the upper limb from anatomical slices of the Korean visible human: simulation and educational application. Surgical and Radiologic Anatomy 43."
+doi = "10.1007/s00276-021-02704-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/s00276-021-02704-x&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract: vector mesh models of the upper limb from the Korean visible human slices embedded in a 3D PDF (Diva3d virtual dissection table, commercial). Structure list not in the abstract. The Ajou download page lists 'PDF surface models: Male, by JF Uhl (48 MB)'. Lead only."
+
+[cappelletti2022]
+citation = "Cappelletti S, Caimi A, Caldiroli A, Baroni I, Votta E, Riboldi SA, Marrocco-Trischitta MM, Redaelli A, Sturla F (2022). Non-invasive estimation of vascular compliance and distensibility in the arm vessels: a novel ultrasound-based protocol. Quant Imaging Med Surg 12(7):3515-3527. Zenodo record 7585136."
+doi = "10.5281/zenodo.7585136"
+url = "https://zenodo.org/records/7585136"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated; Zenodo access restricted"
+notes = "Abstract in the Zenodo record: 30 volunteers, ultrasound cross-sectional areas of brachial and radial arteries and basilic and cephalic veins (basilic 21.5 +- 8.9 mm2, radial artery 3.4 +- 1.0 mm2). 2D sizes only, data restricted. Lead for vessel calibre, not shape."
+
+[lee2025cts]
+citation = "Lee CY (2025). Benchmark for Carpal Tunnel Syndrome Diagnosis from Ultrasound. Zenodo dataset."
+doi = "10.5281/zenodo.17408423"
+url = "https://zenodo.org/records/17408423"
+read = "registry"
+verified = "2026-11-16"
+licence = "CC BY 4.0 declared; access restricted (no files public)"
+notes = "Record only: no description beyond the title, no public files. Wrist ultrasound (median nerve) presumably; unusable without access."
+
+[kaggle-nerveseg2016]
+citation = "Kaggle (2016). Ultrasound Nerve Segmentation competition (brachial plexus in neck ultrasound), 11,143 annotated images as quoted by arXiv 2602.00763."
+url = "https://www.kaggle.com/c/ultrasound-nerve-segmentation"
+read = "not read"
+verified = "2026-11-16"
+licence = "competition rules not read (web search did not return them)"
+notes = "Known from search results only: 2D ultrasound of the brachial plexus at the neck/interscalene level, binary masks. Outside the arm segment and 2D; competition data usually carry non-redistribution rules. Not useful for arm nerve shape."
+
+[lhdl-donor1]
+citation = "Living Human Digital Library (LHDL), LHDL_Donor1: whole-body CT-based skeleton of a 78-year-old female donor, hosted on PhysiomeSpace (as described in a MedImaging news item, about 2010)."
+url = "https://mobile.medimaging.net/radiography/articles/294730562/complete-human-female-3d-skeleton-model-is-available-for-download.html"
+read = "not read"
+verified = "2026-11-16"
+licence = "LHDL licence for non-profit research, commercial licence separate (as quoted in search results)"
+notes = "Search-result information only (P): bone surfaces of one donor; no soft-tissue segmentation found; current hosting unverified. Not useful for arm soft tissue."
+
+# --- Bursae, fat pads, retinacula and tendon sheaths, neurovascular bundles, and skin (agent C) ---
+
+[kato2025]
+citation = "Kato T, Fukuda Y, Kubo Y, Kobune H, Sadamura N, Koyama K (2025). Evaluation of the gliding of posterior elbow fat pad using ultrasonography and particle image velocimetry. Journal of Medical Ultrasound 33(3):222-227."
+doi = "10.4103/jmu.jmu_19_24"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12463374/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-SA 4.0"
+notes = "Read in full (methods, Tables 1-3, discussion). 40 healthy Japanese students (23 M, 17 F, 20 y), dominant arm, B-mode 8 MHz + particle image velocimetry during active extension from 90 deg. Taken: gliding velocity by phase (Table 3), direction (Table 2), function as quoted. Fat-pad size not measured. Online 2024, issue 2025."
+
+[skaf1999]
+citation = "Skaf AY, Boutin RD, Dantas RWM, Hooper AW, Muhle C, Chou DS, Lektrakul N, Trudell DJ, Haghighi P, Resnick D (1999). Bicipitoradial bursitis: MR imaging findings in eight patients and anatomic data from contrast material opacification of bursae followed by routine radiography and MR imaging in cadavers. Radiology 212(1):111-116."
+doi = "10.1148/radiology.212.1.r99jl49111"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1148/radiology.212.1.r99jl49111&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 cadaveric elbows injected; bursa volume to extravasation 4 ml, size 1.8 x 2.5 cm, envelops the biceps tendon, no joint communication, septation 2/8. Full text (dimensions by forearm rotation) not read."
+
+[draghi2012]
+citation = "Draghi F, Gregoli B, Sileo C (2012). Sonography of the bicipitoradial bursa: a short pictorial essay. Journal of Ultrasound 15(1):39-41."
+doi = "10.1016/j.jus.2012.02.003"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3558081 (PMC XML)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (PMC holds a scanned version). Bursa 2.4-3.9 cm, surrounds distal biceps tendon at the radial tuberosity, may communicate with the interosseous bursa. Source of range not given."
+
+[bhatia2021]
+citation = "Bhatia DN (2021). Endoscopic anatomy of distal biceps tendon insertion and bicipitoradial bursa: a cadaveric study. Journal of Shoulder and Elbow Surgery 30(8):1759-1767."
+doi = "10.1016/j.jse.2020.11.033"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.jse.2020.11.033&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 20 fresh-frozen limbs, endoscopy and dissection: bursal sac attachment (13 dorsoradial, 7 volar), extends 3-5 cm proximally along the tendon, transverse radioulnar ligament as pulley, extrabursal fat pads."
+
+[chen1987]
+citation = "Chen J, Alk D, Eventov I, Wientroub S (1987). Development of the olecranon bursa. An anatomic cadaver study. Acta Orthopaedica Scandinavica 58(4):408-409."
+doi = "10.3109/17453678709146367"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.3109/17453678709146367&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 63 cadavers; volume by methylene-blue syringe; no bursa under 7 y; volume rises with age, larger on the right. Volumes not in abstract (lead: full text)."
+
+[mercer2007]
+citation = "Mercer SR, Bogduk N (2007). Intra-articular inclusions of the elbow joint complex. Clinical Anatomy 20(6):668-676."
+doi = "10.1002/ca.20467"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1002/ca.20467&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 28 elbows of 17 embalmed adults: fat pads at olecranon, coronoid and radial fossae and fibroadipose meniscoids in all joints; deformable space fillers. Fat-pad dimensions, if any, in full text (not read)."
+
+[seiler1995]
+citation = "Seiler JG, Parker LM, Chamberland PD, Sherbourne GM, Carpenter WA (1995). The distal biceps tendon. Two potential mechanisms involved in its rupture: arterial supply and mechanical impingement. Journal of Shoulder and Elbow Surgery 4(3):149-156."
+doi = "10.1016/s1058-2746(05)80044-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/s1058-2746(05)80044-8&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Cadaver sections: tendon fills 85% of the proximal radioulnar space in full pronation; CT: radioulnar space at tuberosity falls 50% supination to pronation; hypovascular zone 2.14 cm. Specimen numbers not in abstract."
+
+[ivanoski2019]
+citation = "Ivanoski S, Vasilevska Nikodinovska V (2019). Sonographic assessment of the anatomy and common pathologies of clinically important bursae. Journal of Ultrasonography 19(78):212-221."
+doi = "10.15557/jou.2019.0032"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6856779/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND"
+notes = "Narrative review read in full. Taken: normal bursae barely visible; olecranon bursa most superficial, not visible when normal; SA-SD bursa walls up to 2 mm apart (as quoted); ~160 constant bursae (as quoted). No measurements of its own."
+
+[tamborrini2020]
+citation = "Tamborrini G, Mueller-Gerbl M, Vogel N, Haeni D (2020). Ultrasound of the elbow with emphasis on the sonoanatomy of the distal biceps tendon and its importance for the surgical treatment of tendon lesions. Journal of Ultrasonography 20(81):e129-e134."
+doi = "10.15557/jou.2020.0021"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7409543/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND"
+notes = "Review read in full. Taken: the tendon winds round the radius and compresses the bicipitoradial bursa in pronation; bursa invisible unless fluid-filled. Tendon dimensions quoted there belong to R10b (not entered)."
+
+[shen2013]
+citation = "Shen ZL, Vince DG, Li ZM (2013). In vivo study of transverse carpal ligament stiffness using acoustic radiation force impulse (ARFI) imaging. PLoS ONE 8(7):e68569."
+doi = "10.1371/journal.pone.0068569"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3702590/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+notes = "Read in full. 15 healthy men (30 y), Siemens VTIQ at the distal carpal tunnel. Taken: TCL SWV with/without compression, by region; thenar and palmar skin SWV."
+
+[mhanna2016]
+citation = "Mhanna C, Marquardt TL, Li ZM (2016). Adaptation of the transverse carpal ligament associated with repetitive hand use in pianists. PLoS ONE 11(3):e0150174."
+doi = "10.1371/journal.pone.0150174"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4783057/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 20 healthy right-handed women (10 pianists, 10 controls), ARFI SWV of radial and ulnar TCL. Taken: control and pianist SWV. TCL thickness results are in figures (not tabulated, not taken)."
+
+[shen2012]
+citation = "Shen ZL, Li ZM (2012). Ultrasound assessment of transverse carpal ligament thickness: a validity and reliability study. Ultrasound in Medicine and Biology 38(6):982-988."
+doi = "10.1016/j.ultrasmedbio.2012.02.021"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3348456 (PMC XML)"
+read = "full"
+verified = "2026-11-16"
+licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+notes = "Read in full. 8 fresh-frozen cadaver hands (US vs LVDT after dissection) and 8 male volunteers; 3 operators. Taken: pooled US thickness 1.54 mm, Table 1 dissection vs US. Quotes cadaver ranges of Tanzer 1959, Tanabe 1997, Cobb 1993, Pacek 2010."
+
+[pacek2010]
+citation = "Pacek CA, Chakan M, Goitz RJ, Kaufmann RA, Li ZM (2010). Morphological analysis of the transverse carpal ligament. Hand 5(2):135-140."
+doi = "10.1007/s11552-009-9219-2"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2880678 (PMC XML)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (PMC returned abstract). Silicone casting of cadaveric TCLs: thickness 2.1 +/- 0.8 mm (1.3-3.0), regional pattern; no correlation with hand size. Specimen count and length/width in full text (not read)."
+
+[prantil2012]
+citation = "Prantil RK, Xiu K, Kim KE, Gaitan DM, Sacks MS, Woo SL, et al. (2012). Fiber orientation of the transverse carpal ligament. Clinical Anatomy 25(4):478-482."
+doi = "10.1002/ca.21257"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3324312 (PMC XML)"
+read = "full"
+verified = "2026-11-16"
+licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+notes = "Read in full. 8 fresh-frozen hands (53 y); formalin-fixed, frozen; SALS of 20 um sections. Taken: transverse length distal/proximal, caliper thickness, fibre-orientation shares."
+
+[lakshminarayanan2019]
+citation = "Lakshminarayanan K, Shah R, Li ZM (2019). Sex-related differences in carpal arch morphology. PLoS ONE 14(5):e0217425."
+doi = "10.1371/journal.pone.0217425"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6530862/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+notes = "Read in full. 20 healthy young adults (10 F, 10 M), right hand, US at distal and proximal carpal tunnel. Taken: arch width, height and area by sex."
+
+[mathers2016]
+citation = "Mathers B, Agur A, Oliver M, Gordon K (2016). Biaxial quantification of deep layer transverse carpal ligament elastic properties by sex and region. Clinical Biomechanics 40:58-62."
+doi = "10.1016/j.clinbiomech.2016.10.011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.clinbiomech.2016.10.011&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 22 fresh-frozen TCLs (13 M, 9 F), radial and ulnar samples, planar biaxial test: moduli 0.76-3.38 MPa; ML > PD; ulnar > radial; no sex difference. Per-group values, strain range and law not read."
+
+[osamura2007]
+citation = "Osamura N, Zhao C, Zobitz ME, An KN, Amadio PC (2007). Evaluation of the material properties of the subsynovial connective tissue in carpal tunnel syndrome. Clinical Biomechanics 22(9):999-1003."
+doi = "10.1016/j.clinbiomech.2007.07.009"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=2040304 (PMC XML)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. SSCT in shear: controls (10 specimens, 5 fresh-frozen cadavers) G 2.7 +/- 1.8 kPa, strength 23.3 +/- 10.7 kPa; CTS patients 22.8 and 54.6 kPa."
+
+[filius2014]
+citation = "Filius A, Thoreson AR, Yang TH, Vanhees M, An KN, Zhao C, et al. (2014). The effect of low- and high-velocity tendon excursion on the mechanical properties of human cadaver subsynovial connective tissue. Journal of Orthopaedic Research 32(1):123-128."
+doi = "10.1002/jor.22489"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3845004 (PMC XML)"
+read = "full"
+verified = "2026-11-16"
+licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+notes = "Read in full (methods, results). 9 cadaver forearms, FDS3 excursion at 60 mm/s vs published 2 mm/s data: damage threshold 60% vs 90% of physiological excursion. Results are ratios and figures; absolute forces not tabulated."
+
+[festenschrier2018]
+citation = "Festen-Schrier VJMM, Amadio PC (2018). The biomechanics of subsynovial connective tissue in health and its role in carpal tunnel syndrome. Journal of Electromyography and Kinesiology 38:232-239."
+doi = "10.1016/j.jelekin.2017.10.007"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5985810 (PMC XML)"
+read = "full"
+verified = "2026-11-16"
+licence = "NIH author manuscript in PMC (text-mining/fair-use terms; no CC licence stated)"
+notes = "Review read in full. Taken: SSCT structure (layer recruitment), thickness ~1 mm (as quoted Filius 2015). No primary data."
+
+[iwamoto2006]
+citation = "Iwamoto A, Morris RP, Andersen C, Patterson RM, Viegas SF (2006). An anatomic and biomechanic study of the wrist extensor retinaculum septa and tendon compartments. Journal of Hand Surgery (American) 31(6):896-903."
+doi = "10.1016/j.jhsa.2006.02.026"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.jhsa.2006.02.026&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 34 wrists (24 fresh-frozen, 10 embalmed); septal attachment areas, septum 1/2 failure 51.3 +/- 15.3 N, compartment strengths ranked. Septal dimensions in full text (not read)."
+
+[taleisnik1984]
+citation = "Taleisnik J, Gelberman RH, Miller BW, Szabo RM (1984). The extensor retinaculum of the wrist. Journal of Hand Surgery (American) 9(4):495-501."
+doi = "10.1016/s0363-5023(84)80100-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/s0363-5023(84)80100-8&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Supra- and infratendinous layers, six compartments and septa inserting on the radius, ECU tunnel, linea jugata. Dimensions not in abstract."
+
+[klein1999]
+citation = "Klein DM, Katzman BM, Mesa JA, Lipton JF, Caligiuri DA (1999). Histology of the extensor retinaculum of the wrist and the ankle. Journal of Hand Surgery (American) 24(4):799-802."
+doi = "10.1053/jhsu.1999.0799"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1053/jhsu.1999.0799&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Three-layer histology (gliding hyaluronan layer, collagen-elastin middle, loose vascular outer)."
+
+[palmer1985]
+citation = "Palmer AK, Skahen JR, Werner FW, Glisson RR (1985). The extensor retinaculum of the wrist: an anatomical and biomechanical study. Journal of Hand Surgery (British) 10(1):11-16."
+doi = "10.1016/s0266-7681(85)80006-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/s0266-7681(85)80006-1&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 65 cadaver specimens; function against bowstringing and side displacement; variable structure. Dimensions (if given) in full text, not read."
+
+[fisse2021]
+citation = "Fisse AL, Katsanos AH, Gold R, Pitarokoili K, Krogias C (2021). Cross-sectional area reference values for peripheral nerve ultrasound in adults: a systematic review and meta-analysis - Part I: Upper extremity nerves. European Journal of Neurology 28(5):1684-1691."
+doi = "10.1111/ene.14759"
+url = "https://hss-opus.ub.ruhr-uni-bochum.de/opus4/files/11239/FisseAnnaLena.pdf (repository copy of the published version)"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND"
+notes = "Read in full (methods, Table 1, results, discussion); supplementary tables not read. 74 studies, 4186 healthy adults. Taken: pooled CSA of median, ulnar and radial nerves at 8 sites with 95% CI; regression findings. Ulnar upper-arm CI misprinted in source."
+
+[chen2014radial]
+citation = "Chen J, Wu S, Ren J (2014). Ultrasonographic reference values for assessing normal radial nerve ultrasonography in the normal population. Neural Regeneration Research 9(20):1844-1849."
+doi = "10.4103/1673-5374.143433"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4239776/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-SA 3.0"
+notes = "Read in full except image tables (Table 1 sex counts). 200 healthy Chinese volunteers 18-75 y, 10 MHz. Taken: radial-nerve CSA 4 cm above the lateral epicondyle and mid-humerus, by sex; correlations with height and weight."
+
+[theeuwes2017]
+citation = "Theeuwes HP, van der Ende B, Potters JW, Kerver AJ, Bessems JHJM, Kleinrensink GJ (2017). The course of the radial nerve in the distal humerus: a novel, anatomy based, radiographic assessment. PLoS ONE 12(10):e0186890."
+doi = "10.1371/journal.pone.0186890"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5658097/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 20 arms of 10 embalmed specimens (6 F, 4 M, 57-89 y); wire-marked nerve on calibrated radiographs. Taken: levels (cm above medial epicondyle and CCT) of the radial nerve's posterior-lateral and lateral-anterior transitions and branching; humerus length. Per-arm table available."
+
+[maruhashi2017]
+citation = "Maruhashi T, Iwamoto Y, Kajikawa M, Oda N, Kishimoto S, Matsui S, et al. (2018). Interrelationships among flow-mediated vasodilation, nitroglycerine-induced vasodilation, baseline brachial artery diameter, hyperemic shear stress, and cardiovascular risk factors. Journal of the American Heart Association 7(1):e006797."
+doi = "10.1161/jaha.117.006797"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5778958/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+notes = "Read methods and Table 1. 1033 Japanese adults (screening and outpatients, 70% hypertensive). Taken: baseline brachial artery diameter 4.10 +/- 0.65 mm. Not a healthy reference cohort. Id year from accepted 2017 (issue 2018)."
+
+[vandepol2016]
+citation = "van de Pol D, Alaeikhanehshir S, Kuijer PPFM, Terpstra A, Pannekoek-Hekman MJC, Planken RN, et al. (2016). Reproducibility of the SPI-US protocol for ultrasound diameter measurements of the posterior circumflex humeral artery and deep brachial artery: an inter-rater reliability study. European Radiology 26(8):2455-2461."
+doi = "10.1007/s00330-015-4110-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4927614/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 33 healthy young adults (26 M, 7 F). Taken: proximal PCHA 3.7 mm and deep brachial artery 2.3 mm diameters, origin variation shares."
+
+[kim2015radial]
+citation = "Kim JU, Lee YJ, Lee J, Kim JY (2015). Differences in the properties of the radial artery between Cun, Guan, Chi, and nearby segments using ultrasonographic imaging: a pilot study on arterial depth, diameter, and blood flow. Evidence-Based Complementary and Alternative Medicine 2015:381634."
+doi = "10.1155/2015/381634"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4339866/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 3.0"
+notes = "Read in full. 44 healthy young Koreans (23 M, 21 F). Taken: radial artery diameter and skin depth at the wrist pulse site and 3 proximal sites, both arms (Table 2)."
+
+[mukai2020]
+citation = "Mukai K, Nakajima Y, Nakano T, Okuhira M, Kasashima A, Hayashi R, et al. (2020). Safety of venipuncture sites at the cubital fossa as assessed by ultrasonography. Journal of Patient Safety 16(1):98-105."
+doi = "10.1097/pts.0000000000000441"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7046143/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND"
+notes = "Read in full; Tables 1-2 are images (numbers taken from text). 20 healthy volunteers (21.8 y), left arm, at the Hueter line. Taken: depth and diameter of basilic, median cubital and cephalic veins; vein-to-median-nerve and vein-to-brachial-artery distances; nerve-artery depth relation."
+
+[mahler2011]
+citation = "Mahler SA, Massey G, Meskill L, Wang H, Arnold TC (2011). Can we make the basilic vein larger? Maneuvers to facilitate ultrasound guided peripheral intravenous access: a prospective cross-sectional study. International Journal of Emergency Medicine 4:53."
+doi = "10.1186/1865-1380-4-53"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3170581/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 2.0"
+notes = "Read in full. 96 basilic veins of 52 healthy volunteers (14 M, 38 F, 25 y), 2-4 cm above the medial epicondyle. Taken: baseline mean diameter 5.1 +/- 1.3 mm and maneuver effects."
+
+[wang2023skin]
+citation = "Wang S, Yu RX, Fan W, Li CX, Fei WM, Li S, Zhou J, Hu R, Liu M, Xu F, Xu J, Cui Y (2023). Detection of skin thickness and density in healthy Chinese people by using high-frequency ultrasound. Skin Research and Technology 29(1):e13219."
+doi = "10.1111/srt.13219"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9838783/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full. 189 healthy Chinese adults (85 M, 104 F, 22-75 y), 22 and 75 MHz at 13 sites. Taken: epidermis and dermis thickness at volar/dorsal forearm and anterior/posterior upper arm, by sex and age (Tables 2-4). Units printed mm but are um. Distinct from wang2025skin."
+
+[peperkamp2019]
+citation = "Peperkamp K, Verhulst AC, Tielemans HJP, Winters H, van Dalen D, Ulrich DJO (2019). The inter-rater and test-retest reliability of skin thickness and skin elasticity measurements by the DermaLab Combo in healthy participants. Skin Research and Technology 25(6):787-792."
+doi = "10.1111/srt.12718"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6899597/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full except Fig 3 (site map, image). 49 healthy adults (23 M, 26 F), dominant arm, 6 sites. Taken: pooled dermis thickness, range of location-mean suction modulus."
+
+[laurent2007]
+citation = "Laurent A, Mistretta F, Bottigioli D, Dahel K, Goujon C, Nicolas JF, Hennino A, Laurent PE (2007). Echographic measurement of skin thickness in adults by high frequency ultrasound to assess the appropriate microneedle length for intradermal delivery of vaccines. Vaccine 25(34):6423-6430."
+doi = "10.1016/j.vaccine.2007.05.046"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.vaccine.2007.05.046&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 342 adults (205 F, 137 M, 18-70 y, three ethnic groups), 20 MHz: deltoid skin 2.02 mm. SDs and subgroup values in full text (not read)."
+
+[diridollou2000]
+citation = "Diridollou S, Patat F, Gens F, Vaillant L, Black D, Lagarde JM, Gall Y, Berson M (2000). In vivo model of the mechanical properties of the human skin under suction. Skin Research and Technology 6(4):214-221."
+doi = "10.1034/j.1600-0846.2000.006004214.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1034/j.1600-0846.2000.006004214.x&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (Unpaywall lists a publisher copy that returned a challenge page). 10 men, volar forearm, suction + ultrasound, taut-membrane model: E 129 +/- 88 kPa, sigma0 13.5 +/- 5 kPa, UER 0.42."
+
+[zahouani2009]
+citation = "Zahouani H, Pailler-Mattei C, Sohm B, Vargiolu R, Cenizo V, Debret R (2009). Characterization of the mechanical properties of a dermal equivalent compared with human skin in vivo by indentation and static friction tests. Skin Research and Technology 15(1):68-76."
+doi = "10.1111/j.1600-0846.2008.00329.x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111/j.1600-0846.2008.00329.x&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Low-pressure indentation and friction in 20 subjects 55-70 y: E* 8.3 +/- 2.1 kPa, G* 2.8 +/- 0.8 kPa; site not stated in abstract. Pailler-Mattei 2008 (same group, forearm, two-layer model) found by search but its abstract gives no numbers."
+
+[hendriks2006]
+citation = "Hendriks FM, Brokken D, Oomens CW, Bader DL, Baaijens FP (2006). The relative contributions of different skin layers to the mechanical behavior of human skin in vivo using suction experiments. Medical Engineering and Physics 28(3):259-266."
+doi = "10.1016/j.medengphy.2005.07.001"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.medengphy.2005.07.001&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Suction (1, 2, 6 mm apertures) + US + OCT, two-layer FE inverse fit; one subject identified: C10 0.11 kPa (upper layer) and 0.16 MPa (reticular dermis). Site and full law not read."
+
+[niannaidh2012]
+citation = "Ni Annaidh A, Bruyere K, Destrade M, Gilchrist MD, Ottenio M (2012). Characterization of the anisotropic mechanical properties of excised human skin. Journal of the Mechanical Behavior of Biomedical Materials 5(1):139-148."
+doi = "10.1016/j.jmbbm.2011.08.016"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.jmbbm.2011.08.016&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND (repository copies; not opened: human-verification wall)"
+notes = "Abstract only. 56 back-skin samples, uniaxial tension with DIC: UTS 21.6 MPa, failure strain 54%, initial slope 1.18 MPa, modulus 83.3 MPa; Langer-line orientation dependence. Back, not arm."
+
+[agache1980]
+citation = "Agache PG, Monneur C, Leveque JL, De Rigal J (1980). Mechanical properties and Young's modulus of human skin in vivo. Archives of Dermatological Research 269(3):221-232."
+doi = "10.1007/BF00406415"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/BF00406415&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Torsion, 138 people 3-89 y: modulus doubles with age; elasticity falls after 30 y. Numerical moduli (widely quoted) not read."
+
+[escoffier1989]
+citation = "Escoffier C, de Rigal J, Rochefort A, Vasselet R, Leveque JL, Agache PG (1989). Age-related mechanical properties of human skin: an in vivo study. Journal of Investigative Dermatology 93(3):353-357."
+doi = "10.1016/0022-202x(89)90058-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/0022-202x(89)90058-4&resultType=core (abstract)"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Forearm torsion with ultrasound thickness: thickness and extensibility stable to the seventh decade, elastic recovery falls early; no sex differences except thickness. Sample size not in abstract."

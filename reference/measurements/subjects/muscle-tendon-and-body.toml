@@ -1936,8 +1936,8 @@ population = "Scripps Green Hospital, La Jolla, USA"
 
 [debruin2014-controls]
 source = "debruin2014"
-tables = ["e_multi_muscle_dynamics_human_round3"]
-rows = "rows with group 'controls' (and rows for all groups)"
+tables = ["e_multi_muscle_dynamics_human_round3", "k_multi_muscle_sliding_r10a"]
+rows = "rows with group 'controls' (and rows for all groups); in k_multi_muscle_sliding_r10a the control FCU perimysium row (its note quotes the patients' value)"
 provenance = "primary"
 read = "full"
 n_subjects = 10
