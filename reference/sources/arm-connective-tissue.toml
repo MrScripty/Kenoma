@@ -780,7 +780,7 @@ read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 ('This data is made available under a Creative Commons Attribution 4.0 International License'; license.txt: 'Operation MULTIS ... is licensed under a Creative Commons Attribution 4.0 International License')"
 credit_to = "MULTIS (Reference Models for Multi-Layer Tissue Structures) on SimTK: A. Erdemir and colleagues"
-credit_for = "The MULTIS data on the anatomy and indentation of the tissue layers of the limbs (CC BY 4.0), consulted for the arm's soft tissue."
+credit_for = "The MULTIS data on the anatomy and indentation of the tissue layers of the limbs (CC BY 4.0), processed for the fat thickness of the arm (reference/measurements/g_multi_arm_fat_thickness_open_data_r9b.csv, research round F2)."
 notes = "Read: project page, downloads page licence texts (CC BY 4.0 for InVitroTissueThickness, LayerEffectOnStiffness, Lumped Models), archive landing pages, TestingNotes.txt, directory listings for donor CMULTIS004-1 (CT, MRI, Registration, Configuration). In vitro donors CMULTIS004-1 to 012-1 (9). Per donor: CT/<id>_WA_CT.nii (whole arm, ~600 MB) and _seg_01.nii; MRI/<id>_WA_MRI_T1.nii, _FS.nii and _T1_seg_01.nii (~77 MB each). One segmentation file opened (see schimmoeller2020): fiducial-sized labels only. Open HTTP download; files committable under CC BY 4.0 (size aside)."
 
 [browne2024hravasc]
