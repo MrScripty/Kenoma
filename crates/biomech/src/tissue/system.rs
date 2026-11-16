@@ -14,6 +14,8 @@
 //! every node, so contact, ties and bindings need not know of the tied
 //! nodes.
 
+use std::sync::OnceLock;
+
 use nalgebra::{Matrix3, Vector3};
 
 use super::extension::Extension;
@@ -64,6 +66,13 @@ pub struct System<'a> {
     terms: Vec<&'a dyn EnergyTerm>,
     /// The tied nodes of every body, in the system's numbering.
     extension: Extension,
+    /// The zero matrices of [`Self::full_pattern`] and
+    /// [`Self::stiffness_pattern`], made on first use and copied after
+    /// that: they depend only on the bodies and the terms, and a search asks
+    /// for one with every evaluation of the stiffness. Adding a body or a
+    /// term forgets them.
+    full: OnceLock<BlockMatrix>,
+    reduced: OnceLock<BlockMatrix>,
 }
 
 /// A system's energy and its derivative in one shape.
@@ -90,6 +99,7 @@ impl<'a> System<'a> {
         activations: &'a [f64],
         history: Option<&'a FibreHistory>,
     ) -> usize {
+        self.forget_patterns();
         let offset = self.node_count;
         self.node_count += solid.node_count();
         match solid.extension() {
@@ -107,7 +117,13 @@ impl<'a> System<'a> {
 
     /// Adds an energy term over the system's nodes.
     pub fn add_term(&mut self, term: &'a dyn EnergyTerm) {
+        self.forget_patterns();
         self.terms.push(term);
+    }
+
+    fn forget_patterns(&mut self) {
+        self.full = OnceLock::new();
+        self.reduced = OnceLock::new();
     }
 
     pub fn node_count(&self) -> usize {
@@ -125,12 +141,16 @@ impl<'a> System<'a> {
         if self.extension.is_empty() {
             return self.full_pattern();
         }
-        let groups = self.groups();
-        let mapped: Vec<Vec<usize>> = self
-            .extension
-            .map_groups(groups.iter().map(|group| &group[..]))
-            .collect();
-        BlockMatrix::for_elements(self.node_count, &mapped)
+        self.reduced
+            .get_or_init(|| {
+                let groups = self.groups();
+                let mapped: Vec<Vec<usize>> = self
+                    .extension
+                    .map_groups(groups.iter().map(|group| &group[..]))
+                    .collect();
+                BlockMatrix::for_elements(self.node_count, &mapped)
+            })
+            .clone()
     }
 
     fn groups(&self) -> Vec<[usize; 8]> {
@@ -151,7 +171,9 @@ impl<'a> System<'a> {
 
     /// The pattern over every node, tied or not.
     fn full_pattern(&self) -> BlockMatrix {
-        BlockMatrix::for_elements(self.node_count, &self.groups())
+        self.full
+            .get_or_init(|| BlockMatrix::for_elements(self.node_count, &self.groups()))
+            .clone()
     }
 
     /// The system's energy and gradient in shape `x`. When `stiffness` is
