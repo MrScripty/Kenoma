@@ -536,19 +536,47 @@ impl Solid {
         activations: &[f64],
         history: Option<&FibreHistory>,
         gradient: &mut [Vector3<f64>],
-        mut stiffness: Option<(&mut BlockMatrix, usize)>,
+        stiffness: Option<(&mut BlockMatrix, usize)>,
         curvature: Curvature,
-        mut keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
+        keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
     ) -> Result<Measures, SolidError> {
-        if let Some(kept) = keep.as_deref_mut() {
-            kept.clear();
-        }
+        self.check(x, gradient.len(), history)?;
+        let with_hessian = stiffness.is_some();
         let curvature = if keep.is_some() {
             Curvature::Exact
         } else {
             curvature
         };
-        for length in [x.len(), gradient.len()] {
+        // Each brick's response is found apart from the others (on several
+        // threads with the `parallel` feature) and the responses are added
+        // in the order of the bricks, so the sums, and with them every
+        // result, are the same bit for bit either way.
+        let respond =
+            |index: usize| self.respond(index, x, activations, history, with_hessian, curvature);
+        #[cfg(feature = "parallel")]
+        let responses: Vec<Result<ElementResponse, SolidError>> = {
+            use rayon::prelude::*;
+            (0..self.elements.len())
+                .into_par_iter()
+                .with_min_len(BRICKS_PER_TASK)
+                .map(respond)
+                .collect()
+        };
+        #[cfg(not(feature = "parallel"))]
+        let responses = (0..self.elements.len()).map(respond);
+        self.add_responses(responses, gradient, stiffness, keep)
+    }
+
+    /// Why [`Self::accumulate`] cannot evaluate the solid in shape `x` with
+    /// a gradient of `gradient` entries over the step `history` describes,
+    /// if it cannot.
+    pub(super) fn check(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: usize,
+        history: Option<&FibreHistory>,
+    ) -> Result<(), SolidError> {
+        for length in [x.len(), gradient] {
             if length != self.reference.len() {
                 return Err(SolidError::WrongLength {
                     expected: self.reference.len(),
@@ -564,25 +592,23 @@ impl Solid {
                 });
             }
         }
-        let with_hessian = stiffness.is_some();
-        // Each brick's response is found apart from the others (on several
-        // threads with the `parallel` feature) and the responses are added
-        // in the order of the bricks, so the sums, and with them every
-        // result, are the same bit for bit either way.
-        let respond =
-            |index: usize| self.respond(index, x, activations, history, with_hessian, curvature);
-        #[cfg(feature = "parallel")]
-        let mut responses: Box<dyn Iterator<Item = Result<ElementResponse, SolidError>>> = {
-            use rayon::prelude::*;
-            let all: Vec<Result<ElementResponse, SolidError>> = (0..self.elements.len())
-                .into_par_iter()
-                .with_min_len(BRICKS_PER_TASK)
-                .map(respond)
-                .collect();
-            Box::new(all.into_iter())
-        };
-        #[cfg(not(feature = "parallel"))]
-        let mut responses = (0..self.elements.len()).map(respond);
+        Ok(())
+    }
+
+    /// The second half of [`Self::accumulate`]: adds the bricks' responses,
+    /// one per brick in the order of the bricks, as it does. The first
+    /// failed response is returned as the error.
+    pub(super) fn add_responses(
+        &self,
+        responses: impl IntoIterator<Item = Result<ElementResponse, SolidError>>,
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<(&mut BlockMatrix, usize)>,
+        mut keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
+    ) -> Result<Measures, SolidError> {
+        if let Some(kept) = keep.as_deref_mut() {
+            kept.clear();
+        }
+        let mut responses = responses.into_iter();
         let mut energy = 0.0;
         let mut range = (f64::INFINITY, f64::NEG_INFINITY);
         let (mut current_volume, mut reference_volume) = (0.0, 0.0);
@@ -673,8 +699,9 @@ impl Solid {
 
     /// The response of brick `index` in shape `x`; with `with_hessian`, its
     /// stiffness as `curvature` asks (for [`Curvature::Positive`], with its
-    /// negative curvature removed).
-    fn respond(
+    /// negative curvature removed). The inputs must have passed
+    /// [`Self::check`].
+    pub(super) fn respond(
         &self,
         index: usize,
         x: &[Vector3<f64>],
@@ -748,7 +775,7 @@ fn positive_part(hessian: &SMatrix<f64, 24, 24>) -> SMatrix<f64, 24, 24> {
 /// is small beside the work (a brick with its stiffness takes tens of
 /// microseconds).
 #[cfg(feature = "parallel")]
-const BRICKS_PER_TASK: usize = 16;
+pub(super) const BRICKS_PER_TASK: usize = 16;
 
 /// Whether an element's stiffness has no eigenvalue below minus a ten-
 /// billionth of its mean diagonal: positive semi-definite but for rounding

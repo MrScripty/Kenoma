@@ -301,6 +301,81 @@ fn the_positive_stiffness_from_the_kept_bricks_is_the_evaluated_one_bit_for_bit(
 }
 
 #[test]
+fn a_system_of_bodies_sums_each_body_as_the_body_alone_does_bit_for_bit() -> TestResult {
+    // Three bodies of different sizes in different shapes, one of them
+    // stepped over time (its fibres' rate counts). The system's energy is
+    // the bodies' energies added in order, and its forces and stiffness on
+    // each body's nodes are the body's own, to the last bit, whether the
+    // bricks of all bodies are evaluated together (the `parallel` feature)
+    // or body by body.
+    let (lattice, _) = bar(0.013, 0.005)?;
+    let (small, _) = bar(0.009, 0.004)?;
+    let tissue = |_| CellTissue {
+        material: 0,
+        fibre: Vector3::z(),
+        activation_group: 0,
+    };
+    let solids = [
+        lattice.solid(vec![material()], tissue)?,
+        small.solid(vec![material()], tissue)?,
+        lattice.solid(vec![material()], tissue)?,
+    ];
+    let shapes: Vec<Vec<Vector3<f64>>> = solids
+        .iter()
+        .enumerate()
+        .map(|(index, solid)| {
+            let k = 1.0 + index as f64;
+            solid
+                .reference()
+                .iter()
+                .map(|p| p + Vector3::new(0.01 * k * p.z, 0.0, 0.03 * p.z + k * p.x * p.x))
+                .collect()
+        })
+        .collect();
+    let history = solids[1].fibre_history(solids[1].reference(), 0.005)?;
+    let activations = [0.3];
+    let mut system = System::new();
+    for (index, solid) in solids.iter().enumerate() {
+        system.add_body(solid, &activations, (index == 1).then_some(&history));
+    }
+    let x: Vec<Vector3<f64>> = shapes.iter().flatten().copied().collect();
+    let mut stiffness = system.stiffness_pattern();
+    let state = system.evaluate(&x, Some(&mut stiffness), Curvature::Exact)?;
+    let mut energy = 0.0;
+    let mut offset = 0;
+    for (index, (solid, shape)) in solids.iter().zip(&shapes).enumerate() {
+        let mut own = solid.stiffness_pattern();
+        let alone = if index == 1 {
+            solid.assemble_over_step(shape, &activations, &history, Some(&mut own))?
+        } else {
+            solid.assemble(shape, &activations, Some(&mut own))?
+        };
+        energy += alone.energy;
+        for (node, force) in alone.gradient.iter().enumerate() {
+            for axis in 0..3 {
+                assert_eq!(
+                    force[axis].to_bits(),
+                    state.gradient[offset + node][axis].to_bits()
+                );
+            }
+        }
+        for (row, column, block) in own.blocks() {
+            let found = stiffness
+                .blocks()
+                .find(|(r, c, _)| (*r, *c) == (row + offset, column + offset))
+                .map(|(_, _, found)| *found)
+                .ok_or("a block of the body is missing")?;
+            for (a, b) in block.iter().zip(found.iter()) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+        offset += solid.node_count();
+    }
+    assert_eq!(energy.to_bits(), state.energy.to_bits());
+    Ok(())
+}
+
+#[test]
 fn a_tied_bar_pulled_at_its_ends_balances_with_its_tied_nodes_in_place() -> TestResult {
     let (lattice, aggregation) = bar(0.013, 0.005)?;
     let ends = lattice.nodes_where(|p| p.z < 1e-9 || p.z > 0.06 - 1e-9);

@@ -18,7 +18,11 @@ use std::sync::OnceLock;
 
 use nalgebra::{Matrix3, SMatrix, Vector3};
 
+#[cfg(feature = "parallel")]
+use super::element::ElementResponse;
 use super::extension::{Extension, Reduction};
+#[cfg(feature = "parallel")]
+use super::solid::BRICKS_PER_TASK;
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
@@ -333,6 +337,35 @@ impl<'a> System<'a> {
         }
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
+        #[cfg(feature = "parallel")]
+        {
+            let curvature = if keep.is_some() {
+                Curvature::Exact
+            } else {
+                curvature
+            };
+            let (mut responses, mut unusable) =
+                self.respond_bodies(x, stiffness.is_some(), curvature);
+            for (index, body) in self.bodies.iter().enumerate() {
+                if unusable.as_ref().is_some_and(|(first, _)| *first == index) {
+                    if let Some((_, error)) = unusable.take() {
+                        return Err(error);
+                    }
+                }
+                let nodes = body.offset..body.offset + body.solid.node_count();
+                let count = body.solid.elements().len();
+                energy += body
+                    .solid
+                    .add_responses(
+                        responses.by_ref().take(count),
+                        &mut gradient[nodes],
+                        stiffness.as_deref_mut().map(|matrix| (matrix, body.offset)),
+                        keep.as_deref_mut().and_then(|kept| kept.get_mut(index)),
+                    )?
+                    .energy;
+            }
+        }
+        #[cfg(not(feature = "parallel"))]
         for (index, body) in self.bodies.iter().enumerate() {
             let nodes = body.offset..body.offset + body.solid.node_count();
             energy += body
@@ -352,6 +385,72 @@ impl<'a> System<'a> {
             energy += term.accumulate(x, &mut gradient, stiffness.as_deref_mut(), curvature)?;
         }
         Ok(Evaluation { energy, gradient })
+    }
+}
+
+#[cfg(feature = "parallel")]
+impl System<'_> {
+    /// The response of every brick of every body in shape `x`, in the order
+    /// of the bodies and their bricks, found on several threads as one
+    /// task: a body of a few hundred bricks alone leaves most threads idle
+    /// at its end. Only the bodies before the first whose inputs are
+    /// unusable are evaluated; that body and its error are returned too.
+    /// Adding the responses body by body in this order
+    /// ([`Solid::add_responses`]) gives every sum of [`Solid::accumulate`]
+    /// in its order, so the result is the same bit for bit.
+    #[allow(clippy::type_complexity)]
+    fn respond_bodies(
+        &self,
+        x: &[Vector3<f64>],
+        with_hessian: bool,
+        curvature: Curvature,
+    ) -> (
+        std::vec::IntoIter<Result<ElementResponse, SolidError>>,
+        Option<(usize, SolidError)>,
+    ) {
+        use rayon::prelude::*;
+        let mut unusable = None;
+        let mut starts = vec![0];
+        for (index, body) in self.bodies.iter().enumerate() {
+            let nodes = body.offset..body.offset + body.solid.node_count();
+            if let Err(error) = x
+                .get(nodes)
+                .ok_or(SolidError::WrongLength {
+                    expected: body.offset + body.solid.node_count(),
+                    found: x.len(),
+                })
+                .and_then(|part| {
+                    body.solid
+                        .check(part, body.solid.node_count(), body.history)
+                })
+            {
+                unusable = Some((index, error));
+                break;
+            }
+            starts.push(starts[index] + body.solid.elements().len());
+        }
+        let total = starts.last().copied().unwrap_or(0);
+        let respond = |brick: usize| {
+            // The body the brick belongs to: the last whose first brick is
+            // at or before it.
+            let index = starts.partition_point(|&start| start <= brick) - 1;
+            let body = &self.bodies[index];
+            let nodes = body.offset..body.offset + body.solid.node_count();
+            body.solid.respond(
+                brick - starts[index],
+                &x[nodes],
+                body.activations,
+                body.history,
+                with_hessian,
+                curvature,
+            )
+        };
+        let responses: Vec<Result<ElementResponse, SolidError>> = (0..total)
+            .into_par_iter()
+            .with_min_len(BRICKS_PER_TASK)
+            .map(respond)
+            .collect();
+        (responses.into_iter(), unusable)
     }
 }
 
