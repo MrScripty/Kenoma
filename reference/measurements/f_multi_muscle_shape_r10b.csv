@@ -1,9 +1,4 @@
 quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
-supinator thickness 1 cm distal to the radial head on the radial-head-to-mid-wrist line,all,0.9,mm,0.7,SD,62,"living, supine, forearm pronated; 5-13 MHz linear US, short axis",Table 1,full,range 0-2.9,park2023-supinator
-supinator thickness 2 cm distal to the radial head,all,4.2,mm,1.0,SD,62,as above,Table 1,full,range 2.0-6.4,park2023-supinator
-supinator thickness 3 cm distal to the radial head,all,5.6,mm,0.8,SD,62,as above,Table 1,full,range 4.3-7.5,park2023-supinator
-supinator thickness 4 cm distal to the radial head,all,5.4,mm,1.0,SD,62,as above,Table 1,full,range 3.6-7.6,park2023-supinator
-radial head to PIN crossing of the radial-head-to-mid-wrist line,all,51.25,mm,7.0,SD,62,as above,Table 1,full,correlated with line length (r 0.37) and height (r 0.34); RH-wrist line 237.1 +/- 14.4 mm,park2023-supinator
 "Biceps brachii muscle thickness (superficial to deep aponeurosis), 55% of acromion-cubital fossa distance (proximal)","young men, untrained",28.2,mm,3.2,SD,15,"supine, rest, arm at side; pre-training; arm later assigned preacher curl","Table 1 (Pre, PREA column)",full,contralateral arm (BAYE) pre 28.5 +/- 3.7 mm; B-mode 8-12 MHz,attarieh2025
 "Biceps brachii muscle thickness, 65% of acromion-cubital fossa distance (middle)","young men, untrained",24.5,mm,3.6,SD,15,"supine, rest; pre-training","Table 1 (Pre, PREA)",full,contralateral arm 24.2 +/- 3.3 mm; thickness falls distally,attarieh2025
 "Biceps brachii muscle thickness, 75% of acromion-cubital fossa distance (distal)","young men, untrained",23.5,mm,3.3,SD,15,"supine, rest; pre-training","Table 1 (Pre, PREA)",full,contralateral arm 23.0 +/- 3.0 mm,attarieh2025

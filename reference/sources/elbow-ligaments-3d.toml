@@ -56,7 +56,7 @@ doi = "10.1590/S1413-78522012000600004"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3861950/fullTextXML"
 read = "full"
 verified = "2026-11-14"
-licence = "Creative Commons Attribution Non-Commercial (version not stated)"
+licence = "Creative Commons Attribution Non-Commercial, version not stated in the article (Europe PMC XML PMC3861950: 'Creative Commons Attribution Non-Commercial License, which permits unrestricted non-commercial use'); SciELO's page now shows CC BY-NC 4.0, a version later than the article (read 2026-11-16)"
 notes = "Read in full (text, Tables 1-2). 40 fresh cadaver elbows (22-74 y). Qualitative anatomy taken: three FDS expansions (to medial epicondyle, to the coronoid tubercle at the MCL insertion, and one reinforcing the MCL); the PB forms the floor of the ulnar canal. Sectioning under gravity valgus: no opening until the anterior band was cut; largest openings at 50-70 deg. The openings are printed in centimetres (up to 2.88), which is implausible for a joint gap; not used numerically."
 
 [acosta2019]
@@ -119,7 +119,7 @@ doi = "10.1177/23259671251326030"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40291631%20AND%20SRC:MED&resultType=core&format=json"
 read = "abstract"
 verified = "2026-11-14"
-licence = "CC BY-NC-ND (per Europe PMC record)"
+licence = "CC BY-NC-ND 4.0 (printed on the publisher's PDF, read 2026-11-16 from the PMC open-data copy https://pmc-oa-opendata.s3.amazonaws.com/PMC12032499.1/PMC12032499.1.pdf; Crossref agrees; the Europe PMC XML names a no-derivatives licence without the non-commercial term but links the BY-NC-ND 4.0 deed)"
 notes = "Abstract only (PMC12032499; Europe PMC XML returned a server error). 22 collegiate players. Thickness printed as 0.618 +/- 0.038 vs 0.581 +/- 0.047 mm (throwing vs nonthrowing), ten times below every other ultrasound series: probably centimetres. Not usable until the full text is read."
 
 [husarik2010]
@@ -490,7 +490,7 @@ doi = "10.1002/ca.23991"
 url = "https://doi.org/10.1002/ca.23991"
 read = "full"
 verified = "2026-11-14"
-licence = "CC BY-NC-ND (Creative Commons Attribution-NonCommercial-NoDerivs License as printed; version not printed)"
+licence = "CC BY-NC-ND 4.0 per Wiley's Crossref record for the version of record (https://api.crossref.org/works/10.1002/ca.23991, read 2026-11-16); the article prints the Creative Commons Attribution-NonCommercial-NoDerivs License without a version; Wiley's page was not reachable (HTTP 403)"
 notes = "Read in full (text; figures are photographs, images and sections) from a copy supplied by the repository owner; R8 had only the abstract. 55 fresh-frozen limbs (33 R, 22 L; 74.6 y, 58-92); the LUCL was found in every specimen except one excluded for rheumatoid destruction. Measured with a digital microcalliper (0.01 mm), each twice: length 44.10 +/- 7.20 mm at 0 deg, 48.50 +/- 6.82 at 90 deg, 46.76 +/- 6.46 at 130 deg (end points not defined beyond origin and insertion); width at the ulnar insertion 14.77 +/- 7.15 mm; thickness 1.26 +/- 0.36 mm at 90 deg. Ultrasound (20 limbs, 13-5 MHz) thickness at the radial neck 1.3 +/- 0.47 mm; 1.5 T MRI 2.21 +/- 0.94 mm; no agreement between dissection and imaging values (ICC < 0.4). E12 plastinated coronal slices (10 limbs, 1.5 mm, frozen at 20 deg): LCL and common extensor tendon form one layer 3.05 +/- 1.10 mm thick at the epicondyle; LUCL insertion 1.82 +/- 0.75 mm thick; the LUCL is distinguishable from the annular ligament only distal to the middle third of the radial head. Origin meshed with the posterior RCL and the extensor tendon; course oblique distal and posterior, superficial to the posterior third of the annular ligament, inserting on the supinator crest deep to the supinator. Insertion types relative to the annular ligament: separate 36.4%, fused 40%, joined by membrane 23.6%. Tension rose with supination and fell with pronation; under varus it was greatest at 90 deg and least in full extension. Free nerve endings throughout. Martin 1958 is cited as calling these fibres the posterior accessory annular ligament."
 
 [saengsirinavin2022]
@@ -552,7 +552,8 @@ citation = "Stavinoha T, Cannamela P, Ganley T, Shea K (2020). Pediatric elbow c
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC7238828&resultType=core&format=json"
 read = "abstract"
 verified = "2026-11-14"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND 4.0 (the abstract's statement in the Europe PMC XML PMC7238828; Crossref agrees for doi 10.1177/2325967120S00264; read 2026-11-16)"
+doi = "10.1177/2325967120S00264"
 notes = "Meeting abstract; two elbows of one 3-year-old. Annular ligament ulnar attachments 4.5-5.3 mm from coronoid tip; LUCL origin 3.43 mm from lateral epicondyle. PAEDIATRIC; for scale checks only."
 
 [mcginley2004]
@@ -588,7 +589,7 @@ doi = "10.1589/jpts.36.739"
 url = "https://doi.org/10.1589/jpts.36.739"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND 4.0 (the publisher's article page on J-STAGE, https://www.jstage.jst.go.jp/article/jpts/36/11/36_2024-089/_article, read 2026-11-16)"
 notes = "Read in full in round R10a (J-STAGE PDF; Europe PMC full-text XML was empty). 17 right forearms of 17 healthy participants (12 M, 5 F; 31.0 +/- 5.6 y; height 167.6 +/- 12.9 cm; Table 1). Neutral forearm: IOM almost flat at -159.6 deg at mid-forearm (row in k_multi_interosseous_membrane_r10a). The +/- values printed for pronation and supination are probably standard errors (judgement of round R10a). Earlier note (abstract): 17 healthy forearms, open MRI, shoulder abducted and externally rotated 90 deg. IOM angle 141.7 +/- 0.83 deg (dorsal convex, pronation) and -141.6 +/- 0.64 deg (palmar convex, supination)."
 
 [rein2020]
@@ -1270,7 +1271,7 @@ doi = "10.1016/j.xrrt.2025.05.010"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12573587/fullTextXML"
 read = "full"
 verified = "2026-11-15"
-licence = "CC BY-NC-ND (Europe PMC record)"
+licence = "CC BY-NC-ND 4.0 (printed on the publisher's PDF: 'This is an open access article under the CC BY-NC-ND license (http://creativecommons.org/licenses/by-nc-nd/4.0/)', read 2026-11-16 from the PMC open-data copy https://pmc-oa-opendata.s3.amazonaws.com/PMC12573587.1/PMC12573587.1.pdf; Europe PMC and Crossref agree)"
 notes = "Read in full (text and Tables I-III; figures are photographs and one gap trace). 16 fresh-frozen cadaveric upper extremities (77 +/- 9 y, male:female 1:3, 188 +/- 70 cm as printed, 72 +/- 24 kg, BMI 26 +/- 9; Methods, Specimen preparation), stored at -20 C, dissected to capsule and ligaments, potted, 90 deg flexion, forearm neutral; valgus by an actuator at a pivot 12.5 cm from the joint axis: 0.5 N m preload, 500 cycles 0.5-5 N m at 0.5 Hz, load to failure at 2 mm/s; Optotrak virtual points on the medial epicondyle and sublime tubercle. The native UCL was tested first in every elbow. Table I (two groups of 8): initial epicondyle-tubercle length 33.3 +/- 5.4 and 36.1 +/- 7.2 mm; elongation over the cycles 15.7 +/- 14.9 and 8.5 +/- 9.5 %; gap at cycle 0 0.7 +/- 0.3 and 0.6 +/- 0.1 mm; stiffness 0.6 +/- 0.5 and 0.4 +/- 0.2 N m/deg (torque per degree of an opening angle computed from ulnar deflection); torque at failure 9.4 +/- 3.0 and 15.1 +/- 9.4 N m; opening angle at failure -27.1 and -27.9 deg. Values in reference/measurements/i_elbow_ucl_native_joint_tests.csv. The reconstructions and the 8 knees (59 +/- 7 y) are not used. The printed height SD (70 cm) is implausible and is recorded as printed."
 
 [kholinne2018]
@@ -1279,7 +1280,7 @@ doi = "10.1177/2325967118762750"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5871058/fullTextXML"
 read = "full"
 verified = "2026-11-15"
-licence = "CC BY-NC-ND (Europe PMC record)"
+licence = "CC BY-NC-ND 4.0 (printed on the publisher's PDF, read 2026-11-16 from the PMC open-data copy https://pmc-oa-opendata.s3.amazonaws.com/PMC5871058.1/PMC5871058.1.pdf; the Europe PMC XML agrees)"
 notes = "Read in full (text and Tables 1-2; Figure 4's length curves not digitised). Right elbows of 5 volunteers (mean 32.4 y, no upper-limb trauma) CT-scanned once at neutral rotation; MUCL footprints registered from a cadaver pilot and the literature; over 2000 vertices per footprint randomly paired as straight fibres; the ulna rotated about a fitted capitellum-trochlea axis 0-135 deg in 1 deg steps (simulated, not imaged motion). Four fibre groups by the angle of greatest length (Table 2): longest at 0 deg 8 +/- 4 %, at 1-67 deg 10 +/- 5 %, at 68-134 deg 42 +/- 6 %, at 135 deg 40 +/- 8 % of fibres; no fibre isometric, nearly isometric fibres (length SD < 0.2 mm) arise near the rotation axis. Qualitative support for which parts of the bundle are stretched where; no strains or zero-load lengths. Values in i_elbow_ligament_fibre_length_change.csv."
 
 [kholinne2017]

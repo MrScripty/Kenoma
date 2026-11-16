@@ -12,6 +12,15 @@ Analysis round, 2026-11-16, on `feature/accurate-arm-baseline` at 244ca1d4. No d
 
 Recommended: accept the keep-as-cited-fact items (C1-C20) and the move-local items; leave the pooled options (C21-C23) unaccepted; decide C5 (haugstvedt2001, a whole digitised figure that a default test reads) explicitly.
 
+## Outcome (2026-11-16)
+
+The owner accepted the recommendation: "i agree with your recomendation for handling R11. Since some sources were found to have an alternatate license that does allow comercial use those ones can remain". C1-C20 and C24-C134 are kept, C135-C170 moved local, C21-C23 not taken (no value changed), and C5 (haugstvedt2001) kept because a default test reads it. A source whose licence turned out to allow commercial use stays as it is.
+
+- **Licences settled first** (section 6, corrected): each source section 6 flags was read on the publisher's page, the article's own licence statement or the publisher's Crossref deposit, and its registry `licence` field now says what was found and where. Only hatt2023 allows commercial use (the published version is CC BY 4.0); its 5 rows (C65) are left as they are. haugstvedt2001 and lieber1997acta are under the journal owner's copyright with no open licence (Acta Orthopaedica Scandinavica before 2009), so they leave the share-alike and non-commercial report; their rows (C5, C32) are kept and marked as cited facts all the same. Every other flagged source is non-commercial. None of the 36 sources with rows to move local was found to have a licence that allows commercial use, so the move list stands as proposed.
+- **Applied by `tools/data/r11_withdraw.py`**, driven by `r11-proposed-changes.csv`, whose new `outcome` column records what was done with each row: 248 rows of 36 sources (C135-C170) moved to `reference/sources/extra-citations`, one local entry `<source>-tables` per source with each row's original line in `row`; 532 kept rows marked with a note beginning "cited fact"; 62 kept rows already marked derived or summarised (more than the 47 above, because the check now also reads the `notes` column); hatt2023's 5 rows left as they are. Four "as above" fields whose row above was cut were written out. Line numbers in this report and in the change list are those of 244ca1d4, before the cut.
+- **Subject records**: fisse2021, park2023-supinator, sim2014, wang2023skin and wang2025skin had rows only in the cut lines of one table; their records keep the study population with an empty `tables` list.
+- **The check's report** now counts rows as derived or summarised, cited facts or unclassified, and lists only the unclassified ones. After the change: 565 rows of 116 sources, 62 derived or summarised, 503 cited facts, 0 unclassified.
+
 ## 1. How each row was classified
 
 Extraction used the check's own rule (`restricted_rows`, tools/book/sources.py:288-307): a row counts once per restricted source in its `source_id`. Each row's printed numbers (`value_printed`, `value`, `si_value`, and for the figure table `moment_arm_orig`) were then searched for wherever its source id is named:
@@ -107,8 +116,8 @@ Kinds: T table transcription, F few numbers, S single fact (D: of which marked d
 | griswold2023 | CC BY-NC-ND | 1 | S1 | U1 | not needed (unused) | keep 1 (C62) |
 | gupta2023 | CC BY-NC-ND 4.0 | 2 | S2 (D1) | R1 U1 | not needed (register evidence only) | keep 2 (C63) |
 | han2025 | CC BY-NC-ND 4.0 | 6 | T4 F2 | U6 | not needed (unused) | keep 2 (C64); move local 4 (C148) |
-| hatt2023 | CC BY 4.0 (as printed on the published version… | 5 | F5 | U5 | not needed (unused) | keep 5 (C65) |
-| haugstvedt2001 | The PDF states 'Copyright (c) Taylor & Francis… | 23 | T23 | T23 | for some muscles: ettema1998 and murray1995 (copyright, licence not stated; already committed, atlas_forearm.rs:401); no open figure of all six muscles | keep as cited fact 23 (C5) |
+| hatt2023 | CC BY 4.0 (as printed on the published version… | 5 | F5 | U5 | not needed (unused) | keep 5 (C65); kept: licence found to be CC BY 4.0 (published version), not restricted |
+| haugstvedt2001 | The PDF states 'Copyright (c) Taylor & Francis… (settled: journal owner's copyright, no open licence) | 23 | T23 | T23 | for some muscles: ettema1998 and murray1995 (copyright, licence not stated; already committed, atlas_forearm.rs:401); no open figure of all six muscles | keep as cited fact 23 (C5) |
 | hoshika2024 | CC BY-NC-ND 4.0 | 2 | S2 (D1) | R1 U1 | not needed (register evidence only) | keep 2 (C66) |
 | hotchkiss1989 | index record lists 'cc by-nc-nd' | 2 | S2 | U2 | not needed (unused) | keep 2 (C67) |
 | huffman2023 | CC BY-NC-ND 4.0 | 1 | S1 | T1 | none for bundle strain under valgus | keep 1 (C30) |
@@ -130,7 +139,7 @@ Kinds: T table transcription, F few numbers, S single fact (D: of which marked d
 | labott2018 | CC BY-NC 4.0 | 21 | T5 F16 | T5 R1 B8 U7 | valgus gains: callaway1997 (abstract, the 90 deg value); widths are second-hand compilations | keep as cited fact 4 (C17); keep 16 (C31); move local 1 (C153) |
 | lamas2023 | CC BY-NC-ND | 3 | F3 | U3 | not needed (unused) | keep 3 (C82) |
 | lanzl2025 | CC BY-NC-ND 4.0 (open access, LMU institutiona… | 5 | F5 | U5 | not needed (unused) | keep 5 (C83) |
-| lieber1997acta | CC BY-NC per Unpaywall for the actaorthop.org … | 6 | F6 | M1 R1 U4 | cromie2013 (NIH author manuscript) already pooled with it (atlas_forearm.rs:949); lieber1994 (abstract, no licence field) | keep 6 (C32) |
+| lieber1997acta | CC BY-NC per Unpaywall for the actaorthop.org … (settled: journal owner's copyright, no open licence) | 6 | F6 | M1 R1 U4 | cromie2013 (NIH author manuscript) already pooled with it (atlas_forearm.rs:949); lieber1994 (abstract, no licence field) | keep 6 (C32) |
 | looney2026 | CC BY-NC-ND 4.0 | 25 | T25 | M1 R7 U17 | andrews2001 11.96 % by strain gauge (abstract; no licence field), already j_real_elbow.csv:13; paletta2006, the primary, read as an abstract (no licence field) | keep as cited fact 8 (C8); move local 17 (C154) |
 | loy2018 | CC BY-NC-ND 4.0 | 5 | T5 | R3 U2 | not needed (register evidence only) | keep as cited fact 3 (C18); move local 2 (C155) |
 | lu2023-lhb | CC BY-NC-ND 4.0 | 3 | F3 | U3 | not needed (unused) | keep 3 (C84) |
@@ -222,13 +231,44 @@ Critical rows that do have an alternative: labott2018's valgus gains (callaway19
 
 ## 6. Licence notes
 
-Every licence above is the registry's `licence` field. Points where it is unclear or missing:
+Every licence above is the registry's `licence` field as R11 read it. Points where it is unclear or missing:
 
 - **Conflicting records.** haugstvedt2001: the PDF prints 'all rights reserved', OpenAlex lists CC BY-NC; lieber1997acta: Unpaywall CC BY-NC, the PDF 'Copyright Scandinavian University Press'; hatt2023: CC BY 4.0 on the published version, CC BY-NC-ND 3.0 AU in the repository record (if the published version governs, its 5 rows are not restricted); blaker2026: the article is CC BY 4.0, its data set CC BY-SA 4.0 (the rows are our arithmetic on the data set).
 - **Not a Creative Commons licence.** mobl-arms-model: BSD 3-Clause for non-commercial use only (software).
 - **From an index, not read.** hotchkiss1989 ('index record lists cc by-nc-nd'), otsuka2018 and xu2016 (per Unpaywall/UWSpace, not read), niannaidh2012, miller2025, smith2025, kholinne2020, dasilva2025, kholinne2018 (per Europe PMC or repository records).
 - **No version stated.** tribst2012, jang2021, noriego2023, fisse2021, mukai2020, ivanoski2019, tamborrini2020, griswold2023, lamas2023, ono2024, joshi2014, stavinoha2020, and others recorded as plain 'CC BY-NC-ND' number (see the summary table).
 - **Missing licence field** among the alternatives named here: lieber1994, paletta2006, andrews2001.
+
+**Settled, 2026-11-16** (from the publisher's page, the article's licence statement or, where the publisher's page answered HTTP 403, the licence the publisher deposited with Crossref; each recorded in the registry `licence` field with where it was read):
+
+| Source | Licence found | Read at | Commercial use | Outcome |
+|---|---|---|---|---|
+| haugstvedt2001 | journal owner's copyright, no open licence (volume 72, 2001; Creative Commons only from June 2009) | actaorthop.org/actao/article/view/20120 | no | kept (C5), rows marked cited fact; leaves the share-alike/non-commercial report |
+| lieber1997acta | journal owner's copyright, no open licence (volume 68, 1997) | actaorthop.org/actao/article/view/20758 | no | kept (C32), rows marked cited fact; leaves the report |
+| hatt2023 | CC BY 4.0 (published version governs; the repository record is superseded) | the published PDF; Crossref, version of record | yes | kept: licence found to be CC BY 4.0, rows left as they are |
+| blaker2026 | article CC BY 4.0; data set CC BY-SA 4.0 | Crossref (article); Harvard Dataverse API (data set) | data set: share-alike | kept (C41); 11 rows derived, 2 from the article's text marked cited fact |
+| mobl-arms-model | BSD 3-Clause for non-commercial use only | SimTK release page | no | kept (C89), marked cited fact |
+| hotchkiss1989 | CC BY-NC-ND 4.0 per Crossref (Europe PMC: subscription) | Crossref | no | kept (C67), marked |
+| otsuka2018 | CC BY-NC-ND 4.0 | Crossref, version of record | no | kept (C99), marked |
+| xu2016 | CC BY-NC-ND 4.0 (version of record and manuscript) | Crossref; UWSpace record | no | kept (C127), marked |
+| niannaidh2012 | publisher's version closed; accepted manuscript CC BY-NC-ND 3.0 Ireland | Crossref; UCD repository OAI record | no | kept (C96), marked |
+| miller2025 | CC BY-NC-ND 4.0 | Crossref, version of record | no | kept (C87), marked |
+| smith2025 | CC BY-NC-ND 4.0 | the publisher's PDF (PMC open-data copy) | no | kept (C117), marked |
+| kholinne2020 | CC BY-NC 4.0 | Crossref | no | kept (C78), marked |
+| dasilva2025 | CC BY-NC-ND 4.0 | the publisher's PDF (PMC open-data copy) | no | C15 kept and marked; C146 moved local |
+| kholinne2018 | CC BY-NC-ND 4.0 | the publisher's PDF (PMC open-data copy) | no | kept (C16, C77), marked |
+| tribst2012 | CC BY-NC, no version in the article (SciELO now shows 4.0) | Europe PMC XML; SciELO | no | kept (C122), marked |
+| jang2021 | CC BY-NC 4.0 | Europe PMC XML | no | kept (C72), marked |
+| noriego2023 | CC BY-NC-ND 4.0 | Crossref, version of record | no | kept (C34), marked |
+| fisse2021 | CC BY-NC-ND 4.0 | the published PDF (Bochum repository) | no | moved local (C147) |
+| mukai2020 | CC BY-NC-ND 4.0 | Europe PMC XML | no | kept (C90), marked |
+| ivanoski2019, tamborrini2020 | CC BY-NC-ND (4.0 by the journal's policy) | the publisher's PDFs; jultrason.pl instructions for authors | no | kept (C71, C121), marked |
+| griswold2023, lamas2023 | CC BY-NC-ND 4.0 | Europe PMC XML | no | kept (C62, C82), marked |
+| ono2024 | CC BY-NC-ND 4.0 | J-STAGE article page | no | kept (C97), marked |
+| joshi2014 | CC BY-NC-ND 4.0 by the journal's policy; the PDF prints only 'Copyright 2014 Via Medica' | Via Medica PDF and editorial policies | no | C74 kept and marked; C150 moved local |
+| stavinoha2020 | CC BY-NC-ND 4.0 (DOI 10.1177/2325967120S00264 added) | Europe PMC XML; Crossref | no | kept (C118), marked |
+
+'Marked' means the row's note now begins "cited fact". The sources recorded as plain 'CC BY-NC-ND' without being named above were not re-read; no source with rows to move local was found to allow commercial use.
 
 ## 7. Change list
 
@@ -237,6 +277,8 @@ Each item is one source under one action; accept or reject by number. The rows o
 ### 7.1 Keep as cited fact (treatment ii)
 
 The rows listed stay committed as they are; the rest of the same source's transcribed table is in the move-local item of that source. Effect on tests and model: none.
+
+**Applied, 2026-11-16:** all twenty items kept, each row's note now beginning "cited fact"; C5 kept by the owner's decision.
 
 - **C1** asik2022 — keep as cited fact, 5 rows (5 test target); i_elbow_ligament_validation.csv:92,95,98,101,104.
   - line 92 (i_elbow_ligament_validation): force through radiocapitellar joint = 54.56; test target; test: crates/biomech_arm/tests/cartilage_layers.rs:309; register: models/arm/register/elbow.toml:888 — printed, ignored long test (also :352, :495); 55 % in finding radial-share-clearance and :928
@@ -327,6 +369,8 @@ The rows listed stay committed as they are; the rest of the same source's transc
 
 ### 7.2 Replace with a pooled value (treatment iii, options)
 
+**Not accepted (owner, 2026-11-16):** no value changed.
+
 n-weighted mean m = Σ nᵢxᵢ / N; combined SD = √[(Σ(nᵢ−1)sᵢ² + Σnᵢ(xᵢ−m)²)/(N−1)]. None is needed for the licence: each source row can stay as a cited fact. Each would change a model value or a lab constant and a test.
 
 - **C21** valgus stiffness of the intact elbow at 90 deg (lab constant MEASURED_STIFFNESS, crates/biomech_labs/src/labs/muscle/ligament_restraint.rs:40) (row reference/joints/ligaments.csv:54). Not recommended.
@@ -356,7 +400,9 @@ Already a pooled derivation in the model, for comparison: the ECRB sarcomere len
 
 ### 7.3 Keep (treatment i)
 
-Single facts, a few numbers from the text, or rows already marked derived or summarised. No change. Borderline, for the owner's attention: sources with ten or more numbers from their text, which are individually facts but together close to a transcription of the results: bernholt2020, blaker2026, camp2018, labott2018, michinobu2024, miyamura2019, mukai2020, pain2002, solitro2021, xu2022.
+Single facts, a few numbers from the text, or rows already marked derived or summarised. No change.
+
+**Applied, 2026-11-16:** kept; each row not already marked derived or summarised now has a note beginning "cited fact", except hatt2023's (C65), whose licence was found to be CC BY 4.0 and which were left as they are. Borderline, for the owner's attention: sources with ten or more numbers from their text, which are individually facts but together close to a transcription of the results: bernholt2020, blaker2026, camp2018, labott2018, michinobu2024, miyamura2019, mukai2020, pain2002, solitro2021, xu2022.
 
 | Item | Source | Rows | Classes | Lines |
 |---|---|---|---|---|
@@ -475,6 +521,8 @@ Single facts, a few numbers from the text, or rows already marked derived or sum
 ### 7.4 Move local (treatment iv)
 
 Unused rows of transcribed tables: withdraw each to `reference/sources/extra-citations` with its original line in `row` (README.md:87-95). Effect on tests and model: none; `sources.py check` reports fewer rows. Table files keep their header so the subject records that name them still pass (sources.py:489).
+
+**Applied, 2026-11-16:** all 36 items, 248 rows, by `tools/data/r11_withdraw.py`; no source here was found to have a licence that allows commercial use.
 
 | Item | Source | Rows | Lines |
 |---|---|---|---|

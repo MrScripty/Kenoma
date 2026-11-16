@@ -120,7 +120,10 @@ basis = "Europe PMC full-text XML: Parts A-C and Fig. 3 caption, read 2026-11-16
 
 [sim2014]
 source = "sim2014"
-tables = ["g_multi_arm_subcutaneous_fat_r9"]
+# Its rows of g_multi_arm_subcutaneous_fat_r9 were transcribed from a table under non-commercial terms and
+# used by nothing; report R11 moved them to the local reference/sources/extra-citations on
+# 2026-11-16. The record keeps the study population and names no committed table.
+tables = []
 provenance = "primary"
 read = "full"
 n_subjects = 156
@@ -650,7 +653,10 @@ population = "Caucasian, Coimbra, Portugal"
 
 [wang2025skin]
 source = "wang2025skin"
-tables = ["k_multi_skin_fascia_mechanics_r9"]
+# Its rows of k_multi_skin_fascia_mechanics_r9 were transcribed from a table under non-commercial terms and
+# used by nothing; report R11 moved them to the local reference/sources/extra-citations on
+# 2026-11-16. The record keeps the study population and names no committed table.
+tables = []
 provenance = "primary"
 read = "full"
 n_subjects = 74

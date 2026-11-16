@@ -70,6 +70,6 @@ No coordinate in `arm.json` is typed in by hand. The tool measures joint centres
 
 The simulator, the laboratories and the text of this book are under the repository's licence, the Apache License 2.0. The atlas surfaces remain under CC BY 4.0.
 
-Any source may be cited. A source whose licence is share-alike or forbids commercial use is not copied into the repository: its data files, tables and text stay out of it. What the model takes from such a source is a value derived from it, or a summary in this project's own words, and the table row that holds it says so (`reference/sources/README.md`, "Sources kept only locally").
+Any source may be cited. A source whose licence is share-alike or forbids commercial use is not copied into the repository: its data files, tables and text stay out of it. What the model takes from such a source is a value derived from it, a summary in this project's own words, or a single printed value cited with its source, and the table row that holds it says which (`reference/sources/README.md`, "Sources kept only locally").
 
 The organisations and people whose data, models and measurements are used, with the credit lines they ask for, are listed once in [Credits and acknowledgements](credits.md). A laboratory that draws the atlas surfaces gives the atlas's credit line in a small closed "Credits" block under its sources.

@@ -192,7 +192,7 @@ doi = "10.5603/FM.2014.0011"
 url = "https://doi.org/10.5603/FM.2014.0011"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND (publisher's open-access PDF)"
+licence = "CC BY-NC-ND 4.0 by the journal's editorial policy (https://journals.viamedica.pl/folia_morphologica/about/editorialPolicies, read 2026-11-16: all articles published under CC BY-NC-ND 4.0); the article's PDF itself prints only 'Copyright (c) 2014 Via Medica'"
 notes = "Read in full in round R10a (publisher PDF, Via Medica). 30 dissected upper limbs (16 right, 14 left) of the department's collection; preservation, age and sex not reported. Table 1 adds the SDs: width at commencement 15.74 +/- 5.50 mm right (n 16), 17.57 +/- 5.16 mm left (n 14); tendon-aponeurosis angle 21.16 +/- 6.95 and 21.78 +/- 6.55 deg. Both heads contributed in all 30 limbs; fat lay between the long head's fascial sling and its tendon in 5. Earlier (abstract) values: width at its commencement 15.74 mm (right) and 17.57 mm (left); angle between tendon and aponeurosis 21.16 deg (right) and 21.78 deg (left); the short head forms the proximal part of the aponeurosis, the fascial sheath of the long head's tendon its distal part."
 
 [balaban2023]
@@ -225,7 +225,7 @@ doi = "10.1016/j.jbiomech.2025.112760"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40409120%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
-licence = "CC BY-NC-ND (as recorded in the Europe PMC record); full text not found openly and not read"
+licence = "CC BY-NC-ND 4.0 per Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/j.jbiomech.2025.112760, no embargo, read 2026-11-16); the publisher's page was not reachable (HTTP 403) and the full text was not read"
 notes = "Abstract only. 10 fresh-frozen specimens in an elbow simulator, tendon excursion against flexion and pronation-supination angle; lacertus intact, superficial part cut, whole lacertus and connections cut. Abstract statements: the intact lacertus increased the biceps flexion moment arm below 40 deg of flexion and decreased it above 80 deg, by more than 50 % depending on the angle; it decreased the supination moment arm at all flexion angles and made the biceps a pronator at full extension. No moment-arm values in the abstract."
 
 # ---------------------------------------------------------------- triceps brachii

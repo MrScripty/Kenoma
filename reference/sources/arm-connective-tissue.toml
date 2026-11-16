@@ -292,7 +292,7 @@ doi = "10.1016/j.jbiomech.2018.06.018"
 url = "https://europepmc.org/abstract/MED/29970229"
 read = "abstract"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND (per Unpaywall; not read)"
+licence = "CC BY-NC-ND 4.0 per Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/j.jbiomech.2018.06.018, read 2026-11-16); the publisher's page was not reachable (HTTP 403); the article was not read"
 notes = "Abstract only: the open publisher PDF was blocked by a bot check. 17 legs of 12 cadavers (6 M, 6 F, 75-92 y). Taken: thickness by site, moduli and stiffness ranges by direction, sex difference at the medial site."
 
 [stecco2014]
@@ -503,7 +503,7 @@ doi = "10.1177/2309499020973481"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/2309499020973481%22&resultType=core"
 read = "abstract"
 verified = "2026-11-16"
-licence = "CC BY-NC (per Europe PMC)"
+licence = "CC BY-NC 4.0 per SAGE's Crossref record (https://api.crossref.org/works/10.1177/2309499020973481, version unspecified, read 2026-11-16); the publisher's page and PDF were not reachable (HTTP 403)"
 notes = "Abstract only (OA licence reported but full text not retrieved). 12 frozen specimens in a rotation jig with motion tracking. Taken: 'strain' printed in mm for CB 0.08 +/- 0.04, PB 0.83 +/- 0.47, DB 0.65 +/- 0.23; CB near-isometric."
 
 [kholinne2021]
@@ -1086,7 +1086,7 @@ doi = "10.15557/jou.2019.0032"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6856779/fullTextXML"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND (printed on the publisher's PDF without a version); the journal's instructions for authors (https://jultrason.pl/index.php/instructions-for-authors) and its DOAJ record give CC BY-NC-ND 4.0 (read 2026-11-16)"
 notes = "Narrative review read in full. Taken: normal bursae barely visible; olecranon bursa most superficial, not visible when normal; SA-SD bursa walls up to 2 mm apart (as quoted); ~160 constant bursae (as quoted). No measurements of its own."
 
 [tamborrini2020]
@@ -1095,7 +1095,7 @@ doi = "10.15557/jou.2020.0021"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7409543/fullTextXML"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND (printed on the publisher's PDF without a version); the journal's instructions for authors (https://jultrason.pl/index.php/instructions-for-authors) give CC BY-NC-ND 4.0 (read 2026-11-16)"
 notes = "Review read in full. Taken: the tendon winds round the radius and compresses the bicipitoradial bursa in pronation; bursa invisible unless fluid-filled. Tendon dimensions quoted there belong to R10b (not entered)."
 
 [shen2013]
@@ -1230,7 +1230,7 @@ doi = "10.1111/ene.14759"
 url = "https://hss-opus.ub.ruhr-uni-bochum.de/opus4/files/11239/FisseAnnaLena.pdf (repository copy of the published version)"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND 4.0 (printed on the published version, the Wiley PDF in the Ruhr-Universitaet Bochum repository, whose licence link is creativecommons.org/licenses/by-nc-nd/4.0; Crossref agrees; read 2026-11-16)"
 notes = "Read in full (methods, Table 1, results, discussion); supplementary tables not read. 74 studies, 4186 healthy adults. Taken: pooled CSA of median, ulnar and radial nerves at 8 sites with 95% CI; regression findings. Ulnar upper-arm CI misprinted in source."
 
 [chen2014radial]
@@ -1284,7 +1284,7 @@ doi = "10.1097/pts.0000000000000441"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7046143/fullTextXML"
 read = "full"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC7046143: 'Creative Commons Attribution-Non Commercial-No Derivatives License 4.0'; Crossref agrees; read 2026-11-16)"
 notes = "Read in full; Tables 1-2 are images (numbers taken from text). 20 healthy volunteers (21.8 y), left arm, at the Hueter line. Taken: depth and diameter of basilic, median cubital and cephalic veins; vein-to-median-nerve and vein-to-brachial-artery distances; nerve-artery depth relation."
 
 [mahler2011]
@@ -1356,7 +1356,7 @@ doi = "10.1016/j.jmbbm.2011.08.016"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.jmbbm.2011.08.016&resultType=core (abstract)"
 read = "abstract"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND (repository copies; not opened: human-verification wall)"
+licence = "Publisher's version closed (Elsevier subscription; its Crossref record has text-and-data-mining terms only, read 2026-11-16); the accepted manuscript in the UCD Research Repository is CC BY-NC-ND 3.0 Ireland (OAI record oai:researchrepository.ucd.ie:10197/4616, read 2026-11-16). Not opened: human-verification wall"
 notes = "Abstract only. 56 back-skin samples, uniaxial tension with DIC: UTS 21.6 MPa, failure strain 54%, initial slope 1.18 MPa, modulus 83.3 MPa; Langer-line orientation dependence. Back, not arm."
 
 [agache1980]
