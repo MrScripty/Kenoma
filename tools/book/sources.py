@@ -6,9 +6,10 @@
                           if a measurement or joint table lacks subject and method records, if a
                           model parameter is missing from the parameter register, or if a committed
                           file names an OpenStax web address or an id kept only in the local
-                          extra-citations file (issue I15; share-alike material); report (without
-                          failing) the model inputs taken from an abstract or second-hand (issue
-                          I41) and the measurement rows whose source is under share-alike terms
+                          extra-citations file (issue I15); report (without failing) the model
+                          inputs taken from an abstract or second-hand (issue I41) and the
+                          measurement rows whose source is under share-alike or non-commercial
+                          terms, so that each can be checked to be derived or summarised
     sources.py ids        print every registered id, one per line
     sources.py subjects   print how many subject and method fields are filled, field by field
     sources.py register   print the parameter register's size by file and derivation, and list the
@@ -16,8 +17,9 @@
 
 The registry (reference/sources/*.toml) is the only place a citation is written out.
 Local citations: reference/sources/extra-citations, git-ignored and optional, holds sources the
-book may compare but does not cite (issue I15), and values taken from share-alike sources, which
-Kenoma (Apache-2.0) cannot carry; `check` validates it when it is present.
+book may compare but does not cite (issue I15), and verbatim material (transcribed tables) from
+share-alike or non-commercial sources, which Kenoma (Apache-2.0) cannot carry; `check` validates
+it when it is present. The policy is in reference/sources/README.md, "Sources kept only locally".
 Subject and method records: reference/measurements/subjects/ (schema in its README.md); they
 cover the tables of reference/measurements/ and reference/joints/ (named joints/<stem>).
 Parameter register: models/arm/register/ (schema in its README.md); it covers every numeric
@@ -48,12 +50,17 @@ DATA_ID = re.compile(r"^\s*source(?:_id)?\s*=\s*\"([^\"]+)\"", re.M)
 EXTRA = REGISTRY / "extra-citations"
 SUPPORT_FIELDS = ("statement", "cited_in", "replacement", "where", "comparison")
 WITHHELD_URL = re.compile(r"openstax\.org", re.I)
-# Share-alike material (owner, 2026-11-16: "like openstax, we should add citations to the
-# gitignored citation file since we cant relicense kenoma as sharalike cc"). Values taken or
-# computed from a source under CC BY-SA or CC BY-NC-SA terms go in the same local file. A
-# measurement row may still cite such a source for a fact read from it; `check` lists those rows
-# (by the registry's `licence` field) so that each can be reviewed, and does not fail on them.
-SHARE_ALIKE = re.compile(r"\bBY-(?:NC-)?SA\b|share-?alike", re.I)
+# Share-alike and non-commercial material (owner, 2026-11-16: "its ok if a share alike source is
+# cited but not copied. Share alike data can be used as contributing data for our model/simulation,
+# but the original data must remain gitignored"; of non-commercial sources, "We can cite it, but we
+# cant distribute its data directly"). Such a source may be cited, and values derived from it or
+# summarised in our own words may be committed; verbatim copies (data files, transcribed tables,
+# meshes, text) stay local. `check` lists the measurement rows that cite such a source (by the
+# registry's `licence` field), counting those whose text marks them as derived or summarised, so
+# that a person can check each, and does not fail on them.
+RESTRICTED = re.compile(r"\bBY-(?:NC-)?SA\b|\bBY-NC\b|share-?alike|non-?commercial", re.I)
+DERIVED_OR_SUMMARISED = re.compile(
+    r"computed by us|computed here|our arithmetic|our conversion|counted by us|summari[sz]ed", re.I)
 # Plans and issue registers report on the decision and may name a withheld id while doing so; they
 # are not published and cite nothing. They are still searched for withheld addresses.
 WITHHELD_ID_EXEMPT = ("docs/plans/",)
@@ -278,9 +285,11 @@ def check_withheld(extra, sources):
     return problems
 
 
-def share_alike_rows(sources):
-    """{source id: {table name: rows}} for the measurement and joint table rows whose source's
-    registered licence is share-alike (SHARE_ALIKE)."""
+def restricted_rows(sources):
+    """{source id: {table name: [rows, rows marked]}} for the measurement and joint table rows
+    whose source's registered licence is share-alike or non-commercial (RESTRICTED). A row is
+    marked when its quantity, locator or note says it is derived or summarised
+    (DERIVED_OR_SUMMARISED)."""
     found = {}
     for stem, path in record_tables().items():
         with path.open(encoding="utf-8", newline="") as handle:
@@ -288,24 +297,31 @@ def share_alike_rows(sources):
             if "source_id" not in (reader.fieldnames or []):
                 continue
             for row in reader:
+                text = " ".join(row.get(field) or "" for field in ("quantity", "locator", "note"))
+                marked = bool(DERIVED_OR_SUMMARISED.search(text))
                 for key in filter(None, (p.strip() for p in re.split(r"[;|]", row["source_id"] or ""))):
-                    if SHARE_ALIKE.search(sources.get(key, {}).get("licence", "")):
-                        tables = found.setdefault(key, {})
-                        tables[stem] = tables.get(stem, 0) + 1
+                    if RESTRICTED.search(sources.get(key, {}).get("licence", "")):
+                        counts = found.setdefault(key, {}).setdefault(stem, [0, 0])
+                        counts[0] += 1
+                        counts[1] += marked
     return found
 
 
-def share_alike_report(sources):
-    """Lines reporting the measurement rows that cite share-alike sources."""
-    found = share_alike_rows(sources)
-    rows = sum(n for tables in found.values() for n in tables.values())
+def restricted_report(sources):
+    """Lines reporting the measurement rows that cite share-alike or non-commercial sources."""
+    found = restricted_rows(sources)
+    rows = sum(n for tables in found.values() for n, _ in tables.values())
+    marked = sum(m for tables in found.values() for _, m in tables.values())
     if not rows:
-        return ["report: no measurement row cites a source under share-alike terms"]
-    lines = [f"report: {rows} measurement rows cite {len(found)} sources under share-alike terms; each "
-             "must be a fact read from the source, not material or values computed from its data, which "
-             f"belong in {EXTRA.relative_to(ROOT)} (reference/sources/README.md):"]
+        return ["report: no measurement row cites a source under share-alike or non-commercial terms"]
+    lines = [f"report: {rows} measurement rows cite {len(found)} sources under share-alike or "
+             f"non-commercial terms, {marked} of them marked as derived or summarised. Check that each "
+             "is a value derived from the source, a summary in our own words or a single fact read from "
+             f"it, not a transcribed table; verbatim material belongs in {EXTRA.relative_to(ROOT)} "
+             "(reference/sources/README.md, Sources kept only locally). By source and table "
+             "(rows, of which marked):"]
     for key in sorted(found):
-        tables = ", ".join(f"{stem} ({n})" for stem, n in sorted(found[key].items()))
+        tables = ", ".join(f"{stem} ({n}, {m})" for stem, (n, m) in sorted(found[key].items()))
         lines.append(f"  {key} [{sources[key]['licence']}]: {tables}")
     return lines
 
@@ -801,7 +817,7 @@ def main():
         sys.exit("\n".join(problems))
     if command == "check":
         print(f"report: {weak_summary(weak_inputs(sources))}")
-        print("\n".join(share_alike_report(sources)))
+        print("\n".join(restricted_report(sources)))
         local = EXTRA.relative_to(ROOT)
         print(f"local: {len(extra)} entries in {local} ok" if EXTRA.is_file() else f"local: no {local} (optional)")
     print(f"{command}: {len(sources)} sources ok")
