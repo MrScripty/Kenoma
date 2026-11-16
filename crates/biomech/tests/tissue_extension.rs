@@ -372,6 +372,29 @@ fn a_system_of_bodies_sums_each_body_as_the_body_alone_does_bit_for_bit() -> Tes
         offset += solid.node_count();
     }
     assert_eq!(energy.to_bits(), state.energy.to_bits());
+
+    // A brick turned inside out in the second body and another in the
+    // third: the system reports the second body's, as that body alone
+    // reports it, with and without the stiffness.
+    let mut x = x;
+    let second = solids[0].node_count();
+    let third = second + solids[1].node_count();
+    for (offset, solid) in [(second, &solids[1]), (third, &solids[2])] {
+        let nodes = solid.elements()[solid.elements().len() / 2].nodes;
+        x[offset + nodes[0]] = x[offset + nodes[7]] + Vector3::new(1e-3, 1e-3, 1e-3);
+    }
+    let alone = solids[1]
+        .assemble_over_step(&x[second..third], &activations, &history, None)
+        .err()
+        .ok_or("the second body fails")?;
+    for with_stiffness in [false, true] {
+        let mut matrix = system.stiffness_pattern();
+        let found = system
+            .evaluate(&x, with_stiffness.then_some(&mut matrix), Curvature::Exact)
+            .err()
+            .ok_or("the system fails")?;
+        assert_eq!(found, alone);
+    }
     Ok(())
 }
 

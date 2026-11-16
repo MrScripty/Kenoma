@@ -697,6 +697,35 @@ impl Solid {
         Some(())
     }
 
+    /// The error [`Self::respond`] returns for brick `index` in shape `x`,
+    /// if it fails, found without evaluating the brick's material (its
+    /// activation is missing, or its deformation is not invertible at a
+    /// Gauss point). The inputs must have passed [`Self::check`].
+    #[cfg(feature = "parallel")]
+    pub(super) fn failure(
+        &self,
+        index: usize,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+    ) -> Option<SolidError> {
+        let element = &self.elements[index];
+        let material = &self.materials[element.material];
+        if material.fibre_law.is_some() && activations.get(element.activation_group).is_none() {
+            return Some(SolidError::UnknownActivation {
+                element: index,
+                group: element.activation_group,
+                count: activations.len(),
+            });
+        }
+        let corners = element.nodes.map(|node| x[node]);
+        self.bricks[index]
+            .inversion(&corners)
+            .map(|source| SolidError::Deformation {
+                element: index,
+                source,
+            })
+    }
+
     /// The response of brick `index` in shape `x`; with `with_hessian`, its
     /// stiffness as `curvature` asks (for [`Curvature::Positive`], with its
     /// negative curvature removed). The inputs must have passed

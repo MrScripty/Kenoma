@@ -388,13 +388,20 @@ impl<'a> System<'a> {
     }
 }
 
+/// Bricks checked for a failure by one task: a check takes about a
+/// microsecond.
+#[cfg(feature = "parallel")]
+const CHECKS_PER_TASK: usize = 128;
+
 #[cfg(feature = "parallel")]
 impl System<'_> {
     /// The response of every brick of every body in shape `x`, in the order
     /// of the bodies and their bricks, found on several threads as one
     /// task: a body of a few hundred bricks alone leaves most threads idle
     /// at its end. Only the bodies before the first whose inputs are
-    /// unusable are evaluated; that body and its error are returned too.
+    /// unusable are evaluated; that body and its error are returned too, as
+    /// is the first brick that would fail, without the responses, when the
+    /// stiffness is not wanted.
     /// Adding the responses body by body in this order
     /// ([`Solid::add_responses`]) gives every sum of [`Solid::accumulate`]
     /// in its order, so the result is the same bit for bit.
@@ -430,14 +437,40 @@ impl System<'_> {
             starts.push(starts[index] + body.solid.elements().len());
         }
         let total = starts.last().copied().unwrap_or(0);
-        let respond = |brick: usize| {
+        let place = |brick: usize| {
             // The body the brick belongs to: the last whose first brick is
             // at or before it.
             let index = starts.partition_point(|&start| start <= brick) - 1;
+            (index, brick - starts[index])
+        };
+        // Without the stiffness, a brick turned inside out (a step of a line
+        // search taken too far) is the common failure, and the bricks'
+        // evaluation the larger cost: the first brick in order that would
+        // fail is found first, cheaply, and the error it would give is
+        // returned without evaluating the others. With the stiffness the
+        // shape has been accepted, and nothing is expected to fail.
+        if !with_hessian {
+            let first = (0..total)
+                .into_par_iter()
+                .with_min_len(CHECKS_PER_TASK)
+                .find_map_first(|brick| {
+                    let (index, brick) = place(brick);
+                    let body = &self.bodies[index];
+                    let nodes = body.offset..body.offset + body.solid.node_count();
+                    body.solid
+                        .failure(brick, &x[nodes], body.activations)
+                        .map(|error| (index, error))
+                });
+            if let Some((index, error)) = first {
+                return (Vec::new().into_iter(), Some((index, error)));
+            }
+        }
+        let respond = |brick: usize| {
+            let (index, brick) = place(brick);
             let body = &self.bodies[index];
             let nodes = body.offset..body.offset + body.solid.node_count();
             body.solid.respond(
-                brick - starts[index],
+                brick,
                 &x[nodes],
                 body.activations,
                 body.history,
