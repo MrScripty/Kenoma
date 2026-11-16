@@ -1,0 +1,1514 @@
+# Subject and method records for the sources of the muscle, tendon, strength
+# and body-segment tables (reference/measurements/a_* to g_*). Schema:
+# reference/measurements/subjects/README.md. Written 2026-11-15 (data round 1,
+# issue I40, decision D8) from the registry notes, the tables' own columns and
+# reports R1b and R5; where `basis` says so, the methods were re-read on
+# 2026-11-15 from the open full text or the Europe PMC abstract.
+
+# ---------------------------------------------------------------- moment arms (a_)
+
+[ackland2008]
+source = "ackland2008"
+tables = ["a_ackland2008_table1_shoulder_moment_arm_extrema"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 81, max = 98 }
+sex = { male = 4, female = 4, unit = "specimens" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "Fresh-frozen upper extremities mounted in a shoulder testing apparatus; scapulohumeral rhythm simulated by pivoting the rotary frame (2:1 glenohumeral to scapular rotation beyond 30 degrees of abduction); 10 N tendon load."
+method_class = ["cadaver tendon excursion"]
+method_detail = "Tendon-excursion moment arms between 2.5 and 120 degrees of abduction and flexion (latissimus dorsi and teres major from 10 degrees); Table 1 gives only each sub-region's maximum and minimum moment arm and the angles where they occur."
+basis = "Registry notes: Materials and methods re-read on the PMC page on 2026-11-14 through an automated summary asked for verbatim quotations. A further re-read was attempted on 2026-11-15 and the full text was not served."
+
+[ettema1998]
+source = "ettema1998"
+tables = ["a_ettema1998_table2_elbow_forearm_moment_arms", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = 3
+n_specimens = 3
+subject_type = ["cadaveric embalmed"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Embalmed in a formaldehyde solution for at least six months; muscles removed after their attachment points were marked and replaced by elastic strings; ligaments of all joints left intact as far as possible."
+method_class = ["cadaver tendon excursion"]
+method_detail = "Length of each string measured against elbow angle and forearm position; moment arm = derivative of a third-order polynomial fit, valid only for 70-120 degrees of elbow flexion and -30 to 30 degrees of forearm rotation."
+basis = "Methods re-read 2026-11-15 from the PDF at the registry url (text extracted; no age, sex or side of the three specimens is given)."
+
+[garland2018]
+source = "garland2018"
+tables = ["a_garland2018_table1_wrist_moment_arms"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 49.7, sd = 10.4, min = "not reported", max = "not reported" }
+sex = { male = 2, female = 8, unit = "specimens" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fresh-frozen cadaveric upper limbs from a licensed human tissue facility, mounted on a wrist simulator, forearm mid-prone."
+method_class = ["cadaver tendon excursion", "cadaver imaging"]
+method_detail = "Functional (tendon-excursion) moment arms averaged over each specimen's passive range, and anatomical moment arms from MRI with the forearm supinated (Table 1)."
+basis = "Registry notes; Materials and methods re-read 2026-11-15 from the Europe PMC full-text XML (PMC5793998)."
+
+[gonzalez1997-model]
+source = "gonzalez1997"
+tables = ["b_gonzalez1997_table1_model_wrist_moment_arms"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "SIMM wrist model of 15 muscles, flexion-extension only (-70 to 70 degrees); moment arm = dl/dtheta; tendon slack lengths set to match passive wrist moments measured by Delp et al. 1996."
+basis = "Registry notes (full text read as page images)."
+notes = "Model estimates, not measurements."
+
+[gonzalez1997-compiled]
+source = "gonzalez1997"
+tables = ["a_gonzalez1997_fig3_experimental_wrist_moment_arms"]
+provenance = "secondary: gonzalez1997 re-plotting the measurements of Brand and Hollister 1993 and Loren et al. 1996 (neither read)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Measured flexion-extension and radial-ulnar deviation moment arms at the neutral wrist re-plotted in Fig. 3; values read off the figure to +/-0.15 cm."
+basis = "Registry notes and the table's notes."
+notes = "Gonzalez et al. give no specimen counts; the Fig. 2 caption of garland2018 (read in full) gives 11 specimens for Brand and Hollister and 5 for Loren et al. (a tertiary report)."
+
+[haugstvedt2001]
+source = "haugstvedt2001"
+tables = ["a_haugstvedt2001_fig3_forearm_rotation_moment_arms"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 41, max = 90, median = 65 }
+sex = { male = 5, female = 3, unit = "specimens", note = "Printed as '5 males'; the female count is the remainder of 8." }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "Medical histories reviewed and radiographs taken to rule out conditions that might affect the results."
+preparation = "Fresh-frozen upper extremities from a deeded body programme; humerus and ulna rigidly fixed with the elbow at 90 degrees, radius free; capsule and ligaments of elbow and wrist left intact; 10 cycles of pronation-supination for preconditioning."
+method_class = ["cadaver tendon excursion"]
+method_detail = "Forearm locked every 10 degrees from 90 degrees supination to 90 degrees pronation; moment arm = slope of axial torque against tendon load; means of all specimens read off Fig. 3."
+basis = "Registry notes; Material and methods re-read 2026-11-15 from the journal-archive PDF."
+
+[murray1995]
+source = "murray1995"
+tables = ["a_murray1995_table1_specimens", "a_murray1995_table2_moment_arm_variation", "a_murray1995_table3_biceps_supination_moment_arm", "a_murray1995_text_values"]
+rows = "Rows of the male and female specimens and of both specimens together; the computer-model rows are in murray1995-model."
+provenance = "primary"
+read = "full"
+n_subjects = 2
+n_specimens = 2
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = "not reported", sd = "not reported", min = 82, max = 90, note = "Male specimen aged 90, female aged 82." }
+sex = { male = 1, female = 1, unit = "donors" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "right arm of each"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "Alcohol-preserved cadaver arms (alcohol, not formalin, fixation)."
+method_class = ["cadaver tendon excursion"]
+method_detail = "Tendon excursion against elbow flexion and forearm rotation for elbow muscles; bone dimensions in Table 1."
+basis = "Registry notes (image-only scan read page by page; pages 3, 4 and 13 not read)."
+
+[murray1995-model]
+source = "murray1995"
+tables = ["a_murray1995_table1_specimens", "a_murray1995_table2_moment_arm_variation", "a_murray1995_table3_biceps_supination_moment_arm", "a_murray1995_text_values"]
+rows = "Rows and columns of the computer model."
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "The authors' computer model of the elbow and forearm muscles, compared with the two specimens."
+basis = "Registry notes; the model's own basis was on the pages not read."
+
+[murray1995-compiled]
+source = "murray1995"
+tables = ["a_murray1995_table4_literature_peak_ranges"]
+provenance = "secondary: murray1995 compiling peak moment arms from earlier studies (not read)"
+read = "full"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Ranges of peak moment arm magnitudes from the literature, Table 4; the studies compiled are named in the table's compiled_from column."
+basis = "Registry notes and the table's columns."
+
+[murray2000]
+source = "murray2000"
+tables = ["a_murray2000_table1_specimens", "a_murray2000_table2_elbow_muscle_summary", "a_murray2000_text_values", "b_murray2000_table3_published_architecture", "b_specific_tension_used_by_models", "i_elbow_body_targets"]
+rows = "All rows except those of b_murray2000_table3_published_architecture marked secondary (murray2000-compiled); the first, primary line for each muscle there is this record."
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+sex = { male = 5, female = 5, unit = "specimens", note = "Two male specimens (M2, M3) are the right and left arms of one cadaver (murray2002, Table 1)." }
+height_m = { mean = "not reported", sd = "not reported", min = 1.524, max = 1.930, note = "Printed only as 'ranged in size from a 5'0\" female to a 6'4\" male'; converted from feet and inches here." }
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "M2 right and M3 left arm of one cadaver (murray2002); the others not reported"
+dominance = "not reported"
+condition = "Biceps long-head parameters not reported in three specimens (M1, F6, F7) because the tendons were damaged at the shoulder and the muscles pathologically short; F4, F6 and F8 could not be fully extended before dissection."
+preparation = "Unembalmed upper extremities obtained frozen, thawed over 36-48 h and dissected; part of each muscle fixed in formalin before the tendon-displacement measurements, the rest after; five frozen extended and five flexed about 90 degrees."
+method_class = ["cadaver tendon excursion", "cadaver muscle architecture"]
+method_detail = "Tendon displacement against elbow flexion for moment arms; musculotendon, muscle and fascicle length, pennation, mass and laser-diffraction sarcomere length in the same specimens; Table 1 bone dimensions, upper-arm circumference and carrying angle."
+basis = "Registry notes; Methods re-read 2026-11-15 from the PDF at the registry url (Table 1 holds no age or stature)."
+
+[murray2000-compiled]
+source = "murray2000"
+tables = ["b_murray2000_table3_published_architecture"]
+rows = "Rows with primary_or_secondary 'secondary (as quoted in Murray 2000 Table 3)': values of Amis, An, Brand, Lieber et al. 1990 and 1992, Veeger et al. 1991 and 1997, Wood."
+provenance = "secondary: murray2000 quoting published architecture of earlier cadaver studies (not read)"
+read = "full"
+n_subjects = "not read"
+n_specimens = "per row in the table's n column (1 to 14)"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Fascicle length, PCSA and pennation of elbow muscles as quoted; lengths not normalised to a common sarcomere length unless noted."
+basis = "Table notes and registry notes."
+
+[murray2002]
+source = "murray2002"
+tables = ["a_murray2002_scaling_relations", "a_murray2002_table1_bone_dimensions", "a_murray2002_table2_moment_arm_vs_bone_dimension_correlations", "a_murray2002_table3_peak_moment_arms", "a_murray2002_text_values", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+sex = { male = 5, female = 5, unit = "specimens" }
+height_m = { mean = "not reported", sd = "not reported", min = 1.524, max = 1.930, note = "Printed only as ranging from a 5'0\" female to a 6'4\" male; converted here. The same specimens as murray2000." }
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "M2 right and M3 left arm of the same cadaver; the others not reported"
+dominance = "not reported"
+condition = "Brachialis moment arms missing in one specimen and ECRL in another (dissection and data-collection difficulties)."
+preparation = "Unembalmed specimens from nine cadavers, prepared as in murray2000 and murray1995; after the moment-arm measurements all musculature removed, joints disarticulated, attachment boundaries etched and digitised with bone surfaces."
+method_class = ["cadaver tendon excursion", "cadaver dissection measurement"]
+method_detail = "Tendon-excursion moment arms of six elbow muscles, digitised attachments, bone geometry and the elbow flexion axis; regressions of peak moment arm on bone dimensions."
+basis = "Registry notes; Methods re-read 2026-11-15 from the PDF at the registry url."
+
+# ---------------------------------------------------------------- architecture and model parameters (b_)
+
+[buchanan1995]
+source = "buchanan1995"
+tables = ["c_buchanan1995_text_values", "e_multi_specific_tension", "b_specific_tension_used_by_models"]
+rows = "Rows on the author's own subjects and the specific tensions derived from them (in e_multi_specific_tension the rows on five male subjects); the literature-summary rows are in buchanan1995-compiled."
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = "11 at 90 degrees of elbow flexion; 5 of them at seven elbow angles"
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 22, max = 40 }
+sex = { male = 11, female = 0, unit = "subjects" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "model fit"]
+method_detail = "Maximum isometric elbow flexion and extension moments; specific tension = moment / sum of (moment arm x PCSA) with five published anatomical data sets."
+basis = "Registry notes (scanned PDF read as page images)."
+
+[buchanan1995-compiled]
+source = "buchanan1995"
+tables = ["b_buchanan1995_table1_compiled_pcsa_moment_arms", "e_multi_specific_tension"]
+rows = "b_buchanan1995_table1 whole; in e_multi_specific_tension the literature-summary rows."
+provenance = "secondary: buchanan1995 quoting Amis et al. 1979, An et al. 1981, Edgerton et al. 1990, Lieber et al. 1993 and Murray et al. 1992 (none read)"
+read = "full"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "PCSA and flexion-extension moment arms of elbow muscles from five cadaver data sets (moment arms of Amis and Murray at 110 degrees, of An at 100 degrees)."
+basis = "Registry notes and the table's notes."
+
+[holzbaur2005]
+source = "holzbaur2005"
+tables = ["b_holzbaur2005_average_moment_arm_definition", "b_holzbaur2005_table1_muscle_parameters", "b_specific_tension_used_by_models", "h_shoulder_rhythm_models"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = { mean = 1.70, sd = "not applicable", min = "not applicable", max = "not applicable", note = "The digitised bone lengths are 'consistent with published data describing a 50th percentile male (170 cm tall)'." }
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Upper-extremity model of 50 muscle-tendon compartments; fibre lengths renormalised to 2.7 um sarcomeres, PCSA = volume / fibre length, tendon slack lengths chosen to match fibre operating lengths or measured moments; paths designed to match measured moment arms."
+basis = "Registry notes; text re-read 2026-11-15 from the PDF at the registry url for the model's basis."
+notes = "Basis subjects as the paper states them: humerus, radius and ulna digitised from one cadaveric specimen (its ref. 36), and the major elbow muscles' parameters from that same specimen; the other muscles' parameters are averages of the cadaver studies cited in Table 1. The authors attribute their high elbow and shoulder specific tension (140 N/cm2) to disuse atrophy in the elderly population cadavers come from."
+
+[holzbaur2007vol]
+source = "holzbaur2007vol"
+tables = ["b_holzbaur2007vol_table2_muscle_volumes_pcsa", "g_holzbaur2007vol_table1_subjects", "g_holzbaur2007vol_text_scaling_values"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 28.6, sd = 4.5, min = 24, max = 37, note = "Table 1; F3 and F4 ages are swapped against holzbaur2007mom." }
+sex = { male = 5, female = 5, unit = "subjects" }
+height_m = { mean = 1.715, sd = 0.093, min = 1.575, max = 1.880, note = "Table 1; the Methods sentence gives 158-188 cm." }
+body_mass_kg = { mean = 69.2, sd = 15.8, min = 49.9, max = 93.0, note = "Table 1; the Methods sentence gives 50-86 kg, which subject M3 (93.0 kg) contradicts." }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm in all"
+dominance = "dominant arm studied; right-dominant in all"
+condition = "healthy; no history of injury or pathology of the upper limb"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "MRI volumes of 32 upper-limb muscles; PCSA = volume / (measured muscle length / literature ratio of muscle length to optimal fibre length)."
+basis = "Registry notes and Table 1; Methods re-read 2026-11-15 from the PDF at the registry url for side and dominance."
+notes = "Height and weight percentiles (Gordon et al. 1989) are in Table 1: from a 20th percentile female to a 97th percentile male by height."
+
+[saul2015]
+source = "saul2015"
+tables = ["b_saul2015_table3_muscle_parameters", "b_specific_tension_used_by_models", "g_saul2015_table1_model_segment_inertia", "h_shoulder_rhythm_models"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = { mean = 1.77, sd = "not applicable", min = "not applicable", max = "not applicable", note = "Nominal 50th percentile adult male the model represents." }
+body_mass_kg = { mean = 75.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "Nominal 50th percentile adult male the model represents." }
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "right arm (model frames)"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published", "model fit"]
+method_detail = "MoBL-ARMS dynamic model: peak forces = MRI volumes of 5 young males / optimal fibre length x a best-fit specific tension of 50.8 N/cm2; fibre lengths and pennation as holzbaur2005; segment inertia for the nominal male; coordinate-limit forces."
+basis = "Registry notes; text re-read 2026-11-15 from the BioC full text (PMC4282829)."
+notes = "Basis subjects: muscle volume and strength of 5 healthy young adult males (holzbaur2007vol, holzbaur2007mom). Benchmark motions were recorded from one male subject of nominal anthropometry using his dominant (right) arm; those recordings are not in these tables."
+
+# ---------------------------------------------------------------- strength (c_)
+
+[decostre2015]
+source = "decostre2015"
+tables = ["c_decostre2015_table1_wrist_torque_by_age_sex", "g_decostre2015_wrist_torque_regressions"]
+rows = "All rows; each row of the torque table is one sex and age band (its n, height and mass are in the row); the regressions are for children (57) and adults (288) separately."
+provenance = "primary"
+read = "full"
+n_subjects = 345
+n_specimens = "345 subjects, both wrists"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 5, max = 80, note = "Means are given per sex and age band in Table 1 (in the table's rows), not for the whole sample." }
+sex = { male = 147, female = 198, unit = "subjects", note = "Our sums: 28 boys + 119 men; 29 girls + 169 women." }
+height_m = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "Per sex and age band in Table 1 (in the table's rows)." }
+body_mass_kg = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "Per sex and age band in Table 1 (in the table's rows)." }
+bmi = "not reported"
+body_fat_percent = { mean = "not recorded", sd = "not recorded", min = "not recorded", max = "not recorded", note = "Measured by impedance scale (Tanita TBF-543) and given per sex and age band in Table 1; not transcribed." }
+side = "left and right wrists, reported separately"
+dominance = "87 % right-handed, 9.5 % left-handed, 3.5 % ambidextrous writing with the right (analysed as right-handers); dominant side = hand used to write or draw"
+condition = "healthy (9 patients with LGMD2C were also tested; they are not in these tables)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "model fit"]
+method_detail = "Peak isometric wrist flexion and extension torque, MyoWrist dynamometer, neutral wrist, forearm horizontal in neutral rotation, elbow 60 degrees; stepwise regressions of ln(torque) on sex, age, anthropometry."
+basis = "Registry notes; Methods and Results re-read 2026-11-15 from the BioC full text (PMC4322806)."
+population = "French volunteers recruited by advertisement and through the French Telethon"
+
+[delp1996]
+source = "delp1996"
+tables = ["c_delp1996_wrist_isometric_moments"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not recorded"
+sex = { male = 10, female = 0, unit = "subjects" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Maximum isometric wrist flexion-extension and radial-ulnar deviation moments against wrist angle; peaks and ranges and Table 1 transcribed, the moment-angle figure not digitised."
+basis = "Registry notes (image-only scan read visually)."
+
+[freylaw2012-men]
+source = "freylaw2012"
+tables = ["c_freylaw2012_table1_subjects", "c_freylaw2012_table4_5_elbow_torque_angle_velocity"]
+rows = "Rows of the men."
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 30
+subject_type = ["living"]
+age_y = { mean = 24.2, sd = 5.1, min = "not reported", max = "not reported" }
+sex = { male = 30, female = 0, unit = "subjects" }
+height_m = { mean = 1.801, sd = 0.063, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 81.5, sd = 9.2, min = "not reported", max = "not reported" }
+bmi = { mean = 25.1, sd = 2.3, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy young adults denying any serious medical condition or musculoskeletal pathology"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Biodex System 3: isometric and isokinetic elbow flexion and extension at 15, 40, 65, 90 and 110 degrees, 0-300 deg/s; seated, shoulder about 25 degrees flexed, forearm supinated; gravity torque subtracted."
+basis = "Table 1 and registry notes; Methods re-read 2026-11-15 from the BioC full text (PMC7050840), which names neither the arm tested nor dominance."
+
+[freylaw2012-women]
+source = "freylaw2012"
+tables = ["c_freylaw2012_table1_subjects", "c_freylaw2012_table4_5_elbow_torque_angle_velocity"]
+rows = "Rows of the women."
+provenance = "primary"
+read = "full"
+n_subjects = 24
+n_specimens = "24 enrolled; one did not complete elbow testing"
+subject_type = ["living"]
+age_y = { mean = 22.8, sd = 4.2, min = "not reported", max = "not reported" }
+sex = { male = 0, female = 24, unit = "subjects" }
+height_m = { mean = 1.661, sd = 0.080, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 67.3, sd = 12.0, min = "not reported", max = "not reported" }
+bmi = { mean = 24.5, sd = 4.5, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy young adults denying any serious medical condition or musculoskeletal pathology"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "As for the men."
+basis = "Table 1 and registry notes; Methods re-read 2026-11-15 from the BioC full text (PMC7050840)."
+
+[holzbaur2007mom]
+source = "holzbaur2007mom"
+tables = ["c_holzbaur2007mom_table1_max_isometric_moments", "c_holzbaur2007mom_text_values"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 28.6, sd = 4.5, min = 24, max = 37, note = "Table 1; F3 and F4 ages are swapped against holzbaur2007vol." }
+sex = { male = 5, female = 5, unit = "subjects" }
+height_m = { mean = 1.715, sd = 0.093, min = 1.575, max = 1.880 }
+body_mass_kg = { mean = 69.2, sd = 15.8, min = 49.9, max = 93.0 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm in all"
+dominance = "dominant arm tested; right-dominant in all"
+condition = "healthy young adults (the same ten as holzbaur2007vol)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Maximum isometric shoulder abduction and adduction, elbow flexion and extension (elbow 90 degrees, forearm supinated) and wrist flexion and extension moments, one posture per joint."
+basis = "Table 1 and registry notes; Methods re-read 2026-11-15 from the PDF at the registry url for side and dominance."
+
+[vidt2012]
+source = "vidt2012"
+tables = ["c_vidt2012_text_values", "g_vidt2012_table1_older_adult_subjects", "g_vidt2012_table3_older_adult_muscle_volumes", "g_vidt2012_table4_volume_fraction_and_joint_moment"]
+rows = "All rows on the older adults; the young-adult comparison rows of c_vidt2012_text_values are in vidt2012-young."
+provenance = "primary"
+read = "full"
+n_subjects = 18
+n_specimens = 18
+subject_type = ["living"]
+age_y = { mean = 75.1, sd = 4.3, min = 66, max = 83, note = "Range from the individual rows of Table 1 (our reading)." }
+sex = { male = 10, female = 8, unit = "subjects", note = "Counted from the subject codes of Table 1." }
+height_m = { mean = 1.698, sd = 0.094, min = 1.549, max = 1.854, note = "Range from the individual rows of Table 1." }
+body_mass_kg = { mean = 75.7, sd = 12.2, min = 49.9, max = 90.7, note = "Range from the individual rows of Table 1." }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "all right-hand dominant except M09"
+condition = "healthy older adults (65 years or more)"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "MRI volumes of 22 muscles or groups and maximal isometric joint moments, seated with the torso restrained."
+basis = "Table 1 and registry notes (BioC full text read when registered; a re-read on 2026-11-15 was not served)."
+notes = "Table 1 also gives height and weight percentiles (Gordon et al. 1989) and arm length."
+
+[vidt2012-young]
+source = "vidt2012"
+tables = ["c_vidt2012_text_values"]
+rows = "Rows on young adults (Holzbaur 2007 data, as cited)."
+provenance = "secondary: vidt2012 citing the young adults of holzbaur2007vol and holzbaur2007mom"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy young adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "Comparison values for young adults quoted from Holzbaur et al. 2007; see the records holzbaur2007vol and holzbaur2007mom for those subjects."
+basis = "Table group column of c_vidt2012_text_values."
+
+# ---------------------------------------------------------------- tendon (d_)
+
+[bennett1986]
+source = "bennett1986"
+tables = ["d_multi_tendon_failure", "d_multi_tendon_properties"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["animal"]
+age_y = "not read"
+sex = "not read"
+height_m = "not applicable"
+body_mass_kg = "not read"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not read"
+dominance = "not applicable"
+condition = "not read"
+preparation = "Excised tendons of 10 mammal species; dynamic tensile tests at 0.2-11 Hz."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Tangent modulus, energy dissipation and tensile strength of tendons."
+basis = "Registry notes and table columns (abstract reconstructed from the OpenAlex index)."
+population = "10 species of mammal"
+
+[geyer2023]
+source = "geyer2023"
+tables = ["d_multi_tendon_failure"]
+rows = "Two rows: intact tendons, and tendons with 50 % of the footprint cut laterally."
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 9
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not recorded", sd = "not recorded", min = "not recorded", max = "not recorded", median = 79.0, note = "Interquartile range 73.0-88.0 (intact group) and 72.0-87.0 (cut group) as printed." }
+sex = { male = 6, female = 3, unit = "specimens" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "intact distal triceps tendons; partial ruptures simulated by cutting"
+preparation = "Fresh-frozen cadaveric elbows; triceps held in cryoclamps, ulna fixed in full extension."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Ultimate load to failure of the distal triceps tendon-bone unit."
+basis = "Registry notes and table columns (full text read when registered; a re-read on 2026-11-15 was not served)."
+
+[idler2006]
+source = "idler2006"
+tables = ["d_multi_tendon_failure", "d_multi_tendon_properties"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "9 matched pairs of elbows"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "matched pairs (left and right)"
+dominance = "not read"
+condition = "intact tendons compared with two repair techniques"
+preparation = "Fresh-frozen human cadaveric elbows; intact distal biceps tendon pulled from the radial tuberosity."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Failure strength, maximum strength and structural stiffness of the tendon-bone construct."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[ker1981]
+source = "ker1981"
+tables = ["d_multi_tendon_properties"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["animal"]
+age_y = "not read"
+sex = "not read"
+height_m = "not applicable"
+body_mass_kg = "not read"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not read"
+dominance = "not applicable"
+condition = "not read"
+preparation = "Excised plantaris tendon of sheep; oscillatory tensile tests, 0.22-11 Hz, loads to about 1 kN."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Tangent modulus in the linear region and internal damping."
+basis = "Registry notes (abstract)."
+population = "sheep (Ovis aries)"
+
+[klein2007]
+source = "klein2007"
+tables = ["d_multi_tendon_failure"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = "12 forearms (6 matched pairs); the native-tendon pull used 3"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "Described only as elderly." }
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "left and right of each pair"
+dominance = "not reported"
+condition = "free of gross disease"
+preparation = "Proximal radius with attached biceps tendon harvested, other soft tissue removed, thawed to room temperature; radius mounted in full supination; MTS standard clamp grip on the tendon."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Native distal biceps tendons pulled to failure (first experiment), then repair constructs compared."
+basis = "Registry notes; Materials and methods re-read 2026-11-15 from the PDF at the registry url."
+
+[loren1995]
+source = "loren1995"
+tables = ["d_multi_tendon_properties", "e_multi_specific_tension"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, tendon or muscle-tendon unit", "cadaver muscle architecture"]
+method_detail = "Architecture of the five prime wrist movers measured, P0 predicted with an assumed 22.5 N/cm2, and the tendons loaded to P0 to measure strain; elongation-to-failure on the same specimens."
+basis = "Abstract re-read 2026-11-15 (Europe PMC); it does not say whether the specimens were cadaveric or how many."
+
+[maganaris1999]
+source = "maganaris1999"
+tables = ["d_multi_tendon_properties"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = 22.0, sd = "not reported", min = "not reported", max = "not reported", note = "Printed as 22 +/- 2 (SEM)." }
+sex = { male = 5, female = 0, unit = "subjects" }
+height_m = { mean = 1.73, sd = "not reported", min = "not reported", max = "not reported", note = "Printed as 173 +/- 3 cm (SEM)." }
+body_mass_kg = { mean = 75.0, sd = "not reported", min = "not reported", max = "not reported", note = "Printed as 75 +/- 3 kg (SEM)." }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Tibialis anterior tendon elongation by real-time ultrasound during percutaneous electrical stimulation at the neutral ankle; stiffness and Young's modulus."
+basis = "Registry notes and table columns (PMC page read through WebFetch, model-mediated quotes)."
+
+[maganaris2002]
+source = "maganaris2002"
+tables = ["d_multi_tendon_properties"]
+rows = "The two rows on six men; the restated tibialis-anterior value is an earlier study's, stated in this abstract."
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = 6, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Gastrocnemius tendon elongation by real-time ultrasound during isometric plantarflexion contraction and relaxation; Young's modulus and hysteresis."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[magnusson2001]
+source = "magnusson2001"
+tables = ["d_multi_tendon_properties"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = 37.0, sd = 3.0, min = "not recorded", max = "not recorded" }
+sex = { male = 5, female = 0, unit = "subjects" }
+height_m = { mean = 1.80, sd = 0.03, min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 72.4, sd = 5.0, min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Triceps surae aponeurosis displacement by ultrasound during graded 10 s isometric plantarflexion; tendon area and moment arm from MRI; displacement corrected for ankle rotation."
+basis = "Registry notes and table columns (PMC page read through WebFetch, model-mediated quotes)."
+
+[magnusson2003]
+source = "magnusson2003"
+tables = ["d_multi_tendon_properties"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound displacement of the free Achilles tendon and the medial gastrocnemius aponeurosis during voluntary isometric plantarflexion; area, moment arm and segment lengths from MRI."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[mcgough1996]
+source = "mcgough1996"
+tables = ["d_multi_tendon_failure", "d_multi_tendon_properties"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen long-head biceps tendons; cross-section by laser micrometer at three levels."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Uniaxial tensile test to failure; modulus between 3 and 6 % strain; cyclic stress relaxation over ten cycles."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[petre2011]
+source = "petre2011"
+tables = ["d_multi_tendon_failure"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "unpaired specimens"
+dominance = "not read"
+condition = "intact distal triceps tendons"
+preparation = "Unpaired fresh-frozen cadaver specimens."
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Intact distal triceps tendon loaded to failure by uniaxial tension in the sagittal plane."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[smart2018a-young]
+source = "smart2018a"
+tables = ["d_multi_tendon_properties"]
+rows = "Row of the young males."
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 23.0, sd = 2.0, min = "not read", max = "not read" }
+sex = { male = 9, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound of the distal biceps brachii tendon during submaximal isometric elbow flexion (2.5-80 % MVC), neutral forearm; stiffness from the tendon force-elongation relation."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+notes = "The abstract does not label which stiffness belongs to which group; the assignment follows smart2021 Table 1, which reuses the data set."
+
+[smart2018a-old]
+source = "smart2018a"
+tables = ["d_multi_tendon_properties"]
+rows = "Row of the old males."
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 77.0, sd = 5.0, min = "not read", max = "not read" }
+sex = { male = 9, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "As for the young males."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[smart2018b]
+source = "smart2018b"
+tables = ["d_multi_tendon_properties"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 23.0, sd = 3.0, min = "not read", max = "not read" }
+sex = { male = 11, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound of the distal biceps brachii tendon during submaximal isometric elbow flexion (5-75 % MVC) with the forearm supinated, neutral and pronated."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[smart2021-young-males]
+source = "smart2021"
+tables = ["d_multi_tendon_properties", "d_smart2021_table1_distal_biceps_tendon", "d_smart2021_text_elongation_force"]
+rows = "Rows of the young males; rows on all three groups together are covered by the three smart2021 records jointly."
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 22.0, sd = 1.0, min = "not reported", max = "not reported" }
+sex = { male = 9, female = 0, unit = "subjects" }
+height_m = { mean = 1.800, sd = 0.070, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 79.4, sd = 8.3, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm"
+dominance = "all self-identified right-hand dominant"
+condition = "healthy; excluded: orthopaedic surgery or injury to the right shoulder or arm in the prior 6 months, high levels of upper-body strength training, conditions affecting muscle and tendon beyond typical ageing"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound of the distal biceps brachii tendon (elongation and cross-section at rest and during contraction) in submaximal isometric elbow flexion at 2.5-80 % MVC, elbow at 110 degrees (180 = full extension), neutral forearm; stiffness = slope between about 20 and 80 % MVC."
+basis = "Registry notes; Methods and Table 1 re-read 2026-11-15 from the PDF at the registry url."
+
+[smart2021-old-males]
+source = "smart2021"
+tables = ["d_multi_tendon_properties", "d_smart2021_table1_distal_biceps_tendon", "d_smart2021_text_elongation_force"]
+rows = "Rows of the old males."
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 76.0, sd = 4.0, min = "not reported", max = "not reported" }
+sex = { male = 9, female = 0, unit = "subjects" }
+height_m = { mean = 1.739, sd = 0.069, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 78.0, sd = 10.9, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm"
+dominance = "all self-identified right-hand dominant"
+condition = "healthy older males, with the same exclusions"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "As for the young males."
+basis = "Methods and Table 1 re-read 2026-11-15 from the PDF at the registry url."
+
+[smart2021-young-females]
+source = "smart2021"
+tables = ["d_multi_tendon_properties", "d_smart2021_table1_distal_biceps_tendon", "d_smart2021_text_elongation_force"]
+rows = "Rows of the young females."
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = 21.0, sd = 1.0, min = "not reported", max = "not reported" }
+sex = { male = 0, female = 8, unit = "subjects" }
+height_m = { mean = 1.670, sd = 0.076, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 61.0, sd = 5.5, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm"
+dominance = "all self-identified right-hand dominant"
+condition = "healthy young females, with the same exclusions"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "As for the young males."
+basis = "Methods and Table 1 re-read 2026-11-15 from the PDF at the registry url."
+
+[ward2006]
+source = "ward2006"
+tables = ["d_multi_tendon_properties", "d_ward2006_table1_digital_flexor_tendons", "e_multi_specific_tension"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = "39 FDP and FDS tendons from 5 specimens"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "Fresh-frozen digital flexor tendons in a 37 C saline bath; five ramp load-unload cycles to predicted P0 over 30 s, the fourth analysed."
+method_class = ["tensile test, tendon or muscle-tendon unit", "cadaver muscle architecture"]
+method_detail = "Strain at predicted P0 (PCSA x an assumed 22.5 N/cm2), tendon cross-section, stress and modelled sarcomere shortening."
+basis = "Registry notes and table columns (full text read when registered)."
+
+# ---------------------------------------------------------------- muscle model constants (e_)
+
+[bottinelli1996]
+source = "bottinelli1996"
+tables = ["e_multi_force_velocity_parameters"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "151 skinned fibres (force-velocity curves in 67, slack test in 57; temperature series 21 fibres, Vmax temperature series 6)"
+subject_type = ["not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Skinned single human muscle fibres typed by myosin heavy chain isoform (SDS-PAGE); load clamp at 12 C, temperature series 12-22 C."
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Force-velocity curves, Vmax, maximum power and specific tension per fibre type."
+basis = "Abstract re-read 2026-11-15 (Europe PMC); it does not say where the fibres came from."
+
+[degroote2016]
+source = "degroote2016"
+tables = ["e_multi_activation_time_constants"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Assumed activation and deactivation time constants of the muscle-tendon dynamics."
+basis = "Registry notes (Methods, 'Muscle-tendon dynamics')."
+
+[hauraix2015]
+source = "hauraix2015"
+tables = ["e_multi_force_velocity_parameters"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 31
+n_specimens = 31
+subject_type = ["living"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "Ultrafast ultrasound of gastrocnemius medialis fascicles during maximal isokinetic and light-loaded plantar flexions."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[maganaris2001]
+source = "maganaris2001"
+tables = ["e_multi_specific_tension"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = 6, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging", "model fit"]
+method_detail = "Specific tension of soleus and tibialis anterior: data set A from moments under electrical stimulation with MRI moment arms and volumes and ultrasound architecture during MVC; data set B with resting moment arms and cadaveric architecture (called unrealistic by the authors)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[millard2013-defaults]
+source = "millard2013"
+tables = ["e_multi_activation_time_constants"]
+rows = "The default row."
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Default activation time constants (10 and 40 ms), attributed in the text to Thelen 2003, which prints 15 and 50 ms."
+basis = "Registry notes (full text, pdftotext)."
+
+[millard2013-rat-fit]
+source = "millard2013"
+tables = ["e_multi_activation_time_constants", "e_multi_force_velocity_parameters"]
+rows = "Soleus rows: parameters fitted to the force profiles of rat soleus."
+provenance = "secondary: millard2013 fitting its model to rat soleus measurements of Krylow and Sandercock (not read)"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["animal", "model"]
+age_y = "not read"
+sex = "not read"
+height_m = "not applicable"
+body_mass_kg = "not read"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not read"
+dominance = "not applicable"
+condition = "not read"
+preparation = "not read"
+method_class = ["model fit"]
+method_detail = "Activation, deactivation and force-velocity parameters fitted (Nelder-Mead) to measured force profiles of rat soleus (optimal fibre length 17.1 mm)."
+basis = "Registry notes and table columns."
+population = "rat"
+
+[obrien2010]
+source = "obrien2010"
+tables = ["e_multi_specific_tension"]
+rows = "Four rows: men, women, boys and girls (prepubertal)."
+provenance = "primary"
+read = "abstract"
+n_subjects = 40
+n_specimens = 40
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = "not read", female = "not read", note = "20 adults and 20 prepubertal children of both sexes; counts by sex not in the abstract." }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging", "model fit"]
+method_detail = "Quadriceps specific tension = tendon force (knee-extension MVC corrected for antagonist co-activation and incomplete activation, MRI patellar-tendon moment arm) / sum of PCSA x cos(pennation) (MRI volume, ultrasound fascicle length)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[persad2021]
+source = "persad2021"
+tables = ["e_persad2021_gracilis_passive"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "Whole gracilis passive tension, sarcomere length and stress measured in vivo at four joint configurations (JC1-JC4); passive modulus."
+basis = "Registry notes and table columns (PMC page read through WebFetch, model-mediated quotes; a re-read on 2026-11-15 was not served). Who the 11 people were (patients, and why operated on) was not written down."
+
+[thelen2003]
+source = "thelen2003"
+tables = ["d_multi_tendon_properties", "e_multi_activation_time_constants", "e_multi_force_velocity_parameters", "e_thelen2003_model_parameters", "e_thelen2003_table3_twitch_times"]
+rows = "All rows except the measured twitch times of e_thelen2003_table3 quoted from other studies (thelen2003-compiled)."
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Hill-type parameters for a young-adult and an old-adult (about 70 years) model, chosen from the literature (Winters 1995; Proske and Morgan 1987 for tendon strain)."
+basis = "Registry notes (full text, pdftotext)."
+notes = "Every value is a model assumption, not a measurement; the old-adult set is the only age-specific parameter set in these tables."
+
+[thelen2003-compiled]
+source = "thelen2003"
+tables = ["e_thelen2003_table3_twitch_times"]
+rows = "Rows from Vandervoort and McComas 1986, Van Schaik et al. 1994 and Davies et al. 1983, young and old groups."
+provenance = "secondary: thelen2003 quoting measured human ankle twitch times of three earlier studies (not read)"
+read = "full"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Twitch contraction and half-relaxation times of human ankle dorsiflexors and plantarflexors in young and old adults."
+basis = "Table columns and registry notes."
+
+# ---------------------------------------------------------------- in vivo architecture (f_)
+
+[hallock2018]
+source = "hallock2018"
+tables = ["f_hallock2018_biceps_csa_deformation"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["living"]
+age_y = { mean = 25.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 1, female = 0, unit = "subjects" }
+height_m = { mean = 1.6, sd = "not applicable", min = "not applicable", max = "not applicable" }
+body_mass_kg = { mean = 55.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Volumetric ultrasound of the biceps at elbow flexion 30, 60 and 90 degrees, fully supported and with 227 g and 954 g at the wrist."
+basis = "Registry notes (preprint read in full)."
+
+[hallock2020]
+source = "hallock2020"
+tables = ["f_hallock2020_brachioradialis_force_correlation"]
+rows = "The rows are one subject's example time series (Sub1, 25 degrees of elbow flexion); the record describes the study's five."
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 18, max = 83, note = "Four aged 18-24 and one aged 83." }
+sex = { male = 3, female = 2, unit = "subjects" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "2D ultrasound tracking of the brachioradialis cross-section during isometric elbow-flexion force pulses; correlation with output force."
+basis = "Registry notes (preprint read in full)."
+
+[herbert1995]
+source = "herbert1995"
+tables = ["f_herbert1995_brachialis_pennation"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "Ultrasound pennation of brachialis, relaxed at several elbow angles and during isometric contractions up to maximal, elbow at 90 degrees."
+basis = "Registry notes (nine text pages read as page images)."
+
+[hodges2003]
+source = "hodges2003"
+tables = ["f_hodges2003_ultrasound_sensitivity"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound pennation, fascicle length and thickness of tibialis anterior, biceps, brachialis and abdominal muscles during isometric contractions from 0 to 100 % MVC, with EMG."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[nelson2016]
+source = "nelson2016"
+tables = ["f_nelson2016_fascicle_length_vs_elbow", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = "22 arms (both arms of each subject)"
+subject_type = ["living"]
+age_y = { mean = 53.7, sd = 13.4, min = 23, max = 71 }
+sex = { male = 5, female = 6, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "both arms"
+dominance = "dominant and non-dominant arms compared"
+condition = "no history of significant shoulder or elbow injury or of neurological disorder"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Extended field-of-view ultrasound of relaxed (EMG-verified) biceps long head and triceps lateral head fascicles, shoulder abducted 85 degrees, elbow at 25, 55 and 80 degrees."
+basis = "Registry notes; Participants re-read 2026-11-15 from the BioC full text (PMC4885783)."
+
+[pappas2002]
+source = "pappas2002"
+tables = ["f_pappas2002_biceps_shortening", "f_pappas2002_subjects_architecture", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 30.0, sd = 7.0, min = 21, max = 44 }
+sex = { male = 10, female = 2, unit = "subjects" }
+height_m = { mean = 1.819, sd = 0.116, min = 1.60, max = 1.88, note = "The range (Methods) and the mean +/- SD (Table 1) are both as printed; they do not sit easily together." }
+body_mass_kg = { mean = 72.9, sd = 6.9, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm"
+dominance = "not reported"
+condition = "unimpaired volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Cine phase-contrast MRI of the biceps during repeated elbow flexion from about 7 to 86 degrees against 5 and 15 % MVC and passively, forearm about 60 degrees supinated."
+basis = "Registry notes and Table 1; Methods re-read 2026-11-15 from the PDF at the registry url."
+
+[rudroff2008]
+source = "rudroff2008"
+tables = ["f_rudroff2008_elbow_flexor_thickness_fatigue"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound thickness of brachialis and brachioradialis and pennation of brachialis during a sustained isometric elbow-flexor contraction at 20 % MVC to task failure, with EMG."
+basis = "Abstract re-read 2026-11-15 (Europe PMC)."
+
+[stevens2014]
+source = "stevens2014"
+tables = ["f_stevens2014_table1_anconeus_architecture"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 25.0, sd = 3.0, min = "not recorded", max = "not recorded" }
+sex = { male = 10, female = 0, unit = "subjects" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound of the relaxed anconeus at 135, 120, 90, 45 and 0 degrees of elbow flexion, shoulder flexed 90 degrees, forearm semi-prone; one embalmed cadaver compared at 120 degrees."
+basis = "Registry notes (PMC HTML read in full when registered; a re-read on 2026-11-15 was not served)."
+
+# ---------------------------------------------------------------- body segments (g_)
+
+[clauser1969]
+source = "clauser1969"
+tables = ["g_clauser1969_arm_segment_ratios"]
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = 13
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 49.31, sd = "not read", min = "not recorded", max = "not recorded", note = "The SD prints as '1.3.69' in the OCR text (perhaps 13.69); not checked against the page image." }
+sex = { male = 13, female = 0, unit = "donors" }
+height_m = { mean = 1.7272, sd = 0.0594, min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 66.52, sd = 8.70, min = "not recorded", max = "not recorded" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not applicable"
+condition = "Selected by age at death, overall appearance (no evidence of pre- or post-mortem wasting), no debilitating disease or accident before death (coroner's statement on cause of death), body weight and stature."
+preparation = "Preserved (injected) specimens; segments frozen before cutting; segment weight, volume and centre of mass measured."
+method_class = ["anthropometry", "cadaver dissection measurement"]
+method_detail = "Whole-body and segment weight, volume (immersion) and centre of mass of 13 male cadavers, with anthropometry; ratios per segment."
+basis = "Registry notes; Methods and the sample statistics re-read 2026-11-15 from the NTRS PDF at the registry url (OCR text)."
+notes = "The authors call the sample shorter, lighter and older than a USAF personnel sample (175.5 cm, 74.2 kg, 27.9 y) and a male civilian work-force sample."
+
+[clauser1969-compiled]
+source = "clauser1969"
+tables = ["g_clauser1969_tables24_25_cadaver_study_comparison"]
+rows = "Rows of the earlier studies (Harless 1860, Braune and Fischer 1889, Dempster 1955 and others, sample sizes as printed in Table 24); the rows of 'This Study' are the 13 cadavers of the record clauser1969."
+provenance = "secondary: clauser1969 compiling earlier cadaver segment studies (not read)"
+read = "full"
+n_subjects = "per row in the table's study_sample_size column"
+n_specimens = "per row in the table's study_sample_size column"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Segment weight over body weight and centre-of-mass ratios of the arm from each study."
+basis = "Registry notes and table columns."
+
+[deleva1996-men]
+source = "deleva1996"
+tables = ["g_deleva1996_table4_arm_segments", "g_deleva1996_tables1_2_arm_landmarks"]
+rows = "Rows with sex M."
+provenance = "secondary: deleva1996 reporting the subjects of Zatsiorsky and Seluyanov's gamma-scanner study (not read)"
+read = "full"
+n_subjects = 100
+n_specimens = 100
+subject_type = ["living"]
+age_y = { mean = 24.0, sd = "not recorded", min = "not recorded", max = "not recorded" }
+sex = { male = 100, female = 0, unit = "subjects" }
+height_m = { mean = 1.741, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 73.0, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "mostly physical-education undergraduates"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "Segment masses, centres of mass and radii of gyration from gamma-ray scanning (Zatsiorsky et al.), re-referenced by de Leva to joint centres."
+basis = "Registry notes and Table 4 columns (scanned PDF with OCR read; a re-read on 2026-11-15 was not served)."
+population = "Caucasian"
+
+[deleva1996-women]
+source = "deleva1996"
+tables = ["g_deleva1996_table4_arm_segments", "g_deleva1996_tables1_2_arm_landmarks"]
+rows = "Rows with sex F."
+provenance = "secondary: deleva1996 reporting the subjects of Zatsiorsky and Seluyanov's gamma-scanner study (not read)"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 19.0, sd = "not recorded", min = "not recorded", max = "not recorded" }
+sex = { male = 0, female = 15, unit = "subjects" }
+height_m = { mean = 1.735, sd = "not recorded", min = "not recorded", max = "not recorded", note = "Printed as '173.5 m' (misprint)." }
+body_mass_kg = { mean = 61.9, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "mostly physical-education undergraduates"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "As for the men."
+basis = "Registry notes and Table 4 columns."
+population = "Caucasian"
+
+[duarte_bmc_bsp]
+source = "duarte_bmc_bsp"
+tables = ["g_duarte_winter_dempster_arm_segments"]
+provenance = "secondary: the BMClab repository's transcription of Dempster (1955) as adapted by Winter (2009); neither read"
+read = "full"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["compilation"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Segment mass fractions, centres of mass and radii of gyration of the arm segments from the data file BSP_DempsterWinter.txt."
+basis = "Registry notes. Dempster's cadavers are described only in the original report, which was not read."

@@ -1,0 +1,1121 @@
+# Subject and method records for the sources of the elbow attachment tables (research task R7):
+# i_elbow_attachment_footprints, i_elbow_body_targets, i_elbow_fe_muscle_models and
+# i_elbow_in_vivo_leverage_thickness_passive. Schema: README.md in this directory.
+#
+# Filled 2026-11-15 from the registry notes (reference/sources/elbow-attachments.toml and others),
+# the tables' own population and method columns, and
+# docs/plans/accurate-arm-baseline/reports/r7-elbow-attachments.md. Where a record says the
+# methods were re-read on 2026-11-15, the open-access text (Europe PMC full-text XML, or the
+# Europe PMC abstract record) was fetched to session scratch space, searched for the subject
+# description, and not kept.
+
+# ---------------------------------------------------------------- brachialis
+
+[cage1995]
+source = "cage1995"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "cadaver imaging"]
+method_detail = "Twenty cadaveric elbows dissected; the insertion loci of the medial collateral ligament, anterior capsule and brachialis on the coronoid marked and located on radiographs; distances measured from the coronoid tip. Means only in the abstract, no SD."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): it states only 'Twenty cadaveric elbows were dissected'. The journal is closed; the methods were never read."
+
+[kamineni2015-brachialis-shape]
+source = "kamineni2015-brachialis"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+rows = "rows with n 50 (footprint shape classification, attachment to the capsule)"
+provenance = "primary"
+read = "full"
+n_subjects = 28
+n_specimens = 50
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 81.3, sd = "not reported", min = 68, max = 92, note = "donor age; printed once for the whole series" }
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = { right = 27, left = 23 }
+dominance = "not reported"
+condition = "not reported"
+preparation = "Formalin-preserved cadavers (University of Kentucky); upper limbs dissected from the proximal humerus to the wrist, the brachialis stripped back leaving its distal insertion intact."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Visual classification of the footprint's shape in 50 elbows (two series, 27 and 23 elbows); deep fibres attached directly to the anterior capsule noted."
+basis = "Methods and Results re-read 2026-11-15 in the Europe PMC full text (PMC4657092). No exclusion criteria or donor health are stated; the authors note only that all donors were elderly."
+
+[kamineni2015-brachialis-digitised]
+source = "kamineni2015-brachialis"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+rows = "rows with n 23 or 11 (footprint size by 3D digitiser, overall and by sex)"
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 23
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 81.3, sd = "not reported", min = 68, max = 92, note = "printed for all 28 donors of the 50 elbows, not for the 23 digitised separately" }
+sex = { male = 11, female = 12, unit = "sides", note = "Table 2 lists each elbow by cadaver number and sex; Table 3 compares males (n = 11) and females (n = 12)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = { right = 12, left = 11 }
+dominance = "not reported"
+condition = "not reported"
+preparation = "Formalin-preserved; the brachialis stripped back to its ulnar insertion."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Footprint outline traced on the ulna with a 3D digitiser and 2 mm ball probe; projected and surface lengths, widths and areas computed in Geomagic (Table 2 per specimen; Table 3 by sex)."
+basis = "Methods, Results and Tables 1-3 re-read 2026-11-15 in the Europe PMC full text (PMC4657092)."
+
+[cucchi2022]
+source = "cucchi2022"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 11
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 73.0, sd = 12.9, min = "not reported", max = "not reported", note = "age at death" }
+sex = { male = 4, female = 7, unit = "specimens", note = "printed as 63.6 % female; the counts are our arithmetic on 11" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = { right = 5, left = 6, note = "printed as 54.5 % left; counts are our arithmetic on 11" }
+dominance = "not reported"
+condition = "donors without pathology or traumatic injury of the bones and nerves of the elbow"
+preparation = "Fresh-frozen specimens including the middle third of the humerus and the whole forearm and hand; extended medial approach. Transepicondylar distance 60.3 +/- 4.4 mm."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Ulnar insertion of brachialis measured from its most proximal to its most distal point with a graduated calliper."
+basis = "Methods and Results re-read 2026-11-15 in the Europe PMC full text (PMC8994731)."
+
+[tagliafico2013-cadavers]
+source = "tagliafico2013"
+tables = ["i_elbow_attachment_footprints"]
+rows = "the row with n 3 (cadaveric insertion anatomy and tendon cross-sections)"
+provenance = "primary"
+read = "full"
+n_subjects = 3
+n_specimens = 3
+subject_type = ["cadaveric, preservation not recorded"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the distal brachialis attachment, visual inspection and measurement of the tendon cross-sections of the deep and superficial heads at insertion."
+basis = "Registry notes (full text read on the PMC page in an earlier round). The re-read of 2026-11-15 reached only the abstract (Europe PMC gives no full-text XML for this article), which says '3 cadaveric specimens' and nothing of their preservation."
+notes = "subject_type: the notes and the abstract give no preservation, and the full text, read earlier, was not re-checked."
+
+[tagliafico2013-volunteers]
+source = "tagliafico2013"
+tables = ["i_elbow_attachment_footprints"]
+rows = "the row with n 30 (two distinct tendons on MRI in volunteers)"
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 22, max = 45 }
+sex = { male = 15, female = 15, unit = "subjects" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy (normal volunteers)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound of the distal brachialis attachment with correlative MRI in volunteers."
+basis = "Registry notes (full text read on the PMC page in an earlier round); abstract re-read 2026-11-15 ('30 normal volunteers')."
+
+# ---------------------------------------------------------------- biceps: distal tendon and aponeurosis
+
+[athwal2007]
+source = "athwal2007"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 15
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen adult upper extremities; further preparation not read."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection; length, width and area of the biceps insertion on the tuberosity and its distance from the articular margin of the radial head. Averages only in the abstract."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'Fifteen fresh-frozen adult upper extremities'."
+
+[cho2011]
+source = "cho2011"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 25
+subject_type = ["cadaveric embalmed"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Embalmed; dissected."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Insertional length, width and footprint area of the distal biceps tendon on the radial tuberosity; bifurcation noted (12 of 25)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'Twenty-five embalmed cadaveric specimens were dissected'."
+
+[forthman2008]
+source = "forthman2008"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 30
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Radii imaged by CT, sectioned and imaged by Faxitron radiography; preservation not read."
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Computed axial tomography of 30 cadaver radii; each insertion measured with a digital micrometer; angular orientation of the insertion relative to the tuberosity apex from radiographs of sections."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+[hutchinson2008]
+source = "hutchinson2008"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Linear and angular measurement of the radial tuberosity and the tendon footprint, forearm fully supinated."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): '20 cadaveric arms were examined'."
+
+[jarrett2012]
+source = "jarrett2012"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Short- and long-head bundles of the distal tendon separated to the tuberosity; preservation not read."
+method_class = ["cadaver dissection measurement", "joint-level cadaver test"]
+method_detail = "Insertion surface points of each bundle digitised for area; each bundle loaded at 90 degrees of flexion for flexion and supination efficiency (the load values are not in the table)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'separated to the bicipital tuberosity in 6 cadavers'."
+
+[mazzocca2007-radii]
+source = "mazzocca2007"
+tables = ["i_elbow_attachment_footprints"]
+rows = "rows with n 178 (osteometry of dried radii)"
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 178
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Dried (skeletal) radii; 48 also scanned by CT."
+method_class = ["cadaver dissection measurement", "cadaver imaging"]
+method_detail = "Osteometry of the bicipital tuberosity (length, width), radial head diameter, neck-shaft and styloid angles."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record). It states that 'none of the measurements correlated with patient age, sex, or race', so the full text records them; they were not read."
+
+[mazzocca2007-elbows]
+source = "mazzocca2007"
+tables = ["i_elbow_attachment_footprints"]
+rows = "the row with n 18 (tendon footprint by dissection)"
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 18
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen elbows; dissected."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Insertion footprint of the distal biceps tendon defined by dissection, as a share of the tuberosity's length and width."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+[dirim2008]
+source = "dirim2008"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 17
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "The 17 elbows were dissected; a separate 8 fresh-frozen elbows were sectioned for visual and histological examination."
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Dissection: whether the distal biceps tendon is separable into short- and long-head parts throughout. Also (not the table's row) 8 sectioned fresh-frozen specimens with histology and a review of 411 clinical MRI reports (68 with distal biceps abnormality)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record). The preservation of the 17 dissected specimens is not stated in the abstract."
+
+[eames2007]
+source = "eames2007"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 17
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection with loupe magnification of the distal biceps tendon and the lacertus fibrosus; qualitative."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'Seventeen cadaver elbows were dissected with loupe magnification'."
+
+[beeler2021]
+source = "beeler2021"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+rows = "all; the rows by sex (31 women, 54 men) are strata of the same cohort"
+provenance = "primary"
+read = "full"
+n_subjects = 79
+n_specimens = 85
+subject_type = ["living"]
+age_y = { mean = 45.5, sd = 12.4, min = 18, max = 81 }
+sex = { male = 54, female = 31, unit = "elbows", note = "Table 1 prints 'Gender 31 women, 54 men' beside 79 patients / 85 elbows (6 bilateral); the counts sum to the elbows" }
+height_m = { mean = 1.73, sd = 0.0909, min = 1.49, max = 1.93, note = "measured standing without shoes before surgery; printed in cm" }
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = { right = 50, left = 35 }
+dominance = "not reported"
+condition = "patients who had elbow surgery (2010-2018) without symptoms or known pathology of the distal biceps tendon; excluded: distal biceps tendinopathy or tear, biceps surgery, elbow contractures, malunion or osteoarthritis of the radial head and epicondyles"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Retrospective 1.5 T MRI, prone with the arm overhead; manual 3D segmentation of the distal tendon; external tendon length from the distal myotendinous junction to the tuberosity summed along 5-9 spheres; inter-epicondylar distance and radial head diameter from calibrated radiographs."
+basis = "Methods and Table 1 re-read 2026-11-15 in the Europe PMC full text (PMC8412371)."
+population = "Patients of one Swiss hospital (Zurich ethics approval)"
+
+[caetano2018]
+source = "caetano2018"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 60
+subject_type = ["cadaveric embalmed", "cadaveric fresh"]
+age_y = { mean = "not reported", sd = "not reported", min = 28, max = 77 }
+sex = { male = 26, female = 4, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "cadavers with forearms deformed by trauma, malformation or scars excluded"
+preparation = "15 cadavers preserved in formaldehyde and glycerine, 15 dissected fresh; midline incision of arm and forearm. The table's n is 58 because the aponeurosis was absent in 2 limbs."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the bicipital aponeurosis: its origin from the two heads, attachments, and length and width (ranges only)."
+basis = "Methods re-read 2026-11-15 in the Europe PMC full text (PMC5771790)."
+population = "17 white and 13 non-white cadavers (Brazil)"
+
+[balaban2023]
+source = "balaban2023"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 279
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = "not read", sd = "not read", min = 18, max = 72 }
+sex = { male = 172, female = 107, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients referred for elbow MRI (indication not read)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Elbow MRI; median thickness, width and length of the bicipital aponeurosis and its relation to the brachial artery and median nerve. Elbow angle not given in the abstract."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+[joshi2014]
+source = "joshi2014"
+tables = ["i_elbow_attachment_footprints"]
+rows = "the rows give the right limbs (n 16); the left limbs (n 14) are in their notes"
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 30
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = { right = 16, left = 14 }
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Dissection of the bicipital aponeurosis: width at its commencement and the angle between tendon and aponeurosis, by side; histology of the aponeurosis."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+[miller2025]
+source = "miller2025"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen specimens mounted in an elbow simulator; lacertus intact, its superficial part cut, then all of it and its connections cut."
+method_class = ["cadaver tendon excursion"]
+method_detail = "Biceps tendon excursion against flexion angle at fixed forearm rotations and against rotation at fixed flexion angles, with the lacertus intact and cut. No moment-arm values in the abstract."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+# ---------------------------------------------------------------- triceps
+
+[wegmann2022]
+source = "wegmann2022"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "full"
+n_subjects = 41
+n_specimens = 82
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 84.0, sd = 9.0, min = 62, max = 101, note = "donor age; the Discussion prints 83.9" }
+sex = { male = 20, female = 21, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "paired: both elbows of each of the 41 donors"
+dominance = "not reported"
+condition = "donors without osteoarthritis, previous injury, arthritic deformity or previous operation of the elbow (exclusion criteria)"
+preparation = "Formalin-embalmed; arm holder, posterior approach; ulna and radius lengths measured with a tape to scale each specimen."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Calibrated photographs perpendicular to the olecranon tip; areas and proximodistal heights of the superficial tendinous and deep muscular triceps insertions and of the posterior capsule measured in ImageJ along the olecranon's axis."
+basis = "Methods and Results re-read 2026-11-15 in the Europe PMC full text (PMC8960582)."
+population = "Body donors of the University of Cologne"
+
+[kamineni2024]
+source = "kamineni2024"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 22
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 80.5, sd = "not recorded", min = "not recorded", max = "not recorded" }
+sex = { male = 6, female = 5, unit = "donors" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "'Soft'-preserved cadaveric arms (the preserving method is not named in the notes)."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Triceps footprint traced with a 3D digitiser and 1 mm ball probe, processed in Geomagic: total width, height and area, and the medial and lateral segments."
+basis = "Registry notes (full text read on the PMC page in an earlier round; per-specimen tables not parsed). The re-read of 2026-11-15 reached only the abstract."
+notes = "subject_type: 'soft' preservation is a named embalming technique distinct from formalin; the notes do not say which, so it is entered as preservation not reported."
+
+[keener2010]
+source = "keener2010"
+tables = ["i_elbow_attachment_footprints", "i_elbow_body_targets"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 23
+n_specimens = 36
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the triceps insertion; widths of the lateral expansion, tendon proper and olecranon, central tendon thickness, footprint width and length, distance from the olecranon tip, by calliper."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'Thirty-six elbows were dissected from twenty-three cadavers'."
+
+[windisch2006]
+source = "windisch2006"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 100
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Widths of the triceps tendon and olecranon and the extent of the lateral cubital retinaculum measured in dissection."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'One hundred cadaver specimens were assessed'."
+
+[yeh2010]
+source = "yeh2010"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 27
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Triceps bony footprint measured in 27 cadaveric elbows (calliper length times width, per wegmann2022, second-hand); the elbows were then assigned to three repair techniques and cyclically loaded (not in the table)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+[wahlers2026]
+source = "wahlers2026"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 54
+subject_type = ["cadaveric embalmed"]
+age_y = "not reported"
+sex = { male = "not reported", female = "not reported", unit = "arms", note = "printed only as 54 % male and 46 % female" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Embalmed with a 4 % formaldehyde-based solution (University of Cologne protocol); measured with the elbow at 90 degrees. The authors state that formalin alters absolute lengths and that age, sex and activity were not controlled."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Lengths from the olecranon tip to the most proximal visible musculotendinous junction of the long and lateral heads, and of the medial and lateral aponeuroses, by two observers; ratios to bony landmarks."
+basis = "Methods and Limitations re-read 2026-11-15 in the Europe PMC full text (PMC12925052)."
+
+[negrao2026]
+source = "negrao2026"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "full"
+n_subjects = 44
+n_specimens = 44
+subject_type = ["living"]
+age_y = { mean = 37.9, sd = 9.5, min = 20, max = 50 }
+sex = { male = 22, female = 22, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = { right = 25, left = 19 }
+dominance = "not reported"
+condition = "routine orthopaedic patients without previous triceps tendon injury or pathology; 61 of 105 examinations excluded (age outside 20-50 among the criteria)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Retrospective 1.5 T elbow MRI, supine with the arm above the head; two radiologists classified the triceps insertion as single or variant."
+basis = "Methods and Table 1 re-read 2026-11-15 in the Europe PMC full text (PMC13378706)."
+population = "Patients of the Institute of Orthopaedics, Hospital das Clinicas, University of Sao Paulo"
+
+# ---------------------------------------------------------------- pronator teres, brachioradialis
+
+[olewnik2018]
+source = "olewnik2018"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 50
+subject_type = ["cadaveric embalmed"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = { right = 24, left = 26 }
+dominance = "not reported"
+condition = "not reported"
+preparation = "Formalin-fixed, randomly selected isolated upper limbs of adult cadavers; cubital region and forearm dissected."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Origins and insertion of the pronator teres heads classified; head lengths and forearm length measured by median-nerve type."
+basis = "Methods re-read 2026-11-15 in the Europe PMC full text (PMC5797209)."
+population = "Central European (Polish) population, per the title"
+
+[koh2006]
+source = "koh2006"
+tables = ["i_elbow_attachment_footprints"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 18
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen cadaver arms; dissected."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Gross anatomy of the distal brachioradialis; insertion position, length and width by calliper and 3D digitiser. (The radiographs of 34 patients with distal radius fractures in the same paper are not in the table.)"
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+# ---------------------------------------------------------------- in vivo leverage, thickness and passive behaviour
+
+[akagi2012]
+source = "akagi2012"
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = 10, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "right arm"
+dominance = "not read"
+condition = "young men (health and training status not read)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Sagittal MRI of the right arm at 50, 80 and 110 degrees of elbow flexion, at rest and during 20 % and 60 % of isometric maximal voluntary flexion; moment arms of biceps, brachialis and brachioradialis."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'in 10 young men using sagittal images of the right arm'."
+
+[akagi2014]
+source = "akagi2014"
+tables = ["i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = 9, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "right arm"
+dominance = "not read"
+condition = "young men (health and training status not read)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "MRI at 80 degrees of flexion, rest and 60 % MVC: distal biceps tendon moment arm from sagittal images, elbow flexor thickness from axial images at seven levels."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'of the right arm obtained by magnetic resonance imaging of nine young men'."
+
+[sugisaki2010]
+source = "sugisaki2010"
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 18
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Sagittal MRI at 30, 50, 70, 90 and 110 degrees of elbow flexion; triceps moment arm as the perpendicular distance from the centre of the humeral pulley to the line through the centre of the triceps tendon; maximal anatomical cross-section of triceps and upper-arm circumference correlated with it."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): '18 subjects'; the publisher page refused automated access in an earlier round."
+
+[sugisaki2015]
+source = "sugisaki2015"
+tables = ["i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 11
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = 11, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "men before and after 12 weeks of resistance training of the triceps (training status at the start not read)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "MRI before and after the training programme: triceps maximal anatomical cross-section, moment arm and the olecranon's anteroposterior dimension."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record): 'Eleven men underwent a 12-week resistance training program'."
+
+[murata2008]
+source = "murata2008"
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 28.0, sd = 4.0, min = "not recorded", max = "not recorded" }
+sex = { male = 9, female = 0, unit = "subjects" }
+height_m = { mean = 1.721, sd = 0.054, min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 68.1, sd = 7.5, min = "not recorded", max = "not recorded" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy men"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "B-mode ultrasound of the distal muscle-tendon junction of the lateral head of triceps, supine, elbow and shoulder at 90 degrees of flexion, during ramp isometric extension to MVC; tendon length at rest from the olecranon insertion to that junction; stiffness from force (torque over an MRI moment arm, times a lateral-head PCSA share of 0.322 from Kawakami 1994) against elongation."
+basis = "Registry notes and the table's population column (all seven pages of the J-STAGE PDF read in an earlier round); not re-read."
+
+[shi2008]
+source = "shi2008"
+tables = ["i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+sex = { male = 7, female = 0, unit = "subjects" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy young men"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "Elbow at 90 degrees, forearm mid-prone, ramp isometric flexion to MVC; transverse ultrasound over biceps through a gel stand-off, thickness from the biceps surface to the humerus; brachialis pennation from a longitudinal view; ratios of torque to deformation and to pennation change."
+basis = "Registry notes: the repository PDF was read, but its inline numbers (age, height, mass) and Table I were lost in text extraction, so those values were never read; 'not read' is entered for them."
+
+[lacourpaille2013]
+source = "lacourpaille2013"
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "full"
+n_subjects = "12 recruited, 10 analysed"
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 21.8, sd = 2.3, min = "not reported", max = "not reported", note = "of the 12 recruited; not printed for the 10 analysed" }
+sex = { male = 12, female = 0, unit = "subjects recruited" }
+height_m = { mean = 1.805, sd = 0.036, min = "not reported", max = "not reported", note = "of the 12 recruited" }
+body_mass_kg = { mean = 76.0, sd = 6.1, min = "not reported", max = "not reported", note = "of the 12 recruited" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right arm"
+dominance = "not reported"
+condition = "healthy (registry notes); the Participants paragraph says only that twelve males volunteered"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Supersonic shear imaging of each biceps head during passive stretch at 2 degrees per second from 120 to 20 degrees of flexion on an isokinetic dynamometer, right shoulder abducted 90 degrees, wrist neutral, EMG feedback for relaxation; slack angle where the shear modulus begins to rise. Two participants dropped for data-export problems."
+basis = "Participants and Instrumentation re-read 2026-11-15 in the Europe PMC full text (PMC3537731)."
+
+[ellis2023]
+source = "ellis2023"
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "full"
+n_subjects = "12 enrolled, 9 analysed"
+n_specimens = "about 7 non-paretic arms (the table's reading of the Results)"
+subject_type = ["living"]
+age_y = { mean = 57.0, sd = 10.0, min = "not reported", max = "not reported", note = "of the 12 enrolled" }
+sex = { male = 6, female = 6, unit = "subjects enrolled" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "both arms (paretic and non-paretic) of each participant"
+dominance = "not reported"
+condition = "chronic hemiparetic stroke (13 +/- 9 years after the stroke); the table's rows are the non-paretic arms; two excluded for lack of muscle quiescence, one for corrupted data"
+preparation = "not applicable"
+method_class = ["in vivo elastography", "in vivo dynamometry"]
+method_detail = "One-degree-of-freedom robotic device, shoulder abducted 90 degrees, forearm cast; moved at 6 degrees per second to included angles 90-150 degrees; passive torque 3-4 s after each stop, relative to rest at 90 degrees; biceps shear-wave velocity; EMG quiescence checked."
+basis = "Participants paragraph re-read 2026-11-15 in the Europe PMC full text (PMC10199310); the number of non-paretic arms is the earlier reading recorded in the table."
+
+[wiegner1986]
+source = "wiegner1986"
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 19
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy (printed as 'normal subjects', the controls of a series on rigidity and spasticity)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Passive elastic stiffness of the muscles acting at the elbow from displacements produced by a torque motor at the joint; correlated with upper-arm volume. Posture and angle convention not in the abstract."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record)."
+
+# ---------------------------------------------------------------- finite-element muscle models
+
+[blemker2005]
+source = "blemker2005"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Idealised axisymmetric finite-element model of the long head of biceps (about 20,000 hexahedra), no bones; transversely isotropic hyperelastic muscle and tendon. Material constants chosen by the authors (shear moduli 'within a physiological range', not measured; tendon stress-strain to match published curves). Its strains were compared with strains measured in 12 subjects in another study."
+basis = "Registry notes and the table's population column (paper read in full in an earlier round)."
+
+[blemker-delp-2005]
+source = "blemker-delp-2005"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Psoas, iliacus, gluteus maximus and gluteus medius of one living subject meshed from MR images (template hexahedral mesh mapped to each muscle); origin and insertion nodes rigidly attached to rigid bones; frictionless penalty contact; NIKE3D quasi-static. Constitutive constants as Blemker 2005."
+basis = "Registry notes (Methods, Results, Discussion and Table 1 read in the laboratory PDF in an earlier round); the subject's age, sex and size were not recorded."
+
+[webb2014]
+source = "webb2014"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = { mean = 26, sd = "not applicable", min = "not applicable", max = "not applicable", note = "the one subject whose MRI gave the geometry" }
+sex = "not recorded"
+height_m = { mean = 1.75, sd = "not applicable", min = "not applicable", max = "not applicable" }
+body_mass_kg = { mean = 80, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Deltoid and rotator cuff from one subject's MRI, hexahedral muscle and tendon, rigid bones; tendon element faces rigidly attached to bone; penalty contact (scale 0.1) with augmented Lagrangian; humerus motion prescribed, scapula and clavicle by regression; fibre moment arms dl/dtheta compared with cadaver data and a line model."
+basis = "Registry notes (author manuscript read in full in an earlier round)."
+
+[hoffmann2020]
+source = "hoffmann2020"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = { mean = 32, sd = "not applicable", min = "not applicable", max = "not applicable", note = "the one subject whose MRI and CT gave the geometry" }
+sex = "not recorded"
+height_m = { mean = 1.72, sd = "not applicable", min = "not applicable", max = "not applicable" }
+body_mass_kg = { mean = 80, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Supraspinatus, subscapularis, infraspinatus and deltoid from one subject's MRI with CT bones; tetrahedra; continuous mesh to the humerus and nodal rigid bodies at the origins; isotropic Mooney-Rivlin muscle, linear elastic tendon; passive, explicit LS-DYNA; compared with the subject's own MRI; footprints moved about 10 mm to test sensitivity."
+basis = "Registry notes (accepted manuscript read in an earlier round)."
+
+[avci-rohrle-2024]
+source = "avci-rohrle-2024"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Biceps, triceps, brachialis, brachioradialis and anconeus from the Visible Human data set, tetrahedra; one hyperelastic law for muscle, transition zone and tendon with different constants (Table 2); attachments by tight contact; mortar contact muscle-muscle and muscle-bone; two non-anatomical shell bands; pre-stretch calibrated so that the range of motion matches textbook values of a healthy person (150 degrees targeted, 80.2 achieved)."
+basis = "Registry notes (sections 1-2, force and strain results and limitations read in an earlier round). The Visible Human subject's details are not given in the parts read."
+
+[sprenger2015thesis]
+source = "sprenger2015thesis"
+tables = ["i_elbow_body_targets", "i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not recorded"
+sex = { male = 1, female = 0, unit = "geometry donor", note = "the Visible Human male" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Rigid humerus, ulna and radius with a hinge elbow; merged biceps (fusiform) and merged triceps (bipennate) from the Visible Human male at about 60 degrees of flexion; quadratic Lagrange hexahedra (CMISS); end-face nodes fixed to bone; frictionless penalty contact muscle-humerus only; lever arms by tendon displacement and by the line of the resultant insertion force."
+basis = "Registry notes (chapters 7, 9.1, 9.2.4, 10 and 11 read in an earlier round; chapters 1-6 and 8 not read)."
+
+[rohrle2017]
+source = "rohrle2017"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Two-muscle (biceps and triceps) continuum-mechanical forward simulation of the upper limb with a one-degree-of-freedom elbow and contact between muscles and humerus; the journal paper of the sprenger2015thesis model (registry notes)."
+basis = "Abstract re-read 2026-11-15 (Europe PMC record). That the geometry is the Visible Human's is known only through the thesis (sprenger2015thesis), not from this paper."
+
+[teran2005]
+source = "teran2005"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Thirty upper-limb muscles segmented from the Visible Human, tetrahedral meshes embedded in a BCC lattice (finite-volume method); attachments by proximity corrected from anatomy texts; Mooney-Rivlin plus fibre term with 'typical' constants; kinematically driven skeleton; fascia constraint between muscles."
+basis = "Registry notes (author copy read in full in an earlier round)."
+notes = "Which Visible Human (male or female) is not recorded in the notes."
+
+[rehorn-blemker-2010]
+source = "rehorn-blemker-2010"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Biceps femoris long head from one subject's MRI, about 20,000 hexahedra; aponeuroses as separate solid layers tied to the muscle; Blemker 2005 law; no bones. The aponeurosis thicknesses in the table (about 3 mm proximal, 1 mm distal) were measured on that subject's axial MR images and used as model input."
+basis = "Registry notes (author manuscript, Methods, Results and Tables 1-2, read in an earlier round)."
+
+[knaus2022]
+source = "knaus2022"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Soleus of one subject; aponeuroses extruded to a uniform 1.5 mm and meshed as solids tied by coincident nodes; tetrahedra; uncoupled Mooney-Rivlin aponeurosis with in-plane fibres; anterior aponeurosis fixed over its MRI attachment regions; no bones or contact; validated against DTI and cine DENSE data of eight subjects."
+basis = "Registry notes (author manuscript, Methods and Table 1 read in an earlier round; Results and Discussion skimmed)."
+
+[hardy2026]
+source = "hardy2026"
+tables = ["i_elbow_fe_muscle_models"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Verification model only (the row used): muscle lines wrapped by shortest-path node relaxation on a 30 mm sphere, with and without a constraining neo-Hookean triangle sheet (E 1 MPa) in FEBio Studio; moment arm from the departure point against the known radius."
+basis = "Registry notes (author manuscript body text read in an earlier round; appendix and code not read)."
+
+# ---------------------------------------------------------------- textbook
+
+# gray1918 appears in i_elbow_attachment_footprints but is assigned to another worker's group
+# (its other tables come first); its record is written there.

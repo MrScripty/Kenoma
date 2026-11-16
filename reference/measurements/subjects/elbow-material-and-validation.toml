@@ -1,0 +1,1738 @@
+# Subject and method records for the sources of i_elbow_ligament_material, i_elbow_ligament_validation,
+# j_real_elbow, i_elbow_cartilage and i_elbow_fe_ligament_models (sources first named in one of these
+# tables; sources also in i_elbow_ligament_geometry are recorded in elbow-ligament-geometry.toml).
+# Schema: README.md beside this file. Written 2026-11-15 (data round 1, issue I40). Where a record says
+# that a text was re-read on 2026-11-15, the Methods were searched in the open-access copy named in the
+# registry for subjects, preservation and anthropometry; a field that search did not find is "not reported".
+
+# ---------------------------------------------------------------- ligament and capsule material
+
+[smith2019]
+source = "smith2019"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 34
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "'34 fresh cadaveric specimens' (abstract; whether frozen is not said there); anterior and posterior bundles excised and sectioned longitudinally to let polarised light through"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Uniaxial tension of the sectioned bundles: cyclic preconditioning, ramp-and-hold stress relaxation, quasi-static ramp to failure, with real-time polarised-light imaging of collagen alignment. Medians and IQR printed (data not normal)."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 30495972). Full text paywalled, not read."
+notes = "Donor sex and age are known only second-hand: huang2023 Table 1 quotes 16 M / 18 F, 67 +/- 17 y for this study (record huang2023-smith2019). R8 section 3 prints '67 +/- 17 y' as if from this abstract; it is not in the abstract."
+
+[huang2023-smith2019]
+source = "huang2023"
+tables = ["i_elbow_ligament_material"]
+rows = "the six rows marked 'Smith et al. 2019 as tabulated' (read_depth secondary)"
+provenance = "secondary: huang2023 (Table 1) reporting the donors and values of smith2019"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 34
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 67.0, sd = 17.0, min = "not reported", max = "not reported", note = "Huang 2023 Table 1, quoting Smith 2019" }
+sex = { male = 16, female = 18, unit = "specimens", note = "Huang 2023 Table 1, quoting Smith 2019" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "As smith2019: bundles sectioned longitudinally; Huang's table does not state Smith's hold strain or time"
+method_class = ["tensile test, tissue strips", "literature compilation"]
+method_detail = "Mean (SD) versions of Smith 2019's toe and linear moduli and stress-relaxation percentages of the UCL anterior and posterior bundles, as tabulated by Huang 2023 beside its own tests."
+basis = "Huang 2023 Table 1, Europe PMC full text PMC10326149, re-read 2026-11-15."
+
+[huang2023-kmcl]
+source = "huang2023"
+tables = ["i_elbow_ligament_material"]
+rows = "the four knee MCL allograft rows"
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 25.9, sd = 3.4, min = "not reported", max = "not reported", note = "Methods; Table 1 prints 28 +/- 7" }
+sex = { male = 8, female = 0, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "allograft (aseptically processed fresh-frozen knee MCL allografts)"
+preparation = "Aseptically processed fresh-frozen knee MCL allografts; 5 x 50 mm mid-substance strips, 20 mm gauge; 10 preconditioning cycles 1.5-4.5 % strain; 5 % strain held 300 s; ramp to failure at 1 %/s"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Uniaxial tension of mid-substance strips: toe and linear moduli, stress relaxation, failure."
+basis = "Methods and Table 1, Europe PMC full text PMC10326149, re-read 2026-11-15; registry notes."
+
+[huang2023-pl]
+source = "huang2023"
+tables = ["i_elbow_ligament_material"]
+rows = "the palmaris longus row"
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 48.0, sd = 11.5, min = "not reported", max = "not reported", note = "Methods; Table 1 prints 44 +/- 5" }
+sex = { male = 8, female = 0, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Palmaris longus tendons harvested from fresh-frozen mid-humerus-to-finger specimens; same strip protocol as the knee MCL grafts"
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Uniaxial tension, 20 mm gauge, preconditioning, 5 % strain held 300 s, ramp to failure at 1 %/s."
+basis = "Methods and Table 1, Europe PMC full text PMC10326149, re-read 2026-11-15."
+
+[quapp1998]
+source = "quapp1998"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Uniaxial specimens punched from ten human cadaveric knee MCLs, along and transverse to the collagen fibres; preservation, hydration and rate not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Tensile tests to failure with optical strain; tangent modulus, tensile strength, ultimate strain; three constitutive models fitted by nonlinear regression (coefficients not read)."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 10412460)."
+notes = "The table's population column says that Peters 2018 quotes donor age 62 +/- 18 y; that quote is not among the peters2018 rows and was not re-read in this round."
+
+[ellis2006-gardiner2003]
+source = "ellis2006"
+tables = ["i_elbow_ligament_material"]
+rows = "the five Weiss-Maker coefficient rows (C1, lambda*, C3, C4, C5)"
+provenance = "secondary: ellis2006 reporting the population-average coefficients of gardiner2003; the count of 8 male knees is from the gardiner2003 abstract (registry notes)"
+read = "abstract"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = { male = 8, female = 0, unit = "knees", note = "gardiner2003 abstract, per the registry" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "MCL excised after valgus testing for in situ strain and material tests (gardiner2003 abstract, per the registry)"
+method_class = ["model fit", "tensile test, bone-ligament-bone"]
+method_detail = "Subject-specific FE of the knee MCL under valgus at 0/30/60 degrees; transversely isotropic hyperelastic coefficients fitted per knee and averaged. Ellis 2006 uses the averages (C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa) and does not restate how many knees they come from."
+basis = "Ellis 2006 Methods (author PDF, re-read 2026-11-15); gardiner2003 registry notes (abstract). The tensile-test class is from the gardiner2003 abstract's 'material tests'; its specimen form was not read."
+
+[ellis2006]
+source = "ellis2006"
+tables = ["i_elbow_ligament_material"]
+rows = "the bulk-modulus row (a model assumption); Ellis's own knees are recorded here"
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["cadaveric, preservation not reported", "model"]
+age_y = { mean = 60.0, sd = 8.3, min = "not reported", max = "not reported" }
+sex = { male = 6, female = 0, unit = "knees" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "intact knees, then ACL transected"
+preparation = "Preparation 'followed the same protocol as Gardiner and colleagues' with extra contrast markers; MCL dissected free and held 10 min in buffered saline for its stress-free reference"
+method_class = ["finite-element model", "joint-level cadaver test"]
+method_detail = "Subject-specific knee MCL FE (NIKE3D) driven by measured kinematics under anterior load and valgus torque, intact and ACL-deficient; bulk modulus set two orders of magnitude above C1 for lack of data."
+basis = "Ellis 2006 Methods, author-hosted PDF (registry url), re-read 2026-11-15."
+
+[dhaher2010]
+source = "dhaher2010"
+tables = ["i_elbow_cartilage", "i_elbow_ligament_material"]
+rows = "the law-coefficient row and the cartilage row (model inputs)"
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["finite-element model", "model fit"]
+method_detail = "Knee FE sensitivity study. MCL law (Limbert form) fitted to Bonifasi-Lista 2005 tension data; ACL/PCL to Pioletti; cartilage 12 MPa, nu 0.45 cited to earlier models. The knee geometry's donor was not recorded."
+basis = "Registry notes (full text read in R8); table rows."
+
+[dhaher2010-gardiner2001]
+source = "dhaher2010"
+tables = ["i_elbow_ligament_material"]
+rows = "the three MCL in situ stretch rows"
+provenance = "secondary: dhaher2010 (Appendix Table B1) reporting the in situ stretches of gardiner2001; the count of 8 male knees is from the gardiner2001 abstract (registry notes)"
+read = "abstract"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = { male = 8, female = 0, unit = "knees", note = "gardiner2001 abstract, per the registry" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Markers on the MCL surface; MCL dissected free for the stress-free reference"
+method_class = ["joint-level cadaver test"]
+method_detail = "+/-10 N m varus-valgus at 0/30/60/90 degrees; strain in 12 surface regions; in situ stretch at full extension from the stress-free reference."
+basis = "Table rows and the gardiner2001 registry notes (abstract)."
+
+[dhaher2010-pena2006]
+source = "dhaher2010"
+tables = ["i_elbow_ligament_material"]
+rows = "the ACL and LCL in situ stretch rows ('model input')"
+provenance = "secondary: dhaher2010 reporting in situ stretches attributed to Pena et al. 2006 (not read, not registered)"
+read = "not read"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["model"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Model inputs taken from Pena 2006 as printed in dhaher2010's appendix."
+basis = "Table rows (note 'Pena 2006 not read')."
+
+[bonifasilista2005]
+source = "bonifasilista2005"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Human MCL samples tested along and across the fibres and in shear along them; preparation not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Incremental stress relaxation followed by small sinusoidal strain oscillations at three equilibrium strains, in longitudinal tension, transverse tension and along-fibre shear."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 15607877)."
+
+[weiss2002]
+source = "weiss2002"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Human MCL in simple shear along the fibres; preparation not read"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Simple shear stress relaxation at 1.3, 13 and 130 %/s; transversely isotropic law with exponential matrix fitted by FE-based optimisation to clamp displacements and forces."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 12052396)."
+
+[untaroiu2005]
+source = "untaroiu2005"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "One human bone-MCL-bone specimen potted in full extension"
+method_class = ["tensile test, bone-ligament-bone", "model fit"]
+method_detail = "Quasi-static failure test and a 3 mm-in-30 ms ramp-and-hold (600 s); transversely isotropic quasi-linear viscoelastic law (Weiss form plus 3-term Prony series) fitted with LS-Opt. Two-page conference abstract, not peer-reviewed."
+basis = "Registry notes and table rows (the two-page abstract was read in full in R8; donor details were not written down)."
+
+[henninger2019]
+source = "henninger2019"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "8 per test group (control and elastase-treated)"
+subject_type = ["animal"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not applicable"
+body_mass_kg = "not recorded"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not recorded"
+dominance = "not applicable"
+condition = "control, or elastase-treated to digest elastin"
+preparation = "Porcine MCL; strips for transverse tension and shear, and longitudinal tension; elastase digestion in the treated group"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Refit by inverse FE (FEBio) of earlier transverse, shear and longitudinal tests, with and without elastase; four-part uncoupled strain energy."
+basis = "Registry notes and table rows (full text read in R8)."
+population = "pigs"
+
+[hewitt2001]
+source = "hewitt2001"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "10 iliofemoral and 10 ischiofemoral ligament specimens"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Hip capsule ligaments tested to failure in tension: failure stress and strain, toe and linear moduli (76.1-285.8 MPa), Poisson's ratio about 1.4. Whether strips or bone-ligament-bone was not read."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 11398846)."
+
+[moore2010]
+source = "moore2010"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 45.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 1, female = 0, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "left"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Stored at -20 C, thawed at room temperature overnight; 25 x 25 mm capsule samples tested in tensile elongation and shear; reference configuration of the joint by air inflation"
+method_class = ["tensile test, tissue strips", "model fit", "finite-element model"]
+method_detail = "Region-by-region isotropic hypoelastic coefficients (E 2.05-4.92 MPa, nu 0.4995) by inverse FE; shell model of the whole capsule validated against a 7 x 11 marker grid at 60 deg abduction, 52 deg external rotation, 25 N anterior load."
+basis = "Methods of the PMC author manuscript (PMC2819238, NCBI efetch), re-read 2026-11-15; registry notes."
+
+[voycheck2010]
+source = "voycheck2010"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = { male = "not read", female = "not read", note = "the abstract reports coefficients for men and for women separately but not how many of each" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Tissue samples of the axillary pouch and posterior capsule of the glenohumeral capsule; preparation not read"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Uniaxial extension of capsule samples; coefficients of a hyperelastic law (not named in the abstract) by inverse FE; by region and sex: C1 0.23-0.49 MPa, C2 7.2-8.2, no difference detected."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 20395545)."
+
+[elkins2011]
+source = "elkins2011"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "cadaveric fresh-frozen"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "donor with no history of hip joint disorder"
+preparation = "One fresh-frozen human cadaveric hemipelvis, contrast-filled marking tubes laid along capsule fibres for CT; reduced joint loads (about 10 % of physiological peak) in the cadaver test"
+method_class = ["finite-element model", "model fit"]
+method_detail = "Hip capsule as a hexahedral solid with an HGO fibre model in 27 regions, fibre directions from the marked cadaver, coefficients fitted to a cadaver distraction test (not printed); 18 capsule thickness variants spanning published male and female ranges."
+basis = "PMC author manuscript (PMC3160501, NCBI efetch) searched 2026-11-15; registry notes."
+
+[lujan2007]
+source = "lujan2007"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 56.0, sd = 7.0, min = 18.0, max = 65.0 }
+sex = { male = 10, female = 0, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right knees (10)"
+dominance = "not reported"
+condition = "intact, then ACL transected"
+preparation = "Fresh-frozen, mid-tibia to mid-femur, thawed 16 h; all periarticular soft tissue removed; kept moist with 0.9 % saline; 10 preconditioning cycles; MCL excised and relaxed 10 min on a saline-covered glass plate for its stress-free length"
+method_class = ["joint-level cadaver test"]
+method_detail = "Robotic/actuator anterior translation and valgus rotation at several flexion angles, tibial rotation constrained or not, ACL intact or deficient; MCL strain from 18 marker pairs against the excised stress-free reference."
+basis = "Specimen Preparation section of the author-hosted PDF (registry url), re-read 2026-11-15."
+notes = "The table says 'specimen count not taken'; the text gives ten right knees."
+
+[jordan2019]
+source = "jordan2019"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone", "joint-level cadaver test"]
+method_detail = "Intact AMCL in vertical distraction (simulated valgus opening) in a load frame at four flexion angles, retested after two longitudinal transections into three bands; band responses superposed after removing laxity."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 31081556)."
+
+[jordan2022]
+source = "jordan2022"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 11
+n_specimens = "11 pairs (22 elbows)"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "one side of each pair elongated to failure, the other cycled in valgus fatigue"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone", "joint-level cadaver test"]
+method_detail = "Vertical elongation (joint distraction) at four flexion angles then to failure at 90 degrees; contralateral elbows cycled in valgus at 80 or 90 % of the estimated failure torque; optical markers."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 35489236)."
+
+[reynolds2024]
+source = "reynolds2024"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 11
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen upper extremities; SWE before dissection, then optical markers on the UCL after dissection"
+method_class = ["in vivo elastography", "tensile test, bone-ligament-bone"]
+method_detail = "Shear-wave elastography (applied to cadavers, not living people) at four points along the anterior band at several loads and 30/60/90 degrees, against load-frame mechanical stiffness from optical markers."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 36790657)."
+
+[yoshikawa2022]
+source = "yoshikawa2022"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "full"
+n_subjects = 35
+n_specimens = "70 elbows (both arms)"
+subject_type = ["living"]
+age_y = { mean = 23.0, sd = "not reported", min = 18.0, max = 26.0 }
+sex = "not recorded"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "both arms of each player"
+dominance = "dominant and non-dominant arms compared"
+condition = "athlete: new professional baseball players without elbow injury"
+preparation = "not applicable"
+method_class = ["in vivo elastography", "in vivo imaging"]
+method_detail = "Aixplorer SWE, 12 MHz linear probe along the anterior oblique band, supine, shoulder abducted 90 deg, elbow 30 deg; B-mode thickness; gravity-stress medial gap."
+basis = "Methods of the Europe PMC full text PMC9756359, re-read 2026-11-15 (sex was not found by the search; the registry and table do not state it)."
+
+[cohen2007]
+source = "cohen2007"
+tables = ["i_elbow_ligament_material"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "37 patients and 7 donors"
+n_specimens = "44 capsules"
+subject_type = ["living", "cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients: post-traumatic elbow contracture (37); normal donor capsules (7)"
+preparation = "Capsules excised at surgery for contracture, and from donors; microscopy and immunohistochemistry"
+method_class = ["histology"]
+method_detail = "Capsule thickness, collagen organisation, MMP and TIMP levels, type III collagen staining; thickness values not in the abstract."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 17368926)."
+
+[miyake2026-cited]
+source = "miyake2026"
+tables = ["i_elbow_ligament_material"]
+rows = "the row of cadaver peak contact pressures quoted from the paper's references 36 and 37"
+provenance = "secondary: miyake2026 reporting cadaver studies cited as its references 36 and 37 (not identified)"
+read = "not read"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Peak pressures 0.6-1.4 MPa ulnohumeral (80-140 N) and 2.3 MPa radiocapitellar (100 N) as quoted."
+basis = "Table row; the original studies were not identified."
+
+[peters2018-trent1976]
+source = "peters2018"
+tables = ["i_elbow_ligament_material"]
+rows = "the two Trent 1976 rows (MCL and LCL stiffness and failure load)"
+provenance = "secondary: peters2018 reporting Trent 1976 (not read, not registered)"
+read = "full"
+n_subjects = 7
+n_specimens = "not reported"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = "not reported", sd = "not reported", min = 29.0, max = 55.0 }
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Bone-ligament-bone"
+method_class = ["tensile test, bone-ligament-bone", "review"]
+method_detail = "Knee MCL and LCL stiffness and failure load as tabulated in the review (the review text prints MCL 70.3 N/mm, its table 70.6)."
+basis = "Table rows (peters2018 Table 3, read in R8). 'not reported' here means not given in the review."
+
+[peters2018-robinson2005]
+source = "peters2018"
+tables = ["i_elbow_ligament_material"]
+rows = "the Robinson 2005 row (superficial MCL, deep MCL and posteromedial capsule failure load)"
+provenance = "secondary: peters2018 reporting Robinson 2005 (not read, not registered)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 77.0, sd = 5.3, min = "not reported", max = "not reported" }
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Bone-ligament-bone"
+method_class = ["tensile test, bone-ligament-bone", "review"]
+method_detail = "Failure loads of the medial knee structures as tabulated in the review."
+basis = "Table row (peters2018 Table 3, read in R8)."
+
+[peters2018-butler1986]
+source = "peters2018"
+tables = ["i_elbow_ligament_material"]
+rows = "the Butler 1986 row (ACL, PCL, LCL modulus, stress and strain ranges)"
+provenance = "secondary: peters2018 reporting Butler 1986 and others (not read, not registered)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "described as young donors" }
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fibre bundles to failure at 100 %/s"
+method_class = ["tensile test, tissue strips", "review"]
+method_detail = "Ranges of elastic modulus, maximum stress and maximum strain; the review says the values were estimated from graphs."
+basis = "Table row (peters2018 Table 3, read in R8)."
+
+# ---------------------------------------------------------------- cartilage
+
+[peters2018-shepherd1999]
+source = "peters2018"
+tables = ["i_elbow_cartilage"]
+rows = "the Shepherd and Seedhom 1999 row (instantaneous compressive modulus over 11 cadavers)"
+provenance = "secondary: peters2018 reporting Shepherd and Seedhom 1999 (registry id shepherd1999, abstract only)"
+read = "full"
+n_subjects = 11
+n_specimens = "not reported"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = "not reported", sd = "not reported", min = 33.0, max = 80.0 }
+sex = { male = 3, female = 8, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "not reported"
+method_class = ["review", "other"]
+method_detail = "Spring-loaded indentation with a 1.59 mm indenter on hip, knee and ankle cartilage at physiological loading rates."
+basis = "Table row (peters2018 Table 1, read in R8)."
+
+[peters2018-cartilage]
+source = "peters2018"
+tables = ["i_elbow_cartilage"]
+rows = "the row of indentation and compression modulus ranges compiled from several studies (n 20, 24, 7, 21)"
+provenance = "secondary: peters2018 compiling several knee cartilage studies"
+read = "full"
+n_subjects = "20; 24; 7; 21 in the studies compiled"
+n_specimens = "not recorded"
+subject_type = ["compilation"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["review", "literature compilation"]
+method_detail = "Ranges of knee cartilage modulus by indentation and compression; the review attributes most of the spread to loading time scale and disease state."
+basis = "Table row (peters2018 Table 1, read in R8); the studies' subjects were not written down."
+
+[miyamura2019]
+source = "miyamura2019"
+tables = ["i_elbow_cartilage"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 20
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 86.2, sd = "not reported", min = 74.0, max = 95.0 }
+sex = { male = 6, female = 6, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "both sides used; left elbows mirrored to right for measurement"
+dominance = "not reported"
+condition = "elbows with normal cartilage: of 29 elbows from 15 formalin-embalmed cadavers, one malunited and 8 degenerative elbows (osteophytes, cartilage damage) were excluded"
+preparation = "Formalin-embalmed; in situ CT; dissected to expose the articular surfaces; each bone laser-scanned with its cartilage and again after the cartilage was dissolved in hypochlorite"
+method_class = ["cadaver imaging"]
+method_detail = "Thickness as the minimum distance between the cartilage-on and cartilage-off laser-scanned surfaces, on defined grids; validated against microscopy on 6 humeri (donors 74-95 y; error 0.024 mm)."
+basis = "Methods of the Europe PMC full text PMC6766381, re-read 2026-11-15; registry notes."
+notes = "The validation subset row ('4 embalmed donors 74-95 y', 6 humeri) is from the same donors."
+
+[miyake2026]
+source = "miyake2026"
+tables = ["i_elbow_cartilage", "i_elbow_ligament_material"]
+rows = "the three cartilage thickness rows and the FE method row; the material-table row is in miyake2026-cited"
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 7
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 84.1, sd = "not reported", min = 76.0, max = 99.0 }
+sex = { male = 4, female = 3, unit = "elbows" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not reported"
+condition = "macroscopically normal cartilage: 10 elbows scanned, 3 excluded for osteoarthritis"
+preparation = "Formalin-fixed (embalmed) elbows, upper limb disarticulated at the shoulder; MRI, then laser scan and hypochlorite dissolution of cartilage (Miyamura method)"
+method_class = ["cadaver imaging", "finite-element model"]
+method_detail = "3-D MRI cartilage models (0.375 x 0.375 x 0.400 mm voxels) against laser-scanned models; FE (Mechanical Finder) at 80 N axial with nearly incompressible linear elastic cartilage (values in the supplement, not read). An exploratory MRI of one healthy volunteer chose the sequence."
+basis = "Methods of the Europe PMC full text PMC13341216, re-read 2026-11-15."
+
+[salinas2023]
+source = "salinas2023"
+tables = ["i_elbow_cartilage"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = "5 medial femoral condyles, anterior/central/posterior regions"
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 26.2, sd = 5.6, min = "not reported", max = "not reported" }
+sex = { male = 4, female = 1, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "allograft: leftover tissue of young healthy osteochondral allograft donors"
+preparation = "Allografts kept in proprietary preservation solutions at 4 C for 2-6 weeks before transplantation; 3 mm punches trimmed to about 1 mm for compression; samples in PBS"
+method_class = ["isolated muscle or fibre experiment", "other"]
+method_detail = "Cartilage creep indentation (flat porous 1 mm) with biphasic FE fit, dog-bone uniaxial tension at 1 %/s, unconfined stress relaxation, pin-on-disk friction. Class 'isolated muscle or fibre experiment' does not apply; 'other' = in vitro cartilage mechanics."
+basis = "Methods of the PMC full text (PMC10601569), re-read 2026-11-15."
+
+[keenan2009]
+source = "keenan2009"
+tables = ["i_elbow_cartilage"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "1 tibia, 5 indentation sites"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "Tibia from a fresh-frozen human knee joint"
+method_class = ["model fit", "other"]
+method_detail = "Biphasic creep indentation (Athanasiou-type rig, 2 mm porous indenter, 0.35 N); properties from a poroelastic FE response surface ('other' = in vitro cartilage indentation)."
+basis = "Methods of the PMC author manuscript (PMC2858459, NCBI efetch) searched 2026-11-15 (donor details not found by the search); registry notes."
+
+[shepherd1997]
+source = "shepherd1997"
+tables = ["i_elbow_cartilage"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "5 knee joints"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["other"]
+method_detail = "Compressive modulus of knee cartilage by indentation at physiological loading times (20 ms), compared with the 2 s value."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 9184456)."
+
+[harris2012]
+source = "harris2012"
+tables = ["i_elbow_cartilage"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 hips"
+subject_type = ["model", "living"]
+age_y = { mean = 26.0, sd = 4.0, min = "not reported", max = "not reported" }
+sex = { male = 5, female = 5, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = { mean = 70.0, sd = 13.9, min = "not reported", max = "not reported" }
+bmi = { mean = 23.0, sd = 3.8, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not reported"
+condition = "healthy: no history of hip pain or disease; 6 of 16 volunteers excluded on radiographic criteria"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "Subject-specific hip FE from CT of volunteers recruited to match the age, weight and BMI of dysplasia patients; cartilage neo-Hookean G 13.6 MPa, K 1359 MPa from an earlier validated model."
+basis = "Methods of the PMC author manuscript (PMC3348968, NCBI efetch), re-read 2026-11-15."
+
+# ---------------------------------------------------------------- whole-joint validation
+
+[roth2021]
+source = "roth2021"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 20
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 41.0, sd = 11.0, min = 19.0, max = 49.0 }
+sex = { male = 5, female = 5, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 22.3, sd = 2.7, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+side = "ten matched left-right pairs; each group of ten held equal numbers of right and left elbows"
+dominance = "not reported (limbs distributed between groups to minimise any dominance bias)"
+condition = "not reported"
+preparation = "Fresh-frozen, thawed about 24 h at room temperature; flexor-pronator elevated, 2 cm capsulotomy, lateral side intact; forearm fully supinated; secured at 90 deg flexion"
+method_class = ["joint-level cadaver test"]
+method_detail = "Servohydraulic frame, valgus angular displacement 0-5 deg at 1 deg/s, 10th cycle; torque, torsional stiffness; Tekscan K-Scan 6900 in the ulnohumeral joint; intact, anterior band released, then repair or reconstruction."
+basis = "Methods of the Europe PMC full text PMC8076780, re-read 2026-11-15."
+notes = "The two groups of ten (repair, reconstruction) are not separate populations: one elbow of each donor's pair is in each group. The intact values differ between the groups (6.23 and 7.11 N m) for the same donors."
+
+[huffman2023]
+source = "huffman2023"
+tables = ["j_real_elbow"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 16
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 80.5, sd = "not reported", min = 74.0, max = 87.0, note = "the mean is stated in the Discussion" }
+sex = { male = 7, female = 1, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "matched left-right pairs; 4 left and 4 right elbows in each group"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Frozen at -20 C; three freeze-thaw cycles to room temperature over the testing; flexor-pronator mass detached from the humerus before all tests"
+method_class = ["joint-level cadaver test"]
+method_detail = "90 deg flexion, forearm supinated, valgus rotation at 1 deg/s to 5 N m; anterior bundle strain from the distance between its insertions; toe and elastic stiffness; then reconstruction (double-cortical button or docking)."
+basis = "Methods of the Europe PMC full text PMC9893366, re-read 2026-11-15."
+
+[liu2022mcl]
+source = "liu2022mcl"
+tables = ["j_real_elbow"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 61.1, sd = "not reported", min = 52.0, max = 67.0 }
+sex = { male = 5, female = 3, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not reported"
+condition = "not recorded"
+preparation = "Stored at -20 C, thawed 24 h at room temperature; skin and muscles kept; upper arm potted, forearm in neutral rotation"
+method_class = ["joint-level cadaver test"]
+method_detail = "Valgus load through a wire on the ulna 20 cm from the elbow: 2 N m preload, ten cycles, 2 N m held 60 s; valgus angle by motion capture at 30/60/90/120 deg; intact, then MCL reconstruction with fascia and tendon patches."
+basis = "Methods of the Europe PMC full text PMC8980741, re-read 2026-11-15; registry notes."
+
+[callaway1997]
+source = "callaway1997"
+tables = ["j_real_elbow"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 28
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test", "cadaver dissection measurement"]
+method_detail = "Dissection, then sequential cutting of the MCL bands while valgus rotation under 2 N m was measured at 30-120 deg."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 9278083)."
+
+[labott2018-callaway1997]
+source = "labott2018"
+tables = ["j_real_elbow"]
+rows = "the four valgus_gain rows at 30-120 degrees"
+provenance = "secondary: labott2018 reporting Callaway et al. 1997 (callaway1997, abstract only)"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 28
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test", "review"]
+method_detail = "Additional valgus rotation under 2 N m after cutting the whole anterior bundle, as quoted in the review."
+basis = "Review read in full; Callaway's subjects only from its abstract (28 elbows)."
+
+[labott2018-ahmad2004]
+source = "labott2018"
+tables = ["j_real_elbow"]
+rows = "the valgus_gain_30_ahmad row"
+provenance = "secondary: labott2018 (Table 3) reporting Ahmad et al. 2004 (not read, not registered)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 7
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "not reported"
+method_class = ["joint-level cadaver test", "review"]
+method_detail = "Additional valgus rotation under 2 N m at 30 deg after cutting the anterior bundle. liu2022mcl's Discussion describes Ahmad's cadavers as young (mean 43 y) and male, which was not checked against Ahmad 2004."
+basis = "Table row; 'not reported' means not given in the review's table row."
+
+[looney2026]
+source = "looney2026"
+tables = ["j_real_elbow"]
+provenance = "secondary: looney2026 (Table 3) reporting Paletta et al. (paletta2006, abstract only); the table's reference number points to an unrelated paper"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test", "review"]
+method_detail = "Strain of the native anterior bundle at the greatest valgus moment at 30 deg flexion, from two cameras tracking markers either side of the ligament (paletta2006 abstract)."
+basis = "Registry notes of looney2026 and paletta2006; table row."
+
+[andrews2001]
+source = "andrews2001"
+tables = ["j_real_elbow"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 5
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not read", sd = "not read", min = "not read", max = "not read", note = "the abstract calls the specimens elderly" }
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen elbows dissected and mounted; strain gauge on the anterior bundle"
+method_class = ["joint-level cadaver test"]
+method_detail = "Valgus stress at several flexion angles and medial olecranon osteotomy depths, to failure; strain to failure 11.96 % (SD 6.51)."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (DOI search)."
+
+[meijering2023]
+source = "meijering2023"
+tables = ["j_real_elbow"]
+provenance = "secondary: meijering2023 reporting King et al. 2019 (king2019, abstract only), a model result"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review", "model parameters as published"]
+method_detail = "Bone-on-bone elbow force for cyclic flexion and extension with a 2.3 kg weight in the hand, attributed to a model study; the review notes that no study says between which bones the force was calculated."
+basis = "Registry notes (review read in full); king2019 abstract."
+
+[varadarajan2019]
+source = "varadarajan2019"
+tables = ["j_real_elbow"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+sex = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Humero-ulnar joint force computed from the load and motion profile of Kincaid and An 2013 (not read) for a weight held in the hand through a flexion cycle, used to test elbow replacements."
+basis = "Registry notes (full text read in an earlier round)."
+
+[kwak2021]
+source = "kwak2021"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 84.0, sd = 10.0, min = "not reported", max = "not reported" }
+sex = "not recorded"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "4 right, 4 left"
+dominance = "not reported"
+condition = "excluded: ligament insufficiency, bony deformity limiting motion, Outerbridge grade 4 cartilage erosion; grades 2-3 kept"
+preparation = "Fresh-frozen limbs fingertip to mid-humerus, thawed overnight at room temperature; medial column humeral osteotomy plated to open the joint; biceps, brachialis and triceps bellies removed; forearm pronated"
+method_class = ["joint-level cadaver test", "in vivo imaging"]
+method_detail = "Custom passive-flexion rig under gravity varus; radiocapitellar joint space by ultrasound (two observers, SEM 0.9 mm) intact and after cutting the anterior third, two thirds and all of the LCL-capsular complex. (Ultrasound on cadavers; 'in vivo imaging' names the instrument class.)"
+basis = "Methods of the Europe PMC full text PMC8586189, re-read 2026-11-15 (sex was not found by the search)."
+
+[bauer2026]
+source = "bauer2026"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 71.0, sd = "not reported", min = 40.0, max = 91.0 }
+sex = { male = 6, female = 6, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not reported"
+condition = "excluded: history of trauma, deformity or prior surgery about the elbow (donor records)"
+preparation = "Fresh-frozen upper extremities; humerus fixed with the epicondylar axis vertical, forearm free under gravity; LUCL and RCL released as one sleeve, annular ligament, common extensor origin and lateral capsule kept; capsule closed with sutures"
+method_class = ["joint-level cadaver test", "in vivo kinematics"]
+method_detail = "Gravity varus test: passive flexion-extension, Fastrak electromagnetic tracking (4 averaged cycles), intact and released, forearm supinated and pronated. ('in vivo kinematics' names the tracking class; the specimens are cadaveric.)"
+basis = "Methods of the Europe PMC full text PMC13678077, re-read 2026-11-15."
+
+[asik2022]
+source = "asik2022"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 78.0, sd = "not reported", min = 66.0, max = 80.0 }
+sex = { male = 3, female = 3, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "right (6)"
+dominance = "not reported"
+condition = "one of seven planned cadavers excluded for an ulna fracture during preparation"
+preparation = "Stored at -20 C, thawed 24 h at room temperature; the text calls them fresh frozen and also 'treated with formaldehyde' (contradictory as printed); 1 mm of capitellar cartilage shaved for the load cell; annular ligament and capsule transected, collateral ligaments kept"
+method_class = ["joint-level cadaver test"]
+method_detail = "100 N axial compression (Shimadzu) at 0-120 deg flexion and three forearm positions; custom strain-gauge load cell in the radiocapitellar joint; native and with monopolar and bipolar prostheses."
+basis = "Methods of the Europe PMC full text PMC12462855, re-read 2026-11-15."
+
+[jo2021]
+source = "jo2021"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 72.3, sd = "not reported", min = 58.0, max = 83.0 }
+sex = { male = 6, female = 4, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not reported"
+condition = "the rows are the normal (non-amputated) state; transradial amputation was simulated afterwards"
+preparation = "Fresh-frozen upper limbs; five-servomotor tendon loading of biceps, brachialis, triceps, supinator and pronator teres"
+method_class = ["joint-level cadaver test"]
+method_detail = "Tekscan 6900 in the radiocapitellar joint at 0/45/90 deg flexion and neutral/40 deg pronation/40 deg supination; contact area, mean and peak pressure; joint force not measured."
+basis = "Methods of the Europe PMC full text PMC8260786, re-read 2026-11-15."
+
+[alkork2025]
+source = "alkork2025"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 21
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 63.0, sd = 10.0, min = 45.0, max = 82.0 }
+sex = { male = 12, female = 9, unit = "elbows" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "left or right per group (Table 7); left/right chosen at random when both limbs were available"
+dominance = "not reported"
+condition = "no documented history of musculoskeletal or orthopaedic disorders affecting the joint"
+preparation = "Muscles excised, collateral ligaments and capsule kept; Instron axial compression at 10 mm/min, or hyperextension at a table edge"
+method_class = ["joint-level cadaver test"]
+method_detail = "Load to dislocation or fracture at 0-90 deg flexion in supination, neutral or pronation."
+basis = "Methods of the Europe PMC full text PMC13045525, re-read 2026-11-15."
+notes = "The paper's counts conflict: the dislocation series is '21 human cadaveric elbows (12 male, 9 female)', aged 45-82 (mean 63 +/- 10), while other passages describe 'ten elbow cadavers from five male donors with a mean age of 28.8 years', 'ten fresh-frozen upper extremities' and 'thirteen upper extremities (seven right, six left)'; Table 8's group counts are also inconsistent (registry). Which passage 'fresh-frozen' belongs to is unclear."
+
+[ferreira2017]
+source = "ferreira2017"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen upper extremities in an established active motion simulator"
+method_class = ["joint-level cadaver test"]
+method_detail = "Passive and simulated active flexion 20-120 deg in valgus and vertical arm positions; AMCL tension by a custom transducer."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 28253068)."
+
+[lee2008]
+source = "lee2008"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 7
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "All soft tissues except the capsuloligamentous structures resected"
+method_class = ["joint-level cadaver test"]
+method_detail = "Varus-valgus angulation, forearm rotation and anterior bundle length at 30/60/90 deg for 0, 4 and 8 mm posteromedial olecranon resection."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 19292390)."
+
+[levin2004]
+source = "levin2004"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Posterior olecranon resection in 4 mm steps; three valgus loads at 70 and 90 deg; UCL strain (method not in the abstract)."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 14735077)."
+
+[matsuura2021]
+source = "matsuura2021"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 7
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 83.7, sd = 5.65, min = "not read", max = "not read" }
+sex = { male = 6, female = 1, unit = "donors", note = "8 elbows from the men, 2 from the woman" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen; AOL extracted after the length measurements and divided into anterior and posterior bands"
+method_class = ["joint-level cadaver test", "tensile test, tissue strips"]
+method_detail = "Band lengths at 0-120 deg in 15 deg steps, then tensile tests of each band to convert length to tension. Whether bands were tested with bone was not read."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 32565411)."
+
+[michinobu2024]
+source = "michinobu2024"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = 18
+n_specimens = "36 elbows (both arms)"
+subject_type = ["living"]
+age_y = { mean = 18.8, sd = 0.5, min = 18.0, max = 20.0 }
+sex = { male = 18, female = 0, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "both arms"
+dominance = "17 right-handed throwers, 1 left-handed; throwing and non-throwing sides compared"
+condition = "athlete: asymptomatic college baseball players, no history of elbow pain or surgery; 9-12 years of baseball"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Stress ultrasound: medial joint space (trochlea to sublime tubercle) at rest and under 2.5 kgf at the proximal wrist by a handheld dynamometer, at 90 and 30 deg flexion, in several limb positions."
+basis = "Methods of the Europe PMC full text PMC10878233, re-read 2026-11-15."
+
+[vantrigt2024]
+source = "vantrigt2024"
+tables = ["i_elbow_ligament_validation"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = "13 analysed for the gap"
+subject_type = ["living"]
+age_y = { mean = 24.5, sd = 7.5, min = 17.0, max = 44.0 }
+sex = { male = 15, female = 0, unit = "subjects" }
+height_m = { mean = 1.91, sd = 0.05, min = 1.83, max = 1.99 }
+body_mass_kg = { mean = 79.4, sd = 9.2, min = 62.7, max = 102.5 }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "11 right-handed and 4 left-handed pitchers"
+condition = "athlete: asymptomatic male baseball pitchers, mostly recreational (two at the highest Dutch level); 15.5 years of baseball"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "TELOS GA-IIE stress device at 0/50/100 N, arm abducted 90 deg, elbow 30 deg, forearm supinated, with and without 20 % grip; ultrasound humeroulnar gap."
+basis = "Methods of the Europe PMC full text PMC11065662, re-read 2026-11-15."
+
+[dehaan2011]
+source = "dehaan2011"
+tables = ["i_elbow_ligament_validation"]
+provenance = "secondary: dehaan2011 (review) reporting Tanaka and An (its reference 40, not read)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 5
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fresh-frozen upper extremities (as the review says)"
+method_class = ["joint-level cadaver test", "review"]
+method_detail = "Maximum varus-valgus excursion (and internal-external rotation 5.3 deg) of the ulnohumeral joint, as quoted in the review."
+basis = "Table row; registry notes."
+
+[kamei2021-hattori]
+source = "kamei2021"
+tables = ["i_elbow_ligament_validation"]
+rows = "the validation-table row of in vivo medial gaps"
+provenance = "secondary: kamei2021 reporting Hattori et al. (its reference 12, not read)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["living"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "athlete: baseball pitchers"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "literature compilation"]
+method_detail = "Ultrasound medial gaps (5.0 / 6.2 / 7.0 mm) as quoted."
+basis = "Table row; registry notes."
+
+# ---------------------------------------------------------------- finite-element and other models
+
+[kamei2021]
+source = "kamei2021"
+tables = ["i_elbow_fe_ligament_models", "i_elbow_ligament_validation"]
+rows = "the seven FE-model rows; the validation-table row is in kamei2021-hattori"
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["model", "living"]
+age_y = { mean = 27.6, sd = "not reported", min = 26.0, max = 29.0 }
+sex = { male = 5, female = 0, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "dominant elbow"
+dominance = "dominant elbow of each volunteer"
+condition = "healthy male volunteers"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "CT at 90 deg flexion, forearm neutral; Mechanical Finder; anterior bundle as truss elements (linear 72.3 N/mm, Miguel-Andres lineage); cartilage as a 2 mm bone offset, E 10 MPa nu 0.49; 40 N m valgus; no validation."
+basis = "Methods of the Europe PMC full text PMC7910738, re-read 2026-11-15."
+
+[kork2024]
+source = "kork2024"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "living"]
+age_y = { mean = 28.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 1, female = 0, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "Bones from CT and ligaments (anterior MCL and LCL masks) from 1.5 T MRI of the same man; all materials linear elastic from the literature (anterior MCL 118, posterior MCL 97, RCL 54 MPa; cartilage 5 MPa); ANSYS; qualitative validation against alkork2025."
+basis = "Registry notes (preprint v1 read in full from a copy supplied by the repository owner)."
+
+[pan2019]
+source = "pan2019"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "living"]
+age_y = { mean = 43.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 1, female = 0, unit = "subjects" }
+height_m = { mean = 1.75, sd = "not applicable", min = "not applicable", max = "not applicable" }
+body_mass_kg = { mean = 75.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "Spiral CT of the elbow at 90 deg, forearm neutral; MCL bundles and cartilage built in Hypermesh 'according to anatomy'; ligaments LS-DYNA material 7 with shear modulus 2.88 MPa; cartilage 20 MPa."
+basis = "Registry notes (read in full in Chinese from a copy supplied by the repository owner)."
+population = "Chinese"
+
+[naghdbishi2025]
+source = "naghdbishi2025"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "living"]
+age_y = { mean = 25.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 0, female = 1, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "Clinical CT (0.5 x 0.5 mm pixels, 1 mm slices) in extension and full supination; ligaments constructed from landmarks in 3-Matic, materials from the literature."
+basis = "Methods of the Europe PMC full text PMC12432824, re-read 2026-11-15."
+
+[strafun2018]
+source = "strafun2018"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["model", "living"]
+age_y = { mean = 65.0, sd = 22.0, min = "not reported", max = "not reported" }
+sex = { male = 3, female = 2, unit = "subjects", note = "from the table's population column; not re-found in this round's search" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not recorded"
+dominance = "right-handed (5)"
+condition = "patients with no joint pathology on CT"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "Five CT elbow models; Abaqus C3D8; uniform 1 mm cartilage by Boolean operations; MCL and LCL placed 'according to the literature'; ligament E 366 MPa nu 0.499; cartilage printed as 1000 MPa, nu 0.07 (suspect)."
+basis = "Methods of the Europe PMC full text PMC6061104, re-read 2026-11-15; registry notes."
+
+[xu2022]
+source = "xu2022"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "living"]
+age_y = "not reported"
+sex = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy volunteer"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "CT and MRI of one elbow; ligaments by MRI-guided CAD construction sharing nodes with bone at the attachments; materials copied from Strafun 2018."
+basis = "Europe PMC full text PMC9627061 searched 2026-11-15: no age, sex or body size of the volunteer found; registry and table notes."
+
+[safran2025]
+source = "safran2025"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "living"]
+age_y = { mean = 50.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 1, female = 0, unit = "subjects" }
+height_m = "not reported"
+body_mass_kg = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "the load assumes an average person of 83.6 kg; the patient's own mass is not given" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "patients: comminuted proximal ulna fracture (AO 2U1C3), modelled with a plate"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "CT of the fractured ulna (0.3 x 0.3 x 0.4 mm); Ansys; ligaments and muscles as tension-only LINK180 springs (no stiffness printed); cartilage uniform 1 mm, E 50 MPa nu 0.45; self-weight of forearm and hand."
+basis = "Methods of the Europe PMC full text PMC12302834, re-read 2026-11-15."
+
+[szmit2020]
+source = "szmit2020"
+tables = ["i_elbow_fe_ligament_models"]
+rows = "the eight rows of the Willing lineage models; the quoted validation row is in szmit2020-willing2013"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["model", "cadaveric fresh-frozen"]
+age_y = { mean = 66.1, sd = 18.5, min = "not recorded", max = "not recorded" }
+sex = { male = 6, female = 4, unit = "donors" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "CT intact and again disarticulated in air; cartilage segmented at -500 HU, bone at +250 HU"
+method_class = ["finite-element model", "cadaver imaging"]
+method_detail = "Subject-specific cartilage FE (hexahedral, 0.45 mm), cartilage nonlinear elastic K 0.31 / G 0.37 MPa from Schenck 1994 (secondary), bone by CT density, cartilage tied to bone, penalty contact, 100 N on the radius; no ligaments."
+basis = "Registry notes and table rows (thesis chapter 2 read in full in R8)."
+
+[szmit2020-willing2013]
+source = "szmit2020"
+tables = ["i_elbow_fe_ligament_models"]
+rows = "the 'validation quoted' row"
+provenance = "secondary: szmit2020 reporting the casting validation of Willing et al. 2013 (willing2013, abstract only)"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["cadaveric, preservation not recorded"]
+age_y = "not recorded"
+sex = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["joint-level cadaver test", "finite-element model"]
+method_detail = "Contact area by joint casting against the FE prediction (within 10 %)."
+basis = "Table row."
+
+[zhao2026]
+source = "zhao2026"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model", "living"]
+age_y = { mean = 28.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+sex = { male = 1, female = 0, unit = "subjects" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["finite-element model", "in vivo imaging"]
+method_detail = "Coronoid-only FE with K-wires from CT of one man; no ligaments or capsule. Fragment heights were measured separately on CT of 60 terrible-triad patients (30 M, 30 F, 18-60 y, height, weight and BMI 'within normal ranges')."
+basis = "Europe PMC full text PMC13434131 searched 2026-11-15; table row."
+
+[kahmann2023]
+source = "kahmann2023"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = 8
+subject_type = ["model", "cadaveric, preservation not reported"]
+age_y = { mean = 78.0, sd = "not reported", min = 62.0, max = 89.0 }
+sex = { male = 3, female = 1, unit = "donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Potted in PMMA in full extension and 60 deg pronation; six tantalum beads per specimen; Tekscan 5040 in both joints; 30 preconditioning cycles 10-100 N, then 100 N steps to 1000 N at 0.6 mm/min. Preservation is not stated in the author manuscript's Methods."
+method_class = ["finite-element model", "joint-level cadaver test", "cadaver imaging"]
+method_detail = "CT-based subject-specific FE driven by the measured displacements; cartilage a constant layer (0.7-1.1 mm), linear elastic, nu 0.4, E tuned over 4-16 MPa (6 MPa best) on one specimen and tested on seven."
+basis = "Methods of the author manuscript (registry url, lirias.kuleuven.be), re-read 2026-11-15."
+notes = "The table row's read_depth says abstract; the registry says full (author manuscript) and that is what was read here."
+
+[langohr2015]
+source = "langohr2015"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 15
+subject_type = ["model", "cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "intact (native) elbows, then virtual hemiarthroplasty"
+preparation = "not read"
+method_class = ["finite-element model", "cadaver imaging"]
+method_detail = "Abaqus contact of intact elbows from cadaveric CT under 100 N, +/-90 deg rotation, 0-135 deg flexion, against axisymmetric and nonaxisymmetric radial head implants."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 25725964)."
+
+[merz1997]
+source = "merz1997"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["model", "cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["finite-element model", "joint-level cadaver test"]
+method_detail = "2-D FE of the humero-ulnar joint at 90 deg (resisted extension), shape and bone properties from CT; incongruity and contact areas from casts, pressure from Fuji Prescale film."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 9239551)."
+
+[takatori2002]
+source = "takatori2002"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 15
+subject_type = ["model", "cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "elbows with minimal osteoarthritic changes"
+preparation = "not read"
+method_class = ["finite-element model", "joint-level cadaver test"]
+method_detail = "Loads perpendicular to the radial head in pronation, neutral and supination, 0-90 deg; pressure-sensitive film, tactile sensor and 3-D FE."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 12486468)."
+
+[sharifikia2018]
+source = "sharifikia2018"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read", "model"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test", "model fit"]
+method_detail = "Cadaver elbows on a robot with fully parametric virtual ligaments in place of the native stabilisers, tuned to restore kinematics; superposition."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 29570751)."
+
+[wang2021]
+source = "wang2021"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["model"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Human elbow FE validated against earlier experiments; ligament injury states over flexion. Whose geometry and the ligament law are not in the abstract."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 33715549)."
+
+[wang2023]
+source = "wang2023"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["model"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Elbow FE with joint capsule and active muscle; six capsule-injury cases during flexion. Geometry source and capsule material are not in the abstract."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 36723782)."
+
+[buford2012]
+source = "buford2012"
+tables = ["i_elbow_fe_ligament_models"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["model", "cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "MCL origins and insertions digitised after dissection"
+method_class = ["cadaver dissection measurement", "other"]
+method_detail = "Kinematic (line) models of twelve elbows: flexion axes fitted per specimen, MCL fibre paths as cubic B-splines, fibre strain over flexion ('other' = kinematic model, not FE)."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 23366643)."
