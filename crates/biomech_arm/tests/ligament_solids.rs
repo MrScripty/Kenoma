@@ -165,6 +165,55 @@ fn measure_one_balance_of_the_solid_elbow() -> TestResult {
 }
 
 #[test]
+#[ignore = "measurement of cost (round 4): run with --ignored --nocapture"]
+fn compare_the_probes_of_the_statics_search() -> TestResult {
+    // One balance (rest at 15°, from the atlas pose at 0°) with the
+    // statics search's differences answered from the last balance's
+    // stiffness and by a full balance in every moved pose: the path of
+    // the search and its time.
+    for linearised in [true, false] {
+        let (mut arm, definition) = definitions()?;
+        arm.gravity = [0.0; 3];
+        let mut options = LigamentSolidOptions::default();
+        options.settings.linearised_probes = linearised;
+        let model = RealElbow::assemble(
+            arm.holding(&HELD),
+            definition,
+            Tendon::Rigid,
+            &ElbowOptions {
+                ligaments: chosen_solids(options)?,
+                cartilage: chosen_cartilage()?,
+                ..ElbowOptions::default()
+            },
+        )?;
+        let c = model.coordinates;
+        let q = at_flexion(&model, 15.0);
+        let started = Instant::now();
+        let found = model.settle_observed(&q, &c.free(), &Loads::default(), statics(), &mut |it| {
+            println!(
+                "linearised {linearised}: iteration {} imbalance {:.2e} J, added {:.1e}, rejected {} [{:.0} s]",
+                it.iteration,
+                it.imbalance,
+                it.added_stiffness,
+                it.rejected_trials,
+                started.elapsed().as_secs_f64()
+            );
+        })?;
+        println!(
+            "linearised {linearised}: rest at 15° in {} iterations, {:.0} s: slides {:.4} {:.4} {:.4} mm, valgus {:.4}°, axial {:.4}°",
+            found.iterations,
+            started.elapsed().as_secs_f64(),
+            1e3 * found.q[c.slides[0]],
+            1e3 * found.q[c.slides[1]],
+            1e3 * found.q[c.slides[2]],
+            found.q[c.valgus].to_degrees(),
+            found.q[c.axial].to_degrees()
+        );
+    }
+    Ok(())
+}
+
+#[test]
 #[ignore = "diagnostic: run with --ignored --nocapture"]
 fn trace_the_bodies_through_flexion_on_the_hinge() -> TestResult {
     let contact = std::env::var("LIGAMENT_CONTACT").map_or(true, |v| v != "0");

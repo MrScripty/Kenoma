@@ -38,13 +38,16 @@
 //! free coordinate a little either way and asking for the forces
 //! ([`ForceElement::apply_linearised`]). With
 //! [`SolidLigamentSettings::linearised_probes`] the element answers those
-//! from its last balance without searching again: the bound nodes are put
-//! where the moved bones carry them, and the free nodes take one step of the
-//! tissue's stiffness at that balance, factorised once for all the
-//! differences ([`crate::tissue::newton::LinearResponse`]). That is the
-//! first-order response of the balanced tissue, so the estimated stiffness
-//! is the tissue's own condensed stiffness on the bones to the accuracy of
-//! the differences; every pose the search accepts is still balanced in full.
+//! from its last balance without a new search: the bound nodes are put where
+//! the moved bones carry them, and the free nodes take steps of the tissue's
+//! stiffness at that balance, factorised once for all the differences
+//! ([`crate::tissue::newton::LinearResponse`]), until they balance to the
+//! tissue search's own tolerance (three to six steps for a tenth of a
+//! micrometre; the first leaves about a fiftieth of the force, so the kept
+//! stiffness is not quite the tangent). If they do not within
+//! [`PROBE_STEPS`], the pose is balanced in full. The differences are
+//! therefore those of balanced tissue, as before, and every pose the search
+//! accepts is balanced in full.
 
 use std::sync::Mutex;
 
@@ -232,6 +235,10 @@ pub struct SolidLigaments {
 /// Rounds of pairing again and balancing a contact between layers may take
 /// in one pose (see [`crate::tissue::layer_contact`]).
 const PAIRING_ROUNDS: usize = 12;
+
+/// Steps of the last balance's stiffness a difference of a statics search
+/// may take before it is balanced in full instead.
+const PROBE_STEPS: usize = 12;
 
 impl std::fmt::Debug for SolidLigaments {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -710,9 +717,10 @@ impl SolidLigaments {
             .collect()
     }
 
-    /// The forces in pose `state` to first order in its change from the
-    /// last balance (see the module description); `None` when there is no
-    /// balance to answer from or its stiffness cannot be factorised.
+    /// The forces in pose `state`, balanced from the last balance with its
+    /// kept stiffness (see the module description); `None` when there is no
+    /// balance to answer from, its stiffness cannot be factorised, or the
+    /// steps do not balance the tissue.
     fn linearised(
         &self,
         state: &SkeletonState<'_>,
@@ -754,9 +762,23 @@ impl SolidLigaments {
         let terms = self.contact_terms(state.kinematics)?;
         let layer_terms = self.layer_terms(&cache.pairings);
         let system = self.system(&terms, &layer_terms);
-        response
-            .respond(&system, &mut x, &self.held, &loads)
-            .map_err(|e| failed(e.to_string()))?;
+        // Steps of the kept stiffness until the tissue is in balance to the
+        // search's own tolerance: the kept stiffness is not quite the
+        // tangent (a step leaves a fiftieth or so of the force), so one step
+        // is not enough for the differences of a statics search.
+        let mut balanced = false;
+        for _ in 0..PROBE_STEPS {
+            let left = response
+                .respond(&system, &mut x, &self.held, &loads)
+                .map_err(|e| failed(e.to_string()))?;
+            if left <= self.settings.newton.force_tolerance {
+                balanced = true;
+                break;
+            }
+        }
+        if !balanced {
+            return Ok(None);
+        }
         drop(system);
         drop(layer_terms);
         let found = self.loads(

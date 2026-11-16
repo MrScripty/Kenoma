@@ -123,7 +123,7 @@ impl StaticProblem<'_> {
     }
 
     /// [`StaticProblem::net_force`]; with `linearised`, each element answers
-    /// to first order in the change of pose since it was last applied
+    /// for a pose a small step from the one it was last applied in
     /// ([`ForceElement::apply_linearised`]), as the finite differences of the
     /// stiffness need.
     fn net_force_with(
@@ -236,7 +236,7 @@ impl StaticProblem<'_> {
             // scaled coordinate, by central differences. Conservative forces
             // make it symmetric; the average of the two halves is used. The
             // elements were last applied at `q`, and answer the differences
-            // to first order about it (`apply_linearised`).
+            // from there (`apply_linearised`).
             const DIFFERENCE: f64 = 1e-4;
             let mut stiffness = DMatrix::zeros(m, m);
             for column in 0..m {

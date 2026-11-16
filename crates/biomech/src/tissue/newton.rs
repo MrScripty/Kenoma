@@ -215,12 +215,12 @@ impl std::fmt::Debug for Factorisation {
 
 /// The stiffness of a system in balance, factorised once, for the response
 /// of its free coordinates to small changes of its held ones and of its
-/// terms (a bone moved a little): the first-order change of shape, at the
-/// cost of one evaluation of the forces and one solve with the kept factor
-/// instead of a search. Exact to first order in the change, so the forces
-/// of shapes found with it differ from those of balanced shapes by the
-/// square of the change; meant for the finite differences that estimate a
-/// derivative of the forces, not for balances.
+/// terms (a bone moved a little). Each step costs one evaluation of the
+/// forces (without their derivative) and one solve with the kept factor;
+/// repeated, the steps are a Newton search whose stiffness is not renewed
+/// and that takes no line search, so it is meant for the small changes of
+/// the finite differences that estimate a derivative of the forces, not
+/// for balances in general.
 pub struct LinearResponse {
     #[cfg(not(target_arch = "wasm32"))]
     factor: super::direct::Factor,

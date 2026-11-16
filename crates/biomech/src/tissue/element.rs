@@ -203,6 +203,21 @@ impl Brick {
         step: Option<&FibreStep<'_>>,
         shares: &[f64; 8],
     ) -> Result<ElementResponse, MaterialError> {
+        self.evaluate_part(x, material, step, shares, true)
+    }
+
+    /// As [`Self::evaluate_shared`]; without `with_hessian` the second
+    /// derivative is not formed and is returned as zero, which is most of
+    /// the cost of an evaluation (a search's line search needs only the
+    /// energy and its derivative).
+    pub fn evaluate_part(
+        &self,
+        x: &[Vector3<f64>; 8],
+        material: &ElementMaterial<'_>,
+        step: Option<&FibreStep<'_>>,
+        shares: &[f64; 8],
+        with_hessian: bool,
+    ) -> Result<ElementResponse, MaterialError> {
         let weights: [f64; 8] = std::array::from_fn(|g| self.weights[g] * shares[g]);
         let volume: f64 = weights.iter().sum();
         let mut energy = 0.0;
@@ -250,28 +265,44 @@ impl Brick {
             fibre_stretch += weight * point.fibre_stretch / volume;
             point_fibre_stretch[g] = point.fibre_stretch;
 
+            // H gₐ for every corner: the derivative of J / J, and the
+            // factor of the geometric part of its second derivative.
+            let pushed: [Vector3<f64>; 8] = std::array::from_fn(|a| h * grads[a]);
             for a in 0..8 {
                 let force = point.stress * grads[a];
-                let volume_force = h * grads[a] * j;
+                let volume_force = pushed[a] * j;
                 for i in 0..3 {
                     gradient[3 * a + i] += weight * force[i];
                     dilatation_gradient[3 * a + i] += weight * volume_force[i] / volume;
                 }
+            }
+            if !with_hessian {
+                continue;
+            }
+            // Σ_j S(3i + j, 3k + l) gₐⱼ for every corner, row i and column
+            // (k, l), so that the stiffness of corners a and b is
+            // Σ_l of it times g_bl.
+            let contracted: [[[f64; 9]; 3]; 8] = std::array::from_fn(|a| {
+                std::array::from_fn(|i| {
+                    std::array::from_fn(|column| {
+                        (0..3)
+                            .map(|jj| point.stiffness[(3 * i + jj, column)] * grads[a][jj])
+                            .sum()
+                    })
+                })
+            });
+            for a in 0..8 {
                 for b in 0..8 {
                     for i in 0..3 {
                         for k in 0..3 {
-                            let mut stiffness = 0.0;
-                            let mut geometric = 0.0;
-                            for jj in 0..3 {
-                                for l in 0..3 {
-                                    let shape = grads[a][jj] * grads[b][l];
-                                    stiffness += point.stiffness[(3 * i + jj, 3 * k + l)] * shape;
-                                    // ∂²J/∂F_ij∂F_kl = J (H_ij H_kl − H_il H_kj)
-                                    geometric += j
-                                        * (h[(i, jj)] * h[(k, l)] - h[(i, l)] * h[(k, jj)])
-                                        * shape;
-                                }
-                            }
+                            let stiffness: f64 = (0..3)
+                                .map(|l| contracted[a][i][3 * k + l] * grads[b][l])
+                                .sum();
+                            // ∂²J/∂F_ij∂F_kl = J (H_ij H_kl − H_il H_kj), so
+                            // Σ_jl of it gₐⱼ g_bl = J ((H gₐ)ᵢ (H g_b)ₖ −
+                            // (H g_b)ᵢ (H gₐ)ₖ).
+                            let geometric =
+                                j * (pushed[a][i] * pushed[b][k] - pushed[b][i] * pushed[a][k]);
                             hessian[(3 * a + i, 3 * b + k)] += weight * stiffness;
                             dilatation_hessian[(3 * a + i, 3 * b + k)] +=
                                 weight * geometric / volume;
@@ -289,8 +320,10 @@ impl Brick {
         let curvature = kappa * (1.0 - log_theta) / (theta * theta);
         energy += volume * 0.5 * kappa * log_theta * log_theta;
         gradient += dilatation_gradient * (volume * pressure);
-        hessian += dilatation_gradient * dilatation_gradient.transpose() * (volume * curvature)
-            + dilatation_hessian * (volume * pressure);
+        if with_hessian {
+            hessian += dilatation_gradient * dilatation_gradient.transpose() * (volume * curvature)
+                + dilatation_hessian * (volume * pressure);
+        }
 
         Ok(ElementResponse {
             energy,

@@ -144,12 +144,12 @@ pub trait ForceElement: Debug + Send + Sync {
     ) -> Result<ElementLoad, ElementError>;
 
     /// As [`ForceElement::apply`], for a pose a small step from the one the
-    /// element was last applied in, to first order in that step: what a
-    /// finite difference needs to estimate the derivative of the forces.
-    /// It must leave unchanged what later calls of `apply` give. Elements
-    /// whose forces follow from the pose alone give exactly `apply`, the
-    /// default; an element that balances a body of tissue in every pose may
-    /// answer from the stiffness of its last balance instead.
+    /// element was last applied in: what a finite difference needs to
+    /// estimate the derivative of the forces. It must leave unchanged what
+    /// later calls of `apply` give. Elements whose forces follow from the
+    /// pose alone give exactly `apply`, the default; an element that
+    /// balances a body of tissue in every pose may balance it from its last
+    /// balance with the stiffness kept from there instead of searching anew.
     fn apply_linearised(
         &self,
         state: &SkeletonState<'_>,
