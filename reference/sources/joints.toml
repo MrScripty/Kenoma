@@ -106,7 +106,7 @@ doi = "10.5397/cise.2021.00451"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8651595/fullTextXML"
 read = "full"
 verified = "2026-11-13"
-licence = "Creative Commons Attribution Non-Commercial License"
+licence = "CC BY-NC 4.0 (the article's statement in the Europe PMC XML PMC8651595, linking creativecommons.org/licenses/by-nc/4.0; Crossref agrees; read 2026-11-16)"
 notes = "title completed from index record (truncated there); specimen count not captured"
 
 [matthias2016]
@@ -124,7 +124,7 @@ doi = "10.1016/j.jhsg.2023.06.003"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10721496/"
 read = "full"
 verified = "2026-11-13"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC10721496; Crossref agrees; read 2026-11-16)"
 notes = "title ending completed from index record (truncated there)"
 
 [angelis2019]
@@ -232,7 +232,7 @@ doi = "10.1016/j.jseint.2023.02.009"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10328745/fullTextXML"
 read = "full"
 verified = "2026-11-13"
-licence = "CC BY-NC-ND"
+licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC10328745; Crossref agrees; read 2026-11-16)"
 notes = "title ending reconstructed from truncated index record ('a magnetic re...')"
 
 [naghdbishi2025]
@@ -517,7 +517,7 @@ doi = "10.1016/0363-5023(89)90017-8"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2703671%20AND%20SRC:MED&resultType=core&format=json"
 read = "abstract"
 verified = "2026-11-13"
-licence = "index record lists 'cc by-nc-nd'"
+licence = "CC BY-NC-ND 4.0 per Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/0363-5023(89)90017-8, from 2009-03-31, read 2026-11-16); the publisher's page was not reachable (HTTP 403) and Europe PMC marks the link 'Subscription required': either non-commercial or closed, not open to commercial use"
 notes = "Values read from it are in reference/joints: ligaments.csv; stability.csv."
 
 [pfaeffle1996]

@@ -50,7 +50,7 @@ citation = "Saul KR, Hu X, Goehler CM, Vidt ME, Daly M, Velisar A, Murray WM. Mo
 url = "https://raw.githubusercontent.com/ross-wilkinson/moco-cycling-standing/debdcdbd1034a3c1da9f85063098930743042211/resources/MoBL-ARMS%20Upper%20Extremity%20Model/Benchmarking%20Simulations/4.1%20Model%20with%20Millard/MOBL_ARMS_module1_nomuscles.osim ; official release https://simtk.org/frs/?group_id=657"
 read = "full"
 verified = "2026-11-14"
-licence = "BSD 3-Clause for non-commercial use only; commercial use needs a licence (SimTK release page, text in reference/_staging/opensim/models/licence-evidence/mobl-arms_saul2015_simtk.txt)"
+licence = "BSD 3-Clause for non-commercial use only; commercial use needs a licence (the SimTK release page https://simtk.org/frs/?group_id=657, read 2026-11-13: 'open sourced solely for non-commercial purposes ... under the BSD 3-Clause License'; text in reference/_staging/opensim/models/licence-evidence/mobl-arms_saul2015_simtk.txt)"
 credit_to = "OpenSim and SimTK, Stanford University"
 credit_for = "The MoBL-ARMS upper limb model of Saul and co-authors (North Carolina State University and others), whose shoulder rhythm is recorded in the reference data."
 notes = "The model file of saul2015, read from a third-party copy of the SimTK release; sha256 fa0663e0959059b803fdc122694279dc24d187fba7860553fb6fa93ad1fc2188; not committed. Girdle joints, axes and the five girdle couplers are those of the Stanford VA file (end points equal to six digits); ranges elv_angle -95 to 130 deg, shoulder_elv 0 to 180 deg, shoulder_rot -90 to 120 deg, with elv_angle and shoulder_rot locked in this benchmarking file. Taken by this project: those facts, in h_shoulder_rhythm_models.csv. Because of the non-commercial clause nothing of this file is copied into the model."
@@ -92,7 +92,7 @@ doi = "10.1016/j.jelekin.2015.07.005"
 url = "https://uwspace.uwaterloo.ca/items/3b593f8b-be4f-4681-8850-0885954c9445"
 read = "abstract"
 verified = "2026-11-14"
-licence = "accepted manuscript CC BY-NC-ND 4.0 (UWSpace record); the PDF was behind a bot check and was not read"
+licence = "CC BY-NC-ND 4.0: Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/j.jelekin.2015.07.005, read 2026-11-16), and the UWSpace record of the manuscript ('This manuscript version is made available under the CC-BY-NC-ND 4.0 license'); the PDF was behind a bot check and was not read"
 notes = "Abstract (UWSpace record and Europe PMC). Six published regression rhythms evaluated on 14 participants and 118 postures: none consistently better; RMSE above 5 deg for every angle and rhythm; scapular lateral/medial rotation predicted best. Lead in h_shoulder_rhythm_measured.csv: the spread to expect from any regression rhythm."
 
 [grewal-dickerson-2013]
