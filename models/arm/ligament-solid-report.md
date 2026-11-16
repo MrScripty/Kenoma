@@ -6,10 +6,361 @@ or *constructed*) and in the build's own report, `ligament-build-report.md`.
 The numbers below were measured by the tests in
 `crates/biomech_arm/tests/ligament_solids.rs`; the long ones are `#[ignore]`d
 and their outputs are copied here (logs of round 2 were kept in the
-session's scratch directory, not in the repository). Round 4 comes first,
-then rounds 3, 2 and 1, unchanged except where a note says what a later
-round changed. The cartilage layers of round 3 are reported here too; their
-tests are in `crates/biomech_arm/tests/cartilage_layers.rs`.
+session's scratch directory, not in the repository). Modelling round M-B
+comes first, then rounds 4, 3, 2 and 1, unchanged except where a note says
+what a later round changed. The cartilage layers of round 3 are reported
+here too; their tests are in `crates/biomech_arm/tests/cartilage_layers.rs`.
+
+# Modelling round M-B (2026-11-16)
+
+The owner's instruction, "Apply the proposals", for the elbow joint, the
+ligaments, the capsule, the cartilage and the tissue arm's attachments.
+Every `[finding.proposal]` of `register/elbow.toml`, `ligament.toml`,
+`cartilage.toml` and `tissue.toml` now carries its outcome (`applied`,
+`kept`, `superseded` or `open`, with the date). Midway through the round the
+owner decided I16 the other way ("The joint surfaces should match real
+anatomy, not try to fit fictional spacing made by illustrators"): a later
+round seats the forearm bones on the humerus with measured cartilage and
+takes the joint surfaces from the atlas bone. The single-clearance proposal
+was therefore not applied, the clearances stay 0.26 mm at the notch and
+0.41 mm at the dish, and the cartilage layers were not rebuilt for a new
+clearance; the sensitivity measured before the decision is kept below for
+the seating round. The lines and the elastic foundation stay the defaults.
+Logs are in the session's scratch directory.
+
+## What changed
+
+| Parameter | Before | Now | Source and rule |
+|---|---|---|---|
+| Foundation cartilage, E and ν (`elbow-spec.toml`) | 0.7 MPa, 0.495 (rahman2018mcl, second-hand) | 6 MPa, 0.4 | kahmann2023's joint-level fit, with the ν it was fitted with, as in the layers. Confined modulus 12.86 MPa against 23.6 MPa: the foundation is softer, not ninefold stiffer as the proposal expected with 0.495 (6 MPa with 0.495 would be 203 MPa, sixteen times the layers') |
+| Joint clearances | 0.26 / 0.41 mm | unchanged | superseded by the owner's I16 decision |
+| Anterior bundle thickness | 2.5 mm (chosen) | 1.9 mm | ikezu2020, in situ |
+| Radial collateral thickness | 2.5 mm (potau2026, excised) | 1.2 mm | 2.5 × 0.49, the mean in situ-to-excised ratio of the three structures measured both ways |
+| Annular thickness | 2.1 mm (potau2026, excised) | 1.0 mm | 2.1 × 0.49; husarik2010's MRI median 1.0 mm agrees |
+| Posterior bundle, lateral ulnar thickness | 1.0, 1.26 mm | unchanged | already in situ |
+| Anterior bundle footprints | 24.8 / 79.9 mm² (ikezu2020) | 32.3 / 187.6 mm² | camp2018, whose humeral area already placed the line model's origin; the ulnar patch is 28.9 mm long against camp2018's 29.7 mm |
+| Radial collateral target (bodies) | 15.5 N/mm (miguel2017) | 46.5 N/mm | terzini2017, recalibrated; the line model keeps 15.5 N/mm (below) |
+| Matrix C₁ | 1.44 MPa (knee MCL) | 0.45 MPa | 6 C₁ = 2.7 MPa, smith2019's anterior-bundle toe modulus |
+| Bulk modulus K | 100 C₁ = 144 MPa | 320 C₁ = 144 MPa | kept, so that it does not fall with C₁ (below) |
+| Freed radius's head cartilage | 0.61 mm (miyamura2019, five-level mean) | 1.7 mm | giannicola2016, the articular side |
+| Brachialis footprint (tissue arm) | 32.2 mm | 30.8 mm | specimen-weighted mean of kamineni2015 and cucchi2022; the same 37 surface vertices stay bound, so the tissue arm does not move |
+| Tissue search's Newton limit (`SolidLigamentSettings`) | 200 | 1000 iterations | below |
+
+Kept, as proposed: the medial taut arcs, the anterior bundle's 72.3 N/mm
+and its calibrated modulus as the composite's, the annular ligament's
+28.5 N/mm, the lateral origins on the flexion axis, miyamura2019's cartilage
+thicknesses and eby2015's shear modulus; the muscle and tendon bulk moduli
+are re-labelled numerical settings.
+
+**Calibration** (`ligament-build-report.md`), fibre factor before → now:
+annular 0.167 → 0.369, anterior bundle 0.820 → 2.250, posterior bundle
+0.611 → 0.751, radial collateral 0.051 → 1.043, lateral ulnar 0.881 →
+0.878. The radial collateral ligament is now within a factor of 1.2 of the
+lateral ulnar collateral ligament beside it (seventeen before). With the
+knee matrix the anterior bundle's factor would have been 1.19; with the
+elbow's matrix it is 2.25 (C₅ 1,051 MPa, 2.3 times the knee's 467 MPa),
+because the band is bound over its deep face for 37 of its 55 mm and the
+matrix carries the load from the bound face into the upper bricks: a softer
+matrix leaves more to the fibres.
+
+**The anterior bundle's longer humeral footprint** (8.3 mm instead of
+6.4 mm) wraps the medial epicondyle, and a brick on the inside of the bend
+came out inside out. The builder now mends such bricks by smoothing the
+middle line and the section's normal where they are, letting the footprint
+bridge a hollow of the bone but not cut into it (one round for this band;
+the other bands are laid exactly as before).
+
+## Why the line model keeps 15.5 N/mm for the radial collateral ligament
+
+With 46.5 N/mm in the line model as well (`elbow-spec.toml`), the line
+elbow rests in poses that move the long head of triceps 2.05 mm from the
+hinged arm's moment arm at 20° (`real_elbow.rs`,
+`flexion_moment_arms_match_the_hinged_arm`, allows 2 mm), and with the new
+cartilage its step-to-step axis wanders 5.75° (Bottlang 2000 allows 5.7°;
+`the_joint_stays_congruent_and_turns_about_one_axis_through_flexion`). The
+value was put back and the two models give that ligament different
+stiffnesses until the joint is seated (register,
+`elbow-spec.toml:ligaments[lcl_radial]`).
+
+## The matrix: why round 4 found no rest pose, and the tissue search
+
+Round 4 scaled the ligaments' matrix and, with it, the bulk modulus
+(K = 100 C₁) and found no rest pose on the way to 90° with C₁ scaled by 0.3
+or 0.1. In this round:
+
+1. **The bulk modulus, not the matrix, stopped it.** With C₁ 0.45 MPa and
+   K = 100 C₁ = 45 MPa the builder could not even calibrate the radial
+   collateral ligament: its pull did not balance (200 iterations left
+   1.3 × 10⁻⁷ N). K had fallen to the order of the fibre stresses (C₅ a few
+   hundred MPa at a few per cent of strain). With K kept at 144 MPa every
+   body calibrates, and the elbow with the elbow's matrix, the in situ
+   thicknesses and ikezu2020's footprints rests at every 15° to 90°
+   (`trace_the_rest_search_through_flexion`, 1,453 s). The bulk modulus
+   stands for the water-saturated tissue's resistance to volume change and
+   has no measured value; it is now held at the value it had.
+2. **The in situ thicknesses with camp2018's footprints need a longer tissue
+   search.** Each change alone rests to 90° with the knee matrix (thickness
+   and the target alone 925 s; footprints alone 2,297 s), but both together
+   found no rest pose at 60°, with either matrix: the tissue search ended at
+   its limit of 200 Newton iterations with 3.3 µN (knee matrix) and 6.8 µN
+   (elbow's matrix) still out of balance, against its tolerance of 1 µN.
+   Raising the tolerance to 5 µN did not help (9.9 µN left after 200
+   iterations), so it was still converging, not stalled at a rounding floor;
+   with 1,000 iterations it reaches its tolerance and the elbow rests to 90°
+   with both matrices. The limit is now 1,000 (a search that converges
+   stops at its tolerance, so no earlier result changes).
+3. **The bodies of round 4 with the new cartilage** rest to 90° as before
+   (849 s): the cartilage is not what stopped the new bodies.
+
+## Results
+
+"Before" is round 4 (rounds 3 or 2 where round 4 did not run the test),
+"now" this round; lines and bodies on the foundation unless the column says
+layers. **Bold**: within one SD of a measured series. Each run is an
+`#[ignore]`d test of `ligament_solids.rs` or `cartilage_layers.rs` with the
+environment variables that pick its part.
+
+| Test | Measured | Lines, before → now | Bodies, before → now | Bodies with layers, before → now |
+|---|---|---|---|---|
+| roth2021, 90°, torque at 5° valgus, intact | 6.23 ± 1.30; 7.11 ± 3.15 N·m | 9.24 → 8.64 | 8.01 → **6.35** | not reached → not reached (below) |
+| roth2021, slope 0–5°, intact | 2.29 ± 0.57; 2.16 ± 0.88 N·m/° | 1.58 → 1.48 | 1.57 → 1.20 | |
+| roth2021, 5° after AB release | 1.90 ± 0.54; 3.31 ± 1.82 N·m | 0.89 → 0.73 | **2.13 → 1.60** | not reached (below) |
+| roth2021, slope after release | 0.91 ± 0.34; 1.24 ± 0.65 N·m/° | 0.12 → 0.10 | 0.43 → 0.30 | |
+| solitro2021, stiffness 0.5–5 N·m, intact | 1.52 ± 0.51 N·m/° | 2.19 → 2.08 | **1.48 → 1.15** | **1.38 → 1.15** |
+| solitro2021, AB (and TL) cut | 1.26 ± 0.32 N·m/° | 0.27 → 0.06 | 0.19 → 0.17 | |
+| huffman2023, AB strain at 5 N·m | 8.1 ± 5.7; 6.4 ± 3.9 % | **8.1 → 8.2** | **8.4 → 8.1** | |
+| huffman2023, intact stiffness | 1.60–1.64 N·m/° | 2.19 → 2.08 | 1.48 → 1.15 | |
+| liu2022mcl, valgus at 2 N·m, 30° | 4.76 ± 1.86° | 2.61 → 2.68 | **4.87 → 5.86** | **5.03 → 5.90** |
+| 60° | 3.70 ± 0.95° | 2.39 → 2.46 | 3.06 → **4.01** | **3.35 → 4.09** |
+| 90° | 2.52 ± 0.80° | **2.21 → 2.28** | 1.35 → **1.95** | 1.62 → **2.09** |
+| 120° | 1.17 ± 0.70° | **1.67 → 1.75** | 0.46 → **0.61** | **0.58 → 0.69** |
+| nielsen1999: capsule cut, valgus / varus at 30° | no change | – | 4.87 → 4.88° / 7.19 → 7.22° | now 5.86 → 5.87° / 14.29 → 14.34° |
+| the same at 90° | no change | – | 1.35 → 1.41° / 4.78 → 4.80° | now 1.95 → 2.02° / 7.02 → 7.11° |
+| kwak2021 proxy: 2 N·m varus, 30° | (no direct target) | 3.45 → 3.86° | 7.19 → 14.29° | |
+| 90° | | 2.93 → 3.30° | 4.78 → 7.02° | |
+| kwak2021: lateral complex cut, 30° / 90° | opens 4 / 2 mm more | without limit → without limit | no rest pose in 2.6 h → a rest pose, then no balance: opens without limit at 30° and 90° | |
+| Gravity varus, intact, 30 / 45 / 60 / 90° | – | 4.21 / 4.12 / 3.81 / 2.63 → 4.64 / 4.60 / 4.30 / 3.02° | 7.34 / 6.96 / 6.19 / 3.49 (round 3) → 14.16 / 14.26 / 12.39 / 5.89° | |
+| bauer2026: RCL and LUCL cut | +6.36° (5.72–7.01) more external turn | falls to 90–94° of varus → the same | 76–78° → 77.9–79.2° of varus (a dislocation) | |
+| the same, annular cut too | – | – | 80–82° → 81.2–82.4° of varus (a dislocation) | |
+| Freed radius, 2 N·m varus / valgus, 30° | – | – | 7.56 / 5.28° → 15.20 / 6.38° | |
+| 90° | – | – | 4.84 / 1.60° → 7.33 / 2.43° | |
+| **New:** biewener2019, freed radius, 40 N on the head, anterior / lateral / posterior, intact | 1.5 ± 1.08 / 0.7 ± 1.28 / 1.6 ± 1.57 mm | – | round-4 bodies on the new cartilage 2.19 / 1.79 / **1.36** → 2.84 / 2.26 / **1.98** mm | |
+| the same, annular ligament cut | 1.8 / 4.1 / 13.9 ± 4.05 mm | – | no balance (no quadrate ligament, oblique cord or interosseous membrane) | |
+| **New:** edwards2018, 50 N posterior on the radial head, intact, 0 / 30 / 60 / 90° | 1.05 / 1.12 / 0.97 / 1.47 mm (SD 1.05–1.23) | **1.23 / 1.32 / 1.30 / 1.30** | 4.85 / 5.69 / 4.96 / **1.94** | |
+| the same, lateral complex cut | 3.80 / 8.42 / 9.21 / 7.73 mm | 10.6 mm anterior at 0° (the head swings round); no balance at 30–90° | no result in 6.75 h (stopped) | |
+| **New:** wilps2025, added varus under the forearm's weight, 30 / 60 / 90 / 120° | 0.8 / 0.9 / 1.1 / 1.6° | 4.07 / 3.89 / 3.51 / 3.08° (2.38–2.40 N·m) | 14.08 / 13.01 / 7.46 / 5.45° (2.29–2.40 N·m) | |
+| **New:** arrigoni2021b, 0.5 kg at the hand, 60°: radiocapitellar widening | +0.98 mm (2.13 ± 0.46 → 3.11 ± 0.45) | −0.08 mm (closes; 1.66° more varus at 3.89 N·m) | +4.62 mm (15.2° more varus at 3.34 N·m) | |
+| Axial load at 0°, radial share, 100 / 250 / 500 / 1000 N | 55 % at 100 N (asik2022); 57.2 ± 18.2 % at 1000 N (kahmann2023) | 0.0 / 10.9 / 23.4 / 34.1 → 5.2 / 21.9 / 32.9 / **41.7** % | 100 / 1000 N: – → **40.8 / 55.0** % | layers with lines: 7.4 / 22.3 / – / – → 7.4 / 22.3 / not reached / not reached (below) |
+| Peak pressure at 1000 N | 10.1 ± 3.3 MPa (kahmann2023) | 4.67 → 3.70 MPa | – → 3.58 MPa | layers: not reached |
+| 100 N at 30 / 60 / 90 / 120° | 69 / 63 / 44 / 38 % (asik2022) | 0.0 / 2.9 / 4.4 / 1.2 → 2.1 / 4.3 / 5.1 / 2.7 % | | layers with lines: 3.8 / 6.7 / 6.4 / 14.2 % → the same |
+| roth2021 ulnohumeral patch at 5° held | 68 ± 38 mm², mean 0.75 ± 0.41, peak 1.59 ± 1.11 MPa | 31 mm², 5.38 MPa → **44 mm²**, mean 1.72, peak 3.70 MPa | 33 mm², 6.73 MPa → **34 mm²**, mean 2.00, peak 4.11 MPa | not reached: at rest 20.1 N over 255 mm² and 3.5 N over 50 mm²; the held turns ran 5.2 h of CPU without a result (lines with layers: at rest 7.6 N over 104 mm², held turns 3.4 h) |
+| At rest at 90°, bodies: humero-ulnar, humero-radial contact | – | 12 + 0 N → 11.7 + 0 N | 37.9 + 13.2 N → 20.7 + 4.9 N | 36.4 + 11.5 N → 20.1 + 3.5 N |
+
+What moves, and why:
+
+- **The medial side now meets every liu2022mcl angle on the foundation**
+  (5.86 / 4.01 / 1.95 / 0.61° at 30 / 60 / 90 / 120°, all within one SD;
+  round 4 missed 90° by 0.37° and 120° by 0.01°), and with the layers at 30,
+  60 and 90°. The cause is the elbow's matrix: at rest at 90° the bodies
+  press the joint together with 26 N instead of 51 N (the slack posterior
+  bundle no longer holds 13 N through the knee matrix), the over-stiffness
+  round 3 diagnosed.
+- **The intact joint is now softer than roth2021 and huffman2023 measure at
+  90°**: solitro2021's stiffness 1.15 N·m/° stays within one SD
+  (1.52 ± 0.51), but the slope through rest (1.20 against 2.16–2.29 N·m/°)
+  and huffman2023's 1.60–1.64 are missed. roth2021's torque at 5° is now
+  within one SD of both series (6.35 N·m), and its contact patch (34 mm²)
+  within one SD; the pressure on it is still high (peak 4.11 against
+  1.59 ± 1.11 MPa).
+- **The lateral side is twice as lax as round 4's bodies**: 14.3° of varus
+  under 2 N·m at 30° (7.2° in round 4; 3.9° with the lines). Varus at 30°
+  with each change alone: round 4's bodies on the new cartilage 8.20°; the
+  in situ thicknesses, the radial collateral target and the head cartilage
+  8.47°; camp2018's footprints 8.17°; those with the elbow's matrix 14.21°.
+  **The matrix is the cause** (the thicknesses add 0.3°, the cartilage
+  1.0°). The lateral ulnar collateral ligament wraps the radial head and the
+  radial collateral ligament ends in the annular ring; with C₁ at a third,
+  the ring and the wrapped band, which resist varus by bending and by
+  shearing over the head as well as by stretching, give way. The intact
+  varus checks added this round want the opposite: wilps2025's added varus
+  under the forearm's weight is 0.8–1.6°, and the bodies give 5.5–14.1°
+  (lines 3.1–4.1°). The proposal's matrix makes the medial side right and the
+  lateral side wrong; the line model and round 4's bodies were already too
+  lax laterally by these checks, only less so.
+- **Varus closes the radiocapitellar joint** in both models until the joint
+  is far open: the forearm turns about the radial head, which presses on the
+  capitellum (gap −0.09 to −0.37 mm under 2 N·m or the forearm's weight).
+  arrigoni2021b measures the joint line widening by 0.98 mm under 0.5 kg; the
+  lines close it by 0.08 mm, and the bodies, already 13° open, widen it by
+  4.6 mm.
+- **The radial head moves too far in its ring**: biewener2019's 40 N moves
+  it 2.8 / 2.3 / 2.0 mm (anterior / lateral / posterior) against 1.5 / 0.7 /
+  1.6 mm; round 4's thicker ring gave 2.2 / 1.8 / 1.4 mm. The thinner ring
+  (1.0 mm in place of 2.1 mm) is calibrated to the same stretch stiffness
+  but bends more easily. edwards2018's posterior drawer of the whole joint
+  is 4.9–5.7 mm at 0–60° against about 1 mm (the lines give 1.2–1.3 mm).
+- **The bodies change the axial share at 0°**: 40.8 % of 100 N and 55.0 % of
+  1000 N reach the radial head (the lines 5.2 and 41.7 %), within one SD of
+  kahmann2023 and near asik2022's 55 %, at the built clearances. With the
+  bodies the forearm settles so that both pairs touch; the lines leave the
+  dish 0.32 mm off.
+- **The capsule still meets nielsen1999** (cutting it changes laxity by at
+  most 0.09°).
+- **The cut lateral states still come apart**: bauer2026's cut states fall
+  to 78–82° of varus (a dislocation, as in rounds 2 to 4); with kwak2021's
+  lateral complex cut the bodies now find a rest pose at 30° and 90° (round
+  4: none in 2.6 h) and then open without limit under 2 N·m; edwards2018's
+  cut state gave no result in 6.75 h.
+- **Not reached, as in round 4**: the layers at 500 and 1000 N (3.4 h of CPU
+  each with the 1,000-iteration limit, stopped), so kahmann2023's
+  10.1 ± 3.3 MPa at 1000 N is not checked with the layers; roth2021's held
+  turns with the layers (5.2 h with the bodies, 3.4 h with the lines); and
+  the bodies with the layers in roth2021's tests beyond solitro2021's
+  stiffness (the AB strain at 5 N·m and the released bundle). The lines and
+  bodies on the foundation stand in for them.
+- **The cartilage alone** (6 MPa, ν 0.4, a softer foundation) opens the line
+  model 0.07–0.08° more in valgus, lowers the line elbow's held torque at 5°
+  from 9.24 to 8.64 N·m and its peak pressures (1000 N: 4.67 → 3.70 MPa;
+  roth2021's patch 5.38 → 3.70 MPa over 44 instead of 31 mm²), and moves the
+  line model's radial share at 0° from 0 / 34 % to 5 / 42 % at 100 / 1000 N.
+
+## What the seating round should know
+
+Measured with the 6 MPa foundation and the lines before the owner's I16
+decision (`cartilage_layers.rs`, `diagnose_the_radial_share_against_the_fit`
+with `FIT_CLEARANCES`; the lines, so each run takes seconds):
+
+| Gap at the notch / the dish | Radial share at 0°, 100 / 250 / 500 / 1000 N | Peak pressure at 1000 N, ulna / radius | liu2022mcl valgus at 2 N·m, 60° (3.70 ± 0.95°) |
+|---|---|---|---|
+| 0.26 / 0.41 mm (as built) | 5.2 / 21.9 / 32.9 / 41.7 % | 3.70 / 2.70 MPa | 2.46° |
+| 0.26 / 0.26 mm | 43.6 / 47.3 / 50.2 / 52.6 % | 2.85 / 2.87 MPa | 2.23° |
+| 0.20 / 0.20 mm | 48.5 / 51.0 / 52.7 / 54.1 % | 2.74 / 2.81 MPa | 2.09° |
+| 0.15 / 0.15 mm | 51.1 / 52.7 / 53.9 / 54.9 % | 2.67 / 2.75 MPa | 1.97° |
+| 0.10 / 0.10 mm | 55.8 / 55.7 / 55.6 / 55.8 % | 2.59 / 2.70 MPa | 1.80° |
+| 0.41 / 0.41 mm | 39.7 / 45.3 / 48.8 / 51.6 % | 3.12 / 3.03 MPa | 2.60° |
+| exact mates, or the dish exact | no rest pose at 0° | – | – |
+| Measured | 55 % at 100 N (asik2022), 57.8 ± 4.6 % SE (smithson2021), 57.2 ± 18.2 % at 1000 N (kahmann2023) | 10.1 ± 3.3 MPa (kahmann2023) | |
+
+- **The radial share is set by the difference between the two gaps**, as
+  round 4 found: one gap of 0.15 mm or less puts it in the measured 50–60 %
+  band at every load; the values of 0.10–0.26 mm differ by only 12 % at
+  100 N and 3 % at 1000 N. A seated joint whose radial and ulnar
+  cartilages meet with the radiocapitellar gap no larger than the
+  ulnohumeral (lee2016mra: 0.23 against 1.31 mm, upper bounds) should give
+  the radius its share without a calibrated gap.
+- **The gap trades against the valgus laxity**: the tighter joint is stiffer
+  (60°: 2.23° at 0.26 mm to 1.80° at 0.10 mm; 2.60° at 0.41 mm). Every
+  clearance of the table except none keeps the line model within two SD of
+  liu2022mcl at 60°, but none reaches its mean.
+- **Peak pressure is a third of kahmann2023's** at every gap (2.6–3.7 against
+  10.1 ± 3.3 MPa), because the constructed mates are congruent everywhere
+  (350–450 mm² in contact per pair at 1000 N). With 6 MPa and ν 0.495
+  instead (sixteen times stiffer in confinement) the peak would be 9.35 MPa
+  but the share 41–48 %. Surfaces taken from the atlas bone, with its own
+  incongruity, are the test of whether 6 MPa and 0.4 also give the measured
+  pressure.
+- **Flexed, the gaps are not the whole story**: the ligaments hold the forearm
+  so that the radial head stands 0.2–0.4 mm off the capitellum at rest in
+  30–90°, and the radius takes 14–20 % of 100 N with one gap at both pairs
+  (asik2022 38–69 %), 26–43 % with valgus free. The seated rest pose and the
+  ligaments' slack lengths decide it.
+- **The bodies change the share at 0°**: holding the joint with the ligament
+  bodies instead of the lines raises the radial share at the built gaps
+  from 5.2 to 40.8 % at 100 N and from 41.7 to 55.0 % at 1000 N (results
+  below), so the seating round should calibrate nothing on the lines alone.
+- **Varus closes the radiocapitellar joint** in both models (the gap falls
+  under 2 N·m of varus and under the forearm's weight; arrigoni2021b
+  measures it widening by about 1 mm). The forearm turns into varus about a
+  fulcrum at the radial head instead of opening laterally; where the seated
+  surfaces put that fulcrum will decide the varus checks.
+
+## Checks
+
+`cargo fmt --check`; `cargo clippy --workspace --all-targets -- -D
+warnings`; `cargo test --no-fail-fast -p biomech -p biomech_arm -p
+arm_builder -p biomech_labs -p biomech_wasm` (63 targets, 699 passed, 50
+ignored, 1 failed: `biomech_labs` `coupling.rs`
+`past_the_stiffness_limit_the_swing_doubles_and_turns_over_at_every_step`,
+which fails the same way on the merge base 9a30b0d, whose code and inputs
+for that lab this round does not touch); `cargo test -p kenoma_desktop`
+(every target passes; `scene3d_gpu` passes run alone, and three of its tests
+could not get a GPU device while other work held the GPU's memory);
+`cargo run -p arm_builder -- --check`; `python3 tools/book/sources.py check`
+(694 sources); `./book/build.sh`; `node tools/labcheck/labcheck.mjs` (74
+laboratories, none failed); `proofs/check.sh` (59 theorems).
+
+Tests whose expected values moved with the new cartilage (each to the new
+model's value, the measured bounds kept): `real_elbow.rs`
+`the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up`
+(the curl's numbers the chapter quotes) and in `biomech_labs`'s `joints.rs`
+the worked examples of the joint-balance and real-elbow labs, the openings
+under a moment, the joint's valgus stiffness, the held joint forces and the
+moment arms on the real elbow. One bound was loosened:
+`bending_is_free_and_the_other_five_freedoms_are_resisted` asked that
+pressing the ulna 1 mm into the humerus store more than fifty times what
+bending through the range stores; with the softer cartilage it stores 34.6
+times as much (604 against 17.5 mJ), and the bound is now thirty. In
+`ligament_solids.rs` the anterior bundle's and radial collateral ligament's
+thicknesses are the in situ ones, and the anterior bundle's middle section
+is held to the in situ measurements (5.9–13.1 mm²) in place of R8's 12 mm²,
+which was 2.5 mm thick arithmetic.
+
+## What round M-B makes inaccurate elsewhere
+
+Not edited (outside this round's files):
+
+- `book/src/joints/real-elbow.md`: "cartilage with a Young's modulus of
+  0.7 MPa and a Poisson's ratio of 0.495" (now 6 MPa and 0.4); the worked
+  example's 2.39° and 10.6 mm at the wrist and the anterior band's 8.41 %
+  (now 2.46°, 10.9 mm, 8.47 %); the laxity table 2.61 / 2.39 / 2.21 / 1.67°
+  and varus −3.45 / −3.21 / −2.93 / −2.76° (now 2.68 / 2.46 / 2.28 / 1.75°
+  and −3.86 / −3.68 / −3.30 / −2.99°); "the mean over the four bends is
+  2.22°" (2.29°); "opened 1.28° at 60°" with no gap (1.39°); "1.72°, 2.21°,
+  2.67° and 3.07° under 1, 2, 3 and 4 N·m" (1.76, 2.28, 2.76, 3.19°) and the
+  stiffness of 2.3 N·m/° beyond 2 N·m (2.19); the cut-ligament table
+  28.37 / 12.19 / 7.68 / 3.70° (29.23 / 13.46 / 8.54 / 4.29°); the
+  congruence table (forearm hanging: step-to-step wander 4.31° and
+  1.09 mm, now 4.42° and 1.14 mm; slides 0.65 mm, now 0.67 mm; 134 N: 2.17°
+  and 0.53 mm, now 2.12° and 0.51 mm); "the deepest overlap is 4.8 % ...
+  7.4 % ... 9.3 % ... 9.9 %" (7.1, 10.7, 13.0 and 14.2 %); the lab's 134 N
+  numbers at 60° (160.7 and 12.1 N, 1.68 MPa, 208 mm²) and "158 to 161 N
+  ... 1.65 to 1.68 MPa" and "0.86 MPa over 41 mm²" (the new values are the
+  lab's; not re-read here); the curl tables and text (9.593 J → 9.598 J,
+  2,410 → 1,966 steps, slides 1.00 → 1.07 mm, peak 356 N at 25° → 355 N at
+  26°, 282 / 78 N → 270 / 89 N, 213 → 212 N, held 255 N at 25° → 254 N,
+  0.001 → 0.003 J of heat, 8.887 → 8.890 J, 3.9 / 9.3 mJ → 3.4 / 14.2 mJ;
+  "the slides stay within 1.00 mm"); the summary's "opens 2.6° to 1.7°" and
+  the stiffness "2.3".
+- `book/src/joints/contact.md`: "The elbow model that this book follows uses
+  E = 0.7 MPa and ν = 0.495 ... S = 23.6 MPa" and "12.6 MPa between ulna and
+  humerus and 12.8 MPa between radius and humerus" (now 6 MPa and 0.4,
+  S = 12.86 MPa, 6.9 MPa per mm for both pairs); the summary's "about thirty
+  times Young's modulus: 23.6 MPa" as a statement about this model. The
+  chapter's worked example of a 10 mm ball in a 0.7 MPa layer is still the
+  lab's and stays correct as an example.
+- `book/src/joints/what-a-joint-is.md`: the six-freedoms lab's step 3
+  (1053 N, 165.5 mJ for 0.5 mm) and step 6 (22 N·m, 1283 N) were measured
+  with the old cartilage; the lab's worked-example test passes, but these
+  numbers were not re-read.
+- `book/src/joints/surfaces.md`: the clearances (0.26 and 0.41 mm) stand;
+  its "Stage 4 shows how much depends on it" now also covers the radial
+  share (above).
+- `docs/plans/accurate-arm-baseline/issues.md`, I39: "liu2022mcl ... 1.35° at
+  90° (2.52±0.80) fails" (now 1.95°, within one SD; layers 2.09°); "the
+  posterior bundle's knee-derived matrix keeps the slack bands in shape" and
+  "cannot be scaled down (no rest pose at 0.3 or 0.1)" (the bulk modulus was
+  scaled with it; with K kept the elbow's matrix rests to 90°); "varus at 30°
+  7.19°" (14.29°); the radial share "0/34 % at 100/1000 N as built" (5/42 %
+  with the 6 MPa foundation and the lines; 41/55 % with the bodies). I16:
+  the radial share figures are those of the 0.7 MPa foundation. I40: the
+  ikezu2020 spec note is corrected. I41: the count of abstract-only and
+  second-hand inputs is now 13 and 16 (`sources.py check`).
+- `docs/plans/accurate-arm-baseline/plan.md`, "Next slice": the liu2022mcl
+  90° figures (1.35° and 1.62°) and "the posterior bundle's knee-derived
+  matrix keeps the slack bands in shape"; A6's "laxity ... within published
+  measurements" is unchanged for the lines.
+- `models/arm/register/elbow.toml` and `ligament.toml` quote this round's
+  numbers; the round 4 section below is unchanged.
 
 # Round 4
 
