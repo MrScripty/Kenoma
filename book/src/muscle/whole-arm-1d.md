@@ -10,7 +10,7 @@ By the end you will be able to say where each number in the arm model comes from
 
 An **anatomy atlas** is a set of labelled three-dimensional shapes of the parts of a body. The arm is built on the atlas BodyParts3D, which describes one adult man. It was made from magnetic resonance images of a male volunteer, taken as slices 2 mm apart; medical illustrators then supplied missing details and sharpened blurred outlines, working from textbooks and other atlases ([Mitsuhashi et al. 2009, Construction process of BodyParts3D](../appendix/sources.md#bodyparts3d-2009)). It is therefore one man's anatomy, tidied by hand.
 
-The atlas may be copied, changed and passed on under the Creative Commons Attribution 4.0 licence, with the credit "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International" ([licence of the database](../appendix/sources.md#bodyparts3d-licence)).
+The atlas may be copied, changed and passed on under the Creative Commons Attribution 4.0 licence ([licence of the database](../appendix/sources.md#bodyparts3d-licence)).
 
 For the arm, the atlas supplies the surface of every bone from the shoulder blade to the fingertips and the surface of every muscle used here but one. It leaves a good deal out:
 
