@@ -12,7 +12,10 @@ The overlap volume of the deepest pairs is then estimated by uniform random
 sampling of the two bounding boxes' intersection (fixed seed).
 
 Output: bodyparts3d/interpenetration_<release>.csv, one row per unordered pair
-that interpenetrates, sorted by depth.
+that interpenetrates, sorted by depth. For release 3.0, which is never
+committed (issue I48), the meshes are read from and both outputs written to
+the git-ignored local copy (bp3d_common.RELEASE3_*); without it the script
+says so and does nothing.
 
 Run:  .venv/bin/python -I -B scripts/analyze_overlap.py --release 4 --jobs 8
       .venv/bin/python -I -B scripts/analyze_overlap.py --release 3 --jobs 8 --max-samples 1500
@@ -120,13 +123,16 @@ def main():
                         help='leave out a selection subgroup, e.g. "axial origins"')
     args = parser.parse_args()
     label, id_field = RELEASES[args.release]
+    release3 = label == c.RELEASE3_LABEL
+    if release3 and not c.release3_present('interpenetration', c.RELEASE3_ORIGINAL):
+        return 0
     selection = json.loads((c.DATA / 'selection.json').read_text())
     meshes = []
     for element in selection['elements']:
         file_id = element[id_field]
         if not file_id or element['subgroup'] in args.skip_subgroup:
             continue
-        path = c.ORIGINAL / label / (file_id + '.obj')
+        path = c.original_folder(label) / (file_id + '.obj')
         if not path.exists():
             continue
         v, f, _info = mt.load_obj(path)
@@ -205,7 +211,7 @@ def main():
             smaller = min(volumes[meshes[row['_i']]['id']], volumes[meshes[row['_j']]['id']])
             row['overlap_fraction_of_smaller_volume'] = round(vol / smaller, 4) if smaller else ''
     fields = [k for k in rows[0] if not k.startswith('_')] if rows else []
-    out = c.DATA / ('interpenetration_%s.csv' % label)
+    out = (c.RELEASE3_DATA if release3 else c.DATA) / ('interpenetration_%s.csv' % label)
     with out.open('w', newline='') as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()
@@ -230,10 +236,11 @@ def main():
                'skipped_subgroups': args.skip_subgroup,
                'volume_samples': args.volume_samples,
                'seconds': round(time.time() - started, 1)}
-    (c.AUDIT / ('interpenetration_%s_summary.json' % label)).write_text(
+    ((c.RELEASE3_AUDIT if release3 else c.AUDIT)
+     / ('interpenetration_%s_summary.json' % label)).write_text(
         json.dumps(summary, indent=1) + '\n')
     print(json.dumps(summary, indent=1))
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

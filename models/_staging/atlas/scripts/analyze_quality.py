@@ -20,6 +20,11 @@ perpendicular to the element's longest principal axis at 80 stations:
 For forearm muscles the distance the mesh reaches beyond the radial styloid
 tip (i.e. into the hand) is also reported, because the bellies of the
 extrinsic finger and wrist muscles end proximal to the wrist.
+
+Release 3.0 is never committed (issue I48); its meshes are read from the
+git-ignored local copy (bp3d_common.RELEASE3_ORIGINAL). Without that copy the
+release-3.0 rows are skipped with a message, and quality.csv then holds
+release 4.0 only.
 """
 import csv
 import json
@@ -152,11 +157,13 @@ def main():
     radius_path = c.ORIGINAL / 'release4.0_isa_obj99' / 'FJ3349.obj'
     if radius_path.exists():
         styloid_z = {'release4.0_isa_obj99': float(mt.load_obj(radius_path)[0][:, 2].min())}
-        r3 = c.ORIGINAL / 'release3.0_obj95' / 'FMA23464.obj'
+        r3 = c.RELEASE3_ORIGINAL / 'FMA23464.obj'
         if r3.exists():
             styloid_z['release3.0_obj95'] = float(mt.load_obj(r3)[0][:, 2].min())
     for release, id_field in RELEASES.items():
-        folder = c.ORIGINAL / release
+        folder = c.original_folder(release)
+        if release == c.RELEASE3_LABEL and not c.release3_present('mesh quality', folder):
+            continue
         for element in selection['elements']:
             file_id = element[id_field]
             if not file_id:

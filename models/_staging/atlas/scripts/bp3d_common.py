@@ -7,14 +7,26 @@ floor. ZIP members are fetched by HTTP byte range and accepted only after
 their size and CRC-32 match the archive's own central directory.
 
 Paths: this file lives in <atlas>/scripts/. Data goes to <atlas>/bodyparts3d/.
+
+Release 3.0 is never committed (issue I48): the model uses release 4.0
+(CC BY 4.0) only, and release 3.0, to be treated as CC BY-SA 2.1 Japan, is
+kept for comparison on the owner's machine, git-ignored, under
+<repository>/local/bodyparts3d-release3/<the path it had in the repository>.
+Every release-3.0 file is read from and written to that folder (RELEASE3_*
+below). The environment variable KENOMA_LOCAL names another folder to use in
+place of <repository>/local/ (for instance the main checkout's, from a git
+worktree). When the files are absent the release-3.0 steps are skipped with a
+message (release3_present).
 """
 import datetime
 import hashlib
 import io
 import json
+import os
 import pathlib
 import shutil
 import struct
+import sys
 import urllib.request
 import zipfile
 import zlib
@@ -24,6 +36,41 @@ DATA = ATLAS / 'bodyparts3d'
 SOURCES = DATA / 'sources'
 AUDIT = DATA / 'audit'
 ORIGINAL = DATA / 'original'
+
+
+def _repository_root(path):
+    """The folder that holds the last `models` component of path."""
+    parts = path.parts
+    index = len(parts) - 1 - parts[::-1].index('models')
+    return pathlib.Path(*parts[:index])
+
+
+REPOSITORY = _repository_root(ATLAS)
+LOCAL = pathlib.Path(os.environ.get('KENOMA_LOCAL', REPOSITORY / 'local'))
+RELEASE3_LABEL = 'release3.0_obj95'
+RELEASE3_DATA = LOCAL / 'bodyparts3d-release3' / DATA.relative_to(REPOSITORY)
+RELEASE3_SOURCES = RELEASE3_DATA / 'sources' / 'release3'
+RELEASE3_AUDIT = RELEASE3_DATA / 'audit'
+RELEASE3_ORIGINAL = RELEASE3_DATA / 'original' / RELEASE3_LABEL
+RELEASE3_REGISTRATION = RELEASE3_DATA / 'release3_to_release4_registration.json'
+
+
+def original_folder(label):
+    """Where the meshes of one release are kept: release 3.0 only locally."""
+    return RELEASE3_ORIGINAL if label == RELEASE3_LABEL else ORIGINAL / label
+
+
+def release3_present(purpose, *paths):
+    """True when every path exists; otherwise say why release 3.0 is skipped."""
+    for path in paths:
+        if not path.exists():
+            print('Release 3.0 skipped (%s): %s not found. Release 3.0 is never '
+                  'committed; it is kept only locally, git-ignored, under '
+                  'local/bodyparts3d-release3/ (models/atlas/README.md). Set '
+                  'KENOMA_LOCAL to the folder that holds bodyparts3d-release3/ '
+                  'to use it.' % (purpose, path), file=sys.stderr, flush=True)
+            return False
+    return True
 
 ARCHIVE_SITE = 'https://dbarchive.biosciencedbc.jp'
 # Dated release directory. LATEST/ served the same bytes (same ETag) on the

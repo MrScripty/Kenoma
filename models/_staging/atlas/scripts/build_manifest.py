@@ -6,6 +6,12 @@ size, SHA-256, vertex and triangle counts, and the bounding box (source
 millimetres and metres). The recorded download-time SHA-256 is compared with
 the recomputed one, and a mismatch is reported instead of being overwritten.
 
+Release 3.0 is never committed (issue I48). Its meshes, member pins and parts
+list are read from the git-ignored local copy (bp3d_common.RELEASE3_*), and
+its element paths are written as they were in the repository
+(original/release3.0_obj95/...). Without the local copy release 3.0 is left
+out of the manifest with a message.
+
 Run:  python3 -I -B scripts/build_manifest.py
 """
 import datetime
@@ -25,6 +31,8 @@ RELEASES = [
         'identity_file': 'archive_identity.json',
         'identity_key': 'isa',
         'release_note': 'sources/release_4.0_e.html',
+        'data': c.DATA,
+        'audit': c.AUDIT,
     },
     {
         'key': 'release3.0_obj95',
@@ -33,6 +41,8 @@ RELEASES = [
         'identity_file': 'older_release_archive_identity.json',
         'identity_key': 'release3_obj_95',
         'release_note': 'sources/release3/release_3.0_e.html',
+        'data': c.RELEASE3_DATA,
+        'audit': c.RELEASE3_AUDIT,
     },
 ]
 
@@ -67,17 +77,23 @@ def main():
     if full_path.exists():
         full = json.loads(full_path.read_text())
     names3 = {}
-    with (c.SOURCES / 'release3' / 'parts_list_e.txt').open(encoding='utf-8') as handle:
-        handle.readline()
-        for line in handle:
-            parts = line.rstrip('\r\n').split('\t')
-            if len(parts) >= 2:
-                names3[parts[0].strip('"')] = parts[1].strip('"')
+    parts_list3 = c.RELEASE3_SOURCES / 'parts_list_e.txt'
+    pins3 = c.RELEASE3_AUDIT / (c.RELEASE3_LABEL + '_members.json')
+    releases = RELEASES
+    if c.release3_present('manifest', parts_list3, pins3, c.RELEASE3_ORIGINAL):
+        with parts_list3.open(encoding='utf-8') as handle:
+            handle.readline()
+            for line in handle:
+                parts = line.rstrip('\r\n').split('\t')
+                if len(parts) >= 2:
+                    names3[parts[0].strip('"')] = parts[1].strip('"')
+    else:
+        releases = [r for r in RELEASES if r['key'] != c.RELEASE3_LABEL]
     sources, elements, problems = {}, [], []
-    for release in RELEASES:
+    for release in releases:
         identity = json.loads((c.AUDIT / release['identity_file']).read_text())[
             release['identity_key']]
-        pins = json.loads((c.AUDIT / (release['key'] + '_members.json')).read_text())
+        pins = json.loads((release['audit'] / (release['key'] + '_members.json')).read_text())
         archive = dict(identity)
         archive['title'] = release['title']
         archive['release_note'] = release['release_note']
@@ -93,9 +109,9 @@ def main():
             file_id = row[release['id_field']]
             if not file_id:
                 continue
-            path = c.ORIGINAL / release['key'] / (file_id + '.obj')
+            path = c.original_folder(release['key']) / (file_id + '.obj')
             if not path.exists():
-                problems.append('missing file: ' + str(path.relative_to(c.DATA)))
+                problems.append('missing file: ' + str(path.relative_to(release['data'])))
                 continue
             data = path.read_bytes()
             sha = hashlib.sha256(data).hexdigest()
@@ -116,7 +132,7 @@ def main():
             elements.append({
                 'release': release['key'],
                 'file_id': file_id,
-                'path': str(path.relative_to(c.DATA)),
+                'path': str(path.relative_to(release['data'])),
                 'concept_id': concept_id,
                 'concept_name': concept_name,
                 'structure': row['structure'],
@@ -170,9 +186,10 @@ def main():
             'record': 'LICENSE-AND-ATTRIBUTION.md',
             'release4.0_isa_obj99': 'CC-BY-4.0 (archive licence page updated 2025-02-27 and '
                                     'the release-4.0 README)',
-            'release3.0_obj95': 'UNRESOLVED: CC-BY-4.0 on the archive licence page, but the '
-                                'README in the release-3.0 directory states CC-BY-SA-2.1-JP; '
-                                'do not publish derivatives until the licensor confirms',
+            'release3.0_obj95': 'Treated as CC-BY-SA-2.1-JP (the README in the release-3.0 '
+                                'directory states it; the archive licence page says '
+                                'CC-BY-4.0). Not used by the model and never distributed: '
+                                'kept only locally, git-ignored, for comparison (issue I48)',
         },
         'attribution': 'BodyParts3D, © The Database Center for Life Science licensed under '
                        'CC Attribution 4.0 International',

@@ -9,7 +9,11 @@ A small residual means the two files are the same shape at different
 resolution, and the transform (inverted) places the high-detail release-3.0
 mesh in release-4.0 coordinates.
 
-Output: bodyparts3d/release3_to_release4_registration.json
+Release 3.0 is never committed (issue I48): its meshes are read from, and
+the output is written to, the git-ignored local copy (bp3d_common.RELEASE3_*).
+Without that copy the script says so and does nothing.
+
+Output: <local copy>/.../bodyparts3d/release3_to_release4_registration.json
 
 Run:  .venv/bin/python -I -B scripts/compare_releases.py
 """
@@ -59,6 +63,8 @@ def icp(source, target_v, target_f, iterations=40):
 
 
 def main():
+    if not c.release3_present('registration against release 4.0', c.RELEASE3_ORIGINAL):
+        return 0
     selection = json.loads((c.DATA / 'selection.json').read_text())
     results = []
     for row in selection['elements']:
@@ -66,7 +72,7 @@ def main():
         if not (r4 and r3):
             continue
         p4 = c.ORIGINAL / 'release4.0_isa_obj99' / (r4 + '.obj')
-        p3 = c.ORIGINAL / 'release3.0_obj95' / (r3 + '.obj')
+        p3 = c.RELEASE3_ORIGINAL / (r3 + '.obj')
         if not (p4.exists() and p3.exists()):
             continue
         v4, f4, _ = mt.load_obj(p4)
@@ -125,10 +131,9 @@ def main():
         'same_shape_count': sum(r['same_shape'] for r in results),
         'compared': len(results),
     }
-    (c.DATA / 'release3_to_release4_registration.json').write_text(
-        json.dumps(out, indent=1) + '\n')
+    c.RELEASE3_REGISTRATION.write_text(json.dumps(out, indent=1) + '\n')
     print('compared', len(results), 'same shape', out['same_shape_count'])
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
