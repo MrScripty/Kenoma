@@ -13,7 +13,7 @@
 
 use nalgebra::{Matrix3, Vector3};
 
-use super::element::{Brick, ElementError, ElementMaterial, FibreStep};
+use super::element::{Brick, ElementError, ElementMaterial, ElementResponse, FibreStep};
 use super::extension::Extension;
 use super::material::{FibreLaw, MaterialError};
 use super::newton::minimise;
@@ -550,46 +550,33 @@ impl Solid {
                 });
             }
         }
+        let with_hessian = stiffness.is_some();
+        // Each brick's response is found apart from the others (on several
+        // threads with the `parallel` feature) and the responses are added
+        // in the order of the bricks, so the sums, and with them every
+        // result, are the same bit for bit either way.
+        let respond =
+            |index: usize| self.respond(index, x, activations, history, with_hessian, curvature);
+        #[cfg(feature = "parallel")]
+        let mut responses: Box<dyn Iterator<Item = Result<ElementResponse, SolidError>>> = {
+            use rayon::prelude::*;
+            let all: Vec<Result<ElementResponse, SolidError>> = (0..self.elements.len())
+                .into_par_iter()
+                .with_min_len(BRICKS_PER_TASK)
+                .map(respond)
+                .collect();
+            Box::new(all.into_iter())
+        };
+        #[cfg(not(feature = "parallel"))]
+        let mut responses = (0..self.elements.len()).map(respond);
         let mut energy = 0.0;
         let mut range = (f64::INFINITY, f64::NEG_INFINITY);
         let (mut current_volume, mut reference_volume) = (0.0, 0.0);
         for (index, (element, brick)) in self.elements.iter().zip(&self.bricks).enumerate() {
-            let material = &self.materials[element.material];
-            let fibre = match &material.fibre_law {
-                Some(law) => {
-                    let activation = *activations.get(element.activation_group).ok_or(
-                        SolidError::UnknownActivation {
-                            element: index,
-                            group: element.activation_group,
-                            count: activations.len(),
-                        },
-                    )?;
-                    Some((element.fibre, law.as_ref() as &dyn FibreLaw, activation))
-                }
-                None => None,
+            let Some(response) = responses.next() else {
+                break;
             };
-            let properties = ElementMaterial {
-                shear_modulus: material.shear_modulus,
-                bulk_modulus: material.bulk_modulus,
-                fibre,
-            };
-            let corners = element.nodes.map(|node| x[node]);
-            let step = history.map(|history| FibreStep {
-                previous_stretch: &history.stretches[index],
-                time_step: history.time_step,
-            });
-            let response = brick
-                .evaluate_part(
-                    &corners,
-                    &properties,
-                    step.as_ref(),
-                    &self.shares[index],
-                    stiffness.is_some(),
-                )
-                .map_err(|source| SolidError::Deformation {
-                    element: index,
-                    source,
-                })?;
+            let response = response?;
             let weight = self.weight(index);
             energy += weight * response.energy;
             range = (
@@ -602,27 +589,13 @@ impl Solid {
                 gradient[node] += response.gradient.fixed_rows::<3>(3 * a) * weight;
             }
             if let Some((matrix, offset)) = stiffness.as_mut() {
-                let hessian = match curvature {
-                    Curvature::Exact => response.hessian,
-                    // An element whose stiffness is positive but for rounding
-                    // (its rigid motions have none) keeps it: the clipping is
-                    // a symmetric eigensolution, most of the cost of the
-                    // positive stiffness, and would return the same matrix.
-                    Curvature::Positive if positive_but_for_rounding(&response.hessian) => {
-                        response.hessian
-                    }
-                    Curvature::Positive => {
-                        let eigen = response.hessian.symmetric_eigen();
-                        let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
-                        eigen.eigenvectors
-                            * nalgebra::SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
-                            * eigen.eigenvectors.transpose()
-                    }
-                };
                 for (a, &row) in element.nodes.iter().enumerate() {
                     for (b, &column) in element.nodes.iter().enumerate() {
-                        let block: Matrix3<f64> =
-                            hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned() * weight;
+                        let block: Matrix3<f64> = response
+                            .hessian
+                            .fixed_view::<3, 3>(3 * a, 3 * b)
+                            .into_owned()
+                            * weight;
                         matrix.add(row + *offset, column + *offset, &block);
                     }
                 }
@@ -635,6 +608,81 @@ impl Solid {
         })
     }
 }
+
+impl Solid {
+    /// The response of brick `index` in shape `x`; with `with_hessian`, its
+    /// stiffness as `curvature` asks (for [`Curvature::Positive`], with its
+    /// negative curvature removed).
+    fn respond(
+        &self,
+        index: usize,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        history: Option<&FibreHistory>,
+        with_hessian: bool,
+        curvature: Curvature,
+    ) -> Result<ElementResponse, SolidError> {
+        let element = &self.elements[index];
+        let material = &self.materials[element.material];
+        let fibre = match &material.fibre_law {
+            Some(law) => {
+                let activation = *activations.get(element.activation_group).ok_or(
+                    SolidError::UnknownActivation {
+                        element: index,
+                        group: element.activation_group,
+                        count: activations.len(),
+                    },
+                )?;
+                Some((element.fibre, law.as_ref() as &dyn FibreLaw, activation))
+            }
+            None => None,
+        };
+        let properties = ElementMaterial {
+            shear_modulus: material.shear_modulus,
+            bulk_modulus: material.bulk_modulus,
+            fibre,
+        };
+        let corners = element.nodes.map(|node| x[node]);
+        let step = history.map(|history| FibreStep {
+            previous_stretch: &history.stretches[index],
+            time_step: history.time_step,
+        });
+        let mut response = self.bricks[index]
+            .evaluate_part(
+                &corners,
+                &properties,
+                step.as_ref(),
+                &self.shares[index],
+                with_hessian,
+            )
+            .map_err(|source| SolidError::Deformation {
+                element: index,
+                source,
+            })?;
+        // A brick whose stiffness is positive but for rounding (its rigid
+        // motions have none) keeps it: the clipping is a symmetric
+        // eigensolution, most of the cost of the positive stiffness, and
+        // would return the same matrix.
+        if with_hessian
+            && curvature == Curvature::Positive
+            && !positive_but_for_rounding(&response.hessian)
+        {
+            let eigen = response.hessian.symmetric_eigen();
+            let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
+            response.hessian = eigen.eigenvectors
+                * nalgebra::SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
+                * eigen.eigenvectors.transpose();
+        }
+        Ok(response)
+    }
+}
+
+/// Bricks given to one task when a body's bricks are evaluated on several
+/// threads: enough that the cost of handing out a task (a few microseconds)
+/// is small beside the work (a brick with its stiffness takes tens of
+/// microseconds).
+#[cfg(feature = "parallel")]
+const BRICKS_PER_TASK: usize = 16;
 
 /// Whether an element's stiffness has no eigenvalue below minus a ten-
 /// billionth of its mean diagonal: positive semi-definite but for rounding

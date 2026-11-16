@@ -6,8 +6,9 @@ license.workspace = true
 description = "Musculoskeletal mechanics: rigid skeleton dynamics, muscle, tendon, ligament, joint and tissue models. No I/O, windowing or browser dependencies."
 
 [features]
-# Use several threads: to build signed-distance grids, and to bring bodies
-# that do not touch to equilibrium side by side. Off by default so the crate
+# Use several threads: to build signed-distance grids, to evaluate the
+# bricks of a body, and to bring bodies that do not touch to equilibrium
+# side by side. Off by default so the crate
 # stays free of threads for WebAssembly; the results are identical either
 # way. The sparse factorisation itself stays on one thread: `faer`'s
 # threaded factorisation was measured to be many times slower on these

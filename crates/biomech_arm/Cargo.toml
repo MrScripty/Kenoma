@@ -6,8 +6,9 @@ license.workspace = true
 description = "The arm model: its definition file format and the assembly of a biomech skeleton with muscles from it."
 
 [features]
-# Solve tissue bodies that do not touch side by side on several threads
-# (`biomech`'s feature of the same name). The results are the same either way.
+# Evaluate the bricks of each tissue body, and solve tissue bodies that do
+# not touch side by side, on several threads (`biomech`'s feature of the
+# same name). The results are the same either way.
 parallel = ["biomech/parallel"]
 
 [dependencies]
