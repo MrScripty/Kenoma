@@ -695,7 +695,7 @@ basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 2703671)."
 
 [huang2005]
 source = "huang2005"
-tables = ["joints/cartilage"]
+tables = ["joints/cartilage", "i_multi_tissue_moduli_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 5

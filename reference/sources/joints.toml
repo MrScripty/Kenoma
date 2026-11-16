@@ -179,7 +179,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3786419/"
 read = "full"
 verified = "2026-11-13"
 licence = "author manuscript in PMC (no open licence stated)"
-notes = "Values read from it are in reference/joints: cartilage.csv."
+notes = "Values read from it are in reference/joints: cartilage.csv. Data round 3 (2026-11-15): the pooled Discussion values (equilibrium aggregate modulus HA0 0.145 +/- 0.092 MPa; equilibrium tensile modulus 3.90 +/- 2.97 MPa) tabulated in reference/measurements/i_multi_tissue_moduli_round3.csv as candidates on the cartilage modulus entries."
 
 [jones2015]
 citation = "Jones BK, Durney KM, Hung CT, Ateshian GA. The friction coefficient of shoulder joints remains remarkably low over 24 h of loading. J Biomech 2015;48:3945-3949."

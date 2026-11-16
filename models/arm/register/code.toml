@@ -454,9 +454,9 @@ parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_cont
 text = "The maximum shortening velocity (10 L0/s) and passive strain at F0 (0.6) are assumptions of published models, not measurements; the only fits in the registry are of rat soleus (millard2013, 5.3-9.9 L0/s, depending on the model form), and thelen2003's old-adult set (8 L0/s, 0.5) is itself an assumption. The one human passive measurement registered (persad2021, gracilis in vivo) reaches 27.8 kPa at 59 % strain, about 5 % of the model's 508 kPa peak stress at that strain under a 0.6 rule (our arithmetic), so the 0.6 rule makes passive muscle far stiffer than that measurement."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep 10 L0/s and passive strain 0.6 until human arm measurements are read."
-basis = "Chosen: the adopted formulation's assumed constants."
-population = "Not applicable (model constants)."
+value = "Keep 10 L0/s for the composite; passive strain at F0 kept at 0.6 pending a whole-muscle human measurement of an arm muscle."
+basis = "Chosen. Vmax: no fibre-length-normalised human value at body temperature was found; single fibres at 15 C give 0.37 (type I) and 0.94 (type II) L/s (degens2025), and with arm muscles about 47 % type I by number (james2025) a fibre-type weighting needs the temperature correction (bottinelli1996 Q10 5.88) that has not been read for 37 C. Passive: the evidence conflicts by scale: FCU fibres and fascicles reach a skinned-fibre specific tension at strains of 0.38-0.46 (debruin2014, 10 controls; stiffer than 0.6) while the whole gracilis in vivo is far softer (persad2021) and slack below L0 (lieber2025); 0.6 lies between."
+population = "Living adults' biopsies (debruin2014 controls: 10, 3 M, 7 F, 44.8 y; degens2025 vastus lateralis) and gracilis patients (persad2021)."
 changes = "None now."
 
 [[finding]]

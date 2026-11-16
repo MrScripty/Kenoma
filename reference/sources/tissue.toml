@@ -91,3 +91,138 @@ url = "https://doi.org/10.1145/1361192.1361195"
 read = "registry"
 verified = "2026-11-14"
 notes = "Bibliographic details checked against the Crossref record of the DOI; the article was not read in this session. Cited as the analysis of the implicit moving-least-squares surface f(x) = sum_i theta_i(x) (x - p_i).n_i / sum_i theta_i(x) over sample points p_i with normals n_i, the form crates/biomech/src/tissue/surface_contact.rs first evaluated over the triangle centres of a deformed body's surface (it now uses the mean-plane form of adamson-alexa-2003, and says why). Its guarantees assume a Gaussian weight and well-spaced samples, which that code does not establish; the module's own tests (crates/biomech/tests/tissue_surface_contact.rs) hold its accuracy on a flat face and its smoothness. No number is taken from it."
+
+[loy2018]
+citation = "Loy BN, Zimel M, Gowda AL, Tooley TR, Maerz T, Bicos J, Guettler J (2018). A Biomechanical and Structural Comparison of Articular Cartilage and Subchondral Bone of the Glenoid and Humeral Head. Orthopaedic Journal of Sports Medicine 6(7):2325967118785854."
+doi = "10.1177/2325967118785854"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6055107/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML, CC BY-NC-ND). Ten fresh-frozen human glenohumeral joints (9 male, 1 female donors; 60.2 +/- 11.8 y, 47-90; no gross OA). Six-mm plugs at five zones of glenoid and humeral head; cartilage separated from bone and tested in confined compression (porous indenter, PBS, 22 C; 0.1 N tare 600 s; 5 ramps of 10 % at 0.25 um/s, 600 s holds). Equilibrium aggregate modulus at zero strain 0.319 +/- 0.118 MPa (glenoid) and 0.316 +/- 0.119 MPa (humeral head), 0.48/0.45 MPa at 16 % and 4.8/3.1 MPa at 50 % strain (Table 2, mean +/- SD); stiffening coefficient 1.54/1.04. The nearest upper-limb analogue to elbow cartilage found in full; no elbow cartilage tissue test was readable. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[alfuraih2019]
+citation = "Alfuraih AM, Tan AL, O'Connor P, Emery P, Wakefield RJ (2019). The effect of ageing on shear wave elastography muscle stiffness in adults. Aging Clinical and Experimental Research 31(12):1755-1763."
+doi = "10.1007/s40520-019-01139-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6825644/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). 77 healthy adults in three groups (young 26, 28.1 +/- 4.1 y; middle-aged 21, 48.5 +/- 5.2 y; elderly 30, 81.7 +/- 4.1 y), with height, mass, BMI and bioimpedance fat and muscle mass per group. Aixplorer SWE along fibres, biceps brachii at 90 deg elbow flexion resting on the body. Biceps shear wave velocity 1.95 (0.22), 1.85 (0.15), 1.73 (0.18) m/s (Table 3), correlated with age at r = -0.45. Shear modulus from rho c^2 is our arithmetic (rho 1000 kg/m3). Table 1's elderly sex figures are internally inconsistent (13 females printed as 56 %). Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[romano2021]
+citation = "Romano A, Staber D, Grimm A, Kronlage C, Marquetand J (2021). Limitations of Muscle Ultrasound Shear Wave Elastography for Clinical Routine-Positioning and Muscle Selection. Sensors 21(24):8490."
+doi = "10.3390/s21248490"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8706081/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). Two healthy young cohorts (Protocol 2: 27, 15 M / 12 F, 26.5 +/- 3.1 y, with height, mass, BMI); right side; Canon Aplio i800, probe along fibres. In relaxed positions the SWV was biceps 1.95 (0.30), triceps 1.81 (0.42), deltoid 2.26 (0.49), extensor carpi radialis 2.51 (0.37), flexor digitorum profundus 2.30 (0.37) m/s (Table 3); with arms extended at the side all were higher (biceps 4.14 m/s). Velocities only are printed; G = rho c^2 is our arithmetic. Table 4's triceps 'Protocol 2' entry (3.22) repeats Protocol 1's value. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[zhang2023swe]
+citation = "Zhang X, Zhang L, Sun Y, Li T, Zhou M (2023). Quantitative assessment of biceps brachii muscle stiffness by using Young's modulus-Angle curve during passive stretching in stroke patients. Frontiers in Physiology 14:907337."
+doi = "10.3389/fphys.2023.907337"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10030944/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY"
+notes = "Read in full (CC BY). 30 healthy volunteers (both arms, 60 sides: 32 male / 28 female sides; 32.4 +/- 8.5 y; BMI 23.3 +/- 3.5) and 54 stroke patients. Elbow extended passively by a CPM device at 2.25 deg/s from 80 deg to full extension with the shoulder flexed 90 deg; Aixplorer SWE of the biceps belly recorded as Young's modulus (E = 3 rho c^2). Healthy medians (IQR): 7.55 kPa at 81 deg rising to 19.7 kPa at 180 deg (Table 2); the unaffected arms of older patients were the same. Shear modulus (E/3) is our arithmetic. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[wei2022]
+citation = "Wei HQ, Gan M, Li GY, Ma SH, Liu JH (2022). Quantitative Evaluation of Biceps Brachii Muscle by Shear Wave Elastography in Stroke Patients. Therapeutics and Clinical Risk Management 18:879-887."
+doi = "10.2147/TCRM.S361664"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9541677/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC 3.0"
+notes = "Read in full (CC BY-NC). 24 healthy controls (13 M / 11 F, 62.1 +/- 10.3 y, height, mass, BMI) and 61 stroke patients; Mindray SWE of the biceps long head with the elbow extended and the arm at 45 or 90 deg from the body. Controls 3.57 +/- 0.47 and 3.85 +/- 0.65 m/s (Table 3). An extended-elbow value (fibres under tension), consistent with eby2015's extended values for the same ages; it does not bear on the slack ground-substance value except as a comparison. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[kobayashi2023]
+citation = "Kobayashi K, Yagi M, Tateuchi H, Ota M, Umehara J, Sakata H, Okada S, Ichihashi N (2023). Effect of age on shear modulus, muscle thickness, echo intensity of the upper limb, lower limb, and trunk muscles in healthy women. European Journal of Applied Physiology 123(4):797-807."
+doi = "10.1007/s00421-022-05099-8"
+url = "https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/34c11b6d-7e94-45ec-a052-d91a687ae39f/content"
+read = "full"
+verified = "2026-11-15"
+licence = "author's submitted manuscript in the Kyoto University repository (KURENAI); licence not stated in what was read"
+notes = "Author manuscript read in full from the Kyoto repository. 83 healthy women (46.4 +/- 16.0 y, 21-82; 158.1 +/- 5.2 cm; 52.5 +/- 7.5 kg); Aixplorer SWE, G = E/3. Upper-limb muscles (biceps, middle deltoid, supraspinatus) showed no correlation of shear modulus with age in relaxed or stretched positions (Table 2), while iliacus and rectus femoris fell with age. Bears on the shear-modulus-age finding: with eby2015 (rise only when extended and in the old), alfuraih2019 (fall) and ates2023 (rise), the direction of the age effect on slack biceps is not settled. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[ates2023]
+citation = "Ates F, Marquetand J, Zimmer M (2023). Detecting age-related changes in skeletal muscle mechanics using ultrasound shear wave elastography. Scientific Reports 13:20062."
+doi = "10.1038/s41598-023-47468-z"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10654699/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY), but the passive shear moduli are in figures only. 14 healthy older adults (8 F, 68.7 +/- 5.1 y, height, mass, BMI) against 14 young (7 F, 28.1 +/- 5.1 y) measured identically (zimmer2023): dominant biceps at five fixed elbow angles with EMG-checked rest. The older group's passive shear modulus was 7.9 %, 52.6 %, 42.8 % and 2.6 % higher at 60, 90, 150 and 180 deg. 40 % of the older group's rest trials exceeded 3 % EMG: resting activity is a confound for slack values in the old. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[hoshika2024]
+citation = "Hoshika S, Itoigawa Y, Takahashi N, Sugaya H, Nimura A (2024). Elasticity assessment of flexor pronator muscles using shear wave elastography. JSES International 8(3):577-581."
+doi = "10.1016/j.jseint.2024.01.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11064689/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (CC BY-NC-ND). 22 healthy men (29 +/- 6 y, 22-44), both elbows; Aixplorer SWE of pronator teres, FDS and FCU at elbow 90 deg with the shoulder abducted 90 deg. At rest 23.3 +/- 4.2, 22.9 +/- 3.2, 22.9 +/- 3.5 kPa; under gravity valgus 35.0, 34.7, 31.9 kPa. The paper does not say whether its kPa are Young's or shear modulus (scale 0-800 kPa, the Aixplorer Young's-modulus default). Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[wang2021deltoid]
+citation = "Wang L, Guo X, Tan L, Chen Q (2021). Quantitative assessment of normal middle deltoid muscle elasticity at various arm abduction using ultrasound shear wave elastography. Scientific Reports 11:12479."
+doi = "10.1038/s41598-021-92074-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8203697/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). 70 healthy adults (35 M / 35 F, 42.1 +/- 11.9 y, 19-70; BMI 23.2), both shoulders, standing; Aixplorer SWE of the middle deltoid. SWV 3.48 +/- 0.28 (left) and 3.66 +/- 0.32 m/s (right) with the arm hanging, 5.58-5.93 m/s in active 90 deg abduction; men higher at 0 deg. The hanging-arm posture is neither slack nor relaxed for the deltoid, so this is a comparison value, not a ground-substance value. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[ivanov2026]
+citation = "Ivanov DV, Voelkel JE, Giambini H, Sanchez-Sotelo J, Dave JK, Kummer T (2026). Shear wave elastography of the deltoid muscle in healthy volunteers - quantifying age-dependent normal values. Shoulder & Elbow 18(2):257-265."
+doi = "10.1177/17585732251315952"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=11789036&rettype=xml"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (PMC record without full text)"
+notes = "Abstract only. 40 healthy volunteers in four age bands; deltoid SWE 23.2 +/- 4.6 (anterior), 26.4 +/- 5.6 (lateral), 17.9 +/- 5.2 kPa (posterior), higher in 55+ than 18-30 y anteriorly and laterally. Lead: the full text would give the posture and the modulus type. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[ruby2021]
+citation = "Ruby L, Sanabria SJ, Saltybaeva N, Frauenfelder T, Alkadhi H, Rominger MB (2021). Comparison of ultrasound speed-of-sound of the lower extremity and lumbar muscle assessed with computed tomography for muscle loss assessment. Medicine 100(21):e25947."
+doi = "10.1097/MD.0000000000025947"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8154376/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC 4.0"
+notes = "Read in full (CC BY-NC). 50 patients (40 M / 10 F; median 70 y, 47-89; 173.6 +/- 9.6 cm; 81.7 +/- 12.5 kg; BMI 27.2 +/- 4.5) after aortic repair; pulse-echo speed of sound through both calves against a reflector. SoS ranged 1497.9-1572.3 m/s and fell with fat. The bulk modulus is our arithmetic (rho c^2, density assumed 1060 kg/m3). Only a measurement of the acoustic (instantaneous) compressibility of living muscle-rich tissue was found; no mechanical bulk test of human muscle. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[marsh2016]
+citation = "Marsh RL (2016). Speed of sound in muscle for use in sonomicrometry. Journal of Biomechanics 49(16):4138-4141."
+doi = "10.1016/j.jbiomech.2016.10.024"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27789038%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "closed"
+notes = "Abstract only (closed). Review: speed of ultrasound in skeletal and cardiac muscle is about 1.045 times that in pure water at the same temperature, little affected by direction or contraction; tendon is much faster. Lead for a muscle and tendon bulk modulus from acoustics. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[kim2025elasto]
+citation = "Kim SG, Park B, Hwang K, Jeong WK (2025). Reliability of Ultrasound Elastography According to Experience Level and Anatomic Location. Clinics in Orthopedic Surgery 17(1):166-173."
+doi = "10.4055/cios24190"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11791484/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC 4.0"
+notes = "Read in full (CC BY-NC). 10 healthy men (28-35 y, mean 30.7; mean BMI 30 as printed), both arms; Canon Aplio 500 SWE at rest. Common extensor tendon 112.2 +/- 36.6 kPa (senior examiner) and 90.7 +/- 47.9 kPa (fellow); wrist extensor muscle 20.8 +/- 5.7 and 22.7 +/- 6.8 kPa; supraspinatus tendon 102.6 and 94.9 kPa (Table 1). The paper does not say whether kPa is Young's or shear modulus. The only readable in vivo SWE of an elbow tendon in healthy subjects with stated values. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[fontenelle2024]
+citation = "Fontenelle A, Mannarino P, Oliveira LF, Menegaldo LL, Souza SAL, Fontenelle CRDC (2024). Evaluation of the Mechanical Behavior of the Patellar and Semitendinosus Tendons Using Supersonic Shear-wave Imaging (SSI) Elastography and Tensile Tests. Revista Brasileira de Ortopedia 59(4):e556-e563."
+doi = "10.1055/s-0044-1788290"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11374394/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). Seven patellar and five semitendinosus tendons from young fresh-frozen tissue-bank donors (22-35 y; 9 M / 3 F), pulled at 1 mm/min while imaged by Aixplorer SSI. Unloaded modulus 58.86 +/- 5.226 kPa (patellar) and 124.3 +/- 7.231 kPa (semitendinosus), spread type not stated; it rose linearly with stress (R 0.95). The 'shear modulus' label is the authors'; the scanner scale is the Young's-modulus default, and the tensile moduli are printed in kPa, apparently a unit error. Not an arm tendon. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."
+
+[gupta2023]
+citation = "Gupta N, Taylor RE, Lambert B, Dong D, Phillips P, Jack RA, Goble HM, Labis JS, Trakhtenbroit MA, McCulloch PC (2023). Shear wave elastography of the ulnar collateral ligament in division IA pitchers across a competitive collegiate season. JSES International 7(4):703-708."
+doi = "10.1016/j.jseint.2023.03.014"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10328771/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (CC BY-NC-ND). 10 healthy volunteers (31.2 +/- 4.7 y; sex counts not printed) and 16 male collegiate pitchers (20.0 +/- 1.4 y); 2D SWE of the UCL with the elbow at 15-30 deg in a Telos device at 5 N valgus. Volunteers' midsubstance SWV 4.35 +/- 1.45 m/s (repeatability coefficient 1.98 m/s); pitchers 5.40 +/- 1.65 m/s preseason, falling in season. Converting to a modulus (rho c^2, about 19 kPa) is our arithmetic and ignores guided-wave effects; registered gong2025 (5.18/4.68 m/s) and yoshikawa2022 (34.9-43.3 kPa) agree in order of magnitude. Values in reference/measurements/i_multi_tissue_moduli_round3.csv (data round 3)."

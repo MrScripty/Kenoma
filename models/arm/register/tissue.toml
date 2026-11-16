@@ -71,6 +71,67 @@ cohort = "blemker2005"
 value = "along- and cross-fibre shear moduli chosen 'within a physiological range', not measured"
 subjects = "idealised model"
 method = "model parameters as published"
+[[parameter.candidates]]
+source = "alfuraih2019"
+cohort = "alfuraih2019-young"
+value = "biceps brachii at 90 deg, rested: SWV 1.95 (SD 0.22) m/s young, 1.85 middle-aged, 1.73 elderly, i.e. G about 3.8, 3.4, 3.0 kPa (rho c^2, our arithmetic)"
+subjects = "young: 26 living, 13 M, 13 F, 28.1 y; middle-aged: 21 living, 6 M, 15 F, 48.5 y; elderly: 30 living, 81.7 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "romano2021"
+cohort = "romano2021-protocol-2-optimised-relaxed-positions"
+value = "relaxed positions, young adults: SWV biceps 1.95, triceps 1.81, deltoid 2.26, ECR 2.51, FDP 2.30 m/s (SD 0.30-0.49), i.e. G 3.3-6.3 kPa by rho c^2 (our arithmetic)"
+subjects = "Protocol 2 (optimised, relaxed positions): 27 living, 15 M, 12 F, 26.5 y; Protocol 1 (clinical feasibility, arms extended at the side): 25 living, 17 M, 8 F, 33 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "zhang2023swe"
+cohort = "zhang2023swe"
+value = "biceps, passive, 81-180 deg included angle: E median 7.55 to 19.7 kPa, i.e. G about 2.5 kPa (slack, 81-90 deg) to 6.6 kPa at full extension (E/3, our arithmetic)"
+subjects = "30 living, 32 M, 28 F, 32.4 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "wei2022"
+cohort = "wei2022"
+value = "biceps, elbow extended, older healthy adults (62 y): SWS 3.57-3.85 m/s (SD 0.47-0.65), G about 13-15 kPa (our arithmetic) - fibre tension included"
+subjects = "24 living, 13 M, 11 F, 62.1 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "kobayashi2023"
+cohort = "kobayashi2023"
+value = "biceps shear modulus not correlated with age in 83 women aged 21-82, relaxed (rho 0.022) or stretched (rho 0.070); absolute values in figures only"
+subjects = "83 living, 0 M, 83 F, 46.4 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "ates2023"
+cohort = "ates2023-older"
+value = "passive biceps shear modulus 53 % higher at 90 deg in 60-80 y than in 20-40 y (EMG-checked rest); absolute values in figures only"
+subjects = "older: 14 living, 6 M, 8 F, 68.71 y; young (data of Zimmer et al. 2023, same protocol): 14 living, 7 M, 7 F, 28.07 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "hoshika2024"
+cohort = "hoshika2024"
+value = "forearm flexor-pronators at elbow 90 deg, rest: 22.9-23.3 kPa (SD 3.2-4.2) as displayed, about 7.6-7.8 kPa shear modulus if the display is Young's modulus (not stated)"
+subjects = "22 living, 22 M, 0 F, 29 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "wang2021deltoid"
+cohort = "wang2021deltoid"
+value = "middle deltoid, arm hanging: SWV 3.48-3.66 m/s (SD 0.28-0.32), G about 12-13 kPa (our arithmetic); not slack (the hanging arm loads it)"
+subjects = "70 living, 35 M, 35 F, 42.1 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "ivanov2026"
+cohort = "ivanov2026"
+value = "deltoid SWE 17.9-26.4 kPa (abstract; E or G and posture not read), rising with age anteriorly and laterally"
+subjects = "40 living"
+method = "in vivo elastography"
+note = "abstract only"
+[[parameter.candidates]]
+source = "kim2025elasto"
+cohort = "kim2025elasto"
+value = "common extensor tendon at rest 90.7-112.2 kPa (SD 36.6-47.9) by SWE, about 30-37 kPa shear if the display is Young's modulus (not stated); wrist extensor muscle 20.8-22.7 kPa"
+subjects = "10 living, 10 M, 0 F, 30.7 y"
+method = "in vivo elastography"
 
 [[parameter]]
 key = "tissue-spec.toml:constants.muscle_bulk_modulus.value"
@@ -87,6 +148,19 @@ cohort = "blemker2005"
 value = "1.0e7 Pa for muscle; 1.0e8 Pa for aponeurosis and tendon"
 subjects = "idealised model"
 method = "model parameters as published"
+[[parameter.candidates]]
+source = "ruby2021"
+cohort = "ruby2021"
+value = "speed of sound in the living calf 1498-1572 m/s, giving an instantaneous bulk modulus of about 2.4-2.6 GPa (rho c^2 at an assumed 1060 kg/m3, our arithmetic)"
+subjects = "50 living, 40 M, 10 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "marsh2016"
+cohort = "marsh2016"
+value = "speed of sound in muscle about 1.045 times that in water (about 1590 m/s at 37 C), K about 2.7 GPa (rho c^2, our arithmetic); tendon higher"
+subjects = "compilation (not applicable)"
+method = "review"
+note = "abstract only"
 
 [[parameter]]
 key = "tissue-spec.toml:constants.tendon_shear_modulus.value"
@@ -122,6 +196,18 @@ cohort = "avci-rohrle-2024"
 value = "tendon passive fibre constant C3T 0.5 MPa"
 subjects = "Visible Human upper-limb model"
 method = "finite-element model"
+[[parameter.candidates]]
+source = "kim2025elasto"
+cohort = "kim2025elasto"
+value = "common extensor tendon at rest 90.7-112.2 kPa (SD 36.6-47.9) by SWE, about 30-37 kPa shear if the display is Young's modulus (not stated); wrist extensor muscle 20.8-22.7 kPa"
+subjects = "10 living, 10 M, 0 F, 30.7 y"
+method = "in vivo elastography"
+[[parameter.candidates]]
+source = "fontenelle2024"
+cohort = "fontenelle2024-patellar-tendon"
+value = "unloaded human tendon (ex vivo, donors 22-35 y): SSI modulus 59 (patellar) and 124 kPa (semitendinosus) - E or G not settled"
+subjects = "patellar tendon: 7 cadaveric fresh-frozen, 5 M, 2 F; semitendinosus tendon: 5 cadaveric fresh-frozen, 4 M, 1 F"
+method = "tensile test, tendon or muscle-tendon unit"
 
 [[parameter]]
 key = "tissue-spec.toml:constants.tendon_bulk_modulus.value"
@@ -139,6 +225,13 @@ value = "1.0e8 Pa"
 subjects = "idealised model"
 method = "model parameters as published"
 used = true
+[[parameter.candidates]]
+source = "marsh2016"
+cohort = "marsh2016"
+value = "speed of sound in muscle about 1.045 times that in water (about 1590 m/s at 37 C), K about 2.7 GPa (rho c^2, our arithmetic); tendon higher"
+subjects = "compilation (not applicable)"
+method = "review"
+note = "abstract only"
 
 [[parameter]]
 key = "tissue-spec.toml:footprints[brachialis].start.value_mm"
@@ -289,7 +382,19 @@ parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value"]
 text = "The model takes eby2015's ages 20-29 (5.23 +/- 1.86 kPa) as the ground substance of a composite adult arm, while the same study measured 133 adults aged 21-94; the atlas subject's age is not recorded. For D8's later personalisation the age-resolved table of eby2015 is the data to record; for the composite, the choice of the youngest decade is a choice, not an average."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep 5.23 kPa (ages 20-29) until the age table is read."
-basis = "Chosen."
-population = "45 adults aged 20-29 (eby2015)."
-changes = "None now."
+value = "About 5.2 kPa for the composite (eby2015's all-age mean at 90 deg lies in its 5.06-6.40 kPa decade range); keep 5.23 kPa."
+basis = "Chosen on agreement: eby2015's decade means at 90 deg (5.06-6.40 kPa, SD 1.4-3.9, both sexes) differ by less than one SD, so the youngest decade is representative; other arm-muscle series at 90 deg are lower (romano2021 biceps 3.8, alfuraih2019 3.0-3.8, zhang2023swe about 2.7 kPa by our arithmetic from Young's modulus) but inside eby2015's spread. The direction of any age effect is unsettled (alfuraih2019 falls, ates2023 rises, kobayashi2023 none)."
+population = "133 living adults 21-94 y, both sexes (eby2015); 27-77 adults in the other series."
+changes = "None for the composite; the decade table is recorded for personalisation."
+
+[[finding]]
+id = "muscle-bulk-modulus-acoustic"
+kind = "evidence argues for another value"
+parameters = ["tissue-spec.toml:constants.muscle_bulk_modulus.value", "tissue-spec.toml:constants.tendon_bulk_modulus.value"]
+text = "The tissue model gives muscle and tendon a bulk modulus of 1e8 Pa (blemker2005's choice of near-incompressibility). The one measurement read is acoustic: the speed of sound in the living calf muscle of 50 patients is 1498-1572 m/s (ruby2021), which at an assumed density of 1060 kg/m3 is a bulk modulus of 2.4-2.6 GPa (our arithmetic, rho c^2), and muscle's sound speed is about 1.045 times water's (marsh2016, abstract). The measured value is about 25 times the model's; it is the instantaneous (megahertz) response of a water-like tissue, not a quasi-static mechanical test, and none of the latter was found. With a shear modulus of 5.23 kPa both values make muscle incompressible for any purpose of the model (bulk-to-shear ratio 2e4 against 5e5)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 1e8 Pa as a numerical near-incompressibility setting and record it as such (derivation 'numerical')."
+basis = "Chosen: the measured 2.4-2.6 GPa (ruby2021, our arithmetic) would leave the volume change unchanged in practice (both ratios to the shear modulus exceed 1e4) and stiffen the solver; no quasi-static measurement exists to prefer another value."
+population = "50 living patients (calf, ruby2021)."
+changes = "None; re-labelling only. Raising it would slow tissue_muscles.rs and tissue_lift.rs balances without changing their results measurably (expected, not run)."

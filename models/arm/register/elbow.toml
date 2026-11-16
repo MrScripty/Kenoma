@@ -161,6 +161,18 @@ cohort = "pan2019"
 value = "E 20 MPa, nu 0.4"
 subjects = "model of one healthy 43-year-old man"
 method = "finite-element model"
+[[parameter.candidates]]
+source = "loy2018"
+cohort = "loy2018"
+value = "shoulder (nearest upper-limb analogue): equilibrium aggregate modulus HA0 0.32 (SD 0.12) MPa glenoid and humeral head, rising to 3.1-4.8 MPa at 50 % strain"
+subjects = "10 cadaveric fresh-frozen, 9 M, 1 F, 60.2 y"
+method = "other"
+[[parameter.candidates]]
+source = "huang2005"
+cohort = "huang2005"
+value = "shoulder (analogue): equilibrium aggregate modulus 0.145 (SD 0.092) MPa in compression against equilibrium tensile modulus 3.90 (SD 2.97) MPa; 5 donors 51-66 y"
+subjects = "5 cadaveric fresh-frozen, 3 M, 2 F, 57 y"
+method = "other; tensile test, tissue strips"
 
 [[parameter]]
 key = "elbow-spec.toml:contact.material.poisson_ratio"
@@ -845,10 +857,10 @@ parameters = ["elbow-spec.toml:contact.material.youngs_modulus_mpa", "cartilage-
 text = "The model gives elbow cartilage two moduli: 0.7 MPa in the elastic foundation (rahman2018mcl, from an unread 1991 source) and 6 MPa in the solid layers (kahmann2023, fitted to eight elbows' axial stiffness). The measured candidates span 0.22-0.78 MPa for the equilibrium (drained) moduli of knee cartilage (salinas2023, keenan2009) and 4.4-27 MPa for its short-time moduli (shepherd1997, peters2018); the two values describe different loading times, and the validation tests (seconds of loading) sit nearer the short-time end. The only elbow-specific value is kahmann2023's joint-level fit."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "One modulus for elbow cartilage at the loading time of the tests: the short-time modulus, about 6 MPa (kahmann2023's fit), in both the foundation and the layers."
-basis = "Chosen by loading time: the validation tests load for seconds, where cartilage responds near its instantaneous modulus (4.4-27 MPa in knee tests); 0.7 MPa is an equilibrium-range value from an unread source."
-population = "8 arms of 4 donors (3 M, 1 F), 78 y (kahmann2023)."
-changes = "The foundation's contact stiffness rises about ninefold: the radial share, laxity at 90 deg (1.35 to 1.62 deg in round 4's comparison) and every contact test of cartilage_layers.rs and ligament_solids.rs."
+value = "One short-time modulus, about 6 MPa (kahmann2023), in both the foundation and the layers; 0.3 MPa recorded as the equilibrium value of upper-limb cartilage."
+basis = "Chosen by loading time: the validation tests load for seconds, nearer the instantaneous response (4.4-27 MPa in knee tests); the equilibrium aggregate modulus of glenohumeral cartilage is 0.32 +/- 0.12 MPa (loy2018, 600 s steps) and 0.15 MPa (huang2005), so 0.7 MPa is neither the short-time nor the equilibrium value. No elbow tissue test is open (schenck1994 closed)."
+population = "8 arms of 4 donors (3 M, 1 F), 78 y (kahmann2023); 10 fresh-frozen glenohumeral joints (9 M, 1 F), 60 y (loy2018) for the equilibrium value."
+changes = "The foundation's contact stiffness rises about ninefold: the radial share and the laxity at 90 deg (1.35 to 1.62 deg in round 4's comparison) and every contact test of cartilage_layers.rs and ligament_solids.rs."
 
 [[finding]]
 id = "radial-share-clearance"

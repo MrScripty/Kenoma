@@ -51,6 +51,12 @@ cohort = "henninger2019"
 value = "Veronda-Westmann matrix C1 0.0003-0.0012 MPa (another law)"
 subjects = "8 porcine knee MCLs"
 method = "tensile test, tissue strips with inverse finite-element fit"
+[[parameter.candidates]]
+source = "gupta2023"
+cohort = "gupta2023-healthy-volunteers"
+value = "in vivo UCL anterior bundle, nearly unloaded (5 N valgus, 15-30 deg): SWV 4.35 (SD 1.45) m/s, rho c^2 about 19 kPa (our arithmetic)"
+subjects = "healthy volunteers: 10 living, 31.2 y; collegiate pitchers: 16 living, 16 M, 0 F, 20 y"
+method = "in vivo elastography"
 
 [[parameter]]
 key = "ligament-spec.toml:law.c3_mpa"
@@ -1707,8 +1713,8 @@ text = "The knee matrix (small-strain modulus 6 C1 = 8.6 MPa; consistent with th
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
 value = "A softer matrix, small-strain modulus near the anterior bundle's toe modulus (about 2.7 MPa, C1 about 0.45 MPa), when the meshes can carry it."
-basis = "Direct from smith2019's toe moduli (median 2.73 MPa anterior, 0.65 MPa posterior; abstract only) against the knee value 8.6 MPa."
-population = "34 fresh elbows, donors 67 +/- 17 y (smith2019, abstract)."
+basis = "Direct from smith2019's toe moduli (median 2.73 MPa anterior, 0.65 MPa posterior; abstract only) against the knee value 8.6 MPa; the one in vivo reading of the living UCL (gupta2023, shear-wave speed 4.35 +/- 1.45 m/s, about 19 kPa by our arithmetic) points the same way but is biased low in a 1-2 mm band and is not a matrix modulus."
+population = "34 fresh elbows, donors 67 +/- 17 y (smith2019, abstract); living adults (gupta2023)."
 changes = "The slack posterior bundle's 13 N at 90 deg falls; laxity at 90 deg (valgus_laxity_against_flexion_against_liu) rises toward 2.52 deg; needs finer meshes or a solver change first."
 
 [[finding]]
