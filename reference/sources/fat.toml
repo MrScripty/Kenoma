@@ -93,7 +93,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9406830/fullTextXML"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
-notes = "Read: Methods (Sonosite Edge II, 6-15 MHz linear, short axis, minimal pressure; Ant 1/Ant 2/Post 1/Post 2 levels on arm and forearm, both sides), Table 1 (subjects), Tables 2 and 4 and correlation Tables 7-8. Taken: superficial fascia thickness, arm anterior 0.40 and posterior 0.53 mm, forearm about 0.40 mm. Subjects: 30 healthy volunteers, 14 men, 16 women, 20-60 y (33.2 +/- 13.3), BMI 15.8-31.6 (23.3 +/- 3.7). The fascia splits subcutaneous tissue into superficial and deep adipose layers; SAT and DAT thicknesses were not reported."
+notes = "Read: Methods (Sonosite Edge II, 6-15 MHz linear, short axis, minimal pressure; Ant 1/Ant 2/Post 1/Post 2 levels on arm and forearm, both sides), Table 1 (subjects), Tables 2 and 4 and correlation Tables 7-8, and (round F2) the Discussion. Taken: superficial fascia thickness, arm anterior 0.40 and posterior 0.53 mm, forearm about 0.40 mm (F1); the fascia was seen at all 8 sites splitting SAT from DAT, linear/laminate/bi-laminate, doubled in the posterior arm, merging with the deep fascia toward the wrist; correlations with BMI r 0.28-0.38 (F2). Subjects: 30 healthy volunteers, 14 men, 16 women, 20-60 y (33.2 +/- 13.3), BMI 15.8-31.6 (23.3 +/- 3.7). SAT and DAT thicknesses were not reported."
 
 [yuasa1987]
 citation = "Yuasa K, Fukunaga T (1987). Reliability of B-mode ultrasound for measuring subcutaneous fat thickness in the cadaver. Japanese Journal of Physical Fitness and Sports Medicine (Tairyoku Kagaku) 36(1):31-35. (Japanese with English abstract.)"
@@ -1077,3 +1077,215 @@ read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0"
 notes = "Main text read for soft tissue: subcutaneous 'flesh' is one material; material constants are only in Supplementary Material A Table A1, whose PDF could not be fetched (PMC CDN returned HTML). Tied vs surface-to-surface contact between ribcage and subcutaneous soft tissue changed hub-impact plateau force by about +1 kN. No rows."
+
+# --- Research round F2 (fat layers; report docs/plans/accurate-arm-baseline/reports/r9b-fat-layers.md) ---
+# Layers of fat and how fat is attached (agent L): table k_multi_fat_layers_attachment_r9b.
+
+# New registry entries from research round F2, agent L (layers of fat and how fat is attached).
+# Table: k_multi_fat_layers_attachment_r9b. Format: reference/sources/README.md.
+
+# --- Layers: superficial and deep adipose tissue, superficial fascia, lobules ---
+
+[li2011]
+citation = "Li W, Ahn AC (2011). Subcutaneous fascial bands - a qualitative and morphometric analysis. PLoS ONE 6(9):e23987."
+doi = "10.1371/journal.pone.0023987"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3169545/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY (Creative Commons Attribution License, version not stated)"
+notes = "Read in full (Europe PMC XML) plus Figure 5 as image from journals.plos.org (values printed on the bars). 25 analysed healthy adults, 10 MHz ultrasound sweeps of lateral upper arm, medial thigh and posterior calf. Taken: subcutaneous fascial band number, thickness, area, area fraction and SQ thickness by site (Fig 5), coherence (Tables 2-3), qualitative attachment of bands to dermis and epimysium. Bands are horizontal membranes; vertical retinacula are poorly imaged."
+
+[fede2025]
+citation = "Fede C, Clair C, Pirri C, Petrelli L, Zhao X, Sun Y, Macchi V, Stecco C (2025). The human superficial fascia: a narrative review. International Journal of Molecular Sciences 26(3):1289."
+doi = "10.3390/ijms26031289"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11818326/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Review read in full. Taken (qualitative, as quoted): SAT tied to skin, DAT loose and hyaluronan-rich; superficial retinacula short, vertical, dense vs deep retinacula rare, thin, oblique; superficial fascia fused with deep fascia in palm and sole; thigh superficial fascia ultrasound 420-520 um vs histology 146.6 um (quoting Pirri 2021/2022). Its lobule circularity numbers are Lancerotto 2011's and were entered under lancerotto2011."
+
+[lancerotto2011]
+citation = "Lancerotto L, Stecco C, Macchi V, Porzionato A, Stecco A, De Caro R (2011). Layers of the abdominal wall: anatomical investigation of subcutaneous tissue and superficial fascia. Surgical and Radiologic Anatomy 33(10):835-842."
+doi = "10.1007/s00276-010-0772-8"
+url = "https://europepmc.org/abstract/MED/21212951"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled; Unpaywall: no OA copy). 10 fresh cadavers, CT of 10 subjects, abdomen. Taken: SAT lobule circularity 0.856 +/- 0.113, DAT 0.473 +/- 0.07, membranous layer 847.4 +/- 295 um, DAT septa oblique-horizontal."
+
+[abuhijleh2006]
+citation = "Abu-Hijleh MF, Roshier AL, Al-Shboul Q, Dharap AS, Harris PF (2006). The membranous layer of superficial fascia: evidence for its widespread distribution in the body. Surgical and Radiologic Anatomy 28(6):606-619."
+doi = "10.1007/s00276-006-0142-8"
+url = "https://europepmc.org/abstract/MED/17061033"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled; Unpaywall: no OA copy). 6 embalmed cadavers plus ultrasound of 4 living subjects. Taken: membranous layer 39-189 um by region (leg thickest, dorsum of hand thinnest), 2-3 components in the arm, splits around limb veins. Per-region (arm) thicknesses are in the full text, not read."
+
+[herlin2015]
+citation = "Herlin C, Chica-Rosa A, Subsol G, Gilles B, Macri F, Beregi JP, Captier G (2015). Three-dimensional study of the skin/subcutaneous complex using in vivo whole body 3T MRI: review of the literature and confirmation of a generic pattern of organization. Surgical and Radiologic Anatomy 37(7):731-741."
+doi = "10.1007/s00276-014-1409-0"
+url = "https://europepmc.org/abstract/MED/25552237"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled; Unpaywall: no OA copy). 6 volunteers, 3T MRI of face, thorax, breast, abdomen, lower limb (not arm). Taken: generic SAT / stratum membranosum / DAT pattern with superficial and deep retinacula cutis in all regions."
+
+[nakajima2004]
+citation = "Nakajima H, Imanishi N, Minabe T, Kishi K, Aiso S (2004). Anatomical study of subcutaneous adipofascial tissue: a concept of the protective adipofascial system (PAFS) and lubricant adipofascial system (LAFS). Scandinavian Journal of Plastic and Reconstructive Surgery and Hand Surgery 38(5):261-266."
+doi = "10.1080/02844310410029543"
+url = "https://europepmc.org/abstract/MED/15513595"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled; Unpaywall: no OA copy). 20 fresh and embalmed cadavers, whole body. Taken: superficial solid protective layer (PAFS) and deep mobile lubricating layer (LAFS). Which regions are one-layer is restated in sakamoto2025."
+
+[sakamoto2025]
+citation = "Sakamoto Y, Nakajima H, Imanishi N, Minabe T, Chang H, Fukuzumi S, Kishi K (2025). Arborization of musculocutaneous perforators in the skin and subcutaneous tissue. Plastic and Reconstructive Surgery Global Open 13(4):e6683."
+doi = "10.1097/GOX.0000000000006683"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12026380/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (8 fresh cadavers, perforator angiography of back and buttock). Taken (qualitative): most regions have PAFS and LAFS layers, buttocks, soles and palms PAFS only; PAFS round lobules in tight fasciae, LAFS flat lobules in movable fasciae."
+
+[markman1987]
+citation = "Markman B, Barton FE Jr (1987). Anatomy of the subcutaneous tissue of the trunk and lower extremity. Plastic and Reconstructive Surgery 80(2):248-254."
+doi = "10.1097/00006534-198708000-00015"
+url = "https://europepmc.org/abstract/MED/3602174"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). 8 fresh and 10 embalmed cadavers with CT; trunk and lower limb only. Taken: compact superficial septa vs loose, widely spaced deep septa; deep adipose compartments in abdomen, paralumbar and gluteal-thigh regions."
+
+[cala2024]
+citation = "Cala Uribe LC, Perez Pachon ME, Babaitis R, Zannin Ferrero A, Aljure Diaz MF (2024). Variable energy and ultrasound-based liposculpture of the arms: multicenter and multidevice study. Plastic and Reconstructive Surgery Global Open 12(3):e5649."
+doi = "10.1097/GOX.0000000000005649"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11213598/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read: the arm anatomy paragraph (Introduction) and the article's structure; the clinical results were not used. Taken (as quoted from Miotto and Ortiz-Pomales 2018 and Hoyos and Perez 2012): arm fat has a superficial areolar and a deep lamellar layer separated by the superficial fascial system; lamellar fat collects posterolaterally and anterolaterally."
+
+[melfa2026]
+citation = "Melfa F, Anastasia D, Ciranna G, Melfa S, Nicoletti G (2026). New proposal in the approach to brachial remodeling: the Melfa-Anastasia Arm Laxity System (MAALS). Aesthetic Surgery Journal Open Forum 8:ojag150."
+doi = "10.1093/asjof/ojag150"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13594674/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Conceptual paper, no data; read in full. Author names: the Europe PMC record swaps given names and surnames (listed as 'Fabrizio M, Dafne A, ...'); the system's name and the XML show the surnames Melfa, Anastasia, Ciranna, Melfa, Nicoletti. Taken: 'a deep adipose layer may be present, generally modest in the brachial region' (as quoted from Pirri 2024 and Fischer 2020)."
+
+[querleux2002]
+citation = "Querleux B, Cornillon C, Jolivet O, Bittoun J (2002). Anatomy and physiology of subcutaneous adipose tissue by in vivo magnetic resonance imaging and spectroscopy: relationships with sex and presence of cellulite. Skin Research and Technology 8(2):118-124."
+doi = "10.1034/j.1600-0846.2002.00331.x"
+url = "https://europepmc.org/abstract/MED/12060477"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). Taken (qualitative): septa network tortuous, not simple perpendicular (women) or 45-degree (men) planes; more perpendicular septa in women with cellulite. Percentages by direction are in the full text (not read). Site not stated in the abstract."
+
+[pirri2022elastic]
+citation = "Pirri C, Fede C, Petrelli L, Guidolin D, Fan C, De Caro R, Stecco C (2022). Elastic fibres in the subcutaneous tissue: is there a difference between superficial and muscular fascia? A cadaver study. Skin Research and Technology 28(1):21-27."
+doi = "10.1111/srt.13084"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9907621/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read methods and results in full. 3 non-embalmed cadavers (2 M, 1 F, 55-65 y), right thigh, 36 full-thickness specimens. Taken: superficial fascia histological thickness 146.6 +/- 31.5 um, elastic fibres 13.25 % (deep fascia 1.098 %, 804.9 um), constant SAT / superficial fascia / DAT layering, fibre orientation."
+
+[ye2022]
+citation = "Ye RZ, Richard G, Gevry N, Tchernof A, Carpentier AC (2022). Fat cell size: measurement methods, pathophysiological origins, and relationships with metabolic dysregulations. Endocrine Reviews 43(1):35-60."
+doi = "10.1210/endrev/bnab018"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8755996/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read the systematic-review methods and the regional fat-cell-size results (meta-analysis of 154 studies). Taken: plateau adipocyte diameter femoral 111.4 um, gluteal 126.3 um (abdominal 110.7, visceral 98.51). No upper-limb depot included."
+
+# --- Attachment: retinacula cutis, interface strength ---
+
+[nash2004]
+citation = "Nash LG, Phillips MN, Nicholson H, Barnett R, Zhang M (2004). Skin ligaments: regional distribution and variation in morphology. Clinical Anatomy 17(4):287-293."
+doi = "10.1002/ca.10203"
+url = "https://europepmc.org/abstract/MED/15108331"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled; Unpaywall: no OA copy). 8 embalmed cadavers (3 M, 5 F, 69-90 y), E12 plastination and confocal microscopy. Taken: skin ligaments link dermis base to deep fascia throughout the limbs; morphology varies with underlying structures. Any densities or angles would be in the full text."
+
+[si2023]
+citation = "Si L, Li H, Li Z, Zhang M, Chen X, Yu L, Wang HC, Wang Y (2023). The superficial fascia system: anatomical guideline for zoning in liposuction-assisted back contouring. Plastic and Reconstructive Surgery 151(5):989-998."
+doi = "10.1097/PRS.0000000000010077"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10125123/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (supplement with the pulley schematic not opened). 12 fresh female cadavers, back. Taken: deformation rate (mm/N under 5 N) of superficial retinacula 5.31-5.75 and deep retinacula 7.49-19.33 by region (Table 2); orientation of superficial (vertical, dense) and deep (oblique) retinacula; zones of adherence at spinous processes, medial scapula, iliac crest."
+
+[rudolph2019]
+citation = "Rudolph C, Hladik C, Hamade H, Frank K, Kaminer MS, Hexsel D, Gotkin RH, Sadick NS, Green JB, Cotofana S (2019). Structural gender dimorphism and the biomechanics of the gluteal subcutaneous tissue: implications for the pathophysiology of cellulite. Plastic and Reconstructive Surgery 143(4):1077-1086."
+doi = "10.1097/PRS.0000000000005407"
+url = "https://europepmc.org/abstract/MED/30730492"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). 10 male and 10 female body donors, gluteal slices. Taken: force to break the dermis-superficial fascia septa 38.46 +/- 26.3 N (men) and 23.26 +/- 10.2 N (women); superficial lobule count per slice. Specimen size and rate are in the full text (not read)."
+
+[francalancia2026]
+citation = "Francalancia S, Dowlatshahi S, Willard FH, Fudem G (2026). Structural and functional anatomy of the retinaculum cutis: review and new insights. Research Square preprint rs-8467471, version 1, posted 2 February 2026."
+doi = "10.21203/rs.3.rs-8467471/v1"
+url = "https://www.researchsquare.com/article/rs-8467471/latest.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Preprint, not peer reviewed; read in full (PDF text). 25 fresh and embalmed cadavers, qualitative. Taken: elbow retinacula (tight mid-lateral and cubital-fossa anchors; thin filmy retinacula over the olecranon), histology and orientation of retinacula, loss of a clear superficial/deep split around the limbs, palm boundary, axillary band. The peer-reviewed version is dowlatshahi2026."
+
+[dowlatshahi2026]
+citation = "Dowlatshahi S, Francalancia S, Willard FH, Fudem G (2026). Structural and functional anatomy of the retinaculum cutis: review and new insights. Anatomical Science International (online ahead of print)."
+doi = "10.1007/s12565-026-00936-8"
+url = "https://europepmc.org/abstract/MED/42262672"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Bibliographic record only (paywalled). Peer-reviewed version of the preprint francalancia2026; no rows taken from it."
+
+# --- Sliding: skin relative to bone ---
+
+[choi2023]
+citation = "Choi SH, Lee BJ, Lee SY (2023). A study on skin mobility according to joint movement: variations in mobility according to joint motion range and correlation and influence with hydrica composition. Skin Research and Technology 29(2):e13288."
+doi = "10.1111/srt.13288"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10155801/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 40 healthy adults, radiographs of metal skin markers on upper arm and forearm through elbow flexion. Taken: total skin movement by flexion range (Table 3), signed per-marker displacement relative to the elbow axis (Table 2), regression on arm body water (Table 4). Caveats: flexion angles not reported; how the total is summed is not stated."
+
+[kulesh2015]
+citation = "Kulesh PN, Fletcher MDA, Solomin LN (2015). Avoidance of external fixation pin induced rotational stiffness in the forearm; a cadaver study of soft tissue displacement relative to the varying position of radius and ulna fixation. SICOT-J 1:3."
+doi = "10.1051/sicotj/2015005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4849262/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full; tables parsed from the XML. 34 pairs of cadaveric upper limbs (donors 20-40 y). Taken: skin, fascia and muscle displacement relative to the ulna (Table 1) and radius (Table 3) at 70 deg pronation, skin relative to the radius at 10/30/70 deg (Table 4). The two rows per position are read as pronation then supination (not labelled in the tables)."
+
+[lavaill2022]
+citation = "Lavaill M, Martelli S, Kerr GK, Pivonka P (2022). Statistical quantification of the effects of marker misplacement and soft-tissue artifact on shoulder kinematics and kinetics. Life 12(6):819."
+doi = "10.3390/life12060819"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9227025/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. Monte-Carlo perturbation of one subject's shoulder marker data. Taken only: humeral and thoracic landmark STA assumed 0 +/- 4 mm because directional humeral STA data are lacking (Table 2 note; Discussion)."
+
+# --- Interface mechanics of the superficial fascia itself ---
+
+[berardo2024]
+citation = "Berardo A, Bonaldi L, Stecco C, Fontanella CG (2024). Biomechanical properties of the human superficial fascia: site-specific variability and anisotropy of abdominal and thoracic regions. Journal of the Mechanical Behavior of Biomedical Materials 157:106637."
+doi = "10.1016/j.jmbbm.2024.106637"
+url = "https://www.research.unipd.it/bitstream/11577/3516490/1/2024_JMechBehavBioMat.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Publisher PDF from the University of Padova repository, read in full. 4 fresh-frozen donors (85 +/- 5 y, 3 M, 1 F), abdominal and back superficial fascia strips. Taken: Young's modulus and UTS by site and direction (Table 1), strain at break, residual stress and two-term Prony constants (Table 2)."

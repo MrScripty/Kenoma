@@ -212,7 +212,7 @@ basis = "NTRS PDF pages 46, 88 and 104 read from page images 2026-11-16; stature
 
 [pirri2022]
 source = "pirri2022"
-tables = ["g_multi_arm_subcutaneous_fat_r9"]
+tables = ["g_multi_arm_subcutaneous_fat_r9", "k_multi_fat_layers_attachment_r9b"]
 provenance = "primary"
 read = "full"
 n_subjects = 30
@@ -229,8 +229,8 @@ dominance = "not reported"
 condition = "healthy volunteers without upper-limb injury or neuromusculoskeletal history"
 preparation = "not applicable"
 method_class = ["in vivo imaging"]
-method_detail = "B-mode ultrasound (Sonosite Edge II, 6-15 MHz), short axis, minimal pressure; superficial fascia thickness at anterior and posterior arm and forearm, two levels each, ImageJ."
-basis = "Europe PMC full-text XML Methods, Table 1, Tables 2 and 4, read 2026-11-16."
+method_detail = "B-mode ultrasound (Sonosite Edge II, 6-15 MHz), short axis, minimal pressure; superficial fascia thickness at anterior and posterior arm and forearm, two levels each, ImageJ; Pearson correlations with age, height, weight and BMI."
+basis = "Europe PMC full-text XML Methods, Table 1, Tables 2 and 4, read 2026-11-16 (F1); Tables 7-8 and Discussion re-read 2026-11-16 (F2)."
 population = "Italy (University of Padua)"
 
 [yuasa1987]
@@ -2038,3 +2038,480 @@ method_class = ["cadaver imaging", "other"]
 method_detail = "Rows computed here from the SIO 1 mm label volume: 3D truncated Euclidean distance from each outer arm-skin voxel to the arm-muscle label, less the local skin distance, binned by thirds of the arm's centreline arc length. Other: segmentation of colour cryosections by the SIO authors."
 basis = "Zenodo record 15882019 description, SIO web page and SIO Object Labels.xlsx, read 2026-11-16 (R10a) and again here; the age, height and mass of the donor are not given on these pages."
 notes = "Derived from NLM Visible Human data: credit 'Courtesy of the U.S. National Library of Medicine' applies (nlm-vhp-terms) in addition to the SIO CC BY 4.0 attribution."
+
+# Subject records for k_multi_fat_layers_attachment_r9b (fat round F2, agent L).
+
+# Subject and method records for k_multi_fat_layers_attachment_r9b (research round F2, agent L: layers of fat
+# and how fat is attached). Schema: reference/measurements/subjects/README.md.
+
+# REPLACEMENT for the existing [pirri2022] record in reference/measurements/subjects/fat.toml:
+# identical except that `tables` adds k_multi_fat_layers_attachment_r9b and `basis` mentions the Discussion.
+[li2011]
+source = "li2011"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = "28 recruited, 25 analysed (3 excluded for poor image quality)"
+n_specimens = "75 site data sets (25 subjects x arm, thigh, calf), 6 frames each"
+subject_type = ["living"]
+age_y = { mean = 28.6, sd = 7.9, min = "not reported", max = "not reported", note = "of the 28 recruited" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 23.5, sd = 3.6, min = "not reported", max = "not reported", note = "of the 28 recruited" }
+body_fat_percent = "not reported"
+sex = { male = 9, female = 16, unit = "subjects", note = "analysed; 9 M and 19 F recruited" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy adults; excluded pregnancy, anticoagulants, bleeding disorder, implanted defibrillator, chronic skin or collagen disorders"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "GE Logiq Book XP, 10 MHz 38 mm linear probe, depth 40 mm, longitudinal sweep at 1 cm/s over lateral upper arm, medial thigh and posterior lower leg; minimal compression; ImageJ segmentation with a principal-component-derived echogenicity threshold; band number, thickness, area, density and spatial coherence."
+basis = "Europe PMC full-text XML Methods and Results, Figure 5 image from journals.plos.org, read 2026-11-16."
+population = "Boston, USA; 23 non-Hispanic White, 1 Hispanic, 4 Asian (of 28 recruited)"
+
+[fede2025]
+source = "fede2025"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "secondary: fede2025 reporting the anatomy of Stecco 2015 (atlas), Pirri 2021 and 2022, and others"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of the human superficial fascia (PubMed, Web of Science, Cochrane to November 2024)."
+basis = "Europe PMC full-text XML, read 2026-11-16."
+
+[lancerotto2011]
+source = "lancerotto2011"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "10 cadavers; CT of 10 living subjects"
+n_specimens = "not read"
+subject_type = ["cadaveric fresh", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not read"
+preparation = "fresh cadavers; preparation details not read"
+method_class = ["cadaver dissection measurement", "histology", "in vivo imaging"]
+method_detail = "Macroscopic and microscopic analysis of abdominal subcutaneous layers (lobule circularity, membranous layer thickness), compared with abdominal CT."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[abuhijleh2006]
+source = "abuhijleh2006"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "6 cadavers; 4 living subjects (ultrasound)"
+n_specimens = "not read"
+subject_type = ["cadaveric embalmed", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "embalmed adult cadavers; other details not read"
+method_class = ["cadaver dissection measurement", "in vivo imaging"]
+method_detail = "Dissection of the membranous layer of superficial fascia in many body regions with thickness measurement; ultrasound confirmation in living subjects."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[herlin2015]
+source = "herlin2015"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3T MRI with region-specific coils of face, thorax, breast, abdomen and lower extremity; segmentation and 3D reconstruction of skin and subcutaneous layers."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[nakajima2004]
+source = "nakajima2004"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = "not read"
+subject_type = ["cadaveric fresh", "cadaveric embalmed"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh and embalmed cadavers; split not read"
+method_class = ["cadaver dissection measurement", "cadaver imaging"]
+method_detail = "Radiographic and macroscopic study of subcutaneous adipofascial tissue over the whole body."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[sakamoto2025]
+source = "sakamoto2025"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = "not reported"
+subject_type = ["cadaveric fresh"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "donated bodies (Keio University)"
+preparation = "4 cadavers whole-body lead oxide-gelatin injection; 4 others microscopy, one with Microfil via the dorsal thoracic artery"
+method_class = ["cadaver dissection measurement", "cadaver imaging"]
+method_detail = "Perforator angiography of back (two-layer) and buttock (one-layer) skin and subcutaneous tissue raised over the deep fascia; layers separated for radiography."
+basis = "Europe PMC full-text XML Methods, read 2026-11-16."
+
+[markman1987]
+source = "markman1987"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 18
+n_specimens = "not read"
+subject_type = ["cadaveric fresh", "cadaveric embalmed"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "8 fresh and 10 embalmed cadavers"
+method_class = ["cadaver dissection measurement", "in vivo imaging"]
+method_detail = "Dissection of the subcutaneous tissue of trunk and lower extremity, with CT scans."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[cala2024]
+source = "cala2024"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "secondary: cala2024 reporting the arm anatomy of Miotto and Ortiz-Pomales 2018 and Hoyos and Perez 2012"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["textbook description"]
+method_detail = "Anatomy paragraph of a clinical arm liposculpture series; the row is a description, not a measurement."
+basis = "Europe PMC full-text XML Introduction, read 2026-11-16."
+
+[melfa2026]
+source = "melfa2026"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "secondary: melfa2026 reporting Pirri 2024 (upper-limb lymphoedema ultrasound) and Fischer 2020 (USVALID method)"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Conceptual ultrasound classification of arm laxity; no data."
+basis = "Europe PMC full-text XML, read 2026-11-16."
+
+[nash2004]
+source = "nash2004"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 8
+n_specimens = "not read"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = "not read", sd = "not read", min = 69.0, max = 90.0 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 3, female = 5, unit = "donors" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "embalmed; E12 epoxy plastination, sections examined macroscopically and by fluorescent confocal microscopy"
+method_class = ["histology", "cadaver dissection measurement"]
+method_detail = "E12 plastinated sections through limbs and trunk to trace skin ligaments in three planes."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[querleux2002]
+source = "querleux2002"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "men and women with and without cellulite (numbers not in the abstract)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "High-resolution MRI of the dermo-hypodermal junction and 3D reconstruction of fibrous septa; proton MR spectroscopy of a fat lobule."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[rudolph2019]
+source = "rudolph2019"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = 76.0, sd = 16.47, min = 36.0, max = 92.0 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = { mean = 25.27, sd = 6.24, min = 16.69, max = 40.76 }
+body_fat_percent = "not read"
+sex = { male = 10, female = 10, unit = "donors" }
+side = "not read"
+dominance = "not applicable"
+condition = "body donors"
+preparation = "full-thickness longitudinal and transverse gluteal slices; preservation and test conditions not read"
+method_class = ["cadaver dissection measurement", "tensile test, tissue strips"]
+method_detail = "Lobule number, height and width in superficial and deep gluteal fat; force to break the septa between dermis and superficial fascia."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[si2023]
+source = "si2023"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = "6 test points per back along one craniocaudal incision (suprascapular excluded)"
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 52.83, sd = 14.33, min = 39.0, max = 83.0 }
+height_m = { mean = 1.57, sd = 0.06, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 56.0, sd = 7.59, min = "not reported", max = "not reported" }
+bmi = { mean = 22.6, sd = 2.59, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 12, unit = "donors" }
+side = "full dorsum; tests on one half of the back"
+dominance = "not applicable"
+condition = "no trauma, surgery or radiation of the back; 3 with diabetes, 1 smoker"
+preparation = "fresh cadavers less than 24 h old, no formaldehyde; skin-to-deep-fascia strips; 5 N tensile pull through two pulleys"
+method_class = ["cadaver dissection measurement", "tensile test, tissue strips"]
+method_detail = "Layer-by-layer dissection of the back; deformation rate D = L / (5 cos a) mm/N of superficial and deep retinacula cutis under a 5 N pull at points along a craniocaudal incision 6 cm from the spine."
+basis = "Europe PMC full-text XML Methods and Table 1, read 2026-11-16."
+population = "Chinese women (Peking Union Medical College Hospital)"
+
+[pirri2022elastic]
+source = "pirri2022elastic"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 3
+n_specimens = "36 full-thickness specimens (12 per right thigh: 4 regions x 3 levels), 3 sections each"
+subject_type = ["cadaveric fresh"]
+age_y = { mean = "not reported", sd = "not reported", min = 55.0, max = 65.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 1, unit = "donors" }
+side = "right thigh"
+dominance = "not reported"
+condition = "no documented or anatomical thigh pathology"
+preparation = "non-embalmed; specimens 60 x 30 mm mounted on cardboard, fixed in 10 % formalin, paraffin, 10 um sections, Weigert Van Gieson"
+method_class = ["histology"]
+method_detail = "Colour deconvolution in ImageJ to measure elastic fibre area % and thickness of superficial and deep fascia."
+basis = "Europe PMC full-text XML Methods, read 2026-11-16."
+population = "Body Donation Programme, University of Padova"
+
+[berardo2024]
+source = "berardo2024"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = "69 strips tested: 35 failure (20 abdomen, 15 thorax) and 34 stress-relaxation (22 abdomen, 12 thorax); initial length 19.46 +/- 1.09 mm"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 85.0, sd = 5.0, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 1, unit = "donors" }
+side = "not reported"
+dominance = "not applicable"
+condition = "body donors"
+preparation = "patches about 10 x 6 cm from abdomen and back, fresh-frozen, thawed at room temperature and tested within 12 h; strips 4.63 mm wide, 0.74 mm thick, some adipose tissue left on; saline hydration; 22-25 C"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Mach-1 uniaxial tension, preconditioning 0-4 % at 2 %/s, failure at 1 %/s; stress relaxation 5 % steps to 25 % at 15 %/s held 300 s; craniocaudal and lateromedial strips."
+basis = "Repository PDF Methods section 2.1-2.2, read 2026-11-16."
+population = "Body donation programme, University of Padova"
+
+[francalancia2026]
+source = "francalancia2026"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 25
+n_specimens = "not reported"
+subject_type = ["cadaveric fresh", "cadaveric embalmed"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "body donors (University of New England, University of Massachusetts)"
+preparation = "fresh, lightly embalmed and hypertonic-saline embalmed cadavers; gross dissection; histology with collagen and elastin stains; Visible Human Project sections"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Qualitative description and classification (boundary, anchor, animator, accordion, elastic-band) of retinacula cutis by relative length, density and rigidity."
+basis = "Research Square preprint PDF Methods, read 2026-11-16."
+notes = "Preprint, not peer reviewed; the peer-reviewed version is dowlatshahi2026 (not read)."
+
+[choi2023]
+source = "choi2023"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 40
+n_specimens = "40 right arms, 8 skin markers each"
+subject_type = ["living"]
+age_y = { mean = 37.85, sd = 12.30, min = "not reported", max = "not reported", note = "20s to 50s" }
+height_m = { mean = 1.6689, sd = 0.0929, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 64.00, sd = 11.68, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 20, female = 20, unit = "subjects" }
+side = "right"
+dominance = "dominant (all right-dominant)"
+condition = "healthy; no musculoskeletal, nervous or skin disease of the dominant arm, no scar across the joint, range not reduced > 20 %"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Digital radiographs of metal skin markers (ventral and dorsal, at 1/3 and 2/3 of upper arm and forearm) at full extension, 1/4, 1/2, 3/4 of range and full flexion of the elbow; marker distance from the elbow axis measured in C-PACs; arm body water by InBody S10."
+basis = "Europe PMC full-text XML Methods and Table 1, read 2026-11-16."
+population = "Korea (Kyungsung University)"
+
+[kulesh2015]
+source = "kulesh2015"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = "34 matched pairs of upper limbs (donor count not stated)"
+n_specimens = "68 forearms (34 studied relative to the ulna, 34 relative to the radius)"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = "not reported", sd = "not reported", min = 20.0, max = 40.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "equal numbers of left and right radii and ulnae"
+dominance = "not reported"
+condition = "without musculoskeletal pathology"
+preparation = "half-pins into ulna (or radius and second metacarpal), elbow fixed in extension by a pin through the olecranon, ring frame with wire guides at 8 levels x 12 positions; skin, then fascia, then muscle measured after successive removal"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Ink marks made by guide wires before and after rotating the forearm from neutral to 10, 30 and 70 deg of pronation and supination; distance between marks = soft-tissue displacement relative to the fixed bone."
+basis = "Europe PMC full-text XML Methods, read 2026-11-16."
+population = "Russia (Vreden Institute, St Petersburg)"
+
+[lavaill2022]
+source = "lavaill2022"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = "1 (a second subject used only as a check)"
+n_specimens = "not applicable"
+subject_type = ["living", "model"]
+age_y = { mean = 29.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "main subject; check subject 23 y" }
+height_m = { mean = 1.575, sd = "not applicable", min = "not applicable", max = "not applicable", note = "check subject 1.78 m" }
+body_mass_kg = { mean = 57.2, sd = "not applicable", min = "not applicable", max = "not applicable", note = "check subject 77.5 kg" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 1, unit = "subjects", note = "main subject; the check subject was male" }
+side = "right"
+dominance = "dominant arm imaged"
+condition = "healthy, no history of shoulder pain or pathology"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Monte-Carlo perturbation of skin-marker trajectories with assumed soft-tissue artefact (humeral and thoracic landmarks 0 +/- 4 mm, scapular from Konda et al.) in an MRI-based shoulder model."
+basis = "Europe PMC full-text XML section 2.1 and Discussion, read 2026-11-16."
+population = "Australia (QUT)"
+
+[ye2022]
+source = "ye2022"
+tables = ["k_multi_fat_layers_attachment_r9b"]
+provenance = "secondary: ye2022 meta-analysis of 154 studies"
+read = "full"
+n_subjects = "12,115 (3681 men, 8434 women)"
+n_specimens = "12,705 biopsies"
+subject_type = ["compilation"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 3681, female = 8434, unit = "subjects" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "controls, prediabetes or type 2 diabetes participants of the pooled studies"
+preparation = "collagenase digestion (89 studies), histological sections (38) or osmium fixation (26)"
+method_class = ["literature compilation"]
+method_detail = "Adipocyte size converted to diameter; exponential-plateau regression of diameter on BMI by depot (abdominal, gluteal, femoral subcutaneous; visceral)."
+basis = "Europe PMC full-text XML, methods for the systematic review and regional results, read 2026-11-16."
