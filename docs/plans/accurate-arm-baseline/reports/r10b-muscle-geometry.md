@@ -54,7 +54,7 @@ Research round, 2026-11-16. It answers the owner's request for more sources on "
   - wu2024 calls deep-region sarcomeres "shorter" in its Results, but its numbers say longer.
   - zhou2022 and mcgee2026 disagree with themselves on age.
 - **Licences.** Several articles are CC BY-NC-ND or CC BY-NC-SA. Only facts and numbers were taken from them; no file was committed.
-- **The blaker2026 data set is CC BY-SA 4.0.** Its per-tendon means were computed here from the data set, and only those summary statistics are recorded. The owner may wish to confirm that this is acceptable.
+- **The blaker2026 data set is CC BY-SA 4.0.** By the owner's decision (2026-11-16), per-tendon values computed from it are held only in the local, git-ignored `reference/sources/extra-citations`; committed text cites the article's printed means.
 
 ## 2. Per muscle: what is now known and what is missing
 
@@ -70,14 +70,14 @@ Research round, 2026-11-16. It answers the owner's request for more sources on "
 | Short-head origin | Conjoint footprint with coracobrachialis on the coracoid 48.9 mm² (95 % CI 35.6–62.2), centre 3.0 mm from the apex | 10 fresh-frozen | `chahla2018` (full, author's copy) |
 | Short-head origin | Short head's attachment on the coracoid 11.9 mm wide, 3.3 mm thick (women) | 145 embalmed limbs | `zielinska2022` (full) |
 | Proximal tendons | Long head 133.5 mm (women) and 143.9 mm (men); short head about 80 mm | 100 limbs | `szewczyk2022` (full) |
-| Proximal tendons | Long head's free tendon 89.4 ± 6.8 mm | 8 fresh-frozen | `blaker2026` (full, our arithmetic) |
+| Proximal tendons | Long head's free tendon 89 mm (as the article prints) | 8 fresh-frozen | `blaker2026-data (local)` (full, our arithmetic) | *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
 | Bellies | Long head 140.7 (women) and 166.4 mm (men); short head 153.3 and 176.7 mm. The sex differences are significant | 100 | `szewczyk2022` |
 | How the heads join | Two heads in 64 % of limbs: in 59 % two bellies join at mid-arm, in 5 % a single belly joins near the groove. Three heads in 26 %, four in 6 %, five in 4 % | 100 | `szewczyk2022` |
 | How the heads join | Accessory heads in 9.6 % (men 10.2 %, women 7.3 %), mostly humeral | meta-analysis, 10,603 limbs | `benes2022` (full) |
 | How the heads join | "Separable until about 7.5 cm above the elbow" | | `gray1918` (R7) |
 | Distal internal tendon | Deep aponeurosis 63.8 ± 11.6 mm long above the muscle–tendon junction, 12.0 ± 4.2 mm wide. A thick sagittal collagen band runs between the heads | 10 embalmed, 3-D digitised | `walton2015` (full) |
 | Distal free tendon | 63.0 ± 9.4 mm long, 6.0 × 3.0 mm at mid-length, total tendon 126.7 mm. Bifid in 4 of 10. Turns 90° so that short-head fibres reach the distal tuberosity | 10 | `walton2015` |
-| Distal free tendon | Free length 66.9 mm; ultrasound cross-section 22.2 ± 3.5 mm² (ellipse 3.8 × 7.5 mm) | 8 | `blaker2026` (our arithmetic) |
+| Distal free tendon | Free length and cross-section held locally; elbow tendons' printed means 83 mm and 17.39 mm² | 8 | `blaker2026-data (local)` (our arithmetic) | *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
 | Distal free tendon | 69 mm by MRI in vivo | | `beeler2021` (R7) |
 | Distal free tendon | About 23 mm² in young men | | `smart2021` (R7) |
 | Distal free tendon | Bifid on 3 T MRI in 30 % | patients with partial tears | `boyle2023` (full) |
@@ -117,7 +117,7 @@ Research round, 2026-11-16. It answers the owner's request for more sources on "
   - Releasing the tendon from the tissue around it gains 22.2 mm of passive excursion (`friden2001-br`, abstract).
   - So the distal tendon is bound along its length by fascia, not only at its end. That is R10a's sheet, and the tissue arm binds only the far 15 mm *(inference)*.
 - **Tendon:**
-  - free length 100.0 ± 21.6 mm, cross-section 12.5 ± 2.6 mm², a flat 2.4 × 6.7 mm ellipse (`blaker2026`, our arithmetic);
+  - free length and cross-section held locally (elbow tendons' printed means 83 mm, 17.39 mm²) (`blaker2026-data (local)`, our arithmetic); *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
   - Murray 2000's 16.9 cm tendon length.
   - Both are well above the line muscle's 54.7 mm tendon slack length (finding `brachioradialis-tendon-length`).
 - **Missing:**
@@ -139,7 +139,7 @@ Research round, 2026-11-16. It answers the owner's request for more sources on "
 
 - **Origin** (bernholt2020, R7): 451 mm², from 4.2 mm below to 45.2 mm above the lateral epicondyle.
 - **New:**
-  - Free tendon 178.1 ± 21.7 mm, cross-section 12.5 mm² (`blaker2026`).
+  - Free tendon length and cross-section held locally (wrist tendons' printed mean free length 123 mm) (`blaker2026-data (local)`). *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
   - Linking tendons between ECRL and ECRB in 27.6 % of 58 limbs (`stoyanov2026`, full).
   - The overlap zone, where belly and tendon run side by side and the tendon can be used for transfer, is only 0.1 cm for ECRL against 0.6 cm for ECRB (`sarosi2026`, abstract). So the ECRL's belly ends almost where its tendon starts *(inference)*.
 - **Missing:**
@@ -204,7 +204,7 @@ Research round, 2026-11-16. It answers the owner's request for more sources on "
   - 4.87 ± 0.78 mm at the plateau in the dominant arm; women 4.70, men 5.05;
   - rises with height (1.81 mm per m) and weight, not with age.
   - Healthy controls 4.34 ± 0.50 mm (`hung2025`, full).
-- **ECRB free tendon:** 114.4 mm, 18.1 mm² (`blaker2026`).
+- **ECRB free tendon:** held locally (wrist tendons' printed mean free length 123 mm) (`blaker2026-data (local)`). *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
 
 ### Common flexor–pronator origin, FCR, palmaris longus, FDS, FCU (not in the tissue arm)
 
@@ -280,8 +280,8 @@ New footprints, recorded for later bodies:
   - Reading these together *(inference)*: the heads should be tied along roughly their lower half, through a shared internal tendon reaching about 64 mm above the junction, and not only at the short head's tip.
 - **The atlas's free tendon is too thick.**
   - The long head's surface below EM has a cross-section of 33–50 mm² (−40 to 0 mm), about 10 × 5 mm.
-  - Measured: 22.2 ± 3.5 mm² ex vivo (`blaker2026`), about 23 mm² in living young men (`smart2021`), 6.0 × 3.0 mm at mid-length (`walton2015`).
-  - So the atlas's tendon is 1.4 to 2.3 times the measured cross-section *(our arithmetic: 33–50 over 22–23 mm²)*.
+  - Measured: the elbow tendons' printed mean 17.39 mm² ex vivo (`blaker2026-data (local)`), about 23 mm² in living young men (`smart2021`), 6.0 × 3.0 mm at mid-length (`walton2015`). *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
+  - So the atlas's tendon is 1.4 to 2.3 times the measured cross-section *(our arithmetic: 33–50 mm² against smart2021's 23 mm²)*.
 - **Largest cross-section.**
   - In the atlas the two heads together are largest at 120 mm above EM (1,421 mm²). That is about 47 % of the belly's length from its proximal end *(our arithmetic: belly 20–210 mm above EM)*.
   - `hallock2018` (one man) found 46 %.
@@ -410,7 +410,7 @@ Bodies are counted at about 15–25 cubes per cm³ on the 5 mm lattice, from the
 
 | Stage | What | Tests against measurement | Added cost *(our arithmetic, estimates)* |
 |---|---|---|---|
-| 0 | **Re-bind the existing bodies; no new bodies.** (a) Brachioradialis bound from 45.2 to 68.6 mm above LE, with the part above left free (finding `brachioradialis-origin-upper-end`). (b) Biceps: tie the short head to the long head over their lower half through a shared internal tendon about 64 mm long. Bring the short head's fibres to the distal part of the tuberosity footprint. Thin the free tendon to its measured size. (c) Brachialis and triceps medial head: drop the binding within about 25 mm of the articular margin (Gray), where the capsule lies | Brachioradialis folds in I44's fifth nearest the origin (target: no more than the atlas pose has). I38's moment signs. Biceps footprints: proximal 48 and distal 60 mm² (athwal2007). Free-tendon cross-section 22–23 mm² (blaker2026, smart2021). Free-tendon length 63–69 mm (walton2015, beeler2021). Fusion over mid-arm to tendon (szewczyk2022). Biceps peak moment arm 47 ± 4 mm (murray2000) | None in cubes. A builder change and one rerun of the tissue tests |
+| 0 | **Re-bind the existing bodies; no new bodies.** (a) Brachioradialis bound from 45.2 to 68.6 mm above LE, with the part above left free (finding `brachioradialis-origin-upper-end`). (b) Biceps: tie the short head to the long head over their lower half through a shared internal tendon about 64 mm long. Bring the short head's fibres to the distal part of the tuberosity footprint. Thin the free tendon to its measured size. (c) Brachialis and triceps medial head: drop the binding within about 25 mm of the articular margin (Gray), where the capsule lies | Brachioradialis folds in I44's fifth nearest the origin (target: no more than the atlas pose has). I38's moment signs. Biceps footprints: proximal 48 and distal 60 mm² (athwal2007). Free-tendon cross-section 22–23 mm² (blaker2026-data (local), smart2021). Free-tendon length 63–69 mm (walton2015, beeler2021). Fusion over mid-arm to tendon (szewczyk2022). Biceps peak moment arm 47 ± 4 mm (murray2000) | None in cubes. A builder change and one rerun of the tissue tests | *(Revised 2026-11-16: per-tendon values computed from blaker2026's CC BY-SA dataset were removed here and are held only in the local `extra-citations`, by the owner's decision; the article prints the elbow tendons' means, 83 mm and 17.39 mm², and the long head's 89 mm.)*
 | 1 | **ECRB and supinator** as bodies | ECRB origin 237 mm² crossing the joint line by 5.9 mm (bernholt2020). Supinator thickness 0.9–5.6 mm at 1–4 cm (park2023-supinator). The supinator is thinner than a 5 mm cube over its first 2 cm, so it needs a finer lattice locally or a shell. ECRL's moment sign (I38). Fold counts (I44) | About 700–800 cubes, +7–8 %; more if the supinator is refined |
 | 2 | **Medial group:** FCR, palmaris longus, FDS (both heads), FCU (both heads); pronator teres's ulnar head | Origin order on the medial epicondyle (dragisic2025). FDS per-belly fibre directions from its aponeuroses (campisi2023). Palmaris longus belly 115 and tendon 156 mm (olewnik2017). The bicipital aponeurosis joining their fascia (with R10a). Pronator teres's moment sign (I38) | About 2,500–3,500 cubes, +25–35 % (149 cm³) |
 | 3 | **Anconeus and coracobrachialis** | Anconeus parts and directions (mcgee2026). Ulnar insertion 73 ± 9 mm (park2025-anconeus). Coracobrachialis insertion at mid-shaft (nasr2024) and tendon about 40 mm (szewczyk2021) | About 500–650 cubes, +5–6 % |
@@ -429,7 +429,7 @@ Bodies are counted at about 15–25 cubes per cm³ on the 5 mm lattice, from the
   - candidates: bernholt2020's ridge length, tirrell2013's load path, and park2019 read against the atlas;
   - finding `brachioradialis-origin-upper-end`, with a proposal.
 - **`arm.toml`:**
-  - candidates for `muscles[anconeus].fibres.optimal_fibre_length_m` (mcgee2026), `muscles[flexor_digitorum_superficialis].fibres.optimal_fibre_length_m` (campisi2023) and `operating.brachioradialis.norm_fibre_length` (blaker2026's free tendon);
+  - candidates for `muscles[anconeus].fibres.optimal_fibre_length_m` (mcgee2026), `muscles[flexor_digitorum_superficialis].fibres.optimal_fibre_length_m` (campisi2023) and `operating.brachioradialis.norm_fibre_length` (blaker2026's elbow mean free tendon, 83 mm);
   - findings `brachioradialis-tendon-length` (a free tendon of 100 mm against the model's 54.7 mm tendon slack length) and `anconeus-fibre-length-digitised`.
 - **`gaps.toml`, rank 12:** updated with this round's result on the brachioradialis origin.
 

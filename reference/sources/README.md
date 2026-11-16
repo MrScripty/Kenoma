@@ -43,9 +43,26 @@ machine, in the git-ignored file `reference/sources/extra-citations`, and that
 the book, its laboratories and this registry cite other open texts for the same
 statements.
 
+The same file holds what is taken from share-alike material. Kenoma is
+licensed Apache-2.0, and material under CC BY-SA or CC BY-NC-SA terms, or
+values computed from such a data set, would oblige the work built on it to
+carry the same licence. In the owner's words (2026-11-16): "like openstax, we
+should add citations to the gitignored citation file since we cant relicense
+kenoma as sharalike cc". So a value taken or computed from a share-alike
+source is recorded only in `extra-citations`, under its own id, with where it
+was used and what replaces it. The committed file cites instead a number the
+source prints under terms that allow it (an article under CC BY whose data set
+is CC BY-SA is registered for the article alone), or says that the value is
+held locally from a share-alike source. A share-alike source may still be
+registered and cited for a statement in this project's own words or for a
+fact read from it, with nothing copied; `sources.py check` lists the
+measurement rows that cite such a source, by the registry's `licence` field,
+without failing, so that each can be reviewed.
+
 That file is TOML with the fields above, and for each source one or more
 `[[<id>.supports]]` tables: the statement it supports (`statement`), where the
-book or a laboratory makes it (`cited_in`), the registered ids now cited for it
+book, a laboratory or a data file makes it, or made it before the value was
+withdrawn (`cited_in`), the registered ids now cited for it
 (`replacement`), the part of those sources that supports it (`where`), and how
 the texts compare (`comparison`). It has no `.toml` suffix, so that nothing
 reading `reference/sources/*.toml` takes it for part of the registry.
