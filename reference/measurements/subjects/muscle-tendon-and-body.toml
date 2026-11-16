@@ -3400,7 +3400,7 @@ population = "Japanese older adults"
 
 [chambers2010-female-old-non-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'female old non-obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3424,7 +3424,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-female-old-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'female old obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3448,7 +3448,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-female-elderly-non-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'female elderly non-obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3472,7 +3472,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-female-elderly-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'female elderly obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3496,7 +3496,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-male-old-non-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'male old non-obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3520,7 +3520,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-male-old-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'male old obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3544,7 +3544,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-male-elderly-non-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'male elderly non-obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -3568,7 +3568,7 @@ population = "Pittsburgh, USA; 94 % Caucasian (whole sample of 83)"
 
 [chambers2010-male-elderly-obese]
 source = "chambers2010"
-tables = ["g_multi_segment_inertia_round3"]
+tables = ["g_multi_segment_inertia_round3", "k_multi_fat_mechanical_effects_r9"]
 rows = "rows with group 'male elderly obese' (and rows for all groups)"
 provenance = "primary"
 read = "full"

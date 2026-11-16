@@ -849,3 +849,697 @@ preparation = "not read"
 method_class = ["other"]
 method_detail = "Biochemical quantification of hyaluronan per gram of fascial tissue from several anatomical sites."
 basis = "Europe PMC abstract, read 2026-11-16; donor type not in the abstract."
+
+# --- What fat changes in arm mechanics ---------------------------------------------------------
+
+# Research round F1 (fat), agent C. Subject records for k_multi_fat_mechanical_effects_r9 and g_multi_wobbling_mass_r9.
+# chambers2010 already has a repository record; add k_multi_fat_mechanical_effects_r9 to its tables instead of a new record.
+
+[pain2002]
+source = "pain2002"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["living"]
+age_y = { mean = 27.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+height_m = { mean = 1.75, sd = "not applicable", min = "not applicable", max = "not applicable" }
+body_mass_kg = { mean = 85.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not reported"
+body_fat_percent = { mean = 10.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "method not stated" }
+sex = { male = 1, female = 0 }
+side = "right forearm"
+dominance = "not reported"
+condition = "healthy; 19 years of martial-arts training"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "anthropometry"]
+method_detail = "27 palm-heel strikes (loose, stiff, rigid) onto a wooden platform on a Bertec force plate (1200 Hz); 28 reflective markers on the anterior forearm tracked in 2D at 240 Hz; forearm inertia by sonic digitizer and Green's theorem."
+basis = "Loughborough repository author PDF, Methods, read 2026-11-16."
+
+[pain2001jab]
+source = "pain2001jab"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 3
+n_specimens = 3
+subject_type = ["living"]
+age_y = "not reported"
+height_m = { mean = 1.75, sd = 0.05, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 75.0, sd = 5.5, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 0 }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["anthropometry", "model fit"]
+method_detail = "Sonic digitizer (GP-12XL, 0.4 mm) surface points of the shank interpolated to a grid; inertia from Green's theorem with Clauser density; relaxed vs plantar-flexed shank."
+basis = "Loughborough repository author PDF, Methods, read 2026-11-16."
+notes = "Shank length 0.403 +/- 0.015 m. The 315 N row is a model calculation by the authors."
+
+[challis2008]
+source = "challis2008"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "not applicable"
+subject_type = ["model"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = { mean = 85.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "simulated subject" }
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["model parameters as published", "review"]
+method_detail = "Three-segment planar wobbling-mass model of a 0.43 m heel landing; bone/soft-tissue partition from cadaver data; sensitivity of peak GRF to +/-20 % parameter changes."
+basis = "Loughborough repository author PDF, read 2026-11-16."
+notes = "The 'bone share 9.7-22.3 %' row is second-hand from Clarys and Marfell-Jones (1986), six cadavers."
+
+[pain2006]
+source = "pain2006"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["living", "model"]
+age_y = { mean = 27.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+height_m = { mean = 1.75, sd = "not applicable", min = "not applicable", max = "not applicable" }
+body_mass_kg = { mean = 85.0, sd = "not applicable", min = "not applicable", max = "not applicable" }
+bmi = "not reported"
+body_fat_percent = { mean = 10.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "method not stated" }
+sex = { male = 1, female = 0 }
+side = "not applicable"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["model fit", "in vivo kinematics"]
+method_detail = "Four-segment 2D wobbling-mass model (DADS) fitted to a 0.43 m drop landing; soft-tissue motion measured by marker arrays during shank and thigh impacts (240 Hz)."
+basis = "Loughborough repository author PDF, Methods, read 2026-11-16."
+
+[furlong2020]
+source = "furlong2020"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 32.0, sd = 7.0, min = "not reported", max = "not reported" }
+height_m = { mean = 1.79, sd = 0.07, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 80.0, sd = 8.0, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 0 }
+side = "not reported"
+dominance = "not reported"
+condition = "athletic, healthy"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Drop landings 30/45 cm (active/passive) and stamps on a force plate (1500 Hz); 16-camera Vicon at 750 Hz with 7x8 and 7x9 marker arrays on shank and thigh; volumes by Delaunay tetrahedra."
+basis = "Loughborough accepted manuscript, Methods, read 2026-11-16."
+notes = "n_specimens counts one shank and one thigh per subject."
+
+[behling2021]
+source = "behling2021"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 32
+n_specimens = 32
+subject_type = ["living"]
+age_y = { mean = 27.0, sd = "not reported", min = 18.0, max = 49.0 }
+height_m = { mean = 1.734, sd = "not reported", min = 1.495, max = 1.94 }
+body_mass_kg = { mean = 71.7, sd = "not reported", min = 53.0, max = 109.0 }
+bmi = { mean = 23.8, sd = "not reported", min = 19.3, max = 33.6 }
+body_fat_percent = "not reported"
+sex = { male = 17, female = 15 }
+side = "right gastrocnemius medialis"
+dominance = "not reported"
+condition = "active, injury-free runners; 32 of 100 screened kept for clean EMG and acceleration data"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "anthropometry"]
+method_detail = "Treadmill running at self-selected speed in soft and hard shoes; skin accelerometer (Trigno, 14.7 g, 148 Hz) on gastrocnemius medialis; damping from power decay; skinfold and girth anthropometry."
+basis = "Europe PMC / PMC full text read 2026-11-16, Methods (subjects) paragraph, and Results first paragraph."
+
+[dumas2017]
+source = "dumas2017"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "retrospective skin and intracortical-pin marker data of the lower limb"
+preparation = "not applicable"
+method_class = ["model fit"]
+method_detail = "Smooth orthogonal decomposition of skin-marker displacement in bone-embedded frames during running, walking, cutting and hopping to estimate wobbling-mass spring stiffness."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[christensen2017]
+source = "christensen2017"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["animal"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "healthy Wistar rats"
+preparation = "isolated m. gastrocnemius (medialis and lateralis) clamped ex vivo in a C-shaped frame with bone pieces, stretched to optimal length, stimulated tetanically"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Frame dropped onto polystyrene at about 0.8 m/s; 50-60 steel surface markers tracked by four high-speed cameras at 1825 Hz; MTC and fibre stiffness and eigenfrequency computed."
+basis = "Europe PMC full-text XML, Results and Materials and Methods, read 2026-11-16."
+notes = "Human 35 Hz value is a scaling estimate; 25-40 Hz human range is second-hand."
+
+[xu2017]
+source = "xu2017"
+tables = ["g_multi_wobbling_mass_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 2 }
+side = "both arms"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Both hands gripping handles on a 1-D vibration table; 3-D laser vibrometer and accelerometers measured transmissibility to wrist, upper arm, shoulder, back, neck and head; palm apparent mass measured."
+basis = "PMC author manuscript XML, Methods, read 2026-11-16."
+notes = "Table 1 gives height, weight, hand and arm volumes per subject; not transcribed."
+
+[matrangola2008]
+source = "matrangola2008"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 19
+n_specimens = 38
+subject_type = ["living"]
+age_y = { mean = 43.6, sd = 7.5, min = "not reported", max = "not reported" }
+height_m = { mean = 1.773, sd = 0.069, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 102.7, sd = 13.6, min = "not reported", max = "not reported", note = "before weight loss; abstract prints SD 3.6" }
+bmi = { mean = 32.6, sd = 3.2, min = "not reported", max = "not reported", note = "before weight loss; three subjects 27.5-30" }
+body_fat_percent = "not reported"
+sex = { male = 19, female = 0 }
+side = "left and right averaged"
+dominance = "not reported"
+condition = "obese men in a weight-loss trial (diet, diet plus aerobic or resistance exercise); 13.8 +/- 2.4 % weight loss"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body MRI (scans 40-50 mm apart) before and after weight loss; tissue segmentation (sliceOmatic) with literature densities; segment mass, CoM and radii of gyration; supine."
+basis = "Europe PMC / PMC full text read 2026-11-16, Methods (subjects) paragraph."
+population = "Caucasian men (Queen's University weight-loss study, Ross et al. 1996)"
+
+[hamming2012]
+source = "hamming2012"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 19
+n_specimens = 19
+subject_type = ["living"]
+age_y = { mean = 34.9, sd = "not reported", min = 21.0, max = 59.0 }
+height_m = { mean = 1.704, sd = 0.089, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 76.2, sd = 12.3, min = "not reported", max = "not reported" }
+bmi = { mean = 26.3, sd = "not reported", min = 20.5, max = 34.5 }
+body_fat_percent = "not reported"
+sex = { male = 9, female = 10 }
+side = "12 right, 7 left"
+dominance = "dominant arm tested in 10"
+condition = "9 without shoulder problems, 10 with symptoms consistent with impingement"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "2.5 mm transcortical pins in scapula and humerus (below deltoid insertion) with Flock of Birds sensors, compared with a thermoplastic humeral cuff sensor; elevations and axial rotations over 6 s cycles."
+basis = "Europe PMC / PMC full text read 2026-11-16, Methods (subjects) paragraph."
+
+[cutti2005]
+source = "cutti2005"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "able-bodied"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Humeral internal/external rotation with varied humeral attitude and elbow flexion; skin-marker humeral frame vs a gold-standard frame."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[cutti2006]
+source = "cutti2006"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Five arm tasks; a humerus frame influenced by elbow orientation plus a compensation algorithm vs gold-standard axial rotation."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[blache2017]
+source = "blache2017"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "participants with intracortical pins in clavicle, scapula and humerus"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Arm flexion and rotation, a daily-life and a sports movement; up to seven skin markers per segment; STA decomposed into modes relative to pin-based frames."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[masters2022]
+source = "masters2022"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1
+n_specimens = "not read"
+subject_type = ["living", "model"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "runner"
+preparation = "not applicable"
+method_class = ["model fit"]
+method_detail = "Inverse dynamics of running with and without wobbling components at knee and hip."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[gittoes2006]
+source = "gittoes2006"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 1
+n_specimens = "not read"
+subject_type = ["living", "model"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 1 }
+side = "not read"
+dominance = "not read"
+condition = "female performer of drop landings"
+preparation = "not applicable"
+method_class = ["model fit"]
+method_detail = "Planar four-segment wobbling-mass model of forefoot-heel drop landings from 0.46 m driven by subject kinematics."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[goodpaster2001]
+source = "goodpaster2001"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 2627
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = "not read", sd = "not read", min = 70.0, max = 79.0 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "community-dwelling older adults (Health ABC baseline)"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "CT mid-thigh muscle attenuation and CSA; isokinetic knee extensor torque at 60 deg/s."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[biltz2020]
+source = "biltz2020"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["animal"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "11-14 weeks old" }
+height_m = "not applicable"
+body_mass_kg = { mean = "not reported", sd = "not reported", min = 0.022, max = 0.04, note = "mice 22-40 g" }
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "one EDL glycerol-injected, contralateral saline or cardiotoxin"
+dominance = "not applicable"
+condition = "C57BL/6J and lipodystrophic mice; intramuscular glycerol injection to induce IMAT"
+preparation = "EDL dissected under anaesthesia 14 or 21 d after injection; ex vivo in Ringer at 37 C; decellularized (SDS) and BODIPY-stained for IMAT"
+method_class = ["isolated muscle or fibre experiment", "histology"]
+method_detail = "Twitch and tetanic tension normalised to lipid-adjusted PCSA; IMAT lipid volume, adipocyte count and size by confocal imaging; permeabilised single fibres."
+basis = "PMC author manuscript XML, Methods, read 2026-11-16."
+notes = "Group sizes are in figure legends, not read."
+
+[choi2016]
+source = "choi2016"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "normal-weight and obese older adults"
+preparation = "not applicable"
+method_class = ["isolated muscle or fibre experiment", "in vivo dynamometry"]
+method_detail = "Vastus lateralis single fibres (specific force, velocity, power) and intramyocellular lipid; knee extensor strength and power."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[zoller2025]
+source = "zoller2025"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 34
+n_specimens = 34
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 21.1, max = 88.3, median = 80.2, note = "median [IQR 76.2-82.1]" }
+height_m = { mean = "not reported", sd = "not reported", min = 1.45, max = 1.9, median = 1.66 }
+body_mass_kg = { mean = "not reported", sd = "not reported", min = 51.0, max = 120.0, median = 71.6 }
+bmi = { mean = "not reported", sd = "not reported", min = 20.4, max = 40.6, median = 24.01 }
+body_fat_percent = "not reported"
+sex = { male = 14, female = 20 }
+side = "right"
+dominance = "not reported"
+condition = "participants with a previous whole-body MRI; SARC-F median 1"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "T1-weighted Dixon VIBE MRI fat fraction traced over the right biceps brachii two-thirds of the way from acromion to antecubital crease; ultrasound echo intensity and attenuation imaging."
+basis = "Europe PMC / PMC full text read 2026-11-16, Methods (subjects) paragraph and Table 1."
+
+[siebert2018]
+source = "siebert2018"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 25.7, sd = 1.5, min = "not reported", max = "not reported" }
+height_m = { mean = 1.79, sd = 0.06, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 77.6, sd = 7.2, min = "not reported", max = "not reported" }
+bmi = { mean = 24.1, sd = 1.2, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 15, female = 0 }
+side = "right leg"
+dominance = "not reported"
+condition = "healthy young men"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Prone, knee extended, ankle 90 deg; paired tibial-nerve stimuli; 15 cm leather sling around the calf loaded with 5 or 10 kg (59.4, 108.4 N); force plate and draw-wire lift."
+basis = "Europe PMC / PMC full text read 2026-11-16, Methods (subjects) paragraph."
+
+[siebert2014]
+source = "siebert2014"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = "not read"
+subject_type = ["animal"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "rat m. gastrocnemius medialis"
+preparation = "not read"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isometric contractions with a transverse plunger at 1.3-5.3 N/cm2."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[siebert2016]
+source = "siebert2016"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 16
+n_specimens = "not read"
+subject_type = ["animal"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "rat m. gastrocnemius medialis"
+preparation = "not read"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isometric contractions with transverse loading at varied load and local pressure (n = 9 and n = 7)."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[stutzig2019]
+source = "stutzig2019"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 29
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Tibial-nerve double twitches with an indentor (embedded ultrasound) loaded 2, 4.5, 10 kg over the gastrocnemius."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[ryan2019]
+source = "ryan2019"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Evoked twitches of the calf with transverse loads of 2, 4.5 and 10 kg; ultrasound of gastrocnemius medialis under the load."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[ryan2020]
+source = "ryan2020"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = 120
+subject_type = ["model"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "3D FE muscle blocks (minimum total energy, bulk modulus 1e6 Pa), pennation 0-40 deg, lengths around optimum, transverse tractions 0, 5, 15, 30 kPa, activation ramped to 100 %."
+basis = "Europe PMC full-text XML, Methods and Results, read 2026-11-16."
+
+[ryan2020b]
+source = "ryan2020b"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 26.1, sd = 5.0, min = "not reported", max = "not reported" }
+height_m = { mean = 1.8, sd = 0.06, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 77.0, sd = 10.1, min = "not reported", max = "not reported" }
+bmi = { mean = 23.7, sd = 2.6, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 17, female = 3 }
+side = "right leg"
+dominance = "not reported"
+condition = "healthy young adults; 6.0 +/- 4.5 h/week physical activity"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Seated, knee and ankle 90 deg; tibial-nerve double twitches on a force plate; latex sling 420 x 150 mm around the calf loaded 5 or 10 kg via a pulley; ultrasound of medial gastrocnemius."
+basis = "Europe PMC / PMC full text read 2026-11-16, Methods (subjects) paragraph."
+
+[reinhardt2016]
+source = "reinhardt2016"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["animal"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "rabbit (Oryctolagus cuniculus) calf muscles"
+preparation = "not read"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isometric calf contractions with a pressure sensor or balloon between gastrocnemius and plantaris."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[ross2020]
+source = "ross2020"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["animal", "model"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "rat plantaris in situ"
+preparation = "not read"
+method_class = ["isolated muscle or fibre experiment", "model fit"]
+method_detail = "Work-loop contractions with masses added to the muscle (85 and 123 % of muscle mass); mass-enhanced Hill model."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
+
+[play2022]
+source = "play2022"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of 66 articles on soft-tissue vibration in running (footwear, compression, fatigue, muscle tuning)."
+basis = "Europe PMC full-text XML, methods-definition and compression sections, read 2026-11-16."
+
+[otte2002]
+source = "otte2002"
+tables = ["k_multi_fat_mechanical_effects_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 47
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "volunteers with anterior thigh skinfold < 40 mm"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Crushed-ice bag (750 g) on the anterior thigh; intramuscular thermocouple 1 cm below the adipose layer; time to cool by 7 C, by skinfold group."
+basis = "Europe PMC abstract read 2026-11-16; methods not read."
