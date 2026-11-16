@@ -113,12 +113,15 @@ proposal is advice to the owner and to a later modelling round, not a value
 of the model: the register's `value` stays the spec's until a modelling round
 changes the spec, and the proposal then becomes that entry's `how`. A
 modelling round that acts on a proposal changes its `status` to say what it
-did and when: `"applied, 2026-11-16: <old> to <new>"`, `"kept, 2026-11-16:
-<why>"`, `"not applied, 2026-11-16: <why>"`, or `"kept by owner decision I9,
-2026-11-16"`; the proposal's other fields are left as written, as the record
-of what was advised. `check` fails on a finding without a proposal or with one
-missing a field or with any other `status`. Modelling round M-A (2026-11-16)
-applied the proposals for muscles, tendons and body segments.
+did and when. Round M-A (muscles, tendons and segments, 2026-11-16) wrote
+`"applied, 2026-11-16: <old> to <new>"`, `"kept, 2026-11-16: <why>"`,
+`"not applied, 2026-11-16: <why>"` or `"kept by owner decision I9,
+2026-11-16"`; round M-B (the elbow, 2026-11-16) wrote `applied 2026-11-16 ...`,
+`kept ...`, `superseded by <decision>, 2026-11-16 ...` (overtaken by another
+decision) or `open ...` (not done; the reason given). Both forms are accepted.
+The proposal's other fields are left as written, as the record of what was
+advised. `check` fails on a finding without a proposal, with one missing a
+field, or with any other `status`.
 
 ## Gaps
 

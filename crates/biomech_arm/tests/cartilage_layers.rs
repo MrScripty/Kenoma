@@ -369,21 +369,56 @@ fn diagnose_the_radial_share_against_the_fit() -> TestResult {
     // lines, for the elbow's own clearances (0.26 mm at the notch, 0.41 mm
     // at the dish) and for others put into the definition, with the gaps at
     // rest and the axial displacement at which each joint first touches.
+    // FIT_CLEARANCES=0.26,0.2 (mm) runs one clearance at both pairs for
+    // each value in place of the variants below; FIT_CARTILAGE=6,0.4 (MPa,
+    // 1) replaces the foundation's Young's modulus and Poisson's ratio (the
+    // modelling round M-B calibration of the single clearance).
     let built: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
     let (u, r) = (built.humeroulnar.clearance, built.humeroradial.clearance);
-    let variants = [
-        ("as built", u, r),
-        ("dish at the notch's clearance", u, u),
-        ("notch at the dish's clearance", r, r),
-        ("dish exact, notch as built", u, 0.0),
-        ("both exact mates", 0.0, 0.0),
+    let mut variants: Vec<(String, f64, f64)> = vec![
+        ("as built".into(), u, r),
+        ("dish at the notch's clearance".into(), u, u),
+        ("notch at the dish's clearance".into(), r, r),
+        ("dish exact, notch as built".into(), u, 0.0),
+        ("both exact mates".into(), 0.0, 0.0),
     ];
+    if let Ok(list) = std::env::var("FIT_CLEARANCES") {
+        variants = list
+            .split(',')
+            .map(|v| -> Result<(String, f64, f64), Box<dyn Error>> {
+                let gap = v.trim().parse::<f64>()? * 1e-3;
+                Ok((format!("both {v} mm"), gap, gap))
+            })
+            .collect::<Result<_, _>>()?;
+    }
+    let material: Option<(f64, f64)> = match std::env::var("FIT_CARTILAGE") {
+        Ok(text) => {
+            let values: Vec<f64> = text
+                .split(',')
+                .map(|v| v.trim().parse::<f64>())
+                .collect::<Result<_, _>>()?;
+            match values[..] {
+                [e, nu] => Some((e * 1e6, nu)),
+                _ => return Err("FIT_CARTILAGE wants E (MPa) and Poisson's ratio".into()),
+            }
+        }
+        Err(_) => None,
+    };
     for (name, ulnar, radial) in variants {
         let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
         let mut definition = built.clone();
         arm.gravity = [0.0; 3];
         definition.humeroulnar.clearance = ulnar;
         definition.humeroradial.clearance = radial;
+        if let Some((e, nu)) = material {
+            for cartilage in [
+                &mut definition.humeroulnar.cartilage,
+                &mut definition.humeroradial.cartilage,
+            ] {
+                cartilage.youngs_modulus = e;
+                cartilage.poisson_ratio = nu;
+            }
+        }
         let model = RealElbow::assemble(
             arm.holding(&HELD),
             definition.clone(),

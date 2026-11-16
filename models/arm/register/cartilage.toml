@@ -27,7 +27,7 @@ value = 6.0
 unit = "MPa"
 quantity = "Young's modulus of the cartilage layers (as a neo-Hookean matrix of the same small-strain moduli)"
 derivation = "calibrated"
-how = "kahmann2023 tuned a linear elastic cartilage over 4-16 MPa to the measured axial stiffness of eight cadaveric elbows; 6 MPa fitted best. Taken as published (the calibration is theirs)."
+how = "kahmann2023 tuned a linear elastic cartilage over 4-16 MPa to the measured axial stiffness of eight cadaveric elbows; 6 MPa fitted best. Taken as published (the calibration is theirs). Since modelling round M-B (2026-11-16, finding cartilage-two-moduli) the elastic foundation uses the same modulus and Poisson's ratio."
 why = "The only modulus fitted to elbow joints; no elbow cartilage tissue test was found."
 evidence = "one source"
 sensitivity = "The layers soften the bone contact that takes most of the valgus moment: laxity at 90 degrees under 2 N m 1.62 degrees with the layers against 1.35 on the foundation (ligament-solid-report.md, round 4, step 4)."
@@ -262,7 +262,7 @@ parameters = ["cartilage-spec.toml:thickness.trochlea_mm", "cartilage-spec.toml:
 kind = "conflict"
 text = "In vivo MRI of 180 adults (misir2021, 18-79 y, 2 mm slices) gives 0.51-0.72 mm on the anterior and inferior trochlea and capitellum, about half of the cadaveric laser scans the model uses (miyamura2019, 0.79-1.23 mm zone medians, 20 elderly embalmed elbows); its printed SDs equal its means at several points and its 2 mm slices are coarse against a 1 mm layer, so it does not displace the laser scans, but it widens the measured range below the model's values. Men are thicker than women at two lateral points (p < 0.05)."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: miyamura2019's laser-scan thicknesses unchanged, as proposed."
 value = "Keep miyamura2019's laser-scan thicknesses (trochlea 0.79-1.08 mm, capitellum 0.67-1.23 mm by zone; 0.96 and 1.08 mm in the foundation)."
 basis = "Chosen by method resolution: laser scanning of exposed cartilage resolves a 1 mm layer; misir2021's 2 mm MRI slices do not, and its SDs equal its means at several points."
 population = "20 embalmed elbows of 12 donors (6 M, 6 F), 86 y (74-95)."

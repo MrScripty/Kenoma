@@ -161,6 +161,11 @@ def entry_problems(key, entry):
     return problems
 
 
+# A modelling round that acts on a proposal records what it did: "applied",
+# "kept", "superseded" or "open", with the date, then what was done.
+PROPOSAL_OUTCOME = re.compile(r"^(applied|kept|superseded|open) (?:by [^,]+, )?\d{4}-\d\d-\d\d\b")
+
+
 def load():
     sources, problems = {}, []
     for path in sorted(REGISTRY.glob("*.toml")):
@@ -644,12 +649,13 @@ def check_register(sources):
         gone = [field for field in PROPOSAL_FIELDS if blank(proposal.get(field))]
         if gone:
             problems.append(f"{where}: proposal lacks {', '.join(gone)}")
-        elif proposal["status"] != PROPOSAL_STATUS and not DECIDED_STATUS.match(
-            proposal["status"]
+        elif proposal["status"] != PROPOSAL_STATUS and not (
+            DECIDED_STATUS.match(proposal["status"]) or PROPOSAL_OUTCOME.match(proposal["status"])
         ):
             problems.append(
                 f"{where}: proposal status must be {PROPOSAL_STATUS!r} or say what a "
-                "modelling round decided and when ('applied, YYYY-MM-DD: ...')"
+                "modelling round decided and when ('applied, YYYY-MM-DD: ...', "
+                "'kept ...', 'superseded by <decision>, YYYY-MM-DD ...' or 'open YYYY-MM-DD ...')"
             )
     return problems
 

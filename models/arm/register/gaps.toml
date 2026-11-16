@@ -104,8 +104,8 @@ wanted = "A tensile test of the elbow capsule; any measurement of the capsule's 
 [[gap]]
 rank = 15
 evidence = "one source"
-parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value", "tissue-spec.toml:constants.muscle_bulk_modulus.value", "tissue-spec.toml:constants.tendon_shear_modulus.value", "tissue-spec.toml:constants.tendon_bulk_modulus.value"]
-dependence = "Not known: no sensitivity of the tissue arm to its ground-substance constants has been run. Data round 3: eby2015's Table 1 recorded by decade and sex (5.06-6.40 kPa at 90 deg); ten more shear-wave series of arm muscles (3-6 kPa at slack length) and tendons (30-37 kPa if the displayed value is Young's modulus); muscle's acoustic bulk modulus 2.4-2.6 GPa (ruby2021; finding muscle-bulk-modulus-acoustic). No sensitivity run yet."
+parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value", "tissue-spec.toml:constants.tendon_shear_modulus.value"]
+dependence = "Not known: no sensitivity of the tissue arm to its ground-substance constants has been run. Data round 3: eby2015's Table 1 recorded by decade and sex (5.06-6.40 kPa at 90 deg); ten more shear-wave series of arm muscles (3-6 kPa at slack length) and tendons (30-37 kPa if the displayed value is Young's modulus); muscle's acoustic bulk modulus 2.4-2.6 GPa (ruby2021; finding muscle-bulk-modulus-acoustic). No sensitivity run yet. The two bulk moduli were re-labelled numerical settings in modelling round M-B (2026-11-16) and left this list."
 wanted = "Shear-wave elastography of the other arm muscles at slack length (eby2015's age table recorded in full)."
 
 [[gap]]
