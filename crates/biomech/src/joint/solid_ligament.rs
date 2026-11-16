@@ -160,7 +160,14 @@ impl Default for SolidLigamentSettings {
                 // stalled at 0.25 µN with a tenth of a micronewton asked,
                 // round 2).
                 force_tolerance: 1e-6,
-                max_iterations: 200,
+                // Enough for the slow end of a search, not a cap that ends
+                // one still converging: with the thinner bodies of
+                // modelling round M-B the search at the elbow's rest at 60°
+                // was still converging after 200 iterations (3.3 µN left)
+                // and reached its tolerance with more. A search that
+                // converges stops at its tolerance, so the limit changes
+                // no result that 200 iterations reached.
+                max_iterations: 1000,
                 linear_tolerance: 1e-10,
                 max_linear_iterations: 20_000,
             },
