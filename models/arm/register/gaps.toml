@@ -28,7 +28,7 @@ wanted = "In situ strain or zero-load length of the elbow's ligament bundles thr
 rank = 4
 evidence = "one source"
 parameters = ["elbow-spec.toml:attachments.lateral_ulnar_insertion.crest_window_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].insertion.anterior_distal_lateral_mm"]
-dependence = "With the measured origin centres the elbow opened 26.6 degrees in varus under 2 N m at 30 degrees, against 3.5 for the line model; the origins are placed on the flexion axis instead, and the varus results have no intact-joint measurement to meet (ligament-spec.toml; ligament-solid-report.md)."
+dependence = "With the measured origin centres the elbow opened 26.6 degrees in varus under 2 N m at 30 degrees, against 3.5 for the line model; the origins are placed on the flexion axis instead, and the varus results have no intact-joint measurement to meet (ligament-spec.toml; ligament-solid-report.md). Data round 3: intact-joint varus tests found (wilps2025, 6 elbows, 0.8-1.6 deg more under the forearm's weight; arrigoni2021b, 9 elbows, radiocapitellar gap 2.13 to 3.11 mm under 0.5 kg at 60 deg), neither with a stated moment (finding intact-varus-small); graham2026 (abstract) puts the flexion axis through the capitellum's centre at the epicondyle; anakwenze2014 gives the supinator crest by CT (43.6 +/- 13.3 mm, tubercle 15.0 +/- 2.4 mm from the radial head's centre). No second full-text 3-D footprint study of the lateral ligaments is open (capo2014, jacobson2014, goren2010 abstracts)."
 wanted = "A second full-text 3-D footprint study of the lateral ligaments (bernholt2020 is 10 male arms); intact-joint varus laxity under a stated moment (kwak2021 and bauer2026 test cut states)."
 
 [[gap]]
@@ -42,56 +42,56 @@ wanted = "The original architecture studies read in full, and a second cadaveric
 rank = 6
 evidence = "one source"
 parameters = ["spec.toml:operating.elbow_flexors.pose_deg.elbow_flexion", "spec.toml:operating.elbow_flexors.norm_fibre_length", "spec.toml:operating.brachioradialis.norm_fibre_length", "spec.toml:operating.triceps.pose_deg.elbow_flexion", "spec.toml:operating.triceps.norm_fibre_length", "spec.toml:operating.anconeus.pose_deg.elbow_flexion", "spec.toml:operating.anconeus.norm_fibre_length", "spec.toml:operating.extensor_carpi_radialis_brevis.norm_fibre_length", "spec.toml:operating.supraspinatus.norm_fibre_length", "spec.toml:operating.infraspinatus.norm_fibre_length", "spec.toml:operating.teres_minor.norm_fibre_length", "spec.toml:operating.subscapularis.norm_fibre_length", "spec.toml:operating.middle.middle_of_range"]
-dependence = "Fixes every tendon slack length and so where each muscle works on its force-length curve; elbow flexion strength at 15 degrees is 1.90 SD below Frey-Law's men and extension 0.57 of Holzbaur's (spec.toml findings). About 30 tendons follow the single 'middle of range' 0.94 (burkholder2001, abstract)."
+dependence = "Fixes every tendon slack length and so where each muscle works on its force-length curve; elbow flexion strength at 15 degrees is 1.90 SD below Frey-Law's men and extension 0.57 of Holzbaur's (spec.toml findings). About 30 tendons follow the single 'middle of range' 0.94 (burkholder2001, abstract). Data round 3: in vivo and intraoperative sarcomere lengths at stated postures for ECRB (cromie2013, 7 adults; lieber1997acta, 13 patients: 1.21-1.29 of 2.7 um at the neutral wrist against the model's 1.071; finding ecrb-sarcomere-in-vivo) and biceps (adkins2021pnas 3.59 um at 25 deg, sanchez2015 3.10 um; finding biceps-sarcomere-in-vivo); ward2009 read in full (27 leg muscles at the anatomical position average 1.00 of 2.7 um). burkholder2001's table, langenderfer2004 and kleinbreteler1999 remain closed; no triceps or anconeus sarcomere length was found."
 wanted = "Intraoperative or cadaveric sarcomere lengths of biceps, brachialis, triceps and the forearm muscles at stated joint angles; burkholder2001's per-muscle table; langenderfer2004 and kleinbreteler1999 read in full."
 
 [[gap]]
 rank = 7
 evidence = "one source"
 parameters = ["spec.toml:borrowed.seth2019.*", "spec.toml:muscles[latissimus_dorsi_*].borrowed.points*"]
-dependence = "The latissimus dorsi is not in the atlas; its three bundles are seth2019's, from one embalmed man's shoulder (kleinbreteler1999), laid on the atlas. The two lower bundles give 35-44 mm of extension leverage in flexion where 8-11 mm was measured (ackland2008), and they pass 16-18 mm inside the humerus at the ends of the ranges (spec.toml findings)."
+dependence = "The latissimus dorsi is not in the atlas; its three bundles are seth2019's, from one embalmed man's shoulder (kleinbreteler1999), laid on the atlas. The two lower bundles give 35-44 mm of extension leverage in flexion where 8-11 mm was measured (ackland2008), and they pass 16-18 mm inside the humerus at the ends of the ranges (spec.toml findings). Data round 3: gerling2013 (8 cadavers, 68 y) measures latissimus fascicles of 26.6 cm normalised (23.7 thoracic, 29.4 lumbar-pelvic-costal), supporting seth2019's long bundles, and a PCSA of 5.6 cm2; the humeral tendon is 5.6 cm (kwon2026, 32 sides) and 8.2 cm (lin2025, 12) long (findings latissimus-tendon-length, latissimus-force-rule). No path or moment arms of more than one subject were found open (ackland2011, kuechle1997 abstracts)."
 wanted = "A latissimus dorsi surface or path measured on more than one subject (MRI or cadaver), with its moment arms."
 
 [[gap]]
 rank = 8
 evidence = "analogue only"
 parameters = ["code:crates/biomech/src/tissue/weiss_maker.rs::knee_mcl", "elbow-spec.toml:ligament_law.toe_strain", "ligament-spec.toml:law.c1_mpa", "ligament-spec.toml:law.c3_mpa", "ligament-spec.toml:law.c4", "ligament-spec.toml:law.lambda_star"]
-dependence = "The knee matrix holds 13 N in the slack posterior bundle at 90 degrees, where the joint is too stiff against liu2022mcl (1.35 against 2.52 +/- 0.80 degrees); a softer matrix left no rest pose (ligament-solid-report.md, round 4)."
+dependence = "The knee matrix holds 13 N in the slack posterior bundle at 90 degrees, where the joint is too stiff against liu2022mcl (1.35 against 2.52 +/- 0.80 degrees); a softer matrix left no rest pose (ligament-solid-report.md, round 4). Data round 3: no constitutive fit of an elbow ligament is open (smith2019, castile2022, solon2022 closed); the living UCL's shear-wave speed is 4.35 +/- 1.45 m/s (gupta2023), a matrix far softer than the knee's, biased low in a thin band."
 wanted = "Constitutive fits (toe shape and matrix) of the elbow's collateral ligaments; smith2019's toe-region data read in full."
 
 [[gap]]
 rank = 9
 evidence = "one source"
 parameters = ["cartilage-spec.toml:material.youngs_modulus_mpa", "cartilage-spec.toml:material.poisson_ratio", "elbow-spec.toml:contact.material.youngs_modulus_mpa", "elbow-spec.toml:contact.material.poisson_ratio"]
-dependence = "The layers' 6 MPa against the foundation's 0.7 MPa changes the laxity at 90 degrees from 1.35 to 1.62 degrees (ligament-solid-report.md, round 4); the only elbow value is a joint-level fit (kahmann2023)."
+dependence = "The layers' 6 MPa against the foundation's 0.7 MPa changes the laxity at 90 degrees from 1.35 to 1.62 degrees (ligament-solid-report.md, round 4); the only elbow value is a joint-level fit (kahmann2023). Data round 3: no open test of elbow cartilage (schenck1994 closed); the nearest analogue, glenohumeral cartilage of 10 joints (loy2018, 60 y), has an equilibrium aggregate modulus of 0.32 +/- 0.12 MPa, and huang2005's pooled 0.145 MPa; both are equilibrium values, below both of the model's moduli (proposal of cartilage-two-moduli)."
 wanted = "Indentation or confined-compression tests of elbow cartilage (humerus, ulna, radial head) at stated loading times."
 
 [[gap]]
 rank = 10
 evidence = "one source"
 parameters = ["spec.toml:subject.body_mass_kg", "spec.toml:segments.radius_share_of_forearm", "spec.toml:segments.grip_offset_m", "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_sagittal_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_transverse_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_longitudinal_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_sagittal_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_transverse_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_longitudinal_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_sagittal_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_transverse_percent_of_length", "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_longitudinal_percent_of_length"]
-dependence = "Segment masses (de Leva fractions) and the scaling of strength to other people follow from the atlas subject's 65 kg; the radius share sets forearm rotation's inertia (arm.toml). The radii of gyration about three axes are de Leva's alone (anthropometry.toml); Dempster's single radius is the only comparison, and the upper arm's centre of mass differs between sources (finding upper-arm-centre-of-mass)."
+dependence = "Segment masses (de Leva fractions) and the scaling of strength to other people follow from the atlas subject's 65 kg; the radius share sets forearm rotation's inertia (arm.toml). The radii of gyration about three axes are de Leva's alone (anthropometry.toml); Dempster's single radius is the only comparison, and the upper arm's centre of mass differs between sources (finding upper-arm-centre-of-mass). Data round 3: nagaoka2002 read in full (TARO: 22 y, 172.8 cm, 65.0 kg; no arm segment lengths or masses); radius and ulna bone volumes measured (malone2016, hong2021: radius 0.45-0.46 of the two; finding radius-share-bone-volume); living segment inertia with joint-centre ends in 474 Japanese adults (ae1992, okada1996) and by DXA in 83 older adults (chambers2010, chambers2011) (findings forearm-centre-of-mass, upper-arm-centre-of-mass-dxa)."
 wanted = "The atlas subject's (TARO's) published body measurements beyond stature and mass; a measured radius-to-ulna mass ratio; a second living or imaging study of arm segment inertia with joint-centre ends (e.g. MRI or DXA segment studies)."
 
 [[gap]]
 rank = 11
 evidence = "one source"
 parameters = ["elbow-spec.toml:attachments.posterior_bundle_origin.from_anterior_bundle_mm", "elbow-spec.toml:attachments.posterior_bundle_origin.within_mm", "elbow-spec.toml:attachments.posterior_bundle_lengths.flexion_deg", "ligament-spec.toml:structures[mcl_posterior_bundle].insertion_medial_mm"]
-dependence = "The posterior bundle's ulnar footprint is not published in coordinates; it is chosen to match camp2018's lengths, and the bundle sets the joint's stiffness late in flexion."
+dependence = "The posterior bundle's ulnar footprint is not published in coordinates; it is chosen to match camp2018's lengths, and the bundle sets the joint's stiffness late in flexion. Data round 3: no lawful full text gives the posterior bundle's ulnar footprint in coordinates; buck2010 describes it qualitatively (the posterior half of one triangular footprint); fuss1991's scanned pages could not be fetched by script."
 wanted = "Coordinates of the posterior bundle's ulnar footprint relative to the sublime tubercle and the notch."
 
 [[gap]]
 rank = 12
 evidence = "one source"
 parameters = ["tissue-spec.toml:contact_reach_mm", "tissue-spec.toml:tendon_end_mm", "tissue-spec.toml:footprints[brachialis].start.value_mm", "tissue-spec.toml:footprints[brachioradialis].start.value_mm"]
-dependence = "Where the solid muscles are bound to bone: bound over the ECRL's origin, brachioradialis turned the elbow toward extension (I36); the brachialis start rests on one abstract (cage1995)."
+dependence = "Where the solid muscles are bound to bone: bound over the ECRL's origin, brachioradialis turned the elbow toward extension (I36); the brachialis start rests on one abstract (cage1995). Data round 3: park2019 (17 arms) puts the brachioradialis origin 81.8 +/- 14.9 mm distal to the deltoid tuberosity (not referenced to the epicondyle); the brachialis insertion is 10.1 and 12.1 mm from the coronoid tip in two abstracts (ablove2006, weber2009), agreeing with cage1995."
 wanted = "The brachioradialis origin measured in its own right; the brachialis insertion's distance from the coronoid tip in a full text."
 
 [[gap]]
 rank = 13
 evidence = "one source"
 parameters = ["ligament-spec.toml:cartilage.radial_head_mm", "ligament-spec.toml:radioulnar.head_cartilage_mm", "ligament-spec.toml:radioulnar.notch_cartilage_mm", "ligament-spec.toml:structures[annular].widths_mm", "ligament-spec.toml:structures[annular].stiffness_n_per_mm", "ligament-spec.toml:structures[annular].ring.notch_arc_deg", "ligament-spec.toml:structures[annular].ring.height_mm", "ligament-spec.toml:structures[annular].ring.top_below_head_mm", "ligament-spec.toml:structures[annular].ring.posterior_attachment_mm"]
-dependence = "The radius freed on the ulna (an option) depends on the ring and the radio-ulnar cartilage; the default elbow does not."
+dependence = "The radius freed on the ulna (an option) depends on the ring and the radio-ulnar cartilage; the default elbow does not. Data round 3: biewener2019 measures the radial head's translation under 40 N intact and with the ring cut (finding annular-joint-translation); the radial notch by CT and on dry ulnae (zhang2024pruj, sircar2023, wegmann2019 abstract). The annular ligament's height and funnel shape and radio-ulnar cartilage in younger specimens were not found open."
 wanted = "The annular ligament's height and funnel shape in a full text; radio-ulnar cartilage in younger specimens."
 
 [[gap]]
@@ -105,35 +105,35 @@ wanted = "A tensile test of the elbow capsule; any measurement of the capsule's 
 rank = 15
 evidence = "one source"
 parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value", "tissue-spec.toml:constants.muscle_bulk_modulus.value", "tissue-spec.toml:constants.tendon_shear_modulus.value", "tissue-spec.toml:constants.tendon_bulk_modulus.value"]
-dependence = "Not known: no sensitivity of the tissue arm to its ground-substance constants has been run."
+dependence = "Not known: no sensitivity of the tissue arm to its ground-substance constants has been run. Data round 3: eby2015's Table 1 recorded by decade and sex (5.06-6.40 kPa at 90 deg); ten more shear-wave series of arm muscles (3-6 kPa at slack length) and tendons (30-37 kPa if the displayed value is Young's modulus); muscle's acoustic bulk modulus 2.4-2.6 GPa (ruby2021; finding muscle-bulk-modulus-acoustic). No sensitivity run yet."
 wanted = "Shear-wave elastography of the other arm muscles at slack length (eby2015's age table recorded in full)."
 
 [[gap]]
 rank = 16
 evidence = "constructed only"
 parameters = ["spec.toml:activation.activation_time_s", "spec.toml:activation.deactivation_time_s", "spec.toml:activation.smoothing"]
-dependence = "Low: in the whole-arm run the strays scaled with the controller's horizon, and activation a hundred times faster with the same horizon changed nothing (spec.toml findings)."
+dependence = "Low: in the whole-arm run the strays scaled with the controller's horizon, and activation a hundred times faster with the same horizon changed nothing (spec.toml findings). Data round 3: measured relaxation of human arm muscles (arney2025, 60 adults by age and sex; zoughaib2026; sanchez2015) is slower than a 60 ms deactivation constant gives (finding relaxation-slower-than-deactivation); electromechanical delay 11 ms (lacourpaille2013). No EMG-fitted activation constants of arm muscles were found."
 wanted = "Measured excitation-to-force time constants of human arm muscles."
 
 [[gap]]
 rank = 17
 evidence = "one source"
 parameters = ["spec.toml:coordinates.forearm_pronation.range_deg"]
-dependence = "Low: the ranges bound the grids on which fibre lengths and path depths are checked."
+dependence = "Low: the ranges bound the grids on which fibre lengths and path depths are checked. Data round 3: active wrist deviation in 300 Greek (kitsoulis2010) and 162 Omani students (almaskari2026), forearm rotation in 60 Iranian adults (behnoush2016) and, as abstracts, 352 adults (zwerus2019, passive 3-5 deg above active) and the dependence of radial deviation on forearm rotation (fan2019). No open study of passive wrist deviation in living adults."
 wanted = "Passive forearm rotation and wrist deviation ranges in a second population with full methods."
 
 [[gap]]
 rank = 18
 evidence = "constructed only"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_contraction_velocity", "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.passive_strain_at_one_norm_force", "code:crates/biomech/src/muscle/curves.rs::ACTIVE", "code:crates/biomech/src/muscle/curves.rs::PASSIVE_SHAPE", "code:crates/biomech/src/muscle/curves.rs::MIN_NORM_FIBER_LENGTH", "code:crates/biomech/src/muscle/curves.rs::TENDON", "code:crates/biomech/src/muscle/curves.rs::VELOCITY"]
-dependence = "Not known for this model: the curves are the adopted formulation, checked against OpenSim (R2) rather than against human muscle."
+dependence = "Not known for this model: the curves are the adopted formulation, checked against OpenSim (R2) rather than against human muscle. Data round 3: human force-velocity curvature in vivo at 37 C (jones2006, a/F0 0.22; finding force-velocity-curvature), fibre Vmax by type at 15 C (degens2025), thin-filament lengths of shoulder muscles (gokhin2012; finding active-curve-width), passive stress of FCU fibres and fascicles (debruin2014). No body-temperature human Vmax per optimal length was found."
 wanted = "Human force-velocity and passive force-length measurements of arm muscles."
 
 [[gap]]
 rank = 19
 evidence = "one source"
 parameters = ["code:crates/arm_builder/src/ligaments/capsule.rs::TEL_MEASURED", "elbow-spec.toml:attachments.anterior_bundle_origin.within_mm", "elbow-spec.toml:attachments.anterior_bundle_origin_check.distal_mm", "elbow-spec.toml:attachments.anterior_bundle_origin_check.lateral_mm", "elbow-spec.toml:attachments.anterior_bundle_lengths.flexion_deg", "ligament-spec.toml:clearance.free_mm", "ligament-spec.toml:structures[lcl_radial].widths_mm", "ligament-spec.toml:structures[lcl_radial].footprints_mm2", "ligament-spec.toml:structures[lcl_lateral_ulnar].footprints_mm2"]
-dependence = "Not known: footprint sizes and the measured points the builder places attachments from; no sensitivity of the results to them has been run."
+dependence = "Not known: footprint sizes and the measured points the builder places attachments from; no sensitivity of the results to them has been run. Data round 3: abstract-only footprint data (jacobson2014 RCL footprint 8.9 mm long; capo2014 LUCL footprints 136-142 mm2, a different definition); no open second study of the anterior bundle's humeral origin."
 wanted = "Second full-text measurements of the lateral ligaments' widths and footprints and of the anterior bundle's origin."
 
 [[gap]]
