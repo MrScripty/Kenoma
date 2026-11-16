@@ -1,0 +1,395 @@
+# Sources for the connective tissues of the arm, shoulder to wrist, other than the elbow
+# ligaments, capsule and cartilage (R8) and fat (R9): deep fascia and septa, the tissue between
+# muscles, aponeuroses and shared origins, the interosseous membrane, bursae and fat pads,
+# retinacula, neurovascular bundles, skin, and open 3D datasets with these tissues segmented
+# (research round R10a; report docs/plans/accurate-arm-baseline/reports/r10a-connective-tissue.md).
+# Format: see reference/sources/README.md.
+
+# --- Deep fascia, intermuscular septa, forearm compartments, and the tissue between muscles (agent A) ---
+
+[pirri2026]
+citation = "Pirri C, Pirri N, Petrelli L, Macchi V, Porzionato A, De Caro R, Stecco C, Ozcakar L (2026). Sono-anatomy and histology of the deep fasciae in the upper limb. Journal of Ultrasound in Medicine 45(10):2119-2140."
+doi = "10.1002/jum.70292"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13578567/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (atlas/review: 10 donors for H&E, 10 volunteers for US; no measurements of its own). Taken (qualitative or as quoted): brachial fascia adheres at the epicondyles, septa arise from it, radial nerve crosses the lateral septum about 10 cm above the elbow, triceps lateral-head expansions form the posterior elbow retinaculum, antebrachial fascia anchored to both styloids with muscle insertions proximally, deltoid fascia about 15 % elastic fibres, supraspinatus fascia 0.7 mm (Table 1). Thickness numbers in Table 2 are pirri2021's and were not re-entered."
+
+[choi2018]
+citation = "Choi PJ, Nwaogbe C, Iwanaga J, Georgiev GP, Oskouian RJ, Tubbs RS (2018). The deep fascia of the forearm and the ulnar nerve: an anatomical study. Cureus 10(6):e2842."
+doi = "10.7759/cureus.2842"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6101443/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 12 fresh-frozen cadavers (8 F, 4 M, mean 84.5 y), 24 forearms. Taken: septum between FCU and FDS 17.5 cm long (16-25), 2.5 cm wide (2-3.8), 0.35 mm thick (0.3-0.45) (Results); thinning at the proximal two-thirds/distal third junction; extent toward ulnar artery and radius."
+
+[dasilva2025rn]
+citation = "Da Silva T, Mueck D, Knop C, Merkle T (2025). Ultrasound-guided localization of the radial nerve along the humerus: providing reference points for safer upper arm surgery. Musculoskeletal Surgery 109(1):47-53."
+doi = "10.1007/s12306-024-00841-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11876194/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 38 volunteers, 76 arms, 10 MHz US prone. Taken: radial nerve lateral crossing (RL) 6.7 +/- 0.8 cm above the lateral epicondyle, 21 % of humeral length (Table 2). Authors note this is not the septal entry point and quote a cadaver value of 10.9 cm. Id suffix rn because dasilva2025 is taken."
+
+[ferremartinez2023]
+citation = "Ferre-Martinez A, Miguel-Perez M, Moller I, Ortiz-Miguel S, Perez-Bellmunt A, Ruiz N, Sanjuan X, Agullo J, Ortiz-Sagrista J, Martinoli C (2023). Possible points of ulnar nerve entrapment in the arm and forearm: an ultrasound, anatomical, and histological study. Diagnostics 13(7):1332."
+doi = "10.3390/diagnostics13071332"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10093241/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 11 limbs of 8 cryopreserved donors (65-89 y). Taken (qualitative): medial septum blends with coracobrachialis tendon at mid-shaft and inserts on the medial epicondyle (as quoted), medial head of triceps arises along its whole length, brachial fascia forms an aponeurotic arch from medial epicondyle to olecranon. Nerve sizes not taken."
+
+[patra2026]
+citation = "Patra A, Kapatia G, Chaudhary P, Asghar A, Narayan RK, Motwani R (2026). Revisiting the arcade of Struthers: a cadaveric study to explore this debatable anatomical structure as a possible site causing chronic compressive changes in the ulnar nerve. Anatomy & Cell Biology 59(2):271-278."
+doi = "10.5115/acb.25.401"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13291690/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 46 limbs of 23 formalin-fixed cadavers (17 M, 6 F, 55-75 y). Taken: arcade present in 80.43 %, length 5.23 +/- 1.13 cm, 4.82 +/- 1.25 cm from the medial epicondyle, collagen 89.3 % in aponeurotic type (Results, Table 1)."
+
+[wegiel2023]
+citation = "Wegiel A, Karauda P, Zielinska N, Tubbs RS, Olewnik L (2023). Radial nerve compression: anatomical perspective and clinical consequences. Neurosurgical Review 46(1):53."
+doi = "10.1007/s10143-023-01944-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9925568/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Narrative review; read the lateral intermuscular septum and triceps sections. Taken: septum from the greater tubercle crest to the lateral epicondyle, inserting into the annular ligament (qualitative)."
+
+[bonaldi2023]
+citation = "Bonaldi L, Berardo A, Pirri C, Stecco C, Carniel EL, Fontanella CG (2023). Mechanical characterization of human fascia lata: uniaxial tensile tests from fresh-frozen cadaver samples and constitutive modelling. Bioengineering 10(2):226."
+doi = "10.3390/bioengineering10020226"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9952725/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 4 fresh-frozen donors (2 F, 2 M, 54-89 y), anterior thigh. Taken: Young's modulus per layer and direction (Table 1: stiffer layer along fibres 55.7-191.9 MPa, across 4.5-12.5 MPa), UTS 0.5-12 MPa, strain at break 16.4 % (8.4-23.2), stress relaxation to 55-57 % at 60 s and 42-44 % at 300 s with Prony constants (Table 2), HGO constants (Table 3). Layer thickness numbers it quotes from Stecco not re-entered."
+
+[aparicigil2025]
+citation = "Aparici-Gil A, Pena E, Perez MM (2025). Uniaxial, biaxial, and planar tension properties of deep fascia and a constitutive model to simultaneously reproduce these strain states. Frontiers in Bioengineering and Biotechnology 13:1494793."
+doi = "10.3389/fbioe.2025.1494793"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12009842/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read methods and results in full. Sheep fascia lata (animal analogue). Taken: uniaxial stress at stretch 1.055, 3.96 +/- 1.15 MPa longitudinal vs 0.60 +/- 0.50 transverse; anisotropy ratios 6.08/3.21/2.12 (Table 1). Fitted coupled-exponential constants not taken (authors warn they are not unique)."
+
+[pirri2024]
+citation = "Pirri C, Pirri N, Ferraretto C, Bonaldo L, De Caro R, Masiero S, Stecco C (2024). Ultrasound imaging of the superficial and deep fasciae thickness of upper limbs in lymphedema patients versus healthy subjects. Diagnostics 14(23):2697."
+doi = "10.3390/diagnostics14232697"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11639881/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 25 healthy women and 25 women with chronic lymphedema. Taken: deep fascia thickness of the healthy group by site (Tables 7, 9). Caution: the healthy minima/maxima are identical to pirri2021's ranges, so the data may overlap; several text sentences mislabel deep as superficial; one SD (0.6004) is a misprint."
+
+[drees2025]
+citation = "Drees SM, McGarvey CR, Miller N, Kapur S, Lee A, Skie M, Bahar Moni AS (2025). Trans-ulnar single incision fasciotomy for decompression of forearm compartment syndrome: a cadaveric study. Orthopaedic Surgery 17(10):2982-2991."
+doi = "10.1111/os.70157"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12497538/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 10 fresh-frozen upper limbs. Taken: pressures after 175.5 ml egg-white and 38 ml saline loading, and after fasciotomy (Results 3.1-3.2); crude incremental compliance computed here."
+
+[gillies2011]
+citation = "Gillies AR, Lieber RL (2011). Structure and function of the skeletal muscle extracellular matrix. Muscle & Nerve 44(3):318-331."
+doi = "10.1002/mus.22094"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3177172/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (NIH author manuscript on PMC)"
+notes = "Read in full on PMC (Europe PMC XML refused). Taken: Table 1 single-fibre vs bundle moduli (human upper extremity 28.2 vs 462.5 kPa, as quoted from Lieber 2003), ECM about 5 % of bundle area, collagen 1-10 % of dry weight (as quoted)."
+
+[meyer2011]
+citation = "Meyer GA, Lieber RL (2011). Elucidation of extracellular matrix mechanics from muscle fibers and fiber bundles. Journal of Biomechanics 44(4):771-773."
+doi = "10.1016/j.jbiomech.2010.10.044"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3042517/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (NIH author manuscript on PMC)"
+notes = "Read in full on PMC. Mouse 5th-toe EDL fibres, fibre groups and bundles. Taken: ECM quadratic modulus 692 kPa/um2 assuming 5 % ECM; bundle modulus about 6x fibres; fibre groups equal to fibres (Results, Fig. 2)."
+
+[purslow2020]
+citation = "Purslow PP (2020). The structure and role of intramuscular connective tissue in muscle function. Frontiers in Physiology 11:495."
+doi = "10.3389/fphys.2020.00495"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7248366/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Review read in full. Taken (as quoted): endomysial network 0.2-1.0 um thick, basement membrane 50 nm, perimysial collagen at +/-55 deg to fibres at rest, junction plates about 300 um apart, type III collagen shares by layer; statement that no measured IMCT shear modulus exists."
+
+[gao2008]
+citation = "Gao Y, Kostrominova TY, Faulkner JA, Wineman AS (2008). Age-related changes in the mechanical properties of the epimysium in skeletal muscles of rats. Journal of Biomechanics 41(2):465-469."
+doi = "10.1016/j.jbiomech.2007.09.021"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2248272/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (NIH author manuscript on PMC)"
+notes = "Read in full on PMC. Rat tibialis anterior epimysium, 7 young and 11 old males. Taken: thickness 34.6 +/- 14.6 vs 29.7 +/- 8.6 um, linear-region stiffness +98 % with age, toe to stretch 1.2, layered fibril structure."
+
+[pirri2021crural]
+citation = "Pirri C, Fede C, Stecco A, Guidolin D, Fan C, De Caro R, Stecco C (2021). Ultrasound imaging of crural fascia and epimysial fascia thicknesses in basketball players with previous ankle sprains versus healthy subjects. Diagnostics 11(2):177."
+doi = "10.3390/diagnostics11020177"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7911860/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 15 healthy adults and 15 male basketball players. Taken: tibialis anterior epimysial fascia 0.35 +/- 0.08 mm in healthy (Table 2); crural fascia values given in the note only."
+
+[diong2019]
+citation = "Diong J, Heroux ME, Gandevia SC, Herbert RD (2019). Minimal force transmission between human thumb and index finger muscles under passive conditions. PLoS ONE 14(2):e0212496."
+doi = "10.1371/journal.pone.0212496"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6377133/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 15 healthy adults. Taken: index force rise during passive thumb flexion 0.005-0.034 N (0-0.1 % MVC) and the authors' 0.17-1.17 % of passive FPL force estimate (Results, Discussion)."
+
+[zhao2024]
+citation = "Zhao L, Huang J, Bell MAL, Raghavan P (2024). Measuring myofascial shear strain in chronic shoulder pain with ultrasound shear strain imaging: a case report. BMC Musculoskeletal Disorders 25(1):412."
+doi = "10.1186/s12891-024-07514-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11129449/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. One woman, 49 y. Taken: pectoralis major-minor shear strain 1.09 +/- 0.18 (unaffected) vs 0.40 +/- 0.09 (painful) over five passive rotation cycles; definition Eq. 1."
+
+[bernabei2016]
+citation = "Bernabei M, Maas H, van Dieen JH (2016). A lumped stiffness model of intermuscular and extramuscular myofascial pathways of force transmission. Biomechanics and Modeling in Mechanobiology 15(6):1747-1763."
+doi = "10.1007/s10237-016-0795-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5106516/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read methods and results. 14 male Wistar rats. Taken: lumped stiffness of intermuscular and neurovascular pathways (Table 1, mN/mm) and maximal epimuscular force share 7.7 % (17.7 % after mesh)."
+
+[maas2010]
+citation = "Maas H, Sandercock TG (2010). Force transmission between synergistic skeletal muscles through connective tissue linkages. Journal of Biomedicine and Biotechnology 2010:575672."
+doi = "10.1155/2010/575672"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2853902/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY (version not stated)"
+notes = "Review read in full. Taken (as quoted): rat EDL force changes +37/-39 % and up to 30 %, 5 % under physiological co-lengthening; cat soleus after tenotomy 45 % of normal moment; knee movement did not change soleus moment in intact cat."
+
+[huijing2011]
+citation = "Huijing PA, Yaman A, Ozturk C, Yucesoy CA (2011). Effects of knee joint angle on global and local strains within human triceps surae muscle: MRI analysis indicating in vivo myofascial force transmission between synergistic muscles. Surgical and Radiologic Anatomy 33(10):869-879."
+doi = "10.1007/s00276-011-0863-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3224220/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read in full. 5 healthy men, 3T MRI, knee 173 vs 150 deg, ankle fixed; 7 cadavers for global strain. Taken: soleus mean principal strains 8.5-9.4 % despite zero global strain; gastrocnemius about 10 %."
+
+[guimberteau2025]
+citation = "Guimberteau JC, Sawaya ET, Armstrong C (2025). New perspectives on the organization of living tissue and the ongoing connective tissue/fascia nomenclature debate, as revealed by intra-tissue endoscopy that provides real-time images during surgical procedures. Life 15(5):791."
+doi = "10.3390/life15050791"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12112776/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (descriptive). Taken: fibrils a few um thick, 20-100 um long, microvolumes 20-100 um (qualitative). No mechanical measurements."
+
+[stecco2008hist]
+citation = "Stecco C, Porzionato A, Lancerotto L, Stecco A, Macchi V, Day JA, De Caro R (2008). Histological study of the deep fasciae of the limbs. Journal of Bodywork and Movement Therapies 12(3):225-230."
+doi = "10.1016/j.jbmt.2008.04.041"
+url = "https://europepmc.org/abstract/MED/19083678"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). 72 specimens. Taken: mean thickness 1 mm, 2-3 layers of parallel collagen bundles separated by loose connective tissue permitting sliding."
+
+[stecco2009]
+citation = "Stecco C, Pavan PG, Porzionato A, Macchi V, Lancerotto L, Carniel EL, Natali AN, De Caro R (2009). Mechanics of crural fascia: from anatomy to constitutive modelling. Surgical and Radiologic Anatomy 31(7):523-529."
+doi = "10.1007/s00276-009-0474-2"
+url = "https://europepmc.org/abstract/MED/19242635"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 dissections. Taken: crural fascia 924 um thick, three 277.6 um collagen layers, 43 um loose layers. Model constants in the full text (not read)."
+
+[stecco2008exp]
+citation = "Stecco C, Porzionato A, Macchi V, Stecco A, Vigato E, Parenti A, Delmas V, Aldegheri R, De Caro R (2008). The expansions of the pectoral girdle muscles onto the brachial fascia: morphological aspects and spatial disposition. Cells Tissues Organs 188(3):320-329."
+doi = "10.1159/000121433"
+url = "https://europepmc.org/abstract/MED/18349526"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 30 shoulders of 15 unembalmed cadavers, MRI of 20 patients. Taken: expansions of pectoralis major, latissimus dorsi and deltoid onto the brachial fascia and septa, present in all. Sizes not in abstract."
+
+[stecco2007ins]
+citation = "Stecco C, Gagey O, Macchi V, Porzionato A, De Caro R, Aldegheri R, Delmas V (2007). Tendinous muscular insertions onto the deep fascia of the upper limb. First part: anatomical study. Morphologie 91(292):29-37."
+doi = "10.1016/j.morpho.2007.05.001"
+url = "https://europepmc.org/abstract/MED/17574470"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 30 upper limbs. Taken: list of constant tendinous insertions onto the deep fascia (qualitative). Traction-resistance values in the full text (not read)."
+
+[stecco2009pl]
+citation = "Stecco C, Lancerotto L, Porzionato A, Macchi V, Tiengo C, Parenti A, Sanudo JR, De Caro R (2009). The palmaris longus muscle and its relations with the antebrachial fascia and the palmar aponeurosis. Clinical Anatomy 22(2):221-229."
+doi = "10.1002/ca.20747"
+url = "https://europepmc.org/abstract/MED/19208432"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 30 dissections. Taken: PL tendon perforates the antebrachial fascia 4.7 +/- 1.7 cm above the bistyloid line."
+
+[ortizmiguel2021]
+citation = "Ortiz-Miguel S, Miguel-Perez M, Navarro J, Moller I, Perez-Bellmunt A, Agullo JL, Ortiz-Sagrista J, Blasi J, Martinoli C (2021). Compartments of the antebrachial fascia of the forearm: clinically relevant ultrasound, anatomical and histological findings. Surgical and Radiologic Anatomy 43(10):1569-1579."
+doi = "10.1007/s00276-021-02736-3"
+url = "https://europepmc.org/abstract/MED/33818623"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 50 cryopreserved limbs. Taken: ECU, EDM, anconeus, FCR and FCU each isolated by the antebrachial fascia (qualitative)."
+
+[tubbs2009]
+citation = "Tubbs RS, Apaydin N, Uz A, Sullivan A, Loukas M, Shoja MM, Cohen-Gadol AA (2009). Anatomy of the lateral intermuscular septum of the arm and its relationships to the radial nerve and its proximal branches. Journal of Neurosurgery 111(2):336-339."
+doi = "10.3171/2009.3.JNS09140"
+url = "https://europepmc.org/abstract/MED/19374501"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (paywalled). 50 sides of 25 fixed cadavers. Taken: septum 1.0 mm thick, radial nerve defect 1 cm, posterior antebrachial cutaneous nerve piercing 5 cm above the epicondyle, lower lateral brachial cutaneous nerve 3.2 cm below the septal origin; distal attachments; ECRB origin. Septum length and width are in the full text (not read)."
+
+[fleming2004]
+citation = "Fleming P, Lenehan B, Sankar R, Folan-Curran J, Curtin W (2004). One-third, two-thirds: relationship of the radial nerve to the lateral intermuscular septum in the arm. Clinical Anatomy 17(1):26-29."
+doi = "10.1002/ca.10181"
+url = "https://europepmc.org/abstract/MED/14695584"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 20 limbs. Taken: radial nerve enters the anterior compartment within 5 mm of the distal-third point of the epicondyle-acromion line."
+
+[won2011]
+citation = "Won HS, Han SH, Oh CS, Chung IH, Kim SM, Lim SY (2011). Topographic relationship between the medial intermuscular septum and the ulnar nerve in the upper arm. Journal of Neurosurgery 114(6):1534-1537."
+doi = "10.3171/2011.1.JNS10210"
+url = "https://europepmc.org/abstract/MED/21314267"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 100 arms. Taken: ulnar nerve pierces the medial septum in the middle third of the arm; three patterns. Distances in the full text (not read)."
+
+[gedailovich2023]
+citation = "Gedailovich S, Deegan L, Hayes W, Koehler SM, Aibinder WR (2023). The medial forearm fascia and lateral forearm fascia contribute to overhead elbow extension in displaced olecranon fractures: a biomechanical study. Journal of Shoulder and Elbow Surgery 32(5):1074-1078."
+doi = "10.1016/j.jse.2023.01.005"
+url = "https://europepmc.org/abstract/MED/36736655"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 fresh-frozen limbs. Taken: elbow extension by triceps loading kept while either cubital retinaculum is intact, lost when both are cut. Forces in the full text (not read)."
+
+[otsuka2018]
+citation = "Otsuka S, Yakura T, Ohmichi Y, Ohmichi M, Naito M, Nakano T, Kawakami Y (2018). Site specificity of mechanical and structural properties of human fascia lata and their gender differences: a cadaveric study. Journal of Biomechanics 77:69-75."
+doi = "10.1016/j.jbiomech.2018.06.018"
+url = "https://europepmc.org/abstract/MED/29970229"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND (per Unpaywall; not read)"
+notes = "Abstract only: the open publisher PDF was blocked by a bot check. 17 legs of 12 cadavers (6 M, 6 F, 75-92 y). Taken: thickness by site, moduli and stiffness ranges by direction, sex difference at the medial site."
+
+[stecco2014]
+citation = "Stecco C, Pavan P, Pachera P, De Caro R, Natali A (2014). Investigation of the mechanical properties of the human crural fascia and their possible clinical implications. Surgical and Radiologic Anatomy 36(1):25-32."
+doi = "10.1007/s00276-013-1152-y"
+url = "https://europepmc.org/abstract/MED/23793789"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. One frozen donor. Taken: 40 % stress relaxation in 120 s; anterior stiffer than posterior; proximal-distal stiffer than medial-lateral."
+
+[eng2014]
+citation = "Eng CM, Pancheri FQ, Lieberman DE, Biewener AA, Dorfmann L (2014). Directional differences in the biaxial material properties of fascia lata and the implications for fascia function. Annals of Biomedical Engineering 42(6):1224-1237."
+doi = "10.1007/s10439-014-0999-3"
+url = "https://europepmc.org/abstract/MED/24647722"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (a submitted version is in the Harvard repository, not read). Goat fascia lata. Taken: longitudinal stiffer; perpendicular strain had no effect (qualitative)."
+
+[tharakan2016]
+citation = "Tharakan SJ, Subotic U, Kalisch M, Staubli G, Weber DM (2016). Compartment pressures in children with normal and fractured forearms: a preliminary report. Journal of Pediatric Orthopaedics 36(4):410-415."
+doi = "10.1097/BPO.0000000000000471"
+url = "https://europepmc.org/abstract/MED/25851687"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 41 children. Taken: uninjured-forearm pressures 9.66-12.9 mmHg by compartment."
+
+[lieber2003]
+citation = "Lieber RL, Runesson E, Einarsson F, Friden J (2003). Inferior mechanical properties of spastic muscle bundles due to hypertrophic but compromised extracellular matrix material. Muscle & Nerve 28(4):464-471."
+doi = "10.1002/mus.10446"
+url = "https://europepmc.org/abstract/MED/14506719"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 21 normal and 9 spastic surgical patients. Taken: bundle and fibre tangent moduli, area fractions and derived ECM modulus, with the caution that the abstract prints MPa/GPa where gillies2011 prints kPa for the same numbers."
+
+[kreulen2003]
+citation = "Kreulen M, Smeulders MJ, Hage JJ, Huijing PA (2003). Biomechanical effects of dissecting flexor carpi ulnaris. Journal of Bone and Joint Surgery (British) 85(6):856-859."
+doi = "10.1302/0301-620X.85B6.14071"
+url = "https://europepmc.org/abstract/MED/12931805"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 CP patients. Taken: tenotomised FCU shortened 8 mm, then 17 mm more after dissection from its connections."
+
+[debruin2011]
+citation = "de Bruin M, Smeulders MJ, Kreulen M (2011). Flexor carpi ulnaris tenotomy alone does not eliminate its contribution to wrist torque. Clinical Biomechanics 26(7):725-728."
+doi = "10.1016/j.clinbiomech.2011.03.007"
+url = "https://europepmc.org/abstract/MED/21470727"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 15 CP patients. Taken: wrist torque -18 % after tenotomy and a further -18 % after dissection."
+
+[smeulders2005]
+citation = "Smeulders MJ, Kreulen M, Hage JJ, Huijing PA, van der Horst CM (2005). Spastic muscle properties are affected by length changes of adjacent structures. Muscle & Nerve 32(2):208-215."
+doi = "10.1002/mus.20360"
+url = "https://europepmc.org/abstract/MED/15937875"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 9 CP patients. Taken: FCU up to 40 % more active force in a flexed wrist position in 4 of 9."
+
+[maas2019]
+citation = "Maas H (2019). Significance of epimuscular myofascial force transmission under passive muscle conditions. Journal of Applied Physiology 126(5):1465-1473."
+doi = "10.1152/japplphysiol.00631.2018"
+url = "https://europepmc.org/abstract/MED/30605398"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (review). Taken: passive epimuscular forces up to 15 % of active optimal force in animals; weak human evidence."
+
+[yaman2013]
+citation = "Yaman A, Ozturk C, Huijing PA, Yucesoy CA (2013). Magnetic resonance imaging assessment of mechanical interactions between human lower leg muscles in vivo. Journal of Biomechanical Engineering 135(9):091003."
+doi = "10.1115/1.4024573"
+url = "https://europepmc.org/abstract/MED/23722229"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Taken: peak local strains in isometric lower-leg muscles 23-26 % after about 25 deg knee change."
+
+[tian2012]
+citation = "Tian M, Herbert RD, Hoang P, Gandevia SC, Bilston LE (2012). Myofascial force transmission between the human soleus and gastrocnemius muscles during passive knee motion. Journal of Applied Physiology 113(4):517-523."
+doi = "10.1152/japplphysiol.00111.2012"
+url = "https://europepmc.org/abstract/MED/22723629"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 15 volunteers. Taken: estimated passive soleus force change < 5 N."
+
+[heroux2021]
+citation = "Heroux ME, Whitaker RM, Maas H, Herbert RD (2021). Negligible epimuscular myofascial force transmission between the human rectus femoris and vastus lateralis muscles in passive conditions. European Journal of Applied Physiology 121(12):3369-3377."
+doi = "10.1007/s00421-021-04801-6"
+url = "https://europepmc.org/abstract/MED/34468860"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (numbers are in formula images). 19 young adults. Taken: negligible hip-angle effect on VL slack angle."
