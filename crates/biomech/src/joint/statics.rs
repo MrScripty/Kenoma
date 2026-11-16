@@ -23,7 +23,7 @@ use std::sync::Arc;
 
 use nalgebra::{DMatrix, DVector, Vector6};
 
-use super::{element_forces, ElementError, ForceElement, SkeletonState};
+use super::{element_forces, element_forces_linearised, ElementError, ForceElement, SkeletonState};
 use crate::multibody::{Multibody, MultibodyError};
 
 #[derive(Debug, thiserror::Error)]
@@ -119,6 +119,18 @@ impl StaticProblem<'_> {
     /// Net joint force on every coordinate at rest in pose `q`: gravity,
     /// force elements and applied loads together.
     pub fn net_force(&self, q: &DVector<f64>) -> Result<DVector<f64>, StaticsError> {
+        self.net_force_with(q, false)
+    }
+
+    /// [`StaticProblem::net_force`]; with `linearised`, each element answers
+    /// for a pose a small step from the one it was last applied in
+    /// ([`ForceElement::apply_linearised`]), as the finite differences of the
+    /// stiffness need.
+    fn net_force_with(
+        &self,
+        q: &DVector<f64>,
+        linearised: bool,
+    ) -> Result<DVector<f64>, StaticsError> {
         let n = self.skeleton.coordinate_count();
         let kinematics = self.skeleton.kinematics(q)?;
         let external: Vec<Vector6<f64>> = if self.elements.is_empty() {
@@ -130,7 +142,11 @@ impl StaticProblem<'_> {
                 kinematics: &kinematics,
                 motion: None,
             };
-            element_forces(self.elements, &state)?.0
+            if linearised {
+                element_forces_linearised(self.elements, &state)?.0
+            } else {
+                element_forces(self.elements, &state)?.0
+            }
         };
         let zero = DVector::zeros(n);
         // Inverse dynamics at rest returns the joint forces that hold the
@@ -179,12 +195,15 @@ impl StaticProblem<'_> {
         }
         let m = self.free.len();
         // Out-of-balance force of each free coordinate times its step.
-        let imbalance = |q: &DVector<f64>| -> Result<(DVector<f64>, DVector<f64>), StaticsError> {
-            let net = self.net_force(q)?;
+        let imbalance_with = |q: &DVector<f64>,
+                              linearised: bool|
+         -> Result<(DVector<f64>, DVector<f64>), StaticsError> {
+            let net = self.net_force_with(q, linearised)?;
             let scaled =
                 DVector::from_iterator(m, (0..m).map(|i| net[self.free[i]] * self.step[i]));
             Ok((scaled, net))
         };
+        let imbalance = |q: &DVector<f64>| imbalance_with(q, false);
         let moved = |q: &DVector<f64>, change: &DVector<f64>| {
             let mut out = q.clone();
             for i in 0..m {
@@ -215,15 +234,17 @@ impl StaticProblem<'_> {
             }
             // Stiffness: minus the change of the imbalance per unit of each
             // scaled coordinate, by central differences. Conservative forces
-            // make it symmetric; the average of the two halves is used.
+            // make it symmetric; the average of the two halves is used. The
+            // elements were last applied at `q`, and answer the differences
+            // from there (`apply_linearised`).
             const DIFFERENCE: f64 = 1e-4;
             let mut stiffness = DMatrix::zeros(m, m);
             for column in 0..m {
                 let mut change = DVector::zeros(m);
                 change[column] = DIFFERENCE;
-                let forward = imbalance(&moved(&q, &change))?.0;
+                let forward = imbalance_with(&moved(&q, &change), true)?.0;
                 change[column] = -DIFFERENCE;
-                let backward = imbalance(&moved(&q, &change))?.0;
+                let backward = imbalance_with(&moved(&q, &change), true)?.0;
                 stiffness.set_column(column, &((backward - forward) / (2.0 * DIFFERENCE)));
             }
             let stiffness = (&stiffness + stiffness.transpose()) * 0.5;

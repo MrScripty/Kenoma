@@ -142,6 +142,35 @@ pub trait ForceElement: Debug + Send + Sync {
         state: &SkeletonState<'_>,
         forces: &mut [Vector6<f64>],
     ) -> Result<ElementLoad, ElementError>;
+
+    /// As [`ForceElement::apply`], for a pose a small step from the one the
+    /// element was last applied in: what a finite difference needs to
+    /// estimate the derivative of the forces. It must leave unchanged what
+    /// later calls of `apply` give. Elements whose forces follow from the
+    /// pose alone give exactly `apply`, the default; an element that
+    /// balances a body of tissue in every pose may balance it from its last
+    /// balance with the stiffness kept from there instead of searching anew.
+    fn apply_linearised(
+        &self,
+        state: &SkeletonState<'_>,
+        forces: &mut [Vector6<f64>],
+    ) -> Result<ElementLoad, ElementError> {
+        self.apply(state, forces)
+    }
+}
+
+/// [`element_forces`], each element answering by
+/// [`ForceElement::apply_linearised`].
+pub fn element_forces_linearised(
+    elements: &[Arc<dyn ForceElement>],
+    state: &SkeletonState<'_>,
+) -> Result<(Vec<Vector6<f64>>, Vec<ElementLoad>), ElementError> {
+    let mut forces = vec![Vector6::zeros(); state.skeleton.link_count()];
+    let mut loads = Vec::with_capacity(elements.len());
+    for element in elements {
+        loads.push(element.apply_linearised(state, &mut forces)?);
+    }
+    Ok((forces, loads))
 }
 
 /// The forces of a set of elements on every link, with each element's

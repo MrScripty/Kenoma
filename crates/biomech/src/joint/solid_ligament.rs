@@ -31,6 +31,23 @@
 //! [`SolidLigamentSettings::max_halvings`] times. Between the poses a
 //! statics search compares (a step of a micrometre) the start is the last
 //! balance and one search does.
+//!
+//! # The differences a statics search takes
+//!
+//! A statics search of the skeleton estimates its stiffness by moving each
+//! free coordinate a little either way and asking for the forces
+//! ([`ForceElement::apply_linearised`]). With
+//! [`SolidLigamentSettings::linearised_probes`] the element answers those
+//! from its last balance without a new search: the bound nodes are put where
+//! the moved bones carry them, and the free nodes take steps of the tissue's
+//! stiffness at that balance, factorised once for all the differences
+//! ([`crate::tissue::newton::LinearResponse`]), until they balance to the
+//! tissue search's own tolerance (three to six steps for a tenth of a
+//! micrometre; the first leaves about a fiftieth of the force, so the kept
+//! stiffness is not quite the tangent). If they do not within
+//! [`PROBE_STEPS`], the pose is balanced in full. The differences are
+//! therefore those of balanced tissue, as before, and every pose the search
+//! accepts is balanced in full.
 
 use std::sync::Mutex;
 
@@ -46,7 +63,7 @@ use crate::tissue::layer_contact::{
     pair, pairing_change, LayerContact, LayerFace, LayerLoad, LayerPoint, Pairing,
     PAIRING_TOLERANCE,
 };
-use crate::tissue::newton::{minimise_reusing, Factorisation};
+use crate::tissue::newton::{minimise_reusing, Factorisation, LinearResponse};
 use crate::tissue::solid::{Curvature, NewtonOptions, NewtonReport, Solid, SolidError};
 use crate::tissue::sparse::{BlockMatrix, Held};
 use crate::tissue::system::{EnergyTerm, System};
@@ -126,6 +143,10 @@ pub struct SolidLigamentSettings {
     /// Longest a bound node is carried in one step to a new pose, in metres.
     pub largest_move: f64,
     pub max_halvings: usize,
+    /// Whether the forces for a statics search's differences come from the
+    /// last balance's stiffness (see the module description) instead of a
+    /// search in every moved pose.
+    pub linearised_probes: bool,
 }
 
 impl Default for SolidLigamentSettings {
@@ -147,6 +168,7 @@ impl Default for SolidLigamentSettings {
             tie_stiffness: 1e12,
             largest_move: 1e-3,
             max_halvings: 4,
+            linearised_probes: true,
         }
     }
 }
@@ -187,6 +209,9 @@ struct Cache {
     factorisation: Factorisation,
     /// The pairing of every contact between layers at `x`.
     pairings: Vec<Vec<Option<Pairing>>>,
+    /// The tissue's stiffness at `x` in pose `q`, factorised for the
+    /// differences of a statics search; dropped whenever `x` changes.
+    response: Option<LinearResponse>,
 }
 
 /// Ligament bodies bound to a skeleton; see the module description.
@@ -210,6 +235,10 @@ pub struct SolidLigaments {
 /// Rounds of pairing again and balancing a contact between layers may take
 /// in one pose (see [`crate::tissue::layer_contact`]).
 const PAIRING_ROUNDS: usize = 12;
+
+/// Steps of the last balance's stiffness a difference of a statics search
+/// may take before it is balanced in full instead.
+const PROBE_STEPS: usize = 12;
 
 impl std::fmt::Debug for SolidLigaments {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -406,6 +435,7 @@ impl SolidLigaments {
                 last: None,
                 factorisation: Factorisation::default(),
                 pairings: Vec::new(),
+                response: None,
             }),
         })
     }
@@ -647,6 +677,128 @@ impl SolidLigaments {
         last.ok_or_else(|| "no balance was tried".into())
     }
 
+    /// The system of every body with the terms given: contacts with bone,
+    /// the ties, and the contacts between layers.
+    fn system<'s>(
+        &'s self,
+        terms: &'s [(usize, usize, Smooth<ObstacleContact<'s>>)],
+        layer_terms: &'s [LayerContact<'s>],
+    ) -> System<'s> {
+        /// The bodies are passive.
+        const ACTIVATIONS: [f64; 1] = [0.0];
+        let mut system = System::new();
+        for body in &self.bodies {
+            system.add_body(&body.solid, &ACTIVATIONS, None);
+        }
+        for (_, _, term) in terms {
+            system.add_term(term);
+        }
+        if !self.ties.ties.is_empty() {
+            system.add_term(&self.ties);
+        }
+        for term in layer_terms {
+            system.add_term(term);
+        }
+        system
+    }
+
+    /// The contacts between layers with the given pairing.
+    fn layer_terms<'s>(&'s self, pairings: &'s [Vec<Option<Pairing>>]) -> Vec<LayerContact<'s>> {
+        self.layers
+            .iter()
+            .zip(pairings)
+            .map(|(contact, pairing)| LayerContact {
+                points: &contact.points,
+                face: &contact.face,
+                pairing,
+                stiffness: contact.stiffness,
+                offset: 0.0,
+            })
+            .collect()
+    }
+
+    /// The forces in pose `state`, balanced from the last balance with its
+    /// kept stiffness (see the module description); `None` when there is no
+    /// balance to answer from, its stiffness cannot be factorised, or the
+    /// steps do not balance the tissue.
+    fn linearised(
+        &self,
+        state: &SkeletonState<'_>,
+        forces: &mut [Vector6<f64>],
+    ) -> Result<Option<ElementLoad>, ElementError> {
+        let failed = |message: String| ElementError::Tissue {
+            element: self.name.clone(),
+            message,
+        };
+        let mut guard = self
+            .cache
+            .lock()
+            .map_err(|_| failed("the tissue's state was left unusable by a failed solve".into()))?;
+        let cache = &mut *guard;
+        let Some(last) = &cache.last else {
+            return Ok(None);
+        };
+        if cache.q.len() != state.q.len() {
+            return Ok(None);
+        }
+        let report = (last.solve, last.steps);
+        let loads = vec![Vector3::zeros(); cache.x.len()];
+        if cache.response.is_none() {
+            let kinematics = state.skeleton.kinematics(&cache.q)?;
+            let terms = self.contact_terms(&kinematics)?;
+            let layer_terms = self.layer_terms(&cache.pairings);
+            let system = self.system(&terms, &layer_terms);
+            // A stiffness that cannot be formed leaves the full balance.
+            cache.response =
+                LinearResponse::at(&system, &cache.x, &self.held, &mut cache.factorisation)
+                    .ok()
+                    .flatten();
+        }
+        let Some(response) = &cache.response else {
+            return Ok(None);
+        };
+        let mut x = cache.x.clone();
+        for (node, target) in self.targets(state.kinematics)? {
+            x[node] = target;
+        }
+        let terms = self.contact_terms(state.kinematics)?;
+        let layer_terms = self.layer_terms(&cache.pairings);
+        let system = self.system(&terms, &layer_terms);
+        // Steps of the kept stiffness until the tissue is in balance to the
+        // search's own tolerance: the kept stiffness is not quite the
+        // tangent (a step leaves a fiftieth or so of the force), so one step
+        // is not enough for the differences of a statics search.
+        let mut balanced = false;
+        for _ in 0..PROBE_STEPS {
+            // A step that fails (a brick turned inside out) leaves the full
+            // balance too.
+            let Ok(left) = response.respond(&system, &mut x, &self.held, &loads) else {
+                break;
+            };
+            if left <= self.settings.newton.force_tolerance {
+                balanced = true;
+                break;
+            }
+        }
+        if !balanced {
+            return Ok(None);
+        }
+        drop(system);
+        drop(layer_terms);
+        let found = self.loads(
+            state.skeleton,
+            state.q,
+            state.kinematics,
+            (&x, &cache.pairings),
+            forces,
+            report,
+        )?;
+        Ok(Some(ElementLoad {
+            energy: found.energy,
+            dissipation: 0.0,
+        }))
+    }
+
     /// Carries the tissue from the cached pose to `q` and balances it there.
     fn solve_at(
         &self,
@@ -694,6 +846,7 @@ impl SolidLigaments {
                     cache.x = x;
                     cache.pairings = pairings;
                     cache.q = q.clone();
+                    cache.response = None;
                     return Ok((report, steps));
                 }
                 Ok(None) => last_error = "no step was taken".into(),
@@ -848,6 +1001,24 @@ impl ForceElement for SolidLigaments {
             energy,
             dissipation: 0.0,
         })
+    }
+
+    fn apply_linearised(
+        &self,
+        state: &SkeletonState<'_>,
+        forces: &mut [Vector6<f64>],
+    ) -> Result<ElementLoad, ElementError> {
+        if self.settings.linearised_probes {
+            // Forces are added only once an answer is certain.
+            let mut found = vec![Vector6::zeros(); forces.len()];
+            if let Some(load) = self.linearised(state, &mut found)? {
+                for (total, force) in forces.iter_mut().zip(&found) {
+                    *total += force;
+                }
+                return Ok(load);
+            }
+        }
+        self.apply(state, forces)
     }
 }
 
@@ -1010,6 +1181,80 @@ mod tests {
         // Action equals reaction: moving the whole skeleton (the base's
         // slide) costs nothing.
         assert!(joint[0].abs() < 1e-6 * joint.amax());
+    }
+
+    /// The element's joint forces in pose `q`, by `apply` or by
+    /// `apply_linearised`.
+    fn joint_forces(
+        skeleton: &Multibody,
+        ligaments: &SolidLigaments,
+        q: &DVector<f64>,
+        linearised: bool,
+    ) -> DVector<f64> {
+        let kinematics = match skeleton.kinematics(q) {
+            Ok(kinematics) => kinematics,
+            Err(error) => panic!("{error}"),
+        };
+        let state = SkeletonState {
+            skeleton,
+            q,
+            kinematics: &kinematics,
+            motion: None,
+        };
+        let mut forces = vec![Vector6::zeros(); skeleton.link_count()];
+        let applied = if linearised {
+            ligaments.apply_linearised(&state, &mut forces)
+        } else {
+            ligaments.apply(&state, &mut forces)
+        };
+        if let Err(error) = applied {
+            panic!("{error}");
+        }
+        match skeleton.generalized_force(q, &forces) {
+            Ok(joint) => joint,
+            Err(error) => panic!("{error}"),
+        }
+    }
+
+    #[test]
+    fn the_linearised_forces_give_the_stiffness_of_full_balances() {
+        // The stiffness a statics search estimates by central differences
+        // (steps of a tenth of a micrometre and five microradians, as the
+        // elbow's search takes), from the linearised forces about one
+        // balance and from a full balance in every moved pose.
+        let (skeleton, ligaments) = scene();
+        let (_, full) = scene();
+        let q = DVector::from_vec(vec![0.0, 0.08, 0.4e-3]);
+        let at = joint_forces(&skeleton, &ligaments, &q, false);
+        let _ = joint_forces(&skeleton, &full, &q, false);
+        let before = ligaments.last_state().map(|state| state.positions);
+        let mut largest: f64 = 0.0;
+        let mut worst: f64 = 0.0;
+        for coordinate in 1..3 {
+            let step = if coordinate == 1 { 5e-6 } else { 1e-7 };
+            let mut column = [DVector::zeros(3), DVector::zeros(3)];
+            for (index, linearised) in [true, false].into_iter().enumerate() {
+                let model = if linearised { &ligaments } else { &full };
+                let (mut plus, mut minus) = (q.clone(), q.clone());
+                plus[coordinate] += step;
+                minus[coordinate] -= step;
+                let above = joint_forces(&skeleton, model, &plus, linearised);
+                let below = joint_forces(&skeleton, model, &minus, linearised);
+                column[index] = -(above - below) / (2.0 * step);
+            }
+            largest = largest.max(column[1].amax());
+            worst = worst.max((&column[0] - &column[1]).amax());
+        }
+        assert!(largest > 0.0);
+        assert!(
+            worst < 1e-3 * largest,
+            "linearised and full differences differ by {worst:e} (largest {largest:e})"
+        );
+        // The linearised answers leave the element as it was: the same
+        // balance and the same forces at `q`.
+        assert_eq!(before, ligaments.last_state().map(|state| state.positions));
+        let again = joint_forces(&skeleton, &ligaments, &q, false);
+        assert!((again - &at).amax() <= 1e-9 * at.amax());
     }
 
     #[test]

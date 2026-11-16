@@ -247,7 +247,16 @@ fn axially_loaded(
     rest: &DVector<f64>,
     force: f64,
 ) -> Result<Option<Loaded>, Box<dyn Error>> {
-    let c = model.coordinates;
+    axially_loaded_along(model, rest, force, &model.coordinates.slides)
+}
+
+/// [`axially_loaded`] with the coordinates `free` free instead of the slides.
+fn axially_loaded_along(
+    model: &RealElbow,
+    rest: &DVector<f64>,
+    force: f64,
+    free: &[usize],
+) -> Result<Option<Loaded>, Box<dyn Error>> {
     let definition = &model.definition;
     let axis = Vector3::from(definition.joints[5].axis).normalize();
     let centre = Vector3::from(definition.humeroulnar.axis_point);
@@ -260,8 +269,7 @@ fn axially_loaded(
         }],
         ..Loads::default()
     };
-    let free = c.slides.to_vec();
-    Ok(match balance(model, rest, &free, &loads)? {
+    Ok(match balance(model, rest, free, &loads)? {
         Some(found) => {
             let state = model.state(&found.q)?;
             Some((found.q, state))
@@ -306,10 +314,20 @@ fn axial_load_against_kahmann_and_asik() -> TestResult {
         if only.as_deref().is_some_and(|w| (w == "layers") != layers) {
             continue;
         }
-        let model = elbow(false, layers, &[])?;
+        let model = elbow(std::env::var("BODIES").is_ok_and(|v| v == "1"), layers, &[])?;
         let started = Instant::now();
-        let at_rest = rest(&model, 0.0)?;
-        for force in [100.0, 250.0, 500.0, 1000.0] {
+        // LOADS=100,250,500,1000 picks the loads at 0° and ANGLES=0,30,60,
+        // 90,120 the angles run; BODIES=1 holds the elbow by the bodies.
+        let forces: Vec<f64> = [100.0, 250.0, 500.0, 1000.0]
+            .into_iter()
+            .filter(|f| common::wanted("LOADS", &format!("{f:.0}")))
+            .collect();
+        let at_rest = if common::wanted("ANGLES", "0") && !forces.is_empty() {
+            rest(&model, 0.0)?
+        } else {
+            DVector::zeros(0)
+        };
+        for force in forces.iter().copied().filter(|_| !at_rest.is_empty()) {
             match axially_loaded(&model, &at_rest, force)? {
                 Some((q, state)) => println!(
                     "{} 0°, {force:.0} N axial: radial share {:.1} % (kahmann2023 at 1000 N: 57.2 SD 18.2 %; asik2022 at 100 N: 55 %); {} (kahmann2023 peak at 1000 N: 10.1 SD 3.3 MPa) [{:.0} s]",
@@ -322,6 +340,9 @@ fn axial_load_against_kahmann_and_asik() -> TestResult {
             }
         }
         for (angle, share) in [(30.0, 69.0), (60.0, 63.0), (90.0, 44.0), (120.0, 38.0)] {
+            if !common::wanted("ANGLES", &format!("{angle:.0}")) {
+                continue;
+            }
             let Ok(at_rest) = rest(&model, angle) else {
                 println!("{} {angle:.0}°: no rest pose", label(layers));
                 continue;
@@ -337,6 +358,108 @@ fn axial_load_against_kahmann_and_asik() -> TestResult {
                 None => println!("{} {angle:.0}°, 100 N axial: no balance", label(layers)),
             }
         }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "diagnostic (round 4): run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
+fn diagnose_the_radial_share_against_the_fit() -> TestResult {
+    // The radial head's share of an axial load with the foundation and the
+    // lines, for the elbow's own clearances (0.26 mm at the notch, 0.41 mm
+    // at the dish) and for others put into the definition, with the gaps at
+    // rest and the axial displacement at which each joint first touches.
+    let built: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
+    let (u, r) = (built.humeroulnar.clearance, built.humeroradial.clearance);
+    let variants = [
+        ("as built", u, r),
+        ("dish at the notch's clearance", u, u),
+        ("notch at the dish's clearance", r, r),
+        ("dish exact, notch as built", u, 0.0),
+        ("both exact mates", 0.0, 0.0),
+    ];
+    for (name, ulnar, radial) in variants {
+        let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+        let mut definition = built.clone();
+        arm.gravity = [0.0; 3];
+        definition.humeroulnar.clearance = ulnar;
+        definition.humeroradial.clearance = radial;
+        let model = RealElbow::assemble(
+            arm.holding(&HELD),
+            definition.clone(),
+            Tendon::Rigid,
+            &ElbowOptions::default(),
+        )?;
+        let Ok(at_rest) = rest(&model, 0.0) else {
+            println!("{name}: no rest pose at 0°");
+            continue;
+        };
+        let state = model.state(&at_rest)?;
+        let shares: Vec<String> = [100.0, 250.0, 500.0, 1000.0]
+            .into_iter()
+            .map(|force| -> Result<String, Box<dyn Error>> {
+                Ok(match axially_loaded(&model, &at_rest, force)? {
+                    Some((q, state)) => format!(
+                        "{force:.0} N {:.1} % (peak {:.2} / {:.2} MPa)",
+                        100.0 * radial_share(&model, &q, &state)?,
+                        state.humeroulnar.peak_pressure * 1e-6,
+                        state.humeroradial.map_or(0.0, |c| c.peak_pressure * 1e-6)
+                    ),
+                    None => format!("{force:.0} N no balance"),
+                })
+            })
+            .collect::<Result<_, _>>()?;
+        println!(
+            "{name}: clearances {:.3} / {:.3} mm; at rest at 0° gaps {:.3} / {:.3} mm; radial share at 0°: {}",
+            definition.humeroulnar.clearance * 1e3,
+            definition.humeroradial.clearance * 1e3,
+            state.humeroulnar.smallest_gap * 1e3,
+            state.humeroradial.map_or(f64::NAN, |c| c.smallest_gap * 1e3),
+            shares.join(", ")
+        );
+        let mut flexed = Vec::new();
+        for angle in [30.0, 60.0, 90.0, 120.0] {
+            let Ok(at) = rest(&model, angle) else {
+                flexed.push(format!("{angle:.0}° no rest pose"));
+                continue;
+            };
+            let unloaded = model.state(&at)?;
+            flexed.push(match axially_loaded(&model, &at, 100.0)? {
+                Some((q, state)) => format!(
+                    "{angle:.0}° {:.1} % (gaps at rest {:.3} / {:.3} mm)",
+                    100.0 * radial_share(&model, &q, &state)?,
+                    unloaded.humeroulnar.smallest_gap * 1e3,
+                    unloaded
+                        .humeroradial
+                        .map_or(f64::NAN, |c| c.smallest_gap * 1e3)
+                ),
+                None => format!("{angle:.0}° no balance"),
+            });
+            let c = model.coordinates;
+            let mut free = c.slides.to_vec();
+            free.push(c.valgus);
+            if let Some((q, state)) = axially_loaded_along(&model, &at, 100.0, &free)? {
+                flexed.push(format!(
+                    "valgus free {:.1} % ({:+.2}°)",
+                    100.0 * radial_share(&model, &q, &state)?,
+                    (q[c.valgus] - at[c.valgus]).to_degrees()
+                ));
+            }
+            let loads = Loads {
+                coordinate_forces: vec![(c.valgus, 2.0)],
+                ..Loads::default()
+            };
+            if let Some(found) = balance(&model, &at, &c.free(), &loads)? {
+                flexed.push(format!(
+                    "valgus under 2 N·m {:.2}°",
+                    (found.q[c.valgus] - at[c.valgus]).to_degrees()
+                ));
+            }
+        }
+        println!(
+            "{name}: 100 N in flexion (asik2022 69 / 63 / 44 / 38 %; liu2022mcl valgus 4.76 / 3.70 / 2.52 / 1.17°): {}",
+            flexed.join(", ")
+        );
     }
     Ok(())
 }
@@ -395,6 +518,73 @@ fn valgus_contact_patch_against_roth() -> TestResult {
             ),
             None => println!("{}: no balance under 2 N·m", label(layers)),
         }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "measurement of cost (round 4): run with --ignored --nocapture; PROBES=full balances every difference of the statics search in full"]
+fn trace_an_axial_balance_with_the_layers() -> TestResult {
+    // The rest pose at 0° and 100 N along the forearm, the lines holding
+    // the joint: every step of the statics search, its time, and how the
+    // tissue element ended.
+    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let definition: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
+    arm.gravity = [0.0; 3];
+    let mut options = CartilageOptions::default();
+    options.settings.linearised_probes = std::env::var("PROBES").map_or(true, |v| v != "full");
+    let model = RealElbow::assemble(
+        arm.holding(&HELD),
+        definition,
+        Tendon::Rigid,
+        &ElbowOptions {
+            cartilage: CartilageModel::atlas_layers(options)?,
+            ..ElbowOptions::default()
+        },
+    )?;
+    let c = model.coordinates;
+    let started = Instant::now();
+    let mut observe = |it: &biomech::joint::statics::StaticIterate| {
+        println!(
+            "iteration {} imbalance {:.2e} J, added {:.1e}, rejected {} [{:.0} s]",
+            it.iteration,
+            it.imbalance,
+            it.added_stiffness,
+            it.rejected_trials,
+            started.elapsed().as_secs_f64()
+        );
+    };
+    let at_rest = model
+        .settle_observed(
+            &DVector::zeros(model.arm.coordinates.len()),
+            &c.free(),
+            &Loads::default(),
+            statics(),
+            &mut observe,
+        )
+        .map_err(|e| format!("rest: {e}"))?;
+    println!("rest at 0° in {:.0} s", started.elapsed().as_secs_f64());
+    let axis = Vector3::from(model.definition.joints[5].axis).normalize();
+    let centre = Vector3::from(model.definition.humeroulnar.axis_point);
+    let loads = Loads {
+        body_forces: vec![BodyForce {
+            body: model.definition.ulna.clone(),
+            at: centre - axis * 0.2,
+            force: axis * 100.0,
+            follows: true,
+        }],
+        ..Loads::default()
+    };
+    match model.settle_observed(&at_rest.q, &c.slides, &loads, statics(), &mut observe) {
+        Ok(found) => {
+            let state = model.state(&found.q)?;
+            println!(
+                "100 N: {} in {:.0} s",
+                describe(&state),
+                started.elapsed().as_secs_f64()
+            );
+        }
+        Err(error) => println!("100 N: {error}"),
     }
     Ok(())
 }

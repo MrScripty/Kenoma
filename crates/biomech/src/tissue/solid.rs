@@ -579,7 +579,13 @@ impl Solid {
                 time_step: history.time_step,
             });
             let response = brick
-                .evaluate_shared(&corners, &properties, step.as_ref(), &self.shares[index])
+                .evaluate_part(
+                    &corners,
+                    &properties,
+                    step.as_ref(),
+                    &self.shares[index],
+                    stiffness.is_some(),
+                )
                 .map_err(|source| SolidError::Deformation {
                     element: index,
                     source,
@@ -598,6 +604,13 @@ impl Solid {
             if let Some((matrix, offset)) = stiffness.as_mut() {
                 let hessian = match curvature {
                     Curvature::Exact => response.hessian,
+                    // An element whose stiffness is positive but for rounding
+                    // (its rigid motions have none) keeps it: the clipping is
+                    // a symmetric eigensolution, most of the cost of the
+                    // positive stiffness, and would return the same matrix.
+                    Curvature::Positive if positive_but_for_rounding(&response.hessian) => {
+                        response.hessian
+                    }
                     Curvature::Positive => {
                         let eigen = response.hessian.symmetric_eigen();
                         let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
@@ -621,6 +634,20 @@ impl Solid {
             total_volume_ratio: current_volume / reference_volume,
         })
     }
+}
+
+/// Whether an element's stiffness has no eigenvalue below minus a ten-
+/// billionth of its mean diagonal: positive semi-definite but for rounding
+/// (its rigid motions give eigenvalues of zero, so a plain Cholesky
+/// factorisation would fail on every element).
+fn positive_but_for_rounding(hessian: &nalgebra::SMatrix<f64, 24, 24>) -> bool {
+    let shift = 1e-10 * hessian.trace().abs() / 24.0;
+    if shift <= 0.0 {
+        return false;
+    }
+    (hessian + nalgebra::SMatrix::<f64, 24, 24>::identity() * shift)
+        .cholesky()
+        .is_some()
 }
 
 /// The step that solves `K d = b` by direct factorisation, when the build has

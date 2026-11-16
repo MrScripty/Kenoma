@@ -165,6 +165,55 @@ fn measure_one_balance_of_the_solid_elbow() -> TestResult {
 }
 
 #[test]
+#[ignore = "measurement of cost (round 4): run with --ignored --nocapture"]
+fn compare_the_probes_of_the_statics_search() -> TestResult {
+    // One balance (rest at 15°, from the atlas pose at 0°) with the
+    // statics search's differences answered from the last balance's
+    // stiffness and by a full balance in every moved pose: the path of
+    // the search and its time.
+    for linearised in [true, false] {
+        let (mut arm, definition) = definitions()?;
+        arm.gravity = [0.0; 3];
+        let mut options = LigamentSolidOptions::default();
+        options.settings.linearised_probes = linearised;
+        let model = RealElbow::assemble(
+            arm.holding(&HELD),
+            definition,
+            Tendon::Rigid,
+            &ElbowOptions {
+                ligaments: chosen_solids(options)?,
+                cartilage: chosen_cartilage()?,
+                ..ElbowOptions::default()
+            },
+        )?;
+        let c = model.coordinates;
+        let q = at_flexion(&model, 15.0);
+        let started = Instant::now();
+        let found = model.settle_observed(&q, &c.free(), &Loads::default(), statics(), &mut |it| {
+            println!(
+                "linearised {linearised}: iteration {} imbalance {:.2e} J, added {:.1e}, rejected {} [{:.0} s]",
+                it.iteration,
+                it.imbalance,
+                it.added_stiffness,
+                it.rejected_trials,
+                started.elapsed().as_secs_f64()
+            );
+        })?;
+        println!(
+            "linearised {linearised}: rest at 15° in {} iterations, {:.0} s: slides {:.4} {:.4} {:.4} mm, valgus {:.4}°, axial {:.4}°",
+            found.iterations,
+            started.elapsed().as_secs_f64(),
+            1e3 * found.q[c.slides[0]],
+            1e3 * found.q[c.slides[1]],
+            1e3 * found.q[c.slides[2]],
+            found.q[c.valgus].to_degrees(),
+            found.q[c.axial].to_degrees()
+        );
+    }
+    Ok(())
+}
+
+#[test]
 #[ignore = "diagnostic: run with --ignored --nocapture"]
 fn trace_the_bodies_through_flexion_on_the_hinge() -> TestResult {
     let contact = std::env::var("LIGAMENT_CONTACT").map_or(true, |v| v != "0");
@@ -397,21 +446,33 @@ fn validation_row(key: &str) -> Result<(f64, f64), Box<dyn Error>> {
 #[test]
 #[ignore = "long (about an hour with the bodies): run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
 fn valgus_at_90_degrees_against_roth_huffman_and_solitro() -> TestResult {
+    // MODELS=lines,bodies, STATES=intact,released and PARTS=held,force
+    // pick the parts run (common::wanted).
     for solid in [false, true] {
+        if !common::wanted("MODELS", label(solid).trim()) {
+            continue;
+        }
         let started = Instant::now();
         let intact = elbow(solid, &[])?;
         let released = elbow(solid, &["mcl_anterior_bundle"])?;
         let c = intact.coordinates;
         let degrees = [1.0, 2.0, 3.0, 4.0, 5.0];
-        for (state, model) in [("intact", &intact), ("anterior bundle released", &released)] {
+        for (state, key, model) in [
+            ("intact", "intact", &intact),
+            ("anterior bundle released", "released", &released),
+        ] {
+            if !common::wanted("STATES", key) {
+                continue;
+            }
             let at_rest = rest(model, 90.0)?;
-            let moments = held_valgus(model, &at_rest, &degrees)?;
-            let points: Vec<(f64, f64)> = degrees
-                .iter()
-                .copied()
-                .zip(moments.iter().copied())
-                .collect();
-            println!(
+            if common::wanted("PARTS", "held") {
+                let moments = held_valgus(model, &at_rest, &degrees)?;
+                let points: Vec<(f64, f64)> = degrees
+                    .iter()
+                    .copied()
+                    .zip(moments.iter().copied())
+                    .collect();
+                println!(
                 "{} {state}, 90°, valgus held 1..5° beyond rest: {} N·m; at 5° {:.2} N·m (roth2021: intact 6.23 SD 1.30 and 7.11 SD 3.15, released 1.90 SD 0.54 and 3.31 SD 1.82); slope through rest {:.2} N·m/° (roth2021: intact 2.29 SD 0.57 and 2.16 SD 0.88, released 0.91 SD 0.34 and 1.24 SD 0.65); [{:.0} s]",
                 label(solid),
                 moments.iter().map(|m| format!("{m:.2}")).collect::<Vec<_>>().join(", "),
@@ -419,6 +480,10 @@ fn valgus_at_90_degrees_against_roth_huffman_and_solitro() -> TestResult {
                 slope(&points),
                 started.elapsed().as_secs_f64()
             );
+            }
+            if !common::wanted("PARTS", "force") {
+                continue;
+            }
             // Force control from 0.5 to 5 N·m (solitro2021, huffman2023).
             let loads = [0.5, 1.0, 2.0, 3.0, 4.0, 5.0];
             let turned = valgus_under(model, &at_rest, &loads)?;
@@ -431,9 +496,10 @@ fn valgus_at_90_degrees_against_roth_huffman_and_solitro() -> TestResult {
                 _ => "none".into(),
             };
             println!(
-                "{} {state}, 90°, valgus under 0.5/1/2/3/4/5 N·m: {}°; stiffness 0.5 to 5 N·m {stiffness} N·m/° (solitro2021: intact 1.52 SD 0.51, anterior bundle and transverse ligament cut 1.26 SD 0.32; huffman2023 intact 1.60 to 1.64)",
+                "{} {state}, 90°, valgus under 0.5/1/2/3/4/5 N·m: {}°; stiffness 0.5 to 5 N·m {stiffness} N·m/° (solitro2021: intact 1.52 SD 0.51, anterior bundle and transverse ligament cut 1.26 SD 0.32; huffman2023 intact 1.60 to 1.64) [{:.0} s]",
                 label(solid),
-                shown.join(" / ")
+                shown.join(" / "),
+                started.elapsed().as_secs_f64()
             );
             if state == "intact" {
                 let span_rest = anterior_bundle_span(model, &at_rest)?;
@@ -467,9 +533,16 @@ fn valgus_laxity_against_flexion_against_liu() -> TestResult {
         (90.0, 2.52, 0.80),
         (120.0, 1.17, 0.70),
     ];
+    // MODELS=lines,bodies and ANGLES=30,60,90,120 pick the parts run.
     for solid in [false, true] {
+        if !common::wanted("MODELS", label(solid).trim()) {
+            continue;
+        }
         let intact = elbow(solid, &[])?;
         for (angle, mean, sd) in measured {
+            if !common::wanted("ANGLES", &format!("{angle:.0}")) {
+                continue;
+            }
             let started = Instant::now();
             let at_rest = rest(&intact, angle)?;
             let found = valgus_under(&intact, &at_rest, &[2.0])?;
@@ -650,13 +723,25 @@ fn varus_opening_of_the_radiocapitellar_joint_against_kwak() -> TestResult {
     // joint by 4 mm (95 % CI 2-5) at 30° and 2 mm (2-3) at 90°. Here: 2 N·m
     // of varus with the forearm held supinated as in the atlas; a proxy,
     // printed and not asserted.
+    // MODELS=lines,bodies, STATES=intact,cut and ANGLES=30,90 pick the
+    // parts run.
     for solid in [false, true] {
+        if !common::wanted("MODELS", label(solid).trim()) {
+            continue;
+        }
         let cut: &[&str] = if solid { &["lcl", "annular"] } else { &["lcl"] };
-        for (state, model) in [
-            ("intact", elbow(solid, &[])?),
-            ("lateral complex cut", elbow(solid, cut)?),
+        for (state, key, cut) in [
+            ("intact", "intact", &[][..]),
+            ("lateral complex cut", "cut", cut),
         ] {
+            if !common::wanted("STATES", key) {
+                continue;
+            }
+            let model = elbow(solid, cut)?;
             for angle in [30.0, 90.0] {
+                if !common::wanted("ANGLES", &format!("{angle:.0}")) {
+                    continue;
+                }
                 let started = Instant::now();
                 let Ok(at_rest) = rest(&model, angle) else {
                     println!(
@@ -1174,10 +1259,17 @@ fn radius_on_ulna(model: &RealElbow, q: &DVector<f64>) -> Result<String, Box<dyn
 #[test]
 #[ignore = "long (round 2, step 2): run with --ignored --nocapture; the outputs are logged in models/arm/ligament-solid-report.md"]
 fn the_annular_ligament_holds_the_freed_radius() -> TestResult {
+    // RADIUS=hinged,free and ANGLES=30,90 pick the parts run.
     for radius_free in [false, true] {
+        if !common::wanted("RADIUS", if radius_free { "free" } else { "hinged" }) {
+            continue;
+        }
         let model = elbow_with(solid_options(&[], radius_free)?, [0.0; 3])?;
         let c = model.coordinates;
         for angle in [30.0, 90.0] {
+            if !common::wanted("ANGLES", &format!("{angle:.0}")) {
+                continue;
+            }
             let started = Instant::now();
             let Ok(at_rest) = rest(&model, angle) else {
                 println!("radius free {radius_free}, {angle:.0}°: no rest pose");
@@ -1377,6 +1469,10 @@ fn cutting_the_capsule_against_nielsen() -> TestResult {
         let model = elbow_with(solid_options(names, false)?, [0.0; 3])?;
         let c = model.coordinates;
         for angle in [30.0, 90.0] {
+            // ANGLES=30,90 picks the angles run.
+            if !common::wanted("ANGLES", &format!("{angle:.0}")) {
+                continue;
+            }
             let started = Instant::now();
             let Ok(at_rest) = rest(&model, angle) else {
                 println!("capsule cut {cut}, {angle:.0}°: no rest pose");
@@ -1501,7 +1597,8 @@ fn shares_of_the_valgus_moment(
 
 /// A variant of the elbow for the diagnosis, from comma-separated tokens:
 /// `lines` (the line model), `cut=name` (bodies or bundles left out), and
-/// `lucl_laid` (the lateral ulnar collateral ligament stress-free as laid).
+/// `lucl_laid` (the lateral ulnar collateral ligament stress-free as laid)
+/// and `c1=factor` (the ligaments' matrix scaled, a sensitivity).
 fn diagnosis_model(tokens: &str) -> Result<RealElbow, Box<dyn Error>> {
     let mut cut = Vec::new();
     let mut lines = false;
@@ -1509,6 +1606,13 @@ fn diagnosis_model(tokens: &str) -> Result<RealElbow, Box<dyn Error>> {
     for token in tokens.split(',').filter(|t| !t.is_empty()) {
         if let Some(name) = token.strip_prefix("cut=") {
             cut.push(name.to_string());
+        } else if let Some(factor) = token.strip_prefix("c1=") {
+            // A sensitivity (round 4): the ligaments' shared knee-MCL matrix
+            // (C1 and its bulk modulus, so that K = 100 C1 still) scaled;
+            // the capsule keeps its own matrix.
+            let factor: f64 = factor.parse()?;
+            definition.law.c1 *= factor;
+            definition.law.bulk_modulus *= factor;
         } else if token == "lines" {
             lines = true;
         } else if token == "lucl_laid" {
