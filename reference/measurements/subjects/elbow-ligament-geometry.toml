@@ -251,25 +251,25 @@ basis = "Registry notes and table rows (abstract only); the abstract re-read on 
 
 [edwards2018]
 source = "edwards2018"
-tables = ["i_elbow_ligament_geometry"]
+tables = ["i_elbow_ligament_geometry", "i_multi_elbow_ligament_geometry_round3"]
 provenance = "primary"
-read = "abstract"
-n_subjects = "not read"
+read = "full"
+n_subjects = "not reported"
 n_specimens = 8
-subject_type = ["cadaveric, preservation not read"]
-age_y = "not read"
-height_m = "not read"
-body_mass_kg = "not read"
-bmi = "not read"
-body_fat_percent = "not read"
-sex = "not read"
-side = "not read"
-dominance = "not read"
-condition = "not read"
-preparation = "not read"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 54, max = 79, note = "range only" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "3 right, 5 left"
+dominance = "not reported"
+condition = "not reported"
+preparation = "limbs from glenohumeral joint to hand; skin removed, other soft tissues intact; humerus in a bench clamp, distal radio-ulnar joint on a uniaxial pivot, forearm in 90 deg supination; bone-pinned markers on lateral epicondyle, radial head and olecranon"
 method_class = ["joint-level cadaver test"]
-method_detail = "Posterior drawer to 50 N at 0-90 degrees with the posterior capsule or the LCL complex sectioned; radial head displacement."
-basis = "Registry notes and table rows (abstract only); the abstract re-read on Europe PMC 2026-11-15 for subject details."
+method_detail = "Posterior pull on the radial head (hook screw, spring dynamometer) in 5 N steps to 50 N at 0, 30, 60 and 90 deg flexion; posterior displacement of the radius from calibrated photographs (Tracker). Group 1: intact, simulated Osborne-Cotterill lesion (posterior capsule off the capitellum), then plus LCLC section; group 2: intact, LCLC section (from the humeral origin through a split in the extensor origin), then plus OCL."
+basis = "Data round 3 (2026-11-15): accepted manuscript (Imperial Spiral) read in full: Accepted manuscript in full, as the repository's extracted text: methods, results, Tables 1-3, discussion. Volume/pages in the citation from the registry, not re-read."
 
 [erickson2019]
 source = "erickson2019"
@@ -1728,3 +1728,398 @@ preparation = "not read"
 method_class = ["cadaver dissection measurement"]
 method_detail = "Dissection and recording of the directions of the anterior and posterior bands of the AOL from the lateral view, for ultrasound transducer placement."
 basis = "Registry notes and table rows (abstract only); the abstract re-read on Europe PMC 2026-11-15 for subject details."
+
+[anakwenze2014]
+source = "anakwenze2014"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 29.4, sd = "not reported", min = 19, max = 61, note = "age of the 10 included patients" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "patients: CT scans taken for diagnostic workup of valgus instability, olecranon stress fracture and valgus extension overload; 'no history of lateral elbow pathology'; 10 of 17 scans met inclusion (adequate quality, whole supinator crest visible, age 18 or over)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Retrospective 0.5 mm axial CT, 3-D models (Mimics, Magics) in an ulnar Cartesian frame (y along the ulna, x transepicondylar towards the supinator crest). Crest length from the posterior aspect of the radial notch to where it merges with the cortex; tubercle = distinct raised tuberosity, or the most prominent crest point distal to the notch when none; radial head centre projected onto the ulna ('radial head junction') to tubercle distance."
+basis = "Data round 3 (2026-11-15): Whole text (abstract, methods, results, Table 1, discussion) from Europe PMC full-text XML."
+population = "United States (Columbia University); recruitment from clinical imaging"
+
+[goren2010]
+source = "goren2010"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 13
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "normal cadaveric elbows"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "1.8 mm drill holes along the supinator crest and on the lateral epicondyle; electromagnetic sensors in the holes; distance between every humeral-ulnar pair tracked through the flexion arc in a test frame."
+basis = "Data round 3 (2026-11-15): Abstract only (Europe PMC core record, PMID 19797616)."
+population = "not read"
+
+[graham2026]
+source = "graham2026"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 29
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "nonarthritic uninjured elbows"
+preparation = "not read"
+method_class = ["in vivo imaging"]
+method_detail = "3-D models from CT of 29 elbows; the projection of the ulnohumeral rotation centreline on the lateral epicondyle cortex and the capitellum centre in the transverse plane, each measured from a fixed lateral epicondyle point. Whether the CTs are of living subjects or cadavers was not read."
+basis = "Data round 3 (2026-11-15): Abstract from the PMC record (NCBI efetch XML); the body is not in the XML."
+population = "not read"
+
+[wilps2025]
+source = "wilps2025"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1, female = 5, unit = "donors" }
+side = "6 right"
+dominance = "not reported"
+condition = "no bony abnormality on fluoroscopy, supple full range of motion, no soft-tissue instability"
+preparation = "entire humerus kept; capsule and collateral ligaments preserved; six actuators pull the biceps, brachialis, brachioradialis, triceps, flexor-pronator and extensor tendons through cables"
+method_class = ["joint-level cadaver test"]
+method_detail = "Active flexion driven by muscle-force ratios (biceps 0.31, brachialis 0.42, brachioradialis 0.11, triceps 0.16); optical tracking (OptiTrack, 0.8 mm / 0.8 deg). Three conditions: arm at side (0 deg humerothoracic abduction), arm abducted 90 deg so the forearm's weight gives a varus torque (flexor load x0.5, extensor x0.75), and abducted with 50 N added to the lateral stabilisers. Varus angle reported relative to full extension at each condition."
+basis = "Data round 3 (2026-11-15): Methods (specimens, apparatus, muscle forces, data analysis), results 1-3.2 and discussion, from Europe PMC full-text XML."
+population = "not reported"
+
+[arrigoni2021b]
+source = "arrigoni2021b"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 9
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 76.7, sd = 15, min = "not reported", max = "not reported", note = "mean age at death" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = "not reported", unit = "donors", note = "printed only as 66.7 % female; counts not printed" }
+side = "44.4% right (as printed)"
+dominance = "not reported"
+condition = "no signs of previous trauma, stiffness, instability or deformity; radiographs confirmed bony integrity"
+preparation = "upper extremities from mid-humerus to hand; distal radio-ulnar joint transfixed with a 1.6 mm K-wire in neutral rotation; humerus set as in 90 deg forward flexion and 90 deg internal rotation (lateral epicondyle up); transepicondylar axis 6.2 +/- 1.2 cm, forearm and wrist length 29.6 +/- 4.3 cm"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "Dynamic ultrasound (10 MHz) of the radiocapitellar joint line: lateral joint-line widening = distance from the proximal articular end of the radial head to the capitellar surface, under gravity alone and with a 0.5 kg load at the hand, at 0 and 60 deg flexion; then after releasing the anterior half of the common extensor origin and then the radial collateral ligament."
+basis = "Data round 3 (2026-11-15): Methods, results (Tables 1-2) and discussion from Europe PMC full-text XML; authors from the XML contributor list."
+population = "Italy (Milan)"
+
+[arrigoni2021]
+source = "arrigoni2021"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Varus joint angulation (alpha) on AP radiographs under gravity alone, 0.5 kg and 1 kg at the hand, intact and after release of the anterior half of the common extensor origin, pie-crusting and release of the radial collateral ligament; linear regression of alpha on the varus moment."
+basis = "Data round 3 (2026-11-15): Abstract only (PMID 34115528)."
+population = "not read"
+
+[plath2023]
+source = "plath2023"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 15
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 66.4, sd = 13.3, min = 48, max = 83, note = "" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 8, female = 0, unit = "donors" }
+side = "7 right, 8 left (paired elbows of complete torsos; one excluded for osteoarthritis)"
+dominance = "not reported"
+condition = "no history of elbow surgery; severe osteoarthritis excluded by C-arm"
+preparation = "complete torsos, thawed to room temperature, prone, humerus fixed in a mount; posterolateral plica resected arthroscopically before testing"
+method_class = ["joint-level cadaver test"]
+method_detail = "Arthroscopic switching rods (1-9 mm in 1 mm steps) inserted into the humero-ulnar (at the olecranon notch) and humero-radial (radial head centre) joint space at 90 deg flexion, neutral rotation, largest rod fitting 'without excessive stress'; stress ultrasound of the radial head rim to capitellum distance at 30 and 90 deg, difference between manual varus-loaded and unloaded. States: native, RCL or LUCL arthroscopic section, complete lateral section. Load not quantified."
+basis = "Data round 3 (2026-11-15): Abstract, methods (specimens, arthroscopy, ultrasound), results (Tables 1-2) and discussion from Europe PMC XML; authors from the XML contributor list."
+population = "Germany (Augsburg)"
+
+[biewener2019]
+source = "biewener2019"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 81.6, sd = 9.4, min = 62, max = 92, note = "" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 5, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "proximal ulna bone density 596 +/- 127 HU (495-891) by quantitative CT"
+preparation = "frozen at -22 deg C; all soft tissues removed except the ligaments of the proximal radio-ulnar joint and forearm; distal ulna clamped in a vise; 4.5 mm Schanz screw in the proximal radius"
+method_class = ["joint-level cadaver test"]
+method_detail = "40 N pull (force gauge) on the proximal radius laterally, anteriorly or posteriorly; radial head displacement in the PRUJ from photographs (two examiners). States: intact; annular ligament cut; plus oblique cord; plus proximal third of the interosseous membrane."
+basis = "Data round 3 (2026-11-15): Methods, results (settings A-D) and discussion from Europe PMC full-text XML. Article number in the citation not re-checked."
+population = "Germany (Dresden)"
+
+[zhang2024pruj]
+source = "zhang2024pruj"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 30
+subject_type = ["living"]
+age_y = { mean = 32.7, sd = "not reported", min = 25, max = 41, note = "" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 17, female = 13, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "patients with distal humerus fracture; excluded prior elbow surgery, proximal ulna or radius fracture, arthritic change"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Helical CT (0.8 mm, neutral rotation), 3-D point clouds of proximal radius and ulna in a radius frame (axis through centres of three cross-sections between head and tuberosity); cross-section at mid-head height; best-fit circle to the radial notch (radius of curvature, subtended arc) and best-fit ellipse to the head."
+basis = "Data round 3 (2026-11-15): Methods, results, Table 1 and discussion from Europe PMC full-text XML. Issue number in the citation not re-checked."
+population = "China (Beijing)"
+
+[sircar2023]
+source = "sircar2023"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 113
+n_specimens = 113
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 79, sd = "not reported", min = 61, max = 102, note = "donor age" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 43, female = 70, unit = "donors", note = "as printed in the methods; Table 1 columns are n = 40 and n = 70" }
+side = "not reported"
+dominance = "not reported"
+condition = "57 of 170 ulnae excluded for visible cartilage damage or osteophytes"
+preparation = "formalin-embalmed; soft tissue removed; ulnae photographed orthograde beside a millimetre scale (300 dpi)"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Lateral photographs; coronoid height, radial notch 'depth' (its anteroposterior extent in the lateral view), posterior notch end to the coronoid's 50% mark, trochlear notch depth, olecranon height; two raters (kappa 0.91)."
+basis = "Data round 3 (2026-11-15): Methods, results, Tables 1-2 and discussion from Europe PMC full-text XML; authors from the XML contributor list."
+population = "Germany (Cologne body donor programme)"
+
+[wegmann2019]
+source = "wegmann2019"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 98
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = 72, sd = 14, min = "not read", max = "not read", note = "" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 57, female = "not read", unit = "arms", note = "abstract: '98 cadaveric arms (57 male ...)'" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver imaging"]
+method_detail = "CT, 3-D reconstructions of the proximal ulna; radial notch dimensions and radius of curvature in 2 mm increments; orientation."
+basis = "Data round 3 (2026-11-15): Abstract only (PMID 30502012)."
+population = "not read"
+
+[jacobson2014-cadaveric-specimens]
+source = "jacobson2014"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+rows = "rows with group 'cadaveric specimens' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 4
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Sonography before and after dissection; RCL humeral footprint length and its share of the combined RCL + common extensor tendon footprint."
+basis = "Data round 3 (2026-11-15): Abstract only (PMID 24866611)."
+population = "not read"
+
+[jacobson2014-mr-arthrograms]
+source = "jacobson2014"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+rows = "rows with group 'MR arthrograms' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 26
+n_specimens = 26
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "26 consecutive clinical MR arthrograms"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Retrospective MR arthrography, RCL humeral footprint length."
+basis = "Data round 3 (2026-11-15): Abstract only (PMID 24866611)."
+population = "not read"
+
+[capo2014]
+source = "capo2014"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 9
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "dissected, mounted on a custom jig"
+method_class = ["cadaver dissection measurement"]
+method_detail = "3-D digitising of MCL, LUCL, triceps, biceps, brachialis and capsular reflections; footprint and surface areas."
+basis = "Data round 3 (2026-11-15): Abstract only (PMID 25037064). Its MCL values are already tabulated second-hand through camp2018."
+population = "not read"
+
+[shimizu2020]
+source = "shimizu2020"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 25
+n_specimens = 50
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Classification of the posterior oblique fibres (posterior bundle) by their relation to the capsule; fibre bundle length, width and thickness measured (values not in the abstract)."
+basis = "Data round 3 (2026-11-15): Abstract only (PMID 31980894)."
+population = "Japanese"
+
+[buck2010-fresh-cadaveric-elbows]
+source = "buck2010"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+rows = "rows with group 'fresh cadaveric elbows' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 80.2, sd = "not reported", min = 62, max = 98, note = "age at death" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 2, unit = "donors", note = "4 further donors of unknown sex" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "nonembalmed, deep-frozen at -40 deg C, thawed 24 h; MR at 1.5 T in extension and supination, then cut in 4 mm slices (4 coronal, 3 axial, 3 sagittal)"
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "MR-anatomic correlation of medial epicondyle landmarks and the attachments of tendons, ligaments and capsule."
+basis = "Data round 3 (2026-11-15): Methods, results and discussion from Europe PMC XML; author list, title end and issue completed from the Europe PMC search record (check against the publisher)."
+population = "United States (San Diego)"
+
+[buck2010-paleopathological-humeri]
+source = "buck2010"
+tables = ["i_multi_elbow_ligament_geometry_round3"]
+rows = "rows with group 'paleopathological humeri' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 34
+n_specimens = 34
+subject_type = ["skeletal (dry bone)"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "well-preserved museum specimens, several hundred years old"
+preparation = "dry bone"
+method_class = ["other"]
+method_detail = "Inspection of osseous landmarks on dry bone (prevalence and detectability scores)."
+basis = "Data round 3 (2026-11-15): Methods, results and discussion from Europe PMC XML; author list, title end and issue completed from the Europe PMC search record (check against the publisher)."
+population = "museum collection"

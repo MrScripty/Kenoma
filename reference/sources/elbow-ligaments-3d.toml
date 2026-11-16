@@ -341,11 +341,11 @@ notes = "Abstract only. 7 cadaveric elbows with collateral ligaments intact: seq
 [edwards2018]
 citation = "Edwards DS, Arshad MS, Luokkala T, Kedgley AE, Watts AC (2018). The contribution of the posterolateral capsule to elbow joint stability: a cadaveric biomechanical investigation. Journal of Shoulder and Elbow Surgery 27(7):1178-1184."
 doi = "10.1016/j.jse.2018.02.045"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29685388%20AND%20SRC:MED&resultType=core&format=json"
-read = "abstract"
+url = "https://spiral.imperial.ac.uk/server/api/core/bitstreams/e417e07c-1c98-40bb-a99b-bfc0c94800ea/content"
+read = "full"
 verified = "2026-11-14"
 licence = "not stated in what was read"
-notes = "Abstract only. 8 cadavers, posterior drawer to 50 N at 0-90 deg; a simulated Osborne-Cotterill lesion (posterior capsule attached to the back of the capitellum) increased radial-head displacement at 30-60 deg, less than LCL section. Displacement values are in the full text."
+notes = "Abstract only. 8 cadavers, posterior drawer to 50 N at 0-90 deg; a simulated Osborne-Cotterill lesion (posterior capsule attached to the back of the capitellum) increased radial-head displacement at 30-60 deg, less than LCL section. Displacement values are in the full text. Data round 3 (2026-11-15): read in full in the accepted manuscript (Imperial Spiral, the url above). Eight fresh-frozen limbs (3 right, 5 left; 54-79 y; sex not reported), skin removed, forearm supinated; posterior pull to 50 N on the radial head at 0-90 deg, displacement from calibrated photographs. Intact 1.05 +/- 1.13, 1.12 +/- 1.23, 0.97 +/- 1.07, 1.47 +/- 1.05 mm at 0, 30, 60, 90 deg; after section of the lateral collateral complex 3.80-9.21 mm; posterior capsule release alone 0.30-4.29 mm; both 5.16-10.22 mm. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv."
 
 [wang2023capsule]
 citation = "Wang F, Wang J, Li M, Hu J, Song K, Zhang J, Fan Y (2023). Biomechanical study of the effect of traction on elbow joint capsule contracture. Mathematical Biosciences and Engineering 20(12):21451-21466."
@@ -1391,3 +1391,138 @@ read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0 (printed numbers recorded with citation; text not copied)"
 notes = "Read in full (Europe PMC full-text XML). Eight right-hand-dominant women not using hormonal contraception (23.9 +/- 4.4 y in Methods, 4.3 in the Abstract; 166.3 +/- 4.3 cm; 62.4 +/- 10.5 kg), tested in menses, follicular and luteal phases. Seated, elbow 110 degrees, forearm supinated; isometric pyramidal elbow flexion to 100 % MVC at 30 N/s; distal biceps muscle-tendon junction tracked by B-mode ultrasound (74 Hz). Tendon = radial tuberosity to distal muscle-tendon junction; tendon force = elbow flexion force x lever arm / tendon moment arm (both from surface anatomy and ultrasound at rest). Table 1: resting tendon length 79.2 +/- 5.9, 78.6 +/- 5.1, 78.8 +/- 7.6 mm; resting CSA 12.5 +/- 1.8, 14.7 +/- 3.5, 14.9 +/- 3.1 mm2; elongation 0-100 % MVC 11.3 +/- 3.0, 10.1 +/- 3.0, 9.0 +/- 3.0 mm (menses, follicular, luteal). Results: MVC (hand force) 132.1-134.5 N; stiffness 20-100 % MVC 100.3 +/- 27.6, 121.7 +/- 69.5, 110.6 +/- 59.0 N/mm; 0-20 % MVC 38.4 +/- 31.7, 43.09 +/- 35.1, 55.0 +/- 32.4 N/mm. Strain, stress and modulus by force level are only in Fig. 3. Elongation over resting length at 100 % MVC is 14.3, 12.8 and 11.4 % (our arithmetic on the means)."
+
+[anakwenze2014]
+citation = "Anakwenze OA, Khanna K, Levine WN, Ahmad CS (2014). Characterization of the Supinator Tubercle for Lateral Ulnar Collateral Ligament Reconstruction. Orthopaedic Journal of Sports Medicine 2(4):2325967114530969."
+doi = "10.1177/2325967114530969"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4555592/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND 3.0"
+notes = "Read in full (Europe PMC XML). Ten adult elbow CT scans (patients, mean 29.4 y, 19-61; sex not reported) rebuilt in 3-D in an ulnar frame. Crest 43.59 +/- 13.28 mm long; tubercle prominent in 5/10, always in the distal half of the crest, extruding 5.60 +/- 0.90 mm; 15.00 +/- 2.37 mm from the projected radial head centre to the tubercle; crest to posterior cortex 10.25 +/- 2.07 mm. The text gives the reference for the 15 mm two ways (radial head centre projection in the methods, proximal margin of the radial head in the discussion). It quotes Goren 2010 (most isometric ulnar tunnel 16-20 mm distal to the radial head's proximal margin). Bears on where the builder searches for the supinator crest apex. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[goren2010]
+citation = "Goren D, Budoff JE, Hipp JA (2010). Isometric placement of lateral ulnar collateral ligament reconstructions: a biomechanical study. American Journal of Sports Medicine 38(1):153-159."
+doi = "10.1177/0363546509346049"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/0363546509346049%22&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed; Unpaywall: no OA copy)"
+notes = "Abstract only (closed). 13 normal cadaveric elbows, drill-hole pairs tracked by electromagnetic sensors through flexion. No truly isometric pair; most isometric ulnar site 16-20 mm distal to the proximal margin of the radial head, humeral site at 3:00-4:30 o'clock on the lateral epicondyle. Supports that the native LUCL is not isometric (shortens in extension); the full text would give the length changes for each pair, which could test the model's origin on the flexion axis. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[graham2026]
+citation = "Graham K, Jain NS, Kaufmann RA (2026). Quantifying the Center of Elbow Rotation in Relation to the Capitellum: Implications for Lateral Ulnar Collateral Ligament Reconstruction. Hand (New York), online ahead of print, 15589447261453555."
+doi = "10.1177/15589447261453555"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13473213&retmode=xml"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (bronze OA at the publisher per Unpaywall, but the publisher PDF and the PMC page refused automated download; the PMC XML holds the abstract only)"
+notes = "Abstract only. 29 nonarthritic elbows, CT-based 3-D models: the ulnohumeral rotation centreline pierces the lateral epicondyle cortex in a consistent region that does not differ from the capitellum centre in the sagittal plane; offered as the point of rotational isometry for LUCL reconstruction. This is where the model places the lateral origins (on the flexion axis), and it lies proximal and posterior of the measured footprint centres (bernholt2020: 7.1 anterior, 9.8 mm distal of the epicondyle). The full text (distances from the fixed epicondyle point) could not be downloaded lawfully by script. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[wilps2025]
+citation = "Wilps TJ, Kaufmann RA, Gorenflo JW, Yamakawa S, Debski RE (2025). The Effect of Arm Abduction and Forearm Muscle Activation on Kinematics During Elbow Flexion. Journal of Hand Surgery Global Online."
+doi = "10.1016/j.jhsg.2024.11.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11963008/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML). Six fresh-frozen right arms (5 women, 1 man; ages not reported), whole humerus, ligaments and capsule kept; actuators drive the elbow flexors and extensors; optical tracking. Varus angle relative to full extension, at side vs 90 deg abduction (forearm weight in varus) vs abduction plus 50 N on the lateral stabilisers: at side 0.7 +/- 2.1, 3.4 +/- 3.4, 6.9 +/- 5.1, 8.9 +/- 8.0 deg; abducted 1.5 +/- 2.9, 4.3 +/- 3.3, 8.0 +/- 5.5, 10.5 +/- 7.3 deg at 30, 60, 90, 120 deg flexion. The varus moment was the forearm's weight, not stated. An intact-joint varus measurement for the lateral ligaments, though under muscle load. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[arrigoni2021b]
+citation = "Arrigoni P, Cucchi D, Luceri F, Zagarella A, Catapano M, Menon A, Bruno V, Gallazzi M, Randelli PS (2021). Ultrasound evaluation shows increase in laxity after partial common extensor origin detachment but not after additional lesion of the radial band of the lateral collateral ligament. Knee Surgery, Sports Traumatology, Arthroscopy 29."
+doi = "10.1007/s00167-021-06711-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8595151/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML, CC BY). Nine fresh-frozen upper limbs (76.7 +/- 15 y; 66.7% female, 44.4% right as printed), forearm pinned neutral, humerus set so the forearm weight acts in varus. Ultrasound radiocapitellar joint-line distance: intact 2.20 +/- 0.55 (0 deg) and 2.13 +/- 0.46 mm (60 deg) under gravity; 2.63 +/- 0.81 and 3.11 +/- 0.45 mm with 0.5 kg at the hand. After releasing the anterior half of the common extensor origin 6.39 +/- 1.67 mm; adding RCL release 7.00 (IQR 5.25-7.65) mm. Moment not stated; a lever of about 0.30 m (forearm and wrist 29.6 +/- 4.3 cm) gives about 1.5 N m for the 0.5 kg (our arithmetic). An intact-joint lateral laxity under a nearly stated load; the companion AJSM 2021 paper (arrigoni2021, closed) gives varus angles. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[arrigoni2021]
+citation = "Arrigoni P, Cucchi D, Luceri F, Menon A, Zaolino C, Zagarella A, Catapano M, Radici M, Migliaccio N, Polli D, Randelli PS (2021). Lateral Elbow Laxity Is Affected by the Integrity of the Radial Band of the Lateral Collateral Ligament Complex: A Cadaveric Model With Sequential Releases and Varus Stress Simulating Everyday Activities. American Journal of Sports Medicine 49(9):2332-2340."
+doi = "10.1177/03635465211018208"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/03635465211018208%22&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed; Unpaywall: no OA copy)"
+notes = "Abstract only (closed). Ten fresh-frozen limbs; radiographic varus angle under gravity, 0.5 kg and 1 kg at the hand, intact and after sequential releases (anterior CEO, RCL pie-crusting, RCL release). Intact varus angulation already changes with load and is linear in the applied moment. The full text is the most direct intact varus-laxity-versus-moment data found for gap 4. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[plath2023]
+citation = "Plath J, Otto A, Förch S, Siebenlist S, Grosser B, Mayr E, Imhoff AB, Lenich A (2023). Arthroscopic rod technique compared to stress ultrasound in the dynamic evaluation of lateral ligament instabilities of the elbow. Archives of Orthopaedic and Trauma Surgery 143."
+doi = "10.1007/s00402-022-04491-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10030401/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). Fifteen elbows of 8 male donors (66.4 +/- 13.3 y, 48-83), complete torsos, prone. Intact lateral opening at 90 deg by arthroscopic rods: humero-ulnar 4 +/- 1.23 mm (2-6), humero-radial 3.7 +/- 1.27 mm (2-7); after LUCL section 6.0/5.2, after RCL section 6.0/6.1, after complete section 8.7/8.7 mm. Stress-ultrasound opening intact 0.69 +/- 1.04 (30 deg) and 0.58 +/- 1.12 mm (90 deg), unreliable (ICC up to 0.43). Loads were manual and not quantified, so the values bound the intact joint's lateral play only qualitatively. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[biewener2019]
+citation = "Biewener A, Bischoff F, Rischke T, Tille E, Nimtschke U, Kasten P, Schaser KD, Nowotny J (2019). Instability of the proximal radioulnar joint in Monteggia fractures - an experimental study. Journal of Orthopaedic Surgery and Research 14:409."
+doi = "10.1186/s13018-019-1367-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6883589/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML, CC BY). Eight fresh-frozen arms (5 F, 3 M; 81.6 +/- 9.4 y), stripped to the PRUJ and forearm ligaments, distal ulna clamped, 40 N on the proximal radius. Intact 1.5/0.7/1.6 mm (anterior/lateral/posterior); annular cut 1.8/4.1/13.9; plus oblique cord 2.9/5.7/17.5; plus proximal IOM 15.8/10.3/23.9 mm. The annular ligament holds the head posteriorly; whole-PRUJ stiffness intact is of order 25 N/mm or more in each direction (40 N over 1.5 mm; our arithmetic, includes the head's seating in the notch). A joint-level check for the ring's stiffness in the 'radius freed on the ulna' option. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[zhang2024pruj]
+citation = "Zhang H, Yang G, Lu Y (2024). The role of radial head morphology in proximal radioulnar joint congruency during forearm rotation. Journal of Experimental Orthopaedics 11(4):e70059."
+doi = "10.1002/jeo2.70059"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11491982/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML, CC BY). CT of 30 adults (17 M, 13 F; 25-41 y, mean 32.7) with distal humerus fractures (proximal radius and ulna intact). Mid-head cross-section: radial notch fitted by a circle of radius 17.48 +/- 2.33 mm (17.15 in the discussion) subtending 58.32 +/- 6.74 deg; head an ellipse 23.84 +/- 1.73 by 20.69 +/- 1.43 mm (printed as semi-axes, sizes those of diameters). Head curvature where it meets the notch centre: 14.72 (pronation), 9.74 (neutral), 14.58 mm (supination). Gives the notch's shape in young living adults for the ring's notch attachment. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[sircar2023]
+citation = "Sircar K, Kernich N, Scaal M, Eysel P, Müller LP, Leschinger T (2023). Morphometrics of the coronoid process and the radial notch of the ulna: implications for fracture assessment. Surgical and Radiologic Anatomy 45."
+doi = "10.1007/s00276-023-03249-x"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10625508/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). 113 formalin-embalmed ulnae (donors 79 y, 61-102; 43 M, 70 F in the text, 40/70 in Table 1), photographed laterally. Radial notch 15.6 +/- 2.2 mm (10.6-25.0) in the lateral view, no sex difference; coronoid height 15.8 +/- 2.0 mm; posterior notch end to the coronoid's mid-height 12.7 +/- 1.9 mm. A chord length of the notch for checking the ring's notch arc (with wegmann2019's 18 +/- 3 mm anteroposterior and 12 +/- 2 mm proximodistal on CT). Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[wegmann2019]
+citation = "Wegmann K, Knowles N, Lalone E, Müller LP, Athwal GS, King GJW (2019). Computed Tomography Analysis of the Radial Notch of the Ulna. Journal of Hand Surgery (American Volume) 44(9):794.e1-794.e8."
+doi = "10.1016/j.jhsa.2018.10.010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2018.10.010%22&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed; Unpaywall: no OA copy)"
+notes = "Abstract only (closed). CT of 98 cadaveric arms (57 male; 72 +/- 14 y). Radial notch 12 +/- 2 mm proximodistal (7-16) and 18 +/- 3 mm anteroposterior (12-24), radius of curvature 15 mm, deepest 2.2 +/- 0.4 mm, rotated 33 +/- 2 deg externally. The notch's proximodistal height (12 mm) is a bound for where the annular ring attaches (model ring height 9.5 mm from barnes2018's abstract). Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[jacobson2014]
+citation = "Jacobson JA, Chiavaras MM, Lawton JM, Downie B, Yablon CM, Lawton J (2014). Radial collateral ligament of the elbow: sonographic characterization with cadaveric dissection correlation and magnetic resonance arthrography. Journal of Ultrasound in Medicine 33(6):1041-1048."
+doi = "10.7863/ultra.33.6.1041"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.7863/ultra.33.6.1041%22&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (Unpaywall lists a green copy at Deep Blue, University of Michigan, and CORE; both refused automated download)"
+notes = "Abstract only (a green copy exists at Deep Blue/CORE but refused scripted download). Four cadaveric elbows by sonography and dissection, 26 MR arthrograms: RCL humeral footprint length 8.4 (7.4-10.0) and 9.1 mm (6.4-12.5), 8.9 mm combined, 54% of the combined RCL and common extensor footprint. A second measure of the RCL's humeral footprint size (model origin width 5.8 mm from kim2002's midpoint width; bernholt2020 area 44.3 mm2). Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[capo2014]
+citation = "Capo JT, Collins C, Beutel BG, Danna NR, Manigrasso M, Uko LA, Chen LY (2014). Three-dimensional analysis of elbow soft tissue footprints and anatomy. Journal of Shoulder and Elbow Surgery 23(11):1618-1623."
+doi = "10.1016/j.jse.2014.05.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2014.05.003%22&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed; Unpaywall: no OA copy)"
+notes = "Abstract only (closed). Nine unpaired cadaveric elbows, 3-D digitiser: LUCL humeral footprint 136 mm2, ulnar 142 mm2, surface 532 mm2 (MCL 216, 154, 421 mm2). An order of magnitude larger than bernholt2020 and camp2019 for the same ligament; recorded to show how far published lateral footprint areas spread with definition. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[shimizu2020]
+citation = "Shimizu S, Edama M, Ikezu M, Matsuzawa K, Kaneko F, Kageyama I (2020). Morphological features of the posterior oblique ligament of the ulnar collateral ligament of the elbow joint. Surgical and Radiologic Anatomy 42(3):243-248."
+doi = "10.1007/s00276-020-02423-9"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00276-020-02423-9%22&format=json&resultType=core"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed; Unpaywall: no OA copy)"
+notes = "Abstract only (closed). 50 arms of 25 Japanese cadavers; posterior oblique ligament classed I (46%), IIa (12%), IIb (14%), III (28%, not separable from the capsule). Length, width and thickness were measured but are not in the abstract; no footprint coordinates. Lead for gap 11. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
+
+[buck2010]
+citation = "Buck FM, Zoner CS, Cardoso F, Gheno R, Trudell DJ, Randall TD, Resnick D (2010). Can osseous landmarks in the distal medial humerus be used to identify the attachment sites of ligaments and tendons: paleopathological-anatomical imaging study. Skeletal Radiology 39(4)."
+doi = "10.1007/s00256-009-0799-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2904907/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC 2.0 (Creative Commons Attribution Noncommercial, as printed)"
+notes = "Read in full (Europe PMC XML). Ten fresh-frozen elbows from 9 donors (62-98 y, mean 80.2) by MR and slices, and 34 dry humeri. The UCL attaches as one broad triangle on the inferior medial epicondyle; the anterior bundle from its anterior half, the posterior part (fibres with fat) from the posterior half. Qualitative support for placing the posterior bundle origin just behind the anterior bundle's (camp2018: 5.4 +/- 0.9 mm apart); no distances. The lateral companion (Zoner 2010, AJR 195:629-636, closed) says the RCL attaches to the superior intertubercular sulcus and the lower superior tubercle, indistinguishable from the LUCL's attachment. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."

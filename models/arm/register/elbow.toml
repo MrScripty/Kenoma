@@ -511,6 +511,12 @@ value = "5.4 (SD 0.9) mm"
 subjects = "10 fresh-frozen cadaveric elbows"
 method = "cadaver dissection measurement"
 used = true
+[[parameter.candidates]]
+source = "buck2010"
+cohort = "buck2010-fresh-cadaveric-elbows"
+value = "posterior bundle arises from the posterior half of one broad triangular UCL footprint on the inferior medial epicondyle, the anterior bundle from its anterior half (qualitative)"
+subjects = "fresh cadaveric elbows: 9 cadaveric fresh-frozen, 80.2 y; paleopathological humeri: 34 skeletal (dry bone)"
+method = "cadaver dissection measurement; cadaver imaging; other"
 
 [[parameter]]
 key = "elbow-spec.toml:attachments.posterior_bundle_origin.within_mm"
@@ -596,6 +602,19 @@ derivation = "chosen"
 how = "Chosen, distal to the radial notch."
 why = "Finds the landmark on the atlas."
 evidence = "constructed only"
+[[parameter.candidates]]
+source = "anakwenze2014"
+cohort = "anakwenze2014"
+value = "supinator crest 43.6 (SD 13.3) mm long from the posterior radial notch; tubercle 15.0 (SD 2.4) mm distal to the radial head centre's projection, in the distal half of the crest, prominent in 5 of 10"
+subjects = "10 living, 29.4 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "goren2010"
+cohort = "goren2010"
+value = "no truly isometric LUCL point; most isometric ulnar site 16-20 mm distal to the radial head's proximal margin on the supinator crest, humeral site 3:00-4:30 o'clock on the lateral epicondyle (abstract only)"
+subjects = "cadaveric, preservation not read"
+method = "joint-level cadaver test"
+note = "abstract only"
 
 [[parameter]]
 key = "elbow-spec.toml:ligament_law.toe_strain"

@@ -1153,6 +1153,13 @@ derivation = "constructed"
 how = "Moved off the point at the notch's edge."
 why = "The ulnar footprint's position is not published in coordinates (R8 section 1.1)."
 evidence = "constructed only"
+[[parameter.candidates]]
+source = "shimizu2020"
+cohort = "shimizu2020"
+value = "posterior bundle separable as a single bundle in 46% of 50 elbows; lengths and widths in the closed full text"
+subjects = "25 cadaveric, preservation not read"
+method = "cadaver dissection measurement"
+note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_posterior_bundle].reference.arc_deg"
@@ -1277,6 +1284,12 @@ cohort = "tan2015"
 value = "E 50 MPa (nu 0.3)"
 subjects = "model of two forearms of one cadaver"
 method = "finite-element model"
+[[parameter.candidates]]
+source = "biewener2019"
+cohort = "biewener2019"
+value = "intact PRUJ under 40 N: radial head moves 1.5 +/- 1.1 mm anterior, 0.7 +/- 1.3 lateral, 1.6 +/- 1.6 posterior; 13.9 +/- 4.1 mm posterior once the annular ligament is cut"
+subjects = "8 cadaveric fresh-frozen, 3 M, 5 F, 81.6 y"
+method = "joint-level cadaver test"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[annular].ring.notch_arc_deg"
@@ -1294,6 +1307,25 @@ value = "81.25 (SD 11.04) degrees"
 subjects = "104 elbow CT scans of hospital patients with stable elbows (called healthy by the authors), 50 y (16-93)"
 method = "in vivo imaging (CT)"
 used = true
+[[parameter.candidates]]
+source = "zhang2024pruj"
+cohort = "zhang2024pruj"
+value = "radial notch 58.3 +/- 6.7 deg about its own centre of curvature (radius 17.5 +/- 2.3 mm), mid-head level, 30 living adults of 32.7 y"
+subjects = "30 living, 17 M, 13 F, 32.7 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "sircar2023"
+cohort = "sircar2023"
+value = "radial notch 15.6 +/- 2.2 mm long in the lateral view (113 embalmed ulnae, 79 y)"
+subjects = "113 cadaveric embalmed, 43 M, 70 F, 79 y"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "wegmann2019"
+cohort = "wegmann2019"
+value = "radial notch 12 +/- 2 mm proximodistal, 18 +/- 3 mm anteroposterior, radius of curvature 15 mm, depth 2.2 +/- 0.4 mm (abstract only)"
+subjects = "cadaveric, preservation not read, 72 y"
+method = "cadaver imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[annular].ring.height_mm"
@@ -1311,6 +1343,13 @@ value = "9.5 (SD 1.4) mm"
 subjects = "19 elbows (7 fresh-frozen, 12 embalmed) (abstract only)"
 method = "cadaver dissection measurement"
 used = true
+[[parameter.candidates]]
+source = "wegmann2019"
+cohort = "wegmann2019"
+value = "radial notch 12 +/- 2 mm proximodistal, 18 +/- 3 mm anteroposterior, radius of curvature 15 mm, depth 2.2 +/- 0.4 mm (abstract only)"
+subjects = "cadaveric, preservation not read, 72 y"
+method = "cadaver imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[annular].ring.top_below_head_mm"
@@ -1387,6 +1426,19 @@ value = "5.8 (SD 1.3) mm at the midpoint"
 subjects = "71 embalmed elbows"
 method = "cadaver dissection measurement at 90 degrees"
 used = true
+[[parameter.candidates]]
+source = "arrigoni2021b"
+cohort = "arrigoni2021b"
+value = "intact radiocapitellar gap 2.13 +/- 0.46 mm under gravity and 3.11 +/- 0.45 mm with 0.5 kg at the hand at 60 deg flexion (opening about 1 mm); 2.20 and 2.63 mm in extension"
+subjects = "cadaveric fresh-frozen, 76.7 y"
+method = "cadaver imaging; joint-level cadaver test"
+[[parameter.candidates]]
+source = "jacobson2014"
+cohort = "jacobson2014-cadaveric-specimens"
+value = "RCL humeral footprint 8.9 mm long (6.4-12.5), 54% of the RCL + common extensor footprint (4 specimens, 26 MR arthrograms; abstract only)"
+subjects = "cadaveric specimens: cadaveric, preservation not read; MR arthrograms: 26 living"
+method = "cadaver dissection measurement; cadaver imaging; in vivo imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_radial].thickness_mm"
@@ -1432,6 +1484,13 @@ value = "humeral footprint 44.3 mm2 (95 % CI 34.1-54.4)"
 subjects = "10 non-paired fresh-frozen cadaveric arms"
 method = "cadaver dissection measurement (3-D digitiser)"
 used = true
+[[parameter.candidates]]
+source = "jacobson2014"
+cohort = "jacobson2014-cadaveric-specimens"
+value = "RCL humeral footprint 8.9 mm long (6.4-12.5), 54% of the RCL + common extensor footprint (4 specimens, 26 MR arthrograms; abstract only)"
+subjects = "cadaveric specimens: cadaveric, preservation not read; MR arthrograms: 26 living"
+method = "cadaver dissection measurement; cadaver imaging; in vivo imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_radial].stiffness_n_per_mm"
@@ -1589,6 +1648,13 @@ value = "humeral 16.6 (95 % CI 13.1-20.2), ulnar 13.6 (6.8-20.3) mm2"
 subjects = "10 male fresh-frozen cadaveric arms"
 method = "cadaver dissection measurement (3-D digitiser)"
 used = true
+[[parameter.candidates]]
+source = "capo2014"
+cohort = "capo2014"
+value = "LUCL footprints 136 (humeral) and 142 mm2 (ulnar), surface 532 mm2 (9 specimens; abstract only)"
+subjects = "cadaveric, preservation not read"
+method = "cadaver dissection measurement"
+note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_lateral_ulnar].stiffness_n_per_mm"
@@ -1649,6 +1715,51 @@ value = "7.1 anterior, 9.8 distal, 2.4 mm deep"
 subjects = "10 male fresh-frozen cadaveric arms"
 method = "cadaver dissection measurement"
 used = true
+[[parameter.candidates]]
+source = "goren2010"
+cohort = "goren2010"
+value = "no truly isometric LUCL point; most isometric ulnar site 16-20 mm distal to the radial head's proximal margin on the supinator crest, humeral site 3:00-4:30 o'clock on the lateral epicondyle (abstract only)"
+subjects = "cadaveric, preservation not read"
+method = "joint-level cadaver test"
+note = "abstract only"
+[[parameter.candidates]]
+source = "graham2026"
+cohort = "graham2026"
+value = "the flexion axis meets the lateral epicondyle at the capitellum centre seen laterally (no distances in the abstract)"
+subjects = "not read"
+method = "in vivo imaging"
+note = "abstract only"
+[[parameter.candidates]]
+source = "wilps2025"
+cohort = "wilps2025"
+value = "intact elbow (capsule and ligaments kept, muscles loaded): abducting the arm so the forearm's weight acts in varus adds 0.8, 0.9, 1.1 and 1.6 deg of varus at 30, 60, 90 and 120 deg flexion"
+subjects = "6 cadaveric fresh-frozen, 1 M, 5 F"
+method = "joint-level cadaver test"
+[[parameter.candidates]]
+source = "arrigoni2021b"
+cohort = "arrigoni2021b"
+value = "intact radiocapitellar gap 2.13 +/- 0.46 mm under gravity and 3.11 +/- 0.45 mm with 0.5 kg at the hand at 60 deg flexion (opening about 1 mm); 2.20 and 2.63 mm in extension"
+subjects = "cadaveric fresh-frozen, 76.7 y"
+method = "cadaver imaging; joint-level cadaver test"
+[[parameter.candidates]]
+source = "arrigoni2021"
+cohort = "arrigoni2021"
+value = "intact varus angulation rises linearly with varus load (0, 0.5, 1 kg at the hand); values not in the abstract"
+subjects = "cadaveric fresh-frozen"
+method = "joint-level cadaver test"
+note = "abstract only"
+[[parameter.candidates]]
+source = "plath2023"
+cohort = "plath2023"
+value = "intact lateral joint admits a 4.0 +/- 1.2 mm (humero-ulnar) and 3.7 +/- 1.3 mm (humero-radial) rod at 90 deg; stress ultrasound opening 0.69 +/- 1.04 (30 deg) and 0.58 +/- 1.12 mm (90 deg); loads not quantified"
+subjects = "8 cadaveric, preservation not reported, 8 M, 0 F, 66.4 y"
+method = "joint-level cadaver test"
+[[parameter.candidates]]
+source = "edwards2018"
+cohort = "edwards2018"
+value = "intact elbow: 50 N posterior pull on the radial head moves it 1.05, 1.12, 0.97 and 1.47 mm at 0, 30, 60 and 90 deg; after LCLC section 3.8, 8.4, 9.2 and 7.7 mm"
+subjects = "cadaveric fresh-frozen"
+method = "joint-level cadaver test"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_lateral_ulnar].insertion.anterior_distal_lateral_mm"
@@ -1668,6 +1779,18 @@ method = "cadaver dissection measurement"
 used = true
 
 # ---------------------------------------------------------------- findings
+[[parameter.candidates]]
+source = "anakwenze2014"
+cohort = "anakwenze2014"
+value = "supinator crest 43.6 (SD 13.3) mm long from the posterior radial notch; tubercle 15.0 (SD 2.4) mm distal to the radial head centre's projection, in the distal half of the crest, prominent in 5 of 10"
+subjects = "10 living, 29.4 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "edwards2018"
+cohort = "edwards2018"
+value = "intact elbow: 50 N posterior pull on the radial head moves it 1.05, 1.12, 0.97 and 1.47 mm at 0, 30, 60 and 90 deg; after LCLC section 3.8, 8.4, 9.2 and 7.7 mm"
+subjects = "cadaveric fresh-frozen"
+method = "joint-level cadaver test"
 
 [[finding]]
 id = "ligament-fibre-modulus"
@@ -1700,10 +1823,10 @@ parameters = ["ligament-spec.toml:structures[annular].stiffness_n_per_mm"]
 text = "miguel2017 gives the annular ligament 28.5 N/mm and terzini2017 two bands of 28.5 N/mm (57 N/mm), a twofold difference; the calibrated ring modulus is 78 MPa against 250 MPa (naghdbishi2025) and 50 MPa (tan2015) in finite-element models that carried their values from the literature."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep 28.5 N/mm for the ring."
-basis = "Chosen: both values are second-hand from one origin; the single-band value matches the one ring the model builds."
-population = "Not applicable (model targets)."
-changes = "None."
+value = "Keep 28.5 N/mm for the ring (as annular-joint-translation)."
+basis = "Chosen: both values are second-hand from one origin; biewener2019's intact joint (about 25-27 N/mm in anteroposterior translation under 40 N, our arithmetic) bounds the ring from above and excludes terzini2017's 57 N/mm."
+population = "8 fresh-frozen elbows, 81.6 y (biewener2019)."
+changes = "None to the value; a new freed-radius check (annular-joint-translation)."
 
 [[finding]]
 id = "matrix-against-elbow-toe"
@@ -1748,10 +1871,10 @@ parameters = ["ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_
 text = "Both lateral origins are measured (bernholt2020, full text; saengsirinavin2022, abstract), but the model centres them on the fitted flexion axis (morrey1985, abstract only), because with the measured centres the elbow opened 26.6 degrees in varus under 2 N m at 30 degrees. The evidence places the origins 6.6-7.1 mm anterior and 5.6-9.8 mm distal of the epicondyle; the model's placement is constructed to make the joint work and its varus results are not tested against a measurement of the intact joint."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep the origins on the flexion axis until an intact-joint varus measurement is read."
-basis = "Constructed: with the measured centres (bernholt2020) the elbow opened 26.6 deg in varus."
-population = "10 fresh-frozen male arms, 42 y (bernholt2020) for the measured centres."
-changes = "None now."
+value = "Keep the origins on the flexion axis, and test them against the intact-joint varus data of intact-varus-small."
+basis = "Constructed and now supported: graham2026 (abstract, CT of 29 elbows) finds the flexion axis meeting the lateral epicondyle at the capitellum's centre, and two intact-joint tests (wilps2025, arrigoni2021b) open by about 1-1.6 deg or 1 mm under small varus loads, which the on-axis placement can meet and the measured-centre placement (26.6 deg under 2 N m) cannot."
+population = "10 fresh-frozen male arms, 42 y (bernholt2020) for the footprints; 15 fresh-frozen elbows for the intact varus checks; 29 elbows by CT (graham2026)."
+changes = "None to the parameters; new intact-state checks in ligament_solids.rs (intact-varus-small)."
 
 [[finding]]
 id = "ucl-joint-stiffness-age"
@@ -1776,3 +1899,27 @@ value = "Radio-ulnar head cartilage 1.7 mm on the articular side of the circumfe
 basis = "Direct: the one measurement in young living adults, at the part of the circumference that meets the radial notch; miyamura2019's 1.06 mm at level 1 is from donors of 86 y."
 population = "78 elbows of 39 living adults (19 M, 20 F), 28 y (21-32), MRI."
 changes = "Only the freed-radius option: the_annular_ligament_holds_the_freed_radius and the_radius_is_freed_on_the_ulna_only_with_the_ligament_bodies (ligament_solids.rs); the default elbow does not use it."
+
+[[finding]]
+id = "intact-varus-small"
+kind = "evidence argues for another value"
+parameters = ["ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_lateral_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm"]
+text = "Two full-text tests of intact cadaver elbows under small varus loads now exist. With the arm abducted so that the forearm's weight acts in varus, six muscle-loaded elbows opened 0.8, 0.9, 1.1 and 1.6 deg more than with the arm at the side at 30, 60, 90 and 120 deg of flexion (wilps2025; 1 M, 5 F; the torque is not stated); with 0.5 kg at the hand at 60 deg the radiocapitellar gap of nine intact elbows widened from 2.13 +/- 0.46 to 3.11 +/- 0.45 mm (SD; arrigoni2021b, 76.7 y; about 1.5 N m if the hand is 0.30 m from the elbow, an assumed distance; our arithmetic). The measured-origin placement opened the model 26.6 deg under 2 N m at 30 deg; the line model's 3.5 deg is of the order of these. Neither study states its moment, so they bound the intact joint's varus response rather than fix a target; an abstract-only CT study of 29 elbows (graham2026) finds the flexion axis meeting the lateral epicondyle at the capitellum's centre, where the model now puts the lateral origins."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep the lateral origins on the flexion axis; add an intact-joint varus check of about 1-1.6 deg added opening under the forearm's own weight (wilps2025) and about 1 mm of radiocapitellar widening under 0.5 kg at the hand at 60 deg (arrigoni2021b), each with the load reconstructed from the model's own forearm."
+basis = "Chosen: the measured footprint centres (bernholt2020) and an on-axis placement both have support (graham2026, abstract), and the intact-joint tests favour the stiff varus response the on-axis placement gives; the targets are the studies' own means, with the load computed rather than assumed."
+population = "15 fresh-frozen cadaver elbows: 6 muscle-loaded (wilps2025: 1 M, 5 F) and 9 (arrigoni2021b: 76.7 y, about two-thirds women)."
+changes = "Adds intact-state rows to gravity_varus_against_bauer_and_kwak and varus_opening_of_the_radiocapitellar_joint_against_kwak (ligament_solids.rs); no parameter changes."
+
+[[finding]]
+id = "annular-joint-translation"
+kind = "evidence argues for another value"
+parameters = ["ligament-spec.toml:structures[annular].stiffness_n_per_mm"]
+text = "Under 40 N on the proximal radius, eight intact elbows let the radial head move 1.5 +/- 1.1 mm anteriorly, 0.7 +/- 1.3 mm laterally and 1.6 +/- 1.6 mm posteriorly; with the annular ligament cut the posterior motion rose to 13.9 +/- 4.1 mm (SD; biewener2019, donors 81.6 y). The whole intact joint is therefore about 25-27 N/mm in anteroposterior translation (40 N over 1.5-1.6 mm, our arithmetic; nonlinear and with every structure intact), which bounds the ring from above in that direction: it sits near miguel2017's 28.5 N/mm and below terzini2017's two bands of 57 N/mm."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 28.5 N/mm for the ring; add biewener2019's intact and cut translations under 40 N as a check of the freed radius."
+basis = "Chosen between two second-hand values by the joint-level bound (our arithmetic on biewener2019's means); the ring alone cannot be stiffer than the whole intact joint in the same direction."
+population = "8 fresh-frozen elbows (3 M, 5 F), 81.6 y (62-92) (biewener2019)."
+changes = "A new check of the_annular_ligament_holds_the_freed_radius (ligament_solids.rs): intact displacements of about 1.5 mm and, with the ring removed, about 14 mm posteriorly under 40 N."
