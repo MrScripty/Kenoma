@@ -365,3 +365,221 @@ Registered in this round in `reference/sources/solver-performance.toml`, with re
 - No literature figure was found for typical augmentation counts or for the gain of a step predictor.
 - The 3-D nested-dissection statements are this round's own; George 1973 is 2-D.
 - The full texts of Smith et al. 2018 and 2019 could not be reached.
+
+## P2
+
+Round P2, 2026-11-16. The owner asked for another speed round before fat and the fascia sleeve, which will both make runs heavier: "We should also begin another round for simulation speed before begining the fat and fat prerequisites so our simulation time doesnt get out of hand." This round made section 7's exact steps (ranks 3 and 7) and others found on the way, a build profile for long runs, the parallel evaluation of all bodies at once, and prototypes of four path-changing methods, which stay off.
+
+**Labels.** As in P1, "measured" numbers come from this round's runs. Their logs and state dumps are in the session's scratch directory, `p2/runs/`. **(est.)** marks this round's estimate. The machine has 24 hardware threads. Another agent was building and testing throughout, at load average 5–9 before this round's own runs, so wall times carry some noise. Each comparison below names the runs it compares and how they ran.
+
+### P2.1 Summary
+
+- **Nine exact changes, every one bitwise identical.**
+  - On the curl's setup and first 12 steps, every node position, the stored energy, the joint and contact forces, the deepest contacts, the pose and the activations are the same bit for bit after settling, after turning and after each of the 12 steps. Every search's trace (iterations, positive steps, residuals, deepest points) is the same too.
+  - On a ligament-body balance at 90° under 2 N·m of valgus, the pose, every node and the stored energy are the same bit for bit.
+- **Measured gain** (release build with `parallel`; the curl on 8 threads beside the ligaments on 4, before and after run the same way):
+  - the curl's setup and 12 steps: 474 s → 241 s, **1.97×**;
+  - the ligament bodies: rest pose at 90° 512 s → 405 s (1.26×), the 2 N·m valgus balance 47.5 s → 39.0 s (1.22×).
+- **The whole 2 kg curl with everything exact** wrote a recording identical byte for byte to the committed `elbow-curl.kenrun`: every frame's angle, joint force, activations, pulls and surfaces. It took 53.5 min on 3 threads with four other curls sharing the machine (P2.8).
+- **Long runs optimised:** `cargo measure` runs the tests in a new `measure` profile (release with line tables) with the threads on. It gives the same numbers bit for bit and leaves ordinary builds as they were.
+- **Threads:** the results are the same bit for bit on 1, 4, 8 and 16 threads. The curl's setup and 12 steps take 564, 290, 243 and 223 s: gains stop near 8 threads, where the serial factorisation and analysis take over (P2.6).
+- **Path-changing prototypes** (off by default): none gave more than 7 % on the whole curl.
+  - The predictor was the best: 1.07× on the steps, with every result within the claim.
+  - Project on demand let a contact point 2.31 mm into a muscle, failing the test.
+  - The absolute-value filter was 0.56× as fast, and the pressure-change rule no faster.
+  - Each moved the curl's results by up to 0.3° of angle, 0.15 N·m of joint force at the end and 13 mm of surface: a different balance, as I46 found (P2.7).
+
+### P2.2 The exact changes
+
+Each was committed on its own. Each is the same sum formed in the same order, so each is bitwise identical by construction. Seven have a unit or integration test comparing the new result with the old one to the bit, run with and without `parallel`. C5 and C8 rest on their construction and on the real-problem runs. The real-problem runs were cumulative: C1–C2, C1–C4, C1–C8, C1–C9, each compared byte for byte with the run of P1's code ("before"). All matched.
+
+| | Change | What it removes | Test |
+|---|---|---|---|
+| C1 | Blocks outside a matrix's pattern kept in a hashed list read in key order, instead of a `BTreeMap` (`sparse.rs`) | A tree walk for each addition outside the pattern, up to 64 per contact block (est. about a million per reduction) | Sums and order compared with an ordered map |
+| C2 | `Extension::reduce` by a plan made once per system: each reduced block lists the full blocks that reach it, with their weights, in `reduce`'s order; blocks formed side by side (`extension.rs`, `system.rs`) | Up to 64 binary searches per full block, and the serial loop | Plan against `reduce`, with extras and parts outside the reduced pattern |
+| C3 | The factorisation keeps the order of its entries from the analysis (faer's `try_new_from_indices` / `new_from_argsort`, the two halves of `try_new_from_triplets`) (`direct.rs`) | Sorting every triplet of the lower triangle again at each factorisation | Factor and solutions against sorted triplets |
+| C4 | The positive stiffness formed from the bricks' stiffnesses already evaluated for the exact one (`System::evaluate_keeping`, `System::positive_stiffness`) | Evaluating every brick's law a second time in most iterations | Twisted tied bars with springs: positive matrix against a positive evaluation |
+| C5 | Each tissue group keeps its symbolic analysis from one search to the next (`coupled.rs`, `minimise_each_reusing`) | An analysis per search when the pattern has not changed | None of its own: `matches` decides reuse, as within a search |
+| C6 | The bricks of all of a system's bodies evaluated as one parallel task, added body by body in brick order | Nine waits for the slowest thread per evaluation | A system of three bodies against each body alone |
+| C7 | The contact part of the reduction added in 64 bands of rows side by side (`BlockMatrix::add_in_bands`) | The serial part of the reduction that C2 left | The C2 test, with `parallel` |
+| C8 | Contact points' gaps against bone, and the hits between muscles, found side by side, then added in order (`contact.rs`, `mesh_contact.rs`) | The serial per-point work of the contact terms | None of its own: each point's result depends on that point only |
+| C9 | Without the stiffness, the first brick that would fail (activation missing, or a Gauss point's deformation not invertible) found cheaply, in order, before any brick is evaluated (`Brick::inversion`, sharing the evaluation's own code) | Evaluating every brick of a line-search trial that will fail | The check's error against the evaluation's, to the determinant's bit; a system's error against its body's |
+
+Not done, and why:
+
+- **The double assembly, done as the brief suggested.** C4 assembles the bricks once and filters their eigenvalues afterwards. The iteration path is unchanged: the exact stiffness is still tried first in every iteration. Skipping the exact attempt is the path-changing method of P2.7.
+- **Keeping the analysis over a contact change whose pattern is a superset.** It cannot be bitwise. Another pattern gives another AMD ordering and other supernodes, so the factor's sums are formed in another order. Settling repeats the analysis 174 times in 566 evaluations (6.3 s of 110 s, measured on C1–C4), so the most it could save is about 5 %. Not worth a result that changes to rounding in a problem that is sensitive to its path (section 5).
+
+### P2.3 Where the time goes now
+
+Measured with scratch timers (`p2/instrumentation.patch` on C1–C4, `p2/instrumentation2.patch` on C1–C8; not committed), release, `parallel`, 8 threads:
+
+| Part (curl's 12 steps, C1–C4 build, 303 s run) | Seconds | Calls | Each |
+|---|---|---|---|
+| Bricks with stiffness | 9.7 | 521 | 18.7 ms |
+| Bricks, forces only (line-search trials; 1,943 of the 2,800 ended at a brick's error before the terms, as the counts show) | 17.9 | 2,800 | 6.4 ms |
+| Contact terms with stiffness / forces only / positive | 6.8 / 6.6 / 5.8 | | 13 / 7.6 / 12.6 ms |
+| Reduction to the unknowns | 15.2 | 978 | 15.5 ms |
+| Positive stiffness from the kept bricks | 9.0 | 459 | 19.5 ms |
+| Symbolic analysis | 5.0 | 136 | 37 ms |
+| Factorisation (values and numeric) | 14.7 | 962 | 15.3 ms |
+| Line searches in all | 23.4 | 503 | 46.5 ms |
+| Contact readings between balances | 4.4 | 16 | 277 ms |
+
+C7, C8 and C9 then took on the serial reduction, the contact terms' per-point work and the failing trials. What remains serial is the factorisation (faer on one thread), the symbolic analysis, the terms' additions into the matrix, and the contact readings between balances.
+
+Ligament rest at 90° (C1–C8 build, 4 threads, 461 s): bricks with stiffness 104 s (5,066 evaluations), forces only 118 s (16,240, most of them the statics search's probes and line-search trials), positive stiffness 70 s, factorisation 109 s (6,938), solves 19 s. There is one analysis in all. The ligaments have few tied nodes and little contact, so C1–C3 and C7–C8 hardly apply. What is left for them is the bricks, the factorisation and the number of evaluations the statics search asks for.
+
+### P2.4 Timings before and after
+
+"Before" is P1's code at the start of this round. "After" is C1–C9, built in the `measure` profile. Both ran with `parallel`: the curl on 8 threads and the ligaments on 4, side by side, as both pairs did.
+
+| Phase | Before | After | Ratio |
+|---|---|---|---|
+| Curl: settling, six stages | 168.9 s | 87.9 s | 1.92× |
+| Curl: turning to 20° (9 solves) | 136.2 s | 68.9 s | 1.98× |
+| Curl: 12 steps of 5 ms | 166.8 s (13.9 s a step) | 82.3 s (6.9 s a step) | 2.03× |
+| Curl: whole run | 473.9 s | 241.1 s | **1.97×** |
+| Curl: CPU used / peak memory | 180 % / 185 MB | 293 % / 391 MB | |
+| Ligaments: rest at 90° (statics in 15° steps) | 512.3 s | 404.9 s | 1.27× |
+| Ligaments: 2 N·m valgus at 90° (9 iterations) | 47.5 s | 39.0 s | **1.22×** |
+
+The cumulative runs on the way, all bitwise identical:
+- C1–C2: whole curl 315 s, run beside the C1–C2 ligaments. Ligaments 538 s.
+- C1–C4: 293 s, run beside a timed run and the ligaments. Ligaments 524 s.
+- C1–C8: 313 s, with this round's own builds running beside it. Not comparable.
+
+The memory doubled. The likely causes (est.) are the kept brick stiffnesses (16 MB), the reduction plans (about 4 million parts of 12 bytes) and all bodies' responses held at once.
+
+### P2.5 Release builds for long runs
+
+- **What was done:** a `[profile.measure]` that inherits `release` with `debug = "line-tables-only"`, and an alias in `.cargo/config.toml`:
+  - `cargo measure` = `cargo test --profile measure --features biomech/parallel`;
+  - for example, `cargo measure -p biomech_arm --test tissue_lift -- --ignored --nocapture measure`;
+  - the headers of `tissue_lift.rs`, `ligament_solids.rs` and the new `solver_cost.rs` name it.
+- **Same answer:** P1 measured `--release` to give the same results as the `dev` build bit for bit. Here the `measure` build of C1–C9 matched the release build of C1–C8 and the release build of P1's code byte for byte.
+- **Compile cost,** measured at load 9–19:
+  - a first `cargo measure` build of `biomech_arm`'s tests, dependencies included: 109 s;
+  - a rebuild after an edit to `biomech` (a comment line added): 24–26 s;
+  - `cargo test`'s incremental rebuild after the same edit: 1.8 s. An edit to code costs it more.
+- **Not chosen:**
+  - Raising `biomech_arm`'s own optimisation in `dev` buys almost nothing; its code is a small share of the run (section 4).
+  - Giving `biomech` `opt-level = 3` and one code-generation unit in `dev` gets most of the gain (P1's table), but makes every `cargo test` after a change to `biomech` rebuild the crate whole (est. 25 s or more instead of 2 s).
+  - A separate profile costs ordinary builds nothing.
+
+### P2.6 Threads
+
+**What was run:** the exact build (C1–C9, `measure`), each problem alone and one thread count at a time, through `solver_cost.rs`. The absolute-value prototype's whole curl ran beside them on 3 threads. Load average 7–10 at the starts.
+
+| Threads (`RAYON_NUM_THREADS`) | 1 | 4 | 8 | 16 |
+|---|---|---|---|---|
+| Curl: settling | 224.5 s | 113.8 s | 86.4 s | 82.9 s |
+| Curl: turning to 20° | 146.3 s | 80.8 s | 67.6 s | 61.5 s |
+| Curl: 12 steps | 191.2 s | 92.4 s | 87.2 s | 77.0 s |
+| Curl: whole run (speed-up) | 564 s (1×) | 290 s (1.95×) | 243 s (2.32×) | 223 s (2.53×) |
+| Curl: CPU used | 96 % | 220 % | 295 % | 397 % |
+| Ligaments: rest at 90° | 672.9 s | 370.2 s (1.82×) | 324.8 s (2.07×) | 329.6 s (2.04×) |
+| Ligaments: 2 N·m valgus | 69.1 s | 36.1 s (1.91×) | 32.8 s (2.11×) | 31.9 s (2.17×) |
+
+- **The same at every thread count:** the 14 state dumps of the curl and every search's trace are the same byte for byte at 1, 4, 8 and 16 threads. They also match the run of P1's code on 8 threads, node by node, with the same energy, joint forces and contact depths. The ligament bodies' pose, nodes and energy after the rest pose and after the loaded balance are the same byte for byte at the four thread counts, and the same as the run of P1's code on 4 threads.
+- **Gains stop near 8 threads.** What remains serial bounds them (P2.3): the factorisation, the symbolic analysis, the contact terms adding into the matrix, and the readings between balances. These take roughly a third of a 1-thread run's work (est., from the 16-thread time). Going past 8 threads therefore helps little until the factorisation is split, by body or by nested dissection (section 6, rank 9).
+- **For a long run, 8 threads is the sensible setting** on this machine when it is shared: it gives 92 % of the 16-thread speed for half the cores.
+- **The ligaments gain no more past 8 threads.** Their factorisation, on one thread, took 109 s of the 461 s rest pose on 4 threads (P2.3), and it bounds them.
+- **For the "before" comparison of P2.4:** P1's code ran the ligaments on 4 threads beside the curl in 512 s and 47.5 s. The exact build on 4 threads alone takes 370 s and 36.1 s.
+
+### P2.7 Path-changing prototypes
+
+Each is behind a setting, off by default:
+- `biomech::tissue::newton::PathOptions` within `biomech::tissue::coupled::TissuePath`, the `CoupledTissue::path` field;
+- in the measurements, `TISSUE_PATH=positive=4`, `absolute`, `predictor` or `pressures=0.1`.
+
+What each does:
+- **Project on demand (`positive=4`).** After the exact stiffness fails to factorise, the next 4 steps use the positive stiffness without trying or assembling the exact one (`longva2023-pitfalls` §5, without its rule on the step length; P1's experiment).
+- **Absolute-value filter (`absolute`).** A brick's negative eigenvalues are replaced by their absolute values instead of zero (`chen2024-abs-eigen`).
+- **Predictor (`predictor`).** Each search after the first starts with one step of the last factor the previous search used, against the forces at the extrapolated start, taken with the line search. This is a tangent predictor for the bound nodes' motion and the change of activation.
+- **Fewer pressure re-solves (`pressures=0.1`).** The updates of the contact pressures also stop when an update would change them by less than 10 % (relative root of summed squares), FEBio's sliding-elastic default (`febio-sliding-elastic`). The penetration test stays.
+
+A unit test checks that the default path is the old one bit for bit, and that every way reaches a twisted bar's single balance to within 3 nm (`tests/tissue_extension.rs`).
+
+**How they were measured.** The whole 2 kg curl (`tissue_lift.rs`'s measurement), the exact build and the four prototypes side by side, each on 3 threads, at load average 16–27. The times are therefore comparable with each other only. The reference is the exact run, whose recording is the committed one byte for byte (P2.8). "Largest difference" is over the recording's 35 frames.
+
+| | Exact | Project on demand | Absolute value | Predictor | Pressures 0.1 |
+|---|---|---|---|---|---|
+| Settling / turning | 211 / 138 s | 186 / 120 s | 149 / 265 s | 251 / 164 s | 211 / 139 s |
+| The curl's 340 steps | 2,859 s | 2,783 s (1.03×) | 5,098 s (0.56×) | 2,670 s (**1.07×**) | 2,894 s (0.99×) |
+| Whole run | 3,210 s | 3,092 s (1.04×) | 5,515 s (0.58×) | 3,087 s (1.04×) | 3,248 s (0.99×) |
+| Searches / Newton iterations / with the positive stiffness | 485 / 6,594 / 4,728 | 432 / 6,851 / 5,314 | 482 / 9,751 / 7,508 | 415 / 6,211 / 4,466 | 407 / 7,666 / 5,026 |
+| Peak; end, from 110° | 110.2°; 0.02° | 110.1°; 0.07° | 110.1°; 0.06° | 110.0°; 0.03° | 110.1°; 0.09° |
+| Largest stray: lead-in; from the move on | 0.86°; 1.75° | 0.87°; 1.73° | 0.86°; 1.70° | 0.81°; 1.64° | 0.86°; 1.75° |
+| Deepest contact point: in bone; in a muscle | 0.40; 0.40 mm | 0.40; **2.31 mm** | 0.40; 0.40 mm | 0.40; 0.40 mm | 0.49; 0.80 mm |
+| Deepest overlap of two surfaces | 0.39 mm | 0.35 mm | 0.39 mm | 0.38 mm | 0.49 mm |
+| Fibre work; work on the skeleton | 14.610; 11.153 J | 14.693; 11.159 J | 14.527; 11.158 J | 14.717; 11.152 J | 14.631; 11.162 J |
+| Fibres − (skeleton + stored); pressure updates during the curl | −0.201; +1.261 J | −0.201; +1.590 J | −0.243; +1.347 J | −0.127; +0.412 J | −0.097; +2.018 J |
+| Joint force at the end | 7.176 N·m | 7.052 N·m | 7.028 N·m | 7.096 N·m | 7.030 N·m |
+| Largest difference from exact: angle; joint force; pull; surface | — | 0.17°; 0.20 N·m; 5.9 N; 9.6 mm | 0.17°; 0.22 N·m; 7.0 N; 9.2 mm | 0.31°; 0.66 N·m; 15.9 N; 13.4 mm | 0.15°; 0.23 N·m; 5.7 N; 9.6 mm |
+| The test's own assertions | pass | **fail**: 2.31 mm into a muscle (limit 1 mm) | pass | pass | pass |
+
+What this shows:
+- **None gives a large gain on the curl.** The P1 estimate of 10–20× from path-changing steps (section 1) is not borne out at this stage:
+  - The predictor saves 6 % of the iterations and 7 % of the curl's time. It slows settling (251 s against 211 s): a factor from the stage before predicts a stage whose offsets changed.
+  - Project on demand saves 12 % in settling, close to P1's 1.28× there. In the curl it takes 4 % more iterations, because the positive stiffness converges more slowly near a balance (`longva2023-pitfalls` §4). And it lets a point go 2.31 mm into another muscle, so the test fails.
+  - The absolute-value filter settles faster (149 s against 211 s), but turns and steps much more slowly: 48 % more iterations in all, the curl 0.56× as fast. It ran alone for its last half hour, so even that flatters it. This is the slowdown on small deformations that `chen2024-abs-eigen` §8 warns of. The tissue here is near incompressible, but the curl's steps are small.
+  - Fewer pressure re-solves saves 78 re-solves but needs 16 % more iterations, because each balance then starts further from its final pressures. It lets points in deeper: 0.49 mm into bone, 0.80 mm into a muscle.
+- **Every one lands in another state,** as P1 found for settling:
+  - surfaces up to 9.6–13.4 mm from the exact run's;
+  - pulls up to 6–16 N apart;
+  - the elbow up to 0.15–0.31° apart;
+  - the joint force at the end 0.08–0.15 N·m (1–2 %) apart;
+  - the fibre work 0.02–0.11 J (0.1–0.7 %) apart.
+
+  The four that pass meet the claim (peak 110.0–110.1°, at most 0.09° off at the end, strays 1.64–1.75°). This is the size of the "different balance" effect of I46: smaller than the claim's tolerances, larger than any rounding.
+
+### P2.8 The whole curl, everything exact
+
+- **The run:** `tissue_lift.rs`'s `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, the exact build (C1–C9), `measure` profile, 3 threads, side by side with the four prototypes (load average 16–27). The recording was written to the scratch directory through `TISSUE_RECORDING_OUT`; `models/arm/recordings/elbow-curl.kenrun` was not touched.
+- **Result: the recording is byte for byte the committed one.** All 35 frames are identical, as is the header. The committed recording was made by round M-A with P1's code.
+  - So the nine exact changes leave the curl's whole run as it was: every angle, joint force, activation, pull and surface position the recording holds.
+  - The test's printed results are M-A's too: peak 110.2°, 0.02° from 110° at the end, largest stray 1.75°, 0.40 mm into bone, deepest overlap of surfaces 0.39 mm, skeleton unaccounted −0.0000 J.
+- **Time:** 53.5 min wall for the whole run (2,859 s for the 340 steps, 8.4 s a step), with five such runs sharing the machine. On 8 threads alone (P2.6) the steps take about 7.3 s each in the lead-in.
+  - Estimate for the whole curl on 8 threads, alone: about 35–40 min (est.), against "the better part of an hour" before P1 and about 1.5 h in round 8's ledger.
+
+### P2.9 What to adopt after I46
+
+1. **Keep the exact changes,** already committed. Run every long measurement with `cargo measure` on about 8 threads.
+2. **Path-changing methods, once I46's overlap-free start and fixed load steps exist:**
+   - **The predictor** is the only one that both saved time and kept every result within the claim's tolerances. Re-measure it with I46's reference, steps only (not settling), and judge it on the curl's measured results with stated tolerances. Its gain is small (est. 5–10 %).
+   - **Do not adopt project on demand as prototyped.** It broke the muscle-contact limit and did not save iterations in the curl. If it is tried again, it needs Longva's rule on the step length, and the contact check run after it.
+   - **Do not adopt the absolute-value filter** for these tissues. It needs many more iterations on the curl's small steps. Chen's trust-region switch between the two filters (`chen2024-trust-region-filter`) might keep its settling gain alone, but that is untested here.
+   - **Do not adopt the pressure-change rule.** It costs iterations and lets points in deeper.
+3. **What would matter more:**
+   - I46's overlap-free start removes the six-stage settling itself, 36 % of the setup-and-12-steps run (88 s of 241 s).
+   - What remains of every step is dominated by work that does not use threads:
+     - the factorisation, about 15 ms each and twice in most iterations: rank 9 of section 6, body-parallel factorisation or nested dissection, is now worth measuring;
+     - the analysis on every change of contact pattern;
+     - the contact terms' additions into the matrix.
+   - The ligament balances are bounded by the bricks and the factorisation, and by the number of evaluations the statics search asks for (16,240 force evaluations for one rest pose). The probes' count is the lever there.
+
+### P2.10 Checks
+
+On the final branch (exact changes, settings and harness):
+- `cargo fmt --check` passes.
+- `cargo clippy --workspace --all-targets -- -D warnings` passes, with and without `--features biomech/parallel`.
+- `cargo test -p biomech`: 30 targets, 417 passed, 13 ignored, none failed. With `--features parallel`: 418 passed (the default-path test of the prototypes runs in both), 13 ignored, none failed.
+- `cargo test -p biomech_arm`: 16 targets, 47 passed, 43 ignored, 7 failed; the same 7 with `--features parallel`.
+  - The 7 are in `atlas_arm`, `atlas_forearm`, `atlas_lift` and `atlas_shoulder`, line-muscle tests that do not use the tissue solver: issue I47, being fixed in parallel.
+- The long ignored tests run:
+  - the whole curl (P2.8), and the prototypes' whole curls (P2.7);
+  - `solver_cost.rs`'s two measurements at 1, 4, 8 and 16 threads (P2.6).
+
+  Not run: the other long ignored measurements (the thickness table, `tissue_muscles.rs`, the ligament validations), the labs, the desktop tests and the proofs.
+
+**Commits** (on the worktree branch, not pushed):
+- Exact, each bitwise:
+  - C1 `19e4331d`, C2 `fa2cae9f`, C3 `dc25a789`, C4 `b5ccde46`, C5 `a423778e`, C6 `7773b52a`, C7 `f8c026db`, C8 `06d58522`, C9 `56b4fa9b`.
+- Settings:
+  - `5b578294`: the `measure` profile and the alias;
+  - `ec80eac0`: `TISSUE_RECORDING_OUT`;
+  - `bbed0222`: the path-changing prototypes, off;
+  - `6cc556d3`: `TISSUE_PATH`.
+- Harness:
+  - `e8d771ce`: `solver_cost.rs`.
