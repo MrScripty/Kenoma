@@ -591,15 +591,37 @@ impl ObstacleContact<'_> {
     ) -> Result<f64, SolidError> {
         let mut energy = 0.0;
         let k = self.settings.stiffness;
-        for (index, point) in self.surface.points.iter().enumerate() {
-            if let Some(&node) = point.nodes.iter().find(|&&node| node >= x.len()) {
-                return Err(SolidError::WrongLength {
-                    expected: node + 1,
-                    found: x.len(),
-                });
-            }
+        if let Some(&node) = self
+            .surface
+            .points
+            .iter()
+            .flat_map(|point| &point.nodes)
+            .find(|&&node| node >= x.len())
+        {
+            return Err(SolidError::WrongLength {
+                expected: node + 1,
+                found: x.len(),
+            });
+        }
+        // Each point's gap is found apart from the others (on several
+        // threads with the `parallel` feature); the points are then added
+        // in their order, so every sum is the same bit for bit either way.
+        let gap = |point: &ContactPoint| self.gap(point, x, smooth);
+        #[cfg(feature = "parallel")]
+        let gaps: Vec<Option<Gap>> = {
+            use rayon::prelude::*;
+            self.surface
+                .points
+                .par_iter()
+                .with_min_len(POINTS_PER_TASK)
+                .map(gap)
+                .collect()
+        };
+        #[cfg(not(feature = "parallel"))]
+        let gaps: Vec<Option<Gap>> = self.surface.points.iter().map(gap).collect();
+        for ((index, point), found) in self.surface.points.iter().enumerate().zip(gaps) {
             let multiplier = multipliers.get(index).copied().unwrap_or(0.0);
-            let Some((gap, normal, bend)) = self.gap(point, x, smooth) else {
+            let Some((gap, normal, bend)) = found else {
                 // Outside the grid nothing touches; a multiplier still
                 // contributes its constant (see [`Augmented`]).
                 energy -= 0.5 * point.area * multiplier * multiplier / k;
@@ -629,6 +651,15 @@ impl ObstacleContact<'_> {
         Ok(energy)
     }
 }
+
+/// A contact point's gap beyond the offset, the distance's gradient and its
+/// second derivative ([`ObstacleContact::gap`]).
+type Gap = (f64, Vector3<f64>, Matrix3<f64>);
+
+/// Contact points given to one task when their gaps are found on several
+/// threads: a smooth distance takes a few microseconds.
+#[cfg(feature = "parallel")]
+const POINTS_PER_TASK: usize = 64;
 
 impl EnergyTerm for ObstacleContact<'_> {
     fn accumulate(
