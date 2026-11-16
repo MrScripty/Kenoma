@@ -75,6 +75,8 @@ url = "https://doi.org/10.6084/m9.figshare.11815833.v1"
 read = "abstract"
 verified = "2026-11-16"
 licence = "supplement CC BY 4.0 on figshare; article not open"
+credit_to = "Gibney, Arce, Byron and Hirsch: the open supplement to their 2010 study, on figshare"
+credit_for = "The tables of arm skin and subcutaneous fat thickness in the supplement to their 2010 study (CC BY 4.0), recorded in the reference data."
 notes = "Read: Europe PMC abstract and the open online supplement (3 pages, read in full). Taken from supplement Tables 1-2: arm skin thickness and subcutaneous adipose layer thickness (SCT) by BMI class (<25, 25-29.9, >=30) and by sex, mean, SD, median, 95% CI. The '<25' label prints as '525' in the PDF text (glyph lost). Abstract: 388 US adults with diabetes, 18-85 y, BMI 19.4-64.5, 40 % white, 25 % Asian, 16 % Black, 14 % Hispanic; mean arm skin 2.2 mm and SCT 10.8 mm; women 5.1 mm more SCT; 10 kg/m2 of BMI = 4 mm SCT. Main-text methods (site location, ultrasound device) not read."
 
 [tai2026]

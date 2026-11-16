@@ -82,6 +82,7 @@
 # Appendices
 
 - [Sources](appendix/sources.md)
+- [Credits and acknowledgements](appendix/credits.md)
 - [Data and model files](appendix/data.md)
 - [Proved properties](appendix/proofs.md)
 - [Building the book and the simulator](appendix/build.md)
