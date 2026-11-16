@@ -243,6 +243,16 @@ pub fn strength(
                 volume / found.optimal_fibre_length * 1e4,
                 found.peak_force
             ),
+            // No atlas surface, but a volume stated in the specification.
+            None if found.stated_volume.is_some() => writeln!(
+                text,
+                "| {} | none | {:.1} (stated) | {:.1} | {:.2} | {:.1} |",
+                found.name,
+                found.stated_volume.unwrap_or_default() * 1e6,
+                found.optimal_fibre_length * 1e2,
+                found.stated_volume.unwrap_or_default() / found.optimal_fibre_length * 1e4,
+                found.peak_force
+            ),
             // No atlas surface: the peak force is the source's.
             None => writeln!(
                 text,

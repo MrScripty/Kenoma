@@ -30,7 +30,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use biomech::model::Tendon;
-use biomech_arm::definition::{ActivationDefinition, ArmDefinition, Subject, SCHEMA};
+use biomech::muscle::curves::ForceVelocity;
+use biomech_arm::definition::{
+    ActivationDefinition, ArmDefinition, FibreDynamicsDefinition, Subject, SCHEMA,
+};
 use biomech_arm::{Arm, ArmError};
 
 #[derive(Debug, thiserror::Error)]
@@ -90,6 +93,25 @@ fn emit(path: &Path, text: &str, check: bool) -> Result<(), BuildError> {
     })
 }
 
+/// The force–velocity curve of the published form fitted to the stated Hill
+/// curvature, keeping the published curve's multiplier at the maximum
+/// lengthening velocity.
+fn fibre_dynamics(spec: &spec::FibreDynamics) -> Result<FibreDynamicsDefinition, BuildError> {
+    let lengthening = ForceVelocity::DE_GROOTE_2016.value(1.0).0;
+    let fitted = ForceVelocity::fitted_to_hill(spec.hill_curvature, lengthening)
+        .map_err(|error| BuildError::Spec(format!("fibre dynamics: {error}")))?;
+    Ok(FibreDynamicsDefinition {
+        force_velocity: fitted.constants.map(skeleton::round),
+        note: format!(
+            "The muscle model's form fitted to Hill's hyperbola with a/F0 = {} over the \
+             shortening side, with the published curve's {lengthening:.3} at the maximum \
+             lengthening velocity. {}",
+            spec.hill_curvature, spec.note
+        ),
+        source: spec.source.clone(),
+    })
+}
+
 fn run() -> Result<(), BuildError> {
     let mut check = false;
     let mut look: Option<PathBuf> = None;
@@ -127,6 +149,7 @@ fn run() -> Result<(), BuildError> {
             smoothing: spec.activation.smoothing,
             source: spec.activation.source.clone(),
         },
+        fibres: fibre_dynamics(&spec.fibre_dynamics)?,
         bodies: skeleton.bodies,
         landmarks: skeleton.landmarks,
         muscles: Vec::new(),
@@ -146,6 +169,17 @@ fn run() -> Result<(), BuildError> {
         report.push_str(note);
         report.push('\n');
     }
+    report.push_str(&format!(
+        "- Activation: time constants {} s and {} s (source `{}`). {}\n- Force–velocity curve \
+         (source `{}`): constants {:?}. {}\n",
+        spec.activation.activation_time_s,
+        spec.activation.deactivation_time_s,
+        spec.activation.source,
+        spec.activation.note,
+        definition.fibres.source,
+        definition.fibres.force_velocity,
+        definition.fibres.note
+    ));
     report.push_str("\n## Muscles\n\n");
     for note in &built.notes {
         report.push_str("- ");

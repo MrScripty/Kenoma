@@ -227,24 +227,27 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
     // Segment mass properties.
     let mass = spec.subject.body_mass_kg;
     let groups = &DE_LEVA_1996_MALE;
+    // The source's proportions, with the centres of mass of the upper arm and
+    // forearm that the specification derives from all the evidence.
+    let upper_arm = SegmentProportions {
+        com_fraction: spec.segments.upper_arm_com_fraction,
+        ..groups.upper_arm
+    };
+    let forearm = SegmentProportions {
+        com_fraction: spec.segments.forearm_com_fraction,
+        ..groups.forearm
+    };
     let radius_share = spec.segments.radius_share_of_forearm;
-    let upper = segment(&groups.upper_arm, mass, 1.0, &shoulder, &elbow, &elbow_axis);
+    let upper = segment(&upper_arm, mass, 1.0, &shoulder, &elbow, &elbow_axis);
     let ulna_part = segment(
-        &groups.forearm,
+        &forearm,
         mass,
         1.0 - radius_share,
         &elbow,
         &wrist,
         &elbow_axis,
     );
-    let radius_part = segment(
-        &groups.forearm,
-        mass,
-        radius_share,
-        &elbow,
-        &wrist,
-        &elbow_axis,
-    );
+    let radius_part = segment(&forearm, mass, radius_share, &elbow, &wrist, &elbow_axis);
     let hand = segment(
         &groups.hand,
         mass,
@@ -403,6 +406,14 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
     notes.push(format!(
         "Subject: stature {} m, body mass {} kg (source `{}`).",
         spec.subject.stature_m, spec.subject.body_mass_kg, spec.subject.source
+    ));
+    notes.push(format!(
+        "Upper arm centre of mass: {}",
+        spec.segments.upper_arm_com_note
+    ));
+    notes.push(format!(
+        "Forearm centre of mass: {}",
+        spec.segments.forearm_com_note
     ));
     notes.push(format!("Forearm mass: {}", spec.segments.radius_share_note));
     notes.push(format!("Grip: {}", spec.segments.grip_note));
