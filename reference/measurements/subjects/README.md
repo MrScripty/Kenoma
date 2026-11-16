@@ -1,7 +1,7 @@
 # Subject and method records
 
-Who and what each measurement in `reference/measurements/` was taken from, and
-how. Decision D8 of the accurate-arm plan asks every measurement to carry the
+Who and what each measurement in `reference/measurements/` and `reference/joints/`
+was taken from, and how. Decision D8 of the accurate-arm plan asks every measurement to carry the
 subject data a later, personalised model will need (number, age, sex, height,
 mass, living or cadaveric, condition, method), with "not reported" where the
 source is silent. These records hold that data. They are not used by the model
@@ -37,7 +37,12 @@ be unique across them. One TOML table per record; the table name is the
 record id, which is the source id, or the source id with a suffix when one
 source has several populations (`decostre2015-men`).
 
-`python3 tools/book/sources.py check` fails when a measurement table names a
+The tables of `reference/joints/` are covered too; a record names them as
+`joints/<stem>` (`joints/ligaments`, `joints/cartilage`, `joints/joint_geometry`,
+`joints/models`, `joints/stability`), and `joints-reference.toml` holds the
+records first written for them.
+
+`python3 tools/book/sources.py check` fails when a measurement or joint table names a
 source for which no record lists that table, and when a record lacks a field
 or holds a value of the wrong form. `python3 tools/book/sources.py subjects`
 prints how many records hold a value, and which code, for each field.

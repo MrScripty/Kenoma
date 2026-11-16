@@ -37,7 +37,7 @@ method = "simple shear along the fibres with inverse finite-element fit (abstrac
 source = "quapp1998"
 cohort = "quapp1998"
 value = "tangent modulus across the fibres 11.0 (SD 3.6) MPa; the matrix alone gives 6 C1 = 8.6 MPa (our arithmetic)"
-subjects = "10 human cadaveric knee MCLs (abstract only; donors and preservation not read)"
+subjects = "10 human cadaveric knee MCLs (abstract only; preservation not read; donors 62 +/- 18 y second-hand from peters2018)"
 method = "tensile test, tissue strips: punched dumbbell specimens transverse to the fibres (abstract only)"
 [[parameter.candidates]]
 source = "smith2019"
@@ -134,7 +134,7 @@ method = "model fit"
 source = "quapp1998"
 cohort = "quapp1998"
 value = "tangent modulus along the fibres 332.2 (SD 58.3) MPa"
-subjects = "10 human cadaveric knee MCLs (abstract only; donors and preservation not read)"
+subjects = "10 human cadaveric knee MCLs (abstract only; preservation not read; donors 62 +/- 18 y second-hand from peters2018)"
 method = "tensile test, tissue strips (abstract only)"
 [[parameter.candidates]]
 source = "huang2023"
@@ -170,6 +170,14 @@ cohort = "henninger2019"
 value = "collagen fibre C5 107.8 (SD 54.2) MPa"
 subjects = "8 porcine knee MCLs"
 method = "tensile test, tissue strips with inverse fit"
+
+[[parameter.candidates]]
+source = "dasilva2025"
+cohort = "dasilva2025"
+value = "native joint valgus stiffness 0.4-0.6 N m/deg in donors of 77 y against 2.2-2.7 N m/deg in donors of 33-41 y (beason2025, roth2021)"
+subjects = "16 fresh-frozen upper extremities, 77 +/- 9 y"
+method = "joint-level cadaver test"
+note = "A four- to sevenfold difference with donor age at the joint level, in the same direction as smith2019's low tissue moduli (donors 67 +/- 17 y); see finding ucl-joint-stiffness-age."
 
 [[parameter]]
 key = "ligament-spec.toml:law.lambda_star"
@@ -323,6 +331,13 @@ subjects = "7 formalin-fixed cadaveric elbows"
 method = "cadaver imaging"
 
 # ---------------------------------------------------------------- capsule
+
+[[parameter.candidates]]
+source = "giannicola2016"
+cohort = "giannicola2016"
+value = "1.7 mm (articular side of maximum diameter), 0.8 mm (sides of minimum diameter), 0 (non-articular side), just distal to the fovea"
+subjects = "78 healthy elbows of 39 living adults (19 M, 20 F), 28 y (21-32)"
+method = "in vivo imaging (MRI)"
 
 [[parameter]]
 key = "ligament-spec.toml:capsule.element_length_mm"
@@ -696,6 +711,14 @@ subjects = "20 elderly embalmed cadaveric elbows"
 method = "cadaver imaging (laser scanning)"
 used = true
 
+[[parameter.candidates]]
+source = "giannicola2016"
+cohort = "giannicola2016"
+value = "radial head circumference cartilage 1.7 mm at the articular side of the maximum diameter, 0.8 mm at both sides of the minimum diameter, none at the non-articular side"
+subjects = "78 healthy elbows of 39 living adults (19 M, 20 F), 28 y (21-32)"
+method = "in vivo imaging (MRI, axial plane just distal to the fovea)"
+note = "One level only, not the proximal-to-distal profile; the 1.7 mm on the articular side is larger than miyamura2019's level-1 median (1.06 mm)."
+
 [[parameter]]
 key = "ligament-spec.toml:radioulnar.notch_cartilage_mm"
 value = 0.92
@@ -915,6 +938,37 @@ value = "truss linear-region stiffness 72.3 N/mm (carried from the literature)"
 subjects = "models of the dominant elbows of 5 healthy men"
 method = "finite-element model"
 
+[[parameter.candidates]]
+source = "beason2025"
+cohort = "beason2025"
+value = "joint valgus stiffness 2.72 +/- 0.48 N m/deg at 90 deg (failure 45.0 +/- 10.5 N m); about 77-127 N/mm for the bundle if it alone resists at a 35-45 mm lever arm (our arithmetic, lever arm assumed)"
+subjects = "20 fresh-frozen right elbows of men aged 33 +/- 6 y (1.80 m, 83.3 kg)"
+method = "joint-level cadaver test (valgus torque to failure at 1 deg/s after preconditioning)"
+note = "Joint-level, so it includes the posterior bundle, capsule and bone contact; see finding ucl-joint-stiffness-age."
+
+[[parameter.candidates]]
+source = "roth2021"
+cohort = "roth2021"
+value = "intact torsional stiffness 2.29 +/- 0.57 and 2.16 +/- 0.88 N m/deg at 90 deg, cycled 0-5 deg valgus; about 61-107 N/mm for the bundle at a 35-45 mm lever arm (our arithmetic, lever arm assumed)"
+subjects = "20 fresh-frozen elbows, 10 donors (5 M, 5 F), 41 +/- 11 y"
+method = "joint-level cadaver test"
+
+[[parameter.candidates]]
+source = "dasilva2025"
+cohort = "dasilva2025"
+value = "native valgus stiffness 0.6 +/- 0.5 and 0.4 +/- 0.2 N m/deg at 90 deg (failure 9.4 +/- 3.0 and 15.1 +/- 9.4 N m); about 11-28 N/mm at a 35-45 mm lever arm (our arithmetic, lever arm assumed)"
+subjects = "16 fresh-frozen upper extremities, 77 +/- 9 y, male:female 1:3, 72 +/- 24 kg"
+method = "joint-level cadaver test (load to failure at 2 mm/s after 500 cycles to 5 N m; opening angle computed from ulnar deflection)"
+note = "The oldest donors and the softest result; stiffness defined on a computed opening angle after cycling."
+
+[[parameter.candidates]]
+source = "looney2026"
+cohort = "looney2026-native-compiled"
+value = "intact-state values of the compiled studies: 42.81 +/- 11.6 N/mm (Ahmad 2003) and 21 +/- 4.5 N/mm (McGraw 2013); 4.0 +/- 0.8 N m/deg (Bernholt 2019) and 2.0 (1.8-2.2) N m/deg (Ruland 2008); ultimate torques 14.9-36.9 N m"
+subjects = "secondary: cadaveric elbows of 13 reconstruction studies, 7-20 per study; ages not given (Ahmad 43 y, McGraw 52 y per vantrigt2021)"
+method = "literature compilation of joint-level cadaver tests"
+note = "The N/mm values are joint-level linear stiffnesses whose displacement definition is not stated; vantrigt2021 prints McGraw's as 21.0 +/- 9.0 N/mm."
+
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_anterior_bundle].reference.anterior_deg"
 value = 60.0
@@ -934,7 +988,7 @@ method = "model parameters as published"
 source = "lujan2007"
 cohort = "lujan2007"
 value = "knee MCL in situ strain 2.7 % at the anterior edge"
-subjects = "cadaver knees"
+subjects = "9 fresh-frozen right knees of male donors, 56 +/- 7 y (18-65)"
 method = "joint-level cadaver test with marker strain"
 [[parameter.candidates]]
 source = "matsuura2021"
@@ -942,6 +996,14 @@ cohort = "matsuura2021"
 value = "anterior and posterior band lengths cross at 60-75 degrees"
 subjects = "abstract only (a lead)"
 method = "not read"
+
+[[parameter.candidates]]
+source = "kholinne2018"
+cohort = "kholinne2018"
+value = "18 % of MUCL fibres are longest between 0 and 67 deg (8 +/- 4 % at 0 deg, 10 +/- 5 % at 1-67 deg), from the superolateral and superior humeral footprint"
+subjects = "CT bone models of 5 living right elbows, 32.4 y"
+method = "in vivo imaging with simulated flexion about a fitted axis (straight fibres)"
+note = "Geometric lengths, not strains; places the fibres longest near extension at the front of the humeral footprint, as the model's anterior edge."
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_anterior_bundle].reference.posterior_deg"
@@ -957,6 +1019,13 @@ source = "terzini2017"
 value = "posterior band active from 85 degrees"
 subjects = "model parameter (secondary)"
 method = "model parameters as published"
+
+[[parameter.candidates]]
+source = "kholinne2018"
+cohort = "kholinne2018"
+value = "42 +/- 6 % of MUCL fibres are longest at 68-134 deg and 40 +/- 8 % at 135 deg"
+subjects = "CT bone models of 5 living right elbows, 32.4 y"
+method = "in vivo imaging with simulated flexion about a fitted axis (straight fibres)"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_posterior_bundle].across"
@@ -1097,6 +1166,13 @@ used = true
 
 # ---------------------------------------------------------------- annular ligament
 
+[[parameter.candidates]]
+source = "kholinne2018"
+cohort = "kholinne2018"
+value = "fibres from the posteroinferior humeral footprint (4-6 o'clock) are longest at full flexion and shortest at 0-67 deg"
+subjects = "CT bone models of 5 living right elbows, 32.4 y"
+method = "in vivo imaging with simulated flexion about a fitted axis (straight fibres)"
+
 [[parameter]]
 key = "ligament-spec.toml:structures[annular].across"
 value = 6
@@ -1209,7 +1285,7 @@ evidence = "one source"
 source = "traverso2026"
 cohort = "traverso2026"
 value = "81.25 (SD 11.04) degrees"
-subjects = "104 healthy elbows"
+subjects = "104 elbow CT scans of hospital patients with stable elbows (called healthy by the authors), 50 y (16-93)"
 method = "in vivo imaging (CT)"
 used = true
 
@@ -1628,3 +1704,15 @@ id = "lateral-origin-placement"
 kind = "evidence argues for another value"
 parameters = ["ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_lateral_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm"]
 text = "Both lateral origins are measured (bernholt2020, full text; saengsirinavin2022, abstract), but the model centres them on the fitted flexion axis (morrey1985, abstract only), because with the measured centres the elbow opened 26.6 degrees in varus under 2 N m at 30 degrees. The evidence places the origins 6.6-7.1 mm anterior and 5.6-9.8 mm distal of the epicondyle; the model's placement is constructed to make the joint work and its varus results are not tested against a measurement of the intact joint."
+
+[[finding]]
+id = "ucl-joint-stiffness-age"
+parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm", "ligament-spec.toml:law.c5_mpa", "elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].stiffness_n_per_mm", "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].stiffness_n_per_mm"]
+kind = "conflict"
+text = "Joint-level valgus tests of intact elbows at 90 degrees give a linear stiffness of 2.72 +/- 0.48 N m/deg in men of 33 +/- 6 y (beason2025, 20 elbows) and 2.16-2.29 N m/deg in donors of 41 +/- 11 y (roth2021, 20 elbows; Ruland 2008 2.0 and Bernholt 2019 4.0 N m/deg as compiled by looney2026, ages not given), but 0.4-0.6 N m/deg in donors of 77 +/- 9 y (dasilva2025, 16 elbows, stiffness on a computed opening angle after 500 cycles): four to seven times less, beyond the spreads. If the anterior bundle alone resisted at a lever arm of 35-45 mm about the valgus axis (assumed, not measured; joint stiffness also includes the posterior bundle, capsule and bone contact), the younger joints imply 61-127 N/mm for the bundle and the oldest 11-28 N/mm (our arithmetic). The model's 72.3 N/mm (Regan 1991's 1528 N over 21.1 mm, second-hand) sits inside the range of the younger joints; smith2019's tissue moduli (about 8 N/mm for the model's section, donors 67 +/- 17 y) sit near the oldest. Donor age may account for much of the finding ligament-fibre-modulus: the target and the tissue test may both be right for their donors. For a composite adult the joint-level data support the bundle-level target's order of magnitude; a direct bone-ligament-bone test with donor ages (Regan 1991's table, Jackson 2016, jordan2019's curves) would settle it."
+
+[[finding]]
+id = "radial-head-circumference-cartilage"
+parameters = ["ligament-spec.toml:radioulnar.head_cartilage_mm", "ligament-spec.toml:cartilage.radial_head_mm"]
+kind = "conflict"
+text = "MRI of 78 healthy elbows of young adults (giannicola2016, 28 y) gives 1.7 mm of cartilage on the articular side of the radial head's circumference just below the fovea and 0.8 mm at the sides of the minimum diameter, against miyamura2019's 1.06 mm at level 1 and the model's single 0.61 mm (a mean over five levels down to 0.28 mm). The articular side, which meets the radial notch, is thicker in the younger living sample than in the elderly embalmed one."

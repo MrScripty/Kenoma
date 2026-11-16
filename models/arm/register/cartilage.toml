@@ -163,6 +163,14 @@ value = "distal humerus median 1.15-1.25 mm"
 subjects = "7 formalin-fixed cadaveric elbows"
 method = "cadaver imaging"
 
+[[parameter.candidates]]
+source = "misir2021"
+cohort = "misir2021"
+value = "trochlea 0.51-0.72 mm (means at 13 anterior and inferior points); posterior trochlea 0.13-0.16 mm"
+subjects = "180 living adults (90 M, 90 F), 45.2 +/- 18.3 y (18-79)"
+method = "in vivo imaging (1.5 T MRI, 2 mm slices)"
+note = "About half the cadaveric laser-scan values; printed SDs equal the means at several points."
+
 [[parameter]]
 key = "cartilage-spec.toml:thickness.capitellum_mm"
 value = [1.05, 1.23, 0.67]
@@ -184,6 +192,13 @@ source = "miyake2026"
 value = "distal humerus median 1.15-1.25 mm"
 subjects = "7 formalin-fixed cadaveric elbows"
 method = "cadaver imaging"
+
+[[parameter.candidates]]
+source = "misir2021"
+cohort = "misir2021"
+value = "capitellum 0.51-0.59 mm (axial G, H; coronal g, h); men thicker at the most lateral point (median 0.62 against 0.56, p = 0.011)"
+subjects = "180 living adults (90 M, 90 F), 45.2 +/- 18.3 y (18-79)"
+method = "in vivo imaging (1.5 T MRI, 2 mm slices)"
 
 [[parameter]]
 key = "cartilage-spec.toml:thickness.notch_mm"
@@ -228,3 +243,9 @@ source = "miyake2026"
 value = "radial head median 1.03-1.15 mm"
 subjects = "7 formalin-fixed cadaveric elbows"
 method = "cadaver imaging"
+
+[[finding]]
+id = "cartilage-thickness-mri-thinner"
+parameters = ["cartilage-spec.toml:thickness.trochlea_mm", "cartilage-spec.toml:thickness.capitellum_mm", "elbow-spec.toml:contact.thickness.trochlea_mm", "elbow-spec.toml:contact.thickness.capitellum_mm"]
+kind = "conflict"
+text = "In vivo MRI of 180 adults (misir2021, 18-79 y, 2 mm slices) gives 0.51-0.72 mm on the anterior and inferior trochlea and capitellum, about half of the cadaveric laser scans the model uses (miyamura2019, 0.79-1.23 mm zone medians, 20 elderly embalmed elbows); its printed SDs equal its means at several points and its 2 mm slices are coarse against a 1 mm layer, so it does not displace the laser scans, but it widens the measured range below the model's values. Men are thicker than women at two lateral points (p < 0.05)."
