@@ -66,10 +66,10 @@ dish_grid = [6, 20]
 large_strain = false
 
 [contact.material]
-source = "rahman2018mcl"
-youngs_modulus_mpa = 0.7
-poisson_ratio = 0.495
-note = "Young's modulus and Poisson's ratio used for elbow cartilage in the elastic-foundation contact of Rahman, Cil and Stylianou 2018 (section 2, after equation 3; read in full), who take the modulus from Athanasiou et al. 1991 and Poisson's ratio from Willing et al. 2013, neither of which was read. The pressure law is their equation 3, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
+source = "kahmann2023"
+youngs_modulus_mpa = 6.0
+poisson_ratio = 0.4
+note = "Modelling round M-B (2026-11-16; register finding cartilage-two-moduli): one short-time cartilage material in the foundation and in the solid layers (cartilage-spec.toml). Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows (4 donors, 78 y) loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4 and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best. It is a joint-level fit of the response over seconds, the loading time of the validation tests, nearer the knee's instantaneous moduli (4.4-27 MPa at 20 ms, shepherd1997, abstract) than its equilibrium ones (0.22-0.78 MPa; loy2018's glenohumeral equilibrium aggregate modulus 0.32 +/- 0.12 MPa is recorded as the drained value of upper-limb cartilage). Poisson's ratio is taken with the modulus, 0.4, because the 6 MPa was fitted with it: the foundation's pressure per depth, (1 - nu) E / ((1 + nu)(1 - 2 nu)) over the combined thickness, is then the layers' confined modulus, 12.86 MPa, over it (our arithmetic). Until round M-B the foundation used 0.7 MPa and 0.495, the values of Rahman, Cil and Stylianou 2018 (registry id rahman2018mcl, read in full; from Athanasiou et al. 1991 and Willing et al. 2013, not read), a confined modulus of 23.6 MPa; the proposal's 6 MPa with 0.495 would be 203 MPa, sixteen times the layers' (our arithmetic). The pressure law is equation 3 of rahman2018mcl, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
 
 [contact.damping]
 source = "rahman2018mcl"
@@ -216,7 +216,7 @@ stiffness_n_per_mm = 15.5
 medial = false
 [ligaments.stiffness]
 source = "miguel2017"
-note = "Methods, material properties (read in full): 15.5 N/mm. Terzini et al. 2017 give two bands of 23.25 N/mm, three times as much in total; the two models cite the same origin and disagree, and the lower value is used."
+note = "Methods, material properties (read in full): 15.5 N/mm. Terzini et al. 2017 give two bands of 23.25 N/mm, three times as much in total; the two models cite the same origin and disagree, and the lower value is used. Modelling round M-B (2026-11-16; register finding lateral-fibre-factor) gave the ligament bodies the higher value (ligament-spec.toml) and kept this one: with 46.5 N/mm here the line elbow rests in a pose that moves the long head of triceps 2.05 mm from the hinged arm's moment arm at 20 degrees (tests/real_elbow.rs allows 2 mm) and the step-to-step axis of the joint wanders 5.75 degrees (Bottlang 2000 allows 5.7), so the two elbow models give this ligament different stiffnesses until the joint is seated (issue I16)."
 [ligaments.slack]
 source = "morrey1985"
 note = "Chosen: just taut in the atlas pose. The ligament's length does not change with flexion (abstract only), so no flexion angle marks where it goes slack, and no measurement of its strain in place was read."
