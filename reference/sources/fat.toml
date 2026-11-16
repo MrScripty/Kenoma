@@ -164,3 +164,286 @@ read = "registry"
 verified = "2026-11-16"
 licence = "not stated (Wayne State Digital Commons record; PDF download refused, HTTP 403)"
 notes = "Only the repository record (via a WebFetch summary): 6 embalmed cadavers (3 men, 3 women), arm, forearm, hand, thigh, leg, foot each fractionated into skin, adipose tissue, muscle and bone, weighed in air and water; regression equations from anthropometry. The same data and equations were read in full in marfelljones1984. Companion: Clarys and Marfell-Jones (1986) Anatomical segmentation in humans and the prediction of segmental masses from intra-segmental anthropometry, Hum Biol 58(5):771-782 (not read)."
+
+# --- Mechanics of adipose tissue, skin and fascia ----------------------------------------------
+
+# Research round F1 (fat), agent B (mechanics). Registry entries for sources used or found.
+# Read depths are honest: full = methods and the parts the numbers come from were read raw.
+
+[geerligs2010]
+citation = "Geerligs M (2010). Skin layer mechanics. PhD thesis, Eindhoven University of Technology, Eindhoven, The Netherlands."
+doi = "10.6100/IR657803"
+url = "https://pure.tue.nl/ws/portalfiles/portal/3023627/657803.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (TU/e repository open copy of the thesis; copyright the author)"
+notes = "Read in full: chapter 3 (linear shear of upper skin layers, sections 3.2 and 3.4), chapter 5 (linear viscoelastic behaviour of subcutaneous adipose tissue; based on geerligs2008) and chapter 6 (anti-thixotropic behaviour; based on geerligs2010jb). Fat subjects: porcine back fat, middle layer (Landrace pigs 14-18 weeks, ~83 kg carcass), 8 mm discs 1.5-2.0 mm thick, fresh within 48 h, ARES rheometer with sand-blasted parallel plates. Taken: Gd 14.9 +/- 4.8 kPa at 10 rad/s, 0.1% strain, 20 C (5.3.1); phase angle ~21 deg; power-law exponent p mean 0.21 (0.18-0.25) with G(t) = G(1) t^-p (5.3.2); Gd ~7.5 kPa at 37 C by time-temperature superposition (5.3.3); Gd 5.6 kPa at 0.1 rad/s, 20 C (5.4); linear regime to 0.1% strain; relaxation of a decade in 100 s; time-sweep stiffening Delta G' 1.5-15 kPa beginning 250-1200 s, recovering in ~3 h (6.3.1); reproducible large-strain shear to 0.15, softening 0.15-0.30 (6.3.2), authors suggest Mooney-Rivlin for the first phase but fit no constants. Skin (chapter 3): abdominoplasty skin of Caucasian women 35-55 y; dermis Gd only 'a few kPa', stratum corneum 4-12 kPa. Caveats: porcine fat (adipocytes >= 70 um vs 30-70 um human), tests at 20 C except chapter 6 (37 C), tiny strains, no constants for large-strain models. The thesis quotes Samani's breast-fat E 3.21 kPa (70 samples) second-hand."
+
+[geerligs2008]
+citation = "Geerligs M, Peters GWM, Ackermans PAJ, Oomens CWJ, Baaijens FPT (2008). Linear viscoelastic behavior of subcutaneous adipose tissue. Biorheology 45(6):677-688."
+doi = "10.3233/BIR-2008-0517"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19065014%20AND%20SRC:MED&resultType=core&format=json"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated (journal article closed; Unpaywall: closed)"
+notes = "Bibliographic record only. Its content is chapter 5 of geerligs2010 (thesis), which was read in full; values are recorded under geerligs2010."
+
+[geerligs2010jb]
+citation = "Geerligs M, Peters GWM, Ackermans PAJ, Oomens CWJ, Baaijens FPT (2010). Does subcutaneous adipose tissue behave as an (anti-)thixotropic material? Journal of Biomechanics 43(6):1153-1159."
+doi = "10.1016/j.jbiomech.2009.11.037"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20171641%20AND%20SRC:MED&resultType=core&format=json"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated (journal article closed; Unpaywall: closed)"
+notes = "Bibliographic record and abstract opening only. Its content is chapter 6 of geerligs2010 (thesis), read in full; values recorded under geerligs2010."
+
+[lanzl2022]
+citation = "Lanzl F, Duddeck F, Willuweit S, Peldschus S (2022). Experimental characterisation of porcine subcutaneous adipose tissue under blunt impact up to irreversible deformation. International Journal of Legal Medicine 136(3):897-910."
+doi = "10.1007/s00414-021-02755-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9005403/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). Own data: porcine abdominal subcutaneous fat (Swabian-Hall pigs, 8-9 months), 50 x 50 mm, 2.1-9.4 mm thick, drop tower with a 0.918 kg flat cylinder at 886, 1253, 2426 mm/s and a half-sphere; Table 1 median permanent thickness change 16.7, 30.5, 39.3 %; Table 3 only 3.1% recovered after 4 h; room temperature. Introduction and Limitations quote earlier work, recorded here as second-hand: Alkhouli 2013 initial 1.6 and final (30%) 11.7 kPa; Comley and Fleck 2012 porcine tension E ~1 kPa at 10%, rate independence to 10 /s, stiffening above 25-30% compression, no temperature effect between room and 37 C in compression, 0.1 kPa at 15% stretch; Sommer 2013 human abdominal biaxial 2.5 kPa at 15% stretch, ultimate stress 10-13 kPa, stretch 1.21, +50%/+100% stress for 10x/20x speed, strain-softening in shear, anisotropy from septa; lipid 60-80 mass %, water 5-30 %, protein 2-3 %; Sun et al. found porcine stiffer than human at 3 /s."
+
+[lanzl2025]
+citation = "Lanzl F, Peldschus S, Holzapfel GA, Duddeck F, Sommer G (2025). A microstructural material model for adipose tissue under blunt impact considering different types of loading. Journal of the Mechanical Behavior of Biomedical Materials 169:107042."
+doi = "10.1016/j.jmbbm.2025.107042"
+url = "https://epub.ub.uni-muenchen.de/128073/1/1-s2.0-S1751616125001584-main.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0 (open access, LMU institutional repository copy)"
+notes = "Read: introduction, sections 2 (circular fibre model, eqs 1-7), 3 (fitting to Sommer et al. 2013 specimen VIII equibiaxial tension and r-theta / r-z simple shear), Tables 1-2 and Appendix B. Taken: CFM best fit c 0.00947 kPa, k1 0.429 kPa, k2 11.6 (R2 0.994); third-order Ogden best fit mu1 -2.92 kPa, alpha1 -0.843, mu2 -0.701 kPa, alpha2 3.34, mu3 -5.87e-4 kPa, alpha3 -23.1 with widely scattered means (non-unique); kappa 219.2 kPa chosen in LS-DYNA from nu 0.499. Literature summary (second-hand): Sommer 2013 and Sun 2021 found that fits to one loading mode fail in the other; shear is softer than compression or biaxial tension; models used for fat include neo-Hookean, Mooney-Rivlin, first-order Ogden (Comley 2012, Calvo-Gallego 2018), Yeoh and polynomial. Fit parameters come from one specimen of Sommer's data."
+
+[sommer2013fat]
+citation = "Sommer G, Eder M, Kovacs L, Pathak H, Bonitz L, Mueller C, Regitnig P, Holzapfel GA (2013). Multiaxial mechanical properties and constitutive modeling of human adipose tissue: a basis for preoperative simulations in plastic and reconstructive surgery. Acta Biomaterialia 9(11):9036-9048."
+doi = "10.1016/j.actbio.2013.06.011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23811521%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (journal article closed; Unpaywall: closed)"
+notes = "Abstract only: human abdominal adipose tissue in biaxial tension and triaxial shear; nonlinear, anisotropic (aligned collagen septa), viscoelastic; an anisotropic hyperelastic model fitted quasi-static multiaxial data. No numbers in the abstract. Numbers recorded second-hand under lanzl2022 and lanzl2025 (fits to specimen VIII). The fitted constants and donor data are in the paywalled body (lead)."
+
+[comley2012]
+citation = "Comley K, Fleck N (2012). The compressive response of porcine adipose tissue from low to high strain rate. International Journal of Impact Engineering 46:1-10."
+doi = "10.1016/j.ijimpeng.2011.12.009"
+url = "https://doi.org/10.1016/j.ijimpeng.2011.12.009"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated (journal article closed)"
+notes = "Bibliographic record only (no open copy found). Contains the one-term Ogden fits from 0.002 to 5700 /s (split Hopkinson bar) and tension tests. Values quoted second-hand in lanzl2022 are recorded there. Lead: the Ogden mu and alpha per strain rate."
+
+[comley2010]
+citation = "Comley K, Fleck NA (2010). A micromechanical model for the Young's modulus of adipose tissue. International Journal of Solids and Structures 47(21):2982-2990."
+doi = "10.1016/j.ijsolstr.2010.07.001"
+url = "https://doi.org/10.1016/j.ijsolstr.2010.07.001"
+read = "not read"
+verified = "2026-11-16"
+licence = "Unpaywall lists it as bronze (free at publisher), but ScienceDirect refused automated access (HTTP 403)"
+notes = "Not read; worth reading by hand in a browser (free on the publisher page per Unpaywall). Gives the micromechanical basis (lipid-filled closed-cell foam with collagen membranes) and a measured Young's modulus."
+
+[sun2021]
+citation = "Sun Z, Lee SH, Gepner BD, Rigby J, Hallman JJ, Kerrigan JR (2021). Comparison of porcine and human adipose tissue loading responses under dynamic compression and shear: A pilot study. Journal of the Mechanical Behavior of Biomedical Materials 113:104112."
+doi = "10.1016/j.jmbbm.2020.104112"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33010697%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Abstract only: human abdominal and porcine back fat in dynamic compression and simple shear; one-term Ogden fitted per specimen; porcine significantly stiffer than human in both modes; parameters fitted to one mode predicted the other poorly. No numbers in the abstract (lanzl2022 gives the rate as 3 /s)."
+
+[alkhouli2013]
+citation = "Alkhouli N, Mansfield J, Green E, Bell J, Knight B, Liversedge N, Tham JC, Welbourn R, Shore AC, Kos K, Winlove CP (2013). The mechanical properties of human adipose tissues and their relationships to the structure and composition of the extracellular matrix. American Journal of Physiology - Endocrinology and Metabolism 305(12):E1427-E1435."
+doi = "10.1152/ajpendo.00111.2013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24105412%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (publisher page refused automated access, HTTP 403; Unpaywall: closed)"
+notes = "Abstract only. 44 surgical subjects; tension to 30% strain and stress relaxation; paired subcutaneous vs omental (n 19): initial modulus 1.6 +/- 0.8 vs 2.9 +/- 1.5 kPa, final 11.7 +/- 6.4 vs 32 +/- 15.6 kPa; energy dissipation 0.1 +/- 0.1 vs 0.3 +/- 0.2 kPa (n 13); relaxation two-exponential; force fell 31% in deionized water. Donor BMI, site, rate and temperature not in abstract (lead: full text, APS journals may be free after embargo when accessed by hand)."
+
+[gefen2007]
+citation = "Gefen A, Haberman E (2007). Viscoelastic properties of ovine adipose tissue covering the gluteus muscles. Journal of Biomechanical Engineering 129(6):924-930."
+doi = "10.1115/1.2800830"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18067398%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Abstract only. 20 sheep; confined compression ramp-and-hold (10 specimens): short-term aggregate modulus 28.9 +/- 14.9 kPa not preconditioned, 18.1 +/- 6.9 preconditioned; long-term 10.3 +/- 4.2 kPa, unaffected by preconditioning; plateau within 2 min; swift indentation (10 specimens) short-term E 22.6 +/- 10 and 15.8 +/- 9.4 kPa with Poisson ratio 0.495 assumed. The ramp rates print as '300 mms' and '2000 mms' in the Europe PMC abstract (unit garbled)."
+
+[pettenuzzo2023]
+citation = "Pettenuzzo S, Belluzzi E, Pozzuoli A, Macchi V, Porzionato A, Boscolo-Berto R, Ruggieri P, Berardo A, Carniel EL, Fontanella CG (2023). Mechanical Behaviour of Plantar Adipose Tissue: From Experimental Tests to Constitutive Analysis. Bioengineering 11(1):42."
+doi = "10.3390/bioengineering11010042"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10813593/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). 7 subjects (5 amputees, 2 cadavers; 59 +/- 13 y; BMI 25.9 +/- 1.6; Table 1); samples from heel pad, lateral, medial, metatarsal regions, frozen at -20 C, room temperature, preconditioned 5 cycles to 8%. Unconfined compression to 50% at 7, 70, 700 %/s (38 samples), stepwise relaxation 6 x 10% with 300 s holds (40 samples), indentation relaxation (31 cadaver samples). Taken: Table 5 Ogden mu, alpha, D and two-term Prony gamma, tau per region (heel pad mu 0.14 kPa, alpha -6.18, gamma1 0.58, tau1 0.39 s, gamma2 0.18, tau2 63.48 s); Table 3 initial modulus 0.25-0.73 kPa at 7 %/s rising to 1.58-1.97 kPa at 700 %/s; relaxation drop ~75%. Plantar fat is structurally special (septated chambers); used only as the one human adipose data set read in full with a complete visco-hyperelastic constant set."
+
+[calvogallego2018]
+citation = "Calvo-Gallego JL, Dominguez J, Gomez Cia T, Gomez Ciriza G, Martinez-Reina J (2018). Comparison of different constitutive models to characterize the viscoelastic properties of human abdominal adipose tissue. A pilot study. Journal of the Mechanical Behavior of Biomedical Materials 80:293-302."
+doi = "10.1016/j.jmbbm.2018.02.013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29455039%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Abstract only: human abdominal fat, uniaxial compression stress relaxation; QLV and internal-variable viscoelastic models with polynomial, first-order Ogden, isotropic GOH and neo-Hookean+exponential; IVV + Ogden fitted best; long-term behaviour needed for static shape; stiffness compared with literature showed wide dispersion. No constants in the abstract (lead)."
+
+[samani2007]
+citation = "Samani A, Zubovits J, Plewes D (2007). Elastic moduli of normal and pathological human breast tissues: an inversion-technique-based investigation of 169 samples. Physics in Medicine and Biology 52(6):1565-1576."
+doi = "10.1088/0031-9155/52/6/002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17327649%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Abstract only: 169 fresh ex vivo breast samples, indentation with inverse FE, small deformation; normal fat and fibroglandular moduli similar. The fat value 3.25 +/- 0.91 kPa is recorded second-hand under teixeira2023."
+
+[samaniplewes2004]
+citation = "Samani A, Plewes D (2004). A method to measure the hyperelastic parameters of ex vivo breast tissue samples. Physics in Medicine and Biology 49:4395-4405."
+doi = "10.1088/0031-9155/49/18/014"
+url = "https://doi.org/10.1088/0031-9155/49/18/014"
+read = "not read"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Not read; citation from the reference list of teixeira2023. Its polynomial constants for breast adipose are recorded second-hand under teixeira2023."
+
+[teixeira2023]
+citation = "Teixeira AM, Martins P (2023). A review of bioengineering techniques applied to breast tissue: Mechanical properties, tissue engineering and finite element analysis. Frontiers in Bioengineering and Biotechnology 11:1161815."
+doi = "10.3389/fbioe.2023.1161815"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10106631/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Review; read the sections on mechanical properties and the hyper-viscoelastic summary table. Second-hand values taken: Samani et al. 2007 normal breast fat E 3.25 +/- 0.91 kPa; Samani and Plewes 2004 adipose polynomial C10 3.1 +/- 0.3, C01 3.0 +/- 0.2, C11 22.5 +/- 3, C20 38.0 +/- 6, C02 47.2 +/- 7 x 1e-4 N/mm2. Also lists MR elastography adipose 0.43 +/- 0.07 kPa (Lawrence et al.) and other breast fat values 0.3-23 kPa across methods (not taken). Calvo-Gallego 2020 Ogden constants are tabulated without legible units in the text read (not taken)."
+
+[neumann2023]
+citation = "Neumann EE, Doherty S, Bena J, Erdemir A (2023). Role of multi-layer tissue composition of musculoskeletal extremities for prediction of in vivo surface indentation response and layer deformations. PLoS ONE 18(4):e0284721."
+doi = "10.1371/journal.pone.0284721"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10121013/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). Public Multis data set (Cleveland Clinic): manual indentation with an instrumented ultrasound probe on 100 subjects, complete data 95 (47 M, 48 F); right upper arm and forearm (and legs), anterior and posterior central regions; skin, fat, muscle thickness from ultrasound. Physics-inspired series model A/k = tm/Em + tf/Ef fitted by linear mixed effects; Table 1 coefficients 1/E (printed in a table headed mm3/N, text calls them inverse moduli, 1/MPa) per location: fat UA_A 27.21, UA_P 38.13, LA_A 26.94, LA_P 44.96, combined 18.10; muscle UA_A 17.03, UA_P 18.75, LA_A 13.36, LA_P 8.49. Skin ignored (resolution). Age and BMI of the cohort not printed in this paper (in its refs 24, 26). Linear fit through zero of pressure vs displacement; these are apparent compressive moduli of a wide-probe test."
+
+[remus2024]
+citation = "Remus R, Sure C, Selkmann S, Uttich E, Bender B (2024). Soft tissue material properties based on human abdominal in vivo macro-indenter measurements. Frontiers in Bioengineering and Biotechnology 12:1384062."
+doi = "10.3389/fbioe.2024.1384062"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11157078/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (participants Table 1, indenter, constitutive model section 2.8) and results Table 6 with the summary text. 10 healthy men 25-37 y, BMI 22.52 +/- 1.53, body fat 19.9 +/- 4.49 % (skinfold); indentation at 5 mm/s at six abdominal regions, relaxed and activated; inverse FE in FEBio with the whole soft-tissue stack as one first-order Ogden solid, kappa = 1000 c. Relaxed anterolateral c 6.6 +/- 1.14 kPa, m 18 +/- 7.04; posterior c 25 kPa, m 19; activated anterolateral c 17.8 +/- 1.79, m 21.4. Lumped skin+fat+muscle, not fat alone."
+
+[levitt2007]
+citation = "Levitt DG, Heymsfield SB, Pierson RN Jr, Shapses SA, Kral JG (2007). Physiological models of body composition and human obesity. Nutrition and Metabolism 4:19."
+doi = "10.1186/1743-7075-4-19"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2082278/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 2.0"
+notes = "Read the methods on density models and Table 10. Taken: Siri model I assumes fat-free mass density 1.1 and fat density 0.9007 g/ml (citing Wang et al. 2005), giving fat fraction = 4.971/den - 4.519; Siri II and Brozek variants (4.206/den - 3.187; 4.570/den - 4.142); model adipose tissue density 0.92 g/ml (80% fat) and 0.915 (85% fat), from fat 0.9007 and adipose non-fat 1.00625 g/ml. 1356 subjects of the New York Obesity Research Center (3C measurements) underlie the regressions. Fat densities are second-hand (Siri 1961, Wang 2005 not read)."
+
+[martin1994]
+citation = "Martin AD, Daniel MZ, Drinkwater DT, Clarys JP (1994). Adipose tissue density, estimated adipose lipid fraction and whole body adiposity in male cadavers. International Journal of Obesity and Related Metabolic Disorders 18(2):79-83."
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8148928%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Abstract only (PMID 8148928). Six unembalmed male cadavers, all adipose dissected (9.7-25.7 kg; adiposity 17.8-43.9 %), volume by hydrostatic weighing: whole-body adipose density 0.925-0.970 g/ml; assumed adipose lipid 0.905, water 0.997 (36 C), dry fat-free solids 1.38 g/ml; lipid fraction F = 6.256/D - 5.912, 0.54-0.85, correlated with adiposity (r 0.95)."
+
+[cardoso2012]
+citation = "Cardoso L, Cowin SC (2012). Role of structural anisotropy of biological tissues in poroelastic wave propagation. Mechanics of Materials 44:174-188."
+doi = "10.1016/j.mechmat.2011.08.007"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3233242&rettype=xml"
+read = "full"
+verified = "2026-11-16"
+licence = "(c) 2011 Elsevier Ltd; NIH author manuscript in PMC (PMC3233242), available for text mining"
+notes = "Read Table 3 and the paragraph on its sources (the poroelastic theory was not needed). Table 3 compiles mass density and speed of sound: fat 950 kg/m3 and 1468-1488 m/s (with derived fluid bulk modulus 0.570 GPa and matrix modulus 7.00 GPa from their model); sources Goldman and Richards 1954 to Mast 2000 and Haiat 2006 (not read). Compiled, so second-hand by nature."
+
+[santiago2022]
+citation = "Santiago T, Santos EJF, Luis M, Gaspar C, Lima J, Caramelo F, da Silva JAP (2022). Normal percentile reference curves for skin ultrasound thickness and stiffness at Rodnan sites. RMD Open 8(2):e002577."
+doi = "10.1136/rmdopen-2022-002577"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9639157/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read methods and results (online supplement with per-site descriptives not read). 140 healthy Caucasian volunteers (80 F, 47.2 +/- 16.0 y, BMI 25.4 +/- 4.6; 60 M, 49.5 +/- 17.3 y, BMI 26.1 +/- 3.3); dermal thickness by 18 MHz B-mode, skin stiffness by VTIQ shear-wave speed (9 MHz, 2 x 2 mm gates over epidermis+dermis) at the 17 Rodnan sites. Taken: forearm dermal thickness dominant 0.87 +/- 0.26 vs non-dominant 0.84 +/- 0.19 mm; forearm SWS 1.54 +/- 0.02 vs 1.56 +/- 0.06 m/s. Upper-arm side agreement for stiffness was lowest (ICC 0.58)."
+
+[wang2025skin]
+citation = "Wang Y, Tian M, Guo R, Du F, Qiu L, Tang Y (2025). Quantification of normal skin thickness using very high-frequency ultrasound: a clinical study in Chinese adults. Quantitative Imaging in Medicine and Surgery 15(6):5218-5231."
+doi = "10.21037/qims-2024-2637"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12209672/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML). 74 healthy volunteers (41 M, 33 F; 18-74 y, median 35; BMI 25.51 +/- 3.55, Table 2); 50 MHz probe, thick gel, no pressure; dorsal forearm and upper arm over mid triceps, bilateral. Taken from Table 3: right forearm epidermis 0.1178 +/- 0.0185, dermis 1.6138 +/- 0.4217, full skin 1.7324 +/- 0.4311 mm; right upper arm dermis 1.6139 +/- 0.4353, full 1.7319 +/- 0.4329 mm; left sides; Table 4 sex differences (male dermis ~1.77, female ~1.41 mm). Thickness correlated positively with BMI on the arms."
+
+[junker2023]
+citation = "Junker HJ, Thumm B, Halvachizadeh S, Mazza E (2023). A quantitative comparison of devices for in vivo biomechanical characterization of human skin. Mechanics of Soft Materials 5:5."
+doi = "10.1007/s42558-023-00053-w"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10350442/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. Suction (Nimble, 15 mbar/s), dynamic shear force and indentation (SkinFibroMeter) devices calibrated on elastomers with FE models (neo-Hookean, homogeneous); 5 healthy men 20-40 y, volar forearm and forehead, 3 observers x 4 repeats. Table 3 apparent moduli at the volar forearm: suction 15.8 kPa (closing pressure 60.4 mbar), dynamic shear 17.6 kPa (404.4 N/m), indentation 25.2 kPa (0.110 N). The apparent modulus lumps skin and the tissue beneath."
+
+[flynn2011]
+citation = "Flynn C, Taberner A, Nielsen P (2011). Mechanical characterisation of in vivo human skin using a 3D force-sensitive micro-robot and finite element analysis. Biomechanics and Modeling in Mechanobiology 10(1):27-38."
+doi = "10.1007/s10237-010-0216-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20429025%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed; Auckland ResearchSpace record exists but refused automated access)"
+notes = "Abstract only: in-plane deformations of anterior forearm and posterior upper arm skin; Ogden SEF + QLV with an orthogonal initial stress; errors of fit 17.5% (anterior lower forearm), 6.5% (anterior upper forearm), 9.3% (posterior upper arm); in vivo tension 6.2, 11.4 and 5.6 N/m; neo-Hookean could not match. The Ogden constants are in the body (lead)."
+
+[flynn2011b]
+citation = "Flynn C, Taberner A, Nielsen P (2011). Modeling the mechanical response of in vivo human skin under a rich set of deformations. Annals of Biomedical Engineering 39(7):1935-1946."
+doi = "10.1007/s10439-011-0292-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21394556%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (closed)"
+notes = "Abstract only: anterior forearm and posterior upper arm skin under 3D deformations; Ogden and Tong-Fung SEFs with QLV; errors of fit 13.7-21.5%; pre-stresses 28-92 kPa; in-plane data alone predict the out-of-plane response poorly. Constants in the body (lead)."
+
+[pirri2021]
+citation = "Pirri C, Guidolin D, Fede C, Macchi V, De Caro R, Stecco C (2021). Ultrasound Imaging of Brachial and Antebrachial Fasciae. Diagnostics 11(12):2261."
+doi = "10.3390/diagnostics11122261"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8700752/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 25 healthy volunteers (13 F, 12 M; 32.72 +/- 13.48 y, 20-60; BMI 23.61 +/- 3.59, 15.79-31.6; height 171.1 +/- 7.2 cm; mass 69.5 +/- 13.1 kg; Table 1), bilateral; 6-15 MHz linear probe, short axis, light contact, ImageJ. Tables 2 and 4: brachial fascia anterior 0.60 +/- 0.11 and 0.61 +/- 0.11, posterior 0.80 +/- 0.14 and 0.81 +/- 0.20 mm; antebrachial 0.72 +/- 0.14, 0.70 +/- 0.20, 0.70 +/- 0.12, 0.71 +/- 0.20 mm (n 50 per site, ranges 0.34-1.26 mm). Discussion: the brachial/antebrachial fascia is 'partially free to glide over the underlying muscular plane, but at some points it attaches to bones or inserts into muscular fibers' (qualitative; no sliding measured). Also summarised by Pirri et al. 2026 J Ultrasound Med review (PMC13578567, read for this pointer)."
+
+[langevin2011]
+citation = "Langevin HM, Fox JR, Koptiuch C, Badger GJ, Greenan-Naumann AC, Bouffard NA, Konofagou EE, Lee WN, Triano JJ, Henry SM (2011). Reduced thoracolumbar fascia shear strain in human chronic low back pain. BMC Musculoskeletal Disorders 12:203."
+doi = "10.1186/1471-2474-12-203"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3189915/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 2.0"
+notes = "Read in full. 121 subjects (50 no-LBP, 71 LBP; age 41.8 +/- 2.3 and 44.6 +/- 1.8 SE; BMI 26.1 +/- 0.6 and 26.0 +/- 0.5); passive trunk flexion 15 deg at 0.5 Hz on a motorized table; 10 MHz RF ultrasound cross-correlation at L2-3; shear strain = |difference in lateral displacement| between sub-ROIs 2 mm apart across the first echolucent (loose connective) plane above the erector spinae aponeurosis. No-LBP 70.2 +/- 3.6 %, LBP 56.4 +/- 3.1 % (mean +/- SE); all subjects 62% (SD 27.2); Table 2 by sex. A measured relative sliding between a muscle's aponeurosis and the overlying fascial layer, not the arm."
+
+[wilke2020]
+citation = "Wilke J, Tenberg S (2020). Semimembranosus muscle displacement is associated with movement of the superficial fascia: An in vivo ultrasound investigation. Journal of Anatomy 237(6):1026-1031."
+doi = "10.1111/joa.13283"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7704240/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full. 11 healthy active adults (26.8 +/- 4.3 y, 6 M, 5 F); passive maximal ankle dorsal extension (knee extended) by dynamometer; ultrasound cross-correlation (Dilley method) over the dorsal thigh with a fixed probe template. Semimembranosus horizontal displacement 5.70 +/- 2.43 mm, superficial fascia 0.72 +/- 0.81 mm (about 13%), skin none; Kendall tau-b 0.91. Thigh, passive."
+
+[stredanska2024]
+citation = "Stredanska A, Necas D, Vrbka M, Suchanek J, Matonohova J, Toropitsyn E, Hartl M, Krupka I, Nesporova K (2024). Understanding frictional behavior in fascia tissues through tribological modeling and material substitution. Journal of the Mechanical Behavior of Biomedical Materials 155:106566."
+doi = "10.1016/j.jmbbm.2024.106566"
+url = "https://zenodo.org/records/11125862"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (Zenodo preprint copy of the accepted article)"
+notes = "Read the methods and results in the Zenodo manuscript copy. Pin-on-plate tribometer, 2 N, 1 Hz, 12 mm stroke (mean 24 mm/s), 37 C, 300 s; elastomer models of fascia on muscle and a reference model E with rabbit fascia interlayers on PDMS; hyaluronan lubricants (101-610 kDa, 10-20 mg/ml; viscosity at 37 C 27.49-1191.47 mPa s). Model E COF 0.029 (SD 0.000814) with HA 316 kDa 10 mg/ml and 0.056 (SD 0.001553) with HA 610 kDa 20 mg/ml; preliminary model A 0.050 and 0.115; greater conformity lowered COF; higher HA viscosity raised COF. Rabbit fascia tensile strength 21 +/- 4 MPa (their other study). States that no biomechanical study had measured forces between fascia and muscle. Animal tissue against elastomer: not a human fascia-epimysium friction coefficient."
+
+[fede2018]
+citation = "Fede C, Angelini A, Stern R, Macchi V, Porzionato A, Ruggieri P, De Caro R, Stecco C (2018). Quantification of hyaluronan in human fasciae: variations with function and anatomical site. Journal of Anatomy 233(4):552-556."
+doi = "10.1111/joa.12866"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30040133%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Europe PMC lists no open full text)"
+notes = "Abstract only. Hyaluronan per gram of human fascia: fascia lata 35 ug/g, rectus sheath 29, fascia adherent to trapezius and deltoid 6, ankle retinacula 90; no age or sex effect except the plantar fascia. Sample numbers and donors not in the abstract."

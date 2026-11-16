@@ -302,3 +302,550 @@ method_class = ["in vivo imaging"]
 method_detail = "3 T MRI, 4-point Dixon of the right upper arm lying on the right side; fat fraction = fat/(fat + water) signal, whole-muscle ROIs of brachialis, biceps brachii and triceps brachii."
 basis = "Europe PMC full-text XML Methods, Table 1 and Table 2, read 2026-11-16."
 population = "the Netherlands (University Medical Center Utrecht)"
+
+# --- Mechanics of adipose tissue, skin and fascia ----------------------------------------------
+
+# Subject and method records for agent B (fat round F1, mechanics).
+# Tables: k_multi_adipose_mechanics_r9, k_multi_skin_fascia_mechanics_r9.
+
+[geerligs2010-porcine]
+source = "geerligs2010"
+tables = ["k_multi_adipose_mechanics_r9"]
+rows = "rows of group 'subcutaneous fat, porcine (animal)'"
+provenance = "primary"
+read = "full"
+n_subjects = "about 3-4 pigs per test (Tables 5.1 and 6.1)"
+n_specimens = "3 specimens x 3-5 samples per test; 13 samples in the time sweeps"
+subject_type = ["animal"]
+age_y = { mean = "not applicable", sd = "not applicable", min = "not applicable", max = "not applicable", note = "pigs 14-18 weeks old at necropsy" }
+height_m = "not applicable"
+body_mass_kg = { mean = 83.0, sd = "not reported", min = "not reported", max = "not reported", note = "dressed carcass weight 'approximately 83 kilograms'" }
+bmi = "not applicable"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not applicable"
+dominance = "not applicable"
+condition = "slaughterhouse Landrace pigs"
+preparation = "Back fat middle layer, 1.5-2.0 mm slices stored at 4 C, 8 mm discs, PBS on ice, tested within 48 h; snap-frozen subset showed no meaningful change; sand-blasted plates, axial preload 0.1-1 g; 5-40 C (chapter 5), 37 C (chapter 6)."
+method_class = ["other"]
+method_detail = "Rotational rheometer (ARES) oscillatory shear: strain sweeps 0.04-10%, frequency sweeps 1-100 rad/s at 0.1% strain, time-temperature superposition, 0.1% step relaxation; chapter 6 time sweeps at 37 C and constant-shear-rate loading-unloading to 0.5 strain."
+basis = "Thesis text, sections 5.2 and 6.2 and Tables 5.1 and 6.1, read 2026-11-16 in the TU/e repository PDF."
+population = "Dutch slaughterhouse pigs (Son, The Netherlands)"
+
+[geerligs2010-skin]
+source = "geerligs2010"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+rows = "dermis shear-modulus row"
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 35.0, max = 55.0, note = "inclusion age range of donors" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = "not reported", note = "women only; number not reported" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "abdominoplasty patients; skin with striae, cellulite, UV damage or excessive hair excluded"
+preparation = "Excised skin processed within 4 h; dermatome slices; stored in Hank's HEPES / PBS; tested at 20-37 C and controlled humidity."
+method_class = ["other"]
+method_detail = "Rotational rheometer oscillatory shear of stratum corneum, epidermis and epidermis+dermis samples in the linear regime."
+basis = "Thesis section 3.2.1 (sample preparation) and 3.4 (discussion), read 2026-11-16."
+population = "Caucasian women, Catharina Hospital Eindhoven"
+
+[lanzl2025]
+source = "lanzl2025"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "secondary: lanzl2025 fitting the published data of sommer2013fat (specimen VIII)"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not read"
+preparation = "not read"
+method_class = ["model fit"]
+method_detail = "Curve fit (nonlinear least squares, 1000 random starts) of a neo-Hookean + three-circular-fibre-family model and a third-order Ogden model to Sommer's equibiaxial tension data at 4 mm/min; FE check in LS-DYNA against biaxial and simple-shear tests."
+basis = "lanzl2025 sections 3.1-3.2 and Tables 1-2; the donor data of Sommer et al. 2013 were not read (paywalled). Whether Sommer's donors were living surgical patients or cadavers was not read."
+notes = "subject_type should be corrected when sommer2013fat is read; its title says 'preoperative simulations' and lanzl2025 says 'human abdominal adipose tissue'."
+
+[lanzl2022]
+source = "lanzl2022"
+tables = ["k_multi_adipose_mechanics_r9"]
+rows = "the drop-tower row (median permanent thickness change)"
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 19
+subject_type = ["animal"]
+age_y = { mean = "not applicable", sd = "not applicable", min = "not applicable", max = "not applicable", note = "pigs approximately 8-9 months at slaughter" }
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not applicable"
+dominance = "not applicable"
+condition = "organically reared Swabian-Hall pigs from a local butcher"
+preparation = "Abdominal skin-fat-muscle blocks, tested within 24 h; skin and muscle removed; 50 x 50 mm, native thickness 2.1-9.4 mm; saline moistening; room temperature."
+method_class = ["other"]
+method_detail = "Drop tower: 0.918 kg flat cylindrical (36 mm) or 0.941 kg half-sphere impactor from 4, 8, 30 cm (886-2426 mm/s) onto fat on a steel plate; accelerometer 50 kHz; thickness by photogrammetry before, after and 4 h after impact."
+basis = "Europe PMC XML, Material and methods, read 2026-11-16."
+
+[lanzl2022-compiled]
+source = "lanzl2022"
+tables = ["k_multi_adipose_mechanics_r9"]
+rows = "rows marked 'as quoted' (Alkhouli 2013, Comley and Fleck 2012, Sommer 2013) and the composition row"
+provenance = "secondary: lanzl2022 quoting alkhouli2013, comley2012 and sommer2013fat"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["compilation"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not reported"
+preparation = "not reported"
+method_class = ["literature compilation"]
+method_detail = "Values quoted in the introduction and limitations of lanzl2022 from tension, compression and biaxial tests of human and porcine fat."
+basis = "lanzl2022 Introduction and Limitations, read 2026-11-16."
+
+[alkhouli2013]
+source = "alkhouli2013"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 44
+n_specimens = "19 paired subcutaneous/omental for moduli; 13 for energy dissipation"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not applicable"
+dominance = "not applicable"
+condition = "patients undergoing surgery (type not in abstract)"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Uniaxial force-extension to 30% strain and stress relaxation of excised subcutaneous and omental fat; osmotic challenge; nonlinear microscopy."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[gefen2007]
+source = "gefen2007"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["animal"]
+age_y = "not read"
+height_m = "not applicable"
+body_mass_kg = "not read"
+bmi = "not applicable"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not applicable"
+condition = "mature sheep"
+preparation = "fresh tissue in vitro; other details not read"
+method_class = ["other"]
+method_detail = "Confined compression ramp-and-hold (10 specimens) for short- and long-term aggregate moduli with and without preconditioning; swift indentation (10 specimens) for short-term elastic modulus with Poisson ratio 0.495 assumed."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[pettenuzzo2023]
+source = "pettenuzzo2023"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = "38 samples (rate tests), 40 (compression relaxation), 31 (indentation)"
+subject_type = ["living", "cadaveric, preservation not reported"]
+age_y = { mean = 59.0, sd = 13.0, min = 40.0, max = 82.0, note = "age at amputation or death (Table 1)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 25.9, sd = 1.6, min = 23.7, max = 28.7 }
+body_fat_percent = "not reported"
+sex = { male = 5, female = 2, unit = "subjects" }
+side = "subjects 1-5 one leg (4 right, 1 left); 6-7 both legs"
+dominance = "not reported"
+condition = "five amputees for sarcoma (living donors of the limb), two body donors"
+preparation = "Plantar fat removed from fascia and tendons, frozen at -20 C in sealed vials, room temperature (~25 C) testing with saline moistening; preconditioning 5 cycles to 8%."
+method_class = ["other", "model fit"]
+method_detail = "Unconfined compression at 7, 70, 700 %/s to 50%; stepwise compression relaxation 6 x 10% at 100 %/s with 300 s holds; indentation relaxation (15 mm sphere); inverse FE fit of an Ogden + two-branch Prony model."
+basis = "Europe PMC XML, sections 2.1-2.5 and Table 1, read 2026-11-16."
+population = "Padova, Italy"
+
+[neumann2023]
+source = "neumann2023"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 95
+n_specimens = "95 subjects x 8 sites (4 arm sites used here)"
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 47, female = 48, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "volunteers (healthy status not stated in this paper)"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "model fit"]
+method_detail = "Manual indentation with an instrumented ultrasound probe at the centre of anterior/posterior upper arm and forearm; layer thicknesses from B-mode; linear mixed-effects fit of a series-spring model (compliance = tm/Em + tf/Ef)."
+basis = "Europe PMC XML, Methods, read 2026-11-16. Demographics are in the data-set papers (refs 24, 26), not read."
+population = "Cleveland Clinic Multis cohort"
+
+[remus2024]
+source = "remus2024"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 subjects x 6 abdominal regions x relaxed/activated"
+subject_type = ["living"]
+age_y = { mean = 31.8, sd = 3.25, min = 25.0, max = 37.0 }
+height_m = { mean = 1.814, sd = 0.0767, min = 1.68, max = 1.91 }
+body_mass_kg = { mean = 74.1, sd = 6.41, min = 62.0, max = 85.0 }
+bmi = { mean = 22.52, sd = 1.53, min = 19.5, max = 24.6 }
+body_fat_percent = { mean = 19.9, sd = 4.49, min = 10.3, max = 24.1, note = "4-compartment skinfold equation" }
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "both sides of the abdomen"
+dominance = "not applicable"
+condition = "healthy; students or academic employees"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "model fit"]
+method_detail = "Mechatronic macro-indenter at 5 mm/s with time-of-flight surface displacement and sEMG; inverse FE (FEBio) of the whole abdominal soft-tissue stack as one first-order Ogden solid."
+basis = "Europe PMC XML, section 2.1 and Table 1, read 2026-11-16."
+
+[levitt2007]
+source = "levitt2007"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "secondary: levitt2007 reporting the density assumptions of Siri 1961 and Wang et al. 2005, plus its own model"
+read = "full"
+n_subjects = 1356
+n_specimens = "not applicable"
+subject_type = ["living", "model"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = { mean = "not recorded", sd = "not recorded", min = 17.0, max = 65.0, note = "BMI range 17-50 men, 17-65 women" }
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not applicable"
+dominance = "not applicable"
+condition = "New York Obesity Research Center body-composition subjects"
+preparation = "not applicable"
+method_class = ["model parameters as published"]
+method_detail = "Two-compartment density models (Siri, Brozek) and a reference-plus-extra-weight body composition model; underwater weighing and tritium dilution data."
+basis = "Europe PMC XML, Methods and Table 10, read 2026-11-16; demographic table not transcribed."
+
+[martin1994]
+source = "martin1994"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = { mean = "not read", sd = "not read", min = 17.8, max = 43.9, note = "adiposity = 100 x dissected adipose mass / body mass" }
+sex = { male = 6, female = 0, unit = "donors" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "not read"
+preparation = "unembalmed; all adipose tissue dissected"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Whole-body dissection, weighing and hydrostatic weighing of all adipose tissue for density."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[cardoso2012]
+source = "cardoso2012"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "secondary: cardoso2012 compiling density and speed of sound from Goldman 1954 to Mast 2000"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["compilation"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not reported"
+preparation = "not reported"
+method_class = ["literature compilation"]
+method_detail = "Table of tissue mass density and speed of sound from ultrasonic literature."
+basis = "PMC author manuscript, Table 3 and the paragraph citing its sources, read 2026-11-16."
+
+[teixeira2023]
+source = "teixeira2023"
+tables = ["k_multi_adipose_mechanics_r9"]
+provenance = "secondary: teixeira2023 reporting samani2007 and samaniplewes2004"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "not reported"
+subject_type = ["compilation"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not applicable"
+dominance = "not applicable"
+condition = "breast tissue from surgery (per the originals' titles)"
+preparation = "not reported"
+method_class = ["review"]
+method_detail = "Review of breast tissue mechanics; values from ex vivo indentation with inverse FE."
+basis = "Europe PMC XML of the review, read 2026-11-16; originals not read."
+
+[santiago2022]
+source = "santiago2022"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 140
+n_specimens = "140 subjects x 17 sites (bilateral sites both sides)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 20.0, max = 79.0, note = "women 47.2 (SD 16.0), men 49.5 (SD 17.3)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "women 25.4 (SD 4.6), men 26.1 (SD 3.3)" }
+body_fat_percent = "not reported"
+sex = { male = 60, female = 80, unit = "subjects" }
+side = "both sides at bilateral sites"
+dominance = "6 left-handed; dominant vs non-dominant compared"
+condition = "healthy; no skin, connective tissue or rheumatic disease"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo elastography"]
+method_detail = "18 MHz B-mode dermal thickness and VTIQ shear-wave speed (9 MHz) at the 17 Rodnan sites; gel layer to avoid pressure."
+basis = "Europe PMC XML, Methods and Results, read 2026-11-16."
+population = "Caucasian, Coimbra, Portugal"
+
+[wang2025skin]
+source = "wang2025skin"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 74
+n_specimens = "74 subjects x 14 sites"
+subject_type = ["living"]
+age_y = { mean = "not reported", median = 35.0, sd = "not reported", min = 18.0, max = 74.0, note = "IQR 23.00-52.25" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 25.51, sd = 3.55, min = 17.01, max = 33.79 }
+body_fat_percent = "not reported"
+sex = { male = 41, female = 33, unit = "subjects" }
+side = "both"
+dominance = "not reported"
+condition = "healthy volunteers with normal skin"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "50 MHz (and 20 MHz) skin ultrasound biomicroscope, thick gel layer, no pressure; epidermis, dermis and full skin thickness, longitudinal and transverse."
+basis = "Europe PMC XML, Methods and Table 2, read 2026-11-16."
+population = "Chinese adults, West China Hospital, Chengdu"
+
+[junker2023]
+source = "junker2023"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = "5 subjects x 2 sites x 3 observers x 4 repeats"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 20.0, max = 40.0, note = "age group 20-40 years" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 5, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["other", "model fit"]
+method_detail = "Suction (Nimble), dynamic shear force and indentation (SkinFibroMeter) on the volar forearm and forehead; apparent moduli from device-specific neo-Hookean FE models calibrated on elastomers."
+basis = "Europe PMC XML, Methods (volunteer paragraph), read 2026-11-16."
+population = "ETH Zurich volunteers"
+
+[flynn2011]
+source = "flynn2011"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["other", "model fit"]
+method_detail = "Force-sensitive micro-robot applying in-plane skin deformations; FE with Ogden SEF, QLV and initial stress fitted per site."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[flynn2011b]
+source = "flynn2011b"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["other", "model fit"]
+method_detail = "3D skin deformations by micro-robot; FE with Ogden or Tong-Fung SEF plus QLV and pre-stress, per volunteer."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[pirri2021]
+source = "pirri2021"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 25
+n_specimens = "50 arms (bilateral)"
+subject_type = ["living"]
+age_y = { mean = 32.72, sd = 13.48, min = 20.0, max = 60.0 }
+height_m = { mean = 1.711, sd = 0.0722, min = 1.58, max = 1.83 }
+body_mass_kg = { mean = 69.5, sd = 13.06, min = 43.0, max = 87.0 }
+bmi = { mean = 23.61, sd = 3.594, min = 15.79, max = 31.6 }
+body_fat_percent = "not reported"
+sex = { male = 12, female = 13, unit = "subjects" }
+side = "bilateral"
+dominance = "not reported"
+condition = "healthy; no upper-limb injury, surgery or connective-tissue disease"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound (Sonosite Edge II, 6-15 MHz), short axis, two levels anterior and posterior of arm and forearm, relaxed supine/prone; thickness by ImageJ, 3 ROIs x 3 points."
+basis = "Europe PMC XML, Methods and Table 1, read 2026-11-16."
+population = "Padua, Italy"
+
+[langevin2011]
+source = "langevin2011"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 121
+n_specimens = "121 subjects x 2 sides (averaged)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "no-LBP 41.8 +/- 2.3, LBP 44.6 +/- 1.8 (mean +/- SE)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "no-LBP 26.1 +/- 0.6, LBP 26.0 +/- 0.5 (mean +/- SE)" }
+body_fat_percent = "not reported"
+sex = { male = 62, female = 59, unit = "subjects", note = "Table 2: no-LBP 24 M, 26 F; LBP 38 M, 33 F" }
+side = "right and left, averaged"
+dominance = "not applicable"
+condition = "50 without and 71 with chronic or recurrent low back pain > 12 months"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Prone on a motorized articulated table, passive trunk flexion 15 deg at 0.5 Hz; 10 MHz ultrasound RF cine at L2-3; cross-correlation tissue displacement and shear strain across 2 mm."
+basis = "Europe PMC XML, Methods and Results, read 2026-11-16."
+population = "University of Vermont recruitment"
+
+[wilke2020]
+source = "wilke2020"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 26.8, sd = 4.3, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 5, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy active adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Passive maximal ankle dorsal extension by isokinetic dynamometer with the knee extended; ultrasound of the dorsal thigh with a fixed template; frame-by-frame cross-correlation of muscle and superficial fascia displacement."
+basis = "Europe PMC XML, Methods and Results, read 2026-11-16."
+
+[stredanska2024]
+source = "stredanska2024"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "3 runs per condition on new paths"
+subject_type = ["animal", "model"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not applicable"
+dominance = "not applicable"
+condition = "rabbit fascia (reference model) and elastomer substitutes"
+preparation = "Rabbit fascia interlayers 0.75-1 mm thick, pre-tensioned in holders, on PDMS; 37 C."
+method_class = ["other"]
+method_detail = "Pin-on-plate reciprocating tribometer, 2 N, 1 Hz, 12 mm stroke, 300 s, hyaluronan lubricants of 101-610 kDa at 10-20 mg/ml."
+basis = "Zenodo manuscript copy, sections 2.1-2.3 and 3.2, read 2026-11-16."
+
+[fede2018]
+source = "fede2018"
+tables = ["k_multi_skin_fascia_mechanics_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["other"]
+method_detail = "Biochemical quantification of hyaluronan per gram of fascial tissue from several anatomical sites."
+basis = "Europe PMC abstract, read 2026-11-16; donor type not in the abstract."
