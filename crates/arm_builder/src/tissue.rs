@@ -21,17 +21,21 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use biomech::geometry::mesh::TriangleMesh;
+use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::tissue_arm;
+use biomech_arm::tissue_arm::{self, BodySettings};
 use biomech_arm::tissue_definition::{
     AttachedTo, AttachmentDefinition, Constant, SurfaceDefinition, TissueBoneDefinition,
-    TissueConstants, TissueDefinition, TissueMuscleDefinition, TISSUE_SCHEMA,
+    TissueConstants, TissueDefinition, TissueMuscleDefinition, TissueSeptumDefinition,
+    TISSUE_SCHEMA,
 };
+use biomech_arm::Arm;
 use nalgebra::Vector3;
 use serde::Deserialize;
 
 use crate::atlas::Atlas;
 use crate::surface::{Bone, Surface};
+use crate::tissue_overlap;
 use crate::{emit, read, BuildError};
 
 /// Lattice spacing of the bodies described in the report, in metres.
@@ -50,6 +54,274 @@ struct TissueSpec {
     /// bound, from dissection.
     #[serde(default)]
     footprints: Vec<FootprintSpec>,
+    /// Free tendons whose atlas surface is thicker than measured, thinned
+    /// to the measured cross-section.
+    #[serde(default)]
+    tendons: Vec<TendonSpec>,
+    /// Sheets fixed to a bone from which muscles arise: the intermuscular
+    /// septa of the arm.
+    #[serde(default)]
+    septa: Vec<SeptumSpec>,
+}
+
+/// An intermuscular septum, constructed as a rigid sheet carried by its
+/// bone (`tissue-spec.toml`; R10a's stage 1). It runs up the ridge of the
+/// bone on the side of the epicondyle `from`, from that epicondyle's level
+/// to `top` above it along the humerus's axis, and reaches out from the
+/// ridge, square to the axis toward that side, as far as the muscles that
+/// lie against it do. The muscles named arise from it: their vertices
+/// within the contact reach of the sheet are part of their origins.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SeptumSpec {
+    name: String,
+    bone: String,
+    from: String,
+    top: FootprintNumber,
+    muscles: Vec<String>,
+    /// The registry id that says these muscles arise from it.
+    muscles_source: String,
+    note: String,
+}
+
+/// Levels of a septum's construction, in metres apart. Chosen: about a
+/// vertex spacing of the atlas humerus.
+const SEPTUM_STEP: f64 = 0.004;
+/// Half the height of the slab of the bone and of the muscles a level is
+/// read from, in metres. Chosen.
+const SEPTUM_SLAB: f64 = 0.004;
+/// Muscles' vertices within this distance of a septum's plane, in metres,
+/// say how far out it reaches. Chosen.
+const SEPTUM_BAND: f64 = 0.005;
+/// Least and greatest reach of a septum from its ridge, in metres. Chosen.
+const SEPTUM_WIDTH: (f64, f64) = (0.002, 0.030);
+/// Strips across a septum. Chosen.
+const SEPTUM_ACROSS: usize = 4;
+
+/// A septum built from its specification: its sheet, the sheet's closest
+/// point search, and what the report says of it.
+struct Septum<'a> {
+    spec: &'a SeptumSpec,
+    sheet: TriangleMesh,
+    search: biomech::geometry::bvh::Bvh,
+    note: String,
+}
+
+/// Constructs a septum on `bone` (see [`SeptumSpec`]): `point` is the
+/// epicondyle it starts from, `outward` the direction toward that side,
+/// `axis` up the humerus, and `muscles` the surfaces of the muscles it may
+/// reach out between.
+fn septum<'a>(
+    spec: &'a SeptumSpec,
+    bone: &TriangleMesh,
+    point: &Vector3<f64>,
+    outward: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    muscles: &[&TriangleMesh],
+) -> Result<Septum<'a>, BuildError> {
+    let side = (outward - axis * outward.dot(axis))
+        .try_normalize(1e-12)
+        .ok_or_else(|| BuildError::Atlas(format!("septum `{}`: no side", spec.name)))?;
+    let across = axis.cross(&side);
+    let top = spec.top.value_mm * 1e-3;
+    let levels = (top / SEPTUM_STEP).ceil().max(1.0) as usize;
+    let mut rows: Vec<(Vector3<f64>, f64)> = Vec::new();
+    for k in 0..=levels {
+        let level = top * k as f64 / levels as f64;
+        let height = |v: &Vector3<f64>| (v - point).dot(axis) - level;
+        let ridge = bone
+            .vertices()
+            .iter()
+            .filter(|v| height(v).abs() <= SEPTUM_SLAB)
+            .max_by(|a, b| a.dot(&side).total_cmp(&b.dot(&side)))
+            .copied()
+            .ok_or_else(|| {
+                BuildError::Atlas(format!(
+                    "septum `{}`: no bone at {:.0} mm",
+                    spec.name,
+                    level * 1e3
+                ))
+            })?;
+        // Put on the level, so the rows are evenly spaced.
+        let ridge = ridge - axis * height(&ridge);
+        let width = muscles
+            .iter()
+            .flat_map(|mesh| mesh.vertices())
+            .filter(|v| {
+                height(v).abs() <= SEPTUM_SLAB && (*v - ridge).dot(&across).abs() <= SEPTUM_BAND
+            })
+            .map(|v| (v - ridge).dot(&side))
+            .fold(SEPTUM_WIDTH.0, f64::max)
+            .min(SEPTUM_WIDTH.1);
+        rows.push((ridge, width));
+    }
+    let mut vertices = Vec::new();
+    for (ridge, width) in &rows {
+        for j in 0..=SEPTUM_ACROSS {
+            vertices.push(ridge + side * (width * j as f64 / SEPTUM_ACROSS as f64));
+        }
+    }
+    let stride = (SEPTUM_ACROSS + 1) as u32;
+    let mut triangles = Vec::new();
+    for k in 0..rows.len().saturating_sub(1) as u32 {
+        for j in 0..SEPTUM_ACROSS as u32 {
+            let (a, b) = (k * stride + j, k * stride + j + 1);
+            let (c, d) = (a + stride, b + stride);
+            triangles.push([a, b, d]);
+            triangles.push([a, d, c]);
+        }
+    }
+    let sheet = TriangleMesh::new(vertices, triangles)
+        .map_err(|error| BuildError::Atlas(format!("septum `{}`: {error}", spec.name)))?;
+    let search = biomech::geometry::bvh::Bvh::build(&sheet)
+        .map_err(|error| BuildError::Atlas(format!("septum `{}`: {error}", spec.name)))?;
+    let widths: Vec<f64> = rows.iter().map(|(_, w)| *w).collect();
+    let note = format!(
+        "**{}** — on the {}, from the level of the {} to {:.1} mm above it along the humerus's \
+         axis, {} rows {:.0} mm apart; it reaches {:.1} to {:.1} mm (mean {:.1} mm) out from the \
+         ridge, area {:.1} cm² (one side). {} (top: {} `{}`; the muscles that arise from it: \
+         `{}`.)",
+        spec.name,
+        spec.bone,
+        spec.from.replace('_', " "),
+        spec.top.value_mm,
+        rows.len(),
+        top / levels as f64 * 1e3,
+        widths.iter().copied().fold(f64::INFINITY, f64::min) * 1e3,
+        widths.iter().copied().fold(0.0, f64::max) * 1e3,
+        widths.iter().sum::<f64>() / widths.len() as f64 * 1e3,
+        sheet.surface_area() * 1e4,
+        spec.note,
+        spec.top.kind,
+        spec.top.source,
+        spec.muscles_source,
+    );
+    Ok(Septum {
+        spec,
+        sheet,
+        search,
+        note,
+    })
+}
+
+/// A free tendon thinned to its measured cross-section: the part of the
+/// muscle's surface below `below` (measured up the humerus's axis from the
+/// middle of the epicondyles), less its ends, is drawn in toward the centre
+/// of each cross-section square to that axis until the section has `area`,
+/// the change fading over `blend` above it. See `tissue-spec.toml`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TendonSpec {
+    muscle: String,
+    below: FootprintNumber,
+    blend: FootprintNumber,
+    area: AreaNumber,
+}
+
+/// An area, in square millimetres, with where it comes from.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AreaNumber {
+    value_mm2: f64,
+    kind: String,
+    source: String,
+    note: String,
+}
+
+/// The cross-section of a closed surface in the plane through `origin +
+/// level * axis` square to `axis`: its area and its centre (on the plane);
+/// `None` where the plane misses it.
+fn section(
+    mesh: &TriangleMesh,
+    origin: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    level: f64,
+) -> Option<(f64, Vector3<f64>)> {
+    let height = |p: &Vector3<f64>| (p - origin).dot(axis) - level;
+    let centre_of_plane = origin + axis * level;
+    let (mut area, mut moment) = (0.0, Vector3::zeros());
+    for index in 0..mesh.triangles().len() {
+        let corners = mesh.triangle(index);
+        let heights = corners.map(|p| height(&p));
+        // The segment where the plane cuts the triangle, in the order its
+        // edges run, so that every segment of a closed section turns the
+        // same way.
+        let mut cut = Vec::new();
+        for k in 0..3 {
+            let (a, b) = (k, (k + 1) % 3);
+            if (heights[a] < 0.0) != (heights[b] < 0.0) {
+                let t = heights[a] / (heights[a] - heights[b]);
+                cut.push(corners[a] + (corners[b] - corners[a]) * t);
+            }
+        }
+        if let [p, q] = cut.as_slice() {
+            let (u, v) = (p - centre_of_plane, q - centre_of_plane);
+            let signed = 0.5 * u.cross(&v).dot(axis);
+            area += signed;
+            moment += (u + v) / 3.0 * signed;
+        }
+    }
+    (area.abs() > 1e-12).then(|| (area.abs(), centre_of_plane + moment / area))
+}
+
+/// `mesh` with its tendon thinned as `tendon` says: the vertices below the
+/// level (and fading over the blend above it), less `fixed` ones, moved in
+/// toward the centre of their cross-section so that it has the measured
+/// area. Returns the mesh, which vertices moved, and the range of the
+/// sections' areas before and after over the thinned part, in square
+/// metres.
+#[allow(clippy::type_complexity)]
+fn thinned(
+    mesh: &TriangleMesh,
+    fixed: &[bool],
+    origin: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    tendon: &TendonSpec,
+) -> Result<(TriangleMesh, Vec<bool>, (f64, f64), (f64, f64)), BuildError> {
+    let below = tendon.below.value_mm * 1e-3;
+    let blend = tendon.blend.value_mm * 1e-3;
+    let target = tendon.area.value_mm2 * 1e-6;
+    let mut positions = mesh.vertices().to_vec();
+    let mut moved = vec![false; positions.len()];
+    let (mut before, mut lowest) = ((f64::INFINITY, 0.0_f64), f64::INFINITY);
+    for (v, vertex) in mesh.vertices().iter().enumerate() {
+        let level = (vertex - origin).dot(axis);
+        if fixed[v] || level > below + blend {
+            continue;
+        }
+        let Some((area, centre)) = section(mesh, origin, axis, level) else {
+            continue;
+        };
+        if level <= below {
+            before = (before.0.min(area), before.1.max(area));
+            lowest = lowest.min(level);
+        }
+        if area <= target {
+            continue;
+        }
+        let full = (target / area).sqrt();
+        let share = if level <= below {
+            1.0
+        } else {
+            1.0 - (level - below) / blend
+        };
+        let scale = 1.0 + (full - 1.0) * share;
+        positions[v] = centre + (vertex - centre) * scale;
+        moved[v] = true;
+    }
+    let thin = TriangleMesh::new(positions, mesh.triangles().to_vec())
+        .map_err(|error| BuildError::Atlas(format!("a thinned tendon: {error}")))?;
+    let mut after = (f64::INFINITY, 0.0_f64);
+    if lowest.is_finite() {
+        let steps = 20;
+        for k in 0..=steps {
+            let level = lowest + (below - lowest) * f64::from(k) / f64::from(steps);
+            if let Some((area, _)) = section(&thin, origin, axis, level) {
+                after = (after.0.min(area), after.1.max(area));
+            }
+        }
+    }
+    Ok((thin, moved, before, after))
 }
 
 /// The part of an attachment's contact area that binds to bone: the
@@ -82,11 +354,67 @@ enum FootprintEnd {
     Insertion,
 }
 
+/// The definition of one muscle on `surface`, with the ends `ends` found
+/// on its atlas surface (separating moves no vertex of an end and
+/// renumbers none).
+fn muscle_definition(
+    muscle: &MuscleSpec,
+    surface: &Surface,
+    ends: &Prepared,
+) -> TissueMuscleDefinition {
+    let area_of = |vertices: &[usize]| vertices.iter().map(|&v| surface.area[v]).sum::<f64>();
+    let indices = |vertices: &[usize]| vertices.iter().map(|&v| v as u32).collect();
+    let attachment = |on: &AttachedTo, vertices: &[usize], rule: &str| AttachmentDefinition {
+        on: on.clone(),
+        vertices: indices(vertices),
+        area: rounded(area_of(vertices)),
+        rule: rule.to_string(),
+    };
+    TissueMuscleDefinition {
+        name: muscle.name.clone(),
+        atlas_file: muscle.surface.clone(),
+        volume: rounded(surface.mesh.signed_volume() * 1e3) / 1e3,
+        surface: surface_definition(&surface.mesh),
+        origin: attachment(&ends.from_on, &ends.origin, &ends.origin_rule),
+        insertion: attachment(&ends.to_on, &ends.insertion, &ends.rule),
+        held: ends
+            .held
+            .iter()
+            .map(|(on, vertices, rule)| attachment(on, vertices, rule))
+            .collect(),
+    }
+}
+
+/// The landmark name of a footprint measured from the centre of the
+/// insertion of the muscle an end joins, up the humerus's axis: where the
+/// short head of biceps is tied to the long head along their shared
+/// internal tendon (`models/arm/tissue-spec.toml`).
+const JOINED_INSERTION: &str = "joined_insertion";
+
+/// What the builder finds for one muscle's ends before its surface is made
+/// free of overlap: what each end lies on, its vertices (indices into the
+/// atlas surface, which separating does not renumber) and the rule that
+/// chose them, the area of the origin's whole contact, and the places held
+/// besides.
+struct Prepared {
+    from_on: AttachedTo,
+    from_name: String,
+    to_on: AttachedTo,
+    to_name: String,
+    origin: Vec<usize>,
+    origin_rule: String,
+    contact_area: f64,
+    insertion: Vec<usize>,
+    rule: String,
+    held: Vec<(AttachedTo, Vec<usize>, String)>,
+    held_note: String,
+}
+
 /// A landmark footprints are measured from: the point, the bone it lies on
 /// and the axis distances from it are measured along.
 struct Landmark {
     point: Vector3<f64>,
-    bone: &'static str,
+    bone: String,
     axis: Vector3<f64>,
     /// How the axis is described in the report.
     axis_name: &'static str,
@@ -472,6 +800,7 @@ pub fn build(
     let coronoid = coronoid_tip(atlas, ulna)?;
     let olecranon = atlas.landmark("olecranon_tip")?;
     let lateral_epicondyle = atlas.landmark("lateral_epicondyle")?;
+    let epicondyles = 0.5 * (lateral_epicondyle + atlas.landmark("medial_epicondyle")?);
     let landmark = |name: &str| match name {
         "olecranon_tip" | "coronoid_tip" => Ok(Landmark {
             point: if name == "olecranon_tip" {
@@ -479,19 +808,32 @@ pub fn build(
             } else {
                 coronoid
             },
-            bone: "ulna",
+            bone: "ulna".into(),
             axis,
             axis_name: "ulna's axis",
         }),
-        "lateral_epicondyle" => Ok(Landmark {
-            point: lateral_epicondyle,
-            bone: "humerus",
+        "lateral_epicondyle" | "epicondyles" => Ok(Landmark {
+            point: if name == "lateral_epicondyle" {
+                lateral_epicondyle
+            } else {
+                epicondyles
+            },
+            bone: "humerus".into(),
+            axis: up_humerus,
+            axis_name: "humerus's axis",
+        }),
+        // The centre of the insertion of the muscle an end joins, measured
+        // up the humerus's axis; the point is given where the footprint is
+        // applied ([`JOINED_INSERTION`]).
+        JOINED_INSERTION => Ok(Landmark {
+            point: Vector3::zeros(),
+            bone: String::new(),
             axis: up_humerus,
             axis_name: "humerus's axis",
         }),
         other => Err(BuildError::Spec(format!(
             "a footprint is measured from `{other}`, which is none of `olecranon_tip`, \
-             `coronoid_tip` and `lateral_epicondyle`"
+             `coronoid_tip`, `lateral_epicondyle`, `epicondyles` and `{JOINED_INSERTION}`"
         ))),
     };
     for footprint in &spec.footprints {
@@ -516,7 +858,8 @@ pub fn build(
                                 bone: &str,
                                 surface: &Surface,
                                 contact: Vec<usize>,
-                                rule: String|
+                                rule: String,
+                                joined: Option<Vector3<f64>>|
      -> Result<(Vec<usize>, String), BuildError> {
         let Some(footprint) = spec
             .footprints
@@ -525,7 +868,16 @@ pub fn build(
         else {
             return Ok((contact, rule));
         };
-        let landmark = landmark(&footprint.from)?;
+        let mut landmark = landmark(&footprint.from)?;
+        if footprint.from == JOINED_INSERTION {
+            landmark.point = joined.ok_or_else(|| {
+                spec_error(
+                    muscle,
+                    format!("`{JOINED_INSERTION}` names the insertion of a muscle it joins, but this end joins none built before it"),
+                )
+            })?;
+            landmark.bone = bone.to_string();
+        }
         if bone != landmark.bone {
             return Err(spec_error(
                 muscle,
@@ -570,7 +922,7 @@ pub fn build(
             ),
             None => format!("from {} mm on", footprint.start_mm()),
         };
-        let axis_ends = match landmark.bone {
+        let axis_ends = match landmark.bone.as_str() {
             "ulna" => "olecranon tip to ulnar styloid tip",
             _ => "middle of the epicondyles to the centre of the head",
         };
@@ -603,8 +955,57 @@ pub fn build(
         surfaces.push(Surface::new(mesh));
     }
 
-    let mut muscles = Vec::new();
-    let mut notes = Vec::new();
+    // The septa, constructed on their bone; they reach out as far as the
+    // muscles that arise from them lie against them.
+    let medial_epicondyle = atlas.landmark("medial_epicondyle")?;
+    let mut septa = Vec::new();
+    for spec_septum in &spec.septa {
+        let bone = bone_meshes.get(spec_septum.bone.as_str()).ok_or_else(|| {
+            BuildError::Spec(format!(
+                "septum `{}`: unknown bone `{}`",
+                spec_septum.name, spec_septum.bone
+            ))
+        })?;
+        let (point, outward) = match spec_septum.from.as_str() {
+            "lateral_epicondyle" => (lateral_epicondyle, lateral_epicondyle - medial_epicondyle),
+            "medial_epicondyle" => (medial_epicondyle, medial_epicondyle - lateral_epicondyle),
+            other => {
+                return Err(BuildError::Spec(format!(
+                    "septum `{}` starts from `{other}`, which is neither `lateral_epicondyle` nor \
+                     `medial_epicondyle`",
+                    spec_septum.name
+                )))
+            }
+        };
+        let mut against = Vec::new();
+        for name in &spec_septum.muscles {
+            let index = spec
+                .muscles
+                .iter()
+                .position(|m| &m.name == name)
+                .ok_or_else(|| BuildError::Spec(format!("septum `{}` names the muscle `{name}`, which the specification does not have", spec_septum.name)))?;
+            against.push(&surfaces[index].mesh);
+        }
+        septa.push(septum(
+            spec_septum,
+            bone,
+            &point,
+            &outward,
+            &up_humerus,
+            &against,
+        )?);
+    }
+    let mut septum_notes: Vec<String> = septa.iter().map(|s| s.note.clone()).collect();
+
+    // The fibre span of each line muscle in the atlas pose, for the rule
+    // that leaves the part of a broad origin nearest the insertion free.
+    let assembled = Arm::assemble(arm.clone(), Tendon::Rigid)
+        .map_err(|error| BuildError::Spec(format!("the arm for the tissue bodies: {error}")))?;
+    let resting = BodySettings::with_spacing(REPORT_SPACING).resting_activation;
+
+    let mut prepared = Vec::new();
+    // The centre of each muscle's insertion, for an end that joins it.
+    let mut insertion_centres: BTreeMap<String, Vector3<f64>> = BTreeMap::new();
     for (muscle, surface) in spec.muscles.iter().zip(&surfaces) {
         let target = |end: &EndSpec, which: &str| -> Result<Target<'_>, BuildError> {
             match (&end.bone, &end.muscle) {
@@ -641,7 +1042,6 @@ pub fn build(
             }
         };
         let area_of = |vertices: &[usize]| vertices.iter().map(|&v| surface.area[v]).sum::<f64>();
-        let indices = |vertices: &[usize]| vertices.iter().map(|&v| v as u32).collect();
 
         let from = target(&muscle.origin, "origin")?;
         if muscle.origin.region != Region::Footprint {
@@ -685,6 +1085,10 @@ pub fn build(
         };
         // A measured footprint keeps only part of each contact area. (The
         // insertion's far end above is found from the whole origin.)
+        let joined = match &to.on {
+            AttachedTo::Muscle { muscle } => insertion_centres.get(muscle).copied(),
+            AttachedTo::Bone { .. } => None,
+        };
         let (insertion, rule) = within_footprint(
             muscle,
             FootprintEnd::Insertion,
@@ -692,6 +1096,7 @@ pub fn build(
             surface,
             insertion,
             rule,
+            joined,
         )?;
         let (origin, origin_rule) = within_footprint(
             muscle,
@@ -703,13 +1108,115 @@ pub fn build(
                 "the whole area within {} mm of the {}",
                 spec.contact_reach_mm, from.name
             ),
+            None,
         )?;
+        if let Some(centre) = surface.centre_of(&insertion) {
+            insertion_centres.insert(muscle.name.clone(), centre);
+        }
         if insertion.is_empty() {
             return Err(spec_error(
                 muscle,
                 format!("its surface does not touch the {}", to.name),
             ));
         }
+        // Of an origin on bone, the vertices closer to the insertion, in a
+        // straight line, than the line muscle's fibres are long in the atlas
+        // pose are left free: a fibre bound there would be shorter than any
+        // fibre the line muscle has, and where a broad origin runs down to
+        // the joint it would have to shorten to nothing as the joint turns.
+        // The muscle still lies on the bone there, kept out of it by
+        // contact, free to slide.
+        let contact_area = area_of(&origin);
+        let measured_origin = spec
+            .footprints
+            .iter()
+            .any(|f| f.muscle == muscle.name && f.end == FootprintEnd::Origin);
+        let (origin, origin_rule) = if matches!(from.on, AttachedTo::Bone { .. })
+            && !measured_origin
+        {
+            let volume = rounded(surface.mesh.signed_volume() * 1e3) / 1e3;
+            let line = arm
+                .muscles
+                .iter()
+                .find(|line| line.name == muscle.name)
+                .ok_or_else(|| spec_error(muscle, "the arm has no muscle of this name"))?;
+            let peak = spec.constants.specific_tension.value * volume / line.optimal_fibre_length;
+            let span = tissue_arm::line_facts_with_force(&assembled, &muscle.name, peak, resting)
+                .map_err(|error| spec_error(muscle, error))?
+                .fibre_span;
+            let at = |vertex: usize| surface.mesh.vertices()[vertex];
+            let kept: Vec<usize> = origin
+                .iter()
+                .copied()
+                .filter(|&vertex| {
+                    insertion
+                        .iter()
+                        .all(|&other| (at(vertex) - at(other)).norm() >= span)
+                })
+                .collect();
+            if kept.is_empty() {
+                return Err(spec_error(
+                    muscle,
+                    format!(
+                        "no part of its origin is as far from its insertion as its fibres are \
+                         long ({:.1} mm)",
+                        span * 1e3
+                    ),
+                ));
+            }
+            let rule = format!(
+                "{origin_rule}, less the vertices closer to the insertion, in a straight line, \
+                 than the line muscle's fibres are long in the atlas pose ({:.1} mm)",
+                span * 1e3
+            );
+            (kept, rule)
+        } else {
+            (origin, origin_rule)
+        };
+        // Where the muscle arises from a septum: its vertices within the
+        // contact reach of the sheet, less its insertion, join its origin.
+        let (mut origin, mut origin_rule) = (origin, origin_rule);
+        for septum in septa
+            .iter()
+            .filter(|s| s.spec.muscles.contains(&muscle.name))
+        {
+            let septal: Vec<usize> = (0..surface.mesh.vertices().len())
+                .filter(|v| surface.is_main(*v) && !insertion.contains(v) && !origin.contains(v))
+                .filter(|&v| {
+                    septum
+                        .search
+                        .closest_point_within(&surface.mesh.vertices()[v], reach)
+                        .is_some()
+                })
+                .collect();
+            if septal.is_empty() {
+                return Err(spec_error(
+                    muscle,
+                    format!(
+                        "its surface does not come within the contact reach of the {}",
+                        septum.spec.name
+                    ),
+                ));
+            }
+            septum_notes.push(format!(
+                "**{}** on the {}: {} vertices, {:.1} cm², bound as part of its origin",
+                muscle.name,
+                septum.spec.name,
+                septal.len(),
+                area_of(&septal) * 1e4
+            ));
+            let _ = write!(
+                origin_rule,
+                ", and where it lies within {} mm of the {} (a constructed sheet fixed to the {}; \
+                 `{}`)",
+                spec.contact_reach_mm,
+                septum.spec.name.replace('_', " "),
+                septum.spec.bone,
+                septum.spec.muscles_source
+            );
+            origin.extend(septal);
+        }
+        origin.sort_unstable();
         if let Some(&shared) = insertion.iter().find(|v| origin.contains(v)) {
             return Err(spec_error(
                 muscle,
@@ -739,19 +1246,177 @@ pub fn build(
                 vertices.len(),
                 area_of(&vertices) * 1e4
             );
-            held.push(AttachmentDefinition {
-                on: AttachedTo::Bone {
+            held.push((
+                AttachedTo::Bone {
                     bone: bone.name.clone(),
                     body: bone.body.clone(),
                 },
-                vertices: indices(&vertices),
-                area: rounded(area_of(&vertices)),
-                rule: format!(
+                vertices,
+                format!(
                     "the whole area within {} mm of the {name}, less the muscle's two ends",
                     spec.contact_reach_mm
                 ),
-            });
+            ));
         }
+        prepared.push(Prepared {
+            from_on: from.on,
+            from_name: from.name.to_string(),
+            to_on: to.on,
+            to_name: to.name.to_string(),
+            origin,
+            origin_rule,
+            contact_area,
+            insertion,
+            rule,
+            held,
+            held_note,
+        });
+    }
+
+    // The surfaces made free of overlap with the bones the bodies are kept
+    // out of and with each other, outside the muscles' ends (issue I46).
+    let fixed: Vec<Vec<bool>> = prepared
+        .iter()
+        .zip(&surfaces)
+        .map(|(ends, surface)| {
+            let mut fixed = vec![false; surface.mesh.vertices().len()];
+            for &vertex in ends.origin.iter().chain(&ends.insertion) {
+                fixed[vertex] = true;
+            }
+            fixed
+        })
+        .collect();
+    // Free tendons thinned to their measured cross-sections; the volume
+    // they give up is given back over the rest of the muscle when it is
+    // relaxed.
+    let mut kept = fixed.clone();
+    let mut tendon_notes = Vec::new();
+    let mut built_surfaces: Vec<Surface> = Vec::with_capacity(surfaces.len());
+    for ((muscle, surface), fixed) in spec.muscles.iter().zip(&surfaces).zip(&fixed) {
+        let Some(tendon) = spec.tendons.iter().find(|t| t.muscle == muscle.name) else {
+            built_surfaces.push(Surface::new(surface.mesh.clone()));
+            continue;
+        };
+        let index = built_surfaces.len();
+        let (thin, moved, before, after) =
+            thinned(&surface.mesh, fixed, &epicondyles, &up_humerus, tendon)?;
+        for (keep, &was) in kept[index].iter_mut().zip(&moved) {
+            *keep |= was;
+        }
+        tendon_notes.push(format!(
+            "**{}** — the free tendon, below {:.1} mm up the humerus's axis from the middle of \
+             the epicondyles (and fading over {:.0} mm above it), less its ends: {} vertices \
+             drawn in toward the centre of their cross-sections square to that axis; sections \
+             {:.1} to {:.1} mm² before, {:.1} to {:.1} mm² after, against the measured {:.1} mm² \
+             ({} `{}`; below: {} `{}`; blend: {} `{}`). {} {} {}",
+            muscle.name,
+            tendon.below.value_mm,
+            tendon.blend.value_mm,
+            moved.iter().filter(|&&m| m).count(),
+            before.0 * 1e6,
+            before.1 * 1e6,
+            after.0 * 1e6,
+            after.1 * 1e6,
+            tendon.area.value_mm2,
+            tendon.area.kind,
+            tendon.area.source,
+            tendon.below.kind,
+            tendon.below.source,
+            tendon.blend.kind,
+            tendon.blend.source,
+            tendon.area.note,
+            tendon.below.note,
+            tendon.blend.note,
+        ));
+        built_surfaces.push(Surface::new(thin));
+    }
+    for tendon in &spec.tendons {
+        if !spec.muscles.iter().any(|m| m.name == tendon.muscle) {
+            return Err(BuildError::Spec(format!(
+                "a tendon names the muscle `{}`, which the specification does not have",
+                tendon.muscle
+            )));
+        }
+    }
+    let constants = &spec.constants;
+    let tissue_constants = TissueConstants {
+        specific_tension: constants.specific_tension.constant(),
+        muscle_shear_modulus: constants.muscle_shear_modulus.constant(),
+        muscle_bulk_modulus: constants.muscle_bulk_modulus.constant(),
+        tendon_shear_modulus: constants.tendon_shear_modulus.constant(),
+        tendon_bulk_modulus: constants.tendon_bulk_modulus.constant(),
+    };
+    let provisional = TissueDefinition {
+        schema: TISSUE_SCHEMA,
+        arm: arm.name.clone(),
+        contact_reach: reach,
+        constants: tissue_constants.clone(),
+        septa: Vec::new(),
+        muscles: spec
+            .muscles
+            .iter()
+            .zip(&built_surfaces)
+            .zip(&prepared)
+            .map(|((muscle, surface), ends)| muscle_definition(muscle, surface, ends))
+            .collect(),
+        bones: obstacles.clone(),
+    };
+    let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
+    let separated = tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes)?;
+    let mut separation_notes = Vec::new();
+
+    let mut muscles = Vec::new();
+    let mut notes = Vec::new();
+    for (((muscle, atlas_surface), ends), (moved, movement)) in spec
+        .muscles
+        .iter()
+        .zip(&surfaces)
+        .zip(&prepared)
+        .zip(separated.meshes.iter().zip(&separated.movements))
+    {
+        let moved = as_written(moved, &muscle.name)?;
+        let surface = &Surface::new(moved);
+        let area_of = |vertices: &[usize]| vertices.iter().map(|&v| surface.area[v]).sum::<f64>();
+        let atlas_area_of =
+            |vertices: &[usize]| vertices.iter().map(|&v| atlas_surface.area[v]).sum::<f64>();
+        let Prepared {
+            from_on,
+            from_name,
+            to_name,
+            origin,
+            contact_area,
+            insertion,
+            held_note,
+            ..
+        } = ends;
+        let ends_before = atlas_area_of(origin) + atlas_area_of(insertion);
+        let ends_after = area_of(origin) + area_of(insertion);
+        let largest_at = atlas_surface.mesh.vertices()[movement.largest_vertex];
+        separation_notes.push(format!(
+            "| {} | {} of {} | {:.1} | {:.2} | {:.2} | {:.3} | ({:.1}, {:.1}, {:.1}) | {:.3} | \
+             {:.2}, {:.2} | {:.2}, {:.2} | {:.2}, {:.2} | {:.4} → {:.4} | {:.3} → {:.3} |",
+            muscle.name,
+            movement.moved,
+            surface.mesh.vertices().len(),
+            movement.moved_area * 1e4,
+            movement.mean_moved * 1e3,
+            movement.largest * 1e3,
+            movement.rms * 1e3,
+            largest_at.x * 1e3,
+            largest_at.y * 1e3,
+            largest_at.z * 1e3,
+            movement.ends_drift * 1e3,
+            movement.in_bone_before * 1e3,
+            movement.in_muscle_before * 1e3,
+            movement.in_bone_relaxed * 1e3,
+            movement.in_muscle_relaxed * 1e3,
+            movement.in_bone_after * 1e3,
+            movement.in_muscle_after * 1e3,
+            movement.volume_before * 1e6,
+            surface.mesh.signed_volume() * 1e6,
+            ends_before * 1e4,
+            ends_after * 1e4,
+        ));
         let volume = surface.mesh.signed_volume();
         let has_footprint = |end: FootprintEnd| {
             spec.footprints
@@ -760,8 +1425,8 @@ pub fn build(
         };
         notes.push(format!(
             "**{}** — atlas surface {}: {} vertices, {} triangles, volume {:.1} cm³, area {:.1} \
-             cm²; origin: {} vertices, {:.1} cm² on the {}{}; insertion: {} vertices, {:.1} cm² \
-             on the {} ({}).{}{}",
+             cm²; origin: {} vertices, {:.1} cm² on the {}{}{}; insertion: {} vertices, {:.1} \
+             cm² on the {} ({}).{}{}",
             muscle.name,
             muscle.surface,
             surface.mesh.vertices().len(),
@@ -769,16 +1434,25 @@ pub fn build(
             volume * 1e6,
             surface.mesh.surface_area() * 1e4,
             origin.len(),
-            area_of(&origin) * 1e4,
-            from.name,
+            area_of(origin) * 1e4,
+            from_name,
             if has_footprint(FootprintEnd::Origin) {
                 " (its measured footprint within the contact area, below)"
             } else {
                 ""
             },
+            if matches!(from_on, AttachedTo::Bone { .. }) && *contact_area > 0.0 {
+                format!(
+                    ", {:.2} of the area within the contact reach of it (the rest lies nearer \
+                     the insertion than the line muscle's fibres are long)",
+                    atlas_area_of(origin) / contact_area
+                )
+            } else {
+                String::new()
+            },
             insertion.len(),
-            area_of(&insertion) * 1e4,
-            to.name,
+            area_of(insertion) * 1e4,
+            to_name,
             match (
                 muscle.insertion.region,
                 has_footprint(FootprintEnd::Insertion),
@@ -794,39 +1468,32 @@ pub fn build(
                 format!(" {}", muscle.note)
             }
         ));
-        muscles.push(TissueMuscleDefinition {
-            name: muscle.name.clone(),
-            atlas_file: muscle.surface.clone(),
-            volume: rounded(volume * 1e3) / 1e3,
-            surface: surface_definition(&surface.mesh),
-            origin: AttachmentDefinition {
-                on: from.on,
-                vertices: indices(&origin),
-                area: rounded(area_of(&origin)),
-                rule: origin_rule,
-            },
-            insertion: AttachmentDefinition {
-                on: to.on,
-                vertices: indices(&insertion),
-                area: rounded(area_of(&insertion)),
-                rule,
-            },
-            held,
-        });
+        muscles.push(muscle_definition(muscle, surface, ends));
     }
 
-    let constants = &spec.constants;
     let definition = TissueDefinition {
         schema: TISSUE_SCHEMA,
         arm: arm.name.clone(),
         contact_reach: reach,
-        constants: TissueConstants {
-            specific_tension: constants.specific_tension.constant(),
-            muscle_shear_modulus: constants.muscle_shear_modulus.constant(),
-            muscle_bulk_modulus: constants.muscle_bulk_modulus.constant(),
-            tendon_shear_modulus: constants.tendon_shear_modulus.constant(),
-            tendon_bulk_modulus: constants.tendon_bulk_modulus.constant(),
-        },
+        constants: tissue_constants,
+        septa: septa
+            .iter()
+            .map(|septum| -> Result<_, BuildError> {
+                let carrier = bones
+                    .get(septum.spec.bone.as_str())
+                    .map(|(_, bone)| bone.body.clone())
+                    .ok_or_else(|| {
+                        BuildError::Spec(format!("septum `{}`: unknown bone", septum.spec.name))
+                    })?;
+                Ok(TissueSeptumDefinition {
+                    name: septum.spec.name.clone(),
+                    bone: septum.spec.bone.clone(),
+                    body: carrier,
+                    surface: surface_definition(&septum.sheet),
+                    note: septum.spec.note.clone(),
+                })
+            })
+            .collect::<Result<_, _>>()?,
         muscles,
         bones: obstacles,
     };
@@ -871,6 +1538,76 @@ pub fn build(
             report.push('\n');
         }
     }
+    let _ = write!(
+        report,
+        "\n## Shapes free of overlap\n\nThe atlas draws the muscles overlapping the bones and \
+         each other. Before the surfaces are written they are made free of overlap, once, so \
+         that no run begins by pushing them apart (issue I46; \
+         `crates/arm_builder/src/tissue_overlap.rs`): the nine bodies are built on {:.0} mm cubes \
+         with their ends bound but without fibre or tendon laws, so that the overlap alone \
+         loads them; the humerus, ulna and radius and every two neighbouring bodies are kept \
+         apart as in a run, and the overlap is removed over {} balances, the contact pressures \
+         updated until no contact point lies deeper than {:.2} mm (as the contacts measure it: \
+         {:.2} mm in bone and {:.2} mm in another body before, {:.3} and {:.3} mm after). The \
+         surfaces carried by the cubes are the new shapes; the vertices of the two ends are put \
+         back where they were; what overlap is left (where the contacts' search stalls between \
+         two faces of an edge, or where two bodies meet next to both their bound ends) is pushed \
+         out point by point to {:.1} mm outside the nearest surface, half way where the other \
+         muscle can move too ({} rounds); and each muscle is given back the volume its atlas \
+         surface encloses, to within {:.0e} of it, by moving its free vertices along their \
+         normals by one common distance. Constructed. Distances in mm, areas in cm², volumes in cm³; the \
+         deepest overlaps are of a vertex or triangle centre not wholly at an end, measured \
+         exactly on the surfaces, before and after.\n\n| muscle | vertices moved | their \
+         area | mean move | largest move | rms over the surface | where the largest was | \
+         largest move of an end's vertex before it was put back | deepest in bone, in a muscle, \
+         before | after the relaxation | after the touch-up | volume | area of the two ends |\n\
+         |---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+        tissue_overlap::RELAX_SPACING * 1e3,
+        tissue_overlap::STAGES,
+        tissue_overlap::RELAX_TOLERANCE * 1e3,
+        separated.contact_before.0 * 1e3,
+        separated.contact_before.1 * 1e3,
+        separated.contact_after.0 * 1e3,
+        separated.contact_after.1 * 1e3,
+        tissue_overlap::CLEARANCE * 1e3,
+        separated.touch_rounds,
+        tissue_overlap::VOLUME_TOLERANCE,
+    );
+    for note in &separation_notes {
+        report.push_str(note);
+        report.push('\n');
+    }
+    if !septum_notes.is_empty() {
+        let _ = write!(
+            report,
+            "\n## Intermuscular septa\n\nEach septum is a rigid sheet fixed to its bone \
+             (constructed; R10a's stage 1): it runs up the bone's ridge on the side of its \
+             epicondyle, in rows {:.0} mm apart from the epicondyle's level, each row starting at \
+             the bone's furthest vertex toward that side within {:.0} mm of the row's level and \
+             reaching out, square to the humerus's axis, as far as the furthest vertex of the \
+             muscles that arise from it within {:.0} mm of its plane ({:.0} to {:.0} mm). The \
+             muscles' vertices within the contact reach of a sheet are bound as part of their \
+             origins; the sheet is not an obstacle.\n\n",
+            SEPTUM_STEP * 1e3,
+            SEPTUM_SLAB * 1e3,
+            SEPTUM_BAND * 1e3,
+            SEPTUM_WIDTH.0 * 1e3,
+            SEPTUM_WIDTH.1 * 1e3,
+        );
+        for note in &septum_notes {
+            report.push_str("- ");
+            report.push_str(note);
+            report.push('\n');
+        }
+    }
+    if !tendon_notes.is_empty() {
+        report.push_str("\n## Tendons thinned to their measured size\n\n");
+        for note in &tendon_notes {
+            report.push_str("- ");
+            report.push_str(note);
+            report.push('\n');
+        }
+    }
     report.push_str("\n## Obstacles\n\n");
     for bone in &definition.bones {
         let _ = writeln!(
@@ -893,4 +1630,25 @@ pub fn build(
         println!("tissue.json: {} bytes", json.len());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Builds the tissue definition from the atlas and the committed arm
+    /// definition and compares it with the committed files, printing the
+    /// separation's rounds with `KENOMA_SEPARATE_TRACE`: the tissue step of
+    /// `cargo run -p arm_builder -- --check` alone, for work on it.
+    #[test]
+    #[ignore = "builds the tissue definition from the atlas; about a minute"]
+    fn the_tissue_definition_builds_as_committed() -> Result<(), Box<dyn std::error::Error>> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+        let arm_directory = root.join("models").join("arm");
+        let atlas = Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
+        let arm: ArmDefinition = serde_json::from_str(&read(&arm_directory.join("arm.json"))?)?;
+        let check = std::env::var("KENOMA_TISSUE_WRITE").is_err();
+        build(&atlas, &arm_directory, &arm, check)?;
+        Ok(())
+    }
 }

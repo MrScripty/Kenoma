@@ -25,15 +25,13 @@
 //!    elbow as its line muscle does (+10.06 N·m; `tests/tissue_muscles.rs`,
 //!    `measure_how_a_body_turns_the_elbow`). An end that lies on
 //!    another muscle is tied to that muscle's body instead
-//!    ([`biomech::tissue::tie`]). One part of an origin is left unbound:
-//!    vertices closer to the insertion, in a straight line, than the line
-//!    muscle's fibres are long in the atlas pose. A fibre bound there would
-//!    be shorter than any fibre the line muscle has, and where a broad
-//!    origin runs down to the joint (brachialis and the medial head of
-//!    triceps lie on the humerus to within 3 mm of the ulna) it would have
-//!    to shorten to nothing as the joint turns. The muscle still lies on
-//!    the bone there, kept out of it by contact, but is free to slide.
-//!    The definition may also name places that are bound without being an
+//!    ([`biomech::tissue::tie`]). The definition's origin is the part that
+//!    is bound: the builder leaves out of a broad origin without a measured
+//!    footprint the vertices closer to the insertion, in a straight line,
+//!    than the line muscle's fibres are long in the atlas pose
+//!    (`crates/arm_builder/src/tissue.rs`, with [`line_facts_with_force`]);
+//!    the muscle still lies on the bone there, kept out of it by contact,
+//!    but is free to slide. The definition may also name places that are bound without being an
 //!    end of the muscle (the long tendon of the biceps in its groove, while
 //!    the shoulder is held; `models/arm/tissue-spec.toml` gives the reason).
 //! 3. **Fibres.** The fibre direction of each cube is the gradient of the
@@ -215,6 +213,13 @@ pub struct BodySettings {
     /// length along its stations (step 5 of the module description). On in
     /// [`Self::with_spacing`]; off builds the bodies as before.
     pub path_gain: bool,
+    /// Whether the bodies carry their fibres and tendons' laws. Off, every
+    /// cube is the ground substance alone (muscle cubes the muscle's, tendon
+    /// cubes the tendon's shear and bulk moduli): the builder relaxes the
+    /// atlas's overlaps on such bodies, so that what it removes is overlap
+    /// alone (`crates/arm_builder/src/tissue_overlap.rs`). On in
+    /// [`Self::with_spacing`].
+    pub fibres: bool,
 }
 
 impl BodySettings {
@@ -229,6 +234,7 @@ impl BodySettings {
             resting_activation: 0.02,
             tie_outer_nodes: true,
             path_gain: true,
+            fibres: true,
         }
     }
 }
@@ -267,10 +273,8 @@ pub enum TissueArmError {
     Line { muscle: String, source: MuscleError },
     #[error("`{owner}`: its distance grid could not be built: {source}")]
     Distance { owner: String, source: SdfError },
-    #[error(
-        "muscle `{muscle}`: no part of its origin is as far from its insertion as its fibres are long ({fibre_span} m)"
-    )]
-    OriginTooClose { muscle: String, fibre_span: f64 },
+    #[error("muscle `{muscle}`: its origin binds no vertex")]
+    NoOrigin { muscle: String },
     #[error(
         "muscle `{muscle}` joins `{other}`, but none of its attachment lies inside that body's lattice"
     )]
@@ -316,9 +320,6 @@ pub struct BodyFacts {
     /// tied to another muscle).
     pub origin_nodes: usize,
     pub insertion_nodes: usize,
-    /// Share of the origin's area that is bound: the part at least the line
-    /// muscle's fibre span from the insertion.
-    pub origin_bound_share: f64,
     /// Length of the body along its fibres, from origin to insertion, in
     /// metres.
     pub length: f64,
@@ -437,24 +438,46 @@ fn line_facts(
     muscle: &TissueMuscleDefinition,
     resting_activation: f64,
 ) -> Result<LineFacts, TissueArmError> {
-    let index = arm
+    let optimal = arm
         .muscle(&muscle.name)
+        .map(|index| arm.model.muscles()[index].parameters.optimal_fiber_length)
         .ok_or_else(|| TissueArmError::UnknownMuscle(muscle.name.clone()))?;
+    line_facts_with_force(
+        arm,
+        &muscle.name,
+        line_peak_force(tissue, muscle, optimal),
+        resting_activation,
+    )
+}
+
+/// Facts about the line muscle `name` of `arm` in the atlas pose, in
+/// balance at `resting_activation`, with `peak_force` as its greatest
+/// isometric force. The builder of the tissue definition uses its fibre
+/// span to choose the part of a broad origin that is bound
+/// (`crates/arm_builder/src/tissue.rs`).
+pub fn line_facts_with_force(
+    arm: &Arm,
+    name: &str,
+    peak_force: f64,
+    resting_activation: f64,
+) -> Result<LineFacts, TissueArmError> {
+    let index = arm
+        .muscle(name)
+        .ok_or_else(|| TissueArmError::UnknownMuscle(name.into()))?;
     let line = &arm.model.muscles()[index];
     let mut parameters = line.parameters;
-    parameters.max_isometric_force =
-        line_peak_force(tissue, muscle, parameters.optimal_fiber_length);
+    parameters.max_isometric_force = peak_force;
     let path = line
         .path
         .state(arm.model.skeleton(), &arm.reference_pose())
         .map_err(|source| TissueArmError::Path {
-            muscle: muscle.name.clone(),
+            muscle: name.into(),
             source,
         })?;
     let state = parameters
         .equilibrium(path.length, 0.0, resting_activation)
         .map_err(|source| TissueArmError::Line {
-            muscle: muscle.name.clone(),
+            muscle: name.into(),
             source,
         })?;
     Ok(LineFacts {
@@ -507,28 +530,14 @@ impl MuscleBody {
                 .map_err(lattice_error)?;
         let surface = lattice.embed_surface(&mesh).map_err(lattice_error)?;
 
-        // The part of the origin far enough from the insertion to be bound.
-        let at = |vertex: u32| mesh.vertices()[vertex as usize];
-        let bound_origin: Vec<u32> = muscle
-            .origin
-            .vertices
-            .iter()
-            .copied()
-            .filter(|&vertex| {
-                muscle
-                    .insertion
-                    .vertices
-                    .iter()
-                    .all(|&other| (at(vertex) - at(other)).norm() >= line.fibre_span)
-            })
-            .collect();
-        if bound_origin.is_empty() {
-            return Err(TissueArmError::OriginTooClose {
+        // The origin as the definition gives it: the builder has already
+        // chosen the part that is bound (`models/arm/tissue-spec.toml`).
+        if muscle.origin.vertices.is_empty() {
+            return Err(TissueArmError::NoOrigin {
                 muscle: name.clone(),
-                fibre_span: line.fibre_span,
             });
         }
-        let origin = nodes_of_vertices(&lattice, &surface, &bound_origin);
+        let origin = nodes_of_vertices(&lattice, &surface, &muscle.origin.vertices);
         let insertion = nodes_of_vertices(&lattice, &surface, &muscle.insertion.vertices);
         let field_error = |source| TissueArmError::FibreField {
             muscle: name.clone(),
@@ -582,16 +591,6 @@ impl MuscleBody {
             }
         }
 
-        let origin_bound_share = bound_origin
-            .iter()
-            .map(|&vertex| surface.areas[vertex as usize])
-            .sum::<f64>()
-            / muscle
-                .origin
-                .vertices
-                .iter()
-                .map(|&vertex| surface.areas[vertex as usize])
-                .sum::<f64>();
         // Places bound to a bone that are not ends of the muscle: where the
         // body is tendon only. The definition names such places for a tendon
         // that lies in a groove (`models/arm/tissue-spec.toml`); muscle
@@ -632,7 +631,7 @@ impl MuscleBody {
             &field,
             &stations,
             &regions,
-            (origin_bound, insertion_bound, origin_bound_share),
+            (origin_bound, insertion_bound),
             area_fraction,
         );
         let mut facts = facts;
@@ -653,7 +652,7 @@ impl MuscleBody {
             vec![regions.belly_length; lattice.cells().len()]
         };
         facts.path_lengths = Self::percentiles(&lattice, &regions, &path_lengths);
-        let (materials, material_of_cube, laws) = Self::materials(
+        let (mut materials, material_of_cube, mut laws) = Self::materials(
             &line,
             &tissue.constants,
             &stations,
@@ -665,6 +664,12 @@ impl MuscleBody {
             muscle: name.clone(),
             source,
         })?;
+        if !settings.fibres {
+            for material in &mut materials {
+                material.fibre_law = None;
+            }
+            laws.iter_mut().for_each(|law| *law = None);
+        }
         facts.length_gain = regions.belly_length / line.parameters.optimal_fiber_length;
         facts.tendon_strain = Self::tendon_strain(&line, &regions);
         Ok(Self {
@@ -812,7 +817,7 @@ impl MuscleBody {
         field: &FibreField,
         stations: &Stations,
         regions: &Regions,
-        (origin_nodes, insertion_nodes, origin_bound_share): (usize, usize, f64),
+        (origin_nodes, insertion_nodes): (usize, usize),
         area_fraction: f64,
     ) -> BodyFacts {
         let count = stations.count();
@@ -865,7 +870,6 @@ impl MuscleBody {
             volume_ratio: lattice.filled_volume() / muscle.volume,
             origin_nodes,
             insertion_nodes,
-            origin_bound_share,
             length: stations.length(),
             area_fraction,
             length_gain: 0.0,
@@ -1442,6 +1446,33 @@ impl TissueArm {
         outcome
     }
 
+    /// The first balance of the bodies as built, with the skeleton in pose
+    /// `q` and the bodies at `activations`: the reference state every run
+    /// starts from (issue I46). The builder makes the bodies' surfaces free
+    /// of overlap with the bones and with each other outside their
+    /// attachments (`crates/arm_builder/src/tissue_overlap.rs`), so nothing
+    /// is pushed apart: this is one balance of the bodies' own fibres and
+    /// tendons from their built shape, with the fibres held still, allowed
+    /// [`SETTLING_ITERATIONS`] iterations. Returns the deepest contact
+    /// point in a bone and in a paired body before the balance, as the
+    /// contacts measure it (zero when the shapes are free of overlap), and
+    /// the load after it.
+    pub fn start(
+        &mut self,
+        skeleton: &biomech::multibody::Multibody,
+        q: &DVector<f64>,
+        activations: &[f64],
+    ) -> Result<(f64, f64, biomech::tissue::coupled::TissueLoad), CoupledError> {
+        let (in_bone, in_body) = self.tissue.deepest_overlap(skeleton, q)?;
+        let usual = self.tissue.settings.newton.max_iterations;
+        self.tissue.settings.newton.max_iterations = usual.max(SETTLING_ITERATIONS);
+        let outcome = self
+            .tissue
+            .hold(skeleton, q, &self.activations(activations));
+        self.tissue.settings.newton.max_iterations = usual;
+        Ok((in_bone, in_body, outcome?))
+    }
+
     /// How far the surface of body `a`, outside its attachment zones, lies
     /// inside the surface of body `b` now: an independent measure on the
     /// two deformed surfaces ([`biomech::tissue::overlap`]), sampled at
@@ -1835,20 +1866,20 @@ pub fn body_report(
     );
     text.push_str(
         "| muscle | nodes | cubes | lattice volume ÷ atlas volume | bound nodes (origin, \
-         insertion) | share of the origin area bound | line: peak force | line: norm. fibre length in the atlas pose | line: \
+         insertion) | line: peak force | line: norm. fibre length in the atlas pose | line: \
          fibre span | line: tendon slack | body: length along fibres | body: origin tendon | \
          body: belly | body: insertion tendon | area fraction | κ: belly ÷ optimal fibre length | \
          body: tendon strain at peak force | line: volume ÷ optimal fibre length | body: mean belly \
          area | body: smallest belly area | body: largest area | muscle volume ÷ atlas volume | \
          mean fibre angle to the muscle's line | body: fibre paths through the belly, 10th, 50th, \
-         90th percentile by volume |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         90th percentile by volume |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
     for muscle in &tissue.muscles {
         let body = MuscleBody::build(&assembled, tissue, muscle, &settings)?;
         let (line, facts) = (&body.line, &body.facts);
         let _ = writeln!(
             text,
-            "| {} | {} | {} | {:.4} | {}, {} | {:.2} | {:.1} | {:.3} | {:.1} | {:.1} | {:.1} | {:.1} | \
+            "| {} | {} | {} | {:.4} | {}, {} | {:.1} | {:.3} | {:.1} | {:.1} | {:.1} | {:.1} | \
              {:.1} | {:.1} | {:.3} | {:.3} | {:.4} | {:.2} | {:.2} | {:.2} | {:.2} | {:.3} | {:.1}° | {:.1}, {:.1}, \
              {:.1} |",
             muscle.name,
@@ -1857,7 +1888,6 @@ pub fn body_report(
             facts.volume_ratio,
             facts.origin_nodes,
             facts.insertion_nodes,
-            facts.origin_bound_share,
             line.parameters.max_isometric_force,
             line.norm_fibre_length,
             line.fibre_span * 1e3,

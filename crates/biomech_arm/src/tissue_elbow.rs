@@ -492,10 +492,27 @@ impl TissueElbow {
         Ok(self.load.insert(load))
     }
 
-    /// Removes the overlap the atlas draws between the bodies and the bones
-    /// and between neighbouring bodies, over `stages` solves in the present
-    /// pose. Returns the deepest overlap found with a bone and with another
-    /// body, in metres.
+    /// The reference state of every run (issue I46): the first balance of
+    /// the bodies as built, in the present pose at the present activations,
+    /// with nothing to push apart ([`TissueArm::start`]). Returns the
+    /// deepest contact point in a bone and in another body before it, in
+    /// metres (zero when the built shapes are free of overlap).
+    pub fn start(&mut self) -> Result<(f64, f64), ElbowError> {
+        let (in_bone, in_muscle, load) =
+            self.bodies
+                .start(self.model.skeleton(), &self.pose(), &self.activations)?;
+        self.load = Some(load);
+        self.fibres = (0..self.bodies.bodies.len())
+            .map(|index| self.fibre_state(index, None))
+            .collect::<Result<_, _>>()?;
+        Ok((in_bone, in_muscle))
+    }
+
+    /// Removes the overlap between the bodies and the bones and between
+    /// neighbouring bodies, over `stages` solves in the present pose (the
+    /// start before the builder made the shapes free of overlap; kept for
+    /// comparison). Returns the deepest overlap found with a bone and with
+    /// another body, in metres.
     pub fn settle(&mut self, stages: usize) -> Result<(f64, f64), ElbowError> {
         let (in_bone, in_muscle, load) = self.bodies.settle(
             self.model.skeleton(),

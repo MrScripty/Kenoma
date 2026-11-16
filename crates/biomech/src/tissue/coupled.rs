@@ -56,7 +56,13 @@
 //! measures the deepest overlap of every body with every obstacle and with
 //! every paired body, tolerates exactly that much at first, and reduces the
 //! tolerance to zero over a stated number of equilibrium solves, as described
-//! in [`super::contact`].
+//! in [`super::contact`]. That push apart is a path of its own, and its end
+//! depends on how the search goes (two ways of choosing Newton steps settled
+//! the arm's bodies up to 35 mm apart). Where the bodies' shapes can be made
+//! free of overlap before they are built, as the arm's are
+//! (`crates/arm_builder`), no settling is needed: a start from that shape is
+//! one balance with nothing to push apart, and
+//! [`CoupledTissue::deepest_overlap`] says how much, if anything, is left.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -1260,6 +1266,55 @@ impl CoupledTissue {
         self.advance(skeleton, q, activations, Some(time_step))
     }
 
+    /// How deep the contact points of the present shape lie, with the
+    /// skeleton in pose `q` and no tolerance: in each obstacle, body by
+    /// body, and in each paired body, pair by pair (in the order of the
+    /// directed pairs), in metres.
+    #[allow(clippy::type_complexity)]
+    fn overlaps(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+    ) -> Result<(Vec<Vec<f64>>, Vec<f64>), CoupledError> {
+        let kinematics = skeleton.kinematics(q)?;
+        let mut in_obstacles = vec![vec![0.0; self.obstacles.len()]; self.bodies.len()];
+        let mut in_pairs = vec![0.0; self.directed_pairs.len()];
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            for (body, obstacle, term) in &terms.obstacle {
+                in_obstacles[*body][*obstacle] = term.deepest_penetration(&group.x);
+            }
+            for (a, b, term) in &terms.body {
+                if let Some(pair) = self
+                    .directed_pairs
+                    .iter()
+                    .position(|pair| pair == &(*a, *b))
+                {
+                    in_pairs[pair] = term.deepest_penetration(&group.x)?;
+                }
+            }
+        }
+        Ok((in_obstacles, in_pairs))
+    }
+
+    /// The deepest contact point of the present shape, with the skeleton in
+    /// pose `q`, in any obstacle and in any paired body, in metres: the
+    /// overlap a start from this shape would have to remove
+    /// ([`Self::settle`]). Measured as the contacts measure it, with no
+    /// tolerance; zero where nothing overlaps.
+    pub fn deepest_overlap(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+    ) -> Result<(f64, f64), CoupledError> {
+        let (in_obstacles, in_pairs) = self.overlaps(skeleton, q)?;
+        let deepest = |list: &mut dyn Iterator<Item = f64>| list.fold(0.0, f64::max);
+        Ok((
+            deepest(&mut in_obstacles.iter().flatten().copied()),
+            deepest(&mut in_pairs.iter().copied()),
+        ))
+    }
+
     /// Removes the overlap of the current shape with the obstacles and
     /// between paired bodies: tolerates the deepest overlap of each body
     /// with each obstacle and with each paired body, then reduces every
@@ -1277,24 +1332,7 @@ impl CoupledTissue {
             return Err(CoupledError::NoStages);
         }
         self.check_activations(activations)?;
-        let kinematics = skeleton.kinematics(q)?;
-        let mut obstacle_start = vec![vec![0.0; self.obstacles.len()]; self.bodies.len()];
-        let mut pair_start = vec![0.0; self.directed_pairs.len()];
-        for group in &self.groups {
-            let terms = self.terms(group, &kinematics)?;
-            for (body, obstacle, term) in &terms.obstacle {
-                obstacle_start[*body][*obstacle] = term.deepest_penetration(&group.x);
-            }
-            for (a, b, term) in &terms.body {
-                if let Some(pair) = self
-                    .directed_pairs
-                    .iter()
-                    .position(|pair| pair == &(*a, *b))
-                {
-                    pair_start[pair] = term.deepest_penetration(&group.x)?;
-                }
-            }
-        }
+        let (obstacle_start, pair_start) = self.overlaps(skeleton, q)?;
         let deepest = |list: &mut dyn Iterator<Item = f64>| list.fold(0.0, f64::max);
         let in_obstacle = deepest(&mut obstacle_start.iter().flatten().copied());
         let in_body = deepest(&mut pair_start.iter().copied());

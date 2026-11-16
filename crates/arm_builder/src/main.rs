@@ -25,6 +25,7 @@ mod skeleton;
 mod spec;
 mod surface;
 mod tissue;
+mod tissue_overlap;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

@@ -359,7 +359,8 @@ fn measure_at_pace(
     let path = &arm.model.muscles()[line.index].path;
     let mut angle = arm.reference_pose()[0].to_degrees();
     let mut activation = RESTING;
-    let (start_overlap, _, _) = bodies.settle(skeleton, &elbow(angle), &[activation], 5)?;
+    // The first balance from the shape as built, free of overlap (I46).
+    let (start_overlap, _, _) = bodies.start(skeleton, &elbow(angle), &[activation])?;
     println!(
         "{name} at {:.0} mm: {} nodes; overlap with bone at the start {:.2} mm (outside the \
          attachment zones)",

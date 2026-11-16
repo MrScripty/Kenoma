@@ -823,13 +823,19 @@ def check_subjects(sources):
 
 
 def flatten(data, prefix=""):
-    """(key, value) for every leaf; an element of an array of tables is named by its `name` or `muscle`."""
+    """(key, value) for every leaf; an element of an array of tables is named by its `name` or `muscle`.
+
+    Where two elements would share a name (a muscle with a footprint at each end), one that
+    says which `end` it is gets that end after its name: `footprints[brachialis.origin]`."""
     for key, value in data.items():
         if isinstance(value, dict):
             yield from flatten(value, f"{prefix}{key}.")
         elif isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
+            labels = [element.get("name") or element.get("muscle") for element in value]
             for index, element in enumerate(value):
-                label = element.get("name") or element.get("muscle") or str(index)
+                label = labels[index] or str(index)
+                if labels[index] and labels.count(labels[index]) > 1 and element.get("end"):
+                    label = f"{label}.{element['end']}"
                 yield from flatten(element, f"{prefix}{key}[{label}].")
         else:
             yield prefix + key, value

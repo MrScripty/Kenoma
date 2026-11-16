@@ -180,6 +180,27 @@ pub struct TissueDefinition {
     pub muscles: Vec<TissueMuscleDefinition>,
     /// Bones that act as obstacles.
     pub bones: Vec<TissueBoneDefinition>,
+    /// Sheets carried rigidly by a bone that muscles arise from, as the
+    /// intermuscular septa of the arm: the muscles' vertices bound to them
+    /// are part of their origins. Not obstacles.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub septa: Vec<TissueSeptumDefinition>,
+}
+
+/// A sheet carried rigidly by a bone, from which muscles arise (an
+/// intermuscular septum): an open triangle surface in the world frame, in
+/// metres, in the atlas pose.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TissueSeptumDefinition {
+    pub name: String,
+    /// The bone it is fixed to, and the body of the arm definition that
+    /// bone moves with.
+    pub bone: String,
+    pub body: String,
+    pub surface: SurfaceDefinition,
+    /// How it was constructed and from what.
+    pub note: String,
 }
 
 impl TissueDefinition {

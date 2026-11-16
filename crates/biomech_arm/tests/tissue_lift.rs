@@ -309,13 +309,14 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         );
     }
 
-    // The atlas's overlaps are removed, then the elbow is turned to where
-    // the curl starts.
+    // The bodies' first balance from their shapes as built, which the
+    // builder makes free of overlap (issue I46), then the elbow is turned
+    // to where the curl starts.
     let settling = Instant::now();
-    let (in_bone, in_muscle) = elbow.settle(6)?;
+    let (in_bone, in_muscle) = elbow.start()?;
     println!(
-        "overlap in the atlas pose, outside the attachment zones: {:.2} mm with bone, {:.2} mm \
-         between the paired muscles; removed in {:.0} s",
+        "overlap in the atlas pose as built, outside the attachment zones: {:.2} mm with bone, \
+         {:.2} mm between the paired muscles; first balance in {:.0} s",
         in_bone * 1e3,
         in_muscle * 1e3,
         settling.elapsed().as_secs_f64()
@@ -898,6 +899,116 @@ fn measure_where_the_recorded_bodies_overlap() -> TestResult {
     Ok(())
 }
 
+/// The fold of each edge of a surface shared by two triangles: the angle
+/// between the two triangles' normals, in radians, with the station of the
+/// edge (the mean of its two vertices' stations as a fraction of the body's,
+/// 0 at the origin).
+fn edge_folds(
+    surface: &[Vector3<f64>],
+    triangles: &[[u32; 3]],
+) -> std::collections::BTreeMap<(u32, u32), f64> {
+    let mut sides: std::collections::BTreeMap<(u32, u32), Vec<Vector3<f64>>> =
+        std::collections::BTreeMap::new();
+    for corners in triangles {
+        let [a, b, c] = corners.map(|corner| surface[corner as usize]);
+        let Some(normal) = (b - a).cross(&(c - a)).try_normalize(1e-18) else {
+            continue;
+        };
+        for (from, to) in [(0, 1), (1, 2), (2, 0)] {
+            let (p, q) = (corners[from], corners[to]);
+            sides.entry((p.min(q), p.max(q))).or_default().push(normal);
+        }
+    }
+    sides
+        .into_iter()
+        .filter_map(|(edge, normals)| match normals.as_slice() {
+            [first, second] => Some((edge, first.dot(second).clamp(-1.0, 1.0).acos())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Issue I44's count of sharp folds on the recorded curl
+/// (`models/arm/recordings/elbow-curl.kenrun`, or `TISSUE_RECORDING`): for
+/// each body, the edges of its surface that fold by less than 30° in the
+/// frame nearest 20° of elbow flexion and by more than 60° in the frame
+/// nearest 110°, all of them and those in the fifth of the body's stations
+/// nearest its origin; beside them, the edges folded by more than 60° in
+/// the atlas pose (the surface as built, before anything is solved), at 20°
+/// and at 110°. Reads the recording; solves nothing.
+#[test]
+#[ignore = "a measurement that takes about a minute"]
+fn measure_folds_in_the_recorded_curl() -> TestResult {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("models")
+        .join("arm")
+        .join("recordings")
+        .join(std::env::var("TISSUE_RECORDING").unwrap_or_else(|_| "elbow-curl.kenrun".into()));
+    let recording = Recording::from_bytes(&std::fs::read(path)?)?;
+    let elbow = build(2.0)?;
+    let bodies = &elbow.bodies;
+    let nearest = |degrees: f64| {
+        recording.frames.iter().min_by(|a, b| {
+            let off = |frame: &Frame| {
+                (frame.q.first().copied().unwrap_or(f64::NAN).to_degrees() - degrees).abs()
+            };
+            off(a).total_cmp(&off(b))
+        })
+    };
+    let (Some(bent_little), Some(bent_far)) = (nearest(20.0), nearest(110.0)) else {
+        return Err("no frames".into());
+    };
+    println!(
+        "frames at {:.1}° ({:.2} s) and {:.1}° ({:.2} s)\n",
+        bent_little.q[0].to_degrees(),
+        bent_little.time,
+        bent_far.q[0].to_degrees(),
+        bent_far.time
+    );
+    println!(
+        "| muscle | edges | folded under 30° at 20° and over 60° at 110° | of them in the fifth \
+         nearest the origin | over 60° in the atlas pose | at 20° | at 110° |\n\
+         |---|---|---|---|---|---|---|"
+    );
+    let (mut total, mut near_total) = (0, 0);
+    for (index, info) in bodies.bodies.iter().enumerate() {
+        let atlas = bodies.tissue.surface_positions(index);
+        let built = edge_folds(&atlas, &info.triangles);
+        let little = edge_folds(&bent_little.surfaces[index], &info.triangles);
+        let far = edge_folds(&bent_far.surfaces[index], &info.triangles);
+        let stations = info.stations.count().max(1) as f64;
+        let place = |vertex: u32| (info.station_of_point[vertex as usize] as f64 + 0.5) / stations;
+        let sharp = 60.0_f64.to_radians();
+        let flat = 30.0_f64.to_radians();
+        let (mut new, mut near) = (0, 0);
+        for (edge, &fold) in &far {
+            if fold > sharp && little.get(edge).is_some_and(|&before| before < flat) {
+                new += 1;
+                if 0.5 * (place(edge.0) + place(edge.1)) < 0.2 {
+                    near += 1;
+                }
+            }
+        }
+        let count = |folds: &std::collections::BTreeMap<(u32, u32), f64>| {
+            folds.values().filter(|&&fold| fold > sharp).count()
+        };
+        total += new;
+        near_total += near;
+        println!(
+            "| {} | {} | {new} | {near} | {} | {} | {} |",
+            info.name,
+            far.len(),
+            count(&built),
+            count(&little),
+            count(&far)
+        );
+    }
+    println!("| all | | {total} | {near_total} | | | |");
+    Ok(())
+}
+
 /// One muscle's belly in one state.
 struct Measure {
     thickness: f64,
@@ -916,7 +1027,7 @@ struct Measure {
 #[ignore = "a measurement that takes about a quarter of an hour"]
 fn measure_thickness_against_elbow_angle_and_activation() -> TestResult {
     let mut elbow = build(2.0)?;
-    elbow.settle(6)?;
+    elbow.start()?;
     let resting = elbow.activations.clone();
     let forward = Vector3::x();
     let names = ["biceps_long", "biceps_short", "brachialis"];

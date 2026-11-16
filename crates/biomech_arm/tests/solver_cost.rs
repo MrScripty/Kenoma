@@ -114,8 +114,8 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
 #[ignore = "a measurement of cost: about four minutes optimised on eight threads"]
 fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     // The setup and first steps of `tissue_lift.rs`'s curl: the nine
-    // bodies built, the atlas's overlaps removed in six stages, the elbow
-    // turned to 20°, then the curl's first steps of 5 ms with 2 kg.
+    // bodies built, their first balance from the shapes as built, the
+    // elbow turned to 20°, then the curl's first steps of 5 ms with 2 kg.
     let started = Instant::now();
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
@@ -139,11 +139,17 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     elbow.bodies.tissue.path = path()?;
     println!("built in {:.1} s", started.elapsed().as_secs_f64());
 
+    // The first balance from the shapes as built (issue I46: the builder
+    // makes them free of overlap); `SOLVER_SETTLE` (stages) settles them
+    // the old way instead.
     let phase = Instant::now();
-    let (in_bone, in_muscle) = elbow.settle(6)?;
+    let (in_bone, in_muscle) = match std::env::var("SOLVER_SETTLE").ok() {
+        Some(stages) => elbow.settle(stages.parse()?)?,
+        None => elbow.start()?,
+    };
     println!(
-        "settled in six stages in {:.1} s (overlap at the start {:.3} mm with bone, {:.3} mm \
-         between muscles)",
+        "first balance in {:.1} s (overlap at the start {:.3} mm with bone, {:.3} mm between \
+         muscles)",
         phase.elapsed().as_secs_f64(),
         in_bone * 1e3,
         in_muscle * 1e3,
@@ -293,6 +299,72 @@ fn measure_one_ligament_balance_at_90_degrees_under_load() -> TestResult {
 #[test]
 #[ignore = "a comparison of two recordings named in SOLVER_RECORDINGS"]
 fn compare_two_recordings() -> TestResult {
+    compare_recordings()
+}
+
+/// How far two states written by `measure_the_curl_setup_and_its_first_steps`
+/// (`SOLVER_DUMP`) are apart: for each body the largest and the median
+/// distance between its nodes, and the differences of the stored energy,
+/// the joint force and the deepest contacts (`SOLVER_STATES=a.txt,b.txt`).
+/// Two ways of reaching the balance that reach the same one differ by about
+/// what the force tolerance allows (issue I46).
+#[test]
+#[ignore = "compares two state files named in SOLVER_STATES"]
+fn compare_two_states() -> TestResult {
+    let names = std::env::var("SOLVER_STATES")?;
+    let (first, second) = names
+        .split_once(',')
+        .ok_or("SOLVER_STATES: two files, separated by a comma")?;
+    let read = |path: &str| -> Result<Vec<String>, Box<dyn Error>> {
+        Ok(std::fs::read_to_string(path)?
+            .lines()
+            .map(str::to_string)
+            .collect())
+    };
+    let (a, b) = (read(first)?, read(second)?);
+    if a.len() != b.len() {
+        return Err(format!("{} and {} lines", a.len(), b.len()).into());
+    }
+    let mut by_body: std::collections::BTreeMap<usize, Vec<f64>> = Default::default();
+    let numbers = |line: &str| -> Vec<f64> {
+        line.split_whitespace()
+            .filter_map(|word| word.parse::<f64>().ok())
+            .collect()
+    };
+    for (x, y) in a.iter().zip(&b) {
+        let (u, v) = (numbers(x), numbers(y));
+        let is_node = x
+            .split_whitespace()
+            .next()
+            .is_some_and(|word| word.parse::<usize>().is_ok());
+        if is_node && u.len() == 4 && v.len() == 4 {
+            let distance =
+                ((u[1] - v[1]).powi(2) + (u[2] - v[2]).powi(2) + (u[3] - v[3]).powi(2)).sqrt();
+            by_body.entry(u[0] as usize).or_default().push(distance);
+        } else if x != y {
+            println!("{x}\n{y}");
+        }
+    }
+    println!("| body | nodes | largest distance | median | nodes more than 0.01 mm apart |");
+    println!("|---|---|---|---|---|");
+    let mut largest = 0.0_f64;
+    for (body, mut distances) in by_body {
+        distances.sort_by(f64::total_cmp);
+        let most = distances.last().copied().unwrap_or(0.0);
+        largest = largest.max(most);
+        println!(
+            "| {body} | {} | {:.6} mm | {:.6} mm | {} |",
+            distances.len(),
+            most * 1e3,
+            distances[distances.len() / 2] * 1e3,
+            distances.iter().filter(|&&d| d > 1e-5).count()
+        );
+    }
+    println!("largest node distance {:.6} mm", largest * 1e3);
+    Ok(())
+}
+
+fn compare_recordings() -> TestResult {
     // How far two curl recordings are apart, frame by frame: the elbow's
     // angle, its joint force, the activations, the pulls and the surfaces.
     let names = std::env::var("SOLVER_RECORDINGS")?;
