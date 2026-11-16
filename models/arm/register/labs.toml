@@ -586,16 +586,22 @@ value = 0.047
 unit = "m"
 quantity = "Distance from the elbow to the Stage 2 muscle's insertion"
 derivation = "constructed"
-how = "Set to murray2002's peak biceps moment arm (4.7 cm, Table 3) so that the straight path's leverage peaks there; the comment cites Murray et al. 2000."
+how = "Set to murray2000's peak biceps moment arm (4.7 +/- 0.4 cm, Table 2) so that the straight path's leverage peaks there."
 why = "A one-muscle arm with the measured peak leverage."
-evidence = "one source"
+evidence = "several sources"
 [[parameter.candidates]]
-source = "murray2002"
-cohort = "murray2002"
-value = "biceps peak moment arm 4.7 cm at 88 deg"
+source = "murray2000"
+cohort = "murray2000"
+value = "biceps peak moment arm 4.7 (SD 0.4) cm"
 subjects = "10 fresh-frozen arms of 9 donors (5 M, 5 F specimens)"
 method = "cadaver tendon excursion"
 used = true
+[[parameter.candidates]]
+source = "murray2002"
+cohort = "murray2002"
+value = "biceps peak moment arm 4.7 cm at 88 deg (same specimens)"
+subjects = "10 fresh-frozen arms of 9 donors (5 M, 5 F specimens)"
+method = "cadaver tendon excursion"
 
 [[parameter]]
 key = "code:crates/biomech_labs/src/labs/muscle/stage_arm.rs::MAX_ISOMETRIC_FORCE"
@@ -1033,12 +1039,12 @@ value = 0.047
 unit = "m"
 quantity = "Insertion of the Stage 2 biceps below the elbow"
 derivation = "constructed"
-how = "murray2002's peak biceps moment arm (4.7 cm), as stage_arm.rs INSERTION_DISTANCE."
+how = "murray2000's peak biceps moment arm (4.7 cm, Table 2), as stage_arm.rs INSERTION_DISTANCE."
 why = "Measured peak leverage."
 evidence = "one source"
 [[parameter.candidates]]
-source = "murray2002"
-cohort = "murray2002"
+source = "murray2000"
+cohort = "murray2000"
 value = "4.7 cm"
 subjects = "10 fresh-frozen arms of 9 donors (5 M, 5 F specimens)"
 method = "cadaver tendon excursion"
