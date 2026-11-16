@@ -58,6 +58,8 @@
 //! tolerance to zero over a stated number of equilibrium solves, as described
 //! in [`super::contact`].
 
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
 use nalgebra::{DVector, Vector3, Vector6};
 
 use super::attached::Attachment;
@@ -67,7 +69,7 @@ use super::contact::{
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
-use super::newton::{minimise, minimise_each, Problem};
+use super::newton::{minimise_each_reusing, minimise_reusing, Factorisation, Problem};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
@@ -427,6 +429,11 @@ pub struct CoupledTissue {
     /// How the contact with obstacles is enforced beyond the penalty; off
     /// unless set.
     pub augmentation: Augmentation,
+    /// The direct solver's symbolic analysis of each group, kept from one
+    /// search to the next: it is used again only for a matrix with the same
+    /// pattern and held coordinates (contact changes the pattern), so every
+    /// result is what a fresh analysis gives.
+    factorisations: Vec<Mutex<Factorisation>>,
 }
 
 /// Updates of the contact pressures in one solve that may fail to lower
@@ -509,6 +516,13 @@ pub fn points_away_from_nodes(
         .iter()
         .map(|point| !marked_cell[point.cell])
         .collect()
+}
+
+/// A group's kept analysis. A search that panicked while holding it left
+/// it as it was or half replaced; either way it is used again only for a
+/// matrix it was made for, so the poisoning is ignored.
+fn lock(kept: &Mutex<Factorisation>) -> MutexGuard<'_, Factorisation> {
+    kept.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// The contact terms of one group, built for one pose.
@@ -790,6 +804,10 @@ impl CoupledTissue {
             bodies,
             obstacles,
             directed_pairs,
+            factorisations: groups
+                .iter()
+                .map(|_| Mutex::new(Factorisation::default()))
+                .collect(),
             groups,
             place,
             settings,
@@ -1775,7 +1793,10 @@ impl CoupledTissue {
                     options: self.settings.newton,
                 })
                 .collect();
-            minimise_each(&mut problems)
+            let mut guards: Vec<MutexGuard<'_, Factorisation>> =
+                self.factorisations.iter().map(lock).collect();
+            let mut kept: Vec<&mut Factorisation> = guards.iter_mut().map(|g| &mut **g).collect();
+            minimise_each_reusing(&mut problems, &mut kept)
         };
         let mut reports = Vec::with_capacity(first.len());
         for (index, attempt) in first.into_iter().enumerate() {
@@ -1821,7 +1842,25 @@ impl CoupledTissue {
         for (node, target) in targets {
             x[*node] = *target;
         }
-        let failure = match minimise(system, x, &group.held, loads, &self.settings.newton) {
+        let outcome = match self.factorisations.get(index) {
+            Some(kept) => minimise_reusing(
+                system,
+                x,
+                &group.held,
+                loads,
+                &self.settings.newton,
+                &mut lock(kept),
+            ),
+            None => minimise_reusing(
+                system,
+                x,
+                &group.held,
+                loads,
+                &self.settings.newton,
+                &mut Factorisation::default(),
+            ),
+        };
+        let failure = match outcome {
             Ok(report) if report.converged => return Ok(report),
             Ok(report) => Some(report),
             Err(SolidError::Deformation { .. }) => None,

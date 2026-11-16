@@ -194,6 +194,52 @@ pub fn minimise_each(problems: &mut [Problem<'_>]) -> Vec<Result<NewtonReport, S
     }
 }
 
+/// [`minimise_each`], each problem keeping its direct solver's symbolic
+/// analysis in its own `factorisations` entry for the next search
+/// ([`minimise_reusing`]). The results are exactly what [`minimise_each`]
+/// gives. `factorisations` must hold one entry per problem; any problem
+/// beyond its end is solved without one.
+pub fn minimise_each_reusing(
+    problems: &mut [Problem<'_>],
+    factorisations: &mut [&mut Factorisation],
+) -> Vec<Result<NewtonReport, SolidError>> {
+    let mut spare: Vec<Factorisation> = (factorisations.len()..problems.len())
+        .map(|_| Factorisation::default())
+        .collect();
+    let mut kept: Vec<&mut Factorisation> = factorisations
+        .iter_mut()
+        .map(|factorisation| &mut **factorisation)
+        .chain(spare.iter_mut())
+        .collect();
+    let solve = |(problem, factorisation): (&mut Problem<'_>, &mut &mut Factorisation)| {
+        minimise_reusing(
+            problem.system,
+            problem.x,
+            problem.held,
+            problem.loads,
+            &problem.options,
+            factorisation,
+        )
+    };
+    #[cfg(feature = "parallel")]
+    {
+        use rayon::prelude::*;
+        problems
+            .par_iter_mut()
+            .zip(kept.par_iter_mut())
+            .map(solve)
+            .collect()
+    }
+    #[cfg(not(feature = "parallel"))]
+    {
+        problems
+            .iter_mut()
+            .zip(kept.iter_mut())
+            .map(solve)
+            .collect()
+    }
+}
+
 /// The symbolic analysis of the direct solver, kept from one search to the
 /// next ([`minimise_reusing`]). A caller that solves the same system again
 /// and again (the same bodies, terms and held coordinates, in a new pose)
