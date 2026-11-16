@@ -294,6 +294,9 @@ struct BoneSurface {
 /// clearance, in metres (chosen).
 const RAMP: f64 = 4.0e-3;
 
+/// Rounds of smoothing a band's section may take to mend inside-out bricks.
+const MENDING_ROUNDS: usize = 40;
+
 /// Spacing of the distance grid the bands are laid on, in metres.
 const LAY_SPACING: f64 = 1.5e-3;
 
@@ -573,6 +576,8 @@ struct Band {
     centreline: Vec<Vector3<f64>>,
     widths: Vec<f64>,
     widthwise: Vec<Vector3<f64>>,
+    /// Rounds of smoothing that mended inside-out bricks (none for most bands).
+    mended: usize,
 }
 
 impl Band {
@@ -805,9 +810,6 @@ fn sweep(input: &BandInput<'_>) -> Result<Band, BuildError> {
         let turn = biomech::spatial::rotation_about(&tangents[i], twist * share);
         normals[i] = square(turn * transported[i], i);
     }
-    let widthwise: Vec<Vector3<f64>> = (0..stations)
-        .map(|i| normals[i].cross(&tangents[i]).normalize())
-        .collect();
     let [wide_origin, wide_middle, wide_insertion] = input.widths;
     let widths: Vec<f64> = (0..stations)
         .map(|i| {
@@ -831,47 +833,111 @@ fn sweep(input: &BandInput<'_>) -> Result<Band, BuildError> {
         })
         .collect();
     let (across, through) = (input.across, input.through);
-    let mut band = Band {
-        nodes: Vec::new(),
-        elements: Vec::new(),
-        rows,
-        across,
-        through,
-        centreline: centreline.clone(),
-        widths: widths.clone(),
-        widthwise: widthwise.clone(),
-    };
-    for k in 0..=through {
-        for j in 0..=across {
-            for i in 0..stations {
-                band.nodes.push(
-                    centreline[i]
-                        + widthwise[i] * (widths[i] * (j as f64 / across as f64 - 0.5))
-                        + normals[i] * (input.thickness * k as f64 / through as f64),
-                );
-            }
-        }
-    }
-    for k in 0..through {
-        for j in 0..across {
-            for i in 0..stations - 1 {
-                let mut corners = [0; 8];
-                for (corner, node) in corners.iter_mut().enumerate() {
-                    *node = band.index(
-                        i + (corner & 1),
-                        j + ((corner >> 1) & 1),
-                        k + ((corner >> 2) & 1),
+    // A long footprint laid over a sharply curved bone (one wrapping the
+    // epicondyle) can bend the band's middle line within its own plane so
+    // sharply that a brick on the inside of the bend comes out inside out.
+    // Such bricks are mended by smoothing the middle line (pressed back onto
+    // the bone within a footprint) and the section's normal at their
+    // stations and those beside them, a round at a time, until every brick
+    // is sound (constructed; bands without such bricks are laid as before).
+    let perpendicular = |n: Vector3<f64>, t: &Vector3<f64>| (n - t * n.dot(t)).normalize();
+    let mut centreline = centreline;
+    let mut tangents = tangents;
+    let mut mended = 0;
+    loop {
+        let widthwise: Vec<Vector3<f64>> = (0..stations)
+            .map(|i| normals[i].cross(&tangents[i]).normalize())
+            .collect();
+        let mut band = Band {
+            nodes: Vec::new(),
+            elements: Vec::new(),
+            rows,
+            across,
+            through,
+            centreline: centreline.clone(),
+            widths: widths.clone(),
+            widthwise: widthwise.clone(),
+            mended,
+        };
+        for k in 0..=through {
+            for j in 0..=across {
+                for i in 0..stations {
+                    band.nodes.push(
+                        centreline[i]
+                            + widthwise[i] * (widths[i] * (j as f64 / across as f64 - 0.5))
+                            + normals[i] * (input.thickness * k as f64 / through as f64),
                     );
                 }
-                let mut fibre = Vector3::zeros();
-                for corner in [0, 2, 4, 6] {
-                    fibre += band.nodes[corners[corner + 1]] - band.nodes[corners[corner]];
-                }
-                band.elements.push((corners, fibre.normalize(), j));
             }
         }
+        let mut twisted = Vec::new();
+        for k in 0..through {
+            for j in 0..across {
+                for i in 0..stations - 1 {
+                    let mut corners = [0; 8];
+                    for (corner, node) in corners.iter_mut().enumerate() {
+                        *node = band.index(
+                            i + (corner & 1),
+                            j + ((corner >> 1) & 1),
+                            k + ((corner >> 2) & 1),
+                        );
+                    }
+                    if Brick::new(&corners.map(|node| band.nodes[node])).is_err() {
+                        twisted.push(i);
+                    }
+                    let mut fibre = Vector3::zeros();
+                    for corner in [0, 2, 4, 6] {
+                        fibre += band.nodes[corners[corner + 1]] - band.nodes[corners[corner]];
+                    }
+                    band.elements.push((corners, fibre.normalize(), j));
+                }
+            }
+        }
+        if twisted.is_empty() || mended >= MENDING_ROUNDS {
+            return Ok(band);
+        }
+        if std::env::var("LIGAMENT_DEBUG").is_ok() {
+            eprintln!("mending round {mended}: twisted at stations {twisted:?}");
+        }
+        mended += 1;
+        let mut near: Vec<usize> = twisted
+            .iter()
+            .flat_map(|&i| i.saturating_sub(1)..=(i + 2).min(stations - 1))
+            .collect();
+        near.sort_unstable();
+        near.dedup();
+        let line = centreline.clone();
+        for &i in near.iter().filter(|&&i| i > 0 && i + 1 < stations) {
+            let p = line[i] * 0.5 + (line[i - 1] + line[i + 1]) * 0.25;
+            // Within a footprint the line may bridge a hollow of the bone
+            // (its bound nodes then lie a little off the surface) but not
+            // cut into it.
+            let surface = if i <= free_first {
+                Some(input.origin)
+            } else if i >= free_last {
+                Some(input.insertion)
+            } else {
+                None
+            };
+            centreline[i] = match surface {
+                Some(bone) if bone.probe(&p).signed < 0.0 => bone.onto(&p, 0.0),
+                _ => p,
+            };
+        }
+        for (i, slot) in tangents.iter_mut().enumerate() {
+            let (a, b) = (i.saturating_sub(1), (i + 1).min(stations - 1));
+            *slot = (centreline[b] - centreline[a]).normalize();
+        }
+        let copy = normals.clone();
+        for i in 0..stations {
+            normals[i] = if near.contains(&i) {
+                let (a, b) = (i.saturating_sub(1), (i + 1).min(stations - 1));
+                perpendicular(copy[a] + copy[i] * 2.0 + copy[b], &tangents[i])
+            } else {
+                perpendicular(copy[i], &tangents[i])
+            };
+        }
     }
-    Ok(band)
 }
 
 /// Checks that no brick of a body is degenerate or inside out.
@@ -1900,6 +1966,12 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
                 .collect::<Vec<_>>()
                 .join(", ")
         )];
+        if band.mended > 0 {
+            lines.push(format!(
+                "{}: {} rounds of smoothing the middle line and the section's normal where bricks came out inside out over the curved bone (the footprint may then bridge a hollow of the bone, not cut into it).",
+                structure.name, band.mended
+            ));
+        }
         lines.push(format!(
             "{}: strain of each column's chord over its stress-free length, the forearm turning about the fitted axis: {}.",
             structure.name,
