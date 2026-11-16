@@ -16,6 +16,11 @@ Two official sources are used:
 Run:  python3 -I -B scripts/fetch_elements.py --release 4
       python3 -I -B scripts/fetch_elements.py --release 3
 Re-running skips files that are already present with the recorded SHA-256.
+
+Release 3.0 is never committed (issue I48). Its archive directory is read
+from, and its meshes and download records are written to, the git-ignored
+local copy (bp3d_common.RELEASE3_*); without the local archive directory the
+script says so and fetches nothing.
 """
 import argparse
 import datetime
@@ -37,6 +42,7 @@ SOURCES = {
         'identity_key': 'isa',
         'id_field': 'release4_file_id',
         'budget': 60 * 1024 ** 2,
+        'audit': c.AUDIT,
     },
     '3': {
         'label': 'release3.0_obj95',
@@ -46,6 +52,7 @@ SOURCES = {
         'identity_key': 'release3_obj_95',
         'id_field': 'release3_file_id',
         'budget': 200 * 1024 ** 2,
+        'audit': c.RELEASE3_AUDIT,
     },
 }
 SAFE_ID = re.compile(r'^[A-Za-z0-9]+$')
@@ -68,20 +75,24 @@ def main():
     parser.add_argument('--release', choices=sorted(SOURCES), required=True)
     args = parser.parse_args()
     source = SOURCES[args.release]
+    audit = source['audit']
+    if args.release == '3' and not c.release3_present(
+            'fetching meshes', audit / source['entries']):
+        return 0
     selection = json.loads((c.DATA / 'selection.json').read_text())
     if selection['problems']:
         raise SystemExit('selection.json lists problems; fix them first')
     entries = {}
-    for entry in json.loads((c.AUDIT / source['entries']).read_text()):
+    for entry in json.loads((audit / source['entries']).read_text()):
         base = re.split(r'[\\/]', entry['filename'])[-1]
         if base.endswith('.obj'):
             entries[base[:-4]] = entry
     identity = json.loads((c.AUDIT / source['identity_file']).read_text())[source['identity_key']]
-    out_dir = c.ORIGINAL / source['label']
+    out_dir = c.original_folder(source['label'])
     out_dir.mkdir(parents=True, exist_ok=True)
-    pins_path = c.AUDIT / (source['label'] + '_members.json')
+    pins_path = audit / (source['label'] + '_members.json')
     pins = json.loads(pins_path.read_text()) if pins_path.exists() else {}
-    log_path = c.AUDIT / (source['label'] + '_download_log.json')
+    log_path = audit / (source['label'] + '_download_log.json')
     previous_log = json.loads(log_path.read_text()) if log_path.exists() else []
     session = c.Session(budget_bytes=source['budget'])
     failures = []
@@ -125,9 +136,9 @@ def main():
         print('ok', file_id, len(raw), row['structure'], flush=True)
         pins_path.write_text(json.dumps(pins, indent=1) + '\n')
     pins_path.write_text(json.dumps(pins, indent=1) + '\n')
-    (c.AUDIT / (source['label'] + '_download_log.json')).write_text(
+    log_path.write_text(
         json.dumps(previous_log + session.log, indent=1) + '\n')
-    (c.AUDIT / (source['label'] + '_failures.json')).write_text(json.dumps({
+    (audit / (source['label'] + '_failures.json')).write_text(json.dumps({
         'checked_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'wanted': len(wanted),
         'present': sum(1 for row in wanted

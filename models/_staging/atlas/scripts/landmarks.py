@@ -6,6 +6,9 @@ files; written out in metres). Each landmark is computed twice, once from the
 release-4.0 mesh and once from the denser release-3.0 mesh, and the second is
 carried into release-4.0 coordinates with the per-bone rigid registration from
 compare_releases.py. The difference between the two is the stated spread.
+Release 3.0 is never committed (issue I48): its meshes and the registration
+are read from the git-ignored local copy (bp3d_common.RELEASE3_*). Without it
+the release-3.0 half is skipped with a message.
 
 How each landmark is found (all on welded vertices):
 
@@ -271,8 +274,8 @@ POINT_KEYS = ['humeral_head_centre', 'medial_epicondyle', 'lateral_epicondyle',
 
 def main():
     registration = {}
-    reg_path = c.DATA / 'release3_to_release4_registration.json'
-    if reg_path.exists():
+    reg_path = c.RELEASE3_REGISTRATION
+    if c.release3_present('landmarks from the release-3.0 mesh', c.RELEASE3_ORIGINAL, reg_path):
         for e in json.loads(reg_path.read_text())['elements']:
             registration[e['release4_file_id']] = e
     funcs = {'humerus': humerus_landmarks, 'radius': radius_landmarks, 'ulna': ulna_landmarks}
@@ -281,7 +284,7 @@ def main():
         raw[bone] = {}
         for label, folder, fid in (('release4', 'release4.0_isa_obj99', r4),
                                    ('release3', 'release3.0_obj95', r3)):
-            path = c.ORIGINAL / folder / (fid + '.obj')
+            path = c.original_folder(folder) / (fid + '.obj')
             if not path.exists():
                 continue
             v, f, _ = mt.load_obj(path)

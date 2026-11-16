@@ -3,7 +3,10 @@
 
 Standard library only. Nothing is computed here that is not already in
 selection.json, manifest.json, quality.csv, the interpenetration CSVs,
-landmarks.json or the registration file; this only formats them.
+landmarks.json or the registration file; this only formats them. The
+release-3.0 interpenetration table and the registration file are never
+committed (issue I48) and are read from the git-ignored local copy
+(bp3d_common.RELEASE3_*); without it their sections are skipped with a message.
 
 Run:  python3 -I -B scripts/make_report_tables.py > /some/scratch/tables.md
 """
@@ -126,12 +129,17 @@ def bones(rows, release):
 
 
 def overlaps(label, top=30):
-    path = c.DATA / ('interpenetration_%s.csv' % label)
+    release3 = label == c.RELEASE3_LABEL
+    path = (c.RELEASE3_DATA if release3 else c.DATA) / ('interpenetration_%s.csv' % label)
+    summary_path = ((c.RELEASE3_AUDIT if release3 else c.AUDIT)
+                    / ('interpenetration_%s_summary.json' % label))
+    if release3 and not c.release3_present('interpenetration table', path, summary_path):
+        return
     if not path.exists():
         print('\n(no interpenetration table for %s)\n' % label)
         return
     rows = list(csv.DictReader(path.open()))
-    summary = json.loads((c.AUDIT / ('interpenetration_%s_summary.json' % label)).read_text())
+    summary = json.loads(summary_path.read_text())
     print('\n### Interpenetration (%s)\n' % label)
     print('Elements %d; pairs with overlapping bounding boxes %d; interpenetrating pairs %d.\n'
           % (summary['elements'], summary['pairs_with_bounding_box_overlap_tested'],
@@ -206,8 +214,8 @@ def landmarks():
 
 
 def registration():
-    path = c.DATA / 'release3_to_release4_registration.json'
-    if not path.exists():
+    path = c.RELEASE3_REGISTRATION
+    if not c.release3_present('registration table', path):
         return
     data = json.loads(path.read_text())
     print('\n### Release 3.0 against release 4.0\n')
@@ -242,7 +250,7 @@ def main():
     muscles(rows, 'release4.0_isa_obj99')
     bones(rows, 'release4.0_isa_obj99')
     overlaps('release4.0_isa_obj99')
-    overlaps('release3.0_obj95', top=15)
+    overlaps(c.RELEASE3_LABEL, top=15)
     landmarks()
     registration()
 

@@ -5,7 +5,7 @@
  "license": {
   "record": "LICENSE-AND-ATTRIBUTION.md",
   "release4.0_isa_obj99": "CC-BY-4.0 (archive licence page updated 2025-02-27 and the release-4.0 README)",
-  "release3.0_obj95": "UNRESOLVED: CC-BY-4.0 on the archive licence page, but the README in the release-3.0 directory states CC-BY-SA-2.1-JP; do not publish derivatives until the licensor confirms"
+  "release3.0_obj95": "Treated as CC-BY-SA-2.1-JP (the README in the release-3.0 directory states it; the archive licence page says CC-BY-4.0). Not used by the model and never distributed: kept only locally, git-ignored, for comparison (issue I48)"
  },
  "attribution": "BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International",
  "coordinate_system": {

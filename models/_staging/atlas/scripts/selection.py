@@ -18,6 +18,11 @@ requirement  required | optional
 Release-4.0 ids are element file ids (FJ...). Release-3.0 files are named by
 concept id (FMA... or the atlas's own BP...).
 
+The release-3.0 ids are checked against that release's parts list and
+archive directory, which are never committed (issue I48) and are read from the
+git-ignored local copy (bp3d_common.RELEASE3_*). Without it those checks are
+skipped with a message and release3_index_name is left out of selection.json.
+
 Run:  python3 -I -B scripts/selection.py     (writes bodyparts3d/selection.json)
 """
 import json
@@ -273,17 +278,20 @@ def main():
     partof_files = {r[2] for r in c.read_table(c.SOURCES / 'partof_element_parts.txt')[1]}
     isa_entries = {e['filename'].rsplit('/', 1)[1][:-4]: e for e in json.loads(
         (c.AUDIT / 'isa_archive_entries.json').read_text())}
-    # ---- release 3.0 names ----
-    names3 = {}
-    with (c.SOURCES / 'release3' / 'parts_list_e.txt').open(encoding='utf-8') as handle:
-        handle.readline()
-        for line in handle:
-            parts = line.rstrip('\r\n').split('\t')
-            if len(parts) >= 2:
-                names3[parts[0].strip('"')] = parts[1].strip('"')
-    r3_entries = {re.split(r'[\\/]', e['filename'])[-1][:-4]: e for e in json.loads(
-        (c.AUDIT / 'release3_obj_95_archive_entries.json').read_text())
-        if e['filename'].endswith('.obj')}
+    # ---- release 3.0 names (local copy only) ----
+    parts_list3 = c.RELEASE3_SOURCES / 'parts_list_e.txt'
+    entries3 = c.RELEASE3_AUDIT / 'release3_obj_95_archive_entries.json'
+    check3 = c.release3_present('checking the release-3.0 ids', parts_list3, entries3)
+    names3, r3_entries = {}, {}
+    if check3:
+        with parts_list3.open(encoding='utf-8') as handle:
+            handle.readline()
+            for line in handle:
+                parts = line.rstrip('\r\n').split('\t')
+                if len(parts) >= 2:
+                    names3[parts[0].strip('"')] = parts[1].strip('"')
+        r3_entries = {re.split(r'[\\/]', e['filename'])[-1][:-4]: e for e in json.loads(
+            entries3.read_text()) if e['filename'].endswith('.obj')}
     problems = []
     for row in rows:
         r4 = row['release4_file_id']
@@ -297,7 +305,7 @@ def main():
                 r4, row['release3_file_id'])
             row['release4_in_partof_tree'] = r4 in partof_files
         r3 = row['release3_file_id']
-        if r3:
+        if r3 and check3:
             if r3 not in r3_entries:
                 problems.append('release-3.0 file not in archive: ' + r3)
             row['release3_index_name'] = names3.get(r3)

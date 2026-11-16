@@ -7,6 +7,12 @@ also distributed at 95 % reduction, i.e. roughly five times the triangle
 count. This script fetches only documents, tables and ZIP directories so the
 two releases can be compared; it downloads no mesh.
 
+Release 3.0 is never committed (issue I48). Its documents and ZIP directories
+are written to the git-ignored local copy (bp3d_common.RELEASE3_SOURCES and
+RELEASE3_AUDIT); release 2.0's documents and directory, and the combined
+receipts (URLs, sizes, hashes and response headers), go to the repository's
+sources/ and audit/ as before.
+
 Run:  python3 -I -B scripts/fetch_release3_indexes.py
 """
 import hashlib
@@ -36,11 +42,23 @@ ARCHIVES = {
 }
 
 
+def document_target(name):
+    """Release-3.0 documents go only to the local copy."""
+    if name.startswith('release3/'):
+        return c.RELEASE3_SOURCES / name.split('/', 1)[1]
+    return c.SOURCES / name
+
+
+def audit_folder(tag):
+    """Release-3.0 ZIP directories go only to the local copy."""
+    return c.RELEASE3_AUDIT if tag.startswith('release3') else c.AUDIT
+
+
 def main():
     session = c.Session(budget_bytes=40 * 1024 ** 2)
     pins, failures, archives = {}, [], {}
     for name, url, limit in DOCUMENTS:
-        target = c.SOURCES / name
+        target = document_target(name)
         target.parent.mkdir(parents=True, exist_ok=True)
         try:
             data = session.fetch(url, limit, note='document ' + name)
@@ -61,9 +79,11 @@ def main():
             failures.append({'name': tag, 'url': url, 'error': repr(error)})
             print('FAILED', tag, error, flush=True)
             continue
-        (c.AUDIT / (tag + '_zip_central_directory.bin')).write_bytes(cd)
-        (c.AUDIT / (tag + '_zip_end_record.bin')).write_bytes(end)
-        (c.AUDIT / (tag + '_archive_entries.json')).write_text(
+        folder = audit_folder(tag)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / (tag + '_zip_central_directory.bin')).write_bytes(cd)
+        (folder / (tag + '_zip_end_record.bin')).write_bytes(end)
+        (folder / (tag + '_archive_entries.json')).write_text(
             json.dumps(entries, indent=1) + '\n')
         archives[tag] = identity
         print('archive', tag, identity['archive_bytes'], 'bytes,',
