@@ -22,6 +22,10 @@ pub struct ArmDefinition {
     /// Gravitational acceleration in the world frame, in m/s².
     pub gravity: [f64; 3],
     pub activation: ActivationDefinition,
+    /// The fibres' force–velocity curve, the same for every muscle. A
+    /// definition without one has the published curve of the muscle model.
+    #[serde(default)]
+    pub fibres: FibreDynamicsDefinition,
     /// Parents come before their children.
     pub bodies: Vec<BodyDefinition>,
     /// Named points that move with a body, for attaching loads and for
@@ -56,6 +60,36 @@ pub struct ActivationDefinition {
     pub deactivation_time_s: f64,
     pub smoothing: f64,
     pub source: String,
+}
+
+/// The fibres' force–velocity curve: the four constants of the muscle
+/// model's form `d1 asinh(d2 v + d3) + d4`
+/// ([`biomech::muscle::curves::ForceVelocity`]).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct FibreDynamicsDefinition {
+    pub force_velocity: [f64; 4],
+    /// How the constants were obtained.
+    #[serde(default)]
+    pub note: String,
+    #[serde(default)]
+    pub source: String,
+}
+
+impl Default for FibreDynamicsDefinition {
+    fn default() -> Self {
+        Self {
+            force_velocity: biomech::muscle::curves::ForceVelocity::DE_GROOTE_2016.constants,
+            note: "The published curve of the muscle model.".into(),
+            source: "degroote2016".into(),
+        }
+    }
+}
+
+/// The tendon strain at peak force of a muscle whose definition does not
+/// state one: the muscle model's default (OpenSim 4.6).
+fn default_tendon_strain() -> f64 {
+    0.049
 }
 
 /// A rigid body and the joint that carries it on its parent.
@@ -132,6 +166,9 @@ pub struct MuscleDefinition {
     pub tendon_slack_length: f64,
     /// Pennation angle at optimal fibre length, in radians.
     pub pennation: f64,
+    /// Tendon strain at which the tendon carries the peak force.
+    #[serde(default = "default_tendon_strain")]
+    pub tendon_strain_at_peak_force: f64,
     /// The path from origin to insertion.
     pub points: Vec<PointDefinition>,
     #[serde(default)]

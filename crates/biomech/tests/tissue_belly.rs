@@ -12,7 +12,7 @@ use std::error::Error;
 use std::f64::consts::PI;
 
 use biomech::geometry::mesh::TriangleMesh;
-use biomech::muscle::curves::{active_force_length, passive_force_length};
+use biomech::muscle::curves::{active_force_length, passive_force_length, ForceVelocity};
 use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::MuscleFibre;
@@ -107,6 +107,7 @@ fn one_dimensional(shape: &Shape) -> BellyArchitecture {
         belly_length: belly,
         passive_strain_at_peak: 0.6,
         max_shortening_velocity: 10.0,
+        force_velocity: ForceVelocity::DE_GROOTE_2016,
     }
 }
 

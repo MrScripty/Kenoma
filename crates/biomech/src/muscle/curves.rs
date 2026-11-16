@@ -64,18 +64,142 @@ pub fn passive_force_length(l: f64, strain_at_one: f64) -> (f64, f64) {
 }
 
 /// Force–velocity multiplier and its slope at normalised fibre velocity `v`
-/// (negative when shortening). The multiplier is 0 at `v = −1`, 1 at rest and
-/// about 1.79 at `v = +1`.
+/// (negative when shortening), on the published curve
+/// ([`ForceVelocity::DE_GROOTE_2016`]). The multiplier is 0 at `v = −1`, 1 at
+/// rest and about 1.79 at `v = +1`.
 pub fn force_velocity(v: f64) -> (f64, f64) {
-    let [d1, d2, d3, d4] = VELOCITY;
-    let w = d2 * v + d3;
-    (d1 * w.asinh() + d4, d1 * d2 / (w * w + 1.0).sqrt())
+    ForceVelocity::DE_GROOTE_2016.value(v)
 }
 
-/// The normalised fibre velocity at which the force–velocity multiplier equals `multiplier`.
+/// The normalised fibre velocity at which the published force–velocity
+/// multiplier equals `multiplier`.
 pub fn force_velocity_inverse(multiplier: f64) -> f64 {
-    let [d1, d2, d3, d4] = VELOCITY;
-    (((multiplier - d4) / d1).sinh() - d3) / d2
+    ForceVelocity::DE_GROOTE_2016.inverse(multiplier)
+}
+
+/// A force–velocity curve of the published form,
+/// `f(v) = d1 asinh(d2 v + d3) + d4`, given by its four constants.
+///
+/// The published constants ([`ForceVelocity::DE_GROOTE_2016`]) are those of
+/// the muscle model that the stage-2 tests compare with OpenSim, and the
+/// default. A model may carry other constants of the same form as its own
+/// parameters, for example a curve refitted to a measured Hill curvature
+/// ([`ForceVelocity::fitted_to_hill`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ForceVelocity {
+    /// `d1`…`d4`.
+    pub constants: [f64; 4],
+}
+
+impl Default for ForceVelocity {
+    fn default() -> Self {
+        Self::DE_GROOTE_2016
+    }
+}
+
+/// Why a force–velocity curve cannot be fitted.
+#[derive(Clone, Copy, Debug, thiserror::Error, PartialEq)]
+pub enum ForceVelocityError {
+    #[error("the Hill curvature must be positive and finite")]
+    Curvature,
+    #[error("the multiplier at v = +1 must lie between 1 and 2")]
+    Lengthening,
+    #[error("no curve of the published form takes the stated value at v = +1")]
+    NoCurve,
+}
+
+impl ForceVelocity {
+    /// OpenSim 4.6 `DeGrooteFregly2016Muscle`.
+    pub const DE_GROOTE_2016: Self = Self {
+        constants: VELOCITY,
+    };
+
+    /// The multiplier and its slope at normalised fibre velocity `v`.
+    pub fn value(&self, v: f64) -> (f64, f64) {
+        let [d1, d2, d3, d4] = self.constants;
+        let w = d2 * v + d3;
+        (d1 * w.asinh() + d4, d1 * d2 / (w * w + 1.0).sqrt())
+    }
+
+    /// The normalised fibre velocity at which the multiplier equals `multiplier`.
+    pub fn inverse(&self, multiplier: f64) -> f64 {
+        let [d1, d2, d3, d4] = self.constants;
+        (((multiplier - d4) / d1).sinh() - d3) / d2
+    }
+
+    /// The curve of the published form that is 0 at `v = −1`, 1 at rest and
+    /// `lengthening_at_one` at `v = +1`, with `d2` chosen so that over the
+    /// shortening side it comes closest, in the least-squares sense on 101
+    /// evenly spaced velocities from −1 to 0, to Hill's hyperbola of
+    /// curvature `a/F₀` ([`super::derived::hill_force_velocity`]).
+    ///
+    /// For each `d2` the three conditions fix `d1`, `d3` and `d4` (`d3` by
+    /// bisection in [−5, 5], over which the multiplier at `v = +1` rises
+    /// with `d3`); `ln(−d2)` is found by golden-section search in
+    /// [ln 2, ln 200].
+    pub fn fitted_to_hill(
+        curvature: f64,
+        lengthening_at_one: f64,
+    ) -> Result<Self, ForceVelocityError> {
+        if !(curvature.is_finite() && curvature > 0.0) {
+            return Err(ForceVelocityError::Curvature);
+        }
+        if !(lengthening_at_one > 1.0 && lengthening_at_one < 2.0) {
+            return Err(ForceVelocityError::Lengthening);
+        }
+        // With d2 and d3 given, f(−1) = 0 and f(0) = 1 fix d1 and d4.
+        let curve = |d2: f64, d3: f64| {
+            let d1 = 1.0 / (d3.asinh() - (d3 - d2).asinh());
+            Self {
+                constants: [d1, d2, d3, 1.0 - d1 * d3.asinh()],
+            }
+        };
+        let at_one = |d2: f64, d3: f64| curve(d2, d3).value(1.0).0 - lengthening_at_one;
+        let with_d2 = |d2: f64| -> Option<Self> {
+            let (mut low, mut high) = (-5.0, 5.0);
+            let mut at_low = at_one(d2, low);
+            if at_low * at_one(d2, high) > 0.0 {
+                return None;
+            }
+            for _ in 0..200 {
+                let middle = 0.5 * (low + high);
+                let at_middle = at_one(d2, middle);
+                if at_low * at_middle <= 0.0 {
+                    high = middle;
+                } else {
+                    (low, at_low) = (middle, at_middle);
+                }
+            }
+            Some(curve(d2, 0.5 * (low + high)))
+        };
+        let misfit = |log_d2: f64| -> f64 {
+            with_d2(-log_d2.exp()).map_or(f64::INFINITY, |fitted| {
+                (0..=100)
+                    .map(|step| {
+                        let v = -f64::from(step) / 100.0;
+                        let hill = curvature * (1.0 + v) / (curvature - v);
+                        (fitted.value(v).0 - hill).powi(2)
+                    })
+                    .sum()
+            })
+        };
+        let golden = (5.0_f64.sqrt() - 1.0) / 2.0;
+        let (mut low, mut high) = (2.0_f64.ln(), 200.0_f64.ln());
+        let (mut left, mut right) = (high - golden * (high - low), low + golden * (high - low));
+        let (mut at_left, mut at_right) = (misfit(left), misfit(right));
+        for _ in 0..100 {
+            if at_left < at_right {
+                (high, right, at_right) = (right, left, at_left);
+                left = high - golden * (high - low);
+                at_left = misfit(left);
+            } else {
+                (low, left, at_left) = (left, right, at_right);
+                right = low + golden * (high - low);
+                at_right = misfit(right);
+            }
+        }
+        with_d2(-(0.5 * (low + high)).exp()).ok_or(ForceVelocityError::NoCurve)
+    }
 }
 
 fn tendon_stiffness(strain_at_one: f64) -> f64 {
@@ -188,6 +312,36 @@ mod tests {
         for l in [0.99, 1.0, 1.03, 1.06] {
             assert!((tendon_length(tendon_force(l, 0.049).0, 0.049) - l).abs() < 1e-12);
         }
+    }
+
+    #[test]
+    fn a_curve_fitted_to_hill_keeps_the_defining_points_and_follows_the_hyperbola(
+    ) -> Result<(), ForceVelocityError> {
+        let lengthening = force_velocity(1.0).0;
+        for curvature in [0.22, 0.25] {
+            let fitted = ForceVelocity::fitted_to_hill(curvature, lengthening)?;
+            assert!(fitted.value(-1.0).0.abs() < 1e-12);
+            assert!((fitted.value(0.0).0 - 1.0).abs() < 1e-12);
+            assert!((fitted.value(1.0).0 - lengthening).abs() < 1e-9);
+            for step in 0..=10 {
+                let v = -f64::from(step) / 10.0;
+                let hill = curvature * (1.0 + v) / (curvature - v);
+                assert!(
+                    (fitted.value(v).0 - hill).abs() < 0.03,
+                    "{curvature} at {v}"
+                );
+            }
+            for v in [-0.9, -0.3, 0.0, 0.4, 0.95] {
+                slope_matches(|x| fitted.value(x), v);
+                assert!((fitted.inverse(fitted.value(v).0) - v).abs() < 1e-10);
+            }
+        }
+        // The published curve gives more force while shortening.
+        let measured = ForceVelocity::fitted_to_hill(0.22, lengthening)?;
+        assert!(measured.value(-0.3).0 < force_velocity(-0.3).0 - 0.09);
+        assert!(ForceVelocity::fitted_to_hill(0.0, lengthening).is_err());
+        assert!(ForceVelocity::fitted_to_hill(0.22, 2.5).is_err());
+        Ok(())
     }
 
     #[test]

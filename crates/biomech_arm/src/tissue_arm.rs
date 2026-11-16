@@ -748,6 +748,7 @@ impl MuscleBody {
             belly_length: regions.belly_length,
             passive_strain_at_peak: parameters.passive_strain_at_one_norm_force,
             max_shortening_velocity: parameters.max_contraction_velocity,
+            force_velocity: parameters.force_velocity,
         };
         let count = stations.count();
         let area = |station: usize| {

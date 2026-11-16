@@ -5,8 +5,7 @@
 //! `l_M = √((l_MT − l_T)² + w²)` and `cos α = (l_MT − l_T)/l_M`.
 
 use super::curves::{
-    active_force_length, force_velocity, force_velocity_inverse, passive_force_length,
-    tendon_force, tendon_length,
+    active_force_length, passive_force_length, tendon_force, tendon_length, ForceVelocity,
 };
 
 /// Largest normalised tendon force searched when solving for equilibrium.
@@ -29,12 +28,15 @@ pub struct MuscleParameters {
     pub passive_strain_at_one_norm_force: f64,
     /// Tendon strain at which tendon force equals the maximum isometric force.
     pub tendon_strain_at_one_norm_force: f64,
+    /// The force–velocity curve.
+    pub force_velocity: ForceVelocity,
 }
 
 impl MuscleParameters {
     /// Parameters with the model's default shape constants: maximum shortening
     /// velocity 10 optimal lengths per second, passive strain 0.6 and tendon
-    /// strain 0.049 at one normalised force (OpenSim 4.6 defaults).
+    /// strain 0.049 at one normalised force, and the published force–velocity
+    /// curve (OpenSim 4.6 defaults).
     pub fn new(
         max_isometric_force: f64,
         optimal_fiber_length: f64,
@@ -49,6 +51,7 @@ impl MuscleParameters {
             max_contraction_velocity: 10.0,
             passive_strain_at_one_norm_force: 0.6,
             tendon_strain_at_one_norm_force: 0.049,
+            force_velocity: ForceVelocity::DE_GROOTE_2016,
         }
     }
 
@@ -156,7 +159,7 @@ impl MuscleParameters {
         let active = self.max_isometric_force
             * activation
             * active_force_length(norm_length).0
-            * force_velocity(norm_velocity).0;
+            * self.force_velocity.value(norm_velocity).0;
         let passive = self.max_isometric_force
             * passive_force_length(norm_length, self.passive_strain_at_one_norm_force).0;
         MuscleState {
@@ -345,7 +348,7 @@ impl MuscleParameters {
         let passive = passive_force_length(norm_length, self.passive_strain_at_one_norm_force).0;
         let multiplier = (norm_tendon_force / geometry.cos_pennation - passive)
             / (activation * active_force_length(norm_length).0);
-        let fiber_velocity = force_velocity_inverse(multiplier)
+        let fiber_velocity = self.force_velocity.inverse(multiplier)
             * self.max_contraction_velocity
             * self.optimal_fiber_length;
         let tendon_velocity = mt_velocity - fiber_velocity / geometry.cos_pennation;

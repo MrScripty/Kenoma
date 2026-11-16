@@ -99,7 +99,7 @@ use super::fibre::active_work;
 use super::material::{FibreLaw, FibreResponse};
 use super::rate::active_work_over_step;
 use crate::muscle::curves::{
-    active_force_length, force_velocity, passive_energy, passive_force_length,
+    active_force_length, passive_energy, passive_force_length, ForceVelocity,
 };
 
 /// What a belly's fibres are made consistent with: the one-dimensional
@@ -121,6 +121,8 @@ pub struct BellyArchitecture {
     pub passive_strain_at_peak: f64,
     /// Maximum shortening velocity, in optimal fibre lengths per second.
     pub max_shortening_velocity: f64,
+    /// The one-dimensional muscle's force–velocity curve.
+    pub force_velocity: ForceVelocity,
 }
 
 /// Why a belly's fibres cannot be made.
@@ -182,6 +184,7 @@ impl BellyArchitecture {
             width,
             passive_strain_at_peak: self.passive_strain_at_peak,
             max_shortening_velocity: self.max_shortening_velocity,
+            force_velocity: self.force_velocity,
         })
     }
 }
@@ -201,6 +204,7 @@ pub struct BellyFibre {
     width: f64,
     passive_strain_at_peak: f64,
     max_shortening_velocity: f64,
+    force_velocity: ForceVelocity,
 }
 
 /// Normalised fibre length and its first two derivatives with respect to
@@ -289,8 +293,9 @@ impl FibreLaw for BellyFibre {
         let strain = self.passive_strain_at_peak;
         let (active, active_slope) = active_force_length(length);
         let (passive, passive_slope) = passive_force_length(length, strain);
-        let (multiplier, multiplier_slope) = force_velocity((length - previous) / reach);
-        let work = activation * active_work_over_step(length, previous, reach)
+        let (multiplier, multiplier_slope) = self.force_velocity.value((length - previous) / reach);
+        let work = activation
+            * active_work_over_step(&self.force_velocity, length, previous, reach)
             + passive_energy(length, strain)
             - passive_energy(previous, strain);
         self.respond(
@@ -320,6 +325,7 @@ mod tests {
             belly_length: 0.22,
             passive_strain_at_peak: 0.6,
             max_shortening_velocity: 10.0,
+            force_velocity: ForceVelocity::DE_GROOTE_2016,
         }
     }
 
@@ -417,6 +423,7 @@ mod tests {
             belly_length: r * optimal,
             passive_strain_at_peak: 0.6,
             max_shortening_velocity: 10.0,
+            force_velocity: ForceVelocity::DE_GROOTE_2016,
         };
         let law = architecture.fibre(volume / (r * optimal))?;
         let rate = RateMuscleFibre {
