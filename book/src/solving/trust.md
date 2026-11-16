@@ -31,7 +31,9 @@ Some cases are simple enough for algebra to give the answer, and the simulator c
 
 ## Another simulator
 
-The second kind of evidence compares the whole against a program written by other people. [OpenSim](../appendix/sources.md#opensim-core-4.6) implements the same published muscle model ([De Groote et al. 2016](../appendix/sources.md#degroote2016)) and its own rigid-body mechanics. It was run on a published arm with two joints and six muscles ([Arm26](../appendix/sources.md#arm26-osim)), and its results were stored as tables that this simulator must reproduce.
+The second kind of evidence compares the whole against a program written by other people. [OpenSim](../appendix/sources.md#opensim-core-4.6) implements the same published muscle model ([De Groote et al. 2016](../appendix/sources.md#degroote2016)) and its own rigid-body mechanics. It was run on a published arm with two joints and six muscles ([Arm26](../appendix/sources.md#arm26-osim)), and its results were stored as tables. Given that same small arm and those same muscle curves, this simulator must reproduce them.
+
+This is a test of the program, not of the arm. The arm this book builds has its own anatomy and its own measured parameters, and nothing in it is set to agree with OpenSim. Its results are judged against measurements of real people, in the last section of this chapter. OpenSim serves only as a second, independently written program, run on a shared test case so that the arithmetic of the two can be compared to many decimal places. Measurements cannot do that job. People differ from one another by 30 % or more, so a programming slip that moves a result by 10 % would hide inside the spread of any measurement. Two programs given identical inputs should agree to rounding, so such a slip stands out at once.
 
 | Quantity compared | Cases | Largest difference allowed |
 |---|---|---|
