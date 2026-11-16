@@ -1,0 +1,304 @@
+# Subject and method records for the tables of research round F1 (fat in the arm). Schema: README.md.
+
+# --- How much fat, and where -------------------------------------------------------------------
+
+# Subject records for the rows of g_multi_arm_subcutaneous_fat_r9 and g_multi_arm_fat_composition_r9 (fat round F1, agent A).
+
+[mcdowell2008]
+source = "mcdowell2008"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "19,593 examined (all ages); per row n in the table (e.g. 755 men 20-29 y with a triceps skinfold)"
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = "not applicable", sd = "not applicable", min = 0.0, max = "not applicable", note = "tabulated by age group from birth to 80+ y; rows used are 17-19 y and adult decades" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = "not reported", note = "counts are per table cell, e.g. triceps 4,152 men and 3,552 women aged 20+" }
+side = "not reported"
+dominance = "not reported"
+condition = "civilian non-institutionalised US population; pregnant women excluded from the women's tables"
+preparation = "not applicable"
+method_class = ["anthropometry"]
+method_detail = "NHANES 2003-2006 mobile examination centre: upper arm length acromion to olecranon with midpoint marked, mid-arm circumference by tape, triceps and subscapular skinfolds by skinfold caliper to 0.1 mm; weighted means, SEM and percentiles."
+basis = "NHSR No. 10 Methods (Anthropometry examination component) and Tables 22-23, 28-32, read in the PDF text 2026-11-16."
+population = "United States, 2003-2006, all race and ethnicity groups (Mexican American, non-Hispanic black and white also tabulated)"
+
+[borrud2010]
+source = "borrud2010"
+tables = ["g_multi_arm_fat_composition_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "19,040 completed DXA scans; per row n in the table (e.g. 2,183 men 20-39 y)"
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = "not applicable", sd = "not applicable", min = 8.0, max = "not applicable", note = "tabulated by age group 8-11 to 80+ y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = { mean = 26.1, sd = "not reported", min = "not reported", max = "not reported", note = "total-body DXA % fat of men 20-39 y (SEM 0.1, median 26.1); women 20-39 y 37.8" }
+sex = { male = 6559, female = 6532, unit = "subjects", note = "adults 20 y and over" }
+side = "both arms tabulated separately (left Tables 16-20, right Tables 26-30)"
+dominance = "not reported"
+condition = "civilian non-institutionalised US population; pregnant women, people over 300 lb or taller than 6 ft 5 in excluded from scanning"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body DXA, Hologic QDR 4500A; regional fat, lean soft tissue and fat-free mass; lean reduced by 5 % and added to fat (QDR 4500A correction); invalid regions multiply imputed."
+basis = "Series 11 No. 250 Methods (pp. 1-4) and Tables 3, 16-20, 26-30, read in the PDF text 2026-11-16."
+population = "United States, NHANES 1999-2004, all race and ethnicity groups"
+
+[maruyama1991]
+source = "maruyama1991"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 125
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 21.9, sd = 1.38, min = 20.0, max = 25.0, note = "men; women 21.3 +/- 0.85 y (20-23)" }
+height_m = { mean = 1.709, sd = 0.0514, min = 1.601, max = 1.819, note = "men; women 1.581 +/- 0.050 m" }
+body_mass_kg = { mean = 62.7, sd = 6.23, min = 50.8, max = 78.4, note = "men; women 50.9 +/- 6.04 kg" }
+bmi = "not reported"
+body_fat_percent = { mean = 9.53, sd = 1.90, min = 7.07, max = 16.53, note = "men, estimated from skinfolds (Nagamine/Fujimoto equations); women 15.08 +/- 4.26 (9.02-28.60)" }
+sex = { male = 59, female = 66, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy young adults of normal build (Rohrer index men 1.26, women 1.29)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound 7.5 MHz mechanical-sector probe with water bag, standing, probe held in a fixture at constant light pressure; skin + subcutaneous fat thickness at 54 points, 16 of them on the arm (4 lines x 4 levels)."
+basis = "Methods section (Japanese), Table 1 and Table 2 read in the J-STAGE PDF 2026-11-16."
+population = "Japanese university students"
+
+[sengeis2019]
+source = "sengeis2019"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 61
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 21.4, sd = 5.5, min = "not reported", max = "not reported", note = "all 61; adult women 21.6 +/- 3.7, adult men 24.2 +/- 5.8" }
+height_m = { mean = 1.730, sd = 0.08, min = "not reported", max = "not reported", note = "all 61; adult women 1.681, adult men 1.763" }
+body_mass_kg = { mean = 75.6, sd = 18.3, min = "not reported", max = "not reported", note = "all 61; adult women 65.3 +/- 6.3, adult men 82.1 +/- 12.7" }
+bmi = { mean = 25.0, sd = 4.0, min = "not reported", max = "not reported", note = "all 61; adult women 23.1 +/- 1.6, adult men 26.3 +/- 2.7" }
+body_fat_percent = "not reported"
+sex = { male = 35, female = 26, unit = "subjects", note = "adult groups used for rows: 26 men, 16 women (heavyweights and juniors excluded)" }
+side = "right"
+dominance = "not reported"
+condition = "athlete (elite judo, international level, pre-competition training camp)"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "anthropometry"]
+method_detail = "Standardised B-mode ultrasound (Muller 2016) at 8 sites incl. distal triceps and brachioradialis, compression-free, sound speed 1450 m/s, semi-automatic multiple thickness; Harpenden skinfolds at 8 ISAK sites."
+basis = "Europe PMC full-text XML: Methods (Participants, Ultrasound site marking), Table 1, Results, read 2026-11-16."
+population = "Austrian and international elite judokas"
+
+[muller2016]
+source = "muller2016"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = "1 for the site values (a female artistic gymnast); 12 athletes for the reliability study"
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = { mean = 59.6, sd = "not applicable", min = "not applicable", max = "not applicable", note = "the one gymnast whose site values are taken" }
+bmi = { mean = 20.5, sd = "not applicable", min = "not applicable", max = "not applicable", note = "the one gymnast" }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 1, unit = "subjects", note = "rows come from one woman" }
+side = "right"
+dominance = "not reported"
+condition = "athlete (artistic gymnastics, phase of reduced training)"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "standard or definition"]
+method_detail = "Defines the 8-site compression-free ultrasound standard (GE Logiq e, 18 MHz, 3-5 mm gel layer, 1450 m/s) and its accuracy (0.2 mm)."
+basis = "Europe PMC full-text XML: Parts A-C and Fig. 3 caption, read 2026-11-16."
+
+[sim2014]
+source = "sim2014"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 156
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 62.15, sd = 13.91, min = "not reported", max = "not reported", note = "adults 18 y and over; age classes <=44, 45-64, >=65 tabulated" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 24.09, sd = 3.43, min = "not reported", max = "not reported", note = "BMI by InBody 230; 58.4 % overweight class (23-25)" }
+body_fat_percent = "not reported"
+sex = { male = 84, female = 72, unit = "subjects", note = "computed here from 53.8 % male of 156" }
+side = "one side only (side not stated in the text read)"
+dominance = "not reported"
+condition = "patients (diabetes for more than 1 year; no muscle or nerve disease or skin damage at the sites; 32.7 % on insulin)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound (Accuvix XG, 7-12 MHz), skin (epidermis + dermis) and subcutaneous fat thickness at 8 upper-arm and 10 abdominal injection-chart points; multiple regression on age, sex, BMI."
+basis = "Europe PMC full-text XML Methods and Results; Tables 4-5 read from the PMC table images, 2026-11-16."
+population = "Korean adults, Samsung Medical Center, Seoul"
+
+[gibney2010]
+source = "gibney2010"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 388
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = "not read", sd = "not read", min = 18.0, max = 85.0 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = { mean = "not read", sd = "not read", min = 19.4, max = 64.5, note = "recruited in three classes <25, 25-29.9, >=30" }
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", note = "arm SCT rows: 210 measurements in men, 172 in women" }
+side = "not read"
+dominance = "not read"
+condition = "patients (type 1 28 %, type 2 diabetes)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound skin thickness and subcutaneous adipose layer thickness at arm, thigh, abdomen and buttock injection sites (device and site definitions in the main text, not read)."
+basis = "Europe PMC abstract and the open figshare supplement, read 2026-11-16."
+population = "US adults: 40 % white, 25 % Asian, 16 % Black, 14 % Hispanic"
+
+[tai2026]
+source = "tai2026"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 98
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 58.90, sd = 8.49, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 29.86, sd = 4.97, min = 23.0, max = "not reported", note = "inclusion BMI >= 23; 40.8 % pre-obese, 59.2 % obese class I-III (Asian cut-offs)" }
+body_fat_percent = "not reported"
+sex = { male = 43, female = 55, unit = "subjects", note = "computed here from 43.9 % / 56.1 % of 98" }
+side = "not reported"
+dominance = "not reported"
+condition = "patients (type 2 diabetes on insulin for at least 12 months)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Portable ultrasound SonoSite M-Turbo 13-6 MHz linear, skin and SAT at 8 upper-arm and 10 abdominal grid points (after Sim 2014), no compression, one trained operator."
+basis = "Europe PMC full-text XML Methods, Results, Tables 1-4, read 2026-11-16."
+population = "Malaysian (59.2 % Malay, 25.5 % Indian, 15.3 % Chinese), primary care clinic, Johor Bahru"
+
+["clauser1969-fat"]
+source = "clauser1969"
+tables = ["g_multi_arm_subcutaneous_fat_r9", "g_multi_arm_fat_composition_r9"]
+rows = "triceps panniculus thickness (13 cadavers), the quoted Lee-Ng skinfold equation, and the adipose density of Table 32 (2 cadavers)"
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = "13 for triceps fat thickness; 25 adipose samples from 2 cadavers for density"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 49.31, sd = "not recorded", min = "not recorded", max = "not recorded", note = "registry: age SD illegible in OCR; density cadavers aged 61 and 52" }
+height_m = { mean = 1.7272, sd = 0.0594, min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 66.52, sd = 8.70, min = "not recorded", max = "not recorded" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 13, female = 0, unit = "donors" }
+side = "right side for the fat sites (juxta nipple, ilium); triceps side not stated"
+dominance = "not reported"
+condition = "donors selected for absence of wasting and debilitating disease"
+preparation = "Embalmed (Table 32 labels the study's tissues 'Preserved'); panniculus thickness measured on dissection; density by pycnometer on about 1 g samples, room temperature 23.8-25 C."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissected triceps panniculus adiposus thickness at mid acromion-olecranon, posterior arm (Table 8 item 71); tissue densities in water (Table 32)."
+basis = "NTRS PDF pages 46, 88 and 104 read from page images 2026-11-16; stature and mass from the registry notes."
+
+[pirri2022]
+source = "pirri2022"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = "60 arms (both sides)"
+subject_type = ["living"]
+age_y = { mean = 33.23, sd = 13.31, min = 20.0, max = 60.0 }
+height_m = { mean = 1.707, sd = 0.06865, min = 1.58, max = 1.83 }
+body_mass_kg = { mean = 67.28, sd = 13.54, min = 43.0, max = 87.0 }
+bmi = { mean = 23.27, sd = 3.692, min = 15.79, max = 31.6 }
+body_fat_percent = "not reported"
+sex = { male = 14, female = 16, unit = "subjects" }
+side = "both sides measured; no side difference"
+dominance = "not reported"
+condition = "healthy volunteers without upper-limb injury or neuromusculoskeletal history"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound (Sonosite Edge II, 6-15 MHz), short axis, minimal pressure; superficial fascia thickness at anterior and posterior arm and forearm, two levels each, ImageJ."
+basis = "Europe PMC full-text XML Methods, Table 1, Tables 2 and 4, read 2026-11-16."
+population = "Italy (University of Padua)"
+
+[yuasa1987]
+source = "yuasa1987"
+tables = ["g_multi_arm_subcutaneous_fat_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "28 sites (thigh, leg, upper arm, abdomen)"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 69.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "age at death" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1, female = 0, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "died of heart failure; no damage at the sites"
+preparation = "Femoral-artery injection of formalin, glycerin, phenol and ethanol the day after death, 3 months in the same fluid, then about one year supine at 6-10 C."
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Linear B-mode ultrasound 5 MHz (Aloka SSD-210) with light contact, then incision and slide calliper at the same sites."
+basis = "Whole paper (Japanese) read in the J-STAGE PDF 2026-11-16."
+population = "Japanese donor"
+
+[marfelljones1984]
+source = "marfelljones1984"
+tables = ["g_multi_arm_subcutaneous_fat_r9", "g_multi_arm_fat_composition_r9"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = "12 arms and 12 forearms (left and right of each donor)"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 66.7, sd = "not reported", min = 16.0, max = 79.0, note = "computed here from the per-cadaver ages 69, 78, 79, 16, 79, 79" }
+height_m = { mean = 1.616, sd = 0.114, min = 1.485, max = 1.784, note = "supine length, printed mean and SD" }
+body_mass_kg = { mean = 57.608, sd = 13.418, min = 43.6, max = 80.1, note = "mass before dissection, printed mean and SD" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 3, unit = "donors" }
+side = "left and right tabulated separately"
+dominance = "not reported"
+condition = "elderly donors and one 16-year-old; cause of death not read"
+preparation = "Embalmed (embalming fluid flowing into the limbs is mentioned); kept at low temperature; segmented through joint cavities on day 2; tissues kept in airtight containers; fluid loss 1-2.5 % of body mass redistributed to segments and tissues."
+method_class = ["cadaver dissection measurement"]
+method_detail = "Brussels Cadaver Analysis Study: whole-body and segmental anthropometry, hydrostatic weighing, segmentation into 14 segments, dissection of limb segments into skin, adipose tissue, muscle and bone, each weighed in air and water; stepwise regressions of tissue masses on segment anthropometry."
+basis = "SFU Summit PDF (scanned thesis): Ch. 2 methods and Ch. 3 tables read from page images; Tables 4.11-4.12; 2026-11-16."
+population = "Belgian body donors, Vrije Universiteit Brussel"
+
+[hooijmans2022]
+source = "hooijmans2022"
+tables = ["g_multi_arm_fat_composition_r9"]
+rows = "healthy-control rows only"
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = "15 right upper arms"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 13.0, max = 63.0, median = 38.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 9, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy controls (MRC 5 for biceps and triceps), recruited from patients' family and friends and social media"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3 T MRI, 4-point Dixon of the right upper arm lying on the right side; fat fraction = fat/(fat + water) signal, whole-muscle ROIs of brachialis, biceps brachii and triceps brachii."
+basis = "Europe PMC full-text XML Methods, Table 1 and Table 2, read 2026-11-16."
+population = "the Netherlands (University Medical Center Utrecht)"

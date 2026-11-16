@@ -1,0 +1,166 @@
+# Sources for fat in the arm (research round F1; report docs/plans/accurate-arm-baseline/reports/r9-fat.md):
+# amount and distribution, mechanics of adipose tissue, skin and fascia, what fat changes in arm
+# mechanics, and models that include fat. Format: see reference/sources/README.md.
+
+# --- How much fat, and where -------------------------------------------------------------------
+
+# Research round F1 (fat), agent A (amount and site of arm fat). New registry entries.
+# Existing ids reused (not re-registered): clauser1969, nagaoka2002, deleva1996 - see existing_used.txt.
+
+[mcdowell2008]
+citation = "McDowell MA, Fryar CD, Ogden CL, Flegal KM (2008). Anthropometric reference data for children and adults: United States, 2003-2006. National Health Statistics Reports No. 10, 22 October 2008. Hyattsville, MD: National Center for Health Statistics."
+url = "https://www.cdc.gov/nchs/data/nhsr/nhsr010.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "US government work, public domain (NCHS)"
+notes = "Read: Methods (Anthropometry examination component: upper arm length acromion-olecranon with midpoint marked, mid-arm circumference by tape, triceps and subscapular skinfolds by skinfold caliper to 0.1 mm, single examination) and Tables 22-23 (mid-arm circumference, adults), 27-32 (subscapular and triceps skinfold). Taken: triceps skinfold mean (SEM), median and 5th/95th percentiles by sex and decade 20-80+ (Tables 31-32, pp. 35-36) and boys 17-19 y (Table 30); subscapular 20-29 y (Tables 28-29); mid-arm circumference 20-29, 30-39, 80+ (Tables 22-23). Subjects: NHANES 2003-2006, 19,593 examined, nationally representative weighted estimates; men 20-29 y n=755 triceps. Caliper make not named in the report (the NHANES manual cited as ref. 6 was not read). A skinfold is a compressed double fold of skin plus subcutaneous fat. PDF obtained through the WebFetch tool because cdc.gov refused direct download; text extracted with pdftotext."
+
+[borrud2010]
+citation = "Borrud LG, Flegal KM, Looker AC, Everhart JE, Harris TB, Shepherd JA (2010). Body composition data for individuals 8 years of age and older: U.S. population, 1999-2004. Vital and Health Statistics Series 11, No. 250. Hyattsville, MD: National Center for Health Statistics."
+url = "https://www.cdc.gov/nchs/data/series/sr_11/sr11_250.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "US government work, public domain (the report states all material is in the public domain)"
+notes = "Read: Methods (Hologic QDR 4500A fan-beam, Hologic software 8.26:a3* acquisition, Discovery 12.1 analysis; lean decreased 5 % and the same kg added to fat because the QDR 4500A underestimates fat; invalid regions multiply imputed; percentage fat of a region = fat mass / total mass of the region) and Tables 3, 16-20, 26-30. Taken: right arm percentage fat (Table 28) by sex and age group 16-19 to 80+, right arm fat mass (Table 27), right arm total mass (26), lean soft tissue (29), left arm percentage fat (18), total-body percentage fat (3), means with SEM and selected percentiles, all race and ethnicity. Subjects: NHANES 1999-2004, 19,040 completed scans, valid all-region data for 80.0 %; men 20-39 y n=2,183. Region boundaries are the Hologic default (the arm region includes the hand); not drawn in the report. DXA fat is lipid mass, not adipose tissue mass. PDF obtained through the WebFetch tool (cdc.gov refused direct download)."
+
+[maruyama1991]
+citation = "Maruyama Y, Iizuka S, Yoshida K (1991). Ultrasonic observation on distribution of subcutaneous fat in Japanese young adults with reference to sexual difference. The Annals of Physiological Anthropology 10(1):61-70. (Japanese with English abstract, tables and figure legends.)"
+doi = "10.2114/ahs1983.10.61"
+url = "https://www.jstage.jst.go.jp/article/ahs1983/10/1/10_1_61/_pdf/-char/en"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (free on J-STAGE)"
+notes = "Read: Japanese methods (B-mode Aloka SSD-630 with 7.5 MHz mechanical-sector water-bag probe ASU-32WL, standing, probe in a purpose-built fixture to keep contact pressure constant; 54 points on 14 longitudinal lines; the measured value INCLUDES skin thickness ('skin thickness included', recorded as 皮脂厚); muscle identified by voluntary contraction when unclear), Table 1 (subjects), Table 2 (p. 64, means and SDs at all 54 points), Fig. 1 (point map) and Fig. 5. Taken: upper-limb lines G (anterior midline), H (lateral), I (posterior midline), J (medial) at levels 14/15 (upper arm upper/lower third) and 17/18 (forearm upper/lower third), men and women. Subjects: 59 men 20-25 y (21.9 +/- 1.38 y, 170.9 +/- 5.14 cm, 62.7 +/- 6.23 kg, %fat 9.53 +/- 1.90 by skinfold equations of Nagamine/Fujimoto), 66 women 20-23 y (21.3 y, 158.1 cm, 50.9 kg, %fat 15.08). Women thicker at every point (p<0.01); r(%fat, mean thickness) 0.91 men, 0.83 women. Abstract page read through the WebFetch tool (summary only); the numbers were read from the PDF table image itself."
+
+[sengeis2019]
+citation = "Sengeis M, Muller W, Storchle P, Fuhrhapter-Rieger A (2019). Body weight and subcutaneous fat patterning in elite judokas. Scandinavian Journal of Medicine and Science in Sports 29(11):1774-1788."
+doi = "10.1111/sms.13508"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6851779/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read: Methods (ultrasound site marking on the right side per the Muller 2016 standard; Harpenden skinfolds at 8 ISAK sites), Table 1 (anthropometry by group), Results (ratios of median SAT thickness women/men per site) and Fig. 4 legend. Taken: medians at distal triceps (women 6.0, men 2.3 mm) and brachioradialis (2.1, 0.5 mm) in adult judokas, and fibrous-structure share. Subjects: 61 elite judokas; adults analysed: 16 women (21.6 +/- 3.7 y, 1.681 m, 65.3 kg, BMI 23.1) and 26 men (24.2 +/- 5.8 y, 1.763 m, 82.1 kg, BMI 26.3). BMI did not correlate with SAT; skinfold-to-ultrasound ratios varied widely. Athletes: leaner than the general population."
+
+[muller2016]
+citation = "Muller W, Lohman TG, Stewart AD, Maughan RJ, Meyer NL, Sardinha LB, Kirihennedige N, Reguant-Closa A, Risoul-Salas V, Sundgot-Borgen J, Ahammer H, Anderhuber F, Furhapter-Rieger A, Kainz P, Materna W, Pilsl U, Pirstinger W, Ackland TR (2016). Subcutaneous fat patterning in athletes: selection of appropriate sites and standardisation of a novel ultrasound measurement technique: ad hoc working group on body composition, health and performance, under the auspices of the IOC Medical Commission. British Journal of Sports Medicine 50(1):45-54."
+doi = "10.1136/bjsports-2015-095641"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4717413/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read: Part A (B-mode technique; sound speed in fat 1450 m/s vs 1540 default; 3-5 mm gel layer, no compression; GE Logiq e 18 MHz; accuracy 0.2 mm), Part B Table 1 (site definitions; distal triceps DT and brachioradialis BR are the two arm sites), Fig. 3 caption (one gymnast's site values), Part C (interobserver: SEE 0.55 mm on 8-site sums, 12 athletes). Taken: DT 7.11 / BR 2.24 mm (fibrous structures included) in one female gymnast; accuracy 0.2 mm. Skinfolds judged of low validity for SAT thickness because fat is highly compressible."
+
+[storchle2017]
+citation = "Storchle P, Muller W, Sengeis M, Ahammer H, Furhapter-Rieger A, Bachl N, Lackner S, Morkl S, Holasek S (2017). Standardized ultrasound measurement of subcutaneous fat patterning: high reliability and accuracy in groups ranging from lean to obese. Ultrasound in Medicine and Biology 43(2):427-438."
+doi = "10.1016/j.ultrasmedbio.2016.09.014"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.ultrasmedbio.2016.09.014%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND (per Unpaywall and Europe PMC); publisher PDF refused download (HTTP 403)"
+notes = "Abstract only: the Muller 2016 eight-site method (including distal triceps and brachioradialis) applied to 38 participants with BMI 18.6-40.3 and 8-site sums 12-245 mm; intra-observer SEE 1.1 mm. Per-site arm values by BMI group are in the full text, not read. No rows taken. Lead for the BMI dependence of arm SAT by a compression-free method."
+
+[sim2014]
+citation = "Sim KH, Hwang MS, Kim SY, Lee HM, Chang JY, Lee MK (2014). The appropriateness of the length of insulin needles based on determination of skin and subcutaneous fat thickness in the abdomen and upper arm in patients with type 2 diabetes. Diabetes and Metabolism Journal 38(2):120-133."
+doi = "10.4093/dmj.2014.38.2.120"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4021299/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 3.0"
+notes = "Read: Methods (Accuvix XG ultrasound, 7-12 MHz probe; skin = epidermis + dermis; 8 points in 2 columns on the upper-arm injection area from an injection-site chart; one side only; BMI by InBody 230), Results text and Tables 4 and 5 (tables are images in the XML; read from the PMC table images). Taken: upper-arm skin and subcutaneous fat thickness by sex, BMI class and age class (Table 4) and the multiple regression of upper-arm SCT on age, female sex and BMI (Table 5: -0.614 - 0.029 age + 3.345 female + 0.403 BMI, adj. R2 0.632). Subjects: 156 Korean adults with diabetes, 62.15 +/- 13.91 y, 53.8 % men, BMI 24.09 +/- 3.43; an erratum (DMJ 38(3):244) corrects one sentence, not read. Exact anatomical location of the 8 arm points is only in Fig. 2 (image, not read)."
+
+[gibney2010]
+citation = "Gibney MA, Arce CH, Byron KJ, Hirsch LJ (2010). Skin and subcutaneous adipose layer thickness in adults with diabetes at sites used for insulin injections: implications for needle length recommendations. Current Medical Research and Opinion 26(6):1519-1530."
+doi = "10.1185/03007995.2010.481203"
+url = "https://doi.org/10.6084/m9.figshare.11815833.v1"
+read = "abstract"
+verified = "2026-11-16"
+licence = "supplement CC BY 4.0 on figshare; article not open"
+notes = "Read: Europe PMC abstract and the open online supplement (3 pages, read in full). Taken from supplement Tables 1-2: arm skin thickness and subcutaneous adipose layer thickness (SCT) by BMI class (<25, 25-29.9, >=30) and by sex, mean, SD, median, 95% CI. The '<25' label prints as '525' in the PDF text (glyph lost). Abstract: 388 US adults with diabetes, 18-85 y, BMI 19.4-64.5, 40 % white, 25 % Asian, 16 % Black, 14 % Hispanic; mean arm skin 2.2 mm and SCT 10.8 mm; women 5.1 mm more SCT; 10 kg/m2 of BMI = 4 mm SCT. Main-text methods (site location, ultrasound device) not read."
+
+[tai2026]
+citation = "Tai C, Remli Y, Yunus MN (2026). Ultrasound-guided skin and subcutaneous fat thickness profiling for insulin delivery in overweight and obese adults with type 2 diabetes: a cross-sectional Malaysian study. Journal of the ASEAN Federation of Endocrine Societies 41(2)."
+doi = "10.15605/jafes.041.02.6339"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13616070/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC 4.0"
+notes = "Read: Methods (SonoSite M-Turbo 13-6 MHz linear; 8 upper-arm grid points after Sim 2014; skin = epidermis + dermis; no compression), Results and Tables 2-4. Taken: upper-arm skin thickness 1.97 +/- 0.30 mm and SAT 15.00 +/- 3.78 mm (means of 8 sites). Subjects: 98 Malaysian adults with type 2 diabetes on insulin, BMI >= 23 (29.86 +/- 4.97), 58.90 +/- 8.49 y, 56.1 % women. Upper-arm SAT model on BMI, age, sex not significant (p=0.424); women had thinner upper-arm skin."
+
+[pirri2022]
+citation = "Pirri C, Pirri N, Guidolin D, Macchi V, De Caro R, Stecco C (2022). Ultrasound imaging of the superficial fascia in the upper limb: arm and forearm. Diagnostics 12(8):1884."
+doi = "10.3390/diagnostics12081884"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9406830/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (Sonosite Edge II, 6-15 MHz linear, short axis, minimal pressure; Ant 1/Ant 2/Post 1/Post 2 levels on arm and forearm, both sides), Table 1 (subjects), Tables 2 and 4 and correlation Tables 7-8. Taken: superficial fascia thickness, arm anterior 0.40 and posterior 0.53 mm, forearm about 0.40 mm. Subjects: 30 healthy volunteers, 14 men, 16 women, 20-60 y (33.2 +/- 13.3), BMI 15.8-31.6 (23.3 +/- 3.7). The fascia splits subcutaneous tissue into superficial and deep adipose layers; SAT and DAT thicknesses were not reported."
+
+[yuasa1987]
+citation = "Yuasa K, Fukunaga T (1987). Reliability of B-mode ultrasound for measuring subcutaneous fat thickness in the cadaver. Japanese Journal of Physical Fitness and Sports Medicine (Tairyoku Kagaku) 36(1):31-35. (Japanese with English abstract.)"
+doi = "10.7600/jspfsm1949.36.31"
+url = "https://www.jstage.jst.go.jp/article/jspfsm1949/36/1/36_1_31/_pdf/-char/en"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (free on J-STAGE)"
+notes = "Read: whole short paper. One male cadaver, 69 y, embalmed (formalin/glycerin/phenol/ethanol via femoral artery, then stored about one year); 29 sites on thigh, leg, upper arm and abdomen (28 usable); Aloka SSD-210 linear B-mode 5 MHz; then incision and slide calliper. Skin and fat could not be separated on the image, so the ultrasound value is skin + fat. Ultrasound lower than direct at every site: mean difference 1.65 (SD 0.98) mm; r = 0.97; D = 1.0963 B + 0.9332. Per-site table (Table 1) not transcribed."
+
+[marfelljones1984]
+citation = "Marfell-Jones MJ (1984). An anatomically-validated method for the anthropometric prediction of segmental masses. PhD thesis, Kinesiology, Simon Fraser University, Burnaby, BC."
+url = "https://summit.sfu.ca/_flysystem/fedora/sfu_migrate/6231/b1647675x.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (author copyright, 'all rights reserved'; thesis openly hosted by the SFU Summit institutional repository)"
+notes = "The Brussels Cadaver Analysis Study (Clarys, Martin, Drinkwater, Marfell-Jones; Vrije Universiteit Brussel) limb data. Read: Ch. 2 dissection methods (scanned; OCR poor, read from page images: segmentation planes, weighing in air and under water, skin removed first, subcutaneous adipose dissected from skin and segment, any adipose found during muscle and bone dissection allocated to the adipose fraction, fluid-loss adjustment average 5 % segment / 9 % tissue), Ch. 3 tables (printed pp. 76-83: per-cadaver age, sex, mass, and for each arm and forearm the skin, adipose, muscle and bone weights and volumes, segment weight, volume, density, girths, triceps skinfold) and Tables 4.11-4.12 (printed pp. 118, 120: regressions of tissue masses on intra-segmental anthropometry). Subjects: 6 embalmed cadavers, 3 men (69, 78, 16 y) and 3 women (79, 79, 79 y), 43.6-80.1 kg. Shares in our CSV are computed here from the per-cadaver weights. Caveats: right-forearm bone volumes are printed far below the weights (density about 2.5; probable misprint); cadaver 4 right forearm tissues sum to 1115.7 g vs 1117.7 g printed. Published in parts as Clarys and Marfell-Jones 1986 (Hum Biol 58:761-769 and 771-782), not read."
+
+[hooijmans2022]
+citation = "Hooijmans MT, Habets LE, van den Berg-Faay SAM, et al. (2022). Multi-parametric quantitative magnetic resonance imaging of the upper arm muscles of patients with spinal muscular atrophy. NMR in Biomedicine 35:e4696 (full author list and issue not checked; et al. as printed in the article how-to-cite line)."
+doi = "10.1002/nbm.4696"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9286498/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (3 T Philips Ingenia, right upper arm, 4-point Dixon TR/TE/dTE 210/2.3/0.76 ms, voxel 1.5x1.5x6 mm, 33 slices; FF = fat SI/(fat SI + water SI) x 100; whole-muscle ROIs), Table 1 and Table 2. Taken: healthy-control median fat fraction brachialis 7.8 (6.8-11.8) %, biceps brachii 7.6 (6.6-9.9) %, triceps brachii 6.6 (5.9-9.3) %. Controls: 15 (6 men, 9 women), median 38 y (13-63), recruited from patients' family and friends and social media. No BMI given. Biceps FF homogeneous along its length in controls."
+
+[gallagher2005]
+citation = "Gallagher D, Kuznia P, Heshka S, Albu J, Heymsfield SB, Goodpaster B, Visser M, Harris TB (2005). Adipose tissue in muscle: a novel depot similar in size to visceral adipose tissue. American Journal of Clinical Nutrition 81(4):903-910."
+doi = "10.1093/ajcn/81.4.903"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1093/ajcn/81.4.903%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated; author manuscript PMC1482784 (PDF only; PMC and Europe PMC PDF downloads refused to this client)"
+notes = "Abstract only: whole-body MRI IMAT (adipose within the muscle fascia) in 227 women and 111 men, African American, Asian and white, about 44-47 y, BMI 21.7-29.0; IMAT per kg total adipose 58, 46, 44 g/kg (AA, white, Asian). Regional (arm) IMAT not in the abstract. Lead for arm IMAT."
+
+[ruan2007]
+citation = "Ruan XY, Gallagher D, Harris T, Albu J, Heymsfield S, Kuznia P, Heshka S (2007). Estimating whole body intermuscular adipose tissue from single cross-sectional magnetic resonance images. Journal of Applied Physiology 102(2):748-754."
+doi = "10.1152/japplphysiol.00304.2006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1152/japplphysiol.00304.2006%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated; author manuscript PMC2758818 (PDF only, download refused)"
+notes = "Abstract only: single-slice IMAT areas were computed at calf, thigh, buttock, waist, shoulders, UPPER ARM and FOREARM in 103 women (3 races) and 39 white men (45.2 y, BMI 27.1); midthigh best single predictor of total IMAT. The upper-arm and forearm IMAT areas are in the full text (not read). Best open lead for arm IMAT values."
+
+[frisancho1981]
+citation = "Frisancho AR (1981). New norms of upper limb fat and muscle areas for assessment of nutritional status. American Journal of Clinical Nutrition 34(11):2540-2545."
+doi = "10.1093/ajcn/34.11.2540"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1093/ajcn/34.11.2540%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not open (Unpaywall: no OA copy)"
+notes = "Abstract only: arm fat area, arm muscle area and arm muscle circumference percentiles from triceps skinfold and upper-arm circumference of 19,097 white subjects 1-74 y (HANES I 1971-74). Tables not read; arm fat area is a geometric derivation from TSF and MAC, which NHANES (mcdowell2008) gives directly."
+
+[kelly2009]
+citation = "Kelly TL, Wilson KE, Heymsfield SB (2009). Dual energy X-ray absorptiometry body composition reference values from NHANES. PLoS ONE 4(9):e7038."
+doi = "10.1371/journal.pone.0007038"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2737140/fullTextXML"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Full-text XML searched for arm results only: the arm region exists in the data set but the paper reports whole-body and trunk/leg indices (FMI, %fat, trunk/limb fat ratios), not arm tables. No rows taken; borrud2010 gives the NHANES arm tables directly."
+
+[clarys1986]
+citation = "Clarys JP, Marfell-Jones MJ (1986). Anthropometric prediction of component tissue masses in the minor limb segments of the human body. Human Biology 58(5):761-769."
+url = "https://digitalcommons.wayne.edu/humbiol/vol58/iss5/9"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated (Wayne State Digital Commons record; PDF download refused, HTTP 403)"
+notes = "Only the repository record (via a WebFetch summary): 6 embalmed cadavers (3 men, 3 women), arm, forearm, hand, thigh, leg, foot each fractionated into skin, adipose tissue, muscle and bone, weighed in air and water; regression equations from anthropometry. The same data and equations were read in full in marfelljones1984. Companion: Clarys and Marfell-Jones (1986) Anatomical segmentation in humans and the prediction of segmental masses from intra-segmental anthropometry, Hum Biol 58(5):771-782 (not read)."
