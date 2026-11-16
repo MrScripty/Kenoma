@@ -30,42 +30,69 @@ Add a source only after fetching it (or its registry record) and confirming the
 details. `python3 tools/book/sources.py check` rejects any chapter, lab or data
 file that names an unregistered id.
 
+A copy of a paper posted by one of its authors (on a personal or laboratory
+page, or in an institutional repository) is a lawful copy and counts as the
+full text: in the owner's words (2026-11-16), "Yes, we can use papers posted
+by the original author." Its `licence` field says where the copy was read.
+
 ## Sources kept only locally
 
-OpenStax prints on its textbook pages a request that its books not be used to
-train large language models or be ingested into generative AI offerings without
-its permission. In the owner's words, "we have permission to use, but they are
-afraid of the association with AI", and this project is written with an AI
-assistant. The
-repository owner decided (2026-11-16, issue I15) that OpenStax books may still
-be read and compared, but that their citations are kept only on the owner's
-machine, in the git-ignored file `reference/sources/extra-citations`, and that
-the book, its laboratories and this registry cite other open texts for the same
-statements.
+Kenoma is licensed Apache-2.0. The repository owner set the rules for
+material under other terms on 2026-11-16 (issues I15 and I48), in these
+words: "its ok if a share alike source is cited but not copied. Share alike
+data can be used as contributing data for our model/simulation, but the
+original data must remain gitignored as we cant distribute a verbatim copy in
+the repo as doing so would require a license change", and, of sources under
+non-commercial terms, "We can cite it, but we cant distribute its data
+directly. The useful info from them can be used for our model/simulation
+withought duplicating the source it came from."
 
-The same file holds what is taken from share-alike material. Kenoma is
-licensed Apache-2.0, and material under CC BY-SA or CC BY-NC-SA terms, or
-values computed from such a data set, would oblige the work built on it to
-carry the same licence. In the owner's words (2026-11-16): "like openstax, we
-should add citations to the gitignored citation file since we cant relicense
-kenoma as sharalike cc". So a value taken or computed from a share-alike
-source is recorded only in `extra-citations`, under its own id, with where it
-was used and what replaces it. The committed file cites instead a number the
-source prints under terms that allow it (an article under CC BY whose data set
-is CC BY-SA is registered for the article alone), or says that the value is
-held locally from a share-alike source. A share-alike source may still be
-registered and cited for a statement in this project's own words or for a
-fact read from it, with nothing copied; `sources.py check` lists the
-measurement rows that cite such a source, by the registry's `licence` field,
-without failing, so that each can be reviewed.
+1. **Citing any source is fine.** A source under share-alike (CC BY-SA,
+   CC BY-NC-SA) or non-commercial (CC BY-NC, CC BY-NC-ND) terms may be
+   registered and cited like any other; so may Z-Anatomy, which is not
+   distributed. Credit is given where a source asks for it, in the words it
+   asks for (for the Visible Human Project, "Courtesy of the U.S. National
+   Library of Medicine"; `nlm-vhp-terms`).
+2. **Derived values may contribute to the model.** A value computed from such
+   a source (a mean over a data set, a unit conversion, a distance measured on
+   its images) or a summary of it in this project's own words may be
+   committed and used. The row that holds it says which it is: "computed by
+   us" or "our arithmetic" for a derived value, "summarised" for a summary.
+3. **Verbatim copies stay local.** The material itself — data files,
+   transcribed tables, meshes and text — is never committed. It is kept on the
+   owner's machine, git-ignored: data and meshes under `local/` (BodyParts3D
+   release 3.0 is in `local/bodyparts3d-release3/`; `models/atlas/README.md`),
+   and transcribed rows and their citations in
+   `reference/sources/extra-citations`.
+4. **Wikipedia is not cited where an academic source exists.** In the
+   owner's words, "it is not accepted by acedemia and wikipedia has an
+   unfortunate tendency to contain errors."
+5. **OpenStax is local-only for its own reason.** Its textbooks are under
+   CC BY-NC-SA, and their pages also ask that they not be used to train large
+   language models or be ingested into generative AI offerings without
+   OpenStax's permission. In the owner's words, "we have permission to use,
+   but they are afraid of the association with AI", and this project is
+   written with an AI assistant. OpenStax books may be read and compared, but
+   their citations are kept only in `reference/sources/extra-citations`, and
+   the book, its laboratories and this registry cite other open texts for the
+   same statements.
 
-That file is TOML with the fields above, and for each source one or more
-`[[<id>.supports]]` tables: the statement it supports (`statement`), where the
-book, a laboratory or a data file makes it, or made it before the value was
-withdrawn (`cited_in`), the registered ids now cited for it
-(`replacement`), the part of those sources that supports it (`where`), and how
-the texts compare (`comparison`). It has no `.toml` suffix, so that nothing
-reading `reference/sources/*.toml` takes it for part of the registry.
+`python3 tools/book/sources.py check` reports, without failing, every
+measurement and joint table row whose source's registered `licence` is
+share-alike or non-commercial (a source whose data set alone is share-alike
+says so in its `licence` field), and how many of them are marked as derived
+or summarised, so that a person can check that each is derived or summarised
+and not transcribed.
+
+The file `reference/sources/extra-citations` is TOML with the registry's
+fields and, for each source, one or more `[[<id>.supports]]` tables: the
+statement it supports (`statement`), where the book, a laboratory or a data
+file makes it, or made it before it was withdrawn (`cited_in`), the
+registered ids now cited for it (`replacement`), the part of those sources
+that supports it (`where`), and how the texts compare (`comparison`). A
+withdrawn table row may keep its original line in `row`. The file has no
+`.toml` suffix, so that nothing reading `reference/sources/*.toml` takes it
+for part of the registry.
 
 The file is optional. `sources.py check` passes without it; when it is present,
 the check validates it with the rules above and requires each replacement to be
