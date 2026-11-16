@@ -1736,3 +1736,100 @@ preparation = "MCL origins and insertions digitised after dissection"
 method_class = ["cadaver dissection measurement", "other"]
 method_detail = "Kinematic (line) models of twelve elbows: flexion axes fitted per specimen, MCL fibre paths as cubic B-splines, fibre strain over flexion ('other' = kinematic model, not FE)."
 basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 23366643)."
+
+# ---- Ligament stiffness and fibre lengths (data round 2), records written 2026-11-15
+
+[dasilva2025]
+source = "dasilva2025"
+tables = ["i_elbow_ucl_native_joint_tests"]
+rows = "rows with source_id dasilva2025 (the native UCL, tested before reconstruction)"
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 16
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 77, sd = 9, min = "not reported", max = "not reported" }
+height_m = { mean = 1.88, sd = 0.70, min = "not reported", max = "not reported", note = "printed as 188 +/- 70 cm; the SD is implausible but is recorded as printed" }
+body_mass_kg = { mean = 72, sd = 24, min = "not reported", max = "not reported" }
+bmi = { mean = 26, sd = 9, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = "not reported", unit = "upper extremities", note = "printed only as a male:female ratio of 1:3 (4 and 12 of 16 by our arithmetic)" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fresh-frozen at -20 C; dissected of all soft tissue except the joint capsule and ligaments; humerus and ulna/radius cut 20 cm from the joint and potted in resin about 8 cm from the joint line; 90 deg flexion, forearm neutral."
+method_class = ["joint-level cadaver test"]
+method_detail = "Valgus by a linear actuator at a pivot 12.5 cm from the joint axis: 0.5 N m preload for 10 s, 500 cycles between 0.5 and 5 N m at 0.5 Hz, unload, then load to failure at 2 mm/s; Optotrak virtual points on the medial epicondyle and sublime tubercle give length, gapping and elongation; stiffness as torque per degree of a computed opening angle."
+basis = "Methods (Specimen preparation, Testing protocol, Data analysis) and Tables I-II read 2026-11-15 in the Europe PMC full-text XML (PMC12573587)."
+notes = "The 8 cadaver knees of the same paper (59 +/- 7 y, male:female 3:1) gave only the patellar tendon grafts; none of these rows come from them."
+
+[looney2026-native-compiled]
+source = "looney2026"
+tables = ["i_elbow_ucl_native_joint_tests"]
+rows = "rows with source_id looney2026 (Table 3, Intact column)"
+provenance = "secondary: looney2026 (Table 3) reporting the intact-state results of Ahmad 2003, Armstrong 2005, Bernholt 2019, Bodendorfer 2018, Ciccotti 2009, Cohen 2015, Dargel 2015, Hechtman 1998, Hurbanek 2009, McGraw 2013, Paletta 1998, Ruland 2008 and Seiber 2010 (primaries not read)"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "7 to 20 per study (each row's n)"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "not reported"
+method_class = ["joint-level cadaver test", "literature compilation"]
+method_detail = "Intact elbows tested in valgus before UCL reconstruction or repair in each primary study; flexion angle, loading rate and the definition of stiffness differ between studies and are not given in the review."
+basis = "Looney 2026 Methods and Table 3, read in full 2026-11-15 (Europe PMC PMC12835519)."
+notes = "vantrigt2021 Table 2 gives donors for two of these: Ahmad 2003, 10 male, 43 (26-60) y, 70 deg flexion; McGraw 2013, 3 F and 7 M, 52 +/- 6 y, 30 deg flexion. It prints McGraw's stiffness as 21.0 +/- 9.0 N/mm with n 10, where Looney prints 21 +/- 4.5 with n 20."
+
+[kholinne2018]
+source = "kholinne2018"
+tables = ["i_elbow_ligament_fibre_length_change"]
+rows = "rows with source_id kholinne2018"
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = 32.4, sd = "not reported", min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "right elbows (5)"
+dominance = "not reported"
+condition = "volunteers with no history of upper-extremity trauma or disorders"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "other"]
+method_detail = "One CT scan per elbow at neutral rotation; MUCL footprints registered on the bone models from a fresh cadaveric pilot elbow and published anatomy; straight fibres between randomly paired footprint vertices; 'other': flexion simulated by rotating the ulna about a fitted capitellum-trochlea axis from 0 to 135 deg in 1 deg steps, not imaged."
+basis = "Methods (Image Acquisition, Footprint Selection, Ligament Length Kinematic Analysis) and Table 2 read 2026-11-15 in the Europe PMC full-text XML (PMC5871058)."
+notes = "The footprints are not the subjects' own ligaments (no MRI); the lengths are geometric, not ligament strains."
+
+[kholinne2017]
+source = "kholinne2017"
+tables = ["i_elbow_ligament_fibre_length_change"]
+rows = "rows with source_id kholinne2017"
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = 28, sd = "not reported", min = 26, max = 31 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 5, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "male volunteers with no history of evident trauma of the upper extremity"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "CT of each elbow at 0, 45, 90 and 135 deg flexion in neutral rotation held in a plastic frame; MCL footprints (extension, intermediate and flexion zones) on 3D bone models; straight fibres between footprint vertices; lengths from simulated rotation of one scan compared with the registered scans; most isometric fibre located on the bone."
+basis = "Methods (sections 2-5), Results and Tables 1-2 read 2026-11-15 in the Europe PMC full-text XML (PMC5664239)."

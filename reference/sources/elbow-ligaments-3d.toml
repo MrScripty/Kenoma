@@ -686,7 +686,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3108
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
-notes = "8 cadaveric elbows; AMCL treated as three bands, vertical distraction at four flexion angles, retested after two longitudinal transections. Abstract: largest laxity posterior band 1.9 mm at full extension, anterior band 2.4 mm at full flexion; whole AMCL stiffest at 60 deg with ~150 N for 2% elongation. Band force-elongation curves and the four angles NOT read."
+notes = "8 cadaveric elbows; AMCL treated as three bands, vertical distraction at four flexion angles, retested after two longitudinal transections. Abstract: largest laxity posterior band 1.9 mm at full extension, anterior band 2.4 mm at full flexion; whole AMCL stiffest at 60 deg with ~150 N for 2% elongation. Band force-elongation curves and the four angles NOT read. Unpaywall (checked 2026-11-15) lists a hybrid open-access published version on the publisher's site; the publisher refused automated fetching (HTTP 403), so it was not read. It holds the per-band force-elongation curves of 8 elbows at four flexion angles and could be fetched by hand."
 
 [reynolds2024]
 citation = "Reynolds AW, Jordan D, Schimoler PJ, DeMeo PJ, Casagranda B, Peterson WM, Miller MC (2024). Shear wave elastography ultrasound does not quantify mechanical properties of the ulnar collateral ligament of the elbow. J Ultrasound 27(3):441-447."
@@ -1261,3 +1261,32 @@ read = "registry"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND"
 notes = "PMC11827382 named in the brief: it is a PORCINE KNEE study, not elbow. Not read further."
+
+# ---- Ligament stiffness and fibre lengths (data round 2, issue I40), registered 2026-11-15
+
+[dasilva2025]
+citation = "Da Silva A, Stout MR, Guss AD, Tashjian RZ, Joyce CD, Henninger HB, Chalmers PN (2025). Bone patellar tendon bone graft for ulnar collateral ligament reconstruction: a biomechanical study. JSES Reviews, Reports, and Techniques 5(4):767-772."
+doi = "10.1016/j.xrrt.2025.05.010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12573587/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND (Europe PMC record)"
+notes = "Read in full (text and Tables I-III; figures are photographs and one gap trace). 16 fresh-frozen cadaveric upper extremities (77 +/- 9 y, male:female 1:3, 188 +/- 70 cm as printed, 72 +/- 24 kg, BMI 26 +/- 9; Methods, Specimen preparation), stored at -20 C, dissected to capsule and ligaments, potted, 90 deg flexion, forearm neutral; valgus by an actuator at a pivot 12.5 cm from the joint axis: 0.5 N m preload, 500 cycles 0.5-5 N m at 0.5 Hz, load to failure at 2 mm/s; Optotrak virtual points on the medial epicondyle and sublime tubercle. The native UCL was tested first in every elbow. Table I (two groups of 8): initial epicondyle-tubercle length 33.3 +/- 5.4 and 36.1 +/- 7.2 mm; elongation over the cycles 15.7 +/- 14.9 and 8.5 +/- 9.5 %; gap at cycle 0 0.7 +/- 0.3 and 0.6 +/- 0.1 mm; stiffness 0.6 +/- 0.5 and 0.4 +/- 0.2 N m/deg (torque per degree of an opening angle computed from ulnar deflection); torque at failure 9.4 +/- 3.0 and 15.1 +/- 9.4 N m; opening angle at failure -27.1 and -27.9 deg. Values in reference/measurements/i_elbow_ucl_native_joint_tests.csv. The reconstructions and the 8 knees (59 +/- 7 y) are not used. The printed height SD (70 cm) is implausible and is recorded as printed."
+
+[kholinne2018]
+citation = "Kholinne E, Zulkarnain RF, Lee HJ, Adikrishna A, Jeon IH (2018). Functional Classification of the Medial Ulnar Collateral Ligament: An In Vivo Kinematic Study With Computer-Aided Design. Orthopaedic Journal of Sports Medicine 6(3):2325967118762750."
+doi = "10.1177/2325967118762750"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5871058/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND (Europe PMC record)"
+notes = "Read in full (text and Tables 1-2; Figure 4's length curves not digitised). Right elbows of 5 volunteers (mean 32.4 y, no upper-limb trauma) CT-scanned once at neutral rotation; MUCL footprints registered from a cadaver pilot and the literature; over 2000 vertices per footprint randomly paired as straight fibres; the ulna rotated about a fitted capitellum-trochlea axis 0-135 deg in 1 deg steps (simulated, not imaged motion). Four fibre groups by the angle of greatest length (Table 2): longest at 0 deg 8 +/- 4 %, at 1-67 deg 10 +/- 5 %, at 68-134 deg 42 +/- 6 %, at 135 deg 40 +/- 8 % of fibres; no fibre isometric, nearly isometric fibres (length SD < 0.2 mm) arise near the rotation axis. Qualitative support for which parts of the bundle are stretched where; no strains or zero-load lengths. Values in i_elbow_ligament_fibre_length_change.csv."
+
+[kholinne2017]
+citation = "Kholinne E, Zulkarnain RF, Adikrishna A, Zhu B, Hong HP, Jeon IH (2017). Isometric Tunnel Placement in Ulnar Collateral Ligament Reconstruction with Single CT Scan. BioMed Research International 2017:5128639."
+doi = "10.1155/2017/5128639"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5664239/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY (Europe PMC record)"
+notes = "Read in full (text and Tables 1-2; length plots in Figure 4 not digitised). 5 male volunteers, 28 y (26-31), CT at 0, 45, 90 and 135 deg in neutral rotation; straight MCL fibres between footprint vertices (extension, intermediate and flexion zones); length by simulated rotation from one scan against registered scans. Most isometric fibre (length variance < 0.1 mm) 21.76 +/- 1.4 mm long (single CT; 21.35 +/- 1.7 multiple CT); its humeral origin 18.18 +/- 3.99 mm (14-24) inferolateral and its ulnar insertion 32.24 +/- 3.31 mm (30-37) distal from the most medial point of the medial epicondyle (Table 2). Values in i_elbow_ligament_fibre_length_change.csv."

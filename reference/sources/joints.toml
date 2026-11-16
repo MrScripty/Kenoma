@@ -323,7 +323,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1914
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in what was read"
-notes = "key primary for elbow ligament stiffness/failure/taut arcs - table values NOT READ"
+notes = "key primary for elbow ligament stiffness/failure/taut arcs - table values NOT READ. Checked 2026-11-15 (data round 2): Unpaywall lists no open copy; no open thesis or manuscript reproducing its table was found. What open sources quote from it: vantrigt2021 Table 2 and text, 8 specimens (6 F, 2 M), bone-ligament-bone, preload then 100 % of initial length per second, anterior bundle failure 260.9 +/- 71.3 N, posterior bundle 158.9 +/- 40.1 N, anterior bundle stiffness printed as 1528 N (a unit of force, so probably force per unit strain); labott2018 Table 1, anterior bundle length 21.1 mm, width 7.6 mm, n 8; dehaan2011 only qualitative. 1528 N over 21.1 mm is 72.4 N/mm, within rounding of the 72.3 N/mm the line and solid models use (our arithmetic), so the models' anterior-bundle target is most likely this quoted number divided by the quoted length."
 
 [morrey1985]
 citation = "Morrey BF, An KN. Functional anatomy of the ligaments of the elbow. Clin Orthop Relat Res 1985;(201):84-90."

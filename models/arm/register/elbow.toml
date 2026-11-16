@@ -409,6 +409,22 @@ value = "smallest origin-insertion length change over the arc 2.8 (SD 1.2) mm"
 subjects = "12 cadaveric elbows (abstract only)"
 method = "cadaver dissection measurement"
 
+[[parameter.candidates]]
+source = "kholinne2017"
+cohort = "kholinne2017"
+value = "most isometric MCL fibre 21.76 +/- 1.4 mm (single CT) and 21.35 +/- 1.7 mm (multiple CT), from 18.2 +/- 4.0 mm inferolateral to 32.2 +/- 3.3 mm distal of the most medial point of the epicondyle"
+subjects = "5 living men, 28 y (26-31), CT at 0, 45, 90, 135 deg"
+method = "in vivo imaging"
+note = "Agrees with camp2018's 20.3-22.6 mm and beason2025's ultrasound 21.8 +/- 2.3 mm."
+
+[[parameter.candidates]]
+source = "dasilva2025"
+cohort = "dasilva2025"
+value = "medial epicondyle to sublime tubercle (digitised points) 33.3 +/- 5.4 and 36.1 +/- 7.2 mm at 90 deg"
+subjects = "16 fresh-frozen upper extremities, 77 +/- 9 y"
+method = "joint-level cadaver test (motion-capture virtual points)"
+note = "Between landmark points, not footprint centres: longer than the fibre lengths of camp2018 and kholinne2017."
+
 [[parameter]]
 key = "elbow-spec.toml:attachments.posterior_bundle_origin.from_anterior_bundle_mm"
 value = 5.4
@@ -610,6 +626,14 @@ value = "72.3 N/mm for the whole bundle"
 subjects = "model parameter (secondary)"
 method = "model parameters as published"
 
+[[parameter.candidates]]
+source = "beason2025"
+cohort = "beason2025"
+value = "whole-joint valgus stiffness 2.72 +/- 0.48 N m/deg at 90 deg; see the solid model's anterior-bundle entry for the conversion"
+subjects = "20 fresh-frozen right elbows of men aged 33 +/- 6 y"
+method = "joint-level cadaver test"
+note = "Not band-specific; bears on the sum of the two bands (72.3 N/mm)."
+
 [[parameter]]
 key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].taut_arc_deg"
 value = [0.0, 50.0]
@@ -631,6 +655,13 @@ cohort = "solitro2021"
 value = "anterior band taut 0-60 degrees (citing others)"
 subjects = "secondary: introduction"
 method = "review"
+
+[[parameter.candidates]]
+source = "kholinne2018"
+cohort = "kholinne2018"
+value = "group 1 fibres longest at 0 deg and group 2 at 1-67 deg (together 18 % of fibres); no fibre isometric"
+subjects = "CT bone models of 5 living right elbows, 32.4 y"
+method = "in vivo imaging with simulated flexion about a fitted axis (straight fibres)"
 
 [[parameter]]
 key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].stiffness_n_per_mm"
@@ -669,6 +700,13 @@ cohort = "solitro2021"
 value = "posterior band taut 90-120 degrees (citing others)"
 subjects = "secondary"
 method = "review"
+
+[[parameter.candidates]]
+source = "kholinne2018"
+cohort = "kholinne2018"
+value = "group 3 fibres longest at 68-134 deg (42 %), group 4 at 135 deg (40 %)"
+subjects = "CT bone models of 5 living right elbows, 32.4 y"
+method = "in vivo imaging with simulated flexion about a fitted axis (straight fibres)"
 
 [[parameter]]
 key = "elbow-spec.toml:ligaments[mcl_posterior_bundle].stiffness_n_per_mm"
