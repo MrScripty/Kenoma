@@ -721,6 +721,14 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     }
     // Extension and radial deviation: within one and a half standard
     // deviations of the ten men's mean.
+    //
+    // Failing since modelling round M-A (issue I47), left failing as a
+    // measured disagreement (register finding wrist-strength-across-studies):
+    // extension peaks at 11.5 N·m at 45° of extension, +2.1 SD (8.2, +0.5,
+    // before), although with the wrist straight it is 7.4 N·m, what these
+    // men and the men of five other studies did (next test); flexion at 40°
+    // is +1.5 SD and ulnar deviation +3.8 SD, as they are against every
+    // registered study.
     assert!(deviations[1].abs() < 1.0, "extension {deviations:?}");
     assert!(deviations[2].abs() < 1.5, "radial {deviations:?}");
     // The measured extension moment was nearly constant from 30° of flexion
@@ -771,6 +779,11 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     // deviation axis, 19 mm, is at the upper end of those measured (12 to
     // 24 mm).
     assert!((1.5..=3.0).contains(&deviations[3]), "ulnar {deviations:?}");
+    Ok(())
+}
+
+#[test]
+fn wrist_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     // Holzbaur et al. (2007), table 1: the wrist flexion and extension
     // moments of five men with the wrist straight, the forearm pronated and
     // the elbow at 90°, each with his height and body mass. The model is
@@ -814,6 +827,170 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
         (0.45..=0.7).contains(&extension),
         "extension {extension:.2}"
     );
+    Ok(())
+}
+
+#[test]
+fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
+    // Every registered isometric measurement of men's wrist strength with
+    // the wrist at a stated angle, each against the model in that study's
+    // posture (I47 fix round): yoshii2015, seo2008, ikeda2025 and, from the
+    // review napper2023, ladelfa2015 and plewa2016 (second-hand; their
+    // wrist, elbow and shoulder postures are not stated there, and the
+    // model is put at the wrist's neutral and the elbow at 90°), with
+    // decostre2015's men of 20 to 29 (right side; the model scaled to their
+    // stature and mass). The other studies give no men's stature and mass,
+    // so the model is not scaled for them. delp1996 is compared in the test
+    // above, at its peaks over the range.
+    let atlas = Arm::atlas(Tendon::Rigid)?;
+    // (study, direction, n, measured mean, SD, model).
+    let mut compared: Vec<(String, String, f64, f64, f64, f64)> = Vec::new();
+    let forearm = |text: &str| -> f64 {
+        if text.contains("semi-prone") {
+            // Halfway between neutral and the pronated 70° used below.
+            35.0
+        } else if text.contains("prona") {
+            70.0
+        } else if text.contains("supina") {
+            -75.0
+        } else {
+            0.0
+        }
+    };
+    for file in [
+        "c_yoshii2015_text_wrist_torque_by_forearm_rotation.csv",
+        "c_seo2008_wrist_strength_by_sex_and_grip.csv",
+        "c_ikeda2025_text_wrist_maximum_torque.csv",
+        "c_napper2023_tables3_6_ladelfa_plewa_wrist_strength.csv",
+    ] {
+        for found in measurements(file)?.iter().filter(|row| {
+            row.get("sex").map(String::as_str) == Some("male")
+                && row.get("contraction").map(String::as_str) == Some("isometric")
+        }) {
+            let text = |column: &str| found.get(column).cloned().unwrap_or_default();
+            let wrist = number(found, "wrist_angle_deg").unwrap_or(0.0);
+            let elbow = number(found, "elbow_flexion_deg").unwrap_or(90.0);
+            let direction = text("direction");
+            let (coordinate, angle) = if direction.contains("deviation") {
+                ("wrist_deviation", wrist)
+            } else {
+                ("wrist_flexion", wrist)
+            };
+            let q = pose(
+                &atlas,
+                &[
+                    ("elbow_flexion", elbow),
+                    ("forearm_pronation", forearm(&text("forearm"))),
+                    (coordinate, angle),
+                ],
+            )?;
+            let (positive, negative) = strength(&atlas, coordinate, &q)?;
+            let model = match direction.as_str() {
+                "flexion" | "ulnar deviation" => positive,
+                _ => negative,
+            };
+            compared.push((
+                format!("{} ({})", text("study"), text("forearm")),
+                direction,
+                number(found, "n_subjects")?,
+                number(found, "moment_mean_Nm")?,
+                number(found, "moment_sd_Nm")?,
+                model,
+            ));
+        }
+    }
+    let decostre = measurements("c_decostre2015_table1_wrist_torque_by_age_sex.csv")?;
+    for found in decostre.iter().filter(|row| {
+        row.get("age_band_yr").map(String::as_str) == Some("20-29")
+            && row.get("sex").map(String::as_str) == Some("male")
+            && row.get("side").map(String::as_str) == Some("right")
+    }) {
+        let arm = scaled_atlas(
+            number(found, "height_mean_m")?,
+            number(found, "body_mass_mean_kg")?,
+        )?;
+        // Elbow 60°, shoulder abducted and flexed 30°, forearm neutral.
+        let q = pose(
+            &arm,
+            &[
+                ("elbow_flexion", 60.0),
+                ("shoulder_abduction", 30.0),
+                ("shoulder_flexion", 30.0),
+            ],
+        )?;
+        let (flexion, extension) = strength(&arm, "wrist_flexion", &q)?;
+        let direction = found.get("direction").cloned().unwrap_or_default();
+        let model = if direction == "flexion" {
+            flexion
+        } else {
+            extension
+        };
+        compared.push((
+            "decostre2015 (men of 20-29, right)".to_string(),
+            direction,
+            number(found, "n")?,
+            number(found, "wrist_torque_mean_Nm")?,
+            number(found, "wrist_torque_sd_Nm")?,
+            model,
+        ));
+    }
+    println!("study: direction model N·m | measured mean (SD), n | difference in SDs");
+    for (study, direction, n, mean, sd, model) in &compared {
+        println!(
+            "{study}: {direction} {model:.1} | {mean} ({sd}), {n} | {:+.1}",
+            (model - mean) / sd
+        );
+    }
+    // The mean difference over the studies, each weighted by its number of
+    // men (a study with two forearm positions counts each half).
+    // plewa2016's flexion and extension (4.1 and 3.0 N·m) are a third to a
+    // half of every other study's, for a posture the review does not state
+    // (the study tested 18), so they are shown but not weighted; its
+    // deviations, of the size of ladelfa2015's, are.
+    let weighted = |direction: &str| -> f64 {
+        let rows: Vec<_> = compared
+            .iter()
+            .filter(|row| row.1 == direction)
+            .filter(|row| !(row.0.starts_with("plewa2016") && !row.1.contains("deviation")))
+            .collect();
+        let weight = |row: &&(String, String, f64, f64, f64, f64)| -> f64 {
+            let same = rows
+                .iter()
+                .filter(|other| other.0.split(' ').next() == row.0.split(' ').next())
+                .count();
+            row.2 / same as f64
+        };
+        let total: f64 = rows.iter().map(weight).sum();
+        rows.iter()
+            .map(|row| weight(row) * (row.5 - row.3) / row.4)
+            .sum::<f64>()
+            / total
+    };
+    let (extension, flexion, ulnar, radial) = (
+        weighted("extension"),
+        weighted("flexion"),
+        weighted("ulnar deviation"),
+        weighted("radial deviation"),
+    );
+    println!(
+        "weighted mean difference in SDs: extension {extension:+.2}, flexion {flexion:+.2}, \
+         ulnar deviation {ulnar:+.2}, radial deviation {radial:+.2}"
+    );
+    // Extension with the wrist straight or a little extended is what these
+    // men did, on average: the model's peak above delp1996's lies at 45° of
+    // extension, where its extensor tendons, held by no retinaculum, gain
+    // leverage (register finding wrist-strength-across-studies).
+    assert!(extension.abs() < 1.0, "extension {extension:+.2}");
+    // Flexion and ulnar deviation are above every one of these studies; a
+    // known disagreement, held here so that a change is noticed (the
+    // register finding gives the drivers).
+    for (study, direction, _, mean, _, model) in &compared {
+        if direction == "flexion" || direction == "ulnar deviation" {
+            assert!(model > mean, "{study}: {direction}");
+        }
+    }
+    assert!((1.5..3.5).contains(&flexion), "flexion {flexion:+.2}");
+    assert!(ulnar > 3.0, "ulnar deviation {ulnar:+.2}");
     Ok(())
 }
 
