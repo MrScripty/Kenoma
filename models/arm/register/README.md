@@ -111,9 +111,14 @@ changes = "the tests and results it would change, by name"
 Every finding carries a derivation proposal (data round 3, decision D8). A
 proposal is advice to the owner and to a later modelling round, not a value
 of the model: the register's `value` stays the spec's until a modelling round
-changes the spec, and the proposal then becomes that entry's `how`. `check`
-fails on a finding without a proposal or with one missing a field or with a
-different `status`.
+changes the spec, and the proposal then becomes that entry's `how`. A
+modelling round that acts on a proposal replaces its `status` with the
+outcome, the date and what was done: `applied 2026-11-16 ...` (the spec
+changed), `kept ...` (the proposal was to keep the value, and it was),
+`superseded by <decision>, 2026-11-16 ...` (overtaken by another decision) or
+`open ...` (not done; the reason given). `check` fails on a finding without
+a proposal, with one missing a field, or with a `status` that is neither the
+data round's wording above nor such an outcome.
 
 ## Gaps
 

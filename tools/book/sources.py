@@ -120,6 +120,9 @@ CANDIDATE_FIELDS = ("source", "value", "subjects", "method")
 # Every finding carries a derivation proposal (data round 3): advice, not a model value.
 PROPOSAL_FIELDS = ("status", "value", "basis", "population", "changes")
 PROPOSAL_STATUS = "proposal for the owner and a later modelling round; no model value is changed by it"
+# A modelling round that acts on a proposal records what it did: "applied",
+# "kept", "superseded" or "open", with the date, then what was done.
+PROPOSAL_OUTCOME = re.compile(r"^(applied|kept|superseded|open) (?:by [^,]+, )?\d{4}-\d\d-\d\d\b")
 
 
 def load():
@@ -531,8 +534,11 @@ def check_register(sources):
         gone = [field for field in PROPOSAL_FIELDS if blank(proposal.get(field))]
         if gone:
             problems.append(f"{where}: proposal lacks {', '.join(gone)}")
-        elif proposal["status"] != PROPOSAL_STATUS:
-            problems.append(f"{where}: proposal status must be {PROPOSAL_STATUS!r}")
+        elif proposal["status"] != PROPOSAL_STATUS and not PROPOSAL_OUTCOME.match(proposal["status"]):
+            problems.append(
+                f"{where}: proposal status must be {PROPOSAL_STATUS!r} or an outcome "
+                "('applied', 'kept', 'superseded' or 'open', then the date)"
+            )
     return problems
 
 
