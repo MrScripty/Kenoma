@@ -557,6 +557,173 @@ method_class = ["in vivo imaging", "in vivo dynamometry"]
 method_detail = "Comparison values for young adults quoted from Holzbaur et al. 2007; see the records holzbaur2007vol and holzbaur2007mom for those subjects."
 basis = "Table group column of c_vidt2012_text_values."
 
+# Wrist strength sources added 2026-11-16 (issue I47 fix round; registry reference/sources/wrist-strength.toml).
+
+[yoshii2015]
+source = "yoshii2015"
+tables = ["c_yoshii2015_text_wrist_torque_by_forearm_rotation"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "20 wrists (both sides of each subject)"
+subject_type = ["living"]
+age_y = { mean = 25.5, sd = "not reported", min = 22, max = 31 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "both wrists of every subject (20 wrists)"
+dominance = "all right-handed; the dominant and non-dominant wrists are pooled"
+condition = "asymptomatic volunteers in good health, free of musculoskeletal disorders of the upper extremities"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Custom handle with a torque sensor (UTMII-20Nm) and a forearm table; seated, upper limb hanging down, elbow 45 degrees, forearm strapped in pronation, neutral or supination; wrist neutral; maximal isometric flexion and extension held 5 s, twice a week apart, the two averaged."
+basis = "Methods (participants, apparatus, wrist torque measurement) read 2026-11-16 in the BioC full text (PMC4676844)."
+
+[seo2008]
+source = "seo2008"
+tables = ["c_seo2008_wrist_strength_by_sex_and_grip"]
+rows = "All rows: the four sex rows (6 men, 6 women) and the pooled Table 1 rows (all 12)."
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 27.1, sd = 5.4, min = 18, max = 35, note = "All 12 subjects; not given per sex. The text says 'age between 18 and 35 years'." }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 6, unit = "subjects" }
+side = "right"
+dominance = "all right-handed; right (dominant) hand tested"
+condition = "healthy students or office workers free of any upper extremity disorders; hand length 6th-86th percentile (men) and 1st-78th (women), Jamar grip 24th-96th and 14th-88th percentile of the populations the authors cite"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Seated, elbow about 90 degrees, forearm semi-prone on a table, wrist neutral, power grip on a grip dynamometer; maximal isometric wrist flexion and extension at five grip-force levels; moment = load-cell force x distance from the wrist joint to the grip-dynamometer centre; surface EMG of FDP, FDS, FCR, ECR."
+basis = "Methods (apparatus, subjects) and Results read 2026-11-16 in the BioC full text (PMC6755327)."
+notes = "The authors judge their subjects stronger than average: Jamar grip strength 16% above the norm they cite (Discussion)."
+
+[ikeda2025]
+source = "ikeda2025"
+tables = ["c_ikeda2025_text_wrist_maximum_torque"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = "40 upper limbs (both sides)"
+subject_type = ["living"]
+age_y = { mean = 29.2, sd = 5.8, min = "not reported", max = "not reported", note = "Recruited aged 20-40." }
+height_m = { mean = 1.723, sd = 0.051, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", median = 62.0, note = "Printed as median (interquartile range) 62.0 (59.0-71.3) kg." }
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", median = 21.1, note = "Printed as median (interquartile range) 21.1 (19.6-23.0)." }
+body_fat_percent = "not reported"
+sex = { male = 20, female = 0, unit = "subjects", note = "Men only, chosen because larger forearms ease surface EMG." }
+side = "both limbs of every subject (40 limbs)"
+dominance = "not reported"
+condition = "healthy volunteers without upper-limb trauma, pain or sensory impairment; forearm circumference 25.2 (1.5) cm; grip 42.2 (5.6) kgf"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Torque-sensing handle (Three-One Design, UTMII-20Nm) with the wrist rotation centre on the device axis; seated, shoulder not elevated, elbow 90 degrees, forearm neutral and strapped, wrist 20 degrees extension and neutral radial-ulnar deviation; maximal isometric extension and flexion, highest 1-s average taken (T-max); EMG of ECRB, ECU, FCR, FCU."
+basis = "Methods (study design and participants; wrist torque measurement) and Results read 2026-11-16 in the BioC full text (PMC11740565)."
+population = "Japanese volunteers recruited by public announcement at the research institution"
+
+[peleg2025-men]
+source = "peleg2025"
+tables = ["c_peleg2025_table1_wrist_isokinetic_peak_moments"]
+rows = "Rows of the men."
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 25.5, sd = 2.3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.763, sd = 0.073, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 74.3, sd = 9.9, min = "not reported", max = "not reported", note = "Printed with the unit 'kgf'; measured on a calibrated digital scale." }
+bmi = { mean = 23.8, sd = 2.5, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 20, female = 0, unit = "subjects" }
+side = "right"
+dominance = "all right-hand dominant; dominant side tested"
+condition = "healthy students and staff of a sports college; none in activities loading the hands heavily (e.g. rock climbing); no forearm-hand history"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "ISOKINETIC: Biodex System 4 Pro, concentric and eccentric at 90 deg/s, axis on the radiocarpal joint, handle gripped, forearm neutral and strapped; flexion-extension standing (elbow 60-75 degrees) over 5 degrees extension to 40 degrees flexion; radial-ulnar deviation seated with shoulder straps over 5 degrees radial to 40 degrees ulnar; best of three."
+basis = "Methods 2.1-2.3 and Table 1 read 2026-11-16 in the BioC full text (PMC12551099)."
+population = "Israel (Levinsky-Wingate Academic College), recruited via social media and noticeboards"
+
+[peleg2025-women]
+source = "peleg2025"
+tables = ["c_peleg2025_table1_wrist_isokinetic_peak_moments"]
+rows = "Rows of the women."
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 25.8, sd = 2.9, min = "not reported", max = "not reported" }
+height_m = { mean = 1.630, sd = 0.060, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 59.1, sd = 8.9, min = "not reported", max = "not reported", note = "Printed with the unit 'kgf'." }
+bmi = { mean = 22.3, sd = 3.0, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 20, unit = "subjects" }
+side = "right"
+dominance = "all right-hand dominant; dominant side tested"
+condition = "healthy students and staff; none pregnant; none in activities loading the hands heavily; no forearm-hand history"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "As for the men."
+basis = "Methods 2.1-2.3 and Table 1 read 2026-11-16 in the BioC full text (PMC12551099)."
+population = "Israel (Levinsky-Wingate Academic College), recruited via social media and noticeboards"
+
+[napper2023-ladelfa2015]
+source = "napper2023"
+tables = ["c_napper2023_tables3_6_ladelfa_plewa_wrist_strength"]
+rows = "Rows with study ladelfa2015."
+provenance = "secondary: napper2023 reporting the subjects of ladelfa2015"
+read = "full"
+n_subjects = 24
+n_specimens = "not reported"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "Per sex in the review: men 23.8 (8.1), women 21.8 (2.2) years; also in the table's rows." }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 12, female = 12, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Isometric maximum wrist flexion, extension (load cell) and radial and ulnar deviation (tri-axial load cell) moments with the forearm pronated and supinated, as summarised by the review; the primary paper was not read."
+basis = "napper2023 Tables 3-6, read 2026-11-16 in the BioC full text (PMC10725665)."
+notes = "'not reported' here means not reported by the review; the primary paper (paywalled) may give these fields."
+
+[napper2023-plewa2016]
+source = "napper2023"
+tables = ["c_napper2023_tables3_6_ladelfa_plewa_wrist_strength"]
+rows = "Rows with study plewa2016."
+provenance = "secondary: napper2023 reporting the subjects of plewa2016"
+read = "full"
+n_subjects = 28
+n_specimens = "not reported"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "Per sex in the review: men 24.3 (2.6), women 24.6 (2.4) years; also in the table's rows." }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 14, female = 14, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Isometric maximum wrist flexion, extension, radial and ulnar deviation torques on a custom instrumented handle with a force/torque transducer at 18 wrist postures (plewa2016 abstract); the review gives one value per sex and direction without the posture."
+basis = "napper2023 Tables 3-6, read 2026-11-16 in the BioC full text (PMC10725665); plewa2016 abstract (Europe PMC)."
+notes = "'not reported' here means not reported by the review or the abstract; the primary paper (paywalled) may give these fields."
+
 # ---------------------------------------------------------------- tendon (d_)
 
 [bennett1986]
