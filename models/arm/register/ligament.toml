@@ -1,0 +1,1630 @@
+# Parameter register: models/arm/ligament-spec.toml (the elbow's ligaments and capsule as solids).
+# Schema: README.md beside this file. Candidate subjects are as the registry notes and the
+# tables in reference/measurements/ give them; the subject records are in
+# reference/measurements/subjects/. Values seen only second-hand say so.
+
+# ---------------------------------------------------------------- the Weiss-Maker law
+
+[[parameter]]
+key = "ligament-spec.toml:law.c1_mpa"
+value = 1.44
+unit = "MPa"
+quantity = "Matrix coefficient C1 of the Weiss-Maker law, shared by every ligament body (small-strain shear modulus 2 C1)"
+derivation = "analogue"
+how = "Population average of subject-specific fits to the human knee MCL (gardiner2003, abstract only), as printed by ellis2006 (read in full); used unscaled for every elbow body."
+why = "No test of an elbow ligament's matrix has been read; the knee MCL is the only ligament with published fitted constants of this law."
+evidence = "analogue only"
+sensitivity = "The posterior bundle, slack at 90 degrees, resists 13 N through this matrix; scaling C1 by 0.3 or 0.1 left the elbow with no rest pose on the way to 90 degrees (ligament-solid-report.md, round 4, step 4)."
+[[parameter.candidates]]
+source = "ellis2006"
+value = "C1 1.44 MPa (Gardiner and Weiss 2003 population average, quoted)"
+subjects = "8 male cadaveric knees (secondary: ellis2006 quoting gardiner2003)"
+method = "model fit: subject-specific inverse finite-element fits to knee MCL tests"
+used = true
+[[parameter.candidates]]
+source = "untaroiu2005"
+cohort = "untaroiu2005"
+value = "C1 7.85 MPa"
+subjects = "1 human knee bone-MCL-bone specimen"
+method = "model fit: quasi-linear viscoelastic transversely isotropic law fitted to one tensile test"
+[[parameter.candidates]]
+source = "weiss2002"
+cohort = "weiss2002"
+value = "shear modulus along fibres rising to 1.72 (SD 0.49) MPa, i.e. C1 about 0.86 MPa if 2 C1 (our arithmetic)"
+subjects = "human knee MCL; n not in the abstract"
+method = "simple shear along the fibres with inverse finite-element fit (abstract only)"
+[[parameter.candidates]]
+source = "quapp1998"
+cohort = "quapp1998"
+value = "tangent modulus across the fibres 11.0 (SD 3.6) MPa; the matrix alone gives 6 C1 = 8.6 MPa (our arithmetic)"
+subjects = "10 human cadaveric knee MCLs (abstract only; donors and preservation not read)"
+method = "tensile test, tissue strips: punched dumbbell specimens transverse to the fibres (abstract only)"
+[[parameter.candidates]]
+source = "smith2019"
+cohort = "smith2019"
+value = "elbow toe-region tissue modulus: anterior bundle 2.73 MPa (IQR 1.1-5.6), posterior bundle 0.65 MPa (IQR 0.44-1.5), medians"
+subjects = "34 fresh cadaveric elbows (16 M / 18 F, 67 +/- 17 y as quoted by huang2023)"
+method = "tensile test, tissue strips: longitudinally sectioned bundle tissue with polarised-light imaging (abstract only)"
+[[parameter.candidates]]
+source = "henninger2019"
+cohort = "henninger2019"
+value = "Veronda-Westmann matrix C1 0.0003-0.0012 MPa (another law)"
+subjects = "8 porcine knee MCLs"
+method = "tensile test, tissue strips with inverse finite-element fit"
+
+[[parameter]]
+key = "ligament-spec.toml:law.c3_mpa"
+value = 0.57
+unit = "MPa"
+quantity = "Fibre toe coefficient C3 of the Weiss-Maker law, before each body's calibrated factor"
+derivation = "analogue"
+how = "gardiner2003 population average as quoted by ellis2006; each body multiplies it by its own calibrated factor (ligament-build-report.md: 0.051 to 0.88)."
+why = "The shape of the toe is taken from the knee; only its scale is calibrated to the elbow."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "ellis2006"
+value = "C3 0.57 MPa"
+subjects = "8 male cadaveric knees (secondary: ellis2006 quoting gardiner2003)"
+method = "model fit to knee MCL tests"
+used = true
+[[parameter.candidates]]
+source = "untaroiu2005"
+cohort = "untaroiu2005"
+value = "C3 0.25 MPa"
+subjects = "1 human knee bone-MCL-bone specimen"
+method = "model fit"
+[[parameter.candidates]]
+source = "henninger2019"
+cohort = "henninger2019"
+value = "collagen fibre C3 0.0096 (SD 0.0066) MPa"
+subjects = "8 porcine knee MCLs"
+method = "tensile test, tissue strips with inverse fit"
+
+[[parameter]]
+key = "ligament-spec.toml:law.c4"
+value = 48.0
+unit = "1"
+quantity = "Fibre toe exponent C4 of the Weiss-Maker law"
+derivation = "analogue"
+how = "gardiner2003 population average as quoted by ellis2006, used as printed."
+why = "Sets the curvature of the toe; no elbow fit exists."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "ellis2006"
+value = "C4 48.0"
+subjects = "8 male cadaveric knees (secondary: ellis2006 quoting gardiner2003)"
+method = "model fit"
+used = true
+[[parameter.candidates]]
+source = "untaroiu2005"
+cohort = "untaroiu2005"
+value = "C4 60.4"
+subjects = "1 human knee bone-MCL-bone specimen"
+method = "model fit"
+[[parameter.candidates]]
+source = "henninger2019"
+cohort = "henninger2019"
+value = "collagen fibre C4 67.0 (SD 7.7)"
+subjects = "8 porcine knee MCLs"
+method = "tensile test, tissue strips with inverse fit"
+
+[[parameter]]
+key = "ligament-spec.toml:law.c5_mpa"
+value = 467.1
+unit = "MPa"
+quantity = "Modulus C5 of the straightened fibres, before each body's calibrated factor"
+derivation = "analogue"
+how = "gardiner2003 population average as quoted by ellis2006; multiplied per body by the calibrated factor, giving 382.8 (anterior bundle), 285.6 (posterior bundle), 24.0 (radial collateral), 411.6 (lateral ulnar collateral) and 78.0 MPa (annular) (ligament-build-report.md)."
+why = "The factor makes each body as stiff as its line-model spring; C5 itself only fixes the ratio of toe to linear stiffness."
+evidence = "analogue only"
+sensitivity = "Every ligament load and every laxity result scales with the calibrated C5; the calibration targets are second-hand (see the stiffness entries)."
+[[parameter.candidates]]
+source = "ellis2006"
+value = "C5 467.1 MPa"
+subjects = "8 male cadaveric knees (secondary: ellis2006 quoting gardiner2003)"
+method = "model fit"
+used = true
+[[parameter.candidates]]
+source = "untaroiu2005"
+cohort = "untaroiu2005"
+value = "C5 307.5 MPa"
+subjects = "1 human knee bone-MCL-bone specimen"
+method = "model fit"
+[[parameter.candidates]]
+source = "quapp1998"
+cohort = "quapp1998"
+value = "tangent modulus along the fibres 332.2 (SD 58.3) MPa"
+subjects = "10 human cadaveric knee MCLs (abstract only; donors and preservation not read)"
+method = "tensile test, tissue strips (abstract only)"
+[[parameter.candidates]]
+source = "huang2023"
+value = "knee MCL linear-region modulus 213.8 (SD 63.7) MPa; palmaris longus 358.7 (SD 92.3) MPa"
+subjects = "8 knee MCL allograft sections, all male, 25.9 +/- 3.4 y; 8 palmaris longus, male, 48 +/- 11.5 y"
+method = "tensile test, tissue strips (5 x 50 mm, 20 mm gauge, 10 preconditioning cycles)"
+[[parameter.candidates]]
+source = "smith2019"
+cohort = "smith2019"
+value = "elbow linear-region tissue modulus: anterior bundle 13.77 MPa (IQR 4.8-40.7), posterior bundle 1.96 MPa (IQR 0.58-9.3), medians"
+subjects = "34 fresh cadaveric elbows (16 M / 18 F, 67 +/- 17 y as quoted by huang2023)"
+method = "tensile test, tissue strips: sectioned bundle tissue (abstract only)"
+[[parameter.candidates]]
+source = "huang2023"
+value = "smith2019 as tabulated: anterior bundle 23.2 (SD 23.2) MPa, posterior bundle 5.6 (SD 10.4) MPa, means"
+subjects = "secondary: huang2023 reporting the 34 donors of smith2019"
+method = "tensile test, tissue strips"
+[[parameter.candidates]]
+source = "kork2024"
+cohort = "kork2024"
+value = "linear elastic anterior MCL 118, posterior MCL 97, RCL 54 MPa"
+subjects = "model of one healthy 28-year-old man"
+method = "finite-element model (moduli carried from the literature)"
+[[parameter.candidates]]
+source = "strafun2018"
+cohort = "strafun2018"
+value = "linear elastic 366 MPa, all ligaments"
+subjects = "models of 5 CT-scanned elbows of living patients"
+method = "finite-element model (modulus from the literature)"
+[[parameter.candidates]]
+source = "henninger2019"
+cohort = "henninger2019"
+value = "collagen fibre C5 107.8 (SD 54.2) MPa"
+subjects = "8 porcine knee MCLs"
+method = "tensile test, tissue strips with inverse fit"
+
+[[parameter]]
+key = "ligament-spec.toml:law.lambda_star"
+value = 1.062
+unit = "1"
+quantity = "Fibre stretch lambda* at which the toe ends"
+derivation = "analogue"
+how = "gardiner2003 population average as quoted by ellis2006."
+why = "Sets where the fibres straighten; with the reference stretches it decides which bands carry load at rest."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "ellis2006"
+value = "lambda* 1.062"
+subjects = "8 male cadaveric knees (secondary)"
+method = "model fit"
+used = true
+[[parameter.candidates]]
+source = "untaroiu2005"
+cohort = "untaroiu2005"
+value = "lambda* 1.055"
+subjects = "1 human knee bone-MCL-bone specimen"
+method = "model fit"
+[[parameter.candidates]]
+source = "jordan2022"
+cohort = "jordan2022"
+value = "maximum fibre stretch of the anterior bundle's middle band 1.066 (SD 0.017) at the start of valgus fatigue cycling (not lambda*, an in-test stretch)"
+subjects = "11 pairs of cadaveric elbows"
+method = "joint-level cadaver test with marker strain (abstract only)"
+
+[[parameter]]
+key = "ligament-spec.toml:law.bulk_over_c1"
+value = 100.0
+unit = "1"
+quantity = "Bulk modulus of the ligament bodies as a multiple of C1"
+derivation = "chosen"
+how = "The rule ellis2006 states ('two orders of magnitude' above C1) for want of data."
+why = "Keeps the nearly incompressible bodies from locking; no ligament bulk modulus has been measured."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "ellis2006"
+value = "two orders of magnitude above C1 ('lack of experimental data')"
+subjects = "not applicable (modelling rule)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "untaroiu2005"
+cohort = "untaroiu2005"
+value = "K 3.75 GPa, 478 times its C1 (our arithmetic)"
+subjects = "1 human knee bone-MCL-bone specimen"
+method = "model fit"
+
+# ---------------------------------------------------------------- mesh, calibration, clearance
+
+[[parameter]]
+key = "ligament-spec.toml:mesh.element_length_mm"
+value = 1.2
+unit = "mm"
+quantity = "Brick length of the ligament meshes"
+derivation = "numerical"
+how = "Chosen."
+why = "Fine enough to follow the bands' widths with four bricks across."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:mesh.through"
+value = 2
+unit = "1"
+quantity = "Bricks through a band's thickness"
+derivation = "numerical"
+how = "Chosen: the least that lets a band bend."
+why = "Mean-dilatation bricks keep two layers from locking."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:calibration.window"
+value = [0.07, 0.10]
+unit = "strain"
+quantity = "Strain window over which each body's stiffness is matched to its target"
+derivation = "chosen"
+how = "Chosen beyond the end of the toe (lambda* 1.062)."
+why = "The targets are linear springs, so the match is made in the linear region of the fibres."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:calibration.steps"
+value = 10
+unit = "1"
+quantity = "Load steps of a calibration pull"
+derivation = "numerical"
+how = "Chosen."
+why = "Solver setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:calibration.tolerance"
+value = 0.005
+unit = "1"
+quantity = "Relative tolerance of the stiffness match"
+derivation = "numerical"
+how = "Chosen."
+why = "Solver setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:clearance.free_mm"
+value = 1.0
+unit = "mm"
+quantity = "Gap between a band's deep face and the bone between its footprints, standing for capsule and cartilage"
+derivation = "constructed"
+how = "Rounded down from the anterior capsule's measured 1.3 mm; the capsule is now a body of its own."
+why = "The bands lie on the capsule, not on bone."
+evidence = "one source"
+[[parameter.candidates]]
+source = "fukai2022"
+cohort = "fukai2022"
+value = "anterior capsule 1.3 (SD 0.4) mm"
+subjects = "20 formalin-fixed elbows"
+method = "cadaver imaging (micro-CT)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:clearance.contact_mm"
+value = 0.5
+unit = "mm"
+quantity = "Least distance kept between a band's deep face and the bone where contact is on"
+derivation = "chosen"
+how = "Chosen."
+why = "A contact margin, not a measured quantity."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:cartilage.radial_head_mm"
+value = [1.06, 0.28]
+unit = "mm"
+quantity = "Cartilage of the radial head's circumference at the ring's top and bottom"
+derivation = "direct"
+how = "Medians at the proximal (level 1) and distal (level 5) levels; linear between."
+why = "The only measurement of the circumference's cartilage."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "medians 1.06, 0.74, 0.51, 0.44, 0.28 mm, proximal to distal"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning before and after cartilage removal)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "radial head cartilage median 1.15 (MRI model) and 1.03 mm (laser) over the whole head, not the circumference alone"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+# ---------------------------------------------------------------- capsule
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.element_length_mm"
+value = 2.0
+unit = "mm"
+quantity = "Brick length of the capsule sheets"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.through"
+value = 2
+unit = "1"
+quantity = "Bricks through the capsule's thickness"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.clearance_mm"
+value = 1.0
+unit = "mm"
+quantity = "Gap between the capsule's deep face and the bone"
+derivation = "chosen"
+how = "Chosen, as for the bands."
+why = "Leaves room for cartilage under the sheet."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.contact_mm"
+value = 0.5
+unit = "mm"
+quantity = "Contact margin of the capsule"
+derivation = "chosen"
+how = "Chosen."
+why = "Contact setting."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.youngs_modulus_mpa"
+value = 2.97
+unit = "MPa"
+quantity = "Tensile modulus of the capsule fabric's fibre families"
+derivation = "analogue"
+how = "Mean of the five regional isotropic moduli Moore et al. fitted to one glenohumeral capsule (2.05, 3.73, 2.12, 4.92, 2.05 MPa; our arithmetic), carried to the elbow; the fabric's fibre term is scaled so its linear region has this modulus."
+why = "No tensile test of an elbow capsule exists (R8 section 2)."
+evidence = "analogue only"
+sensitivity = "Cutting the round-3 fabric capsule changes laxity by at most 0.06 degrees (ligament-solid-report.md, round 4), so the joint results hardly depend on it; the round-2 continuum of the same modulus had changed laxity by 18 % at 90 degrees."
+[[parameter.candidates]]
+source = "moore2010"
+cohort = "moore2010"
+value = "E 2.05-4.92 MPa by region (nu 0.4995)"
+subjects = "1 cadaveric shoulder"
+method = "model fit: inverse finite-element fit to tensile and shear tests of 25 x 25 mm capsule samples"
+used = true
+[[parameter.candidates]]
+source = "voycheck2010"
+cohort = "voycheck2010"
+value = "isotropic hyperelastic C1 0.23-0.49 MPa by region (small-strain E about 6 C1 = 1.4-2.9 MPa, our arithmetic)"
+subjects = "cadaveric shoulders; n not in the abstract"
+method = "model fit: inverse finite-element fit to uniaxial extension (abstract only)"
+[[parameter.candidates]]
+source = "wang2023capsule"
+cohort = "wang2023capsule"
+value = "neo-Hookean C10 1.44 MPa (the knee MCL C1 carried over)"
+subjects = "model of one healthy 43-year-old man"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "hewitt2001"
+cohort = "hewitt2001"
+value = "hip capsule ligaments, Young's modulus 76.1-285.8 MPa by region"
+subjects = "human cadaveric hips, 10 of each ligament"
+method = "tensile test to failure (abstract only)"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.bulk_over_c1"
+value = 100.0
+unit = "1"
+quantity = "Bulk modulus of the capsule as a multiple of its matrix C1"
+derivation = "chosen"
+how = "The ligaments' rule (ellis2006)."
+why = "Keeps the sheet from locking."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "ellis2006"
+value = "two orders of magnitude above C1"
+subjects = "not applicable"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.taut_arc_deg"
+value = [0.0, 120.0]
+unit = "deg"
+quantity = "Arc of flexion over whose ends each capsule meridian is made just taut"
+derivation = "constructed"
+how = "Each meridian is as long as its taut path is at its longest over the arc; the capsule is least tense at 70-80 degrees (abstracts)."
+why = "No zero-load length of an elbow capsule has been measured."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "odriscoll1990"
+cohort = "odriscoll1990"
+value = "capsule least tense, greatest capacity (about 23 ml) at 70-80 degrees"
+subjects = "cadaveric elbows (abstract only)"
+method = "joint-level cadaver test (capsular distension)"
+[[parameter.candidates]]
+source = "gallay1993"
+cohort = "gallay1993"
+value = "intra-articular capacity greatest near 80 degrees"
+subjects = "cadaveric elbows (abstract only)"
+method = "joint-level cadaver test"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.footprint_rows"
+value = [1, 2]
+unit = "rows of bricks"
+quantity = "Rows of bricks bound to the humerus and to the forearm"
+derivation = "constructed"
+how = "One row (about 2 mm) on the humerus; two (about 4 mm) on the forearm, against an anterior attachment 6 mm deep medially and 12 mm laterally and a 6.8 mm olecranon footprint."
+why = "The attachments' widths are described, not dimensioned, on the humerus."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "nimura2024"
+cohort = "nimura2024"
+value = "anterior capsule attaches over 6 mm (medial) to 12 mm (lateral) of the brachialis insertion (summarising shimura2016)"
+subjects = "secondary: review"
+method = "review"
+[[parameter.candidates]]
+source = "barco2017"
+cohort = "barco2017"
+value = "olecranon footprint 6.8 mm long"
+subjects = "10 fresh-frozen limbs, 72.4 +/- 11.9 y"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.joint_line_above_tubercle_mm"
+value = 3.5
+unit = "mm"
+quantity = "Height of the ulnohumeral joint line above the sublime tubercle, distal to which the medial bundles fuse with the capsule"
+derivation = "constructed"
+how = "Midway between the 3 and 4 mm of two specimens."
+why = "The only distance from the articular margin to the anterior bundle's insertion found."
+evidence = "one source"
+[[parameter.candidates]]
+source = "munshi2004"
+cohort = "munshi2004"
+value = "insertion begins 3 and 4 mm distal to the articular margin"
+subjects = "2 cadaver elbows (abstract only)"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "rausch2019"
+cohort = "rausch2019"
+value = "most ventral extension of the insertion 3.7 (SD 2.6) mm from the cartilage border"
+subjects = "86 embalmed elbows of 43 donors (abstract only)"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.fabric.matrix_c1_mpa"
+value = 0.01
+unit = "MPa"
+quantity = "Matrix C1 of the capsule fabric"
+derivation = "chosen"
+how = "2 % of round 2's continuum C1."
+why = "Enough to keep a slack sheet's shape determinate; a fabric carries tension in its fibres."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.anterior.thickness_mm"
+value = 1.3
+unit = "mm"
+quantity = "Thickness of the anterior capsule sheet"
+derivation = "direct"
+how = "fukai2022's mean over the humeroulnar and humeroradial joints, uniform over the sheet."
+why = "The only full-text measurement over the region the sheet covers."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "fukai2022"
+cohort = "fukai2022"
+value = "1.3 (SD 0.4) mm"
+subjects = "20 formalin-fixed elbows"
+method = "cadaver imaging (micro-CT of 1 x 1 cm regions)"
+used = true
+[[parameter.candidates]]
+source = "shimura2016"
+cohort = "shimura2016"
+value = "0.3-0.6 mm at the coronoid attachment's proximal edge, 1.7-2.6 mm at the coronoid tip"
+subjects = "2 embalmed elbows (abstract only)"
+method = "histology"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.anterior.across"
+value = 12
+unit = "1"
+quantity = "Bricks across the anterior sheet"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.anterior.humeral_line"
+value = [[0.348, 0.0], [0.469, 11.6], [0.607, 3.6], [0.673, 13.5], [0.903, 0.0]]
+unit = "fraction of the transepicondylar line, mm above it"
+quantity = "Knots of the anterior capsule's humeral attachment"
+derivation = "constructed"
+how = "The synovial double arch's measured knots (Tables 3-5), heights scaled by the atlas line over 66.8 mm; the edges put on the line's level (their heights were not read)."
+why = "The attachment is measured; only its edges and the straight lines between knots are constructed."
+evidence = "one source"
+[[parameter.candidates]]
+source = "kamineni2015"
+value = "medial edge 34.8 %, coronoid apex 46.9 % and 11.6 mm, nadir 60.7 % and 3.6 mm, radial apex 67.3 % and 13.5 mm, lateral edge 6.5 mm from the lateral epicondyle"
+subjects = "22 cadaveric elbows"
+method = "cadaver dissection measurement (digitised)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.anterior.below_tip_mm"
+value = 6.0
+unit = "mm"
+quantity = "Distance below the coronoid tip of the anterior capsule's ulnar attachment, in the middle"
+derivation = "direct"
+how = "'About 6 mm' below the tip, as nimura2024 summarises shimura2016."
+why = "The capsule does not attach at the tip itself."
+evidence = "one source"
+[[parameter.candidates]]
+source = "nimura2024"
+cohort = "nimura2024"
+value = "about 6 mm below the coronoid's tip (summarising shimura2016)"
+subjects = "secondary: nimura2024 reporting shimura2016's 17 embalmed elbows"
+method = "review"
+used = true
+[[parameter.candidates]]
+source = "shimura2016"
+cohort = "shimura2016"
+value = "attachment length on the coronoid 11.9 mm (radial side) and 6.1 mm (ulnar side)"
+subjects = "17 embalmed elbows (abstract only)"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "cage1995"
+cohort = "cage1995"
+value = "anterior capsule inserts 6.4 mm distal to the coronoid tip"
+subjects = "20 cadaveric elbows (abstract only)"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.posterior.thickness_mm"
+value = 2.5
+unit = "mm"
+quantity = "Thickness of the posterior capsule sheet"
+derivation = "direct"
+how = "fukai2022's posterolateral region under anconeus, uniform over the sheet (the capsule over the olecranon fossa itself was not measured)."
+why = "The only full-text measurement."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "fukai2022"
+cohort = "fukai2022"
+value = "2.5 (SD 0.9) mm"
+subjects = "20 formalin-fixed elbows"
+method = "cadaver imaging (micro-CT)"
+used = true
+[[parameter.candidates]]
+source = "hogan1994"
+cohort = "hogan1994"
+value = "posterior capsule approaches 2 mm from 15 years of age"
+subjects = "53 asymptomatic elbows, children and adults (abstract only)"
+method = "in vivo imaging (ultrasound)"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.posterior.across"
+value = 10
+unit = "1"
+quantity = "Bricks across the posterior sheet"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.posterior.humeral_line"
+value = [[0.30, 0.0], [0.42, 0.0], [0.62, 0.0], [0.80, 0.0]]
+unit = "fraction of the transepicondylar line, mm"
+quantity = "Knots of the posterior capsule's humeral attachment"
+derivation = "constructed"
+how = "From words: behind the capitulum, close to the trochlea's medial margin, round the olecranon fossa, to the back of the lateral epicondyle."
+why = "No dimensioned posterior humeral attachment was read."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "gray1918"
+cohort = "gray1918"
+value = "described in words only"
+subjects = "not applicable (textbook)"
+method = "textbook description"
+used = true
+[[parameter.candidates]]
+source = "barco2017"
+cohort = "barco2017"
+value = "described in words (humeral side)"
+subjects = "10 fresh-frozen limbs"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.posterior.rim_above_olecranon_tip_mm"
+value = 5.0
+unit = "mm"
+quantity = "Height of the posterior humeral line above the atlas olecranon tip, between 42 and 62 % of the line"
+derivation = "chosen"
+how = "Chosen so the line runs round the olecranon fossa's upper margin."
+why = "No measurement of the fossa margin's attachment height was read."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.posterior.below_tip_mm"
+value = 4.0
+unit = "mm"
+quantity = "Start of the posterior capsule's olecranon footprint below the olecranon tip"
+derivation = "direct"
+how = "barco2017's 0.4 cm."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "barco2017"
+cohort = "barco2017"
+value = "0.4 (SD 0.2) cm from the tip"
+subjects = "10 fresh-frozen limbs, 72.4 +/- 11.9 y"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "wegmann2022"
+cohort = "wegmann2022"
+value = "posterior capsule's insertion reaches 7.4 (SD 1.5) mm from the tip along the olecranon's axis"
+subjects = "82 elbows"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:capsule.posterior.footprint_mm"
+value = [21.9, 6.8]
+unit = "mm"
+quantity = "Width and length of the posterior capsule's olecranon footprint"
+derivation = "direct"
+how = "Means of barco2017 Table II."
+why = "Measured."
+evidence = "one source"
+[[parameter.candidates]]
+source = "barco2017"
+cohort = "barco2017"
+value = "21.9 x 6.8 mm, area 1.5 (SD 0.3) cm2"
+subjects = "10 fresh-frozen limbs, 72.4 +/- 11.9 y"
+method = "cadaver dissection measurement"
+used = true
+
+# ---------------------------------------------------------------- radio-ulnar joint
+
+[[parameter]]
+key = "ligament-spec.toml:radioulnar.head_cartilage_mm"
+value = 0.61
+unit = "mm"
+quantity = "Mean cartilage thickness of the radial head's circumference"
+derivation = "pooled"
+how = "Mean of the five level medians (1.06, 0.74, 0.51, 0.44, 0.28 mm; our arithmetic)."
+why = "The foundation needs one thickness."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "level medians 1.06-0.28 mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:radioulnar.notch_cartilage_mm"
+value = 0.92
+unit = "mm"
+quantity = "Mean cartilage thickness of the radial notch of the ulna"
+derivation = "direct"
+how = "As printed (SD 0.67; thickest 2.49 mm at the anteroproximal edge)."
+why = "Measured."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "0.92 (SD 0.67) mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:radioulnar.clearance_mm"
+value = 0.05
+unit = "mm"
+quantity = "Gap between the radial head and the notch in the atlas pose"
+derivation = "chosen"
+how = "Chosen."
+why = "No measurement of the unloaded radio-ulnar joint's play was read."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:radioulnar.slide_mm"
+value = 5.0
+unit = "mm"
+quantity = "Display bound of the radius's slide on the ulna"
+derivation = "numerical"
+how = "Chosen; not enforced."
+why = "A display bound."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:radioulnar.notch_grid"
+value = [6, 10]
+unit = "points"
+quantity = "Patch points of the radial notch"
+derivation = "numerical"
+how = "Chosen."
+why = "Discretisation."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:radioulnar.head_margin_mm"
+value = 1.0
+unit = "mm"
+quantity = "How close to the head's full radius a ring row must be to bear on the notch"
+derivation = "chosen"
+how = "Chosen."
+why = "Excludes the rim and neck, where the head narrows."
+evidence = "constructed only"
+
+# ---------------------------------------------------------------- medial collateral ligament
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].across"
+value = 4
+unit = "1"
+quantity = "Bricks across the anterior bundle"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].widths_mm"
+value = [3.9, 4.8, 6.5]
+unit = "mm"
+quantity = "Width of the anterior bundle at origin, middle and insertion"
+derivation = "direct"
+how = "ikezu2020 Table 3 at the three sites, a parabola between."
+why = "The only full-text measurement at three sites; the other widths are read second-hand in ikezu2020's own compilation."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "3.9 (SD 0.7), 4.8 (SD 0.9), 6.5 (SD 1.2) mm"
+subjects = "44 type-I (separable) bundles of 56 embalmed elbows, 31 donors, 82 +/- 11 y"
+method = "cadaver dissection measurement (calliper) at 90 degrees"
+used = true
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "Dugas 2007 6.8 (SD 1.4) / 6.8 (SD 1.3) / 9.2 (SD 1.6) mm; Morrey and An 1985 middle 4.7 (SD 1.2) mm; Regan 1991 7.6 mm; Cage 1995 7.9 mm; Otoshi 2014 8.3 / 11.7 mm; Gurbuz 2005 distal 12.7-13.9 mm"
+subjects = "secondary: ikezu2020 Table 3 compiling earlier studies (their subjects not read)"
+method = "literature compilation"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].thickness_mm"
+value = 2.5
+unit = "mm"
+quantity = "Thickness of the anterior bundle, uniform"
+derivation = "chosen"
+how = "Chosen between the two full-text calliper means, 1.9 (in situ) and 3.3 mm (excised)."
+why = "R8 section 1.1 recommends a value within the range; the methods disagree by more than their spreads."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "1.9 (SD 0.4) mm at the intermediate site"
+subjects = "44 type-I bundles of 56 embalmed elbows, 82 +/- 11 y"
+method = "cadaver dissection measurement (calliper, in situ)"
+[[parameter.candidates]]
+source = "potau2026"
+cohort = "potau2026"
+value = "3.3 (SD 0.7) mm at the central region"
+subjects = "6 unfixed cryopreserved upper limbs, all male, 81-91 y"
+method = "cadaver dissection measurement (calliper after excision)"
+[[parameter.candidates]]
+source = "husarik2010"
+cohort = "husarik2010"
+value = "median 2.5 mm (90th percentile 3.5)"
+subjects = "60 asymptomatic volunteers, 30 F / 30 M, 22-51 y (abstract only)"
+method = "in vivo imaging (MRI)"
+[[parameter.candidates]]
+source = "gong2025"
+cohort = "gong2025"
+value = "1.30 (SD 0.26) mm at the most medial apex of the trochlea (men 1.40, women 1.21)"
+subjects = "13 healthy non-throwing adults, 18-40 y, 6 M / 7 F"
+method = "in vivo imaging (ultrasound)"
+[[parameter.candidates]]
+source = "ciccotti2014"
+cohort = "ciccotti2014"
+value = "anterior band at midportion 6.15 (SD 1.57) dominant, 4.82 (SD 1.32) non-dominant mm, measured to cortical bone"
+subjects = "368 asymptomatic professional baseball pitchers"
+method = "in vivo imaging (stress ultrasound)"
+[[parameter.candidates]]
+source = "yoshikawa2022"
+cohort = "yoshikawa2022"
+value = "6.0 (SD 1.4) dominant, 5.3 (SD 1.3) non-dominant mm"
+subjects = "35 professional baseball players, 18-26 y"
+method = "in vivo imaging (ultrasound)"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "Timmerman 1994 4-8 mm; Cage 1995 2.8 mm"
+subjects = "secondary: ikezu2020 compiling earlier studies"
+method = "literature compilation"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2"
+value = [24.8, 79.9]
+unit = "mm2"
+quantity = "Humeral and ulnar footprint areas of the anterior bundle"
+derivation = "direct"
+how = "ikezu2020 Table 3 (separable part)."
+why = "Taken from the same study as the widths so the patch shapes are consistent."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "humeral 24.8 (SD 8.5), ulnar 79.9 (SD 21.2) mm2"
+subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y"
+method = "cadaver dissection measurement (MicroScribe digitiser)"
+used = true
+[[parameter.candidates]]
+source = "camp2018"
+value = "humeral 32.3 (SD 6.8), ulnar 187.6 (SD 47.3) mm2"
+subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65)"
+method = "cadaver dissection measurement (FARO digitiser registered to CT)"
+[[parameter.candidates]]
+source = "dugas2007"
+value = "humeral 45.5, ulnar 127.8 mm2"
+subjects = "13 fresh-frozen cadaver elbows (abstract only)"
+method = "cadaver dissection measurement (electromagnetic digitiser)"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "Dutton 2019 ulnar 216.9 (SD 42.1) mm2"
+subjects = "secondary: ikezu2020 compiling dutton2019"
+method = "literature compilation"
+[[parameter.candidates]]
+source = "camp2018"
+value = "Capo 2014 humeral 216 (SD 138), ulnar 154 (SD 79) mm2"
+subjects = "secondary: camp2018 discussing Capo 2014"
+method = "literature compilation"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm"
+value = 72.3
+unit = "N/mm"
+quantity = "Calibration target: whole-bundle linear stiffness of the anterior bundle"
+derivation = "direct"
+how = "miguel2017's spring, equal to terzini2017's two 36.15 N/mm bands; both cite Regan et al. 1991, read only as an abstract, so the value is second-hand."
+why = "The line model's spring; the solid is made as stiff so the two models can be compared."
+evidence = "one source"
+sensitivity = "Sets the anterior bundle's calibrated fibre modulus (C5 x 0.82 = 383 MPa) and so the valgus results at every angle."
+[[parameter.candidates]]
+source = "miguel2017"
+value = "72.3 N/mm"
+subjects = "model parameter (secondary: from Regan 1991's cadaver tests)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "two bands of 36.15 N/mm"
+subjects = "model parameter (secondary: from Regan 1991)"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "vantrigt2021"
+value = "Regan's anterior bundle 'stiffness' printed as 1528 N, which is 72.3 N/mm times Regan's 21.1 mm length (our arithmetic)"
+subjects = "secondary: review reporting regan1991"
+method = "review"
+[[parameter.candidates]]
+source = "regan1991"
+value = "failure load 260 N; 'strongest and stiffest of the collaterals'; table values not read"
+subjects = "cadaveric elbows, bone-ligament-bone preparations (abstract only)"
+method = "tensile test, bone-ligament-bone"
+[[parameter.candidates]]
+source = "jordan2019"
+cohort = "jordan2019"
+value = "about 150 N for 2 % elongation of the whole bundle at its stiffest angle, after 1.9-2.4 mm of slack"
+subjects = "8 cadaveric elbows (abstract only)"
+method = "joint-level cadaver test (vertical distraction)"
+[[parameter.candidates]]
+source = "kamei2021"
+value = "truss linear-region stiffness 72.3 N/mm (carried from the literature)"
+subjects = "models of the dominant elbows of 5 healthy men"
+method = "finite-element model"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].reference.anterior_deg"
+value = 60.0
+unit = "deg"
+quantity = "Flexion at which the anterior bundle's anterior edge is stress-free"
+derivation = "calibrated"
+how = "Chosen with the validation tests at 90 degrees in view, so the band is in the toe of its fibres at rest at 90 degrees (two published rules tried first and dropped)."
+why = "No in situ strain of an elbow ligament has been measured; the knee-like rule left several hundred newtons at rest."
+evidence = "constructed only"
+sensitivity = "Halving every reference strain moves the torque at 5 degrees valgus from 8.01 to 7.10 N m and the laxity at 2 N m to 3.13 degrees; the result depends on it about as much as the measurements spread (ligament-solid-report.md)."
+[[parameter.candidates]]
+source = "terzini2017"
+value = "anterior band active 0-50 degrees, posterior band 85-140 degrees (targets from Regan 1991)"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "lujan2007"
+cohort = "lujan2007"
+value = "knee MCL in situ strain 2.7 % at the anterior edge"
+subjects = "cadaver knees"
+method = "joint-level cadaver test with marker strain"
+[[parameter.candidates]]
+source = "matsuura2021"
+cohort = "matsuura2021"
+value = "anterior and posterior band lengths cross at 60-75 degrees"
+subjects = "abstract only (a lead)"
+method = "not read"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_anterior_bundle].reference.posterior_deg"
+value = 90.0
+unit = "deg"
+quantity = "Flexion at which the anterior bundle's posterior edge is stress-free"
+derivation = "calibrated"
+how = "As the anterior edge's angle."
+why = "As the anterior edge's angle."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "posterior band active from 85 degrees"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].across"
+value = 4
+unit = "1"
+quantity = "Bricks across the posterior bundle"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].widths_mm"
+value = [4.4, 4.7, 6.9]
+unit = "mm"
+quantity = "Width of the posterior bundle at origin, middle and insertion"
+derivation = "direct"
+how = "ikezu2020 Table 3."
+why = "The only full-text measurement at three sites."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "4.4 (SD 1.0), 4.7 (SD 1.4), 6.9 (SD 1.8) mm"
+subjects = "28 type-I bundles of 56 embalmed elbows, 82 +/- 11 y"
+method = "cadaver dissection measurement (calliper)"
+used = true
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "Morrey and An 1985 middle 5.3 (SD 1.1) mm; Regan 1991 8.8 mm; Timmerman 1994 8 mm"
+subjects = "secondary: ikezu2020 compiling earlier studies"
+method = "literature compilation"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].thickness_mm"
+value = 1.0
+unit = "mm"
+quantity = "Thickness of the posterior bundle"
+derivation = "direct"
+how = "ikezu2020's in situ calliper mean."
+why = "Measured on the same bundles as the widths."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "1.0 (SD 0.3) mm"
+subjects = "28 type-I bundles of embalmed elbows, 82 +/- 11 y"
+method = "cadaver dissection measurement (calliper, in situ)"
+used = true
+[[parameter.candidates]]
+source = "potau2026"
+cohort = "potau2026"
+value = "2.1 (SD 0.5) mm"
+subjects = "6 unfixed cryopreserved limbs, male, 81-91 y"
+method = "cadaver dissection measurement (calliper after excision)"
+[[parameter.candidates]]
+source = "husarik2010"
+cohort = "husarik2010"
+value = "median 1.0 mm (90th percentile 1.7)"
+subjects = "60 asymptomatic volunteers, 22-51 y (abstract only)"
+method = "in vivo imaging (MRI)"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "Timmerman 1994 2-3 mm"
+subjects = "secondary: ikezu2020 compiling timmerman1994"
+method = "literature compilation"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].footprints_mm2"
+value = [18.7, 10.8]
+unit = "mm2"
+quantity = "Humeral and ulnar footprint areas of the posterior bundle"
+derivation = "direct"
+how = "ikezu2020 Table 3."
+why = "Same study as the widths."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "humeral 18.7 (SD 3.5), ulnar 10.8 (SD 2.3) mm2"
+subjects = "28 type-I bundles of embalmed elbows, 82 +/- 11 y"
+method = "cadaver dissection measurement (digitiser)"
+used = true
+[[parameter.candidates]]
+source = "camp2018"
+value = "origin 25.9 (SD 10.0), insertion 15.8 (SD 6.0) mm2"
+subjects = "10 fresh-frozen cadaveric elbows, 58.5 y"
+method = "cadaver dissection measurement (digitiser)"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "Frangiamore 2018 humeral 18.5 (13.6-23.4), ulnar 17.6 (14.7-20.6) mm2"
+subjects = "secondary: ikezu2020 compiling frangiamore2018"
+method = "literature compilation"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].stiffness_n_per_mm"
+value = 52.2
+unit = "N/mm"
+quantity = "Calibration target: whole-bundle stiffness of the posterior bundle"
+derivation = "direct"
+how = "miguel2017; terzini2017 gives two bands of 26 N/mm; both from Regan 1991 (abstract only), so second-hand."
+why = "The line model's spring."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "52.2 N/mm"
+subjects = "model parameter (secondary: Regan 1991)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "two bands of 26 N/mm"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].insertion_medial_mm"
+value = 3.0
+unit = "mm"
+quantity = "Offset of the posterior bundle's ulnar footprint medial of the line model's insertion"
+derivation = "constructed"
+how = "Moved off the point at the notch's edge."
+why = "The ulnar footprint's position is not published in coordinates (R8 section 1.1)."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[mcl_posterior_bundle].reference.arc_deg"
+value = [0.0, 100.0]
+unit = "deg"
+quantity = "Arc over which each posterior-bundle column is just taut at its longest"
+derivation = "calibrated"
+how = "terzini2017's posterior band onset (100 degrees) taken after 80 degrees left the body holding 72 N at rest at 90 degrees."
+why = "Keeps the bundle slack at 90 degrees, as the line bundle is."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "anterior band of the posterior bundle active from 80 degrees, posterior band from 100"
+subjects = "model parameter (secondary: Regan 1991)"
+method = "model parameters as published"
+used = true
+
+# ---------------------------------------------------------------- annular ligament
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].across"
+value = 6
+unit = "1"
+quantity = "Bricks across the ring"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].widths_mm"
+value = [9.5, 9.5, 9.5]
+unit = "mm"
+quantity = "Height of the annular ligament (as band widths)"
+derivation = "direct"
+how = "barnes2018's anterior width, from its abstract; the same at three sites."
+why = "No full text gives the ring's height."
+evidence = "one source"
+[[parameter.candidates]]
+source = "barnes2018"
+cohort = "barnes2018"
+value = "anterior width 9.5 (SD 1.4) mm"
+subjects = "19 elbows (7 fresh-frozen, 12 embalmed) (abstract only)"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].thickness_mm"
+value = 2.1
+unit = "mm"
+quantity = "Thickness of the annular ligament"
+derivation = "direct"
+how = "potau2026's excised calliper mean."
+why = "The only full-text measurement."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "potau2026"
+cohort = "potau2026"
+value = "2.1 (SD 0.4) mm"
+subjects = "6 unfixed cryopreserved limbs, male, 81-91 y"
+method = "cadaver dissection measurement (calliper after excision)"
+used = true
+[[parameter.candidates]]
+source = "husarik2010"
+cohort = "husarik2010"
+value = "median 1.0 mm (90th percentile 1.3)"
+subjects = "60 asymptomatic volunteers, 22-51 y (abstract only)"
+method = "in vivo imaging (MRI)"
+[[parameter.candidates]]
+source = "tan2015"
+cohort = "tan2015"
+value = "1.5 mm modelled"
+subjects = "model of two forearms of one cadaver"
+method = "finite-element model"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].footprints_mm2"
+value = [0.0, 0.0]
+unit = "mm2"
+quantity = "Footprint areas (unused: the ring's ends are bound over their end faces)"
+derivation = "constructed"
+how = "Zero by construction; see ring.attachments."
+why = "The ring is bound at the notch's margins, not over a patch."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].stiffness_n_per_mm"
+value = 28.5
+unit = "N/mm"
+quantity = "Calibration target of the annular ligament"
+derivation = "direct"
+how = "miguel2017's spring; the ring's factor is set from its size because it cannot be pulled straight."
+why = "The line model's spring."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "28.5 N/mm"
+subjects = "model parameter (origin not read)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "two bands of 28.5 N/mm (57 N/mm in all)"
+subjects = "model parameter"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "naghdbishi2025"
+cohort = "naghdbishi2025"
+value = "annular ligament E 250 MPa (nu 0.4)"
+subjects = "model of one healthy 25-year-old woman"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "tan2015"
+cohort = "tan2015"
+value = "E 50 MPa (nu 0.3)"
+subjects = "model of two forearms of one cadaver"
+method = "finite-element model"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].ring.notch_arc_deg"
+value = 81.25
+unit = "deg"
+quantity = "Arc of the radial head covered by the radial notch"
+derivation = "direct"
+how = "traverso2026's beta angle mean."
+why = "Measured on CT of healthy elbows."
+evidence = "one source"
+[[parameter.candidates]]
+source = "traverso2026"
+cohort = "traverso2026"
+value = "81.25 (SD 11.04) degrees"
+subjects = "104 healthy elbows"
+method = "in vivo imaging (CT)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].ring.height_mm"
+value = 9.5
+unit = "mm"
+quantity = "Height of the ring"
+derivation = "direct"
+how = "barnes2018 abstract."
+why = "No full text gives it."
+evidence = "one source"
+[[parameter.candidates]]
+source = "barnes2018"
+cohort = "barnes2018"
+value = "9.5 (SD 1.4) mm"
+subjects = "19 elbows (7 fresh-frozen, 12 embalmed) (abstract only)"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].ring.top_below_head_mm"
+value = 1.0
+unit = "mm"
+quantity = "Ring's top edge below the most proximal point of the radial head"
+derivation = "constructed"
+how = "Chosen so the ring covers the head's circumference and the top of the neck."
+why = "The funnel described by martin1958 is not dimensioned."
+evidence = "constructed only"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].ring.posterior_attachment_mm"
+value = 2.5
+unit = "mm"
+quantity = "Extra binding of the ring's posterior end behind the notch"
+derivation = "constructed"
+how = "Midway in martin1958's 'rough ridge 2 to 3 mm behind the notch'."
+why = "From a description in 30 dissections."
+evidence = "one source"
+[[parameter.candidates]]
+source = "martin1958"
+cohort = "martin1958"
+value = "attachment on a ridge 2-3 mm behind the notch"
+subjects = "30 dissected superior radio-ulnar joints"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].ring.around"
+value = 40
+unit = "1"
+quantity = "Bricks around the ring"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[annular].ring.up"
+value = 6
+unit = "1"
+quantity = "Bricks up the ring"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+# ---------------------------------------------------------------- radial collateral ligament
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].across"
+value = 4
+unit = "1"
+quantity = "Bricks across the radial collateral ligament"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].widths_mm"
+value = [5.8, 5.8, 8.7]
+unit = "mm"
+quantity = "Width of the radial collateral ligament at origin, middle and insertion"
+derivation = "constructed"
+how = "Midpoint width measured (kim2002); origin taken equal to it and insertion 1.5 times it."
+why = "Only the midpoint width was read; the ligament is described as fanning onto the annular ligament."
+evidence = "one source"
+[[parameter.candidates]]
+source = "kim2002"
+cohort = "kim2002"
+value = "5.8 (SD 1.3) mm at the midpoint"
+subjects = "71 embalmed elbows"
+method = "cadaver dissection measurement at 90 degrees"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].thickness_mm"
+value = 2.5
+unit = "mm"
+quantity = "Thickness of the radial collateral ligament"
+derivation = "direct"
+how = "potau2026's excised calliper mean."
+why = "The only full-text calliper measurement."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "potau2026"
+cohort = "potau2026"
+value = "2.5 (SD 0.8) mm"
+subjects = "6 unfixed cryopreserved limbs, male, 81-91 y"
+method = "cadaver dissection measurement (calliper after excision)"
+used = true
+[[parameter.candidates]]
+source = "husarik2010"
+cohort = "husarik2010"
+value = "median 1.9 mm (90th percentile 2.8)"
+subjects = "60 asymptomatic volunteers (abstract only)"
+method = "in vivo imaging (MRI)"
+[[parameter.candidates]]
+source = "noriego2023"
+value = "LCL with the common extensor tendon at the lateral epicondyle 3.05 (SD 1.10) mm"
+subjects = "10 fresh-frozen limbs, plastinated"
+method = "histology (E12 sheet plastination)"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].footprints_mm2"
+value = [44.3, 20.0]
+unit = "mm2"
+quantity = "Humeral footprint area and the area tied to the annular ligament"
+derivation = "constructed"
+how = "Humeral area measured (bernholt2020); the 20 mm2 of deep face tied to the ring constructed (the ligament has no bony insertion)."
+why = "Half measured, half constructed."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "humeral footprint 44.3 mm2 (95 % CI 34.1-54.4)"
+subjects = "10 non-paired fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement (3-D digitiser)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].stiffness_n_per_mm"
+value = 15.5
+unit = "N/mm"
+quantity = "Calibration target of the radial collateral ligament"
+derivation = "direct"
+how = "miguel2017, the lower of two models that cite the same origin and disagree threefold."
+why = "The line model's spring."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "15.5 N/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "two bands of 23.25 N/mm (46.5 N/mm in all)"
+subjects = "model parameter"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "kork2024"
+cohort = "kork2024"
+value = "RCL linear elastic 54 MPa"
+subjects = "model of one healthy 28-year-old man"
+method = "finite-element model"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_lateral_mm"
+value = [6.6, 5.6, -1.6]
+unit = "mm"
+quantity = "Measured centre of the radial collateral ligament's origin from the lateral epicondyle (not used this round)"
+derivation = "direct"
+how = "bernholt2020 Table 3; the builder places the origin on the fitted flexion axis instead (origin_on_axis)."
+why = "Recorded so the measured placement can be tried again."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "6.6 anterior, 5.6 distal, 1.6 mm deep"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement (3-D digitiser)"
+used = true
+[[parameter.candidates]]
+source = "saengsirinavin2022"
+cohort = "saengsirinavin2022"
+value = "LCL complex origin centre 3, 4 and 4 mm from the apex of the lateral epicondyle"
+subjects = "56 cadaveric elbows, Thai (abstract only)"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "morrey1985"
+value = "the lateral ligament arises where the flexion axis leaves the humerus"
+subjects = "abstract only"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_radial].reference.arc_deg"
+value = [0.0, 60.0]
+unit = "deg"
+quantity = "Arc over which each radial-collateral column is just taut at its longest"
+derivation = "calibrated"
+how = "A choice between just taut in the atlas pose and just taut over the whole arc, neither of which worked."
+why = "The model's columns lengthen 12-30 % to 90 degrees against the 8 % kim2002 measures."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "kim2002"
+cohort = "kim2002"
+value = "epicondyle to annular ligament 15.6, 16.8, 16.3 mm at 0, 90, 135 degrees"
+subjects = "71 embalmed elbows"
+method = "cadaver dissection measurement"
+used = true
+
+# ---------------------------------------------------------------- lateral ulnar collateral ligament
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].across"
+value = 4
+unit = "1"
+quantity = "Bricks across the lateral ulnar collateral ligament"
+derivation = "numerical"
+how = "Chosen."
+why = "Mesh setting."
+evidence = "not applicable"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].widths_mm"
+value = [3.3, 3.3, 14.77]
+unit = "mm"
+quantity = "Width at origin, middle and ulnar insertion"
+derivation = "constructed"
+how = "Midpoint width of the complete type (kim2002) and insertion width (noriego2023) measured; origin taken equal to the midpoint."
+why = "Two studies, two sites; the origin width was not read."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "kim2002"
+cohort = "kim2002"
+value = "3.3 (SD 1.2) mm at the midpoint where complete (20 % of elbows); vestigial type 2.7 (SD 0.6) mm"
+subjects = "71 embalmed elbows"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "noriego2023"
+value = "14.77 (SD 7.15) mm at the ulnar insertion"
+subjects = "54 of 55 fresh-frozen limbs (33 R, 22 L), 74.6 y"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].thickness_mm"
+value = 1.26
+unit = "mm"
+quantity = "Thickness of the lateral ulnar collateral ligament"
+derivation = "direct"
+how = "noriego2023's dissection calliper mean."
+why = "The largest sample measured in situ."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "noriego2023"
+value = "1.26 (SD 0.36) mm by calliper; 1.3 (SD 0.47) ultrasound and 2.21 (SD 0.94) MRI at the radial neck (20 limbs); 1.82 (SD 0.75) at the insertion, plastinated (10 limbs)"
+subjects = "55 fresh-frozen limbs, 74.6 y"
+method = "cadaver dissection measurement; cadaver imaging"
+used = true
+[[parameter.candidates]]
+source = "potau2026"
+cohort = "potau2026"
+value = "3.0 (SD 0.3) mm"
+subjects = "6 unfixed cryopreserved limbs, male, 81-91 y"
+method = "cadaver dissection measurement (calliper after excision)"
+[[parameter.candidates]]
+source = "husarik2010"
+cohort = "husarik2010"
+value = "median 2.3 mm (90th percentile 3.8)"
+subjects = "60 asymptomatic volunteers (abstract only)"
+method = "in vivo imaging (MRI)"
+[[parameter.candidates]]
+source = "stewart2009"
+value = "1.2 mm over the radial head; 1.6-1.7 mm at the humeral attachment"
+subjects = "35 healthy adult volunteers, both elbows (abstract only)"
+method = "in vivo imaging (ultrasound)"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].footprints_mm2"
+value = [16.6, 13.6]
+unit = "mm2"
+quantity = "Humeral and ulnar footprint areas"
+derivation = "direct"
+how = "bernholt2020 Table 3."
+why = "Measured."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "humeral 16.6 (95 % CI 13.1-20.2), ulnar 13.6 (6.8-20.3) mm2"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement (3-D digitiser)"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].stiffness_n_per_mm"
+value = 57.0
+unit = "N/mm"
+quantity = "Calibration target of the lateral ulnar collateral ligament"
+derivation = "direct"
+how = "miguel2017; the same in terzini2017; the origin of both was not read."
+why = "The line model's spring."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "57.0 N/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "57.0 N/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].insertion_below_joint_line_mm"
+value = 24.4
+unit = "mm"
+quantity = "Ulnar footprint centre below the radiocapitellar joint line"
+derivation = "direct"
+how = "bernholt2020 Table 3."
+why = "Measured; replaced the line model's abstract-based crest point, 9.7 mm below the line."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "24.4 mm (95 % CI 22.7-26.1)"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "camp2019"
+value = "3.3 mm distal to the apex of the supinator crest"
+subjects = "abstract only"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm"
+value = [7.1, 9.8, -2.4]
+unit = "mm"
+quantity = "Measured centre of the lateral ulnar collateral ligament's origin (not used this round)"
+derivation = "direct"
+how = "bernholt2020 Table 3; the origin is placed on the flexion axis instead."
+why = "Recorded for a later round."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "7.1 anterior, 9.8 distal, 2.4 mm deep"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "ligament-spec.toml:structures[lcl_lateral_ulnar].insertion.anterior_distal_lateral_mm"
+value = [1.4, 0.0, -1.2]
+unit = "mm"
+quantity = "Offset of the ulnar footprint centre from the supinator crest point"
+derivation = "direct"
+how = "bernholt2020's anterior and deep offsets from the supinator tubercle; the distal offset is carried by the 24.4 mm below the joint line, hence 0."
+why = "Measured."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "1.4 anterior, 2.4 proximal, 1.2 mm deep of the supinator tubercle"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement"
+used = true
+
+# ---------------------------------------------------------------- findings
+
+[[finding]]
+id = "ligament-fibre-modulus"
+kind = "conflict"
+parameters = ["ligament-spec.toml:law.c5_mpa", "ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm", "ligament-spec.toml:structures[mcl_posterior_bundle].stiffness_n_per_mm"]
+text = "The calibrated fibre moduli (anterior bundle 383, posterior bundle 286 MPa) agree with knee MCL strip tests (quapp1998 332 +/- 58; huang2023 214 +/- 64 MPa) but are 28 and 146 times the only elbow tissue test's medians (smith2019: 13.8 MPa, IQR 4.8-40.7; 1.96 MPa, IQR 0.58-9.3; 34 fresh elbows, 67 +/- 17 y), far outside its spread. smith2019 is read as an abstract only and sectioned its tissue for polarised-light imaging, which can lower a strip modulus; the stiffness targets that drive the calibration come second-hand from Regan 1991 through two models. With smith2019's modulus and the model's sections (about 12 mm2 over about 22 mm) the anterior bundle would be roughly 8 N/mm, an order below the 72.3 N/mm target (our arithmetic). Either the bundle-level target or the tissue-level modulus is wrong for these elbows, and nothing read decides which: smith2019's full text and Regan 1991's tables would."
+
+[[finding]]
+id = "lateral-fibre-factor"
+kind = "evidence argues for another value"
+parameters = ["ligament-spec.toml:structures[lcl_radial].stiffness_n_per_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].stiffness_n_per_mm"]
+text = "The radial collateral ligament's calibrated fibre modulus is 24 MPa against 412 MPa for the lateral ulnar collateral ligament beside it (factors 0.051 and 0.88), a seventeenfold difference between two bands of one lateral complex that no tissue measurement supports (kork2024's literature moduli for the RCL and MCL differ by about 2). The RCL target itself is the lower of two model values that cite the same origin and differ threefold (miguel2017 15.5, terzini2017 46.5 N/mm)."
+
+[[finding]]
+id = "annular-target"
+kind = "conflict"
+parameters = ["ligament-spec.toml:structures[annular].stiffness_n_per_mm"]
+text = "miguel2017 gives the annular ligament 28.5 N/mm and terzini2017 two bands of 28.5 N/mm (57 N/mm), a twofold difference; the calibrated ring modulus is 78 MPa against 250 MPa (naghdbishi2025) and 50 MPa (tan2015) in finite-element models that carried their values from the literature."
+
+[[finding]]
+id = "matrix-against-elbow-toe"
+kind = "conflict"
+parameters = ["ligament-spec.toml:law.c1_mpa"]
+text = "The knee matrix (small-strain modulus 6 C1 = 8.6 MPa; consistent with the knee MCL's transverse modulus, quapp1998 11.0 +/- 3.6 MPa) is 13 times the elbow posterior bundle's toe modulus (smith2019 median 0.65 MPa, IQR 0.44-1.5) and 3 times the anterior bundle's (2.73 MPa, IQR 1.1-5.6). This matrix is what resists 13 N in the slack posterior bundle at 90 degrees (ligament-solid-report.md, round 3), where the joint is too stiff against liu2022mcl; but lowering it left the solver without a rest pose, so the evidence argues for a softer matrix that the present meshes cannot carry."
+
+[[finding]]
+id = "thickness-by-method"
+kind = "conflict"
+parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].thickness_mm", "ligament-spec.toml:structures[mcl_posterior_bundle].thickness_mm", "ligament-spec.toml:structures[annular].thickness_mm", "ligament-spec.toml:structures[lcl_radial].thickness_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].thickness_mm"]
+text = "Calliper thickness on excised ligaments (potau2026, 6 male donors 81-91 y) is 1.7 to 2.4 times the in situ calliper thickness of the same structures (ikezu2020 anterior bundle 1.9 +/- 0.4 against 3.3 +/- 0.7, posterior bundle 1.0 +/- 0.3 against 2.1 +/- 0.5; noriego2023 lateral ulnar 1.26 +/- 0.36 against 3.0 +/- 0.3 mm), beyond both spreads. The model takes potau2026 for the annular and radial collateral ligaments, in situ values for the posterior bundle and lateral ulnar ligament, and a value between for the anterior bundle, so the thickness ratios between its bodies partly reflect the method. In vivo the anterior bundle measures 1.30 +/- 0.26 mm by ultrasound at the trochlear apex (gong2025) but 4.4-6.3 mm in pitchers measured to cortical bone (ciccotti2014, nazarian2003, atanda2016, yoshikawa2022): a difference of definition, not of tissue (gong2025's discussion)."
+
+[[finding]]
+id = "anterior-bundle-footprints"
+kind = "conflict"
+parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2", "ligament-spec.toml:structures[mcl_anterior_bundle].widths_mm"]
+text = "The anterior bundle's ulnar footprint is 79.9 +/- 21.2 mm2 in ikezu2020 (embalmed, 82 y, separable part only) against 187.6 +/- 47.3 in camp2018 (fresh-frozen, 58.5 y) and 216.9 +/- 42.1 in Dutton 2019 (via ikezu2020), and its widths 3.9/4.8/6.5 mm against Dugas 2007's 6.8/6.8/9.2 mm (via ikezu2020): ikezu2020 is the smallest of every series by more than the spreads. The line model places the origin by camp2018's 32.3 mm2 while the solid uses ikezu2020's 24.8 mm2, so the two elbow models use different sources for one footprint."
+
+[[finding]]
+id = "lateral-origin-placement"
+kind = "evidence argues for another value"
+parameters = ["ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_lateral_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm"]
+text = "Both lateral origins are measured (bernholt2020, full text; saengsirinavin2022, abstract), but the model centres them on the fitted flexion axis (morrey1985, abstract only), because with the measured centres the elbow opened 26.6 degrees in varus under 2 N m at 30 degrees. The evidence places the origins 6.6-7.1 mm anterior and 5.6-9.8 mm distal of the epicondyle; the model's placement is constructed to make the joint work and its varus results are not tested against a measurement of the intact joint."
