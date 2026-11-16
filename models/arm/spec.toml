@@ -15,24 +15,24 @@ contact_reach_mm = 2.0
 # measurements; printed in the build report. Each statement is held by a
 # test, named in it, of crates/biomech_arm/tests.
 findings = [
-    "Strength. Peak forces come from the volumes of the atlas subject's own muscles (see Muscle strength), so the model is as strong as a man of 1.72 m and 65 kg with these muscles. To compare it with strength measured in other people it is first scaled in proportion to their stature and body mass (lengths with stature, peak forces with body mass over stature, so that joint torque scales with body mass).",
-    "Elbow strength (`atlas_arm.rs`). Scaled to the 30 men of Frey-Law et al. 2012 (1.801 m, 81.5 kg; registry id freylaw2012), the model holds 30.7, 48.6, 63.6, 55.5 and 44.9 N·m in flexion at 15, 40, 65, 90 and 110 degrees, against 56.4 (SD 13.5), 62.9 (14.8), 63.0 (12.9), 60.3 (12.6) and 56.4 (14.0) measured; and 34.1, 32.6, 32.6, 34.9 and 35.9 N·m in extension, against 40.2 (11.3), 50.5 (14.7), 52.8 (13.6), 50.7 (11.6) and 45.4 (10.8). Every point is within two standard deviations; the furthest, flexion at 15 degrees, is 1.90 below. Scaled to each of the five men of Holzbaur et al. 2007 (registry id holzbaur2007mom) in turn, it holds on average 0.79 of his elbow flexion moment and 0.57 of his extension moment (0.44 to 0.74): the atlas triceps is small for extension as strong as theirs.",
-    "Wrist strength (`atlas_forearm.rs`). Unscaled, against ten men of unrecorded size (Delp et al. 1996; registry id delp1996): extension 8.2 N·m at its greatest against 7.1 (SD 2.1) measured; radial deviation 8.8 against 11.0 (2.0); ulnar deviation 14.6 against 9.5 (2.2), above the strongest man measured, three quarters of it from flexor carpi ulnaris; flexion 13.0 N·m at 40 degrees of flexion, where the measured moment peaked at 12.2 (3.7), but rising to 19.4 N·m at full extension, where the measured moment fell. The model's flexors are near optimal length with the wrist straight and their leverage hardly changes with wrist angle, so they are strongest where they are longest; the passive flexion moment at full extension is 1.4 N·m against 1.2 measured. Scaled to each of the five men of Holzbaur et al. 2007, the model holds on average 0.88 of his wrist flexion moment and 0.57 of his wrist extension moment.",
+    "Strength. Peak forces come from the volumes of the atlas subject's own muscles (see Muscle strength), so the model is as strong as a man of 1.72 m and 65 kg with these muscles; latissimus dorsi, which the atlas does not draw, takes the volume measured in ten living young adults by the same rule. To compare it with strength measured in other people it is first scaled in proportion to their stature and body mass (lengths with stature, peak forces with body mass over stature, so that joint torque scales with body mass). Modelling round M-A (2026-11-16) refitted the specific tension by the method of saul2015 to Holzbaur et al. 2007's five men: 51.0 (SE 3.8) N/cm², indistinguishable from the 50.8 kept (`muscle_dynamics.rs`).",
+    "Elbow strength (`atlas_arm.rs`). Scaled to the 30 men of Frey-Law et al. 2012 (1.801 m, 81.5 kg; registry id freylaw2012), the model holds 29.2, 47.7, 65.2, 64.7 and 54.0 N·m in flexion at 15, 40, 65, 90 and 110 degrees, against 56.4 (SD 13.5), 62.9 (14.8), 63.0 (12.9), 60.3 (12.6) and 56.4 (14.0) measured; and 35.6, 35.1, 35.4, 38.3 and 39.4 N·m in extension, against 40.2 (11.3), 50.5 (14.7), 52.8 (13.6), 50.7 (11.6) and 45.4 (10.8). Since modelling round M-A flexion at 15 degrees is 2.02 standard deviations below the mean, outside the two the test holds (1.90 before), and no operating length of the elbow flexors from 1.00 to 1.30 brings it inside (`muscle_dynamics.rs`); every other point is within two. Scaled to each of the five men of Holzbaur et al. 2007 (registry id holzbaur2007mom) in turn, it holds on average 0.89 of his elbow flexion moment (0.76 to 1.06) and 0.63 of his extension moment (0.48 to 0.81): the atlas triceps is small for extension as strong as theirs.",
+    "Wrist strength (`atlas_forearm.rs`). Unscaled, against ten men of unrecorded size (Delp et al. 1996; registry id delp1996): extension 11.5 N·m at its greatest against 7.1 (SD 2.1) measured, 2.1 SD above the mean and outside the one SD the test holds (8.2 N·m, 0.5 SD, before modelling round M-A shortened the fibres of extensor carpi ulnaris, abductor pollicis longus and extensor pollicis brevis to those measured in living adults); radial deviation 11.9 against 11.0 (2.0); ulnar deviation 17.9 against 9.5 (2.2), above the strongest man measured; flexion 17.6 N·m at 40 degrees of flexion, where the measured moment peaked at 12.2 (3.7), and 19.2 N·m at 50 degrees of extension, where the measured moment fell. The model's extension moment no longer stays within 30 per cent of its peak from 30 degrees of flexion to 60 degrees of extension (6.7 N·m at 20 degrees of flexion). Scaled to each of the five men of Holzbaur et al. 2007, the model holds on average 0.98 of his wrist flexion moment and 0.67 of his wrist extension moment.",
     "Wrist moment arms (`atlas_forearm.rs`). Of the twelve measured in ten wrists by Garland et al. 2018 (six tendons, about flexion and about deviation; registry id garland2018), ten are within two standard deviations in the model. The two that are not are flexion moment arms of tendons that lie beside the wrist: extensor carpi ulnaris (model 2.7 mm flexing, measured 4.0 mm (SD 0.9) extending), whose tendon the model holds on the head of the ulna as its sheath does, so that it lies behind the flexion axis in supination, where the atlas draws it, and in front of it in neutral rotation, where it was measured; and abductor pollicis longus (model 2.5 mm extending, measured 6.8 mm (1.9) flexing), whose tendon the atlas draws 3 mm behind the flexion axis. Extensor pollicis brevis, in the same compartment, likewise extends in the model (7 mm) where a published figure shows it flexing (4 mm).",
     "The wrist's surfaces. Each tendon turns round one cylinder at the wrist: about the flexion axis, on the side (front or back) on which the atlas draws the tendon, or, for the four tendons beside the wrist, about the deviation axis. A tendon therefore cannot cross the axis its cylinder lies on, but nothing stops it crossing the other. The flexion moment arms of extensor carpi ulnaris, extensor pollicis brevis and abductor pollicis longus change sign within the wrist's range of flexion for that reason; about deviation only the tendons that lie on the deviation axis change sign within the range (extensor digitorum, extensor indicis, palmaris longus), and flexor carpi radialis at the very end of ulnar deviation.",
     "The forearm extensors at the elbow (`atlas_forearm.rs`). Gray 1918 (p. 323; registry id gray1918) has the extensors of the forearm assisting extension of the elbow. In the model extensor carpi radialis brevis, extensor carpi ulnaris and extensor digitorum straighten the elbow only near full extension and bend it at a right angle, with 15.8, 3.9 and 6.7 mm of leverage in neutral forearm rotation: each runs as one straight line from the lateral epicondyle, beside the elbow's axis, with no surface at the elbow to keep it behind that axis as the elbow bends. The same straight lines cross the forearm's axis of rotation, through the capitellum and the head and neck of the radius, in some postures (see Paths and bones); their origin on the lateral epicondyle lies close to that axis in many postures of the elbow, so a cylinder round the axis cannot carry them, and their paths are as before.",
     "Forearm rotation (`atlas_forearm.rs`). The moment arms of biceps, pronator teres, pronator quadratus, supinator and brachioradialis are within 3 mm of the range of three measured arms at three forearm positions (Ettema et al. 1998; registry id ettema1998), and the biceps' largest supination moment arm, 11.2 mm with the elbow flexed 85 degrees, is beside the 11.3 and 13.6 mm measured by Murray et al. 1995 (registry id murray1995). Flexor carpi radialis is the exception: it pronates with 0.1 mm in neutral rotation where 5.1 to 6.6 mm was measured, because its path runs straight from the medial epicondyle to the middle of the forearm, close to the forearm's axis.",
-    "Fibre lengths (`atlas_forearm.rs`). On a grid over the full ranges of the joints each muscle crosses, with the tendon at slack length, every forearm, wrist and hand muscle's fibres stay between 0.4 and 1.7 of optimal length except four that shorten further with the elbow fully flexed: extensor carpi radialis longus (to 0.20) and brevis (0.27) with the wrist fully extended and turned towards the thumb, flexor carpi radialis (0.34) and palmaris longus (0.34) with the wrist fully flexed. The long radial extensor's elbow moment arm, which agrees with those measured, takes three quarters of its optimal fibre length over the elbow's range by itself. With the elbow at a right angle all four stay in range.",
+    "Fibre lengths (`atlas_forearm.rs`). On a grid over the full ranges of the joints each muscle crosses, with the tendon at slack length, every forearm, wrist and hand muscle's fibres stay between 0.4 and 1.7 of optimal length except two that shorten further with the elbow fully flexed: extensor carpi radialis longus (to 0.30) with the wrist fully extended and turned towards the thumb, and flexor carpi radialis (just under 0.40) with the wrist fully flexed. The long radial extensor's elbow moment arm, which agrees with those measured, takes three quarters of its optimal fibre length over the elbow's range by itself. With the elbow at a right angle both stay in range. Before modelling round M-A extensor carpi radialis brevis (0.27) and palmaris longus (0.34) did not either.",
     "Anconeus (`atlas_forearm.rs`). With its fibres at the length measured in living men at 90 degrees of elbow flexion (44 mm; Stevens et al. 2014, registry id stevens2014), the model's fascicles are within one standard deviation of those measured from 45 to 135 degrees. At full extension they are 26 mm where 38 mm (SD 7) was measured in the relaxed muscle: the atlas puts the origin 19 mm behind the elbow's axis, which gives the muscle up to 17 mm of leverage near extension.",
     "The shoulder is a ball joint at the centre of the head of the humerus with three coordinates; the shoulder blade and collar bone are fixed to the trunk, and the muscles that move them (trapezius, serratus anterior, the rhomboids, levator scapulae, pectoralis minor) are not in the model. In a living shoulder the shoulder blade supplies about a third of the arm's elevation. So an angle of the model's humerus against the trunk is not the same posture of the joint as that angle of a real arm; moment arms and strength measured on shoulders whose blades moved can only be compared loosely, and less well the higher the arm; and the model's ranges of shoulder motion, taken from whole-arm ranges, reach postures a glenohumeral joint alone cannot (180 degrees of abduction), where its fibre lengths mean little.",
     "Shoulder moment arms (`atlas_shoulder.rs`). Every shoulder muscle acts the way anatomy says in the postures tested. Against the largest moment arms measured in eight shoulders by Ackland et al. 2008 (registry id ackland2008), for fifteen muscle parts in abduction and in flexion and at the angle each was measured: three of the thirty have the other sign (the front of the deltoid in flexion at 120 degrees, where the model's has lost its leverage; the upper infraspinatus in abduction at 28 degrees and subscapularis at the start of flexion, where the model's single line passes 2 mm the other side of the joint centre); nine differ by more than 20 mm (supraspinatus and subscapularis in flexion, measured at 24 to 44 mm where the model gives 12 and -2 mm; the front of the deltoid in flexion at 120 degrees; the upper pectoralis major in both; the lower pectoralis major and the two lower latissimus dorsi bundles in flexion, 35 to 44 mm of extension leverage where 8 to 11 mm was measured).",
     "The deltoid's rotation leverage. Each part of the deltoid is held on the humerus where its centreline passes the lower edge of the head, which keeps the three parts to their sides of the joint. The atlas's rear deltoid is thick there (its centreline passes 53 mm from the centre of the head), and so the rear part turns the arm outward with 43 mm of leverage at the side and the front part inward with 20 mm. No measurement of the deltoid's rotation leverage is in the registry; these are probably several times too large. Without the held points the middle part is free to slide round the head of the humerus, to the front or the back of the joint.",
-    "Shoulder strength (`atlas_shoulder.rs`). Scaled to each of the five men of Holzbaur et al. 2007 with the arm abducted 60 degrees, the model holds on average 0.40 of his abduction moment and 1.32 of his adduction moment. The atlas deltoid is smaller than the average measured in living adults and its front part has 7 mm of abduction leverage at that height where 20 to 30 mm was measured; the atlas pectoralis major is larger than the average measured (469 against 290 cm³). The fixed shoulder blade leaves the abductors shorter and the adductors longer at 60 degrees than they would be.",
-    "Rotator cuff fibre lengths (`atlas_shoulder.rs`). With the arm at the side the four cuff muscles' sarcomere lengths are those measured by Ward et al. 2006 (3.23, 3.18, 2.80 and 2.52 micrometres; registry id ward2006cuff), from which their tendon lengths are set. Over 75 degrees of abduction and of rotation either way they range over 1.69 to 3.23, 2.35 to 3.85, 2.14 to 3.70 and 1.89 to 3.30 micrometres, within or beside the ranges that study modelled. Sarcomere lengths are divided by 2.70 micrometres for the cuff (that study's normalisation, and the fibre-length table's) but by 2.80 for extensor carpi radialis brevis and brachioradialis (their own sources' optimal length); the two conventions differ by 4 per cent.",
-    "Latissimus dorsi is not from the atlas. Its three bundles are those of the shoulder model of Seth et al. 2019, laid on the atlas by the bony landmarks of the trunk and humerus (see the notes under Muscles). The atlas chest is deeper than that model's, so the bundles' points on the spine land 21 to 27 mm in front of the atlas spine. The lowest bundle flexes the shoulder with 10 mm at the start of flexion (it extends it beyond 10 degrees), and the uppermost abducts with 6 mm at the side.",
-    "Fibre lengths of the shoulder muscles (`atlas_shoulder.rs`). On a grid over the shoulder's three full ranges every muscle that crosses only the shoulder stays between 0.44 and 1.46 of optimal length. The two heads of biceps do not: with the arm abducted 180 degrees and the elbow fully flexed the short head's fibres are at 0.16 of optimal length and the long head's path is shorter than its tendon, where the muscle model has no state and a simulation stops. Teres major and the lowest latissimus dorsi bundle have fibres as long as their whole paths, and take the shortest tendon (1 mm).",
+    "Shoulder strength (`atlas_shoulder.rs`). Scaled to each of the five men of Holzbaur et al. 2007 with the arm abducted 60 degrees, the model holds on average 0.40 of his abduction moment and 1.25 of his adduction moment (1.32 before modelling round M-A). The atlas deltoid is smaller than the average measured in living adults and its front part has 7 mm of abduction leverage at that height where 20 to 30 mm was measured; the atlas pectoralis major is larger than the average measured (469 against 290 cm³). The fixed shoulder blade leaves the abductors shorter and the adductors longer at 60 degrees than they would be.",
+    "Rotator cuff fibre lengths (`atlas_shoulder.rs`). With the arm at the side the four cuff muscles' sarcomere lengths are those measured by Ward et al. 2006 (3.23, 3.18, 2.80 and 2.52 micrometres; registry id ward2006cuff), from which their tendon lengths are set. Over 75 degrees of abduction and of rotation either way they range over 1.44 to 3.23, 2.35 to 3.85, 2.13 to 3.71 and 1.66 to 3.62 micrometres, within or beside the ranges that study modelled. Since modelling round M-A every operating length is a sarcomere length divided by 2.70 micrometres, the length the fibre-length tables are normalised to, except the triceps', which is Murray et al. 2000's assumed 2.1 micrometres over their 2.8.",
+    "Latissimus dorsi is not from the atlas. Its three bundles are those of the shoulder model of Seth et al. 2019, laid on the atlas by the bony landmarks of the trunk and humerus (see the notes under Muscles); their peak forces come from the whole muscle's volume measured in ten living adults (262.3 cm³, holzbaur2007vol), shared among them as that model's forces times fibre lengths are (502 N in all, against the model's 786.8 N). The lowest bundle's first point is moved 84 mm back along its first segment on the trunk, which gives it the free tendon measured at the humerus (63 mm; kwon2026, lin2025) and changes no moment arm. The atlas chest is deeper than that model's, so the bundles' points on the spine land 21 to 27 mm in front of the atlas spine. The lowest bundle flexes the shoulder with 10 mm at the start of flexion (it extends it beyond 10 degrees), and the uppermost abducts with 6 mm at the side.",
+    "Fibre lengths of the shoulder muscles (`atlas_shoulder.rs`). On a grid over the shoulder's three full ranges every muscle that crosses only the shoulder stays between 0.49 and 1.52 of optimal length except supraspinatus, whose fibres, 5.5 cm since modelling round M-A (6.8 cm before), shorten to 0.38 of optimal length, outside the 0.4 the test holds. The two heads of biceps do not: with the arm abducted 180 degrees and the elbow fully flexed the short head's fibres are at 0.16 of optimal length and the long head's path is shorter than its tendon, where the muscle model has no state and a simulation stops. Pronator quadratus and supinator have fibres as long as their whole paths and take the shortest tendon (1 mm); teres major and the lowest latissimus dorsi bundle did before modelling round M-A.",
     "Paths and bones. Over the full ranges, the forearm and hand muscles' paths pass at most 7.1 mm inside a bone and the shoulder muscles' (the two heads of biceps and the long head of triceps among them) at most 11.4 mm, except the latissimus dorsi bundles (16 to 18 mm, in the humerus, at the ends of the shoulder's ranges); see the last table, which also gives the cause of each depth above 4 mm. The latissimus dorsi bundles' greatest depths are in poses a shoulder blade fixed to the trunk cannot stand for; over the poses it can, they are 9 to 16 mm, where their cylinder on the humerus is there but not lain on.",
-    "The whole arm in motion (`atlas_shoulder.rs`). With all seven joints free and a kilogram held in the hand, the arm is driven by its muscles' excitations alone from hanging at the side to the shoulder flexed 50, abducted 20 and turned inward 20 degrees, the elbow bent 80, the forearm pronated 30 and the wrist extended 15 and deviated 5 degrees, in 1.5 s along a minimum-jerk motion, and held there for 0.5 s. The controller plans for the end of its activation horizon (`track_ahead`). With rigid tendons the muscles are never short of the joint forces asked for (to 5e-14 N·m), every joint ends within 0.01 degrees of the target and at rest, and on the way the three shoulder coordinates stray at most 0.03, 0.02 and 0.19 degrees from the target motion, the elbow 0.13, forearm rotation 0.33, wrist flexion 0.12 and wrist deviation 0.26; the test holds every joint to 3 degrees. The fibres do 11.01 J of work and the joints' damping takes 0.87 J; the arm gains 10.14 J (11.33 J of height, less 1.19 J given up by passively stretched fibres), and the account closes to 6e-6 J. The hardest-working muscles are infraspinatus (0.82 of full activation at most), the middle and front parts of the deltoid (0.70 and 0.60), the upper pectoralis major (0.45) and supraspinatus (0.40). The run takes about 20 s. Asked instead for the activations wanted at the present instant (`track`), forearm rotation fell 5.8 degrees behind and wrist deviation ran 4.3 degrees ahead in the middle of the motion, and the other joints strayed up to 2.7 degrees. The cause is the controller's own lag: it asks each activation to reach its wanted value within the activation horizon (20 ms), so the activations follow their wanted values a horizon late and the muscles deliver, at each instant, the joint forces wanted 20 ms before. Every joint's largest stray grew in proportion to the horizon (forearm rotation 2.9, 5.8 and 11.6 degrees for 10, 20 and 40 ms, and 0.06 for 0.2 ms with activation and deactivation a hundred times faster), while activation and deactivation a hundred times faster with the same horizon changed nothing, nor did an integration tolerance a hundred times tighter. The load-sharing solver was not short at either joint (2e-15 and 4e-16 N·m, less than 2e-12 rad/s² at their inertias of 0.0015 and 0.0040 kg·m²). The two joints that turn least mass strayed most because a small mismatch between the joint forces wanted and delivered accelerates them most: in the middle of the motion the lag left forearm rotation's own forces 0.03 N·m behind and those of the shoulder and the elbow up to 0.4 N·m, and each of the two parts accelerated forearm rotation by about 30 rad/s² against the controller's pull of 400 s⁻² per radian of error. Planning ahead brings those mismatches to at most 0.03 N·m at every joint; with it a horizon of 40 ms leaves at most 1.4 degrees, and a correction half as fast 0.9 degrees. With stretching tendons (the controller reckoning each muscle's force with its tendon as stretched as it is, `with_tendons_as_stretched`), the same task runs to the end in about 35 s against 20 s, in 724 steps against 667. The muscles are never short of the joint forces asked for; the joints stray at most 0.05, 0.03 and 0.22 degrees at the shoulder, 0.22 at the elbow, 0.50 at forearm rotation, 1.06 at wrist flexion and 0.93 at wrist deviation, and end within 0.16 degrees of the target (wrist flexion; the others within 0.04) and at rest. The fibres do 11.70 J and the damping takes 0.87 J; the arm gains 10.83 J (11.33 J of height, 0.68 J more stored in the tendons, less 1.18 J from passively stretched fibres), and the account closes to 1.4e-6 J. The hardest-working muscles are the same, at 0.82, 0.71, 0.60, 0.45 and 0.40. With the tendons reckoned at slack length, as the controller does unless asked, the run also reaches the end and its account closes, but the held pose is left short: asked for the activations wanted at the present instant (`track`), the forces of shoulder rotation were reckoned 0.32 N·m wrong there, and wrist flexion ended 8.0 degrees, wrist deviation 4.2 and shoulder rotation 2.4 from the target; planned ahead (`track_ahead`), wrist flexion ended 8.2 degrees from it, which a test holds. The medial head of triceps, with its 3.8 mm tendon, is stretched by 0.14 to 0.45 per cent (at most 0.02 mm) and its fibres stay between 0.72 and 0.94 of optimal length; the four 1 mm tendons are stretched by at most 1.5 per cent (pronator quadratus). None of the five stopped the run or made it fail to close its account. The whole-arm run needed a change to the load-sharing solver (`share_load`), which now scales each joint's forces by that joint's strongest muscle: with one scale for all seven joints it stopped at its iteration limit with the arm at rest, 1.6e-5 N·m short at forearm rotation though no muscle was above 0.13 of full activation, and the first tenth of a second of the motion took 375 s of computing against 43 s.",
+    "The whole arm in motion (`atlas_shoulder.rs`). With all seven joints free and a kilogram held in the hand, the arm is driven by its muscles' excitations alone from hanging at the side to the shoulder flexed 50, abducted 20 and turned inward 20 degrees, the elbow bent 80, the forearm pronated 30 and the wrist extended 15 and deviated 5 degrees, in 1.5 s along a minimum-jerk motion, and held there for 0.5 s. The controller plans for the end of its activation horizon (`track_ahead`). With rigid tendons the muscles are never short of the joint forces asked for, every joint ends within 0.01 degrees of the target and at rest, and on the way the three shoulder coordinates stray at most 0.04, 0.03 and 0.19 degrees from the target motion, the elbow 0.15, forearm rotation 0.29, wrist flexion 0.14 and wrist deviation 0.30; the test holds every joint to 3 degrees. The fibres do 9.85 J of work and the joints' damping takes 0.87 J; the arm gains 8.98 J (11.07 J of height, less 2.10 J given up by passively stretched fibres), and the account closes to 1.5e-5 J, outside the 1e-5 J the test holds since modelling round M-A. The hardest-working muscles are infraspinatus (0.80 of full activation at most), the middle and front parts of the deltoid (0.68 and 0.56), supraspinatus (0.46) and the upper pectoralis major (0.44). With stretching tendons (the controller reckoning each muscle's force with its tendon as stretched as it is, `with_tendons_as_stretched`) the muscles are never short of the joint forces asked for, and the joints stray at most 0.12, 0.10 and 0.49 degrees at the shoulder, 0.49 at the elbow, 1.76 at forearm rotation, 2.18 at wrist flexion and 1.78 at wrist deviation, and end within 0.28 degrees of the target; but since modelling round M-A the wrist is still swinging, about a degree either way, at the end of the half second's hold, which the test does not allow (before: strays of at most 1.06 degrees, at rest within 0.16). The swing comes with the force-velocity curve refitted to the measured curvature (with the published curve the wrist settles and strays at most 1.11 degrees); the fibres do 10.52 J and the damping takes 0.87 J; the arm gains 9.65 J (11.07 J of height, 0.47 J more stored in the tendons, less 1.89 J from passively stretched fibres), and the account closes to 5e-6 J. With the tendons reckoned at slack length, as the controller does unless asked, the run now stops at 1.31 s, its time step too small, which the shortened fibres of extensor carpi ulnaris cause (with the published 6.2 cm the run ends with wrist flexion 2.1 degrees from the target; before modelling round M-A it ended 8.2 degrees from it). Earlier measurements of the controller's own lag (asked for the activations wanted at the present instant, `track`, forearm rotation fell 5.8 degrees behind; every stray grew in proportion to the activation horizon) were made before modelling round M-A. The whole-arm run needed a change to the load-sharing solver (`share_load`), which scales each joint's forces by that joint's strongest muscle.",
 ]
 
 [subject]
@@ -43,9 +43,67 @@ source = "nict-voxel-models"
 
 [activation]
 activation_time_s = 0.015
-deactivation_time_s = 0.060
+deactivation_time_s = 0.085
 smoothing = 10.0
+source = "arney2025"
+note = "The activation time (15 ms) and the form of the dynamics are the muscle model's (degroote2016); the electromechanical delay of 11.1 (SD 1.7) ms (lacourpaille2013) is consistent with it. The deactivation time is calibrated: with it, an evoked twitch of the model's biceps, held at 90 degrees of elbow flexion with the forearm supinated and the tendons stretching, whose excitation pulse is set so that its peak is 0.228 of the elbow flexors' maximal torque (arney2025's young men: doublet 15.1 N m against 66.1 N m for the men's maximal voluntary torque), relaxes from its peak to half in 76.9 ms, the half-relaxation of the young adults' evoked twitches pooled by number (arney2025: elbow flexors, young men 66.1 ms, n 14, young women 105.5 ms, n 14; zoughaib2026: triceps, 63 ms, n 18; our arithmetic). The fit (crates/biomech_arm/tests/muscle_dynamics.rs) gives 0.085 s, against 0.060 s in the muscle model (degroote2016), with which the same twitch relaxes to half in 57 ms. It lies just below the 0.09 to 0.11 s the register's proposal expected, because the model's twitch relaxes more slowly than its activation alone (the fibres are stretched as the tendon recoils), which the proposal's first-order reckoning left out. Women and older adults relax more slowly (arney2025); the value is for the composite young adult."
+
+# The fibres' force-velocity curve: the muscle model's form, fitted by the
+# builder to Hill's hyperbola with this curvature over the shortening side.
+[fibre_dynamics]
+hill_curvature = 0.22
+source = "jones2006"
+note = "Measured: a/F0 = 0.22 (SE 0.02) for the stimulated adductor pollicis of living adults at 37 degrees C (registry id jones2006; earlier human values of 0.14 to 0.23 are quoted there), the one human value at body temperature registered; Hill's frog sartorius gives 0.25 (hill1938-paper), the upper end of the range; human skinned fibres at 15 degrees C are more curved (degens2025) and are left out for temperature. The muscle model's published curve (degroote2016) behaves like a/F0 of 0.42 to 0.48 and gives 0.41 of the isometric force at 0.3 of the maximum shortening velocity, against about 0.30 on this one. The lengthening side keeps the published curve's 1.79 at the maximum lengthening velocity, which no registered human measurement contradicts. The published curve itself is kept for the comparisons with OpenSim (crates/biomech/tests/opensim_arm.rs). No elbow-flexor curvature has been read."
+
+# Tendon strain at the muscle's peak force. Each muscle names its entry.
+# The in vitro forearm strains (ward2006, loren1995) were measured at a load
+# reckoned from a specific tension of 22.5 N/cm2, less than the model's, so
+# at the model's peak force the same tendons stretch further: in proportion
+# (linear above the toe region) 2.26 times as far at 50.8 N/cm2, which is an
+# upper bound because tendon stiffens past the toe region. The values for
+# the forearm are therefore set within 3 to 5 per cent (register finding
+# tendon-strain-generic): constructed, not measured at the model's force.
+[tendons.finger_flexors]
+strain_at_peak_force = 0.03
+kind = "constructed"
+source = "ward2006"
+note = "Constructed. Flexor digitorum superficialis and profundus tendons of digits 2 to 5 stretch 1.2 (SD 0.38) per cent at a load of their cross-section times 22.5 N/cm2 (39 tendons of five fresh-frozen cadaveric arms, 37 degrees C; registry id ward2006), the stiffest of the arm's measured tendons; at the model's peak force, in proportion, 2.7 per cent; 3 per cent, the low end of the range set for the forearm's tendons, is used. Flexor pollicis longus has no measurement of its own and is put with them."
+
+[tendons.extensor_carpi_radialis_longus]
+strain_at_peak_force = 0.03
+kind = "constructed"
+source = "loren1995"
+note = "Constructed. 1.78 (SD 0.14) per cent at a load of the muscle's cross-section times 22.5 N/cm2, the smallest of the five wrist movers measured (registry id loren1995; abstract only); 4.0 per cent at the model's peak force in proportion, an upper bound; 3 per cent, the low end of the range set for the forearm's tendons, is used."
+
+[tendons.flexor_carpi_ulnaris]
+strain_at_peak_force = 0.05
+kind = "constructed"
+source = "loren1995"
+note = "Constructed. 3.68 (SD 0.31) per cent at a load of the muscle's cross-section times 22.5 N/cm2, the largest of the five wrist movers measured (registry id loren1995; abstract only); 8.3 per cent at the model's peak force in proportion, an upper bound; 5 per cent, the high end of the range set for the forearm's tendons, is used."
+
+[tendons.forearm]
+strain_at_peak_force = 0.04
+kind = "constructed"
+source = "loren1995"
+note = "Constructed. The forearm and hand tendons without a measurement of their own: the middle of the range set for the forearm's tendons (3 to 5 per cent), which spans the five wrist movers measured in vitro, 1.78 to 3.68 per cent at a load of their cross-section times 22.5 N/cm2 (registry id loren1995; abstract only), carried to the model's peak force."
+
+[tendons.triceps]
+strain_at_peak_force = 0.082
+kind = "measured"
+source = "murata2008"
+note = "Measured: 8.2 (SD 1.7) per cent in the tendon and aponeurosis of the lateral head of triceps at maximal voluntary contraction, by ultrasound in 9 living men of 28 years (registry id murata2008). Used for all three heads, whose common tendon it is."
+
+[tendons.biceps]
+strain_at_peak_force = 0.11
+kind = "measured"
+source = "calkins2026"
+note = "Measured: the distal biceps tendon of 8 living young women elongates 9.0 to 11.3 mm (SD 3.0) at maximal voluntary elbow flexion over a resting length of about 79 mm, 11.4 to 14.3 per cent (registry id calkins2026, our arithmetic on the means); the lower end, 11 per cent, is used because the displacement of the muscle-tendon junction includes some stretch of the aponeurosis. Used for both heads, whose common tendon it is."
+
+[tendons.unmeasured]
+strain_at_peak_force = 0.049
+kind = "assumed"
 source = "degroote2016"
+note = "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
 
 # A muscle's peak force is this stress times its cross-section, and its
 # cross-section is the volume its atlas surface encloses divided by its
@@ -53,14 +111,18 @@ source = "degroote2016"
 [specific_tension]
 pa = 508000.0
 source = "saul2015"
-note = "The source fitted one specific tension, 50.8 N/cm², for all 50 muscle-tendon units of its model to muscle volumes measured in living young men, with cross-section defined as volume over optimal fibre length. The atlas surface of a muscle includes whatever tendon the atlas draws as part of it, so the volume of a muscle with a long tendon, and with it its force, is somewhat too large."
+note = "Calibrated by the source's method. Saul et al. 2015 fitted one specific tension, 50.8 N/cm², for all 50 muscle-tendon units of their model to the muscle volumes and joint moments of the same five living young men (holzbaur2007vol, holzbaur2007mom), with cross-section defined as volume over optimal fibre length. Refitted the same way to this model in modelling round M-A (2026-11-16), after its fibre lengths, pennation, operating lengths and tendon strains were derived from the measurements: the one value that brings the model's shoulder abduction and adduction, elbow flexion and extension and wrist flexion and extension moments, scaled to each of the five men, closest in N·m to the 30 moments they produced (least squares; crates/biomech_arm/tests/muscle_dynamics.rs) is 1.0045 times 50.8, 51.0 N/cm², with a standard error of 0.075 (3.8 N/cm²) and a root-mean-square residual of 24.3 N·m against a mean moment of 57.9 N·m. The refit does not differ from 50.8 by more than a sixteenth of its own standard error, so 50.8 is kept (and with it the same constant of the tissue specification). The residual is set by the joints, not by this constant: the model holds 0.40 of the men's shoulder abduction and 1.25 of their adduction, 0.89 and 0.63 of elbow flexion and extension, 0.98 and 0.67 of wrist flexion and extension. Weighting each moment by its own size instead (least squares on the ratios) gives 55.6 N/cm². Measured whole-muscle values are lower (persad2024's quality-weighted median 26.8, IQR 20 to 43; corrected voluntary contractions 27 to 36), which with this model's cross-sections would halve its strength against these men (register finding specific-tension-by-method); the fibre-length corrections did not move the refit toward them. The atlas surface of a muscle includes whatever tendon the atlas draws as part of it, so the volume of a muscle with a long tendon, and with it its force, is somewhat too large."
 
 [segments]
 # Mass, centre of mass and radii of gyration of the upper arm, forearm and
 # hand as fractions of body mass and of segment length.
 source = "deleva1996"
-radius_share_of_forearm = 0.1745
-radius_share_note = "Chosen. The source gives the forearm as one segment; its mass is split between the part that turns in pronation (carried by the radius) and the rest (carried by the ulna) in the ratio of the radius and ulna masses in the model of Saul et al. 2015, 0.2336 to 1.1053 kg (registry id saul2015)."
+upper_arm_com_fraction = 0.501
+upper_arm_com_note = "Constructed, in place of the source's 57.72 per cent. Measured by dual-energy X-ray absorptiometry in 41 living men of 65 to 86 years, the upper arm's centre of mass lies nearer the shoulder than de Leva's coefficients predict for the same men by 13.25 per cent of de Leva's value (the mean of four groups weighted by number, (13.99 x 7 + 12.89 x 10 + 13.07 x 14 + 13.33 x 10)/41; registry id chambers2011, our arithmetic), the one within-subject comparison with de Leva: 57.72 x (1 - 0.1325) = 50.1 per cent of the shoulder-to-elbow joint-centre length. Every other method read places it on the same side of de Leva, with other segment ends: 43.6 (Dempster, via Winter), 51.3 (clauser1969), 52.9 (ae1992, 215 young men) and 54.9 per cent (okada1996). Register finding upper-arm-centre-of-mass-dxa."
+forearm_com_fraction = 0.429
+forearm_com_note = "Pooled, in place of the source's 45.74 per cent. The young men measured between the same joint centres, weighted by number: 41.5 per cent (SD 2.0) in 215 Japanese university athletes of 19.9 years by the geometric method (registry id ae1992) and de Leva's 45.74 per cent in 100 men of 24 years (deleva1996): (41.5 x 215 + 45.74 x 100)/315 = 42.9 per cent of the elbow-to-wrist joint-centre length from the elbow (our arithmetic). The older series (okada1996, 42.7 per cent; chambers2010, 44.1 to 44.7) would give 43.0 and are kept for fitting the model to older people. Register finding forearm-centre-of-mass. The masses and radii of gyration are de Leva's."
+radius_share_of_forearm = 0.45
+radius_share_note = "Constructed. The source gives the forearm as one segment; its mass is split between the part that turns in pronation (carried by the radius) and the rest (carried by the ulna) as the two bones' volumes divide: the radius is 0.45 of the pair in 44 matched dry pairs by water displacement (registry id malone2016) and 0.46 by CT in 132 Korean donors (hong2021); weighted by number 0.46, rounded down to malone2016's mass-matched 0.45 (our arithmetic). This assumes that the forearm's soft tissue divides between the two bodies as the bone does, which no registered source measures. It replaces the ratio of the two bones' masses in the model of Saul et al. 2015 (0.1745; saul2015), a modelling convention. Register finding radius-share-bone-volume."
 grip_offset_m = 0.03
 grip_note = "Chosen. The centre of a held object is taken midway between the wrist centre and the knuckle of the middle finger, 30 mm in front of the palm."
 
@@ -96,9 +158,9 @@ source = "moromizato2016"
 note = "Extension is negative."
 
 [coordinates.wrist_deviation]
-range_deg = [-18.6, 28.3]
-source = "chung1986"
-note = "Ulnar deviation is positive. Active range of 120 Korean adults; only the abstract of the source was read."
+range_deg = [-24.0, 40.0]
+source = "kitsoulis2010"
+note = "Ulnar deviation is positive. Pooled over the three series of living adults measured with a goniometer, weighted by number: ulnar 45 degrees (kitsoulis2010, 300 Greek students of 21.7 years, forearm pronated), 39 (almaskari2026, 162 Omani adults) and 28.3 (chung1986, 120 Korean adults; abstract only): (45 x 300 + 39 x 162 + 28.3 x 120)/582 = 39.9, taken as 40; radial 28.5, 19 and 18.6: 23.8, taken as 24 (our arithmetic). These series are active ranges; the range is stated as passive, the poses the wrist can be put in, and the passive cadaver range at 2 N m (crisco2011: ulnar 42.3, SD 7.2; radial 20.5, SD 9.0) agrees with it. Radial deviation is about 8 degrees larger with the forearm pronated than supinated (fan2019, abstract), which one range cannot follow. Register findings wrist-ulnar-deviation-low and wrist-and-shoulder-ranges-active-vs-passive."
 
 [meshes]
 thorax = ["FJ3362", "FJ3384"]
@@ -165,16 +227,16 @@ humerus = { head_centre = [0.0, 0.0, 0.0], lateral_epicondyle = [0.0013469593529
 
 [operating.elbow_flexors]
 pose_deg = { elbow_flexion = 10.0 }
-norm_fibre_length = 1.13
+norm_fibre_length = 1.23
 kind = "calibrated"
 source = "freylaw2012"
-note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Values from 1.04 to 1.23 meet it, and 1.13, the value to two decimals beside the middle of that interval, is used. At 15 degrees the model is 1.90 standard deviations low at best; the 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it 2.00 low there."
+note = "Fibre length at 10 degrees of elbow flexion, as a fraction of optimal length, set to one value for the elbow flexors without a measurement of their own. The criterion: with the model scaled to the size of the 30 men measured (1.801 m, 81.5 kg), the largest flexion torque it can hold stays within two standard deviations of their mean at 15, 40, 65, 90 and 110 degrees. Before modelling round M-A values from 1.04 to 1.23 met it and 1.13 was used. 1.23 is used now, the top of that interval and the end nearest the in vivo biceps sarcomere lengths: 3.59 micrometres at 25 degrees in 7 non-paretic arms of stroke survivors of 59 years (registry id adkins2021pnas) and 3.10 at about 15 degrees in one subject (sanchez2015), weighted by number 3.53, or 1.31 of 2.7 micrometres (our arithmetic), above the interval (register findings elbow-flexor-operating-length and biceps-sarcomere-in-vivo). No intraoperative length of biceps or brachialis is registered. With the round's other changes no value from 1.00 to 1.30 meets the criterion any longer: the model is at best 2.02 standard deviations low in flexion at 15 degrees, for every value from 1.18 to 1.24 (crates/biomech_arm/tests/muscle_dynamics.rs, sweep_the_elbow_flexors_operating_length_against_frey_law_2012), so 1.23 lies in the best band. The 1.036 assumed by Murray et al. 2000 (registry id murray2000) leaves it about 2.16 low there."
 
 [operating.brachioradialis]
-norm_fibre_length = 1.393
+norm_fibre_length = 1.40
 kind = "measured"
 source = "lieber2005br"
-note = "Sarcomere length 3.90 micrometres measured during surgery in 8 patients with the elbow fully extended and the forearm in neutral rotation, divided by an optimal sarcomere length of 2.80 micrometres (registry id lieber1994). Only the abstracts of both sources were read."
+note = "Pooled. Sarcomere length measured during surgery with the elbow fully extended and the forearm in neutral rotation: 3.90 micrometres (SD 0.27) in 8 patients (registry id lieber2005br; abstract only) and 3.7 (SD 0.3) in 12 tendon-transfer patients (murray2006, as quoted by adkins2021fphys; second-hand), weighted by number (3.90 x 8 + 3.7 x 12)/20 = 3.78 micrometres, divided by the 2.70 micrometres the fibre lengths are normalised to: 1.40 (our arithmetic). One healthy subject's 3.25 micrometres at 17 degrees (sanchez2015) points lower. Before, 3.90 over 2.80 (lieber1994), 1.393; the 2.80 and the 2.7 both trace to lieber1994's filament lengths, and 2.7 is the normalisation of the fibre-length table (register finding sarcomere-normalisation-mismatch)."
 
 [operating.triceps]
 pose_deg = { elbow_flexion = 10.0 }
@@ -191,10 +253,10 @@ source = "stevens2014"
 note = "Fascicle length 44 mm (SD 9) measured by ultrasound in 10 men with the elbow flexed 90 degrees and the muscle relaxed; that length is also the optimal fibre length chosen for this muscle, so the ratio is one."
 
 [operating.extensor_carpi_radialis_brevis]
-norm_fibre_length = 1.071
+norm_fibre_length = 1.26
 kind = "measured"
-source = "lieber1994"
-note = "Sarcomere length measured during surgery in 5 patients: 2.6 micrometres with the wrist fully extended and 3.4 fully flexed, changing by 7.6 nanometres per degree, so the two postures were 105 degrees apart. The middle, 3.0 micrometres, is taken to be the neutral wrist, which is an assumption of this model because the abstract does not give the two angles. Divided by the optimal sarcomere length of 2.80 micrometres from the same source. Only the abstract was read."
+source = "lieber1997acta"
+note = "Pooled. Sarcomere length with the wrist neutral: 3.49 micrometres measured during surgery in 13 patients with lateral epicondylitis, forearm pronated and elbow extended (registry id lieber1997acta; 3.34 to 3.81 through 90 degrees of elbow flexion), and 3.26, the midpoint of 2.93 (SD 0.29) at 45 degrees of wrist extension and 3.58 (SD 0.19) at 45 degrees of flexion by microendoscopy in 7 living adults (cromie2013): weighted by number (3.49 x 13 + 3.26 x 7)/20 = 3.41 micrometres, divided by the 2.70 micrometres the fibre lengths are normalised to: 1.26 (our arithmetic). Before, 1.071: an assumed 3.0 micrometres, the middle of lieber1994's abstract range, over 2.80 (register findings ecrb-sarcomere-in-vivo and sarcomere-normalisation-mismatch)."
 
 [operating.supraspinatus]
 norm_fibre_length = 1.196
@@ -221,10 +283,10 @@ source = "ward2006cuff"
 note = "Sarcomere length 2.52 micrometres in ten cadaver shoulders fixed with the arm at the side (no abduction, flexion or rotation), divided by the 2.70 micrometres the source normalises fibre lengths to, which is also the sarcomere length the fibre-length table is normalised to (Table 1 of the source)."
 
 [operating.middle]
-middle_of_range = 0.94
-kind = "assumed"
-source = "burkholder2001"
-note = "For a muscle with no measurement of its own. The source, a review of sarcomere lengths measured during movement, found that many muscles work over a narrow range of sarcomere lengths, covering 94 (SD 13) per cent of optimal length; that the middle of a muscle's range is 0.94 of optimal is this model's reading of it. Only the abstract was read."
+middle_of_range = 1.00
+kind = "chosen"
+source = "ward2009"
+note = "For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
 
 # ---------------------------------------------------------------------------
 # Muscles.
@@ -245,6 +307,7 @@ via = [{ bone = "humerus", level = "humeral_neck", note = "the groove between th
 wraps = [{ surface = "shoulder" }, { surface = "elbow_front" }, { surface = "shaft", bone = "radius", about = "insertion", passes = "medial" }]
 fibres = { optimal_fibre_length_m = 0.116, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BIClong" }
 operating = "elbow_flexors"
+tendon = "biceps"
 published = { volume = "BIC", peak_force = ["BIClong"] }
 note = "Long head of biceps brachii, from above the shoulder socket to the tuberosity of the radius by a tendon. The atlas draws the tendon shared by both heads as part of this surface. The tendon of origin passes over the head of the humerus and down the groove between its tubercles, where it is held; below that the path is straight except in front of the elbow and where the tendon winds round the radius between the two forearm bones as the forearm pronates."
 
@@ -256,6 +319,7 @@ insertion = { bone = "radius", same_as = "biceps_long" }
 wraps = [{ surface = "shoulder" }, { surface = "elbow_front", radius_from = "biceps_long" }, { surface = "shaft", bone = "radius", about = "insertion", passes = "medial" }]
 fibres = { optimal_fibre_length_m = 0.132, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BICshort" }
 operating = "elbow_flexors"
+tendon = "biceps"
 published = { volume = "BIC", peak_force = ["BICshort"] }
 note = "Short head of biceps brachii, from the coracoid process of the scapula. Its atlas surface ends where it joins the long head, so the insertion and the surfaces it passes round at the elbow and on the radius are those of the long head. Nothing holds it to the humerus; it passes in front of the head of the humerus."
 
@@ -265,8 +329,9 @@ mesh = "FJ1486"
 origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 wraps = [{ surface = "elbow_front" }]
-fibres = { optimal_fibre_length_m = 0.086, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BRA" }
+fibres = { optimal_fibre_length_m = 0.086, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, BRA (fibre length); pennation 9.0 degrees (SD 2.0, range 6.5 to 12.9), relaxed, by ultrasound in 8 living adults (herbert1995, abstract only), in place of the 0 degrees of the cadaver tables (holzbaur2005, murray2000), which lies 4.5 SD below it (register finding brachialis-pennation)" }
 operating = "elbow_flexors"
+tendon = "unmeasured"
 published = { volume = "BRA", peak_force = ["BRA"] }
 note = "Brachialis, a fleshy origin on the front of the lower humerus and a broad insertion on the coronoid process of the ulna; both attachments are the centre of the whole area in contact."
 
@@ -278,8 +343,9 @@ insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "elbow_front" }]
 fibres = { optimal_fibre_length_m = 0.173, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, BRD" }
 operating = "brachioradialis"
+tendon = "forearm"
 published = { volume = "BRD", peak_force = ["BRD"] }
-note = "Brachioradialis, from the ridge above the lateral epicondyle of the humerus to the styloid process of the radius by a tendon that runs along the radius."
+note = "Brachioradialis, from the ridge above the lateral epicondyle of the humerus to the styloid process of the radius by a tendon that runs along the radius. ATTACHMENTS KEPT FROM THE ATLAS by the owner's decision (issue I9, 2026-11-16). How other sources differ: the atlas's attachments, 53 mm from the elbow axis at the nearer one, give a peak elbow moment arm of 52 mm at 99 degrees, below the 70 to 90 mm (mean 77, SD 7) and 100 to 118 degrees of Murray et al.'s ten specimens (murray2000, murray2002); the model follows Murray's own relation between peak moment arm and the nearer attachment's distance from the axis (peak = 0.957 x distance + 1.6 mm over six muscles, r 0.98; murray2002) to within 0.4 mm, so the shortfall is in the attachment distance, which in Murray's specimens grew with the length of the radius (r squared 0.78). Other registered sources: Ettema et al. 1998's three arms give 30 to 90 mm at the distal part of the muscle and 57 to 176 mm at the proximal part (ettema1998); the published ranges compiled by Murray et al. 1995 run from 40 to 80 mm (murray1995, Table 4); Amis, An and Murray 1992 as compiled by Buchanan give 50, 42 and 52 mm (buchanan1995, secondary); the insertion lies 17 to 32 mm above the tip of the radial styloid (koh2006, 18 arms, abstract only) and the origin 81.8 (SD 14.9) mm below the deltoid tuberosity (park2019, 17 arms)."
 
 [[muscles]]
 name = "pronator_teres"
@@ -289,8 +355,9 @@ insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "elbow_front" }, { surface = "shaft", bone = "radius", about = "insertion", passes = "anterior" }]
 fibres = { optimal_fibre_length_m = 0.049, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PT" }
 operating = "elbow_flexors"
+tendon = "forearm"
 published = { volume = "PT", peak_force = ["PT"] }
-note = "Humeral head of pronator teres, from the medial epicondyle across the front of the forearm to the outer side of the middle of the radius, round which it winds when the forearm is supinated."
+note = "Humeral head of pronator teres, from the medial epicondyle across the front of the forearm to the outer side of the middle of the radius, round which it winds when the forearm is supinated. ATTACHMENTS KEPT FROM THE ATLAS by the owner's decision (issue I9, 2026-11-16). How other sources differ: the atlas's attachments, 11 mm from the elbow axis at the nearer one (10.7 mm), give a peak elbow moment arm of 10.5 mm at 55 degrees, below the 13 to 20 mm (mean 17, SD 3; men 19, SD 1, women 15, SD 2) and 94 to 113 degrees of Murray et al.'s ten specimens (murray2000, murray2002); the model follows Murray's own relation between peak moment arm and the nearer attachment's distance (peak = 0.957 x distance + 1.6 mm; murray2002), which predicts 11.8 mm, to within 1.3 mm. Other registered sources: Ettema et al. 1998's three arms give 10.5 to 37.4 mm between 70 and 120 degrees (ettema1998); the published ranges compiled by Murray et al. 1995 run from 10 to 30 mm (murray1995, Table 4); Amis, An and Murray 1992 as compiled by Buchanan give 12, 16 and 5 mm (buchanan1995, secondary); in 50 limbs the humeral head arises also from the medial intermuscular septum in 72 per cent and inserts on the lateral surface of the radius in all (olewnik2018)."
 
 [[muscles]]
 name = "pronator_teres_ulnar"
@@ -300,6 +367,7 @@ insertion = { bone = "radius", region = "end" }
 wraps = [{ surface = "shaft", bone = "radius", about = "insertion", passes = "anterior" }]
 fibres = { optimal_fibre_length_m = 0.049, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PT" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "PT", peak_force = ["PT"] }
 note = "Ulnar head of pronator teres, from the coronoid process of the ulna to the radius beside the humeral head. The published table has one pronator teres; both heads take its fibre length and pennation."
 
@@ -311,6 +379,7 @@ insertion = { bone = "radius" }
 wraps = [{ surface = "shaft", bone = "ulna", about = "origin", passes = "lateral" }]
 fibres = { optimal_fibre_length_m = 0.028, pennation_deg = 10.0, source = "holzbaur2005", locator = "Table 1, PQ" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "PQ", peak_force = ["PQ"] }
 note = "Pronator quadratus, a flat muscle from the front of the lower ulna to the front of the lower radius; in supination it lies round the front of the ulna."
 
@@ -322,6 +391,7 @@ insertion = { bone = "radius" }
 wraps = [{ surface = "shaft", bone = "radius", about = "insertion", passes = "lateral" }]
 fibres = { optimal_fibre_length_m = 0.033, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, SUP" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "SUP", peak_force = ["SUP"] }
 note = "Supinator, from the crest below the radial notch of the ulna round the back and outer side of the upper radius. Its atlas surface also lies on the lateral epicondyle of the humerus (the smaller of its two areas of origin); that part is not represented, so the muscle does not act on the elbow."
 
@@ -333,6 +403,7 @@ insertion = { bone = "ulna" }
 wraps = [{ surface = "elbow_back", radius_of = "capitellum" }]
 fibres = { optimal_fibre_length_m = 0.044, pennation_deg = 13.0, source = "stevens2014", locator = "Table 1, fascicle length and pennation angle at 90 degrees of elbow flexion" }
 operating = "anconeus"
+tendon = "forearm"
 published = { volume = "ANC", peak_force = ["ANC"] }
 note = "Anconeus, a fan from the back of the lateral epicondyle to the outer side of the olecranon and upper ulna, as one line from the centre of its origin to the centre of its insertion. Two things differ from the other muscles. Its optimal fibre length is chosen: the fascicle length measured in living men at the middle of the elbow's range, 44 mm, rather than the 27 mm of the published model's table, with which the fibres would be stretched to twice their optimal length in flexion. And its wrapping cylinder has the radius of the capitellum (fitted on the atlas humerus), the bone the muscle lies on, because a cylinder as large as its origin allows would give it the leverage of the triceps."
 
@@ -345,6 +416,7 @@ via = [{ bone = "radius", level = "ulnar_head", note = "second compartment under
 wraps = [{ surface = "elbow_front" }, { surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.081, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, ECRL" }
 operating = "elbow_flexors"
+tendon = "extensor_carpi_radialis_longus"
 published = { volume = "ECRL", peak_force = ["ECRL"] }
 note = "Extensor carpi radialis longus, from the ridge above the lateral epicondyle to the base of the second metacarpal."
 
@@ -357,6 +429,7 @@ via = [{ bone = "radius", level = "ulnar_head", note = "second compartment under
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.059, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, ECRB" }
 operating = "extensor_carpi_radialis_brevis"
+tendon = "forearm"
 published = { volume = "ECRB", peak_force = ["ECRB"] }
 note = "Extensor carpi radialis brevis, from the lateral epicondyle to the base of the third metacarpal. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow."
 
@@ -367,8 +440,9 @@ origin = { bone = "humerus" }
 insertion = { bone = "fifth_metacarpal", region = "end" }
 via = [{ bone = "ulna", level = "ulnar_head", note = "sixth compartment, a sheath fixed to the head of the ulna" }]
 wraps = [{ surface = "wrist_side" }]
-fibres = { optimal_fibre_length_m = 0.062, pennation_deg = 4.0, source = "holzbaur2005", locator = "Table 1, ECU" }
+fibres = { optimal_fibre_length_m = 0.041, pennation_deg = 4.0, source = "benoit2025", locator = "Pooled fibre length, weighted by number: 4.18 cm in 18 living adults by ultrasound, at rest with the forearm pronated, not normalised (benoit2025; our arithmetic on its per-image table), 4.56 cm in one donor of 87 years (mirakhorlo2016) and 2.3 cm in one of 104 (ruggiero2016), normalised: (4.18 x 18 + 4.56 + 2.3)/20 = 4.10 cm, in place of holzbaur2005's 6.2 cm (after Lieber 1990, not read), 4 SD above the living mean (register finding ecu-fibre-length). Pennation: holzbaur2005, Table 1, ECU" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "ECU", peak_force = ["ECU"] }
 note = "Humeral head of extensor carpi ulnaris, from the lateral epicondyle to the base of the fifth metacarpal. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow. The published table has one extensor carpi ulnaris; both heads take its fibre length and pennation."
 
@@ -379,8 +453,9 @@ origin = { bone = "ulna" }
 insertion = { bone = "fifth_metacarpal", region = "end" }
 via = [{ bone = "ulna", level = "ulnar_head", note = "sixth compartment, a sheath fixed to the head of the ulna" }]
 wraps = [{ surface = "wrist_side" }]
-fibres = { optimal_fibre_length_m = 0.062, pennation_deg = 4.0, source = "holzbaur2005", locator = "Table 1, ECU" }
+fibres = { optimal_fibre_length_m = 0.041, pennation_deg = 4.0, source = "benoit2025", locator = "As the humeral head (register finding ecu-fibre-length)" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "ECU", peak_force = ["ECU"] }
 note = "Ulnar head of extensor carpi ulnaris, from the back of the ulna to the base of the fifth metacarpal."
 
@@ -393,6 +468,7 @@ via = [{ bone = "radius", level = "pronator_quadratus", note = "bound among the 
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.063, pennation_deg = 3.0, source = "holzbaur2005", locator = "Table 1, FCR" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "FCR", peak_force = ["FCR"] }
 note = "Flexor carpi radialis, from the medial epicondyle to the base of the second metacarpal. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow."
 
@@ -405,6 +481,7 @@ via = [{ bone = "ulna", level = "pronator_quadratus", note = "bound to the ulna 
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.051, pennation_deg = 12.0, source = "holzbaur2005", locator = "Table 1, FCU" }
 operating = "middle"
+tendon = "flexor_carpi_ulnaris"
 published = { volume = "FCU", peak_force = ["FCU"] }
 note = "Humeral head of flexor carpi ulnaris, from the medial epicondyle to the pisiform. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow. The published table has one flexor carpi ulnaris; both heads take its fibre length and pennation. Sarcomere lengths have been measured in this muscle during surgery, in five patients with radial nerve palsy (2.84 micrometres with the wrist flexed, 4.16 extended; registry id lieber1997fcu, abstract only). They are not used to place its fibres: with the middle of those two taken as the neutral wrist the fibres reach 1.8 of optimal length at full wrist extension, where their passive force alone would give several times the 1.2 N·m of passive wrist moment measured in healthy men (registry id delp1996)."
 
@@ -417,6 +494,7 @@ via_same_as = "flexor_carpi_ulnaris"
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.051, pennation_deg = 12.0, source = "holzbaur2005", locator = "Table 1, FCU" }
 operating = "middle"
+tendon = "flexor_carpi_ulnaris"
 published = { volume = "FCU", peak_force = ["FCU"] }
 note = "Ulnar head of flexor carpi ulnaris, a long fleshy origin on the back border of the ulna. Its atlas surface ends above the wrist where it joins the tendon drawn with the humeral head, so it is held and inserts where that head does."
 
@@ -429,6 +507,7 @@ via = [{ bone = "radius", level = "pronator_quadratus", note = "bound among the 
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.064, pennation_deg = 4.0, source = "holzbaur2005", locator = "Table 1, PL" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "PL", peak_force = ["PL"] }
 note = "Palmaris longus, from the medial epicondyle to the front of the flexor retinaculum, where the atlas surface lies on it, and the fascia of the palm. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow."
 
@@ -444,6 +523,7 @@ via = [
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.0755, pennation_deg = 5.8, source = "holzbaur2005", locator = "Table 1, FDSL+FDSR+FDSM+FDSI (mean weighted by peak force)" }
 operating = "middle"
+tendon = "finger_flexors"
 published = { volume = "FDS", peak_force = ["FDSL", "FDSR", "FDSM", "FDSI"] }
 note = "Humero-ulnar head of flexor digitorum superficialis with its four tendons to the middle bones of the fingers. The hand is one rigid body in this model and the finger joints are not modelled, so the muscle acts on the wrist only (and slightly on the elbow and forearm); beyond the carpal tunnel its tendons are carried by the hand. The published table gives the muscle as four compartments, one per finger; the atlas draws one surface, so the fibre length and pennation are the compartments' means weighted by peak force, which keeps their total volume and cross-section. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow."
 
@@ -456,6 +536,7 @@ via_same_as = "flexor_digitorum_superficialis"
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.0755, pennation_deg = 5.8, source = "holzbaur2005", locator = "Table 1, FDSL+FDSR+FDSM+FDSI (mean weighted by peak force)" }
 operating = "middle"
+tendon = "finger_flexors"
 published = { volume = "FDS", peak_force = ["FDSL", "FDSR", "FDSM", "FDSI"] }
 note = "Radial head of flexor digitorum superficialis, from the front of the radius. Its atlas surface ends above the wrist where it joins the tendons drawn with the humero-ulnar head, so it is held and inserts where that head does. Finger joints are not modelled; it acts on the wrist only."
 
@@ -471,6 +552,7 @@ via = [
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.0786, pennation_deg = 7.0, source = "holzbaur2005", locator = "Table 1, FDPL+FDPR+FDPM+FDPI (mean weighted by peak force)" }
 operating = "middle"
+tendon = "finger_flexors"
 published = { volume = "FDP", peak_force = ["FDPL", "FDPR", "FDPM", "FDPI"] }
 note = "Flexor digitorum profundus, from the front of the ulna, with its four tendons to the end bones of the fingers. The hand is one rigid body in this model and the finger joints are not modelled, so the muscle acts on the wrist only (and slightly on the forearm); beyond the carpal tunnel its tendons are carried by the hand. The published table gives the muscle as four compartments; the fibre length and pennation are their means weighted by peak force."
 
@@ -486,6 +568,7 @@ via = [
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.055, pennation_deg = 7.0, source = "holzbaur2005", locator = "Table 1, FPL" }
 operating = "middle"
+tendon = "finger_flexors"
 published = { volume = "FPL", peak_force = ["FPL"] }
 note = "Flexor pollicis longus, from the front of the radius to the end bone of the thumb. The thumb's joints are not modelled, so the muscle acts on the wrist only; beyond the carpal tunnel its tendon is carried by the hand."
 
@@ -501,6 +584,7 @@ via = [
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.0677, pennation_deg = 2.9, source = "holzbaur2005", locator = "Table 1, EDCL+EDCR+EDCM+EDCI (mean weighted by peak force)" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "EDC", peak_force = ["EDCL", "EDCR", "EDCM", "EDCI"] }
 note = "Extensor digitorum, from the lateral epicondyle, with its four tendons over the back of the hand to the fingers. The hand is one rigid body in this model and the finger joints are not modelled, so the muscle acts on the wrist only; beyond the knuckles its tendons are carried by the hand. The published table gives the muscle as four compartments; the fibre length and pennation are their means weighted by peak force. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow."
 
@@ -513,6 +597,7 @@ via = [{ bone = "radius", level = "ulnar_head", note = "fifth compartment under 
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.068, pennation_deg = 3.0, source = "holzbaur2005", locator = "Table 1, EDM" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "EDM", peak_force = ["EDM"] }
 note = "Extensor digiti minimi, from the lateral epicondyle to the first bone of the little finger, which the atlas surface reaches at the knuckle. Finger joints are not modelled, so the muscle acts on the wrist only. It arises beside the elbow's axis, so its path runs straight from the origin with no surface at the elbow."
 
@@ -528,6 +613,7 @@ via = [
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.059, pennation_deg = 6.0, source = "holzbaur2005", locator = "Table 1, EIP" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "EIP", peak_force = ["EIP"] }
 note = "Extensor indicis, from the back of the lower ulna to the index finger, which the atlas draws as far as the end bone. Finger joints are not modelled, so the muscle acts on the wrist only."
 
@@ -540,6 +626,7 @@ via = [{ bone = "radius", level = "ulnar_head", note = "third compartment under 
 wraps = [{ surface = "wrist" }]
 fibres = { optimal_fibre_length_m = 0.054, pennation_deg = 6.0, source = "holzbaur2005", locator = "Table 1, EPL" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "EPL", peak_force = ["EPL"] }
 note = "Extensor pollicis longus, from the back of the ulna to the end bone of the thumb. The thumb's joints are not modelled, so the muscle acts on the wrist only."
 
@@ -550,8 +637,9 @@ origin = { bone = "radius" }
 insertion = { bone = "thumb_proximal_phalanx", region = "end" }
 via = [{ bone = "radius", level = "ulnar_head", note = "first compartment under the extensor retinaculum, on the styloid process of the radius" }]
 wraps = [{ surface = "wrist_side" }]
-fibres = { optimal_fibre_length_m = 0.068, pennation_deg = 7.0, source = "holzbaur2005", locator = "Table 1, EPB" }
+fibres = { optimal_fibre_length_m = 0.037, pennation_deg = 7.0, source = "benoit2025", locator = "Pooled fibre length, weighted by number: 3.7 (SD 0.5) cm in 18 living young adults by ultrasound, at rest, not normalised (benoit2025), 4.05 cm in one donor of 87 years (mirakhorlo2016) and 2.7 cm in one of 104 (ruggiero2016), normalised: (3.7 x 18 + 4.05 + 2.7)/20 = 3.67 cm, in place of holzbaur2005's 6.8 cm (after Jacobson 1992, not read), 6 to 8 SD above the living mean (register finding thumb-extensor-abductor-fibre-length). Pennation: holzbaur2005, Table 1, EPB" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "EPB", peak_force = ["EPB"] }
 note = "Extensor pollicis brevis, from the back of the radius to the first bone of the thumb. The thumb's joints are not modelled, so the muscle acts on the wrist only."
 
@@ -562,8 +650,9 @@ origin = { bone = "radius" }
 insertion = { bone = "first_metacarpal", region = "end" }
 via = [{ bone = "radius", level = "ulnar_head", note = "first compartment under the extensor retinaculum, on the styloid process of the radius" }]
 wraps = [{ surface = "wrist_side" }]
-fibres = { optimal_fibre_length_m = 0.071, pennation_deg = 8.0, source = "holzbaur2005", locator = "Table 1, APL" }
+fibres = { optimal_fibre_length_m = 0.038, pennation_deg = 8.0, source = "benoit2025", locator = "Pooled fibre length, weighted by number: 3.8 (SD 0.4) cm in 18 living young adults by ultrasound, at rest, not normalised (benoit2025), 5.01 cm in one donor of 87 years (mirakhorlo2016) and 3.4 cm in one of 104 (ruggiero2016), normalised: (3.8 x 18 + 5.01 + 3.4)/20 = 3.84 cm, in place of holzbaur2005's 7.1 cm (after Jacobson 1992, not read) (register finding thumb-extensor-abductor-fibre-length). Pennation: holzbaur2005, Table 1, APL" }
 operating = "middle"
+tendon = "forearm"
 published = { volume = "APL", peak_force = ["APL"] }
 note = "Abductor pollicis longus, from the back of the radius (the larger of its two areas of origin; the atlas surface also lies on the ulna) to the base of the first metacarpal. The joint at the base of the thumb is not modelled, so the muscle acts on the wrist only."
 
@@ -580,6 +669,7 @@ via = [{ bone = "humerus", level = "humeral_neck", note = "the muscle closes rou
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.098, pennation_deg = 22.0, source = "holzbaur2005", locator = "Table 1, DELT1" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "DELT", peak_force = ["DELT1"] }
 note = "Front part of deltoid, from the outer third of the collar bone to the deltoid tuberosity of the humerus."
 
@@ -592,6 +682,7 @@ via = [{ bone = "humerus", level = "humeral_neck", note = "the muscle closes rou
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.108, pennation_deg = 15.0, source = "holzbaur2005", locator = "Table 1, DELT2" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "DELT", peak_force = ["DELT2"] }
 note = "Middle part of deltoid, from the acromion of the shoulder blade to the deltoid tuberosity."
 
@@ -604,6 +695,7 @@ via = [{ bone = "humerus", level = "humeral_neck", note = "the muscle closes rou
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.137, pennation_deg = 18.0, source = "holzbaur2005", locator = "Table 1, DELT3" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "DELT", peak_force = ["DELT3"] }
 note = "Rear part of deltoid, from the spine of the shoulder blade to the deltoid tuberosity."
 
@@ -613,8 +705,9 @@ mesh = "FJ1506"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }]
-fibres = { optimal_fibre_length_m = 0.068, pennation_deg = 7.0, source = "holzbaur2005", locator = "Table 1, SUPRA" }
+fibres = { optimal_fibre_length_m = 0.055, pennation_deg = 17.0, source = "zhang2024", locator = "Fibre length pooled, weighted by number, over the three series of ten or more shoulders: 4.50 cm (ward2006cuff, 10 fixed shoulders of 89 years, normalised), 5.65 (mathewson2014, 12, normalised) and 5.98 (zhang2024, 20 living adults of 28 years, DTI, not normalised): (4.50 x 10 + 5.65 x 12 + 5.98 x 20)/42 = 5.53 cm, in place of holzbaur2005's 6.8 cm (after Langenderfer 2004, not read), longer than every series (register finding cuff-fibre-length-series). Pennation 17 degrees (SD 2 to 3), the 3-D angle to the aponeurosis in the same 20 living adults (zhang2024), in place of holzbaur2005's 7 (register finding cuff-pennation-by-method)" }
 operating = "supraspinatus"
+tendon = "unmeasured"
 published = { volume = "SUPRA", peak_force = ["SUPRA"] }
 note = "Supraspinatus, from the hollow above the spine of the shoulder blade over the top of the head of the humerus to its greater tubercle."
 
@@ -624,8 +717,9 @@ mesh = "FJ1500"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }]
-fibres = { optimal_fibre_length_m = 0.076, pennation_deg = 19.0, source = "holzbaur2005", locator = "Table 1, INFRA" }
+fibres = { optimal_fibre_length_m = 0.076, pennation_deg = 20.0, source = "holzbaur2005", locator = "Table 1, INFRA (fibre length, within the measured series: 6.57, 7.60 and 6.97 cm; register finding cuff-fibre-length-series). Pennation 20 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 19 (register finding cuff-pennation-by-method)" }
 operating = "infraspinatus"
+tendon = "unmeasured"
 published = { volume = "INFRA", peak_force = ["INFRA"] }
 note = "Infraspinatus, from the hollow below the spine of the shoulder blade round the back of the head of the humerus to its greater tubercle."
 
@@ -635,8 +729,9 @@ mesh = "FJ1508"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }]
-fibres = { optimal_fibre_length_m = 0.074, pennation_deg = 24.0, source = "holzbaur2005", locator = "Table 1, TMIN" }
+fibres = { optimal_fibre_length_m = 0.074, pennation_deg = 22.0, source = "holzbaur2005", locator = "Table 1, TMIN (fibre length, within the measured series; register finding cuff-fibre-length-series). Pennation 22 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 24 (register finding cuff-pennation-by-method)" }
 operating = "teres_minor"
+tendon = "unmeasured"
 published = { volume = "TMIN", peak_force = ["TMIN"] }
 note = "Teres minor, from the outer border of the shoulder blade round the back of the head of the humerus to the lowest part of its greater tubercle."
 
@@ -646,8 +741,9 @@ mesh = "FJ1504"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }]
-fibres = { optimal_fibre_length_m = 0.087, pennation_deg = 20.0, source = "holzbaur2005", locator = "Table 1, SUBSCAP" }
+fibres = { optimal_fibre_length_m = 0.062, pennation_deg = 21.0, source = "zhang2024", locator = "Fibre length pooled, weighted by number: 6.00 cm (ward2006cuff, n 10), 6.36 (mathewson2014, n 12) and 6.18 (zhang2024, n 20): (6.00 x 10 + 6.36 x 12 + 6.18 x 20)/42 = 6.19 cm, in place of holzbaur2005's 8.7 cm (after Langenderfer 2004, not read) (register finding cuff-fibre-length-series). Pennation 21 degrees, the 3-D angle to the aponeurosis in 20 living adults by DTI (zhang2024), in place of holzbaur2005's 20 (register finding cuff-pennation-by-method)" }
 operating = "subscapularis"
+tendon = "unmeasured"
 published = { volume = "SUBSCAP", peak_force = ["SUBSCAP"] }
 note = "Subscapularis, from the front of the shoulder blade across the front of the head of the humerus to its lesser tubercle."
 
@@ -657,8 +753,9 @@ mesh = "FJ1507"
 origin = { bone = "scapula" }
 insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
-fibres = { optimal_fibre_length_m = 0.162, pennation_deg = 16.0, source = "holzbaur2005", locator = "Table 1, TMAJ" }
+fibres = { optimal_fibre_length_m = 0.109, pennation_deg = 16.0, source = "holzbaur2007vol", locator = "Fibre length bounded by the muscle's own length, 10.9 (SD 1.9) cm by MRI in ten living young adults (holzbaur2007vol, Table 2), in place of holzbaur2005's 16.2 cm (after Langenderfer 2004, not read), 2.8 SD longer than the muscle (register finding fibre-longer-than-muscle). Pennation: holzbaur2005, Table 1, TMAJ" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "TMAJ", peak_force = ["TMAJ"] }
 note = "Teres major, from the lower angle of the shoulder blade round the inner side of the humerus to the front of its shaft, on which it winds as the arm turns outward."
 
@@ -670,6 +767,7 @@ insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }, { surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
 fibres = { optimal_fibre_length_m = 0.144, pennation_deg = 17.0, source = "holzbaur2005", locator = "Table 1, PMAJ1" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "PEC", peak_force = ["PMAJ1"] }
 note = "Clavicular part of pectoralis major, from the inner half of the collar bone to the front of the shaft of the humerus."
 
@@ -681,6 +779,7 @@ insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }, { surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
 fibres = { optimal_fibre_length_m = 0.138, pennation_deg = 25.0, source = "holzbaur2005", locator = "Table 1, PMAJ2" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "PEC", peak_force = ["PMAJ2"] }
 note = "Sternocostal part of pectoralis major, from the breastbone to the front of the shaft of the humerus. Its origin is the centre of where the atlas surface lies on the breastbone; the surface also lies on the rib cartilages beside it."
 
@@ -692,6 +791,7 @@ insertion = { bone = "humerus", region = "end" }
 wraps = [{ surface = "shoulder" }, { surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
 fibres = { optimal_fibre_length_m = 0.138, pennation_deg = 25.0, source = "holzbaur2005", locator = "Table 1, PMAJ3" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "PEC", peak_force = ["PMAJ3"] }
 note = "Abdominal part of pectoralis major, from the lower ribs and their cartilages (in life also from the sheath of the abdominal muscles, which the atlas does not draw) to the front of the shaft of the humerus."
 
@@ -703,6 +803,7 @@ insertion = { bone = "humerus" }
 wraps = [{ surface = "shoulder" }]
 fibres = { optimal_fibre_length_m = 0.093, pennation_deg = 27.0, source = "holzbaur2005", locator = "Table 1, CORB" }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "CORACO", peak_force = ["CORB"] }
 note = "Coracobrachialis, from the coracoid process of the shoulder blade to the inner side of the middle of the humerus."
 
@@ -718,10 +819,11 @@ borrowed = { model = "seth2019", points = [
 origin = { bone = "sternum" }
 insertion = { bone = "humerus" }
 wraps = [{ surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
-fibres = { peak_force_n = 201.6, optimal_fibre_length_m = 0.2109, pennation_deg = 0.0, source = "seth2019", locator = "Table 1, latissimus dorsi superior." }
+fibres = { volume_m3 = 5.34e-5, volume_source = "holzbaur2007vol", volume_note = "The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.2035 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 201.6 N (register finding latissimus-force-rule)", optimal_fibre_length_m = 0.2109, pennation_deg = 0.0, source = "seth2019", locator = "Table 1, latissimus dorsi superior." }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "LAT", peak_force = ["LAT1"] }
-note = "Superior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path, peak force and fibre length are those of the shoulder model of Seth et al. 2019. The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+note = "Superior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path and fibre length are those of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
 
 [[muscles]]
 name = "latissimus_dorsi_middle"
@@ -735,10 +837,11 @@ borrowed = { model = "seth2019", points = [
 origin = { bone = "sternum" }
 insertion = { bone = "humerus" }
 wraps = [{ surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
-fibres = { peak_force_n = 315.0, optimal_fibre_length_m = 0.2656, pennation_deg = 0.0, source = "seth2019", locator = "Table 1, latissimus dorsi middle." }
+fibres = { volume_m3 = 1.051e-4, volume_source = "holzbaur2007vol", volume_note = "The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.4005 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 315.0 N (register finding latissimus-force-rule)", optimal_fibre_length_m = 0.2656, pennation_deg = 0.0, source = "seth2019", locator = "Table 1, latissimus dorsi middle." }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "LAT", peak_force = ["LAT2"] }
-note = "Middle bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path, peak force and fibre length are those of the shoulder model of Seth et al. 2019. The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+note = "Middle bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path and fibre length are those of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
 
 [[muscles]]
 name = "latissimus_dorsi_inferior"
@@ -747,14 +850,15 @@ borrowed = { model = "seth2019", points = [
     { frame = "thorax", at = [-0.067190, -0.186164, 0.145587] },
     { frame = "thorax", at = [-0.040257, -0.116632, 0.146218] },
     { frame = "humerus", at = [0.004220, -0.049998, -0.000180] },
-] }
+], extend_origin_m = 0.084 }
 origin = { bone = "sternum" }
 insertion = { bone = "humerus" }
 wraps = [{ surface = "shaft", bone = "humerus", about = "insertion", passes = "anterior" }]
-fibres = { peak_force_n = 270.2, optimal_fibre_length_m = 0.3062, pennation_deg = 0.0, source = "seth2019", locator = "Table 1, latissimus dorsi inferior." }
+fibres = { volume_m3 = 1.039e-4, volume_source = "holzbaur2007vol", volume_note = "The whole muscle's volume measured by MRI in ten living young adults, 262.3 cm3 (holzbaur2007vol, Table 2), split over the three bundles in proportion to the volumes the source model implies, peak force times optimal fibre length (seth2019: 42.5, 83.7 and 82.7 N m): this bundle 0.3960 of it (our arithmetic). With the specific tension the peak force follows the rule every other muscle follows, in place of the source model's 270.2 N (register finding latissimus-force-rule)", optimal_fibre_length_m = 0.3062, pennation_deg = 0.0, source = "seth2019", locator = "Table 1, latissimus dorsi inferior." }
 operating = "middle"
+tendon = "unmeasured"
 published = { volume = "LAT", peak_force = ["LAT3"] }
-note = "Inferior bundle of latissimus dorsi. NOT FROM THE ATLAS, which does not draw this muscle: path, peak force and fibre length are those of the shoulder model of Seth et al. 2019. The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
+note = "Inferior bundle of latissimus dorsi. Its first point on the trunk is moved 84 mm back along the bundle's first segment, so that the path, which ends on the lower ribs in the source model, is long enough for its measured fibres and a free tendon of the length measured at the humerus: 6.3 cm, the mean weighted by number of 56.2 (SD 11.3) mm in 32 embalmed sides (kwon2026) and 8.2 cm (7.1 to 11.2) in 12 fresh-frozen forequarters (lin2025), (5.62 x 32 + 8.2 x 12)/44 (our arithmetic). The fibres keep the source's 30.6 cm, which agree with the 29.4 (SD 2.3) cm normalised fascicles of the lumbar-pelvic-costal region (gerling2013). The added length lies between two points fixed to the trunk, so it is the same in every pose and changes no moment arm: it is constructed (register finding latissimus-tendon-length). NOT FROM THE ATLAS, which does not draw this muscle: path and fibre length are those of the shoulder model of Seth et al. 2019; its peak force is made from the measured volume of the whole muscle by the rule every other muscle follows (see `fibres`). The path's points on the trunk are fixed to the trunk; its insertion is put on the surface of the atlas humerus at the level the model gives, and the muscle winds round the shaft there as the arm turns outward. (`origin` and `insertion` here only name the bodies the path's ends are on.)"
 
 [[muscles]]
 name = "triceps_long"
@@ -764,6 +868,7 @@ insertion = { bone = "ulna" }
 wraps = [{ surface = "shoulder" }, { surface = "elbow_back" }]
 fibres = { optimal_fibre_length_m = 0.134, pennation_deg = 12.0, source = "holzbaur2005", locator = "Table 1, TRIlong" }
 operating = "triceps"
+tendon = "triceps"
 published = { volume = "TRI", peak_force = ["TRIlong"] }
 note = "Long head of triceps brachii, from below the shoulder socket, under the head of the humerus, to the olecranon of the ulna."
 
@@ -773,8 +878,9 @@ mesh = "FJ1477"
 origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 wraps = [{ surface = "elbow_back" }]
-fibres = { optimal_fibre_length_m = 0.114, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, TRIlat" }
+fibres = { optimal_fibre_length_m = 0.090, pennation_deg = 9.0, source = "murray2000", locator = "Fibre length 9.3 (SD 2.8) cm normalised to 2.8 micrometres in 10 fresh-frozen cadaver arms (murray2000), renormalised to the 2.7 micrometres of the other fibre lengths: 9.0 cm (our arithmetic), in place of holzbaur2005's 11.4 cm, which is not Murray's mean though holzbaur2005 cites it (register finding triceps-medial-copied). Pennation: holzbaur2005, Table 1, TRIlat" }
 operating = "triceps"
+tendon = "triceps"
 published = { volume = "TRI", peak_force = ["TRIlat"] }
 note = "Lateral head of triceps brachii, a fleshy origin on the back of the humerus, to the olecranon."
 
@@ -784,7 +890,8 @@ mesh = "FJ1480"
 origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 wraps = [{ surface = "elbow_back" }]
-fibres = { optimal_fibre_length_m = 0.114, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, TRImed" }
+fibres = { optimal_fibre_length_m = 0.114, pennation_deg = 9.0, source = "holzbaur2005", locator = "Table 1, TRImed, which copies the 11.4 cm and 9 degrees holzbaur2005 gives the lateral head: COPIED, no measured medial head registered (murray2000 measured none; ruggiero2016's one donor of 104 years is too old and too few to set it); register finding triceps-medial-copied" }
 operating = "triceps"
+tendon = "triceps"
 published = { volume = "TRI", peak_force = ["TRImed"] }
 note = "Medial head of triceps brachii, a fleshy origin on the back of the lower humerus, to the olecranon. The source gives this head the lateral head's fibre length; with it the path from the centre of the origin leaves almost no tendon."
