@@ -382,6 +382,33 @@ cohort = "park2019"
 value = "brachioradialis humeral origin begins 81.8 (+/-14.9) mm distal to the deltoid tuberosity (17 fresh-frozen arms, 64 y)"
 subjects = "17 cadaveric fresh-frozen, 63.7 y"
 method = "cadaver dissection measurement"
+note = "R10b: measured going distally from the tuberosity, so the point is the origin's upper end. On the atlas humerus the deltoid's contact ends 137-154 mm above the lateral epicondyle (its three parts; our measurement, reports/r10b-muscle-geometry.md), which puts that upper end 55-72 mm above the epicondyle (our arithmetic; which point of the tuberosity Park used is not defined)."
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "lateral epicondylar (supracondylar) ridge 68.6 mm long (Results); the ECRL's origin spans 4.2 mm below to 45.2 mm above the epicondyle"
+subjects = "10 male fresh-frozen cadaveric arms, 42.2 y (28-64)"
+method = "cadaver dissection measurement (3-D digitiser)"
+note = "R10b: read with gray1918's placing of brachioradialis above ECRL on the ridge, the bony origin of brachioradialis lies between about 45 and 69 mm above the epicondyle (our inference); above the ridge Gray names the lateral intermuscular septum, not bone."
+[[parameter.candidates]]
+source = "tirrell2013"
+cohort = "tirrell2013"
+value = "distal end, not the origin: brachioradialis kept 95, 90 and 86 % of its elbow-flexion torque after its insertion was released 27, 46 and 52 mm from the radial styloid tip, and over 80 % up to 7 cm"
+subjects = "5 fresh-frozen cadaveric arms (1 M, 4 F), 78 y (59-88)"
+method = "joint-level cadaver test"
+note = "R10b: much of the muscle's pull reaches the radius through fascia and periosteum proximal to its bony footprint, so a body bound only at its bony ends misses a load path (R10a's fascia)."
+
+[[finding]]
+id = "brachioradialis-origin-upper-end"
+kind = "evidence argues for another value"
+parameters = ["tissue-spec.toml:footprints[brachioradialis].start.value_mm"]
+text = "The brachioradialis body is bound from 45.2 mm above the lateral epicondyle (the ECRL's upper end, bernholt2020) to the upper end of the atlas's contact with the humerus, 96.3 mm above it (tissue-report.md). No source measures the origin directly (R7, R10b), but two read in full bound its upper end lower: the lateral supracondylar ridge is 68.6 mm long (bernholt2020, 10 male arms), and park2019's origin, 81.8 +/- 14.9 mm below the deltoid tuberosity (17 arms), falls 55-72 mm above the epicondyle on the atlas humerus (our arithmetic). Gray 1918 puts the rest of the origin on the lateral intermuscular septum, which is not bone. The upper 27 mm of the present binding (69 to 96 mm) is the fifth of the muscle nearest its origin where issue I44 counts most of brachioradialis' surface folds."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep the start at 45.2 mm and end the bone binding at 68.6 mm above the lateral epicondyle (a footprint about 23 mm long, our arithmetic); bind the part above to the lateral intermuscular septum when R10a's septum exists, and leave it free until then."
+basis = "Chosen from the two full-text bounds: bernholt2020's ridge length (68.6 mm) as the top of bone on which the muscle can arise, cross-checked by park2019's upper end (55-72 mm above the epicondyle on the atlas humerus, our arithmetic, whose midpoint 63.5 mm lies 5 mm below the ridge's top); the start stays at the ECRL's measured upper end since the two origins do not overlap (gray1918)."
+population = "10 male fresh-frozen arms, 42 y (bernholt2020); 17 fresh-frozen arms, 64 y, sex not reported (park2019); one atlas subject for the conversion."
+changes = "The bound region of brachioradialis in the tissue arm (tissue_muscles.rs, tissue_lift.rs) and its surface folds near the origin (I44); I38's leverage checks for brachioradialis."
 
 [[finding]]
 id = "brachialis-footprint-length"
