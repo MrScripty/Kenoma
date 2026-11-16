@@ -96,6 +96,47 @@ impl ExtraBlocks {
     }
 }
 
+/// Adds to the rows `rows` of a [`BlockMatrix`] only, so that several bands
+/// of rows can be added to side by side ([`BlockMatrix::add_in_bands`]).
+#[cfg(feature = "parallel")]
+pub(super) struct Band<'a> {
+    rows: std::ops::Range<usize>,
+    /// The matrix's pattern, and the blocks of the band's rows, the first
+    /// being the matrix's slot `first`.
+    row_start: &'a [usize],
+    columns: &'a [usize],
+    first: usize,
+    blocks: &'a mut [Matrix3<f64>],
+    /// The band's blocks outside the pattern.
+    extra: ExtraBlocks,
+}
+
+#[cfg(feature = "parallel")]
+impl Band<'_> {
+    /// The rows this band adds to.
+    pub(super) fn rows(&self) -> std::ops::Range<usize> {
+        self.rows.clone()
+    }
+
+    /// Adds `block` to entry `(row, column)`, as [`BlockMatrix::add`] does.
+    /// `row` must be one of the band's rows; another is a programming error
+    /// and panics.
+    pub(super) fn add(&mut self, row: usize, column: usize, block: &Matrix3<f64>) {
+        assert!(self.rows.contains(&row), "row {row} is outside the band");
+        let (start, end) = (self.row_start[row], self.row_start[row + 1]);
+        match self.columns[start..end].binary_search(&column) {
+            Ok(offset) => self.blocks[start + offset - self.first] += block,
+            Err(_) => {
+                assert!(
+                    column + 1 < self.row_start.len(),
+                    "node {column} is outside the matrix"
+                );
+                self.extra.add((row, column), block);
+            }
+        }
+    }
+}
+
 /// A hash of a pair of node numbers: one multiply and rotate per word, as
 /// in the Firefox and rustc hashers. The keys are node numbers the program
 /// makes, not input from outside, so the strength of a keyed hash buys
@@ -188,6 +229,68 @@ impl BlockMatrix {
     /// without collecting them.
     pub fn extra_keys(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
         self.extra.ordered().map(|(key, _)| *key)
+    }
+
+    /// Splits the rows into `count` bands of about equal numbers of pattern
+    /// blocks and calls `fill` for each, side by side; each band adds to its own rows only ([`Band::add`]). Every
+    /// block is then the sum [`Self::add`] forms when given, in the same
+    /// order, the parts `fill` adds to that block's band: blocks of
+    /// different rows never share a sum. `None`, and nothing added, when the
+    /// matrix already holds blocks outside its pattern (their sums would
+    /// have to be continued in a band).
+    #[cfg(feature = "parallel")]
+    pub(super) fn add_in_bands(
+        &mut self,
+        count: usize,
+        fill: impl Fn(&mut Band<'_>) + Sync,
+    ) -> Option<()> {
+        if self.extra.len() > 0 {
+            return None;
+        }
+        let nodes = self.node_count();
+        let total = self.blocks.len().max(1);
+        let count = count.clamp(1, nodes.max(1));
+        // Band `b` begins at the first row whose first slot is at least
+        // `b / count` of the way through the pattern.
+        let mut starts: Vec<usize> = (0..count)
+            .map(|band| {
+                let slot = band * total / count;
+                self.row_start
+                    .partition_point(|&start| start < slot)
+                    .min(nodes)
+            })
+            .collect();
+        starts.push(nodes);
+        starts.dedup();
+        let (row_start, columns) = (&self.row_start, &self.columns);
+        let mut bands: Vec<Band<'_>> = Vec::with_capacity(starts.len());
+        let mut rest: &mut [Matrix3<f64>] = &mut self.blocks;
+        for pair in starts.windows(2) {
+            let (first, last) = (row_start[pair[0]], row_start[pair[1]]);
+            let (here, after) = std::mem::take(&mut rest).split_at_mut(last - first);
+            rest = after;
+            bands.push(Band {
+                rows: pair[0]..pair[1],
+                row_start,
+                columns,
+                first,
+                blocks: here,
+                extra: ExtraBlocks::default(),
+            });
+        }
+        {
+            use rayon::prelude::*;
+            bands.par_iter_mut().for_each(&fill);
+        }
+        let parts: Vec<ExtraBlocks> = bands.into_iter().map(|band| band.extra).collect();
+        for part in parts {
+            for (key, sum) in part.entries {
+                self.extra.index.insert(key, self.extra.entries.len());
+                self.extra.entries.push((key, sum));
+            }
+        }
+        self.extra.order = OnceLock::new();
+        Some(())
     }
 
     /// The matrix's pattern of blocks, without their values.

@@ -405,6 +405,54 @@ pub struct Reduction {
 #[cfg(feature = "parallel")]
 const BLOCKS_PER_TASK: usize = 512;
 
+/// Bands of rows the parts outside the patterns are added in, side by side
+/// ([`BlockMatrix::add_in_bands`]): enough to keep every thread busy.
+#[cfg(feature = "parallel")]
+const BANDS: usize = 64;
+
+#[cfg(feature = "parallel")]
+impl Reduction {
+    /// The parts outside the reduced pattern and the full matrix's blocks
+    /// outside its own pattern, added in bands of the reduced matrix's rows
+    /// side by side. Each band adds, of every part, what falls in its rows,
+    /// in the order [`Reduction::reduce`] adds the parts one after another,
+    /// so every block is the same sum. `None`, and nothing added, when `out`
+    /// already holds blocks outside its pattern.
+    fn spread_in_bands(
+        &self,
+        extension: &Extension,
+        full: &BlockMatrix,
+        out: &mut BlockMatrix,
+    ) -> Option<()> {
+        let blocks = full.pattern_blocks();
+        let extras: Vec<(usize, usize, &Matrix3<f64>)> = full.extra_entries().collect();
+        out.add_in_bands(BANDS, |band| {
+            let rows = band.rows();
+            for &(source, row, column, weight) in &self.outside {
+                if rows.contains(&row) {
+                    band.add(row, column, &(blocks[source] * weight));
+                }
+            }
+            for &(row, column, block) in &extras {
+                let (targets, row_weights, row_count) = extension.targets(row);
+                let (columns, column_weights, column_count) = extension.targets(column);
+                for a in 0..row_count {
+                    if !rows.contains(&targets[a]) {
+                        continue;
+                    }
+                    for b in 0..column_count {
+                        band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        );
+                    }
+                }
+            }
+        })
+    }
+}
+
 impl Reduction {
     /// Whether the reduction was worked out for matrices with the patterns
     /// of `full` and `out`.
@@ -445,6 +493,10 @@ impl Reduction {
             .iter_mut()
             .enumerate()
             .for_each(form);
+        #[cfg(feature = "parallel")]
+        if self.spread_in_bands(extension, full, out).is_some() {
+            return;
+        }
         for &(source, row, column, weight) in &self.outside {
             out.add(row, column, &(blocks[source] * weight));
         }
