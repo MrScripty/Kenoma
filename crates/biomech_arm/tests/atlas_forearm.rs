@@ -845,28 +845,27 @@ fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
             outside.insert(muscle.name.as_str(), (shortest, longest));
         }
     }
-    // Four muscles leave the range 0.4 to 1.7, all by shortening, and all
-    // four cross the elbow as well as the wrist:
+    // Two muscles leave the range 0.4 to 1.7, both by shortening, and both
+    // cross the elbow as well as the wrist:
     //
-    // - The two radial wrist extensors shorten to a fifth and a quarter of
-    //   their optimal length when the elbow is fully flexed with the wrist fully
-    //   extended and turned towards the thumb. The long one's elbow moment
-    //   arm, which agrees with those measured (Murray et al. 2002), takes
-    //   three quarters of its optimal fibre length over the elbow's range by
-    //   itself; the atlas draws the short one's origin beside it on the
-    //   ridge above the epicondyle, so it follows.
-    // - Flexor carpi radialis and palmaris longus shorten to about a third
-    //   when the elbow is fully flexed with the wrist fully flexed.
+    // - Extensor carpi radialis longus shortens to 0.30 of its optimal
+    //   length when the elbow is fully flexed with the wrist fully extended
+    //   and turned towards the thumb. Its elbow moment arm, which agrees
+    //   with those measured (Murray et al. 2002), takes three quarters of
+    //   its optimal fibre length over the elbow's range by itself.
+    // - Flexor carpi radialis shortens to just under 0.40 when the elbow is
+    //   fully flexed with the wrist fully flexed.
+    //
+    // Before modelling round M-A extensor carpi radialis brevis (to 0.27)
+    // and palmaris longus (0.34) did as well, and the long extensor reached
+    // 0.20: the round's operating lengths (the middle of a muscle's range
+    // at 1.00 of optimal length, not 0.94, and the short extensor's own
+    // measured 1.26 at the neutral wrist) put all of them longer.
     let mut names: Vec<&str> = outside.keys().copied().collect();
     names.sort_unstable();
     assert_eq!(
         names,
-        [
-            "extensor_carpi_radialis_brevis",
-            "extensor_carpi_radialis_longus",
-            "flexor_carpi_radialis",
-            "palmaris_longus",
-        ],
+        ["extensor_carpi_radialis_longus", "flexor_carpi_radialis"],
         "{outside:?}"
     );
     for (name, (shortest, longest)) in &outside {
@@ -905,13 +904,49 @@ fn fibre_lengths_compared_with_measurements() -> TestResult {
             .ok_or_else(|| format!("no row `{start}` from {source}"))?;
         number(found, "value_printed")
     };
-    let optimal = quantity("optimal sarcomere length of human muscle", "lieber1994")?;
+    // The sarcomere length the model's fibre lengths are normalised to,
+    // 2.7 µm (the fibre-length tables'; lieber1994's filament lengths give
+    // 2.80, and before modelling round M-A the forearm's operating lengths
+    // were divided by that).
+    let optimal = 2.7;
+    assert!(
+        (quantity("optimal sarcomere length of human muscle", "lieber1994")? - 2.8).abs() < 1e-9
+    );
 
-    // Extensor carpi radialis brevis (Lieber, Loren & Fridén 1994): 2.6 µm
-    // with the wrist fully extended, 3.4 µm fully flexed, 7.6 nm per degree.
-    // The model's tendon length puts the middle of those, 3.0 µm, at the
-    // neutral wrist; what is left to compare is how fast the sarcomeres
-    // lengthen as the wrist flexes.
+    // Extensor carpi radialis brevis. Since modelling round M-A its tendon
+    // length puts, at the neutral wrist, the length measured there, pooled
+    // by number: 3.49 µm in 13 patients with the elbow extended
+    // (lieber1997acta) and the middle of 2.93 µm at 45° of extension and
+    // 3.58 µm at 45° of flexion in 7 living adults (cromie2013). Lieber,
+    // Loren & Fridén 1994: 2.6 µm with the wrist fully extended, 3.4 µm
+    // fully flexed, 7.6 nm per degree; what is left to compare is how fast
+    // the sarcomeres lengthen as the wrist flexes.
+    let round3 = measurements("h_multi_sarcomere_and_latissimus_round3.csv")?;
+    let passive = |condition: &str| -> Result<f64, Box<dyn Error>> {
+        let found = round3
+            .iter()
+            .find(|row| {
+                row.get("quantity").map(String::as_str) == Some("ECRB sarcomere length, passive")
+                    && row
+                        .get("condition")
+                        .is_some_and(|c| c.starts_with(condition))
+            })
+            .ok_or_else(|| format!("no ECRB row at {condition}"))?;
+        number(found, "value")
+    };
+    let surgical = number(
+        round3
+            .iter()
+            .find(|row| {
+                row.get("quantity").map(String::as_str)
+                    == Some("ECRB sarcomere length, elbow fully extended")
+            })
+            .ok_or("no lieber1997acta row")?,
+        "value",
+    )?;
+    let microendoscopy =
+        (passive("wrist 45 deg extension")? + passive("wrist 45 deg flexion")?) / 2.0;
+    let pooled = (surgical * 13.0 + microendoscopy * 7.0) / 20.0;
     let (extended, flexed, slope) = (
         quantity("ECRB sarcomere length, wrist fully EXTENDED", "lieber1994")?,
         quantity("ECRB sarcomere length, wrist fully FLEXED", "lieber1994")?,
@@ -923,10 +958,9 @@ fn fibre_lengths_compared_with_measurements() -> TestResult {
     };
     let brevis = "extensor_carpi_radialis_brevis";
     let at_neutral = sarcomere(brevis, 0.0)?;
-    assert!(
-        (at_neutral - (extended + flexed) / 2.0).abs() < 0.01,
-        "{at_neutral} µm"
-    );
+    // The specification states the ratio to two decimals (1.26).
+    println!("ECRB at the neutral wrist: {at_neutral:.3} µm, pooled measurement {pooled:.3} µm");
+    assert!((at_neutral - pooled).abs() < 0.015, "{at_neutral} µm");
     let half = (flexed - extended) / slope * 1e3 / 2.0;
     let model_slope = (sarcomere(brevis, half)? - sarcomere(brevis, -half)?) / (2.0 * half) * 1e3;
     println!(
@@ -1023,14 +1057,41 @@ fn fibre_lengths_compared_with_measurements() -> TestResult {
 fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volumes() -> TestResult {
     let arm = Arm::atlas(Tendon::Rigid)?;
     let published = measurements("b_holzbaur2005_table1_muscle_parameters.csv")?;
-    let tensions = measurements("b_specific_tension_used_by_models.csv")?;
-    let tension = number(
-        tensions
-            .iter()
-            .find(|row| row.get("source_id").map(String::as_str) == Some("saul2015"))
-            .ok_or("no specific tension from saul2015")?,
-        "specific_tension_Pa",
+    // The model's specific tension, saul2015's method refitted to it in
+    // modelling round M-A (`[specific_tension]` of the specification);
+    // saul2015's own value is 50.8 N/cm².
+    let spec = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models/arm/spec.toml"),
     )?;
+    let tension: f64 = spec
+        .split("[specific_tension]")
+        .nth(1)
+        .and_then(|rest| rest.lines().find_map(|line| line.strip_prefix("pa = ")))
+        .ok_or("no specific tension in the specification")?
+        .trim()
+        .parse()?;
+    // Fibre lengths and pennation angles that modelling round M-A derived
+    // from all the registered measurements in place of the published
+    // table's (models/arm/register/arm.toml): muscle, the published row it
+    // replaces, fibre length (m) and pennation (degrees), each `None` where
+    // the published value is kept.
+    let derived: [(&str, &str, Option<f64>, Option<f64>); 14] = [
+        ("brachialis", "BRA", None, Some(9.0)),
+        ("extensor_carpi_ulnaris", "ECU", Some(0.041), None),
+        ("extensor_carpi_ulnaris_ulnar", "ECU", Some(0.041), None),
+        ("extensor_pollicis_brevis", "EPB", Some(0.037), None),
+        ("abductor_pollicis_longus", "APL", Some(0.038), None),
+        ("supraspinatus", "SUPRA", Some(0.055), Some(17.0)),
+        ("infraspinatus", "INFRA", None, Some(20.0)),
+        ("teres_minor", "TMIN", None, Some(22.0)),
+        ("subscapularis", "SUBSCAP", Some(0.062), Some(21.0)),
+        ("teres_major", "TMAJ", Some(0.109), None),
+        ("triceps_lateral", "TRIlat", Some(0.090), None),
+        // Kept, not derived: the medial head copies the published table.
+        ("triceps_medial", "TRImed", None, None),
+        ("anconeus", "ANC", Some(0.044), Some(13.0)),
+        ("biceps_long", "BIClong", None, None),
+    ];
     let atlas = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../models/atlas/bodyparts3d/original/release4.0_isa_obj99");
     for muscle in &arm.definition.muscles {
@@ -1042,9 +1103,39 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
                 .ok_or_else(|| format!("{}: no provenance for {of}", muscle.name))
         };
         // Fibre length and pennation: one row of the published table, or
-        // the mean of several weighted by their peak forces.
+        // the mean of several weighted by their peak forces, except where
+        // they were derived from all the measurements.
         let fibres = note("optimal_fibre_length")?;
-        if fibres.source == "holzbaur2005" {
+        if let Some(&(_, abbreviation, length, pennation)) =
+            derived.iter().find(|(name, ..)| *name == muscle.name)
+        {
+            let found = row(&published, "abbreviation", abbreviation)?;
+            let (table_length, table_pennation) = (
+                number(found, "optimal_fiber_length_m")?,
+                number(found, "pennation_rad")?,
+            );
+            let wanted_length = length.unwrap_or(table_length);
+            let wanted_pennation = pennation.map_or(table_pennation, f64::to_radians);
+            assert!(
+                (muscle.optimal_fibre_length - wanted_length).abs() < 5e-5,
+                "{}: fibre length {} against {wanted_length}",
+                muscle.name,
+                muscle.optimal_fibre_length
+            );
+            assert!(
+                (muscle.pennation - wanted_pennation).abs() < 1e-3,
+                "{}: pennation {} against {wanted_pennation}",
+                muscle.name,
+                muscle.pennation
+            );
+            if length.is_some() {
+                assert!(
+                    (wanted_length - table_length).abs() > 1e-3,
+                    "{}",
+                    muscle.name
+                );
+            }
+        } else if fibres.source == "holzbaur2005" {
             let rows = fibres
                 .note
                 .strip_prefix("Table 1, ")
@@ -1079,8 +1170,11 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
             );
         }
         let path = note("path")?;
-        // A muscle the atlas does not draw (latissimus dorsi) has the peak
-        // force and fibre length of the model its path is borrowed from.
+        // A muscle the atlas does not draw (latissimus dorsi) has the fibre
+        // length of the model its path is borrowed from, and its peak force
+        // from the whole muscle's volume measured in living adults
+        // (holzbaur2007vol, 262.3 cm³), shared among the bundles as that
+        // model's peak forces times fibre lengths are (modelling round M-A).
         if path.note.starts_with("Not from the atlas") {
             assert_eq!(path.source, "seth2019", "{}", muscle.name);
             let bundle = muscle
@@ -1098,7 +1192,34 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
                     "si_value",
                 )
             };
-            assert_eq!(muscle.peak_force, quantity("maximum isometric force")?);
+            let shares: Vec<f64> = ["superior", "middle", "inferior"]
+                .iter()
+                .map(|part| -> Result<f64, Box<dyn Error>> {
+                    let of = |what: &str| -> Result<f64, Box<dyn Error>> {
+                        number(
+                            row(
+                                &borrowed,
+                                "quantity",
+                                &format!("latissimus dorsi {part}: {what}"),
+                            )?,
+                            "si_value",
+                        )
+                    };
+                    Ok(of("maximum isometric force")? * of("optimal fibre length")?)
+                })
+                .collect::<Result<_, _>>()?;
+            let share = quantity("maximum isometric force")? * quantity("optimal fibre length")?
+                / shares.iter().sum::<f64>();
+            let volumes = measurements("b_holzbaur2007vol_table2_muscle_volumes_pcsa.csv")?;
+            let volume = number(row(&volumes, "abbreviation", "LAT")?, "volume_mean_m3")?;
+            let expected = tension * share * volume / muscle.optimal_fibre_length;
+            // The specification states the bundles' volumes to four figures.
+            assert!(
+                (muscle.peak_force - expected).abs() < 1e-3 * expected,
+                "{}: peak force {} N against {expected} N",
+                muscle.name,
+                muscle.peak_force
+            );
             assert_eq!(
                 muscle.optimal_fibre_length,
                 quantity("optimal fibre length")?

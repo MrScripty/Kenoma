@@ -733,17 +733,19 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     // The numbers the chapter "The whole arm in one dimension" quotes for
     // this run: the largest stray, the largest error at the end, the energy
     // account and the three hardest-working muscles.
+    // Since modelling round M-A (before: 0.33°, 0.01°, 11.01, 0.87 and
+    // 10.14 J, 0.82, 0.70 and 0.60); the chapter is to follow.
     let quoted = Quoted {
-        strayed: 0.33,
+        strayed: 0.30,
         ended: 0.01,
-        work: 11.01,
+        work: 9.85,
         lost: 0.87,
-        gained: 10.14,
+        gained: 8.98,
         tendons: 0.0,
         activations: [
-            ("infraspinatus", 0.82),
-            ("deltoid_acromial", 0.70),
-            ("deltoid_clavicular", 0.60),
+            ("infraspinatus", 0.80),
+            ("deltoid_acromial", 0.68),
+            ("deltoid_clavicular", 0.56),
         ],
     };
     check_quoted(&run, &quoted)
@@ -776,17 +778,19 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
     assert!(fibre.0 > 0.7 && fibre.1 < 1.0, "{fibre:?}");
     // The numbers the chapter quotes for this run.
+    // Since modelling round M-A (before: 1.06°, 0.16°, 11.70, 0.87, 10.83
+    // and 0.68 J, 0.82, 0.71 and 0.60); the chapter is to follow.
     let quoted = Quoted {
-        strayed: 1.06,
-        ended: 0.16,
-        work: 11.70,
+        strayed: 2.18,
+        ended: 0.28,
+        work: 10.52,
         lost: 0.87,
-        gained: 10.83,
-        tendons: 0.68,
+        gained: 9.65,
+        tendons: 0.47,
         activations: [
-            ("infraspinatus", 0.82),
-            ("deltoid_acromial", 0.71),
-            ("deltoid_clavicular", 0.60),
+            ("infraspinatus", 0.79),
+            ("deltoid_acromial", 0.68),
+            ("deltoid_clavicular", 0.56),
         ],
     };
     check_quoted(&run, &quoted)

@@ -1482,7 +1482,9 @@ fn reported_run(lab: &mut dyn Lab) -> Result<Frame, Failure> {
 #[test]
 fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     // The steps of "Try it: raising a weight" in "Stage 3: the whole arm in
-    // one dimension", run as a reader runs them.
+    // one dimension", run as a reader runs them. The numbers are those since
+    // modelling round M-A of the arm's muscles and segments; the chapter is
+    // to follow (the values it prints are in the comments).
     let mut quotes = Quotes::default();
     let mut lab = create("weight-curl")?;
 
@@ -1501,14 +1503,14 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
         1,
     );
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("largest distance from the target, °", strayed, 0.01, 2);
-    quotes.check("height, J", readout(&end, "Gained as height")?, 10.54, 2);
+    quotes.check("largest distance from the target, °", strayed, 0.02, 2); // 0.01
+    quotes.check("height, J", readout(&end, "Gained as height")?, 10.45, 2); // 10.54
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fibre work, J", work, 9.51, 2);
+    quotes.check("fibre work, J", work, 8.58, 2); // 9.51
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("stretch, J", stretch, -1.74, 2);
+    quotes.check("stretch, J", stretch, -2.58, 2); // -1.74
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("energy gained, J", gained, 8.80, 2);
+    quotes.check("energy gained, J", gained, 7.87, 2); // 8.80
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("damping loss, J", lost, 0.71, 2);
     // The account, by the section "Check: the energy account".
@@ -1521,28 +1523,28 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let brachioradialis = activation_of(&end, "brachioradialis")?;
     let brachialis = activation_of(&end, "brachialis")?;
     let (biceps_start, biceps_end) = ends(biceps)?;
-    quotes.check("biceps long at 20°", biceps_start, 0.12, 2);
+    quotes.check("biceps long at 20°", biceps_start, 0.08, 2); // 0.12
     for series in &plot(&end, "activation")?.series {
         if series.label != "biceps long" {
             assert!(ends(series)?.0 < biceps_start, "{}", series.label);
         }
     }
-    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.29, 2);
+    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.32, 2); // 0.29
     let radial = peak(brachioradialis, 0.0, 1.0);
-    quotes.check("brachioradialis in the lift", radial, 0.28, 2);
-    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.28, 2);
-    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.22, 2);
-    quotes.check("biceps long at 110°", biceps_end, 0.09, 2);
+    quotes.check("brachioradialis in the lift", radial, 0.17, 2); // 0.28
+    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.18, 2); // 0.28
+    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.16, 2); // 0.22
+    quotes.check("biceps long at 110°", biceps_end, 0.16, 2); // 0.09
 
     // Step 4: no weight.
     lab.set("weight", 0.0)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("no weight: fibre work, J", work, 2.00, 2);
+    quotes.check("no weight: fibre work, J", work, 1.07, 2); // 2.00
     let height = readout(&end, "Gained as height")?;
-    quotes.check("no weight: height, J", height, 3.04, 2);
+    quotes.check("no weight: height, J", height, 2.95, 2); // 3.04
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("no weight: stretch, J", stretch, -1.74, 2);
+    quotes.check("no weight: stretch, J", stretch, -2.58, 2); // -1.74
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("no weight: damping loss, J", lost, 0.70, 2);
 
@@ -1551,24 +1553,24 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fast: fibre work, J", work, 10.22, 2);
+    quotes.check("fast: fibre work, J", work, 9.30, 2); // 10.22
     let lost = readout(&end, "Energy lost to joint damping")?;
-    quotes.check("fast: damping loss, J", lost, 1.42, 2);
+    quotes.check("fast: damping loss, J", lost, 1.43, 2); // 1.42
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("fast: largest distance, °", strayed, 0.16, 2);
+    quotes.check("fast: largest distance, °", strayed, 0.62, 2); // 0.16
     let biceps = peak(activation_of(&end, "biceps long")?, 0.0, 1.0);
-    quotes.check("fast: biceps long", biceps, 0.71, 2);
+    quotes.check("fast: biceps long", biceps, 0.90, 2); // 0.71
 
     // Step 6: stretching tendons.
     lab.set("duration", 1.0)?;
     choose(lab.as_mut(), "tendon", "stretching")?;
     let end = reported_run(lab.as_mut())?;
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("stretching: largest distance, °", strayed, 0.06, 2);
+    quotes.check("stretching: largest distance, °", strayed, 0.20, 2); // 0.06
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("stretching: fibre work, J", work, 9.61, 2);
+    quotes.check("stretching: fibre work, J", work, 8.84, 2); // 9.61
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("stretching: energy gained, J", gained, 8.91, 2);
+    quotes.check("stretching: energy gained, J", gained, 8.13, 2); // 8.91
 
     // Step 7: the limit.
     choose(lab.as_mut(), "tendon", "rigid")?;
