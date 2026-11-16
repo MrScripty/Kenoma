@@ -181,9 +181,9 @@ impl Lab for GradientLab {
                 },
             ],
             sources: vec![Source {
-                id: "strang-herman-calculus-3".into(),
-                used_for: "Partial derivatives (section 4.3), and the gradient as the direction \
-                           and rate of steepest climb (section 4.6)."
+                id: "hartman-apex-calculus".into(),
+                used_for: "Partial derivatives (section 12.3), and the gradient as the direction \
+                           and rate of steepest climb (section 12.6)."
                     .into(),
             }],
             camera: Camera {

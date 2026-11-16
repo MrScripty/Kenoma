@@ -23,7 +23,7 @@ The person is a man 1.741 m tall with a mass of 73.0 kg, the averages of the gro
 | Their rotational inertia about the elbow | 0.0753 kg·m² |
 | Centre of mass of the hand, where a load is held | 0.337 m from the elbow |
 
-The muscle is the long head of the biceps. The biceps is one of the muscles in the front of the upper arm that bend the elbow, and it has two heads ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)). The numbers of its long head are those of [Holzbaur et al. 2005, table 1](../appendix/sources.md#holzbaur2005):
+The muscle is the long head of the biceps. The biceps is one of the muscles in the front of the upper arm that bend the elbow, and it has two heads ([Gray 1918, pp. 443–444](../appendix/sources.md#gray1918)). The numbers of its long head are those of [Holzbaur et al. 2005, table 1](../appendix/sources.md#holzbaur2005):
 
 | Quantity | Symbol | Value |
 |---|---|---|
@@ -32,7 +32,7 @@ The muscle is the long head of the biceps. The biceps is one of the muscles in t
 | Tendon slack length, the length of the tendon when nothing pulls on it | $l_s$ | 0.272 m |
 | Pennation angle, the angle between the fibres and the tendon | | 0° |
 
-A muscle's **origin** is where it is fixed to the bone that stays still, and its **insertion** is where it is fixed to the bone it moves. In the body the biceps crosses the shoulder as well as the elbow ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)), so the long head begins above the shoulder joint, beyond the top of the upper arm, and ends on the forearm. The model makes two simplifications.
+A muscle's **origin** is where it is fixed to the bone that stays still, and its **insertion** is where it is fixed to the bone it moves. In the body the biceps crosses the shoulder as well as the elbow ([Gray 1918, pp. 443–444](../appendix/sources.md#gray1918)), so the long head begins above the shoulder joint, beyond the top of the upper arm, and ends on the forearm. The model makes two simplifications.
 
 **The path is one straight line.** The origin is placed on the line of the upper arm, a distance $d_O = 0.37$ m above the elbow, and the insertion on the forearm, a distance $d_I = 0.047$ m from the elbow. The second number is the greatest leverage measured for the biceps, 4.7 cm ([Murray et al. 2000, table 2](../appendix/sources.md#murray2000)); a later section shows why the insertion distance and the greatest leverage are the same thing for a straight muscle. The first number is chosen so that the straight line is as long as the muscle: it puts the fibres at their optimal length when the elbow is bent about 71°.
 
@@ -253,7 +253,7 @@ So the model has the right leverage and about the right share of the strength, a
 
 - **Tendon stretch.** A real tendon lengthens under load, so the fibres are shorter than this chapter says whenever the muscle pulls hard, and that moves the whole torque curve. [Tendon: a stiff spring in series](tendon.md) and [Stage 2](muscle-tendon-bone.md) add it.
 - **The bend in the path.** A real muscle does not run in one straight line from origin to insertion. Where it bends round bone its leverage changes, most of all near the straight arm, where this line has none. [Leverage: moment arms and wrapping paths](moment-arms.md) adds it.
-- **The other muscles.** The brachialis and the brachioradialis bend the elbow too, each with its own leverage and its own best angle, and the triceps straightens it ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)). [Many muscles, one joint](load-sharing.md) adds them.
+- **The other muscles.** The brachialis and the brachioradialis bend the elbow too, each with its own leverage and its own best angle, and the triceps straightens it ([Gray 1918, pp. 323, 444–445 and 456](../appendix/sources.md#gray1918)). [Many muscles, one joint](load-sharing.md) adds them.
 - **The ends of the range.** The ideal hinge turns freely for ever, and a real elbow does not. [Ligaments: passive ties](ligaments.md) adds what holds a joint within its range.
 - **The shoulder.** The biceps also bends the arm at the shoulder, which is held fixed here. [Stage 3](whole-arm-1d.md) frees it.
 - **A controller.** Nothing here chooses the excitation to reach a target. [Stage 3](whole-arm-1d.md) adds that as well.

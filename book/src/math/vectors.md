@@ -83,7 +83,7 @@ The arrow, its shadow and the dropped line form a right-angled triangle. If $\th
 
 $$ \mathbf{a}\cdot\mathbf{b} = |\mathbf{a}|\,|\mathbf{b}|\cos\theta $$
 
-In words: the dot product is the two lengths multiplied together, reduced according to how far apart the arrows point. It is largest when they point the same way, zero when they are perpendicular, and negative when they are more than 90° apart, because the shadow then falls behind the starting point. These results are theorem 2.4 and the projection formulas of [Strang and Herman 2016, section 2.3](../appendix/sources.md#strang-herman-calculus-3).
+In words: the dot product is the two lengths multiplied together, reduced according to how far apart the arrows point. It is largest when they point the same way, zero when they are perpendicular, and negative when they are more than 90° apart, because the shadow then falls behind the starting point. These results are theorem 10.3.7 and the orthogonal projection of [Hartman 2017, section 10.3](../appendix/sources.md#hartman-apex-calculus).
 
 **Worked example.** A pull $\mathbf{F} = (3,\ 4,\ 0)$ N acts on a bone that lies along $\mathbf{d} = (4,\ 0,\ 0)$.
 
@@ -121,7 +121,7 @@ In words: each component is built from the other two axes, and the pattern repea
 - **The right-hand rule picks which way.** Two directions are perpendicular to both arrows. Point the fingers of your right hand along $\mathbf{a}$ and curl them toward $\mathbf{b}$: your thumb points along $\mathbf{a}\times\mathbf{b}$. Swapping the arrows reverses the result.
 - **Its length is $|\mathbf{a}|\,|\mathbf{b}|\sin\theta$**, the area of the parallelogram, the slanted four-sided figure, with sides $\mathbf{a}$ and $\mathbf{b}$. The **sine** $\sin\theta$ is the ratio of the side opposite the angle to the long side of a right-angled triangle. It is 1 at a right angle and 0 when the arrows are parallel.
 
-The rule and the length are given in [Strang and Herman 2016, section 2.4](../appendix/sources.md#strang-herman-calculus-3). The world frame obeys the same rule: with $x$ and $y$ as the two arrows, the thumb points along $z$. Such a frame is **right-handed**.
+The rule and the length are given in [Long and Keller 2026, section 9.5](../appendix/sources.md#long-keller-active-calculus-multi) and [Hartman 2017, section 10.4](../appendix/sources.md#hartman-apex-calculus). The world frame obeys the same rule: with $x$ and $y$ as the two arrows, the thumb points along $z$. Such a frame is **right-handed**.
 
 **Worked example.** From elbow to hand the forearm is $\mathbf{r} = (0.3,\ 0,\ 0)$ m, and the bag pulls with $\mathbf{F} = (0,\ -20,\ 0)$ N.
 

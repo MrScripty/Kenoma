@@ -69,9 +69,9 @@ impl Lab for VectorSumLab {
             controls: self.panel.controls(),
             plots: Vec::new(),
             sources: vec![Source {
-                id: "strang-herman-calculus-3".into(),
+                id: "hartman-apex-calculus".into(),
                 used_for: "Adding arrows component by component, and the length of an arrow in \
-                           three dimensions (section 2.2)."
+                           three dimensions (sections 10.1 and 10.2)."
                     .into(),
             }],
             camera: Camera {

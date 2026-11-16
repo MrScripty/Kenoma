@@ -20,7 +20,7 @@ The shorter the pieces, the less the velocity changes within each, and the close
 
 $$ \int_0^T v\,dt $$
 
-In words: the total of velocity multiplied by a sliver of time, from time 0 to time $T$. The sign $\int$ is a stretched S, for sum. On the graph the rectangles fill the region between the curve and the time axis, so the integral is the **area under the curve** ([Strang and Herman 2016, section 5.1](../appendix/sources.md#strang-herman-calculus-1)).
+In words: the total of velocity multiplied by a sliver of time, from time 0 to time $T$. The sign $\int$ is a stretched S, for sum. On the graph the rectangles fill the region between the curve and the time axis, so the integral is the **area under the curve** ([Hartman 2017, sections 5.2 and 5.3](../appendix/sources.md#hartman-apex-calculus)).
 
 ## A worked example
 
@@ -56,7 +56,7 @@ In words: the derivative of the total so far is the rate at which it is growing.
 
 $$ \int_a^b v\,dt = X(b) - X(a) $$
 
-In words: the total between two moments is the change in any quantity whose rate of change is $v$. This is the **fundamental theorem of calculus** ([Strang and Herman 2016, section 5.3](../appendix/sources.md#strang-herman-calculus-1)).
+In words: the total between two moments is the change in any quantity whose rate of change is $v$. This is the **fundamental theorem of calculus** ([Hartman 2017, section 5.4](../appendix/sources.md#hartman-apex-calculus)).
 
 For $v = 2t$, the power rule run backwards gives $X = t^2$, whose derivative is $2t$. The distance in the first 2 s is $2^2 - 0^2 = 4$ m, as the triangle said. For $v = 3t^2$ it gives $X = t^3$, and the distance is $2^3 - 0^3 = 8$ m.
 
@@ -65,7 +65,7 @@ For $v = 2t$, the power rule run backwards gives $X = t^2$, whose derivative is 
 Formulas like these are rare. The rates in a body simulator come out of many parts acting on one another, and no formula gives their totals. A program adds pieces instead, and the shape of each piece matters.
 
 - **Rectangles** use the value at the start of each piece. Each misses a sliver that is close to a small triangle, as in the worked example, so the error shrinks in proportion to the width of the pieces.
-- **Trapezoids** join the values at the start and the end of each piece with a straight, slanted top, which amounts to using the average of the two values. For a velocity that is a straight line they are exact. For a smooth curve the error shrinks with the square of the width: half the width, a quarter of the error ([Strang and Herman 2016, volume 2, section 3.6](../appendix/sources.md#strang-herman-calculus-2)).
+- **Trapezoids** join the values at the start and the end of each piece with a straight, slanted top, which amounts to using the average of the two values. For a velocity that is a straight line they are exact. For a smooth curve the error shrinks with the square of the width: half the width, a quarter of the error ([Hartman 2017, section 5.5](../appendix/sources.md#hartman-apex-calculus); [Driscoll and Braun 2022, section 5.6](../appendix/sources.md#driscoll-braun-fnc)).
 
 For $v = 3t^2$ over the first 2 s, where the exact distance is 8 m:
 

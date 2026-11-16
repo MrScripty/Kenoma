@@ -29,7 +29,7 @@ The value that rise over run approaches as the step shrinks is the **derivative*
 
 $$ \frac{dx}{dt} = 2t $$
 
-In words: the rate of change of $x$ as $t$ changes. This definition follows [Strang and Herman 2016, section 3.1](../appendix/sources.md#strang-herman-calculus-1).
+In words: the rate of change of $x$ as $t$ changes. This definition follows [Hartman 2017, section 2.1](../appendix/sources.md#hartman-apex-calculus).
 
 On a graph of position against time, rise over run is the slope of the straight line through two points of the curve. Such a line is a **secant**. As the step shrinks, the second point slides toward the first and the secant swings toward the line that just touches the curve at one point, the **tangent**. The derivative is the slope of the tangent.
 
@@ -53,7 +53,7 @@ Derivatives of formulas are found with a handful of rules instead of a table of 
 | Chain | if $y$ depends on $u$ and $u$ on $t$, then $\dfrac{dy}{dt} = \dfrac{dy}{du} \times \dfrac{du}{dt}$ | Rates multiply. If $u$ changes 3 times as fast as $t$, and $y$ changes 2 times as fast as $u$, then $y$ changes 6 times as fast as $t$. |
 | Sine and cosine | the derivative of $\sin t$ is $\cos t$; the derivative of $\cos t$ is $-\sin t$ | A point that goes round a circle of radius 1 at one radian per second is at $(\cos t,\ \sin t)$. It covers one unit of arc each second, at right angles to the arrow from the centre, so its velocity is $(-\sin t,\ \cos t)$. |
 
-The power rule is shown here for whole numbers $n$. The rules are stated in [Strang and Herman 2016, sections 3.3, 3.5 and 3.6](../appendix/sources.md#strang-herman-calculus-1).
+The power rule is shown here for whole numbers $n$. The rules are stated in [Hartman 2017, sections 2.3, 2.4 and 2.5](../appendix/sources.md#hartman-apex-calculus).
 
 The chain rule is at work in every moving joint. The length of a muscle depends on the angle of the elbow, and the angle depends on time, so the speed at which the muscle shortens is its change of length per unit of angle multiplied by the rate at which the elbow turns.
 
@@ -100,7 +100,7 @@ To see what the gradient means, take a small step $(\Delta x,\ \Delta z)$ across
 
 $$ \text{climb} = \frac{\partial h}{\partial x}\,\Delta x + \frac{\partial h}{\partial z}\,\Delta z = \nabla h \cdot (\Delta x,\ \Delta z) $$
 
-That is a dot product, and from [the vectors chapter](vectors.md) it equals the length of the gradient, multiplied by the length of the step, multiplied by the cosine of the angle between them. For a step of fixed length the climb is greatest when the step points along the gradient and most negative when it points the opposite way. It is zero when the step is perpendicular to the gradient: that is a step along a **contour**, a line of equal height. So **the gradient points straight uphill, and its length is the steepness**: the height gained for each metre walked in that direction. Partial derivatives and these properties of the gradient are set out in [Strang and Herman 2016, sections 4.3 and 4.6](../appendix/sources.md#strang-herman-calculus-3).
+That is a dot product, and from [the vectors chapter](vectors.md) it equals the length of the gradient, multiplied by the length of the step, multiplied by the cosine of the angle between them. For a step of fixed length the climb is greatest when the step points along the gradient and most negative when it points the opposite way. It is zero when the step is perpendicular to the gradient: that is a step along a **contour**, a line of equal height. So **the gradient points straight uphill, and its length is the steepness**: the height gained for each metre walked in that direction. Partial derivatives and these properties of the gradient are set out in [Hartman 2017, sections 12.3 and 12.6](../appendix/sources.md#hartman-apex-calculus) and [Long and Keller 2026, sections 11.4 and 11.8](../appendix/sources.md#long-keller-active-calculus-multi).
 
 **Worked example.** Stand at $x = 0.4$ m, $z = 0.6$ m.
 

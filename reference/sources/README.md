@@ -29,3 +29,29 @@ are leads: they record that a paper exists and what it is reported to contain.
 Add a source only after fetching it (or its registry record) and confirming the
 details. `python3 tools/book/sources.py check` rejects any chapter, lab or data
 file that names an unregistered id.
+
+## Sources kept only locally
+
+OpenStax prints on its textbook pages a request that its books not be used to
+train large language models or be ingested into generative AI offerings without
+its permission. In the owner's words, "we have permission to use, but they are
+afraid of the association with AI", and this project is written with an AI
+assistant. The
+repository owner decided (2026-11-16, issue I15) that OpenStax books may still
+be read and compared, but that their citations are kept only on the owner's
+machine, in the git-ignored file `reference/sources/extra-citations`, and that
+the book, its laboratories and this registry cite other open texts for the same
+statements.
+
+That file is TOML with the fields above, and for each source one or more
+`[[<id>.supports]]` tables: the statement it supports (`statement`), where the
+book or a laboratory makes it (`cited_in`), the registered ids now cited for it
+(`replacement`), the part of those sources that supports it (`where`), and how
+the texts compare (`comparison`). It has no `.toml` suffix, so that nothing
+reading `reference/sources/*.toml` takes it for part of the registry.
+
+The file is optional. `sources.py check` passes without it; when it is present,
+the check validates it with the rules above and requires each replacement to be
+registered. With or without it, the check fails if a file in the repository
+names an OpenStax web address, and, when the file is present, if any file
+outside `docs/plans/` names an id that is defined only there.

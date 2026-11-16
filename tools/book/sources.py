@@ -3,15 +3,19 @@
 
     sources.py render     write book/src/appendix/sources.md from the registry
     sources.py check      fail if any chapter or data file names a source id that is not registered,
-                          if a measurement or joint table lacks subject and method records, or if a
-                          model parameter is missing from the parameter register; report (without
-                          failing) the model inputs taken from an abstract or second-hand (issue I41)
+                          if a measurement or joint table lacks subject and method records, if a
+                          model parameter is missing from the parameter register, or if a committed
+                          file names an OpenStax web address or an id kept only in the local
+                          extra-citations file (issue I15); report (without failing) the model
+                          inputs taken from an abstract or second-hand (issue I41)
     sources.py ids        print every registered id, one per line
     sources.py subjects   print how many subject and method fields are filled, field by field
     sources.py register   print the parameter register's size by file and derivation, and list the
                           model inputs taken from an abstract or second-hand
 
 The registry (reference/sources/*.toml) is the only place a citation is written out.
+Local citations: reference/sources/extra-citations, git-ignored and optional, holds sources the
+book may compare but does not cite (issue I15); `check` validates it when it is present.
 Subject and method records: reference/measurements/subjects/ (schema in its README.md); they
 cover the tables of reference/measurements/ and reference/joints/ (named joints/<stem>).
 Parameter register: models/arm/register/ (schema in its README.md); it covers every numeric
@@ -20,6 +24,7 @@ value of models/arm/*spec.toml and models/anthropometry/segments.toml.
 import csv
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 
@@ -31,6 +36,19 @@ STRUCTURED = ("authors", "title", "year", "venue")
 READ_LEVELS = ("full", "abstract", "registry", "not read")
 LINK = re.compile(r"appendix/sources\.(?:md|html)#([A-Za-z0-9_.-]+)")
 DATA_ID = re.compile(r"^\s*source(?:_id)?\s*=\s*\"([^\"]+)\"", re.M)
+
+# ---------------------------------------------------------------- local citations (issue I15)
+# OpenStax asks that its books not be used to train large language models or be ingested into
+# generative AI offerings. The repository owner decided (2026-11-16) that OpenStax may be read and
+# compared, but that its citations live only in this git-ignored file, in TOML with the registry's
+# fields plus [[<id>.supports]] tables, while the book and the registry cite other open texts. The
+# file has no .toml suffix so that nothing reading reference/sources/*.toml takes it for registry.
+EXTRA = REGISTRY / "extra-citations"
+SUPPORT_FIELDS = ("statement", "cited_in", "replacement", "where", "comparison")
+WITHHELD_URL = re.compile(r"openstax\.org", re.I)
+# Plans and issue registers report on the decision and may name a withheld id while doing so; they
+# are not published and cite nothing. They are still searched for withheld addresses.
+WITHHELD_ID_EXEMPT = ("docs/plans/",)
 
 # ---------------------------------------------------------------- subject and method records
 MEASUREMENTS = ROOT / "reference" / "measurements"
@@ -122,9 +140,28 @@ PROPOSAL_FIELDS = ("status", "value", "basis", "population", "changes")
 PROPOSAL_STATUS = "proposal for the owner and a later modelling round; no model value is changed by it"
 
 
+def entry_problems(key, entry):
+    """Why a registry entry (or a local one, with the same fields) is incomplete."""
+    problems = []
+    missing = [field for field in REQUIRED if not entry.get(field)]
+    if missing:
+        problems.append(f"{key}: missing {', '.join(missing)}")
+    if not entry.get("citation") and not all(entry.get(field) for field in STRUCTURED):
+        problems.append(f"{key}: needs a citation, or authors, title, year and venue")
+    if entry.get("read") not in READ_LEVELS:
+        problems.append(f"{key}: read must be one of {', '.join(READ_LEVELS)}")
+    if not entry.get("url") and not entry.get("doi"):
+        problems.append(f"{key}: needs a url or a doi")
+    return problems
+
+
 def load():
     sources, problems = {}, []
     for path in sorted(REGISTRY.glob("*.toml")):
+        if path.stem == EXTRA.name:
+            problems.append(f"{path.relative_to(ROOT)}: local citations belong in "
+                            f"{EXTRA.relative_to(ROOT)}, without the .toml suffix, or they join the registry")
+            continue
         for key, entry in tomllib.loads(path.read_text(encoding="utf-8")).items():
             if key in sources:
                 problems.append(f"{path.name}: source id {key} is registered twice")
@@ -138,16 +175,86 @@ def load():
         if first != key and entry.get("same_doi_as") != first and sources[first].get("same_doi_as") != key:
             problems.append(f"{key}: the same DOI is already registered as {first}")
     for key, entry in sources.items():
-        missing = [field for field in REQUIRED if not entry.get(field)]
-        if missing:
-            problems.append(f"{key}: missing {', '.join(missing)}")
-        if not entry.get("citation") and not all(entry.get(field) for field in STRUCTURED):
-            problems.append(f"{key}: needs a citation, or authors, title, year and venue")
-        if entry.get("read") not in READ_LEVELS:
-            problems.append(f"{key}: read must be one of {', '.join(READ_LEVELS)}")
-        if not entry.get("url") and not entry.get("doi"):
-            problems.append(f"{key}: needs a url or a doi")
+        problems += entry_problems(key, entry)
     return sources, problems
+
+
+def load_extra(sources):
+    """The local citations, {id: entry}, and what is wrong with them; ({}, []) when there is no file."""
+    if not EXTRA.is_file():
+        return {}, []
+    where = EXTRA.relative_to(ROOT)
+    try:
+        extra = tomllib.loads(EXTRA.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as error:
+        return {}, [f"{where}: {error}"]
+    problems = []
+    for key, entry in extra.items():
+        if not isinstance(entry, dict):
+            problems.append(f"{where}: {key} is not a table")
+            continue
+        if key in sources:
+            problems.append(f"{where}: {key} is also in the registry; a local id must be in neither the registry nor the book")
+        problems += [f"{where}: {p}" for p in entry_problems(key, entry)]
+        supports = entry.get("supports")
+        if not isinstance(supports, list) or not supports:
+            problems.append(f"{where}: {key} needs [[{key}.supports]] tables: what it supports, where, and its public replacement")
+            continue
+        for n, support in enumerate(supports, 1):
+            gone = [field for field in SUPPORT_FIELDS if blank(support.get(field)) or support.get(field) == []]
+            if gone:
+                problems.append(f"{where}: {key} supports #{n} lacks {', '.join(gone)}")
+                continue
+            for field in ("cited_in", "replacement"):
+                if not isinstance(support[field], list):
+                    problems.append(f"{where}: {key} supports #{n}: {field} must be a list")
+            for replacement in support["replacement"] if isinstance(support["replacement"], list) else []:
+                if replacement not in sources:
+                    problems.append(f"{where}: {key} supports #{n}: replacement {replacement} is not registered")
+    return extra, problems
+
+
+def committed_files():
+    """Paths (relative to ROOT) of the files git tracks or would add (not ignored), or, without git,
+    of every file outside build and tool folders."""
+    try:
+        listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                                cwd=ROOT, capture_output=True, check=True).stdout
+        return [name for name in listed.decode("utf-8", "replace").split("\0") if name]
+    except (OSError, subprocess.CalledProcessError):
+        skip = {".git", "target", ".tools", ".claude", "_staging", "node_modules"}
+        return [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*")
+                if p.is_file() and not skip.intersection(p.relative_to(ROOT).parts)]
+
+
+def check_withheld(extra, sources):
+    """No committed file names an OpenStax web address or an id kept only in the local file (I15)."""
+    problems = []
+    # The tracked text runs to hundreds of megabytes, so each file is first searched for plain
+    # bytes, and the regular expressions run only on files that contain them.
+    url = re.compile(WITHHELD_URL.pattern.encode(), re.I)
+    host = WITHHELD_URL.pattern.replace("\\", "").encode()  # spelt out here, this file would name it
+    withheld = sorted(key for key in extra if key not in sources)
+    ids = {key: re.compile(rb"(?<![\w-])" + re.escape(key.encode()) + rb"(?![\w-])") for key in withheld}
+    local = EXTRA.relative_to(ROOT).as_posix()
+    newline = b"\n"
+    for name in committed_files():
+        path = ROOT / name
+        if name == local or not path.is_file():
+            continue
+        data = path.read_bytes()
+        if b"\0" in data[:8192]:
+            continue  # binary
+        hits = []
+        if host in data.lower():
+            hits += [(m.start(), "names an OpenStax web address; such sources are cited only in") for m in url.finditer(data)]
+        if not name.startswith(WITHHELD_ID_EXEMPT):
+            for key, pattern in ids.items():
+                if key.encode() in data:
+                    hits += [(m.start(), f"names {key}, which is kept only in") for m in pattern.finditer(data)]
+        for start, what in sorted(hits):
+            problems.append(f"{name}:{data.count(newline, 0, start) + 1}: {what} {local} (issue I15)")
+    return problems
 
 
 def shown(link):
@@ -617,6 +724,9 @@ def main():
         render(sources)
     elif command == "check":
         problems += check(sources)
+        extra, extra_problems = load_extra(sources)
+        problems += extra_problems
+        problems += check_withheld(extra, sources)
     elif command == "ids":
         print("\n".join(sorted(sources)))
         return
@@ -632,6 +742,8 @@ def main():
         sys.exit("\n".join(problems))
     if command == "check":
         print(f"report: {weak_summary(weak_inputs(sources))}")
+        local = EXTRA.relative_to(ROOT)
+        print(f"local: {len(extra)} entries in {local} ok" if EXTRA.is_file() else f"local: no {local} (optional)")
     print(f"{command}: {len(sources)} sources ok")
 
 

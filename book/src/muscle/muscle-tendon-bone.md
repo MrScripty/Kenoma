@@ -112,7 +112,7 @@ In words: the tendon's stretch under the muscle's greatest force, as a fraction 
 | Biceps, long head | 27.2 cm | 11.6 cm | 2.34 | 0.115 |
 | Brachialis | 5.4 cm | 8.6 cm | 0.63 | 0.031 |
 
-The brachialis lies under the biceps and bends the same joint ([Betts et al. 2022, section 11.5](../appendix/sources.md#openstax-anatomy-forearm-movers)), but with a tendon a fifth as long. Its fibres give up 3 % of their length to their tendon at full force; those of the long head give up 11.5 %. For the brachialis the cord of Stage 1 is a fair description. For the biceps it is not.
+The brachialis lies under the biceps and bends the same joint ([Piagkou et al. 2024, introduction](../appendix/sources.md#piagkou2024); [Gray 1918, p. 444](../appendix/sources.md#gray1918)), but with a tendon a fifth as long. Its fibres give up 3 % of their length to their tendon at full force; those of the long head give up 11.5 %. For the brachialis the cord of Stage 1 is a fair description. For the biceps it is not.
 
 The effect on the joint is a shift of the whole torque curve. At every angle the fibres of the fully active muscle are shorter than Stage 1 says, by up to 0.115 of their optimal length. Where they were too long, shortening helps; where they were already short, it hurts.
 

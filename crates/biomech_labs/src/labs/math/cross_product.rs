@@ -86,12 +86,20 @@ impl Lab for CrossProductLab {
                 x_label: "angle from r round to F (°)".into(),
                 y_label: "r × F, signed (N·m)".into(),
             }],
-            sources: vec![Source {
-                id: "strang-herman-calculus-3".into(),
-                used_for: "The cross product by components, the right-hand rule, and its \
-                           length as the area of a parallelogram (section 2.4)."
-                    .into(),
-            }],
+            sources: vec![
+                Source {
+                    id: "hartman-apex-calculus".into(),
+                    used_for: "The cross product by components, the right-hand rule, and its \
+                               length as the area of a parallelogram (section 10.4)."
+                        .into(),
+                },
+                Source {
+                    id: "long-keller-active-calculus-multi".into(),
+                    used_for: "The right-hand rule with the fingers curled from the first arrow \
+                               toward the second (section 9.5)."
+                        .into(),
+                },
+            ],
             camera: Camera {
                 target: [0.05, -0.03, 0.0],
                 extent: [1.15, 1.1],
