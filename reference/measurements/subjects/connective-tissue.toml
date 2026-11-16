@@ -959,3 +959,1063 @@ method_class = ["other"]
 method_detail = "Intra-tissue endoscopy (60x, 9 mm scope) during surgical procedures; descriptive images of the fibrillar network."
 basis = "Methods and Results text of the Europe PMC XML, 2026-11-16."
 notes = "method_class 'other': intraoperative endoscopic observation."
+
+# --- Aponeuroses, epicondylar common origins and the interosseous membrane (agent B) -----------
+
+# R10a agent B subject records
+
+[anderson2015]
+source = "anderson2015"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "8 + 12 forearms"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Transverse loading with sequential section (8 forearms); cyclic rotation with optical tracking and sequential section (12 forearms)."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[archambault2023]
+source = "archambault2023"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = 7
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Median nerve perineural pressure at the lacertus during automated elbow flexion by the biceps, before and after lacertus release."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[azizi2009biax]
+source = "azizi2009biax"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = 4
+subject_type = ["animal"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = { male = 0, female = 4, unit = "animals" }
+side = "not reported"
+dominance = "not applicable"
+condition = "adult wild turkeys (Meleagris gallopavo), anaesthetised, in situ"
+preparation = "sciatic nerve branch stimulated; femur fixed to a frame; ossified distal tendon clamped to an ergometer; muscle kept moist at 36-39 deg C"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Lateral gastrocnemius isotonic contractions (10-100 % Po) and passive sinusoidal stretch; biplanar 500 fps fluoroscopy of 15-20 steel markers on the superficial aponeurosis; sonomicrometry of fascicles."
+basis = "Methods and Table 1 of the PMC HTML, read 2026-11-16."
+
+[binabdrazak2020]
+source = "binabdrazak2020"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Motorised rotation jig with torque sensor; DVRT on the central bundle; intact and cut."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[blasi2019]
+source = "blasi2019"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "50 cadaver elbows (+11 validation; 44 volunteers)"
+subject_type = ["cadaveric, preservation not read", "living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors and healthy volunteers"
+preparation = "cryopreserved (abstract)"
+method_class = ["cadaver dissection measurement", "in vivo imaging"]
+method_detail = "Dissection of 50 cryopreserved elbows for reference values; high-resolution ultrasound validated on 11 and applied to 44 healthy volunteers."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[dragisic2025]
+source = "dragisic2025"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 6
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Common flexor origins and MCL reflected and measured from the posterior and distal ridges of the medial epicondyle."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[eng2018]
+source = "eng2018"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["animal"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = { mean = 4.25, sd = 0.21, min = "not reported", max = "not reported" }
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "adult Eastern wild turkeys, anaesthetised, in situ"
+preparation = "lateral gastrocnemius with sonomicrometry crystals; servomotor; aponeurosis incised 1 x 25 %, 1 x 100 % and 3 x 100 % of its length"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isotonic contractions at several force levels before and after aponeurosis incisions; architectural gear ratio = muscle-tendon velocity / fascicle velocity."
+basis = "Methods and Results of the PMC HTML, read 2026-11-16."
+
+[forster1999]
+source = "forster1999"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Suture excursion as an index of isometry for 25 simulated graft placements."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[gabriel2004]
+source = "gabriel2004"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "Passive rotation with an instrumented spatial linkage; insertion geometry from dissection and CT; fibre-length changes."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[greenbaum1999]
+source = "greenbaum1999"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 40
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Gross dissection of the ECRB origin and H&E / trichrome histology of 10."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[grega2020]
+source = "grega2020"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "4 porcine shoulders (relaxation) and others for biaxial (not stated)"
+n_specimens = "20 dog-bone + 9 cruciform samples"
+subject_type = ["animal"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "abattoir porcine shoulders"
+preparation = "triceps brachii aponeurosis dissected free of muscle, kept moist with PBS, graphite speckle; room-temperature testing assumed"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Uniaxial stress relaxation (two 1-2 % steps, 300 s) and planar equibiaxial tension at 0.05 %/s with DIC; inverse FE fits of five hyperelastic laws; SEM fibril alignment."
+basis = "Methods 2.1-2.4 of the engrXiv preprint, read 2026-11-16."
+
+[huang2013]
+source = "huang2013"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "100 N axial load for 30 s in three rotations; radial head resection or central band section, then both."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[hulm2024]
+source = "hulm2024"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "secondary: hulm2024 reporting arampatzis2005, iwanuma2011 and raiteri2018"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of lower-limb aponeurosis structure and mechanics with tables of strain, stiffness and modulus compiled from primary studies."
+basis = "Mechanical and material properties section and Tables 3-5 of the Europe PMC XML, read 2026-11-16; primary studies' subjects not read."
+
+[kholinne2020]
+source = "kholinne2020"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = "not read", note = "the abstract says both sexes; counts not in the abstract" }
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Custom jig rotating the forearm at constant speed; band elongation by motion tracking."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[kholinne2021]
+source = "kholinne2021"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Proximal, central and distal IOM bands in a universal testing machine."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[konschake2017]
+source = "konschake2017"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 100
+n_specimens = "100 arms (side not stated)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18.0, max = 28.0, note = "women 22.9 +/- 2.3, men 24.3 +/- 1.8 y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 22.9, sd = 3.0, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 50, female = 50, unit = "subjects" }
+side = "not reported"
+dominance = "7 left-handed (2 F)"
+condition = "healthy; no upper-limb trauma or surgery, no connective-tissue disease"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "18-6 MHz linear ultrasound (Esaote MyLab25), sitting, elbow on a table, longitudinal and two transverse planes, at rest and in isometric biceps contraction; thickness not measured."
+basis = "Materials and methods and Results of the Europe PMC XML, read 2026-11-16."
+
+[krogh2017]
+source = "krogh2017"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 264
+n_specimens = "528 elbows"
+subject_type = ["living"]
+age_y = { mean = 50.0, sd = 18.7, min = 20.0, max = 96.0 }
+height_m = { mean = 1.732, sd = 0.101, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 78.4, sd = 15.4, min = "not reported", max = "not reported" }
+bmi = { mean = 26.1, sd = 4.5, min = 16.4, max = 52.1 }
+body_fat_percent = "not reported"
+sex = { male = 132, female = 132, unit = "subjects", note = "Table 1; the text says 134 each" }
+side = "both"
+dominance = "236 right-dominant (89 %)"
+condition = "asymptomatic; no current or previous lateral elbow pain; all White"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "GE LOGIQ S8 with 15 MHz probe, sitting, elbow 90 deg, wrist pronated; tendon thickness at the plateau and 1 cm from the epicondyle tip; colour Doppler; bony spurs."
+basis = "Methods, Results and Table 1 of the Europe PMC XML, read 2026-11-16."
+
+[landa2009]
+source = "landa2009"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = "4 matched pairs"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Distal biceps repaired through a bone tunnel with or without lacertus repair; pulled to failure by a stepper motor; strength and stiffness."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[lanting2013]
+source = "lanting2013"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 6
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "In vitro forearm simulator with IOM tension measurement: native, excised and metal radial head; simulated rotation and axial load."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[levasseur2022]
+source = "levasseur2022"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 8
+n_specimens = "16 elbows (8 matched pairs)"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Standard distal biceps repair vs lacertus-augmented tendon-deficient repair; cyclic loading and load to failure."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[liang2025]
+source = "liang2025"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "1 model"
+subject_type = ["model"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 1, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "normal adult forearm CT"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "Simcenter Nastran static FE of humerus, radius, ulna, carpus and central band (tied), 2 mm tetrahedra; 200 N to the wrist (160 N radius, 40 N ulna)."
+basis = "FE methods and Table 1 of the Europe PMC XML, read 2026-11-16."
+
+[luo2024]
+source = "luo2024"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = "6 right forearms"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "right"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "CT at five rotation positions; ligament lengths between insertion points on 3D bone models."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[malone2015]
+source = "malone2015"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "15 (9 with IOL sensors)"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Tekscan sensors in DRUJ and PRUJ, MicroStrain on the IOL; axial loads through pronosupination."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[manson2000]
+source = "manson2000"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 5
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial compression simulating power grip; strain across the IOL in neutral, supination, pronation."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[nimura2014]
+source = "nimura2014"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Macroscopic study of each extensor origin and of the capsule attachment deep to the ECRB origin."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[ocran2025]
+source = "ocran2025"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 82, sd = 12, min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = 5, unit = "specimens", note = "abstract states 5 females; the rest presumably male, not stated" }
+side = "5 right (of 8)"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Planar biaxial tests of 7 x 7 mm samples from three regions of each bicipital aponeurosis, aligned with the collagen direction."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[ofuchi2001]
+source = "ofuchi2001"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 4
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Pressure-sensitive rubber sensor in the humeroradial joint during rotation before and after the Sauve-Kapandji procedure and IOM incision."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[otoshi2024]
+source = "otoshi2024"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "secondary: otoshi2024 reporting otoshi2014 for the anatomy row"
+read = "full"
+n_subjects = 8
+n_specimens = "10 elbows"
+subject_type = ["living"]
+age_y = { mean = 50.2, sd = "not reported", min = 42.0, max = 53.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 6, unit = "subjects" }
+side = "6 right, 4 left (elbows)"
+dominance = "not reported"
+condition = "patients: refractory medial epicondylitis (9 elbows with ulnar neuritis)"
+preparation = "not applicable"
+method_class = ["intraoperative measurement", "literature compilation"]
+method_detail = "Surgical case series (resection and repair of the anterior common tendon); the anatomy taken here is quoted from Otoshi 2014's dissection of 52 formalin-fixed elbows."
+basis = "Materials and methods and Table I of the Europe PMC XML, read 2026-11-16."
+
+[pfaeffle2000]
+source = "pfaeffle2000"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 14
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "136 N compression to the hand with 3D load cells in the forearm and in the IOL."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[pfaeffle2005]
+source = "pfaeffle2005"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Central third dissected to bone-IOL-bone; 136 N to the hand; 3D load cells in distal radius, distal ulna, IOL, proximal radius and ulna; intact, cut and reconstructed."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[pfaeffle2006]
+source = "pfaeffle2006"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "138 N to the hand; 3D load cells; IOL intact, reconstructed, radial head excised, metal head, reconstruction cut."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[pfaeffle2006model]
+source = "pfaeffle2006model"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["model", "cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["finite-element model", "joint-level cadaver test"]
+method_detail = "Fibre-network model of the IOL on CT geometry, compared with force and optical strain measured in forearm compression."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[rabinowitz1994]
+source = "rabinowitz1994"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial compression with sequential section of IOM, TFCC and radial head; proximal radial migration and load."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[raiteri2016]
+source = "raiteri2016"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = "12 left legs"
+subject_type = ["living"]
+age_y = { mean = 24, sd = 2, min = "not reported", max = "not reported" }
+height_m = { mean = 1.75, sd = 0.07, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 69, sd = 10, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 6, unit = "subjects" }
+side = "left"
+dominance = "not reported"
+condition = "healthy, recreationally active, no lower-limb injury in 12 months"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3D freehand ultrasound of tibialis anterior (B-mode with motion capture of the probe) at rest and in isometric dorsiflexion at 5-50 % MVIC; knee extended, ankle 90 deg."
+basis = "Participants and Methods of the Europe PMC XML, read 2026-11-16."
+
+[sendur2019]
+source = "sendur2019"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 30
+n_specimens = "60 tendons"
+subject_type = ["living"]
+age_y = { mean = 30.2, sd = "not read", min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 15, female = 15, unit = "subjects" }
+side = "both"
+dominance = "not read"
+condition = "healthy volunteers without lateral epicondylitis"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo elastography"]
+method_detail = "B-mode thickness and shear-wave elastography of the common extensor tendon by two radiologists."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[shan2019]
+source = "shan2019"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = "25 triceps surae units (8 regions x 3 sites each)"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 82.2, sd = 10.1, min = 67.0, max = 92.0, note = "abstract says 67-91" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 7, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "20 % formaldehyde embalming via femoral and carotid arteries, stored at room temperature; specimens kept moist with 50 % alcohol; tested at 20-26 deg C"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Calliper thickness at 4 points; uniaxial cyclic tension (5 cycles, 25 mm/min) along and across the muscle line of action, third cycle analysed; stiffness and modulus from the linear region; hysteresis."
+basis = "Materials and methods of the Europe PMC XML, read 2026-11-16."
+
+[shang2026]
+source = "shang2026"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 2
+n_specimens = "1 model (one CT/MRI forearm, one embalmed forearm for dimensions)"
+subject_type = ["model", "cadaveric embalmed"]
+age_y = { mean = 60.0, sd = "not applicable", min = 60.0, max = 60.0, note = "both forearms from 60-y-old men" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 0, unit = "donors" }
+side = "left"
+dominance = "not reported"
+condition = "not reported"
+preparation = "MorphoSource CT (0.38 mm) and MRI of a fresh-frozen forearm; embalmed forearm dissected"
+method_class = ["finite-element model"]
+method_detail = "Ansys 19 FE forearm (672,411 4-node tetrahedra) with isotropic linear-elastic bone, muscle, tendon, ligament, IOM and cartilage; 100 N axial; validated on radiocarpal contact."
+basis = "Methods and Table 1 of the Europe PMC XML, read 2026-11-16."
+
+[shirato2017]
+source = "shirato2017"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Strain gauge at the ECRB tendon origin under wrist and finger traction at 7 elbow angles in pronation, with or without varus."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[snoeck2021]
+source = "snoeck2021"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 65, sd = 18, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = 3, unit = "specimens" }
+side = "not reported"
+dominance = "not reported"
+condition = "no macroscopic sign of elbow, forearm or muscle disorder"
+preparation = "fresh specimens from body donation; skin and subcutaneous fat reflected, lacertus and deep antebrachial fascia kept; humerus fixed in a jig; biceps, triceps and brachialis loaded by weights through nylon wires"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "Vicon stereophotogrammetry (8 cameras, 120 Hz) of bone markers fused with CT; biceps flexion and supination lever arms from the mean helical axes, intact and after superficial then deep lacertus release."
+basis = "Materials and methods of the ULB DI-fusion repository copy, read 2026-11-16."
+
+[stabile2004]
+source = "stabile2004"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "IOL specimens tested to failure along and across the fibres with video-tracked strain markers."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[tomaino2003]
+source = "tomaino2003"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Load transfer with the IOL intact, cut and reconstructed with Achilles allograft, radial head intact."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[watanabe2005]
+source = "watanabe2005"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Skin and muscle removed; radius translated volarly and dorsally with an instrumented probe under sequential IOM section in three rotations."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yamamoto2025]
+source = "yamamoto2025"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 18
+n_specimens = "25 elbows (21 analysed; 6 with micro-CT thickness)"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "Japanese donors; 4 elbows excluded for osteophytes"
+preparation = "not read"
+method_class = ["cadaver dissection measurement", "cadaver imaging", "histology"]
+method_detail = "Micro-CT, macroscopic dissection, histology and chemically debrided bone of the distal triceps; local tendon and aponeurosis thickness from micro-CT."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yamazaki2024]
+source = "yamazaki2024"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 5
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Bone-ligament-bone uniaxial tests of DAB, CB and PAB along the fibres."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yamazaki2026]
+source = "yamazaki2026"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Tension/compression sensors in radius and ulna; elbow 0-90 deg under varus or valgus; IOM load-transfer rate."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."
+
+[yin2024]
+source = "yin2024"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "1 model"
+subject_type = ["model"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "volunteer wrist CT"
+preparation = "not applicable"
+method_class = ["finite-element model"]
+method_detail = "MSC Patran/Nastran FE of the wrist and distal forearm after a Sauve-Kapandji procedure, Tet4 solids; interosseous ligaments as 1D springs."
+basis = "Methods 2.1-2.5 of the Europe PMC XML, read 2026-11-16."
+
+[zhang2021]
+source = "zhang2021"
+tables = ["k_multi_interosseous_membrane_r10a"]
+provenance = "primary"
+read = "full"
+n_subjects = "10 (as printed; 20 forearms)"
+n_specimens = 20
+subject_type = ["cadaveric fresh"]
+age_y = { mean = 63.27, sd = 7.69, min = 43.0, max = 79.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 3, unit = "donors", note = "as printed for 20 forearms; whether these are donors is not stated" }
+side = "not reported"
+dominance = "not reported"
+condition = "no fracture or degenerative lesion on fluoroscopy"
+preparation = "fresh forearms; muscles including pronator quadratus removed, leaving IOM, annular ligament, radius, ulna and wrist"
+method_class = ["joint-level cadaver test"]
+method_detail = "Electronic testing machine increasing radioulnar distance 0.5-5 mm in 0.5 mm steps in neutral, pronation and supination; intact, after proximal or central bundle resection, after reconstruction."
+basis = "Methods of the Europe PMC XML, read 2026-11-16."
+
+[zoner2010]
+source = "zoner2010"
+tables = ["k_multi_aponeuroses_origins_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "33 dried humeri; 10 cadaveric elbows"
+subject_type = ["skeletal (dry bone)", "cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "donors without known joint pathology"
+preparation = "not read"
+method_class = ["cadaver imaging", "cadaver dissection measurement"]
+method_detail = "Inspection of dry humeri for epicondylar landmarks; MRI with anatomic correlation in 10 cadaveric elbows."
+basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read."

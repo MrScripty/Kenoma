@@ -393,3 +393,430 @@ read = "abstract"
 verified = "2026-11-16"
 licence = "not stated"
 notes = "Abstract only (numbers are in formula images). 19 young adults. Taken: negligible hip-angle effect on VL slack angle."
+
+# --- Aponeuroses, epicondylar common origins and the interosseous membrane (agent B) -----------
+
+# R10a agent B: new sources (aponeuroses, common origins, interosseous membrane)
+
+[anderson2015]
+citation = "Anderson A, Werner FW, Tucci ER, Harley BJ (2015). Role of the interosseous membrane and annular ligament in stabilizing the proximal radial head. J Shoulder Elbow Surg 24(12):1926-1933."
+doi = "10.1016/j.jse.2015.05.030"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2015.05.030%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Part 1: 8 forearms loaded transversely with sequential section of central band, proximal band and annular ligament; part 2: 12 forearms rotated cyclically with optical tracking. Taken qualitatively: equal shares under pure transverse load; only central band section gave significant radial head displacement in rotation."
+
+[archambault2023]
+citation = "Archambault G, Boudier-Revéret M, Hagert E, Effatparvar MR, Sobczak S (2023). Effect of lacertus fibrosus release on perineural pressure of the median nerve at the elbow: a cadaveric study. Int Orthop 47(5):1277-1284."
+doi = "10.1007/s00264-023-05735-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00264-023-05735-8%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 7 upper limbs of 4 fresh cadavers; median nerve perineural pressure at the lacertus during automated elbow flexion by the biceps. Taken: maximal pressure 669.15 mmHg before vs 77.01 mmHg after lacertus release (mean fall 81.41 %)."
+
+[azizi2009biax]
+citation = "Azizi E, Roberts TJ (2009). Biaxial strain and variable stiffness in aponeuroses. J Physiol 587(Pt 17):4309-4318."
+doi = "10.1113/jphysiol.2009.173690"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2754367/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (PMC free article)"
+notes = "Read in full (PMC HTML: Methods, Results, Table 1, figure captions). 4 adult female wild turkeys, lateral gastrocnemius in situ, isotonic contractions 10-100 % Po and passive sinusoidal stretch; biplanar fluoroscopy of surface markers. Taken: transverse strain about 4 x longitudinal in active contraction, plateau above ~20 % Po, transverse shortening in passive stretch, longitudinal stiffness higher in active (biaxial) loading (P = 0.004); aponeurosis 4.45-5.12 x 2.37-2.50 cm. Numbers otherwise only in figures."
+
+[binabdrazak2020]
+citation = "Bin Abd Razak HR, Andy Yew KS, Bin Mohd Moideen IS, Kenny Tay XK, Howe TS, Joyce Koh SB (2020). An anatomical and biomechanical assessment of the interosseous membrane of the cadaveric forearm. J Hand Surg Eur Vol 45(4):369-374."
+doi = "10.1177/1753193419900490"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/1753193419900490%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 cadaveric forearms, motorised jig with torque sensor, DVRT on the central bundle. Taken qualitatively: strain greatest in pronation, smallest in supination; cutting the central bundle did not change torque."
+
+[blasi2019]
+citation = "Blasi M, De la Fuente J, Pérez-Bellmunt A, Zabalza O, Martínez S, Casasayas O, Miguel-Pérez M (2019). High-resolution ultrasound in the assessment of the distal biceps brachii tendinous complex. Skeletal Radiol 48(3):395-404."
+doi = "10.1007/s00256-018-3043-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00256-018-3043-0%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 50 cryopreserved cadaver elbows dissected for reference values, US validated one-to-one on 11, then 44 healthy volunteers scanned. Taken (dissection means): internal bicipital aponeurosis width 39.61 (SD 10.02) and thickness 0.75 (0.24) mm; external aponeurosis (lacertus) width 11.17 (5.84) and thickness 0.85 (0.28) mm. Distal tendon dimensions (8.38 and 2.73 mm) left to R10b. Volunteer values not in the abstract."
+
+[dragisic2025]
+citation = "Dragisic MV, Hanlon MK, Merrell GA (2025). Mapping Origins of Tendons on the Medial Epicondyle to Improve Treatment of Medial Epicondylitis: Anatomical Study. J Hand Surg Am 50(6):759.e1-759.e5."
+doi = "10.1016/j.jhsa.2024.04.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2024.04.008%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 6 cadaver elbows; common flexor origins and MCL mapped from the posterior and distal ridges of the medial epicondyle. Taken: start from the posterior ridge and anterior extent for FCU (4.2; 4.8 mm), FCR (4.2; 7.4), PT (4.6; 5.7) and MCL (10.4; 5.2)."
+
+[eng2018]
+citation = "Eng CM, Roberts TJ (2018). Aponeurosis influences the relationship between muscle gearing and force. J Appl Physiol (1985) 125(2):513-519."
+doi = "10.1152/japplphysiol.00151.2018"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6139511/"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (PMC author manuscript)"
+notes = "Read in full (PMC HTML: Methods, Results). 7 wild turkeys (4.25 +/- 0.21 kg), lateral gastrocnemius in situ, isotonic contractions before and after aponeurosis incisions. Taken: high-force gear ratio 1.05 +/- 0.22 intact vs 0.82 +/- 0.15 after three full-length incisions (-19.1 %); no change at low force; Po fell 9.2 % on average."
+
+[forster1999]
+citation = "Forster RI, Sharkey NA, Szabo RM (1999). Forearm interosseous ligament isometry. J Hand Surg Am 24(3):538-545."
+doi = "10.1053/jhsu.1999.0538"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1053/jhsu.1999.0538%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 7 fresh-frozen cadavers, suture excursion for 25 graft placements. Taken: angles <= 20 deg to the ulna most isometric (9-38 deg acceptable); ulnar point at 25-30 % of ulnar length from the distal articular surface."
+
+[gabriel2004]
+citation = "Gabriel MT, Pfaeffle HJ, Stabile KJ, Tomaino MM, Fischer KJ (2004). Passive strain distribution in the interosseous ligament of the forearm: implications for injury reconstruction. J Hand Surg Am 29(2):293-298."
+doi = "10.1016/j.jhsa.2003.10.023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2003.10.023%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 cadaveric forearms, passive rotation, radius motion by spatial linkage, fibre-length change from insertion geometry. Taken qualitatively: strain greatest in supination (distal fibres), uniform in neutral, fibres slack in pronation."
+
+[greenbaum1999]
+citation = "Greenbaum B, Itamura J, Vangsness CT, Tibone J, Atkinson R (1999). Extensor carpi radialis brevis. An anatomical analysis of its origin. J Bone Joint Surg Br 81(5):926-929."
+doi = "10.1302/0301-620x.81b5.9566"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1302/0301-620x.81b5.9566%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 40 fresh-frozen cadaver specimens, 10 stained (H&E, trichrome). Taken: no definitive separation between ECRB and EDC at the osseotendinous junction, grossly or histologically; tendons near the capsule without interdigitation."
+
+[grega2020]
+citation = "Grega KL, Segall RN, Vaidya AJ, Fu C, Wheatley BB (2020). Anisotropic and viscoelastic tensile mechanical properties of aponeurosis: Experimentation, modeling, and tissue microstructure. J Mech Behav Biomed Mater 110:103889."
+doi = "10.1016/j.jmbbm.2020.103889"
+url = "https://engrxiv.org/preprint/download/1072/2272"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY (engrXiv preprint)"
+notes = "Read in full in the engrXiv preprint (osf.io/r49a7) of the JMBBM article; the published version was not read. Porcine triceps brachii aponeurosis (abattoir): 20 dog-bone samples (4 shoulders) for stress relaxation, 9 cruciforms for planar equibiaxial tests with DIC, inverse FE fits in FEBio (k fixed 100 MPa), SEM. Taken: thickness, TI Ogden and two-fibre-family parameters (Table 3), stress and strain ratios, Prony QLV terms (Table 1), fibril dispersion 6.9-27.4 deg."
+
+[huang2013]
+citation = "Huang YX, Teng YJ, Yi XH, Pan J (2013). A biomechanical study on the interosseous membrane and radial head in cadaveric forearms. Acta Orthop Traumatol Turc 47(2):122-126."
+doi = "10.3944/aott.2013.2967"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.3944/aott.2013.2967%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 12 fresh-frozen upper limbs, 100 N axial in three rotations; radial head resected in 6, central band cut in 6, then both. Taken qualitatively: IOM section alone does not change radial compressive stiffness; radial head resection does."
+
+[hulm2024]
+citation = "Hulm S, Timmins RG, Hickey JT, Maniar N, Lin YC, Knaus KR, Heiderscheit BC, Blemker SS, Opar DA (2024). The Structure, Function, and Adaptation of Lower-Limb Aponeuroses: Implications for Myo-Aponeurotic Injury. Sports Med Open 10(1):133."
+doi = "10.1186/s40798-024-00789-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11668723/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read the mechanical-properties section and Tables 3-5 (Europe PMC XML). Narrative review of lower-limb aponeuroses. Taken, as quoted: medial gastrocnemius aponeurosis longitudinal strain at 100 % MVIC (Arampatzis 2005), transverse strain at 60 % MVIC (Iwanuma 2011), tibialis anterior central aponeurosis apparent stiffness 30-134 N/mm (Raiteri 2018). Its Table 5 transcribes two of Shan 2019's modulus rows inconsistently with the original."
+
+[kholinne2020]
+citation = "Kholinne E, Kwak JM, Sun Y, Koh KH, Jeon IH (2020). The role of the interosseous ligament in forearm rotation: A bio-mechanical study. J Orthop Surg (Hong Kong) 28(3):2309499020973481."
+doi = "10.1177/2309499020973481"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/2309499020973481%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY-NC (per Europe PMC)"
+notes = "Abstract only (OA licence reported but full text not retrieved). 12 frozen specimens in a rotation jig with motion tracking. Taken: 'strain' printed in mm for CB 0.08 +/- 0.04, PB 0.83 +/- 0.47, DB 0.65 +/- 0.23; CB near-isometric."
+
+[kholinne2021]
+citation = "Kholinne E, Kwak JM, Sun Y, Koh KH, Jeon IH (2021). The forearm interosseous ligament: comparative mechanical properties of the proximal, central, and distal bands. J Hand Surg Eur Vol 46(2):184-187."
+doi = "10.1177/1753193420939497"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/1753193420939497%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 12 fresh-frozen specimens, proximal, central and distal bands in tension. Taken qualitatively: CB strongest and stiffest with the lowest ultimate strain."
+
+[konschake2017]
+citation = "Konschake M, Stofferin H, Moriggl B (2017). Ultrasound visualization of an underestimated structure: the bicipital aponeurosis. Surg Radiol Anat 39(12):1317-1322."
+doi = "10.1007/s00276-017-1885-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5681602/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). 100 healthy volunteers (50 F, 22.9 +/- 2.3 y; 50 M, 24.3 +/- 1.8 y; BMI 22.9 +/- 3.0), 18-6 MHz linear probe, sitting. Taken: aponeurosis visible in all, best during isometric contraction in 97/100; thickness always below 1 mm and deliberately not measured; it bridges brachial artery and median nerve and fades into the antebrachial fascia over pronator teres; a deep layer as described by Snoeck 2014 was seen (Methods, Results, Discussion)."
+
+[krogh2017]
+citation = "Krogh TP, Fredberg U, Ammitzbøl C, Ellingsen T (2017). Ultrasonographic Characteristics of the Common Extensor Tendon of the Elbow in Asymptomatic Individuals: Thickness, Color Doppler Activity, and Bony Spurs. Orthop J Sports Med 5(5):2325967117704186."
+doi = "10.1177/2325967117704186"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5431425/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 3.0"
+notes = "Read in full (Europe PMC XML: Methods, Results, Tables 1-3). 264 asymptomatic adults (Table 1: 132 F, 132 M; the text says 134 each), 20-96 y, all White, Danish; 15 MHz US, sitting, elbow 90 deg, wrist pronated. Taken: common extensor tendon thickness by the plateau and 1-cm methods, by sex and dominance (Table 2); predictors (Table 3); enthesophyte prevalence by age. The measurement includes the LCL complex/capsule beneath."
+
+[landa2009]
+citation = "Landa J, Bhandari S, Strauss EJ, Walker PS, Meislin RJ (2009). The effect of repair of the lacertus fibrosus on distal biceps tendon repairs: a biomechanical, functional, and anatomic study. Am J Sports Med 37(1):120-123."
+doi = "10.1177/0363546508324694"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/0363546508324694%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 4 matched pairs of fresh-frozen upper extremities; distal biceps repaired through a bony tunnel, one side with lacertus repair; pulled to failure. Taken: failure strength (to 15 mm) 250.2 vs 158.2 N, maximum strength 256.8 vs 164.5 N, stiffness 16.36 vs 13.8 N/mm (n.s.); all failed at the bone bridge."
+
+[lanting2013]
+citation = "Lanting BA, Ferreira LM, Johnson JA, Athwal GS, King GJ (2013). The effect of excision of the radial head and metallic radial head replacement on the tension in the interosseous membrane. Bone Joint J 95-B(10):1383-1387."
+doi = "10.1302/0301-620x.95b10.31844"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1302/0301-620x.95b10.31844%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 6 cadaveric forearms in an in vitro forearm simulator: native, excised and metal radial head. Taken: IOM tension almost doubled after excision (p = 0.007); maximal in neutral (native, replaced) vs pronation (excised); faster rise under axial load after excision."
+
+[levasseur2022]
+citation = "LeVasseur MR, Cusano A, Mancini MR, Uyeki CL, Pina MJ, Obopilwe E, Caputo AE, Mazzocca AD (2022). Augmentation of Distal Biceps Tendon Ruptures With the Lacertus Fibrosus: A Biomechanical Study in a Tendon-Deficient Model. Am J Sports Med 50(3):725-730."
+doi = "10.1177/03635465211065450"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/03635465211065450%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 16 fresh-frozen matched elbows (8 pairs): standard distal biceps repair vs 50 % step-cut tendon augmented with the lacertus wrapped around it. Taken: stiffness 21.3 +/- 2.5 vs 18.5 +/- 3.5 N/mm; load to failure 462.4 +/- 140.5 vs 377.3 +/- 101.1 N; cyclic displacement 1.66 vs 1.62 mm."
+
+[liang2025]
+citation = "Liang H, Zang J, Huang S, Wang B, Tang S, Du Z, Qi F, Guo W, Wang J, Tang X (2025). Development of a global forearm reconstruction system for post-tumor resection defects of the radius or ulna: a proof-of-concept study. Front Bioeng Biotechnol 13:1547652."
+doi = "10.3389/fbioe.2025.1547652"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12187641/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read the FE methods, Table 1 and FE results (Europe PMC XML); the implant design and clinical parts not taken. One normal adult male forearm CT; IOM represented by the central band only, E 13.4 MPa, nu 0.3, 3.5 mm thick, tied to bone; 200 N split 160/40 N; normal IOM stress 1.55 MPa."
+
+[luo2024]
+citation = "Luo C, Sun Y, Bian H, Liu H, Liu T, Tan J (2024). Length Changes in the Interosseous Membrane During Forearm Rotation: A 3-Dimensional Study In Vivo. J Hand Surg Am 49(5):486.e1-486.e5."
+doi = "10.1016/j.jhsa.2022.06.007"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2022.06.007%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 6 healthy volunteers, right forearm CT at 5 rotation positions, ligament lengths between insertion points on 3D models. Taken qualitatively: proximal central band isometric; DOB taut in neutral."
+
+[malone2015]
+citation = "Malone PS, Cooley J, Morris J, Terenghi G, Lees VC (2015). The biomechanical and functional relationships of the proximal radioulnar joint, distal radioulnar joint, and interosseous ligament. J Hand Surg Eur Vol 40(5):485-493."
+doi = "10.1177/1753193414532807"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1177/1753193414532807%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 15 cadaveric specimens, Tekscan in DRUJ and PRUJ, MicroStrain on the IOL in 9, axial loads through pronosupination. Taken qualitatively: IOL lax in pronation, mid-IOL peaks mid-range, distal IOL peaks in supination, strain non-linear with axial load."
+
+[manson2000]
+citation = "Manson TT, Pfaeffle HJ, Herdon JH, Tomaino MM, Fischer KJ (2000). Forearm rotation alters interosseous ligament strain distribution. J Hand Surg Am 25(6):1058-1063."
+doi = "10.1053/jhsu.2000.17869"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1053/jhsu.2000.17869%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 5 cadaveric forearms under axial compression simulating power grip; strain over the whole IOL in neutral, supination, pronation. Taken qualitatively: highest strain in neutral; proximal region more strained in neutral and pronation, distal in supination."
+
+[nimura2014]
+citation = "Nimura A, Fujishiro H, Wakabayashi Y, Imatani J, Sugaya H, Akita K (2014). Joint capsule attachment to the extensor carpi radialis brevis origin: an anatomical study with possible implications regarding the etiology of lateral epicondylitis. J Hand Surg Am 39(2):219-225."
+doi = "10.1016/j.jhsa.2013.11.036"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2013.11.036%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Cadaveric elbows (number not in the abstract), macroscopic study of each extensor origin and the capsule under the ECRB. Taken: ECRB arises purely as tendon, other extensors as tendon and muscle; the capsule attachment deep to the anterior ECRB origin is thin (average width 3.3 mm); posterodistally capsule, annular ligament and supinator arise as one sheet 10.7 mm wide."
+
+[ocran2025]
+citation = "Ocran E, Oliver M, Agur A, Elmaraghy A, Gordon K (2025). Mechanical properties of the bicipital aponeurosis. J Mech Behav Biomed Mater 163:106876."
+doi = "10.1016/j.jmbbm.2024.106876"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jmbbm.2024.106876%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only (journal closed). 8 fresh-frozen bicipital aponeuroses (82 +/- 12 y, 5 F, 5 right); three ~7 x 7 mm samples per aponeurosis (proximal, middle, distal); Cellscale planar biaxial tester, 10 preconditioning cycles at 9 % strain at 1 %/s, then to 12 % strain; modulus from the linear region. Taken: the protocol and the qualitative result that the longitudinal (collagen) modulus is significantly greater than the transverse. Moduli are not in the abstract."
+
+[ofuchi2001]
+citation = "Ofuchi S, Takahashi K, Yamagata M, Rokkaku T, Moriya H, Hara T (2001). Pressure distribution in the humeroradial joint and force transmission to the capitellum during rotation of the forearm: effects of the Sauvé-Kapandji procedure and incision of the interosseous membrane. J Orthop Sci 6(1):33-38."
+doi = "10.1007/s007760170022"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s007760170022%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 4 fresh cadaveric arms, humeroradial pressure sensor during rotation, before and after the Sauve-Kapandji procedure and IOM incision. Taken qualitatively: capitellar force rose significantly beyond 35 deg supination after IOM incision."
+
+[otoshi2024]
+citation = "Otoshi K, Kato K, Kaga T (2024). Surgical management for refractory medial epicondylitis based on the anatomical characteristics of flexor pronator origin: surgical results of 8 cases and review of the literature. JSES Rev Rep Tech 4(1):70-74."
+doi = "10.1016/j.xrrt.2023.08.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10840570/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML). Case series of 10 elbows of 8 patients (2 M, 6 F; 42-53 y) with medial epicondylitis. Taken only the anatomy, quoted from Otoshi 2014 (registered otoshi2014): anterior common tendon from the intermuscular fascia of PT, FCR, PL and FDS; posterior common tendon between FDS and FCU; the PT-FCR septum as surgical landmark. Clinical outcomes not taken."
+
+[pfaeffle2000]
+citation = "Pfaeffle HJ, Fischer KJ, Manson TT, Tomaino MM, Woo SL, Herndon JH (2000). Role of the forearm interosseous ligament: is it more than just longitudinal load transfer?. J Hand Surg Am 25(4):683-688."
+doi = "10.1053/jhsu.2000.9416"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1053/jhsu.2000.9416%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 14 cadaveric forearms loaded to 136 N through the hand with 3D load cells. Taken qualitatively: the IOL transfers load from radius to ulna and carries transverse force that keeps the bones from splaying. Shares not in the abstract."
+
+[pfaeffle2005]
+citation = "Pfaeffle HJ, Stabile KJ, Li ZM, Tomaino MM (2005). Reconstruction of the interosseous ligament restores normal forearm compressive load transfer in cadavers. J Hand Surg Am 30(2):319-325."
+doi = "10.1016/j.jhsa.2004.10.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2004.10.005%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 12 cadaveric forearms, central third dissected to bone-IOL-bone, 136 N to the hand, neutral rotation and varus-valgus. Taken: distal radius 94 +/- 3 % and proximal radius 75 +/- 2 % of hand load with the IOL intact; 92 +/- 2 % and unchanged after cutting; reconstructions 80 +/- 2 and 74 +/- 2 %; transverse IOL force about half the longitudinal."
+
+[pfaeffle2006]
+citation = "Pfaeffle HJ, Stabile KJ, Li ZM, Tomaino MM (2006). Reconstruction of the interosseous ligament unloads metallic radial head arthroplasty and the distal ulna in cadavers. J Hand Surg Am 31(2):269-278."
+doi = "10.1016/j.jhsa.2005.09.022"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2005.09.022%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 cadaveric forearms, 138 N to the hand; IOL intact, reconstructed, radial head excised, metal head, reconstruction cut. Taken: +400 % transverse force through the proximal radius after excision; +4.6 mm and +1 mm proximal migration; +50 % distal ulna and +25 % radial head load after cutting the reconstruction."
+
+[pfaeffle2006model]
+citation = "Pfaeffle HJ, Fischer KJ, Srinivasa A, Manson T, Woo SL, Tomaino M (2006). A model of stress and strain in the interosseous ligament of the forearm based on fiber network theory. J Biomech Eng 128(5):725-732."
+doi = "10.1115/1.2241730"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1115/1.2241730%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Fibre-network (cloth) model of the IOL as a ruled surface along fibre directions on CT geometry, stresses from average tensile properties, uniform in situ strain tuned to the measured neutral force; compared with optical strain in neutral. Taken qualitatively (method and predicted distributions)."
+
+[rabinowitz1994]
+citation = "Rabinowitz RS, Light TR, Havey RM, Gourineni P, Patwardhan AG, Sartori MJ, Vrbos L (1994). The role of the interosseous membrane and triangular fibrocartilage complex in forearm stability. J Hand Surg Am 19(3):385-393."
+doi = "10.1016/0363-5023(94)90050-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/0363-5023(94)90050-7%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Cadaveric forearms under axial compression with sequential IOM and TFCC section and radial head excision. Taken: up to 7 mm proximal radial migration after radial head excision; IOM midportion and TFCC both needed to restrain further migration."
+
+[raiteri2016]
+citation = "Raiteri BJ, Cresswell AG, Lichtwark GA (2016). Three-dimensional geometrical changes of the human tibialis anterior muscle and its central aponeurosis measured with three-dimensional ultrasound during isometric contractions. PeerJ 4:e2260."
+doi = "10.7717/peerj.2260"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4974924/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML). 12 healthy young adults (6 M; 24 +/- 2 y; 175 +/- 7 cm; 69 +/- 10 kg), left tibialis anterior, 3D freehand ultrasound at rest and 5-50 % MVIC isometric dorsiflexion. Taken: central aponeurosis width and length change (Table 3), muscle thickness and width change (Table 2)."
+
+[sendur2019]
+citation = "Şendur HN, Cindil E, Cerit M, Demir NB, Şendur AB, Oktar SÖ (2019). Interobserver variability and stiffness measurements of normal common extensor tendon in healthy volunteers using shear wave elastography. Skeletal Radiol 48(1):137-141."
+doi = "10.1007/s00256-018-3021-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s00256-018-3021-6%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 60 common extensor tendons of 30 healthy volunteers (15 F, 15 M, mean 30.2 y); B-mode and shear-wave elastography by two observers. Taken: thickness 3.57 +/- 0.36 mm; stiffness 45.28 +/- 9.82 and 45.80 +/- 9.72 kPa; correlations with weight (r 0.281) and thickness (r 0.429)."
+
+[shan2019]
+citation = "Shan X, Otsuka S, Yakura T, Naito M, Nakano T, Kawakami Y (2019). Morphological and mechanical properties of the human triceps surae aponeuroses taken from elderly cadavers: Implications for muscle-tendon interactions. PLoS One 14(2):e0211485."
+doi = "10.1371/journal.pone.0211485"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6368299/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC XML: Methods, Results, Tables 1-3). 25 triceps surae units from 13 formalin-embalmed donors (6 M, 7 F; 82.2 +/- 10.1 y), specimens 2-4 cm square from 8 regions x 3 sites; calliper thickness; uniaxial cyclic tension longitudinal and transverse at 25 mm/min, third cycle analysed. Taken: thickness, structural stiffness, Young's modulus and hysteresis by region, site and direction. Per-site specimen counts not given."
+
+[shang2026]
+citation = "Shang RG, Xie SY, Liao LQ, Qin GZ, Zhu XY, Wang ZH, Xie JH, Li YK, Yang H, Gu RB (2026). Development, validation, and biomechanical evaluation of a high-fidelity finite element model of the forearm musculoskeletal system​. BMC Musculoskelet Disord 27(1):223."
+doi = "10.1186/s12891-026-09672-6"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13001280/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML: Methods, Table 1, validation). FE forearm with bones, muscles, tendons, ligaments, cartilage and IOM from one 60-y male (MorphoSource CT/MRI) plus an embalmed 60-y male for dimensions; Ansys, 4-node tetrahedra; all tissues isotropic linear elastic. Taken: IOM E 950 MPa, nu 0.45 and the other tissue constants; validation is radiocarpal contact only."
+
+[shirato2017]
+citation = "Shirato R, Aoki M, Iba K, Wada T, Hidaka E, Fujimiya M, Yamashita T (2017). Effect of wrist and finger flexion in relation to strain on the tendon origin of the extensor carpi radialis brevis: A cadaveric study simulating stretching exercises. Clin Biomech (Bristol) 49:1-7."
+doi = "10.1016/j.clinbiomech.2017.08.008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.clinbiomech.2017.08.008%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 fresh-frozen/thawed upper extremities; strain at the ECRB tendon origin under wrist and finger traction at 7 elbow angles in pronation, with or without gravity varus. Taken: maximum strain 5.30 (SD 1.73) % (middle finger plus wrist traction, 15 deg flexion, varus)."
+
+[stabile2004]
+citation = "Stabile KJ, Pfaeffle J, Weiss JA, Fischer K, Tomaino MM (2004). Bi-directional mechanical properties of the human forearm interosseous ligament. J Orthop Res 22(3):607-612."
+doi = "10.1016/j.orthres.2003.05.002"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.orthres.2003.05.002%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 20 IOL specimens tested along and across the fibres to failure, video strain. Taken: modulus 515 +/- 277 vs 1.82 +/- 2.93 MPa; strength 54.1 +/- 25.2 vs 0.18 +/- 0.20 MPa; ultimate strain 16 +/- 5 vs 34 +/- 32 %."
+
+[tomaino2003]
+citation = "Tomaino MM, Pfaeffle J, Stabile K, Li ZM (2003). Reconstruction of the interosseous ligament of the forearm reduces load on the radial head in cadavers. J Hand Surg Br 28(3):267-270."
+doi = "10.1016/s0266-7681(03)00012-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/s0266-7681(03)00012-3%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. Cadaveric forearms (number not in the abstract), Achilles allograft IOL reconstruction with the radial head intact. Taken: the reconstruction transferred about half the force of the intact ligament."
+
+[watanabe2005]
+citation = "Watanabe H, Berger RA, Berglund LJ, Zobitz ME, An KN (2005). Contribution of the interosseous membrane to distal radioulnar joint constraint. J Hand Surg Am 30(6):1164-1171."
+doi = "10.1016/j.jhsa.2005.06.013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jhsa.2005.06.013%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 8 cadaveric forearms, muscles removed, instrumented probe in neutral and 60 deg pronation/supination with sequential IOM section. Taken qualitatively: distal IOM constrains the DRUJ in all positions; proximal IOM constrains the proximal radius only dorsally in pronation."
+
+[yamamoto2025]
+citation = "Yamamoto R, Nimura A, Muro S, Hoshika S, Akita K (2025). Anatomy of the distal tendinous structure of the triceps brachii: implications for the role of the triceps brachii to resist valgus elbow forces during baseball pitching. J Shoulder Elbow Surg 34(8):e672-e682."
+doi = "10.1016/j.jse.2024.11.023"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2024.11.023%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (publisher, per Europe PMC and Unpaywall)"
+notes = "Abstract only: the CC BY full text at Elsevier could not be fetched from this host (Cloudflare block), so it should be read later. 25 elbows of 18 Japanese cadavers (4 excluded), micro-CT, macroscopy, histology, chemically debrided bone. Taken: distal triceps = intramuscular tendon (between long and medial heads, curving medial to lateral, inserting via fibrocartilage on the proximal and lateral facets) plus a superficial aponeurosis (attached to the lateral and medial heads as printed, merging distally with the anconeus aponeurosis); thickness 2.2 +/- 0.4 vs 0.9 +/- 0.2 mm (micro-CT, 6 specimens)."
+
+[yamazaki2024]
+citation = "Yamazaki T, Matsuura Y, Toguchi Y, Suzuki T, Ohtori S (2024). Biomechanical characterization of the central fibrous region of the forearm interosseous Membrane: Implications for finite element modeling. J Biomech 172:112204."
+doi = "10.1016/j.jbiomech.2024.112204"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jbiomech.2024.112204%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 10 forearms of 5 fresh-frozen cadavers; bone-ligament-bone tests of DAB, CB and PAB along the fibres, force-strain and stress-strain. Taken qualitatively: PAB softer than CB and DAB. Numbers not in the abstract."
+
+[yamazaki2026]
+citation = "Yamazaki T, Matsuura Y, Nomoto T, Ohtori S, Suzuki T (2026). Load distribution between the radius and ulna through the forearm interosseous membrane: Effects of elbow flexion and Varus-Valgus alignment. Clin Biomech (Bristol) 132:106742."
+doi = "10.1016/j.clinbiomech.2025.106742"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.clinbiomech.2025.106742%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (publisher, per Europe PMC)"
+notes = "Abstract only (CC BY full text at Elsevier blocked from this host; read later). 7 fresh-frozen forearms with force sensors in radius and ulna, elbow 0-90 deg under varus or valgus. Taken: IOM load-transfer rate 24.4 +/- 14.8 % varus vs 10.1 +/- 7.9 % valgus; no flexion effect."
+
+[yin2024]
+citation = "Yin S, Zhang C, Huang Y, Pan J, Wang X, Liu X (2024). Comparative study regarding the stability of a proximal ulnar stump with or without distal oblique bundle reconstruction during the Sauvé‒Kapandji procedure: a finite-element analysis. Front Bioeng Biotechnol 12:1482747."
+doi = "10.3389/fbioe.2024.1482747"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11743285/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read the FE methods and results (Europe PMC XML). Wrist-forearm FE from one volunteer's CT (MSC Patran, Tet4); interosseous ligaments as 1D springs; distal radioulnar ligament spring 50 N/mm (quoted from Guo 2007); DOB reconstruction tendon as a solid. Taken: how the IOM is modelled."
+
+[zhang2021]
+citation = "Zhang N, Fang JH (2021). Forearm Interosseous Membrane Maintains the Stability of Proximal Radioulnar Joint. Orthop Surg 13(1):168-174."
+doi = "10.1111/os.12859"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7862152/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read in full (Europe PMC XML: Methods, Tables 1-6). 20 fresh forearms (text: 7 M, 3 F, 43-79 y, 63.27 +/- 7.69 y), muscles removed leaving IOM, annular ligament and wrist; proximal radioulnar joint 'load' measured on an electronic testing machine while the radioulnar distance was increased 0.5-5 mm, in three rotations, intact, after proximal or central bundle resection and after reconstruction. Taken: loads at 5 mm (Tables 1, 2, 4) and the bundle dimensions printed in Methods. The loading direction and the source of the dimensions are unclear."
+
+[zoner2010]
+citation = "Zoner CS, Buck FM, Cardoso FN, Gheno R, Trudell DJ, Randall TD, Resnick D (2010). Detailed MRI-anatomic study of the lateral epicondyle of the elbow and its tendinous and ligamentous attachments in cadavers. AJR Am J Roentgenol 195(3):629-636."
+doi = "10.2214/ajr.09.3173"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2214/ajr.09.3173%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Abstract only. 33 dried humeri and 10 cadaveric elbows (MRI with anatomic correlation). Taken: ECRB, EDC and EDM share an origin on the superior aspect of the lateral epicondyle; ECU arises posteroinferiorly; RCL and LUCL attachments indistinguishable; up to six osseous landmarks."
