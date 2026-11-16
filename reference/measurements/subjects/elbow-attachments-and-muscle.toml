@@ -820,11 +820,12 @@ bmi = "not reported"
 body_fat_percent = "not reported"
 side = "right arm"
 dominance = "not reported"
-condition = "healthy (registry notes); the Participants paragraph says only that twelve males volunteered"
+condition = "not reported"
 preparation = "not applicable"
 method_class = ["in vivo elastography"]
 method_detail = "Supersonic shear imaging of each biceps head during passive stretch at 2 degrees per second from 120 to 20 degrees of flexion on an isokinetic dynamometer, right shoulder abducted 90 degrees, wrist neutral, EMG feedback for relaxation; slack angle where the shear modulus begins to rise. Two participants dropped for data-export problems."
-basis = "Participants and Instrumentation re-read 2026-11-15 in the Europe PMC full text (PMC3537731)."
+basis = "Participants and Instrumentation re-read 2026-11-15 in the Europe PMC full text (PMC3537731); the whole text searched again 2026-11-15 (data round 2) for health status."
+notes = "The Participants paragraph says only that twelve males volunteered; the word 'healthy' (once in the registry notes and the table's population column) is not in the text. Corrected in the table and the registry in data round 2."
 
 [ellis2023]
 source = "ellis2023"

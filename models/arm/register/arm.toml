@@ -707,7 +707,7 @@ sensitivity = "Sets the cuff tendon slack lengths and with them the cuff's sarco
 [[parameter.candidates]]
 source = "ward2006cuff"
 value = "3.23 (SE 0.05) um (Table 1)"
-subjects = "10 cadaver shoulders (5 male, 5 female), 89 (SD 12) y, formaldehyde-fixed at the side"
+subjects = "10 fresh-frozen cadaver shoulders (5 male, 5 female), 89 +/- 12 y (spread type not stated), formaldehyde-fixed at the side"
 method = "cadaver muscle architecture"
 cohort = "ward2006cuff"
 used = true
@@ -740,7 +740,7 @@ sensitivity = "Sets the cuff tendon slack lengths and with them the cuff's sarco
 [[parameter.candidates]]
 source = "ward2006cuff"
 value = "3.18 (SE 0.06) um (Table 1)"
-subjects = "10 cadaver shoulders (5 male, 5 female), 89 (SD 12) y, formaldehyde-fixed at the side"
+subjects = "10 fresh-frozen cadaver shoulders (5 male, 5 female), 89 +/- 12 y (spread type not stated), formaldehyde-fixed at the side"
 method = "cadaver muscle architecture"
 cohort = "ward2006cuff"
 used = true
@@ -773,7 +773,7 @@ sensitivity = "Sets the cuff tendon slack lengths and with them the cuff's sarco
 [[parameter.candidates]]
 source = "ward2006cuff"
 value = "2.80 (SE 0.07) um (Table 1)"
-subjects = "10 cadaver shoulders (5 male, 5 female), 89 (SD 12) y, formaldehyde-fixed at the side"
+subjects = "10 fresh-frozen cadaver shoulders (5 male, 5 female), 89 +/- 12 y (spread type not stated), formaldehyde-fixed at the side"
 method = "cadaver muscle architecture"
 cohort = "ward2006cuff"
 used = true
@@ -806,7 +806,7 @@ sensitivity = "Sets the cuff tendon slack lengths and with them the cuff's sarco
 [[parameter.candidates]]
 source = "ward2006cuff"
 value = "2.52 (SE 0.09) um (Table 1)"
-subjects = "10 cadaver shoulders (5 male, 5 female), 89 (SD 12) y, formaldehyde-fixed at the side"
+subjects = "10 fresh-frozen cadaver shoulders (5 male, 5 female), 89 +/- 12 y (spread type not stated), formaldehyde-fixed at the side"
 method = "cadaver muscle architecture"
 cohort = "ward2006cuff"
 used = true

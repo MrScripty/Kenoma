@@ -908,7 +908,7 @@ preparation = "fresh-frozen cadavers; humerus transected below the deltoid inser
 method_class = ["cadaver muscle architecture", "model fit"]
 method_detail = "Muscle mass, length, fibre length, pennation and PCSA (Sacks and Roy method); sarcomere length by laser diffraction on three bundles per region; humeral head (anatomic neck) diameter 4.42 (0.37) cm; operating ranges modelled from published excursion data (Otis et al.), scaled to a 51 mm head."
 basis = "Full text re-read 2026-11-15 from the author laboratory's PDF: Materials and Methods, first paragraph, and Discussion ('body mass was not available for any of the specimens'). Height and BMI were not found in the text searched."
-notes = "The humeral head diameter is the only size measure of the specimens."
+notes = "The humeral head diameter is the only size measure of the specimens. Data round 2 (Methods re-read 2026-11-15): it is the anteroposterior diameter of the humeral head, instrument not stated; the method cell of h_joint_axes_and_frames, which said 'not described', and the population cells that printed the spreads as SD were corrected."
 
 [nikooyan2011]
 source = "nikooyan2011"

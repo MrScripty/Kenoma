@@ -366,23 +366,24 @@ source = "fukai2022"
 tables = ["i_elbow_ligament_geometry"]
 provenance = "primary"
 read = "full"
-n_subjects = 22
-n_specimens = "25 elbows; 1 excluded (arthroplasty); 20 dissected, 4 histology"
+n_subjects = "22 cadavers in the original sample; 21 after one elbow was excluded"
+n_specimens = "25 elbows (3 bilateral pairs, 19 unilateral); 1 excluded (arthroplasty); of the 24 left, 20 dissected and 4 for histology"
 subject_type = ["cadaveric embalmed"]
-age_y = { mean = 78.0, sd = "not recorded", min = 54, max = 99 }
-height_m = "not recorded"
-body_mass_kg = "not recorded"
-bmi = "not recorded"
-body_fat_percent = "not recorded"
-sex = { male = "not recorded", female = 12, unit = "donors", note = "the registry notes give '12 F'; the abstract (re-read 2026-11-15) gives '24 elbows (12 right) from 21 embalmed cadavers', so the 12 may be sides, not women; unresolved without the full text" }
-side = "12 right of the 24 included elbows (abstract)"
-dominance = "not recorded"
-condition = "one elbow excluded for arthroplasty"
-preparation = "Formalin-fixed; capsule detached whole, flattened and scanned by micro-CT at 200 um."
+age_y = { mean = 78.0, sd = "not reported", min = 54, max = 99, note = "age at death, printed for the 22 cadavers of the original sample" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = 12, unit = "donors", note = "'22 cadavers (12 female)' for the original sample (Preparation of Cadavers); the number of men is not printed (10 by our arithmetic if all others were men)" }
+side = "13 right of the 25 elbows in the original sample; 12 right of the 24 included (Abstract)"
+dominance = "not reported"
+condition = "one elbow (right, unilateral) with arthroplasty excluded; no specimen with osteoarthritis above grade 3 (modified Kellgren and Lawrence)"
+preparation = "Fixed in 8 % formalin and stored in 30 % ethanol; humerus sectioned at mid-shaft; capsule detached whole, flattened and scanned by micro-CT at 200 um."
 method_class = ["cadaver imaging", "cadaver dissection measurement", "histology"]
 method_detail = "Micro-CT thickness of the detached capsule in 1 x 1 cm regions (validated against callipers); calliper widths of the capsular attachment; Masson trichrome histology."
-basis = "Registry notes (full text supplied by the repository owner, read 2026-11-14) and the abstract re-read on Europe PMC 2026-11-15."
-population = "Japanese donors"
+basis = "Preparation of Cadavers re-read 2026-11-15 (data round 2) in the full text supplied by the repository owner (read in place, not copied); Abstract on Europe PMC."
+population = "Japanese donors to the anatomical laboratory of Tokyo Medical and Dental University"
+notes = "Round 1 thought the registry's '12 F' might be the 12 right sides; the full text resolves it: 12 of the 22 original cadavers were female, and 12 of the 24 included elbows were right."
 
 [gallay1993]
 source = "gallay1993"
@@ -674,7 +675,7 @@ preparation = "not read"
 method_class = ["joint-level cadaver test"]
 method_detail = "Electromagnetic tracking of anterior-bundle strain (both bands averaged) under valgus torques of hand weight plus 0, 1.75 and 3.5 N m with posteromedial olecranon resections."
 basis = "Registry notes and table rows (abstract only); the abstract re-read on Europe PMC 2026-11-15 for subject details."
-notes = "The abstract names an electromagnetic tracking device; the table row's method says strain gauges."
+notes = "The abstract names both: 'We used an electromagnetic tracking device to investigate the strain' and 'We measured changes in the length of the anterior and posterior bands ... with strain gauges'. Round 1 read this as a table error; in data round 2 (abstract re-read 2026-11-15) the table cell and the registry notes were changed to name both."
 
 [kim2002]
 source = "kim2002"
@@ -720,7 +721,7 @@ preparation = "not read"
 method_class = ["cadaver dissection measurement"]
 method_detail = "Stereomicroscopic dissection of the transverse ligament and its continuity with the AOL."
 basis = "Registry notes and table rows (abstract only); the abstract re-read on Europe PMC 2026-11-15 for subject details."
-notes = "The table row's population says 'embalmed elbows of 42 donors'; the abstract does not say embalmed, and the 60 elbows came from 30 of the 42."
+notes = "The abstract (re-read 2026-11-15, data round 2) does not say embalmed, and its 60 elbows came from 15 male and 15 female donors of the 42 dissected; the table's population cell, which said 'embalmed elbows of 42 donors', was corrected in data round 2."
 
 [luhmann2022]
 source = "luhmann2022"
@@ -1568,7 +1569,7 @@ preparation = "not applicable"
 method_class = ["in vivo imaging"]
 method_detail = "Retrospective axial CT (0.625 mm slices) at the most proximal complete radial-head cut; Alpha (notch concavity) and Beta (arc of the head subtended by the notch margins) angles."
 basis = "Registry notes; methods re-read 2026-11-15 in the Europe PMC full-text XML (Materials and Methods, Results first paragraph)."
-notes = "The table rows call these '104 healthy elbows'; the text describes CT scans of patients without elbow instability or deformity."
+notes = "The text describes retrospective CT scans of hospital patients with intact proximal radio-ulnar joints and stable elbows; the authors call them 'healthy elbows' in the Abstract and Discussion. The table's population cell now says both (data round 2). Materials and Methods give a scanning position of 45 degrees of flexion; the Limitations paragraph says all scans were taken in extension."
 
 [tribst2012]
 source = "tribst2012"

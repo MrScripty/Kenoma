@@ -107,20 +107,20 @@ read = "abstract"
 n_subjects = "not read"
 n_specimens = 10
 subject_type = ["cadaveric, preservation not read"]
-age_y = "not read"
-sex = "not read"
+age_y = { mean = 62, sd = 18, min = "not read", max = "not read", note = "second-hand: peters2018 Table 3 prints 'Age: 62 +/- 18' for Quapp and Weiss 1998; not in the abstract read here" }
+sex = { male = "not read", female = "not read", note = "peters2018 Table 3 prints 'Gender: NS' (not specified) for this study" }
 height_m = "not read"
 body_mass_kg = "not read"
 bmi = "not read"
 body_fat_percent = "not read"
 side = "not read"
 dominance = "not read"
-condition = "not read"
+condition = "not read (peters2018 Table 3 prints 'Health: healthy', second-hand)"
 preparation = "Uniaxial specimens punched from ten human cadaveric knee MCLs, along and transverse to the collagen fibres; preservation, hydration and rate not read"
 method_class = ["tensile test, tissue strips"]
 method_detail = "Tensile tests to failure with optical strain; tangent modulus, tensile strength, ultimate strain; three constitutive models fitted by nonlinear regression (coefficients not read)."
-basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 10412460)."
-notes = "The table's population column says that Peters 2018 quotes donor age 62 +/- 18 y; that quote is not among the peters2018 rows and was not re-read in this round."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 10412460); peters2018 Table 3 (Europe PMC full text, PMC5787350) read 2026-11-15 (data round 2) for the age it quotes."
+notes = "The age is second-hand: peters2018 Table 3 lists 'Quapp & Weiss (1998) | 10 x MCL | Age: 62 +/- 18 | Gender: NS | Health: healthy'. Verified in data round 2; the table's population column now says it is second-hand."
 
 [ellis2006-gardiner2003]
 source = "ellis2006"
@@ -420,9 +420,9 @@ tables = ["i_elbow_ligament_material"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
-n_specimens = 10
+n_specimens = "10 acquired, 9 tested (one eliminated for want of a medial meniscus)"
 subject_type = ["cadaveric fresh-frozen"]
-age_y = { mean = 56.0, sd = 7.0, min = 18.0, max = 65.0 }
+age_y = { mean = 56.0, sd = 7.0, min = 18.0, max = 65.0, note = "printed '56 +/- 7 y, range 18-65' for the ten donors" }
 sex = { male = 10, female = 0, unit = "donors" }
 height_m = "not reported"
 body_mass_kg = "not reported"
@@ -430,12 +430,12 @@ bmi = "not reported"
 body_fat_percent = "not reported"
 side = "right knees (10)"
 dominance = "not reported"
-condition = "intact, then ACL transected"
+condition = "no sign of arthritis or previous soft-tissue injury; tested intact, then with the ACL transected"
 preparation = "Fresh-frozen, mid-tibia to mid-femur, thawed 16 h; all periarticular soft tissue removed; kept moist with 0.9 % saline; 10 preconditioning cycles; MCL excised and relaxed 10 min on a saline-covered glass plate for its stress-free length"
 method_class = ["joint-level cadaver test"]
 method_detail = "Robotic/actuator anterior translation and valgus rotation at several flexion angles, tibial rotation constrained or not, ACL intact or deficient; MCL strain from 18 marker pairs against the excised stress-free reference."
-basis = "Specimen Preparation section of the author-hosted PDF (registry url), re-read 2026-11-15."
-notes = "The table says 'specimen count not taken'; the text gives ten right knees."
+basis = "Specimen Preparation section of the author-hosted PDF (registry url), re-read 2026-11-15 and again in data round 2."
+notes = "Corrected in data round 2: the table's n and population cells said 'not restated' and 'cadaver knees'; the text gives ten right knees acquired, one eliminated (no medial meniscus), so nine tested."
 
 [jordan2019]
 source = "jordan2019"
@@ -1581,7 +1581,7 @@ preparation = "Potted in PMMA in full extension and 60 deg pronation; six tantal
 method_class = ["finite-element model", "joint-level cadaver test", "cadaver imaging"]
 method_detail = "CT-based subject-specific FE driven by the measured displacements; cartilage a constant layer (0.7-1.1 mm), linear elastic, nu 0.4, E tuned over 4-16 MPa (6 MPa best) on one specimen and tested on seven."
 basis = "Methods of the author manuscript (registry url, lirias.kuleuven.be), re-read 2026-11-15."
-notes = "The table row's read_depth says abstract; the registry says full (author manuscript) and that is what was read here."
+notes = "The table row's read_depth said abstract; the registry says full (author manuscript) and that is what was read here. Corrected in the table in data round 2, with the donors (8 arms of 4 donors, 1 F and 3 M, 78 y, 62-89) re-read in the manuscript's Methods."
 
 [langohr2015]
 source = "langohr2015"
