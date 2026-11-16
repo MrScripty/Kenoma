@@ -2515,3 +2515,421 @@ preparation = "collagenase digestion (89 studies), histological sections (38) or
 method_class = ["literature compilation"]
 method_detail = "Adipocyte size converted to diameter; exponential-plateau regression of diameter on BMI by depot (abdominal, gluteal, femoral subcutaneous; visceral)."
 basis = "Europe PMC full-text XML, methods for the systematic review and regional results, read 2026-11-16."
+
+# Subject records for k_multi_adipose_mechanics_r9b (fat round F2, agent M).
+
+# Research round F2 (fat), agent M. Subject and method records for the rows of
+# k_multi_adipose_mechanics_r9b. Schema: reference/measurements/subjects/README.md.
+
+[sommer2013fat]
+source = "sommer2013fat"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = "8 biaxial specimens (donors II-IX); 7 triads of shear cubes (donors I-IV, VI-VIII); 6 donors in the combined fit"
+subject_type = ["living"]
+age_y = { mean = 49.0, sd = 11.0, min = 25.0, max = 65.0, note = "Table 1" }
+height_m = { mean = 1.66, sd = 0.05, min = 1.60, max = 1.75, note = "Table 1 'size' in cm" }
+body_mass_kg = { mean = 78.0, sd = 19.0, min = 60.0, max = 118.0 }
+bmi = { mean = 28.0, sd = 8.0, min = 21.0, max = 44.0, note = "Table 1 header prints kg/cm2, a misprint for kg/m2" }
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "7 right, 2 left (abdomen)"
+dominance = "not applicable"
+condition = "patients of breast-reconstruction and abdominal plastic surgery (surplus abdominal tissue)"
+preparation = "Stored in PBS at 4 C, tested within 36 h; sliced at 4 C; specimens taken 10-20 mm below the skin (mean 14.5 +/- 4.4 mm); biaxial specimens 4.7 +/- 0.4 mm thick glued into acrylic clamps; tests in PBS at 37 C (biaxial) and tempered physiological solution (shear); 4 preconditioning cycles."
+method_class = ["tensile test, tissue strips", "other", "model fit", "histology"]
+method_detail = "Planar biaxial tension (five stretch ratios to 1.15, 4 mm/min; failure tests; relaxation at 40 and 80 mm/min) and triaxial simple shear of 8 mm cubes in six modes to 0.5 (1 mm/min) with 300 s relaxation; least-squares fit of a neo-Hookean plus dispersed-fibre law; chromotrope-aniline blue histology."
+basis = "Published PDF (biomech.tugraz.at), sections 2.1-2.4 and Table 1, read 2026-11-16."
+population = "Klinikum rechts der Isar, Technische Universitaet Muenchen, Germany"
+
+[calvogallego2018]
+source = "calvogallego2018"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = "138 cylinders (47 at 50 %/s, 45 at 60 %/s, 46 at 70 %/s)"
+subject_type = ["living"]
+age_y = { mean = 57.0, sd = "not applicable", min = "not applicable", max = "not applicable", note = "one patient" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 1, unit = "subjects" }
+side = "not reported"
+dominance = "not applicable"
+condition = "patient undergoing DIEAP breast reconstruction (surplus abdominal flap tissue)"
+preparation = "Transported cooled within 30 min; skin and superficial 5 mm of fat removed; slice frozen at -20 C in saline-soaked gauze until the next day; 19 mm cylinders punched frozen, 5-10 mm high, thawed in saline at room temperature; tested in saline at 37 +/- 1 C between vaseline-lubricated platens; preconditioning 20 cycles 0-10% at 1 Hz."
+method_class = ["other", "model fit"]
+method_detail = "Unconfined compression ramp to 50% at 50, 60 or 70 %/s and 15 min hold (MTS Mini Bionix); QLV and internal-variable viscoelastic fits with 5-term Prony series (taus fixed at 0.01-100 s) and four hyperelastic laws; first-order Ogden chosen."
+basis = "Accepted manuscript (idUS), sections 2.1-2.4, read 2026-11-16."
+population = "Hospital Virgen del Rocio, Seville, Spain"
+
+[comley2012]
+source = "comley2012"
+tables = ["k_multi_adipose_mechanics_r9b"]
+rows = "All rows; the row on Nightingale 2003 (5 kPa, human abdominal subcutaneous tissue) is second-hand and its subjects were not read."
+provenance = "primary"
+read = "full"
+n_subjects = "not reported (variability checked with 20 tests on one pig and 5 tests on five pigs)"
+n_specimens = "not reported"
+subject_type = ["animal"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "pigs at slaughter (breed not reported)"
+preparation = "Jowl skin and fat removed to 20 mm depth immediately after slaughter, stored in PBS at room temperature, tested within 3 h; 10 mm cylinders, 3-8 mm long, axis normal to the skin, ends razor-trimmed; 25 C in air with saline spray; some tests in saline at 37 C after 1 h saturation; self-lubricated platens."
+method_class = ["other", "model fit"]
+method_detail = "Unconfined uniaxial compression at 0.002-0.25 /s (screw-driven machine, 5 N load cell), 20-260 /s (servo-hydraulic) and 1000-5700 /s (polycarbonate split Hopkinson bar); fully reversed tension-compression cycles with glued ends at 0.07 /s; one-term Ogden fit."
+basis = "Author's copy of the published paper (fleckmech.org), section 2, read 2026-11-16."
+
+[comley2010]
+source = "comley2010"
+tables = ["k_multi_adipose_mechanics_r9b"]
+rows = "All rows; the row on compressive storage and loss moduli is second-hand (Patel 2005, Schoemaker 2006, Geerligs 2008) and its subjects were not read."
+provenance = "primary"
+read = "full"
+n_subjects = "1 pig for the reported microstructure (observations repeated on five more)"
+n_specimens = "6 SEM and 2 confocal samples; 40 cells measured; 3 deformed specimens; lipid extracted from 20 x 30 x 5 mm pieces"
+subject_type = ["animal"]
+age_y = "not reported"
+height_m = "not applicable"
+body_mass_kg = "not reported"
+bmi = "not applicable"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not applicable"
+condition = "pigs at slaughter (breed not reported)"
+preparation = "Fresh jowl fat 3-10 mm below the dermis; fixed and delipidised for microscopy; lipid squeezed out at 40 C under 9.5 kN and centrifuged; rheometry at 25 and 37 C."
+method_class = ["histology", "other"]
+method_detail = "SEM, confocal and light microscopy of the collagen network (as received, 6% tension, 15-20% compression); parallel-plate (0.1-16 Hz) and squeeze-flow (10 Hz-8 kHz) rheometry of extracted lipid; closed-cell-foam micromechanical model."
+basis = "Author's copy (fleckmech.org), section 2 and Appendix A, read 2026-11-16."
+
+[fontanella2022]
+source = "fontanella2022"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 19
+n_specimens = "not reported (one SAT and one VAT sample of about 2 cm3 per patient harvested)"
+subject_type = ["living"]
+age_y = { mean = 46.0, sd = 11.0, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 46.0, sd = 5.0, min = "not reported", max = "not reported", note = "inclusion range 35-60 kg/m2" }
+body_fat_percent = "not reported"
+sex = { male = 5, female = 14, unit = "subjects" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "patients with severe obesity undergoing primary laparoscopic sleeve gastrectomy"
+preparation = "Abdominal SAT and VAT harvested in surgery, cleaned with cold saline, frozen at -20 C in sealed vials, thawed and tested within 3 h at room temperature, kept moist; 20 mm punched cylinders 9.1 +/- 2.3 mm thick in a cylindrical container; preconditioning 10 cycles 0-20% at 10 %/s."
+method_class = ["other", "model fit", "finite-element model"]
+method_detail = "Ramp-hold indentation with a 10 mm sphere (five 15% ramps at 3000 %/s, 300 s holds); exponential fits of equilibrium force-strain and two-term relaxation; inverse FE (Abaqus) for an Ogden + two-branch viscous model."
+basis = "Repository copy (page images), section 2, read 2026-11-16."
+population = "Padova University Hospital, Italy, 2018-2020"
+
+[juliar2020]
+source = "juliar2020"
+tables = ["k_multi_adipose_mechanics_r9b"]
+rows = "All rows except the as-quoted BMI of the donors of Alkhouli et al. 2013, whose subjects were not read."
+provenance = "primary"
+read = "full"
+n_subjects = "16 (SAT); 41 in the whole study"
+n_specimens = "16 SAT samples (one per subject)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "SAT subgroup means 43.7-51.0 y (Table 1, by sex and diabetes status)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 45.9, sd = 5.8, min = "not reported", max = "not reported", note = "SAT donors (Discussion); all > 30 kg/m2" }
+body_fat_percent = "not reported"
+sex = { male = 10, female = 6, unit = "subjects", note = "SAT donors (Table 1)" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "obese patients undergoing elective bariatric surgery; 8 with type 2 diabetes (HbA1c >= 6.5%), 8 without (HbA1c < 5.7%)"
+preparation = "Abdominal-wall SAT collected at the start of surgery, stored at -80 C, snap-frozen pieces cut into 200 mg fragments, thawed on ice; tested in 48-well plates at 37 C with sand-paper on plate and head; constant axial force 0.07 N."
+method_class = ["other"]
+method_detail = "Parallel-plate shear rheometry (TA AR-G2, 8 mm head): strain sweeps 0.05-10% at 1, 10, 100 rad/s; frequency sweeps 1-100 rad/s at 0.1% strain; linear mixed models with sex, age, BMI, sample mass."
+basis = "PMC author manuscript, sections 2.1-3 and Table 1, read 2026-11-16."
+population = "University of Michigan and Ann Arbor VA, USA"
+
+[hatt2023]
+source = "hatt2023"
+tables = ["k_multi_adipose_mechanics_r9b"]
+rows = "All rows except the as-quoted Debernard et al. 2013 MRE values, whose subjects were not read."
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 right buttocks, 4 compression levels each"
+subject_type = ["living"]
+age_y = { mean = 41.3, sd = 13.2, min = 28.0, max = 65.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 10, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo elastography", "in vivo imaging"]
+method_detail = "Prone; acrylic plate lowered by about 9, 18 and 27 mm on the buttock; 3T MR elastography at 50 Hz through a hemispherical probe; mDixon images registered (demons) for Cauchy-Green strain; |G*| in fat and gluteus maximus ROIs; linear mixed models of ln|G*| on ln Cyy."
+basis = "Published PDF (UNSWorks), sections 2.1-2.7, read 2026-11-16."
+population = "Neuroscience Research Australia, Sydney"
+
+[chakouch2015]
+source = "chakouch2015"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 29
+n_specimens = "not reported (not every imaging plane in every volunteer)"
+subject_type = ["living"]
+age_y = { mean = 26.0, sd = 3.41, min = 21.0, max = 38.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 23.55, sd = 3.31, min = 18.93, max = 33.12 }
+body_fat_percent = "not reported"
+sex = { male = 22, female = 7, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy, no muscle abnormalities"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "1.5 T MR elastography at 90 Hz with a pneumatic tube driver around the thigh, relaxed muscles, knee at 30 deg; wavelength from manual profiles; mu = rho (f lambda)^2 with rho 1000 kg/m3."
+basis = "Europe PMC XML, Materials and Methods, read 2026-11-16."
+population = "Amiens, France"
+
+[sato2022swe]
+source = "sato2022swe"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = "7 control sites (lateral abdomen)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 43.0, max = 77.0, median = 64.0, note = "IQR 56-70 (Table 1)" }
+height_m = "not reported"
+body_mass_kg = { mean = "not reported", sd = "not reported", min = 63.2, max = 103.4, median = 75.2 }
+bmi = { mean = "not reported", sd = "not reported", min = 27.2, max = 40.4, median = 29.4 }
+body_fat_percent = "not reported"
+sex = { male = 4, female = 3, unit = "subjects" }
+side = "not reported"
+dominance = "not applicable"
+condition = "patients with type 2 diabetes on multiple daily insulin injections (duration of insulin 5-35 y), with suspected injection-site dystrophic tissue"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Siemens Acuson S3000 Virtual Touch Imaging Quantification (9L4 probe) with a 0.5 cm spacer; shear wave velocity of palpable dystrophic lumps and of normal lateral abdominal fat."
+basis = "Europe PMC XML, Methods and Table 1, read 2026-11-16."
+population = "Toho University Omori Medical Center, Tokyo, Japan"
+
+[szajkowski2026]
+source = "szajkowski2026"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 56
+n_specimens = "56 legs (side not stated)"
+subject_type = ["living"]
+age_y = { mean = 25.93, sd = 2.87, min = "not reported", max = "not reported", median = 25.0 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 24.63, sd = 3.82, min = "not reported", max = "not reported", median = 24.19, note = "inclusion criterion 18-25 kg/m2 as printed" }
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy young adults without musculoskeletal complaints"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Supine, relaxed tibialis anterior; Mindray DC-70 SWE (L12-3E, MSK preset), three ROIs: superficial tissues (skin, subcutis, deep fascia), muscle, and the whole top 2 cm; MyotonPRO comparison."
+basis = "Europe PMC XML, sections 2.2-2.4 and Table 1, read 2026-11-16."
+population = "REHApunkt clinic, Piastow, Poland"
+
+[horgan2022ogden]
+source = "horgan2022ogden"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "secondary: horgan2022ogden reporting the Ogden exponents of sun2021"
+read = "not read"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["literature compilation"]
+method_detail = "Table of one-term Ogden exponents from the literature; the underlying study (Sun et al. 2021) tested human abdominal and porcine back fat in dynamic compression and simple shear."
+basis = "horgan2022ogden Table 1 read 2026-11-16; sun2021 read only at abstract depth, which does not give donor data."
+notes = "Whether sun2021's human tissue was cadaveric or surgical was not read."
+
+[nightingale2003]
+source = "nightingale2003"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living", "not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["in vivo elastography", "other"]
+method_detail = "Acoustic radiation force impulse shear-wave imaging with direct inversion: phantoms, ex vivo human breast tissue, in vivo human abdomen."
+basis = "Europe PMC abstract, read 2026-11-16."
+notes = "'not read' in subject_type stands for the ex vivo breast tissue, whose origin (surgical or cadaveric) the abstract does not give."
+
+[abdennour2014]
+source = "abdennour2014"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "404 biopsied; 123 with elastography"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not applicable"
+condition = "morbidly obese bariatric-surgery candidates, with and without diabetes"
+preparation = "not applicable"
+method_class = ["in vivo elastography", "histology"]
+method_detail = "Vibration-controlled transient elastography of liver and abdominal subcutaneous WAT; biopsies scored for fibrosis; DXA."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[sasso2016]
+source = "sasso2016"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "73 severely obese and 19 non-obese"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not applicable"
+condition = "severely obese bariatric candidates; non-obese volunteers"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "AdipoScan transient elastography (adapted FibroScan) of abdominal subcutaneous fat shear wave speed."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[mizukoshi2021]
+source = "mizukoshi2021"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 77
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 77, unit = "subjects" }
+side = "not read"
+dominance = "not applicable"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Ultrasound elastography of the cheek; dermis split into two and subcutaneous fat into five depth layers; thickness and viscoelasticity per layer vs age and BMI."
+basis = "Europe PMC abstract, read 2026-11-16."
+population = "Japanese women"
+
+[dharma2021]
+source = "dharma2021"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "model fit"]
+method_detail = "External compressive pressure on the calf; wearable electrical impedance tomography of ion transport in subcutaneous fat; poroviscoelastic mass-transport model fitted for shear modulus and relaxation time."
+basis = "Europe PMC abstract, read 2026-11-16."
+
+[sun2021acta]
+source = "sun2021acta"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not applicable"
+condition = "not read"
+preparation = "not read"
+method_class = ["other", "model fit", "histology"]
+method_detail = "Dynamic multidirectional unconfined compression and simple shear plus ramp-hold tests of human abdominal subcutaneous fat; SEM in several planes; QLV with an Ogden-type law."
+basis = "Europe PMC abstract, read 2026-11-16."
+notes = "Whether the tissue was cadaveric or surgical is not in the abstract."
+
+[abuhattum2022]
+source = "abuhattum2022"
+tables = ["k_multi_adipose_mechanics_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["animal"]
+age_y = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "HFD/chow C57BL/6J mice fed 40 weeks from 6 weeks of age; ob/ob and db/db about 18 weeks; db/db sections at 4 months" }
+height_m = "not applicable"
+body_mass_kg = "not recorded"
+bmi = "not applicable"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not applicable"
+dominance = "not applicable"
+condition = "lean (chow), diet-induced obese (58% fat diet), genetically obese and diabetic (db/db) mice"
+preparation = "Gonadal white adipose tissue excised and tested within minutes in CO2-independent medium, edges sealed to glass-bottom dishes."
+method_class = ["other"]
+method_detail = "AFM indentation and AFM microrheology with 10 um beads on excised tissue; MR elastography of whole tissue."
+basis = "Europe PMC XML, Methods (animals, AFM), read 2026-11-16; group sizes are in figure legends not recorded here."
+notes = "Methods state male C57BL/6J mice for the diet groups; counts not recorded."
