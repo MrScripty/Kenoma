@@ -748,9 +748,11 @@ impl SolidLigaments {
             let terms = self.contact_terms(&kinematics)?;
             let layer_terms = self.layer_terms(&cache.pairings);
             let system = self.system(&terms, &layer_terms);
+            // A stiffness that cannot be formed leaves the full balance.
             cache.response =
                 LinearResponse::at(&system, &cache.x, &self.held, &mut cache.factorisation)
-                    .map_err(|e| failed(e.to_string()))?;
+                    .ok()
+                    .flatten();
         }
         let Some(response) = &cache.response else {
             return Ok(None);
@@ -768,9 +770,11 @@ impl SolidLigaments {
         // is not enough for the differences of a statics search.
         let mut balanced = false;
         for _ in 0..PROBE_STEPS {
-            let left = response
-                .respond(&system, &mut x, &self.held, &loads)
-                .map_err(|e| failed(e.to_string()))?;
+            // A step that fails (a brick turned inside out) leaves the full
+            // balance too.
+            let Ok(left) = response.respond(&system, &mut x, &self.held, &loads) else {
+                break;
+            };
             if left <= self.settings.newton.force_tolerance {
                 balanced = true;
                 break;

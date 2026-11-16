@@ -523,6 +523,73 @@ fn valgus_contact_patch_against_roth() -> TestResult {
 }
 
 #[test]
+#[ignore = "measurement of cost (round 4): run with --ignored --nocapture; PROBES=full balances every difference of the statics search in full"]
+fn trace_an_axial_balance_with_the_layers() -> TestResult {
+    // The rest pose at 0° and 100 N along the forearm, the lines holding
+    // the joint: every step of the statics search, its time, and how the
+    // tissue element ended.
+    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let definition: ElbowDefinition = serde_json::from_str(ATLAS_ELBOW_JSON)?;
+    arm.gravity = [0.0; 3];
+    let mut options = CartilageOptions::default();
+    options.settings.linearised_probes = std::env::var("PROBES").map_or(true, |v| v != "full");
+    let model = RealElbow::assemble(
+        arm.holding(&HELD),
+        definition,
+        Tendon::Rigid,
+        &ElbowOptions {
+            cartilage: CartilageModel::atlas_layers(options)?,
+            ..ElbowOptions::default()
+        },
+    )?;
+    let c = model.coordinates;
+    let started = Instant::now();
+    let mut observe = |it: &biomech::joint::statics::StaticIterate| {
+        println!(
+            "iteration {} imbalance {:.2e} J, added {:.1e}, rejected {} [{:.0} s]",
+            it.iteration,
+            it.imbalance,
+            it.added_stiffness,
+            it.rejected_trials,
+            started.elapsed().as_secs_f64()
+        );
+    };
+    let at_rest = model
+        .settle_observed(
+            &DVector::zeros(model.arm.coordinates.len()),
+            &c.free(),
+            &Loads::default(),
+            statics(),
+            &mut observe,
+        )
+        .map_err(|e| format!("rest: {e}"))?;
+    println!("rest at 0° in {:.0} s", started.elapsed().as_secs_f64());
+    let axis = Vector3::from(model.definition.joints[5].axis).normalize();
+    let centre = Vector3::from(model.definition.humeroulnar.axis_point);
+    let loads = Loads {
+        body_forces: vec![BodyForce {
+            body: model.definition.ulna.clone(),
+            at: centre - axis * 0.2,
+            force: axis * 100.0,
+            follows: true,
+        }],
+        ..Loads::default()
+    };
+    match model.settle_observed(&at_rest.q, &c.slides, &loads, statics(), &mut observe) {
+        Ok(found) => {
+            let state = model.state(&found.q)?;
+            println!(
+                "100 N: {} in {:.0} s",
+                describe(&state),
+                started.elapsed().as_secs_f64()
+            );
+        }
+        Err(error) => println!("100 N: {error}"),
+    }
+    Ok(())
+}
+
+#[test]
 #[ignore = "measurement of cost: run with --ignored --nocapture"]
 fn measure_one_balance_with_the_layers() -> TestResult {
     for layers in [false, true] {
