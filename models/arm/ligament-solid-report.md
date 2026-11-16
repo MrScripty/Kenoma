@@ -6,10 +6,359 @@ or *constructed*) and in the build's own report, `ligament-build-report.md`.
 The numbers below were measured by the tests in
 `crates/biomech_arm/tests/ligament_solids.rs`; the long ones are `#[ignore]`d
 and their outputs are copied here (logs of round 2 were kept in the
-session's scratch directory, not in the repository). Round 3 comes first,
-then round 2 and round 1, unchanged except where a note says what a later
+session's scratch directory, not in the repository). Round 4 comes first,
+then rounds 3, 2 and 1, unchanged except where a note says what a later
 round changed. The cartilage layers of round 3 are reported here too; their
 tests are in `crates/biomech_arm/tests/cartilage_layers.rs`.
+
+# Round 4
+
+Four steps were asked for: finish the runs round 3 could not; find why the
+radius takes so little of an axial load; run the cartilage layers at full
+load, flexed, against roth2021's contact patch and under the ligament tests;
+and the remaining over-stiffness at 90°. The bodies are round 3's
+(`ligaments.json` and `cartilage.json` unchanged) and the elbow's defaults
+are unchanged: lines and the stiff foundation. What changed is the cost of a
+balance (below, first, because it made the rest possible) and the tests,
+which can now run in parts (`common::wanted`: `MODELS`, `STATES`, `PARTS`,
+`ANGLES`, `LOADS`, `RADIUS`). Logs are in the session's scratch directory.
+
+## The cost of a balance
+
+### What was changed
+
+- **A brick without its stiffness** (`Brick::evaluate_part`). Every
+  evaluation of a brick formed its 24 × 24 stiffness, also for the line
+  search, which needs only the energy and the forces. Without it, one
+  evaluation of the seven bodies takes 0.035 s instead of 0.20 s; with it,
+  0.09 s instead of 0.20 s, because the material tangent is now contracted
+  with each corner's shape gradient once per Gauss point instead of in the
+  innermost loop. The element's tests (gradient and stiffness against
+  differences) pass unchanged.
+- **The positive stiffness** keeps a brick's own stiffness when it is
+  positive but for rounding (no eigenvalue below −10⁻¹⁰ of its mean
+  diagonal), without an eigensolution. In these bodies most bricks have some
+  negative curvature when the exact stiffness fails, so a positive
+  evaluation still takes 0.4–0.5 s: this is now the largest single cost.
+- **The statics search's differences** (`ForceElement::apply_linearised`,
+  default `apply`; `newton::LinearResponse`; `direct::Factor`). The search
+  estimates the skeleton's stiffness by moving each free coordinate 10⁻⁴ of
+  its step either way (0.1 µm, 5 µrad), and each moved pose cost a full
+  tissue search. The ligament and cartilage element now answers from its
+  last balance: the bound nodes go where the moved bones carry them, and
+  the free nodes take steps of the stiffness of the last balance, factorised
+  once for all twelve differences, until the tissue is balanced to its own
+  tolerance (1 µN). That is the tissue's own condensed stiffness on the
+  bones, by differences of balanced states, as the task suggested, without
+  a second solver. A first version took one step only: it left about a
+  fiftieth of the force (the kept stiffness is not quite the tangent) and
+  misled the search, which stalled; with the steps repeated it takes two to
+  six. A probe that cannot be answered this way (no factorisation, a brick
+  inside out) is balanced in full, as before; a first version stopped the
+  search instead, which ended every run with the layers at its first loaded
+  balance until it was found. `SolidLigamentSettings::linearised_probes`
+  turns it off. Every pose the search accepts is balanced in full, as before.
+
+### What it gives
+
+| Run | Before | Now | Results |
+|---|---|---|---|
+| Diagnosis at 90° (`diagnose_the_valgus_stiffness_at_90_degrees`, round-3 bodies) | 3,035 s (round 3) | 878 s | 1.35°, 8.01 N·m, slides within 0.01 mm: the same |
+| Rest at 15° from 0°, bodies, full / linearised differences (`compare_the_probes_of_the_statics_search`) | 271 s | 274 s | the same nine steps, the same pose to 0.1 µm |
+| Bodies carried from the atlas pose to 0°, side by side | 139 s | 92 s | the same energy and iterations |
+| Layers with lines: rest at 0° and 100 N axial, side by side, full / linearised differences | 64 + 290 s | 23 + 212 s | 7.4 % both |
+| Layers with lines, 100 and 250 N at 0° | 1,123 and 2,093 s (round 3) | 280 and 580 s | 7.4 % and 22.3 % (round 3 22.4 %) |
+| Bodies with layers, liu2022mcl at 30° | "twice the body tests", never run | 858 s | 5.03° |
+
+The machine was shared by 14–20 runs in both rounds, so the times compare
+within a factor of about two only; the side-by-side rows are fair. The
+linearised differences save little on the bodies alone (their full
+balances of a 0.1 µm move already took one Newton iteration) and a third
+with the layers; most of the gain is the brick's. What remains is the
+accepted steps' own balances, about half of whose Newton iterations fall
+back on the positive stiffness.
+
+## Step 1: round 3's unfinished runs
+
+Round-3 bodies, elastic foundation, the same harness as round 3.
+
+| Test | Measured | Round 4 |
+|---|---|---|
+| liu2022mcl, 120°: rest pose with the capsule | (round 2 had none) | **found** (4,374 s) |
+| liu2022mcl, valgus at 2 N·m, 120° | 1.17 ± 0.70° | 0.46° (0.01° below one SD; lines 1.67°) |
+| roth2021, 90°, 5° after AB release | 1.90 ± 0.54; 3.31 ± 1.82 N·m | **2.13 N·m (within 1 SD of both)**; 0.42 / 0.92 / 1.46 / 1.65 / 2.13 N·m at 1–5° |
+| roth2021, slope after release | 0.91 ± 0.34; 1.24 ± 0.65 N·m/° | 0.43 (within 2 SD of both) |
+| solitro2021, intact stiffness 0.5–5 N·m | 1.52 ± 0.51 N·m/° | **1.48 (within 1 SD)**; 0.18 / 0.35 / 1.35 / 2.04 / 2.66 / 3.22° |
+| huffman2023, intact stiffness; AB strain at 5 N·m | 1.60–1.64 N·m/°; 8.1 ± 5.7 % | 1.48; **8.4 % (within 1 SD)** |
+| solitro2021, AB (and TL) cut | 1.26 ± 0.32 N·m/° | 0.19 (fails, as in every round: 25.2° at 5 N·m) |
+| kwak2021 proxy, 2 N·m varus, 90°, intact | (no direct target) | 4.78°, radiocapitellar gap −0.03 → −0.02 mm |
+| kwak2021, lateral complex cut, 30° / 90° | opens 4 / 2 mm more | no rest pose reached at 30° or 90° in 2.6 hours (stopped, below) |
+| bauer2026, RCL and LUCL cut (annular kept), 30 / 45 / 60 / 90° | +6.36° (5.72–7.01) more external turn | 77.5 / 77.0 / 76.5 / 76.1° of varus, gap 38.7–39.2 mm: a dislocation, as in round 2 |
+| the same, annular ligament cut too | – | 82.0 / 81.8 / 81.4 / 79.6° of varus: a dislocation |
+| Radius freed, 2 N·m varus / valgus, 30° | – | 7.56° / 5.28° (hinged 7.19° / 4.87°); under varus the notch presses 46.6 N and the ring 38.1 N on the head, under valgus the head leaves the notch by 0.68 mm, held by the ring (13.3 N) |
+| the same, 90° | – | 4.84° / 1.60° (hinged 4.78° / 1.35°); notch 38.5 N and ring 40.2 N under varus; under valgus the head 0.29 mm out, ring 24.7 N |
+| nielsen1999: both capsule sheets cut, valgus / varus at 30° | no change | 4.87 → 4.88° / 7.19 → 7.22° |
+| the same at 90° | no change | 1.35 → 1.41° / 4.78 → 4.80° |
+
+- **The capsule meets nielsen1999.** Cutting both sheets changes laxity by
+  at most 0.06° (4 % of valgus at 90°), against 18 % with round 2's
+  continuum sheet. At rest at 90° the sheets pull 0.5 and 2.7 N.
+- **The rest pose at 120° with the capsule exists**, but valgus there is
+  0.46°, below liu2022mcl's mean by just over one SD: the laxity still falls
+  with flexion faster than measured (4.87, 3.06, 1.35, 0.46° at 30, 60, 90,
+  120°; measured 4.76, 3.70, 2.52, 1.17°).
+- **Varus at 90° is 4.78°**, against 2.93° for the lines and 2.99° in round
+  2, from the LUCL laid stress-free in round 3; there is still no measured
+  intact varus laxity to compare with.
+- **The cut lateral states still dislocate** (bauer2026; kwak2021, no rest pose in 2.6 hours),
+  for the reason round 2 gave: nothing in these tests stands for the
+  forearm's extensor and supinator origins that the cadavers kept.
+- **Freeing the radius** makes the joint 0.06–0.41° laxer; the annular
+  ligament carries 13–40 N and the head moves up to 0.87 mm in the notch.
+
+## Step 2: the fit at the radial head
+
+`diagnose_the_radial_share_against_the_fit` (new; foundation and lines, so
+that it runs in seconds) loads the forearm along its axis with the
+clearances put into the elbow definition:
+
+| Clearance at the notch / the dish | Gaps at rest at 0° | Radial share at 0°, 100 / 250 / 500 / 1000 N | 100 N at 30 / 60 / 90 / 120° | With valgus free under the load | liu2022mcl valgus at 2 N·m, 30 / 60 / 90 / 120° (lines) |
+|---|---|---|---|---|---|
+| **As built, 0.26 / 0.41 mm** | 0.00 / 0.32 mm | 0.0 / 10.9 / 23.4 / 34.1 % | 0.0 / 2.9 / 4.4 / 1.2 % | 11.0 / 7.5 / 5.5 / 18.3 % | 2.61 / 2.39 / 2.21 / 1.67° |
+| Both 0.26 mm | 0.00 / 0.16 mm | 41.6 / 44.4 / 47.5 / 50.4 % | 10.9 / 14.0 / 15.4 / 22.8 % | 31.3 / 26.5 / 23.4 / 45.1 % | 2.39 / 2.17 / 1.98 / 1.44° |
+| Both 0.41 mm | 0.14 / 0.32 mm | 35.8 / 41.5 / 45.8 / 49.2 % | 8.5 / 10.9 / 12.1 / 6.4 % | 30.5 / 26.6 / 23.9 / 34.7 % | 2.75 / 2.53 / 2.35 / 1.88° |
+| Dish exact, notch 0.26 mm; both exact | – | no rest pose at 0° | – | – | – |
+| Measured | – | 55 % at 100 N (asik2022); 57.2 ± 18.2 % at 1000 N (kahmann2023) | 69 / 63 / 44 / 38 % (asik2022) | | 4.76 / 3.70 / 2.52 / 1.17° |
+
+What it shows:
+
+1. **The cause at 0° is the difference between the two clearances.** Each
+   pair's gap is the misfit of its humeral surface (0.26 mm for the trochlea's
+   surface of revolution, 0.41 mm for the capitellum's ball;
+   `elbow-spec.toml`, `clearance_in_fit_errors = 1`, chosen). The radius is
+   hinged to the ulna, so the dish can close only as far as the notch lets
+   the forearm move: at rest the notch is already in contact and the dish
+   stands 0.32 mm off, so the ulna takes all of 100 N. With one clearance
+   for both pairs the radius takes 36–42 % at 100 N and 49–50 % at 1000 N,
+   within one SD of kahmann2023 and near asik2022's 55 %.
+2. **Not the cartilage.** The layers, of Miyamura's thickness and Kahmann's
+   modulus, show the same deficit (7.4 % at 100 N, 22.3 % at 250 N; step 3)
+   because they are built as mates of the humeral layers at the same two
+   clearances.
+3. **The rigid radius matters only through the gaps.** A radius that could
+   slide along the ulna (the interosseous membrane is not modelled) would
+   close its own gap; with equal gaps the hinged radius already takes
+   nearly its measured share at 0°.
+4. **In flexion a second cause.** At rest the ligaments hold the forearm
+   tilted so that the radial head stands 0.23–0.39 mm off the capitellum at
+   30–90° even with equal clearances, and the test holds the turns at rest
+   (as a testing machine would). With valgus free under the load the share
+   rises to 23–45 %, still below asik2022's 38–69 % (whose specimens had the
+   annular ligament and capsule cut and 1 mm of capitellar cartilage shaved
+   for the load cell).
+
+**Not changed: it is the owner's construction choice (I16, I17).** The two
+clearances are chosen (no measurement of the unloaded joint's play at
+either surface was read), the forearm's surfaces are constructed mates of
+the humeral ones (I16), and the clearance was set against liu2022mcl (I17).
+kahmann2023's models grow the cartilage until it touches the opposite
+cartilage, a zero gap at both joints; here that gives no rest pose with the
+foundation and the lines, and I17 found exact mates three times too stiff in
+valgus. A single clearance for both pairs is the change the evidence
+points to: 0.41 mm at both keeps liu2022mcl's laxity about as well as the
+present pair (2.75 / 2.53 / 2.35 / 1.88° against 2.61 / 2.39 / 2.21 / 1.67°;
+within two SD at 30° and 60°, one SD at 90°, just over one SD at 120°) and
+gives the radius 36–49 % of an axial load at 0°. It would change every
+result of the line elbow and need the layers rebuilt (`cartilage.json`
+mates them at the elbow's clearances), so it is left to the owner.
+
+## Step 3: the cartilage layers at full load and flexed
+
+Ligaments as lines unless the row says bodies; forearm supinated; the
+load along the forearm's axis 200 mm distal of the joint, the turns held.
+
+| Test | Measured | Foundation | Layers |
+|---|---|---|---|
+| 100 N, 0°: radial share | 55 % (asik2022) | 0.0 % | 7.4 % (humero-ulnar 234 mm², peak 1.32 MPa; humero-radial 77 mm², 0.23 MPa) |
+| 250 N, 0° | – | 10.9 % | 22.3 % (325 and 159 mm²; peaks 2.11 and 0.87 MPa) |
+| 500 N, 0° | – | 23.4 %; peak 3.25 MPa | not reached: the 500 N balance ran 70 minutes without converging before the runs were stopped (below) |
+| 1000 N, 0°: radial share; peak pressure | 57.2 ± 18.2 %; 10.1 ± 3.3 MPa (kahmann2023) | 34.1 %; 4.67 MPa | not reached |
+| 100 N, 30 / 60 / 90 / 120° | 69 / 63 / 44 / 38 % (asik2022) | 0.0 / 2.9 / 4.4 / 1.2 % | 3.8 / 6.7 / 6.4 / 14.2 % |
+| roth2021, 90°, 5° valgus held: ulnohumeral contact (lines) | 68 ± 38 mm²; mean 0.75 ± 0.41, peak 1.59 ± 1.11 MPa | 31 mm², peak 5.38 MPa (round 3) | not reached: at rest 7.6 N over 104 mm² (humero-radial none); the held turns were stopped |
+| the same, bodies | | 33 mm², mean 3.0, peak 6.73 MPa (round 3) | not reached: at rest 36.4 N over 311 mm² and 11.5 N over 68 mm²; the held turns were stopped |
+| roth2021, torque at 5°, bodies | 6.23 ± 1.30; 7.11 ± 3.15 N·m | 8.01 N·m | not reached |
+| liu2022mcl, bodies, 30 / 60 / 90 / 120° | 4.76 ± 1.86 / 3.70 ± 0.95 / 2.52 ± 0.80 / 1.17 ± 0.70° | 4.87 / 3.06 / 1.35 / 0.46° | **5.03 / 3.35** / 1.62 / **0.58° (within 1 SD)** |
+| solitro2021 intact stiffness, bodies | 1.52 ± 0.51 N·m/° | 1.48 | **1.38 (within 1 SD)**; 0.26 / 0.50 / 1.62 / 2.34 / 2.96 / 3.52° |
+| roth2021 AB released, bodies: torque at 5° | 1.90 ± 0.54; 3.31 ± 1.82 N·m | 2.13 | not reached |
+| At rest at 90°, bodies: humero-ulnar, humero-radial contact | – | 37.9, 13.2 N (round 3) | 36.4 N over 311 mm², 11.5 N over 68 mm² |
+
+- **Under the ligament tests the layers make the joint a little laxer** and
+  bring liu2022mcl within one SD at 30°, 60° and 120° (5.03, 3.35, 0.58°)
+  and to 0.10° of it at 90° (1.62°). solitro2021's stiffness stays within
+  one SD (1.38 N·m/°). At rest at 90° the bodies press the layers together
+  with 36 + 12 N, as on the foundation (38 + 13 N): the layers do not change
+  the preload, they make the contact under it softer.
+- **Flexed, the radius takes 4–14 %** of 100 N with the layers (asik2022:
+  38–69 %), more than on the foundation (0.0–4.4 %) and far short, for
+  the reasons of step 2 (the two clearances, and the rest tilt that lifts
+  the radial head off in flexion).
+- **Not reached**: 500 and 1000 N with the layers (the 500 N balance had run
+  70 minutes when the runs were stopped; the contact patch grows over the
+  layers' faces and every new pairing costs a balance), so kahmann2023's
+  10.1 ± 3.3 MPa and 57.2 ± 18.2 % were not checked with the layers; and
+  roth2021's patch, whose held turns with the layers had run 42–68 minutes
+  after the rest pose. The runs were stopped when the shared drive fell
+  below 2 GB (other work; these runs write only to the scratch directory).
+  The foundation's 1000 N result (34.1 %, peak 4.67 MPa) and step 2's
+  single-clearance runs (49–50 % at 1000 N) stand in for them.
+
+## Step 4: the over-stiffness at 90°
+
+- **With the layers the joint is laxer at 90°**: 1.62° under 2 N·m against
+  1.35° on the foundation, 0.10° short of one SD below liu2022mcl
+  (2.52 ± 0.80°). The deformable layers soften the bone contact that takes
+  most of the valgus moment (round 3, finding 1). Still a failure, narrower.
+- **The posterior bundle's matrix cannot simply be lowered.** As a
+  sensitivity (`DIAG_MODEL=c1=0.3` and `c1=0.1`: the ligaments' shared
+  knee-MCL matrix, C₁ and its bulk modulus, scaled) the elbow found no rest
+  pose on the way to 90° in either case (632 and 41 s): with the matrix
+  softer the slack bands, which carry no fibre load, do not hold their shape
+  in the tissue search. The matrix is what keeps a slack band a band in
+  these meshes, so a softer one would need another way of carrying
+  slackness (a longer stress-free shape, or a mesh that may fold).
+- **No published ground was found to change it.** The closest is
+  smith2019 (abstract only): tissue-level moduli of the elbow's anterior
+  bundle, toe 2.73 and linear 13.77 MPa, and of its posterior bundle, toe
+  0.65 and linear 1.96 MPa (medians). The knee matrix alone has a
+  small-strain modulus of 6 C₁ = 8.6 MPa, thirteen times the posterior
+  bundle's toe modulus; but the same paper's linear modulus is about 150
+  times below the posterior bundle's calibrated fibre modulus (C₅ 286 MPa,
+  set to its whole-bundle spring of 52.2 N/mm, Regan 1991 through
+  miguel2017; a bundle of 1.96 MPa would give about 0.7 N/mm), so the two
+  sources disagree by two orders of magnitude and neither can be used to
+  correct the other without a reason.
+- **What would decide it**: (a) the full text of smith2019 (cross-sections,
+  gauge length, how the toe region was fitted), or another tissue test of
+  the posterior bundle across its fibres; (b) a measured force or strain of
+  the posterior bundle in the unloaded joint at 90° (robotic superposition
+  or a strain gauge; babasiz2026 has strain under varus only); (c) the
+  contact force in an unloaded cadaveric elbow at 90° (pressure film with
+  no applied load), which would say whether 36 + 12 N of contact at rest
+  (lines: 12 + 0 N) is real; (d) for the anterior bundle, whose reference
+  angles were chosen in round 1 with the 90° tests in view, its in situ
+  strain at 90° (lujan2007's 2.7 % is in extension).
+
+## Every validation: lines, round 3, round 4
+
+"Round 3" is round 3's report (dash: not reached); "round 4" is the same
+bodies run to the end, on the foundation unless the cell says layers.
+
+| Test | Measured | Lines | Round 3 | Round 4 |
+|---|---|---|---|---|
+| roth2021, 90°, torque at 5° valgus, intact | 6.23 ± 1.30; 7.11 ± 3.15 N·m | 9.24 | 8.01 | 8.01 (re-run, the same; within 1 SD of the second); layers not reached |
+| roth2021, slope 0–5°, intact | 2.29 ± 0.57; 2.16 ± 0.88 N·m/° | 1.58 | 1.57 | (not re-run) |
+| roth2021, 5° after AB release | 1.90 ± 0.54; 3.31 ± 1.82 N·m | 0.89 | – | **2.13 (within 1 SD of both)** |
+| roth2021, slope after release | 0.91 ± 0.34; 1.24 ± 0.65 N·m/° | 0.12 | – | 0.43 (within 2 SD) |
+| solitro2021, 90°, stiffness 0.5–5 N·m, intact | 1.52 ± 0.51 N·m/° | 2.19 | – | **1.48; layers 1.38 (both within 1 SD)** |
+| solitro2021, AB (and TL) cut | 1.26 ± 0.32 N·m/° | 0.27 | – | 0.19 (far below) |
+| huffman2023, AB strain at 5 N·m, 90° | 8.1 ± 5.7 %; 6.4 ± 3.9 % | 8.1 % | – | **8.4 %** |
+| huffman2023, intact stiffness | 1.60–1.64 N·m/° | 2.19 | – | 1.48; layers 1.38 |
+| liu2022mcl, valgus at 2 N·m, 30° | 4.76 ± 1.86° | 2.61° | 4.87° | **4.87°; layers 5.03°** |
+| 60° | 3.70 ± 0.95° | 2.39° | 3.06° | **3.06°; layers 3.35°** |
+| 90° | 2.52 ± 0.80° | 2.21° | 1.35° | 1.35°; layers 1.62° (both below 1.72) |
+| 120° | 1.17 ± 0.70° | 1.67° | – | 0.46° (0.01° below 1 SD); **layers 0.58°** |
+| nielsen1999: capsule cut, valgus / varus at 30° | no change | – | 4.87° / 7.19° kept, cut not reached | **4.88° / 7.22° (+0.01 / +0.03°)** |
+| the same at 90° | no change | – | – | **1.35 → 1.41° / 4.78 → 4.80°** |
+| kwak2021 proxy: 2 N·m varus, 30° | (no direct target) | 3.45° | 7.19° | (not re-run) |
+| 90° | | 2.93° | – | 4.78° |
+| lateral complex cut, 30° / 90° | opens 4 / 2 mm more | without limit | – | no rest pose in 2.6 h (stopped) |
+| Gravity varus, intact, 30 / 45 / 60 / 90° | – | 4.21 / 4.12 / 3.81 / 2.63° | 7.34 / 6.96 / 6.19 / 3.49° | (not re-run) |
+| bauer2026: RCL and LUCL cut | +6.36° (5.72–7.01) more external turn | falls to 90–94° of varus | – | falls to 76–78° of varus: a dislocation |
+| the same, annular cut too | – | – | – | 80–82° of varus |
+| Radius freed, 30°: varus / valgus at 2 N·m | – | – | – | 7.56° / 5.28° |
+| Radius freed, 90° | – | – | – | 4.84° / 1.60° |
+| Radius hinged, 90°: varus / valgus | – | – | – | 4.78° / 1.35° |
+| Axial load at 0°, radial share, 100 / 250 N | 55 % at 100 N (asik2022) | foundation 0.0 / 10.9 % | layers 7.4 / 22.4 % | layers 7.4 / 22.3 % |
+| 500 N; 1000 N with peak pressure | 57.2 ± 18.2 %, 10.1 ± 3.3 MPa at 1000 N (kahmann2023) | foundation 23.4 %; 34.1 %, 4.67 MPa | – | layers not reached; foundation with one 0.26 mm clearance 47.5 %; 50.4 %, 3.19 MPa (step 2) |
+| 100 N at 30 / 60 / 90 / 120° | 69 / 63 / 44 / 38 % (asik2022) | foundation 0.0 / 2.9 / 4.4 / 1.2 % | – | layers 3.8 / 6.7 / 6.4 / 14.2 % |
+| roth2021 ulnohumeral patch at 5° held | 68 ± 38 mm², peak 1.59 ± 1.11 MPa | foundation 31 mm², 5.38 MPa | foundation, bodies, 33 mm², 6.73 MPa | layers not reached |
+
+What the comparison shows: with the cost cut, every medial test of the
+intact and released joint at 90° now has a number, and each meets at least
+one measured series within one SD except roth2021's released slope (within
+two) and solitro2021's cut stiffness (far below, as in every round, for want
+of the flexor-pronator mass); liu2022mcl is met at 30°, 60° and (with the layers)
+120°, and missed at 90° by 0.10° (layers) to 0.37° (foundation); the capsule
+meets nielsen1999. The lateral cut states still dislocate in both models.
+The radius's share of an axial load fails everywhere, from the joint's fit
+(step 2), which is the owner's to change.
+
+## Checks
+
+On the final code (commit f1c49ea; only this report changed after it):
+`cargo fmt --check` and `cargo clippy --workspace --all-targets -- -D
+warnings` clean; `cargo test -p biomech -p biomech_arm -p arm_builder`
+run one test target at a time (44 targets, every one passing; each test
+binary deleted after its run to spare the shared drive); `cargo run -p
+arm_builder -- --check` run; the sources check passes (585 sources). The
+long runs were stopped, and no further build was made, once the shared
+drive fell below 2 GB free (1.8 GB, from other work).
+
+## What round 4 makes inaccurate elsewhere
+
+Not edited (outside this task's files):
+
+- `docs/plans/accurate-arm-baseline/issues.md`, I39: "Cartilage layers at
+  0°, 100 N axial load with lines: the radius takes 7.4 % (asik2022 55 %),
+  limited by the joint's fit (0.41 mm clearance at the radial head) rather
+  than the cartilage" (the limit is the difference between the two pairs'
+  clearances, 0.26 and 0.41 mm; with one clearance the radius takes 36–50 %,
+  step 2; in flexion also the rest tilt); "500 N, 1000 N (kahmann2023),
+  flexed angles, roth2021's patch and the ligament tests with the layers not
+  yet run" (flexed angles and liu2022mcl and solitro2021 with the layers are
+  run; 500 and 1000 N and roth2021's patch are still not reached); "Not
+  re-run in round 3 because the drive filled: liu at 120°, the AB-released
+  and force-controlled halves of roth at 90°, kwak2021 at 90° and cut,
+  gravity varus cut, the freed radius, the capsule cut against nielsen1999"
+  (all run in round 4); "no rest pose at 120° with the capsule" (found;
+  0.46°); "cutting the round-2 capsule changed laxity by 18 % at 90°, not
+  the near zero of nielsen1999" (true of round 2; the fabric capsule changes
+  it by at most 4 %); "liu2022mcl ... 1.35° at 90° (2.52±0.80) fails" (still
+  true on the foundation; 1.62° with the layers); "Next: the remaining
+  round-3 runs, the layers at full load and flexed, the joint's fit at the
+  radial head, the 90° stiffness" (done but for the layers at 500 and
+  1000 N and roth2021's patch; the fit is an owner's decision under I16 and
+  I17).
+- `docs/plans/accurate-arm-baseline/issues.md`, I16 and I17: neither says
+  that the choice of clearance sets how an axial load is shared; the
+  0.26 / 0.41 mm pair gives the radius none of 100 N, one clearance for both
+  gives it 36–42 % (step 2).
+- `docs/plans/accurate-arm-baseline/plan.md`, M5: "fourth round: finish
+  validating the cartilage layers (500 and 1000 N axial load, flexed angles,
+  roth2021's contact patch, every ligament test with the layers)" (flexed and
+  the liu2022mcl and solitro2021 tests done; the rest not reached); "the
+  joint's fit (0.41 mm clearance at the radial head gives the radius 0–11 %
+  of an axial load ...)" (the cause is the two clearances' difference, an
+  owner's choice); "the rest pose at 120° with the capsule, and the round-3
+  runs the drive stopped (liu at 120°, kwak2021 at 90°, the capsule cut
+  against nielsen1999, the freed radius)" (all done).
+- `book/src/joints/surfaces.md`: "The gaps are 0.26 mm and 0.41 mm ... They
+  are a choice. Stage 4 shows how much depends on it." Still true, but
+  stage 4 shows only the laxity; the difference between the two gaps also
+  decides whether the radial head bears an axial load with the forearm's
+  turns held. `book/src/joints/real-elbow.md`'s "the radius carries 93 %"
+  (134 N, the forearm free to settle 2.1° into valgus) is consistent with
+  step 2 (with valgus free the radius takes more) and is not made
+  inaccurate.
+- This report's round 3, "Cost": "each balance of the layered elbow took
+  5–8 minutes with the lines" and "with the bodies as well a test would take
+  twice as long as the body tests" (now about 5–10 minutes for a loaded
+  balance with the layers and lines, 14–45 minutes for a whole liu2022mcl
+  angle with bodies and layers); "Where the time goes ... a stiffness for the statics
+  search from the tissue's own Hessian ... was not attempted" (done by
+  differences of balanced states, this round).
+- `README.md`'s stage-4 row ("the atlas has no ligaments or cartilage, so
+  both are constructed") still holds.
 
 # Round 3
 
