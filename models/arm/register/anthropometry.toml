@@ -1358,3 +1358,9 @@ id = "upper-arm-centre-of-mass"
 parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"]
 kind = "conflict"
 text = "The atlas arm puts the upper arm's centre of mass 57.72 % of the way from the shoulder joint centre to the elbow joint centre (de Leva's adjustment of Zatsiorsky's 100 living men, gamma-ray scanning). Dempster's cadavers as tabulated by Winter put it at 43.6 % from the glenohumeral axis, and Clauser's 13 embalmed cadavers at 51.3 % (SD 2.7) of acromion-radiale length from the acromion. The forearm's values are closer (45.74 against 43.0 and 38.96 %). The three use different segment ends, so part of the 14-point spread is definition, but the spread is about five times Clauser's SD and no registered source measures the upper arm's centre of mass between joint centres a second time. The shoulder's gravity torque from the upper arm is proportional to it."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 57.72 % of the shoulder-to-elbow joint-centre length (de Leva 1996)."
+basis = "Chosen by definition: de Leva's value is the only one between joint centres, the segment ends the model uses; Dempster (43.6 % from the glenohumeral axis) and Clauser (51.3 % of acromion-radiale) measure from other landmarks and cannot be pooled without re-referencing."
+population = "100 living young men (Zatsiorsky's gamma-ray scanning sample as adjusted by de Leva), 24 y."
+changes = "None now."

@@ -275,9 +275,21 @@ id = "brachialis-footprint-length"
 kind = "conflict"
 parameters = ["tissue-spec.toml:footprints[brachialis].length.value_mm"]
 text = "The brachialis ulnar footprint is 32.2 +/- 3.6 mm projected (33.3 +/- 3.7 surface) in kamineni2015-brachialis (formalin-preserved, donors 81 y) against 27.9 +/- 2.1 mm in cucchi2022 (fresh-frozen, 73 y) and 26.3 mm in cage1995 (abstract): the model's value is the largest, 1.2 to 2 of the others' SDs above them. Calliper and digitiser lengths may differ in where they end the footprint."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "30.8 mm (n-weighted mean of the two full-text series)."
+basis = "Pooled, weighted by specimens: kamineni2015 32.2 mm (n 23 digitised) and cucchi2022 27.9 mm (n 11): (32.2*23 + 27.9*11)/34 = 30.8 mm (our arithmetic); cage1995 (abstract) left out."
+population = "34 cadaveric elbows: 23 embalmed sides (11 M, 12 F) of donors 81 y (68-92) and 11 fresh-frozen specimens (4 M, 7 F) of 73 y."
+changes = "The brachialis's bound region on the ulna in the tissue arm (tissue_muscles.rs)."
 
 [[finding]]
 id = "shear-modulus-age"
 kind = "evidence argues for another value"
 parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value"]
 text = "The model takes eby2015's ages 20-29 (5.23 +/- 1.86 kPa) as the ground substance of a composite adult arm, while the same study measured 133 adults aged 21-94; the atlas subject's age is not recorded. For D8's later personalisation the age-resolved table of eby2015 is the data to record; for the composite, the choice of the youngest decade is a choice, not an average."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 5.23 kPa (ages 20-29) until the age table is read."
+basis = "Chosen."
+population = "45 adults aged 20-29 (eby2015)."
+changes = "None now."

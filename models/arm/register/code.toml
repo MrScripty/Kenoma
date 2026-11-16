@@ -313,15 +313,33 @@ id = "tendon-strain-generic"
 kind = "evidence argues for another value"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"]
 text = "Every tendon of the arm takes 4.9 % strain at its maximum isometric force (the OpenSim default). The arm's own measurements differ by tendon and method: 1.2 +/- 0.4 % (finger flexors) and 1.8-3.7 % (wrist movers) in cadaveric tendons loaded to a predicted P0 (ward2006, loren1995; P0 from 22.5 N/cm2, less than half the model's 50.8 N/cm2), and 8.2 +/- 1.7 % in the living lateral triceps at maximal contraction (murata2008). The forearm tendons are stiffer and the triceps tendon more compliant than the default by more than the spreads."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Tendon-specific strains at peak force instead of one 4.9 %: about 3-5 % for the forearm and hand tendons, about 8-11 % for the distal biceps and triceps tendons."
+basis = "Constructed from the measurements: the in vitro forearm strains (ward2006 1.2 %, loren1995 1.8-3.7 %) were reckoned at P0 = PCSA x 22.5 N/cm2; at the model's 50.8 N/cm2 the same tendons would carry 2.26 times the force, about 2.7 % and 4.1-8.4 % if linear (our arithmetic). The living elbow tendons stretch 8.2 +/- 1.7 % (murata2008, triceps) and about 11-14 % (calkins2026, biceps, 8 women). One code constant cannot hold both; this needs a per-muscle parameter."
+population = "Forearm: cadaveric tendons (ward2006, 5 per tendon; loren1995). Elbow: living young adults (murata2008; calkins2026, 8 women of 24 y; smart2021, 9 men of 22 y)."
+changes = "Every tendon length at load: the_whole_arm_moves_a_held_kilogram_with_stretching_tendons and tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target (atlas_shoulder.rs), the elbow curls and the tendon-stretch labs; stiffer forearm tendons make the wrist's fibre lengths follow the joint more closely."
 
 [[finding]]
 id = "muscle-constants-assumed"
 kind = "conflict"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_contraction_velocity", "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.passive_strain_at_one_norm_force"]
 text = "The maximum shortening velocity (10 L0/s) and passive strain at F0 (0.6) are assumptions of published models, not measurements; the only fits in the registry are of rat soleus (millard2013, 5.3-9.9 L0/s, depending on the model form), and thelen2003's old-adult set (8 L0/s, 0.5) is itself an assumption. The one human passive measurement registered (persad2021, gracilis in vivo) reaches 27.8 kPa at 59 % strain, about 5 % of the model's 508 kPa peak stress at that strain under a 0.6 rule (our arithmetic), so the 0.6 rule makes passive muscle far stiffer than that measurement."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 10 L0/s and passive strain 0.6 until human arm measurements are read."
+basis = "Chosen: the adopted formulation's assumed constants."
+population = "Not applicable (model constants)."
+changes = "None now."
 
 [[finding]]
 id = "tendon-strain-biceps-in-vivo"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"]
 kind = "evidence argues for another value"
 text = "A second in vivo arm tendon now joins murata2008's triceps (8.2 +/- 1.7 %): the distal biceps tendon of 8 young women elongates 9.0-11.3 mm (SD 3.0) at maximal voluntary flexion over a resting length of about 79 mm (calkins2026), 11-14 % by our arithmetic on the means, with a linear-region stiffness of 100-122 N/mm. Both living arm tendons stretch two to three times the 4.9 % the model gives every tendon, and five to ten times the cadaveric forearm tendons loaded to a predicted P0 (ward2006, loren1995). The in vivo strains are junction displacement over resting tendon length, with force estimated from moment arms at rest, and the in vitro strains depend on an assumed specific tension of 22.5 N/cm2; the spread between in vivo and in vitro values is larger than either study's SD."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "As tendon-strain-generic: about 8-11 % at peak force for the distal biceps and triceps tendons."
+basis = "Pooled over the two living arm tendons: murata2008 8.2 +/- 1.7 % (triceps) and calkins2026 11-14 % (biceps; junction displacement over resting length, our arithmetic on the means); the lower end is preferred because junction displacement includes aponeurosis stretch."
+population = "Living young adults (murata2008; calkins2026, 8 women, 23.9 y)."
+changes = "The biceps and triceps tendons stretch two to three times as far: elbow strength at the ends of the range (elbow_strength_compared_with_frey_law_2012), the curls and fixed_end_contraction lab's tendon stretch."

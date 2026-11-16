@@ -5317,105 +5317,213 @@ id = "specific-tension-spread"
 parameters = ["spec.toml:specific_tension.pa"]
 kind = "conflict"
 text = "Specific tensions in the registry run from 15 N/cm2 (maganaris2001, soleus and tibialis anterior in vivo) through 22.5 (assumed by ward2006 and loren1995), 45 (holzbaur2005 forearm), 50.8 (saul2015 fit, used) and 55-60 (obrien2010 quadriceps in vivo) to 99-148 for the elbow flexors (buchanan1995) and 140 (holzbaur2005 elbow and shoulder) with cadaver PCSA: a tenfold spread, set mostly by how cross-section is defined (cadaver PCSA of elderly donors against volumes of living young people). Only saul2015 and obrien2010 use living people's muscle size; the value used is the one fitted with the builder's own definition of cross-section. The model's ratios to measured strength differ by joint (0.40 to 1.32 of Holzbaur 2007's men, spec findings), more than any single specific tension can absorb: the joint-to-joint differences point at the atlas volumes and fibre lengths, not at this constant."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 50.8 N/cm2 for every muscle."
+basis = "Calibrated, and chosen on definition: saul2015 fitted it with the builder's own cross-section (MRI volume over optimal fibre length) to living people's moments; the cadaver-PCSA values (99-148, 140) and the single-fibre values (15-22.5) use other definitions of area."
+population = "5 young men (holzbaur2007vol and holzbaur2007mom subset)."
+changes = "None."
 
 [[finding]]
 id = "radius-share-model-only"
 parameters = ["spec.toml:segments.radius_share_of_forearm"]
 kind = "evidence argues for another value"
 text = "The radius's share, 0.1745, is the ratio of two model masses (saul2015, whose ulna body carries the ulna and, in that model, more of the forearm than the bone); no measured split of forearm mass between radius and ulna is registered, so the number rests on a modelling convention, not on tissue. It is recorded as a gap rather than a conflict."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 0.1745 until a measured split is registered."
+basis = "Chosen: no measured radius-to-ulna mass ratio is registered."
+population = "Not applicable (model masses)."
+changes = "None."
 
 [[finding]]
 id = "shoulder-external-rotation-position"
 parameters = ["spec.toml:coordinates.shoulder_rotation.range_deg"]
 kind = "conflict"
 text = "The external-rotation limit, 91.5 deg (SD 10.1; moromizato2016, arm position not stated), is 29 deg above the 62.3 deg (SD 15.9) measured with the arm at the side in men aged 20-24 (gill2020): about twice the larger SD. Gill's is active and judged visually, but the model applies the limit with the arm at the side, where Gill measured. External rotation is larger with the arm abducted, which may be Moromizato's position; until the position is read, the model's limit may be some 30 deg too wide for the arm at the side."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Undecided between 62.3 and 91.5 deg until moromizato2016's arm position is read; if its 91.5 deg was taken with the arm abducted, an external-rotation limit near 62 deg (gill2020, men 20-24, arm at the side) for the arm at the side."
+basis = "Chosen by matching the measurement's posture to the posture in which the model applies the limit, not pooled: values taken in different arm positions measure different things."
+population = "Living young men (gill2020: 2404 subjects 20-91 y, the 20-24 y male group); moromizato2016's Japanese adults if its position is the arm at the side."
+changes = "The shoulder-rotation grid of shoulder_fibre_lengths_over_the_ranges_of_motion and rotator_cuff_fibre_lengths_at_the_side_are_those_measured (atlas_shoulder.rs): about 30 deg less external rotation to cover, so fewer infraspinatus and teres minor lengths at the short end."
 
 [[finding]]
 id = "wrist-ulnar-deviation-low"
 parameters = ["spec.toml:coordinates.wrist_deviation.range_deg"]
 kind = "evidence argues for another value"
 text = "The ulnar-deviation limit, 28.3 deg, is an active range read in an abstract (chung1986). Daily tasks were measured to need 40 deg of ulnar deviation (ryu1991), the passive cadaver range at 2 N m is 42.3 (SD 7.2) (crisco2011) and a goniometer series gives 39.4 (SD 11.8) (lendner2019, lead only): the model's limit lies two SD below the cadaver value and below what everyday tasks use. The radial limit, 18.6, agrees with crisco2011 (20.5, SD 9.0)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Ulnar deviation about 40 deg, radial deviation 18.6-20.5 deg."
+basis = "Chosen to cover the passive range the model's limit stands for: crisco2011 42.3 (SD 7.2) at 2 N m, ryu1991's 40 deg used in daily tasks, lendner2019 39.4 (lead); chung1986's active 28.3 lies two SD below the passive values."
+population = "Cadaveric wrists (crisco2011) and living adults (ryu1991, lendner2019)."
+changes = "The wrist-deviation grid of fibre_lengths_stay_within_reach_over_the_ranges_of_motion and wrist_moment_arms_compared_with_measurements (atlas_forearm.rs): 12 deg more ulnar deviation to cover."
 
 [[finding]]
 id = "wrist-and-shoulder-ranges-active-vs-passive"
 parameters = ["spec.toml:coordinates.wrist_flexion.range_deg", "spec.toml:coordinates.shoulder_abduction.range_deg"]
 kind = "conflict"
 text = "The ranges mix passive (CDC, moromizato2016) and active (chung1986) measurements, and Japanese, US and Korean samples. Moromizato's passive wrist flexion and extension (87.0 and 79.0 deg) exceed the active values of chung1986 (73.9, 65.9) by about two of chung's SDs and the cadaver values of crisco2011 (65.2, 64.2); passive and active ranges differ by method, not by error, and the model should state which it means. Moromizato's abduction (179.8, SD 1.2) looks like a ceiling."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "State every range as passive and take passive values throughout: wrist flexion 87 and extension 79 deg (moromizato2016) kept; abduction kept at the 179.8 deg ceiling."
+basis = "Chosen by definition: the model's ranges bound the poses the joint can be put in, which is the passive range; active values (chung1986) are a different quantity."
+population = "Living Japanese adults (moromizato2016) and US adults (CDC)."
+changes = "Only the wrist-deviation range changes (wrist-ulnar-deviation-low)."
 
 [[finding]]
 id = "elbow-flexor-operating-length"
 parameters = ["spec.toml:operating.elbow_flexors.norm_fibre_length"]
 kind = "conflict"
 text = "The calibrated 1.13 sits above Murray 2000's assumed 1.036 (which leaves the model 2.00 SD low at 15 deg) and is consistent in direction with chang1999's optima at 100-110 deg for biceps and brachialis (fibres long near extension); but the value is fitted to strength, not measured, and it is shared by five muscles of different fibre length. No intraoperative sarcomere length of biceps or brachialis is registered."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 1.13 until an intraoperative sarcomere length of biceps or brachialis is read."
+basis = "Calibrated to freylaw2012's 30 men; consistent with chang1999's optima at 100-110 deg."
+population = "30 living men (freylaw2012)."
+changes = "None now."
 
 [[finding]]
 id = "sarcomere-normalisation-mismatch"
 parameters = ["spec.toml:operating.brachioradialis.norm_fibre_length", "spec.toml:operating.extensor_carpi_radialis_brevis.norm_fibre_length", "spec.toml:muscles[brachioradialis].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_radialis_brevis].fibres.optimal_fibre_length_m"]
 kind = "conflict"
 text = "Brachioradialis and ECRB operating lengths divide measured sarcomere lengths by 2.80 um, but their optimal fibre lengths (holzbaur2005) are normalised to 2.7 um, and the rotator cuff divides by 2.7 (ward2006cuff). Divided by 2.7 the brachioradialis ratio would be 1.444 and ECRB 1.111 instead of 1.393 and 1.071 (our arithmetic): a 4 % difference in fibre length at the stated posture, already noted in the spec findings. Both 2.7 and 2.8 trace to the same filament measurement (lieber1994, abstract), which prints 2.80."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Divide by 2.7 um, the length the optimal fibre lengths are normalised to: brachioradialis 1.444, ECRB 1.111."
+basis = "Constructed for consistency: a normalised fibre length is a sarcomere length over the optimal sarcomere length, and the fibre lengths it multiplies are holzbaur2005's at 2.7 um (our arithmetic: 3.90/2.7 and 3.00/2.7)."
+population = "Intraoperative brachioradialis (lieber2005br) and ECRB (lieber1994) patients, as registered."
+changes = "Brachioradialis and ECRB tendon slack lengths shorten by about 4 % of fibre length; elbow flexion strength at long lengths (elbow_strength_compared_with_frey_law_2012) and wrist extension (wrist_strength_compared_with_measurements)."
 
 [[finding]]
 id = "cuff-sarcomere-very-old-fixed"
 parameters = ["spec.toml:operating.supraspinatus.norm_fibre_length", "spec.toml:operating.infraspinatus.norm_fibre_length", "spec.toml:operating.teres_minor.norm_fibre_length", "spec.toml:operating.subscapularis.norm_fibre_length"]
 kind = "evidence argues for another value"
 text = "All four cuff operating lengths come from one study of formaldehyde-fixed shoulders of donors aged 89 (SD 12) y (ward2006cuff), with SE 0.05-0.09 um over n = 10 (SD about 0.16-0.28 um). The source itself notes the fixation position; the two studies that would give a second estimate (langenderfer2004, kleinbreteler1999) were not read. Not a conflict, but the sole evidence is from very old fixed tissue."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep ward2006cuff's operating lengths (1.196, 1.178, 1.037, 0.933)."
+basis = "Direct: the one series of cuff sarcomere lengths registered; mathewson2014 (supraspinatus 3.11, infraspinatus 3.19, teres minor 2.95, subscapularis 2.38 um, 12 fixed shoulders) agrees within 0.1 um for three muscles."
+population = "10 formaldehyde-fixed shoulders of donors 89 +/- 12 y (5 M, 5 F)."
+changes = "None now."
 
 [[finding]]
 id = "middle-of-range-reading"
 parameters = ["spec.toml:operating.middle.middle_of_range"]
 kind = "evidence argues for another value"
 text = "The 0.94 is this model's reading of an abstract sentence ('covering 94 +/- 13 % of optimal sarcomere length'), which could describe the width of the operating range rather than its centre. It fixes about 30 tendon slack lengths. The review's table, which would settle it per muscle, is paywalled; for the wrist muscles with intraoperative data (FCU, lieber1996fcu and lieber1997fcu: 2.84-4.22 um, i.e. 1.0-1.5 of 2.8 um over wrist flexion to extension; our arithmetic) the measured lengths run longer than 0.94 at mid-range."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 0.94 until burkholder2001's table is read."
+basis = "Chosen: the abstract sentence is the only source."
+population = "Not applicable (literature summary)."
+changes = "None now."
 
 [[finding]]
 id = "anconeus-fibre-length"
 parameters = ["spec.toml:muscles[anconeus].fibres.optimal_fibre_length_m", "spec.toml:muscles[anconeus].fibres.pennation_deg"]
 kind = "conflict"
 text = "Anconeus: holzbaur2005 gives 2.7 cm and 0 deg (An et al. 1981, four cadaver arms, not read); stevens2014 measured relaxed fascicles of 44 (SD 9) mm and 13 (SD 3) deg at 90 deg in ten living men. The two differ by about two of Stevens's SDs in length and by four in pennation. The model uses Stevens's in vivo values, taking a relaxed length as optimal; with An's length the muscle's peak force would be 1.6 times larger (our arithmetic: 44/27)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 44 mm and 13 deg (stevens2014)."
+basis = "Chosen: the only first-hand source read; An 1981's 2.7 cm and 0 deg (four cadaver arms) is second-hand through holzbaur2005 and not read."
+population = "10 living men of about 25 y, relaxed muscle at 90 deg of flexion (ultrasound)."
+changes = "None now. Taking An's 2.7 cm instead would raise anconeus peak force 1.6 times and move elbow_strength_compared_with_each_man_of_holzbaur_2007's extension ratio slightly up."
 
 [[finding]]
 id = "brachialis-pennation"
 parameters = ["spec.toml:muscles[brachialis].fibres.pennation_deg"]
 kind = "conflict"
 text = "Brachialis pennation is 0 deg in holzbaur2005 and murray2000 (cadavers, by protractor on the dissected surface), but 9.0 (SD 2.0) deg, range 6.5-12.9, relaxed in living people by ultrasound (herbert1995, 8 subjects, abstract), rising to 24.7 deg in maximal contraction. Zero lies 4.5 SD below the in vivo mean. The force effect at 9 deg is small (cos 9 deg = 0.99), but the in vivo value argues for a non-zero angle."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "9 deg (herbert1995's relaxed in vivo mean, SD 2.0, range 6.5-12.9)."
+basis = "Direct: the one in vivo measurement; the cadaver 0 deg is a surface protractor reading on dissected muscle and lies 4.5 SD below it. herbert1995 is read as an abstract, so the value would enter as an abstract-only input (I41) until the text is read."
+population = "8 living adults (age and sex not recorded), relaxed, by ultrasound."
+changes = "Brachialis force along its tendon falls by 1.2 % (cos 9 deg = 0.988): elbow_strength_compared_with_frey_law_2012 and elbow_strength_compared_with_each_man_of_holzbaur_2007 move by under 1 %; fibre_properties tests that pin pennation to holzbaur2005 would need the new value."
 
 [[finding]]
 id = "triceps-medial-copied"
 parameters = ["spec.toml:muscles[triceps_medial].fibres.optimal_fibre_length_m", "spec.toml:muscles[triceps_lateral].fibres.optimal_fibre_length_m"]
 kind = "evidence argues for another value"
 text = "holzbaur2005 cites Murray 2000 for the triceps, but its 11.4 cm for the lateral head is not Murray's mean (9.3, SD 2.8 cm at 2.8 um; about 9.0 at 2.7 um, our arithmetic), and Murray measured no medial head: the medial head's 11.4 cm and 9 deg are the lateral head's copied. The difference is within Murray's SD, but with Murray's 9.3 cm the lateral head's peak force would be 23 % larger (our arithmetic), in the direction of the model's extension shortfall (0.57 of Holzbaur 2007's men)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Lateral head 9.0 cm (murray2000's 9.3 +/- 2.8 cm at 2.8 um renormalised to 2.7 um); medial head no measured value registered: keep the lateral head's value for it, marked as copied, until a medial-head series is read (ruggiero2016's one 104-year-old gives 3.2 cm medial and 4.7 cm lateral, too old and too few to set it)."
+basis = "Direct for the lateral head (murray2000's own mean, normalised to the 2.7 um the other fibre lengths use); chosen for the medial head (no first-hand composite source)."
+population = "10 fresh-frozen cadaver arms of 9 donors (5 M, 5 F specimens), ages not reported (murray2000)."
+changes = "Lateral and medial heads 23 % stronger: elbow extension in elbow_strength_compared_with_each_man_of_holzbaur_2007 (now 0.57 of Holzbaur's men) rises by roughly 0.05-0.1; the triceps' fibre excursions in fibre_excursions_compared_with_murray_2000 shorten in proportion."
 
 [[finding]]
 id = "fibre-longer-than-muscle"
 parameters = ["spec.toml:muscles[teres_major].fibres.optimal_fibre_length_m", "spec.toml:muscles[latissimus_dorsi_superior].fibres.optimal_fibre_length_m", "spec.toml:muscles[latissimus_dorsi_middle].fibres.optimal_fibre_length_m", "spec.toml:muscles[latissimus_dorsi_inferior].fibres.optimal_fibre_length_m"]
 kind = "evidence argues for another value"
 text = "Optimal fibre lengths longer than the whole muscle measured by MRI in ten living young adults (holzbaur2007vol, Table 2; a fibre cannot be longer than its muscle, though optimal length and length at rest in the scanner differ): teres major 16.2 cm against teres major 10.9 (SD 1.9) cm; latissimus dorsi superior 21.1 cm against latissimus dorsi 19.3 (SD 3.3) cm; latissimus dorsi middle 26.6 cm against latissimus dorsi 19.3 (SD 3.3) cm; latissimus dorsi inferior 30.6 cm against latissimus dorsi 19.3 (SD 3.3) cm. Teres major (16.2 cm, holzbaur2005 after langenderfer2004, whose table was not read) is the clearest: 2.8 SD above the muscle's length; the spec findings already note that teres major and the lowest latissimus bundle have fibres as long as their whole atlas paths and take a 1 mm tendon. Shorter fibres would raise these muscles' peak forces in proportion."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Teres major and the latissimus bundles shorter than their muscle's MRI length: at most 10.9 cm (teres major) and 19.3 cm (latissimus), the MRI means of holzbaur2007vol."
+basis = "Constructed bound: an optimal fibre cannot exceed its muscle's length; holzbaur2005 (teres major 16.2 cm after langenderfer2004, not read) and seth2019 (21-31 cm) exceed it."
+population = "10 living young adults (5 M, 5 F), 28.6 y, MRI (holzbaur2007vol)."
+changes = "Teres major and latissimus stronger in proportion; shoulder adduction and extension in shoulder_strength_compared_with_each_man_of_holzbaur_2007; their fibre-length ranges in shoulder_fibre_lengths_over_the_ranges_of_motion."
 
 [[finding]]
 id = "latissimus-force-rule"
 parameters = ["spec.toml:muscles[latissimus_dorsi_superior].fibres.peak_force_n", "spec.toml:muscles[latissimus_dorsi_middle].fibres.peak_force_n", "spec.toml:muscles[latissimus_dorsi_inferior].fibres.peak_force_n"]
 kind = "conflict"
 text = "The latissimus bundles' peak forces (201.6 + 315.0 + 270.2 = 786.8 N, seth2019) are not made by the rule every other muscle follows. Applied to the measured latissimus volume of living young adults (262.3 cm3, holzbaur2007vol) with the bundles' mean fibre length (26.1 cm) and 50.8 N/cm2, the rule gives about 510 N (our arithmetic); holzbaur2005 has 1059.9 N and five cadavers gave 162-529 N for the whole muscle (bogduk1998, abstract). The value used sits within the spread of the models but above every measurement-based estimate."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "About 510 N for the whole latissimus by the model's own rule, split over the bundles by their share of the volume."
+basis = "Constructed: holzbaur2007vol's 262.3 cm3 over the bundles' mean fibre length 26.1 cm times 50.8 N/cm2 (our arithmetic), the rule every other muscle follows."
+population = "10 living young adults (holzbaur2007vol)."
+changes = "Latissimus 35 % weaker (786.8 to about 510 N): shoulder adduction in shoulder_strength_compared_with_each_man_of_holzbaur_2007 and the whole-arm hold tests."
 
 [[finding]]
 id = "cuff-fibre-length-series"
 parameters = ["spec.toml:muscles[supraspinatus].fibres.optimal_fibre_length_m", "spec.toml:muscles[subscapularis].fibres.optimal_fibre_length_m", "spec.toml:muscles[infraspinatus].fibres.optimal_fibre_length_m", "spec.toml:muscles[teres_minor].fibres.optimal_fibre_length_m"]
 kind = "evidence argues for another value"
 text = "Supraspinatus 6.8 cm and subscapularis 8.7 cm (holzbaur2005 after langenderfer2004, whose table was not read) are longer than every other series now registered. Supraspinatus: ward2006cuff 4.50 +/- 0.32 cm (SE, n 10, so SD about 1.0; normalised, 89 y), mathewson2014 5.65 +/- 0.28 cm (SEM, n 12; normalised), zhang2024 5.98 +/- 0.72 cm (SD, n 20 living, 28 y; DTI, not normalised, arm at the side), ruggiero2016 5.0 cm (one donor, 104 y). Subscapularis: 6.0 +/- 0.47 (SE), 6.36 +/- 0.37 (SEM), 6.18 +/- 0.87 (SD) and 3.8 cm. The model is 0.8-2.3 cm above the highest of these means, more than one SD of any series; the two normalised cadaver series measure sarcomeres longer than 2.7 um in supraspinatus at the side (3.11-3.23 um), so normalising does not explain a longer optimal length. Infraspinatus (7.6 cm against 6.57, 7.60, 6.97 cm) and teres minor (7.4 against 6.09, 7.25 cm cadaveric; zhang2024's 4.19 cm is the authors' least reliable) lie within the spread. Peak force is volume over optimal fibre length, so a supraspinatus of 5.0-5.7 cm would be 19-36 % stronger and a subscapularis of 6.0-6.4 cm 36-45 % stronger (our arithmetic), and their fibre-length ranges over the shoulder's motion would widen in proportion."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Supraspinatus 5.5 cm, subscapularis 6.2 cm (n-weighted means of the three series with ten or more shoulders); infraspinatus 7.6 and teres minor 7.4 cm kept (within the series)."
+basis = "Pooled: mean weighted by n of ward2006cuff (4.50, 6.00 cm; n 10), mathewson2014 (5.65, 6.36 cm; n 12) and zhang2024 (5.98, 6.18 cm; n 20): (4.50*10 + 5.65*12 + 5.98*20)/42 = 5.53 and (6.00*10 + 6.36*12 + 6.18*20)/42 = 6.19 cm (our arithmetic). ruggiero2016 (one donor of 104 y) is left out; the cadaver series are normalised to 2.7 um, zhang2024's DTI lengths are not."
+population = "42 shoulders: 22 cadaveric (donors of about 89 y and of unreported age) and 20 living adults of 28 y; the in vivo series carries half the weight."
+changes = "Supraspinatus 23 % and subscapularis 41 % stronger (peak force is volume over fibre length); shoulder_strength_compared_with_each_man_of_holzbaur_2007 abduction and adduction rise; rotator_cuff_fibre_lengths_at_the_side_are_those_measured and shoulder_fibre_lengths_over_the_ranges_of_motion see wider normalised ranges; tendon slack lengths of both re-derived."
 
 [[finding]]
 id = "cuff-pennation-by-method"
 parameters = ["spec.toml:muscles[supraspinatus].fibres.pennation_deg", "spec.toml:muscles[infraspinatus].fibres.pennation_deg", "spec.toml:muscles[teres_minor].fibres.pennation_deg", "spec.toml:muscles[subscapularis].fibres.pennation_deg"]
 kind = "conflict"
 text = "Rotator-cuff pennation depends on how and in whom it is measured, beyond every series' spread. The model's 7, 19, 24 and 20 deg (supraspinatus, infraspinatus, teres minor, subscapularis; holzbaur2005 after langenderfer2004) sit between surface goniometry on fixed cadaver muscle (ward2006cuff 5.1, 1.4, 0.6, 0 deg, SE 0-0.8, 89 y; mathewson2014 8.0, 11.8, 6.8, 13.3 deg, SEM 0.9-2.8; ruggiero2016 0, 17.5, 0, 15.5 deg) and 3D angles to the aponeurosis in living young adults by DTI (zhang2024 17, 20, 22, 21 deg, SD 2-3). wu2024 shows a threefold regional range within one supraspinatus (deep 3.3, anterior 7.6, posterior 11.0 deg). zhang2024 attribute the difference to age and to the 3D definition. Teres minor's 24 deg is above both cadaveric series (0.6 and 6.8 deg) though near the in vivo 22 deg. The force along the tendon changes at most by the cosine (cos 24 deg = 0.91, cos 0 = 1), so the consequence is under 10 %."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "zhang2024's in vivo angles: supraspinatus 17, infraspinatus 20, teres minor 22, subscapularis 21 deg."
+basis = "Chosen by population: the composite arm is a living adult and the strength targets are living young adults; zhang2024 is the one in vivo series (DTI, 3-D angle to the aponeurosis). The cadaver series (ward2006cuff, mathewson2014, ruggiero2016) measure surface angles on fixed muscle of very old donors."
+population = "20 living adults (11 M, 9 F), 28 +/- 6 y, 1.71 m, 64 kg, right shoulder, arm at the side."
+changes = "Force along the tendon changes by the cosine ratio: supraspinatus -3.7 %, infraspinatus -0.6 %, teres minor +1.9 %, subscapularis -0.6 %; shoulder strength tests move by under 2 %."
 
 [[finding]]
 id = "thumb-extensor-abductor-fibre-length"
 parameters = ["spec.toml:muscles[abductor_pollicis_longus].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_pollicis_brevis].fibres.optimal_fibre_length_m"]
 kind = "evidence argues for another value"
 text = "Abductor pollicis longus 7.1 cm and extensor pollicis brevis 6.8 cm (holzbaur2005 after jacobson1992, not read) are 1.8-1.9 times the fascicle lengths of 18 living young adults by ultrasound (benoit2025: APL 3.8 +/- 0.4, EPB 3.7 +/- 0.5 cm, so the model is 6-8 SD above their means; the authors report their values differ from Jacobson 1992's at p < 0.0001), and above both new cadaver specimens normalised to 2.7 um (mirakhorlo2016, 87 y: 5.01 and 4.05 cm; ruggiero2016, 104 y: 3.4 and 2.7 cm). benoit2025's lengths are at rest and not normalised; at the forearm's measured sarcomere lengths (about 2.4-3.4 um, lieber1994 for ECRB) normalising to 2.7 um changes a length by a factor of about 0.8-1.1, too little to close a factor of 1.8 (our reasoning). The two thumb muscles' peak forces, volume over optimal fibre length, would nearly double with fibres of 3.7-5.0 cm. Extensor pollicis longus (5.4 cm against 4.7 +/- 0.5, 4.40, 3.2 cm) and flexor pollicis longus (5.5 cm against 6.5 +/- 0.8, 5.90, 4.7 cm) lie within the spread."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Abductor pollicis longus 3.8 cm, extensor pollicis brevis 3.7 cm."
+basis = "Pooled, n-weighted: benoit2025 (3.8, 3.7 cm; n 18 living), mirakhorlo2016 (5.01, 4.05; n 1) and ruggiero2016 (3.4, 2.7; n 1): (3.8*18 + 5.01 + 3.4)/20 = 3.84 and (3.7*18 + 4.05 + 2.7)/20 = 3.67 cm (our arithmetic). holzbaur2005's 7.1 and 6.8 cm (after Jacobson 1992, not read) are 6-8 SD above the living mean."
+population = "Mostly 18 living young adults (10 M, 8 F, 22.7 y; ultrasound at rest, not normalised to sarcomere length) and two very old female donors."
+changes = "Both muscles' peak forces nearly double (volume over fibre length); wrist_strength_compared_with_measurements (radial deviation and extension shares), fibre_lengths_stay_within_reach_over_the_ranges_of_motion and fibre_lengths_compared_with_measurements (atlas_forearm.rs) see normalised excursions about 1.9 times larger."
 
 [[finding]]
 id = "ecu-fibre-length"
 parameters = ["spec.toml:muscles[extensor_carpi_ulnaris].fibres.optimal_fibre_length_m", "spec.toml:muscles[extensor_carpi_ulnaris_ulnar].fibres.optimal_fibre_length_m"]
 kind = "evidence argues for another value"
 text = "Extensor carpi ulnaris 6.2 cm (holzbaur2005 after lieber1990, not read; the ulnar head copies it) is longer than all three new measurements: benoit2025 4.18 cm in 18 living adults (SD 0.46 between participants, range of participant means 3.30-4.81; our arithmetic on the printed per-image table, the paper prints no ECU summary), mirakhorlo2016 4.56 cm (one 87-year-old, normalised) and ruggiero2016 2.3 cm (one 104-year-old). The model is 4 SD above the living mean; benoit2025's lengths are at rest with the forearm pronated and not normalised. A 4.2-4.6 cm ECU would be 35-48 % stronger (our arithmetic)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Extensor carpi ulnaris (both heads) 4.1 cm."
+basis = "Pooled, n-weighted: benoit2025 4.18 cm (n 18 living; our arithmetic on its per-image table), mirakhorlo2016 4.56 (n 1), ruggiero2016 2.3 (n 1): (4.18*18 + 4.56 + 2.3)/20 = 4.10 cm (our arithmetic)."
+population = "Mostly 18 living young adults (10 M, 8 F, 22.7 y), forearm pronated at rest, not normalised; two very old female donors."
+changes = "ECU 51 % stronger: ulnar deviation and wrist extension in wrist_strength_compared_with_measurements; normalised fibre excursions over wrist motion 1.5 times larger in fibre_lengths_stay_within_reach_over_the_ranges_of_motion."

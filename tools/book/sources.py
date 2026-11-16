@@ -117,6 +117,9 @@ DERIVATIONS = ("direct", "pooled", "analogue", "calibrated", "constructed", "cho
 EVIDENCE = ("several sources", "one source", "analogue only", "constructed only", "not applicable")
 PARAMETER_FIELDS = ("key", "value", "quantity", "derivation", "how", "why", "evidence")
 CANDIDATE_FIELDS = ("source", "value", "subjects", "method")
+# Every finding carries a derivation proposal (data round 3): advice, not a model value.
+PROPOSAL_FIELDS = ("status", "value", "basis", "population", "changes")
+PROPOSAL_STATUS = "proposal for the owner and a later modelling round; no model value is changed by it"
 
 
 def load():
@@ -519,6 +522,17 @@ def check_register(sources):
         for key in item.get("parameters", []):
             if key not in keys:
                 problems.append(f"{path.relative_to(ROOT)}: names unregistered parameter {key}")
+    for path, finding in findings:
+        where = f"{path.relative_to(ROOT)}: finding {finding.get('id', '?')}"
+        proposal = finding.get("proposal")
+        if not isinstance(proposal, dict):
+            problems.append(f"{where}: no derivation proposal")
+            continue
+        gone = [field for field in PROPOSAL_FIELDS if blank(proposal.get(field))]
+        if gone:
+            problems.append(f"{where}: proposal lacks {', '.join(gone)}")
+        elif proposal["status"] != PROPOSAL_STATUS:
+            problems.append(f"{where}: proposal status must be {PROPOSAL_STATUS!r}")
     return problems
 
 
