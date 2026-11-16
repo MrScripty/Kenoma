@@ -162,7 +162,7 @@ notes = "Specimens from a tissue bank."
 
 [carrillo2020]
 source = "carrillo2020"
-tables = ["i_elbow_ligament_geometry"]
+tables = ["i_elbow_ligament_geometry", "joints/ligaments"]
 provenance = "primary"
 read = "full"
 n_subjects = 5
@@ -178,8 +178,8 @@ side = "2 right, 3 left"
 dominance = "not reported"
 condition = "No history of previous trauma or pathology."
 preparation = "Stored at -20 C in sealed bags, thawed overnight; IOM structures marked with surgical clips; scanned in full supination."
-method_class = ["cadaver imaging"]
-method_detail = "Micro-CT of whole forearms and 3-D models of the interosseous membrane; thickness by CCD laser scanner across the fibres."
+method_class = ["cadaver imaging", "tensile test, bone-ligament-bone"]
+method_detail = "Micro-CT of whole forearms and 3-D models of the interosseous membrane; thickness by CCD laser scanner across the fibres. Tensile tests (Table 4; the rows of joints/ligaments): radius and ulna fragment in bone cups, 0.5 N preload, 25 cycles to 1 % strain at 30 mm/min, then a ramp to failure at 30 mm/min (Zwick 1456)."
 basis = "Registry notes; methods re-read 2026-11-15 in the Europe PMC full-text XML (Specimen preparation)."
 population = "Caucasian donors (Science Care donor platform)"
 
@@ -948,7 +948,7 @@ basis = "Registry notes and table rows (abstract only); the abstract re-read on 
 
 [nimura2024]
 source = "nimura2024"
-tables = ["i_elbow_ligament_geometry"]
+tables = ["i_elbow_ligament_geometry", "joints/ligaments"]
 provenance = "primary"
 read = "full"
 n_subjects = "not applicable"
@@ -1238,7 +1238,7 @@ basis = "Registry notes and table rows (abstract only); the abstract re-read on 
 
 [seki2002]
 source = "seki2002"
-tables = ["i_elbow_ligament_geometry"]
+tables = ["i_elbow_ligament_geometry", "joints/stability"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -1596,7 +1596,7 @@ population = "Brazil"
 
 [tubbs2006]
 source = "tubbs2006"
-tables = ["i_elbow_ligament_geometry"]
+tables = ["i_elbow_ligament_geometry", "joints/ligaments", "joints/stability"]
 provenance = "primary"
 read = "full"
 n_subjects = 30

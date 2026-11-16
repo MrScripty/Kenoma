@@ -313,7 +313,7 @@ basis = "Registry notes (sections 2 and 3 read in full)."
 
 [bottlang2000]
 source = "bottlang2000"
-tables = ["h_joint_axes_and_frames"]
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry", "joints/stability"]
 provenance = "primary"
 read = "full"
 n_subjects = "not recorded"
@@ -380,7 +380,7 @@ notes = "The abstract as re-read does not name the specimen type; the registry n
 
 [ericson2003]
 source = "ericson2003"
-tables = ["h_joint_axes_and_frames"]
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -402,7 +402,7 @@ basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry not
 
 [london1981]
 source = "london1981"
-tables = ["h_joint_axes_and_frames"]
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -424,7 +424,7 @@ basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry not
 
 [morrey1976]
 source = "morrey1976"
-tables = ["h_joint_axes_and_frames"]
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -534,7 +534,7 @@ basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry not
 
 [vanroy2005]
 source = "vanroy2005"
-tables = ["h_joint_axes_and_frames"]
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
 provenance = "primary"
 read = "abstract"
 n_subjects = 20
@@ -556,7 +556,7 @@ basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry not
 
 [tay2010]
 source = "tay2010"
-tables = ["h_joint_axes_and_frames"]
+tables = ["h_joint_axes_and_frames", "joints/joint_geometry"]
 provenance = "primary"
 read = "abstract"
 n_subjects = 5

@@ -3,7 +3,7 @@
 
     sources.py render     write book/src/appendix/sources.md from the registry
     sources.py check      fail if any chapter or data file names a source id that is not registered,
-                          if a measurement table lacks subject and method records, or if a
+                          if a measurement or joint table lacks subject and method records, or if a
                           model parameter is missing from the parameter register; report (without
                           failing) the model inputs taken from an abstract or second-hand (issue I41)
     sources.py ids        print every registered id, one per line
@@ -12,7 +12,8 @@
                           model inputs taken from an abstract or second-hand
 
 The registry (reference/sources/*.toml) is the only place a citation is written out.
-Subject and method records: reference/measurements/subjects/ (schema in its README.md).
+Subject and method records: reference/measurements/subjects/ (schema in its README.md); they
+cover the tables of reference/measurements/ and reference/joints/ (named joints/<stem>).
 Parameter register: models/arm/register/ (schema in its README.md); it covers every numeric
 value of models/arm/*spec.toml and models/anthropometry/segments.toml.
 """
@@ -33,6 +34,7 @@ DATA_ID = re.compile(r"^\s*source(?:_id)?\s*=\s*\"([^\"]+)\"", re.M)
 
 # ---------------------------------------------------------------- subject and method records
 MEASUREMENTS = ROOT / "reference" / "measurements"
+JOINTS = ROOT / "reference" / "joints"
 SUBJECTS = MEASUREMENTS / "subjects"
 # What a field holds when it holds no value.
 #   not reported    the source was read where it would say, and it does not say
@@ -265,11 +267,13 @@ def value_problem(field, value):
 
 def record_tables():
     """Every table that needs subject records, by the name records use for it."""
-    return {path.stem: path for path in sorted(MEASUREMENTS.glob("*.csv"))}
+    tables = {path.stem: path for path in sorted(MEASUREMENTS.glob("*.csv"))}
+    tables.update({f"joints/{path.stem}": path for path in sorted(JOINTS.glob("*.csv"))})
+    return tables
 
 
 def check_subjects(sources):
-    """Every measurement table has a subject and method record for each source it names."""
+    """Every measurement and joint table has a subject and method record for each source it names."""
     cohorts, problems = load_cohorts()
     tables = record_tables()
     covered = set()

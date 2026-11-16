@@ -689,7 +689,7 @@ basis = "Table row (peters2018 Table 1, read in R8); the studies' subjects were 
 
 [miyamura2019]
 source = "miyamura2019"
-tables = ["i_elbow_cartilage"]
+tables = ["i_elbow_cartilage", "joints/cartilage"]
 provenance = "primary"
 read = "full"
 n_subjects = 12
@@ -892,7 +892,7 @@ basis = "Methods of the Europe PMC full text PMC8980741, re-read 2026-11-15; reg
 
 [callaway1997]
 source = "callaway1997"
-tables = ["j_real_elbow"]
+tables = ["j_real_elbow", "joints/stability"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -1406,7 +1406,7 @@ population = "Chinese"
 
 [naghdbishi2025]
 source = "naghdbishi2025"
-tables = ["i_elbow_fe_ligament_models"]
+tables = ["i_elbow_fe_ligament_models", "joints/models"]
 provenance = "primary"
 read = "full"
 n_subjects = 1
@@ -1450,7 +1450,7 @@ basis = "Methods of the Europe PMC full text PMC6061104, re-read 2026-11-15; reg
 
 [xu2022]
 source = "xu2022"
-tables = ["i_elbow_fe_ligament_models"]
+tables = ["i_elbow_fe_ligament_models", "joints/models"]
 provenance = "primary"
 read = "full"
 n_subjects = 1
