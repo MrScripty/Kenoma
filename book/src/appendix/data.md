@@ -19,7 +19,7 @@ The simulator's results are only as good as the numbers it starts from. This app
 
 The directory also holds a manifest with a hash of every file, the atlas's own part lists, the licence evidence, and measurements made on the surfaces: mesh quality, overlaps between neighbouring structures, joint spaces and bony landmarks.
 
-The atlas has no ligaments, no joint cartilage, no joint capsules and no separate tendons; each tendon is drawn as part of its muscle's surface. A denser earlier release exists but is not stored, because its licence terms could not be settled.
+The atlas has no ligaments, no joint cartilage, no joint capsules and no separate tendons; each tendon is drawn as part of its muscle's surface. A denser earlier release, 3.0, exists. Its own documents state a share-alike licence, so the model does not use it and the repository does not carry it; a copy is kept outside the repository only for comparison.
 
 ## Body-segment proportions
 
@@ -66,4 +66,10 @@ No coordinate in `arm.json` is typed in by hand. The tool measures joint centres
 | KaTeX 0.16.4 (stylesheet and fonts) | Displays mathematics | MIT |
 | mdBook | Renders the chapters and supplies the page theme, which bundles further components under their own licences | MPL 2.0 |
 
+## Licences and credit
+
 The simulator, the laboratories and the text of this book are under the repository's licence, the Apache License 2.0. The atlas surfaces remain under CC BY 4.0 with the attribution above.
+
+Any source may be cited. A source whose licence is share-alike or forbids commercial use is not copied into the repository: its data files, tables and text stay out of it. What the model takes from such a source is a value derived from it, or a summary in this project's own words, and the table row that holds it says so (`reference/sources/README.md`, "Sources kept only locally").
+
+The arm's subcutaneous layer measured on the Segmented Internal Organs labels ([Hoehne et al. 2025](sources.md#hohne2025sio)) is derived from the Visible Human Male of the U.S. National Library of Medicine's Visible Human Project ([NLM terms](sources.md#nlm-vhp-terms)). Courtesy of the U.S. National Library of Medicine.
