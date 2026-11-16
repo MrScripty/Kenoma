@@ -806,7 +806,7 @@ basis = "Registry notes: the repository PDF was read, but its inline numbers (ag
 
 [lacourpaille2013]
 source = "lacourpaille2013"
-tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive"]
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive", "e_multi_muscle_dynamics_human_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = "12 recruited, 10 analysed"

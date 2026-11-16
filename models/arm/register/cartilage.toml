@@ -72,6 +72,18 @@ cohort = "harris2012"
 value = "hip cartilage neo-Hookean G 13.6 MPa, K 1359 MPa"
 subjects = "models of 10 normal hips"
 method = "finite-element model"
+[[parameter.candidates]]
+source = "loy2018"
+cohort = "loy2018"
+value = "shoulder (nearest upper-limb analogue): equilibrium aggregate modulus HA0 0.32 (SD 0.12) MPa glenoid and humeral head, rising to 3.1-4.8 MPa at 50 % strain"
+subjects = "10 cadaveric fresh-frozen, 9 M, 1 F, 60.2 y"
+method = "other"
+[[parameter.candidates]]
+source = "huang2005"
+cohort = "huang2005"
+value = "shoulder (analogue): equilibrium aggregate modulus 0.145 (SD 0.092) MPa in compression against equilibrium tensile modulus 3.90 (SD 2.97) MPa; 5 donors 51-66 y"
+subjects = "5 cadaveric fresh-frozen, 3 M, 2 F, 57 y"
+method = "other; tensile test, tissue strips"
 
 [[parameter]]
 key = "cartilage-spec.toml:material.poisson_ratio"
@@ -249,3 +261,9 @@ id = "cartilage-thickness-mri-thinner"
 parameters = ["cartilage-spec.toml:thickness.trochlea_mm", "cartilage-spec.toml:thickness.capitellum_mm", "elbow-spec.toml:contact.thickness.trochlea_mm", "elbow-spec.toml:contact.thickness.capitellum_mm"]
 kind = "conflict"
 text = "In vivo MRI of 180 adults (misir2021, 18-79 y, 2 mm slices) gives 0.51-0.72 mm on the anterior and inferior trochlea and capitellum, about half of the cadaveric laser scans the model uses (miyamura2019, 0.79-1.23 mm zone medians, 20 elderly embalmed elbows); its printed SDs equal its means at several points and its 2 mm slices are coarse against a 1 mm layer, so it does not displace the laser scans, but it widens the measured range below the model's values. Men are thicker than women at two lateral points (p < 0.05)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep miyamura2019's laser-scan thicknesses (trochlea 0.79-1.08 mm, capitellum 0.67-1.23 mm by zone; 0.96 and 1.08 mm in the foundation)."
+basis = "Chosen by method resolution: laser scanning of exposed cartilage resolves a 1 mm layer; misir2021's 2 mm MRI slices do not, and its SDs equal its means at several points."
+population = "20 embalmed elbows of 12 donors (6 M, 6 F), 86 y (74-95)."
+changes = "None. For later personalisation, misir2021's sex difference (men thicker at two lateral points) is the data to keep."

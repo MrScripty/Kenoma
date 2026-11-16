@@ -35,11 +35,11 @@ title = "The Development of Whole-body High-resolution Voxel Models of the Avera
 year = 2002
 venue = "Japanese Journal of Medical Electronics and Biological Engineering 40(4):239-246"
 doi = "10.11239/jsmbe1963.40.239"
-url = "https://www.jstage.jst.go.jp/article/jsmbe1963/40/4/40_4_239/_article/-char/en"
+url = "https://www.jstage.jst.go.jp/article/jsmbe1963/40/4/40_4_239/_pdf"
 access = "partial"
-read = "abstract"
+read = "full"
 verified = "2026-11-13"
-notes = "English abstract on J-STAGE: MR images of volunteers taken as a series of scans over several days, in blocks, with 'an implement ... to keep the position and form of the subject'; resolution changed to 2 x 2 mm; 51 tissues, segmented manually. No age, stature or mass in the abstract. Japanese body text not read."
+notes = "English abstract on J-STAGE: MR images of volunteers taken as a series of scans over several days, in blocks, with 'an implement ... to keep the position and form of the subject'; resolution changed to 2 x 2 mm; 51 tissues, segmented manually. No age, stature or mass in the abstract. Japanese body text not read. Data round 3 (2026-11-15): read in full (J-STAGE PDF in Japanese, the url above; Tables 3 and 4 read from the page image, p. 243). The TARO volunteer was 22 y, 172.8 cm and 65.0 kg, chosen as the volunteer nearest the Japanese 18-30 average (171.4 cm, 63.3 kg); the voxel model measures 1,732 mm. Table 3 gives eleven body dimensions of the model (none of the arm; bideltoid breadth 454 mm the nearest); Table 4 gives whole-body tissue masses from voxel counts (bone 11,186 g, fat 14,444.7 g, muscle 26,566.4 g, skin 3,722 g), about 22 % fat by mass (our arithmetic). No arm segment lengths or masses are published. Values in reference/measurements/g_multi_segment_inertia_round3.csv."
 
 [nict-voxel-models]
 authors = "National Institute of Information and Communications Technology (NICT), Electromagnetic Compatibility Laboratory"
@@ -647,11 +647,11 @@ title = "Are current measurements of lower extremity muscle architecture accurat
 year = 2009
 venue = "Clinical Orthopaedics and Related Research 467(4):1074-1082"
 doi = "10.1007/s11999-008-0594-8"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18972175%20AND%20SRC:MED&resultType=core&format=json"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051/"
 access = "open"
-read = "abstract"
+read = "full"
 verified = "2026-11-13"
-notes = "Abstract read directly (no sarcomere statement in it). An automated summary of the free PMC page (PMC2650051) reports the Methods sentence '2.7 um represents the optimum sarcomere length for human muscle' with reference 22 = Lieber, Loren and Friden 1994; not checked by eye, but it matches ward2006cuff, which was read in full."
+notes = "Abstract read directly (no sarcomere statement in it). An automated summary of the free PMC page (PMC2650051) reports the Methods sentence '2.7 um represents the optimum sarcomere length for human muscle' with reference 22 = Lieber, Loren and Friden 1994; not checked by eye, but it matches ward2006cuff, which was read in full. Data round 3 (2026-11-15): read in full in PMC (PMC2650051; the url above, which replaces a Europe PMC search record). 21 formaldehyde-fixed lower extremities (9 M, 12 F; 83 +/- 9 y; 168.4 +/- 9.3 cm; 82.7 +/- 15.3 kg) fixed in the anatomical position, ankles about 50 deg plantarflexed; Table 3 gives 27 muscles' architecture (mean +/- SD). Taken in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv: sarcomere lengths 2.12-3.31 um, their mean over muscles 2.70 um (SD 0.38; our arithmetic); normalisation to 2.7 um, citing lieber1994."
 
 [lieber2011]
 authors = "Lieber R. L., Ward S. R."

@@ -136,6 +136,49 @@ value = "humerus body 1.99757 kg of a 75 kg model (2.66 %, our arithmetic)"
 subjects = "not applicable (model of a nominal 50th percentile male, 1.77 m, 75 kg)"
 method = "model parameters as published"
 cohort = "saul2015"
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "merrill2019"
+cohort = "merrill2019"
+value = "de Leva's fractions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (upper-arm mass) and 39.7 % (upper-arm k) in 280 working adults"
+subjects = "280 living, 132 M, 148 F, 44.9 y"
+method = "anthropometry; in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "cheng2000"
+cohort = "cheng2000"
+value = "upper arm 4.0 % of body mass (MRI, 8 Chinese men; abstract)"
+subjects = "8 living, 8 M, 0 F, 26 y"
+method = "in vivo imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"
@@ -171,6 +214,49 @@ subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
 method = "cadaver dissection measurement"
 cohort = "clauser1969"
 note = "Bony-landmark ends; not directly comparable."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "merrill2019"
+cohort = "merrill2019"
+value = "de Leva's fractions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (upper-arm mass) and 39.7 % (upper-arm k) in 280 working adults"
+subjects = "280 living, 132 M, 148 F, 44.9 y"
+method = "anthropometry; in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "durkin2003"
+cohort = "durkin2003"
+value = "see the table"
+subjects = "living"
+method = "in vivo imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_sagittal_percent_of_length"
@@ -198,6 +284,24 @@ subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Win
 method = "cadaver dissection measurement (as tabulated by Winter)"
 cohort = "duarte_bmc_bsp"
 note = "Ends: glenohumeral axis to elbow axis; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_transverse_percent_of_length"
@@ -225,6 +329,18 @@ subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Win
 method = "cadaver dissection measurement (as tabulated by Winter)"
 cohort = "duarte_bmc_bsp"
 note = "Ends: glenohumeral axis to elbow axis; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.upper-arm.gyration_radius_longitudinal_percent_of_length"
@@ -244,6 +360,18 @@ subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
 method = "anthropometry"
 cohort = "deleva1996-men"
 used = true
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.forearm.mean_length_mm"
@@ -304,6 +432,43 @@ value = "ulna 1.1053 + radius 0.23359 kg of a 75 kg model (1.79 %, our arithmeti
 subjects = "not applicable (model of a nominal 50th percentile male, 1.77 m, 75 kg)"
 method = "model parameters as published"
 cohort = "saul2015"
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "merrill2019"
+cohort = "merrill2019"
+value = "de Leva's fractions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (upper-arm mass) and 39.7 % (upper-arm k) in 280 working adults"
+subjects = "280 living, 132 M, 148 F, 44.9 y"
+method = "anthropometry; in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "durkin2003"
+cohort = "durkin2003"
+value = "see the table"
+subjects = "living"
+method = "in vivo imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.forearm.com_from_proximal_end_percent_of_length"
@@ -339,6 +504,36 @@ subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
 method = "cadaver dissection measurement"
 cohort = "clauser1969"
 note = "Bony-landmark ends; not directly comparable."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "smith2018"
+cohort = "smith2018-men"
+value = "upper arm 3.08 (SD 0.42) % BM, CoM 39.8 (2.3) %; forearm 1.68 (0.33) %, 42.8 (1.7) %; hand 0.71 (0.16) %, sexes pooled, surface-scan planes not joint centres"
+subjects = "men: 62 living, 62 M, 0 F, 34 y; women: 33 living, 0 M, 33 F, 32 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_sagittal_percent_of_length"
@@ -366,6 +561,30 @@ subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Win
 method = "cadaver dissection measurement (as tabulated by Winter)"
 cohort = "duarte_bmc_bsp"
 note = "Ends: elbow axis to ulnar styloid; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "chambers2011"
+cohort = "chambers2011"
+value = "DXA upper-arm CoM 10.5-14.0 % more proximal than de Leva's prediction in all eight older-adult groups; forearm CoM 1.2-3.6 % more proximal"
+subjects = "83 living, 41 M, 42 F"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_transverse_percent_of_length"
@@ -393,6 +612,18 @@ subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Win
 method = "cadaver dissection measurement (as tabulated by Winter)"
 cohort = "duarte_bmc_bsp"
 note = "Ends: elbow axis to ulnar styloid; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.forearm.gyration_radius_longitudinal_percent_of_length"
@@ -412,6 +643,18 @@ subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
 method = "anthropometry"
 cohort = "deleva1996-men"
 used = true
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.hand.mean_length_mm"
@@ -472,6 +715,18 @@ value = "hand 0.5819 kg of a 75 kg model (0.78 %, our arithmetic)"
 subjects = "not applicable (model of a nominal 50th percentile male, 1.77 m, 75 kg)"
 method = "model parameters as published"
 cohort = "saul2015"
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.hand.com_from_proximal_end_percent_of_length"
@@ -507,6 +762,18 @@ subjects = "13 embalmed male cadavers, mean 49.3 y (28-74), 66.5 kg"
 method = "cadaver dissection measurement"
 cohort = "clauser1969"
 note = "Bony-landmark ends; not directly comparable."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_sagittal_percent_of_length"
@@ -534,6 +801,18 @@ subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Win
 method = "cadaver dissection measurement (as tabulated by Winter)"
 cohort = "duarte_bmc_bsp"
 note = "Ends: wrist axis to knuckle II of the middle finger; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_transverse_percent_of_length"
@@ -561,6 +840,18 @@ subjects = "Dempster's (1955) cadavers, not read; secondary transcription of Win
 method = "cadaver dissection measurement (as tabulated by Winter)"
 cohort = "duarte_bmc_bsp"
 note = "Ends: wrist axis to knuckle II of the middle finger; secondary."
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.male.hand.gyration_radius_longitudinal_percent_of_length"
@@ -580,6 +871,18 @@ subjects = "100 men, mean 24 y, 1.741 m, 73.0 kg (living, gamma-ray scanning)"
 method = "anthropometry"
 cohort = "deleva1996-men"
 used = true
+[[parameter.candidates]]
+source = "ae1992"
+cohort = "ae1992-men"
+value = "Japanese men (n = 215, 19.9 y, 175.1 cm, 69.6 kg): upper arm (acromion-EJC) 2.7 % BM, CoM 52.9 %, k 26.2/25.7/10.7 % (frontal/sagittal/long axes); forearm (EJC-WJC) 1.6 %, 41.5 %, 27.9/27.7/11.5 %; hand (WJC-MCP3) 0.6 %, 89.1 %, 51.9/57.1/31.4 %"
+subjects = "men: 215 living, 215 M, 0 F, 19.9 y; women: 80 living, 0 M, 80 F, 19.9 y"
+method = "anthropometry"
+[[parameter.candidates]]
+source = "okada1996"
+cohort = "okada1996-men"
+value = "Japanese men 62-86 y (n = 90): upper arm 2.5 % BM, CoM 54.9 % (acromion-EJC), k 25.5/25.6/11.8 %; forearm 1.7 %, 42.7 %, 28.6/28.6/11.2 %; hand 0.8 %, 82.0 %, 54.5/53.7/29.2 %"
+subjects = "men: 90 living, 90 M, 0 F, 75.1 y; women: 89 living, 0 M, 89 F, 73 y"
+method = "anthropometry"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.female.group.subjects"
@@ -709,6 +1012,12 @@ subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
 method = "anthropometry"
 cohort = "deleva1996-women"
 used = true
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.female.upper-arm.gyration_radius_sagittal_percent_of_length"
@@ -822,6 +1131,12 @@ subjects = "15 women, mean 19 y, 1.735 m, 61.9 kg (living, gamma-ray scanning)"
 method = "anthropometry"
 cohort = "deleva1996-women"
 used = true
+[[parameter.candidates]]
+source = "chambers2010"
+cohort = "chambers2010-female-old-non-obese"
+value = "Older men (DXA, n = 7-14 per group): upper arm 2.52-2.59 % BM, CoM 49.6-50.3 % from the acromion end, frontal k 24.9-25.3 %; forearm 1.47-1.70 %, CoM 44.1-44.7 %, k 25.5-25.9 %"
+subjects = "female old non-obese: 8 living, 0 M, 8 F, 70.36 y; female old obese: 10 living, 0 M, 10 F, 70.88 y; female elderly non-obese: 13 living, 0 M, 13 F, 79.23 y; female elderly obese: 11 living, 0 M, 11 F, 79.47 y; male old non-obese: 7 living, 7 M, 0 F, 69.84 y; male old obese: 10 living, 10 M, 0 F, 70.59 y; male elderly non-obese: 14 living, 14 M, 0 F, 79.08 y; male elderly obese: 10 living, 10 M, 0 F, 78.49 y"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "anthropometry/segments.toml:de-leva-1996.female.forearm.gyration_radius_sagittal_percent_of_length"
@@ -1358,3 +1673,33 @@ id = "upper-arm-centre-of-mass"
 parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"]
 kind = "conflict"
 text = "The atlas arm puts the upper arm's centre of mass 57.72 % of the way from the shoulder joint centre to the elbow joint centre (de Leva's adjustment of Zatsiorsky's 100 living men, gamma-ray scanning). Dempster's cadavers as tabulated by Winter put it at 43.6 % from the glenohumeral axis, and Clauser's 13 embalmed cadavers at 51.3 % (SD 2.7) of acromion-radiale length from the acromion. The forearm's values are closer (45.74 against 43.0 and 38.96 %). The three use different segment ends, so part of the 14-point spread is definition, but the spread is about five times Clauser's SD and no registered source measures the upper arm's centre of mass between joint centres a second time. The shoulder's gravity torque from the upper arm is proportional to it."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "About 50 % of the shoulder-to-elbow joint-centre length (as upper-arm-centre-of-mass-dxa)."
+basis = "De Leva's 57.72 % reduced by the within-subject DXA difference of chambers2011's men (13.25 %, n-weighted over four groups; our arithmetic); every other method read (Dempster 43.6, Clauser 51.3, ae1992 52.9 and okada1996 54.9 % of acromion-to-elbow) lies on the same side of de Leva, though with other segment ends."
+population = "41 living men of 65-86 y (chambers2011, DXA); young men (ae1992) in direction only."
+changes = "As upper-arm-centre-of-mass-dxa."
+
+[[finding]]
+id = "forearm-centre-of-mass"
+kind = "evidence argues for another value"
+parameters = ["anthropometry/segments.toml:de-leva-1996.male.forearm.com_from_proximal_end_percent_of_length"]
+text = "De Leva puts the forearm's centre of mass 45.74 % of the elbow-to-wrist joint-centre length from the elbow. Living series with the same joint-centre ends put it nearer the elbow: 41.5 % (SD 2.0) in 215 young Japanese men by the geometric method (ae1992), 42.7 % in 90 men of 75 y (okada1996), and 44.1-44.7 % by DXA in 41 men of 65-86 y (chambers2010, frontal plane); a surface-scan series with plane ends gives 42.8 % (smith2018, 95 adults). ae1992's young men lie about two of its SDs below de Leva. The long-axis radius of gyration agrees (ae1992 11.5 %, SD 1.2, against 12.1 %)."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "42.9 % of the elbow-to-wrist joint-centre length for the composite man."
+basis = "Pooled, n-weighted, over the young men with joint-centre ends: ae1992 41.5 % (n 215) and de Leva 45.74 % (n 100): (41.5*215 + 45.74*100)/315 = 42.85 % (our arithmetic). The older series (okada1996, chambers2010) are kept for personalisation; with them the mean is 43.0 %."
+population = "315 living young men: 215 Japanese university athletes of 19.9 y (geometric method from photographs) and de Leva's 100 men of 24 y (gamma-ray scanning)."
+changes = "The forearm's gravity torque at the elbow falls by about 6 % and its inertia about the elbow by a little more: the elbow's holding activations in the lift and hold tests (atlas_lift.rs, atlas_shoulder.rs whole-arm hold), anthropometry.rs in crates/biomech if it pins de Leva's value."
+
+[[finding]]
+id = "upper-arm-centre-of-mass-dxa"
+kind = "evidence argues for another value"
+parameters = ["anthropometry/segments.toml:de-leva-1996.male.upper-arm.com_from_proximal_end_percent_of_length"]
+text = "Measured by DXA in 83 adults of 65-86 y, the upper arm's centre of mass lies 10.5-14.0 % (relative) nearer the shoulder than de Leva's coefficients predict for the same people, in all eight sex, age and obesity groups (chambers2011; men 12.9-14.0 %, n 41); chambers2010 gives about 50 % of the acromion-to-elbow length in its men. The geometric method gives 52.9 % of acromion-to-elbow length in 215 young men (ae1992) and 54.9 % in 90 older men (okada1996). Together with Dempster (43.6 %) and Clauser (51.3 %) every method read places the upper arm's centre of mass proximal to de Leva's 57.72 %, though the segment ends differ between methods."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "About 50 % of the shoulder-to-elbow length (de Leva's 57.72 % less chambers2011's 13.25 % relative difference in men)."
+basis = "Constructed from the one within-subject comparison with de Leva: the n-weighted mean of chambers2011's four male groups, (13.99*7 + 12.89*10 + 13.07*14 + 13.33*10)/41 = 13.25 %, gives 57.72 x (1 - 0.1325) = 50.1 % (our arithmetic). This supersedes the part-B proposal for upper-arm-centre-of-mass."
+population = "41 living men of 65-86 y, DXA (chambers2011); supported in direction by young men (ae1992, 215, geometric method)."
+changes = "The upper arm's gravity torque at the shoulder falls by about 13 %: shoulder holding activations in the whole-arm tests (atlas_shoulder.rs) and shoulder_strength demand; anthropometry tests that pin de Leva's coefficients."

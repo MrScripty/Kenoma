@@ -65,3 +65,282 @@ url = "https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/5308981
 read = "full"
 verified = "2026-11-13"
 notes = "Consulted to see whether it adds to the source-code documentation; it repeats the Thelen2003Muscle.h class comment and its equations did not render in the fetched text. No value was taken from it."
+
+[jones2006]
+citation = "Jones DA, de Ruiter CJ, de Haan A (2006). Change in contractile properties of human muscle in relationship to the loss of power and slowing of relaxation seen with fatigue. Journal of Physiology 576(3):913-922."
+doi = "10.1113/jphysiol.2006.116343"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1890410/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (free to read in PubMed Central; publisher does not allow XML download)"
+notes = "Read in full from the PMC HTML text (Table 1 and Methods). Human adductor pollicis in vivo at 37 C, ulnar-nerve stimulation, isovelocity releases at 0-458 deg/s, Hill fit; Methods say seven healthy subjects aged 22-55 (four male), all right-handed, left hand tested, while the Abstract and Table 1 title say nine young subjects (discrepancy as printed). Values taken (mean +/- SEM): a/F0 0.22 +/- 0.02 fresh, 0.11 +/- 0.02 fatigued; Vmax 673 +/- 20 deg/s; Vopt 201 +/- 10 deg/s; F0 91.0 +/- 1.9 N; normalised peak relaxation rate -10.3 +/- 0.38 s^-1. A hand muscle, not an arm muscle; Vmax is angular and cannot be expressed in L0/s without the muscle's fibre length and moment arm. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[sanchez2015]
+citation = "Sanchez GN, Sinha S, Liske H, Chen X, Nguyen V, Delp SL, Schnitzer MJ (2015). In vivo imaging of human sarcomere twitch dynamics in individual motor units. Neuron 88(6):1109-1120."
+doi = "10.1016/j.neuron.2015.11.022"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5920519"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (NIH author manuscript in PMC, 'available for text mining')"
+notes = "Read in full (NIH author manuscript XML). Wearable SHG microendoscope in alert humans: 12 healthy subjects (7 M, 5 F, 23-52 y), 4 post-stroke patients (2 M, 2 F, 49-69 y), 4 age-matched controls and 2 orthopaedic patients. Single motor units excited by intramuscular stimulation; mouse validation showed sarcomere displacement and tendon force have the same time course. Taken: posterior deltoid single-unit twitch tc 71 +/- 4 ms and t1/2 117 +/- 8 ms (mean +/- SD, 5 twitches, one subject); vastus lateralis tc 99 +/- 4 ms and soleus 127 +/- 6 ms (SEM, 6 subjects); relaxed sarcomere lengths biceps 3.10 +/- 0.04 um and brachioradialis 3.25 +/- 0.05 um (SEM over 50 sarcomeres of one image each, one subject per muscle, postures as in Fig. 2). Twitch times are of one motor unit and are not activation time constants; they bound the speed of force rise and fall in arm-region muscle. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[arney2025]
+citation = "Arney BE, Kuplic A, Adam MD, Sundberg CW, Hunter SK (2025). Mechanisms for the age-related increase in fatigability of the elbow flexor muscles in healthy adults. Physiological Reports 13:e70581."
+doi = "10.14814/phy2.70581"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12495135/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). 60 healthy adults: 14 young men, 14 young women, 17 older men, 15 older women, with age, height, mass, BMI and body fat by group (Table 1). Elbow flexors on a Biodex, elbow 90 deg, forearm supinated; potentiated doublet (100 Hz) by direct biceps stimulation and TMS during MVIC. Taken from Table 3 (mean +/- SD): doublet half-relaxation 66.1 +/- 10.6, 105.5 +/- 13.2, 94.0 +/- 27.1, 109.9 +/- 14.6 ms; normalised peak relaxation rate -8.0 +/- 2.0, -6.7 +/- 1.2, -8.3 +/- 1.1, -5.4 +/- 1.6 s^-1; doublet torque and rate of torque development (unit printed as Nm/ms, doubtful). Side tested not stated in the parts read. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[zoughaib2026]
+citation = "Zoughaib WS, Fry MJ, Singhal A, Hoffman RL, Coggan AR (2026). Post activation potentiation is greater in human triceps brachii versus triceps surae muscles. Muscle & Nerve 73(5):815-821."
+doi = "10.1002/mus.70172"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13047951/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). 18 healthy moderately active adults (15 M, 3 F; 27 +/- 8 y; 1.74 +/- 0.07 m; 77.0 +/- 18.3 kg), dominant arm, elbow 90 deg, percutaneous triceps stimulation on a Biodex. Taken from Table 1 (mean +/- SD): unpotentiated triceps brachii twitch time to peak 84 +/- 7 ms, half-relaxation 63 +/- 13 ms, relative relaxation rate -1271 +/- 347 %/s, relative rate of torque development 2294 +/- 257 %/s; triceps surae 132 +/- 14 ms and 99 +/- 13 ms for comparison. Whole-muscle twitch times include tendon compliance and are not activation time constants. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[degens2025]
+citation = "Degens H, Bobbert M, Scholz M (2025). A comparison of the force-velocity relationship of bonobo and human muscle fibers. Journal of Experimental Zoology Part A: Ecological and Integrative Physiology 343(9):1023-1030."
+doi = "10.1002/jez.70015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12484415/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). Human data are 85 chemically skinned vastus lateralis fibres from 18-25-year-old men (first published in Gilliver et al. 2009; number of men not given in the text read), tested at 15 C with isotonic releases and a Hill fit. Taken from Table 2 (mean +/- SEM): Vmax 0.373 +/- 0.010 FL/s (type I, n 39) and 0.939 +/- 0.026 FL/s (type II, n 46); a/Po 0.066 +/- 0.003 and 0.099 +/- 0.003; specific tension 14.1 +/- 0.5 and 13.7 +/- 0.5 N/cm2; specific power 2.03 and 6.85 W/L. Leg muscle, 15 C; bonobo values in the same table not taken. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[gokhin2012]
+citation = "Gokhin DS, Kim NE, Lewis SA, Hoenecke HR, D'Lima DD, Fowler VM (2012). Thin-filament length correlates with fiber type in human skeletal muscle. American Journal of Physiology - Cell Physiology 302(3):C555-C565."
+doi = "10.1152/ajpcell.00299.2011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3287155/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (free to read in PubMed Central; publisher does not allow XML download)"
+notes = "Read in full (PMC HTML). Deltoid and pectoralis major biopsies from 4 shoulder-arthroplasty patients (2 M, 2 F; 56-81 y; osteoarthritis). Thin-filament lengths by DDecon of tropomodulin position: 1.19 +/- 0.08 to 1.37 +/- 0.04 um across biopsies (SD over myofibrils; Table 2), longer in type 1 than type 2X fibres (1.27 vs 1.10 um deltoid, 1.40 vs 1.15 um pectoralis; Table 3); proportion of type 2X MHC correlated negatively with thin-filament length (R2 0.56). The authors' sliding-filament construction (thick filament 1.65 um, bare zone 0.2 um) gives optimum plateaus 2.38-2.58 to 2.74-2.94 um and maximum active sarcomere lengths 4.03-4.39 um. Shoulder muscles of older patients; filament lengths, not measured force-length curves. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[debruin2014]
+citation = "de Bruin M, Smeulders MJ, Kreulen M, Huijing PA, Jaspers RT (2014). Intramuscular connective tissue differences in spastic and control muscle: a mechanical and histological study. PLoS ONE 9(6):e101038."
+doi = "10.1371/journal.pone.0101038"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4076209/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). Flexor carpi ulnaris biopsies from 10 controls (3 M, 7 F, 21-62 y, upper-extremity surgery for tendon, bone or trauma problems) and 29 CP patients (15 M, 5-40 y); single-fibre and fascicle segments stretched stepwise in relaxing solution at 20 C, forces after 4 min stress relaxation, tension per CSA. Taken: slack sarcomere length 2.44 +/- 0.06 um (control fibres) and 2.49 +/- 0.05 um (control fascicles), no difference with CP; passive tension read off Figure 2A (approximate): control fibres about 55, 108 and 181 kPa at 3.0, 3.5 and 4.0 um, control fascicles about 37, 81 and 147 kPa; fibre types 38 % I, 39 % IIA, 23 % IIAX. Passive curves did not differ between CP and controls, nor between fibres and fascicles (statistics). Temperature 20 C; authors expect higher stiffness at 37 C. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[james2025]
+citation = "James JJ, Mellow ML, Bueckers EP, Gutsch SB, Wrucke DJ, Pearson AG, Smith AE, Hunter SK (2025). Sex differences in human skeletal muscle fiber types and the influence of age, physical activity, and muscle group: a systematic review and meta-analysis. Physiological Reports 13:e70616."
+doi = "10.14814/phy2.70616"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12580412/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). Meta-analysis of 156 biopsy studies; the arm/shoulder subgroup pools 12 participant groups (biceps brachii 6, deltoid 3, triceps brachii 2, extensor carpi radialis brevis 1). Taken (weighted mean +/- SD): type I fibre number 46.9 +/- 11.2 % (men, n 90) and 47.4 +/- 10.0 % (women, n 75); type I area 39.0 +/- 9.7 % and 43.6 +/- 13.1 %; fibre CSA type I 4667 / 3404 and type II 6897 / 3852 um2 (men / women; column header printed as mm2). The basis for scaling a fibre-type-weighted Vmax for arm muscles; the individual studies were not read. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[lieber2025]
+citation = "Lieber RL, Wang Z, Binder-Markey BI, Persad LS, Shin AY, Kaufman KR (2025). Modeling implications of the relationship between active and passive skeletal muscle mechanical properties. Journal of Biomechanics 178:112423."
+doi = "10.1016/j.jbiomech.2024.112423"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=12912294"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (VA author manuscript in PMC, 'available for text mining')"
+notes = "Read in full (perspective, VA author manuscript). Intraoperative gracilis data from the same Mayo/Northwestern programme as persad2021 and Binder-Markey 2023: measured MTU slack length 81 % of the OpenSim-scaled prediction; optimal fibre length from 0.68 x FWHM of the active length-tension curve 46 % of the model's (12.9 cm per Binder-Markey 2023 abstract); tendon slack length more than double the model's; MTU length at optimum not different from the model. Conclusion: slack length is shorter than optimal length in human muscle, against the usual model assumption. Subject data are in the cited primary papers, not here. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[bindermarkey2023]
+citation = "Binder-Markey BI, Persad LS, Shin AY, Litchy WJ, Kaufman KR, Lieber RL (2023). Direct intraoperative measurement of isometric contractile properties in living human muscle. Journal of Physiology 601(10):1817-1830."
+doi = "10.1113/JP284092"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36905200&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "CC BY (per Unpaywall; publisher full text blocked by bot protection, 403)"
+notes = "Abstract only (CC BY article, but the publisher site refused automated access). Intraoperative in situ force-length of the human gracilis before transfer to the arm: specific tension 171 kPa, optimal fibre length 12.9 cm (half the 23 cm fascicle length), experimental and theoretical active length-tension curves agree. Full text would give the passive and active curves per subject; worth reading by hand. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3). Also in reference/measurements/e_multi_specific_tension_by_method_round3.csv (171 kPa, class: whole muscle in situ, direct tendon force; scored 27 of 31 by persad2024)."
+
+[wang2025]
+citation = "Wang Z, Persad LS, Binder-Markey BI, Hoffman EM, Litchy WJ, Shin AY, Kaufman KR, Lieber RL (2025). In vivo human gracilis muscle active force-length relationship is explained by the sliding filament theory. Journal of Physiology 603(10):3049-3059."
+doi = "10.1113/JP288322"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40349312&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (not open access per Unpaywall)"
+notes = "Abstract only. 19 patients, intraoperative maximal tetanic force at four joint configurations; after normalising to each patient's serial sarcomere number the whole human muscle length-tension curve is predicted by the sliding filament theory with human filament lengths (79.7 % of variance). Supports using a filament-overlap curve (gokhin2012 widths) for ACTIVE. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[larsson1993]
+citation = "Larsson L, Moss RL (1993). Maximum velocity of shortening in relation to myosin isoform composition in single fibres from human skeletal muscles. Journal of Physiology 472:595-614."
+doi = "10.1113/jphysiol.1993.sp019964"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8145163&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (scanned article free in PMC, PMC1160504; PDF download blocked by a proof-of-work page)"
+notes = "Abstract only; the per-type Vmax values lie beyond the PubMed abstract truncation and the PMC scanned PDF could not be fetched automatically. Worth reading by hand (free in PMC). Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3). Also in reference/measurements/e_multi_specific_tension_by_method_round3.csv (skinned fibres 0.20 +/- 0.01 N/mm2, independent of fibre type; abstract)."
+
+[gilliver2009]
+citation = "Gilliver SF, Degens H, Rittweger J, Sargeant AJ, Jones DA (2009). Variation in the determinants of power of chemically skinned human muscle fibres. Experimental Physiology 94(10):1070-1078."
+doi = "10.1113/expphysiol.2009.048314"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19638363&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated"
+notes = "Abstract only; the same human fibre data set is tabulated in degens2025 (read in full). Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[srinivasan2007]
+citation = "Srinivasan RC, Lungren MP, Langenderfer JE, Hughes RE (2007). Fiber type composition and maximum shortening velocity of muscles crossing the human shoulder. Clinical Anatomy 20(2):144-149."
+doi = "10.1002/ca.20349"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16795030&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated"
+notes = "Abstract only. Four male cadavers (mean age 50); 14 glenohumeral muscles typed by mATPase; Vmax estimated from fibre-type area fractions and literature fibre velocities. The method the gap asks for, applied to shoulder rather than elbow muscles. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[nordez2009]
+citation = "Nordez A, Gallot T, Catheline S, Guevel A, Cornu C, Hug F (2009). Electromechanical delay revisited using very high frame rate ultrasound. Journal of Applied Physiology 106(6):1970-1975."
+doi = "10.1152/japplphysiol.00221.2009"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19359617&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (APS free-access PDF blocked by bot protection)"
+notes = "Abstract only; a leg muscle, given as the methodological companion of lacourpaille2013's biceps values. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[persad2024]
+citation = "Persad LS, Wang Z, Pino PA, Binder-Markey BI, Kaufman KR, Lieber RL (2024). Specific tension of human muscle in vivo: a systematic review. J Appl Physiol 137(4):945-962."
+doi = "10.1152/japplphysiol.00296.2024"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11486478/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (published by the American Physiological Society; free in PMC under the PMC copyright notice)"
+notes = "Read in full (PMC HTML of the APS author manuscript). Systematic review by Lieber's group of whole-muscle in vivo specific tension: 30 studies, 96 values, 1983-2023; each value scored on a 31-point rubric for how directly force (activation by interpolated twitch, antagonist by EMG, moment arm at MVC), volume, fibre length and pennation were measured; quality-weighted median 26.8 N/cm2 (IQR 20-43), unweighted mean 30.9 (SD 19.1). Single-fibre values were deliberately excluded (swelling, shape assumptions). Group medians: elbow flexors 53.4, elbow extensors 9.5, knee extensors 29, plantar flexors 10.4, dorsiflexors 24.5, gracilis 17.1; upper arm 52.0 vs lower leg 11.2. All studies scoring above 20 were of leg muscles; the best (27) is the direct intraoperative gracilis measurement (17.1). Table 2 gives each study's method and value and is the classification source for this round; its upper-limb rows are Kawakami 1994 (72.7 flexors, 65.4 extensors, PCSA without pennation, no activation correction), Marchetta 2012 (53-57), Klein 2001 (16.5 and 5.5, external force per PCSA - not comparable), and the anatomical-CSA studies Klitgaard 1990 (65.4), Nygaard 1983 (35.6), Dowling 1994 (69.0) and Akagi 2009 (14.7, external force per ACSA). Some Table 2 citation numbers do not match the reference list (e.g. Kawakami row cited as 17 = Bamman); values here are attributed by author name. Values from Table 2 are secondary for the original studies. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[madenwilkinson2020]
+citation = "Maden-Wilkinson TM, Balshaw TG, Massey GJ, Folland JP (2020). What makes long-term resistance-trained individuals so strong? A comparison of skeletal muscle morphology, architecture, and joint mechanics. J Appl Physiol 128(4):1000-1011."
+doi = "10.1152/japplphysiol.00224.2019"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7191505/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). 68 young men (52 untrained, 25 yr; 16 long-term resistance-trained, 22 yr). Isometric knee-extension MVT at 115 deg knee angle; hamstring EMG antagonist correction; no interpolated-twitch correction; MRI quadriceps volumes; patellar tendon moment arm from MRI at 163 deg scaled to the MVT angle; US fascicle length and pennation at 10 sites at rest; effective PCSA = sum of volume/fascicle length x cos(pennation). Maximum voluntary specific tension 33.3 (SD 4.5) N/cm2 untrained and 36.1 (SD 5.3) trained (group order inferred from the stated 8 % greater value in the trained). Class (c), lower limb; Persad 2024 score 21. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[mcphee2018]
+citation = "McPhee JS, Cameron J, Maden-Wilkinson T, Piasecki M, Yap MH, Jones DA, Degens H (2018). The contributions of fiber atrophy, fiber loss, in situ specific force, and voluntary activation to weakness in sarcopenia. J Gerontol A Biol Sci Med Sci 73(10):1287-1294."
+doi = "10.1093/gerona/gly040"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6132117/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY) except the figure images. 31 young (22 yr, 15 women) and 40 older (72 yr, 20 women) adults; activation-corrected knee-extension MVC at 90 deg, MRI volumes, US fascicle length and pennation during MVC, PCSA x cos(pennation). Specific force was 17 % lower in old than young and did not change over 5 years; the absolute values are only plotted. Class (c), lower limb; shows activation near 90 % in both ages (so uncorrected MVC underestimates by ~10 %). Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[aagaard2001]
+citation = "Aagaard P, Andersen JL, Dyhre-Poulsen P, Leffers AM, Wagner A, Magnusson SP, Halkjaer-Kristensen J, Simonsen EB (2001). A mechanism for increased contractile strength of human pennate muscle in response to strength training: changes in muscle architecture. J Physiol 534(2):613-623."
+doi = "10.1111/j.1469-7793.2001.t01-1-00613.x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2278719/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (J Physiol free archive in PMC)"
+notes = "Read in full (J Physiol archive, PMC). 11 untrained men (27 yr) trained 14 weeks. The specific-tension values (42.6 before, 45.3 N/cm2 after) are a discussion estimate using MRI volume and measured VL pennation but a literature fibre length (7 cm) and moment arm (4.0 cm) and no activation/antagonist correction; the text prints the unit as N cm-3. The authors argue that Narici 1992's 25 N/cm2 is low because fibre length and pennation were taken at full extension. Class (c-) voluntary uncorrected with literature architecture; persad2024 score 10. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[venturelli2015]
+citation = "Venturelli M, Saggin P, Muti E, Naro F, Cancellara L, Toniolo L, Tarperi C, Calabria E, Richardson RS, Reggiani C, Schena F (2015). In vivo and in vitro evidence that intrinsic upper- and lower-limb skeletal muscle function is unaffected by ageing and disuse in oldest-old humans. Acta Physiol (Oxf) 215(1):58-71."
+doi = "10.1111/apha.12524"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4516639/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (NIH author manuscript in PMC)"
+notes = "Read in full (author manuscript in PMC). 24 women: 8 young (23-26 yr), 8 oldest-old mobile (85-92), 8 oldest-old wheelchair bound (86-90). In vivo: elbow-flexor and quadriceps MVC with superimposed-twitch activation; MRI volumes (elbow flexors = biceps + brachialis); elbow-flexor PCSA = volume / (MRI muscle length x Murray 2000 fibre/muscle ratio), quadriceps PCSA with VL pennation; voluntary specific force young 28 (SE 3) elbow flexors and 30 (SE 2) quadriceps, unit printed as N·m·cm-2. In vitro: skinned fibres from biceps brachii and vastus lateralis at 12 C, CSA from diameters assuming a cylinder; Po 88 (type I) to 153 (IIA) mN/mm2 in young biceps, 105-136 in young VL; Po correlated with twitch specific force (r = 0.81). Classes (a) and (c) in one population; upper limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[trappe2003]
+citation = "Trappe S, Gallagher P, Harber M, Carrithers J, Fluckey J, Trappe T (2003). Single muscle fibre contractile properties in young and old men and women. J Physiol 552(1):47-58."
+doi = "10.1113/jphysiol.2003.044966"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2343327/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (J Physiol free archive in PMC)"
+notes = "Read in full (J Physiol archive, PMC). 24 life-long sedentary adults: 6 young men, 6 young women (25 yr), 6 old men (80), 6 old women (78); height, mass and body fat in Table 1 (means +/- SEM). Vastus lateralis skinned fibres, 337 studied; CSA from width in air assuming a cylinder; 15 C. Po/CSA MHC I 89-97, MHC IIa 114-140 kN/m2 (SEM 7-14); no age difference. Class (a). Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[dantona2003]
+citation = "D'Antona G, Pellegrino MA, Adami R, Rossi R, Carlizzi CN, Canepari M, Saltin B, Bottinelli R (2003). The effect of ageing and immobilization on structure and function of human skeletal muscle fibres. J Physiol 552(2):499-511."
+doi = "10.1113/jphysiol.2003.046276"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2343394/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (J Physiol free archive in PMC)"
+notes = "Read in full (J Physiol archive, PMC) but the young-subject Po/CSA values are plotted only. 16 men (7 young 30 yr, 7 elderly 73 yr, 2 immobilized 70-75 yr); 593 skinned VL fibres at 12 C, CSA without swelling correction; Po/CSA in kN/m2 lower in type 1 than fast fibres, 16-22 % lower in elderly, 37-55 % lower after 3.5 months immobilization, related to myosin concentration. Class (a); recorded mainly for the method (12 C, no swelling correction: the Pavia convention also used by bottinelli1996). Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[erskine2009]
+citation = "Erskine RM, Jones DA, Maganaris CN, Degens H (2009). In vivo specific tension of the human quadriceps femoris muscle. Eur J Appl Physiol 106(6):827-838."
+doi = "10.1007/s00421-009-1085-7"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19468746&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only (closed). 27 young untrained men; patellar tendon force from MVC corrected for antagonist, activation and moment arm; PCSA per head from MRI volume and US fascicle length during MVC, x cos(pennation). Specific tension 30 +/- 5 N/cm2 (Method 1), 29 +/- 5 (simplified Method 2). Class (c), lower limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[erskine2011]
+citation = "Erskine RM, Jones DA, Maffulli N, Williams AG, Stewart CE, Degens H (2011). What causes in vivo muscle specific tension to increase following resistance training? Exp Physiol 96(2):145-155."
+doi = "10.1113/expphysiol.2010.053975"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=20889606&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (free on the Wiley site per Unpaywall, but behind a bot challenge)"
+notes = "Abstract only. 42 young men trained 9 weeks; in vivo quadriceps specific tension rose 17 % with no change in single-fibre specific tension or fibre-type-explained change, which the authors attribute to lateral force transmission. Shows whole-muscle specific tension is not fixed by fibre properties. Class (c) + (a), lower limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[narici1992]
+citation = "Narici MV, Landoni L, Minetti AE (1992). Assessment of human knee extensor muscles stress from in vivo physiological cross-sectional area and strength measurements. Eur J Appl Physiol 65(5):438-444."
+doi = "10.1007/BF00243511"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1425650&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only. 6 healthy men; MRI-based PCSA of the four quadriceps heads with pennation; MVC at optimum angle; mean stress 250 (SD 19) kN/m2. Class (c-) voluntary, uncorrected; lower limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[reeves2004]
+citation = "Reeves ND, Narici MV, Maganaris CN (2004). Effect of resistance training on skeletal muscle-specific force in elderly humans. J Appl Physiol 96(3):885-892."
+doi = "10.1152/japplphysiol.00688.2003"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=14578365&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only. 18 elderly (9 trained, 74 yr; 9 controls, 67 yr); VL fascicle force with activation and antagonist corrections over PCSA (volume / fascicle length); 27 (SD 6.3) rising to 32.1 (SD 7.4) N/cm2 after 14 weeks. Class (c), lower limb, elderly. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[morse2005]
+citation = "Morse CI, Thom JM, Reeves ND, Birch KM, Narici MV (2005). In vivo physiological cross-sectional area and specific force are reduced in the gastrocnemius of elderly men. J Appl Physiol 99(3):1050-1055."
+doi = "10.1152/japplphysiol.01186.2004"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15905324&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only. Elderly (74 yr) vs young (25 yr) men; GL PCSA from MRI volume and US fascicle length during MVC; corrected fascicle force; specific force 30 % lower in elderly. Class (c), lower limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[morse2008]
+citation = "Morse CI, Tolfrey K, Thom JM, Vassilopoulos V, Maganaris CN, Narici MV (2008). Gastrocnemius muscle specific force in boys and men. J Appl Physiol 104(2):469-474."
+doi = "10.1152/japplphysiol.00697.2007"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=18096754&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only. 12 men (25 yr) and 11 boys (11 yr); GL specific force 13.1 (men) and 15.9 (boys) N/cm2, assigned by the stated direction. Plantar-flexor values in vivo are consistently low (8-16 N/cm2). Class (c), lower limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[klein2001]
+citation = "Klein CS, Rice CL, Marsh GD (2001). Normalized force, activation, and coactivation in the arm muscles of young and old men. J Appl Physiol 91(3):1341-1349."
+doi = "10.1152/jappl.2001.91.3.1341"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11509534&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only (closed). 20 young (23 yr) and 13 old (81 yr) men; elbow flexor and extensor MVC with twitch interpolation and EMG coactivation; MRI PCSA. 'Normalized force' is external force / PCSA, so the values (16.5 and 5.5 N/cm2 from persad2024) are not specific tensions; recorded and flagged. Upper limb; class (c) with external force. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[akagi2009]
+citation = "Akagi R, Takai Y, Ohta M, Kanehisa H, Kawakami Y, Fukunaga T (2009). Muscle volume compared to cross-sectional area is more appropriate for evaluating muscle strength in young and elderly individuals. Age Ageing 38(5):564-569."
+doi = "10.1093/ageing/afp122"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19596739&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only. 103 Japanese adults (52 young, 51 elderly; both sexes); torque per volume showed no age effect while force per ACSA did. The 14.7 N/cm2 (persad2024) is external force per anatomical CSA: flagged as not comparable. Upper limb. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."
+
+[powell1984]
+citation = "Powell PL, Roy RR, Kanim P, Bello MA, Edgerton VR (1984). Predictability of skeletal muscle tension from architectural determinations in guinea pig hindlimbs. J Appl Physiol 57(6):1715-1721."
+doi = "10.1152/jappl.1984.57.6.1715"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6511546&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only. Guinea-pig hindlimb: 22.5 N/cm2 times architectural CSA predicted in situ Po of 11 muscles (r = 0.99); soleus 15.4 N/cm2. Origin, with close1972, of the 22.5 N/cm2 used by ward2006 and loren1995. Class (e), animal reference only. Values in reference/measurements/e_multi_specific_tension_by_method_round3.csv (data round 3)."

@@ -2059,3 +2059,520 @@ method_class = ["in vivo imaging"]
 method_detail = "1.5 T MRI, 2 mm slices, elbow in full extension and forearm in full supination; cartilage thickness and bone diameters from the flexion-extension axis at 19 points (axial A-K, coronal a-h) of the trochlea and capitellum."
 basis = "PMC page (PMC8808949) read 2026-11-15 (the values and subject details taken were re-checked on the raw page text); the participants paragraph and Tables 1-2 were taken; height was mentioned (no correlation with thickness) but its values were not noted."
 notes = "Participants are called patients in the text; recruitment source not noted."
+
+[loy2018]
+source = "loy2018"
+tables = ["i_multi_cartilage_ligament_moduli_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 glenohumeral joints; 6-mm plugs at 5 zones on glenoid and humeral head (100 plugs for confined compression; 200 plugs in all with the 2-mm histology cores)"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 60.2, sd = 11.8, min = 47, max = 90, note = "Table 1 lists every specimen: 90, 59, 47, 49, 57, 63, 55, 63, 58, 61 y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 9, female = 1, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "No gross evidence of cartilage degeneration or osteoarthritis on the glenoid or humeral head"
+preparation = "Fresh-frozen; plugs harvested while frozen at -20 C; 6-mm plugs micro-CT scanned frozen, then thawed to room temperature and equilibrated 4 h in sterile PBS; cartilage cut from bone with a blade; tested in PBS at 22 C"
+method_class = ["other"]
+method_detail = "Other (isolated tissue test, confined compression): full-thickness cartilage discs with a porous indenter; 0.1 N tare for 600 s, then 5 sequential ramps of 10 % strain at 0.25 um/s, each held 600 s (stress relaxation); equilibrium stress-stretch fitted with the inhomogeneous finite-deformation biphasic law to give HA0 and beta, HA at 16 % and 50 % strain derived."
+basis = "Data round 3 (2026-11-15): Whole text, Table 1 (specimens: sex and age of each), Table 2 (compressive properties by zone), Methods (confined compression protocol); Europe PMC full-text XML converted to text. Figure 4 (cartilage and subchondral bone thickness by zone) is a plot and was not read for numbers."
+population = "Donated to the Department of Orthopaedic Surgery, William Beaumont Hospital (USA)"
+
+[eby2015]
+source = "eby2015"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 133
+n_specimens = 133
+subject_type = ["living"]
+age_y = { mean = 44.3, sd = "not reported", min = 21, max = 94, note = "decade groups in Table 1; the text's 'younger 21-59 n = 111, older 60-94 n = 32' does not add to 133 (Table 1 gives 101 and 32)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "BMI by decade and sex in Table 1, e.g. 20-29 y 23.49 (SD 3.03)" }
+body_fat_percent = "not reported"
+sex = { male = 47, female = 86, unit = "subjects" }
+side = "dominant arm"
+dominance = "dominant side measured; 7 of 133 left-handed"
+condition = "healthy; no neuromuscular or musculoskeletal disease, no upper-extremity injury or surgery in the past six months"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Aixplorer SWE (SL15-4, MSK preset), long head of biceps mid-substance, seated, arm at the side; elbow at 90 deg on an arm rest, then fully extended hanging; relaxation judged by eye, no EMG. The system's Young's modulus (E = 3 rho c^2, rho 1000 kg/m3) was converted back to shear modulus G = E/3 (Eq. 1-2); one image per angle, circular ROI mean diameter 9.4 mm."
+basis = "Data round 3 (2026-11-15): Author manuscript XML (NCBI efetch) converted to text: Methods 2.1-2.3, Results, Table 1 (all decades, both sexes, both angles) and Table 2 (regression), Discussion limitations. Figures not seen."
+population = "USA (Rochester, MN): 114 Mayo Clinic employees, 19 from a retirement community; 15 not white (8 Hispanic/Latino, 7 Asian)"
+
+[alfuraih2019-young]
+source = "alfuraih2019"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'young' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 26
+n_specimens = 26
+subject_type = ["living"]
+age_y = { mean = 28.1, sd = 4.1, min = 20, max = 35, note = "" }
+height_m = { mean = 1.69, sd = 0.106, min = "not reported", max = "not reported", note = "169.0 (10.6) cm" }
+body_mass_kg = { mean = 71.3, sd = 21.9, min = "not reported", max = "not reported" }
+bmi = { mean = 24.5, sd = 5.3, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "fat mass 16.1 (10.6) kg by bioimpedance (Tanita DC-430 MA); muscle mass 53.3 (14.8) kg" }
+sex = { male = 13, female = 13, unit = "subjects", note = "13 females (50 %)" }
+side = "not read"
+dominance = "handgrip on the dominant hand; SWE side not read"
+condition = "healthy, asymptomatic, no musculoskeletal or neurological history, no corticosteroid or statin use"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Aixplorer SL10-2, probe along fibres, 10 mm ROI, minimal probe load, 3 acquisitions; biceps brachii rested: elbow flexed 90 deg, forearm resting on the body, hand supinated; shear wave velocity in m/s"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, SWE acquisition, positions in Fig. 1 caption), Tables 1-4, Results."
+population = "Leeds, UK"
+
+[alfuraih2019-middle-aged]
+source = "alfuraih2019"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'middle-aged' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 21
+n_specimens = 21
+subject_type = ["living"]
+age_y = { mean = 48.5, sd = 5.2, min = 40, max = 55 }
+height_m = { mean = 1.672, sd = 0.102, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 71.7, sd = 12.2, min = "not reported", max = "not reported" }
+bmi = { mean = 25.6, sd = 3.6, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "fat mass 18.9 (5.0) kg" }
+sex = { male = 6, female = 15, unit = "subjects", note = "15 females (71 %)" }
+side = "not read"
+dominance = "not read"
+condition = "healthy, asymptomatic"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "as young group"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, SWE acquisition, positions in Fig. 1 caption), Tables 1-4, Results."
+population = "Leeds, UK"
+
+[alfuraih2019-elderly]
+source = "alfuraih2019"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'elderly' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = 30
+subject_type = ["living"]
+age_y = { mean = 81.7, sd = 4.1, min = 77, max = 94 }
+height_m = { mean = 1.612, sd = 0.073, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 75.5, sd = 12.6, min = "not reported", max = "not reported" }
+bmi = { mean = 28.8, sd = 4.7, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "fat mass 26.7 (8.6) kg" }
+sex = { male = "not reported", female = 13, unit = "subjects", note = "Table 1 prints '13 Females (56%)'; 13 of 30 is 43 %, so one of the two figures is wrong; male count not derived" }
+side = "not read"
+dominance = "not read"
+condition = "community-dwelling, not frail (Edmonton <= 5), not sarcopenic (EWGSOP), MoCA >= 20; concomitant osteoarthritis allowed"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "as young group"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, SWE acquisition, positions in Fig. 1 caption), Tables 1-4, Results."
+population = "Leeds, UK; CARE 75+ cohort"
+
+[romano2021-protocol-2-optimised-relaxed-positions]
+source = "romano2021"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'Protocol 2 (optimised, relaxed positions)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 27
+n_specimens = 27
+subject_type = ["living"]
+age_y = { mean = 26.5, sd = 3.1, min = "not reported", max = "not reported" }
+height_m = { mean = 1.76, sd = 0.076, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 67.4, sd = 10.1, min = "not reported", max = "not reported" }
+bmi = { mean = 21.7, sd = 2.2, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 15, female = 12, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy, no neuromuscular disease; no strenuous activity for 48 h"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Canon Aplio i800, PLI 1205 BX/i18Lx5 probe, longitudinal to fibres; deltoid, biceps and ECR supine with elbow bent 90 deg on a pillow; FDP supine with arm stretched out; triceps in left lateral recumbent; SWV in m/s"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods, Table 1 (participants), Table 2 (positions), Table 3 (SWV by muscle and protocol), Table 4 (comparison with literature)."
+population = "Tuebingen, Germany"
+
+[romano2021-protocol-1-clinical-feasibility-arms-extended-at-the-side]
+source = "romano2021"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'Protocol 1 (clinical feasibility, arms extended at the side)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 25
+n_specimens = 25
+subject_type = ["living"]
+age_y = { mean = 33.0, sd = 13.3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.77, sd = 0.088, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 72.7, sd = 11.7, min = "not reported", max = "not reported" }
+bmi = { mean = 23.1, sd = 2.5, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 17, female = 8, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "supine, arms stretched out at the side, palms up (upper-limb muscles); same scanner"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods, Table 1 (participants), Table 2 (positions), Table 3 (SWV by muscle and protocol), Table 4 (comparison with literature)."
+population = "Tuebingen, Germany"
+
+[zhang2023swe]
+source = "zhang2023swe"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 30
+n_specimens = "60 arms (both sides)"
+subject_type = ["living"]
+age_y = { mean = 32.4, sd = 8.5, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = { mean = 23.3, sd = 3.5, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 32, female = 28, unit = "sides", note = "Table 1 counts arms (n = 60): 32 male (53.3 %), 28 female" }
+side = "both arms"
+dominance = "not read"
+condition = "healthy volunteers, 18 y or older"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Seated, shoulder abducted 5-10 deg and flexed 90 deg, forearm on a continuous passive motion device extending the elbow at 2.25 deg/s from 80 deg included angle to full extension (180 deg); Aixplorer 4-15 MHz probe on the biceps belly along fascicles, SWE video at 1 Hz; Young's modulus E = 3 rho c^2 (rho 1000 kg/m3) reported; no EMG check read"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods 2.1-2.2 (participants, CPM set-up, SWE), Table 1 (demographics), Table 2 (Young's modulus at seven angles, all groups), repeatability table, Figure 5 caption."
+population = "Peking University Third Hospital, Beijing, China"
+
+[wei2022]
+source = "wei2022"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 24
+n_specimens = 24
+subject_type = ["living"]
+age_y = { mean = 62.1, sd = 10.3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.608, sd = 0.062, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 64.9, sd = 10.4, min = "not reported", max = "not reported" }
+bmi = { mean = 23.5, sd = 2.7, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 13, female = 11, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy controls recruited by community advertising, age-matched to stroke patients"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Mindray scanner, L11-3U probe, supine, upper limb positioned at 45 deg or 90 deg relative to the body ('lifting arm angle'), elbow at 0 deg flexion (extended); 5 mm ROI in the long head, probe along fibres; SWS in m/s, three repeats"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, SWE), Tables 1-3, Results."
+population = "Guangzhou, China"
+
+[kobayashi2023]
+source = "kobayashi2023"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 83
+n_specimens = 83
+subject_type = ["living"]
+age_y = { mean = 46.4, sd = 16.0, min = 21, max = 82, note = "abstract says 21-83" }
+height_m = { mean = 1.581, sd = 0.052, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 52.5, sd = 7.5, min = "not reported", max = "not reported" }
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 83, unit = "subjects" }
+side = "right"
+dominance = "not read"
+condition = "healthy women"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Aixplorer SL10-2; biceps long head and middle deltoid in the 'raising' position (sitting, shoulder 90 deg flexion and 90 deg internal rotation, elbow 90 deg; relaxed) and 'lowering' position (shoulder 0 deg, elbow 0 deg; stretched); 1 cm ROI; G = Aixplorer Young's modulus / 3 (rho 1 g/cm3)"
+basis = "Data round 3 (2026-11-15): Author manuscript PDF from the institutional repository (via Unpaywall), pdftotext: Methods 2.1-2.3 (participants, positions, SWE, G = Aixplorer value / 3), Results, Table 2 (correlations with age), online figure captions. Absolute shear moduli are only in the online figures (scatter plots) and were not read."
+population = "Kyoto, Japan"
+
+[ates2023-older]
+source = "ates2023"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'older' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 68.71, sd = 5.08, min = 60, max = 80, note = "'aged between 60 and 80'" }
+height_m = { mean = 1.7186, sd = 0.1032, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 77.64, sd = 15.78, min = "not reported", max = "not reported" }
+bmi = { mean = 26.1, sd = 3.52, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 6, female = 8, unit = "subjects" }
+side = "dominant arm"
+dominance = "dominant"
+condition = "healthy, regularly physically active"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Seated, shoulder flexed 90 deg, elbow fixed at 60, 90, 120, 150, 180 deg (180 = full extension) in a torque rig; SWE of the biceps belly along fibres (max speed 14.1 m/s); passive trials with biceps EMG above 3 % MVC excluded; G = rho c^2"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, set-up, EMG criteria), Results, Table 1 (biceps length and CSA by angle). Passive shear moduli are given only in Figures 1 and 3 (plots, not read); the text gives the percentage differences."
+population = "Germany (Tuebingen/Stuttgart group)"
+
+[ates2023-young-data-of-zimmer-et-al-2023-same-protocol]
+source = "ates2023"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'young (data of Zimmer et al. 2023, same protocol)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 28.07, sd = 5.06, min = 20, max = 40 }
+height_m = { mean = 1.7771, sd = 0.0753, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 77.21, sd = 17.37, min = "not reported", max = "not reported" }
+bmi = { mean = 24.23, sd = 3.78, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 7, female = 7, unit = "subjects" }
+side = "dominant arm"
+dominance = "dominant"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "as older group (zimmer2023, closed)"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, set-up, EMG criteria), Results, Table 1 (biceps length and CSA by angle). Passive shear moduli are given only in Figures 1 and 3 (plots, not read); the text gives the percentage differences."
+population = "Germany"
+
+[hoshika2024]
+source = "hoshika2024"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 22
+n_specimens = "44 elbows"
+subject_type = ["living"]
+age_y = { mean = 29, sd = 6, min = 22, max = 44 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 22, female = 0, unit = "subjects" }
+side = "both elbows"
+dominance = "dominant and non-dominant compared"
+condition = "healthy; no upper-limb pain, injury or surgery; no overhead sports"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Aixplorer, 10 MHz linear probe along fibres; supine, shoulder 90 deg abduction, elbow 90 deg flexion, forearm neutral; pronator teres, FDS and FCU identified by tendinous septa at the medial elbow; 'rest (unloaded)' and gravity valgus 'loaded'; SWE values in kPa on a 0-800 kPa scale (whether E or G is not stated; the Aixplorer default is Young's modulus)"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods, Tables 1-2, Results, limitations."
+population = "Japan"
+
+[wang2021deltoid]
+source = "wang2021deltoid"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 70
+n_specimens = "140 shoulders"
+subject_type = ["living"]
+age_y = { mean = 42.1, sd = 11.9, min = 19, max = 70, note = "women 45.90 +/- 12.30, men 38.30 +/- 11.06" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = { mean = 23.2, sd = 2.5, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 35, female = 35, unit = "subjects" }
+side = "both"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Aixplorer SL10-2 along fibres, standing, arm hanging at 0 deg abduction and held at 90 deg active abduction; middle deltoid SWV (m/s)"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods, Tables 1-4, Results."
+population = "Sichuan Provincial People's Hospital, Chengdu, China"
+
+[ivanov2026]
+source = "ivanov2026"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 40
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = "not read", sd = "not read", min = 18, max = "not read", note = "10 in each of 18-30, 31-40, 41-55 and 55+ y" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "SWE of anterior, lateral and posterior deltoid by two operators; posture and whether kPa are E or G not read"
+basis = "Data round 3 (2026-11-15): Abstract only (the PMC record delivers no body text)."
+population = "not read"
+
+[ruby2021]
+source = "ruby2021"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 50
+n_specimens = "100 calves (both legs); one male patient excluded"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 47, max = 89, median = 70 }
+height_m = { mean = 1.736, sd = 0.096, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 81.7, sd = 12.5, min = "not reported", max = "not reported" }
+bmi = { mean = 27.2, sd = 4.5, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 40, female = 10, unit = "subjects" }
+side = "both"
+dominance = "not reported"
+condition = "patients after endovascular aortic repair, scheduled for follow-up CT"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Pulse-echo speed of sound through the whole calf (Fukuda Denshi UF-760AG, 5-12 MHz linear probe, Plexiglas reflector on the opposite side as timing reference), three repeats per leg; SoS of the composite calf (muscle with subcutaneous and intramuscular fat)"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (patients, SoS set-up), Results, Discussion."
+population = "Zurich, Switzerland"
+
+[marsh2016]
+source = "marsh2016"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of the speed of ultrasound (> 1 MHz) in skeletal and cardiac muscle, with temperature and contractile state"
+basis = "Data round 3 (2026-11-15): Abstract (Europe PMC)."
+population = "not applicable"
+
+[kim2025elasto]
+source = "kim2025elasto"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "20 upper extremities"
+subject_type = ["living"]
+age_y = { mean = 30.7, sd = "not reported", min = 28, max = 35 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 30, sd = "not reported", min = "not reported", max = "not reported", note = "'mean body mass index was 30 kg/m2' as printed" }
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "both"
+dominance = "not reported"
+condition = "healthy, no shoulder or elbow disease"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Canon Aplio 500 Platinum, 14L5 probe; resting state; wrist extensor muscle supine with elbow 90 deg on a pillow, hand supinated on the belly; common extensor tendon (ECRB) just distal to the lateral epicondyle; supraspinatus tendon in the modified Crass position; SWE 'elasticity' in kPa (modulus type not stated)"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (equipment, positions, ROIs), Results, Tables 1-3."
+population = "Korea University Anam Hospital, Seoul"
+
+[fontenelle2024-patellar-tendon]
+source = "fontenelle2024"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'patellar tendon' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 22, max = 35, note = "men (5) 28.2 (22-35), women (2) 28 (26-30)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 5, female = 2, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "tissue-bank tendons rejected for surgery (mostly contamination); no degenerative signs; donors 20-35 y"
+preparation = "fresh-frozen at -80 C in the Brazilian Ministry of Health tissue bank, stored < 2 years, not irradiated; tested at 23 C, 50 % humidity"
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "Uniaxial pull at 1 mm/min (BioPDI, 5 kN cell) with simultaneous Aixplorer SSI (MSK preset, 0-800 kPa scale, robot-held probe); 'shear modulus mu' at rest and under load"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (donors, preparation, SSI, tensile protocol), Results, demographic tables. Figures 8-10 are plots."
+population = "Brazil"
+
+[fontenelle2024-semitendinosus-tendon]
+source = "fontenelle2024"
+tables = ["f_multi_muscle_tendon_elastography_round3"]
+rows = "rows with group 'semitendinosus tendon' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not reported", sd = "not reported", min = 22, max = 35, note = "men (4) 27.5 (22-35), woman (1) 22" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = 1, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "as above"
+preparation = "as above"
+method_class = ["tensile test, tendon or muscle-tendon unit"]
+method_detail = "as above"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (donors, preparation, SSI, tensile protocol), Results, demographic tables. Figures 8-10 are plots."
+population = "Brazil"
+
+[gupta2023-healthy-volunteers]
+source = "gupta2023"
+tables = ["i_multi_cartilage_ligament_moduli_round3"]
+rows = "rows with group 'healthy volunteers' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 dominant elbows, 3 occasions"
+subject_type = ["living"]
+age_y = { mean = 31.2, sd = 4.7, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = "not reported", unit = "subjects", note = "'11 gender-matched healthy volunteers' to male pitchers; counts not printed" }
+side = "dominant; 10/10 right-handed"
+dominance = "dominant"
+condition = "healthy volunteers (1 of 11 excluded)"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "Seated, elbow 15-30 deg flexion in a Telos SD900 with 5 N valgus; 2D SWE (lower-frequency transducer than their 2019 study), 1 mm square ROIs at UCL midsubstance; shear wave velocity m/s"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (subjects, Telos positioning, ROIs), Results, Table 1, Discussion."
+population = "Houston, TX, USA"
+
+[gupta2023-collegiate-pitchers]
+source = "gupta2023"
+tables = ["i_multi_cartilage_ligament_moduli_round3"]
+rows = "rows with group 'collegiate pitchers' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 16
+n_specimens = "dominant and non-dominant elbows"
+subject_type = ["living"]
+age_y = { mean = 20.0, sd = 1.4, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 16, female = 0, unit = "subjects" }
+side = "both"
+dominance = "14/16 right-handed"
+condition = "athlete (NCAA Division I baseball pitchers), no active elbow injury"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "as above, proximal, midsubstance and distal UCL; pre-, mid- and post-season"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (subjects, Telos positioning, ROIs), Results, Table 1, Discussion."
+population = "USA"

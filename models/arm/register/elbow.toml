@@ -161,6 +161,18 @@ cohort = "pan2019"
 value = "E 20 MPa, nu 0.4"
 subjects = "model of one healthy 43-year-old man"
 method = "finite-element model"
+[[parameter.candidates]]
+source = "loy2018"
+cohort = "loy2018"
+value = "shoulder (nearest upper-limb analogue): equilibrium aggregate modulus HA0 0.32 (SD 0.12) MPa glenoid and humeral head, rising to 3.1-4.8 MPa at 50 % strain"
+subjects = "10 cadaveric fresh-frozen, 9 M, 1 F, 60.2 y"
+method = "other"
+[[parameter.candidates]]
+source = "huang2005"
+cohort = "huang2005"
+value = "shoulder (analogue): equilibrium aggregate modulus 0.145 (SD 0.092) MPa in compression against equilibrium tensile modulus 3.90 (SD 2.97) MPa; 5 donors 51-66 y"
+subjects = "5 cadaveric fresh-frozen, 3 M, 2 F, 57 y"
+method = "other; tensile test, tissue strips"
 
 [[parameter]]
 key = "elbow-spec.toml:contact.material.poisson_ratio"
@@ -499,6 +511,12 @@ value = "5.4 (SD 0.9) mm"
 subjects = "10 fresh-frozen cadaveric elbows"
 method = "cadaver dissection measurement"
 used = true
+[[parameter.candidates]]
+source = "buck2010"
+cohort = "buck2010-fresh-cadaveric-elbows"
+value = "posterior bundle arises from the posterior half of one broad triangular UCL footprint on the inferior medial epicondyle, the anterior bundle from its anterior half (qualitative)"
+subjects = "fresh cadaveric elbows: 9 cadaveric fresh-frozen, 80.2 y; paleopathological humeri: 34 skeletal (dry bone)"
+method = "cadaver dissection measurement; cadaver imaging; other"
 
 [[parameter]]
 key = "elbow-spec.toml:attachments.posterior_bundle_origin.within_mm"
@@ -584,6 +602,19 @@ derivation = "chosen"
 how = "Chosen, distal to the radial notch."
 why = "Finds the landmark on the atlas."
 evidence = "constructed only"
+[[parameter.candidates]]
+source = "anakwenze2014"
+cohort = "anakwenze2014"
+value = "supinator crest 43.6 (SD 13.3) mm long from the posterior radial notch; tubercle 15.0 (SD 2.4) mm distal to the radial head centre's projection, in the distal half of the crest, prominent in 5 of 10"
+subjects = "10 living, 29.4 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "goren2010"
+cohort = "goren2010"
+value = "no truly isometric LUCL point; most isometric ulnar site 16-20 mm distal to the radial head's proximal margin on the supinator crest, humeral site 3:00-4:30 o'clock on the lateral epicondyle (abstract only)"
+subjects = "cadaveric, preservation not read"
+method = "joint-level cadaver test"
+note = "abstract only"
 
 [[parameter]]
 key = "elbow-spec.toml:ligament_law.toe_strain"
@@ -843,27 +874,57 @@ id = "cartilage-two-moduli"
 kind = "conflict"
 parameters = ["elbow-spec.toml:contact.material.youngs_modulus_mpa", "cartilage-spec.toml:material.youngs_modulus_mpa"]
 text = "The model gives elbow cartilage two moduli: 0.7 MPa in the elastic foundation (rahman2018mcl, from an unread 1991 source) and 6 MPa in the solid layers (kahmann2023, fitted to eight elbows' axial stiffness). The measured candidates span 0.22-0.78 MPa for the equilibrium (drained) moduli of knee cartilage (salinas2023, keenan2009) and 4.4-27 MPa for its short-time moduli (shepherd1997, peters2018); the two values describe different loading times, and the validation tests (seconds of loading) sit nearer the short-time end. The only elbow-specific value is kahmann2023's joint-level fit."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "One short-time modulus, about 6 MPa (kahmann2023), in both the foundation and the layers; 0.3 MPa recorded as the equilibrium value of upper-limb cartilage."
+basis = "Chosen by loading time: the validation tests load for seconds, nearer the instantaneous response (4.4-27 MPa in knee tests); the equilibrium aggregate modulus of glenohumeral cartilage is 0.32 +/- 0.12 MPa (loy2018, 600 s steps) and 0.15 MPa (huang2005), so 0.7 MPa is neither the short-time nor the equilibrium value. No elbow tissue test is open (schenck1994 closed)."
+population = "8 arms of 4 donors (3 M, 1 F), 78 y (kahmann2023); 10 fresh-frozen glenohumeral joints (9 M, 1 F), 60 y (loy2018) for the equilibrium value."
+changes = "The foundation's contact stiffness rises about ninefold: the radial share and the laxity at 90 deg (1.35 to 1.62 deg in round 4's comparison) and every contact test of cartilage_layers.rs and ligament_solids.rs."
 
 [[finding]]
 id = "radial-share-clearance"
 kind = "evidence argues for another value"
 parameters = ["elbow-spec.toml:contact.clearance_in_fit_errors"]
 text = "With the chosen clearances the radial head carries 0 % of 100 N and 34 % of 1000 N against 57.2 +/- 18.2 % (kahmann2023, 8 elbows) and 55 % (asik2022); one clearance at both pairs gives 36-50 % (ligament-solid-report.md, round 4). The clearance is chosen, not measured, and the evidence argues against two different gaps at the notch and the dish."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "One clearance for both pairs, set so that the radial head carries 50-60 % of axial load from 100 to 1000 N."
+basis = "Calibrated to the pooled load-share measurements (kahmann2023 57.2 +/- 18.2 % at 1000 N; smithson2021 57.8 +/- 4.6 % SE at 100 N; asik2022 55 %; france2024 48.9-53.8 %) and constrained by the one direct gap measurement (lee2016mra: radiocapitellar 0.23 mm, ulnohumeral 1.31 mm, upper bounds)."
+population = "Cadaveric forearms of adults (kahmann2023 78 y; smithson2021 8 fresh-frozen arms; france2024 10 specimens) and 11 living patients for the gap."
+changes = "axial_load_against_kahmann_and_asik and radial_share (cartilage_layers.rs); the valgus stiffness at 90 deg (valgus_at_90_degrees_against_roth_huffman_and_solitro) that was three times the measured with no gap; the solid elbow's rest poses."
 
 [[finding]]
 id = "medial-taut-arcs-second-hand"
 kind = "conflict"
 parameters = ["elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].taut_arc_deg", "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].taut_arc_deg"]
 text = "The taut arcs (0-50 and 85-140 degrees) are terzini2017's model targets from Regan 1991 (abstract only); solitro2021's introduction gives 0-60 and 90-120 degrees from other studies. The difference is within what such qualitative arcs can resolve, but every value comes second-hand and none is an in situ strain measurement."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 0-50 and 85-140 deg."
+basis = "Chosen: every value is second-hand (terzini2017 from Regan 1991; solitro2021's 0-60 and 90-120 from other studies) and qualitative; the two sets agree within what such arcs resolve. No in situ strain measurement was found in round 3 either."
+population = "Not applicable (model targets)."
+changes = "None."
 
 [[finding]]
 id = "joint-gap-measured"
 parameters = ["elbow-spec.toml:contact.clearance_in_fit_errors"]
 kind = "evidence argues for another value"
 text = "The one direct measurement read of the cartilage-to-cartilage gap (lee2016mra, MR arthrography of 11 patients, elbow extended, no traction) gives 0.23 +/- 0.32 mm at the radiocapitellar joint and 1.31 +/- 1.28 mm at the ulnohumeral joint: the radial pair is the tighter one, whereas the model puts 0.41 mm at the dish and 0.26 mm at the notch. Cadaver forearms show that whether the radial head touches the capitellum unloaded depends on varus-valgus alignment: in valgus it is in contact, in varus a gap of 1.1 mm (markolf2000) to 1.97 mm (shepard2001jbjs) closes under about 89 N of wrist force (markolf2000, shepard2001jor). The evidence argues for a radiocapitellar gap no larger than the ulnohumeral one at a valgus (carrying-angle) alignment; the contrast distends the joint, so lee2016mra's values are upper bounds."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Radiocapitellar clearance no larger than the ulnohumeral (at most about 0.26 mm, the notch's present value), instead of 0.41 mm at the dish."
+basis = "Direct bound from lee2016mra (0.23 +/- 0.32 mm radiocapitellar against 1.31 +/- 1.28 mm ulnohumeral; contrast distends the joint, so both are upper bounds) and the cadaver finding that the radial head touches the capitellum in valgus alignment (markolf2000, shepard2001jbjs)."
+population = "11 living patients (5 M, 6 F), 30 y (13-69), MR arthrography, elbow extended; cadaver forearms for the alignment."
+changes = "As radial-share-clearance: the radial share in axial_load_against_kahmann_and_asik rises from 0 % at 100 N; the valgus tests at 90 deg."
 
 [[finding]]
 id = "radial-share-low-load"
 parameters = ["elbow-spec.toml:contact.clearance_in_fit_errors"]
 kind = "evidence argues for another value"
 text = "At about 100 N, where the model's radial head carries 0 %, every cadaver measurement read gives the radius about half or more of the axial load: 57.8 +/- 4.6 % (mean +/- SE) across 0-90 degrees and +/-45 degrees rotation with no effect of either (smithson2021, 8 fresh-frozen arms, Tekscan), 48.9-53.8 % of joint pressure (france2024, 10 specimens), 51 % of the proximal forearm load in supination (birkbeck1997), and 89-93 % through the proximal radius when the radial head is in contact (markolf2000; shepard2001jbjs, 20 forearms, our arithmetic 100 - 7.1 - 4.0). With kahmann2023 (57.2 +/- 18.2 % at 1000 N) and asik2022 (55 %) the measured share is about 50-60 % from 100 to 1000 N and is not load-dependent in the way the model's 0 % to 34 % is."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Target 50-60 % radial share at every load from 100 to 1000 N (not a parameter value; it sets the clearance of radial-share-clearance)."
+basis = "Pooled acceptance band over smithson2021 (57.8 % SE 4.6), france2024 (48.9-53.8 %), birkbeck1997 (51 %), kahmann2023 (57.2 %) and asik2022 (55 %); markolf2000's 89-93 % through the proximal radius measures a different path and is left out."
+population = "Cadaveric adult forearms, mostly older donors (fresh-frozen)."
+changes = "Adds a 100 N case to axial_load_against_kahmann_and_asik; the clearance found by it changes radial_share and the valgus tests."

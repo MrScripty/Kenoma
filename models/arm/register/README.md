@@ -24,8 +24,18 @@ One file per specification (`arm.toml` for `spec.toml`, `elbow.toml`,
 `ligament.toml`, `cartilage.toml`, `tissue.toml`), `anthropometry.toml` for
 `models/anthropometry/segments.toml` (keys `anthropometry/segments.toml:...`),
 `code.toml` for constants
-in the Rust code that carry a source id, and `gaps.toml` for the ranked list
+in the Rust code that carry a source id, `labs.toml` for the constants of the
+labs (`crates/biomech_labs/src`) that cite a source, and `gaps.toml` for the ranked list
 of quantities with the weakest evidence.
+
+`check` requires every lab constant that cites a source to be in `labs.toml`:
+one whose own doc comment, the doc comment heading the run of constants it
+belongs to (no blank line between them), or the doc comment of the inline
+module holding it names a registered id or a year (1900-2099). Constants of
+type `&str` (registry ids, file names) are exempt; constants inside functions
+and `impl` blocks are not looked at. A `labs.toml` key that matches no such
+constant fails too. The labs' constants are not model inputs, so `register`
+lists their abstract-only and second-hand sources separately.
 
 ## Entries
 
@@ -89,7 +99,21 @@ id = "ligament-modulus"
 parameters = ["ligament-spec.toml:law.c5_mpa"]
 kind = "conflict"        # or "evidence argues for another value"
 text = "what the sources say and by how much they differ, against their spreads"
+
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "the value the evidence best supports for the composite model"
+basis = "how it was pooled or chosen: the rule, the sources and their weights, with the arithmetic"
+population = "who the value represents: number, age, sex, living or cadaveric, method"
+changes = "the tests and results it would change, by name"
 ```
+
+Every finding carries a derivation proposal (data round 3, decision D8). A
+proposal is advice to the owner and to a later modelling round, not a value
+of the model: the register's `value` stays the spec's until a modelling round
+changes the spec, and the proposal then becomes that entry's `how`. `check`
+fails on a finding without a proposal or with one missing a field or with a
+different `status`.
 
 ## Gaps
 

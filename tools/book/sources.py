@@ -102,10 +102,24 @@ OTHER_PARAMETERS = (ROOT / "models" / "anthropometry" / "segments.toml",)
 # source is registered as read less than in full, or when its own text says the value
 # is second-hand.
 SECOND_HAND = re.compile(r"second-hand|secondary", re.I)
+# The labs' constants that cite a source (by registry id or by author and year) must be
+# registered too, keyed code:<path>::<NAME>, or code:<path>::<module>.<NAME> for a constant
+# of an inline module. A constant cites a source when its own doc comment, the doc comment
+# of the run of constants it belongs to (no blank line between them), or the doc comment of
+# the inline module that holds it names a registered id or a year (1900-2099). Constants of
+# type &str (registry ids and file names) hold no value and are not required.
+LABS = ROOT / "crates" / "biomech_labs" / "src"
+LAB_CONST = re.compile(r"^(\s*)(?:pub(?:\([^)]*\))?\s+)?(?:const|static)\s+([A-Z][A-Z0-9_]*)\s*:\s*([^=]+)=")
+LAB_MOD = re.compile(r"^(\s*)(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*\{")
+YEAR = re.compile(r"\b(?:19|20)\d\d\b")
+TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9_.-]*")
 DERIVATIONS = ("direct", "pooled", "analogue", "calibrated", "constructed", "chosen", "numerical")
 EVIDENCE = ("several sources", "one source", "analogue only", "constructed only", "not applicable")
 PARAMETER_FIELDS = ("key", "value", "quantity", "derivation", "how", "why", "evidence")
 CANDIDATE_FIELDS = ("source", "value", "subjects", "method")
+# Every finding carries a derivation proposal (data round 3): advice, not a model value.
+PROPOSAL_FIELDS = ("status", "value", "basis", "population", "changes")
+PROPOSAL_STATUS = "proposal for the owner and a later modelling round; no model value is changed by it"
 
 
 def load():
@@ -342,11 +356,18 @@ def spec_parameters():
     return found
 
 
-def weak_inputs(sources):
-    """(entry key, source id, why) for each model input read as an abstract or second-hand (I41)."""
+def is_lab(key):
+    return key.startswith(f"code:{LABS.relative_to(ROOT).as_posix()}/")
+
+
+def weak_inputs(sources, labs=False):
+    """(entry key, source id, why) for each model input read as an abstract or second-hand (I41);
+    with labs=True, the same for the labs' constants instead (labs.toml), which are not model inputs."""
     entries, _, _, _ = load_register()
     weak = []
     for _, entry in entries:
+        if is_lab(entry["key"]) != labs:
+            continue
         for candidate in entry.get("candidates", []):
             if not candidate.get("used"):
                 continue
@@ -360,10 +381,10 @@ def weak_inputs(sources):
     return weak
 
 
-def weak_summary(weak):
+def weak_summary(weak, what="model inputs"):
     keys = {key for key, _, _ in weak}
     abstract = {key for key, _, why in weak if why != "second-hand"}
-    return (f"{len(keys)} model inputs rest on a source read less than in full ({len(abstract)}) "
+    return (f"{len(keys)} {what} rest on a source read less than in full ({len(abstract)}) "
             f"or second-hand ({len(keys - abstract)}); see `sources.py register` (issue I41)")
 
 
@@ -389,6 +410,62 @@ def same(a, b):
     if numeric(a) and numeric(b) and not isinstance(a, list) and not isinstance(b, list):
         return abs(a - b) <= 1e-12 * max(1.0, abs(a), abs(b))
     return False
+
+
+def doc_above(lines, index):
+    """The doc comment (/// lines, attributes skipped) directly above line `index`."""
+    block, j = [], index - 1
+    while j >= 0 and (lines[j].strip().startswith("//") or lines[j].strip().startswith("#[")):
+        if lines[j].strip().startswith("///"):
+            block.insert(0, lines[j].strip()[3:].strip())
+        j -= 1
+    return " ".join(block), j
+
+
+def cites(text, ids):
+    return bool(YEAR.search(text)) or any(t.rstrip(".") in ids for t in TOKEN.findall(text))
+
+
+def lab_constants(sources):
+    """{'code:<path>::<name>'} for every lab constant that cites a source (see LABS above)."""
+    ids = set(sources)
+    found = set()
+    for path in sorted(LABS.rglob("*.rs")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        rel = path.relative_to(ROOT).as_posix()
+        module = []  # (indent, name, doc) of the inline modules open at this line
+        for i, line in enumerate(lines):
+            while module and line.strip() == "}" and len(line) - len(line.lstrip()) == module[-1][0]:
+                module.pop()
+            m = LAB_MOD.match(line)
+            if m and not line.rstrip().endswith("}"):
+                module.append((len(m.group(1)), m.group(2), doc_above(lines, i)[0]))
+                continue
+            m = LAB_CONST.match(line)
+            if not m or m.group(3).strip().startswith("&"):
+                continue
+            indent = len(m.group(1))
+            inside = module[-1] if module and module[-1][0] < indent else None
+            if indent and not (inside and indent == inside[0] + 4):
+                continue  # a constant of a function or an impl block
+            own, j = doc_above(lines, i)
+            text = [own]
+            while not own and j >= 0 and LAB_CONST.match(lines[j]):  # the head of its run
+                own, j = doc_above(lines, j)
+                text.append(own)
+            k, definition = i, []
+            while k < len(lines):
+                definition.append(lines[k])
+                if ";" in lines[k]:
+                    break
+                k += 1
+            text.append(" ".join(definition))
+            if inside:
+                text.append(inside[2])
+            if cites(" ".join(text), ids):
+                name = f"{inside[1]}.{m.group(2)}" if inside else m.group(2)
+                found.add(f"code:{rel}::{name}")
+    return found
 
 
 def check_register(sources):
@@ -435,10 +512,27 @@ def check_register(sources):
         matched.update(hits)
     for key in sorted(set(parameters) - matched):
         problems.append(f"{REGISTER.relative_to(ROOT)}: parameter {key} is not in the register")
+    cited = lab_constants(sources)
+    lab_prefix = f"code:{LABS.relative_to(ROOT).as_posix()}/"
+    for key in sorted(cited - keys):
+        problems.append(f"{REGISTER.relative_to(ROOT)}: lab constant {key} cites a source and is not in the register")
+    for key in sorted(k for k in keys if k.startswith(lab_prefix) and k not in cited):
+        problems.append(f"{REGISTER.relative_to(ROOT)}: {key} is not a lab constant that cites a source")
     for path, item in findings + gaps:
         for key in item.get("parameters", []):
             if key not in keys:
                 problems.append(f"{path.relative_to(ROOT)}: names unregistered parameter {key}")
+    for path, finding in findings:
+        where = f"{path.relative_to(ROOT)}: finding {finding.get('id', '?')}"
+        proposal = finding.get("proposal")
+        if not isinstance(proposal, dict):
+            problems.append(f"{where}: no derivation proposal")
+            continue
+        gone = [field for field in PROPOSAL_FIELDS if blank(proposal.get(field))]
+        if gone:
+            problems.append(f"{where}: proposal lacks {', '.join(gone)}")
+        elif proposal["status"] != PROPOSAL_STATUS:
+            problems.append(f"{where}: proposal status must be {PROPOSAL_STATUS!r}")
     return problems
 
 
@@ -506,6 +600,10 @@ def register_summary(sources):
     print("by evidence: " + "; ".join(f"{k} {v}" for k, v in sorted(evidence.items(), key=lambda kv: -kv[1])))
     weak = weak_inputs(sources)
     print(weak_summary(weak) + ":")
+    for key, source, why in weak:
+        print(f"  {key}  <-  {source} ({why})")
+    weak = weak_inputs(sources, labs=True)
+    print(weak_summary(weak, "lab constants") + ":")
     for key, source, why in weak:
         print(f"  {key}  <-  {source} ({why})")
 
