@@ -29,7 +29,7 @@ use nalgebra::Vector3;
 
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
-use super::system::{KeptStiffness, System};
+use super::system::{EigenFilter, KeptStiffness, System};
 
 /// Diagonal added to the positive stiffness, as a fraction of its largest
 /// diagonal entry: keeps the factorisation defined when the removal of
@@ -59,6 +59,10 @@ const SLOPE_REDUCTION: f64 = 0.5;
 #[derive(Default)]
 struct Direct {
     solver: Option<super::direct::DirectSolver>,
+    /// The last factor a step was solved with, when asked to keep it
+    /// ([`PathOptions::predictor`]).
+    last: Option<super::direct::Factor>,
+    keep_last: bool,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -78,7 +82,20 @@ impl Direct {
         if !reusable {
             self.solver = super::direct::DirectSolver::analyse(matrix, held);
         }
-        self.solver.as_ref()?.solve(matrix, rhs)
+        if !self.keep_last {
+            return self.solver.as_ref()?.solve(matrix, rhs);
+        }
+        let factor = self.solver.as_ref()?.factorise(matrix)?;
+        let step = factor.solve(rhs);
+        if step.is_some() {
+            self.last = Some(factor);
+        }
+        step
+    }
+
+    /// A step solved with the last factor kept, if one is.
+    fn predicted(&mut self, rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        self.last.as_ref()?.solve(rhs)
     }
 }
 
@@ -97,6 +114,37 @@ impl Direct {
     ) -> Option<Vec<Vector3<f64>>> {
         None
     }
+
+    fn predicted(&mut self, _rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        None
+    }
+}
+
+/// Ways of choosing a search's steps that change the path it takes to a
+/// balance, not the equations it solves: prototypes measured in round P2
+/// (`docs/plans/accurate-arm-baseline/reports/p1-solver-performance.md`,
+/// section P2). Each is off by default. A balance reached by another path
+/// passes the same force test, but the tissue has more than one balance near
+/// its starting state (issue I46), so adopting one waits for I46's
+/// reference state and the curl's results within stated tolerances.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PathOptions {
+    /// After the exact stiffness fails to factorise, take this many more
+    /// steps with the positive stiffness without trying the exact one, and
+    /// without assembling it ("project on demand", `longva2023-pitfalls`
+    /// section 5, without its rule on the step length). Zero tries the exact
+    /// stiffness at every step.
+    pub positive_steps_after_failure: usize,
+    /// Remove a brick's negative curvature by taking the absolute values of
+    /// its stiffness's eigenvalues instead of setting the negative ones to
+    /// zero (`chen2024-abs-eigen`).
+    pub absolute_eigenvalues: bool,
+    /// Begin each search after the first with one step of the factor the
+    /// last search ended with, against the forces at the start: a tangent
+    /// predictor for the change of the bound nodes and the activations,
+    /// taken with the line search; the search then goes on from where it
+    /// leads.
+    pub predictor: bool,
 }
 
 fn free_residual(
@@ -158,6 +206,90 @@ fn iterative_exact_step(
     None
 }
 
+/// The backtracking line search on the total potential along `step` from
+/// `x`, whose stored energy is `energy` and whose potential falls along the
+/// step at `slope`: the accepted shape, or `None` when no step is
+/// acceptable.
+fn line_search(
+    system: &System<'_>,
+    x: &[Vector3<f64>],
+    step: &[Vector3<f64>],
+    slope: f64,
+    energy: f64,
+    loads: &[Vector3<f64>],
+    potential: &dyn Fn(f64, &[Vector3<f64>]) -> f64,
+) -> Result<Option<Vec<Vector3<f64>>>, SolidError> {
+    let start = potential(energy, x);
+    // Close to equilibrium the decrease in potential falls below what
+    // floating-point arithmetic can resolve; allow for that rounding.
+    let size = start.abs().max(energy.abs());
+    let noise = 8.0 * f64::EPSILON * size;
+    let resolution = POTENTIAL_RESOLUTION * size;
+    let mut scale = 1.0;
+    for _ in 0..MAX_HALVINGS {
+        let trial: Vec<Vector3<f64>> = x.iter().zip(step).map(|(p, d)| p + d * scale).collect();
+        match system.evaluate(&trial, None, Curvature::Exact) {
+            Ok(candidate) => {
+                let value = potential(candidate.energy, &trial);
+                let required = SUFFICIENT_DECREASE * scale * slope;
+                let by_potential = value <= start + required + noise;
+                // Slope of the potential along the step at the trial
+                // shape; the step is zero on held coordinates.
+                let by_slope = required.abs() < resolution && value <= start + resolution && {
+                    let trial_slope: f64 = candidate
+                        .gradient
+                        .iter()
+                        .zip(loads)
+                        .zip(step)
+                        .map(|((g, load), d)| (g - load).dot(d))
+                        .sum();
+                    trial_slope.abs() <= SLOPE_REDUCTION * slope.abs()
+                };
+                if by_potential || by_slope {
+                    return Ok(Some(trial));
+                }
+                scale *= 0.5;
+            }
+            Err(SolidError::Deformation { .. }) => scale *= 0.5,
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(None)
+}
+
+/// [`PathOptions::predictor`]: one step of the factor the last search kept,
+/// against the forces in `x`, taken with the line search when it goes
+/// downhill; `x` is left as it is otherwise.
+fn predict(
+    system: &System<'_>,
+    x: &mut [Vector3<f64>],
+    held: &[Held],
+    loads: &[Vector3<f64>],
+    direct: &mut Direct,
+    potential: &dyn Fn(f64, &[Vector3<f64>]) -> f64,
+) -> Result<(), SolidError> {
+    if direct.last.is_none() {
+        return Ok(());
+    }
+    let state = system.evaluate(x, None, Curvature::Exact)?;
+    let (residual, _) = free_residual(&state.gradient, loads, held);
+    let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
+    let Some(mut step) = direct.predicted(&downhill) else {
+        return Ok(());
+    };
+    let slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
+    if slope.is_nan() || slope >= 0.0 {
+        return Ok(());
+    }
+    let extension = system.extension();
+    extension.place(&mut step);
+    if let Some(next) = line_search(system, x, &step, slope, state.energy, loads, potential)? {
+        x.copy_from_slice(&next);
+        extension.place(x);
+    }
+    Ok(())
+}
+
 /// One system to be brought to equilibrium, for [`minimise_each`]: the
 /// arguments of [`minimise`].
 pub struct Problem<'a> {
@@ -202,6 +334,7 @@ pub fn minimise_each(problems: &mut [Problem<'_>]) -> Vec<Result<NewtonReport, S
 pub fn minimise_each_reusing(
     problems: &mut [Problem<'_>],
     factorisations: &mut [&mut Factorisation],
+    path: &PathOptions,
 ) -> Vec<Result<NewtonReport, SolidError>> {
     let mut spare: Vec<Factorisation> = (factorisations.len()..problems.len())
         .map(|_| Factorisation::default())
@@ -212,12 +345,13 @@ pub fn minimise_each_reusing(
         .chain(spare.iter_mut())
         .collect();
     let solve = |(problem, factorisation): (&mut Problem<'_>, &mut &mut Factorisation)| {
-        minimise_reusing(
+        minimise_with(
             problem.system,
             problem.x,
             problem.held,
             problem.loads,
             &problem.options,
+            path,
             factorisation,
         )
     };
@@ -413,6 +547,28 @@ pub fn minimise_reusing(
     options: &NewtonOptions,
     factorisation: &mut Factorisation,
 ) -> Result<NewtonReport, SolidError> {
+    minimise_with(
+        system,
+        x,
+        held,
+        loads,
+        options,
+        &PathOptions::default(),
+        factorisation,
+    )
+}
+
+/// [`minimise_reusing`], with its steps chosen as `path` says. With the
+/// default path the result is exactly what [`minimise_reusing`] gives.
+pub fn minimise_with(
+    system: &System<'_>,
+    x: &mut [Vector3<f64>],
+    held: &[Held],
+    loads: &[Vector3<f64>],
+    options: &NewtonOptions,
+    path: &PathOptions,
+    factorisation: &mut Factorisation,
+) -> Result<NewtonReport, SolidError> {
     let count = system.node_count();
     for length in [x.len(), held.len(), loads.len()] {
         if length != count {
@@ -457,8 +613,22 @@ pub fn minimise_reusing(
     let mut stiffness = system.stiffness_pattern();
     let mut positive_stiffness = system.stiffness_pattern();
     let direct = &mut factorisation.direct;
+    direct.keep_last = path.predictor;
+    if path.predictor {
+        predict(system, x, held, loads, direct, &potential)?;
+    } else {
+        direct.last = None;
+    }
+    let filter = if path.absolute_eigenvalues {
+        EigenFilter::Absolute
+    } else {
+        EigenFilter::Clamp
+    };
     let mut linear_iterations = 0;
     let mut positive_steps = 0;
+    // Steps still to be taken with the positive stiffness alone
+    // ([`PathOptions::positive_steps_after_failure`]).
+    let mut positive_only = 0;
     // Each brick's own stiffness in the current shape, from which the
     // positive stiffness is formed when the exact one is not positive
     // definite.
@@ -477,14 +647,23 @@ pub fn minimise_reusing(
             });
         }
         let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
-        let exact = direct.step(&stiffness, &downhill, held).or_else(|| {
-            iterative_exact_step(&stiffness, &downhill, held, options, &mut linear_iterations)
-        });
+        let exact = if positive_only > 0 {
+            positive_only -= 1;
+            None
+        } else {
+            let exact = direct.step(&stiffness, &downhill, held).or_else(|| {
+                iterative_exact_step(&stiffness, &downhill, held, options, &mut linear_iterations)
+            });
+            if exact.is_none() {
+                positive_only = path.positive_steps_after_failure;
+            }
+            exact
+        };
         let mut step = match exact {
             Some(step) => step,
             None => {
                 positive_steps += 1;
-                system.positive_stiffness(x, &kept, &mut positive_stiffness)?;
+                system.positive_stiffness_filtered(x, &kept, &mut positive_stiffness, filter)?;
                 positive_stiffness
                     .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal());
                 match direct.step(&positive_stiffness, &downhill, held) {
@@ -512,45 +691,7 @@ pub fn minimise_reusing(
         // The tied nodes move as the nodes they follow. The slope is
         // unchanged: the residual is zero on them.
         extension.place(&mut step);
-        // Backtracking line search on the total potential.
-        let start = potential(state.energy, x);
-        // Close to equilibrium the decrease in potential falls below what
-        // floating-point arithmetic can resolve; allow for that rounding.
-        let size = start.abs().max(state.energy.abs());
-        let noise = 8.0 * f64::EPSILON * size;
-        let resolution = POTENTIAL_RESOLUTION * size;
-        let mut scale = 1.0;
-        let mut accepted = None;
-        for _ in 0..MAX_HALVINGS {
-            let trial: Vec<Vector3<f64>> =
-                x.iter().zip(&step).map(|(p, d)| p + d * scale).collect();
-            match system.evaluate(&trial, None, Curvature::Exact) {
-                Ok(candidate) => {
-                    let value = potential(candidate.energy, &trial);
-                    let required = SUFFICIENT_DECREASE * scale * slope;
-                    let by_potential = value <= start + required + noise;
-                    // Slope of the potential along the step at the trial
-                    // shape; the step is zero on held coordinates.
-                    let by_slope = required.abs() < resolution && value <= start + resolution && {
-                        let trial_slope: f64 = candidate
-                            .gradient
-                            .iter()
-                            .zip(loads)
-                            .zip(&step)
-                            .map(|((g, load), d)| (g - load).dot(d))
-                            .sum();
-                        trial_slope.abs() <= SLOPE_REDUCTION * slope.abs()
-                    };
-                    if by_potential || by_slope {
-                        accepted = Some(trial);
-                        break;
-                    }
-                    scale *= 0.5;
-                }
-                Err(SolidError::Deformation { .. }) => scale *= 0.5,
-                Err(error) => return Err(error),
-            }
-        }
+        let accepted = line_search(system, x, &step, slope, state.energy, loads, &potential)?;
         let Some(next) = accepted else {
             // No acceptable step: report the current, unconverged state.
             return Ok(NewtonReport {
@@ -565,7 +706,13 @@ pub fn minimise_reusing(
         x.copy_from_slice(&next);
         // Keep rounding from moving the tied nodes off their places.
         extension.place(x);
-        state = system.evaluate_keeping(x, &mut stiffness, &mut kept)?;
+        state = if positive_only > 0 {
+            // The exact stiffness will not be tried: only the bricks'
+            // stiffnesses are kept, for the positive one.
+            system.evaluate_kept_only(x, &mut kept)?
+        } else {
+            system.evaluate_keeping(x, &mut stiffness, &mut kept)?
+        };
     }
     // The loop always returns from inside; this value is never produced.
     Ok(NewtonReport {

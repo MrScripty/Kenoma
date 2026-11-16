@@ -241,6 +241,35 @@ impl<'a> System<'a> {
         kept: &KeptStiffness,
         stiffness: &mut BlockMatrix,
     ) -> Result<(), SolidError> {
+        self.positive_stiffness_filtered(x, kept, stiffness, EigenFilter::Clamp)
+    }
+
+    /// As [`Self::evaluate`] without the stiffness, keeping each brick's
+    /// stiffness in `kept` for [`Self::positive_stiffness`] in the same
+    /// shape, without assembling the exact stiffness.
+    pub fn evaluate_kept_only(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &mut KeptStiffness,
+    ) -> Result<Evaluation, SolidError> {
+        kept.x.clear();
+        kept.bodies.resize_with(self.bodies.len(), Vec::new);
+        let evaluation = self.evaluate_with(x, None, Curvature::Exact, Some(&mut kept.bodies))?;
+        kept.x.extend_from_slice(x);
+        Ok(evaluation)
+    }
+
+    /// [`Self::positive_stiffness`], each brick's negative curvature removed
+    /// as `filter` says. [`EigenFilter::Clamp`] gives exactly
+    /// [`Self::positive_stiffness`]; the terms add their own positive parts
+    /// in either case.
+    pub fn positive_stiffness_filtered(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        stiffness: &mut BlockMatrix,
+        filter: EigenFilter,
+    ) -> Result<(), SolidError> {
         let same_shape = kept.x.len() == x.len()
             && kept.x.iter().zip(x).all(|(a, b)| {
                 a.iter()
@@ -254,14 +283,19 @@ impl<'a> System<'a> {
                 .zip(&kept.bodies)
                 .all(|(body, bricks)| bricks.len() == body.solid.elements().len());
         if !(same_shape && complete) {
-            self.evaluate(x, Some(stiffness), Curvature::Positive)?;
-            return Ok(());
+            if filter == EigenFilter::Clamp {
+                self.evaluate(x, Some(stiffness), Curvature::Positive)?;
+                return Ok(());
+            }
+            let mut fresh = KeptStiffness::default();
+            self.evaluate_kept_only(x, &mut fresh)?;
+            return self.positive_stiffness_filtered(x, &fresh, stiffness, filter);
         }
         if self.extension.is_empty() {
-            return self.gather_positive(x, kept, stiffness);
+            return self.gather_positive(x, kept, stiffness, filter);
         }
         let mut full = self.full_pattern();
-        self.gather_positive(x, kept, &mut full)?;
+        self.gather_positive(x, kept, &mut full, filter)?;
         self.reduction().reduce(&self.extension, &full, stiffness);
         Ok(())
     }
@@ -273,11 +307,12 @@ impl<'a> System<'a> {
         x: &[Vector3<f64>],
         kept: &KeptStiffness,
         matrix: &mut BlockMatrix,
+        filter: EigenFilter,
     ) -> Result<(), SolidError> {
         matrix.clear();
         for (body, bricks) in self.bodies.iter().zip(&kept.bodies) {
             body.solid
-                .accumulate_positive(bricks, matrix, body.offset)
+                .accumulate_positive(bricks, matrix, body.offset, filter)
                 .ok_or(SolidError::WrongLength {
                     expected: body.solid.elements().len(),
                     found: bricks.len(),
@@ -345,7 +380,7 @@ impl<'a> System<'a> {
                 curvature
             };
             let (mut responses, mut unusable) =
-                self.respond_bodies(x, stiffness.is_some(), curvature);
+                self.respond_bodies(x, stiffness.is_some() || keep.is_some(), curvature);
             for (index, body) in self.bodies.iter().enumerate() {
                 if unusable.as_ref().is_some_and(|(first, _)| *first == index) {
                     if let Some((_, error)) = unusable.take() {
@@ -485,6 +520,18 @@ impl System<'_> {
             .collect();
         (responses.into_iter(), unusable)
     }
+}
+
+/// How a brick's negative curvature is removed for the positive stiffness.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum EigenFilter {
+    /// Negative eigenvalues set to zero ([`Curvature::Positive`]).
+    #[default]
+    Clamp,
+    /// Every eigenvalue replaced by its absolute value
+    /// (`chen2024-abs-eigen`): a path-changing prototype
+    /// ([`super::newton::PathOptions::absolute_eigenvalues`]).
+    Absolute,
 }
 
 /// Each brick's stiffness in one shape, as [`System::evaluate_keeping`]

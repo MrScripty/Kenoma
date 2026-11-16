@@ -15,6 +15,7 @@ use biomech::tissue::extension::{
     Aggregation, Extension, ExtensionError, TiedNode, MAX_AGGREGATION_STEPS,
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
+use biomech::tissue::newton::{minimise_reusing, minimise_with, Factorisation, PathOptions};
 use biomech::tissue::solid::{equilibrium, Curvature, Material, NewtonOptions, SolidError};
 use biomech::tissue::sparse::{BlockMatrix, Held};
 use biomech::tissue::system::{KeptStiffness, NodeSpring, NodeSprings, System};
@@ -394,6 +395,115 @@ fn a_system_of_bodies_sums_each_body_as_the_body_alone_does_bit_for_bit() -> Tes
             .err()
             .ok_or("the system fails")?;
         assert_eq!(found, alone);
+    }
+    Ok(())
+}
+
+#[test]
+fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult {
+    // A tied bar whose ends are turned against each other and pulled, in
+    // two searches, the second from the first's balance (where the
+    // predictor has a factor to start from). The bar has one balance: each
+    // way of choosing the steps (round P2's prototypes) reaches it, to well
+    // within what the force tolerance allows, and the default way is the
+    // one `minimise_reusing` takes, bit for bit.
+    let (lattice, _) = bar(0.013, 0.005)?;
+    let ends = lattice.nodes_where(|p| p.z < 1e-9 || p.z > 0.06 - 1e-9);
+    let aggregation = Aggregation::of(&lattice, &ends)?;
+    let solid = lattice
+        .solid(vec![material()], |_| CellTissue {
+            material: 0,
+            fibre: Vector3::z(),
+            activation_group: 0,
+        })?
+        .with_extension(aggregation.extension.clone())?;
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&solid, &activations, None);
+    let mut held: Vec<Held> = vec![[false; 3]; lattice.nodes().len()];
+    for &node in &ends {
+        held[node] = [true; 3];
+    }
+    let loads = vec![Vector3::zeros(); held.len()];
+    let options = NewtonOptions {
+        force_tolerance: 1e-6,
+        max_iterations: 200,
+        linear_tolerance: 1e-12,
+        max_linear_iterations: 20_000,
+    };
+    // The far end turned by `angle` about the bar's axis and pulled.
+    let moved = |x: &mut [Vector3<f64>], angle: f64, pull: f64| {
+        for &node in &ends {
+            let p = lattice.nodes()[node];
+            if p.z > 0.03 {
+                let (sin, cos) = angle.sin_cos();
+                x[node] = Vector3::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos, p.z + pull);
+            }
+        }
+    };
+    // The balance reached, and the iterations it took.
+    type Reached = (Vec<Vector3<f64>>, usize);
+    let solve = |path: &PathOptions| -> Result<Reached, Box<dyn Error>> {
+        let mut factorisation = Factorisation::default();
+        let mut x = lattice.nodes().to_vec();
+        let mut iterations = 0;
+        for (angle, pull) in [(0.6, 0.004), (1.2, 0.008)] {
+            moved(&mut x, angle, pull);
+            let report = minimise_with(
+                &system,
+                &mut x,
+                &held,
+                &loads,
+                &options,
+                path,
+                &mut factorisation,
+            )?;
+            assert!(report.converged, "{path:?}: {report:?}");
+            iterations += report.iterations;
+        }
+        Ok((x, iterations))
+    };
+    let (reference, _) = solve(&PathOptions::default())?;
+    let mut plain = lattice.nodes().to_vec();
+    let mut factorisation = Factorisation::default();
+    for (angle, pull) in [(0.6, 0.004), (1.2, 0.008)] {
+        moved(&mut plain, angle, pull);
+        minimise_reusing(
+            &system,
+            &mut plain,
+            &held,
+            &loads,
+            &options,
+            &mut factorisation,
+        )?;
+    }
+    for (a, b) in reference.iter().zip(&plain) {
+        for axis in 0..3 {
+            assert_eq!(a[axis].to_bits(), b[axis].to_bits());
+        }
+    }
+    for path in [
+        PathOptions {
+            positive_steps_after_failure: 4,
+            ..PathOptions::default()
+        },
+        PathOptions {
+            absolute_eigenvalues: true,
+            ..PathOptions::default()
+        },
+        PathOptions {
+            predictor: true,
+            ..PathOptions::default()
+        },
+    ] {
+        let (x, iterations) = solve(&path)?;
+        let apart = x
+            .iter()
+            .zip(&reference)
+            .map(|(a, b)| (a - b).norm())
+            .fold(0.0, f64::max);
+        println!("{path:?}: {iterations} iterations, {apart:.2e} m from the default's balance");
+        assert!(apart < 1e-7, "{path:?}: {apart} m");
     }
     Ok(())
 }

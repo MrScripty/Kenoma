@@ -69,7 +69,7 @@ use super::contact::{
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
-use super::newton::{minimise_each_reusing, minimise_reusing, Factorisation, Problem};
+use super::newton::{minimise_each_reusing, minimise_with, Factorisation, PathOptions, Problem};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
@@ -434,6 +434,28 @@ pub struct CoupledTissue {
     /// pattern and held coordinates (contact changes the pattern), so every
     /// result is what a fresh analysis gives.
     factorisations: Vec<Mutex<Factorisation>>,
+    /// How the searches choose their steps, and when the updates of the
+    /// contact pressures stop: ways that change the path to a balance,
+    /// prototyped in round P2 and off by default ([`TissuePath`]).
+    pub path: TissuePath,
+}
+
+/// Ways of reaching the tissue's balance that change its path, not the
+/// equations solved: prototypes of round P2
+/// (`docs/plans/accurate-arm-baseline/reports/p1-solver-performance.md`,
+/// section P2), all off by default. Adopting one waits for the reference
+/// state of issue I46.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TissuePath {
+    /// How each search chooses its steps.
+    pub newton: PathOptions,
+    /// When set, the updates of the contact pressures ([`Augmentation`])
+    /// also stop once an update would change them by less than this
+    /// fraction (the root of the summed squares of the changes over that of
+    /// the new pressures), as FEBio's augmented Lagrangian does
+    /// (`febio-sliding-elastic`), so that the balance is not sought again
+    /// for a change that small.
+    pub pressure_change: Option<f64>,
 }
 
 /// Updates of the contact pressures in one solve that may fail to lower
@@ -811,6 +833,7 @@ impl CoupledTissue {
             groups,
             place,
             settings,
+            path: TissuePath::default(),
         })
     }
 
@@ -1381,6 +1404,16 @@ impl CoupledTissue {
             // Where the deepest point is, for the trace: the body it
             // belongs to, what it is in, and its place.
             let mut deepest_at = String::new();
+            // How much the update would change the pressures, and their
+            // size after it, as sums of squares ([`TissuePath::pressure_change`]).
+            let (mut change, mut size) = (0.0, 0.0);
+            let mut measure = |old: &[f64], new: &[f64]| {
+                for (index, value) in new.iter().enumerate() {
+                    let before = old.get(index).copied().unwrap_or(0.0);
+                    change += (value - before) * (value - before);
+                    size += value * value;
+                }
+            };
             let mut before = 0.0;
             for (group, shape) in self.groups.iter().zip(&shapes) {
                 let terms = self.terms(group, kinematics)?;
@@ -1397,6 +1430,7 @@ impl CoupledTissue {
                             gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
                         })
                         .collect();
+                    measure(term.multipliers, &new);
                     for (point, gap) in gaps.iter().enumerate() {
                         if let Some(gap) = gap.filter(|gap| -gap > deepest) {
                             deepest = -gap;
@@ -1440,6 +1474,7 @@ impl CoupledTissue {
                             gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
                         })
                         .collect();
+                    measure(term.multipliers, &new);
                     for (point, gap) in gaps.iter().enumerate() {
                         if let Some(gap) = gap.filter(|gap| -gap > deepest) {
                             deepest = -gap;
@@ -1466,6 +1501,11 @@ impl CoupledTissue {
             self.report(&[], Some((deepest, deepest_at)));
             if deepest <= self.augmentation.tolerance {
                 break;
+            }
+            if let Some(tolerance) = self.path.pressure_change {
+                if size > 0.0 && (change / size).sqrt() < tolerance {
+                    break;
+                }
             }
             // Updates that no longer bring the deepest point nearer the
             // surface are stopped after `STALLED_UPDATES` of them: where a
@@ -1796,7 +1836,7 @@ impl CoupledTissue {
             let mut guards: Vec<MutexGuard<'_, Factorisation>> =
                 self.factorisations.iter().map(lock).collect();
             let mut kept: Vec<&mut Factorisation> = guards.iter_mut().map(|g| &mut **g).collect();
-            minimise_each_reusing(&mut problems, &mut kept)
+            minimise_each_reusing(&mut problems, &mut kept, &self.path.newton)
         };
         let mut reports = Vec::with_capacity(first.len());
         for (index, attempt) in first.into_iter().enumerate() {
@@ -1843,20 +1883,22 @@ impl CoupledTissue {
             x[*node] = *target;
         }
         let outcome = match self.factorisations.get(index) {
-            Some(kept) => minimise_reusing(
+            Some(kept) => minimise_with(
                 system,
                 x,
                 &group.held,
                 loads,
                 &self.settings.newton,
+                &self.path.newton,
                 &mut lock(kept),
             ),
-            None => minimise_reusing(
+            None => minimise_with(
                 system,
                 x,
                 &group.held,
                 loads,
                 &self.settings.newton,
+                &self.path.newton,
                 &mut Factorisation::default(),
             ),
         };

@@ -18,7 +18,7 @@ use super::extension::Extension;
 use super::material::{FibreLaw, MaterialError};
 use super::newton::minimise;
 use super::sparse::{BlockMatrix, Held};
-use super::system::System;
+use super::system::{EigenFilter, System};
 
 /// Tissue properties shared by a group of elements.
 pub struct Material {
@@ -541,7 +541,7 @@ impl Solid {
         keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
     ) -> Result<Measures, SolidError> {
         self.check(x, gradient.len(), history)?;
-        let with_hessian = stiffness.is_some();
+        let with_hessian = stiffness.is_some() || keep.is_some();
         let curvature = if keep.is_some() {
             Curvature::Exact
         } else {
@@ -677,20 +677,25 @@ impl Solid {
         kept: &[SMatrix<f64, 24, 24>],
         matrix: &mut BlockMatrix,
         offset: usize,
+        filter: EigenFilter,
     ) -> Option<()> {
         if kept.len() != self.elements.len() {
             return None;
         }
+        let filtered = |hessian: &SMatrix<f64, 24, 24>| match filter {
+            EigenFilter::Clamp => positive_part(hessian),
+            EigenFilter::Absolute => absolute_part(hessian),
+        };
         #[cfg(feature = "parallel")]
         let positive: Vec<SMatrix<f64, 24, 24>> = {
             use rayon::prelude::*;
             kept.par_iter()
                 .with_min_len(BRICKS_PER_TASK)
-                .map(positive_part)
+                .map(&filtered)
                 .collect()
         };
         #[cfg(not(feature = "parallel"))]
-        let positive: Vec<SMatrix<f64, 24, 24>> = kept.iter().map(positive_part).collect();
+        let positive: Vec<SMatrix<f64, 24, 24>> = kept.iter().map(&filtered).collect();
         for (index, hessian) in positive.iter().enumerate() {
             self.add_brick(index, hessian, matrix, offset);
         }
@@ -788,6 +793,20 @@ impl Solid {
 /// positive but for rounding (its rigid motions have none) is kept as it
 /// is: the clipping is a symmetric eigensolution, most of the cost of the
 /// positive stiffness, and would return the same matrix.
+/// A brick's stiffness with each eigenvalue replaced by its absolute value
+/// ([`EigenFilter::Absolute`], `chen2024-abs-eigen`); kept as it is when
+/// positive but for rounding, as [`positive_part`] keeps it.
+fn absolute_part(hessian: &SMatrix<f64, 24, 24>) -> SMatrix<f64, 24, 24> {
+    if positive_but_for_rounding(hessian) {
+        return *hessian;
+    }
+    let eigen = hessian.symmetric_eigen();
+    let absolute = eigen.eigenvalues.map(f64::abs);
+    eigen.eigenvectors
+        * SMatrix::<f64, 24, 24>::from_diagonal(&absolute)
+        * eigen.eigenvectors.transpose()
+}
+
 fn positive_part(hessian: &SMatrix<f64, 24, 24>) -> SMatrix<f64, 24, 24> {
     if positive_but_for_rounding(hessian) {
         return *hessian;
