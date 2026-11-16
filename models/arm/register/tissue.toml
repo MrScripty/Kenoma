@@ -402,7 +402,7 @@ parameters = ["tissue-spec.toml:constants.muscle_shear_modulus.value"]
 text = "The model takes eby2015's ages 20-29 (5.23 +/- 1.86 kPa) as the ground substance of a composite adult arm, while the same study measured 133 adults aged 21-94; the atlas subject's age is not recorded. For D8's later personalisation the age-resolved table of eby2015 is the data to record; for the composite, the choice of the youngest decade is a choice, not an average."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "About 5.2 kPa for the composite (eby2015's all-age mean at 90 deg lies in its 5.06-6.40 kPa decade range); keep 5.23 kPa."
+value = "Keep 5.23 kPa (eby2015, 20-29 y) for the composite: its decade means at 90 deg, 5.06-6.40 kPa, differ by less than one SD."
 basis = "Chosen on agreement: eby2015's decade means at 90 deg (5.06-6.40 kPa, SD 1.4-3.9, both sexes) differ by less than one SD, so the youngest decade is representative; other arm-muscle series at 90 deg are lower (romano2021 biceps 3.8, alfuraih2019 3.0-3.8, zhang2023swe about 2.7 kPa by our arithmetic from Young's modulus) but inside eby2015's spread. The direction of any age effect is unsettled (alfuraih2019 falls, ates2023 rises, kobayashi2023 none)."
 population = "133 living adults 21-94 y, both sexes (eby2015); 27-77 adults in the other series."
 changes = "None for the composite; the decade table is recorded for personalisation."
