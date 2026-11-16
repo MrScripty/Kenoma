@@ -56,8 +56,8 @@ doi = "10.1016/j.ultrasmedbio.2016.09.014"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.ultrasmedbio.2016.09.014%22&resultType=core&format=json"
 read = "abstract"
 verified = "2026-11-16"
-licence = "CC BY-NC-ND (per Unpaywall and Europe PMC); publisher PDF refused download (HTTP 403)"
-notes = "Abstract only: the Muller 2016 eight-site method (including distal triceps and brachioradialis) applied to 38 participants with BMI 18.6-40.3 and 8-site sums 12-245 mm; intra-observer SEE 1.1 mm. Per-site arm values by BMI group are in the full text, not read. No rows taken. Lead for the BMI dependence of arm SAT by a compression-free method."
+licence = "CC BY-NC-ND (per Unpaywall and Europe PMC); publisher PDF refused download (HTTP 403, umbjournal.org and sciencedirect.com, tried twice); not in PMC"
+notes = "Abstract only: the Muller 2016 eight-site method (including distal triceps and brachioradialis) applied to 38 participants with BMI 18.6-40.3 and 8-site sums 12-245 mm; intra-observer SEE 1.1 mm. Per-site arm values by BMI group are in the full text, not read. No rows taken. Lead for the BMI dependence of arm SAT by a compression-free method. Round F2: the same method's arm-site values by BMI group in women are read in lackner2026, and segment means for upper arm, forearm and hand in men in storchle2018."
 
 [sim2014]
 citation = "Sim KH, Hwang MS, Kim SY, Lee HM, Chang JY, Lee MK (2014). The appropriateness of the length of insulin needles based on determination of skin and subcutaneous fat thickness in the abdomen and upper arm in patients with type 2 diabetes. Diabetes and Metabolism Journal 38(2):120-133."
@@ -127,8 +127,8 @@ doi = "10.1093/ajcn/81.4.903"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1093/ajcn/81.4.903%22&resultType=core&format=json"
 read = "abstract"
 verified = "2026-11-16"
-licence = "not stated; author manuscript PMC1482784 (PDF only; PMC and Europe PMC PDF downloads refused to this client)"
-notes = "Abstract only: whole-body MRI IMAT (adipose within the muscle fascia) in 227 women and 111 men, African American, Asian and white, about 44-47 y, BMI 21.7-29.0; IMAT per kg total adipose 58, 46, 44 g/kg (AA, white, Asian). Regional (arm) IMAT not in the abstract. Lead for arm IMAT."
+licence = "not stated; author manuscript PMC1482784 (PDF only). Refused in F2: Europe PMC fullTextXML HTTP 500, NCBI efetch front matter only, PMC page behind a bot check"
+notes = "Abstract only: whole-body MRI IMAT (adipose within the muscle fascia) in 227 women and 111 men, African American, Asian and white, about 44-47 y, BMI 21.7-29.0; IMAT per kg total adipose 58, 46, 44 g/kg (AA, white, Asian). Regional (arm) IMAT not in the abstract. Lead for arm IMAT. Round F2: see gallagher2014 (arm IMAT 0.07-0.13 kg, both arms, in adults with type 2 diabetes) and the lead gallagher2009."
 
 [ruan2007]
 citation = "Ruan XY, Gallagher D, Harris T, Albu J, Heymsfield S, Kuznia P, Heshka S (2007). Estimating whole body intermuscular adipose tissue from single cross-sectional magnetic resonance images. Journal of Applied Physiology 102(2):748-754."
@@ -136,8 +136,8 @@ doi = "10.1152/japplphysiol.00304.2006"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1152/japplphysiol.00304.2006%22&resultType=core&format=json"
 read = "abstract"
 verified = "2026-11-16"
-licence = "not stated; author manuscript PMC2758818 (PDF only, download refused)"
-notes = "Abstract only: single-slice IMAT areas were computed at calf, thigh, buttock, waist, shoulders, UPPER ARM and FOREARM in 103 women (3 races) and 39 white men (45.2 y, BMI 27.1); midthigh best single predictor of total IMAT. The upper-arm and forearm IMAT areas are in the full text (not read). Best open lead for arm IMAT values."
+licence = "not stated; author manuscript PMC2758818 (no open-access licence). Refused in F2: Europe PMC fullTextXML HTTP 500, PMC PDF behind a proof-of-work bot check, journals.physiology.org HTTP 403; NCBI efetch returns front matter and abstract only"
+notes = "Abstract only: single-slice IMAT areas were computed at calf, thigh, buttock, waist, shoulders, UPPER ARM and FOREARM in 103 women (3 races) and 39 white men (45.2 y, BMI 27.1); midthigh best single predictor of total IMAT. The upper-arm and forearm IMAT areas are in the full text (not read). Best open lead for arm IMAT values. Round F2: arm IMAT in kg read instead in gallagher2014 (adults with type 2 diabetes)."
 
 [frisancho1981]
 citation = "Frisancho AR (1981). New norms of upper limb fat and muscle areas for assessment of nutritional status. American Journal of Clinical Nutrition 34(11):2540-2545."
@@ -1453,3 +1453,171 @@ read = "not read"
 verified = "2026-11-16"
 licence = "not stated"
 notes = "Known only from hatt2023's reference list ('Debernard, L., et al., 2013 ... J. Muscoskel. Res. 16 (2)'); full author list, pages and DOI not verified. Its adipose MRE values (1.66 +/- 0.41 kPa at 70 Hz; about 1.6, 2.0, 2.5 kPa at 70, 90, 110 Hz) are recorded second-hand under hatt2023. Site (thigh or upper arm) uncertain. Lead: an arm MRE value of subcutaneous fat if it is the upper arm."
+
+# Distribution and composition of arm fat (fat round F2, agent D): table g_multi_arm_fat_distribution_r9b.
+
+# New registry entries from research round F2, agent D (distribution and composition of arm fat).
+# Table: g_multi_arm_fat_distribution_r9b. All read 2026-11-16.
+
+# --- 1. Subcutaneous fat around and along the arm ------------------------------------------------
+
+[storchle2018]
+citation = "Storchle P, Muller W, Sengeis M, Lackner S, Holasek S, Furhapter-Rieger A (2018). Measurement of mean subcutaneous fat thickness: eight standardised ultrasound sites compared to 216 randomly selected sites. Scientific Reports 8:16268."
+doi = "10.1038/s41598-018-34213-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6214952/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read in the Europe PMC XML: Methods (participants, standardised sites, 216 random sites placed by Lund-Browder surface share, ultrasound technique GE Logiq e L8-18i 9-18 MHz, 5 mm gel, 1450 m/s, fibrous structures included or excluded), Tables 1-5, Results and Discussion. Taken: mean SAT thickness by body segment for upper arm (3.00 mm incl. / 2.38 excl. fibrous structures), forearm (1.15 / 0.99) and hand (0.33 / 0.29), with ranges over 10 people; segment shares of total SAT (upper arms 6.5 %, forearms 1.9 %, hands 0.4 %); whole-body mean 3.69 mm; total SAT 8.56 % of body mass. Ten young white men, BMI 20.0-28.4, chosen from 50 to span 8-site means of 3-10 mm. Only men; no women or obese. The companion lean-to-obese paper (storchle2017) remains abstract-only."
+
+[lackner2026]
+citation = "Lackner S, Karkkainen O, Morkl S, Muller W, Furhapter-Rieger A, Hanhineva K, Holasek SJ (2026). Metabolic pattern across energy imbalance: an exploratory metabolomics study of female body weight extremes including anorexia nervosa and athletes. Experimental Physiology (volume and pages not checked; published online 2026)."
+doi = "10.1113/EP092957"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13394067/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (participants, ISAK anthropometry, standardised ultrasound after Muller 2016 with GE Logiq L8-18i RS 8-16 MHz and NISOS-BCA software, BIA) and Table 1. Taken: median (IQR) SAT at the distal triceps and brachioradialis sites, triceps skinfold and upper-arm girth in 107 white women aged 18-40 y in five groups (anorexia nervosa BMI 15.5, normal 21.8, overweight 27.0, obese 33.0, athletes 21.6). This is the compression-free arm SAT by BMI stratum that storchle2017 (abstract only) was expected to give, but in women only. Metabolomics not used."
+
+[orkunoglu2008]
+citation = "Orkunoglu-Suer FE, Gordish-Dressman H, Clarkson PM, Thompson PD, Angelopoulos TJ, Gordon PM, Moyna NM, Pescatello LS, Visich PS, Zoeller RF, Harmon B, Seip RL, Hoffman EP, Devaney JM (2008). INSIG2 gene polymorphism is associated with increased subcutaneous fat in women and poor response to resistance training in men. BMC Medical Genetics 9:117."
+doi = "10.1186/1471-2350-9-117"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2646703/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 2.0"
+notes = "Read: Methods (FAMuSS cohort; MRI fifteen 16 mm axial slices per arm, Rapidia segmentation, volume of six slices proximal to the humeral metaphyseal-diaphyseal junction), Tables 1-3 and Results. Taken: baseline subcutaneous fat volume of the distal upper-arm slab in 320 women and 197 men aged 18-40 y (both arms) and its change with 12 weeks of unilateral resistance training. The slab thickness is ambiguous ('six 1 cM slices' vs 16 mm slices), so area per slice cannot be derived exactly. Genotype results not used."
+
+[uthurralt2007]
+citation = "Uthurralt J, Gordish-Dressman H, Bradbury M, Tesi-Rocha C, Devaney J, Harmon B, Reeves EK, Brandoli C, Hansen BC, Seip RL, Thompson PD, Price TB, Angelopoulos TJ, Clarkson PM, Moyna NM, Pescatello LS, Visich PS, Zoeller RF, Gordon PM, Hoffman EP (2007). PPARalpha L162V underlies variation in serum triglycerides and subcutaneous fat volume in young males. BMC Medical Genetics 8:55."
+doi = "10.1186/1471-2350-8-55"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2040140/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 2.0"
+notes = "Read: Methods (MRI protocol identical to orkunoglu2008, arm position supine with arms at sides, vitamin E bead at maximal biceps girth) and Table 1. Same FAMuSS cohort (Caucasian subset, 273 women and 146 men with MRI: trained-arm SAT volume 260697 +/- 119542 and 181908 +/- 97743 mm3). No rows taken, to avoid counting the cohort twice; it confirms the orkunoglu2008 values."
+
+[patel2018]
+citation = "Patel A, Edwards MH, Jameson KA, Ward KA, Fuggle N, Cooper C, Dennison EM (2018). Longitudinal change in peripheral quantitative computed tomography assessment in older adults: the Hertfordshire Cohort Study. Calcified Tissue International 103(5):476-482."
+doi = "10.1007/s00223-018-0442-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6179140/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (pQCT Stratec XCT 2000XL, non-dominant radius 4 % and 66 % slices, forearm muscle and fat CSA by default thresholds) and Tables 1-2. Taken: forearm fat CSA (men 1020, women 1749 mm2) and muscle CSA (4019, 2564 mm2) at baseline, and fat-area change per year, in 184 men and 166 women aged about 69 y. Older adults only; the slice of the soft-tissue areas is not named (presumably 66 %); pQCT fat includes intermuscular fat."
+
+[sebro2022]
+citation = "Sebro R (2022). Statistical estimation of deltoid subcutaneous fat pad thickness: implications for needle length for vaccination. Scientific Reports 12:1069."
+doi = "10.1038/s41598-022-05020-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8776900/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (CT of PET/CT, left arm, skin to deltoid at 5 cm below the acromion), Table 1, Results and Eq. 1. Taken: deltoid subcutaneous fat pad (skin included) men 9.6 and women 15.5 mm, and the regression on sex, BMI, BMI squared and age with interactions. 386 oncology patients, median 68 y (19-93): the equation over-predicts for lean young women (computed check in the rows)."
+
+[kowatari2023]
+citation = "Kowatari R, Sasaki H, Murata K, Sato K, Sagawa K, Kudo M, Minakawa M (2023). Establishment of prediction equations for subcutaneous tissue thickness in two representative intramuscular deltoid injections. Vaccine: X 14:100316."
+doi = "10.1016/j.jvacx.2023.100316"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10239006/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (Participants, Data collection: B-mode ultrasound skin to deltoid fascia at the T point 5 cm below the mid-acromion and at the axillary-line A point), Tables 1-3 and Results. Taken: subcutaneous thickness (skin included) men 4.7 / 5.9 mm and women 6.2 / 8.0 mm at T / A, arm circumference, and BMI regressions, in 245 Japanese adults aged about 22 y. Text gives the women's slope as 0.658, the table 0.66."
+
+# --- 2. Lipid and water fraction of subcutaneous adipose tissue ---------------------------------
+
+[franz2018]
+citation = "Franz D, Weidlich D, Freitag F, Holzapfel C, Drabsch T, Baum T, Eggers H, Witte A, Rummeny EJ, Hauner H, Karampinos DC (2018). Association of proton density fat fraction in adipose tissue with imaging-based and anthropometric obesity markers in adults. International Journal of Obesity 42(2):175-182."
+doi = "10.1038/ijo.2017.194"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5737837/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read: Methods (3 T six-echo Dixon PDFF with T2* and multi-peak fat correction, supraclavicular and gluteal ROIs), Tables 1-3, Results and limitations. Taken: gluteal subcutaneous PDFF 89.7 +/- 2.9 % and supraclavicular PDFF 75.3 +/- 4.7 % in 61 adults (median 29 y, BMI 17.4-39.1), and their correlations with BMI and SAT volume. No arm site. PDFF is a proton fraction, not lipid mass per tissue mass."
+
+[han2025]
+citation = "Han J, Wu M, Reik A, Ruschke S, Rupp S, Nabauer SM, Burian E, Hauner H, Holzapfel C, Junker D, Karampinos DC (2025). MR-based fat fraction changes in subcutaneous adipose tissue in people with obesity undergoing a weight loss intervention: results from the LION study. Quantitative Imaging in Medicine and Surgery 15(10):9895-9909."
+doi = "10.21037/qims-2025-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12514585/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read: Methods (3 T Dixon PDFF and STEAM MRS of abdominal superficial and deep SAT), Tables 1-3 and Results. Taken: SAT PDFF 94.2 / 93.7 % (superficial / deep) in adults with obesity, about 1 point lower after 10.5 kg weight loss; MRS 97.0 %, 3.4-3.8 points above MRI. Abdomen only; supports that adipose lipid fraction rises with adiposity and falls with weight loss."
+
+# --- 3-4. Intermuscular, intramuscular and intramyocellular fat ----------------------------------
+
+[gallagher2014]
+citation = "Gallagher D, Heshka S, Kelley DE, Thornton J, Boxt L, Pi-Sunyer FX, Patricio J, Mancino J, Clark JM, MRI Ancillary Study Group of the Look AHEAD Research Group (2014). Changes in adipose tissue depots and metabolic markers following a 1-year diet and exercise intervention in overweight and obese patients with type 2 diabetes. Diabetes Care 37(12):3325-3332."
+doi = "10.2337/dc14-1585"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4237982/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "ADA free-access licence: use for educational, non-profit purposes with citation, work not altered (no CC licence)"
+notes = "Read: Methods (whole-body MRI, about 40 slices of 10 mm at 40 mm intervals, arms above the head, 0.92 kg/L), Tables 1-2 and Results. Taken: arm SAT (2.3-3.4 kg) and arm IMAT (0.07-0.13 kg) by sex and trial arm at baseline, and the arm share of SAT lost with weight loss. 92 adults with type 2 diabetes, about 58 y, BMI about 32. The only open source read with arm IMAT in kg; arm IMAT is 2-5 % of arm adipose tissue here (computed). Not young, not lean."
+
+[koh2017]
+citation = "Koh HE, Nielsen J, Saltin B, Holmberg HC, Ortenblad N (2017). Pronounced limb and fibre type differences in subcellular lipid droplet content and distribution in elite skiers before and after exhaustive exercise. Journal of Physiology 595(17):5781-5795."
+doi = "10.1113/JP274462"
+url = "https://miun.diva-portal.org/smash/get/diva2:1169335/FULLTEXT01.pdf"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated in the copy read (repository copy, Mid Sweden University DiVA; also PMC5577519)"
+notes = "Read in the repository PDF (pdftotext): Methods (subjects, biopsies of distal lateral triceps brachii and vastus lateralis, TEM point counting, fibre typing), Table 1, Table 2 and Results. Taken: total intramyocellular lipid droplet volume fraction in triceps type 1 / type 2 fibres 2.2 / 1.4 x 10^-3 (0.22 / 0.14 %), 4-fold below vastus lateralis; 85-97 % intermyofibrillar; 53 % fall in the arm after 1 h exhaustive skiing. Ten male elite cross-country skiers, 22 y. The only arm IMCL values found; trained men only."
+
+[spence2026]
+citation = "Spence C, Belzunce MA, Di Laura A, Henckel J, Hart AJ (2026). Intramuscular fat as a biomarker of muscle health: strengths, limitations and open challenges. Journal of Cachexia, Sarcopenia and Muscle 17(5):e70389."
+doi = "10.1002/jcsm.70389"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13626970/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Review. Read: the terminology table and figures (IMAT, IMF, IMCL/IMTG, EMCL, SAT), the MRS, MRI and ultrasound sections. Taken: definitions only, as qualitative rows. Its reference values are for gluteal and thigh muscles, not the arm."
+
+# --- 5. Brown fat ---------------------------------------------------------------------------------
+
+[kulterer2022]
+citation = "Kulterer OC, Herz CT, Prager M, Schmoltzer C, Langer FB, Prager G, Marculescu R, Kautzky-Willer A, Hacker M, Haug AR, Kiefer FW (2022). Brown adipose tissue prevalence is lower in obesity but its metabolic activity is intact. Frontiers in Endocrinology 13:858417."
+doi = "10.3389/fendo.2022.858417"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9009254/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: Methods (95 volunteers 20-50 y, individualised cooling, FDG PET/CT, BARCIST criteria), Table 1 and Results. Taken: active BAT in supraclavicular, cervical, axillary and thoracic paraspinal depots; prevalence 58 % lean vs 33 % obese; median BAT volume 110 vs 105 mL in BAT-positive people. No limb depot."
+
+[carpentier2023]
+citation = "Carpentier AC, Blondin DP, Haman F, Richard D (2023). Brown adipose tissue: a translational perspective. Endocrine Reviews 44(2):143-192."
+doi = "10.1210/endrev/bnac015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9985413/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Review. Read: the sections on detecting and measuring human BAT (PET/CT and MRI definitions, anatomical distribution, depth) in the XML; the rest skimmed by search. Taken: qualitative distribution (supraclavicular, paravertebral, pericardial, suprarenal), volume range from a few to hundreds of mL, and depth of supraclavicular BAT (> 5-10 mm)."
+
+[leitner2017]
+citation = "Leitner BP, Huang S, Brychta RJ, Duckworth CJ, Baskin AS, McGehee S, Tal I, Dieckmann W, Gupta G, Kolodny GM, Pacak K, Herscovitch P, Cypess AM, Chen KY (2017). Mapping of human brown adipose tissue in lean and obese young men. Proceedings of the National Academy of Sciences of the USA 114(32):8649-8654."
+doi = "10.1073/pnas.1705287114"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5559032&rettype=xml"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated in the record read (PNAS; free copy PMC5559032)"
+notes = "Abstract and significance statement only (NCBI efetch record; the PNAS PDF returned HTTP 403 and the PMC page a proof-of-work bot check). Lead: activated BAT 334 mL (lean, n 12) vs 130 mL (obese, n 8) after 5 h cold; six regions (cervical, supraclavicular, axillary, mediastinal, paraspinal, abdominal), 67 % in the first three; full text has per-depot volumes, including the axillary depot at the root of the arm. Author list, volume and pages from the Europe PMC record."
+
+# --- Leads registered without rows -------------------------------------------------------------
+
+[thomas1962]
+citation = "Thomas LW (1962). The chemical composition of adipose tissue of man and mice. Quarterly Journal of Experimental Physiology and Cognate Medical Sciences 47(2):179-188."
+doi = "10.1113/expphysiol.1962.sp001589"
+url = "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1113/expphysiol.1962.sp001589"
+read = "registry"
+verified = "2026-11-16"
+licence = "free to read per Unpaywall (bronze); publisher PDF refused (HTTP 403)"
+notes = "Registry record only (Crossref, Unpaywall). The classic chemical analysis of human adipose tissue (lipid, water, protein) by site; the brief named it Br J Nutr, but Crossref places it in Q J Exp Physiol. Lead for the lipid and water fraction of limb adipose tissue; not read."
+
+[gallagher2009]
+citation = "Gallagher D, Kelley DE, Yim JE, Spence N, Albu J, Boxt L, Pi-Sunyer FX, Heshka S, MRI Ancillary Study Group of the Look AHEAD Research Group (2009). Adipose tissue distribution is different in type 2 diabetes. American Journal of Clinical Nutrition 89(3):807-814."
+doi = "10.3945/ajcn.2008.26955"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.3945/ajcn.2008.26955%22&resultType=lite&format=json"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated; author manuscript in PMC (PMC2714397), not open-access licensed in Europe PMC"
+notes = "Registry record only. Whole-body MRI SAT and IMAT by region (including arms) in adults with and without type 2 diabetes by sex: the healthy-control arm IMAT that gallagher2014 lacks. Lead; not read (PMC author manuscripts return front matter only to efetch and a bot check on the web page). Volume and pages from the Europe PMC record."

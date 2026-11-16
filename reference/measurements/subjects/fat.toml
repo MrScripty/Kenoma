@@ -2933,3 +2933,328 @@ method_class = ["other"]
 method_detail = "AFM indentation and AFM microrheology with 10 um beads on excised tissue; MR elastography of whole tissue."
 basis = "Europe PMC XML, Methods (animals, AFM), read 2026-11-16; group sizes are in figure legends not recorded here."
 notes = "Methods state male C57BL/6J mice for the diet groups; counts not recorded."
+
+# Subject records for g_multi_arm_fat_distribution_r9b (fat round F2, agent D).
+
+# Subject and method records for the rows of g_multi_arm_fat_distribution_r9b (fat round F2, agent D). Schema: README.md.
+
+[storchle2018]
+source = "storchle2018"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 23.8, sd = 3.6, min = 20.0, max = 31.0, median = 22.5 }
+height_m = { mean = 1.826, sd = 0.084, min = 1.674, max = 1.941 }
+body_mass_kg = { mean = 79.1, sd = 13.2, min = 62.5, max = 96.2 }
+bmi = { mean = 23.6, sd = 2.9, min = 20.0, max = 28.4 }
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "eight standard sites on the right; the 216 random sites over the whole body (side not stated)"
+dominance = "not reported"
+condition = "healthy young men, normal weight to slightly overweight, chosen from 50 to span eight-site mean SAT of about 3 to 10 mm"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Standardised B-mode ultrasound (GE Logiq e, L8-18i 9-18 MHz), about 5 mm gel, no compression, 1450 m/s; SAT thickness with and without embedded fibrous structures at 216 random sites per person (16 upper arm, 12 forearm, 6 hand counted twice), semi-automatic multiple-thickness software."
+basis = "Europe PMC full-text XML: Methods (Participants, sites, ultrasound) and Tables 1-5, read 2026-11-16."
+population = "young white Caucasian men, Graz, Austria"
+notes = "Total SAT 8.56 % of body mass (4.86-13.32) by ultrasound, not a body-fat percentage."
+
+[lackner2026]
+source = "lackner2026"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 107
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18.0, max = 40.0, note = "inclusion range; group medians 21-26 y" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "group medians: anorexia nervosa 15.5, normal 21.8, overweight 27.0, obese 33.0, athletes 21.6" }
+body_fat_percent = "not reported"
+sex = { male = 0, female = 107, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "five groups: anorexia nervosa patients (18), athletes of local ball-sport teams training at least 7 h/week (20), normal weight (27), overweight (22), obese (20); no acute or chronic disease otherwise"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "anthropometry"]
+method_detail = "Standardised ultrasound (Muller 2016; GE Logiq, L8-18i RS 8-16 MHz, NISOS-BCA v4.2) at eight sites incl. distal triceps and brachioradialis; ISAK anthropometry (upper-arm girth, triceps skinfold); BIA for total body fat. Medians (IQR)."
+basis = "Europe PMC full-text XML: Methods 2.2-2.3 and Table 1, read 2026-11-16."
+population = "white women, Graz, Austria, 2014-2015"
+notes = "BIA total body fat medians 4.1, 17.2, 28.2, 41.1 and 16.8 kg by group (Table 1)."
+
+[orkunoglu2008]
+source = "orkunoglu2008"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 517
+n_specimens = "both arms of each subject"
+subject_type = ["living"]
+age_y = { mean = 22.87, sd = 5.34, min = 18.0, max = 40.0, note = "women; men 23.89 +/- 5.71; min and max are the cohort inclusion range" }
+height_m = { mean = 1.6423, sd = 0.0673, min = "not reported", max = "not reported", note = "women; men 1.7846 +/- 0.0664" }
+body_mass_kg = { mean = 64.71, sd = 12.44, min = "not reported", max = "not reported", note = "women; men 78.77 +/- 14.54" }
+bmi = { mean = 23.68, sd = 4.28, min = "not reported", max = "not reported", note = "women; men 24.68 +/- 4.06" }
+body_fat_percent = "not reported"
+sex = { male = 197, female = 320, unit = "subjects" }
+side = "both arms; non-dominant arm trained"
+dominance = "non-dominant arm trained, dominant arm untrained control"
+condition = "healthy young adults (FAMuSS), habitual diet and activity kept"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "MRI of each upper arm (fifteen 16 mm contiguous axial slices, FSPGR/FSE TE 1.8 / TR 200 ms, supine, arms at sides); Rapidia segmentation; SAT volume of the six slices proximal to the humeral metaphyseal-diaphyseal junction, before and after 12 weeks of unilateral biceps and triceps resistance training."
+basis = "Europe PMC full-text XML: Methods (subjects, training, MRI measurement) and Tables 1-2, read 2026-11-16."
+population = "Caucasian volunteers 18-40 y at eight US and Irish centres (FAMuSS)"
+notes = "Same cohort as uthurralt2007."
+
+[patel2018]
+source = "patel2018"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 350
+n_specimens = "one forearm each"
+subject_type = ["living"]
+age_y = { mean = 68.9, sd = 2.5, min = "not reported", max = "not reported", note = "men at baseline 2004-05; women 69.2 +/- 2.6" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 27.0, sd = 3.4, min = "not reported", max = "not reported", note = "men; women 27.4 +/- 4.5" }
+body_fat_percent = "not reported"
+sex = { male = 184, female = 166, unit = "subjects" }
+side = "non-dominant forearm (other side if previously fractured)"
+dominance = "non-dominant"
+condition = "community-dwelling older adults born 1931-1939 (Hertfordshire Cohort Study); bisphosphonate users excluded at baseline; all women postmenopausal"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "pQCT Stratec XCT 2000XL v6.00 of the radius at 4 % and 66 %, forearm muscle and fat cross-sectional areas by default thresholds and edge detection; repeated after 6-7 years."
+basis = "Europe PMC full-text XML: Methods and Tables 1-2, read 2026-11-16."
+population = "East Hertfordshire, UK"
+
+[gallagher2014]
+source = "gallagher2014"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 92
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 57.8, sd = 6.7, min = "not reported", max = "not reported", note = "whole sample (abstract and Table 1)" }
+height_m = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "group means 1.61-1.62 (women) and 1.75-1.76 m (men)" }
+body_mass_kg = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "group means 82.1-84.6 kg (women), 93.2-99.5 kg (men)" }
+bmi = { mean = 31.7, sd = 3.5, min = "not reported", max = "not reported", note = "whole sample" }
+body_fat_percent = "not reported"
+sex = { male = 38, female = 54, unit = "subjects" }
+side = "both arms"
+dominance = "not applicable"
+condition = "patients: type 2 diabetes with overweight or obesity (Look AHEAD), diabetes duration about 7 y; randomised to intensive lifestyle intervention or diabetes support and education"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Whole-body multislice MRI (1.5 T GE, about 40 axial 10 mm slices at 40 mm intervals, arms above the head), SliceOmatic segmentation of SAT, VAT and IMAT (within the muscle fascia), regional arm, trunk and leg, 0.92 kg/L; baseline and 1 year."
+basis = "Europe PMC full-text XML: Research Design and Methods, Tables 1-2 and Results, read 2026-11-16."
+population = "US, New York and Pittsburgh sites; African American, Asian, Caucasian and Hispanic"
+
+[sebro2022]
+source = "sebro2022"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 386
+n_specimens = "one shoulder each"
+subject_type = ["living"]
+age_y = { mean = 67.5, sd = "not reported", min = 19.0, max = 93.0 }
+height_m = { mean = 1.71, sd = 0.1, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 80.9, sd = 18.6, min = "not reported", max = "not reported" }
+bmi = { mean = 27.6, sd = 5.8, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 219, female = 167, unit = "subjects" }
+side = "left (all)"
+dominance = "not reported"
+condition = "patients: oncology PET/CT, 96.9 % for surveillance of malignancy; shoulder arthroplasty excluded"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "CT of FDG-PET/CT (4 mm slices), arms at the sides, coronal plane: skin to deltoid and skin to humerus perpendicular to the skin 5 cm below the acromion; generalized linear model on age, sex and BMI."
+basis = "Europe PMC full-text XML: Methods, Table 1, Results, read 2026-11-16."
+population = "US tertiary academic centre, 86.5 % white"
+
+[kowatari2023]
+source = "kowatari2023"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 245
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 22.4, sd = 4.6, min = "not reported", max = "not reported", note = "men; women 21.9 +/- 4.6" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 22.1, sd = 3.3, min = "not reported", max = "not reported", note = "men; women 20.6 +/- 1.8" }
+body_fat_percent = "not reported"
+sex = { male = 134, female = 111, unit = "subjects" }
+side = "not reported (the vaccinated arm)"
+dominance = "not reported"
+condition = "healthy university students and employees (medical staff excluded) at a COVID-19 mass vaccination"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "anthropometry"]
+method_detail = "B-mode ultrasound (Sonosite Edge linear probe) perpendicular to the skin: skin to deltoid fascia at the T point (three finger breadths below the mid-acromion) and the A point (axillary-line method); arm circumference at the A point."
+basis = "Europe PMC full-text XML: Methods (Participants, Data collection), Tables 1-3, read 2026-11-16."
+population = "Japanese, Hirosaki University, 2022"
+
+[franz2018]
+source = "franz2018"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 61
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 21.0, max = 68.0, median = 29.3 }
+height_m = { mean = 1.714, sd = 0.094, min = 1.529, max = 1.950 }
+body_mass_kg = { mean = 72.3, sd = 15.0, min = 52.0, max = 106.0 }
+bmi = { mean = "not reported", sd = "not reported", min = 17.4, max = 39.1, median = 23.6, note = "self-reported weight" }
+body_fat_percent = "not reported"
+sex = { male = 17, female = 44, unit = "subjects" }
+side = "not reported"
+dominance = "not applicable"
+condition = "adults without stated disease (cross-sectional imaging study)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3 T Philips Ingenia six-echo Dixon PDFF maps (T2*, multi-peak fat) of the supraclavicular fossa and gluteal subcutaneous fat; two-echo Dixon for abdominal SAT and VAT volumes."
+basis = "Europe PMC full-text XML: Methods and Table 1, read 2026-11-16."
+population = "Munich, Germany"
+
+[han2025]
+source = "han2025"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = "35 with superficial and deep SAT ROIs (rows); 69 with MRS at baseline"
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 46.3, sd = 11.2, min = "not reported", max = "not reported", note = "the 35 with SSAT and DSAT ROIs" }
+height_m = "not reported"
+body_mass_kg = { mean = 96.2, sd = 12.5, min = "not reported", max = "not reported", note = "the 35, baseline" }
+bmi = { mean = "not reported", sd = "not reported", min = 30.0, max = "not reported", median = 33.2, note = "inclusion BMI >= 30" }
+body_fat_percent = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", median = 43.1, note = "BIA, the 35" }
+sex = { male = 6, female = 29, unit = "subjects", note = "the 35 with SSAT and DSAT ROIs" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "patients: obesity (BMI >= 30), 8-week 800 kcal formula diet (LION study)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3 T Dixon PDFF maps and single-voxel STEAM MRS of abdominal superficial and deep SAT at baseline and after the diet."
+basis = "Europe PMC full-text XML: Methods and Tables 1-3, read 2026-11-16."
+population = "Munich, Germany, 2019-2021"
+
+[koh2017]
+source = "koh2017"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "39 biopsies; 95 fibres typed and counted at rest"
+subject_type = ["living"]
+age_y = { mean = 22.0, sd = 1.0, min = "not reported", max = "not reported" }
+height_m = { mean = 1.82, sd = 0.08, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 80.0, sd = 9.0, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "left and right randomised; one biopsy per limb before and the contralateral one after"
+dominance = "not reported"
+condition = "athlete (elite cross-country skiing, VO2max 68 ml/kg/min)"
+preparation = "biopsies fixed in 2.5 % glutaraldehyde, osmium post-fixed, Epon-embedded, 60 nm sections for TEM"
+method_class = ["histology"]
+method_detail = "Needle biopsies of the distal lateral head of triceps brachii and of vastus lateralis before and after a 1 h skiing time trial; TEM point counting of intermyofibrillar and subsarcolemmal lipid droplets and mitochondria by fibre type."
+basis = "Repository PDF (pdftotext): Methods (Subjects, Muscle biopsies, TEM, Volume fraction estimation) and Table 1, read 2026-11-16."
+
+[spence2026]
+source = "spence2026"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "secondary: spence2026 reviewing the muscle-fat imaging literature"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review", "standard or definition"]
+method_detail = "Narrative review defining muscle-fat compartments and comparing MRS, MRI, CT and ultrasound."
+basis = "Europe PMC full-text XML: terminology table, compartment figures, method sections, read 2026-11-16."
+
+[kulterer2022]
+source = "kulterer2022"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "full"
+n_subjects = 95
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = 29.0, sd = 5.0, min = 20.0, max = 50.0, note = "lean group; obese 31 +/- 9; min and max are the inclusion range" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = { mean = 22.3, sd = 1.9, min = 18.5, max = 55.0, note = "lean group; obese 39.6 +/- 6.6; min and max are the inclusion range" }
+body_fat_percent = { mean = 23.0, sd = 7.0, min = "not reported", max = "not reported", note = "lean, BIA; obese 45 +/- 8" }
+sex = { male = 39, female = 56, unit = "subjects", note = "18 of 31 lean and 38 of 64 obese were women" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "healthy lean and otherwise healthy obese volunteers (no endocrine, renal, hepatic or chronic inflammatory disease)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "18F-FDG PET/CT after individualised cooling with a water-perfused vest to shivering onset; BAT by BARCIST criteria (-190 to -10 HU, individual SUV threshold)."
+basis = "Europe PMC full-text XML: Methods, Table 1 and Results, read 2026-11-16."
+population = "Vienna, Austria"
+
+[carpentier2023]
+source = "carpentier2023"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "secondary: carpentier2023 reviewing human PET/CT and MRI studies of brown adipose tissue"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Narrative review of human brown adipose tissue: detection, distribution, regulation, metabolism."
+basis = "Europe PMC full-text XML: sections on BAT detection and measurement, read 2026-11-16."
+
+[leitner2017]
+source = "leitner2017"
+tables = ["g_multi_arm_fat_distribution_r9b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "lean 23.2 +/- 1.9 (n 12), obese 34.8 +/- 3.3 (n 8), from the abstract" }
+body_fat_percent = "not read"
+sex = { male = 20, female = 0, unit = "subjects" }
+side = "not applicable"
+dominance = "not applicable"
+condition = "healthy young men, 12 lean and 8 obese"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "18F-FDG PET/CT after 5 h of tolerable cold exposure; BAT volume and activity by region with refined ROI and threshold methods."
+basis = "Abstract in the NCBI efetch record, read 2026-11-16."
