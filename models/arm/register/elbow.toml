@@ -1,0 +1,760 @@
+# Parameter register: models/arm/elbow-spec.toml (the real elbow: joint surfaces, cartilage
+# foundation and the line ligaments). Schema: README.md beside this file.
+
+[[parameter]]
+key = "elbow-spec.toml:fit.*"
+value = "twelve windows, distances and degrees of the surface fit"
+unit = "mm, deg, 1"
+quantity = "Which atlas surface points the trochlea, capitellum, trochlear notch and radial head are fitted to"
+derivation = "numerical"
+how = "Set by looking at where the surface points lie; the fit errors are reported in elbow-report.md for what they select."
+why = "They select the articular surfaces of one atlas subject; they are not properties of an arm."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.clearance_in_fit_errors"
+value = 1.0
+unit = "root-mean-square misfits"
+quantity = "Gap between the two cartilage surfaces of each joint pair in the atlas pose"
+derivation = "calibrated"
+how = "Exact mates (no gap) were tried first and made the joint about three times stiffer against valgus than measured; one misfit (0.26 mm at the notch, 0.41 mm at the radial head's dish) was chosen after seeing that, against liu2022mcl's valgus laxity (I17)."
+why = "The atlas shows no cartilage and its bone gaps are wider and uneven, so the joint's fit cannot be measured on it; no measurement of an unloaded elbow's play was read."
+evidence = "constructed only"
+sensitivity = "The difference between the two clearances sets the radial head's share of an axial load: 0 and 34 % at 100 and 1000 N as built, 36-50 % with one clearance at both pairs, against 57.2 +/- 18.2 % (kahmann2023) and 55 % (asik2022); the intact valgus laxity is not an independent test of it (ligament-solid-report.md, round 4; elbow-spec.toml)."
+[[parameter.candidates]]
+source = "liu2022mcl"
+cohort = "liu2022mcl"
+value = "valgus rotation under 2 N m of the intact elbow at 30, 60, 90, 120 degrees (the target the gap was chosen against)"
+subjects = "8 fresh-frozen limbs (5 M, 3 F), 61.1 y (52-67)"
+method = "joint-level cadaver test"
+[[parameter.candidates]]
+source = "kahmann2023"
+cohort = "kahmann2023"
+value = "radial head share of a 1000 N axial load 57.2 (SD 18.2) %"
+subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
+method = "joint-level cadaver test with subject-specific finite-element models"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.notch_grid"
+value = [16, 40]
+unit = "points"
+quantity = "Patch points along and around the trochlear notch"
+derivation = "numerical"
+how = "Chosen."
+why = "Discretisation of the foundation."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.dish_grid"
+value = [6, 20]
+unit = "points"
+quantity = "Rings and points per ring on the radial head's dish"
+derivation = "numerical"
+how = "Chosen."
+why = "Discretisation of the foundation."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.material.youngs_modulus_mpa"
+value = 0.7
+unit = "MPa"
+quantity = "Young's modulus of elbow cartilage in the elastic-foundation contact"
+derivation = "direct"
+how = "The value the elastic-foundation elbow model of Rahman, Cil and Stylianou 2018 uses, which they take from Athanasiou et al. 1991 (not read): second-hand."
+why = "The foundation follows that model's pressure law; its modulus came with it."
+evidence = "one source"
+sensitivity = "Small beside the clearance: the stiffness of the bone contact that carries most of a valgus moment is set mainly by the gap (elbow-spec.toml contact.clearance_note)."
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "0.7 MPa (from Athanasiou 1991, not read)"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "kahmann2023"
+cohort = "kahmann2023"
+value = "linear elastic 6 MPa (tuned over 4-16 MPa to measured joint stiffness under axial load)"
+subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
+method = "model fit: subject-specific finite-element models to joint-level tests"
+[[parameter.candidates]]
+source = "salinas2023"
+cohort = "salinas2023"
+value = "knee femoral condyle aggregate modulus 0.38-0.78 MPa, shear modulus 0.22-0.44 MPa (biphasic indentation); tensile 7.0-22.9 MPa"
+subjects = "5 young healthy donors, 26.2 +/- 5.6 y (allograft)"
+method = "isolated tissue test (indentation and tension)"
+[[parameter.candidates]]
+source = "keenan2009"
+cohort = "keenan2009"
+value = "knee tibial plateau aggregate modulus 0.48-1.58 MPa at 5 sites"
+subjects = "1 fresh-frozen human knee"
+method = "isolated tissue test (indentation)"
+[[parameter.candidates]]
+source = "shepherd1997"
+cohort = "shepherd1997"
+value = "knee cartilage compressive modulus 4.4-27 MPa at 20 ms loading"
+subjects = "human knee joints (abstract only)"
+method = "isolated tissue test (indentation)"
+[[parameter.candidates]]
+source = "peters2018"
+value = "'instantaneous' compressive modulus 6.0-11.8 MPa across hip, knee and ankle"
+subjects = "secondary: 11 cadavers, 3 M / 8 F, 33-80 y"
+method = "review"
+[[parameter.candidates]]
+source = "szmit2020"
+value = "neo-Hookean shear 0.37 MPa, bulk 0.31 MPa"
+subjects = "models of 10 fresh-frozen cadaveric elbows, 66.1 (SD 18.5) y"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "kork2024"
+cohort = "kork2024"
+value = "E 5 MPa, nu 0.49"
+subjects = "model of one healthy 28-year-old man"
+method = "finite-element model"
+[[parameter.candidates]]
+source = "pan2019"
+cohort = "pan2019"
+value = "E 20 MPa, nu 0.4"
+subjects = "model of one healthy 43-year-old man"
+method = "finite-element model"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.material.poisson_ratio"
+value = 0.495
+unit = "1"
+quantity = "Poisson's ratio of cartilage in the elastic-foundation contact"
+derivation = "direct"
+how = "rahman2018mcl's value, which they take from Willing et al. 2013 (not read): second-hand."
+why = "Came with the pressure law."
+evidence = "one source"
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "0.495 (from Willing 2013, not read)"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "kahmann2023"
+cohort = "kahmann2023"
+value = "0.4, fixed"
+subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
+method = "model fit"
+[[parameter.candidates]]
+source = "keenan2009"
+cohort = "keenan2009"
+value = "drained biphasic Poisson's ratio 0.00-0.05"
+subjects = "1 fresh-frozen human knee"
+method = "isolated tissue test (indentation)"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.damping.*"
+value = "2.0 N s/mm per 25 mm2 element, fully engaged at 0.1 mm"
+unit = "N s/mm, mm2, mm"
+quantity = "Contact damping of the elastic foundation"
+derivation = "direct"
+how = "rahman2018mcl's contact damping, applied as a viscous pressure (damping over element area) engaged in proportion to depth."
+why = "A numerical damping of a published model, carried with its pressure law."
+evidence = "one source"
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "2 N s/mm per 5 x 5 mm element, fully engaged at 0.1 mm"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:contact.thickness.trochlea_mm"
+value = 0.96
+unit = "mm"
+quantity = "Mean cartilage thickness of the trochlea"
+derivation = "direct"
+how = "Mean thickness of the trochlea (Results, paragraphs 1-3; the zone medians are 0.87, 1.08, 0.79 mm)."
+why = "The only elbow cartilage map with zone values read in full."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "trochlea mean 0.96 mm; median 0.89 (IQR 0.83-1.10)"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "distal humerus median 1.15 (MRI model) and 1.25 mm (laser)"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.thickness.notch_mm"
+value = [1.04, 0.78]
+unit = "mm"
+quantity = "Mean cartilage thickness of the coronoid and olecranon parts of the trochlear notch"
+derivation = "direct"
+how = "As printed; averaged into one foundation thickness for the notch."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "coronoid 1.04, olecranon 0.78 mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "proximal ulna median 1.06 (MRI) and 1.05 mm (laser)"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.thickness.capitellum_mm"
+value = 1.08
+unit = "mm"
+quantity = "Cartilage thickness of the capitellum"
+derivation = "direct"
+how = "Median as printed."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "median 1.08 (IQR 0.98-1.22) mm"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "distal humerus median 1.15-1.25 mm"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter]]
+key = "elbow-spec.toml:contact.thickness.dish_mm"
+value = [0.73, 0.73, 0.77, 0.86]
+unit = "mm"
+quantity = "Cartilage thickness of the radial head's dish, deepest point to three quarters of the way to the rim"
+derivation = "direct"
+how = "Means of the four measurements (Results); the cartilage-spec uses the medians of the same points (0.75, 0.76, 0.79, 0.90)."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "miyamura2019"
+cohort = "miyamura2019"
+value = "means 0.73, 0.73, 0.77, 0.86 mm; medians 0.75, 0.76, 0.79, 0.90, 1.15 (rim)"
+subjects = "20 elderly embalmed cadaveric elbows"
+method = "cadaver imaging (laser scanning)"
+used = true
+[[parameter.candidates]]
+source = "miyake2026"
+value = "radial head median 1.15 (MRI) and 1.03 mm (laser)"
+subjects = "7 formalin-fixed cadaveric elbows"
+method = "cadaver imaging"
+
+[[parameter]]
+key = "elbow-spec.toml:joints.slide_mm"
+value = 5.0
+unit = "mm"
+quantity = "Display bound of the elbow's slides"
+derivation = "numerical"
+how = "Chosen; not enforced."
+why = "A display bound."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:joints.turn_deg"
+value = 20.0
+unit = "deg"
+quantity = "Display bound of the elbow's extra turns"
+derivation = "numerical"
+how = "Chosen; not enforced."
+why = "A display bound."
+evidence = "not applicable"
+
+# ---------------------------------------------------------------- attachments of the line ligaments
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_origin.from_epicondyle_mm"
+value = 11.7
+unit = "mm"
+quantity = "Distance of the anterior bundle's origin centre from the apex of the medial epicondyle"
+derivation = "direct"
+how = "As printed."
+why = "Measured in full text."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "camp2018"
+value = "11.7 (SD 1.4) mm"
+subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65)"
+method = "cadaver dissection measurement (digitiser registered to CT)"
+used = true
+[[parameter.candidates]]
+source = "labott2018"
+value = "8.5 mm distal and 7.8 mm lateral of the medial epicondyle (Frangiamore 2018)"
+subjects = "secondary: review reporting frangiamore2018"
+method = "review"
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_origin.within_mm"
+value = 1.4
+unit = "mm"
+quantity = "Tolerance of that distance: one standard deviation"
+derivation = "direct"
+how = "camp2018's SD."
+why = "The builder searches within one SD."
+evidence = "one source"
+[[parameter.candidates]]
+source = "camp2018"
+value = "SD 1.4 mm"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_origin_check.distal_mm"
+value = 8.5
+unit = "mm"
+quantity = "Check only: origin centre distal of the medial epicondyle"
+derivation = "direct"
+how = "Read in labott2018, attributed to frangiamore2018 (whose abstract prints the same)."
+why = "Reported beside the placed origin; places nothing."
+evidence = "one source"
+[[parameter.candidates]]
+source = "frangiamore2018"
+value = "8.5 mm distal"
+subjects = "abstract only"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_origin_check.lateral_mm"
+value = 7.8
+unit = "mm"
+quantity = "Check only: origin centre lateral of the medial epicondyle"
+derivation = "direct"
+how = "As the distal offset."
+why = "Reported only."
+evidence = "one source"
+[[parameter.candidates]]
+source = "frangiamore2018"
+value = "7.8 mm lateral"
+subjects = "abstract only"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_origin_area.area_mm2"
+value = 32.3
+unit = "mm2"
+quantity = "Area of the anterior bundle's humeral origin (line model)"
+derivation = "direct"
+how = "camp2018 Table 1."
+why = "Same study as the lengths used to place the origin."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "camp2018"
+value = "32.3 (SD 6.8) mm2"
+subjects = "10 fresh-frozen cadaveric elbows, 58.5 y"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "24.8 (SD 8.5) mm2 (used by the solid)"
+subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "dugas2007"
+value = "45.5 mm2"
+subjects = "13 fresh-frozen cadaver elbows (abstract only)"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_lengths.flexion_deg"
+value = [0.0, 30.0, 60.0, 90.0]
+unit = "deg"
+quantity = "Flexion angles of the measured anterior bundle lengths"
+derivation = "direct"
+how = "camp2018 Table 3."
+why = "The angles of the measurement."
+evidence = "one source"
+[[parameter.candidates]]
+source = "camp2018"
+value = "0, 30, 60, 90 degrees"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.anterior_bundle_lengths.length_mm"
+value = [20.3, 21.3, 22.3, 22.6]
+unit = "mm"
+quantity = "Origin centre to sublime tubercle apex at those angles"
+derivation = "direct"
+how = "camp2018 Table 3; the builder chooses the origin point whose distances best match."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "camp2018"
+value = "20.3 (SD 2.6), 21.3 (2.7), 22.3 (2.3), 22.6 (2.3) mm"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "length 21.8 (SD 3.3) mm at 90 degrees, origin midpoint to insertion midpoint; Regan 1991 21.13 mm and Morrey and An 1985 27.1 mm via its Table 3"
+subjects = "44 type-I bundles of embalmed elbows; secondary for the others"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "armstrong2004"
+cohort = "armstrong2004"
+value = "smallest origin-insertion length change over the arc 2.8 (SD 1.2) mm"
+subjects = "12 cadaveric elbows (abstract only)"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.posterior_bundle_origin.from_anterior_bundle_mm"
+value = 5.4
+unit = "mm"
+quantity = "Posterior bundle origin centre from the anterior bundle's origin centre"
+derivation = "direct"
+how = "camp2018 (printed as 'PB insertion'; on the humerus it can only be the origin)."
+why = "Measured."
+evidence = "one source"
+[[parameter.candidates]]
+source = "camp2018"
+value = "5.4 (SD 0.9) mm"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.posterior_bundle_origin.within_mm"
+value = 0.9
+unit = "mm"
+quantity = "Tolerance: one standard deviation"
+derivation = "direct"
+how = "camp2018's SD."
+why = "Search window."
+evidence = "one source"
+[[parameter.candidates]]
+source = "camp2018"
+value = "SD 0.9 mm"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.posterior_bundle_lengths.flexion_deg"
+value = [0.0, 30.0, 60.0, 90.0]
+unit = "deg"
+quantity = "Flexion angles of the measured posterior bundle lengths"
+derivation = "direct"
+how = "camp2018 Table 3."
+why = "The angles of the measurement."
+evidence = "one source"
+[[parameter.candidates]]
+source = "camp2018"
+value = "0-90 degrees"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.posterior_bundle_lengths.length_mm"
+value = [16.4, 15.5, 15.0, 16.0]
+unit = "mm"
+quantity = "Distance between the posterior bundle's footprint centres"
+derivation = "direct"
+how = "camp2018 Table 3; the builder chooses origin and insertion together to match."
+why = "Measured."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "camp2018"
+value = "16.4 (SD 2.2), 15.5 (2.3), 15.0 (2.3), 16.0 (1.8) mm"
+subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "12.6 (SD 2.2) mm; Regan 1991 16.51, Morrey and An 1985 24.2, Beckett 2000 23.2, Frangiamore 2018 15.0 mm via its Table 3"
+subjects = "28 type-I bundles of embalmed elbows; secondary for the others"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.lateral_ulnar_insertion.distal_of_crest_mm"
+value = 3.3
+unit = "mm"
+quantity = "Line model: lateral ulnar collateral insertion distal to the supinator crest apex"
+derivation = "direct"
+how = "camp2019 abstract."
+why = "The line model was built before bernholt2020 was read in full; provisional."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "camp2019"
+value = "3.3 mm distal to the apex of the supinator crest"
+subjects = "abstract only"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "bernholt2020"
+cohort = "bernholt2020"
+value = "footprint centre 2.4 mm proximal of the supinator tubercle, 24.4 mm below the joint line (used by the solid)"
+subjects = "10 male fresh-frozen cadaveric arms"
+method = "cadaver dissection measurement"
+
+[[parameter]]
+key = "elbow-spec.toml:attachments.lateral_ulnar_insertion.crest_window_mm"
+value = [18.0, 45.0]
+unit = "mm"
+quantity = "Window along the ulna in which the supinator crest's apex is sought"
+derivation = "chosen"
+how = "Chosen, distal to the radial notch."
+why = "Finds the landmark on the atlas."
+evidence = "constructed only"
+
+[[parameter]]
+key = "elbow-spec.toml:ligament_law.toe_strain"
+value = 0.03
+unit = "strain"
+quantity = "Toe strain of the line ligaments' force law"
+derivation = "analogue"
+how = "rahman2018mcl's toe parameter, which that paper assumes from knee literature; the same in terzini2017."
+why = "Came with the line law."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "0.03 (assumed from knee literature)"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "0.03"
+subjects = "model parameter"
+method = "model parameters as published"
+[[parameter.candidates]]
+source = "jordan2019"
+cohort = "jordan2019"
+value = "1.9-2.4 mm of slack before load bearing in the anterior bundle's bands"
+subjects = "8 cadaveric elbows (abstract only)"
+method = "joint-level cadaver test"
+
+[[parameter]]
+key = "elbow-spec.toml:ligament_law.damping_n_s_per_mm"
+value = 0.5
+unit = "N s/mm"
+quantity = "Parallel damper of each line ligament"
+derivation = "direct"
+how = "rahman2018mcl text after equation 5; the same in terzini2017."
+why = "A model's numerical damping."
+evidence = "one source"
+[[parameter.candidates]]
+source = "rahman2018mcl"
+value = "0.5 N s/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:failure_strain.medial"
+value = 0.087
+unit = "strain"
+quantity = "Strain of the native anterior bundle at its greatest valgus moment"
+derivation = "direct"
+how = "Read in the review of Looney et al. 2026 (Table 3), which lists it under Paletta et al.; second-hand."
+why = "Used to report how near failure the medial bands are; no failure strain was found for the lateral ligaments."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "looney2026"
+cohort = "looney2026"
+value = "0.087 (SD 0.042), 10 elbows (Paletta et al.)"
+subjects = "secondary: review reporting paletta2006"
+method = "review"
+used = true
+[[parameter.candidates]]
+source = "paletta2006"
+value = "strain at maximal moment measured by markers at 30 degrees; failure at 18.8 N m"
+subjects = "cadaveric elbows (abstract only)"
+method = "joint-level cadaver test"
+[[parameter.candidates]]
+source = "andrews2001"
+cohort = "andrews2001"
+value = "11.96 (SD 6.51) % at failure, 347.71 (SD 46.42) N"
+subjects = "5 elbows (abstract only)"
+method = "joint-level cadaver test (strain gauge)"
+[[parameter.candidates]]
+source = "quapp1998"
+cohort = "quapp1998"
+value = "knee MCL ultimate strain along the fibres 17.1 (SD 1.5) %"
+subjects = "10 human cadaveric knee MCLs"
+method = "tensile test, tissue strips (abstract only)"
+
+# ---------------------------------------------------------------- line ligaments
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].stiffness_n_per_mm"
+value = 36.15
+unit = "N/mm"
+quantity = "Spring stiffness of the anterior bundle's anterior band"
+derivation = "direct"
+how = "terzini2017 Table I; with the posterior band 72.3 N/mm (miguel2017); both from Regan 1991 (abstract only), so second-hand."
+why = "The line model's published springs."
+evidence = "one source"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "36.15 N/mm per band"
+subjects = "model parameter (secondary: Regan 1991)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "miguel2017"
+value = "72.3 N/mm for the whole bundle"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].taut_arc_deg"
+value = [0.0, 50.0]
+unit = "deg"
+quantity = "Arc in which the anterior band is taut"
+derivation = "direct"
+how = "terzini2017 Table I (targets from Regan 1991, abstract only): second-hand."
+why = "Sets each band's zero-load length."
+evidence = "one source"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "active 0-50 degrees in neutral loading"
+subjects = "model parameter (secondary: Regan 1991)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "solitro2021"
+cohort = "solitro2021"
+value = "anterior band taut 0-60 degrees (citing others)"
+subjects = "secondary: introduction"
+method = "review"
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].stiffness_n_per_mm"
+value = 36.15
+unit = "N/mm"
+quantity = "Spring stiffness of the anterior bundle's posterior band"
+derivation = "direct"
+how = "As the anterior band."
+why = "As the anterior band."
+evidence = "one source"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "36.15 N/mm"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].taut_arc_deg"
+value = [85.0, 140.0]
+unit = "deg"
+quantity = "Arc in which the posterior band is taut"
+derivation = "direct"
+how = "terzini2017 Table I: second-hand from Regan 1991."
+why = "Sets the band's zero-load length."
+evidence = "one source"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "active 85-140 degrees"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "solitro2021"
+cohort = "solitro2021"
+value = "posterior band taut 90-120 degrees (citing others)"
+subjects = "secondary"
+method = "review"
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[mcl_posterior_bundle].stiffness_n_per_mm"
+value = 52.2
+unit = "N/mm"
+quantity = "Spring stiffness of the posterior bundle"
+derivation = "direct"
+how = "miguel2017; terzini2017 gives two bands of 26 N/mm; second-hand from Regan 1991."
+why = "Published spring."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "52.2 N/mm"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[mcl_posterior_bundle].slack_arc_deg"
+value = [0.0, 80.0]
+unit = "deg"
+quantity = "Arc in which the posterior bundle is slack"
+derivation = "direct"
+how = "terzini2017: the bundle's anterior band is active from 80 degrees."
+why = "Sets the zero-load length."
+evidence = "one source"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "anterior band active 80-140, posterior band 100-140 degrees"
+subjects = "model parameter (secondary)"
+method = "model parameters as published"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[lcl_radial].stiffness_n_per_mm"
+value = 15.5
+unit = "N/mm"
+quantity = "Spring stiffness of the radial collateral ligament"
+derivation = "direct"
+how = "miguel2017, the lower of two values that cite the same origin."
+why = "Published spring; see the finding lateral-fibre-factor in ligament.toml."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "15.5 N/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+[[parameter.candidates]]
+source = "terzini2017"
+value = "two bands of 23.25 N/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+
+[[parameter]]
+key = "elbow-spec.toml:ligaments[lcl_lateral_ulnar].stiffness_n_per_mm"
+value = 57.0
+unit = "N/mm"
+quantity = "Spring stiffness of the lateral ulnar collateral ligament"
+derivation = "direct"
+how = "miguel2017; the same in terzini2017."
+why = "Published spring."
+evidence = "one source"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "57.0 N/mm"
+subjects = "model parameter"
+method = "model parameters as published"
+used = true
+
+# ---------------------------------------------------------------- findings
+
+[[finding]]
+id = "cartilage-two-moduli"
+kind = "conflict"
+parameters = ["elbow-spec.toml:contact.material.youngs_modulus_mpa", "cartilage-spec.toml:material.youngs_modulus_mpa"]
+text = "The model gives elbow cartilage two moduli: 0.7 MPa in the elastic foundation (rahman2018mcl, from an unread 1991 source) and 6 MPa in the solid layers (kahmann2023, fitted to eight elbows' axial stiffness). The measured candidates span 0.22-0.78 MPa for the equilibrium (drained) moduli of knee cartilage (salinas2023, keenan2009) and 4.4-27 MPa for its short-time moduli (shepherd1997, peters2018); the two values describe different loading times, and the validation tests (seconds of loading) sit nearer the short-time end. The only elbow-specific value is kahmann2023's joint-level fit."
+
+[[finding]]
+id = "radial-share-clearance"
+kind = "evidence argues for another value"
+parameters = ["elbow-spec.toml:contact.clearance_in_fit_errors"]
+text = "With the chosen clearances the radial head carries 0 % of 100 N and 34 % of 1000 N against 57.2 +/- 18.2 % (kahmann2023, 8 elbows) and 55 % (asik2022); one clearance at both pairs gives 36-50 % (ligament-solid-report.md, round 4). The clearance is chosen, not measured, and the evidence argues against two different gaps at the notch and the dish."
+
+[[finding]]
+id = "medial-taut-arcs-second-hand"
+kind = "conflict"
+parameters = ["elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].taut_arc_deg", "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].taut_arc_deg"]
+text = "The taut arcs (0-50 and 85-140 degrees) are terzini2017's model targets from Regan 1991 (abstract only); solitro2021's introduction gives 0-60 and 90-120 degrees from other studies. The difference is within what such qualitative arcs can resolve, but every value comes second-hand and none is an in situ strain measurement."

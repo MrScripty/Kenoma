@@ -1,0 +1,98 @@
+# Parameter register
+
+For each parameter of the arm model: the value used, every candidate source in
+the registry for that quantity with its value, subjects and method, how the
+value was derived, and why. Decision D8 asks for one best-informed composite
+model whose every parameter is derived from all of the evidence with the
+reason stated; this register is where that derivation is written down. It
+records the model as it is: no value here is a proposal, and a value the
+evidence argues against is recorded as a finding, not changed.
+
+`python3 tools/book/sources.py check` fails when a numeric value of
+`models/arm/*spec.toml` has no entry here, when an entry's value differs from
+the spec's, when an entry names a parameter that no longer exists, and when a
+candidate names an unregistered source or an unknown subject record.
+`python3 tools/book/sources.py register` prints the register's size by file,
+derivation and evidence.
+
+## Files
+
+One file per specification (`arm.toml` for `spec.toml`, `elbow.toml`,
+`ligament.toml`, `cartilage.toml`, `tissue.toml`), `code.toml` for constants
+in the Rust code that carry a source id, and `gaps.toml` for the ranked list
+of quantities with the weakest evidence.
+
+## Entries
+
+```toml
+[[parameter]]
+key = "ligament-spec.toml:law.c1_mpa"   # file:path; an element of an array of tables by its name
+value = 1.44                            # as in the spec (checked)
+unit = "MPa"
+quantity = "what the number is, in words"
+derivation = "analogue"
+how = "how the value was obtained from the candidates"
+why = "one sentence on why"
+evidence = "analogue only"
+sensitivity = "what the simulation's results are known to depend on it, with the report that says so"  # optional
+
+[[parameter.candidates]]
+source = "ellis2006"                    # registry id
+value = "C1 1.44 MPa"
+subjects = "8 male cadaveric knees (Gardiner and Weiss 2003, as quoted)"
+method = "model fit to tensile tests"
+cohort = "ellis2006"                    # optional: a record id in reference/measurements/subjects/
+used = true                             # optional: the candidate the value is taken from
+note = "optional"
+```
+
+A key may contain `*`, which stands for any run of characters (brackets and
+every other character are literal), when one derivation holds for every
+parameter it matches, as in `spec.toml:borrowed.seth2019.*`; its value is then
+not checked. Code constants are keyed `code:<path>::<NAME>`; the check only
+confirms that the file names the constant, so their values are kept by hand.
+
+`gaps.toml` lists every entry whose `evidence` is `one source`, `analogue
+only` or `constructed only` (numerical settings excepted), grouped by quantity
+and ranked by hand from the reports its `dependence` texts name. The check
+confirms that every key it names is registered, not that it is complete: when
+an entry's evidence changes, move it in or out by hand.
+
+| `derivation` | Meaning |
+|---|---|
+| `direct` | One source's measured value, used as printed (or converted in unit) |
+| `pooled` | Combined from several sources or several groups of one source; `how` gives the rule (mean, weighted mean, median) |
+| `analogue` | Measured on another tissue, joint or species and carried over |
+| `calibrated` | Set so that the model reproduces a stated measurement; `how` names it |
+| `constructed` | Built from published descriptions or geometry by a rule of this project, not measured as such |
+| `chosen` | A modelling choice with a reason but no measurement behind it |
+| `numerical` | A discretisation or solver setting, not a property of the arm |
+
+| `evidence` | Meaning |
+|---|---|
+| `several sources` | Two or more independent measurements of the quantity are in the registry |
+| `one source` | One measured source (possibly second-hand) |
+| `analogue only` | Only measurements of another tissue, joint or species |
+| `constructed only` | No measurement; constructed or chosen |
+| `not applicable` | A numerical setting |
+
+## Findings
+
+```toml
+[[finding]]
+id = "ligament-modulus"
+parameters = ["ligament-spec.toml:law.c5_mpa"]
+kind = "conflict"        # or "evidence argues for another value"
+text = "what the sources say and by how much they differ, against their spreads"
+```
+
+## Gaps
+
+```toml
+[[gap]]
+rank = 1
+parameters = ["..."]
+evidence = "one source"
+dependence = "how much the results depend on it, and where that is reported"
+wanted = "the measurement that would fill it"
+```

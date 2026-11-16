@@ -172,7 +172,7 @@ R3 holds the Camp 2018 footprints and lengths (`reference/_staging/joints/ligame
 
 ## 2. Ligament and capsule material
 
-- **Elbow tissue (one study).** Smith 2019 (`smith2019`, abstract, n = 34, donors 67 ± 17 y) tested longitudinal sections of the UCL bundles:
+- **Elbow tissue (one study).** Smith 2019 (`smith2019`, abstract, n = 34; the donors, 67 ± 17 y and 16 M / 18 F, are given only by huang2023 Table 1, not by the abstract) tested longitudinal sections of the UCL bundles:
   - anterior bundle: toe modulus median 2.73 MPa, linear modulus median 13.77 MPa (IQR 4.8–40.7);
   - posterior bundle: 0.65 and 1.96 MPa;
   - means ± SD (huang2023, full, Table 1): anterior 3.6 ± 3.0 and 23.2 ± 23.2 MPa; stress relaxation 34.5 ± 8.7 %.
