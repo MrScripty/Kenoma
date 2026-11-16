@@ -856,7 +856,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=58581
 read = "full"
 verified = "2026-11-15"
 licence = "NIH author manuscript (PMC5858182): 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' No open licence."
-notes = "Read in full (NIH author manuscript, PMC XML via efetch). Seven unimpaired adults (4 M, 3 F; 33 +/- 13 y; 176 +/- 6 cm; 71.5 +/- 6.7 kg), left arm, ECRB proximal third, relaxed, second-harmonic microendoscopy; elbow about 45 deg flexed, forearm pronated, radial deviation controlled. Taken: sarcomere length 2.93 +/- 0.29 um (SD) at 45 deg wrist extension and 3.58 +/- 0.19 um at 45 deg flexion; change 0.65 +/- 0.14 um, the same slope as intraoperative laser diffraction (0.68 um) but 7-10 % longer in absolute length; in-series sarcomere SD within a fibre 0.20 +/- 0.07 um. The first in vivo, non-surgical ECRB sarcomere lengths at stated joint angles. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (NIH author manuscript, PMC XML via efetch). Seven unimpaired adults (4 M, 3 F; 33 +/- 13 y; 176 +/- 6 cm; 71.5 +/- 6.7 kg), left arm, ECRB proximal third, relaxed, second-harmonic microendoscopy; elbow about 45 deg flexed, forearm pronated, radial deviation controlled. Taken: sarcomere length 2.93 +/- 0.29 um (SD) at 45 deg wrist extension and 3.58 +/- 0.19 um at 45 deg flexion; change 0.65 +/- 0.14 um, the same slope as intraoperative laser diffraction (0.68 um) but 7-10 % longer in absolute length; in-series sarcomere SD within a fibre 0.20 +/- 0.07 um. The first in vivo, non-surgical ECRB sarcomere lengths at stated joint angles. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [lieber1997acta]
 citation = "Lieber RL, Ljung BO, Friden J (1997). Sarcomere length in wrist extensor muscles. Changes may provide insights into the etiology of chronic lateral epicondylitis. Acta Orthopaedica Scandinavica 68(3):249-254."
@@ -865,7 +865,7 @@ url = "https://actaorthop.org/actao/article/download/20758/24590"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC per Unpaywall for the actaorthop.org copy; the PDF prints 'Copyright Scandinavian University Press 1997'"
-notes = "Read in full (publisher PDF on actaorthop.org, CC BY-NC per Unpaywall). Thirteen tennis-elbow patients (median age 53 +/- 8 y, 8 men) under regional anaesthesia; laser diffraction of distal ECRB with the wrist neutral and forearm pronated at about 0, 30, 60 and 90 deg of elbow flexion before Garden lengthening. Taken: 3.49 um with the elbow extended, then 3.68, 3.34, 3.81 and 3.45 um at successive pooled positions (biphasic; no spreads in the text). The authors' model gives an overall ECRB operating range of about 2.2-3.7 um and assumes 3.0 um at wrist neutral with the elbow extended in Fig. 5, which is not what they measured. This is the only intraoperative ECRB sarcomere length at a stated neutral wrist found. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (publisher PDF on actaorthop.org, CC BY-NC per Unpaywall). Thirteen tennis-elbow patients (median age 53 +/- 8 y, 8 men) under regional anaesthesia; laser diffraction of distal ECRB with the wrist neutral and forearm pronated at about 0, 30, 60 and 90 deg of elbow flexion before Garden lengthening. Taken: 3.49 um with the elbow extended, then 3.68, 3.34, 3.81 and 3.45 um at successive pooled positions (biphasic; no spreads in the text). The authors' model gives an overall ECRB operating range of about 2.2-3.7 um and assumes 3.0 um at wrist neutral with the elbow extended in Fig. 5, which is not what they measured. This is the only intraoperative ECRB sarcomere length at a stated neutral wrist found. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [adkins2021pnas]
 citation = "Adkins AN, Dewald JPA, Garmirian LP, Nelson CM, Murray WM (2021). Serial sarcomere number is substantially decreased within the paretic biceps brachii in individuals with chronic hemiparetic stroke. Proceedings of the National Academy of Sciences USA 118(26):e2008597118."
@@ -874,7 +874,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8256086/"
 read = "full"
 verified = "2026-11-15"
 licence = "Published under the PNAS license (not an open licence); free in PMC"
-notes = "Read in full (PMC HTML; PNAS licence, free in PMC). Seven chronic-stroke adults analysed (5 M, 2 F, 59 +/- 10 y) and 4 age-matched controls (2 M, 2 F, 62 +/- 6 y), both arms; biceps long-head sarcomere length by second-harmonic microendoscopy, fascicle length by extended-field-of-view ultrasound and fat-free volume by Dixon MRI, passive, at 25 deg elbow flexion with the shoulder abducted 85 deg and the forearm mid-prosupination. Taken: sarcomere length 3.59 um non-paretic and 3.55 um paretic (no spread in the text); fascicle length 14.03 cm (95 % CI 13.15-14.91) non-paretic; serial sarcomere number of controls 39 527 and 40 005 (95 % CI about +/-4 900), the same as the non-paretic 39 513, so controls' sarcomere lengths at this posture must be similar. The only in vivo biceps sarcomere length at a stated elbow angle on more than one or two subjects found. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (PMC HTML; PNAS licence, free in PMC). Seven chronic-stroke adults analysed (5 M, 2 F, 59 +/- 10 y) and 4 age-matched controls (2 M, 2 F, 62 +/- 6 y), both arms; biceps long-head sarcomere length by second-harmonic microendoscopy, fascicle length by extended-field-of-view ultrasound and fat-free volume by Dixon MRI, passive, at 25 deg elbow flexion with the shoulder abducted 85 deg and the forearm mid-prosupination. Taken: sarcomere length 3.59 um non-paretic and 3.55 um paretic (no spread in the text); fascicle length 14.03 cm (95 % CI 13.15-14.91) non-paretic; serial sarcomere number of controls 39 527 and 40 005 (95 % CI about +/-4 900), the same as the non-paretic 39 513, so controls' sarcomere lengths at this posture must be similar. The only in vivo biceps sarcomere length at a stated elbow angle on more than one or two subjects found. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [adkins2021fphys]
 citation = "Adkins AN, Fong RM, Dewald JPA, Murray WM (2021). Variability of in vivo sarcomere length measures in the upper limb obtained with second harmonic generation microendoscopy. Frontiers in Physiology 12:817334."
@@ -883,7 +883,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8861439/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
-notes = "Read in full (CC BY 4.0, Europe PMC XML). Variability study of in vivo second-harmonic sarcomere lengths in biceps long head (shoulder abducted 85 deg, elbow 25 deg flexed) and FCU (elbow 70 deg, wrist neutral), passive, in 14 participants including the non-paretic arms of adkins2021pnas. Taken: means 3.04-3.97 um across participants; within-trial SD 0.20 +/- 0.07 um; differences across locations 0.15 +/- 0.12 um (biceps) and 0.12 +/- 0.13 um (FCU); overall uncertainty about 0.25 um. Also quotes murray2006's native brachioradialis 3.7 +/- 0.3 um at full extension (second-hand). Per-participant values are only in figures. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (CC BY 4.0, Europe PMC XML). Variability study of in vivo second-harmonic sarcomere lengths in biceps long head (shoulder abducted 85 deg, elbow 25 deg flexed) and FCU (elbow 70 deg, wrist neutral), passive, in 14 participants including the non-paretic arms of adkins2021pnas. Taken: means 3.04-3.97 um across participants; within-trial SD 0.20 +/- 0.07 um; differences across locations 0.15 +/- 0.12 um (biceps) and 0.12 +/- 0.13 um (FCU); overall uncertainty about 0.25 um. Also quotes murray2006's native brachioradialis 3.7 +/- 0.3 um at full extension (second-hand). Per-participant values are only in figures. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [gerling2013]
 citation = "Gerling ME, Brown SHM (2013). Architectural analysis and predicted functional capability of the human latissimus dorsi muscle. Journal of Anatomy 223(2):112-122."
@@ -892,7 +892,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3724205/"
 read = "full"
 verified = "2026-11-15"
 licence = "Copyright 2013 Anatomical Society; free in PMC (green), no open licence stated"
-notes = "Read in full (PMC). One latissimus dorsi from each of 12 formaldehyde-fixed cadavers (9 M, 3 F, 63.0 +/- 11.0 y, 45-83); 8 fixed in the anatomical position (Table 1: 7 M, 1 F, 68.0 +/- 11.0 y) and 4 with arms abducted 100 deg. Split into thoracic and lumbar-pelvis-costal regions; calliper fascicle lengths, laser-diffraction sarcomere lengths, normalised to 2.70 um. Taken (Table 1, mean +/- SEM): normalised fascicle length 26.6 +/- 0.8 cm (23.3-28.9), measured 26.4 +/- 1.0 cm, sarcomere length 2.69 +/- 0.06 um, PCSA 5.6 +/- 0.5 cm2 (thoracic 2.0, LPC 3.6), mass 170.4 +/- 15.6 g, 98 364 sarcomeres in series; regional means computed here from the table rows. In the stretched muscles sarcomeres did not lengthen (2.64 um, near-tendon 2.38 um). A second, multi-specimen architecture of the latissimus to set beside seth2019's one embalmed shoulder. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (PMC). One latissimus dorsi from each of 12 formaldehyde-fixed cadavers (9 M, 3 F, 63.0 +/- 11.0 y, 45-83); 8 fixed in the anatomical position (Table 1: 7 M, 1 F, 68.0 +/- 11.0 y) and 4 with arms abducted 100 deg. Split into thoracic and lumbar-pelvis-costal regions; calliper fascicle lengths, laser-diffraction sarcomere lengths, normalised to 2.70 um. Taken (Table 1, mean +/- SEM): normalised fascicle length 26.6 +/- 0.8 cm (23.3-28.9), measured 26.4 +/- 1.0 cm, sarcomere length 2.69 +/- 0.06 um, PCSA 5.6 +/- 0.5 cm2 (thoracic 2.0, LPC 3.6), mass 170.4 +/- 15.6 g, 98 364 sarcomeres in series; regional means computed here from the table rows. In the stretched muscles sarcomeres did not lengthen (2.64 um, near-tendon 2.38 um). A second, multi-specimen architecture of the latissimus to set beside seth2019's one embalmed shoulder. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [kwon2026]
 citation = "Kwon S, Choi CH, Kim H, Hur MS (2026). Morphological analysis of the latissimus dorsi tendon insertion: implications for optimizing tendon transfer surgeries in rotator cuff repair. Clinical Anatomy 39(5):572-578."
@@ -901,7 +901,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13278670/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
-notes = "Read in full (CC BY 4.0). 32 latissimus tendons of 16 formalin-embalmed Korean donors (11 M, 5 F, 77.7 y, 61-92), calliper. Taken: insertion width 48.4 +/- 11.7 mm, tendon length 56.2 +/- 11.3 mm, thickness 6.2 +/- 5.2 mm (SD); combined with teres major in 75 % of sides; humeral length 25.1 +/- 1.5 (cm, printed mm). Gives the insertion's extent along the intertubercular groove for laying the bundles' humeral ends; no origins or moment arms. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (CC BY 4.0). 32 latissimus tendons of 16 formalin-embalmed Korean donors (11 M, 5 F, 77.7 y, 61-92), calliper. Taken: insertion width 48.4 +/- 11.7 mm, tendon length 56.2 +/- 11.3 mm, thickness 6.2 +/- 5.2 mm (SD); combined with teres major in 75 % of sides; humeral length 25.1 +/- 1.5 (cm, printed mm). Gives the insertion's extent along the intertubercular groove for laying the bundles' humeral ends; no origins or moment arms. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [lin2025]
 citation = "Lin L, Liu Q, Zhao F, Wang D, Yan H (2025). Surgical anatomy of the pectoralis major, pectoralis minor, latissimus dorsi and teres major for tendon transfer in irreparable subscapularis tendon tears. Journal of Experimental Orthopaedics 12(3):e70391."
@@ -910,7 +910,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12322743/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
-notes = "Read in full (CC BY 4.0). Twelve fresh-frozen forequarters (7 M, 5 F, 53 y, 45-64; 6 right, 6 left). Taken (Table 1, mean and range): latissimus insertion width 3.6 cm (2.8-4.7), tendon length 8.2 cm (7.1-11.2); conjoined with teres major in 4 of 12; the muscles adhere about 3 cm proximal to their insertions. A measured free tendon length for the latissimus, which no model source gives. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (CC BY 4.0). Twelve fresh-frozen forequarters (7 M, 5 F, 53 y, 45-64; 6 right, 6 left). Taken (Table 1, mean and range): latissimus insertion width 3.6 cm (2.8-4.7), tendon length 8.2 cm (7.1-11.2); conjoined with teres major in 4 of 12; the muscles adhere about 3 cm proximal to their insertions. A measured free tendon length for the latissimus, which no model source gives. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [park2019]
 citation = "Park KJ, Romero BA, Ahmadi S (2019). Identification of radial nerve in relationship to deltoid tuberosity and brachioradialis. Archives of Bone and Joint Surgery 7(3):246-250."
@@ -918,7 +918,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6578484/"
 read = "full"
 verified = "2026-11-15"
 licence = "Copyright Archives of Bone and Joint Surgery; licence not stated in the record read (free in PMC)"
-notes = "Read in full (PMC). Seventeen fresh-frozen arms (9 right, 8 left; donors 63.7 +/- 13.3 y, 174.4 +/- 11.1 cm, 68.0 +/- 16.4 kg; sex not reported). Calliper: deltoid tuberosity to the origin of brachioradialis 81.8 +/- 14.9 mm; to where the radial nerve becomes lateral 48.9 +/- 7.8 mm; nerve to brachioradialis origin 33.0 +/- 10.2 mm. The only measurement found of where the brachioradialis origin starts on the humerus; it is measured from the deltoid tuberosity, so the epicondyle distance needs the atlas humerus. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Read in full (PMC). Seventeen fresh-frozen arms (9 right, 8 left; donors 63.7 +/- 13.3 y, 174.4 +/- 11.1 cm, 68.0 +/- 16.4 kg; sex not reported). Calliper: deltoid tuberosity to the origin of brachioradialis 81.8 +/- 14.9 mm; to where the radial nerve becomes lateral 48.9 +/- 7.8 mm; nerve to brachioradialis origin 33.0 +/- 10.2 mm. The only measurement found of where the brachioradialis origin starts on the humerus; it is measured from the deltoid tuberosity, so the epicondyle distance needs the atlas humerus. Values in reference/measurements/i_multi_elbow_muscle_footprints_round3.csv (data round 3)."
 
 [ablove2006]
 citation = "Ablove RH, Moy OJ, Howard C, Peimer CA, S'Doia S (2006). Ulnar coronoid process anatomy: possible implications for elbow instability. Clinical Orthopaedics and Related Research 449:259-261."
@@ -927,7 +927,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1667
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (journal closed; Unpaywall not checked beyond EPMC: no free copy)"
-notes = "Abstract only (CORR closed). Eight fresh-frozen proximal ulnae, embedded, sectioned and stained. Abstract values: coronoid tip to proximal capsule 2.36 +/- 0.39 mm; tip to the proximal brachialis insertion 10.13 +/- 1.6 mm. A second study (with weber2009) agreeing with cage1995's 11 mm; all three are abstracts. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Abstract only (CORR closed). Eight fresh-frozen proximal ulnae, embedded, sectioned and stained. Abstract values: coronoid tip to proximal capsule 2.36 +/- 0.39 mm; tip to the proximal brachialis insertion 10.13 +/- 1.6 mm. A second study (with weber2009) agreeing with cage1995's 11 mm; all three are abstracts. Values in reference/measurements/i_multi_elbow_muscle_footprints_round3.csv (data round 3)."
 
 [weber2009]
 citation = "Weber MF, Barbosa DM, Belentani C, Ramos PM, Trudell D, Resnick D (2009). Coronoid process of the ulna: paleopathologic and anatomic study with imaging correlation. Emphasis on the anteromedial 'facet'. Skeletal Radiology 38(1):61-67."
@@ -936,7 +936,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1870
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (journal closed)"
-notes = "Abstract only (Skeletal Radiology closed). 26 dry ulnae and 11 cadaveric elbows by MRI with anatomic sections. Abstract values: capsule inserts 5.9 mm distal to the coronoid tip; brachialis tendon attached at a mean 12.1 mm distal to the tip. With ablove2006 (10.13 mm) and cage1995 (11 mm) three cadaver studies agree on 10-12 mm, none read in full. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Abstract only (Skeletal Radiology closed). 26 dry ulnae and 11 cadaveric elbows by MRI with anatomic sections. Abstract values: capsule inserts 5.9 mm distal to the coronoid tip; brachialis tendon attached at a mean 12.1 mm distal to the tip. With ablove2006 (10.13 mm) and cage1995 (11 mm) three cadaver studies agree on 10-12 mm, none read in full. Values in reference/measurements/i_multi_elbow_muscle_footprints_round3.csv (data round 3)."
 
 [ackland2011]
 citation = "Ackland DC, Pandy MG (2011). Moment arms of the shoulder muscles during axial rotation. Journal of Orthopaedic Research 29(5):658-667."
@@ -945,7 +945,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2106
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed)"
-notes = "Abstract only (closed). Tendon-excursion axial-rotation moment arms of 18 shoulder muscle sub-regions in 8 entire upper-extremity specimens; latissimus an internal rotator throughout, its middle and inferior parts more so with the arm adducted or flexed. The full text would give the rotation moment arms the model's latissimus could be checked against, beside ackland2008's flexion and abduction. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Abstract only (closed). Tendon-excursion axial-rotation moment arms of 18 shoulder muscle sub-regions in 8 entire upper-extremity specimens; latissimus an internal rotator throughout, its middle and inferior parts more so with the arm adducted or flexed. The full text would give the rotation moment arms the model's latissimus could be checked against, beside ackland2008's flexion and abduction. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [kuechle1997]
 citation = "Kuechle DK, Newman SR, Itoi E, Morrey BF, An KN (1997). Shoulder muscle moment arms during horizontal flexion and elevation. Journal of Shoulder and Elbow Surgery 6(5):429-439."
@@ -954,7 +954,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9356
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed)"
-notes = "Abstract only (closed). Tendon-excursion moment arms of 10 shoulder muscles in horizontal flexion and three planes of elevation (Mayo Clinic); latissimus among the largest depressor moment arms. A second multi-specimen moment-arm series for the latissimus beside ackland2008, not readable. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+notes = "Abstract only (closed). Tendon-excursion moment arms of 10 shoulder muscles in horizontal flexion and three planes of elevation (Mayo Clinic); latissimus among the largest depressor moment arms. A second multi-specimen moment-arm series for the latissimus beside ackland2008, not readable. Values in reference/measurements/h_multi_sarcomere_and_latissimus_round3.csv (data round 3)."
 
 [ae1992]
 citation = "Ae M., Tang H. P., Yokoi T. (1992). 日本人アスリートの身体部分慣性特性の推定 [Estimation of inertia properties of the body segments in Japanese athletes]. バイオメカニズム (Biomechanisms) 11:23-33."
@@ -963,7 +963,7 @@ url = "https://www.jstage.jst.go.jp/article/biomechanisms/11/0/11_KJ00004275252/
 read = "full"
 verified = "2026-11-15"
 licence = "not stated (free full text on J-STAGE; scanned NII-ELS PDF)"
-notes = "Second living-subject set of segment inertia with all three radii of gyration, from 215 male and 80 female Japanese university athletes (mean 19.9 y; men 175.1 cm, 69.6 kg). Geometric method (elliptical plates from two photographs, Clauser densities), not imaging. Segment ends: upper arm acromion to elbow joint centre; forearm elbow to wrist joint centre (the same ends as de Leva's forearm); hand wrist joint centre to the third MCP joint. Radii about X (frontal, left-right), Y (sagittal, antero-posterior) and Z (long) axes through the CoM, as % of segment length; Table 2 read from the page image. The integrator must map X/Y to de Leva's 'transverse'/'sagittal' labels by axis direction, not by name. The nearest population to the atlas subject (a Japanese man of 22 y, 172.8 cm, 65 kg). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Second living-subject set of segment inertia with all three radii of gyration, from 215 male and 80 female Japanese university athletes (mean 19.9 y; men 175.1 cm, 69.6 kg). Geometric method (elliptical plates from two photographs, Clauser densities), not imaging. Segment ends: upper arm acromion to elbow joint centre; forearm elbow to wrist joint centre (the same ends as de Leva's forearm); hand wrist joint centre to the third MCP joint. Radii about X (frontal, left-right), Y (sagittal, antero-posterior) and Z (long) axes through the CoM, as % of segment length; Table 2 read from the page image. The integrator must map X/Y to de Leva's 'transverse'/'sagittal' labels by axis direction, not by name. The nearest population to the atlas subject (a Japanese man of 22 y, 172.8 cm, 65 kg). Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [okada1996]
 citation = "Okada H., Ae M., Fujii N., Morioka Y. (1996). 日本人高齢者の身体部分慣性特性 [Body segment inertia properties of Japanese elderly]. バイオメカニズム (Biomechanisms) 13:125-139."
@@ -972,7 +972,7 @@ url = "https://www.jstage.jst.go.jp/article/biomechanisms/13/0/13_KJ00004275341/
 read = "full"
 verified = "2026-11-15"
 licence = "not stated (free full text on J-STAGE)"
-notes = "Older-adult counterpart of ae1992 by the same group and method: 90 men (75.1 y, 158.3 cm, 57.1 kg) and 89 women (73.0 y, 146.7 cm, 50.9 kg), Japanese. Same segment ends (acromion, elbow and wrist joint centres, third MCP joint) and axes (X frontal left-right, Y antero-posterior, Z long). Densities chosen per subject from Dempster's and Chandler's cadavers. Forearm CoM 42.7 % and long-axis radius 11.2 % in men, close to the young athletes; the upper arm's CoM is more distal (54.9 against 52.9 %). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Older-adult counterpart of ae1992 by the same group and method: 90 men (75.1 y, 158.3 cm, 57.1 kg) and 89 women (73.0 y, 146.7 cm, 50.9 kg), Japanese. Same segment ends (acromion, elbow and wrist joint centres, third MCP joint) and axes (X frontal left-right, Y antero-posterior, Z long). Densities chosen per subject from Dempster's and Chandler's cadavers. Forearm CoM 42.7 % and long-axis radius 11.2 % in men, close to the young athletes; the upper arm's CoM is more distal (54.9 against 52.9 %). Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [chambers2010]
 citation = "Chambers A. J., Sukits A. L., McCrory J. L., Cham R. (2010). The effect of obesity and gender on body segment parameters in older adults. Clinical Biomechanics 25(2):131-136."
@@ -981,7 +981,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=28202
 read = "full"
 verified = "2026-11-15"
 licence = "NIH author manuscript in PMC ('available for text mining ... fair use'); no CC licence"
-notes = "DXA of 83 healthy adults aged 65-86 (8 subgroups by sex, BMI <=30 or >30, and age 65-75 or >75; Table 1 gives age, height, mass and BMI per group; 94 % Caucasian). Dominant side, supine. Upper arm from the acromion (the text says 'midpoint of the right and left acromion', the companion paper chambers2011 calls this the shoulder joint centre estimate) along a trunk/upper-arm plane through acromion and axilla to the elbow joint centre; forearm elbow to wrist joint centre. Mass %BM, length %stature, CoM %length from the proximal end and the frontal-plane radius of gyration only (no long-axis value). Hands excluded. Values per subgroup, mean (SD). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "DXA of 83 healthy adults aged 65-86 (8 subgroups by sex, BMI <=30 or >30, and age 65-75 or >75; Table 1 gives age, height, mass and BMI per group; 94 % Caucasian). Dominant side, supine. Upper arm from the acromion (the text says 'midpoint of the right and left acromion', the companion paper chambers2011 calls this the shoulder joint centre estimate) along a trunk/upper-arm plane through acromion and axilla to the elbow joint centre; forearm elbow to wrist joint centre. Mass %BM, length %stature, CoM %length from the proximal end and the frontal-plane radius of gyration only (no long-axis value). Hands excluded. Values per subgroup, mean (SD). Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [chambers2011]
 citation = "Chambers A. J., Sukits A. L., McCrory J. L., Cham R. (2011). Differences in geriatric anthropometric data between DXA-based subject-specific estimates and non-age-specific traditional regression models. Journal of Applied Biomechanics 27(3):197-206."
@@ -990,7 +990,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=48863
 read = "full"
 verified = "2026-11-15"
 licence = "NIH author manuscript in PMC; no CC licence"
-notes = "Same 83 older adults as chambers2010; Table 2 gives, per subgroup, the percentage difference (DXA - de Leva)/de Leva for segment length, mass, CoM and frontal radius of gyration. Method was significant for every variable except forearm mass. Upper-arm CoM -10.5 to -14.0 %, upper-arm k -2.4 to -7.6 %, forearm CoM -1.2 to -3.6 %. Group values, no spread printed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Same 83 older adults as chambers2010; Table 2 gives, per subgroup, the percentage difference (DXA - de Leva)/de Leva for segment length, mass, CoM and frontal radius of gyration. Method was significant for every variable except forearm mass. Upper-arm CoM -10.5 to -14.0 %, upper-arm k -2.4 to -7.6 %, forearm CoM -1.2 to -3.6 %. Group values, no spread printed. Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [merrill2019]
 citation = "Merrill Z., Perera S., Cham R. (2019). Predictive regression modeling of body segment parameters using individual-based anthropometric measurements. Journal of Biomechanics 96:109349."
@@ -999,7 +999,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=69054
 read = "full"
 verified = "2026-11-15"
 licence = "NIH author manuscript in PMC; no CC licence"
-notes = "280 working adults (148 women) aged 21-70 (44.9 +/- 13.4), recruited across four BMI classes; DXA segments as chambers2010. Only the error tables are readable (the coefficient tables are images not in the XML): de Leva's predictions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (mass), 39.7 % (radius of gyration), and for the forearm by 9.8, 11.6 and 59.8 %. The large k differences reflect different segment ends and planes as much as tissue. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "280 working adults (148 women) aged 21-70 (44.9 +/- 13.4), recruited across four BMI classes; DXA segments as chambers2010. Only the error tables are readable (the coefficient tables are images not in the XML): de Leva's predictions differ from DXA by 16.8 % (upper-arm CoM), 26.2 % (mass), 39.7 % (radius of gyration), and for the forearm by 9.8, 11.6 and 59.8 %. The large k differences reflect different segment ends and planes as much as tissue. Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [smith2018]
 citation = "Smith S. H. L., Bull A. M. J. (2018). Rapid calculation of bespoke body segment parameters using 3D infra-red scanning. Medical Engineering & Physics 62:36-45."
@@ -1008,7 +1008,7 @@ url = "https://spiral.imperial.ac.uk/bitstreams/17082ee0-8173-4bd4-8c01-d37ff54b
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
-notes = "95 living adults (62 men, 34 y, 1.78 m, 78.2 kg; 33 women) scanned with a Kinect-based 3D scanner; segments cut by surface planes, not joint centres (upper arm from an armpit-acromion plane, which keeps lateral shoulder tissue in the arm); uniform literature densities. Sexes pooled, both sides (n = 190 segments). Upper arm 3.08 % BM with CoM 39.8 % of its length; forearm 1.68 %, 42.8 %. Shows how the upper-arm CoM depends on where the shoulder end is cut. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "95 living adults (62 men, 34 y, 1.78 m, 78.2 kg; 33 women) scanned with a Kinect-based 3D scanner; segments cut by surface planes, not joint centres (upper arm from an armpit-acromion plane, which keeps lateral shoulder tissue in the arm); uniform literature densities. Sexes pooled, both sides (n = 190 segments). Upper arm 3.08 % BM with CoM 39.8 % of its length; forearm 1.68 %, 42.8 %. Shows how the upper-arm CoM depends on where the shoulder end is cut. Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [malone2016]
 citation = "Malone P. S., Shaw O. G., Lees V. C. (2016). Anatomic relationships of the distal and proximal radioulnar joints articulating surface areas and of the radius and ulna bone volumes - implications for biomechanical studies of the distal and proximal radioulnar joints and forearm bones. Frontiers in Bioengineering and Biotechnology 4:61."
@@ -1017,7 +1017,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4942467/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY"
-notes = "Measured split of forearm bone between radius and ulna: 44 matched pairs of dry radius and ulna (Manchester dissection-room half skeletons; donor age and sex not given) by water displacement. Mean ulna 28 ml (16.5-40.0), radius 23 ml (14.0-34.0); radius:ulna 0.81, r = 0.95; with the olecranon excluded the radius is 1.04 of the remaining ulna. Radius share of the two bones 0.45 (computed here). Also PRUJ and DRUJ articular areas in 24 fresh-frozen forearms (82.56 and 80.75 mm2). Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Measured split of forearm bone between radius and ulna: 44 matched pairs of dry radius and ulna (Manchester dissection-room half skeletons; donor age and sex not given) by water displacement. Mean ulna 28 ml (16.5-40.0), radius 23 ml (14.0-34.0); radius:ulna 0.81, r = 0.95; with the olecranon excluded the radius is 1.04 of the remaining ulna. Radius share of the two bones 0.45 (computed here). Also PRUJ and DRUJ articular areas in 24 fresh-frozen forearms (82.56 and 80.75 mm2). Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [hong2021]
 citation = "Hong E., Kwak D. S., Kim I. B. (2021). Morphological symmetry of the radius and ulna - can contralateral forearm bones utilize as a reliable template for the opposite side? PLoS ONE 16(10):e0258232."
@@ -1026,7 +1026,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8494372/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
-notes = "CT of 132 Korean donors (61 women, mean 62 y; 71 men, mean 60 y, 164.14 cm), both sides, from the Catholic Digital Human Library; solid 3D models (Mimics), volumes and lengths in Matlab. Table 1: men radius 45.99 (SD 6.83) and ulna 53.23 (6.89) cm3; women 31.95 (5.99) and 37.30 (6.49). Radius:ulna 0.86 in both sexes (computed here), share of the two bones 0.46. Whether the solid model includes the medullary cavity is not stated; the text and table means differ slightly (both recorded). No left-right difference. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "CT of 132 Korean donors (61 women, mean 62 y; 71 men, mean 60 y, 164.14 cm), both sides, from the Catholic Digital Human Library; solid 3D models (Mimics), volumes and lengths in Matlab. Table 1: men radius 45.99 (SD 6.83) and ulna 53.23 (6.89) cm3; women 31.95 (5.99) and 37.30 (6.49). Radius:ulna 0.86 in both sexes (computed here), share of the two bones 0.46. Whether the solid model includes the medullary cavity is not stated; the text and table means differ slightly (both recorded). No left-right difference. Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [kitsoulis2010]
 citation = "Kitsoulis P., Paraskevas G., Iliou K., Kanavaros P., Marini A. (2010). Clinical study of the factors affecting radioulnar deviation of the wrist joint. BMC Musculoskeletal Disorders 11:9."
@@ -1035,7 +1035,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2836282/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 2.0"
-notes = "300 Greek students (157 men, 143 women; 18-24 y, mean 21.7), both hands, ACTIVE maximum deviation with the forearm pronated and strapped, on a table-printed goniometer centred per Kapandji. Overall means: radial 28.5, ulnar 45 deg; left hand radial 29.0 (SD 8.3, range 11-64), total arc 74.7 (SD 15.8, 38-135). Sex, handedness, music and past fracture had no effect; manual workers had more left radial deviation. Sex-specific means are in an additional file not read. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "300 Greek students (157 men, 143 women; 18-24 y, mean 21.7), both hands, ACTIVE maximum deviation with the forearm pronated and strapped, on a table-printed goniometer centred per Kapandji. Overall means: radial 28.5, ulnar 45 deg; left hand radial 29.0 (SD 8.3, range 11-64), total arc 74.7 (SD 15.8, 38-135). Sex, handedness, music and past fracture had no effect; manual workers had more left radial deviation. Sex-specific means are in an additional file not read. Values in reference/measurements/h_multi_forearm_wrist_ranges_round3.csv (data round 3)."
 
 [almaskari2026]
 citation = "Al Maskari M., Al Khusaibi M., Al Harsoosi N., Al Kaabi J., Das S. (2026). Study of wrist joint movements, hand dimensions, and comparison to grip strength among Omani medical students: a pilot study. Journal of Functional Morphology and Kinesiology 11(3):356."
@@ -1044,7 +1044,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13608598/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY"
-notes = "162 Omani medical students (81 men, 81 women, 18-25 y), active deviation with a manual goniometer (axis over the capitate). Means only as 'approximately' in the text (ulnar 39, radial 19 deg); men had larger deviation than women. Inter-rater reliability in men was poor (ICC 0.36-0.43), so the values are weak. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "162 Omani medical students (81 men, 81 women, 18-25 y), active deviation with a manual goniometer (axis over the capitate). Means only as 'approximately' in the text (ulnar 39, radial 19 deg); men had larger deviation than women. Inter-rater reliability in men was poor (ICC 0.36-0.43), so the values are weak. Values in reference/measurements/h_multi_forearm_wrist_ranges_round3.csv (data round 3)."
 
 [behnoush2016]
 citation = "Behnoush B., Tavakoli N., Bazmi E., Nateghi Fard F., Pourgharib Shahi M. H., Okazi A., Mokhtari T. (2016). Smartphone and universal goniometer for measurement of elbow joint motions: a comparative study. Asian Journal of Sports Medicine 7(2):e30668."
@@ -1053,7 +1053,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5003314/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC 4.0"
-notes = "60 healthy Iranian adults (47 men, 13 women; 42.3 +/- 11.4 y), ACTIVE forearm rotation of the dominant arm, seated with the arm at the side, universal goniometer with a pen held as the axis, and a smartphone inclinometer. Pronation 73.54 (SD 4.35), supination 67.15 (SD 7.09) deg; the elbow angle is not stated. Supination is much lower than in other series, perhaps from the pen-grip method; a reliability study rather than a normative one. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "60 healthy Iranian adults (47 men, 13 women; 42.3 +/- 11.4 y), ACTIVE forearm rotation of the dominant arm, seated with the arm at the side, universal goniometer with a pen held as the axis, and a smartphone inclinometer. Pronation 73.54 (SD 4.35), supination 67.15 (SD 7.09) deg; the elbow angle is not stated. Supination is much lower than in other series, perhaps from the pen-grip method; a reliability study rather than a normative one. Values in reference/measurements/h_multi_forearm_wrist_ranges_round3.csv (data round 3)."
 
 [zwerus2019]
 citation = "Zwerus E. L., Willigenburg N. W., Scholtes V. A., Somford M. P., Eygendaal D., van den Bekerom M. P. (2019). Normative values and affecting factors for the elbow range of motion. Shoulder & Elbow 11(3):215-224."
@@ -1062,7 +1062,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3121
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (free in PMC6555111, not machine-readable here)"
-notes = "Lead with numbers from the abstract: 352 healthy adults (47.2 % men), universal goniometer, active and passive, both sides. Active dominant pronation 80, supination 87 deg; passive ranges 3-5 deg larger; men smaller than women. Gives both active and passive ranges in one population, so it can settle the active-passive question for forearm rotation once the tables are read. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Lead with numbers from the abstract: 352 healthy adults (47.2 % men), universal goniometer, active and passive, both sides. Active dominant pronation 80, supination 87 deg; passive ranges 3-5 deg larger; men smaller than women. Gives both active and passive ranges in one population, so it can settle the active-passive question for forearm rotation once the tables are read. Values in reference/measurements/h_multi_forearm_wrist_ranges_round3.csv (data round 3)."
 
 [fan2019]
 citation = "Fan S., Cepek J., Symonette C., Ross D., Chinchalkar S., Grant A. (2019). Variation of grip strength and wrist range of motion with forearm rotation in healthy young volunteers aged 23 to 30. Journal of Hand and Microsurgery 11(2):88-93."
@@ -1071,7 +1071,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3141
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (PMC6692155, not machine-readable here)"
-notes = "Lead: 30 healthy volunteers aged 23-30, goniometer, wrist deviation measured at three forearm positions. Radial deviation in men depends strongly on forearm rotation (about 16 deg supinated, 24 deg pronated); women's ulnar deviation 44.6 supinated, 33.2 pronated (non-dominant). Men's ulnar values and all SDs are in the body, not read. Shows that a deviation limit needs the forearm position stated. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Lead: 30 healthy volunteers aged 23-30, goniometer, wrist deviation measured at three forearm positions. Radial deviation in men depends strongly on forearm rotation (about 16 deg supinated, 24 deg pronated); women's ulnar deviation 44.6 supinated, 33.2 pronated (non-dominant). Men's ulnar values and all SDs are in the body, not read. Shows that a deviation limit needs the forearm position stated. Values in reference/measurements/h_multi_forearm_wrist_ranges_round3.csv (data round 3)."
 
 [cheng2000]
 citation = "Cheng C. K., Chen H. H., Chen C. S., Chen C. L., Chen C. Y. (2000). Segment inertial properties of Chinese adults determined from magnetic resonance imaging. Clinical Biomechanics 15(8):559-566."
@@ -1080,7 +1080,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1093
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed; Unpaywall: no open copy)"
-notes = "Lead: the only MRI segment-inertia study of Asian adults found; 8 men aged 26 (SD 4), MRI at 20 mm intervals, inertia about three anatomical axes. Abstract gives only the upper-arm mass share (4.0 %). Full text closed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Lead: the only MRI segment-inertia study of Asian adults found; 8 men aged 26 (SD 4), MRI at 20 mm intervals, inertia about three anatomical axes. Abstract gives only the upper-arm mass share (4.0 %). Full text closed. Values in reference/measurements/g_multi_segment_inertia_round3.csv (data round 3)."
 
 [durkin2003]
 citation = "Durkin J. L., Dowling J. J. (2003). Analysis of body segment parameter differences between four human populations and the estimation errors of four popular mathematical models. Journal of Biomechanical Engineering 125(4):515-522."
@@ -1089,7 +1089,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1296
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed)"
-notes = "Lead: DXA segment parameters (mass, CoM, frontal radius of gyration) for five segments in four populations; significant population differences in all except hand mass; no numbers in the abstract. Closed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Lead: DXA segment parameters (mass, CoM, frontal radius of gyration) for five segments in four populations; significant population differences in all except hand mass; no numbers in the abstract. Closed. Values in reference/measurements/g_multi_segment_inertia_round3.csv (a record only: no value taken) (data round 3)."
 
 [shaaban2008]
 citation = "Shaaban H., Pereira C., Williams R., Lees V. C. (2008). The effect of elbow position on the range of supination and pronation of the forearm. Journal of Hand Surgery (European Volume) 33(1):3-8."
@@ -1098,4 +1098,4 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1833
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed)"
-notes = "Lead: 50 volunteers (25 men, 25 women), custom jig; supination increases and pronation decreases as the elbow flexes (p < 0.001), so the forearm-rotation limits depend on elbow angle. No numbers in the abstract. Closed. Values in reference/measurements/g_multi_segments_and_ranges_round3.csv (data round 3)."
+notes = "Lead: 50 volunteers (25 men, 25 women), custom jig; supination increases and pronation decreases as the elbow flexes (p < 0.001), so the forearm-rotation limits depend on elbow angle. No numbers in the abstract. Closed. Values in reference/measurements/h_multi_forearm_wrist_ranges_round3.csv (data round 3)."

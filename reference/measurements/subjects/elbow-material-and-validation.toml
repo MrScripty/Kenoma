@@ -2062,7 +2062,7 @@ notes = "Participants are called patients in the text; recruitment source not no
 
 [loy2018]
 source = "loy2018"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["i_multi_cartilage_ligament_moduli_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
@@ -2085,7 +2085,7 @@ population = "Donated to the Department of Orthopaedic Surgery, William Beaumont
 
 [eby2015]
 source = "eby2015"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 133
@@ -2108,7 +2108,7 @@ population = "USA (Rochester, MN): 114 Mayo Clinic employees, 19 from a retireme
 
 [alfuraih2019-young]
 source = "alfuraih2019"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'young' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2132,7 +2132,7 @@ population = "Leeds, UK"
 
 [alfuraih2019-middle-aged]
 source = "alfuraih2019"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'middle-aged' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2156,7 +2156,7 @@ population = "Leeds, UK"
 
 [alfuraih2019-elderly]
 source = "alfuraih2019"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'elderly' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2180,7 +2180,7 @@ population = "Leeds, UK; CARE 75+ cohort"
 
 [romano2021-protocol-2-optimised-relaxed-positions]
 source = "romano2021"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'Protocol 2 (optimised, relaxed positions)' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2204,7 +2204,7 @@ population = "Tuebingen, Germany"
 
 [romano2021-protocol-1-clinical-feasibility-arms-extended-at-the-side]
 source = "romano2021"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'Protocol 1 (clinical feasibility, arms extended at the side)' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2228,7 +2228,7 @@ population = "Tuebingen, Germany"
 
 [zhang2023swe]
 source = "zhang2023swe"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 30
@@ -2251,7 +2251,7 @@ population = "Peking University Third Hospital, Beijing, China"
 
 [wei2022]
 source = "wei2022"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 24
@@ -2274,7 +2274,7 @@ population = "Guangzhou, China"
 
 [kobayashi2023]
 source = "kobayashi2023"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 83
@@ -2297,7 +2297,7 @@ population = "Kyoto, Japan"
 
 [ates2023-older]
 source = "ates2023"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'older' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2321,7 +2321,7 @@ population = "Germany (Tuebingen/Stuttgart group)"
 
 [ates2023-young-data-of-zimmer-et-al-2023-same-protocol]
 source = "ates2023"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'young (data of Zimmer et al. 2023, same protocol)' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2345,7 +2345,7 @@ population = "Germany"
 
 [hoshika2024]
 source = "hoshika2024"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 22
@@ -2368,7 +2368,7 @@ population = "Japan"
 
 [wang2021deltoid]
 source = "wang2021deltoid"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 70
@@ -2391,7 +2391,7 @@ population = "Sichuan Provincial People's Hospital, Chengdu, China"
 
 [ivanov2026]
 source = "ivanov2026"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "abstract"
 n_subjects = 40
@@ -2414,7 +2414,7 @@ population = "not read"
 
 [ruby2021]
 source = "ruby2021"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 50
@@ -2437,7 +2437,7 @@ population = "Zurich, Switzerland"
 
 [marsh2016]
 source = "marsh2016"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not applicable"
@@ -2460,7 +2460,7 @@ population = "not applicable"
 
 [kim2025elasto]
 source = "kim2025elasto"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 provenance = "primary"
 read = "full"
 n_subjects = 10
@@ -2483,7 +2483,7 @@ population = "Korea University Anam Hospital, Seoul"
 
 [fontenelle2024-patellar-tendon]
 source = "fontenelle2024"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'patellar tendon' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2507,7 +2507,7 @@ population = "Brazil"
 
 [fontenelle2024-semitendinosus-tendon]
 source = "fontenelle2024"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["f_multi_muscle_tendon_elastography_round3"]
 rows = "rows with group 'semitendinosus tendon' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2531,7 +2531,7 @@ population = "Brazil"
 
 [gupta2023-healthy-volunteers]
 source = "gupta2023"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["i_multi_cartilage_ligament_moduli_round3"]
 rows = "rows with group 'healthy volunteers' (and rows for all groups)"
 provenance = "primary"
 read = "full"
@@ -2555,7 +2555,7 @@ population = "Houston, TX, USA"
 
 [gupta2023-collegiate-pitchers]
 source = "gupta2023"
-tables = ["i_multi_tissue_moduli_round3"]
+tables = ["i_multi_cartilage_ligament_moduli_round3"]
 rows = "rows with group 'collegiate pitchers' (and rows for all groups)"
 provenance = "primary"
 read = "full"
