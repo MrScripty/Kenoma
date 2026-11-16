@@ -951,7 +951,7 @@ fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
         let rows: Vec<_> = compared
             .iter()
             .filter(|row| row.1 == direction)
-            .filter(|row| !(row.0.starts_with("plewa2016") && !row.1.contains("deviation")))
+            .filter(|row| !row.0.starts_with("plewa2016") || row.1.contains("deviation"))
             .collect();
         let weight = |row: &&(String, String, f64, f64, f64, f64)| -> f64 {
             let same = rows

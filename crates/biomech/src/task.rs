@@ -239,16 +239,51 @@ fn excitation_for_rate(
 }
 
 impl Model {
+    /// The speed at which the controller reckons the path of muscle `index`
+    /// lengthens through its fibres, the path being `length` long and
+    /// lengthening at `velocity`: all of it, or, when `tracking` reckons the
+    /// tendons as stretched and they stretch, the path's speed less the
+    /// tendon's present rate of stretch (see
+    /// [`Tracking::tendons_as_stretched`]). `present` is the path's
+    /// lengthening speed and the muscle's activation now, from which that
+    /// rate is found; a muscle whose state gives no fibre speed (no
+    /// activation) is taken to hold its tendon still.
+    fn reckoned_velocity(
+        &self,
+        index: usize,
+        length: f64,
+        velocity: f64,
+        tendon_forces: &[f64],
+        tracking: Tracking,
+        present: (f64, f64),
+    ) -> f64 {
+        let (Some(muscle), Some(&force)) = (self.muscles().get(index), tendon_forces.get(index))
+        else {
+            return velocity;
+        };
+        if !tracking.tendons_as_stretched {
+            return velocity;
+        }
+        let (present_velocity, present_activation) = present;
+        // The tendon's lengthening speed now: the path's less the fibres'
+        // along it.
+        let stretching = muscle
+            .parameters
+            .tendon_force_rate(length, present_velocity, present_activation, force)
+            .map_or(0.0, |(_, now)| {
+                present_velocity - now.fiber_velocity / now.pennation_angle.cos()
+            });
+        velocity - stretching
+    }
+
     /// The force along the tendon of muscle `index` at `activation`, with
-    /// its path `length` long and lengthening at `velocity`, as the
-    /// controller reckons it: with the tendon at slack length, or, when
-    /// `tracking` asks for it and the tendons stretch, at the length its
-    /// present normalised force in `tendon_forces` stretches it to and
-    /// stretching at its present rate (see [`Tracking::tendons_as_stretched`]).
-    /// `present` is the path's lengthening speed and the muscle's activation
-    /// now, from which that rate is found. Either way the tendon's length
-    /// and its rate are held over the instant, so the force is linear in
-    /// activation.
+    /// its path `length` long and lengthening through its fibres at
+    /// `velocity` (see [`Model::reckoned_velocity`]), as the controller
+    /// reckons it: with the tendon at slack length, or, when `tracking` asks
+    /// for it and the tendons stretch, at the length its present normalised
+    /// force in `tendon_forces` stretches it to. Either way the tendon's
+    /// length and its rate of stretch are held over the instant, so the
+    /// force is linear in activation.
     fn tracked_force(
         &self,
         index: usize,
@@ -257,7 +292,6 @@ impl Model {
         activation: f64,
         tendon_forces: &[f64],
         tracking: Tracking,
-        present: (f64, f64),
     ) -> Result<f64, ModelError> {
         let muscle = self.muscles().get(index).ok_or(ModelError::WrongLength {
             expected: self.muscles().len(),
@@ -265,23 +299,12 @@ impl Model {
         })?;
         let parameters = &muscle.parameters;
         let found = match tendon_forces.get(index) {
-            Some(&force) if tracking.tendons_as_stretched => {
-                // The tendon's lengthening speed now: the path's less the
-                // fibres' along it. A muscle whose state has no fibre speed
-                // (no activation) is taken to hold its tendon still.
-                let (present_velocity, present_activation) = present;
-                let stretching = parameters
-                    .tendon_force_rate(length, present_velocity, present_activation, force)
-                    .map_or(0.0, |(_, now)| {
-                        present_velocity - now.fiber_velocity / now.pennation_angle.cos()
-                    });
-                parameters.held_tendon(
-                    length,
-                    velocity - stretching,
-                    parameters.tendon_length_at(force),
-                    activation,
-                )
-            }
+            Some(&force) if tracking.tendons_as_stretched => parameters.held_tendon(
+                length,
+                velocity,
+                parameters.tendon_length_at(force),
+                activation,
+            ),
             _ => parameters.rigid_tendon(length, velocity, activation),
         };
         found
@@ -421,6 +444,8 @@ impl Model {
                 -path.moment_arms.dot(present),
                 activations.get(index).copied().unwrap_or(floor),
             );
+            let velocity =
+                self.reckoned_velocity(index, path.length, velocity, tendon_forces, tracking, now);
             let force = |activation: f64| {
                 self.tracked_force(
                     index,
@@ -429,7 +454,6 @@ impl Model {
                     activation,
                     tendon_forces,
                     tracking,
-                    now,
                 )
             };
             // Force is linear in activation, so the range from the floor to
@@ -581,6 +605,8 @@ impl Model {
                 -path.moment_arms.dot(present),
                 activations.get(index).copied().unwrap_or(floor),
             );
+            let velocity =
+                self.reckoned_velocity(index, path.length, velocity, tendon_forces, tracking, now);
             let force = |activation: f64| {
                 self.tracked_force(
                     index,
@@ -589,7 +615,6 @@ impl Model {
                     activation,
                     tendon_forces,
                     tracking,
-                    now,
                 )
             };
             let (resting, full) = (force(floor)?, force(1.0)?);
