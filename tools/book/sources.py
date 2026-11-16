@@ -11,7 +11,8 @@
                           extra-citations file (issue I15); report (without failing) the model
                           inputs taken from an abstract or second-hand (issue I41) and the
                           measurement rows whose source is under share-alike or non-commercial
-                          terms, so that each can be checked to be derived or summarised
+                          terms, counted as derived or summarised, cited facts or unclassified,
+                          and list the unclassified ones so that each can be checked
     sources.py ids        print every registered id, one per line
     sources.py subjects   print how many subject and method fields are filled, field by field
     sources.py register   print the parameter register's size by file and derivation, and list the
@@ -62,12 +63,19 @@ WITHHELD_URL = re.compile(r"openstax\.org", re.I)
 # but the original data must remain gitignored"; of non-commercial sources, "We can cite it, but we
 # cant distribute its data directly"). Such a source may be cited, and values derived from it or
 # summarised in our own words may be committed; verbatim copies (data files, transcribed tables,
-# meshes, text) stay local. `check` lists the measurement rows that cite such a source (by the
-# registry's `licence` field), counting those whose text marks them as derived or summarised, so
-# that a person can check each, and does not fail on them.
+# meshes, text) stay local. `check` reports the measurement rows that cite such a source (by the
+# registry's `licence` field), sorted by what their text says they are: derived or summarised
+# (DERIVED_OR_SUMMARISED), or a printed value cited with its source and locator (CITED_FACT, a
+# note that begins "cited fact"; report R11, 2026-11-16, kept such rows as cited facts and moved
+# the transcribed tables that nothing used to the local file). It lists the rows that are
+# neither, so that a person can classify each, and does not fail on them.
 RESTRICTED = re.compile(r"\bBY-(?:NC-)?SA\b|\bBY-NC\b|share-?alike|non-?commercial", re.I)
 DERIVED_OR_SUMMARISED = re.compile(
     r"computed by us|computed here|our arithmetic|our conversion|counted by us|summari[sz]ed", re.I)
+CITED_FACT = re.compile(r"^\s*cited fact\b", re.I)
+# The columns whose text says what a row is; tables name the note column `note` or `notes`.
+CLASS_FIELDS = ("quantity", "locator", "note", "notes")
+NOTE_FIELDS = ("note", "notes")
 # Plans and issue registers report on the decision and may name a withheld id while doing so; they
 # are not published and cite nothing. They are still searched for withheld addresses.
 WITHHELD_ID_EXEMPT = ("docs/plans/",)
@@ -294,11 +302,24 @@ def check_withheld(extra, sources):
     return problems
 
 
+ROW_CLASSES = ("derived or summarised", "cited fact", "unclassified")
+
+
+def row_class(row):
+    """What a table row says it is: 'derived or summarised' when its quantity, locator or note
+    says so (DERIVED_OR_SUMMARISED), 'cited fact' when its note begins so (CITED_FACT), else
+    'unclassified'."""
+    if DERIVED_OR_SUMMARISED.search(" ".join(row.get(field) or "" for field in CLASS_FIELDS)):
+        return "derived or summarised"
+    if any(CITED_FACT.match(row.get(field) or "") for field in NOTE_FIELDS):
+        return "cited fact"
+    return "unclassified"
+
+
 def restricted_rows(sources):
-    """{source id: {table name: [rows, rows marked]}} for the measurement and joint table rows
-    whose source's registered licence is share-alike or non-commercial (RESTRICTED). A row is
-    marked when its quantity, locator or note says it is derived or summarised
-    (DERIVED_OR_SUMMARISED)."""
+    """{source id: {table name: {class: rows}}} for the measurement and joint table rows whose
+    source's registered licence is share-alike or non-commercial (RESTRICTED), by row_class. A
+    row citing several such sources counts once for each."""
     found = {}
     for stem, path in record_tables().items():
         with path.open(encoding="utf-8", newline="") as handle:
@@ -306,32 +327,43 @@ def restricted_rows(sources):
             if "source_id" not in (reader.fieldnames or []):
                 continue
             for row in reader:
-                text = " ".join(row.get(field) or "" for field in ("quantity", "locator", "note"))
-                marked = bool(DERIVED_OR_SUMMARISED.search(text))
+                kind = row_class(row)
                 for key in filter(None, (p.strip() for p in re.split(r"[;|]", row["source_id"] or ""))):
                     if RESTRICTED.search(sources.get(key, {}).get("licence", "")):
-                        counts = found.setdefault(key, {}).setdefault(stem, [0, 0])
-                        counts[0] += 1
-                        counts[1] += marked
+                        counts = found.setdefault(key, {}).setdefault(stem, dict.fromkeys(ROW_CLASSES, 0))
+                        counts[kind] += 1
     return found
 
 
 def restricted_report(sources):
-    """Lines reporting the measurement rows that cite share-alike or non-commercial sources."""
+    """Lines reporting the measurement rows that cite share-alike or non-commercial sources:
+    their number by class, and the unclassified ones by source and table."""
     found = restricted_rows(sources)
-    rows = sum(n for tables in found.values() for n, _ in tables.values())
-    marked = sum(m for tables in found.values() for _, m in tables.values())
+    total = dict.fromkeys(ROW_CLASSES, 0)
+    for tables in found.values():
+        for counts in tables.values():
+            for kind, n in counts.items():
+                total[kind] += n
+    rows = sum(total.values())
     if not rows:
         return ["report: no measurement row cites a source under share-alike or non-commercial terms"]
     lines = [f"report: {rows} measurement rows cite {len(found)} sources under share-alike or "
-             f"non-commercial terms, {marked} of them marked as derived or summarised. Check that each "
-             "is a value derived from the source, a summary in our own words or a single fact read from "
-             f"it, not a transcribed table; verbatim material belongs in {EXTRA.relative_to(ROOT)} "
-             "(reference/sources/README.md, Sources kept only locally). By source and table "
-             "(rows, of which marked):"]
-    for key in sorted(found):
-        tables = ", ".join(f"{stem} ({n}, {m})" for stem, (n, m) in sorted(found[key].items()))
-        lines.append(f"  {key} [{sources[key]['licence']}]: {tables}")
+             f"non-commercial terms: {total['derived or summarised']} marked as derived or summarised, "
+             f"{total['cited fact']} as cited facts (a note beginning 'cited fact'), "
+             f"{total['unclassified']} unclassified. Verbatim material (a transcribed table) belongs in "
+             f"{EXTRA.relative_to(ROOT)} (reference/sources/README.md, Sources kept only locally)."]
+    unclassified = {key: {stem: counts["unclassified"] for stem, counts in tables.items() if counts["unclassified"]}
+                    for key, tables in found.items()}
+    unclassified = {key: tables for key, tables in unclassified.items() if tables}
+    if unclassified:
+        lines.append("  Check that each unclassified row is derived, summarised or a single cited fact, and "
+                     "mark it so. Unclassified rows by source and table:")
+    for key in sorted(unclassified):
+        tables = ", ".join(f"{stem} ({n})" for stem, n in sorted(unclassified[key].items()))
+        licence = sources[key]["licence"]
+        while re.search(r"\([^()]*\)", licence):  # without the brackets, which say where it was read
+            licence = re.sub(r"\s*\([^()]*\)", "", licence)
+        lines.append(f"  {key} [{licence}]: {tables}")
     return lines
 
 

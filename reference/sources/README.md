@@ -109,12 +109,22 @@ withought duplicating the source it came from."
    the book, its laboratories and this registry cite other open texts for the
    same statements.
 
+A committed row that holds a value printed in such a source, cited with its
+locator, and that is not part of a transcribed table, is a **cited fact**: its
+note column (`note` or `notes`) begins "cited fact". Report R11 (2026-11-16,
+`docs/plans/accurate-arm-baseline/reports/r11-licence-impact.md`) sorted the
+rows: the values the model, its tests or the parameter register depend on,
+and single facts or a few numbers from a source's text, were kept and marked
+so; the transcribed tables that nothing used were moved to
+`reference/sources/extra-citations` by `tools/data/r11_withdraw.py`.
+
 `python3 tools/book/sources.py check` reports, without failing, every
 measurement and joint table row whose source's registered `licence` is
 share-alike or non-commercial (a source whose data set alone is share-alike
-says so in its `licence` field), and how many of them are marked as derived
-or summarised, so that a person can check that each is derived or summarised
-and not transcribed.
+says so in its `licence` field), counted as derived or summarised, cited
+facts, or unclassified, and lists the unclassified ones by source and table,
+so that a person can check each and mark it, or move it to the local file if
+it is transcribed.
 
 The file `reference/sources/extra-citations` is TOML with the registry's
 fields and, for each source, one or more `[[<id>.supports]]` tables: the
