@@ -1,0 +1,443 @@
+# Commits of feature/accurate-arm-baseline before and after removing BodyParts3D release 3.0 from its history (2026-11-16, issue I48).
+# Hashes in the plan, issues and ledger written before that date are the old ones.
+# old	new	subject
+76e2ffe	76e2ffe	docs: retain supporting project instructions
+4e330a1	4e330a1	docs: make README a concise project entry point
+66e76ca	2abd5ca	Merge pull request #18 from MrScripty/docs/readme-clarity-20261015
+de110bd	3e752c7	Add accurate-arm plan and rigid skeleton dynamics core
+c70031e	ad8ee47	Add laboratory framework, WebAssembly bindings and the new book skeleton
+bb95ed7	57fe957	Split the source registry by topic and add the chapter and lab authoring guide
+67629b5	ad8e3cc	Record foundation progress and delegated work in the plan ledger
+8655a44	5334fbe	Add the deformable-tissue solver core with solid-mechanics benchmarks
+e076f84	c187b26	Add the Hill-type muscle-tendon model, checked against OpenSim
+fb0f151	d6a15b2	Add research data: muscle model definitions, measurements and joint data
+5038aa8	4bd1d46	Add muscle paths, moment arms and the muscle-driven skeleton model
+57227f9	d939b98	Add muscle and tendon fibre laws for tissue, matched to the 1D model
+a8d698e	44137c5	Add muscle wrapping around spheres and cylinders
+58706bb	1c03503	Record core physics checkpoint in the plan ledger
+a13fbaa	8b90e4a	Outline part four of the book and register its lab module
+58dff40	e7a1bda	Add least-effort load sharing between muscles
+5f66df8	ef9ca93	Verify the muscle-driven arm against OpenSim forward dynamics
+c2f1380	493b1ff	Add energy bookkeeping to the muscle-driven model
+4f1e226	6b50981	Add the TR-BDF2 implicit integrator for stiff systems
+90c6024	856bdb6	Add the ligament force law
+7ea0dcf	4c83003	Add the OpenSim oracle tooling and its report
+65debb1	671e0c1	Attach tissue to the skeleton and transmit its forces to the joints
+55da402	9b19a10	Add a sparse direct solver for tissue equilibrium
+be6da1f	7db636a	Add the BodyParts3D release 4.0 arm meshes and the atlas report
+3f95ba9	b51a327	Add mass properties, quaternions, segment scaling and link velocities to biomech
+e966859	23c269c	Add derived muscle quantities: power, tendon energy, Hill's hyperbola and fibres at a given tendon length
+8dfb8c1	7304f6f	Add explicit and semi-implicit Euler steps to the integrators
+018a8d3	18dafaa	Add the arm definition format and its assembly into a skeleton with muscles
+afd8fac	b9f8032	Add the native desktop application with a reusable wgpu 3D viewport
+d35b775	6c28020	Merge the native desktop application
+efab41e	16c0ee6	Write the mathematics toolkit: four chapters and eight laboratories
+513fe37	19937c9	Merge the mathematics toolkit chapters and laboratories
+32f4e50	d809b07	Add task tracking by muscle excitation and step rejection in the integrators
+5481892	36fcd80	Record how much of each mathematics source was read
+8e0ae33	3d64eba	Merge read-depth records for the mathematics sources
+421ee26	52b3a5e	Match two mathematics citations to what was confirmed in the sources
+d58f0ec	df43fa8	Leave out the link of a source that has no web address; state the arm definition's world frame
+b3ccf90	ad77cfc	Require the read depth of each source in the authoring guide
+d140bc2	2cf13c0	Add explicit and semi-implicit Euler steps to the integrators
+bbce543	b7ef069	Complete Part 2 of the book: torque, energy and stepping through time
+5474559	653b87a	Merge the rigid mechanics chapters and laboratories
+4cf4d9d	511812b	Add surface geometry: meshes, OBJ text, closest points and winding numbers
+2fc9152	4effa4d	Add mass properties, quaternions, segment scaling and link velocities to biomech
+8525572	dae043c	Write Part 3, Skeleton: six chapters, eight laboratories and their tests
+28202db	1cbac2b	Merge the skeleton chapters and laboratories
+13489ab	d824a89	State how much of each rigid-mechanics source was read
+4a4dfc1	a051550	Merge read-depth records for the rigid mechanics sources
+1300d39	bbb62c7	Match the rigid mechanics citations to what was read in the sources
+3646859	3ddde31	Add signed-distance grids built from closest points and winding numbers
+882aed9	6a9c62c	Add derived muscle quantities: power, tendon energy, Hill's hyperbola and fibres at a given tendon length
+2abddab	ab274be	Write the fibre and tendon chapters of part four with their laboratories
+70ea752	0438159	Merge the muscle fibre and tendon chapters and laboratories
+9a3bdc0	680b772	Add machine-checked proofs of the equations the simulator implements
+c8b775a	233db67	Merge the Lean proofs of implemented laws and their mirrored tests
+f68db93	188f714	Add research on the arm model's subject, joint ranges, axes and fibre lengths
+d176fca	ca1661b	Build the arm model from the anatomy atlas: skeleton and elbow muscles
+6cac2d9	829eb46	Update the plan, ledger and issues after the second integration round
+9dfe76d	6e45caf	Fix two formulas' unit notation and the rendering of a multi-address source
+2b79574	544b691	Make the force-length slope finite everywhere and the implicit step's Jacobian exact
+a1478b7	d7d4fbb	Record the fix of issue I12
+dee0b3d	ada0cac	Serve the mathematics stylesheet and fonts from the book itself
+79bb612	c7f7722	Record the fix of issue I5
+8086b35	f00efdb	Outline the book's parts on real joints, deformable tissue, solving and the arm
+9e4d8a1	cae6115	Scale the arm definition to a person's stature and body mass
+ea973d1	ea2331d	Record the decision to take muscle strength from the subject's muscle volumes
+5e24187	33f819c	Write the appendices on building and on data and model files
+c8352fd	0ba7400	Add a workflow that checks the simulator and builds the book
+04086ed	b43e5a2	Merge two sources that were registered twice under different ids
+8f14801	a58054c	Add laboratories for muscle leverage, load sharing and ligaments
+84d45d1	1b47075	Write the chapters on leverage, load sharing and ligaments
+048a091	180dccb	Say so when a lift ends away from its target
+009b073	2069fc8	Merge the chapters and laboratories on leverage, load sharing and ligaments
+b12690c	0581d19	Add the two stage chapters of the muscle part with their labs and tests
+650d2a8	3b422a7	Check every number the stage chapters state, and tidy their labs and wording
+b99c151	1993cd6	Merge the stage 1 and stage 2 chapters and laboratories
+a6d68a5	952e4c1	Record the question of OpenStax citations as an issue for the owner
+b2ddeac	f1d7fe7	Keep research staging directories out of version control
+4e65cc9	90846e3	Add passive force elements to the muscle-driven model, with statics
+ca9d2ec	8b88680	Add ligament bundles as force elements
+36eaa2e	80964d4	Add cartilage contact as an elastic foundation between joint surfaces
+ea2146e	81534f6	Add the real elbow: an ulna free in six directions, held by cartilage and ligaments
+6fa2a41	869ac2e	Merge the real elbow: cartilage contact, collateral ligaments and a six-coordinate joint
+4616cf1	d90664b	Record the real elbow's results and open questions in the plan
+b80d18e	f621729	Send rigid surfaces to the viewers once, as named mesh assets
+a7e7e5b	625c7b5	Embed the other bones of the arm model as laboratory surfaces
+8d5840d	51b9c04	Add three laboratories for the whole arm model
+9f38bb2	0966be2	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-a7cdcac723c54e8ef
+b4b3877	4956caf	Make the arm labs readable in the book's view and show what their numbers are made of
+6472751	0529bd4	Record the curl at every integration step and colour measured legend dots
+59051f8	be14310	Write the chapter on the whole arm in one dimension
+7d96d09	4d2e200	Tighten the stage 3 chapter's wording where it claimed more than it shows
+82216e0	1bcd889	Draw the whole-arm lab's muscles a little thicker
+b9e9cd4	b2f93cd	Merge the arm laboratories, reusable mesh assets and the stage 3 chapter
+8085e50	678aec1	Add fixed implicit steps, amplification factors and steepest descent
+d63ed59	3efcd28	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-af4054b60addd05b5
+29614f5	f38bd52	Integrate over intervals shorter than the minimum step
+5b0d22c	2bd9922	Measure both integrators on the OpenSim lift and both linear solvers on one block
+ce48ad4	5fc095a	Add the laboratories of the solving part
+a044fe1	68f3eaa	Write the chapters on stiff steps, linear systems and how the simulator is checked
+cae67d5	f3f2ca6	Lay out the solving labs' scenes and keep the order lab to four rules
+b5ff9dc	49f3ea7	Revise the solving chapters after reading them through
+b73e97a	a5d1c22	Merge the chapters and laboratories on stiff steps, linear systems and how the simulator is checked
+272329c	c680ea5	Add the outer surface of a brick body and a brick without the mean volume ratio
+3a44db9	04d7158	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-a76034dbb007e54cf
+26e7a67	7b24f3a	Register the sources of the first six deformable-tissue chapters
+7ad8b53	52bbcd8	Add seven laboratories for the deformable-tissue chapters
+0ab46d0	3ef124d	Test the tissue laboratories and add Newton's method in one variable
+5de927f	e415d9d	Write the chapters on deformation, stored energy, volume and fibres
+8ce53b4	252e226	Write the chapters on bricks and on finding the balanced shape
+b3aa759	43783b6	Label every outline and tidy the tissue chapters after a read-through
+ec4f798	db9ad2a	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-a76034dbb007e54cf
+db0ebd2	6eb46f1	Say how far smaller bricks relieve locking, and move one label
+b631207	8fa45b5	Merge the chapters and laboratories on the foundations of deformable tissue
+19d598b	0a6b2ce	Record the arm laboratories and the new chapters in the plan
+0bdf8de	7936e35	feat(tissue): weight brick elements by their filled fraction
+246be66	b0076de	feat(tissue): build a body on a lattice from its closed surface
+5b281c0	fe6919f	feat(tissue): fibre directions and stations along a muscle from its shape
+281b2d6	45d503e	feat(tissue): assign tendon and muscle regions from cross-sectional area
+0d1bf69	07ea851	feat(tissue): fibres whose force depends on speed, stepped through time
+f9639a6	3b99f66	feat(tissue): penalty contact of a body's surface with a rigid obstacle
+14b81b1	61bab58	feat(tissue): penalty contact between two deformable bodies
+2be1502	f58dd49	perf(tissue): measure the equilibrium solve and reuse what a solve can
+38da297	78e9af9	fix(tissue): make fibre energies consistent with their stresses
+5bc4ae2	3521ff1	docs(tissue): name the panel width instead of linking a private constant
+f6bf49f	f1ed04f	Merge the tissue machinery: bodies from surfaces, fibre fields, speed-dependent fibres and contact
+306d709	a9ed9fd	Record the tissue machinery's results in the plan
+868e2c7	6633bfe	Add least-squares shape fits and an observed search for balance to biomech
+3e4bee6	31afe41	Real-joint labs: shared kit, the elbow drawing and the six-freedoms lab (work in progress)
+3c3a9c6	c8ab95f	Real-joint labs: all eight laboratories (work in progress)
+94a663c	b4b1c3b	Real-joint labs: tests, a held weight in the real-elbow lab, clearer scenes
+4a45665	0bc69c5	Real joints: chapters on what holds a joint together and on joint surfaces
+e8bd063	8bbf3fe	Real joints: chapter on cartilage in contact
+4ebedb4	1debe00	Real joints: chapter on ligaments between real bones
+867d68d	b636a71	Real joints: chapter on finding the pose where every force balances
+d4bd5a9	2fad744	Real joints: Stage 4 chapter, glossary, validity notices in the real-elbow lab
+a7fe7c3	7478375	Real joints: re-read of the chapters, clearer lab scenes
+ee986ca	39cabc6	Real joints: stiffness beyond the joint's play checked against measurement, lab wording
+b064822	b7c6086	Merge the chapters and laboratories on real joints
+c2fef4a	3e2b40f	feat(biomech): cut a closed surface with a plane and measure the cut
+652fe23	81239dc	Prepare four atlas muscle surfaces for the laboratory of What a muscle is
+0e9f9af	b972c31	Write the chapter What a muscle is, with a laboratory that cuts an atlas muscle
+d3dc645	4d5d3fb	Halve the laboratory's share of the WebAssembly module and add the glossary terms
+f7121a9	64918ab	Lay the muscle laboratory out for a narrow page and tidy the chapter
+aa7b0bb	f77b8f3	Say when a straight cut would meet every fibre
+d279c7b	382692e	Merge the chapter and laboratory on what a muscle is
+e74e031	9e4e7bc	Add the forearm, wrist and hand muscles, with peak forces from atlas volumes
+cab4f71	fff1932	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-a633c143cf61f478c
+b9b196a	91e08f2	Hold the real elbow's tests to the arm with its forearm muscles
+76e0bbe	a6f076f	Scale each joint by its own strongest muscle when sharing load
+1acc0c4	9e9cf0f	Add the shoulder muscles and give biceps and triceps their shoulder paths
+3c20590	59c0c30	Merge the full muscle set: forearm, hand and shoulder, with strength from the subject's own muscles
+9b6cc6f	cc7e127	Record the assembly of the whole one-dimensional arm in the ledger
+90395ba	9ebe960	Add laboratories for a body on a lattice and fibre directions from its shape
+beef229	ce4c41a	Add laboratories for speed-dependent fibres and for contact
+f531a00	0469f9c	Test the six laboratories and lay out their scenes
+297d167	7a3480b	Write the chapters on bodies from surfaces and on fibres that feel their own speed
+edf18f2	0dad53a	Write the chapter on contact and add the three chapters' glossary terms
+8dd5218	758388d	Draw both loading routes of the cylinders and tidy the laboratories' controls and rulers
+52a3b03	dd6cb8a	Merge the chapters and laboratories on bodies from surfaces, fibre speed and contact
+c9453a5	871a05d	Record the tissue chapters merge, a closed verification gap and issue I27
+b4d4933	5706b75	Read the shared biceps surface in the tissue laboratories and drop the byte copy
+4f32432	ece213e	Merge: the tissue laboratories read the shared biceps surface
+32457d8	0c4b5a3	Real joints: Stage 4 numbers for the arm's full muscle set
+aff5024	cf56ebf	Merge the real-elbow chapter's numbers regenerated for the full muscle set
+064cfef	b47c336	Correct two distances in a comment of the real elbow test
+f841b6b	bd09267	Plan records: the tissue arm as handed over, contact cause found, load-sharing early stop logged
+746477b	957c35d	Plan: claim and milestone states brought up to date
+9cf0c19	2db527c	Front page: describe the simulator, the book and the desktop application as they are now
+adcbecb	842842f	Contact check: name the textbook source of Hertz's law; issue I20 partly closed
+d5cfb6c	a63a9fb	Bring the whole-arm chapter up to the 45-path arm with strength from muscle volume
+5aacbac	b7061f7	Quote the arm labs' readouts as the viewer shows them
+c49cfb6	cead8cf	Merge the stage-3 chapter and the checking chapter regenerated for the 45-path arm
+38cd737	fca1a9b	Build workflow: run every test file even after one fails; test the builder; check the drawn bone surfaces
+cabc869	c098e9a	Ledger: stage-3 chapter merged; four tasks delegated
+ab7dece	3f551c3	Solve load sharing on the joint equations
+470cefe	ba1d586	Find each pose's muscle paths once in the arm's slow tests
+c636182	880a531	Merge the faster load-sharing solver and the once-per-pose muscle paths
+345c404	8786a33	Ledger: faster load sharing merged
+27c04c2	61c720b	Arm labs: what each muscle does at one joint, and the arm made another person's size
+a72203c	6c4c3d7	The arm, piece by piece: every bone, joint and muscle of the model, sourced to Gray 1918
+4f004f4	8ee543f	Fitting the arm to a person: the scaling rule derived and set beside ten measured people
+1902877	e224418	Glossary: the terms of the arm part
+9cd4195	c72a9f3	Arm labs: shorter bar labels that stay legible at the book's width; elbow comparison in the readouts
+30bee32	ab8f6be	Merge the chapters 'The arm, piece by piece' and 'Fitting the arm to a person'
+c84d3ef	45c3cea	Source registry: say what each source is used for
+02ca116	b9a8fd6	Plan records: two arm chapters merged, the Sources page repaired, issue I29; chapter count corrected
+cbcde1a	b4f90be	Front page: the book has 53 chapters, not 58 (five of the 58 pages are appendices)
+f173c27	8295dae	Unfinished: a view that follows the arm, muscle groups and a label column
+4615f15	5198d20	WIP: hand-over notes for the arm view and the path review
+6624670	9a7d334	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-a7cdcac723c54e8ef
+5f8bd0d	caf4d4d	Arm labs: fit the view to the pose of the moment, labels in one column
+47ff539	71f2ad7	Browser viewer: draw round bars as instances and lay labels out once
+ade397c	ae3d8b1	Desktop screenshots: fit to the accent, zoom, centre and see-through bones
+4ab0847	cdd86e9	Test that a screenshot fitted to the accent holds only what is accented
+ac8d218	c1946c6	Authoring: a lab whose scene moves about returns its view; the whole-arm lab's new control in the chapter
+f1a5006	8ee4280	Browser viewer: draw the 3D view once per display frame, coarse balls at bar ends
+3fa2ce5	f14ef08	Remove the hand-over notes of the arm view; the work they describe is done
+920c04d	425e5eb	Merge the arm view: a camera that follows the arm, a choice of muscle groups, labels in a column
+8679752	2677175	Plan records: the arm view merged, the path review's findings, corrections delegated
+98d536e	bfa38eb	Source registry: shoulder girdle and shoulder rhythm sources
+681515f	4da801c	Shoulder rhythm tables: measured girdle motion, model couplings, and the rhythm they imply
+b6897a1	b631b2d	Report R6: how the shoulder blade and collar bone should move with the arm
+5bb904a	ff208e6	Merge research R6: how the shoulder blade and collar bone move with the arm
+46a4d40	f1abb2e	Plan records: research R6 on the shoulder girdle and what it means for issue I21
+b890547	50de365	Whole-arm lab: draw a wrapping sphere as a sphere, three great circles, not as a cylinder
+25436cd	40212ee	Arm labs: one strength calculation, shared by the elbow-strength and fit-to-person labs
+3af2ccb	b2aad4b	Load sharing: a request beyond strength gets the least shortfall (issue I28)
+faa3fd1	c359949	Build report: why each path passes through bone, and depths a fixed shoulder blade can stand for
+f3c5fba	6f1e9d7	Arm model: settle two statements of issue I29
+6ba04c0	ef7fd4c	Format the test of the forearm extensors at the elbow
+757c7fd	46d6770	Merge corrections: least shortfall beyond strength, spheres drawn as spheres, the causes of paths inside bone
+ccbf423	7e38aef	feat(tissue): bodies bound to a moving skeleton, stepped with speed, contact and ties
+6acdc22	2f382a8	feat(tissue): a smooth distance for deep contact, and where a failed search is stuck
+141e9d4	99f9475	feat(arm): the elbow's muscles as deformable bodies built from the atlas
+18b978a	70b86d1	feat(arm): the elbow stepped with its tissue under the line model's controller (in progress)
+66b0a8d	60ce0a8	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-ab70b216e0ce6c371
+5539f00	fccc283	fix(arm): follow the full muscle set: bodies on the main part of each surface, forces checked against the model file
+751e0cf	171984c	feat(tissue): contact at triangle centres, an independent measure of overlap, and the elbow's measurements
+7bde260	f239c74	docs(tissue): what vertex-only contact leaves unguarded; record the tissue elbow's curl
+86ebe01	27e7cdd	WIP: hand-over notes for the tissue arm
+d93998b	853a022	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-ab70b216e0ce6c371
+8f46a60	f2c1c79	test(tissue): close the line curl's energy account with the passive fibres
+3b84743	454fa8c	feat(tissue): a belly law that makes each station carry the line muscle's force
+386e1e0	7a104b8	Merge branch 'feature/accurate-arm-baseline' into worktree-agent-ab70b216e0ce6c371
+3d77688	138a83d	feat(arm): build the bodies' bellies with the belly law and match their tendons' compliance
+fa98537	0df4d48	feat(arm): correct the tissue elbow's controller for the line model's error
+79606ff	4f357eb	test(tissue): measure where each body loses force and moment; record the corrected curl
+c0ca3df	8d94ccf	WIP: hand-over notes after the belly law and the controller's correction
+a29b8cf	9b39c21	Merge the tissue arm: bodies on a moving skeleton, a belly law, a corrected controller; claims A7 and A8 not met
+dd47ea2	3843c56	Front page: a picture of the desktop application and the present state of stage 5; issue I30
+47d25c2	f3b3936	Plan: lab and source counts, the scaling and book milestones as they stand; build workflow allowed two hours
+fc6f69e	020b459	feat(labs): a forearm turned by a block of muscle, skeleton and tissue stepped together
+4355185	b95c6e0	docs(book): write Tissue and skeleton together
+862744e	6c68ad5	Merge the chapter Tissue and skeleton together and its laboratory
+29de8bc	36d14c4	Plan: the coupling chapter merged; issues I31 and I32
+7d232c2	6d20a1c	Controller: plan for the end of the activation horizon; reckon stretched tendons
+cd4654e	005b5a2	Whole-arm task: plan ahead, every joint within 3 degrees; run it with stretching tendons
+99c5119	e139fdd	Record the whole arm planned ahead and with stretching tendons
+2a65683	d098f17	Merge the whole arm planned ahead and run with stretching tendons
+e85428f	db871de	Whole arm: the chapter's numbers held by tests; the stretching-tendon run in the chapter
+0983bff	c91a956	fix(viewers): draw ruler ticks and numbers across the ruler's own direction
+5966cf9	edd83f2	refactor(labs): use the viewers' ruler for upright rulers
+0431193	ca17c1a	fix(desktop): set plot legends above the plot, clear of its points
+1a95b5c	d725ab5	fix(viewers): draw see-through reference surfaces pale in the dark theme
+077a14d	4867426	Merge the viewer fixes: upright rulers, dark-theme reference surfaces, the desktop plot legend
+546ad9a	5aa94e5	feat(tissue): split each node's force by its source and account for a body's force slab by slab
+1524c40	d775a52	test(tissue): measure the bodies on lattices from 8 to 3 mm, where their force goes, and draw them
+b852bf3	95d4f31	test(tissue): find where a coarse lattice loses force, on the arm and on a spindle
+11d0674	3fd2402	feat(tissue): take a cut cube's energy over the tissue it holds
+b53cbb5	1c1500d	feat(arm): take each body's cut cubes' energy over the tissue they hold
+64e0286	3b863ce	fix(arm): count each Gauss point's share of tissue in the fibres' work
+8075ddc	23a30bc	test(tissue): the held long head of triceps pulls 0.68 and 0.78 of its line muscle half active
+c9d788f	10bece4	Re-record the 2 kg tissue curl with each cut cube's energy over its tissue
+dd3d950	e0fee66	Iterate over the Gauss points' shares in the fibres' work account
+22739cb	e64aad3	Merge the tissue arm's third round: the lattice and the leverage measured; a cut cube's energy over its tissue
+aefa33a	eb26e6f	Plan: the whole arm with stretching tendons, the viewer fixes and the tissue arm's third round; issue I33
+b850be3	845b40b	R7: elbow attachment anatomy, in vivo leverage and passive targets for the muscle bodies
+b5f9521	9e80cc4	Merge research R7: where the elbow muscles attach, and the targets a body must meet
+98525d7	a00f5f3	Controller: plan ahead for chosen coordinates too (track_coordinates_ahead)
+ec31cab	ee8496f	One controller for the one-dimensional arm: plan ahead, tendons as stretched
+bdd32cc	e8f9400	Book: the controller plans one horizon ahead and reckons tendons as stretched
+69895f7	50a8287	Merge one controller for the one-dimensional arm: planned ahead, tendons as stretched (I33)
+45d4cc3	989018a	Plan: R7 and I33 merged
+1ab1cb8	e685fdd	feat(tissue): tie the outer nodes of cut cubes to whole cubes (aggregated unfitted FEM)
+a0cc697	10bbb7d	test(tissue): the belly law and the arm's bodies with outer nodes tied
+08e8aa1	97f0dc2	feat(tissue_arm): tie the outer nodes of the arm's bodies by default
+3eb1555	2e4ddf5	test(tissue): virtual work and action-reaction hold with tied outer nodes
+46f14c3	fc39a85	test(tissue): root threshold on a thin spindle; say where a search stops
+e27386f	ba509b9	test(tissue_arm): the trace says how many steps used the positive stiffness
+528b994	1e0ae45	feat(tissue_arm): allow the searches 150 iterations
+157324a	81241a4	data(arm): re-record the tissue elbow's 2 kg curl with the outer nodes tied
+5113b52	64a4763	test(tissue_arm): the curl says its peak; measurements can leave the bones out
+56e5b55	3e03fda	fix(tissue): roots at most two face steps away
+9bf6d7c	ff12197	data(arm): re-record the 2 kg curl with roots two face steps away
+11190cd	b7eda20	docs(tissue_arm): the measured effect of tying with roots two face steps away
+ea9da8e	0831440	docs(tissue): two face steps move the brachioradialis stall, they do not remove it
+a598d26	ec3d792	Merge tissue arm round four: tie the outer nodes of cut cubes (aggregated unfitted FEM)
+a9367f7	a87e27b	view: callouts laid out on screen beside the drawing, and the view's width told to labs
+a614a5a	fd1dd77	book viewer: callouts with leaders, and taller views on phones
+616b841	1bb094d	arm labs: callouts in place of the label column; narrow elbow-strength chart
+4cb98be	990b27b	deformation-gradient: a number every 20 mm on the level ruler
+72f221a	15f13e9	Merge labels laid out on screen and a narrow elbow-strength chart (I30)
+d40126f	1b77a57	fix(tissue_recording): read every header number back exactly (I34)
+851977b	f61785f	feat(arm_builder): bind brachialis and triceps only over their measured footprints
+f197267	9c511b0	style(arm_builder): format the footprint rule
+cf1f871	0d3d381	fix(tissue_elbow): plan for the end of the activation horizon (I33); correct the order of the work account (I32b)
+853e68a	b6eec86	fix(tissue): settings without contact, refused penalties, and a hold that keeps the shape (I32c)
+73c4608	3f7fddf	feat(tissue): each muscle cube's fibres take their own fibre path's change of length
+b12bb93	c54e9d6	test(tissue_muscles): leverage by length change beside the line of the pull
+4ce3c07	4940031	docs(arm): the tissue report gives each body's spread of fibre-path lengths
+ccce8c2	a8f03e4	data(arm): re-record the 2 kg curl on 8 mm cubes with footprints and per-path fibre gains
+1da22d5	4e17226	docs(tissue_arm): the measured effect of per-path gains and footprints on the lateral head
+2032914	7dafdd2	Merge tissue arm round five: footprint binding, fibre-path gain, corrected controller
+bb29afe	1dc17e1	lab tests: what a viewer would show, in a module shared by test files
+6b7b934	3fc921c	joint-levers: a narrow chart for phone views (I30)
+75f0b57	89256b7	deformation-gradient: a narrow layout for phone views (I30)
+da92df5	0c48db2	Merge narrow phone layouts for joint-levers and deformation-gradient (I30 closed)
+0381a0c	9120bfa	feat(tissue): augmented Lagrangian contact with bone
+10aa379	4a5c081	feat(tissue): contact between muscles against a smooth reconstructed surface
+fb5ac91	0601986	fix(tissue): reconstructed surfaces by their mean plane; searches allowed 400 iterations
+b2f8aff	dde0239	Merge tissue arm round six: augmented Lagrangian contact with bone, smooth contact between muscles
+d73f1d8	95f11e1	fix(tissue): bind brachioradialis to the humerus only above the ECRL origin (I36)
+91ca523	8296c18	feat(tissue): contact between muscles against the deformed triangles (I37)
+879fda8	63a2503	docs(tissue): what contact against the deformed triangles does on the atlas arm (I37)
+494be39	774a395	data(tissue): re-record the 2 kg curl on 8 mm cubes with brachioradialis bound above the ECRL origin
+ecf8155	d5b7e84	Merge tissue arm round seven: brachioradialis origin footprint (I36), mesh contact between muscles
+21ec755	513aca3	Plan: ligaments and cartilage as physical structures (I39), the owner's requirement
+72ced07	f738d39	Research R8: elbow ligaments, capsule and cartilage as 3-D solids
+0686c11	578ae17	Merge research R8: the elbow's ligaments, capsule and cartilage as solids (I39)
+bca7d4a	d77d19c	Reports: Z-Anatomy elbow meshes inspected; Exeter elbow model record identified
+4ca2adf	2d0a98a	Sources: Kahmann 2023 read in full from the KU Leuven author manuscript
+59ff2dd	bc10d2a	R8: read nine elbow ligament papers in full from owner-supplied copies
+e2cdcdc	d369498	Merge owner-supplied full texts of nine elbow ligament papers
+8726759	0e50358	feat(tissue): muscle contact held against planes, with pressures and a sourced penalty (I37)
+115fbd4	21d93ef	test(tissue): describe the cubes whose fibres are stretched beyond 1.2 of optimal
+0108535	39582b3	fix(tissue): update muscle-contact pressures from the held planes; contact on by default
+eeefd73	cf592dd	docs(tissue): say how the curls keep muscles apart
+0cb3151	c633462	fix(tissue): read the side of muscle contact from the winding number
+595a331	be7c0ea	docs(tissue): what contact between muscles does on the atlas arm now
+ee19547	746106a	perf(tissue): stop updating contact pressures once the depth stops falling
+99bb099	c6ff800	fix(tissue): hold a point against both faces of an edge it was pushed across
+94cf930	49da1d6	data(tissue): re-record the 2 kg curl on 8 mm cubes with the muscles kept apart
+55edd6c	7cf0a42	docs(tissue): how far the fibre account closes with the muscles kept apart
+5f0ece7	26c6841	Merge tissue arm round eight: contact between muscles through the curl (I37 closed), I38 located
+5fda60b	6406290	feat(tissue): Weiss–Maker ligament law and ligament bodies as a force element
+30777ad	9d9f69b	feat(elbow): ligament bodies built on the atlas bones, selectable in the real elbow
+df066e2	db90523	test(elbow): passive laxity tests of the ligament bodies beside the line bundles
+3cab4fe	eb980f0	docs(elbow): report of the first round of ligament bodies (I39)
+a926904	80c5de4	Merge ligament round 1: the elbow's collateral and annular ligaments as Weiss-Maker solids (I39)
+4875131	3768103	feat(elbow): lateral ligament bodies that hold varus; radius free on the ulna (I39)
+ee6ca36	9a3f906	feat(elbow): the joint capsule as two deformable sheets (I39)
+ab1a9f8	e0b28b2	perf(tissue): keep the ligament bodies' factorisation between poses (I39)
+5b17681	43f8e24	docs(elbow): report of the second round of ligament bodies (I39)
+12745cf	5de757b	style(tissue): format the factorisation's Debug impl
+132dc71	2784773	Merge ligament round 2: the lateral side fixed, the radius freed on the ulna, the capsule as deformable sheets (I39)
+a6c290c	bad2b41	feat(tissue): contact between two deformable layers, and each body's share of the joint forces (I39)
+53e5f7e	15f1130	feat(elbow): the joint cartilage as solid layers, selectable (I39)
+382a35c	2dfedf8	fix(ligaments): the capsule as a tension-only fabric, the lateral ulnar band stress-free as laid (I39)
+dfca3f8	27dbe96	test(ligaments): diagnose the valgus moment body by body, measure a band's own stretch, re-run round 2 (I39)
+1714f4d	210746b	style: satisfy clippy in the cartilage and ligament code (I39)
+2d8d036	5f52f7a	docs(elbow): report of the third round of ligament bodies and the cartilage layers (I39)
+43cff17	bb6c838	Merge ligament round 3: the 90° stiffness diagnosed, the capsule as tension-only fabric, cartilage as deformable layers (I39)
+27d4b81	b70df95	perf(tissue): answer a statics search's differences from the last balance's stiffness (I39)
+90ce92e	4c18b1d	test(elbow): run the long validations in parts, diagnose the radial head's share (I39)
+438e2d9	3c10f8f	perf(tissue): gradient-only brick evaluations, a factored stiffness, balanced probes (I39)
+f1c49ea	4c9fe1a	fix(tissue): a probe that cannot be answered from the last balance is balanced in full (I39)
+160db41	071772e	docs(elbow): report of the fourth round of ligament bodies and cartilage layers (I39)
+ed1d889	57c07c4	Merge ligament round 4: a balance 3.5 times faster, round 3's runs finished, the radial share traced to the clearances (I39)
+1b31e28	7da74f5	docs(plan): D8, one best-informed composite arm with subject data recorded for later personalisation; I40
+32beb2b	513e5b5	data(subjects): subject and method records for every measurement table (I40)
+1b66809	8455c97	data(register): parameter register of the arm specifications and sourced code constants (I40)
+f1de544	77afcdc	data(register): ranked list of the model's weakest-evidenced quantities (I40)
+61daed4	3888983	tools(sources): check subject records and the parameter register (I40)
+a0a7948	102ec46	Merge data round 1: subject records for every measurement table, the parameter register and its gaps (I40)
+b0aa090	3f5105f	data(subjects): correct the table cells, records and registry notes round 1 found wrong (I40)
+2f58736	643155b	data(register): anthropometry entries; sources.py reports abstract-only and second-hand model inputs (I40, I41)
+6443535	a5d47d3	data(subjects): records for the five tables of reference/joints/, enforced by the check (I40)
+a5621c5	f1c67b8	data(joints): fill jang2021's and liu2022's counts and posture from their methods (I40)
+8ec34d6	f2f9e22	data(ligaments): native-UCL joint tests and fibre-length patterns for gaps 1 and 3 (I40)
+96149b6	adb7b14	data(joints): joint gap, radial load share, cartilage thickness and arm tendon strain for gap 2 (I40)
+3c22eec	f78c48c	data(muscles): arm muscle architecture series behind gap 5 (I40)
+b88a062	bc8f57a	data(register): say in gaps 1, 2, 3 and 5 what data round 2 found and did not find (I40)
+6362f16	d65a22b	Merge data round 2: corrections checked against the sources, the joint tables, 20 new sources for the top gaps (I40, I41)
+448feb9	f6eda56	data(register): the labs' sourced constants, required by the check (I40)
+212a427	4588e2c	data(register): the Stage 2 insertion follows murray2000's peak biceps moment arm (I40)
+6d4493f	e0979c3	data(register): a derivation proposal for every finding, required by the check (I40)
+08c1d00	e9a71f2	data(muscle): human relaxation, force-velocity, filament and passive data for gaps 16 and 18 (I40)
+80b99b8	0d5b0bd	data(tissue): shoulder cartilage, arm-muscle shear-wave and tendon data for gaps 8, 9 and 15 (I40)
+b1bf33b	d6c78ba	data(muscles): in vivo sarcomere lengths, latissimus architecture and tendon, arm footprints for gaps 6, 7 and 12 (I40)
+58db6a5	4415da4	data(muscle): specific tension classified by method and population (I40)
+a05c9ca	39353c6	data(body): segment inertia in living people, radius and ulna volumes, TARO, forearm and wrist ranges for gaps 10 and 17 (I40)
+c828b7e	987a37a	data(ligaments): intact-joint varus and radial-head tests, crest, notch and footprint geometry for gaps 4, 11, 13 and 19 (I40)
+0db09a4	daa5500	data: split round 3's mixed tables by the prefix scheme of the data appendix (I40)
+79635e7	727255b	data(register): say in gaps 4 and 6-19 what data round 3 found and did not find (I40)
+65fccac	997c2ae	data(register): state the shear-modulus proposal without an unread all-age mean (I40)
+9a30b0d	af36b01	Merge data round 3: the remaining gaps, the lab constants, a derivation proposal for every finding (I40)
+9b51e83	33669ac	docs(issues): I42, fat is absent from the model (owner, 2026-11-16)
+fc2a005	90ad825	docs(plan): the owner's decisions on I9, I15, I16, I21 and I41
+fe8d310	28cde93	docs(book): say plainly that the OpenSim comparison checks the program, not the arm
+e74bbfc	5dad257	data(fat): how much fat the arm holds, and where (research F1)
+2fb6a6a	e54fc6f	data(fat): mechanics of adipose tissue, skin and fascia (research F1)
+09f5947	ede570e	data(fat): what fat and soft tissue change in arm mechanics (research F1)
+1d8974e	0219fb4	data(fat): how other models include fat, and with what constants (research F1)
+9156efa	4bb2182	docs(r9): fat in the arm: evidence, ranked effects and a staged proposal
+9cebc26	85115d7	Merge research round F1: fat in the arm, its amount, mechanics and effects, and a staged proposal (I42)
+d21658c	a4c8387	docs(sources): cite open calculus texts for the mathematics chapters
+dc9a2a3	db7fd09	docs(sources): cite Gray 1918 and an open report for the elbow muscles
+8d01ffd	0ae39a4	tools(sources): keep OpenStax citations in a local extra-citations file
+6b0b7ff	6803f5d	Merge I15: OpenStax citations kept only in the local extra-citations file, the book citing other open texts
+277b945	2590d43	docs(issues): word I15's closing note so the source check passes
+dc42fe0	5393af6	docs(r10): survey of 3D human bone datasets with subject metadata (I43)
+773ecdc	c895bff	docs(r10b): second survey of original 3D bone datasets (I43)
+3abd598	24ff076	docs(r10c): third survey of bone datasets, any language or capture year (I43)
+1f28ec1	32cab6b	docs(issues): I43 the tissue around the muscles is missing; I44 muscles fold impossibly near their origins (owner, 2026-11-16)
+1130614	129487a	docs(issues): I45, the biceps' distal tendon, the fusion of its heads and the missing aponeurosis (owner, 2026-11-16)
+5300746	9866543	docs(plan): research rounds R10a and R10b on the arm's tissues, shapes and attachments
+28ffa05	6a89590	data(r10b): sources, tables and subject records on arm muscle geometry
+4090799	8a5cbfb	register(r10b): candidates and findings from the muscle geometry round
+300f50c	aab1503	docs(r10b): report on the shape, attachments and internal architecture of the arm's muscles
+f53537f	bec8299	Merge R10b: the arm muscles' footprints, tendon junctions, shapes and fibre arrangement (I43-I45)
+0524e6c	ae6cfed	data(r10a): deep fascia, septa, compartments and the tissue between muscles
+0fb2c7c	ee95712	data(r10a): aponeuroses, epicondylar origins and the interosseous membrane
+536e9e3	e1a101b	data(r10a): open 3D datasets of the arm's soft tissues, with their licences
+fcad4b8	a8ce90c	data(r10a): bursae, fat pads, retinacula, neurovascular bundles and skin
+3fdf84c	2547168	docs(r10a): report on the arm's connective tissues
+ab5acff	19a9e66	Merge R10a: the arm's connective tissues; registry duplicates between R10a and R10b resolved (I43)
+33d1436	a440788	biomech: keep the system's matrix patterns instead of rebuilding them
+d8af790	f3b8712	biomech: evaluate a body's bricks on several threads
+af514b9	ac19b06	docs(p1): profile of the tissue solve and a ranked plan to make it faster
+1bfa073	a15875d	Merge P1: profile of the tissue solver, cached matrix patterns and parallel brick evaluation, bitwise identical (I46)
+7cb2e05	ffc90e2	biomech: a force-velocity curve and tendon strain as model parameters
+0067ecd	c2939c2	arm_builder: tendon strains, fitted force-velocity curve, volume rule for borrowed muscles, composite centres of mass
+496e4eb	10be71a	models/arm: apply the derivation proposals for muscles, tendons and segments (round M-A)
+6bcd94b	4e73b06	tests: the arm's own muscle dynamics and specific tension, and the numbers round M-A moved
+9892e49	9bfcb63	models/arm/recordings: re-record the tissue elbow curl on the round M-A arm
+f8f4ca9	2b8ebcc	Merge round M-A: the register's muscle, tendon and segment proposals applied (I47)
+45409fb	7b827e8	fix(arm_builder): mend ligament bricks a long footprint turns inside out
+d51eec2	bcd5cd4	chore(sources): accept a modelling round's outcome as a proposal's status
+59e72ab	fe8a3a2	feat(models): one cartilage material, kahmann2023's, in the foundation and the layers
+bb9cca9	b1d2aa2	feat(models): brachialis footprint 30.8 mm, pooled from both full-text series
+e2ceec8	4a0d2ba	fix(biomech): let the ligament bodies' tissue search run to its tolerance
+fb87216	cd79e1b	feat(models): ligament bodies in situ, camp2018's footprints, the elbow's matrix
+3363b42	fca03ed	docs(models): report modelling round M-B's validation of the elbow
+53422a3	ad6e8e2	Merge round M-B: the register's elbow proposals applied (I39, I16)
+d14b066	4b08e5b	data(blaker2026): cite the CC BY article only; dataset values held locally
+093dad1	4220bfc	register(brachioradialis): rest the tendon-length finding on committed evidence
+961e5f9	b360d55	tools(sources): report measurement rows that cite share-alike sources
+76797a5	2860159	docs(sources): share-alike material is kept only locally, as OpenStax is
+4f99e62	4e5f6e5	Merge the share-alike cleanup: blaker2026's dataset values kept only in the local extra-citations; plan documents brought into line
+07fea3a	de1f18b	docs(r10b): the last dataset-derived Blaker value replaced by printed ones
+7652c75	83ae6ce	reference: arm skin and fat thickness from the MULTIS and SIO open data (fat round F2)
+9dec78b	4cc0cad	reference: layers of limb fat and how fat is attached (fat round F2)
+100fba5	5d3eeaa	reference: hyperelastic, viscoelastic and in vivo constants of subcutaneous fat (fat round F2)
+1b07d4c	270cae2	reference: distribution and composition of arm fat (fat round F2)
+599a671	b21f774	reference: subcutaneous fat share of the mid-arm and mid-forearm section from MULTIS
+aaa9ec8	9087a52	docs(r9b): fat round F2 report: layers, attachment, mechanics and distribution of arm fat
+0fa62ec	5a82431	Merge F2: the arm's fat layers, attachment, mechanics and distribution, with the MULTIS processing scripts (I42)
+959f6c5	7e0b401	test(tissue): export the recorded curl for a three.js viewer
+eebaca1	45d0a04	Merge the curl exporter for the 3-D viewer (an ignored test, crates/biomech_arm/tests/curl_export.rs)
+87668a2	64861b2	chore: ignore /local/, for material that may not be distributed (BodyParts3D release 3.0, share-alike data)
