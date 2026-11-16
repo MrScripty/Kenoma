@@ -1833,3 +1833,229 @@ preparation = "not applicable"
 method_class = ["in vivo imaging"]
 method_detail = "CT of each elbow at 0, 45, 90 and 135 deg flexion in neutral rotation held in a plastic frame; MCL footprints (extension, intermediate and flexion zones) on 3D bone models; straight fibres between footprint vertices; lengths from simulated rotation of one scan compared with the registered scans; most isometric fibre located on the bone."
 basis = "Methods (sections 2-5), Results and Tables 1-2 read 2026-11-15 in the Europe PMC full-text XML (PMC5664239)."
+
+# ---- Joint gap, radial load share, cartilage thickness and arm tendon strain (data round 2), records written 2026-11-15
+
+[lee2016mra]
+source = "lee2016mra"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 30, sd = "not reported", min = 13, max = 69 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 5, female = 6, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "patients referred for elbow MR arthrography with elbow pain suspected of cartilage injury, collateral ligament injury or loose bodies; no fracture on radiographs"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "MR arthrography with intra-articular contrast (ultrasound-guided injection at 90 degrees flexion), then imaging supine with the elbow fully extended at the side, without and with axial traction (7 kg men, 5 kg women); minimum joint space width between opposing cartilage surfaces on intermediate-weighted coronal and sagittal images by two radiologists."
+basis = "PMC page (PMC5124899) read 2026-11-15 (the values and subject details taken were re-checked on the raw page text), and the Europe PMC abstract."
+notes = "Consecutive clinical patients, not healthy volunteers; the joint was distended by contrast before measurement."
+
+[markolf2000]
+source = "markolf2000"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial load through the wrist (133.5 and 222.5 N) with load cells in the distal ulna and proximal radius; radial head displacement relative to the capitellum; strain and fibre tension in the central band of the interosseous membrane; valgus and varus elbow alignment."
+basis = "Europe PMC abstract (PMID 10913208) read 2026-11-15."
+
+[shepard2001jbjs]
+source = "shepard2001jbjs"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen forearms with miniature load cells inserted in the proximal radius and distal ulna; other preparation not read."
+method_class = ["joint-level cadaver test"]
+method_detail = "Wrist loaded to 133.5 N in neutral pronation-supination and radioulnar deviation, elbow at 90 degrees, valgus and varus alignment; repeated after distal radial shortening and radial head excision."
+basis = "Europe PMC abstract (PMID 11205864) read 2026-11-15."
+
+[shepard2001jor]
+source = "shepard2001jor"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 20
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "Fresh-frozen forearms instrumented with custom load cells in the proximal radius and distal ulna; other preparation not read."
+method_class = ["joint-level cadaver test"]
+method_detail = "Wrist loaded to 134 N at 90 degrees elbow flexion, neutral rotation; load cell forces, radial head displacement and central-band tension of the interosseous membrane, intact and after partial and total membrane section."
+basis = "Europe PMC abstract (PMID 11518266) read 2026-11-15."
+notes = "Possibly the same 20 forearms as shepard2001jbjs; the abstracts do not say."
+
+[birkbeck1997]
+source = "birkbeck1997"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial load to the wrist with loads quantified simultaneously in the distal and proximal radius and ulna, in several forearm positions, before and after transecting the interosseous membrane."
+basis = "Europe PMC abstract (PMID 9471063) read 2026-11-15."
+
+[smithson2021]
+source = "smithson2021"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 53, sd = 15, min = "not reported", max = "not reported", note = "age at death" }
+height_m = { mean = "not reported", sd = "not reported", min = "not reported", max = "not reported", note = "printed as '66 +/- 3' with no unit, as read; not converted" }
+body_mass_kg = "not reported"
+bmi = { mean = 23.0, sd = 3.9, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 4, female = 4, unit = "donors" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "Fresh-frozen, thawed to room temperature; skin, fat and muscle removed from the humerus to the wrist; humerus cut 15 cm above the elbow; hand kept; saline to keep moist."
+method_class = ["joint-level cadaver test"]
+method_detail = "100 N axial force for 30 s at 0, 30, 60 and 90 degrees of flexion with 45 degrees supination, neutral and 45 degrees pronation (wrist extended 90 degrees); Tekscan 4041 pressure-mapping sensors (0.178 mm) in the radiocapitellar and ulnotrochlear joints; force distribution and contact area."
+basis = "PMC page (PMC8600677) read 2026-11-15 (the values and subject details taken were re-checked on the raw page text), and the Europe PMC abstract."
+population = "4 Caucasian, 2 African-American, 2 Hispanic donors"
+
+[france2024]
+source = "france2024"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Intra-articular pressure sensors in the radiocapitellar and ulnotrochlear joints; forearm fully supinated; 100 N in extension, 45 and 90 degrees of flexion; intact and after 20, 40 and 100 % radial head resection."
+basis = "Europe PMC abstract (PMID 38147503) read 2026-11-15."
+
+[hwang2018]
+source = "hwang2018"
+tables = ["i_elbow_joint_space_and_load_share"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Custom apparatus applying 160 N axial force across the intact elbow during cyclic forearm rotation; force-sensitive transducer in the elbow joint for force, contact pressure and area."
+basis = "Europe PMC abstract (PMID 29290603) read 2026-11-15."
+
+[giannicola2016]
+source = "giannicola2016"
+tables = ["i_elbow_cartilage_thickness_in_vivo"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 39
+n_specimens = 78
+subject_type = ["living"]
+age_y = { mean = 28, sd = "not reported", min = 21, max = 32 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 19, female = 20, unit = "subjects" }
+side = "both elbows (78 elbows of 39 subjects)"
+dominance = "not read"
+condition = "healthy elbows"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "High-definition MRI; radial head bone and total diameters and cartilage thickness at four points of the circumference in the axial plane just distal to the fovea."
+basis = "Europe PMC abstract (PMID 26410345) read 2026-11-15."
+
+[misir2021]
+source = "misir2021"
+tables = ["i_elbow_cartilage_thickness_in_vivo"]
+provenance = "primary"
+read = "full"
+n_subjects = 180
+n_specimens = 180
+subject_type = ["living"]
+age_y = { mean = 45.2, sd = 18.3, min = 18, max = 79 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 90, female = 90, unit = "subjects" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "no history of elbow disorder or of any disorder that might affect the elbow"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "1.5 T MRI, 2 mm slices, elbow in full extension and forearm in full supination; cartilage thickness and bone diameters from the flexion-extension axis at 19 points (axial A-K, coronal a-h) of the trochlea and capitellum."
+basis = "PMC page (PMC8808949) read 2026-11-15 (the values and subject details taken were re-checked on the raw page text); the participants paragraph and Tables 1-2 were taken; height was mentioned (no correlation with thickness) but its values were not noted."
+notes = "Participants are called patients in the text; recruitment source not noted."

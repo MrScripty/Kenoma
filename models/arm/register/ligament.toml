@@ -332,6 +332,13 @@ method = "cadaver imaging"
 
 # ---------------------------------------------------------------- capsule
 
+[[parameter.candidates]]
+source = "giannicola2016"
+cohort = "giannicola2016"
+value = "1.7 mm (articular side of maximum diameter), 0.8 mm (sides of minimum diameter), 0 (non-articular side), just distal to the fovea"
+subjects = "78 healthy elbows of 39 living adults (19 M, 20 F), 28 y (21-32)"
+method = "in vivo imaging (MRI)"
+
 [[parameter]]
 key = "ligament-spec.toml:capsule.element_length_mm"
 value = 2.0
@@ -703,6 +710,14 @@ value = "level medians 1.06-0.28 mm"
 subjects = "20 elderly embalmed cadaveric elbows"
 method = "cadaver imaging (laser scanning)"
 used = true
+
+[[parameter.candidates]]
+source = "giannicola2016"
+cohort = "giannicola2016"
+value = "radial head circumference cartilage 1.7 mm at the articular side of the maximum diameter, 0.8 mm at both sides of the minimum diameter, none at the non-articular side"
+subjects = "78 healthy elbows of 39 living adults (19 M, 20 F), 28 y (21-32)"
+method = "in vivo imaging (MRI, axial plane just distal to the fovea)"
+note = "One level only, not the proximal-to-distal profile; the 1.7 mm on the articular side is larger than miyamura2019's level-1 median (1.06 mm)."
 
 [[parameter]]
 key = "ligament-spec.toml:radioulnar.notch_cartilage_mm"
@@ -1695,3 +1710,9 @@ id = "ucl-joint-stiffness-age"
 parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm", "ligament-spec.toml:law.c5_mpa", "elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].stiffness_n_per_mm", "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].stiffness_n_per_mm"]
 kind = "conflict"
 text = "Joint-level valgus tests of intact elbows at 90 degrees give a linear stiffness of 2.72 +/- 0.48 N m/deg in men of 33 +/- 6 y (beason2025, 20 elbows) and 2.16-2.29 N m/deg in donors of 41 +/- 11 y (roth2021, 20 elbows; Ruland 2008 2.0 and Bernholt 2019 4.0 N m/deg as compiled by looney2026, ages not given), but 0.4-0.6 N m/deg in donors of 77 +/- 9 y (dasilva2025, 16 elbows, stiffness on a computed opening angle after 500 cycles): four to seven times less, beyond the spreads. If the anterior bundle alone resisted at a lever arm of 35-45 mm about the valgus axis (assumed, not measured; joint stiffness also includes the posterior bundle, capsule and bone contact), the younger joints imply 61-127 N/mm for the bundle and the oldest 11-28 N/mm (our arithmetic). The model's 72.3 N/mm (Regan 1991's 1528 N over 21.1 mm, second-hand) sits inside the range of the younger joints; smith2019's tissue moduli (about 8 N/mm for the model's section, donors 67 +/- 17 y) sit near the oldest. Donor age may account for much of the finding ligament-fibre-modulus: the target and the tissue test may both be right for their donors. For a composite adult the joint-level data support the bundle-level target's order of magnitude; a direct bone-ligament-bone test with donor ages (Regan 1991's table, Jackson 2016, jordan2019's curves) would settle it."
+
+[[finding]]
+id = "radial-head-circumference-cartilage"
+parameters = ["ligament-spec.toml:radioulnar.head_cartilage_mm", "ligament-spec.toml:cartilage.radial_head_mm"]
+kind = "conflict"
+text = "MRI of 78 healthy elbows of young adults (giannicola2016, 28 y) gives 1.7 mm of cartilage on the articular side of the radial head's circumference just below the fovea and 0.8 mm at the sides of the minimum diameter, against miyamura2019's 1.06 mm at level 1 and the model's single 0.61 mm (a mean over five levels down to 0.28 mm). The articular side, which meets the radial notch, is thicker in the younger living sample than in the elderly embalmed one."

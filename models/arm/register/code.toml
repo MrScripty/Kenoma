@@ -117,6 +117,14 @@ value = "free Achilles tendon 8 (SD 1.2) % at maximal effort"
 subjects = "5 subjects (abstract only)"
 method = "in vivo imaging (ultrasound) with dynamometry"
 
+[[parameter.candidates]]
+source = "calkins2026"
+cohort = "calkins2026"
+value = "distal biceps tendon elongation at 100 % MVC 11.3, 10.1, 9.0 (SD 3.0) mm over a resting length of 79.2, 78.6, 78.8 mm: 14.3, 12.8, 11.4 % (our arithmetic on the means; menses, follicular, luteal)"
+subjects = "8 living young women (23.9 +/- 4.4 y, 166.3 cm, 62.4 kg), no hormonal contraception"
+method = "in vivo imaging (ultrasound of the muscle-tendon junction) with dynamometry"
+note = "Strain here is the displacement of the distal muscle-tendon junction over the resting junction-to-tuberosity length; tendon force is estimated from hand force, lever arm and the tendon moment arm measured at rest."
+
 [[parameter]]
 key = "code:crates/biomech/src/muscle/curves.rs::ACTIVE"
 value = "three Gaussian-like terms, OpenSim 4.6 DeGrooteFregly2016Muscle.h lines 950-961"
@@ -311,3 +319,9 @@ id = "muscle-constants-assumed"
 kind = "conflict"
 parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.max_contraction_velocity", "code:crates/biomech/src/muscle/unit.rs::MuscleParameters.passive_strain_at_one_norm_force"]
 text = "The maximum shortening velocity (10 L0/s) and passive strain at F0 (0.6) are assumptions of published models, not measurements; the only fits in the registry are of rat soleus (millard2013, 5.3-9.9 L0/s, depending on the model form), and thelen2003's old-adult set (8 L0/s, 0.5) is itself an assumption. The one human passive measurement registered (persad2021, gracilis in vivo) reaches 27.8 kPa at 59 % strain, about 5 % of the model's 508 kPa peak stress at that strain under a 0.6 rule (our arithmetic), so the 0.6 rule makes passive muscle far stiffer than that measurement."
+
+[[finding]]
+id = "tendon-strain-biceps-in-vivo"
+parameters = ["code:crates/biomech/src/muscle/unit.rs::MuscleParameters.tendon_strain_at_one_norm_force"]
+kind = "evidence argues for another value"
+text = "A second in vivo arm tendon now joins murata2008's triceps (8.2 +/- 1.7 %): the distal biceps tendon of 8 young women elongates 9.0-11.3 mm (SD 3.0) at maximal voluntary flexion over a resting length of about 79 mm (calkins2026), 11-14 % by our arithmetic on the means, with a linear-region stiffness of 100-122 N/mm. Both living arm tendons stretch two to three times the 4.9 % the model gives every tendon, and five to ten times the cadaveric forearm tendons loaded to a predicted P0 (ward2006, loren1995). The in vivo strains are junction displacement over resting tendon length, with force estimated from moment arms at rest, and the in vitro strains depend on an assumed specific tension of 22.5 N/cm2; the spread between in vivo and in vitro values is larger than either study's SD."

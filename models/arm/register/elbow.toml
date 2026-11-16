@@ -34,6 +34,51 @@ value = "radial head share of a 1000 N axial load 57.2 (SD 18.2) %"
 subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
 method = "joint-level cadaver test with subject-specific finite-element models"
 
+[[parameter.candidates]]
+source = "lee2016mra"
+cohort = "lee2016mra"
+value = "minimum cartilage-to-cartilage joint space width without traction: radiocapitellar 0.23 (SD 0.32) mm, ulnohumeral 1.31 (SD 1.28) mm"
+subjects = "11 living patients (5 M, 6 F), 30 y (13-69), elbow pain, no fracture"
+method = "in vivo imaging (MR arthrography, elbow extended, contrast in the joint)"
+note = "The only direct measurement read of the gap between opposing cartilage surfaces. The radiocapitellar gap is the smaller of the two, the reverse of the model's 0.26 mm (notch) and 0.41 mm (dish); injected contrast distends the joint, so both are upper bounds for an undistended joint."
+
+[[parameter.candidates]]
+source = "shepard2001jbjs"
+cohort = "shepard2001jbjs"
+value = "mean initial radial head-capitellum gap 1.97 mm in varus alignment at 90 degrees; none in valgus alignment"
+subjects = "20 fresh-frozen cadaveric forearms (ages not read)"
+method = "joint-level cadaver test (load cells, wrist loading to 133.5 N)"
+note = "Whether the radial head touches the capitellum unloaded depends on varus-valgus alignment; the gap is closed by about 89 N of wrist force (shepard2001jor, markolf2000)."
+
+[[parameter.candidates]]
+source = "markolf2000"
+cohort = "markolf2000"
+value = "in varus alignment the radius moved 1.1 mm proximally before radial head contact, at a mean wrist force of 89.0 N; valgus alignment: 93 % of wrist force through the radius to the elbow"
+subjects = "cadaveric forearms (number not in the abstract)"
+method = "joint-level cadaver test (load cells)"
+
+[[parameter.candidates]]
+source = "smithson2021"
+cohort = "smithson2021"
+value = "radiocapitellar share of a 100 N axial load 57.8 (SD 4.6) %, unaffected by flexion (0-90 deg) or forearm rotation (+/-45 deg)"
+subjects = "8 fresh-frozen upper extremities (4 M, 4 F), 53 +/- 15 y, BMI 23.0 +/- 3.9"
+method = "joint-level cadaver test (Tekscan in both joints)"
+note = "At 100 N, where the model gives 0 %."
+
+[[parameter.candidates]]
+source = "birkbeck1997"
+cohort = "birkbeck1997"
+value = "proximal radius 51 % and proximal ulna 49 % of an axial wrist load, supination"
+subjects = "cadaveric forearms (number not in the abstract)"
+method = "joint-level cadaver test (bone load measurement)"
+
+[[parameter.candidates]]
+source = "france2024"
+cohort = "france2024"
+value = "radiocapitellar share of joint pressure 48.92-53.79 % under 100 N (extension, 45 and 90 deg; full supination; intact and partial resection states)"
+subjects = "10 cadaveric specimens (ages not read)"
+method = "joint-level cadaver test (intra-articular pressure sensors)"
+
 [[parameter]]
 key = "elbow-spec.toml:contact.notch_grid"
 value = [16, 40]
@@ -183,6 +228,13 @@ value = "distal humerus median 1.15 (MRI model) and 1.25 mm (laser)"
 subjects = "7 formalin-fixed cadaveric elbows"
 method = "cadaver imaging"
 
+[[parameter.candidates]]
+source = "misir2021"
+cohort = "misir2021"
+value = "trochlea 0.51-0.72 mm (means), posterior 0.13-0.16 mm"
+subjects = "180 living adults (90 M, 90 F), 45.2 +/- 18.3 y (18-79)"
+method = "in vivo imaging (1.5 T MRI, 2 mm slices)"
+
 [[parameter]]
 key = "elbow-spec.toml:contact.thickness.notch_mm"
 value = [1.04, 0.78]
@@ -226,6 +278,13 @@ source = "miyake2026"
 value = "distal humerus median 1.15-1.25 mm"
 subjects = "7 formalin-fixed cadaveric elbows"
 method = "cadaver imaging"
+
+[[parameter.candidates]]
+source = "misir2021"
+cohort = "misir2021"
+value = "capitellum 0.51-0.59 mm (means)"
+subjects = "180 living adults (90 M, 90 F), 45.2 +/- 18.3 y (18-79)"
+method = "in vivo imaging (1.5 T MRI, 2 mm slices)"
 
 [[parameter]]
 key = "elbow-spec.toml:contact.thickness.dish_mm"
@@ -796,3 +855,15 @@ id = "medial-taut-arcs-second-hand"
 kind = "conflict"
 parameters = ["elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].taut_arc_deg", "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].taut_arc_deg"]
 text = "The taut arcs (0-50 and 85-140 degrees) are terzini2017's model targets from Regan 1991 (abstract only); solitro2021's introduction gives 0-60 and 90-120 degrees from other studies. The difference is within what such qualitative arcs can resolve, but every value comes second-hand and none is an in situ strain measurement."
+
+[[finding]]
+id = "joint-gap-measured"
+parameters = ["elbow-spec.toml:contact.clearance_in_fit_errors"]
+kind = "evidence argues for another value"
+text = "The one direct measurement read of the cartilage-to-cartilage gap (lee2016mra, MR arthrography of 11 patients, elbow extended, no traction) gives 0.23 +/- 0.32 mm at the radiocapitellar joint and 1.31 +/- 1.28 mm at the ulnohumeral joint: the radial pair is the tighter one, whereas the model puts 0.41 mm at the dish and 0.26 mm at the notch. Cadaver forearms show that whether the radial head touches the capitellum unloaded depends on varus-valgus alignment: in valgus it is in contact, in varus a gap of 1.1 mm (markolf2000) to 1.97 mm (shepard2001jbjs) closes under about 89 N of wrist force (markolf2000, shepard2001jor). The evidence argues for a radiocapitellar gap no larger than the ulnohumeral one at a valgus (carrying-angle) alignment; the contrast distends the joint, so lee2016mra's values are upper bounds."
+
+[[finding]]
+id = "radial-share-low-load"
+parameters = ["elbow-spec.toml:contact.clearance_in_fit_errors"]
+kind = "evidence argues for another value"
+text = "At about 100 N, where the model's radial head carries 0 %, every cadaver measurement read gives the radius about half or more of the axial load: 57.8 +/- 4.6 % (mean +/- SE) across 0-90 degrees and +/-45 degrees rotation with no effect of either (smithson2021, 8 fresh-frozen arms, Tekscan), 48.9-53.8 % of joint pressure (france2024, 10 specimens), 51 % of the proximal forearm load in supination (birkbeck1997), and 89-93 % through the proximal radius when the radial head is in contact (markolf2000; shepard2001jbjs, 20 forearms, our arithmetic 100 - 7.1 - 4.0). With kahmann2023 (57.2 +/- 18.2 % at 1000 N) and asik2022 (55 %) the measured share is about 50-60 % from 100 to 1000 N and is not load-dependent in the way the model's 0 % to 34 % is."

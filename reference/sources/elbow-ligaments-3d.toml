@@ -1290,3 +1290,104 @@ read = "full"
 verified = "2026-11-15"
 licence = "CC BY (Europe PMC record)"
 notes = "Read in full (text and Tables 1-2; length plots in Figure 4 not digitised). 5 male volunteers, 28 y (26-31), CT at 0, 45, 90 and 135 deg in neutral rotation; straight MCL fibres between footprint vertices (extension, intermediate and flexion zones); length by simulated rotation from one scan against registered scans. Most isometric fibre (length variance < 0.1 mm) 21.76 +/- 1.4 mm long (single CT; 21.35 +/- 1.7 multiple CT); its humeral origin 18.18 +/- 3.99 mm (14-24) inferolateral and its ulnar insertion 32.24 +/- 3.31 mm (30-37) distal from the most medial point of the medial epicondyle (Table 2). Values in i_elbow_ligament_fibre_length_change.csv."
+
+# ---- Joint gap, radial load share, cartilage thickness and arm tendon strain (data round 2, issue I40), registered 2026-11-15
+
+[lee2016mra]
+citation = "Lee RK, Griffith JF, Yuen BT, Ng AW, Yeung DK (2016). Elbow MR arthrography with traction. British Journal of Radiology 89(1064):20160378."
+doi = "10.1259/bjr.20160378"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5124899/"
+read = "full"
+verified = "2026-11-15"
+licence = "© 2016 The Authors, published by the British Institute of Radiology; no open licence printed (PMC copy)"
+notes = "Read in full on the PMC article page (HTML; the values taken were re-checked on the raw page text 2026-11-15). 11 consecutive patients (5 M, 6 F; mean 30 y, 13-69) referred for elbow MR arthrography for pain suspected of cartilage, collateral-ligament injury or loose bodies, no fracture on radiographs; supine, elbow fully extended at the side; axial traction 7 kg (men) or 5 kg (women). Minimum joint space width = shortest distance between the two opposing articular cartilage surfaces (or of the contrast where a surface was unclear), on intermediate-weighted coronal and sagittal images. Taken (Table 2, mean +/- SD): without traction radiocapitellar 0.23 +/- 0.32 mm, ulnohumeral 1.31 +/- 1.28 mm; with traction 0.86 +/- 0.52 and 1.48 +/- 1.57 mm (Abstract: increase 0.63 mm, p = 0.005, and 0.17 mm, p = 0.012). Medial and lateral ulnohumeral not given separately. The joint is distended by injected contrast, and the subjects are patients."
+
+[markolf2000]
+citation = "Markolf KL, Dunbar AM, Hannani K (2000). Mechanisms of load transfer in the cadaver forearm: role of the interosseous membrane. Journal of Hand Surgery Am 25(4):674-682."
+doi = "10.1053/jhsu.2000.8640"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10913208%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed; Unpaywall finds no open copy)"
+notes = "Abstract only. Cadaveric forearms (number not in the abstract) loaded axially through the wrist with load cells in the distal ulna and proximal radius. Valgus elbow alignment (radial head in contact with the capitellum): on average 93 % of the wrist force passed through the radius to the elbow, with no appreciable transfer through the interosseous membrane. Varus alignment (an initial gap between radial head and capitellum): the radius displaced proximally an average of 1.1 mm until radial head contact at a mean applied wrist force of 89.0 N; distal ulnar force then averaged 19 % and interosseous membrane force 54 % of the wrist force. Load-sharing percentages did not differ between 222.5 and 133.5 N and were unaffected by elbow flexion angle."
+
+[shepard2001jbjs]
+citation = "Shepard MF, Markolf KL, Dunbar AM (2001). Effects of radial head excision and distal radial shortening on load-sharing in cadaver forearms. Journal of Bone and Joint Surgery Am 83(1):92-100."
+doi = "10.2106/00004623-200101000-00013"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11205864%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed; Unpaywall finds no open copy)"
+notes = "Abstract only. 20 fresh-frozen cadaveric forearms; miniature load cells in the proximal radius and distal ulna; wrist loaded to 133.5 N, neutral pronation-supination and radioulnar deviation, elbow flexed 90 degrees. Valgus alignment (radial head in contact with the capitellum): distal ulnar force 7.1 % and interosseous membrane force 4.0 % of the wrist force. Varus alignment, with a mean initial gap of 1.97 mm between the radial head and the capitellum: 27.9 % and 51.2 %. After radial head excision 42.4 % and 58.8 % in both alignments. Taken: the gap and the load shares (intact)."
+
+[shepard2001jor]
+citation = "Shepard MF, Markolf KL, Dunbar AM (2001). The effects of partial and total interosseous membrane transection on load sharing in the cadaver forearm. Journal of Orthopaedic Research 19(4):587-592."
+doi = "10.1016/s0736-0266(00)00059-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11518266%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed)"
+notes = "Abstract only. 20 fresh-frozen forearms with load cells in the proximal radius and distal ulna; wrist loaded to 134 N at 90 degrees of elbow flexion, neutral rotation. Valgus alignment (radial head contacting the capitellum): distal ulna 7.1 % of the wrist force, interosseous membrane 4.4 %. Varus alignment (mean 2.0 mm gap between radial head and capitellum): distal ulna 28 %, membrane 51 %; the wrist force that closed the varus gap averaged 89 N intact (71 N after partial and 25 N after total membrane section). The same authors' JBJS paper of the same year (shepard2001jbjs) describes 20 forearms and the same set-up; whether they are the same specimens is not stated in the abstracts."
+
+[birkbeck1997]
+citation = "Birkbeck DP, Failla JM, Hoshaw SJ, Fyhrie DP, Schaffler M (1997). The interosseous membrane affects load distribution in the forearm. Journal of Hand Surgery Am 22(6):975-980."
+doi = "10.1016/s0363-5023(97)80035-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9471063%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed)"
+notes = "Abstract only. Loads measured simultaneously in the distal and proximal radius and ulna under axial wrist load, before and after membrane transection (number of specimens not in the abstract). Average share of the total load in supination: distal radius 68 %, distal ulna 32 %, proximal radius 51 %, proximal ulna 49 %. After membrane division the proximal and distal loads in each bone became equal."
+
+[smithson2021]
+citation = "Smithson K, Smith J, Hogue W, Mannen E, Ahmadi S (2021). Biomechanics of axial load transmission across the native human elbow. Shoulder & Elbow 13(6):671-676."
+doi = "10.1177/1758573220961025"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8600677/"
+read = "full"
+verified = "2026-11-15"
+licence = "© 2020 The British Elbow & Shoulder Society; no open licence printed (PMC copy courtesy of SAGE)"
+notes = "Read in full on the PMC article page (HTML; the values taken were re-checked on the raw page text 2026-11-15). Eight fresh-frozen cadaveric upper extremities (4 male, 4 female donors; age at death 53 +/- 15; 'height 66 +/- 3' without a unit as read; BMI 23.0 +/- 3.9; 4 Caucasian, 2 African-American, 2 Hispanic); thawed, skin, fat and muscle removed from humerus to wrist, humerus cut 15 cm above the elbow, hand kept, saline. 100 N axial force for 30 s at 0, 30, 60 and 90 degrees of flexion and 45 degrees supination, neutral and 45 degrees pronation (wrist extended 90 degrees). Tekscan 4041 sensors (0.178 mm) in the radiocapitellar and ulnotrochlear joints. Taken: radiocapitellar share 57.8 +/- 4.6 % (mean +/- SE), ulnotrochlear 42.2 +/- 4.6 % (p < 0.001), no significant effect of flexion or rotation (per-condition values only in Fig. 2); contact area radiocapitellar 76.0 +/- 9.7 and ulnotrochlear 77.0 +/- 11.8 mm2; radiocapitellar 81.6 +/- 9.7 mm2 in pronation against 67.5 +/- 6.8 in supination; ulnotrochlear 101.0 +/- 13.8, 80.0 +/- 10.5, 75.0 +/- 10.1, 58.8 +/- 7.4 mm2 at 0, 30, 60, 90 degrees."
+
+[france2024]
+citation = "France T, Lockwood W, Gu S, Tucker N, Baldini T, Lauder A, Catalano LW (2024). Radiocapitellar and ulnotrochlear pressures increase in a radial head fracture model: a cadaveric biomechanical analysis. Journal of Bone and Joint Surgery Am 106(7):600-607."
+doi = "10.2106/jbjs.23.00417"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:38147503%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed)"
+notes = "Abstract only. Ten cadaveric specimens, intra-articular pressure sensors in the radiocapitellar and ulnotrochlear joints, forearm fully supinated, 100 N in extension, 45 and 90 degrees of flexion; intact, 20 %, 40 % and 100 % radial head resection. Share of pressure did not change with partial resection: radiocapitellar 48.92-53.79 %, ulnotrochlear 46.21-51.08 % (range over the intact and partial-resection states; the intact value alone is not separated in the abstract). Intact peak contact pressure radiocapitellar 1,410 kPa, ulnotrochlear 1,319 kPa."
+
+[hwang2018]
+citation = "Hwang JT, Kim Y, Bachman DR, Shields MN, Berglund LJ, Fitzsimmons AT, Fitzsimmons JS, O'Driscoll SW (2018). Axial load transmission through the elbow during forearm rotation. Journal of Shoulder and Elbow Surgery 27(3):530-537."
+doi = "10.1016/j.jse.2017.10.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:29290603%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed)"
+notes = "Abstract only; no load shares printed. Ten cadaveric upper limbs, 160 N axial force during cyclic forearm rotation, force-sensitive transducer in the elbow joint. Radiocapitellar force did not differ between pronation and supination (P = .3547); radiocapitellar contact area higher and pressure lower in pronation; ulnotrochlear force, pressure and area did not differ with rotation."
+
+[giannicola2016]
+citation = "Giannicola G, Sedati P, Polimanti D, Cinotti G, Bullitta G (2016). Contribution of cartilage to size and shape of radial head circumference: magnetic resonance imaging analysis of 78 elbows. Journal of Shoulder and Elbow Surgery 25(1):120-126."
+doi = "10.1016/j.jse.2015.07.003"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26410345%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated in what was read (closed)"
+notes = "Abstract only. High-definition MRI of 78 healthy elbows of 19 men and 20 women, mean age 28 (21-32) y, axial plane just distal to the fovea. Cartilage thickness of the radial head circumference: 1.7 mm at the articular side of the maximum diameter (point A), 0.8 mm at the medial (C) and 0.8 mm at the lateral (D) side of the minimum diameter, none measurable at the non-articular side of the maximum diameter (B). Bone diameters maximum 22.2 and minimum 21.5 mm; with cartilage 24.0 and 23.2 mm. No correlation between bone diameters and cartilage thickness. Same group as giannicola2017 (distal humerus)."
+
+[misir2021]
+citation = "Misir A, Gunay AE, Oguzkaya S, Uzun E, Kizkapan TB, Yildiz KI, Ozcamdalli M (2021). A comprehensive coronal and axial bone dimension and cartilage thickness evaluation of the distal humerus: age and sex differences. Cartilage 13(1 suppl):464S-472S."
+doi = "10.1177/1947603520903780"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8808949/"
+read = "full"
+verified = "2026-11-15"
+licence = "© The Author(s) 2020; no open licence printed on the PMC page (courtesy of SAGE)"
+notes = "Read in full on the PMC article page (HTML; the values taken were re-checked on the raw page text 2026-11-15). 180 participants (90 F, 90 M), 18-79 y, mean 45.2 +/- 18.3, without elbow disorder; 1.5 T MRI, 2 mm slices, elbow fully extended and forearm fully supinated. Cartilage thickness of trochlea and capitellum at 19 points (axial A-K, coronal a-h: medial ridge apex, medial midpoint, groove deepest point, lateral midpoint, lateral ridge apex, trochleo-capitellar groove, capitellum greatest convexity, most lateral capitellar point; axial I-K posterior). Table 1 (mean +/- SD (range), mm): axial A-H 0.56-0.72, posterior I-K 0.13-0.16; coronal a-h 0.51-0.57. Several printed SDs equal the means (0.72 +/- 0.72, 0.69 +/- 0.69), which is implausible and may be a typesetting fault; the values are recorded as printed. Table 2 gives medians by sex (men thicker at the lateral trochlear ridge apex and most lateral capitellar point, p < 0.05). Values run about half those of cadaveric laser scans (miyamura2019) and of giannicola2017's MRI, plausibly the 2 mm slices."
+
+[calkins2026]
+citation = "Calkins CA, Alaei P, Winkler J, Smart RR, Jakobi JM (2026). Exploration on the influence of menstrual cycle phase on biceps brachii tendon mechanics. Scientific Reports 16:19013."
+doi = "10.1038/s41598-026-56244-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13279798/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC-ND 4.0 (printed numbers recorded with citation; text not copied)"
+notes = "Read in full (Europe PMC full-text XML). Eight right-hand-dominant women not using hormonal contraception (23.9 +/- 4.4 y in Methods, 4.3 in the Abstract; 166.3 +/- 4.3 cm; 62.4 +/- 10.5 kg), tested in menses, follicular and luteal phases. Seated, elbow 110 degrees, forearm supinated; isometric pyramidal elbow flexion to 100 % MVC at 30 N/s; distal biceps muscle-tendon junction tracked by B-mode ultrasound (74 Hz). Tendon = radial tuberosity to distal muscle-tendon junction; tendon force = elbow flexion force x lever arm / tendon moment arm (both from surface anatomy and ultrasound at rest). Table 1: resting tendon length 79.2 +/- 5.9, 78.6 +/- 5.1, 78.8 +/- 7.6 mm; resting CSA 12.5 +/- 1.8, 14.7 +/- 3.5, 14.9 +/- 3.1 mm2; elongation 0-100 % MVC 11.3 +/- 3.0, 10.1 +/- 3.0, 9.0 +/- 3.0 mm (menses, follicular, luteal). Results: MVC (hand force) 132.1-134.5 N; stiffness 20-100 % MVC 100.3 +/- 27.6, 121.7 +/- 69.5, 110.6 +/- 59.0 N/mm; 0-20 % MVC 38.4 +/- 31.7, 43.09 +/- 35.1, 55.0 +/- 32.4 N/mm. Strain, stress and modulus by force level are only in Fig. 3. Elongation over resting length at 100 % MVC is 14.3, 12.8 and 11.4 % (our arithmetic on the means)."

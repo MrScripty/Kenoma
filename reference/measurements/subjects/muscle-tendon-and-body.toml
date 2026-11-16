@@ -1512,3 +1512,27 @@ preparation = "not read"
 method_class = ["literature compilation"]
 method_detail = "Segment mass fractions, centres of mass and radii of gyration of the arm segments from the data file BSP_DempsterWinter.txt."
 basis = "Registry notes. Dempster's cadavers are described only in the original report, which was not read."
+
+# ---- Joint gap, radial load share, cartilage thickness and arm tendon strain (data round 2), records written 2026-11-15
+
+[calkins2026]
+source = "calkins2026"
+tables = ["d_arm_tendon_strain_at_peak_force"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = 23.9, sd = 4.4, min = "not reported", max = "not reported", note = "Methods; the Abstract prints SD 4.3" }
+height_m = { mean = 1.663, sd = 0.043, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 62.4, sd = 10.5, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 8, unit = "subjects" }
+side = "right"
+dominance = "right-hand dominant (all)"
+condition = "healthy, regularly menstruating, no hormonal contraception; no right arm injury or surgery in the past 6 months, no neurological disorder, no intensive upper-body strength training"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo dynamometry"]
+method_detail = "B-mode ultrasound (GE LOGIQ E9, ML6-15, 74 Hz) of the distal biceps muscle-tendon junction during isometric pyramidal elbow flexion to 100 % MVC at 30 N/s, seated, elbow 110 degrees, forearm supinated; resting tendon length by panoramic scan from radial tuberosity to the junction; tendon force from hand force, lever arm and tendon moment arm; tested in menses, follicular and luteal phases."
+basis = "Europe PMC full-text XML (PMC13279798), Methods (Participants, Experimental protocol, Data analysis) and Results, read 2026-11-15."
