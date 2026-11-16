@@ -65,3 +65,138 @@ url = "https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/5308981
 read = "full"
 verified = "2026-11-13"
 notes = "Consulted to see whether it adds to the source-code documentation; it repeats the Thelen2003Muscle.h class comment and its equations did not render in the fetched text. No value was taken from it."
+
+[jones2006]
+citation = "Jones DA, de Ruiter CJ, de Haan A (2006). Change in contractile properties of human muscle in relationship to the loss of power and slowing of relaxation seen with fatigue. Journal of Physiology 576(3):913-922."
+doi = "10.1113/jphysiol.2006.116343"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1890410/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (free to read in PubMed Central; publisher does not allow XML download)"
+notes = "Read in full from the PMC HTML text (Table 1 and Methods). Human adductor pollicis in vivo at 37 C, ulnar-nerve stimulation, isovelocity releases at 0-458 deg/s, Hill fit; Methods say seven healthy subjects aged 22-55 (four male), all right-handed, left hand tested, while the Abstract and Table 1 title say nine young subjects (discrepancy as printed). Values taken (mean +/- SEM): a/F0 0.22 +/- 0.02 fresh, 0.11 +/- 0.02 fatigued; Vmax 673 +/- 20 deg/s; Vopt 201 +/- 10 deg/s; F0 91.0 +/- 1.9 N; normalised peak relaxation rate -10.3 +/- 0.38 s^-1. A hand muscle, not an arm muscle; Vmax is angular and cannot be expressed in L0/s without the muscle's fibre length and moment arm. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[sanchez2015]
+citation = "Sanchez GN, Sinha S, Liske H, Chen X, Nguyen V, Delp SL, Schnitzer MJ (2015). In vivo imaging of human sarcomere twitch dynamics in individual motor units. Neuron 88(6):1109-1120."
+doi = "10.1016/j.neuron.2015.11.022"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5920519"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (NIH author manuscript in PMC, 'available for text mining')"
+notes = "Read in full (NIH author manuscript XML). Wearable SHG microendoscope in alert humans: 12 healthy subjects (7 M, 5 F, 23-52 y), 4 post-stroke patients (2 M, 2 F, 49-69 y), 4 age-matched controls and 2 orthopaedic patients. Single motor units excited by intramuscular stimulation; mouse validation showed sarcomere displacement and tendon force have the same time course. Taken: posterior deltoid single-unit twitch tc 71 +/- 4 ms and t1/2 117 +/- 8 ms (mean +/- SD, 5 twitches, one subject); vastus lateralis tc 99 +/- 4 ms and soleus 127 +/- 6 ms (SEM, 6 subjects); relaxed sarcomere lengths biceps 3.10 +/- 0.04 um and brachioradialis 3.25 +/- 0.05 um (SEM over 50 sarcomeres of one image each, one subject per muscle, postures as in Fig. 2). Twitch times are of one motor unit and are not activation time constants; they bound the speed of force rise and fall in arm-region muscle. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[arney2025]
+citation = "Arney BE, Kuplic A, Adam MD, Sundberg CW, Hunter SK (2025). Mechanisms for the age-related increase in fatigability of the elbow flexor muscles in healthy adults. Physiological Reports 13:e70581."
+doi = "10.14814/phy2.70581"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12495135/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). 60 healthy adults: 14 young men, 14 young women, 17 older men, 15 older women, with age, height, mass, BMI and body fat by group (Table 1). Elbow flexors on a Biodex, elbow 90 deg, forearm supinated; potentiated doublet (100 Hz) by direct biceps stimulation and TMS during MVIC. Taken from Table 3 (mean +/- SD): doublet half-relaxation 66.1 +/- 10.6, 105.5 +/- 13.2, 94.0 +/- 27.1, 109.9 +/- 14.6 ms; normalised peak relaxation rate -8.0 +/- 2.0, -6.7 +/- 1.2, -8.3 +/- 1.1, -5.4 +/- 1.6 s^-1; doublet torque and rate of torque development (unit printed as Nm/ms, doubtful). Side tested not stated in the parts read. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[zoughaib2026]
+citation = "Zoughaib WS, Fry MJ, Singhal A, Hoffman RL, Coggan AR (2026). Post activation potentiation is greater in human triceps brachii versus triceps surae muscles. Muscle & Nerve 73(5):815-821."
+doi = "10.1002/mus.70172"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13047951/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). 18 healthy moderately active adults (15 M, 3 F; 27 +/- 8 y; 1.74 +/- 0.07 m; 77.0 +/- 18.3 kg), dominant arm, elbow 90 deg, percutaneous triceps stimulation on a Biodex. Taken from Table 1 (mean +/- SD): unpotentiated triceps brachii twitch time to peak 84 +/- 7 ms, half-relaxation 63 +/- 13 ms, relative relaxation rate -1271 +/- 347 %/s, relative rate of torque development 2294 +/- 257 %/s; triceps surae 132 +/- 14 ms and 99 +/- 13 ms for comparison. Whole-muscle twitch times include tendon compliance and are not activation time constants. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[degens2025]
+citation = "Degens H, Bobbert M, Scholz M (2025). A comparison of the force-velocity relationship of bonobo and human muscle fibers. Journal of Experimental Zoology Part A: Ecological and Integrative Physiology 343(9):1023-1030."
+doi = "10.1002/jez.70015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12484415/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY, Europe PMC XML). Human data are 85 chemically skinned vastus lateralis fibres from 18-25-year-old men (first published in Gilliver et al. 2009; number of men not given in the text read), tested at 15 C with isotonic releases and a Hill fit. Taken from Table 2 (mean +/- SEM): Vmax 0.373 +/- 0.010 FL/s (type I, n 39) and 0.939 +/- 0.026 FL/s (type II, n 46); a/Po 0.066 +/- 0.003 and 0.099 +/- 0.003; specific tension 14.1 +/- 0.5 and 13.7 +/- 0.5 N/cm2; specific power 2.03 and 6.85 W/L. Leg muscle, 15 C; bonobo values in the same table not taken. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[gokhin2012]
+citation = "Gokhin DS, Kim NE, Lewis SA, Hoenecke HR, D'Lima DD, Fowler VM (2012). Thin-filament length correlates with fiber type in human skeletal muscle. American Journal of Physiology - Cell Physiology 302(3):C555-C565."
+doi = "10.1152/ajpcell.00299.2011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3287155/"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (free to read in PubMed Central; publisher does not allow XML download)"
+notes = "Read in full (PMC HTML). Deltoid and pectoralis major biopsies from 4 shoulder-arthroplasty patients (2 M, 2 F; 56-81 y; osteoarthritis). Thin-filament lengths by DDecon of tropomodulin position: 1.19 +/- 0.08 to 1.37 +/- 0.04 um across biopsies (SD over myofibrils; Table 2), longer in type 1 than type 2X fibres (1.27 vs 1.10 um deltoid, 1.40 vs 1.15 um pectoralis; Table 3); proportion of type 2X MHC correlated negatively with thin-filament length (R2 0.56). The authors' sliding-filament construction (thick filament 1.65 um, bare zone 0.2 um) gives optimum plateaus 2.38-2.58 to 2.74-2.94 um and maximum active sarcomere lengths 4.03-4.39 um. Shoulder muscles of older patients; filament lengths, not measured force-length curves. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[debruin2014]
+citation = "de Bruin M, Smeulders MJ, Kreulen M, Huijing PA, Jaspers RT (2014). Intramuscular connective tissue differences in spastic and control muscle: a mechanical and histological study. PLoS ONE 9(6):e101038."
+doi = "10.1371/journal.pone.0101038"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4076209/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). Flexor carpi ulnaris biopsies from 10 controls (3 M, 7 F, 21-62 y, upper-extremity surgery for tendon, bone or trauma problems) and 29 CP patients (15 M, 5-40 y); single-fibre and fascicle segments stretched stepwise in relaxing solution at 20 C, forces after 4 min stress relaxation, tension per CSA. Taken: slack sarcomere length 2.44 +/- 0.06 um (control fibres) and 2.49 +/- 0.05 um (control fascicles), no difference with CP; passive tension read off Figure 2A (approximate): control fibres about 55, 108 and 181 kPa at 3.0, 3.5 and 4.0 um, control fascicles about 37, 81 and 147 kPa; fibre types 38 % I, 39 % IIA, 23 % IIAX. Passive curves did not differ between CP and controls, nor between fibres and fascicles (statistics). Temperature 20 C; authors expect higher stiffness at 37 C. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[james2025]
+citation = "James JJ, Mellow ML, Bueckers EP, Gutsch SB, Wrucke DJ, Pearson AG, Smith AE, Hunter SK (2025). Sex differences in human skeletal muscle fiber types and the influence of age, physical activity, and muscle group: a systematic review and meta-analysis. Physiological Reports 13:e70616."
+doi = "10.14814/phy2.70616"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12580412/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY). Meta-analysis of 156 biopsy studies; the arm/shoulder subgroup pools 12 participant groups (biceps brachii 6, deltoid 3, triceps brachii 2, extensor carpi radialis brevis 1). Taken (weighted mean +/- SD): type I fibre number 46.9 +/- 11.2 % (men, n 90) and 47.4 +/- 10.0 % (women, n 75); type I area 39.0 +/- 9.7 % and 43.6 +/- 13.1 %; fibre CSA type I 4667 / 3404 and type II 6897 / 3852 um2 (men / women; column header printed as mm2). The basis for scaling a fibre-type-weighted Vmax for arm muscles; the individual studies were not read. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[lieber2025]
+citation = "Lieber RL, Wang Z, Binder-Markey BI, Persad LS, Shin AY, Kaufman KR (2025). Modeling implications of the relationship between active and passive skeletal muscle mechanical properties. Journal of Biomechanics 178:112423."
+doi = "10.1016/j.jbiomech.2024.112423"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=12912294"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (VA author manuscript in PMC, 'available for text mining')"
+notes = "Read in full (perspective, VA author manuscript). Intraoperative gracilis data from the same Mayo/Northwestern programme as persad2021 and Binder-Markey 2023: measured MTU slack length 81 % of the OpenSim-scaled prediction; optimal fibre length from 0.68 x FWHM of the active length-tension curve 46 % of the model's (12.9 cm per Binder-Markey 2023 abstract); tendon slack length more than double the model's; MTU length at optimum not different from the model. Conclusion: slack length is shorter than optimal length in human muscle, against the usual model assumption. Subject data are in the cited primary papers, not here. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[bindermarkey2023]
+citation = "Binder-Markey BI, Persad LS, Shin AY, Litchy WJ, Kaufman KR, Lieber RL (2023). Direct intraoperative measurement of isometric contractile properties in living human muscle. Journal of Physiology 601(10):1817-1830."
+doi = "10.1113/JP284092"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36905200&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "CC BY (per Unpaywall; publisher full text blocked by bot protection, 403)"
+notes = "Abstract only (CC BY article, but the publisher site refused automated access). Intraoperative in situ force-length of the human gracilis before transfer to the arm: specific tension 171 kPa, optimal fibre length 12.9 cm (half the 23 cm fascicle length), experimental and theoretical active length-tension curves agree. Full text would give the passive and active curves per subject; worth reading by hand. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[wang2025]
+citation = "Wang Z, Persad LS, Binder-Markey BI, Hoffman EM, Litchy WJ, Shin AY, Kaufman KR, Lieber RL (2025). In vivo human gracilis muscle active force-length relationship is explained by the sliding filament theory. Journal of Physiology 603(10):3049-3059."
+doi = "10.1113/JP288322"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40349312&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (not open access per Unpaywall)"
+notes = "Abstract only. 19 patients, intraoperative maximal tetanic force at four joint configurations; after normalising to each patient's serial sarcomere number the whole human muscle length-tension curve is predicted by the sliding filament theory with human filament lengths (79.7 % of variance). Supports using a filament-overlap curve (gokhin2012 widths) for ACTIVE. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[larsson1993]
+citation = "Larsson L, Moss RL (1993). Maximum velocity of shortening in relation to myosin isoform composition in single fibres from human skeletal muscles. Journal of Physiology 472:595-614."
+doi = "10.1113/jphysiol.1993.sp019964"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8145163&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (scanned article free in PMC, PMC1160504; PDF download blocked by a proof-of-work page)"
+notes = "Abstract only; the per-type Vmax values lie beyond the PubMed abstract truncation and the PMC scanned PDF could not be fetched automatically. Worth reading by hand (free in PMC). Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[gilliver2009]
+citation = "Gilliver SF, Degens H, Rittweger J, Sargeant AJ, Jones DA (2009). Variation in the determinants of power of chemically skinned human muscle fibres. Experimental Physiology 94(10):1070-1078."
+doi = "10.1113/expphysiol.2009.048314"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19638363&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated"
+notes = "Abstract only; the same human fibre data set is tabulated in degens2025 (read in full). Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[srinivasan2007]
+citation = "Srinivasan RC, Lungren MP, Langenderfer JE, Hughes RE (2007). Fiber type composition and maximum shortening velocity of muscles crossing the human shoulder. Clinical Anatomy 20(2):144-149."
+doi = "10.1002/ca.20349"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16795030&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated"
+notes = "Abstract only. Four male cadavers (mean age 50); 14 glenohumeral muscles typed by mATPase; Vmax estimated from fibre-type area fractions and literature fibre velocities. The method the gap asks for, applied to shoulder rather than elbow muscles. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."
+
+[nordez2009]
+citation = "Nordez A, Gallot T, Catheline S, Guevel A, Cornu C, Hug F (2009). Electromechanical delay revisited using very high frame rate ultrasound. Journal of Applied Physiology 106(6):1970-1975."
+doi = "10.1152/japplphysiol.00221.2009"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19359617&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (APS free-access PDF blocked by bot protection)"
+notes = "Abstract only; a leg muscle, given as the methodological companion of lacourpaille2013's biceps values. Values in reference/measurements/e_multi_muscle_dynamics_human_round3.csv (data round 3)."

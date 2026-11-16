@@ -1697,3 +1697,471 @@ preparation = "not reported"
 method_class = ["literature compilation", "cadaver muscle architecture"]
 method_detail = "Fibre length and PCSA as Ward et al. quote them (mean +/- SE); the footnote says none is normalised to sarcomere length."
 basis = "Table 3 of ward2006cuff read 2026-11-15 in the authors' laboratory PDF; the three studies quoted were not read and are not registered."
+
+[jones2006]
+source = "jones2006"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = "7 in Methods ('Seven healthy subjects'); 9 in the Abstract and the Table 1 title ('nine healthy young subjects')"
+n_specimens = "not applicable"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 22, max = 55, note = "range as printed in Methods; Abstract calls the subjects young" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 4, female = "not reported", unit = "subjects", note = "Methods: 'four male' of seven; females not stated as a count and not inferred" }
+side = "left (left forearm supinated, thumb on force pin)"
+dominance = "all right-handed, so the non-dominant hand was tested"
+condition = "healthy; did not undertake specific exercise of the hand muscles; familiar with ischaemic electrical stimulation"
+preparation = "hand and forearm heated in a 45 C water bath for 20 min, then kept warm with a circulating water bag; muscle temperature 37 C (by the authors' earlier validation)"
+method_class = ["in vivo dynamometry"]
+method_detail = "Adductor pollicis activated by percutaneous ulnar-nerve stimulation at the wrist (200 us pulses, 30 % above the current for maximal 80 Hz tetanic force, 80-180 Hz). Isovelocity thumb adduction by a linear motor at 0, 76, 153, 229, 306, 382 and 458 deg/s; active force at 51 deg thumb angle (optimum) after subtracting passive force; Hill (1938) fit without forcing through F0; Vmax = velocity-axis intercept; relaxation rate = peak negative dF/dt of an isometric tetanus divided by the force at the end of stimulation. Fatigue by 9 ischaemic sets of 7 contractions, then 6 min recovery."
+basis = "Data round 3 (2026-11-15): Whole article text and Table 1 from the PMC HTML page (curl, converted to plain text with a local HTML-to-text script); figures are plots and were not digitised."
+population = "not reported (Amsterdam/Manchester authors; recruitment not stated)"
+
+[sanchez2015-healthy-subjects]
+source = "sanchez2015"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'healthy subjects' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = "one muscle per subject for the sarcomere-length survey (6 subjects, 6 muscles); 6 subjects for vastus lateralis/soleus twitches; 1 subject for posterior deltoid twitches"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 23, max = 52 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 5, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Wearable second-harmonic-generation microendoscope (needle probe inserted into the muscle) imaging sarcomeres; mean sarcomere length from the fundamental spatial frequency (50 sarcomeres per image); single motor units excited by low-voltage (< 6 V, 200 us) intramuscular stimulation through the probe sheath; contraction time tc (stimulus to peak sarcomere displacement) and half-relaxation time t1/2 from 1.09 kHz line scans. Mouse experiments confirmed displacement and tendon force share the same time course (r = 0.96 for tc, 0.89 for t1/2)."
+basis = "Data round 3 (2026-11-15): Author-manuscript JATS XML from NCBI efetch (PMC5920519), converted to text: Results, Discussion, Experimental Procedures, figure legends. Figures not digitised."
+population = "Stanford, USA (IRB approval); recruitment not stated"
+
+[sanchez2015-post-stroke-patients]
+source = "sanchez2015"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'post-stroke patients' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = "both biceps brachii of each patient"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 49, max = 69 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 2, unit = "subjects" }
+side = "affected and contralateral arms"
+dominance = "not reported"
+condition = "patients: spastic hemiplegia after stroke with spastic elbow flexors; plus 4 age-matched controls (3 M, 1 F, 40-53 y) and 2 orthopaedic patients (M 60, M 85)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Same microendoscope; biceps sarcomere lengths in a fixed posture (70 deg shoulder abduction, 10 deg flexion, 130-165 deg elbow, hand pronated)."
+basis = "Data round 3 (2026-11-15): Author-manuscript JATS XML from NCBI efetch (PMC5920519), converted to text: Results, Discussion, Experimental Procedures, figure legends. Figures not digitised."
+population = "Stanford, USA"
+
+[arney2025-young-men]
+source = "arney2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'young men' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 24.0, sd = 2.2, min = "not reported", max = "not reported" }
+height_m = { mean = 1.79, sd = 0.08, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 81.9, sd = 12.1, min = "not reported", max = "not reported" }
+bmi = { mean = 25.4, sd = 2.6, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = 20.0, sd = 4.9, min = "not reported", max = "not reported" }
+sex = { male = 14, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy, community-dwelling; no CNS-acting medication or hormone therapy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Biodex System 4; seated, shoulder flexed 50 deg, forearm supinated, elbow 90 deg for isometric tests. Biceps brachii stimulated directly (paired 100 Hz pulses, 400 V, 100 us, 20 % above plateau intensity) for the potentiated doublet: peak torque, peak rate of torque development (10 ms window) and half-relaxation time. TMS over motor cortex during MVIC for the normalised peak rate of involuntary torque relaxation."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, setup, stimulation), Results, Tables 1-3."
+population = "Marquette University, Milwaukee, USA"
+
+[arney2025-young-women]
+source = "arney2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'young women' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 22.3, sd = 2.8, min = "not reported", max = "not reported" }
+height_m = { mean = 1.65, sd = 0.07, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 67.5, sd = 12.7, min = "not reported", max = "not reported" }
+bmi = { mean = 24.7, sd = 3.7, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = 33.1, sd = 6.8, min = "not reported", max = "not reported" }
+sex = { male = 0, female = 14, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "as young men"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, setup, stimulation), Results, Tables 1-3."
+population = "Marquette University, USA"
+
+[arney2025-older-men]
+source = "arney2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'older men' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 17
+n_specimens = 17
+subject_type = ["living"]
+age_y = { mean = 71.8, sd = 5.0, min = "not reported", max = "not reported" }
+height_m = { mean = 1.76, sd = 0.09, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 82.0, sd = 11.5, min = "not reported", max = "not reported" }
+bmi = { mean = 26.3, sd = 2.7, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = 28.6, sd = 5.2, min = "not reported", max = "not reported" }
+sex = { male = 17, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy, community-dwelling"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "as young men"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, setup, stimulation), Results, Tables 1-3."
+population = "Marquette University, USA"
+
+[arney2025-older-women]
+source = "arney2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'older women' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 73.4, sd = 6.4, min = "not reported", max = "not reported" }
+height_m = { mean = 1.59, sd = 0.05, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 64.5, sd = 10.3, min = "not reported", max = "not reported" }
+bmi = { mean = 25.4, sd = 3.9, min = "not reported", max = "not reported" }
+body_fat_percent = { mean = 38.2, sd = 6.3, min = "not reported", max = "not reported" }
+sex = { male = 0, female = 15, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy, community-dwelling"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "as young men"
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML converted to text: Methods (participants, setup, stimulation), Results, Tables 1-3."
+population = "Marquette University, USA"
+
+[zoughaib2026]
+source = "zoughaib2026"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 18
+n_specimens = 18
+subject_type = ["living"]
+age_y = { mean = 27, sd = 8, min = "not reported", max = "not reported", note = "inclusion 18-44 y" }
+height_m = { mean = 1.74, sd = 0.07, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 77.0, sd = 18.3, min = "not reported", max = "not reported" }
+bmi = { mean = 25.2, sd = 4.8, min = "not reported", max = "not reported" }
+body_fat_percent = "not reported"
+sex = { male = 15, female = 3, unit = "subjects" }
+side = "dominant arm"
+dominance = "dominant"
+condition = "healthy, moderately active (1140 +/- 751 MET-min/week); highly active excluded"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Biodex System 4 Pro; triceps brachii stimulated percutaneously (400 V, 200 us single pulses, current to plateau twitch torque); shoulder adducted, elbow 90 deg; four unpotentiated twitches then four after a 6 s MVC; torque at 1000 Hz, 10 ms smoothing; time to peak torque, half-relaxation time, rates of torque development and relaxation (20 ms derivative)."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: Methods, Results, Table 1, supplementary figure S1 legend (posture)."
+population = "Indiana University, USA"
+
+[degens2025]
+source = "degens2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported (in the text read)"
+n_specimens = "85 fibres (39 type I, 46 type II)"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 18, max = 25 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = "not reported", female = 0, unit = "subjects", note = "all male; the count is not reported" }
+side = "not reported"
+dominance = "not reported"
+condition = "not reported (healthy young men per Gilliver 2009 abstract)"
+preparation = "vastus lateralis needle biopsy; chemically skinned single fibres (Triton X-100), 15 C, sarcomere length set 2.53-2.69 um, pCa 4.5"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Aurora 400 permeabilised-fibre system; four series of four isotonic releases (< 20 % shortening each); velocity from the last 100 ms of 150 ms steps; Hill equation fitted (Excel Solver); Vmax from the fit in fibre lengths per second; fibre type by SDS-PAGE."
+basis = "Data round 3 (2026-11-15): Europe PMC full-text XML: Methods (subjects, solutions, isotonic releases, Hill fit), Results, Tables 1-2."
+population = "Manchester Metropolitan University, UK"
+
+[gokhin2012]
+source = "gokhin2012"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = "8 biopsies (deltoid and pectoralis major from each patient); 117-185 myofibrils per measurement"
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 56, max = 81, note = "individual ages 57, 71, 56, 81 (Table 1)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 2, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "patients: total shoulder arthroplasty for osteoarthritis; no acute muscle injury or disease"
+preparation = "intraoperative biopsies (~1 cm3) stretched on dowels in relaxing buffer, fixed, cryosectioned; immunofluorescence for tropomodulin 1/4, nebulin M1M2M3, alpha-actinin, phalloidin"
+method_class = ["histology"]
+method_detail = "Distributed deconvolution (DDecon) of confocal line scans along myofibrils: thin-filament length from Z-line to Tmod (pointed end) and from F-actin breadth; MHC isoform composition by SDS-PAGE; fibre-type-specific lengths in patient 1."
+basis = "Data round 3 (2026-11-15): PMC HTML page converted to text: Methods, Results, Tables 1-3, Discussion (hypothetical length-tension curves)."
+population = "Scripps Green Hospital, La Jolla, USA"
+
+[debruin2014-controls]
+source = "debruin2014"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'controls' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "10 single-fibre segments and 10 fascicle segments (one biopsy per subject)"
+subject_type = ["living"]
+age_y = { mean = 44.8, sd = "not reported", min = 21, max = 62, note = "printed 44.8 +/- 4.3 (spread type not stated; likely SEM given the range) and 'mean age 45 years; range 21-62'" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 3, female = 7, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "upper-extremity surgery for cut or ruptured tendons (5), bone deformities (3) or trauma (2)"
+preparation = "intraoperative biopsy of the distal flexor carpi ulnaris (~10 x 0.5 x 5 mm); stored at -20 C in 50 % glycerol relaxing solution; segments tested in relaxing solution at 20 C; forces read 4 min after each 250 um step (stress-relaxed)"
+method_class = ["isolated muscle or fibre experiment", "histology"]
+method_detail = "Single myofibre segments (5.6 +/- 1.7 mm) and fascicle segments (15-30 fibres, 6.0 +/- 1.2 mm) stretched stepwise from slack to >= 4.0 um sarcomere length; CSA from two diameters at 2.7 um; tension normalised to CSA; third-order polynomial fits; tangent modulus by differentiation."
+basis = "Data round 3 (2026-11-15): Europe PMC XML (Methods, Results, Discussion); Figure 2 image from journals.plos.org read visually for passive tension values (approximate, read off the plot)."
+population = "Academic Medical Centre Amsterdam, the Netherlands"
+
+[debruin2014-cerebral-palsy-patients]
+source = "debruin2014"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+rows = "rows with group 'cerebral palsy patients' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 29
+n_specimens = "12 patients' samples for mechanics"
+subject_type = ["living"]
+age_y = { mean = 19, sd = "not reported", min = 5, max = 40, note = "printed 18.9 +/- 1.6 (spread type not stated)" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 15, female = 14, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "patients: spastic cerebral palsy, Zancolli IIa/IIb, undergoing FCU tendon transfer"
+preparation = "as controls"
+method_class = ["isolated muscle or fibre experiment", "histology"]
+method_detail = "as controls"
+basis = "Data round 3 (2026-11-15): Europe PMC XML (Methods, Results, Discussion); Figure 2 image from journals.plos.org read visually for passive tension values (approximate, read off the plot)."
+population = "Amsterdam"
+
+[james2025]
+source = "james2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = "fibre type distribution: 90 men, 75 women; proportional area: 51 men, 45 women; CSA: 71 men, 58 women"
+n_specimens = "12 participant groups"
+subject_type = ["compilation"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 90, female = 75, unit = "subjects", note = "for the fibre-type distribution analysis of the arm/shoulder subgroup" }
+side = "not reported"
+dominance = "not reported"
+condition = "adults > 18 y free of disease"
+preparation = "not applicable"
+method_class = ["literature compilation"]
+method_detail = "Random-effects meta-analysis of 156 biopsy studies (6222 participants); mATPase in 64.5 % of groups; SE converted to SD; weighted means +/- SD."
+basis = "Data round 3 (2026-11-15): Europe PMC XML: Abstract, Methods, Results text and the three subgroup tables (CSA, fibre type distribution, proportional area) rows for the arm/shoulder muscle group."
+population = "studies worldwide"
+
+[lieber2025]
+source = "lieber2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported (refers to Binder-Markey et al. 2023 and Persad et al.)"
+n_specimens = "not reported"
+subject_type = ["living"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "patients: brachial plexus injury, gracilis transferred to the biceps bed"
+preparation = "not applicable"
+method_class = ["intraoperative measurement", "model fit"]
+method_detail = "Buckle transducer on the distal gracilis tendon; active (tetanic) and passive force at four joint configurations; optimal fibre length = 0.68 x FWHM of a second-order fit to the active points; muscle-tendon slack length measured on a towel after harvest; compared with OpenSim 4.4 model parameters scaled to height."
+basis = "Data round 3 (2026-11-15): Author-manuscript XML (PMC12912294) converted to text: whole perspective article and figure legends; Figure 5 bar values not shown in text."
+population = "Mayo Clinic, Rochester, USA"
+
+[bindermarkey2023]
+source = "bindermarkey2023"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients: brachial plexus injury undergoing gracilis free-functioning muscle transfer to restore elbow flexion"
+preparation = "not applicable"
+method_class = ["intraoperative measurement"]
+method_detail = "In situ gracilis force-length relationship during surgery; ex vivo volume; optimal fibre length from the length-tension curve; PCSA from volume and fibre length."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "Mayo Clinic, USA"
+
+[wang2025]
+source = "wang2025"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 19
+n_specimens = 19
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "patients undergoing free functioning muscle transfer surgery"
+preparation = "not applicable"
+method_class = ["intraoperative measurement", "model fit"]
+method_detail = "Maximal tetanic force and MTU length at four joint configurations; sarcomere length-tension model with human filament lengths, patient-specific fibre length, tendon compliance and sarcomere shortening."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "Mayo Clinic, USA"
+
+[larsson1993]
+source = "larsson1993"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "percutaneous biopsies of soleus and vastus lateralis; glycerol skinning or freeze-drying"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Single-fibre slack-test Vmax and MHC/MLC isoforms by SDS-PAGE."
+basis = "Data round 3 (2026-11-15): PubMed abstract (truncated at 400 words; Vmax values are in the truncated part)."
+population = "not read"
+
+[gilliver2009]
+source = "gilliver2009"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = "not read", female = 0, unit = "subjects", note = "all male per the abstract; the count is not read" }
+side = "not read"
+dominance = "not read"
+condition = "healthy young men"
+preparation = "quadriceps biopsy, chemically skinned fibres, 15 C"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Isotonic force-velocity of maximally activated type I and IIA fibres."
+basis = "Data round 3 (2026-11-15): PubMed abstract."
+population = "not read"
+
+[srinivasan2007]
+source = "srinivasan2007"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 4
+n_specimens = "14 muscles per cadaver (100 fibres per area)"
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = 50, sd = "not reported", min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 4, female = 0, unit = "donors" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "biopsies within 24 h of death, snap frozen, 10 um sections, myofibrillar ATPase after alkaline preincubation"
+method_class = ["histology"]
+method_detail = "Fibre type (SO, FOG, FG) and CSA; muscle Vmax computed from CSA-weighted fibre-type composition and literature fibre velocities."
+basis = "Data round 3 (2026-11-15): PubMed abstract."
+population = "not read"
+
+[nordez2009]
+source = "nordez2009"
+tables = ["e_multi_muscle_dynamics_human_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Electrically evoked gastrocnemius medialis contractions with 4 kHz ultrasound over belly and myotendinous junction."
+basis = "Data round 3 (2026-11-15): PubMed abstract."
+population = "Nantes, France"

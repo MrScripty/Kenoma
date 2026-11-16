@@ -87,6 +87,37 @@ source = "millard2013"
 value = "10 ms OpenSim default (attributed to Thelen 2003, which prints 15); 22.8-37.8 ms fitted to rat soleus force"
 subjects = "rat soleus (Krylow and Sandercock data) for the fitted values"
 method = "model fit"
+[[parameter.candidates]]
+source = "sanchez2015"
+cohort = "sanchez2015-healthy-subjects"
+value = "Human single motor unit twitch (posterior deltoid, 1 subject): contraction time 71 +/- 4 ms, half-relaxation 117 +/- 8 ms (SD, 5 twitches); relaxed sarcomere length 3.10 um in biceps near full extension and 3.25 um in brachioradialis at 17 deg flexion"
+subjects = "healthy subjects: 12 living, 7 M, 5 F; post-stroke patients: 4 living, 2 M, 2 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "arney2025"
+cohort = "arney2025-young-men"
+value = "Human elbow flexors: evoked doublet half-relaxation 66 +/- 11 ms (young men) to 110 +/- 15 ms (older women) (SD); normalised peak torque relaxation rate after TMS -5.4 to -8.3 s^-1 by age and sex group"
+subjects = "young men: 14 living, 14 M, 0 F, 24 y; young women: 14 living, 0 M, 14 F, 22.3 y; older men: 17 living, 17 M, 0 F, 71.8 y; older women: 15 living, 0 M, 15 F, 73.4 y"
+method = "in vivo dynamometry"
+[[parameter.candidates]]
+source = "zoughaib2026"
+cohort = "zoughaib2026"
+value = "Human triceps brachii evoked twitch: time to peak torque 84 +/- 7 ms, half-relaxation 63 +/- 13 ms (SD, n 18)"
+subjects = "18 living, 15 M, 3 F, 27 y"
+method = "in vivo dynamometry"
+[[parameter.candidates]]
+source = "lacourpaille2013"
+cohort = "lacourpaille2013"
+value = "Biceps brachii electrically evoked electromechanical delay 11.1 +/- 1.7 ms at 90 deg (10-17 ms over 50-120 deg); fascicle motion begins 3.9 +/- 0.2 ms after the stimulus"
+subjects = "10 living men analysed of 12 recruited, 21.8 y"
+method = "in vivo dynamometry; in vivo imaging"
+[[parameter.candidates]]
+source = "nordez2009"
+cohort = "nordez2009"
+value = "Lead (leg): evoked EMD 11.6 ms in gastrocnemius medialis, of which the passive series elastic component takes 47.5 %"
+subjects = "9 living"
+method = "in vivo imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:activation.deactivation_time_s"
@@ -118,6 +149,30 @@ source = "millard2013"
 value = "40 ms OpenSim default"
 subjects = "not applicable (model constant)"
 method = "model parameters as published"
+[[parameter.candidates]]
+source = "jones2006"
+cohort = "jones2006"
+value = "Human adductor pollicis in vivo at 37 C: Hill a/F0 0.22 +/- 0.02 (SE); Vmax 673 +/- 20 deg/s (angular, not per L0); normalised peak tetanic relaxation rate -10.3 +/- 0.38 s^-1"
+subjects = "9 living adults as in the Abstract and Table 1 (7 in the Methods: 22-55 y, 4 M)"
+method = "in vivo dynamometry"
+[[parameter.candidates]]
+source = "sanchez2015"
+cohort = "sanchez2015-healthy-subjects"
+value = "Human single motor unit twitch (posterior deltoid, 1 subject): contraction time 71 +/- 4 ms, half-relaxation 117 +/- 8 ms (SD, 5 twitches); relaxed sarcomere length 3.10 um in biceps near full extension and 3.25 um in brachioradialis at 17 deg flexion"
+subjects = "healthy subjects: 12 living, 7 M, 5 F; post-stroke patients: 4 living, 2 M, 2 F"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "arney2025"
+cohort = "arney2025-young-men"
+value = "Human elbow flexors: evoked doublet half-relaxation 66 +/- 11 ms (young men) to 110 +/- 15 ms (older women) (SD); normalised peak torque relaxation rate after TMS -5.4 to -8.3 s^-1 by age and sex group"
+subjects = "young men: 14 living, 14 M, 0 F, 24 y; young women: 14 living, 0 M, 14 F, 22.3 y; older men: 17 living, 17 M, 0 F, 71.8 y; older women: 15 living, 0 M, 15 F, 73.4 y"
+method = "in vivo dynamometry"
+[[parameter.candidates]]
+source = "zoughaib2026"
+cohort = "zoughaib2026"
+value = "Human triceps brachii evoked twitch: time to peak torque 84 +/- 7 ms, half-relaxation 63 +/- 13 ms (SD, n 18)"
+subjects = "18 living, 15 M, 3 F, 27 y"
+method = "in vivo dynamometry"
 
 [[parameter]]
 key = "spec.toml:activation.smoothing"
@@ -5527,3 +5582,15 @@ value = "Extensor carpi ulnaris (both heads) 4.1 cm."
 basis = "Pooled, n-weighted: benoit2025 4.18 cm (n 18 living; our arithmetic on its per-image table), mirakhorlo2016 4.56 (n 1), ruggiero2016 2.3 (n 1): (4.18*18 + 4.56 + 2.3)/20 = 4.10 cm (our arithmetic)."
 population = "Mostly 18 living young adults (10 M, 8 F, 22.7 y), forearm pronated at rest, not normalised; two very old female donors."
 changes = "ECU 51 % stronger: ulnar deviation and wrist extension in wrist_strength_compared_with_measurements; normalised fibre excursions over wrist motion 1.5 times larger in fibre_lengths_stay_within_reach_over_the_ranges_of_motion."
+
+[[finding]]
+id = "relaxation-slower-than-deactivation"
+kind = "evidence argues for another value"
+parameters = ["spec.toml:activation.deactivation_time_s"]
+text = "With a deactivation time constant of 60 ms, activation alone halves in 42 ms. Measured relaxation of human arm muscle is slower: evoked doublet half-relaxation of the elbow flexors 66.1 +/- 10.6 ms in young men, 105.5 +/- 13.2 in young women, 94.0 +/- 27.1 in older men and 110 +/- 15 in older women (SD; arney2025, 60 adults), triceps twitch half-relaxation 63 +/- 13 ms (zoughaib2026, 18 adults), a posterior deltoid motor unit 117 +/- 8 ms (sanchez2015, one subject), and normalised peak relaxation rates of 5.4-10.3 s^-1 (arney2025, jones2006), which a first-order decay would give with time constants of about 100-185 ms (our arithmetic). Force relaxation includes cross-bridge detachment and tendon recoil as well as deactivation, so these bound the constant from above rather than measure it; women and older adults relax more slowly."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "A deactivation time constant of about 0.09-0.11 s for the composite adult, to be set by fitting the model's twitch relaxation to a pooled 77 ms half-relaxation; activation time 0.015 s kept."
+basis = "Pooled, n-weighted, over the young adults: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18): (66.1*14 + 105.5*14 + 63*18)/46 = 76.9 ms; a first-order decay with that half-life has a time constant of 76.9/ln 2 = 111 ms, the upper bound if force followed activation (our arithmetic). No measured activation rise constant was found; electromechanical delay (11.1 +/- 1.7 ms, lacourpaille2013) is consistent with 15 ms."
+population = "46 living young adults: arney2025's 14 young men (24 y) and 14 young women (22 y), elbow flexors, and zoughaib2026's 18 (15 M, 3 F), triceps; electrically evoked."
+changes = "Slower release of force: the whole-arm reaching tests (the_whole_arm_moves_a_held_kilogram_to_a_target_pose, ...with_stretching_tendons) and the curls; the spec findings report the whole-arm strays insensitive to activation speed, so the effect is expected to be small."
