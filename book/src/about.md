@@ -29,4 +29,4 @@ The book adds detail in stages, and each stage is a working arm.
 7. **Solving.** How a computer finds the shape of a deforming solid, keeps tissues from passing through each other, and couples them to the bones.
 8. **The arm.** The complete model holds a weight, curls it, turns the forearm, and moves at the shoulder, with every result compared against measurement.
 
-The appendices hold the sources, the data and their licences, the mathematical proofs, and instructions for building the book and the desktop application.
+The appendices hold the sources, the credits and acknowledgements, the data and their licences, the mathematical proofs, and instructions for building the book and the desktop application.

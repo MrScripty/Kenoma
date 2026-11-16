@@ -7,6 +7,8 @@ url = "https://github.com/opensim-org/opensim-core/tree/4.6"
 read = "full"
 verified = "2026-11-13"
 licence = "Apache-2.0 (LICENSE.txt and NOTICE at the tag)"
+credit_to = "OpenSim and SimTK, Stanford University"
+credit_for = "OpenSim 4.6, whose muscle models the book's muscle models follow and whose results the simulator is tested against."
 notes = "Authority for all three implementations: Thelen2003Muscle (and Thelen2003Muscle_Deprecated), Millard2012EquilibriumMuscle with its curve classes and the quintic Bezier factory, DeGrooteFregly2016Muscle. Per-file URLs and SHA-256 are in the [[file]] entries."
 
 ["opensim-core-4.5.2"]
@@ -50,6 +52,8 @@ url = "https://simtk.org/projects/opensim"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 3.0 (stated in the file's <credits>)"
+credit_to = "OpenSim and SimTK, Stanford University"
+credit_for = "The Arm26 model of the OpenSim Development Team, adapted from Holzbaur, Murray and Delp (2005) and distributed under CC BY 3.0, for which OpenSim computed the reference tables the simulator is tested against."
 notes = "The Thelen2003Muscle property values that the six Arm26 actuators override (FmaxTendonStrain, KshapeActive, KshapePassive, Af, Flen, time constants, max_contraction_velocity); the 'arm26' variant in checkpoints.csv. The model file distributed with OpenSim (copy at education/data/elbow-v1/sources/arm26.osim; its hash is in reference/opensim/arm26/metadata.json) was read in full by OpenSim 4.6, and everything in it that the simulator's tests and laboratories use (bodies, joints, path points, wrap objects, muscle parameters) is listed as OpenSim reports it in reference/opensim/arm26/g_model_facts.json."
 
 [bibliographic-apis]

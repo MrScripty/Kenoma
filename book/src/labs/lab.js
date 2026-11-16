@@ -5,6 +5,9 @@
 // readouts, 3D scene and plots. It contains no physics.
 
 import * as THREE from './vendor/three.module.js';
+// Credit lines that sources ask to be shown with their material, by source id, generated from
+// the registry's credit fields by tools/book/sources.py render.
+import CREDITS from './credits.js';
 
 const here = new URL('.', import.meta.url);
 const siteRoot = new URL('..', here);
@@ -841,6 +844,14 @@ class KenomaLab extends HTMLElement {
       if (index) sources.append('; ');
       sources.append(el('a', { href: new URL(`appendix/sources.html#${source.id}`, siteRoot).href, text: source.id }), ` — ${source.used_for}`);
     });
+    // Material whose terms ask for a credit line (the atlas meshes) is credited in one small
+    // closed block; everything else is credited by its citation above.
+    const lines = [...new Set(d.sources.flatMap((source) => (CREDITS[source.id] ?? []).map((credit) => credit.line)))];
+    const credits = lines.length
+      ? el('details', { class: 'klab-credits' }, el('summary', { text: 'Credits' }),
+        ...lines.map((line) => el('p', { text: line })),
+        el('p', {}, el('a', { href: new URL('appendix/credits.html', siteRoot).href, text: 'All credits and acknowledgements' })))
+      : '';
 
     this.replaceChildren(
       el('header', {}, el('h4', { text: d.title }), el('p', { class: 'klab-summary', text: d.summary })),
@@ -848,6 +859,7 @@ class KenomaLab extends HTMLElement {
       this.notice,
       el('div', { class: 'klab-plots' }, ...this.plots.map((p) => p.figure)),
       sources,
+      credits,
     );
     new ResizeObserver(() => this.drawPlots()).observe(this);
     this.fitView();

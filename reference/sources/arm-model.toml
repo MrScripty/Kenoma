@@ -51,6 +51,8 @@ url = "https://emc.nict.go.jp/bio/en-introduce-investigation/high-precision-expo
 access = "open"
 read = "full"
 verified = "2026-11-13"
+credit_to = "National Institute of Information and Communications Technology (NICT), Japan"
+credit_for = "The TARO whole-body voxel model on which BodyParts3D was built, and its stated height and body mass, which the arm model takes as its subject's."
 notes = "The old address emc.nict.go.jp/bio/model/model01_1_e.html now returns 404; the two pages listed replace it. Research page, comparison table: 'NICT (TARO) | M | 173.2 | 65 | 51 | 2x2x2' (height cm, weight kg, tissues, voxel mm). Data-provision page, table 'Comparison of average physique and model physique': male model height 172.8 cm (average 171.4, +0.82 %), weight 65.0 kg (average 63.3, +2.69 %); averages are for 'subjects aged 18 to 30' from the 1996 Japanese body dimension data; 'numerical model: supine position'. About 8 million voxels (male). Text says the models are 'based on the accumulated MRI images of adult Japanese volunteers of average build'. Free for non-commercial research, fee for commercial use. No age given on either page. The two pages disagree on stature (173.2 vs 172.8 cm)."
 
 # ----------------------------------------------------------------------------------------------
@@ -79,6 +81,8 @@ url = "https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html ; http://w
 access = "open"
 read = "full"
 verified = "2026-11-13"
+credit_to = "Centers for Disease Control and Prevention (CDC), National Center on Birth Defects and Developmental Disabilities"
+credit_for = "The Joint Range of Motion Study and its public data set, which set the ranges of the arm's joints."
 notes = "Page: reference values (mean, 95 % CI) by sex and age group; men 20-44: shoulder flexion 168.8 (167.3-170.3), elbow flexion 144.6 (143.6-145.6), elbow extension 0.8 (0.1-1.5), pronation 76.9 (75.6-78.2), supination 85.0 (83.8-86.2). Methods document: convenience sample, exclusion criteria, BMI > 35 excluded, postures, passive end range read to the nearest degree. Sample tables document p. 5: whole-sample N, mean, SD, median, min, max per variable (e.g. right shoulder flexion 170.53, SD 8.43). Data set: 674 rows read here; the page's reference values are reproduced exactly as the mean of the left/right average, with 'elbow extension' = extension deficit + hyperextension; group sizes (men 20-44 n = 114, women n = 143, men 45-69 n = 96, women n = 123) and SDs in rom.csv are computed from it. Data use restrictions: statistical reporting and analysis only (Public Health Service Act s. 308(d)); the data file is therefore not copied into the repository. The live cdc.gov document links return 403/404; the Wayback copies were used."
 
 [moromizato2016]
@@ -775,6 +779,8 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6856649/fullTextXML ;
 access = "open"
 read = "full"
 verified = "2026-11-13"
+credit_to = "OpenSim and SimTK, Stanford University"
+credit_for = "The thoracoscapular shoulder model of Seth, Dong, Matias and Delp (2019), from which the three bundles of latissimus dorsi are taken."
 notes = "Paper CC BY. Methods: 'muscle paths and architecture based on (Klein Breteler et al., 1999)', bundles of van der Helm 1994 aggregated, paths and wrapping adjusted to the cadaver moment arms of Ackland 2008. Table 1: latissimus dorsi superior (bundles 1-2) 201.6, 0.2109, 0.081, 0; middle (3-4) 315, 0.2656, 0.095, 0; inferior (5-6) 270.2, 0.3062, 0.062, 0 (maximum isometric force, optimal fibre length, tendon slack length, pennation). Data availability: model 'freely available, deployable, and modifiable for any research or commercial use without restrictions' at simtk.org/projects/thoracoscapular; the SimTK package (196 MB, login needed) is labelled CC BY 4.0, 'Copyright (c) 2019, Stanford University and the authors'. The model file itself was fetched without login from the opensim-core repository (sha256 892bd333...71fe, identical to the copy already staged under reference/_staging/opensim/models/); the latissimus path points, the thorax wrap ellipsoid and the joint offsets in latissimus.csv were read from it. The joints, centres and ranges of its shoulder girdle, read in the paper and the model file, are also in reference/measurements/h_shoulder_rhythm_models.csv."
 
 [bogduk1998]

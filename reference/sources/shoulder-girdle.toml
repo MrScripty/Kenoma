@@ -41,6 +41,8 @@ url = "https://raw.githubusercontent.com/hbwangxjtu/OpenSimPY/c66c3bb94d83d22714
 read = "full"
 verified = "2026-11-14"
 licence = "BSD 3-Clause, with the request to cite Holzbaur et al. 2005 (SimTK release page, licence text in reference/_staging/opensim/models/licence-evidence/holzbaur2005_stanford-va-upper-limb_simtk.txt)"
+credit_to = "OpenSim and SimTK, Stanford University"
+credit_for = "The Stanford VA upper limb model of Holzbaur, Murray and Delp (Stanford University and VA Palo Alto Health Care System), whose shoulder rhythm is recorded in the reference data."
 notes = "The model file of holzbaur2005, read from a third-party copy of the SimTK release (the official download needs a login); sha256 4fbc7224acf3a20d255d6d934c11cabc5cf33319aa4eb40c760f0d741475f056; not committed. Read in full for the girdle: joints sternoclavicular (two rotations, no clavicle axial rotation), unrotscap, acromioclavicular (three rotations), unrothum, shoulder0-2 (elv_angle, shoulder_elv, shoulder_rot); every girdle rotation is a straight-line function of shoulder_elv (two-point NaturalCubicSpline couplers), with slopes -0.242001 (sternoclavicular_r2), 0.102500 (sternoclavicular_r3), 0.178000 (acromioclavicular_r1), -0.049000 (acromioclavicular_r2) and 0.396000 (acromioclavicular_r3) rad per rad; the unrot joints undo these rotations so that the humerus angles are thoracohumeral and the girdle only carries the glenohumeral centre and the girdle's muscle points. Taken by this project: the joint locations, axes, couplers and coordinate ranges (h_shoulder_rhythm_models.csv) and the rhythm they imply in ISB angles, computed here (h_shoulder_rhythm_holzbaur_computed.csv). The file does not say which terms of de Groot and Brand 2001 were kept or at which plane of elevation the simplification was taken."
 
 [mobl-arms-model]
@@ -49,6 +51,8 @@ url = "https://raw.githubusercontent.com/ross-wilkinson/moco-cycling-standing/de
 read = "full"
 verified = "2026-11-14"
 licence = "BSD 3-Clause for non-commercial use only; commercial use needs a licence (SimTK release page, text in reference/_staging/opensim/models/licence-evidence/mobl-arms_saul2015_simtk.txt)"
+credit_to = "OpenSim and SimTK, Stanford University"
+credit_for = "The MoBL-ARMS upper limb model of Saul and co-authors (North Carolina State University and others), whose shoulder rhythm is recorded in the reference data."
 notes = "The model file of saul2015, read from a third-party copy of the SimTK release; sha256 fa0663e0959059b803fdc122694279dc24d187fba7860553fb6fa93ad1fc2188; not committed. Girdle joints, axes and the five girdle couplers are those of the Stanford VA file (end points equal to six digits); ranges elv_angle -95 to 130 deg, shoulder_elv 0 to 180 deg, shoulder_rot -90 to 120 deg, with elv_angle and shoulder_rot locked in this benchmarking file. Taken by this project: those facts, in h_shoulder_rhythm_models.csv. Because of the non-commercial clause nothing of this file is copied into the model."
 
 [degroot-brand-2001]

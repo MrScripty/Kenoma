@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Source registry tools.
 
-    sources.py render     write book/src/appendix/sources.md from the registry
+    sources.py render     write from the registry book/src/appendix/sources.md, the credits page
+                          book/src/appendix/credits.md and the laboratories' credit lines
+                          book/src/labs/credits.js
     sources.py check      fail if any chapter or data file names a source id that is not registered,
                           if a measurement or joint table lacks subject and method records, if a
                           model parameter is missing from the parameter register, or if a committed
@@ -26,15 +28,20 @@ Parameter register: models/arm/register/ (schema in its README.md); it covers ev
 value of models/arm/*spec.toml and models/anthropometry/segments.toml.
 """
 import csv
+import json
 import pathlib
 import re
 import subprocess
 import sys
 import tomllib
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "reference" / "sources"
 PAGE = ROOT / "book" / "src" / "appendix" / "sources.md"
+# The registry file each id is registered in, filled by load(); the credits page uses it to
+# sort a source by subject when its title does not decide.
+REGISTRY_FILE = {}
 REQUIRED = ("read", "verified", "notes")
 STRUCTURED = ("authors", "title", "year", "venue")
 READ_LEVELS = ("full", "abstract", "registry", "not read")
@@ -192,6 +199,7 @@ def load():
             if key in sources:
                 problems.append(f"{path.name}: source id {key} is registered twice")
             sources[key] = entry
+            REGISTRY_FILE[key] = path.stem
     by_doi = {}
     for key, entry in sources.items():
         doi = (entry.get("doi") or "").strip().lower()
@@ -202,6 +210,7 @@ def load():
             problems.append(f"{key}: the same DOI is already registered as {first}")
     for key, entry in sources.items():
         problems += entry_problems(key, entry)
+        problems += credit_problems(key, entry, sources)
     return sources, problems
 
 
@@ -357,6 +366,288 @@ def render(sources):
             "",
         ]
     PAGE.write_text("\n".join(lines), encoding="utf-8")
+    render_credits(sources)
+    render_lab_credits(sources)
+
+
+# ---------------------------------------------------------------- credits
+# The owner (2026-11-16): credit is not shown everywhere. One page, "Credits and acknowledgements",
+# thanks the organisations whose data, models or tools are used and, by subject, the researchers
+# whose work the model is built on; in chapters a citation is the credit; a laboratory that shows
+# material whose terms ask for a credit line shows it in a small "Credits" block. All of it is
+# generated from the registry: an organisation, project or data set is credited by the optional
+# fields below on its registry entry, and researchers' names are read from the citations.
+CREDITS_PAGE = ROOT / "book" / "src" / "appendix" / "credits.md"
+LAB_CREDITS = ROOT / "book" / "src" / "labs" / "credits.js"
+#   credit_to    who is thanked: an organisation, project or data set (entries with the same
+#                credit_to are listed together)
+#   credit_for   what of theirs the book, the model or the labs use, as one sentence
+#   credit       the credit line the source asks for, in its own words (optional)
+#   credit_with  ids of other entries; a laboratory citing one of them, or this entry, shows the
+#                credit line (optional, needs `credit`)
+#   subject      the subject a source's authors are thanked under, when the rule in subject_of
+#                would put them elsewhere (optional; one of CREDIT_SUBJECTS)
+CREDIT_SUBJECTS = {
+    "bones": "Bones and anatomy",
+    "muscle": "Muscle",
+    "tendon": "Tendon",
+    "ligament": "Ligament and cartilage",
+    "fat": "Fat and soft tissue",
+    "maths": "Mathematics and numerical methods",
+}
+# Words in a source's title that place it under a subject, tried in this order: a source on a
+# tendon, a ligament or fat is placed there before the more general muscle and bone words apply.
+SUBJECT_WORDS = (
+    ("tendon", r"\btendin|\btendon|\baponeuros|\bachilles|\bplantaris|\bmyotendinous"),
+    ("ligament", r"\bligament|\bcartilag|\bcollateral|\bcapsul|\binterosseous|\bmenisc|\barticular|\bchondr"
+                 r"|\bucl\b|\bsynovi|\bosteoarthritis"),
+    ("fat", r"\bfat\b|\bfatty|\badipos|\bsubcutaneous|\bskin\b|\bfascia|\bconnective tissue|\bcompartment"
+            r"|\bsoft tissue|\bsoft-tissue|\bhypoderm|\bbreast|\bextracellular matrix|\bobes|\bbody composition"
+            r"|\bwobbl"),
+    ("muscle", r"\bmuscl|\bmuscul|\bfib(?:re|er)|\bsarcomer|\bmyo|\bactivation|\belectromyo|\bemg\b|\bpennat"
+               r"|\bstrength|\btorque|\bcontracti|\bexcitation|\bbiceps|\btriceps|\bbrachialis|\bdeltoid"
+               r"|\bsupraspinatus|\brotator cuff|\bfascicle|\bspecific tension|\bactin\b|\bmyosin|\bcross-bridge"
+               r"|\bisometric|\bmoment arm"),
+    ("bones", r"\bbone|\bskelet|\bhumer|\bradius\b|\bulna|\bscapul|\bclavic|\bkinemat|\brange of motion"
+              r"|\banthropometr|\bjoint|\bwrist|\belbow|\bshoulder|\banatom|\batlas|\binertia|\bsegment"
+              r"|\bforearm|\bupper (?:limb|extremity)|\barm\b|\bstature|\bposture|\bcadaver"),
+    ("maths", r"\bfinite.element|\bnumeric|\bsolver|\balgorithm|\bmatri|\bequation|\bintegrat|\bcontact\b"
+              r"|\bcontinuum|\bnonlinear|\bmechanics|\bdynamics|\bsimulat|\boptimi|\bnewton|\bsparse|\bgpu"
+              r"|\bgraphic|\belastic|\bcalculus|\balgebra|\bgeometr|\bcomputation|\bverification|\bstiff"
+              r"|\bimplicit|\bprecondition|\bmultigrid|\bmesh|\btetrahed|\bgravity|\bnumbers?\b"),
+)
+# Registry files of mathematics and numerical methods: their sources are placed there whatever
+# their titles say (a paper on solving muscle on a graphics card is a paper on solving).
+MATHS_FILES = {"mathematics", "rigid-mechanics", "control", "solving", "solver-performance",
+               "tissue-machinery-chapters"}
+# Where a source goes when no word of its title decides, by registry file.
+FILE_SUBJECT = {
+    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths",
+    "arm-muscle-geometry": "muscle", "elbow-attachments": "muscle", "measurements": "muscle",
+    "muscle-anatomy": "muscle", "muscle-leverage": "muscle", "muscle-models": "muscle",
+    "muscle-stages": "muscle", "physiology": "muscle", "tissue": "muscle",
+    "elbow-ligaments-3d": "ligament", "real-joints": "ligament",
+}
+PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "da", "dos", "du", "di", "la", "le", "ten",
+             "ter", "'t"}
+NAME_WORD = r"(?:'t|[^\W\d_]+(?:['’\-][^\W\d_]+)*)"
+INITIAL = r"(?:Mc[A-Z]|[^\W\d_a-z])"
+VANCOUVER = re.compile(rf"^(?P<surname>{NAME_WORD}(?:\s+{NAME_WORD})*?)\s+(?P<initials>{INITIAL}(?:-?{INITIAL}){{0,3}})$")
+DOTTED = re.compile(rf"^(?P<surname>{NAME_WORD}(?:\s+{NAME_WORD})*?)\s+(?P<initials>(?:{INITIAL}\.(?:-{INITIAL}\.)?\s*)+)$")
+SUFFIX = re.compile(r"\s+(?:Jr|Sr|2nd|3rd|4th|II|III|IV)\.?$")
+YEAR_AFTER_AUTHORS = re.compile(r"^(.*?)\s*\((\d{4})[a-z]?\)\.?\s*")
+
+
+def credit_problems(key, entry, sources):
+    """Why an entry's credit fields are incomplete."""
+    present = [field for field in ("credit_to", "credit_for", "credit", "credit_with") if field in entry]
+    problems = []
+    if present and not (entry.get("credit_to") and entry.get("credit_for")):
+        problems.append(f"{key}: a credited entry needs credit_to and credit_for")
+    if "credit_with" in entry:
+        if not entry.get("credit"):
+            problems.append(f"{key}: credit_with needs a credit line")
+        if not isinstance(entry["credit_with"], list):
+            problems.append(f"{key}: credit_with must be a list of source ids")
+        else:
+            problems += [f"{key}: credit_with names unregistered {other}"
+                         for other in entry["credit_with"] if other not in sources]
+    if "subject" in entry and entry["subject"] not in CREDIT_SUBJECTS:
+        problems.append(f"{key}: subject must be one of {', '.join(CREDIT_SUBJECTS)}")
+    return problems
+
+
+def person(token):
+    """(surname, initials) for an author as a citation prints one ('Holzbaur KRS', 'Seth A.',
+    'van den Bogert AJ', 'Zhang H.-R.'), or None for anything else."""
+    token = SUFFIX.sub("", re.sub(r"\s+", " ", token).strip().rstrip(","))
+    for pattern in (VANCOUVER, DOTTED):
+        m = pattern.match(token)
+        if not m:
+            continue
+        surname = m.group("surname")
+        words = surname.split(" ")
+        core = [w for w in words if w.lower() not in PARTICLES] or words[-1:]
+        if not all(w[0].isupper() for w in core):
+            return None
+        return surname, tuple(re.findall(INITIAL, m.group("initials")))
+    return None
+
+
+def author_list(authors):
+    """(people, number of parts that are not a person's name) for an author list as printed."""
+    authors = re.sub(r"\([^)]*\)", "", authors)
+    people, others = [], 0
+    for token in re.split(r",|;|\band\b|&", authors):
+        token = re.sub(r"\bet al\b\.?", "", token).strip(" .")
+        if not token:
+            continue
+        found = person(token) or person(token + ".")
+        if found:
+            people.append(found)
+        elif not people:
+            return [], 1  # the list does not start with a person: an organisation or a project
+        else:
+            others += 1  # a group author, or a part that is not a name; left out
+    return people, others
+
+
+def citation_people(entry):
+    """The people named as a source's authors, as (surname, initials) pairs, and its title.
+    An author list that does not start with a person's name (an organisation, a project) gives
+    no people; a group author within a list of people is left out."""
+    if entry.get("authors"):
+        people, _ = author_list(entry["authors"])
+        return people, entry.get("title", "")
+    text = entry.get("citation", "")
+    # The authors end before the year in brackets, or, in citations that put the year later,
+    # at the first full stop; whichever reads as names throughout is taken.
+    readings = []
+    m = YEAR_AFTER_AUTHORS.match(text)
+    if m:
+        readings.append((m.group(1), text[m.end():]))
+    authors, _, rest = text.partition(". ")
+    readings.append((authors, rest))
+    best = None
+    for authors, rest in readings:
+        people, others = author_list(authors)
+        if people and (best is None or others < best[1]):
+            best = (people, others, rest.split(". ")[0])
+    return (best[0], best[2]) if best else ([], readings[0][1].split(". ")[0])
+
+
+def subject_of(key, entry, title):
+    """The subject a source's authors are thanked under (a key of CREDIT_SUBJECTS)."""
+    if entry.get("subject") in CREDIT_SUBJECTS:
+        return entry["subject"]
+    stem = REGISTRY_FILE.get(key, "")
+    if stem in MATHS_FILES:
+        return "maths"
+    lowered = title.lower()
+    for subject, words in SUBJECT_WORDS:
+        if re.search(words, lowered):
+            return subject
+    return FILE_SUBJECT.get(stem, "bones")
+
+
+def plain(text):
+    """Text folded for sorting: accents dropped, case ignored."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().casefold()
+
+
+def name_key(surname, initials):
+    core = " ".join(w for w in surname.split(" ") if w.lower() not in PARTICLES) or surname
+    return plain(core), plain(surname), initials
+
+
+def shown_name(surname, initials):
+    return " ".join(f"{initial}." for initial in initials) + " " + surname
+
+
+def credited_people(sources):
+    """{subject: set of (surname, initials)} over every source read at least to its record. A
+    name printed with fewer initials in one citation than in another is taken as the same person
+    when only one fuller form of it is found."""
+    by_subject = {subject: set() for subject in CREDIT_SUBJECTS}
+    for key, entry in sources.items():
+        if entry.get("read") == "not read" or WITHHELD_URL.search(entry.get("url", "")):
+            continue
+        people, title = citation_people(entry)
+        by_subject[subject_of(key, entry, title)].update(people)
+    everyone = set().union(*by_subject.values())
+    # One spelling per name: 'Van der Helm' and 'van der Helm' are one person.
+    spellings = {}
+    for surname, initials in everyone:
+        spellings.setdefault((plain(surname), initials), []).append(surname)
+    same = {(surname, initials): (min(spellings[(plain(surname), initials)],
+                                      key=lambda s: (s[0].isupper(), s)), initials)
+            for surname, initials in everyone}
+    everyone = set(same.values())
+    fuller = {}
+    for surname, initials in everyone:
+        longer = [other for other in everyone if plain(other[0]) == plain(surname)
+                  and len(other[1]) > len(initials) and other[1][:len(initials)] == initials]
+        if not longer:
+            continue
+        fullest = max(longer, key=lambda other: len(other[1]))
+        # One person only if every fuller form is a shortening of the fullest.
+        if all(fullest[1][:len(other[1])] == other[1] for other in longer):
+            fuller[(surname, initials)] = fullest
+    return {subject: {fuller.get(same[p], same[p]) for p in people} for subject, people in by_subject.items()}
+
+
+def credited_organisations(sources):
+    """[(credit_to, [(id, entry), ...])], sorted by credit_to, for every entry with credit fields."""
+    groups = {}
+    for key in sorted(sources):
+        entry = sources[key]
+        if entry.get("credit_to"):
+            groups.setdefault(entry["credit_to"], []).append((key, entry))
+    return sorted(groups.items(), key=lambda item: plain(item[0]))
+
+
+def render_credits(sources):
+    lines = [
+        "# Credits and acknowledgements",
+        "",
+        "Kenoma is built on the work of the people and organisations named here. Each of them is "
+        "cited where their work is used, and every citation is listed in [Sources](sources.md); "
+        "this page thanks them together. It is generated from the source registry "
+        "(`reference/sources/`) each time the book is built.",
+        "",
+        "## Organisations, projects and data",
+        "",
+        "The anatomy, data, models and software that the model and the laboratories use, with the "
+        "credit line each asks for where it asks for one.",
+        "",
+    ]
+    for credit_to, entries in credited_organisations(sources):
+        if len(entries) == 1:
+            key, entry = entries[0]
+            lines.append(f"- **{credit_to}.** {entry['credit_for']} ([{key}](sources.md#{key}))")
+            if entry.get("credit"):
+                lines.append(f"  <br>*{entry['credit']}*")
+            continue
+        lines.append(f"- **{credit_to}.**")
+        for key, entry in entries:
+            lines.append(f"  - {entry['credit_for']} ([{key}](sources.md#{key}))")
+            if entry.get("credit"):
+                lines.append(f"    <br>*{entry['credit']}*")
+    lines += [
+        "",
+        "The software shipped with the book, three.js, KaTeX and mdBook, is listed with its "
+        "licences in [Data and model files](data.md#software-shipped-with-the-book).",
+        "",
+        "## Researchers",
+        "",
+        "The authors of the published work that the model and the book are built on, by subject. "
+        "Names are given as the citations print them, which for most is with initials, and "
+        "listed by surname. An author whose work bears on more than one subject is named under "
+        "each. A source registered only as a lead, not yet read, is not counted, and a citation "
+        "that shortens its author list (\"et al.\") names only the authors it prints.",
+        "",
+    ]
+    for subject, people in credited_people(sources).items():
+        names = sorted(people, key=lambda p: name_key(*p))
+        lines += [f"### {CREDIT_SUBJECTS[subject]}", "",
+                  ", ".join(shown_name(*p) for p in names) + ".", ""]
+    CREDITS_PAGE.write_text("\n".join(lines), encoding="utf-8")
+
+
+def render_lab_credits(sources):
+    """book/src/labs/credits.js: for each source id a laboratory may cite, the credit lines it
+    must then show ({id: [{to, line}]})."""
+    found = {}
+    for key, entry in sorted(sources.items()):
+        if not entry.get("credit"):
+            continue
+        for cited in [key, *entry.get("credit_with", [])]:
+            found.setdefault(cited, []).append({"to": entry["credit_to"], "line": entry["credit"], "source": key})
+    LAB_CREDITS.write_text(
+        "// Generated by tools/book/sources.py render from the registry's credit fields; do not edit.\n"
+        "// For each source id a laboratory may cite, the credit lines the laboratory shows.\n"
+        f"export default {json.dumps(found, ensure_ascii=False, indent=1, sort_keys=True)};\n",
+        encoding="utf-8")
 
 
 def check(sources):

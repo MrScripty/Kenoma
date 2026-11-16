@@ -79,6 +79,9 @@ kenoma-lab .klab-legend li[data-kind="measured"][data-colour="force"]::before { 
 kenoma-lab .klab-legend li[data-kind="measured"][data-colour="accent"]::before { background: var(--klab-accent); }
 kenoma-lab .klab-legend li[data-kind="measured"][data-colour="velocity"]::before { background: var(--klab-velocity); }
 kenoma-lab .klab-sources { margin: 0.9em 0 0; font-size: 0.88em; opacity: 0.9; }
+kenoma-lab .klab-credits { margin: 0.3em 0 0; font-size: 0.8em; opacity: 0.85; }
+kenoma-lab .klab-credits summary { cursor: pointer; width: max-content; }
+kenoma-lab .klab-credits p { margin: 0.2em 0 0 1em; }
 kenoma-lab .klab-error { padding: 1em; }
 @media (max-width: 720px) {
   kenoma-lab .klab-main { grid-template-columns: 1fr; }

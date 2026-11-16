@@ -15,6 +15,10 @@ One table per source. The table name is the source id used everywhere else.
 | `verified` | Date the details were checked |
 | `licence` | The source's licence, when it states one |
 | `notes` | What this project takes from the source |
+| `credit_to`, `credit_for` | Optional: the organisation, project or data set thanked on the credits page, and what of theirs is used (see "How credit is given") |
+| `credit` | Optional: the credit line the source asks for, in its own words |
+| `credit_with` | Optional: ids of other entries; a laboratory citing one of them, or this entry, shows `credit` |
+| `subject` | Optional: the subject the authors are thanked under on the credits page (`bones`, `muscle`, `tendon`, `ligament`, `fat`, `maths`), when the title would place them elsewhere |
 
 An acceptance target, a measurement the model is judged against, must come
 from a source read in `full`. A model input should also come from a source
@@ -35,6 +39,33 @@ page, or in an institutional repository) is a lawful copy and counts as the
 full text: in the owner's words (2026-11-16), "Yes, we can use papers posted
 by the original author." Its `licence` field says where the copy was read.
 
+## How credit is given
+
+The owner decided (2026-11-16) that credit is not shown everywhere: "Credits
+in chapters should be unintrusive and use minimal space. Citations also count
+as credits."
+
+- **One credits page.** The book's appendix "Credits and acknowledgements"
+  (`book/src/appendix/credits.md`) is generated from this registry by
+  `python3 tools/book/sources.py render`, which `book/build.sh` runs. It
+  thanks every organisation, project or data set whose entry has `credit_to`
+  and `credit_for`, with its `credit` line where it asks for one (BodyParts3D's
+  CC BY attribution; NLM's "Courtesy of the U.S. National Library of
+  Medicine"), and, by subject, the researchers named in the citations of every
+  source read at least to its record. Names are read from `authors` or from
+  the start of `citation`; the subject comes from the title, or from the
+  registry file, or from `subject`. Nothing in `extra-citations` reaches it.
+- **In chapters, the citation is the credit.** A chapter cites a source where
+  it uses it and adds no licence or credit line of its own.
+- **Media get one small closed block.** A laboratory that cites a source whose
+  entry (or an entry naming it in `credit_with`) has a `credit` line shows that
+  line in a closed "Credits" block under its sources, with a link to the
+  credits page. The lines are written to `book/src/labs/credits.js` by
+  `render`.
+- **Data files do not repeat credit.** A table row says where its value comes
+  from (`source_id`); the credit line lives in the registry entry, and, where
+  a subject record needs it, once in that record.
+
 ## Sources kept only locally
 
 Kenoma is licensed Apache-2.0. The repository owner set the rules for
@@ -52,7 +83,8 @@ withought duplicating the source it came from."
    registered and cited like any other; so may Z-Anatomy, which is not
    distributed. Credit is given where a source asks for it, in the words it
    asks for (for the Visible Human Project, "Courtesy of the U.S. National
-   Library of Medicine"; `nlm-vhp-terms`).
+   Library of Medicine"; `nlm-vhp-terms`), on the book's credits page ("How
+   credit is given" above).
 2. **Derived values may contribute to the model.** A value computed from such
    a source (a mean over a data set, a unit conversion, a distance measured on
    its images) or a summary of it in this project's own words may be

@@ -741,6 +741,8 @@ url = "https://raw.githubusercontent.com/BMClab/BMC/master/data/BSP_DempsterWint
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution 4.0 International (repository LICENSE.txt)"
+credit_to = "BMClab: M. Duarte and R. N. Watanabe, for the BMC repository"
+credit_for = "The BMC repository's tables of body-segment parameters (CC BY 4.0), recorded in the reference data."
 notes = "Values read from it are in reference/measurements: g_duarte_winter_dempster_arm_segments.csv (data/BSP_DempsterWinter.txt rows Hand, Forearm, Upper arm, Forearm hand, Total arm; landmarks from data/BSPlandmarks_Dempster.txt). SECONDARY source. It stands in for Winter's Table 4.1, which was not read: neither Winter (2009) nor Dempster (1955) was fetched, so these numbers carry the repository authors' transcription risk. Author names are those printed at the head of the notebook file. BSP_ZdeLeva.txt was used only as an independent cross-check of deleva1996 (it agrees exactly for the arm rows)."
 
 [vidt2012]
