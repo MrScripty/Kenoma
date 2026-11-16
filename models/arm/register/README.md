@@ -24,8 +24,18 @@ One file per specification (`arm.toml` for `spec.toml`, `elbow.toml`,
 `ligament.toml`, `cartilage.toml`, `tissue.toml`), `anthropometry.toml` for
 `models/anthropometry/segments.toml` (keys `anthropometry/segments.toml:...`),
 `code.toml` for constants
-in the Rust code that carry a source id, and `gaps.toml` for the ranked list
+in the Rust code that carry a source id, `labs.toml` for the constants of the
+labs (`crates/biomech_labs/src`) that cite a source, and `gaps.toml` for the ranked list
 of quantities with the weakest evidence.
+
+`check` requires every lab constant that cites a source to be in `labs.toml`:
+one whose own doc comment, the doc comment heading the run of constants it
+belongs to (no blank line between them), or the doc comment of the inline
+module holding it names a registered id or a year (1900-2099). Constants of
+type `&str` (registry ids, file names) are exempt; constants inside functions
+and `impl` blocks are not looked at. A `labs.toml` key that matches no such
+constant fails too. The labs' constants are not model inputs, so `register`
+lists their abstract-only and second-hand sources separately.
 
 ## Entries
 
