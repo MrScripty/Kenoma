@@ -889,6 +889,14 @@ value = "biceps 3.10 um at 15 deg elbow flexion (1.148 of 2.7 um) and brachiorad
 subjects = "12 living, 7 M, 5 F"
 method = "in vivo imaging"
 
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+value = "brachioradialis free distal tendon 100.0 (SD 21.6) mm long (75-140), mid-tendon CSA 12.5 (SD 2.6) mm2 by ultrasound; the aponeurosis is taken as the free tendon's proximal end"
+subjects = "8 fresh-frozen cadaveric arms (5 M, 3 F), 49-65 y"
+method = "cadaver dissection measurement"
+note = "R10b. Means are our arithmetic from the authors' open data set (Dataverse, CC BY-SA 4.0; the file is not committed). Bears on this value through the tendon slack length it sets; see finding brachioradialis-tendon-length."
+
 [[parameter]]
 key = "spec.toml:operating.triceps.pose_deg.elbow_flexion"
 value = 10.0
@@ -2076,6 +2084,14 @@ subjects = "10 healthy young adults (5 men, 5 women), MRI"
 method = "in vivo imaging"
 cohort = "holzbaur2007vol"
 
+[[parameter.candidates]]
+source = "mcgee2026"
+cohort = "mcgee2026"
+value = "mean fibre bundle length by part, 3-D digitised: proximal 24.3 (SD 6.4) mm, distal 18.6 (SD 5.4), deep 20.5 (SD 5.4) mm (Table 1; the Discussion prints 18.8 for the distal part); volumetric pennation 21.0 (SD 13.0) deg"
+subjects = "8 formalin-embalmed elbows, extended and supinated, 179-750 bundles digitised each"
+method = "cadaver muscle architecture"
+note = "R10b. Not normalised to sarcomere length; embalmed tissue in extension, the posture at which stevens2014 measured 38 (SD 7) mm in vivo. Nearer the shorter cadaveric value (an1981 via holzbaur2005, 27 mm) than stevens2014; see finding anconeus-fibre-length."
+
 [[parameter]]
 key = "spec.toml:muscles[anconeus].fibres.pennation_deg"
 value = 13.0
@@ -2915,6 +2931,14 @@ value = "FDS II 52.1 + 34.9 mm (two bellies in series, summed by the authors for
 subjects = "1 fresh-frozen right arm of a woman of 87 y, muscles formalin-fixed after dissection"
 method = "cadaver muscle architecture (laser diffraction, normalised to 2.7 um; pennation recorded only above 10 deg)"
 cohort = "mirakhorlo2016"
+
+[[parameter.candidates]]
+source = "campisi2023"
+cohort = "campisi2023"
+value = "mean fibre bundle length by belly, 3-D digitised: proximal belly 30.5 (SD 6.5), index 39.7 (SD 11.2), middle 72.8 (SD 16.3), ring 68.9 (SD 8.3), little 44.4 (SD 9.1) mm (Table 2)"
+subjects = "10 formalin-embalmed forearms in anatomical position"
+method = "cadaver muscle architecture"
+note = "R10b. Not normalised to sarcomere length; the bellies differ more than twofold, so one optimal fibre length for the muscle is a mean over very different parts."
 
 [[parameter]]
 key = "spec.toml:muscles[flexor_digitorum_superficialis].fibres.pennation_deg"
@@ -5981,3 +6005,27 @@ value = "0.45, the radius's share of the two bones' volume."
 basis = "Constructed: n-weighted bone-volume share, (0.45*44 + 0.46*132)/176 = 0.46, rounded down to 0.45 because malone2016 measured mass-matched dry pairs (our arithmetic); it assumes the forearm's soft tissue divides between the bodies as the bone does, which no source measures."
 population = "44 dry radius-ulna pairs (malone2016; donors not reported) and 132 Korean donors (71 M, 61 F; 60-62 y; CT; hong2021)."
 changes = "The radius body's mass rises about 2.6 times and the ulna's falls: forearm rotation's inertia (forearm_rotation_moment_arms_compared_with_measurements is unaffected; the whole-arm forearm-rotation stray in the_whole_arm_moves_a_held_kilogram_to_a_target_pose and the real elbow's freed-radius tests change)."
+
+[[finding]]
+id = "brachioradialis-tendon-length"
+kind = "conflict"
+parameters = ["spec.toml:operating.brachioradialis.norm_fibre_length"]
+text = "With fibres at 1.393 of optimal at full extension (lieber2005br, 3.90 um intraoperatively, over 2.80 um) the line brachioradialis keeps a tendon slack length of 54.7 mm on its 295.1 mm atlas path (build-report.md). Its free distal tendon is 100.0 (SD 21.6) mm long in eight fresh-frozen arms (blaker2026, our arithmetic from the open data), and Murray et al. 2000 give a tendon length of 16.9 (SD 1.7) cm (a_murray2000_table2, its definition not re-read). The measured free tendon alone is about twice the model's whole tendon, 2.1 of blaker2026's SDs above it. The tissue body of brachioradialis has a 117.5 mm insertion tendon region (tissue-report.md), close to the measured free tendon."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 1.393 for now; reconcile in the tendon round by setting the tendon slack length to the free tendon (100 mm) and checking what fibre length at extension the atlas path then leaves: (295.1 - 100)/173 = 1.13 of optimal (our arithmetic), against the measured 1.39."
+basis = "Chosen: the sarcomere length is the only in situ measurement of the muscle's operating length (8 patients) and the tendon lengths are two cadaver series (8 arms; 10 arms in Murray 2000); they cannot both hold with holzbaur2005's 17.3 cm fibres on the atlas path, so one of the three (fibre length, path or sarcomere length) is off and no source read settles which."
+population = "8 tetraplegic patients at surgery (lieber2005br); 8 fresh-frozen arms, 5 M, 3 F, 49-65 y (blaker2026); 10 unembalmed cadaver arms (murray2000)."
+changes = "Brachioradialis tendon slack length and so its passive force near extension and its active force-length operating range (atlas_elbow.rs, fibre-length ranges in build-report.md); the tissue body's tendon strain, which is matched to the line muscle's tendon."
+
+[[finding]]
+id = "anconeus-fibre-length-digitised"
+kind = "conflict"
+parameters = ["spec.toml:muscles[anconeus].fibres.optimal_fibre_length_m"]
+text = "R10b adds a 3-D digitisation of every fibre bundle of the anconeus in 8 embalmed elbows held in extension (mcgee2026): mean bundle length 24.3 (SD 6.4) mm in the proximal part, 18.6 (SD 5.4) in the distal and 20.5 (SD 5.4) in the deep part, not normalised to sarcomere length. In the same posture stevens2014 measured 38 (SD 7) mm in living men by ultrasound, and its own one embalmed cadaver gave 32 (SD 3) mm by direct measurement at 120 deg. Cadaveric values (an1981 via holzbaur2005 27 mm; mcgee2026 19-24 mm) are now two against the in vivo one, and they differ by about twice."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep 44 mm (stevens2014) until a sarcomere-normalised cadaveric value exists; record mcgee2026's parts for the tissue body of anconeus (fibre directions by part)."
+basis = "Chosen: mcgee2026's lengths are of fixed, embalmed tissue without sarcomere length, so they cannot be turned into optimal fibre lengths; stevens2014 is the only value in living muscle. Should a later round prefer the cadaveric evidence, the mean of mcgee2026's three parts is 21.1 mm (our arithmetic), which with An's 27 mm would double anconeus peak force or more."
+population = "10 living men of about 25 y (stevens2014); 8 formalin-embalmed elbows (mcgee2026, donors in its subject record); four cadaver arms (an1981, not read)."
+changes = "Anconeus peak force (inverse in fibre length) and elbow_strength_compared_with_each_man_of_holzbaur_2007's extension ratio, slightly."
