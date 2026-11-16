@@ -16,7 +16,7 @@ mod common;
 
 use std::error::Error;
 
-use biomech::integrate::{tr_bdf2, Tolerance};
+use biomech::integrate::{tr_bdf2, ImplicitError, Tolerance};
 use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
@@ -513,6 +513,27 @@ struct WholeArmRun {
     muscles: Vec<String>,
 }
 
+/// A whole-arm run that stopped before its end because its time step fell
+/// below the integrator's minimum: when, and each joint's largest departure
+/// from the target motion until then (radians).
+#[derive(Debug)]
+struct Stopped {
+    time: f64,
+    strayed: Vec<f64>,
+}
+
+impl std::fmt::Display for Stopped {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "the run stopped at {:.3} s, its step too small",
+            self.time
+        )
+    }
+}
+
+impl Error for Stopped {}
+
 /// From the arm hanging at the side with a kilogram in the hand, every one
 /// of the seven joints free, to the hand in front of the chest: shoulder
 /// raised forward and a little sideways and turned inward, elbow bent,
@@ -631,18 +652,32 @@ fn whole_arm(tendon: Tendon, tendons_as_stretched: bool) -> Result<WholeArmRun, 
             }
         }
     };
+    // The energy account is integrated with the motion, so what it leaves
+    // unaccounted is the integrator's error: 1.5e-5 J of the rigid run's
+    // 9.85 J at a tolerance of 1e-7 (fifteen parts in ten million), 3e-6 J
+    // at 1e-8, with every number quoted below unchanged to its last digit.
     let tolerance = Tolerance {
-        absolute: 1e-7,
-        relative: 1e-7,
+        absolute: 1e-8,
+        relative: 1e-8,
     };
-    let (end, work_done) = tr_bdf2(
+    let integrated = tr_bdf2(
         &mut derivative,
         0.0,
         duration + hold,
         &augmented,
         tolerance,
         &mut observe,
-    )?;
+    );
+    let (end, work_done) = match integrated {
+        Ok(found) => found,
+        Err(ImplicitError::StepTooSmall { time, .. }) => {
+            return Err(Box::new(Stopped {
+                time,
+                strayed: strayed.clone(),
+            }))
+        }
+        Err(error) => return Err(error.into()),
+    };
     let names: Vec<String> = arm.coordinates.iter().map(|c| c.name.clone()).collect();
     let before = model.energy(&start)?;
     let after = model.energy(&end.rows(0, n).into_owned())?;
@@ -754,10 +789,17 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
 #[test]
 fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     let run = whole_arm(Tendon::Stretchy, true)?;
-    // Measured: wrist flexion ends 0.16° from the target, the others within
-    // 0.1°.
+    // Measured: wrist flexion ends 0.11° from the target, the others within
+    // 0.05°, every joint at rest (0.015 rad/s at most). Before the fix
+    // round the controller reckoned each tendon as held still, so it
+    // counted on the force-velocity loss of fibres moving with the whole
+    // path when the stretching tendon took some of that motion: it
+    // undid more of the fibres' damping than they have, and with the
+    // measured force-velocity curve (twice as steep at rest as the
+    // published one) the wrist swung about a degree either way to the end
+    // of the hold, and on through a 2 s hold.
     check_whole_arm(&run, 0.5);
-    // The tendons store energy: 0.68 J more at the end than at the start.
+    // The tendons store energy: 0.46 J more at the end than at the start.
     assert!(run.tendon_gained > 0.3, "{}", run.tendon_gained);
     println!("tendon strain and fibre length over optimal, least to greatest:");
     for (index, name) in run.muscles.iter().enumerate() {
@@ -778,17 +820,21 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
     assert!(fibre.0 > 0.7 && fibre.1 < 1.0, "{fibre:?}");
     // The numbers the chapter quotes for this run.
-    // Since modelling round M-A (before: 1.06°, 0.16°, 11.70, 0.87, 10.83
-    // and 0.68 J, 0.82, 0.71 and 0.60); the chapter is to follow.
+    // Since modelling round M-A and the I47 fix round's reckoning of each
+    // tendon as stretching at its present rate (before M-A: 1.06°, 0.16°,
+    // 11.70, 0.87, 10.83 and 0.68 J, 0.82, 0.71 and 0.60; after M-A with
+    // the tendons reckoned as held still, the wrist still swinging: 2.18°,
+    // 0.28°, 10.52, 0.87, 9.65 and 0.47 J, 0.79, 0.68, 0.56); the chapter
+    // is to follow.
     let quoted = Quoted {
-        strayed: 2.18,
-        ended: 0.28,
-        work: 10.52,
+        strayed: 1.67,
+        ended: 0.11,
+        work: 10.51,
         lost: 0.87,
         gained: 9.65,
-        tendons: 0.47,
+        tendons: 0.46,
         activations: [
-            ("infraspinatus", 0.79),
+            ("infraspinatus", 0.78),
             ("deltoid_acromial", 0.68),
             ("deltoid_clavicular", 0.56),
         ],
@@ -799,19 +845,43 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
 #[test]
 fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestResult {
     // The controller's reckoning before it could take the tendons as
-    // stretched: the run reaches the end and its account closes, but the
-    // held pose settles where the controller's correction balances the
-    // error of its reckoning. The chapter quotes wrist flexion's 8.2°.
-    let run = whole_arm(Tendon::Stretchy, false)?;
-    let wrist = run
-        .names
-        .iter()
-        .position(|name| name == "wrist_flexion")
-        .ok_or("no wrist flexion")?;
-    let ended = run.ended[wrist].abs().to_degrees();
-    assert!((ended - 8.2).abs() < 0.06, "wrist flexion ended {ended}°");
-    let unaccounted = run.gained - (run.work - run.lost);
-    assert!(unaccounted.abs() < 1e-4, "unaccounted {unaccounted} J");
+    // stretched. Before modelling round M-A the run reached its end and the
+    // held pose settled where the controller's correction balanced the
+    // error of its reckoning, wrist flexion 8.2° from the target (the
+    // chapter quotes it). Since extensor carpi ulnaris has the 4.1 cm fibres
+    // measured in living adults (6.2 cm before) on its 24 cm tendon, the
+    // reckoning sends the wrist off its range instead. Reckoned at slack
+    // length, a stretched tendon's stretch is counted as fibre length: at
+    // 40 N, two per cent of 24 cm, 5 mm, which is 0.12 of the shorter
+    // fibres' optimal length (0.08 of the longer). As the wrist turns
+    // towards the thumb, the controller counts the relaxed ulnar extensor,
+    // at 1.4 of optimal length, as 1.5 and so on the steep part of the
+    // passive curve, about twice the passive pull its tendon carries; it
+    // leaves the ulnar deviators off (the extensor at the floor of
+    // activation), the wrist turns further, the extensor is stretched more
+    // and the over-reckoning grows. Wrist deviation runs 34° from its target
+    // by 1.3 s, past the end of the wrist's range towards the thumb (24°),
+    // where the thumb's muscles shorten fast and the time step falls below
+    // the integrator's minimum. With the tendons reckoned as stretched the
+    // same run settles within 0.11° (see the test above). The joints have no
+    // stops at the ends of their ranges in this model.
+    let stopped = match whole_arm(Tendon::Stretchy, false) {
+        Ok(run) => {
+            return Err(format!(
+                "the run reached its end, wrist deviation {:.2}° from the target",
+                run.ended[6].to_degrees()
+            )
+            .into())
+        }
+        Err(error) => error.downcast::<Stopped>()?,
+    };
+    println!("{stopped}");
+    // Before the end of the 1.5 s move.
+    assert!(stopped.time > 1.0 && stopped.time < 1.5, "{stopped}");
+    // Target 5° towards the little finger; the range towards the thumb ends
+    // at 24°.
+    let deviation = stopped.strayed[6].to_degrees();
+    assert!(deviation > 29.0, "wrist deviation strayed {deviation:.1}°");
     Ok(())
 }
 

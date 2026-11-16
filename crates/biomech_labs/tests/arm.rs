@@ -1296,7 +1296,7 @@ fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> T
     // the way. The run must still finish, follow its target and keep its
     // energy account.
     let mut lab = create("weight-curl")?;
-    lab.set("weight", 10.0)?;
+    lab.set("weight", 9.0)?;
     let end = run_to_the_end(lab.as_mut())?;
     assert!((end.time - 1.5).abs() < 1e-9, "{}", end.notice);
     assert!(end.notice.contains("Reset"), "{}", end.notice);
@@ -1328,7 +1328,7 @@ fn weight_curl_raises_its_heaviest_weight_with_muscles_at_full_activation() -> T
 
 #[test]
 fn weight_curl_stays_in_view_with_its_labels_apart_through_the_run() -> TestResult {
-    for (weight, from, to) in [(2.0, 20.0, 110.0), (10.0, 5.0, 130.0), (0.0, 60.0, 65.0)] {
+    for (weight, from, to) in [(2.0, 20.0, 110.0), (9.0, 5.0, 130.0), (0.0, 60.0, 65.0)] {
         let mut lab = create("weight-curl")?;
         lab.set("weight", weight)?;
         lab.set("from", from)?;
@@ -1529,7 +1529,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
             assert!(ends(series)?.0 < biceps_start, "{}", series.label);
         }
     }
-    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.32, 2); // 0.29
+    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.31, 2); // 0.29; 0.3150, written 0.32 in round M-A
     let radial = peak(brachioradialis, 0.0, 1.0);
     quotes.check("brachioradialis in the lift", radial, 0.17, 2); // 0.28
     quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.18, 2); // 0.28
@@ -1566,20 +1566,20 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     choose(lab.as_mut(), "tendon", "stretching")?;
     let end = reported_run(lab.as_mut())?;
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("stretching: largest distance, °", strayed, 0.20, 2); // 0.06
+    quotes.check("stretching: largest distance, °", strayed, 0.21, 2); // 0.06; 0.20 with each tendon reckoned as held still
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("stretching: fibre work, J", work, 8.84, 2); // 9.61
+    quotes.check("stretching: fibre work, J", work, 8.83, 2); // 9.61; 8.84 with each tendon reckoned as held still
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
     quotes.check("stretching: energy gained, J", gained, 8.13, 2); // 8.91
 
     // Step 7: the limit.
     choose(lab.as_mut(), "tendon", "rigid")?;
-    lab.set("weight", 10.0)?;
+    lab.set("weight", 9.0)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("10 kg: fibre work, J", work, 39.52, 2);
-    // The long head of biceps is fully on for a third of the lift, and
-    // brachioradialis for most of the hold, to its end.
+    quotes.check("9 kg: fibre work, J", work, 34.84, 2); // 10 kg: 39.52
+                                                         // The long head of biceps is fully on for a third of the lift, and
+                                                         // brachioradialis for most of the hold, to its end.
     let full = |series: &Series, from: f64, to: f64| -> f64 {
         series
             .points
@@ -1590,18 +1590,28 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
             .sum()
     };
     let biceps = full(activation_of(&end, "biceps long")?, 0.0, 1.0);
-    println!("10 kg: biceps long fully on for {biceps:.3} s of the lift");
+    println!("9 kg: biceps long fully on for {biceps:.3} s of the lift");
     assert!((biceps - 1.0 / 3.0).abs() < 0.05, "{biceps} s");
-    let held = full(activation_of(&end, "brachioradialis")?, 1.0, 1.5);
-    println!("10 kg: brachioradialis fully on for {held:.3} s of the hold");
-    assert!(held > 0.4, "{held} s");
+    // At 10 kg (before the arm's fibres and tendons were derived from the
+    // measurements in modelling round M-A) brachioradialis was also fully on
+    // for most of the hold, to its end; at 9 kg no muscle is fully on in the
+    // hold, brachioradialis ending highest at 0.59.
+    for series in &plot(&end, "activation")?.series {
+        let held = full(series, 1.0, 1.5);
+        let (_, last) = ends(series)?;
+        println!(
+            "9 kg: {} fully on for {held:.3} s of the hold, {last:.2} at its end",
+            series.label
+        );
+        assert!(held < 1e-9 && last < 0.6, "{}", series.label);
+    }
     let (_, last) = ends(activation_of(&end, "brachioradialis")?)?;
-    assert!(last > 0.999, "{last}");
+    quotes.check("9 kg: brachioradialis at the end", last, 0.59, 2);
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
-    println!("10 kg in 0.5 s: {}", end.notice);
+    println!("9 kg in 0.5 s: {}", end.notice);
     assert!(end.time < 0.1, "stopped at {}", end.time);
-    assert!(end.notice.contains("fall 9.0 N·m short"), "{}", end.notice);
+    assert!(end.notice.contains("fall 9.9 N·m short"), "{}", end.notice);
     quotes.result()
 }
 

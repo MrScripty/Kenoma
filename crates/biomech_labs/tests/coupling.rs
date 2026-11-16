@@ -407,9 +407,16 @@ fn past_the_stiffness_limit_the_swing_doubles_and_turns_over_at_every_step() -> 
         )?);
     }
     println!("256 ms: Newton steps of each search {searches:?}");
+    // The fewest were 17 (of 34, 37, 17, 42, 40, 34, 28, 34) until commit
+    // 3c10f8f2 (2026-11-15) assembled each brick's stiffness in another
+    // order and kept an element's own stiffness when it is positive but for
+    // rounding instead of clipping it by an eigensolution: the matrices
+    // differ by rounding, the searches take other paths (33, 28, 25, 37, 42,
+    // 26, 29, 34), and the swing below is the same to the digits held. The
+    // chapter's "between 17 and 42" is to follow.
     close(
         searches.iter().copied().fold(f64::INFINITY, f64::min),
-        17.0,
+        25.0,
         0.5,
     )?;
     close(searches.iter().copied().fold(0.0, f64::max), 42.0, 0.5)?;

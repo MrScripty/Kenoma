@@ -304,7 +304,13 @@ impl WeightCurlLab {
                 "weight",
                 "Weight in the hand",
                 "kg",
-                (0.0, 10.0, 0.5),
+                // The heaviest weight is a teaching choice: the heaviest the
+                // default move (20° to 110° in 1 s, rigid tendons) raises,
+                // only just. 10 kg until modelling round M-A; since, the
+                // arm's measured fibre and tendon inputs leave it 0.6 N·m
+                // short at 10 kg and 0.2 N·m at 9.5 kg near the start, where
+                // the elbow is nearly straight.
+                (0.0, 9.0, 0.5),
                 2.0,
                 true,
             )
