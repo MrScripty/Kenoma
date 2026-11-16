@@ -889,7 +889,7 @@ basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry not
 
 [ward2006cuff]
 source = "ward2006cuff"
-tables = ["h_joint_axes_and_frames", "h_sarcomere_lengths_in_situ"]
+tables = ["h_joint_axes_and_frames", "h_sarcomere_lengths_in_situ", "b_ward2006cuff_table1_rotator_cuff_architecture"]
 provenance = "primary"
 read = "full"
 n_subjects = 10

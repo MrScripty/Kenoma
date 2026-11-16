@@ -792,3 +792,59 @@ read = "not read"
 verified = "2026-11-13"
 licence = "not stated (NASA publication)"
 notes = "A lead that was not read; no data table takes a value from it. Open and likely the best single free compilation of segment mass, CM and inertia tables with regression equations; worth a dedicated download if regression-based (rather than fixed-fraction) segment scaling is wanted."
+
+# ---- Arm muscle architecture: fibre length and pennation (data round 2, issue I40), registered 2026-11-15
+
+[ruggiero2016]
+citation = "Ruggiero M, Cless D, Infantolino B (2016). Upper and lower limb muscle architecture of a 104 year-old cadaver. PLoS ONE 11(12):e0162963."
+doi = "10.1371/journal.pone.0162963"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5199092/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC full-text XML: methods, Tables 1-3, discussion). One embalmed female Caucasian cadaver, 104 y, 1.69 m, 73.4 kg, cause of death old age; right side; palmaris longus absent. Taken, in b_ruggiero2016_table2_upper_limb_architecture.csv (Table 2: all 50 upper-limb muscle rows and their 4 separate tendon rows): musculotendon and tendon mass and length, pennation at optimal length (goniometer at removal, converted assuming constant thickness), fascicle length (rule), sarcomere length (light microscopy at 400x, at least 60 sarcomeres a muscle), optimal fascicle length (Lf x 2.7/Ls), PCSA (embalmed density 1.112 g/cm3) and tendon cross-section. Read with care: one very old donor, embalmed, sarcomere lengths from fibres mounted on slides (1.61-7.02 um, two above 4.2 um), and short normalised lengths for the long arm muscles (biceps 4.4 and 6.7 cm, brachioradialis 7.3, teres major 3.6, triceps medial 3.2 cm). Lower-limb Table 3 not taken."
+
+[mirakhorlo2016]
+citation = "Mirakhorlo M, Visser JMA, Goislard de Monsabert BAAX, van der Helm FCT, Maas H, Veeger HEJ (2016). Anatomical parameters for musculoskeletal modeling of the hand and wrist. International Biomechanics 3(1):40-49."
+doi = "10.1080/23335432.2016.1191373"
+url = "https://repository.tudelft.nl/file/File_1412302e-a120-4a19-9b05-240618346d62"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (TU Delft repository copy of the published PDF; Table 2 checked against the rendered page). One fresh-frozen right arm of a female donor aged 87; no osteoarthritis at the MCP or PIP joints. Geometry by Optotrak; muscles then fixed in 4 % formalin; fibre and tendon length by calliper; sarcomere length by laser diffraction at three points per fibre; optimum fibre length normalised to 2.7 um (Walker and Schrodt 1974); pennation recorded only when above 10 deg; PCSA with density 1.0567 g/cm3. Taken, in b_mirakhorlo2016_table2_forearm_muscle_architecture.csv: optimum fibre length, tendon length, pennation, mass and PCSA of the wrist, forearm-rotator and extrinsic finger and thumb muscles (Table 2, p. 46); the intrinsic hand muscles of the same table were not transcribed. Anatomical variations of this specimen: palmaris brevis and the first palmar interosseus absent, extensor digitorum without a tendon to the little finger, a two-bellied FDS II. Supplementary coordinate tables (S4-S7) not read."
+
+[mathewson2014]
+citation = "Mathewson MA, Kwan A, Eng CM, Lieber RL, Ward SR (2014). Comparison of rotator cuff muscle architecture between humans and other selected vertebrate species. Journal of Experimental Biology 217(2):261-273."
+doi = "10.1242/jeb.083923"
+url = "https://muscle2.ucsd.edu/pubs/pdf/Mathewson_JEB_2014.pdf"
+read = "full"
+verified = "2026-11-15"
+licence = "not stated (copyright 2014 The Company of Biologists; copy hosted by the authors' laboratory; also free in PMC3898624)"
+notes = "Read in full from the authors' laboratory copy (methods, Table 1, discussion). The human rows are 12 shoulders from the same laboratory, reported as unpublished data (Altobelli et al.), fixed in 10 % buffered formaldehyde for 1-7 days; donor age and sex are not given in the text read. Fibre bundles from several regions; sarcomere length by laser diffraction; fibre and muscle lengths normalised to each species' optimal sarcomere length from the literature (the human value is not stated in the text read); regional surface pennation by goniometer; PCSA with density 1.056 g/cm3; human moment arms taken from Juul-Kristensen et al. 2000. Taken, in b_mathewson2014_table1_human_rotator_cuff_architecture.csv, the human rows of Table 1 (mean +/- SEM): normalised fibre length supraspinatus 56.46, infraspinatus 75.98, teres minor 72.45, subscapularis 63.64 mm; pennation 7.98, 11.81, 6.81, 13.33 deg; sarcomere length 3.11, 3.19, 2.95, 2.38 um; mass, normalised muscle length and PCSA. The ten animal species are not recorded."
+
+[zhang2024]
+citation = "Zhang Y, Herbert RD, Bilston LE, Bolsterlee B (2024). Three-dimensional architecture and moment arms of human rotator cuff muscles in vivo: interindividual, intermuscular, and intramuscular variations. Journal of Anatomy 245(2):258-270."
+doi = "10.1111/joa.14050"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11259750/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC full-text XML; supplementary Tables S1-S3 not read). 20 healthy adults (11 M, 9 F; 28 +/- 6 y; 171 +/- 8 cm; 64 +/- 11 kg), right shoulder, 3 T MRI: mDixon volumes and DTI deterministic tractography, supine with the arms at the side and slight (< 20 deg, unmeasured) external rotation. Taken, in f_zhang2024_table2_rotator_cuff_dti_architecture.csv (Table 2, mean +/- SD (CV) across participants): fascicle length supraspinatus 59.8 +/- 7.2, subscapularis 61.8 +/- 8.7, infraspinatus 69.7 +/- 11.7 (n 16), teres minor 41.9 +/- 5.2 mm (n 16); pennation 17-22 deg; volumes, relative volumes, PCSA (volume over fascicle length, no pennation factor) and moment arms 22.9-24.2 mm. Fascicle lengths are measured, not normalised to sarcomere length (the authors say optimal lengths cannot be had from DTI). The authors attribute their pennation, larger than in cadaver series, to age and to measuring 3D angles to the aponeurosis; they give their teres minor fascicles (31-42 % shorter than ward2006cuff and mathewson2014) as least reliable."
+
+[wu2024]
+citation = "Wu IT, Hyman SA, Norman MB, Sendek G, Powell JJ, Kirchberg TN, Berry DB, Lane JG, Singh A, Ward SR (2024). Muscle architecture properties of the deep region of the supraspinatus: a cadaveric study. Orthopaedic Journal of Sports Medicine 12(10):23259671241275522."
+doi = "10.1177/23259671241275522"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11483794/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (Europe PMC full-text XML; figure values not digitised). 25 formalin-embalmed shoulders (10 M, 14 F, 1 not documented; 87 +/- 11 y; 15 right, 10 left), 13 with intact cuffs, 3 partial and 9 full-thickness tears. One fascicle from each of seven regions, laser-diffraction sarcomere length, normalised to 2.7 um. Taken, in b_wu2024_text_supraspinatus_regional_architecture.csv: pennation deep 3.3 +/- 1.0, superficial posterior 11.0 +/- 3.9, superficial anterior 7.6 +/- 2.6 deg; sarcomere length 3.4, 3.1, 3.2 (+/- 0.2) um; deep normalised fibres 21.1 % and 34.5 % shorter than posterior and anterior; raw anterior fibre length 72 +/- 7 mm intact; muscle length 121 +/- 18 mm and mass 29.7 +/- 9.0 g over all 25. The normalised fibre lengths themselves are only plotted (Figure 3)."
+
+[benoit2025]
+citation = "Benoit AR, Nichols JA (2025). A normative dataset of thumb muscle fascicle lengths in healthy, young adults: an extended field-of-view ultrasound study. Journal of Biomechanics 192:112964."
+doi = "10.1016/j.jbiomech.2025.112964"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12629664/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "PMC author manuscript; 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (no open licence)"
+notes = "Read in full (author manuscript, Europe PMC full-text XML; figures not digitised). 18 healthy adults (10 M, 8 F; 22.7 +/- 2.0 y; 172.1 +/- 8.8 cm; 79.0 +/- 16.5 kg), dominant arm, extended field-of-view ultrasound at rest, seated with the elbow at about 120-140 deg; lengths not normalised to sarcomere length. Taken, in f_benoit2025_table1_forearm_thumb_fascicle_lengths.csv: FPL 6.5 +/- 0.8, APL 3.8 +/- 0.4, EPL 4.7 +/- 0.5, EPB 3.7 +/- 0.5 cm (Results; intrinsic APB and FPB not taken), and ECU 4.18 cm (our arithmetic on Table 1's per-participant measurements; no summary printed). The authors report FPL shorter than Lieber et al. 1992 and APL and EPB shorter than Jacobson et al. 1992 (p < 0.0001), and attribute the differences to living against preserved tissue and fixation with the fingers flexed."
