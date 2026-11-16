@@ -669,13 +669,13 @@ licence = "CC BY 4.0"
 notes = "Methods and results read. 34 participants (20 women, 14 men; median age 80.2 y, range 21.1-88.3; median BMI 24.0, 20.4-40.6). Right biceps brachii MRI fat fraction (T1 Dixon VIBE) 9.30 +/- 2.09 % (4.73-13.58); rectus femoris 7.87 +/- 2.76 %. Mostly elderly; gives an upper bound on arm intramuscular fat for this model. Value in k_multi_fat_mechanical_effects_r9."
 
 [rahemi2015]
-citation = "Rahemi H., Nigam N., Wakeling J. M. (2015). The effect of intramuscular fat on skeletal muscle mechanics: implications for the elderly and obese. Journal of the Royal Society Interface 12(109):20150365."
+citation = "Rahemi H, Nigam N, Wakeling JM (2015). The effect of intramuscular fat on skeletal muscle mechanics: implications for the elderly and obese. Journal of the Royal Society Interface 12(109):20150365."
 doi = "10.1098/rsif.2015.0365"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC4535407&resultType=core&format=json"
-read = "abstract"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4535407/"
+read = "full"
 verified = "2026-11-16"
-licence = "not stated (PMC free text PMC4535407, not in the open-access subset; PDF and HTML blocked to automated download)"
-notes = "Abstract read raw: 3D FE gastrocnemius as fibre-reinforced composite with fat in the base material in five ways; all fatty models gave lower fibre stress and muscle quality, attributed to stiffer base tissue; compliant aponeuroses and lower pennation reduce force further. Numbers were seen only as fetch-tool extracts of the PMC page (fat 2, 10, 20 %; about 25 % and 45 % force decrease for 10 % and 20 % fat at 15 deg pennation; bulk moduli 0.25e6 fat and 1e6 muscle) and are NOT taken as data: re-read the PMC text before use. No rows."
+licence = "not stated in the parts read (publisher version free in PMC, not in the open-access subset; Europe PMC full-text XML not available)"
+notes = "Read on the PMC article page (HTML; introduction, methods 2.1-2.6, results, discussion; the fat strain energy, Eq. 2.1-2.3, is printed only as equation images). A 3D finite-element gastrocnemius, a fibre-reinforced composite with fat mixed into the base material by volume fraction or placed as sparse or clumped fat points (variants M1-M6). Fat energy neo-Hookean W_fat = 0.13e6 (I1 - 3) Pa (shear modulus 260 kPa), from Tanner et al. 2006 breast models, read from the equation image; kappa_fat 0.25e6 (heel pad, Natali 2012) against kappa_muscle 1.0e6 (units not printed, Pa implied). Fat is stiffer than the isotropic muscle base material in this model. Result, quoted verbatim from the page text: 'an average of 25% and 45% decrease in force for 10% and 20% of fat accumulation' (15 deg pennation, normal aponeurosis stiffness, 20 % activation); a central 10 % clump cut force 11.3 %. No experimental validation. The abstract gives no percentages. Rows in k_multi_fat_in_models_r9; the effect is cited in r9-fat.md."
 
 [addison2014]
 citation = "Addison O., Marcus R. L., LaStayo P. C., Ryan A. S. (2014). Intermuscular fat: a review of the consequences and causes. International Journal of Endocrinology 2014:309570."
@@ -802,3 +802,278 @@ read = "abstract"
 verified = "2026-11-16"
 licence = "not stated (closed; copyright Elsevier)"
 notes = "Abstract only: 47 volunteers, ice bag on anterior thigh; time to cool muscle 1 cm below the adipose by 7 C: 8.0 +/- 3.4 (skinfold 0-10 mm), 23.3 +/- 6.7 (11-20), 37.8 +/- 9.6 (21-30), 58.6 +/- 11.7 min (31-40). Only bears on mechanics through temperature-dependent muscle rates under cold exposure. Value in k_multi_fat_mechanical_effects_r9."
+
+# --- What other models do with fat -------------------------------------------------------------
+
+# Research round F1 (fat), agent D (what other models do with fat). Verified 2026-11-16.
+
+[chen2026]
+citation = "Chen S, Jia L, Ren S, Ke C, Rong Q (2026). Development and surface indentation assessment of an MRI-based subject-specific hand-forearm finite element model: a preliminary study. Bioengineering (Basel) 13(9):1015."
+doi = "10.3390/bioengineering13091015"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13603692/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (MDPI open access)"
+notes = "Read: abstract, methods (Table 2 skin thickness, Table 4 candidate constitutive laws, indentation protocol), results Tables 7-10, limitations. One healthy adult male volunteer; MRI-based hand-forearm FE (179 components, separate skin, subcutaneous fat and muscle layers, Abaqus static). Three candidate laws per tissue taken from the literature and screened against in vivo indentation at three sites (26 mm indenter): fat Fat1 neo-Hookean mu 0.53 kPa + Prony g 0.39, tau 700 s (from Sims 2010), Fat2 4-term Ogden C 2.34, 4.08, -0.42, 1.34 kPa with m 1, -1, 2, -2 (from Mihai 2015), Fat3 3-term Ogden mu 49, 9, 40 kPa, alpha 5.51, 6.75, 5.26 (from Wei 2020 hand model). Best fits: Skin2-Fat2 at P1 (R2 0.972), Skin3-Fat3-Muscle3 at P2 (R2 0.973); the P2 optimum transferred badly to P3 (R2 0.344). Caveat: Fat1-Fat3 numbering taken from the Table 4 row order; Prony terms inactive in static runs; authors call the chosen sets 'site- and loading-specific apparent representations'. Rows in k_multi_fat_in_models_r9."
+
+[schiebl2025]
+citation = "Schiebl J, Elsner N, Birchinger P, Aschenbrenner J, Maufroy C, Troester M, et al. (2025). Quantification of the mechanical properties in the human-exoskeleton upper arm interface during overhead work postures in healthy young adults. Sensors (Basel) 25:4605."
+doi = "10.3390/s25154605"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12349243/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0 (MDPI open access)"
+notes = "Read: methods 2.2 (21 subjects, 10 F 11 M, 20-34 y; body fat by OMRON HBF-511B-E scale), results and discussion on stiffness, Appendix B.1 Table A2 (correlations) and Appendix B.2 (simplified FE upper arm). FE: homogeneous linear elastic soft tissue (shear modulus 4 kPa, E 22 kPa, 'muscle tissue according to [50]') around a 20 mm humerus in a 100 mm arm: fat is not separated. Model stiffness 6 N/mm perpendicular, 4 N/mm distoproximal, 0.11 and 0.03 N m/deg; measured medians 24-51 % smaller in translation. Body-fat percent correlated weakly with interface stiffness (r -0.20 to 0.30); authors attribute lower stiffness under the arm to more adipose there. Rows in k_multi_fat_in_models_r9."
+
+[lee2022]
+citation = "Lee B, Jeong JH, Hong J, Park YH (2022). Correlation analysis of human upper arm parameters to oscillometric signal in automatic blood pressure measurement. Scientific Reports 12:19763."
+doi = "10.1038/s41598-022-24264-9"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9672327/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (analytical model, simple FEM, MRI-based FEM, phantom), results and discussion. 2D COMSOL upper-arm cross-section from an atlas MRI image with skin (E 150 kPa), fat (E 37 kPa, nu 0.45) and one muscle layer (E 55 kPa) around a fixed bone, brachial artery in the fat; linear elastic because strain under cuff < 10 %. Fat and muscle constants from Escobar et al. 2014 (ORS meeting abstract). Lumped soft tissue E 47.5 kPa in the simple models. Fat size was the most influential of the added parameters on oscillometric amplitude (qualitative, Fig. 6b). Validation only on a silicone phantom with a mock circulation, no human data. Rows in k_multi_fat_in_models_r9."
+
+[ramasamy2018]
+citation = "Ramasamy E, Avci O, Dorow B, Chong SY, Gizzi L, Steidle G, Schick F, Roehrle O (2018). An efficient modelling-simulation-analysis workflow to investigate stump-socket interaction using patient-specific, three-dimensional, continuum-mechanical, finite element residual limb models. Frontiers in Bioengineering and Biotechnology 6:126."
+doi = "10.3389/fbioe.2018.00126"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6156538/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: introduction (review of fused-muscle stump models), segmentation (fat mask = limb minus muscle and femur), material model and Table 1, results on stresses, discussion. One transfemoral residual limb (DT-MRI). Skin/fat layer given exactly the muscle Mooney-Rivlin constants of Roehrle et al. 2017 (C1 2.5e-6 MPa, C2 6e-3 MPa) with the fibre term switched off (gamma_S = 1). States that earlier stump models (Portnoy 2008, Cagle 2018: muscle-fat complex; Sengeh 2016: fused muscle and skin) made no fat-muscle distinction. No comparison with measurement in the parts read. Rows in k_multi_fat_in_models_r9."
+
+[vathulya2026]
+citation = "Vathulya M, Aj P, Mishra M, Kandwal P (2026). Exploring how subcutaneous fat prevents pressure sores: a study using ultrasound and finite element analysis. Indian Journal of Plastic Surgery 59:202-209."
+doi = "10.1055/s-0046-1816058"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13467266/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY"
+notes = "Read: methods (FEA, Table 1), FEA results, discussion; the clinical ultrasound part (about 100 patients, sacral fat thickness vs Braden score) skimmed. MRI-based sacral FE model with fat thickness varied 20-60 mm (SolidWorks), first-order Ogden: muscle mu 1907 Pa alpha 4.6, fat mu 1700 Pa alpha 26, skin mu 220000 Pa alpha 12; fat density 0.9196 kg/L; constants cited to Al-Dirini 2016 and Payne 2015. Muscle maximum deformation fell from 47.607 mm (20 mm fat) to 31.658 mm (60 mm fat). No validation of the FE model against measurement. Rows in k_multi_fat_in_models_r9."
+
+[jia2023]
+citation = "Jia J, Gong S, Zhang A, Jiang L, Yao Y (2023). Stiffening of the gluteal muscle increased the intramuscular stress: an in-silico implication of deep tissue injury. Heliyon 9:e13459."
+doi = "10.1016/j.heliyon.2023.e13459"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9929311/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 4.0"
+notes = "Read: methods 2.1-2.3 (model, Table 1-2, inverse FEA, pressure mat), results, discussion. Semi-3D (4 mm thick) buttock section (COMSOL) with ischial tuberosity, gluteal muscle, fat ('fat and skin were considered as the part of fat') and cushion; Ogden with nu 0.49. Long-term shear moduli by inverse FEA against one male's (1.72 m, 70 kg) Tekscan seat pressure map: muscle 239.1 Pa, fat+skin 10.6 kPa; alpha 15.7 (muscle) and 3.5 (fat, from Omidi 2014). Note fat came out about 44x stiffer than muscle. Rows in k_multi_fat_in_models_r9."
+
+[wilson2006]
+citation = "Wilson C, King MA, Yeadon MR (2006). Determination of subject-specific model parameters for visco-elastic elements. Journal of Biomechanics 39:1883-1890."
+doi = "10.1016/j.jbiomech.2005.05.012"
+url = "https://ndownloader.figshare.com/files/17268260 (Loughborough repository author manuscript, figshare article 9620528)"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND 2.5 (author manuscript in Loughborough institutional repository)"
+notes = "Read in full; equations (1)-(2) and Tables 1-2 read on the rendered pages because text extraction lost the symbols. Elite male high jumper, 1.89 m, 82 kg. Eight-segment planar model; wobbling masses in takeoff shank, thigh and trunk attached by spring-dampers F = (-k x - b xdot)|x|; fixed/wobbling split from Clarys & Marfell-Jones 1986, fixed mass a uniform cylinder of density 1.1 kg/L. Table 1 masses (trunk+head 4.052/34.896 kg, thigh 2.638/8.232, shank 1.554/3.223); Table 2 stiffness and damping from simulated annealing (combined: k calf 311.9, thigh 384.1, trunk 306.3; b 0.9, 6.2, 0.6) printed under the header 'coefficient x10^-3' with units N m^-2 and N s m^-2: read as printed; the scale factor is ambiguous. Rows in k_multi_fat_in_models_r9."
+
+[sengeh2016]
+citation = "Sengeh DM, Moerman KM, Petron A, Herr H (2016). Multi-material 3-D viscoelastic model of a transtibial residuum from in-vivo indentation and MRI data. Journal of the Mechanical Behavior of Biomedical Materials 59:379-392."
+doi = "10.1016/j.jmbbm.2016.02.020"
+url = "https://arxiv.org/pdf/1602.08956"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated (arXiv submitted version; journal copyright Elsevier)"
+notes = "Read: abstract, introduction, methods 2.1-2.3, Table 1, results Table 2-3 text, discussion. One male bilateral transtibial amputee (50 y, 77 kg). FEBio model with a uniform 3 mm skin-adipose layer over a muscle-soft tissue complex; 2nd-order Ogden (c1 = c2 = c, m1 = -m2 = m) + QLV, kappa = 100 c. Inverse FEA at 4 of 18 robotic indentation sites: skin-adipose c 5.22 kPa, m 4.79, gamma 3.57 MPa, tau 0.32 s; muscle complex c 5.20 kPa, m 4.78, gamma 3.47 MPa, tau 0.34 s; 7 +/- 3 % error at 14 hold-out sites. Concludes one bulk material would do for this residuum. Rows in k_multi_fat_in_models_r9."
+
+[ranger2023]
+citation = "Ranger BJ, Moerman KM, Anthony BW, Herr HM (2023). Constitutive parameter identification of transtibial residual limb soft tissue using ultrasound indentation and shear wave elastography. Journal of the Mechanical Behavior of Biomedical Materials 137:105541."
+doi = "10.1016/j.jmbbm.2022.105541"
+url = "https://arxiv.org/pdf/2211.13023"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY-NC-ND (arXiv version, per Unpaywall)"
+notes = "Read: methods (subjects, model), Tables 1-3, discussion and limitations. Two amputees (three residual limbs). Two-component FE (soft tissue complex + bone): 'no skin/adipose layers or other anatomical structures such as tendons were accounted for'. Ogden-type c 5.445 kPa (subject 1), 10.488 and 7.841 kPa (subject 2 left/right). Mentions increased intramuscular adipose after long prosthesis use (Bramley 2021). Rows in k_multi_fat_in_models_r9."
+
+[mordhorst2015]
+citation = "Mordhorst M, Heidlauf T, Roehrle O (2015). Predicting electromyographic signals under realistic conditions using a multiscale chemo-electro-mechanical finite element model. Interface Focus 5:20140076."
+doi = "10.1098/rsfs.2014.0076"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4342944/ (HTML)"
+read = "full"
+verified = "2026-11-16"
+licence = "not stated in the parts read (publisher version in PMC)"
+notes = "Read: methods 2.1-2.5 including Table 1 and material-parameter text, results 3.1-3.4 text. Fat/skin layer over muscle in a 3D FE chemo-electro-mechanical model; mechanically 'The same Mooney-Rivlin parameters as for the passive muscle tissue are used to describe the mechanical behaviour of the fat/skin tissue' (c10 6.4e-10 kPa, c01 3.63 kPa, from Heidlauf & Roehrle 2013); fat conductivity 0.4 mS/cm, skin 0.2 mS/cm. Cuboid: 0.2 cm fat; tibialis anterior geometry: about 6 mm fat and 1.5 mm skin. Mechanical effect of fat not reported. Rows in k_multi_fat_in_models_r9."
+
+[klotz2022]
+citation = "Klotz T, Gizzi L, Roehrle O (2022). Investigating the spatial resolution of EMG and MMG based on a systemic multi-scale model. Biomechanics and Modeling in Mechanobiology 21:983-997."
+doi = "10.1007/s10237-022-01572-7"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9132853/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: the parts on the fat layer (methods set-up, Table 1 conductivities, results on fat thickness, discussion). Fat is an electrically passive volume conductor only (conductivity 0.4 mS/cm, Rush 1963), thickness 0, 0.2 or 0.4 cm over a muscle block; no mechanical fat. Surface EMG RMS rose by factors 1.67 and 2.72 with 0.2 and 0.4 cm fat (fixed fibre-to-electrode distance). Not mechanics: no rows; listed so the lead knows the Roehrle-group EMG fat layers carry no mechanical constants beyond mordhorst2015."
+
+[liu2023]
+citation = "Liu S, Beillas P, Ding L, Wang X (2023). PIPER adult comfort: an open-source full body human body model for seating comfort assessment and its validation under static loading conditions. Frontiers in Bioengineering and Biotechnology 11:1170768."
+doi = "10.3389/fbioe.2023.1170768"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10267746/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (model adaptation, Table 1 materials, mass distribution, experiment), results and discussion. Male, 40 y, 1.74 m, 79.5 kg. 'the muscles and adipose tissues were lumped together in a homogeneous isotropic material called flesh'; MAT_077 Mu1 3e-6 GPa (3 kPa), alpha1 2.0, nu 0.499, density 9e-7 kg/mm3; low-modulus law 'as in Janak (2020) based on the results from Comley and Fleck (2012)'. Rigid bones; skin 1 mm shells E 2.5e-3 GPa. Validation against the same subject on a reconfigurable seat: force errors <= 22.3 N horizontal and 15.5 N vertical; seat pan contact area +5.8 %, peak pressure -6.4 %, mean pressure +1.2 %. Rows in k_multi_fat_in_models_r9."
+
+[doherty2022]
+citation = "Doherty S, Landis B, Owings TM, Erdemir A (2022). Template models for simulation of surface manipulation of musculoskeletal extremities. PLoS ONE 17(8):e0272051."
+doi = "10.1371/journal.pone.0272051"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9377586/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (Table 1 donors, CT segmentation, lumped flesh neo-Hookean, K/C1 = 1000, calibration loop), Table 4 results, discussion. Two cadaver donors (male 65 y, 77.1 kg, BMI 24; female 62 y, 68.0 kg, BMI 21), upper arm, lower arm, upper leg, lower leg. Skin, fat and muscle lumped into one uncoupled neo-Hookean flesh on rigid bone (FEBio): C1 upper arm 0.00358 (F) and 0.00342 MPa (M), lower arm 0.00133 (F) and 0.00596 MPa (M); calibrated to the specimen's ultrasound indentation slope. Rows in k_multi_fat_in_models_r9."
+
+[wang2021buttock]
+citation = "Wang K, Chen Y, Huang S, Wang L, Niu W (2021). Subcutaneous fat thickness remarkably influences contact pressure and load distribution of buttock in seated posture. Journal of Healthcare Engineering 2021:4496416."
+doi = "10.1155/2021/4496416"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8654536/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (model, Table 1, evaluation, fat-thickness variants), results, discussion. 3D buttock-thigh FE scaled to a 175 cm male; Ogden fat mu1 1166.7 Pa, alpha1 16.2, 920 kg/m3; muscle mu1 1907.4 Pa, alpha1 4.6; skin E 0.15 MPa; all from Al-Dirini et al. 2016. Fat under the ischial tuberosity morphed to 6, 14, about 22 and 30 mm: peak contact pressure 0.149 MPa (6 mm) to 0.052 MPa (30 mm) on a rigid seat. Evaluated only qualitatively against a literature pressure map. Id suffixed because wang2021 exists in the registry. Rows in k_multi_fat_in_models_r9."
+
+[henao2020]
+citation = "Henao SC, Orozco C, Ramirez J (2020). Influence of gait cycle loads on stress distribution at the residual limb/socket interface of transfemoral amputees: a finite element analysis. Scientific Reports 10:4985."
+doi = "10.1038/s41598-020-61915-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7081319/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (materials, neo-Hookean law), results headline values, discussion. 14 transfemoral amputees; bulk soft tissue (fat not separated) generalized neo-Hookean C10 11.6 kPa, D1 11.9 MPa^-1, density 1000 kg/m3, 'identified from an inverse method developed by Affagard et al.' (thigh, J Biomech 2015). Validation by comparison of peak-pressure location with patient comfort only. Rows in k_multi_fat_in_models_r9."
+
+[atehortua2026]
+citation = "Atehortua J, Valencia F, Ramirez J (2026). Influence of the pelvic bone and gluteal zone over the stress state at the interaction between the prosthetic socket and residual limb for people with transfemoral amputation. Frontiers in Bioengineering and Biotechnology 14:1938922."
+doi = "10.3389/fbioe.2026.1938922"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13661942/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Read: methods (materials) and the results/discussion headline values. 15 patients; bulk soft tissue including the gluteal zone neo-Hookean C10 0.0116 MPa, D1 11.9 MPa^-1, the same constant as henao2020, cited to Tran 2007, Henao 2020b, Isaza Lopez 2013 and Affagard 2015. Rows in k_multi_fat_in_models_r9."
+
+[segain2024]
+citation = "Segain A, Sciume G, Pillet H, Rohan PY (2024). In vivo mechanical response of thigh soft tissues under compression: a two-layer model allows an improved representation of the local tissue kinematics. Journal of the Mechanical Behavior of Biomedical Materials 156:106584."
+doi = "10.1016/j.jmbbm.2024.106584"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jmbbm.2024.106584%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Elsevier; HAL and ENSAM SAM author copies exist but returned a bot check / 403)"
+notes = "Abstract only. 7 volunteers (data of Fougeron 2020), thigh ultrasound indentation, inverse FEA with Ogden laws: monolayer mu 198 +/- 322 Pa, alpha 37; bilayer muscle mu 1675 +/- 1127 Pa, alpha 22 +/- 14, fat mu 537 +/- 1131 Pa, alpha 32 +/- 7 (median +/- IQR). Adding the fat layer reduced the error on local force-displacement curves and moved the location of maximal compressive strain. Rows in k_multi_fat_in_models_r9 (read_depth abstract)."
+
+[linderganz2007]
+citation = "Linder-Ganz E, Shabshin N, Itzchak Y, Gefen A (2007). Assessment of mechanical conditions in sub-dermal tissues during sitting: a combined experimental-MRI and finite element approach. Journal of Biomechanics 40:1443-1454."
+doi = "10.1016/j.jbiomech.2006.06.020"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jbiomech.2006.06.020%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Elsevier; closed)"
+notes = "Abstract only. Six healthy subjects, subject-specific 2D coronal buttock FE from open MRI with muscle and fat. Validation: FE peak interface pressure 18 +/- 3 kPa vs measured 17 +/- 4 kPa. Peak compressive strain/stress fat 46 +/- 7 % / 18 +/- 4 kPa vs gluteus 74 +/- 7 % / 32 +/- 9 kPa. Fat constants not in the abstract. Rows in k_multi_fat_in_models_r9 (abstract)."
+
+[aldirini2016]
+citation = "Al-Dirini RMA, Reed MP, Hu J, Thewlis D (2016). Development and validation of a high anatomical fidelity FE model for the buttock and thigh of a seated individual. Annals of Biomedical Engineering 44:2805-2816."
+doi = "10.1007/s10439-016-1560-3"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s10439-016-1560-3%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Springer; closed)"
+notes = "Abstract only. One seated subject; 28 muscles, inter-muscular fat, subcutaneous fat, skin. MRI validation of soft-tissue deformation 4.7 +/- 4.4 mm. Max strains muscle 41/110/79 % vs fat 21/62/41 %. Its Ogden constants (fat mu 1166.7 Pa, alpha 16.2; muscle 1907.4 Pa, alpha 4.6) are known here only second-hand from wang2021buttock; vathulya2026 also cites it. Row in k_multi_fat_in_models_r9 (abstract)."
+
+[gittoes2006jab]
+citation = "Gittoes MJR, Kerwin DG (2006). Component inertia modeling of segmental wobbling and rigid masses. Journal of Applied Biomechanics 22:148-154."
+doi = "10.1123/jab.22.2.148"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1123/jab.22.2.148%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Human Kinetics; closed)"
+notes = "Abstract only. Subject-specific inertia of wobbling (soft tissue) and rigid (bone) masses from 59 geometric solids and 95 anthropometric measurements in 7 females; whole-body mass predicted better than 3.0 % (max 4.9 %) with cadaver densities. Row in k_multi_fat_in_models_r9 (abstract)."
+
+# ---- originals of constants reused by the models above (no rows of their own here) ----
+
+[sims2010]
+citation = "Sims AM, Stait-Gardner T, Fong L, Morley JW, Price WS, Hoffman M, Simmons A, Schindhelm K (2010). Elastic and viscoelastic properties of porcine subdermal fat using MRI and inverse FEA. Biomechanics and Modeling in Mechanobiology 9:703-711."
+doi = "10.1007/s10237-010-0207-9"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s10237-010-0207-9%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Springer; closed)"
+notes = "Abstract only. Porcine subdermal fat, confined indentation in MRI, inverse FEA: neo-Hookean mu 0.53 +/- 0.31 kPa, Prony alpha 0.39 +/- 0.03, tau 700 +/- 255 s. Origin of chen2026 'Fat1'."
+
+[mihai2015]
+citation = "Mihai LA, Chin L, Janmey PA, Goriely A (2015). A comparison of hyperelastic constitutive models applicable to brain and fat tissues. Journal of the Royal Society Interface 12:20150486."
+doi = "10.1098/rsif.2015.0486"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1098/rsif.2015.0486%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "CC BY (per Europe PMC record; only the abstract was read)"
+notes = "Abstract only. Fat and brain modelled as isotropic incompressible hyperelastic; neo-Hookean, Mooney-Rivlin, Fung and Gent fail under combined stretch and shear, a subclass of Ogden models fits. Origin of chen2026 'Fat2' (4-term Ogden)."
+
+[tanner2006]
+citation = "Tanner C, Schnabel JA, Hill DLG, Hawkes DJ, Leach MO, Hose DR (2006). Factors influencing the accuracy of biomechanical breast models. Medical Physics 33:1758-1769."
+doi = "10.1118/1.2198315"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1118/1.2198315%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (AAPM; closed)"
+notes = "Abstract only. Breast FE models vs MRI landmarks under 20 % compression; accuracy most sensitive to Poisson's ratio and boundary conditions; best with fibroglandular tissue at most four times stiffer than fat. No fat constant in the abstract. Cited by rahemi2015 as the source of its fat energy 0.13e6 (I1 - 3) Pa."
+
+[natali2012]
+citation = "Natali AN, Fontanella CG, Carniel EL (2012). A numerical model for investigating the mechanics of calcaneal fat pad region. Journal of the Mechanical Behavior of Biomedical Materials 5:216-223."
+doi = "10.1016/j.jmbbm.2011.08.025"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jmbbm.2011.08.025%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Elsevier; closed)"
+notes = "Abstract only. Heel fat pad as adipose chambers in collagen septae; adipose constitutive law from pig data. Cited by rahemi2015 for the fat bulk modulus 0.25e6."
+
+[omidi2014]
+citation = "Omidi E, Fuetterer L, Reza Mousavi S, Armstrong RC, Flynn LE, Samani A (2014). Characterization and assessment of hyperelastic and elastic properties of decellularized human adipose tissues. Journal of Biomechanics 47(15):3657-3663."
+doi = "10.1016/j.jbiomech.2014.09.035"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jbiomech.2014.09.035%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Elsevier; closed)"
+notes = "Abstract only. Indentation and inverse FEA of decellularised adipose from five depots vs normal breast adipose; little intrinsic nonlinearity. Cited by jia2023 for the fat Ogden alpha 3.5."
+
+[affagard2015]
+citation = "Affagard JS, Feissel P, Bensamoun SF (2015). Identification of hyperelastic properties of passive thigh muscle under compression with an inverse method from a displacement field measurement. Journal of Biomechanics 48:4081-4086."
+doi = "10.1016/j.jbiomech.2015.10.007"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jbiomech.2015.10.007%22&resultType=core"
+read = "abstract"
+verified = "2026-11-16"
+licence = "not stated (Elsevier; HAL copy hal-03807683 not fetched)"
+notes = "Abstract only. 2D MRI thigh FE with quadriceps, ischio, gracilis, sartorius and fat segmented separately; neo-Hookean C10 and D identified per tissue by inverse method from ultrasound + DIC displacement fields. Values not in abstract. henao2020 and atehortua2026 take a single bulk C10 11.6 kPa, D1 11.9 MPa^-1 from it; which tissue's value that is was not checked."
+
+[escobar2014]
+citation = "Escobar P, Wittles S, Asfour S, Latta L (2014). Mechanical characteristics of muscle, skin and fat - elastic moduli for finite element modeling of limbs. Orthopaedic Research Society (ORS) 2014 Annual Meeting (abstract)."
+url = "not read (cited by lee2022 as ref 34)"
+read = "registry"
+verified = "2026-11-16"
+licence = "not stated"
+notes = "Meeting abstract known only from lee2022's reference list; source of lee2022's fat E 37 kPa, muscle E 55 kPa and lumped 47.5 kPa, all nu 0.45."
+
+[heidlauf2013]
+citation = "Heidlauf T, Roehrle O (2013). Modeling the chemoelectromechanical behavior of skeletal muscle using the parallel open-source software library OpenCMISS. Computational and Mathematical Methods in Medicine 2013:517287."
+doi = "10.1155/2013/517287"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1155/2013/517287%22&resultType=core"
+read = "registry"
+verified = "2026-11-16"
+licence = "CC BY (per Europe PMC record; not read)"
+notes = "Bibliographic record only. Source of the passive-muscle Mooney-Rivlin constants (c10 6.4e-10 kPa, c01 3.63 kPa) that mordhorst2015 also gives to its fat/skin layer."
+
+[wei2020]
+citation = "Wei Y, Zou Z, Wei G, Ren L, Qian Z (2020). Subject-specific finite element modelling of the human hand complex: muscle-driven simulations and experimental validation. Annals of Biomedical Engineering 48:1181-1195."
+doi = "10.1007/s10439-019-02439-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1007/s10439-019-02439-2%22&resultType=core"
+read = "registry"
+verified = "2026-11-16"
+licence = "CC BY (per Europe PMC record; not read)"
+notes = "Bibliographic record only. Source of chen2026 'Fat3' (3-term Ogden mu 49, 9, 40 kPa); a lead for a hand model with a fat layer."
+
+[john2022]
+citation = "John J, Klug C, Kranjec M, Svenning E, Iraeus J (2022). Hello, world! VIVA+: a human body model lineup to evaluate sex-differences in crash protection. Frontiers in Bioengineering and Biotechnology 10:918904."
+doi = "10.3389/fbioe.2022.918904"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9343945/fullTextXML"
+read = "full"
+verified = "2026-11-16"
+licence = "CC BY 4.0"
+notes = "Main text read for soft tissue: subcutaneous 'flesh' is one material; material constants are only in Supplementary Material A Table A1, whose PDF could not be fetched (PMC CDN returned HTML). Tied vs surface-to-surface contact between ribcage and subcutaneous soft tissue changed hub-impact plateau force by about +1 kN. No rows."

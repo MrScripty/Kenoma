@@ -373,7 +373,7 @@ notes = "Height and weight percentiles (Gordon et al. 1989) are in Table 1: from
 
 [saul2015]
 source = "saul2015"
-tables = ["b_saul2015_table3_muscle_parameters", "b_specific_tension_used_by_models", "g_saul2015_table1_model_segment_inertia", "h_shoulder_rhythm_models"]
+tables = ["b_saul2015_table3_muscle_parameters", "b_specific_tension_used_by_models", "g_saul2015_table1_model_segment_inertia", "h_shoulder_rhythm_models", "k_multi_fat_in_models_r9"]
 provenance = "primary"
 read = "full"
 n_subjects = "not applicable"
