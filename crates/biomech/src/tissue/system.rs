@@ -18,7 +18,7 @@ use std::sync::OnceLock;
 
 use nalgebra::{Matrix3, Vector3};
 
-use super::extension::Extension;
+use super::extension::{Extension, Reduction};
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
@@ -73,6 +73,8 @@ pub struct System<'a> {
     /// term forgets them.
     full: OnceLock<BlockMatrix>,
     reduced: OnceLock<BlockMatrix>,
+    /// How the first reduces into the second, made with them.
+    reduction: OnceLock<Reduction>,
 }
 
 /// A system's energy and its derivative in one shape.
@@ -124,6 +126,7 @@ impl<'a> System<'a> {
     fn forget_patterns(&mut self) {
         self.full = OnceLock::new();
         self.reduced = OnceLock::new();
+        self.reduction = OnceLock::new();
     }
 
     pub fn node_count(&self) -> usize {
@@ -141,16 +144,27 @@ impl<'a> System<'a> {
         if self.extension.is_empty() {
             return self.full_pattern();
         }
-        self.reduced
-            .get_or_init(|| {
-                let groups = self.groups();
-                let mapped: Vec<Vec<usize>> = self
-                    .extension
-                    .map_groups(groups.iter().map(|group| &group[..]))
-                    .collect();
-                BlockMatrix::for_elements(self.node_count, &mapped)
-            })
-            .clone()
+        self.reduced_pattern().clone()
+    }
+
+    /// The pattern of the unknowns, when nodes are tied.
+    fn reduced_pattern(&self) -> &BlockMatrix {
+        self.reduced.get_or_init(|| {
+            let groups = self.groups();
+            let mapped: Vec<Vec<usize>> = self
+                .extension
+                .map_groups(groups.iter().map(|group| &group[..]))
+                .collect();
+            BlockMatrix::for_elements(self.node_count, &mapped)
+        })
+    }
+
+    /// How a matrix over every node reduces to the unknowns.
+    fn reduction(&self) -> &Reduction {
+        self.reduction.get_or_init(|| {
+            self.extension
+                .reduction(self.full_pattern_ref(), self.reduced_pattern())
+        })
     }
 
     fn groups(&self) -> Vec<[usize; 8]> {
@@ -171,9 +185,12 @@ impl<'a> System<'a> {
 
     /// The pattern over every node, tied or not.
     fn full_pattern(&self) -> BlockMatrix {
+        self.full_pattern_ref().clone()
+    }
+
+    fn full_pattern_ref(&self) -> &BlockMatrix {
         self.full
             .get_or_init(|| BlockMatrix::for_elements(self.node_count, &self.groups()))
-            .clone()
     }
 
     /// The system's energy and gradient in shape `x`. When `stiffness` is
@@ -203,8 +220,7 @@ impl<'a> System<'a> {
         let mut full = self.full_pattern();
         let mut evaluation = self.gather(x, Some(&mut full), curvature)?;
         self.extension.carry(&mut evaluation.gradient);
-        reduced.clear();
-        self.extension.reduce(&full, reduced);
+        self.reduction().reduce(&self.extension, &full, reduced);
         Ok(evaluation)
     }
 

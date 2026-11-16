@@ -24,6 +24,21 @@ pub struct BlockMatrix {
     extra: ExtraBlocks,
 }
 
+/// Where a [`BlockMatrix`] has blocks in its pattern, without their values.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Pattern {
+    row_start: Vec<usize>,
+    columns: Vec<usize>,
+}
+
+impl Pattern {
+    /// Whether `matrix` has this pattern (what it holds outside the pattern
+    /// aside).
+    pub(super) fn matches(&self, matrix: &BlockMatrix) -> bool {
+        self.row_start == matrix.row_start && self.columns == matrix.columns
+    }
+}
+
 /// The blocks of a [`BlockMatrix`] outside its pattern: each block's sum is
 /// kept in the order its parts were added, found through a hash of its
 /// `(row, column)`, and read in the order of `(row, column)`. Contact
@@ -175,7 +190,44 @@ impl BlockMatrix {
         self.extra.ordered().map(|(key, _)| *key)
     }
 
-    fn slot(&self, row: usize, column: usize) -> Option<usize> {
+    /// The matrix's pattern of blocks, without their values.
+    pub(super) fn pattern(&self) -> Pattern {
+        Pattern {
+            row_start: self.row_start.clone(),
+            columns: self.columns.clone(),
+        }
+    }
+
+    /// `(row, column)` of every block of the pattern, in the order of the
+    /// pattern's slots.
+    pub(super) fn pattern_entries(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        (0..self.node_count()).flat_map(move |row| {
+            self.columns[self.row_start[row]..self.row_start[row + 1]]
+                .iter()
+                .map(move |&column| (row, column))
+        })
+    }
+
+    /// The blocks of the pattern, in the order of its slots.
+    pub(super) fn pattern_blocks(&self) -> &[Matrix3<f64>] {
+        &self.blocks
+    }
+
+    /// The blocks of the pattern, in the order of its slots, to be written.
+    pub(super) fn pattern_blocks_mut(&mut self) -> &mut [Matrix3<f64>] {
+        &mut self.blocks
+    }
+
+    /// The blocks held outside the pattern, in order, as
+    /// `(row, column, block)`.
+    pub(super) fn extra_entries(&self) -> impl Iterator<Item = (usize, usize, &Matrix3<f64>)> {
+        self.extra
+            .ordered()
+            .map(|((row, column), block)| (*row, *column, block))
+    }
+
+    /// The slot of block `(row, column)` in the pattern, if it has one.
+    pub(super) fn slot(&self, row: usize, column: usize) -> Option<usize> {
         let (start, end) = (self.row_start[row], self.row_start[row + 1]);
         self.columns[start..end]
             .binary_search(&column)
@@ -222,11 +274,7 @@ impl BlockMatrix {
                 (self.row_start[row]..self.row_start[row + 1])
                     .map(move |slot| (row, self.columns[slot], &self.blocks[slot]))
             })
-            .chain(
-                self.extra
-                    .ordered()
-                    .map(|((row, column), block)| (*row, *column, block)),
-            )
+            .chain(self.extra_entries())
     }
 
     pub fn diagonal(&self, node: usize) -> Matrix3<f64> {
