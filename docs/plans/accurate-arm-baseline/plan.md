@@ -37,6 +37,7 @@ Out of scope: real-time speed, the learned surrogate model, and anything beyond 
 | D5 | Model inputs live in `models/`; measurements used only to judge the model live in `reference/`. Both carry provenance and a source id resolved in the registry `reference/sources/`. | this plan |
 | D6 | The new book is a fresh tree in `book/` built with mdBook; data, proofs and build notes are appendices. The old book stays published until the new one passes its gates. | repository owner, 2026-11-13 |
 | D7 | Lean statements are about the laws the code implements, and each proved property is mirrored by a test on the Rust code. | repository owner, 2026-11-13 |
+| D8 | One best-informed composite arm, not a model of one person or cohort. Gather as much supporting data as possible for every part of the simulation, cite each value to its original source, and derive each parameter from all of the evidence with the reason stated. The model may be accurate yet miss some nuance. Adapting the model to age, sex, height, weight and fat versus lean mass is a later goal and is not built now, but every measurement records the subject data it will need: number, age, sex, height, mass, living or cadaveric, condition, and method, with "not reported" where the source is silent. A result outside one study's spread is read against that study's subjects and method. | repository owner, 2026-11-15 |
 
 Composed-design review: **applicable**; see [reports/composed-design.md](reports/composed-design.md).
 
