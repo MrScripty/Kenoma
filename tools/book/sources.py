@@ -3,15 +3,18 @@
 
     sources.py render     write book/src/appendix/sources.md from the registry
     sources.py check      fail if any chapter or data file names a source id that is not registered,
-                          if a measurement table lacks subject and method records, or if a model
-                          parameter is missing from the parameter register
+                          if a measurement table lacks subject and method records, or if a
+                          model parameter is missing from the parameter register; report (without
+                          failing) the model inputs taken from an abstract or second-hand (issue I41)
     sources.py ids        print every registered id, one per line
     sources.py subjects   print how many subject and method fields are filled, field by field
-    sources.py register   print the parameter register's size by file and derivation
+    sources.py register   print the parameter register's size by file and derivation, and list the
+                          model inputs taken from an abstract or second-hand
 
 The registry (reference/sources/*.toml) is the only place a citation is written out.
 Subject and method records: reference/measurements/subjects/ (schema in its README.md).
-Parameter register: models/arm/register/ (schema in its README.md).
+Parameter register: models/arm/register/ (schema in its README.md); it covers every numeric
+value of models/arm/*spec.toml and models/anthropometry/segments.toml.
 """
 import csv
 import pathlib
@@ -90,6 +93,13 @@ COHORT_FIELDS = (
 # ---------------------------------------------------------------- parameter register
 MODELS = ROOT / "models" / "arm"
 REGISTER = MODELS / "register"
+# Parameter files outside models/arm/ whose numeric values the register covers, keyed
+# by their path below models/ (e.g. "anthropometry/segments.toml:de-leva-1996.male.hand.mass_percent_of_body_mass").
+OTHER_PARAMETERS = (ROOT / "models" / "anthropometry" / "segments.toml",)
+# A register candidate marked `used` is a model input. It is weak (issue I41) when its
+# source is registered as read less than in full, or when its own text says the value
+# is second-hand.
+SECOND_HAND = re.compile(r"second-hand|secondary", re.I)
 DERIVATIONS = ("direct", "pooled", "analogue", "calibrated", "constructed", "chosen", "numerical")
 EVIDENCE = ("several sources", "one source", "analogue only", "constructed only", "not applicable")
 PARAMETER_FIELDS = ("key", "value", "quantity", "derivation", "how", "why", "evidence")
@@ -253,10 +263,15 @@ def value_problem(field, value):
     return None
 
 
+def record_tables():
+    """Every table that needs subject records, by the name records use for it."""
+    return {path.stem: path for path in sorted(MEASUREMENTS.glob("*.csv"))}
+
+
 def check_subjects(sources):
     """Every measurement table has a subject and method record for each source it names."""
     cohorts, problems = load_cohorts()
-    tables = {path.stem: path for path in sorted(MEASUREMENTS.glob("*.csv"))}
+    tables = record_tables()
     covered = set()
     for key, entry in cohorts.items():
         where = f"subjects {key}"
@@ -312,13 +327,40 @@ def numeric(value):
 
 
 def spec_parameters():
-    """Every numeric value of models/arm/*spec.toml, as {'file:key': value}."""
+    """Every numeric value of models/arm/*spec.toml and of OTHER_PARAMETERS, as {'file:key': value}."""
     found = {}
-    for path in sorted(MODELS.glob("*spec.toml")):
+    files = [(path, path.name) for path in sorted(MODELS.glob("*spec.toml"))]
+    files += [(path, path.relative_to(ROOT / "models").as_posix()) for path in OTHER_PARAMETERS]
+    for path, name in files:
         for key, value in flatten(tomllib.loads(path.read_text(encoding="utf-8"))):
             if numeric(value):
-                found[f"{path.name}:{key}"] = value
+                found[f"{name}:{key}"] = value
     return found
+
+
+def weak_inputs(sources):
+    """(entry key, source id, why) for each model input read as an abstract or second-hand (I41)."""
+    entries, _, _, _ = load_register()
+    weak = []
+    for _, entry in entries:
+        for candidate in entry.get("candidates", []):
+            if not candidate.get("used"):
+                continue
+            source = candidate.get("source", "")
+            depth = sources.get(source, {}).get("read")
+            text = " ".join(str(candidate.get(k, "")) for k in ("value", "subjects", "note"))
+            if depth != "full":
+                weak.append((entry["key"], source, f"read: {depth}"))
+            elif SECOND_HAND.search(text):
+                weak.append((entry["key"], source, "second-hand"))
+    return weak
+
+
+def weak_summary(weak):
+    keys = {key for key, _, _ in weak}
+    abstract = {key for key, _, why in weak if why != "second-hand"}
+    return (f"{len(keys)} model inputs rest on a source read less than in full ({len(abstract)}) "
+            f"or second-hand ({len(keys - abstract)}); see `sources.py register` (issue I41)")
 
 
 def load_register():
@@ -383,7 +425,7 @@ def check_register(sources):
             continue
         hits = [k for k in parameters if wildcard(key).match(k)] if "*" in key else ([key] if key in parameters else [])
         if not hits:
-            problems.append(f"{where}: not a numeric parameter of models/arm/*spec.toml")
+            problems.append(f"{where}: not a numeric parameter of models/arm/*spec.toml or models/anthropometry/segments.toml")
         if "*" not in key and hits and not same(entry["value"], parameters[key]):
             problems.append(f"{where}: register holds {entry['value']!r}, the spec {parameters[key]!r}")
         matched.update(hits)
@@ -416,7 +458,7 @@ def status(field, value):
 
 def subjects_summary():
     cohorts, _ = load_cohorts()
-    tables = sorted(path.stem for path in MEASUREMENTS.glob("*.csv"))
+    tables = sorted(record_tables())
     sources = {e["source"] for e in cohorts.values()}
     print(f"{len(cohorts)} records over {len(sources)} sources and {len(tables)} tables")
     fields = ("n_subjects", "n_specimens", "subject_type", *QUANTITIES, "sex", *TEXTS, "method_class")
@@ -446,7 +488,7 @@ def subjects_summary():
         print(f"{field}: " + "; ".join(f"{k} {n}" for k, n in sorted(tally.items(), key=lambda kv: -kv[1])))
 
 
-def register_summary():
+def register_summary(sources):
     entries, findings, gaps, _ = load_register()
     tally, files, evidence = {}, {}, {}
     for path, entry in entries:
@@ -458,6 +500,10 @@ def register_summary():
     print("by file: " + "; ".join(f"{k} {v}" for k, v in sorted(files.items())))
     print("by derivation: " + "; ".join(f"{k} {v}" for k, v in sorted(tally.items(), key=lambda kv: -kv[1])))
     print("by evidence: " + "; ".join(f"{k} {v}" for k, v in sorted(evidence.items(), key=lambda kv: -kv[1])))
+    weak = weak_inputs(sources)
+    print(weak_summary(weak) + ":")
+    for key, source, why in weak:
+        print(f"  {key}  <-  {source} ({why})")
 
 
 def main():
@@ -476,12 +522,14 @@ def main():
         subjects_summary()
         return
     elif command == "register":
-        register_summary()
+        register_summary(sources)
         return
     else:
         sys.exit(__doc__)
     if problems:
         sys.exit("\n".join(problems))
+    if command == "check":
+        print(f"report: {weak_summary(weak_inputs(sources))}")
     print(f"{command}: {len(sources)} sources ok")
 
 

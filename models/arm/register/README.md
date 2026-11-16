@@ -9,16 +9,21 @@ records the model as it is: no value here is a proposal, and a value the
 evidence argues against is recorded as a finding, not changed.
 
 `python3 tools/book/sources.py check` fails when a numeric value of
-`models/arm/*spec.toml` has no entry here, when an entry's value differs from
+`models/arm/*spec.toml` or of `models/anthropometry/segments.toml` has no entry here, when an entry's value differs from
 the spec's, when an entry names a parameter that no longer exists, and when a
 candidate names an unregistered source or an unknown subject record.
 `python3 tools/book/sources.py register` prints the register's size by file,
-derivation and evidence.
+derivation and evidence, and lists every model input (a candidate marked `used`)
+whose source is registered as read less than in full, or whose candidate text
+says the value is second-hand; `check` prints their count without failing
+(issue I41).
 
 ## Files
 
 One file per specification (`arm.toml` for `spec.toml`, `elbow.toml`,
-`ligament.toml`, `cartilage.toml`, `tissue.toml`), `code.toml` for constants
+`ligament.toml`, `cartilage.toml`, `tissue.toml`), `anthropometry.toml` for
+`models/anthropometry/segments.toml` (keys `anthropometry/segments.toml:...`),
+`code.toml` for constants
 in the Rust code that carry a source id, and `gaps.toml` for the ranked list
 of quantities with the weakest evidence.
 
