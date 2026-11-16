@@ -413,7 +413,7 @@ The IOM belongs in the model once the forearm bones are seated and the wrist car
 
 **Fat pads.**
 - Fat and fibroadipose folds lie opposite the olecranon, coronoid and radial fossae in all 28 joints examined (`mercer2007`, abstract).
-- **The posterior pad moves with extension** (`kato2025`, full; 40 young adults, ultrasound with particle image velocimetry). From 10 % to 50 % of the arc it moves into the olecranon fossa. From 60 % to 90 % it moves proximally between triceps and humerus, at 0.36–0.69 cm/s. The paper ascribes this to the deep fibres of the medial head (articularis cubiti).
+- **The posterior pad moves with extension** (`kato2025`, full; 40 young adults, ultrasound with particle image velocimetry). Through the first half of the arc it moves into the olecranon fossa, and through most of the second half it moves proximally between triceps and humerus, at roughly 0.4–0.7 cm/s (summarised; the CC BY-NC-SA tables are kept locally). The paper ascribes this to the deep fibres of the medial head (articularis cubiti).
 - No adult volume or thickness was found by MRI, ultrasound or dissection. The supinator fat pad appears only as a radiographic fracture sign.
 
 **Material.** No measurement of any arm bursa's friction, fluid volume at rest or wall thickness. Fat pads take R9's fat constants.

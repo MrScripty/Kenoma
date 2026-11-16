@@ -191,7 +191,7 @@ Network use: 8.6 MB of byte ranges for release 4.0, 60.8 MB for release 3.0, abo
 Full record: `models/_staging/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md`.
 
 - **Release 4.0: CC BY 4.0.** Stated on the archive's licence page (last updated 2025-02-27) and in the README inside the release-4.0 directory. Required attribution, verbatim: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International". Modified and derived meshes may be redistributed in the Apache-2.0 repository provided they stay marked as CC BY 4.0 third-party data, carry that attribution, a link to the licence, and a statement of what was changed. They do not become Apache-2.0.
-- **Release 3.0: unresolved.** The archive-level licence page covers "this database", but the README in the release-3.0 directory still says CC BY-SA 2.1 Japan and requires derivatives to carry that licence. Until the licensor answers, treat release 3.0 as share-alike and keep it out of anything published. This matters most for latissimus dorsi.
+- **Release 3.0: unresolved.** The archive-level licence page covers "this database", but the README in the release-3.0 directory still says CC BY-SA 2.1 Japan and requires derivatives to carry that licence. Until the licensor answers, treat release 3.0 as share-alike and keep it out of anything published. This matters most for latissimus dorsi. *Decided by the owner, 2026-11-16 (issue I48): release 3.0 is not used, is treated as CC BY-SA 2.1 Japan, and is kept only in the git-ignored `local/bodyparts3d-release3/`; it was removed from the branch's history.*
 - The comment header inside every OBJ file still names CC BY-SA 2.1 Japan. The release-4.0 headers cite the archive licence page as their authority, and that page is now CC BY 4.0. The files are stored untouched.
 - This is a provenance finding, not legal advice. The decision belongs to the repository owner.
 
@@ -459,7 +459,7 @@ Both point the same way: **the forearm is in proportion and the humerus is short
 | Item | State | What is needed |
 |---|---|---|
 | Meshes from the original web site's newer model versions | Not obtained. The route is a session-based web application; an automated attempt was stopped by the permission system and was not pursued. | A person checks in a browser whether its OBJ download gives less-reduced files, and under which licence. |
-| Licence of release 3.0 | Unresolved (CC BY 4.0 on the archive page, CC BY-SA 2.1 Japan in the release's README). | Ask the licensor; until then do not publish release-3.0 derivatives. |
+| Licence of release 3.0 | Treated as CC BY-SA 2.1 Japan (the release's README); the archive page says CC BY 4.0. | Decided 2026-11-16 (I48): not used, kept only locally, removed from the history; the model uses release 4.0 (CC BY 4.0). |
 | Whole-archive hash of release 3.0 | Not computed; the 547 MB archive was not downloaded. Identity rests on URL, length, ETag and central-directory hash. | Download once if a whole-file pin is wanted. |
 | Interpenetration of release 3.0 | Done with reduced sampling only (400 points per directed pair; thorax and vertebrae left out). A full run was estimated at several hours on this machine. | Rerun `analyze_overlap.py --release 3` without `--max-samples` if release 3.0 becomes the working set. |
 | Self-intersection within one surface | Not tested. | Run a triangle–triangle test during repair. |
