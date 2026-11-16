@@ -2030,7 +2030,7 @@ population = "Mayo Clinic, Rochester, USA"
 
 [bindermarkey2023]
 source = "bindermarkey2023"
-tables = ["e_multi_muscle_dynamics_human_round3"]
+tables = ["e_multi_muscle_dynamics_human_round3", "e_multi_specific_tension_by_method_round3"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -2076,7 +2076,7 @@ population = "Mayo Clinic, USA"
 
 [larsson1993]
 source = "larsson1993"
-tables = ["e_multi_muscle_dynamics_human_round3"]
+tables = ["e_multi_muscle_dynamics_human_round3", "e_multi_specific_tension_by_method_round3"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"
@@ -2539,3 +2539,765 @@ method_class = ["cadaver tendon excursion"]
 method_detail = "Instantaneous moment arms of 10 shoulder muscles from tendon excursion against glenohumeral angle in horizontal flexion at 90 deg elevation and elevation in the sagittal, scapular and coronal planes."
 basis = "Data round 3 (2026-11-15): Abstract via Europe PMC."
 population = "not read"
+
+[persad2024]
+source = "persad2024"
+tables = ["e_multi_specific_tension_by_method_round3"]
+provenance = "secondary: persad2024 Table 2 compiling 96 values of 30 in vivo studies; the per-study rows are second-hand"
+read = "full"
+n_subjects = "not applicable (a review; per-study subjects not tabulated)"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "healthy whole human muscle (controls only from patient studies)"
+preparation = "not applicable"
+method_class = ["literature compilation", "review"]
+method_detail = "PRISMA systematic review of 1,506 papers (PubMed, Google Scholar, connectedpapers) to Nov 2022; inclusion required PCSA from imaged volume and measured or calculated fascicle length and a tendon force; ACSA allowed only for elbow flexors; each value scored 0-31 for directness of force, activation, antagonist, moment arm, volume, fibre length and pennation; quality-weighted median."
+basis = "Data round 3 (2026-11-15): Whole text: abstract, introduction, methods (search, eligibility, scoring rubric), Table 1 (fibre-type composition), Table 2 (all 30 studies with method summary, value and score), results, discussion, best-practice recommendations, references. PMC HTML page converted to text (Europe PMC XML withheld by publisher). Figures 1-8 not read as images."
+population = "studies from 1983-2023, most from the UK"
+
+[madenwilkinson2020-untrained-men-ut]
+source = "madenwilkinson2020"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'untrained men (UT)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 52
+n_specimens = 52
+subject_type = ["living"]
+age_y = { mean = 25.1, sd = 2.3, min = "not reported", max = "not reported", note = "abstract; methods give 25 +/- 2" }
+height_m = { mean = 1.76, sd = 0.02, min = "not reported", max = "not reported", note = "text: LTT 183 +/- 6 vs UT 176 +/- 2 cm" }
+body_mass_kg = { mean = 73, sd = 10, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 52, female = 0, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "healthy, no lower-body resistance training for >18 months"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Isometric knee extension MVT at knee 115 deg and hip 125 deg (180 = full extension), ankle strap with strain gauge; hamstring EMG antagonist torque correction; no interpolated-twitch activation correction; T1 MRI (1.5 T) volumes of the four quadriceps heads; patellar tendon moment arm by sagittal MRI at 163 deg scaled to the MVT angle from literature; B-mode US fascicle length and pennation at 10 sites AT REST; PCSA = volume / fascicle length per head, effective PCSA = PCSA x cos(pennation); ST = (MVT + antagonist torque)/corrected PTMA / effective PCSA."
+basis = "Data round 3 (2026-11-15): Abstract, methods (participants, dynamometry, EMG, MRI, ultrasound architecture, PCSA and ST calculation), results (Table 1, PTMA and ST paragraph), discussion; Europe PMC full-text XML converted to text."
+population = "Loughborough University volunteers, UK"
+
+[madenwilkinson2020-long-term-resistance-trained-men-ltt]
+source = "madenwilkinson2020"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'long-term resistance-trained men (LTT)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 16
+n_specimens = 16
+subject_type = ["living"]
+age_y = { mean = 21.6, sd = 2.0, min = "not reported", max = "not reported", note = "abstract; methods give 22 +/- 2" }
+height_m = { mean = 1.83, sd = 0.06, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 91, sd = 10, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 16, female = 0, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "athlete: 4 +/- 1 yr systematic heavy knee-extensor resistance training (6 national-level rugby union, 2 powerlifting/bodybuilding)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as UT"
+basis = "Data round 3 (2026-11-15): Abstract, methods (participants, dynamometry, EMG, MRI, ultrasound architecture, PCSA and ST calculation), results (Table 1, PTMA and ST paragraph), discussion; Europe PMC full-text XML converted to text."
+population = "Loughborough University volunteers, UK"
+
+[mcphee2018-young-adults]
+source = "mcphee2018"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young adults' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 31
+n_specimens = 31
+subject_type = ["living"]
+age_y = { mean = 22, sd = 3, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 16, female = 15, unit = "subjects" }
+side = "dominant leg (MRI, MVC); right VL biopsy"
+dominance = "dominant"
+condition = "healthy, non-competitive, BMI 18-32"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Knee-extension MVC at knee and hip 90 deg on a custom dynamometer; 'true MVC' corrected for voluntary activation by superimposed doublet (interpolated twitch); 0.25 T MRI quadriceps volume (2.5 cm slice spacing); patellar tendon moment arm from MRI at full extension x 0.99 (to 90 deg) x 1.14 (rest to MVC); US fascicle length and pennation at mid-belly of each head during MVC; specific force = tendon force / (PCSA x cos pennation). Antagonist correction not described in the methods read."
+basis = "Data round 3 (2026-11-15): Abstract, methods (MRI, MVC, voluntary activation, PCSA and specific force), results text, Table 2, discussion; Europe PMC XML. Figure 2 (the specific-force values) is an image and was not read."
+population = "UK volunteers"
+
+[mcphee2018-older-adults]
+source = "mcphee2018"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'older adults' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 40
+n_specimens = 40
+subject_type = ["living"]
+age_y = { mean = 72, sd = 4, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 20, female = 20, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "healthy older adults (sarcopenia components below cut-offs on average)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as young; re-measured 5 years later"
+basis = "Data round 3 (2026-11-15): Abstract, methods (MRI, MVC, voluntary activation, PCSA and specific force), results text, Table 2, discussion; Europe PMC XML. Figure 2 (the specific-force values) is an image and was not read."
+population = "UK volunteers"
+
+[aagaard2001]
+source = "aagaard2001"
+tables = ["e_multi_specific_tension_by_method_round3"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 27.0, sd = 5.3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.807, sd = 0.073, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 72.8, sd = 4.0, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 11, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy, no previous systematic resistance training; 14 weeks of heavy resistance training"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "KinCom isometric knee extension at 70 deg flexion; MRI (0.3 T) quadriceps volume from 7 slices; VL pennation by US at rest (90 deg hip and knee); specific tension estimated in the discussion with an ASSUMED 7 cm fibre length, ASSUMED 4.0 cm patellar tendon moment arm and patellar/quadriceps tendon force ratio 0.70, fibre force = quadriceps force / cos(pennation); no activation or antagonist correction."
+basis = "Data round 3 (2026-11-15): Abstract, subjects, methods (ultrasound, MRI, strength), results, discussion including the specific-tension estimate; PMC HTML converted to text."
+population = "Copenhagen, Denmark"
+
+[venturelli2015-young-women-yg]
+source = "venturelli2015"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young women (YG)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 23, max = 26, note = "range only" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 8, unit = "subjects" }
+side = "right arm and leg"
+dominance = "not reported"
+condition = "healthy, normally active college students"
+preparation = "skinned fibres stored in skinning solution/glycerol at -20 C up to 2 weeks; Triton X-100; 12 C; pCa 4.6"
+method_class = ["in vivo dynamometry", "in vivo imaging", "isolated muscle or fibre experiment"]
+method_detail = "In vivo: isometric MVC and electrically evoked resting twitch of elbow flexors (elbow 90 deg, supinated) and quadriceps (hip and knee 90 deg) on force transducers; superimposed twitch for activation. MRI (1.5 T) volume of biceps brachii + brachialis (brachioradialis not included) and of quadriceps; elbow-flexor PCSA = volume / (MRI muscle length x cadaver fibre/muscle length ratio of Murray 2000), no pennation; quadriceps PCSA = volume x cos(VL pennation by US) / fascicle length; specific force = fascicle force / PCSA. In vitro: needle biopsies of vastus lateralis and BICEPS BRACHII; skinned single fibres, CSA from three diameters assuming a cylinder (no swelling correction stated), maximal activation pCa 4.6 at 12 deg C, MHC typed by SDS-PAGE."
+basis = "Data round 3 (2026-11-15): Abstract, methods (subjects, MRI volume, architecture and PCSA, dynamometry, specific force, biopsy and single-fibre mechanics), results text, Table 2 (single fibres by MHC type, arm and leg); PMC HTML author manuscript converted to text. Figures not read as images."
+population = "Italy (Verona/Mantua)"
+
+[venturelli2015-oldest-old-mobile-women-om]
+source = "venturelli2015"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'oldest-old mobile women (OM)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 85, max = 92, note = "range only" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 8, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "community dwelling, walking independently"
+preparation = "as YG"
+method_class = ["in vivo dynamometry", "in vivo imaging", "isolated muscle or fibre experiment"]
+method_detail = "as YG"
+basis = "Data round 3 (2026-11-15): Abstract, methods (subjects, MRI volume, architecture and PCSA, dynamometry, specific force, biopsy and single-fibre mechanics), results text, Table 2 (single fibres by MHC type, arm and leg); PMC HTML author manuscript converted to text. Figures not read as images."
+population = "Italy"
+
+[venturelli2015-oldest-old-immobile-women-oi]
+source = "venturelli2015"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'oldest-old immobile women (OI)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 86, max = 90, note = "range only" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 8, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "wheelchair bound for 2 years (lower-limb disuse)"
+preparation = "as YG"
+method_class = ["in vivo dynamometry", "in vivo imaging", "isolated muscle or fibre experiment"]
+method_detail = "as YG"
+basis = "Data round 3 (2026-11-15): Abstract, methods (subjects, MRI volume, architecture and PCSA, dynamometry, specific force, biopsy and single-fibre mechanics), results text, Table 2 (single fibres by MHC type, arm and leg); PMC HTML author manuscript converted to text. Figures not read as images."
+population = "geriatric institute residents, Mantua, Italy"
+
+[trappe2003-young-men-ym]
+source = "trappe2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young men (YM)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = { mean = 25, sd = 1, min = "not reported", max = "not reported", note = "SEM" }
+height_m = { mean = 1.77, sd = 0.01, min = "not reported", max = "not reported", note = "SEM" }
+body_mass_kg = { mean = 79, sd = 6, min = "not reported", max = "not reported", note = "SEM", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = { mean = 21, sd = 3, min = "not reported", max = "not reported", note = "SEM, air displacement plethysmography" }
+sex = { male = 6, female = 0, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "healthy, life-long sedentary"
+preparation = "skinning solution with 50 % glycerol, -20 C; tested at 15 C"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Vastus lateralis needle biopsy of the dominant leg; chemically skinned single fibres, 2-3 mm segments; maximal Ca activation at 15 deg C; CSA from fibre width imaged briefly in air, assuming a circular cross-section; MHC typed by SDS-PAGE."
+basis = "Data round 3 (2026-11-15): Abstract, subjects and Table 1, single-fibre methods (CSA, temperature), statistics, Tables 2-5, discussion; PMC HTML converted to text."
+population = "USA (Ball State University)"
+
+[trappe2003-young-women-yw]
+source = "trappe2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young women (YW)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = { mean = 25, sd = 1, min = "not reported", max = "not reported", note = "SEM" }
+height_m = { mean = 1.64, sd = 0.02, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 58, sd = 1, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = { mean = 25, sd = 2, min = "not reported", max = "not reported" }
+sex = { male = 0, female = 6, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "healthy, sedentary"
+preparation = "as YM"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "as YM"
+basis = "Data round 3 (2026-11-15): Abstract, subjects and Table 1, single-fibre methods (CSA, temperature), statistics, Tables 2-5, discussion; PMC HTML converted to text."
+population = "USA"
+
+[trappe2003-old-men-om]
+source = "trappe2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'old men (OM)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = { mean = 80, sd = 4, min = "not reported", max = "not reported", note = "SEM" }
+height_m = { mean = 1.76, sd = 0.02, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 83, sd = 3, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = { mean = 29, sd = 2, min = "not reported", max = "not reported" }
+sex = { male = 6, female = 0, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "healthy, sedentary"
+preparation = "as YM"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "as YM"
+basis = "Data round 3 (2026-11-15): Abstract, subjects and Table 1, single-fibre methods (CSA, temperature), statistics, Tables 2-5, discussion; PMC HTML converted to text."
+population = "USA"
+
+[trappe2003-old-women-ow]
+source = "trappe2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'old women (OW)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = { mean = 78, sd = 2, min = "not reported", max = "not reported", note = "SEM" }
+height_m = { mean = 1.63, sd = 0.04, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 62, sd = 5, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not reported"
+body_fat_percent = { mean = 28, sd = 5, min = "not reported", max = "not reported" }
+sex = { male = 0, female = 6, unit = "subjects" }
+side = "dominant leg"
+dominance = "dominant"
+condition = "healthy, sedentary"
+preparation = "as YM"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "as YM"
+basis = "Data round 3 (2026-11-15): Abstract, subjects and Table 1, single-fibre methods (CSA, temperature), statistics, Tables 2-5, discussion; PMC HTML converted to text."
+population = "USA"
+
+[dantona2003-young-men-yo]
+source = "dantona2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young men (YO)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["living"]
+age_y = { mean = 30.2, sd = 2.2, min = "not reported", max = "not reported", note = "spread type not stated in the sentence" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 0, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy, untrained"
+preparation = "skinning solution, stored up to 3 weeks; 12 C; no swelling correction"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "Right vastus lateralis needle or surgical biopsy; chemically skinned single fibres at 12 deg C and sarcomere length 2.5 um; CSA from three diameters assuming a circle, WITHOUT correction for the ~20 % swelling on skinning; MHC by SDS-PAGE."
+basis = "Data round 3 (2026-11-15): Abstract, subjects and biopsy, single-fibre methods, results on CSA and Po/CSA, discussion; PMC HTML converted to text. Figure 5B (Po/CSA bars by group and type) not read as an image."
+population = "Pavia, Italy"
+
+[dantona2003-elderly-men-el]
+source = "dantona2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'elderly men (EL)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["living"]
+age_y = { mean = 72.7, sd = 2.3, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 7, female = 0, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy, sedentary"
+preparation = "as YO"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "as YO"
+basis = "Data round 3 (2026-11-15): Abstract, subjects and biopsy, single-fibre methods, results on CSA and Po/CSA, discussion; PMC HTML converted to text. Figure 5B (Po/CSA bars by group and type) not read as an image."
+population = "Italy"
+
+[dantona2003-elderly-immobilized-men-el-imm]
+source = "dantona2003"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'elderly immobilized men (EL-IMM)' (and rows for all groups)"
+provenance = "primary"
+read = "full"
+n_subjects = 2
+n_specimens = 2
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 70, max = "not reported", note = "the maximum is 75 in the abstract and 72 in the methods" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 0, unit = "subjects" }
+side = "right (immobilized leg)"
+dominance = "not reported"
+condition = "patients: right leg immobilized 3.5 months before total knee arthroplasty"
+preparation = "as YO"
+method_class = ["isolated muscle or fibre experiment"]
+method_detail = "as YO; surgical biopsy at knee arthroplasty"
+basis = "Data round 3 (2026-11-15): Abstract, subjects and biopsy, single-fibre methods, results on CSA and Po/CSA, discussion; PMC HTML converted to text. Figure 5B (Po/CSA bars by group and type) not read as an image."
+population = "Italy"
+
+[erskine2009]
+source = "erskine2009"
+tables = ["e_multi_specific_tension_by_method_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 27
+n_specimens = 27
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 27, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy, untrained"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Method 1: patellar tendon force from MVC corrected for antagonist co-activation (EMG), voluntary activation (interpolated twitch) and MRI moment arm; PCSA of each head = MRI volume / fascicle length during MVC (US); specific tension = force / sum(PCSA x cos pennation during MVC). Method 2: from one ACSA and VL geometry."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text); method rows in persad2024 Table 2."
+population = "Manchester, UK"
+
+[erskine2011]
+source = "erskine2011"
+tables = ["e_multi_specific_tension_by_method_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 42
+n_specimens = 42
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 42, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy young men, 9 weeks high-intensity resistance training"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging", "isolated muscle or fibre experiment"]
+method_detail = "In vivo quadriceps specific tension (as erskine2009) before and after 9 weeks of leg-extension training; single-fibre specific tension, Vmax and power of vastus lateralis in a subsample of 17."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text); method rows in persad2024 Table 2."
+population = "UK"
+
+[narici1992]
+source = "narici1992"
+tables = ["e_multi_specific_tension_by_method_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 6, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "MRI reconstructed volumes, pennation angles and inter-tendon distances of VL, VI, VM, RF; isometric MVC at the optimum angle; tendon force by a mechanical advantage of 0.117; fibre force = tendon force / cos(pennation) shared by PCSA fraction; stress = fibre force / PCSA. Aagaard 2001 notes fibre length and pennation were taken at full extension."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "not read"
+
+[reeves2004-elderly-training-group]
+source = "reeves2004"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'elderly training group' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 74.3, sd = 3.5, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy elderly, trained 14 weeks"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "VL fascicle force from MVC with superimposed stimuli, patellar tendon moment arm, US architecture and EMG antagonist correction; PCSA = volume / fascicle length; specific force = fascicle force / PCSA; 14 weeks leg extension and leg press."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "UK"
+
+[reeves2004-elderly-control-group]
+source = "reeves2004"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'elderly control group' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = 67.1, sd = 2, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy elderly, untrained"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as training group"
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "UK"
+
+[morse2005-elderly-men]
+source = "morse2005"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'elderly men' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = 73.8, sd = 3.5, min = "not reported", max = "not reported" }
+height_m = { mean = 1.734, sd = 0.044, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 78.4, sd = 8.3, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy elderly"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Gastrocnemius lateralis: MRI volume and Achilles moment arm; US fascicle length and pennation during plantar-flexion MVC; PCSA = Vol/Lf; fascicle force from tendon force / cos(pennation) with doublet interpolation, EMG antagonist correction and PCSA share of the plantar flexors."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "UK"
+
+[morse2005-young-men]
+source = "morse2005"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young men' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = 25.3, sd = 4.4, min = "not reported", max = "not reported" }
+height_m = { mean = 1.764, sd = 0.077, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 79.1, sd = 11.9, min = "not reported", max = "not reported", unit = "kg" }
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as elderly"
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "UK"
+
+[morse2008-men]
+source = "morse2008"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'men' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 25.3, sd = 4.4, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 12, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Gastrocnemius lateralis PCSA from US and MRI; plantar-flexor torque; EMG antagonist coactivation on the dorsiflexors; moment arm."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "UK"
+
+[morse2008-early-pubescent-boys]
+source = "morse2008"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'early pubescent boys' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 10.9, sd = 0.3, min = "not reported", max = "not reported", note = "Tanner stage 2" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 11, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as men"
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "UK"
+
+[klein2001-young-men]
+source = "klein2001"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young men' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 23, sd = 3, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 20, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "Isometric MVC of elbow flexors and extensors; activation by twitch interpolation; coactivation by surface EMG; PCSA from MRI (volume / muscle length x literature fibre ratio, per persad2024); normalized force = MVC (external force, no moment arm) / PCSA."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text); method rows in persad2024 Table 2."
+population = "London, Ontario, Canada"
+
+[klein2001-old-men]
+source = "klein2001"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'old men' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 13
+n_specimens = 13
+subject_type = ["living"]
+age_y = { mean = 81, sd = 6, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 13, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as young"
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text); method rows in persad2024 Table 2."
+population = "Canada"
+
+[akagi2009-young]
+source = "akagi2009"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'young' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 52
+n_specimens = 52
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 20, max = 34, note = "range" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 30, female = 22, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "MRI elbow-flexor volume and maximal ACSA; isometric elbow-flexion MVC torque converted to force by dividing by forearm length."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text); method row in persad2024 Table 2."
+population = "Japan"
+
+[akagi2009-elderly]
+source = "akagi2009"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'elderly' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 51
+n_specimens = 51
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 60, max = 77, note = "range" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 19, female = 32, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "as young"
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text); method row in persad2024 Table 2."
+population = "Japan"
+
+[fukunaga2001-males-with-mri]
+source = "fukunaga2001"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'males with MRI' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 26
+n_specimens = 26
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 26, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "MRI volumes of elbow flexors and extensors; pennation and fascicle length by US; isometric torque at 90 deg elbow."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text). Upgrade from 'not read' to 'abstract'; completes the author list."
+population = "Japan"
+
+[fukunaga2001-students-and-athletes-ultrasound-estimated-volume]
+source = "fukunaga2001"
+tables = ["e_multi_specific_tension_by_method_round3"]
+rows = "rows with group 'students and athletes (ultrasound-estimated volume)' (and rows for all groups)"
+provenance = "primary"
+read = "abstract"
+n_subjects = 259
+n_specimens = 259
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 259, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "160 university students, 99 athletes"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo imaging"]
+method_detail = "volume predicted from US muscle thickness"
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text). Upgrade from 'not read' to 'abstract'; completes the author list."
+population = "Japan"
+
+[powell1984]
+source = "powell1984"
+tables = ["e_multi_specific_tension_by_method_round3"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "26 muscles (architecture); 11 muscles or groups (in situ Po)"
+subject_type = ["animal"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not read"
+side = "not read"
+dominance = "not applicable"
+condition = "animal"
+preparation = "in situ tetanic stimulation"
+method_class = ["cadaver muscle architecture", "isolated muscle or fibre experiment"]
+method_detail = "Fibre length normalised to 2.2 um sarcomere length, muscle mass and pinnation angle gave CSA; in situ tetanic Po of 11 muscles compared with CSA x 22.5 N/cm2."
+basis = "Data round 3 (2026-11-15): PubMed abstract (raw efetch text)."
+population = "not applicable"

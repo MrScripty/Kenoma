@@ -713,10 +713,10 @@ notes = "A lead that was not read; no data table takes a value from it. Reported
 citation = "Fukunaga T, Miyatani M, Tachi M, Kouzaki M, et al. (2001). Muscle volume is a major determinant of joint torque in humans. Acta Physiologica Scandinavica 172:249."
 doi = "10.1046/j.1365-201x.2001.00867.x"
 url = "https://api.openalex.org/works?search=... (bibliographic lookup only)"
-read = "not read"
+read = "abstract"
 verified = "2026-11-13"
 licence = "not stated"
-notes = "A lead that was not read; no data table takes a value from it. Not read; listed as a lead. Per its title it relates elbow muscle volume to joint torque. Author list after the fourth name not retrieved."
+notes = "A lead that was not read; no data table takes a value from it. Not read; listed as a lead. Per its title it relates elbow muscle volume to joint torque. Author list after the fourth name not retrieved. Data round 3 (2026-11-15): abstract read (PubMed): elbow flexion and extension torque proportional to muscle volume (r 0.95-0.96), torque per volume the same in athletes and controls; no specific tension printed. Tabulated in reference/measurements/e_multi_specific_tension_by_method_round3.csv."
 
 [deleva1996]
 citation = "de Leva P (1996). Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters. Journal of Biomechanics 29(9):1223-1230."
