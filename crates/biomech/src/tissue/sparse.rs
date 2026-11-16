@@ -1,7 +1,10 @@
 //! A symmetric sparse matrix of 3×3 blocks, one row of blocks per mesh node,
 //! and a preconditioned conjugate-gradient solver for it.
 
-use std::collections::BTreeMap;
+use std::collections::hash_map::Entry;
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+use std::sync::OnceLock;
 
 use nalgebra::{Matrix3, Vector3};
 
@@ -10,14 +13,103 @@ use nalgebra::{Matrix3, Vector3};
 /// The matrix is built with a fixed pattern of blocks, one wherever two
 /// nodes share an element. Couplings that arise only during a solve (two
 /// bodies coming into contact) fall outside that pattern; they are kept in a
-/// separate, ordered list of extra blocks, which every operation includes.
+/// separate list of extra blocks, which every operation includes, in the
+/// order of `(row, column)`.
 #[derive(Clone, Debug)]
 pub struct BlockMatrix {
     row_start: Vec<usize>,
     columns: Vec<usize>,
     blocks: Vec<Matrix3<f64>>,
-    /// Blocks outside the pattern, by `(row, column)`.
-    extra: BTreeMap<(usize, usize), Matrix3<f64>>,
+    /// Blocks outside the pattern.
+    extra: ExtraBlocks,
+}
+
+/// The blocks of a [`BlockMatrix`] outside its pattern: each block's sum is
+/// kept in the order its parts were added, found through a hash of its
+/// `(row, column)`, and read in the order of `(row, column)`. Contact
+/// between bodies puts tens of thousands of blocks here; an ordered tree
+/// made every addition a walk of its levels, and that was most of the cost
+/// of reducing a matrix to the unknowns (`docs/plans/accurate-arm-baseline/
+/// reports/p1-solver-performance.md`, section 3). Each block is the same
+/// sum, added in the same order, as in a tree, so every value is the same
+/// bit for bit.
+#[derive(Clone, Debug, Default)]
+struct ExtraBlocks {
+    /// Place in `entries` of each block, by `(row, column)`.
+    index: HashMap<(usize, usize), usize, BuildHasherDefault<PairHasher>>,
+    /// `(row, column)` and sum of each block, in the order each was first
+    /// added.
+    entries: Vec<((usize, usize), Matrix3<f64>)>,
+    /// Places in `entries` in the order of `(row, column)`, made when first
+    /// read and forgotten when a block is added.
+    order: OnceLock<Vec<usize>>,
+}
+
+impl ExtraBlocks {
+    fn clear(&mut self) {
+        self.index.clear();
+        self.entries.clear();
+        self.order = OnceLock::new();
+    }
+
+    fn add(&mut self, key: (usize, usize), block: &Matrix3<f64>) {
+        match self.index.entry(key) {
+            Entry::Occupied(place) => self.entries[*place.get()].1 += block,
+            Entry::Vacant(place) => {
+                place.insert(self.entries.len());
+                // Begun from zero and added to, as a new entry of a map is.
+                let mut sum = Matrix3::zeros();
+                sum += block;
+                self.entries.push((key, sum));
+                self.order = OnceLock::new();
+            }
+        }
+    }
+
+    fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    /// The blocks in the order of `(row, column)`.
+    fn ordered(&self) -> impl Iterator<Item = &((usize, usize), Matrix3<f64>)> {
+        let order = self.order.get_or_init(|| {
+            let mut order: Vec<usize> = (0..self.entries.len()).collect();
+            order.sort_unstable_by_key(|&place| self.entries[place].0);
+            order
+        });
+        order.iter().map(|&place| &self.entries[place])
+    }
+}
+
+/// A hash of a pair of node numbers: one multiply and rotate per word, as
+/// in the Firefox and rustc hashers. The keys are node numbers the program
+/// makes, not input from outside, so the strength of a keyed hash buys
+/// nothing.
+#[derive(Clone, Copy, Debug, Default)]
+struct PairHasher(u64);
+
+impl PairHasher {
+    const SEED: u64 = 0x51_7c_c1_b7_27_22_0a_95;
+
+    fn mix(&mut self, word: u64) {
+        self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(Self::SEED);
+    }
+}
+
+impl Hasher for PairHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.mix(u64::from(byte));
+        }
+    }
+
+    fn write_usize(&mut self, word: usize) {
+        self.mix(word as u64);
+    }
 }
 
 impl BlockMatrix {
@@ -48,7 +140,7 @@ impl BlockMatrix {
             row_start,
             columns,
             blocks,
-            extra: BTreeMap::new(),
+            extra: ExtraBlocks::default(),
         }
     }
 
@@ -74,7 +166,13 @@ impl BlockMatrix {
 
     /// `(row, column)` of each block held outside the pattern, in order.
     pub fn extra_blocks(&self) -> Vec<(usize, usize)> {
-        self.extra.keys().copied().collect()
+        self.extra_keys().collect()
+    }
+
+    /// `(row, column)` of each block held outside the pattern, in order,
+    /// without collecting them.
+    pub fn extra_keys(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.extra.ordered().map(|(key, _)| *key)
     }
 
     fn slot(&self, row: usize, column: usize) -> Option<usize> {
@@ -96,10 +194,7 @@ impl BlockMatrix {
                     column < self.node_count(),
                     "node {column} is outside the matrix"
                 );
-                *self
-                    .extra
-                    .entry((row, column))
-                    .or_insert_with(Matrix3::zeros) += block;
+                self.extra.add((row, column), block);
             }
         }
     }
@@ -129,8 +224,8 @@ impl BlockMatrix {
             })
             .chain(
                 self.extra
-                    .iter()
-                    .map(|(&(row, column), block)| (row, column, block)),
+                    .ordered()
+                    .map(|((row, column), block)| (*row, *column, block)),
             )
     }
 
@@ -147,8 +242,8 @@ impl BlockMatrix {
                 *value += self.blocks[slot] * x[self.columns[slot]];
             }
         }
-        for (&(row, column), block) in &self.extra {
-            out[row] += block * x[column];
+        for ((row, column), block) in self.extra.ordered() {
+            out[*row] += block * x[*column];
         }
         out
     }
@@ -307,6 +402,66 @@ mod tests {
         let after = matrix.multiply(&[Vector3::x(), Vector3::zeros(), Vector3::zeros()]);
         assert_eq!(before, after);
         assert_eq!(before[2], Vector3::zeros());
+    }
+
+    #[test]
+    fn blocks_outside_the_pattern_are_the_sums_an_ordered_map_gives_in_its_order() {
+        // Blocks outside the pattern, added in a scrambled order and many
+        // times over, read back in the order of (row, column) with each sum
+        // formed in the order of its parts, bit for bit as an ordered map
+        // that starts each block at zero forms it.
+        let count = 40;
+        let mut matrix = BlockMatrix::for_elements(count, &[[0usize, 1]]);
+        let mut reference: std::collections::BTreeMap<(usize, usize), Matrix3<f64>> =
+            std::collections::BTreeMap::new();
+        let mut state: u64 = 12345;
+        for step in 0..5000 {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let row = (state >> 33) as usize % count;
+            let column = (state >> 17) as usize % count;
+            let value = ((state >> 11) as f64 / (1u64 << 53) as f64 - 0.5) * 1e3;
+            let block = Matrix3::new(
+                value,
+                -value * 0.3,
+                1e-7 * value,
+                0.1,
+                -0.0,
+                value / 7.0,
+                step as f64,
+                -value,
+                0.0,
+            );
+            matrix.add(row, column, &block);
+            if matrix.slot(row, column).is_none() {
+                *reference
+                    .entry((row, column))
+                    .or_insert_with(Matrix3::zeros) += block;
+            }
+            if step == 2500 {
+                // Reading in the middle must not disturb what follows.
+                assert_eq!(matrix.extra_block_count(), reference.len());
+            }
+        }
+        let found: Vec<(usize, usize, Matrix3<f64>)> = matrix
+            .blocks()
+            .skip(matrix.pattern_block_count())
+            .map(|(row, column, block)| (row, column, *block))
+            .collect();
+        assert_eq!(found.len(), reference.len());
+        for ((row, column, block), (key, expected)) in found.iter().zip(&reference) {
+            assert_eq!((*row, *column), *key);
+            for (a, b) in block.iter().zip(expected.iter()) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+        assert_eq!(
+            matrix.extra_blocks(),
+            reference.keys().copied().collect::<Vec<_>>()
+        );
+        matrix.clear();
+        assert_eq!(matrix.extra_block_count(), 0);
     }
 
     #[test]
