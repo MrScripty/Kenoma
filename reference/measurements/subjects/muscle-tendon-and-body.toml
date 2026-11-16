@@ -1610,7 +1610,7 @@ notes = "zhang2024 also states that Mathewson 2014 does not report age."
 
 [zhang2024]
 source = "zhang2024"
-tables = ["f_zhang2024_table2_rotator_cuff_dti_architecture"]
+tables = ["f_zhang2024_table2_rotator_cuff_dti_architecture", "b_multi_fibre_arrangement_r10b"]
 provenance = "primary"
 read = "full"
 n_subjects = 20
@@ -1633,7 +1633,7 @@ basis = "Participants and methods read 2026-11-15 in the Europe PMC full-text XM
 
 [wu2024]
 source = "wu2024"
-tables = ["b_wu2024_text_supraspinatus_regional_architecture"]
+tables = ["b_wu2024_text_supraspinatus_regional_architecture", "b_multi_fibre_arrangement_r10b"]
 provenance = "primary"
 read = "full"
 n_subjects = 25
@@ -2356,7 +2356,7 @@ population = "Korean donors to Daegu Catholic University"
 
 [lin2025]
 source = "lin2025"
-tables = ["h_multi_sarcomere_and_latissimus_round3"]
+tables = ["h_multi_sarcomere_and_latissimus_round3", "d_multi_muscle_tendon_junctions_r10b"]
 provenance = "primary"
 read = "full"
 n_subjects = 12
