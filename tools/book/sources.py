@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Source registry tools.
 
-    sources.py render   write book/src/appendix/sources.md from the registry
-    sources.py check    fail if any chapter or data file names a source id that is not registered
-    sources.py ids      print every registered id, one per line
+    sources.py render     write book/src/appendix/sources.md from the registry
+    sources.py check      fail if any chapter or data file names a source id that is not registered,
+                          if a measurement table lacks subject and method records, or if a model
+                          parameter is missing from the parameter register
+    sources.py ids        print every registered id, one per line
+    sources.py subjects   print how many subject and method fields are filled, field by field
+    sources.py register   print the parameter register's size by file and derivation
 
 The registry (reference/sources/*.toml) is the only place a citation is written out.
+Subject and method records: reference/measurements/subjects/ (schema in its README.md).
+Parameter register: models/arm/register/ (schema in its README.md).
 """
 import csv
 import pathlib
@@ -21,6 +27,73 @@ STRUCTURED = ("authors", "title", "year", "venue")
 READ_LEVELS = ("full", "abstract", "registry", "not read")
 LINK = re.compile(r"appendix/sources\.(?:md|html)#([A-Za-z0-9_.-]+)")
 DATA_ID = re.compile(r"^\s*source(?:_id)?\s*=\s*\"([^\"]+)\"", re.M)
+
+# ---------------------------------------------------------------- subject and method records
+MEASUREMENTS = ROOT / "reference" / "measurements"
+SUBJECTS = MEASUREMENTS / "subjects"
+# What a field holds when it holds no value.
+#   not reported    the source was read where it would say, and it does not say
+#   not read        the part of the source that would say has not been read
+#   not recorded    the part was read in an earlier round, but what it says on this
+#                   field was not written down then and has not been re-read since
+#   not applicable  the field does not apply (a model's parameters, a textbook)
+CODES = ("not reported", "not read", "not recorded", "not applicable")
+SUBJECT_TYPES = (
+    "living",
+    "cadaveric fresh-frozen",
+    "cadaveric fresh",
+    "cadaveric embalmed",
+    "cadaveric, preservation not reported",
+    "cadaveric, preservation not read",
+    "cadaveric, preservation not recorded",
+    "skeletal (dry bone)",
+    "animal",
+    "model",
+    "compilation",
+)
+METHOD_CLASSES = (
+    "tensile test, tissue strips",
+    "tensile test, bone-ligament-bone",
+    "tensile test, tendon or muscle-tendon unit",
+    "joint-level cadaver test",
+    "cadaver dissection measurement",
+    "cadaver imaging",
+    "cadaver tendon excursion",
+    "cadaver muscle architecture",
+    "histology",
+    "intraoperative measurement",
+    "in vivo imaging",
+    "in vivo elastography",
+    "in vivo dynamometry",
+    "in vivo kinematics",
+    "goniometry",
+    "anthropometry",
+    "isolated muscle or fibre experiment",
+    "model fit",
+    "model parameters as published",
+    "finite-element model",
+    "literature compilation",
+    "review",
+    "textbook description",
+    "standard or definition",
+    "software source code",
+    "other",
+)
+QUANTITIES = ("age_y", "height_m", "body_mass_kg", "bmi", "body_fat_percent")
+QUANTITY_KEYS = ("mean", "sd", "min", "max")
+TEXTS = ("side", "dominance", "condition", "preparation")
+COHORT_FIELDS = (
+    "source", "tables", "provenance", "read", "n_subjects", "n_specimens", "subject_type",
+    *QUANTITIES, "sex", *TEXTS, "method_class", "method_detail", "basis",
+)
+
+# ---------------------------------------------------------------- parameter register
+MODELS = ROOT / "models" / "arm"
+REGISTER = MODELS / "register"
+DERIVATIONS = ("direct", "pooled", "analogue", "calibrated", "constructed", "chosen", "numerical")
+EVIDENCE = ("several sources", "one source", "analogue only", "constructed only", "not applicable")
+PARAMETER_FIELDS = ("key", "value", "quantity", "derivation", "how", "why", "evidence")
+CANDIDATE_FIELDS = ("source", "value", "subjects", "method")
 
 
 def load():
@@ -111,7 +184,280 @@ def check(sources):
                 for key in filter(None, (part.strip() for part in re.split(r"[;|]", cell))):
                     if key not in sources:
                         problems.append(f"{path.relative_to(ROOT)}: unknown source id {key}")
+    problems += check_subjects(sources)
+    problems += check_register(sources)
     return problems
+
+
+def table_sources(path):
+    """The source ids named in a table's `source_id` column."""
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if "source_id" not in (reader.fieldnames or []):
+            return None
+        cells = {row["source_id"] or "" for row in reader}
+    return {key for cell in cells for key in filter(None, (p.strip() for p in re.split(r"[;|]", cell)))}
+
+
+def load_cohorts():
+    cohorts, problems = {}, []
+    for path in sorted(SUBJECTS.glob("*.toml")):
+        for key, entry in tomllib.loads(path.read_text(encoding="utf-8")).items():
+            if key in cohorts:
+                problems.append(f"{path.relative_to(ROOT)}: cohort {key} is recorded twice")
+            cohorts[key] = entry
+    return cohorts, problems
+
+
+def blank(value):
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def value_problem(field, value):
+    """Why `value` is not a valid entry for `field`, or None."""
+    if field in ("subject_type", "method_class"):
+        allowed = (SUBJECT_TYPES if field == "subject_type" else METHOD_CLASSES) + CODES
+        if not isinstance(value, list) or not value:
+            return "a non-empty list (a code goes in the list)"
+        bad = [v for v in value if v not in allowed]
+        return f"unknown {', '.join(map(str, bad))}" if bad else None
+    if isinstance(value, str) and value in CODES:
+        return None
+    if field in ("n_subjects", "n_specimens"):
+        if isinstance(value, bool) or not (isinstance(value, int) or (isinstance(value, str) and value.strip())):
+            return "a whole number, a code or a short text"
+        return None
+    if field in QUANTITIES:
+        if not isinstance(value, dict):
+            return f"a code, or a table with {', '.join(QUANTITY_KEYS)}"
+        missing = [k for k in QUANTITY_KEYS if k not in value]
+        if missing:
+            return f"missing {', '.join(missing)} (write a code where there is no value)"
+        for k in QUANTITY_KEYS:
+            v = value[k]
+            if isinstance(v, bool) or not (isinstance(v, (int, float)) or v in CODES):
+                return f"{k} must be a number or a code"
+        return None
+    if field == "sex":
+        if not isinstance(value, dict) or "male" not in value or "female" not in value:
+            return "a code, or a table with male and female"
+        for k in ("male", "female"):
+            v = value[k]
+            if isinstance(v, bool) or not (isinstance(v, int) or v in CODES):
+                return f"{k} must be a whole number or a code"
+        return None
+    if field in TEXTS:
+        if isinstance(value, dict) and value:
+            return None
+        return None if isinstance(value, str) and value.strip() else "a code or a text"
+    return None
+
+
+def check_subjects(sources):
+    """Every measurement table has a subject and method record for each source it names."""
+    cohorts, problems = load_cohorts()
+    tables = {path.stem: path for path in sorted(MEASUREMENTS.glob("*.csv"))}
+    covered = set()
+    for key, entry in cohorts.items():
+        where = f"subjects {key}"
+        missing = [field for field in COHORT_FIELDS if field not in entry or blank(entry[field])]
+        if missing:
+            problems.append(f"{where}: missing {', '.join(missing)}")
+            continue
+        if entry["source"] not in sources:
+            problems.append(f"{where}: unknown source id {entry['source']}")
+        if entry["read"] not in READ_LEVELS:
+            problems.append(f"{where}: read must be one of {', '.join(READ_LEVELS)}")
+        provenance = entry["provenance"]
+        if not (provenance == "primary" or provenance.startswith("secondary")):
+            problems.append(f"{where}: provenance must be 'primary' or begin 'secondary'")
+        for field in COHORT_FIELDS:
+            why = value_problem(field, entry[field])
+            if why:
+                problems.append(f"{where}: {field} must be {why}")
+        for table in entry["tables"]:
+            if table not in tables:
+                problems.append(f"{where}: no measurement table {table}")
+            covered.add((table, entry["source"]))
+    for stem, path in tables.items():
+        named = table_sources(path)
+        if named is None:
+            problems.append(f"{path.relative_to(ROOT)}: no source_id column")
+            continue
+        for key in sorted(named):
+            if (stem, key) not in covered:
+                problems.append(f"{path.relative_to(ROOT)}: no subject and method record for {key}")
+    return problems
+
+
+def flatten(data, prefix=""):
+    """(key, value) for every leaf; an element of an array of tables is named by its `name` or `muscle`."""
+    for key, value in data.items():
+        if isinstance(value, dict):
+            yield from flatten(value, f"{prefix}{key}.")
+        elif isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
+            for index, element in enumerate(value):
+                label = element.get("name") or element.get("muscle") or str(index)
+                yield from flatten(element, f"{prefix}{key}[{label}].")
+        else:
+            yield prefix + key, value
+
+
+def numeric(value):
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return True
+    return isinstance(value, list) and bool(value) and all(numeric(v) for v in value)
+
+
+def spec_parameters():
+    """Every numeric value of models/arm/*spec.toml, as {'file:key': value}."""
+    found = {}
+    for path in sorted(MODELS.glob("*spec.toml")):
+        for key, value in flatten(tomllib.loads(path.read_text(encoding="utf-8"))):
+            if numeric(value):
+                found[f"{path.name}:{key}"] = value
+    return found
+
+
+def load_register():
+    entries, findings, gaps, problems = [], [], [], []
+    for path in sorted(REGISTER.glob("*.toml")):
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        for entry in data.get("parameter", []):
+            entries.append((path, entry))
+        findings += [(path, f) for f in data.get("finding", [])]
+        gaps += [(path, g) for g in data.get("gap", [])]
+    return entries, findings, gaps, problems
+
+
+def wildcard(key):
+    """A register key with `*` standing for any run of characters; everything else literal."""
+    return re.compile("^" + ".*".join(re.escape(part) for part in key.split("*")) + "$")
+
+
+def same(a, b):
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if numeric(a) and numeric(b) and not isinstance(a, list) and not isinstance(b, list):
+        return abs(a - b) <= 1e-12 * max(1.0, abs(a), abs(b))
+    return False
+
+
+def check_register(sources):
+    """Every numeric spec parameter is in the register with its current value and a stated derivation."""
+    entries, findings, gaps, problems = load_register()
+    parameters = spec_parameters()
+    cohorts, _ = load_cohorts()
+    keys = set()
+    matched = set()
+    for path, entry in entries:
+        key = entry.get("key", "?")
+        where = f"{path.relative_to(ROOT)}: {key}"
+        if key in keys:
+            problems.append(f"{where}: registered twice")
+        keys.add(key)
+        missing = [field for field in PARAMETER_FIELDS if field not in entry or blank(entry[field])]
+        if missing:
+            problems.append(f"{where}: missing {', '.join(missing)}")
+            continue
+        if entry["derivation"] not in DERIVATIONS:
+            problems.append(f"{where}: derivation must be one of {', '.join(DERIVATIONS)}")
+        if entry["evidence"] not in EVIDENCE:
+            problems.append(f"{where}: evidence must be one of {', '.join(EVIDENCE)}")
+        for candidate in entry.get("candidates", []):
+            gone = [field for field in CANDIDATE_FIELDS if blank(candidate.get(field))]
+            if gone:
+                problems.append(f"{where}: a candidate lacks {', '.join(gone)}")
+            elif candidate["source"] not in sources:
+                problems.append(f"{where}: unknown source id {candidate['source']}")
+            cohort = candidate.get("cohort")
+            if cohort and cohort not in cohorts:
+                problems.append(f"{where}: unknown cohort {cohort}")
+        if key.startswith("code:"):
+            file, _, name = key[5:].partition("::")
+            target = ROOT / file
+            if not target.is_file() or name.split(".")[0] not in target.read_text(encoding="utf-8"):
+                problems.append(f"{where}: no {name} in {file}")
+            continue
+        hits = [k for k in parameters if wildcard(key).match(k)] if "*" in key else ([key] if key in parameters else [])
+        if not hits:
+            problems.append(f"{where}: not a numeric parameter of models/arm/*spec.toml")
+        if "*" not in key and hits and not same(entry["value"], parameters[key]):
+            problems.append(f"{where}: register holds {entry['value']!r}, the spec {parameters[key]!r}")
+        matched.update(hits)
+    for key in sorted(set(parameters) - matched):
+        problems.append(f"{REGISTER.relative_to(ROOT)}: parameter {key} is not in the register")
+    for path, item in findings + gaps:
+        for key in item.get("parameters", []):
+            if key not in keys:
+                problems.append(f"{path.relative_to(ROOT)}: names unregistered parameter {key}")
+    return problems
+
+
+def status(field, value):
+    """'value', or the code a field holds in place of one."""
+    if isinstance(value, str) and value in CODES:
+        return value
+    if field in QUANTITIES and isinstance(value, dict):
+        parts = [value.get(k) for k in QUANTITY_KEYS]
+        if any(not (isinstance(v, str) and v in CODES) for v in parts):
+            return "value"
+        return value.get("mean") if value.get("mean") in CODES else parts[0]
+    if field == "sex" and isinstance(value, dict):
+        if any(not (isinstance(value.get(k), str) and value.get(k) in CODES) for k in ("male", "female")):
+            return "value"
+        return value.get("male")
+    if field in ("subject_type", "method_class") and isinstance(value, list):
+        return "value" if any(v not in CODES for v in value) else value[0]
+    return "value"
+
+
+def subjects_summary():
+    cohorts, _ = load_cohorts()
+    tables = sorted(path.stem for path in MEASUREMENTS.glob("*.csv"))
+    sources = {e["source"] for e in cohorts.values()}
+    print(f"{len(cohorts)} records over {len(sources)} sources and {len(tables)} tables")
+    fields = ("n_subjects", "n_specimens", "subject_type", *QUANTITIES, "sex", *TEXTS, "method_class")
+    head = f"{'field':18} {'records: value':>15} " + " ".join(f"{c:>14}" for c in CODES)
+    print(head + f" {'sources w/ value':>17} {'tables all/some/none':>21}")
+    for field in fields:
+        counts = {"value": 0, **{c: 0 for c in CODES}}
+        valued_sources, by_table = set(), {t: [] for t in tables}
+        for entry in cohorts.values():
+            state = status(field, entry.get(field))
+            counts[state] = counts.get(state, 0) + 1
+            if state == "value":
+                valued_sources.add(entry["source"])
+            for table in entry.get("tables", []):
+                if table in by_table:
+                    by_table[table].append(state == "value")
+        every = sum(1 for v in by_table.values() if v and all(v))
+        some = sum(1 for v in by_table.values() if any(v) and not all(v))
+        none = sum(1 for v in by_table.values() if not any(v))
+        print(f"{field:18} {counts['value']:>15} " + " ".join(f"{counts[c]:>14}" for c in CODES)
+              + f" {len(valued_sources):>17} {f'{every}/{some}/{none}':>21}")
+    for field in ("subject_type", "method_class"):
+        tally = {}
+        for entry in cohorts.values():
+            for v in entry.get(field, []):
+                tally[v] = tally.get(v, 0) + 1
+        print(f"{field}: " + "; ".join(f"{k} {n}" for k, n in sorted(tally.items(), key=lambda kv: -kv[1])))
+
+
+def register_summary():
+    entries, findings, gaps, _ = load_register()
+    tally, files, evidence = {}, {}, {}
+    for path, entry in entries:
+        tally[entry.get("derivation")] = tally.get(entry.get("derivation"), 0) + 1
+        evidence[entry.get("evidence")] = evidence.get(entry.get("evidence"), 0) + 1
+        file = entry["key"].split(":")[0] if not entry["key"].startswith("code:") else "code"
+        files[file] = files.get(file, 0) + 1
+    print(f"{len(entries)} entries covering {len(spec_parameters())} spec parameters; {len(findings)} findings; {len(gaps)} gaps")
+    print("by file: " + "; ".join(f"{k} {v}" for k, v in sorted(files.items())))
+    print("by derivation: " + "; ".join(f"{k} {v}" for k, v in sorted(tally.items(), key=lambda kv: -kv[1])))
+    print("by evidence: " + "; ".join(f"{k} {v}" for k, v in sorted(evidence.items(), key=lambda kv: -kv[1])))
 
 
 def main():
@@ -125,6 +471,12 @@ def main():
         problems += check(sources)
     elif command == "ids":
         print("\n".join(sorted(sources)))
+        return
+    elif command == "subjects":
+        subjects_summary()
+        return
+    elif command == "register":
+        register_summary()
         return
     else:
         sys.exit(__doc__)
