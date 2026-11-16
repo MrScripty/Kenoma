@@ -11,13 +11,13 @@ name = "Elbow ligament bodies on BodyParts3D release 4.0"
 
 [law]
 source = "ellis2006"
-c1_mpa = 1.44
+c1_mpa = 0.45
 c3_mpa = 0.57
 c4 = 48.0
 c5_mpa = 467.1
 lambda_star = 1.062
-bulk_over_c1 = 100.0
-note = "Analogue (human knee MCL). The Weiss–Maker transversely isotropic hyperelastic law, W = F1(I1~) + F2(lambda~) + K/2 (ln J)^2 with dF1/dI1~ = C1 and the piecewise exponential-linear fibre term, and the population-average coefficients of Gardiner and Weiss 2003 (registry id gardiner2003, abstract only) as quoted by Ellis et al. 2006 (Methods, 'Constitutive Model', equations 1 and 2; read in full): C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa, and a bulk modulus two orders of magnitude above C1. C6 is not printed; it is set so that the fibre stress is continuous at lambda*. C1, C4, lambda* and K are used as printed; C3 and C5 are multiplied by one calibrated factor for each body (see [calibration]), because no tissue test of an elbow ligament was read in full."
+bulk_over_c1 = 320.0
+note = "Analogue (human knee MCL). The Weiss–Maker transversely isotropic hyperelastic law, W = F1(I1~) + F2(lambda~) + K/2 (ln J)^2 with dF1/dI1~ = C1 and the piecewise exponential-linear fibre term, and the population-average coefficients of Gardiner and Weiss 2003 (registry id gardiner2003, abstract only) as quoted by Ellis et al. 2006 (Methods, 'Constitutive Model', equations 1 and 2; read in full): C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa, and a bulk modulus two orders of magnitude above C1. C6 is not printed; it is set so that the fibre stress is continuous at lambda*. C4 and lambda* are used as printed; C3 and C5 are multiplied by one calibrated factor for each body (see [calibration]), because no tissue test of an elbow ligament was read in full. Modelling round M-B (2026-11-16; register finding matrix-against-elbow-toe): C1 is 0.45 MPa, so that the matrix's small-strain modulus 6 C1 is 2.7 MPa, the toe-region tissue modulus of the elbow's anterior bundle (Smith et al. 2019, registry id smith2019, abstract only: median 2.73 MPa, IQR 1.1-5.6, 34 fresh elbows of 67 +/- 17 y), in place of the knee's 1.44 MPa (6 C1 = 8.6 MPa); the posterior bundle's own toe modulus (0.65 MPa) is lower still, but the bodies share one law. The bulk modulus is kept at the 144 MPa it had (bulk_over_c1 320 = 100 x 1.44 / 0.45): scaled down with C1 to 45 MPa, it fell to the order of the fibre stresses, a band's calibration pull did not converge and round 4's sensitivity found no rest pose."
 
 [mesh]
 element_length_mm = 1.2
@@ -101,7 +101,7 @@ source = "barco2017"
 note = "The capsule's olecranon footprint is 1.5 cm² (SD 0.3), 21.9 mm wide and 6.8 mm long on average, starting 0.4 cm (SD 0.2) from the olecranon's tip (Barco et al. 2017, Table II and Results; read in full; also wegmann2022 and yamamoto2026, read in full). The sheet's distal edge is laid across the olecranon's back 21.9 mm wide, 4 + 6.8 mm from the atlas olecranon's tip along the forearm's axis, each point the first point of the atlas ulna met from behind. The capsule's lateral continuation onto the posterior annular ligament and the ulna behind the radial notch (gray1918) is not built."
 
 [radioulnar]
-head_cartilage_mm = 0.61
+head_cartilage_mm = 1.7
 notch_cartilage_mm = 0.92
 clearance_mm = 0.05
 slide_mm = 5.0
@@ -109,8 +109,8 @@ notch_grid = [6, 10]
 head_margin_mm = 1.0
 note = "Constructed, for the elbow whose radius is freed on the ulna (round 2; the default elbow keeps the forearm's rotation hinge, which stands for both radio-ulnar joints). The radius may slide on the ulna in the two directions square to the forearm's axis (towards the radial notch and across it); its slide along the axis and its tilt stay held, standing for the interosseous membrane and the distal radio-ulnar joint, which are not modelled. The radial head's circumference is a cylinder of the atlas head's radius (elbow-report.md) and its cartilage about the forearm's axis; the notch covers the measured arc centred on the direction from the axis to the atlas ulna, over the rows of the annular ligament where the atlas head's mean radius about the axis is within head_margin_mm of its full radius (chosen; above and below them the head rounds off into its rim and narrows into its neck); the two cartilages bear on each other through the same elastic foundation and material as the other two pairs of joint surfaces (elbow-spec.toml, contact.material), the gap between them in the atlas pose chosen. The annular ligament, bound to the ulna at the notch's margins, is then what keeps the head in the notch."
 [radioulnar.cartilage]
-source = "miyamura2019"
-note = "Mean cartilage thickness by laser scanning in 20 elderly embalmed elbows (read in full): the radial head's circumference (the radio-ulnar surface) has medians 1.06, 0.74, 0.51, 0.44 and 0.28 mm from its proximal to its distal level (Appendix 3, Table V), whose mean is 0.61 mm (our arithmetic); the radial notch of the ulna 0.92 mm (SD 0.67) on average, thickest (2.49 mm) at its anteroproximal edge (Results, paragraph 2). Their sum, 1.53 mm, is the foundation's thickness."
+source = "giannicola2016"
+note = "Head: 1.7 mm on the articular side of the radial head's circumference, at its maximum diameter just distal to the fovea, by high-definition MRI of 78 healthy elbows of 39 living adults (19 M, 20 F) of 28 y (21-32) (Giannicola et al. 2016, abstract only; no SD given), the part of the circumference that meets the radial notch; 0.8 mm at the medial and lateral sides of the minimum diameter (modelling round M-B, 2026-11-16; register finding radial-head-circumference-cartilage). Rounds 1 to 4 used 0.61 mm, the mean of miyamura2019's medians at five levels of the circumference, 1.06, 0.74, 0.51, 0.44 and 0.28 mm from proximal to distal, by laser scanning of 20 elderly embalmed elbows of 86 y (Appendix 3, Table V; read in full), which averages the thin distal levels the notch does not reach. Notch: the radial notch of the ulna 0.92 mm (SD 0.67) on average, thickest (2.49 mm) at its anteroproximal edge (miyamura2019, Results, paragraph 2; read in full). Their sum, 2.62 mm, is the foundation's thickness."
 
 # ---------------------------------------------------------------------------
 # The medial collateral ligament.
@@ -120,20 +120,20 @@ name = "mcl_anterior_bundle"
 place = "anterior_bundle"
 across = 4
 widths_mm = [3.9, 4.8, 6.5]
-thickness_mm = 2.5
-footprints_mm2 = [24.8, 79.9]
+thickness_mm = 1.9
+footprints_mm2 = [32.3, 187.6]
 stiffness_n_per_mm = 72.3
 contact = true
 insertion_beyond = true
 [structures.widths]
 source = "ikezu2020"
-note = "Width 3.9 (SD 0.7), 4.8 (SD 0.9) and 6.5 (SD 1.2) mm at the proximal (humeral attachment), intermediate and distal (ulnar attachment) sites, 44 embalmed elbows at 90 degrees (Table 3; read in full). Placed at the origin, the middle and the insertion of the free span; the width between follows the parabola through the three."
+note = "Width 3.9 (SD 0.7), 4.8 (SD 0.9) and 6.5 (SD 1.2) mm at the proximal (humeral attachment), intermediate and distal (ulnar attachment) sites, 44 type-I anterior bundles of 56 embalmed elbows from 31 donors, at 90 degrees (Table 3; read in full). Placed at the origin, the middle and the insertion of the free span; the width between follows the parabola through the three."
 [structures.thickness]
-source = "potau2026"
-note = "Chosen within the range of the full-text measurements, as R8 section 1.1 recommends: 1.9 mm (SD 0.4) by calliper at the intermediate site in 44 embalmed elbows (registry id ikezu2020, read in full) and 3.3 mm (SD 0.7) by calliper on the excised ligament in 6 fresh-frozen elbows (Potau et al. 2026, read in full). A magnetic-resonance median of 2.5 mm (registry id husarik2010) was read in the abstract only and is not used as a source. Uniform along the band."
-[structures.footprints]
 source = "ikezu2020"
-note = "Humeral 24.8 (SD 8.5) mm² and ulnar 79.9 (SD 21.2) mm² footprints, the separable part (Table 3; read in full). Each footprint is a patch of the band's deep face as wide as the band's end and as long as its area over that width. The humeral patch is centred on the line model's origin of the anterior bundle (placed from camp2018, elbow-spec.toml, attachments.anterior_bundle_origin); the ulnar patch begins at the line model's sublime tubercle and runs on distally along the ulna (constructed: the insertion is a strip running distally from just below the articular margin, R8 section 1.1). The band's deep face over each patch and its end face are bound to the bone."
+note = "In situ (modelling round M-B, 2026-11-16; register finding thickness-by-method): 1.9 mm (SD 0.4) by calliper at the intermediate site in 44 type-I anterior bundles of 56 embalmed elbows from 31 donors (Table 3; read in full), the in situ measurement of the structure the body stands for, which lies in situ. Round 1 to round 4 used 2.5 mm, chosen between this and 3.3 mm (SD 0.7) by calliper on the excised ligament in 6 fresh-frozen elbows (Potau et al. 2026, registry id potau2026, read in full); calliper thickness of the excised ligament is 1.7 to 2.4 times the in situ thickness of the same structures (this bundle 3.3 against 1.9, the posterior bundle 2.1 against 1.0, the lateral ulnar collateral ligament 3.0 against 1.26 mm), beyond both spreads, so the excised values measure another state of the tissue. A magnetic-resonance median of 2.5 mm (registry id husarik2010) was read in the abstract only and is not used as a source. Uniform along the band."
+[structures.footprints]
+source = "camp2018"
+note = "Humeral 32.3 (SD 6.8) mm² and ulnar 187.6 (SD 47.3) mm² footprints, 10 fresh-frozen elbows of 58.5 y (50-65) by 3-D digitiser (Table 1; read in full); the ulnar footprint is elongated and tapers distally, 29.7 mm (SD 5.4) from its most proximal to its most distal point (Results). Modelling round M-B (2026-11-16; register finding anterior-bundle-footprints): one source for the line model, whose origin is placed by camp2018's humeral area (elbow-spec.toml, attachments.anterior_bundle_origin_area), and for this body, which rounds 1 to 4 gave ikezu2020's 24.8 (SD 8.5) and 79.9 (SD 21.2) mm², the separable part in 44 type-I anterior bundles of 56 embalmed elbows from 31 donors of 82 y, the smallest of every series (Dutton 2019, via ikezu2020: 216.9 mm² ulnar). Each footprint is a patch of the band's deep face as wide as the band's end and as long as its area over that width (the ulnar patch 187.6 / 6.5 = 28.9 mm, against the measured 29.7 mm; our arithmetic; a rectangle, not the measured taper, so its centroid lies further distal than camp2018's 7.6 mm below the apex of the sublime tubercle). The humeral patch is centred on the line model's origin of the anterior bundle (placed from camp2018, elbow-spec.toml, attachments.anterior_bundle_origin); the ulnar patch begins at the line model's sublime tubercle and runs on distally along the ulna (constructed: the insertion is a strip running distally from just below the articular margin, R8 section 1.1). The band's deep face over each patch and its end face are bound to the bone."
 [structures.stiffness]
 source = "miguel2017"
 note = "Calibration target, not a validation: the 72.3 N/mm spring of Miguel-Andres et al. 2017 (Methods, material properties; read in full), the two 36.15 N/mm bands of the line model (Terzini et al. 2017, registry id terzini2017, Table I), both from Regan et al. 1991 (registry id regan1991, abstract only)."
@@ -183,7 +183,7 @@ name = "annular"
 place = "annular"
 across = 6
 widths_mm = [9.5, 9.5, 9.5]
-thickness_mm = 2.1
+thickness_mm = 1.0
 footprints_mm2 = [0.0, 0.0]
 stiffness_n_per_mm = 28.5
 contact = true
@@ -192,7 +192,7 @@ source = ""
 note = "The ring's height; see [structures.ring.height]."
 [structures.thickness]
 source = "potau2026"
-note = "2.1 mm (SD 0.4) by calliper at the central region of the excised ligament, 6 fresh-frozen elbows (Results; read in full). A magnetic-resonance median of 1.0 mm (registry id husarik2010) was read in the abstract only."
+note = "In situ, derived (modelling round M-B, 2026-11-16; register finding thickness-by-method). No in situ calliper thickness of the annular ligament is registered; Potau et al. 2026 measure 2.1 mm (SD 0.4) by calliper at the central region of the excised ligament, 6 male fresh-frozen donors of 81-91 y (Results; read in full). Excised calliper values are 1.7 to 2.4 times the in situ ones for the three structures measured both ways (anterior bundle 1.9 against 3.3 mm, ikezu2020 and potau2026; posterior bundle 1.0 against 2.1 mm; lateral ulnar collateral ligament 1.26 against 3.0 mm, noriego2023), ratios 0.58, 0.48 and 0.42, mean 0.49; 2.1 mm times 0.49 is 1.03 mm, taken as 1.0 mm (our arithmetic). A magnetic-resonance median of 1.0 mm in 60 volunteers (registry id husarik2010, abstract only) agrees. Rounds 1 to 4 used the excised 2.1 mm."
 [structures.footprints]
 source = ""
 note = "The ring's ends are bound to the ulna; see [structures.ring.attachments]."
@@ -226,9 +226,9 @@ name = "lcl_radial"
 place = "radial_collateral"
 across = 4
 widths_mm = [5.8, 5.8, 8.7]
-thickness_mm = 2.5
+thickness_mm = 1.2
 footprints_mm2 = [44.3, 20.0]
-stiffness_n_per_mm = 15.5
+stiffness_n_per_mm = 46.5
 contact = true
 origin_on_axis = true
 [structures.origin]
@@ -240,13 +240,13 @@ source = "kim2002"
 note = "Width 5.8 mm (SD 1.3) at its midpoint, 71 embalmed elbows at 90 degrees (read in full from page images). The ligament is narrowest at its origin and fans onto the annular ligament (kim2002, words); the origin's width is taken as the midpoint's and the insertion's as one and a half times it (constructed: no width at either end was read)."
 [structures.thickness]
 source = "potau2026"
-note = "2.5 mm (SD 0.8) by calliper at the central region of the excised ligament (read in full). With the annular ligament's 2.1 mm beneath it, the lateral layer over the radial head is 4.6 mm thick, beside the 4.8 mm (SD 1.2) of the lateral capsulo-aponeurotic membrane by micro-CT (registry id fukai2022, read in full; our comparison)."
+note = "In situ, derived (modelling round M-B, 2026-11-16; register finding thickness-by-method): no in situ calliper thickness of the radial collateral ligament is registered; Potau et al. 2026 measure 2.5 mm (SD 0.8) by calliper at the central region of the excised ligament, 6 male fresh-frozen donors of 81-91 y (read in full), and 2.5 mm times the mean in situ-to-excised ratio of the three structures measured both ways, 0.49 (as under the annular ligament), is 1.22 mm, taken as 1.2 mm (our arithmetic); a magnetic-resonance median of 1.9 mm (registry id husarik2010, abstract only) lies above it. Rounds 1 to 4 used the excised 2.5 mm. With the annular ligament's 1.0 mm beneath it, the lateral layer over the radial head is 2.2 mm thick, against 4.8 mm (SD 1.2) for the whole lateral capsulo-aponeurotic membrane by micro-CT (registry id fukai2022, read in full), which also holds the extensor origins and the capsule (our comparison)."
 [structures.footprints]
 source = "bernholt2020"
 note = "Humeral footprint 44.3 mm² (95 % CI 34.1-54.4; Table 3; read in full). The ligament has no bony insertion: it blends into the annular ligament (bernholt2020, kim2002, words); its last 20 mm² of deep face (constructed) are tied to the annular ligament's material, on the ring's lateral face a third of its height below its top (chosen)."
 [structures.stiffness]
-source = "miguel2017"
-note = "Calibration target: 15.5 N/mm (Methods; read in full), as the line model. Terzini et al. 2017 (registry id terzini2017) give two bands of 23.25 N/mm, three times as much; the two models cite the same origin and disagree."
+source = "terzini2017"
+note = "Calibration target: 46.5 N/mm, the two bands of 23.25 N/mm of Terzini et al. 2017 (Table I; read in full) (modelling round M-B, 2026-11-16; register finding lateral-fibre-factor). The line model keeps 15.5 N/mm, because with the higher value two of its tests move out of their bounds (elbow-spec.toml). Miguel-Andres et al. 2017 (registry id miguel2017, read in full) give 15.5 N/mm, which rounds 1 to 4 used; both models give Regan et al. 1991 (abstract only) as the origin and disagree threefold. The higher value was chosen because the lower one gave the RCL a calibrated fibre factor of 0.051 against 0.88 for the lateral ulnar collateral ligament beside it, a seventeenfold difference between two bands of one lateral complex that no tissue measurement supports (kork2024's literature moduli for the RCL and the MCL differ by about 2)."
 [structures.reference]
 rule = "slack_arc"
 arc_deg = [0.0, 60.0]

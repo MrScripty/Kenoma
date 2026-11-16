@@ -7,20 +7,19 @@
 
 [[parameter]]
 key = "ligament-spec.toml:law.c1_mpa"
-value = 1.44
+value = 0.45
 unit = "MPa"
 quantity = "Matrix coefficient C1 of the Weiss-Maker law, shared by every ligament body (small-strain shear modulus 2 C1)"
-derivation = "analogue"
-how = "Population average of subject-specific fits to the human knee MCL (gardiner2003, abstract only), as printed by ellis2006 (read in full); used unscaled for every elbow body."
-why = "No test of an elbow ligament's matrix has been read; the knee MCL is the only ligament with published fitted constants of this law."
-evidence = "analogue only"
-sensitivity = "The posterior bundle, slack at 90 degrees, resists 13 N through this matrix; scaling C1 by 0.3 or 0.1 left the elbow with no rest pose on the way to 90 degrees (ligament-solid-report.md, round 4, step 4)."
+derivation = "direct"
+how = "Set so that the matrix's small-strain modulus, 6 C1, is smith2019's toe-region modulus of the elbow's anterior bundle, 2.73 MPa (median, IQR 1.1-5.6; abstract only): C1 = 2.73 / 6 = 0.455, taken as 0.45 MPa (our arithmetic; modelling round M-B, 2026-11-16, finding matrix-against-elbow-toe). Until then the knee MCL's 1.44 MPa (gardiner2003 via ellis2006), whose 6 C1 = 8.6 MPa is 3 times the anterior bundle's toe modulus and 13 times the posterior bundle's (0.65 MPa). The bulk modulus is kept at its earlier 144 MPa (law.bulk_over_c1)."
+why = "The only tissue test of an elbow ligament read gives the toe modulus; the knee matrix held the slack posterior bundle at 13 N with the elbow at rest at 90 deg. The anterior bundle's value is used for every body (one shared law), so the posterior bundle's matrix is still about four times its own toe modulus."
+evidence = "one source"
+sensitivity = "With C1 0.45 MPa and the bulk modulus scaled with it (45 MPa), the calibration pull of the radial collateral ligament did not balance (200 iterations left 1.3e-7 N), as round 4's scaled matrix found no rest pose; with the bulk modulus kept at 144 MPa every body calibrates and the elbow rests to 90 deg. The calibrated fibre factors rise (anterior bundle 1.19 to 2.25, radial collateral 0.53 to 1.04; ligament-build-report.md), because the softer matrix carries less load from the bound deep face into the band (ligament-solid-report.md, round M-B)."
 [[parameter.candidates]]
 source = "ellis2006"
 value = "C1 1.44 MPa (Gardiner and Weiss 2003 population average, quoted)"
 subjects = "8 male cadaveric knees (secondary: ellis2006 quoting gardiner2003)"
 method = "model fit: subject-specific inverse finite-element fits to knee MCL tests"
-used = true
 [[parameter.candidates]]
 source = "untaroiu2005"
 cohort = "untaroiu2005"
@@ -45,6 +44,7 @@ cohort = "smith2019"
 value = "elbow toe-region tissue modulus: anterior bundle 2.73 MPa (IQR 1.1-5.6), posterior bundle 0.65 MPa (IQR 0.44-1.5), medians"
 subjects = "34 fresh cadaveric elbows (16 M / 18 F, 67 +/- 17 y as quoted by huang2023)"
 method = "tensile test, tissue strips: longitudinally sectioned bundle tissue with polarised-light imaging (abstract only)"
+used = true
 [[parameter.candidates]]
 source = "henninger2019"
 cohort = "henninger2019"
@@ -215,12 +215,12 @@ method = "joint-level cadaver test with marker strain (abstract only)"
 
 [[parameter]]
 key = "ligament-spec.toml:law.bulk_over_c1"
-value = 100.0
+value = 320.0
 unit = "1"
 quantity = "Bulk modulus of the ligament bodies as a multiple of C1"
 derivation = "chosen"
-how = "The rule ellis2006 states ('two orders of magnitude' above C1) for want of data."
-why = "Keeps the nearly incompressible bodies from locking; no ligament bulk modulus has been measured."
+how = "Kept the bulk modulus at its earlier value when C1 was lowered (modelling round M-B, 2026-11-16): 100 x 1.44 MPa = 144 MPa = 320 x 0.45 MPa (our arithmetic). ellis2006's rule ('two orders of magnitude' above C1) for want of data gave the earlier ratio of 100."
+why = "The bulk modulus stands for the water-saturated tissue's resistance to volume change, which is not set by the matrix's shear stiffness; scaled down with C1 (to 45 MPa) it fell to the order of the fibre stresses (C5 several hundred MPa at a few per cent of strain) and the bodies' searches stopped converging (round 4's sensitivity and round M-B's calibration)."
 evidence = "constructed only"
 [[parameter.candidates]]
 source = "ellis2006"
@@ -702,20 +702,20 @@ used = true
 
 [[parameter]]
 key = "ligament-spec.toml:radioulnar.head_cartilage_mm"
-value = 0.61
+value = 1.7
 unit = "mm"
-quantity = "Mean cartilage thickness of the radial head's circumference"
-derivation = "pooled"
-how = "Mean of the five level medians (1.06, 0.74, 0.51, 0.44, 0.28 mm; our arithmetic)."
-why = "The foundation needs one thickness."
+quantity = "Cartilage thickness of the radial head's circumference on its articular side, where it meets the radial notch"
+derivation = "direct"
+how = "giannicola2016's 1.7 mm on the articular side of the maximum diameter just distal to the fovea, by MRI of 78 elbows of living adults (abstract; no SD), as printed (modelling round M-B, 2026-11-16, finding radial-head-circumference-cartilage). Until then 0.61 mm, the mean of miyamura2019's five level medians."
+why = "The foundation of the freed radius stands for the part of the circumference that meets the notch; the one measurement of that side in young living adults is giannicola2016's, while the five-level mean of elderly embalmed donors averages in distal levels the notch does not reach."
 evidence = "one source"
+sensitivity = "Only the freed-radius option (ElbowOptions::radius_free) uses it; the head's cartilage cylinder grows from 10.93 to 12.02 mm radius and the foundation from 1.53 to 2.62 mm thick (ligament-build-report.md)."
 [[parameter.candidates]]
 source = "miyamura2019"
 cohort = "miyamura2019"
 value = "level medians 1.06-0.28 mm"
 subjects = "20 elderly embalmed cadaveric elbows"
 method = "cadaver imaging (laser scanning)"
-used = true
 
 [[parameter.candidates]]
 source = "giannicola2016"
@@ -724,6 +724,7 @@ value = "radial head circumference cartilage 1.7 mm at the articular side of the
 subjects = "78 healthy elbows of 39 living adults (19 M, 20 F), 28 y (21-32)"
 method = "in vivo imaging (MRI, axial plane just distal to the fovea)"
 note = "One level only, not the proximal-to-distal profile; the 1.7 mm on the articular side is larger than miyamura2019's level-1 median (1.06 mm)."
+used = true
 
 [[parameter]]
 key = "ligament-spec.toml:radioulnar.notch_cartilage_mm"
@@ -817,18 +818,19 @@ method = "literature compilation"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_anterior_bundle].thickness_mm"
-value = 2.5
+value = 1.9
 unit = "mm"
 quantity = "Thickness of the anterior bundle, uniform"
-derivation = "chosen"
-how = "Chosen between the two full-text calliper means, 1.9 (in situ) and 3.3 mm (excised)."
-why = "R8 section 1.1 recommends a value within the range; the methods disagree by more than their spreads."
+derivation = "direct"
+how = "ikezu2020's in situ calliper mean at the intermediate site, 1.9 (SD 0.4) mm, 44 type-I anterior bundles of 56 embalmed elbows from 31 donors (Table 3), as printed (modelling round M-B, 2026-11-16, finding thickness-by-method). Until then 2.5 mm, chosen between it and potau2026's excised 3.3 mm."
+why = "The body lies in situ, so its thickness is the in situ one; excised calliper values are 1.7 to 2.4 times the in situ ones for every structure measured both ways, beyond both spreads."
 evidence = "several sources"
 [[parameter.candidates]]
 source = "ikezu2020"
 value = "1.9 (SD 0.4) mm at the intermediate site"
 subjects = "44 type-I bundles of 56 embalmed elbows, 82 +/- 11 y"
 method = "cadaver dissection measurement (calliper, in situ)"
+used = true
 [[parameter.candidates]]
 source = "potau2026"
 cohort = "potau2026"
@@ -867,24 +869,25 @@ method = "literature compilation"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2"
-value = [24.8, 79.9]
+value = [32.3, 187.6]
 unit = "mm2"
 quantity = "Humeral and ulnar footprint areas of the anterior bundle"
 derivation = "direct"
-how = "ikezu2020 Table 3 (separable part)."
-why = "Taken from the same study as the widths so the patch shapes are consistent."
+how = "camp2018 Table 1, humeral 32.3 (SD 6.8) and ulnar 187.6 (SD 47.3) mm2 (modelling round M-B, 2026-11-16, finding anterior-bundle-footprints). The ulnar patch, as wide as the band's end (6.5 mm), is 28.9 mm long against camp2018's measured 29.7 mm (our arithmetic). Until then ikezu2020's separable part, 24.8 and 79.9 mm2."
+why = "One source for the line model (whose origin is placed by camp2018's humeral area) and the body; camp2018 is the fresh-frozen series read in full with donors (58.5 y) nearest the composite adult, whereas ikezu2020 measures only the separable part in embalmed donors of 82 y."
 evidence = "several sources"
+sensitivity = "The longer humeral patch wraps the epicondyle: one round of smoothing was needed to keep the band's bricks sound (ligament-build-report.md); the footprint centres are 35.9 mm apart in the atlas pose instead of 27.2 mm, which lengthens the span huffman2023's strain is measured over, and the calibrated fibre factor rises (ligament-solid-report.md, round M-B)."
 [[parameter.candidates]]
 source = "ikezu2020"
 value = "humeral 24.8 (SD 8.5), ulnar 79.9 (SD 21.2) mm2"
 subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y"
 method = "cadaver dissection measurement (MicroScribe digitiser)"
-used = true
 [[parameter.candidates]]
 source = "camp2018"
 value = "humeral 32.3 (SD 6.8), ulnar 187.6 (SD 47.3) mm2"
 subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65)"
 method = "cadaver dissection measurement (FARO digitiser registered to CT)"
+used = true
 [[parameter.candidates]]
 source = "dugas2007"
 value = "humeral 45.5, ulnar 127.8 mm2"
@@ -1215,12 +1218,12 @@ used = true
 
 [[parameter]]
 key = "ligament-spec.toml:structures[annular].thickness_mm"
-value = 2.1
+value = 1.0
 unit = "mm"
 quantity = "Thickness of the annular ligament"
-derivation = "direct"
-how = "potau2026's excised calliper mean."
-why = "The only full-text measurement."
+derivation = "pooled"
+how = "potau2026's excised calliper mean, 2.1 (SD 0.4) mm, times the mean in situ-to-excised ratio 0.49 (as for the radial collateral ligament): 1.03 mm, taken as 1.0 (our arithmetic; modelling round M-B, 2026-11-16, finding thickness-by-method); husarik2010's MRI median of 60 volunteers, 1.0 mm (abstract), agrees. Until then the excised 2.1 mm."
+why = "No in situ calliper thickness of the annular ligament is registered, and the ring lies in situ."
 evidence = "several sources"
 [[parameter.candidates]]
 source = "potau2026"
@@ -1442,12 +1445,12 @@ note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_radial].thickness_mm"
-value = 2.5
+value = 1.2
 unit = "mm"
 quantity = "Thickness of the radial collateral ligament"
-derivation = "direct"
-how = "potau2026's excised calliper mean."
-why = "The only full-text calliper measurement."
+derivation = "pooled"
+how = "potau2026's excised calliper mean, 2.5 (SD 0.8) mm, scaled to the in situ state by the mean in situ-to-excised ratio of the three structures measured both ways (anterior bundle 1.9/3.3, posterior bundle 1.0/2.1, lateral ulnar 1.26/3.0: 0.58, 0.48, 0.42; mean 0.49): 1.22 mm, taken as 1.2 (our arithmetic; modelling round M-B, 2026-11-16, finding thickness-by-method). Until then the excised 2.5 mm."
+why = "No in situ calliper thickness of the radial collateral ligament is registered, and the body lies in situ."
 evidence = "several sources"
 [[parameter.candidates]]
 source = "potau2026"
@@ -1494,24 +1497,24 @@ note = "abstract only"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_radial].stiffness_n_per_mm"
-value = 15.5
+value = 46.5
 unit = "N/mm"
 quantity = "Calibration target of the radial collateral ligament"
 derivation = "direct"
-how = "miguel2017, the lower of two models that cite the same origin and disagree threefold."
-why = "The line model's spring."
+how = "terzini2017 Table I, two bands of 23.25 N/mm (modelling round M-B, 2026-11-16, finding lateral-fibre-factor); the calibration was redone for it (fibre factor in ligament-build-report.md). Until then miguel2017's 15.5 N/mm, the lower of two models that cite the same origin and disagree threefold. The line model keeps 15.5 N/mm (elbow-spec.toml)."
+why = "With 15.5 N/mm the calibrated fibre factor was 0.051 against 0.88 for the lateral ulnar collateral ligament beside it, a seventeenfold difference between two bands of one complex that no tissue measurement supports; the higher target and the in situ thickness bring the two factors within a factor of about 1.2 (ligament-build-report.md)."
 evidence = "one source"
 [[parameter.candidates]]
 source = "miguel2017"
 value = "15.5 N/mm"
 subjects = "model parameter"
 method = "model parameters as published"
-used = true
 [[parameter.candidates]]
 source = "terzini2017"
 value = "two bands of 23.25 N/mm (46.5 N/mm in all)"
 subjects = "model parameter"
 method = "model parameters as published"
+used = true
 [[parameter.candidates]]
 source = "kork2024"
 cohort = "kork2024"
@@ -1798,7 +1801,7 @@ kind = "conflict"
 parameters = ["ligament-spec.toml:law.c5_mpa", "ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm", "ligament-spec.toml:structures[mcl_posterior_bundle].stiffness_n_per_mm"]
 text = "The calibrated fibre moduli (anterior bundle 383, posterior bundle 286 MPa) agree with knee MCL strip tests (quapp1998 332 +/- 58; huang2023 214 +/- 64 MPa) but are 28 and 146 times the only elbow tissue test's medians (smith2019: 13.8 MPa, IQR 4.8-40.7; 1.96 MPa, IQR 0.58-9.3; 34 fresh elbows, 67 +/- 17 y), far outside its spread. smith2019 is read as an abstract only and sectioned its tissue for polarised-light imaging, which can lower a strip modulus; the stiffness targets that drive the calibration come second-hand from Regan 1991 through two models. With smith2019's modulus and the model's sections (about 12 mm2 over about 22 mm) the anterior bundle would be roughly 8 N/mm, an order below the 72.3 N/mm target (our arithmetic). Either the bundle-level target or the tissue-level modulus is wrong for these elbows, and nothing read decides which: smith2019's full text and Regan 1991's tables would."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: the bundle-level target 72.3 N/mm stands; its calibrated fibre modulus changes with the new thickness, footprints and matrix (ligament-build-report.md)."
 value = "Keep the bundle-level target (anterior bundle 72.3 N/mm, fibre modulus 383 MPa) for the composite adult."
 basis = "Chosen on agreement with joint-level evidence: intact elbows of donors 33-41 y (beason2025 2.72 N m/deg, roth2021 2.16-2.29) imply 61-127 N/mm for the bundle at a 35-45 mm lever (finding ucl-joint-stiffness-age); smith2019's sectioned tissue (13.8 MPa, donors 67 +/- 17 y) and dasilva2025's joints (77 y) represent older tissue and belong to the later age-personalised model."
 population = "Younger adult donors (beason2025, 20 elbows of men 19-40 y; roth2021, 20 elbows of 5 M, 5 F donors, 41 y)."
@@ -1810,7 +1813,7 @@ kind = "evidence argues for another value"
 parameters = ["ligament-spec.toml:structures[lcl_radial].stiffness_n_per_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].stiffness_n_per_mm"]
 text = "The radial collateral ligament's calibrated fibre modulus is 24 MPa against 412 MPa for the lateral ulnar collateral ligament beside it (factors 0.051 and 0.88), a seventeenfold difference between two bands of one lateral complex that no tissue measurement supports (kork2024's literature moduli for the RCL and MCL differ by about 2). The RCL target itself is the lower of two model values that cite the same origin and differ threefold (miguel2017 15.5, terzini2017 46.5 N/mm)."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied 2026-11-16 in modelling round M-B: the radial collateral ligament's calibration target is 46.5 N/mm (terzini2017) for the body, recalibrated; with the in situ thickness its fibre factor is in ligament-build-report.md. The line model keeps 15.5 N/mm: with 46.5 N/mm two of its tests (real_elbow.rs) leave their bounds."
 value = "RCL target 46.5 N/mm (terzini2017) in place of 15.5 N/mm (miguel2017)."
 basis = "Chosen between two second-hand values of one origin: the higher brings the RCL's calibration factor (0.051) about three times nearer the LUCL's (0.88); the rest of the difference points at the RCL body's section (finding thickness-by-method)."
 population = "Not applicable (model targets, second-hand from Regan 1991)."
@@ -1822,7 +1825,7 @@ kind = "conflict"
 parameters = ["ligament-spec.toml:structures[annular].stiffness_n_per_mm"]
 text = "miguel2017 gives the annular ligament 28.5 N/mm and terzini2017 two bands of 28.5 N/mm (57 N/mm), a twofold difference; the calibrated ring modulus is 78 MPa against 250 MPa (naghdbishi2025) and 50 MPa (tan2015) in finite-element models that carried their values from the literature."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: 28.5 N/mm; biewener2019's translations under 40 N added as a check (ligament_solids.rs, radial_head_translation_on_the_ulna_against_biewener) with edwards2018's posterior drawer (posterior_drawer_of_the_radial_head_against_edwards)."
 value = "Keep 28.5 N/mm for the ring (as annular-joint-translation)."
 basis = "Chosen: both values are second-hand from one origin; biewener2019's intact joint (about 25-27 N/mm in anteroposterior translation under 40 N, our arithmetic) bounds the ring from above and excludes terzini2017's 57 N/mm."
 population = "8 fresh-frozen elbows, 81.6 y (biewener2019)."
@@ -1834,7 +1837,7 @@ kind = "conflict"
 parameters = ["ligament-spec.toml:law.c1_mpa"]
 text = "The knee matrix (small-strain modulus 6 C1 = 8.6 MPa; consistent with the knee MCL's transverse modulus, quapp1998 11.0 +/- 3.6 MPa) is 13 times the elbow posterior bundle's toe modulus (smith2019 median 0.65 MPa, IQR 0.44-1.5) and 3 times the anterior bundle's (2.73 MPa, IQR 1.1-5.6). This matrix is what resists 13 N in the slack posterior bundle at 90 degrees (ligament-solid-report.md, round 3), where the joint is too stiff against liu2022mcl; but lowering it left the solver without a rest pose, so the evidence argues for a softer matrix that the present meshes cannot carry."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied 2026-11-16 in modelling round M-B: C1 0.45 MPa (6 C1 = 2.7 MPa, smith2019's anterior-bundle toe modulus), with the bulk modulus kept at 144 MPa (bulk_over_c1 320). Round 4's 'no rest pose' with a scaled matrix came from scaling the bulk modulus with it: with K = 45 MPa even a single band's calibration pull did not converge, with K = 144 MPa the bodies rest to 90 deg. The bodies with the proposal's thicknesses and camp2018's footprints together need more Newton iterations than the 200 the tissue search allowed (3.3-6.8 uN left at 60 deg); the limit is now 1000 (crates/biomech/src/joint/solid_ligament.rs). Results in ligament-solid-report.md, round M-B."
 value = "A softer matrix, small-strain modulus near the anterior bundle's toe modulus (about 2.7 MPa, C1 about 0.45 MPa), when the meshes can carry it."
 basis = "Direct from smith2019's toe moduli (median 2.73 MPa anterior, 0.65 MPa posterior; abstract only) against the knee value 8.6 MPa; the one in vivo reading of the living UCL (gupta2023, shear-wave speed 4.35 +/- 1.45 m/s, about 19 kPa by our arithmetic) points the same way but is biased low in a 1-2 mm band and is not a matrix modulus."
 population = "34 fresh elbows, donors 67 +/- 17 y (smith2019, abstract); living adults (gupta2023)."
@@ -1846,7 +1849,7 @@ kind = "conflict"
 parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].thickness_mm", "ligament-spec.toml:structures[mcl_posterior_bundle].thickness_mm", "ligament-spec.toml:structures[annular].thickness_mm", "ligament-spec.toml:structures[lcl_radial].thickness_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].thickness_mm"]
 text = "Calliper thickness on excised ligaments (potau2026, 6 male donors 81-91 y) is 1.7 to 2.4 times the in situ calliper thickness of the same structures (ikezu2020 anterior bundle 1.9 +/- 0.4 against 3.3 +/- 0.7, posterior bundle 1.0 +/- 0.3 against 2.1 +/- 0.5; noriego2023 lateral ulnar 1.26 +/- 0.36 against 3.0 +/- 0.3 mm), beyond both spreads. The model takes potau2026 for the annular and radial collateral ligaments, in situ values for the posterior bundle and lateral ulnar ligament, and a value between for the anterior bundle, so the thickness ratios between its bodies partly reflect the method. In vivo the anterior bundle measures 1.30 +/- 0.26 mm by ultrasound at the trochlear apex (gong2025) but 4.4-6.3 mm in pitchers measured to cortical bone (ciccotti2014, nazarian2003, atanda2016, yoshikawa2022): a difference of definition, not of tissue (gong2025's discussion)."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied 2026-11-16 in modelling round M-B: anterior bundle 1.9, posterior bundle 1.0, lateral ulnar 1.26, radial collateral 1.2 and annular 1.0 mm; every body recalibrated."
 value = "In situ thicknesses for every body: anterior bundle 1.9, posterior bundle 1.0, lateral ulnar 1.26 mm; radial collateral and annular about 1.2 and 1.0 mm."
 basis = "Chosen on method (the bodies lie in situ): ikezu2020 and noriego2023 in situ calliper for the first three; for the RCL and annular ligament no in situ calliper value is registered, so potau2026's excised values are scaled by the mean in situ-to-excised ratio of the other three (0.58, 0.48, 0.42; mean 0.49; our arithmetic), which gives 1.2 and 1.0 mm; the annular value matches the MRI median of 60 volunteers (1.0 mm) and the RCL lies below its 1.9 mm."
 population = "Embalmed elbows of 82 y (ikezu2020) and fresh-frozen of 75 y (noriego2023); 6 male donors 81-91 y (potau2026)."
@@ -1858,7 +1861,7 @@ kind = "conflict"
 parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2", "ligament-spec.toml:structures[mcl_anterior_bundle].widths_mm"]
 text = "The anterior bundle's ulnar footprint is 79.9 +/- 21.2 mm2 in ikezu2020 (embalmed, 82 y, separable part only) against 187.6 +/- 47.3 in camp2018 (fresh-frozen, 58.5 y) and 216.9 +/- 42.1 in Dutton 2019 (via ikezu2020), and its widths 3.9/4.8/6.5 mm against Dugas 2007's 6.8/6.8/9.2 mm (via ikezu2020): ikezu2020 is the smallest of every series by more than the spreads. The line model places the origin by camp2018's 32.3 mm2 while the solid uses ikezu2020's 24.8 mm2, so the two elbow models use different sources for one footprint."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied 2026-11-16 in modelling round M-B: camp2018's 32.3 and 187.6 mm2 for the body; the line model already placed the origin by camp2018's 32.3 mm2. The band needed one round of smoothing over the epicondyle (ligament-build-report.md)."
 value = "camp2018's footprints (ulnar 187.6 mm2, humeral 32.3 mm2) for both the line and the solid model."
 basis = "Chosen: one source for both models, and the fresh-frozen series read in full with donor ages near the composite adult; ikezu2020 measures only the separable part in embalmed donors of 82 y."
 population = "10 fresh-frozen elbows, 58.5 y (50-65)."
@@ -1870,7 +1873,7 @@ kind = "evidence argues for another value"
 parameters = ["ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_lateral_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm"]
 text = "Both lateral origins are measured (bernholt2020, full text; saengsirinavin2022, abstract), but the model centres them on the fitted flexion axis (morrey1985, abstract only), because with the measured centres the elbow opened 26.6 degrees in varus under 2 N m at 30 degrees. The evidence places the origins 6.6-7.1 mm anterior and 5.6-9.8 mm distal of the epicondyle; the model's placement is constructed to make the joint work and its varus results are not tested against a measurement of the intact joint."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: the lateral origins stay on the flexion axis; intact varus checks added (ligament_solids.rs, intact_varus_under_small_loads_against_wilps_and_arrigoni)."
 value = "Keep the origins on the flexion axis, and test them against the intact-joint varus data of intact-varus-small."
 basis = "Constructed and now supported: graham2026 (abstract, CT of 29 elbows) finds the flexion axis meeting the lateral epicondyle at the capitellum's centre, and two intact-joint tests (wilps2025, arrigoni2021b) open by about 1-1.6 deg or 1 mm under small varus loads, which the on-axis placement can meet and the measured-centre placement (26.6 deg under 2 N m) cannot."
 population = "10 fresh-frozen male arms, 42 y (bernholt2020) for the footprints; 15 fresh-frozen elbows for the intact varus checks; 29 elbows by CT (graham2026)."
@@ -1882,7 +1885,7 @@ parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_pe
 kind = "conflict"
 text = "Joint-level valgus tests of intact elbows at 90 degrees give a linear stiffness of 2.72 +/- 0.48 N m/deg in men of 33 +/- 6 y (beason2025, 20 elbows) and 2.16-2.29 N m/deg in donors of 41 +/- 11 y (roth2021, 20 elbows; Ruland 2008 2.0 and Bernholt 2019 4.0 N m/deg as compiled by looney2026, ages not given), but 0.4-0.6 N m/deg in donors of 77 +/- 9 y (dasilva2025, 16 elbows, stiffness on a computed opening angle after 500 cycles): four to seven times less, beyond the spreads. If the anterior bundle alone resisted at a lever arm of 35-45 mm about the valgus axis (assumed, not measured; joint stiffness also includes the posterior bundle, capsule and bone contact), the younger joints imply 61-127 N/mm for the bundle and the oldest 11-28 N/mm (our arithmetic). The model's 72.3 N/mm (Regan 1991's 1528 N over 21.1 mm, second-hand) sits inside the range of the younger joints; smith2019's tissue moduli (about 8 N/mm for the model's section, donors 67 +/- 17 y) sit near the oldest. Donor age may account for much of the finding ligament-fibre-modulus: the target and the tissue test may both be right for their donors. For a composite adult the joint-level data support the bundle-level target's order of magnitude; a direct bone-ligament-bone test with donor ages (Regan 1991's table, Jackson 2016, jordan2019's curves) would settle it."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: 72.3 N/mm for the composite."
 value = "Keep 72.3 N/mm for the composite; record 11-28 N/mm as the elderly value for later personalisation."
 basis = "As ligament-fibre-modulus: 72.3 lies inside the 61-127 N/mm the younger joint tests imply (our arithmetic, lever arm assumed)."
 population = "Donors 19-49 y (beason2025, roth2021) for the composite; 77 +/- 9 y (dasilva2025) for the elderly value."
@@ -1894,7 +1897,7 @@ parameters = ["ligament-spec.toml:radioulnar.head_cartilage_mm", "ligament-spec.
 kind = "conflict"
 text = "MRI of 78 healthy elbows of young adults (giannicola2016, 28 y) gives 1.7 mm of cartilage on the articular side of the radial head's circumference just below the fovea and 0.8 mm at the sides of the minimum diameter, against miyamura2019's 1.06 mm at level 1 and the model's single 0.61 mm (a mean over five levels down to 0.28 mm). The articular side, which meets the radial notch, is thicker in the younger living sample than in the elderly embalmed one."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "applied 2026-11-16 in modelling round M-B: 1.7 mm (giannicola2016) for the freed radius's head cartilage; the annular ring's laying offset (cartilage.radial_head_mm, miyamura2019's profile) is not this proposal's and is unchanged."
 value = "Radio-ulnar head cartilage 1.7 mm on the articular side of the circumference (giannicola2016), instead of the 0.61 mm mean over five levels."
 basis = "Direct: the one measurement in young living adults, at the part of the circumference that meets the radial notch; miyamura2019's 1.06 mm at level 1 is from donors of 86 y."
 population = "78 elbows of 39 living adults (19 M, 20 F), 28 y (21-32), MRI."
@@ -1906,7 +1909,7 @@ kind = "evidence argues for another value"
 parameters = ["ligament-spec.toml:structures[lcl_radial].origin.anterior_distal_lateral_mm", "ligament-spec.toml:structures[lcl_lateral_ulnar].origin.anterior_distal_lateral_mm"]
 text = "Two full-text tests of intact cadaver elbows under small varus loads now exist. With the arm abducted so that the forearm's weight acts in varus, six muscle-loaded elbows opened 0.8, 0.9, 1.1 and 1.6 deg more than with the arm at the side at 30, 60, 90 and 120 deg of flexion (wilps2025; 1 M, 5 F; the torque is not stated); with 0.5 kg at the hand at 60 deg the radiocapitellar gap of nine intact elbows widened from 2.13 +/- 0.46 to 3.11 +/- 0.45 mm (SD; arrigoni2021b, 76.7 y; about 1.5 N m if the hand is 0.30 m from the elbow, an assumed distance; our arithmetic). The measured-origin placement opened the model 26.6 deg under 2 N m at 30 deg; the line model's 3.5 deg is of the order of these. Neither study states its moment, so they bound the intact joint's varus response rather than fix a target; an abstract-only CT study of 29 elbows (graham2026) finds the flexion axis meeting the lateral epicondyle at the capitellum's centre, where the model now puts the lateral origins."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: no parameter changed; the wilps2025 and arrigoni2021b checks are intact_varus_under_small_loads_against_wilps_and_arrigoni (ligament_solids.rs), the load the model's own forearm and hand, and 0.5 kg at the hand's centre of mass."
 value = "Keep the lateral origins on the flexion axis; add an intact-joint varus check of about 1-1.6 deg added opening under the forearm's own weight (wilps2025) and about 1 mm of radiocapitellar widening under 0.5 kg at the hand at 60 deg (arrigoni2021b), each with the load reconstructed from the model's own forearm."
 basis = "Chosen: the measured footprint centres (bernholt2020) and an on-axis placement both have support (graham2026, abstract), and the intact-joint tests favour the stiff varus response the on-axis placement gives; the targets are the studies' own means, with the load computed rather than assumed."
 population = "15 fresh-frozen cadaver elbows: 6 muscle-loaded (wilps2025: 1 M, 5 F) and 9 (arrigoni2021b: 76.7 y, about two-thirds women)."
@@ -1918,7 +1921,7 @@ kind = "evidence argues for another value"
 parameters = ["ligament-spec.toml:structures[annular].stiffness_n_per_mm"]
 text = "Under 40 N on the proximal radius, eight intact elbows let the radial head move 1.5 +/- 1.1 mm anteriorly, 0.7 +/- 1.3 mm laterally and 1.6 +/- 1.6 mm posteriorly; with the annular ligament cut the posterior motion rose to 13.9 +/- 4.1 mm (SD; biewener2019, donors 81.6 y). The whole intact joint is therefore about 25-27 N/mm in anteroposterior translation (40 N over 1.5-1.6 mm, our arithmetic; nonlinear and with every structure intact), which bounds the ring from above in that direction: it sits near miguel2017's 28.5 N/mm and below terzini2017's two bands of 57 N/mm."
 [finding.proposal]
-status = "proposal for the owner and a later modelling round; no model value is changed by it"
+status = "kept 2026-11-16 in modelling round M-B: 28.5 N/mm; the check is radial_head_translation_on_the_ulna_against_biewener (ligament_solids.rs)."
 value = "Keep 28.5 N/mm for the ring; add biewener2019's intact and cut translations under 40 N as a check of the freed radius."
 basis = "Chosen between two second-hand values by the joint-level bound (our arithmetic on biewener2019's means); the ring alone cannot be stiffer than the whole intact joint in the same direction."
 population = "8 fresh-frozen elbows (3 M, 5 F), 81.6 y (62-92) (biewener2019)."
