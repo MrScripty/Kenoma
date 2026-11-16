@@ -647,11 +647,11 @@ title = "Are current measurements of lower extremity muscle architecture accurat
 year = 2009
 venue = "Clinical Orthopaedics and Related Research 467(4):1074-1082"
 doi = "10.1007/s11999-008-0594-8"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18972175%20AND%20SRC:MED&resultType=core&format=json"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2650051/"
 access = "open"
-read = "abstract"
+read = "full"
 verified = "2026-11-13"
-notes = "Abstract read directly (no sarcomere statement in it). An automated summary of the free PMC page (PMC2650051) reports the Methods sentence '2.7 um represents the optimum sarcomere length for human muscle' with reference 22 = Lieber, Loren and Friden 1994; not checked by eye, but it matches ward2006cuff, which was read in full."
+notes = "Abstract read directly (no sarcomere statement in it). An automated summary of the free PMC page (PMC2650051) reports the Methods sentence '2.7 um represents the optimum sarcomere length for human muscle' with reference 22 = Lieber, Loren and Friden 1994; not checked by eye, but it matches ward2006cuff, which was read in full. Data round 3 (2026-11-15): read in full in PMC (PMC2650051; the url above, which replaces a Europe PMC search record). 21 formaldehyde-fixed lower extremities (9 M, 12 F; 83 +/- 9 y; 168.4 +/- 9.3 cm; 82.7 +/- 15.3 kg) fixed in the anatomical position, ankles about 50 deg plantarflexed; Table 3 gives 27 muscles' architecture (mean +/- SD). Taken in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv: sarcomere lengths 2.12-3.31 um, their mean over muscles 2.70 um (SD 0.38; our arithmetic); normalisation to 2.7 um, citing lieber1994."
 
 [lieber2011]
 authors = "Lieber R. L., Ward S. R."

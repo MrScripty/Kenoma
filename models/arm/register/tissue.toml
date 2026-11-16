@@ -254,6 +254,20 @@ source = "kamineni2015-brachialis"
 value = "footprint size but no distance from the joint"
 subjects = "23 formalin-preserved elbows (digitised)"
 method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "ablove2006"
+cohort = "ablove2006"
+value = "brachialis insertion begins 10.13 (+/-1.6) mm distal to the coronoid tip (8 fresh-frozen specimens, sections; abstract)"
+subjects = "cadaveric fresh-frozen"
+method = "histology"
+note = "abstract only"
+[[parameter.candidates]]
+source = "weber2009"
+cohort = "weber2009-cadaveric-elbows-mri-and-sections"
+value = "brachialis tendon attached 12.1 mm distal to the coronoid tip (11 cadaveric elbows, MRI and sections; abstract)"
+subjects = "cadaveric elbows (MRI and sections): cadaveric, preservation not read; dry ulnae (museum): skeletal (dry bone)"
+method = "cadaver dissection measurement; cadaver imaging"
+note = "abstract only"
 
 [[parameter]]
 key = "tissue-spec.toml:footprints[brachialis].length.value_mm"
@@ -362,6 +376,12 @@ cohort = "gray1918"
 value = "brachioradialis from the upper two-thirds of the lateral supracondylar ridge, ECRL from the lower third"
 subjects = "not applicable (textbook)"
 method = "textbook description"
+[[parameter.candidates]]
+source = "park2019"
+cohort = "park2019"
+value = "brachioradialis humeral origin begins 81.8 (+/-14.9) mm distal to the deltoid tuberosity (17 fresh-frozen arms, 64 y)"
+subjects = "17 cadaveric fresh-frozen, 63.7 y"
+method = "cadaver dissection measurement"
 
 [[finding]]
 id = "brachialis-footprint-length"

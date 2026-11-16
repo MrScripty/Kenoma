@@ -848,3 +848,110 @@ read = "full"
 verified = "2026-11-15"
 licence = "PMC author manuscript; 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' (no open licence)"
 notes = "Read in full (author manuscript, Europe PMC full-text XML; figures not digitised). 18 healthy adults (10 M, 8 F; 22.7 +/- 2.0 y; 172.1 +/- 8.8 cm; 79.0 +/- 16.5 kg), dominant arm, extended field-of-view ultrasound at rest, seated with the elbow at about 120-140 deg; lengths not normalised to sarcomere length. Taken, in f_benoit2025_table1_forearm_thumb_fascicle_lengths.csv: FPL 6.5 +/- 0.8, APL 3.8 +/- 0.4, EPL 4.7 +/- 0.5, EPB 3.7 +/- 0.5 cm (Results; intrinsic APB and FPB not taken), and ECU 4.18 cm (our arithmetic on Table 1's per-participant measurements; no summary printed). The authors report FPL shorter than Lieber et al. 1992 and APL and EPB shorter than Jacobson et al. 1992 (p < 0.0001), and attribute the differences to living against preserved tissue and fixation with the fingers flexed."
+
+[cromie2013]
+citation = "Cromie MJ, Sanchez GN, Schnitzer MJ, Delp SL (2013). Sarcomere lengths in human extensor carpi radialis brevis measured by microendoscopy. Muscle & Nerve 48(2):286-292."
+doi = "10.1002/mus.23760"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5858182"
+read = "full"
+verified = "2026-11-15"
+licence = "NIH author manuscript (PMC5858182): 'This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.' No open licence."
+notes = "Read in full (NIH author manuscript, PMC XML via efetch). Seven unimpaired adults (4 M, 3 F; 33 +/- 13 y; 176 +/- 6 cm; 71.5 +/- 6.7 kg), left arm, ECRB proximal third, relaxed, second-harmonic microendoscopy; elbow about 45 deg flexed, forearm pronated, radial deviation controlled. Taken: sarcomere length 2.93 +/- 0.29 um (SD) at 45 deg wrist extension and 3.58 +/- 0.19 um at 45 deg flexion; change 0.65 +/- 0.14 um, the same slope as intraoperative laser diffraction (0.68 um) but 7-10 % longer in absolute length; in-series sarcomere SD within a fibre 0.20 +/- 0.07 um. The first in vivo, non-surgical ECRB sarcomere lengths at stated joint angles. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[lieber1997acta]
+citation = "Lieber RL, Ljung BO, Friden J (1997). Sarcomere length in wrist extensor muscles. Changes may provide insights into the etiology of chronic lateral epicondylitis. Acta Orthopaedica Scandinavica 68(3):249-254."
+doi = "10.3109/17453679708996695"
+url = "https://actaorthop.org/actao/article/download/20758/24590"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY-NC per Unpaywall for the actaorthop.org copy; the PDF prints 'Copyright Scandinavian University Press 1997'"
+notes = "Read in full (publisher PDF on actaorthop.org, CC BY-NC per Unpaywall). Thirteen tennis-elbow patients (median age 53 +/- 8 y, 8 men) under regional anaesthesia; laser diffraction of distal ECRB with the wrist neutral and forearm pronated at about 0, 30, 60 and 90 deg of elbow flexion before Garden lengthening. Taken: 3.49 um with the elbow extended, then 3.68, 3.34, 3.81 and 3.45 um at successive pooled positions (biphasic; no spreads in the text). The authors' model gives an overall ECRB operating range of about 2.2-3.7 um and assumes 3.0 um at wrist neutral with the elbow extended in Fig. 5, which is not what they measured. This is the only intraoperative ECRB sarcomere length at a stated neutral wrist found. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[adkins2021pnas]
+citation = "Adkins AN, Dewald JPA, Garmirian LP, Nelson CM, Murray WM (2021). Serial sarcomere number is substantially decreased within the paretic biceps brachii in individuals with chronic hemiparetic stroke. Proceedings of the National Academy of Sciences USA 118(26):e2008597118."
+doi = "10.1073/pnas.2008597118"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8256086/"
+read = "full"
+verified = "2026-11-15"
+licence = "Published under the PNAS license (not an open licence); free in PMC"
+notes = "Read in full (PMC HTML; PNAS licence, free in PMC). Seven chronic-stroke adults analysed (5 M, 2 F, 59 +/- 10 y) and 4 age-matched controls (2 M, 2 F, 62 +/- 6 y), both arms; biceps long-head sarcomere length by second-harmonic microendoscopy, fascicle length by extended-field-of-view ultrasound and fat-free volume by Dixon MRI, passive, at 25 deg elbow flexion with the shoulder abducted 85 deg and the forearm mid-prosupination. Taken: sarcomere length 3.59 um non-paretic and 3.55 um paretic (no spread in the text); fascicle length 14.03 cm (95 % CI 13.15-14.91) non-paretic; serial sarcomere number of controls 39 527 and 40 005 (95 % CI about +/-4 900), the same as the non-paretic 39 513, so controls' sarcomere lengths at this posture must be similar. The only in vivo biceps sarcomere length at a stated elbow angle on more than one or two subjects found. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[adkins2021fphys]
+citation = "Adkins AN, Fong RM, Dewald JPA, Murray WM (2021). Variability of in vivo sarcomere length measures in the upper limb obtained with second harmonic generation microendoscopy. Frontiers in Physiology 12:817334."
+doi = "10.3389/fphys.2021.817334"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8861439/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY 4.0, Europe PMC XML). Variability study of in vivo second-harmonic sarcomere lengths in biceps long head (shoulder abducted 85 deg, elbow 25 deg flexed) and FCU (elbow 70 deg, wrist neutral), passive, in 14 participants including the non-paretic arms of adkins2021pnas. Taken: means 3.04-3.97 um across participants; within-trial SD 0.20 +/- 0.07 um; differences across locations 0.15 +/- 0.12 um (biceps) and 0.12 +/- 0.13 um (FCU); overall uncertainty about 0.25 um. Also quotes murray2006's native brachioradialis 3.7 +/- 0.3 um at full extension (second-hand). Per-participant values are only in figures. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[gerling2013]
+citation = "Gerling ME, Brown SHM (2013). Architectural analysis and predicted functional capability of the human latissimus dorsi muscle. Journal of Anatomy 223(2):112-122."
+doi = "10.1111/joa.12074"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3724205/"
+read = "full"
+verified = "2026-11-15"
+licence = "Copyright 2013 Anatomical Society; free in PMC (green), no open licence stated"
+notes = "Read in full (PMC). One latissimus dorsi from each of 12 formaldehyde-fixed cadavers (9 M, 3 F, 63.0 +/- 11.0 y, 45-83); 8 fixed in the anatomical position (Table 1: 7 M, 1 F, 68.0 +/- 11.0 y) and 4 with arms abducted 100 deg. Split into thoracic and lumbar-pelvis-costal regions; calliper fascicle lengths, laser-diffraction sarcomere lengths, normalised to 2.70 um. Taken (Table 1, mean +/- SEM): normalised fascicle length 26.6 +/- 0.8 cm (23.3-28.9), measured 26.4 +/- 1.0 cm, sarcomere length 2.69 +/- 0.06 um, PCSA 5.6 +/- 0.5 cm2 (thoracic 2.0, LPC 3.6), mass 170.4 +/- 15.6 g, 98 364 sarcomeres in series; regional means computed here from the table rows. In the stretched muscles sarcomeres did not lengthen (2.64 um, near-tendon 2.38 um). A second, multi-specimen architecture of the latissimus to set beside seth2019's one embalmed shoulder. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[kwon2026]
+citation = "Kwon S, Choi CH, Kim H, Hur MS (2026). Morphological analysis of the latissimus dorsi tendon insertion: implications for optimizing tendon transfer surgeries in rotator cuff repair. Clinical Anatomy 39(5):572-578."
+doi = "10.1002/ca.24285"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13278670/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY 4.0). 32 latissimus tendons of 16 formalin-embalmed Korean donors (11 M, 5 F, 77.7 y, 61-92), calliper. Taken: insertion width 48.4 +/- 11.7 mm, tendon length 56.2 +/- 11.3 mm, thickness 6.2 +/- 5.2 mm (SD); combined with teres major in 75 % of sides; humeral length 25.1 +/- 1.5 (cm, printed mm). Gives the insertion's extent along the intertubercular groove for laying the bundles' humeral ends; no origins or moment arms. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[lin2025]
+citation = "Lin L, Liu Q, Zhao F, Wang D, Yan H (2025). Surgical anatomy of the pectoralis major, pectoralis minor, latissimus dorsi and teres major for tendon transfer in irreparable subscapularis tendon tears. Journal of Experimental Orthopaedics 12(3):e70391."
+doi = "10.1002/jeo2.70391"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12322743/fullTextXML"
+read = "full"
+verified = "2026-11-15"
+licence = "CC BY 4.0"
+notes = "Read in full (CC BY 4.0). Twelve fresh-frozen forequarters (7 M, 5 F, 53 y, 45-64; 6 right, 6 left). Taken (Table 1, mean and range): latissimus insertion width 3.6 cm (2.8-4.7), tendon length 8.2 cm (7.1-11.2); conjoined with teres major in 4 of 12; the muscles adhere about 3 cm proximal to their insertions. A measured free tendon length for the latissimus, which no model source gives. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[park2019]
+citation = "Park KJ, Romero BA, Ahmadi S (2019). Identification of radial nerve in relationship to deltoid tuberosity and brachioradialis. Archives of Bone and Joint Surgery 7(3):246-250."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6578484/"
+read = "full"
+verified = "2026-11-15"
+licence = "Copyright Archives of Bone and Joint Surgery; licence not stated in the record read (free in PMC)"
+notes = "Read in full (PMC). Seventeen fresh-frozen arms (9 right, 8 left; donors 63.7 +/- 13.3 y, 174.4 +/- 11.1 cm, 68.0 +/- 16.4 kg; sex not reported). Calliper: deltoid tuberosity to the origin of brachioradialis 81.8 +/- 14.9 mm; to where the radial nerve becomes lateral 48.9 +/- 7.8 mm; nerve to brachioradialis origin 33.0 +/- 10.2 mm. The only measurement found of where the brachioradialis origin starts on the humerus; it is measured from the deltoid tuberosity, so the epicondyle distance needs the atlas humerus. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[ablove2006]
+citation = "Ablove RH, Moy OJ, Howard C, Peimer CA, S'Doia S (2006). Ulnar coronoid process anatomy: possible implications for elbow instability. Clinical Orthopaedics and Related Research 449:259-261."
+doi = "10.1097/01.blo.0000218729.59838.bc"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16672900%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (journal closed; Unpaywall not checked beyond EPMC: no free copy)"
+notes = "Abstract only (CORR closed). Eight fresh-frozen proximal ulnae, embedded, sectioned and stained. Abstract values: coronoid tip to proximal capsule 2.36 +/- 0.39 mm; tip to the proximal brachialis insertion 10.13 +/- 1.6 mm. A second study (with weber2009) agreeing with cage1995's 11 mm; all three are abstracts. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[weber2009]
+citation = "Weber MF, Barbosa DM, Belentani C, Ramos PM, Trudell D, Resnick D (2009). Coronoid process of the ulna: paleopathologic and anatomic study with imaging correlation. Emphasis on the anteromedial 'facet'. Skeletal Radiology 38(1):61-67."
+doi = "10.1007/s00256-008-0556-y"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18704400%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (journal closed)"
+notes = "Abstract only (Skeletal Radiology closed). 26 dry ulnae and 11 cadaveric elbows by MRI with anatomic sections. Abstract values: capsule inserts 5.9 mm distal to the coronoid tip; brachialis tendon attached at a mean 12.1 mm distal to the tip. With ablove2006 (10.13 mm) and cage1995 (11 mm) three cadaver studies agree on 10-12 mm, none read in full. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[ackland2011]
+citation = "Ackland DC, Pandy MG (2011). Moment arms of the shoulder muscles during axial rotation. Journal of Orthopaedic Research 29(5):658-667."
+doi = "10.1002/jor.21269"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21064160%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only (closed). Tendon-excursion axial-rotation moment arms of 18 shoulder muscle sub-regions in 8 entire upper-extremity specimens; latissimus an internal rotator throughout, its middle and inferior parts more so with the arm adducted or flexed. The full text would give the rotation moment arms the model's latissimus could be checked against, beside ackland2008's flexion and abduction. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."
+
+[kuechle1997]
+citation = "Kuechle DK, Newman SR, Itoi E, Morrey BF, An KN (1997). Shoulder muscle moment arms during horizontal flexion and elevation. Journal of Shoulder and Elbow Surgery 6(5):429-439."
+doi = "10.1016/s1058-2746(97)70049-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9356931%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-15"
+licence = "not stated (closed)"
+notes = "Abstract only (closed). Tendon-excursion moment arms of 10 shoulder muscles in horizontal flexion and three planes of elevation (Mayo Clinic); latissimus among the largest depressor moment arms. A second multi-specimen moment-arm series for the latissimus beside ackland2008, not readable. Values in reference/measurements/h_multi_sarcomere_latissimus_footprints_round3.csv (data round 3)."

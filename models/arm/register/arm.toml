@@ -511,6 +511,12 @@ subjects = "a model (paths after Klein Breteler et al. 1999, one embalmed male s
 method = "model parameters as published"
 cohort = "seth2019"
 used = true
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_*].borrowed.points*"
@@ -551,6 +557,38 @@ value = "Visible Human Male paths (tables paywalled)"
 subjects = "Visible Human Male"
 method = "model parameters as published"
 cohort = "garner2001"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
+[[parameter.candidates]]
+source = "kwon2026"
+cohort = "kwon2026"
+value = "latissimus humeral insertion 48.4 (SD 11.7) mm wide and its tendon 56.2 (SD 11.3) mm long in 32 embalmed sides (16 Korean donors, 78 y)"
+subjects = "16 cadaveric embalmed, 11 M, 5 F, 77.7 y"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "lin2025"
+cohort = "lin2025"
+value = "latissimus tendon 8.2 cm long (7.1-11.2) and 3.6 cm wide (2.8-4.7) at the humerus, 12 fresh-frozen forequarters (53 y)"
+subjects = "12 cadaveric fresh-frozen, 7 M, 5 F, 53 y"
+method = "cadaver dissection measurement"
+[[parameter.candidates]]
+source = "ackland2011"
+cohort = "ackland2011"
+value = "latissimus rotation moment arms in three sub-regions, 8 cadaver specimens (abstract: internal rotator throughout)"
+subjects = "cadaveric, preservation not read"
+method = "cadaver tendon excursion"
+note = "abstract only"
+[[parameter.candidates]]
+source = "kuechle1997"
+cohort = "kuechle1997"
+value = "latissimus elevation and horizontal-flexion moment arms by tendon excursion (abstract: a main depressor)"
+subjects = "cadaveric, preservation not read"
+method = "cadaver tendon excursion"
+note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:operating.elbow_flexors.pose_deg.elbow_flexion"
@@ -569,6 +607,12 @@ subjects = "10 unembalmed upper extremities of 9 cadavers (5 male, 5 female spec
 method = "model parameters as published"
 cohort = "murray2000"
 used = true
+[[parameter.candidates]]
+source = "adkins2021pnas"
+cohort = "adkins2021pnas-chronic-hemiparetic-stroke-analysed"
+value = "biceps long head 3.59 um at 25 deg elbow flexion, shoulder 85 deg abducted, passive (non-paretic arms of 7 chronic-stroke adults, 59 y; controls' SSN the same): 1.330 of 2.7 um or 1.282 of 2.8 um (our arithmetic)"
+subjects = "chronic hemiparetic stroke (analysed): 7 living, 5 M, 2 F, 59 y; age-matched controls: 4 living, 2 M, 2 F, 62 y"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "spec.toml:operating.elbow_flexors.norm_fibre_length"
@@ -608,6 +652,23 @@ value = "brachioradialis 3.90 um at full extension (only for brachioradialis)"
 subjects = "8 patients in surgery"
 method = "intraoperative measurement"
 cohort = "lieber2005br"
+[[parameter.candidates]]
+source = "adkins2021pnas"
+cohort = "adkins2021pnas-chronic-hemiparetic-stroke-analysed"
+value = "biceps long head 3.59 um at 25 deg elbow flexion, shoulder 85 deg abducted, passive (non-paretic arms of 7 chronic-stroke adults, 59 y; controls' SSN the same): 1.330 of 2.7 um or 1.282 of 2.8 um (our arithmetic)"
+subjects = "chronic hemiparetic stroke (analysed): 7 living, 5 M, 2 F, 59 y; age-matched controls: 4 living, 2 M, 2 F, 62 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "adkins2021fphys"
+cohort = "adkins2021fphys"
+value = "in vivo passive biceps and FCU sarcomere lengths 3.04-3.97 um at 25 deg (biceps) and 70 deg (FCU) of elbow flexion; measurement uncertainty about 0.25 um"
+subjects = "14 living"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "sanchez2015"
+value = "biceps 3.10 um at 15 deg elbow flexion (1.148 of 2.7 um) and brachioradialis 3.25 um at 17 deg flexion, pronated (1.204 of 2.7 um), one living subject each (our arithmetic)"
+subjects = "12 living, 7 M, 5 F"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "spec.toml:operating.brachioradialis.norm_fibre_length"
@@ -633,6 +694,17 @@ value = "optimal sarcomere length 2.80 um from filament lengths (abstract)"
 subjects = "ECRB biopsies of 5 patients"
 method = "intraoperative measurement"
 cohort = "lieber1994"
+[[parameter.candidates]]
+source = "adkins2021fphys"
+cohort = "adkins2021fphys"
+value = "in vivo passive biceps and FCU sarcomere lengths 3.04-3.97 um at 25 deg (biceps) and 70 deg (FCU) of elbow flexion; measurement uncertainty about 0.25 um"
+subjects = "14 living"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "sanchez2015"
+value = "biceps 3.10 um at 15 deg elbow flexion (1.148 of 2.7 um) and brachioradialis 3.25 um at 17 deg flexion, pronated (1.204 of 2.7 um), one living subject each (our arithmetic)"
+subjects = "12 living, 7 M, 5 F"
+method = "in vivo imaging"
 
 [[parameter]]
 key = "spec.toml:operating.triceps.pose_deg.elbow_flexion"
@@ -747,6 +819,18 @@ value = "ulnar deviation changes ECRB sarcomere length (abstract; no lengths)"
 subjects = "7 patients"
 method = "intraoperative measurement"
 cohort = "ljung1999"
+[[parameter.candidates]]
+source = "cromie2013"
+cohort = "cromie2013"
+value = "ECRB 2.93 (SD 0.29) um at 45 deg wrist extension and 3.58 (SD 0.19) um at 45 deg flexion, elbow about 45 deg flexed, pronated (7 living adults); midpoint 3.26 um = 1.206 of 2.7 um or 1.163 of 2.8 um at the neutral wrist if linear (our arithmetic)"
+subjects = "7 living, 4 M, 3 F, 33 y"
+method = "in vivo imaging"
+[[parameter.candidates]]
+source = "lieber1997acta"
+cohort = "lieber1997acta"
+value = "ECRB 3.49 um with the wrist neutral, forearm pronated and elbow fully extended (13 patients, intraoperative): 1.293 of 2.7 um or 1.246 of 2.8 um (our arithmetic)"
+subjects = "13 living, 8 M, 5 F"
+method = "intraoperative measurement"
 
 [[parameter]]
 key = "spec.toml:operating.supraspinatus.norm_fibre_length"
@@ -898,6 +982,12 @@ subjects = "review of published ranges, many species"
 method = "review"
 cohort = "burkholder2001"
 used = true
+[[parameter.candidates]]
+source = "ward2009"
+cohort = "ward2009"
+value = "lower-limb muscles at the anatomical position: sarcomere lengths 2.12-3.31 um, mean of muscle means 2.70 um = 1.00 of optimal (21 cadavers, 83 y; our arithmetic)"
+subjects = "21 cadaveric embalmed, 9 M, 12 F, 83 y"
+method = "cadaver muscle architecture"
 
 [[parameter]]
 key = "spec.toml:muscles[biceps_long].fibres.optimal_fibre_length_m"
@@ -4809,6 +4899,18 @@ value = "whole-muscle length of latissimus dorsi 19.3 (SD 3.3) cm by MRI (an upp
 subjects = "10 healthy young adults (5 men, 5 women), MRI"
 method = "in vivo imaging"
 cohort = "holzbaur2007vol"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
+[[parameter.candidates]]
+source = "lin2025"
+cohort = "lin2025"
+value = "latissimus tendon 8.2 cm long (7.1-11.2) and 3.6 cm wide (2.8-4.7) at the humerus, 12 fresh-frozen forequarters (53 y)"
+subjects = "12 cadaveric fresh-frozen, 7 M, 5 F, 53 y"
+method = "cadaver dissection measurement"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_superior].fibres.peak_force_n"
@@ -4849,6 +4951,12 @@ value = "162-529 N maximum total force of the whole muscle across specimens (abs
 subjects = "5 adult cadavers"
 method = "cadaver muscle architecture"
 cohort = "bogduk1998"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_superior].fibres.pennation_deg"
@@ -4925,6 +5033,18 @@ value = "whole-muscle length of latissimus dorsi 19.3 (SD 3.3) cm by MRI (an upp
 subjects = "10 healthy young adults (5 men, 5 women), MRI"
 method = "in vivo imaging"
 cohort = "holzbaur2007vol"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
+[[parameter.candidates]]
+source = "lin2025"
+cohort = "lin2025"
+value = "latissimus tendon 8.2 cm long (7.1-11.2) and 3.6 cm wide (2.8-4.7) at the humerus, 12 fresh-frozen forequarters (53 y)"
+subjects = "12 cadaveric fresh-frozen, 7 M, 5 F, 53 y"
+method = "cadaver dissection measurement"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_middle].fibres.peak_force_n"
@@ -4965,6 +5085,12 @@ value = "162-529 N maximum total force of the whole muscle across specimens (abs
 subjects = "5 adult cadavers"
 method = "cadaver muscle architecture"
 cohort = "bogduk1998"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_middle].fibres.pennation_deg"
@@ -5041,6 +5167,18 @@ value = "whole-muscle length of latissimus dorsi 19.3 (SD 3.3) cm by MRI (an upp
 subjects = "10 healthy young adults (5 men, 5 women), MRI"
 method = "in vivo imaging"
 cohort = "holzbaur2007vol"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
+[[parameter.candidates]]
+source = "lin2025"
+cohort = "lin2025"
+value = "latissimus tendon 8.2 cm long (7.1-11.2) and 3.6 cm wide (2.8-4.7) at the humerus, 12 fresh-frozen forequarters (53 y)"
+subjects = "12 cadaveric fresh-frozen, 7 M, 5 F, 53 y"
+method = "cadaver dissection measurement"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_inferior].fibres.peak_force_n"
@@ -5081,6 +5219,12 @@ value = "162-529 N maximum total force of the whole muscle across specimens (abs
 subjects = "5 adult cadavers"
 method = "cadaver muscle architecture"
 cohort = "bogduk1998"
+[[parameter.candidates]]
+source = "gerling2013"
+cohort = "gerling2013-fixed-in-anatomical-position-table-1"
+value = "latissimus dorsi normalised fascicle length 26.6 (SEM 0.8) cm, thoracic region 23.7 and lumbar-pelvis-costal 29.4 cm; PCSA 5.6 (SEM 0.5) cm2; sarcomere length 2.69 um at the side (8 embalmed cadavers, 68 y)"
+subjects = "fixed in anatomical position (Table 1): 8 cadaveric embalmed, 7 M, 1 F, 68 y; fixed with arms abducted about 100 deg (Table 2): 4 cadaveric embalmed, 57.3 y"
+method = "cadaver muscle architecture"
 
 [[parameter]]
 key = "spec.toml:muscles[latissimus_dorsi_inferior].fibres.pennation_deg"
@@ -5434,10 +5578,10 @@ kind = "conflict"
 text = "The calibrated 1.13 sits above Murray 2000's assumed 1.036 (which leaves the model 2.00 SD low at 15 deg) and is consistent in direction with chang1999's optima at 100-110 deg for biceps and brachialis (fibres long near extension); but the value is fitted to strength, not measured, and it is shared by five muscles of different fibre length. No intraoperative sarcomere length of biceps or brachialis is registered."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep 1.13 until an intraoperative sarcomere length of biceps or brachialis is read."
-basis = "Calibrated to freylaw2012's 30 men; consistent with chang1999's optima at 100-110 deg."
-population = "30 living men (freylaw2012)."
-changes = "None now."
+value = "1.23 at 10 deg (as biceps-sarcomere-in-vivo)."
+basis = "Chosen at the top of the strength-calibrated interval 1.04-1.23 (freylaw2012), the end nearest the in vivo biceps sarcomere lengths (adkins2021pnas 3.59 um at 25 deg, n 7; sanchez2015 3.10 um at 15 deg, n 1; n-weighted 1.31 of 2.7 um, our arithmetic). No intraoperative biceps or brachialis length was found."
+population = "30 living men (freylaw2012) for the interval; 8 living adults for the sarcomere lengths."
+changes = "As biceps-sarcomere-in-vivo: elbow_strength_compared_with_frey_law_2012 and elbow_strength_compared_with_each_man_of_holzbaur_2007."
 
 [[finding]]
 id = "sarcomere-normalisation-mismatch"
@@ -5446,10 +5590,10 @@ kind = "conflict"
 text = "Brachioradialis and ECRB operating lengths divide measured sarcomere lengths by 2.80 um, but their optimal fibre lengths (holzbaur2005) are normalised to 2.7 um, and the rotator cuff divides by 2.7 (ward2006cuff). Divided by 2.7 the brachioradialis ratio would be 1.444 and ECRB 1.111 instead of 1.393 and 1.071 (our arithmetic): a 4 % difference in fibre length at the stated posture, already noted in the spec findings. Both 2.7 and 2.8 trace to the same filament measurement (lieber1994, abstract), which prints 2.80."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Divide by 2.7 um, the length the optimal fibre lengths are normalised to: brachioradialis 1.444, ECRB 1.111."
-basis = "Constructed for consistency: a normalised fibre length is a sarcomere length over the optimal sarcomere length, and the fibre lengths it multiplies are holzbaur2005's at 2.7 um (our arithmetic: 3.90/2.7 and 3.00/2.7)."
-population = "Intraoperative brachioradialis (lieber2005br) and ECRB (lieber1994) patients, as registered."
-changes = "Brachioradialis and ECRB tendon slack lengths shorten by about 4 % of fibre length; elbow flexion strength at long lengths (elbow_strength_compared_with_frey_law_2012) and wrist extension (wrist_strength_compared_with_measurements)."
+value = "Divide by 2.7 um throughout: brachioradialis 1.40 at full extension; ECRB 1.26 at the neutral wrist (ecrb-sarcomere-in-vivo)."
+basis = "Constructed for consistency (fibre lengths are normalised to 2.7 um), then pooled. Brachioradialis, n-weighted: lieber2005br 3.90 um (n 8, abstract) and murray2006's native 3.7 +/- 0.3 um (n 12, second-hand through adkins2021fphys): (3.90*8 + 3.7*12)/20 = 3.78 um, /2.7 = 1.40 (our arithmetic); sanchez2015's 3.25 um at 17 deg (one subject) points lower but is one arm. ECRB as in ecrb-sarcomere-in-vivo."
+population = "Intraoperative patients (lieber2005br 8; murray2006 12 tendon-transfer patients); ECRB as in ecrb-sarcomere-in-vivo."
+changes = "Brachioradialis tendon slack length almost unchanged (1.393 to 1.40); ECRB's shortens by about 11 mm. elbow_strength_compared_with_frey_law_2012, wrist_strength_compared_with_measurements."
 
 [[finding]]
 id = "cuff-sarcomere-very-old-fixed"
@@ -5470,10 +5614,10 @@ kind = "evidence argues for another value"
 text = "The 0.94 is this model's reading of an abstract sentence ('covering 94 +/- 13 % of optimal sarcomere length'), which could describe the width of the operating range rather than its centre. It fixes about 30 tendon slack lengths. The review's table, which would settle it per muscle, is paywalled; for the wrist muscles with intraoperative data (FCU, lieber1996fcu and lieber1997fcu: 2.84-4.22 um, i.e. 1.0-1.5 of 2.8 um over wrist flexion to extension; our arithmetic) the measured lengths run longer than 0.94 at mid-range."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Keep 0.94 until burkholder2001's table is read."
-basis = "Chosen: the abstract sentence is the only source."
-population = "Not applicable (literature summary)."
-changes = "None now."
+value = "1.00 at the anatomical position for muscles without a measurement of their own, flagged as lower-limb evidence; or keep 0.94 if the owner prefers the review's sentence."
+basis = "Direct: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 muscles of 2.70 um (SD 0.38; range 2.12-3.31) at the anatomical position, 1.00 of 2.7 um (ward2009, our arithmetic); burkholder2001's 0.94 +/- 0.13 is an abstract sentence whose meaning is uncertain."
+population = "21 formaldehyde-fixed lower limbs (9 M, 12 F), 83 +/- 9 y, 1.68 m, 82.7 kg (ward2009)."
+changes = "About 30 tendon slack lengths shorten by about 6 % of fibre length: forearm and hand strength in wrist_strength_compared_with_measurements and the fibre-length range tests of atlas_forearm.rs and atlas_shoulder.rs."
 
 [[finding]]
 id = "anconeus-fibre-length"
@@ -5518,10 +5662,10 @@ kind = "evidence argues for another value"
 text = "Optimal fibre lengths longer than the whole muscle measured by MRI in ten living young adults (holzbaur2007vol, Table 2; a fibre cannot be longer than its muscle, though optimal length and length at rest in the scanner differ): teres major 16.2 cm against teres major 10.9 (SD 1.9) cm; latissimus dorsi superior 21.1 cm against latissimus dorsi 19.3 (SD 3.3) cm; latissimus dorsi middle 26.6 cm against latissimus dorsi 19.3 (SD 3.3) cm; latissimus dorsi inferior 30.6 cm against latissimus dorsi 19.3 (SD 3.3) cm. Teres major (16.2 cm, holzbaur2005 after langenderfer2004, whose table was not read) is the clearest: 2.8 SD above the muscle's length; the spec findings already note that teres major and the lowest latissimus bundle have fibres as long as their whole atlas paths and take a 1 mm tendon. Shorter fibres would raise these muscles' peak forces in proportion."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "Teres major and the latissimus bundles shorter than their muscle's MRI length: at most 10.9 cm (teres major) and 19.3 cm (latissimus), the MRI means of holzbaur2007vol."
-basis = "Constructed bound: an optimal fibre cannot exceed its muscle's length; holzbaur2005 (teres major 16.2 cm after langenderfer2004, not read) and seth2019 (21-31 cm) exceed it."
-population = "10 living young adults (5 M, 5 F), 28.6 y, MRI (holzbaur2007vol)."
-changes = "Teres major and latissimus stronger in proportion; shoulder adduction and extension in shoulder_strength_compared_with_each_man_of_holzbaur_2007; their fibre-length ranges in shoulder_fibre_lengths_over_the_ranges_of_motion."
+value = "Teres major at most 10.9 cm (its MRI muscle length); the latissimus bundles kept (21.1, 26.6, 30.6 cm)."
+basis = "Teres major: constructed bound (holzbaur2007vol's 10.9 +/- 1.9 cm muscle length) against holzbaur2005's 16.2 cm (after langenderfer2004, not read); ruggiero2016's one donor gives 3.6 cm. Latissimus: direct evidence now supports the long fibres: gerling2013's normalised fascicles are 26.6 +/- 0.8 cm (SEM), 23.7 thoracic and 29.4 lumbar-pelvic-costal (n 8), so the MRI 'muscle length' of a fan-shaped muscle (19.3 cm) is not a bound on its fibres."
+population = "10 living young adults (holzbaur2007vol) for teres major; 8 embalmed cadavers, 68 y (gerling2013) for latissimus."
+changes = "Teres major about 1.5 times stronger: shoulder adduction and extension in shoulder_strength_compared_with_each_man_of_holzbaur_2007; the latissimus unchanged."
 
 [[finding]]
 id = "latissimus-force-rule"
@@ -5530,10 +5674,10 @@ kind = "conflict"
 text = "The latissimus bundles' peak forces (201.6 + 315.0 + 270.2 = 786.8 N, seth2019) are not made by the rule every other muscle follows. Applied to the measured latissimus volume of living young adults (262.3 cm3, holzbaur2007vol) with the bundles' mean fibre length (26.1 cm) and 50.8 N/cm2, the rule gives about 510 N (our arithmetic); holzbaur2005 has 1059.9 N and five cadavers gave 162-529 N for the whole muscle (bogduk1998, abstract). The value used sits within the spread of the models but above every measurement-based estimate."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"
-value = "About 510 N for the whole latissimus by the model's own rule, split over the bundles by their share of the volume."
-basis = "Constructed: holzbaur2007vol's 262.3 cm3 over the bundles' mean fibre length 26.1 cm times 50.8 N/cm2 (our arithmetic), the rule every other muscle follows."
-population = "10 living young adults (holzbaur2007vol)."
-changes = "Latissimus 35 % weaker (786.8 to about 510 N): shoulder adduction in shoulder_strength_compared_with_each_man_of_holzbaur_2007 and the whole-arm hold tests."
+value = "About 500 N for the whole latissimus (from 786.8 N), split over the three bundles by volume."
+basis = "Constructed by the model's own rule with measured inputs: living volume 262.3 cm3 (holzbaur2007vol) over gerling2013's normalised fascicle length 26.6 cm, times 50.8 N/cm2 = 501 N (our arithmetic). gerling2013's own PCSA (5.6 cm2, elderly fixed muscle of 170 g) gives 284 N, a lower bound; holzbaur2005's 1059.9 N and seth2019's 786.8 N are model values."
+population = "10 living young adults (5 M, 5 F, 28.6 y; MRI) for the volume; 8 embalmed cadavers of 68 y for the fibre length."
+changes = "Latissimus 36 % weaker: shoulder adduction and extension in shoulder_strength_compared_with_each_man_of_holzbaur_2007 and the whole-arm hold tests of atlas_shoulder.rs."
 
 [[finding]]
 id = "cuff-fibre-length-series"
@@ -5594,3 +5738,39 @@ value = "A deactivation time constant of about 0.09-0.11 s for the composite adu
 basis = "Pooled, n-weighted, over the young adults: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18): (66.1*14 + 105.5*14 + 63*18)/46 = 76.9 ms; a first-order decay with that half-life has a time constant of 76.9/ln 2 = 111 ms, the upper bound if force followed activation (our arithmetic). No measured activation rise constant was found; electromechanical delay (11.1 +/- 1.7 ms, lacourpaille2013) is consistent with 15 ms."
 population = "46 living young adults: arney2025's 14 young men (24 y) and 14 young women (22 y), elbow flexors, and zoughaib2026's 18 (15 M, 3 F), triceps; electrically evoked."
 changes = "Slower release of force: the whole-arm reaching tests (the_whole_arm_moves_a_held_kilogram_to_a_target_pose, ...with_stretching_tendons) and the curls; the spec findings report the whole-arm strays insensitive to activation speed, so the effect is expected to be small."
+
+[[finding]]
+id = "ecrb-sarcomere-in-vivo"
+kind = "evidence argues for another value"
+parameters = ["spec.toml:operating.extensor_carpi_radialis_brevis.norm_fibre_length"]
+text = "The model's ECRB operating length, 1.071, is an assumed 3.0 um at a neutral wrist (the middle of lieber1994's abstract range) over 2.80 um. Two full-text measurements at stated postures put the neutral-wrist ECRB longer: 3.49 um with the wrist neutral, forearm pronated and elbow extended, 3.34-3.81 um through 90 deg of elbow flexion, measured during surgery in 13 tennis-elbow patients (lieber1997acta), and 2.93 +/- 0.29 um at 45 deg of wrist extension and 3.58 +/- 0.19 um at 45 deg of flexion by microendoscopy in 7 living adults (cromie2013; linear midpoint 3.26 um, our arithmetic). Over the 2.7 um the fibre lengths are normalised to these are 1.29 and 1.21 (our arithmetic), 0.14-0.22 above the model's value, about one of cromie2013's SDs; the authors of lieber1997acta note that their own model's 3.0 um at that posture is not what they measured."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "1.26 at the neutral wrist (3.41 um over 2.7 um)."
+basis = "Pooled, n-weighted: lieber1997acta 3.49 um (n 13, wrist neutral, elbow extended) and cromie2013's midpoint 3.26 um (n 7, elbow about 45 deg): (3.49*13 + 3.26*7)/20 = 3.41 um; 3.41/2.7 = 1.26 (our arithmetic). The elbow angle moves ECRB by under 0.5 um in lieber1997acta."
+population = "20 living adults: 13 patients with lateral epicondylitis under anaesthesia and 7 healthy adults (4 M, 3 F, 33 +/- 13 y)."
+changes = "ECRB's tendon slack length shortens by about 0.19 of its 5.9 cm fibre (about 11 mm): its passive force rises with wrist flexion and its active force at the wrist's extremes changes; wrist_strength_compared_with_measurements and fibre_lengths_stay_within_reach_over_the_ranges_of_motion (atlas_forearm.rs)."
+
+[[finding]]
+id = "biceps-sarcomere-in-vivo"
+kind = "evidence argues for another value"
+parameters = ["spec.toml:operating.elbow_flexors.norm_fibre_length", "spec.toml:operating.elbow_flexors.pose_deg.elbow_flexion"]
+text = "Two in vivo biceps sarcomere lengths are now read: 3.59 um in the long head at 25 deg of elbow flexion with the shoulder abducted 85 deg, passive, in the non-paretic arms of 7 stroke survivors of 59 y (adkins2021pnas; 4 age-matched controls have the same serial sarcomere number), and 3.10 um at about 15 deg in one subject (sanchez2015). Over 2.7 um these are 1.33 and 1.15 (our arithmetic). The model's 1.13 at 10 deg is calibrated to strength (freylaw2012; 1.04-1.23 pass); since the fibres shorten with flexion, the model's ratio at 25 deg is lower still, so adkins2021pnas lies above the whole calibrated interval while sanchez2015 lies within it. adkins2021fphys gives passive biceps lengths of 3.04-3.97 um with about 0.25 um measurement uncertainty."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "1.23 at 10 deg, the top of the interval that keeps the model's flexion strength within two SD of freylaw2012's men."
+basis = "Chosen within the strength-calibrated interval (1.04-1.23), at the end nearest the in vivo sarcomere lengths: their n-weighted mean, (3.59*7 + 3.10*1)/8 = 3.53 um or 1.31 of 2.7 um at 15-25 deg (our arithmetic), lies above the interval."
+population = "8 living adults (7 non-paretic arms of stroke survivors, 59 y; 1 healthy subject) for the sarcomere lengths; 30 living men (1.801 m, 81.5 kg) for the strength interval."
+changes = "The five elbow flexors start further down the descending limb: flexion strength near extension falls and at 90-110 deg rises (elbow_strength_compared_with_frey_law_2012, elbow_strength_compared_with_each_man_of_holzbaur_2007); passive flexor force in extension rises."
+
+[[finding]]
+id = "latissimus-tendon-length"
+kind = "evidence argues for another value"
+parameters = ["spec.toml:muscles[latissimus_dorsi_inferior].fibres.optimal_fibre_length_m"]
+text = "The lowest latissimus bundle's fibres (30.6 cm, seth2019) are as long as its whole path, so the builder gives it the shortest tendon (1 mm; spec findings). Two dissection series measure a free humeral tendon of 56.2 +/- 11.3 mm (SD; range 34.8-84.0; kwon2026, 32 embalmed sides) and 8.2 cm (7.1-11.2; lin2025, 12 fresh-frozen forequarters), 3.6-4.8 cm wide. A bundle with no tendon cannot be right for a muscle with a 5-8 cm one; the normalised fascicle length of the lumbar-pelvic-costal region is 29.4 +/- 2.3 cm (SD, our arithmetic; gerling2013, 8 cadavers), close to the bundle's fibre length, so it is the bundle's path, not its fibres, that is short."
+[finding.proposal]
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
+value = "Keep the inferior bundle's 30.6 cm fibres and lengthen its path (or its insertion) so that a tendon of about 6-8 cm results."
+basis = "Direct: the fibres agree with gerling2013's measured region (29.4 cm); the tendon length is pooled, n-weighted, over kwon2026 (5.62 cm, n 32) and lin2025 (8.2 cm, n 12): (5.62*32 + 8.2*12)/44 = 6.3 cm (our arithmetic)."
+population = "44 cadaveric shoulders: 32 embalmed sides of 16 donors (11 M, 5 F; 77.7 y, 61-92; kwon2026) and 12 fresh-frozen forequarters (7 M, 5 F; 53 y, 45-64; lin2025); fascicles from 8 embalmed cadavers of 68 y (gerling2013)."
+changes = "The inferior bundle's fibre-length range over the shoulder's motion (shoulder_fibre_lengths_over_the_ranges_of_motion) and its path depth in the humerus; its moment arms in shoulder_moment_arms_compared_with_ackland_2008 if the path is moved."
