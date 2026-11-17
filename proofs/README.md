@@ -45,9 +45,9 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Muscle.lean` | Muscle curves, activation dynamics, pennation, fibre–tendon balance |
 | `Kenoma/Ligament.lean` | Ligament force law |
 | `Kenoma/Path.lean` | Path length, moment arms, wrapping |
-| `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems; the tissue integrators (backward Euler, trapezoidal), the step as a minimisation, and the damped trapezoidal step's energy loss |
+| `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems; the tissue integrators (backward Euler, trapezoidal), the step as a minimisation, and the damped trapezoidal and backward Euler steps' energy loss |
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
-| `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance |
+| `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance; decrement and damping ratio |
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
 | `Kenoma/Shape.lean` | Area of a Fourier section, Cavalieri's rule, fibres pushed forward through a parametrisation, the Bernstein test for a brick's Jacobian, the discrete maximum principle |
 | `Kenoma/Interfaces.lean` | An embedded point's force and moment shared among its carriers; the penalty and tie energies; nodal forces of a uniform pressure by segment integration; the IPC barrier's derivatives, clamp, growth and convexity; the step cut below the time of impact |

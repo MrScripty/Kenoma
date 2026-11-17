@@ -73,6 +73,9 @@
 - [Steps near a saddle](solving/saddles.md)
 - [Pressure as an unknown, and multigrid](solving/multigrid.md)
 - [Tissue and skeleton together](solving/coupling.md)
+- [When tissue's own inertia matters](solving/inertia.md)
+- [Tissue that loses energy](solving/damping.md)
+- [Keeping the books on energy](solving/energy-ledger.md)
 - [How the simulator is checked](solving/trust.md)
 - [Fast methods and what they converge to](solving/fast-methods.md)
 

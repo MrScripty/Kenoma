@@ -110,7 +110,7 @@ The densities above were measured. How far a living muscle sags under its own we
 
 ## What this model leaves out
 
-- **Inertia.** The tissue here has weight but no inertia: it settles at once into each balance, and it cannot swing or wobble. [Stiff equations and implicit steps](../solving/stiff-steps.md) is where time steps begin, and the tissue's own inertia belongs with them.
+- **Inertia.** The tissue here has weight but no inertia: it settles at once into each balance, and it cannot swing or wobble. [When tissue's own inertia matters](../solving/inertia.md) gives the tissue its mass and lets it wobble.
 - **Tendon and skin.** The simulator gives tendon the density of muscle. A standard compilation of the densities of body tissues is listed among the sources as a lead ([Woodard & White 1986](../appendix/sources.md#woodard-white-1986)); only its bibliographic record was checked for this book.
 - **Fat.** The arm of this book has no layer of fat. The scale above says that fat, once added, will sag under its weight far more than muscle does.
 - **Neighbours and fascia.** A real muscle rests on bone and on other muscles, inside the sheets of connective tissue that wrap it, and those hold it up. [Tissues that touch](contact.md) adds neighbours.

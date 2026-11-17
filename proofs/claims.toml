@@ -430,6 +430,15 @@ rust_item = "biomech::tissue::viscosity::RateRule::Newmark"
 rust_test = "trapezoidal_rule_loses_exactly_the_viscous_mean_work"
 hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
 
+[[claim]]
+id = "stepping.backward-euler.damped-energy"
+lean = "Kenoma.TimeStepping.backwardEuler_damped_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "With backward Euler, x1 = x0 + h v1 and m (v1 - v0) = -h (c v1 + k x1), the oscillator's energy falls by exactly c h v1^2 + m (v1 - v0)^2/2 + k (x1 - x0)^2/2: the damper's work and a numerical loss of the rule's own."
+rust_item = "biomech::tissue::dynamics::Integrator::BackwardEuler"
+rust_test = "backward_euler_loses_the_damper_s_work_and_its_own_numerical_share"
+hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
+
 # --------------------------------------------------------------- control ----
 
 [[claim]]
@@ -577,6 +586,15 @@ statement = "(QF)^T (QF) = F^T F when Q^T Q = 1: Green strain, and with it the v
 rust_item = "biomech::tissue::viscosity::Voigt"
 rust_test = "voigt_damping_ignores_a_rigid_motion"
 hypotheses = "Q orthogonal (Q^T Q = 1); any square size."
+
+[[claim]]
+id = "tissue.damping.decrement"
+lean = "Kenoma.Tissue.decrement_damping_ratio"
+file = "Kenoma/Tissue.lean"
+statement = "For 0 <= zeta < 1 the logarithmic decrement delta = 2 pi zeta / sqrt(1 - zeta^2) gives back delta / sqrt(4 pi^2 + delta^2) = zeta: a decay per period and a damping ratio are one quantity."
+rust_item = "biomech::tissue::viscosity::damping_ratio_of_decrement"
+rust_test = "a_decrement_returns_the_damping_ratio_it_came_from"
+hypotheses = "0 <= zeta < 1 (an underdamped mode)."
 
 # ----------------------------------------------------------------- rigid ----
 

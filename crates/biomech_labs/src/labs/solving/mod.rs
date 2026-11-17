@@ -18,6 +18,7 @@ mod stiff_decay;
 mod stiff_tendon;
 mod tissue_iterations;
 mod tissue_skeleton;
+mod tissue_wobble;
 
 use crate::view::{Frame, Item, PlotSpec, Readout, Role, Series, SeriesKind, Source};
 use crate::{Lab, LabError};
@@ -29,6 +30,9 @@ pub(crate) const NAMES: &[&str] = &[
     "tissue-iterations",
     "newton-shift",
     "tissue-skeleton",
+    "tissue-wobble",
+    "damped-wobble",
+    "energy-ledger",
     "step-halving",
     "solver-race",
     "iteration-budget",
@@ -45,6 +49,15 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "tissue-iterations" => Some(boxed(tissue_iterations::TissueIterationsLab::new())),
         "newton-shift" => Some(boxed(newton_shift::NewtonShiftLab::new())),
         "tissue-skeleton" => Some(boxed(tissue_skeleton::TissueSkeletonLab::new())),
+        "tissue-wobble" => Some(boxed(tissue_wobble::TissueWobbleLab::new(
+            tissue_wobble::Experiment::Wobble,
+        ))),
+        "damped-wobble" => Some(boxed(tissue_wobble::TissueWobbleLab::new(
+            tissue_wobble::Experiment::DampedWobble,
+        ))),
+        "energy-ledger" => Some(boxed(tissue_wobble::TissueWobbleLab::new(
+            tissue_wobble::Experiment::Ledger,
+        ))),
         "step-halving" => Some(boxed(step_halving::StepHalvingLab::new())),
         "solver-race" => Some(boxed(solver_race::SolverRaceLab::new())),
         "iteration-budget" => Some(boxed(iteration_budget::IterationBudgetLab::new())),

@@ -2,9 +2,13 @@
 
 **Amplification factor** — the number by which one step of a stepping rule multiplies the solution of the test equation. A rule keeps a decaying quantity from growing when the factor's size is at most 1.
 
+**Amplitude kept per period** — the ratio of one peak of a damped vibration to the peak one period later; $e^{-\delta}$ for logarithmic decrement $\delta$.
+
 **Backward Euler** — the stepping rule that advances the state using the rates at the end of the step; each step means solving an equation for the new state.
 
 **Block preconditioner** — a preconditioner for a system with two kinds of unknowns, such as moves and pressures, that treats each kind with its own rough solve.
+
+**Bossak rule** — a member of the Newmark family of stepping rules that weights the inertia between the two ends of the step; second order, it removes vibrations too fast for the step at a rate set by its spectral radius at infinity.
 
 **Bound node** — a node of a body of tissue that moves with a bone: its place in the bone's frame is fixed, so the bone's pose puts it in the world. The tissue pulls on the bone with the force that holds the node, reversed.
 
@@ -22,7 +26,15 @@
 
 **Damping (of a joint)** — the fall in a muscle's torque about a joint for each radian per second at which the joint turns, in N·m·s/rad. In a muscle it comes from the slope of the force–velocity curve.
 
+**Damping ratio** — the damping of one mode of vibration as a fraction of the least damping that would stop it vibrating; $\zeta = \delta/\sqrt{4\pi^2 + \delta^2}$ for logarithmic decrement $\delta$.
+
+**Dissipation potential** — a term added to a step's incremental potential whose derivative is the viscous force at the step's rate; it keeps a step with damping one minimisation.
+
+**Dynamic amplification** — how many times further a body is moved by a force changing at frequency $f$ than by the same force held still: $1/(1 - (f/f_n)^2)$ for a natural frequency $f_n$.
+
 **Elimination** — solving linear equations by using one equation to remove one unknown from the others, until one equation in one unknown is left, and then working backward.
+
+**Energy ledger** — the account, step by step, of the work put into the tissue against its gains in kinetic and stored energy and its losses to viscosity and to the stepping rule, with the residual left over.
 
 **Error (of a guess)** — the guess at the solution of a set of equations less the true solution. An iterative method sees only the residual, but the error decides how fast it finishes.
 
@@ -34,9 +46,15 @@
 
 **Gauss–Seidel** — an iteration that visits the corners in turn and moves each to where the forces on it balance, with its neighbours held where they are at that moment.
 
+**Green strain** — $\tfrac12(F^\mathsf{T}F - I)$ for deformation gradient $F$: a measure of stretch in every direction that is zero in the reference shape and unchanged by a rigid rotation.
+
+**Incremental potential** — the quantity whose least value is one time step's answer when the tissue has mass: stored energy, less the loads' work, plus $\tfrac12 c\,(x - \hat x)^\mathsf{T} M (x - \hat x)$.
+
 **Inexact Newton** — Newton's method with each step's linear equations solved only until their residual is a chosen fraction of the unbalanced force.
 
 **Jacobian** — the table whose entry in row *i* and column *j* is the rate at which the rate of change of state *i* changes when state *j* is nudged.
+
+**Kelvin–Voigt law** — a viscous stress acting side by side with the elastic one, like a spring and a dashpot in parallel; in the simulator $\sigma_v = 2\eta\operatorname{dev}(d)$ on the shape-changing part of the deformation.
 
 **Levels (of a multigrid)** — the same equations written out at several resolutions, from the body's own bricks down to a few large pieces.
 
@@ -44,9 +62,15 @@
 
 **Linear equations** — equations in which each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve.
 
+**Logarithmic decrement** — the natural logarithm of one peak of a damped vibration divided by the next, $\delta = \ln(a_n/a_{n+1})$.
+
+**Loss tangent** — for a material shaken at a steady frequency, the ratio of the part of its stress that follows the rate of deformation to the part that follows the deformation; about twice a mode's damping ratio.
+
 **MINRES** — an iterative method for symmetric linear equations that need not be positive definite, such as a saddle-point system.
 
 **Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
+
+**Natural frequency** — a frequency at which a body, disturbed and let go, vibrates by itself.
 
 **Nested dissection** — an order of elimination that cuts a mesh in half by a separator, numbers the separator last, and does the same inside each half.
 
@@ -57,6 +81,8 @@
 **Prolongation** — in multigrid, carrying a correction from a coarse level to the next finer one.
 
 **Rate of convergence (of a cycle)** — the fraction of the residual one cycle of an iteration leaves.
+
+**Rayleigh damping** — damping in proportion to a body's mass and stiffness matrices; its mass part brakes rigid motion, so the simulator does not use it.
 
 **Repaired stiffness** — the stiffness matrix built from bricks whose downward curvatures have each been set to zero; it is always positive semi-definite, so a step made with it points downhill.
 
@@ -77,6 +103,8 @@
 **Smoother** — a cheap iteration that corrects each corner from its own equation and its neighbours' values. It removes error that changes sign from corner to corner quickly and smooth error slowly.
 
 **Sparse matrix** — a matrix in which almost every entry is zero.
+
+**Spectral radius at infinity** — $\rho_\infty$, the fraction of its amplitude that a vibration far too fast for the step keeps in each step of a rule such as Bossak's; 1 for the trapezoidal rule.
 
 **Stable balance** — a shape at which the forces balance and the stiffness matrix is positive definite, so that every small push stores energy.
 
@@ -103,3 +131,7 @@
 **Velocity Verlet** — the stepping rule that changes the velocity by half a step's worth, moves the position for a whole step with that velocity, and then changes the velocity by the other half with the acceleration at the new position. It is also called Störmer–Verlet or leapfrog, and it is of second order.
 
 **Verification** — determining that a program represents its equations, and their solution, accurately.
+
+**Viscosity** — the ratio of a viscous stress to the rate of shape change that causes it, in Pa·s.
+
+**Viscous stress** — a stress in proportion to how fast a material changes shape.
