@@ -57,3 +57,13 @@ Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 
 **`book/src/joints/contact.md`**: E = 0.7 MPa, ν = 0.495, S = 23.6 MPa → 6 MPa, 0.4, S = 12.86 MPa; "12.6 / 12.8 MPa per mm" → about 6.9 MPa per mm.
 
 **`book/src/joints/what-a-joint-is.md`**: steps 3 and 6 were measured with the old cartilage; re-measure.
+
+## From round P3 (solver speed-ups as toggles, 2026-11-17)
+
+No default changed, so no number the book quotes has moved. Sentences the pass may add to or sharpen, with the report's section (`reports/p1-solver-performance.md`, P3):
+
+- **`book/src/tissue/equilibrium.md`:135**, "Far from balance the tissue's stiffness matrix can be of that kind": measured on the arm's curl, the exact matrix fails to factorise in 73–90 % of the iterations, 62 % of the failures with more than 10 N unbalanced, yet 36 of the 38 balances reached are strict minima and the other two are flat to within 0.1 N/m (P3.4).
+- **`book/src/tissue/equilibrium.md`:133 and :184** (the line search halves the step): an interpolating line search was tried and needed more iterations on the arm (P3.6); the halving stays.
+- **`book/src/solving/linear-systems.md`:35** (the minimum-degree order): on the arm's nine slender bodies a nested-dissection order gives 2.1–3.8 times the factor's entries and 5.8 times the time of a factorisation (P3.7).
+- **`book/src/solving/stiff-steps.md`:195** ("A rule can keep both for several steps and renew them only when Newton's method starts to struggle"): reusing the factor for up to three steps was measured on the arm and lost (P3.6).
+- **`book/src/solving/coupling.md`:130** (each search costs more the further the step goes): the curl with growing steps, P3.8.
