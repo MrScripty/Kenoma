@@ -47,7 +47,7 @@ The elbow can be replaced by a real one. [Stage 4: the real elbow](../joints/rea
 
 The **action** of a muscle is the movement it produces at a joint it crosses. [Leverage](../muscle/moment-arms.md) gave the rule that turns this into a number: a muscle's moment arm about a joint coordinate is the rate at which its path shortens as the coordinate increases. A positive moment arm means the muscle, pulling, turns the joint the way the coordinate's name says; a negative one means it turns it the other way; zero means it does nothing to that joint in that pose. Since a moment arm changes with the pose, so can an action. A muscle that crosses two joints has an action at each.
 
-For each muscle below the text gives where it starts and ends, what an anatomy textbook says it does, and how the model represents it. The tables give, for every path, what it bends round on its way and the two numbers of [What a muscle is](../muscle/anatomy.md): its optimal fibre length, from a published table of dissected arms, and its maximum isometric force, from the volume of its atlas surface. The name in the first column is the name the laboratories use.
+For each muscle below the text gives where it starts and ends, what an anatomy textbook says it does, and how the model represents it. The tables give, for every path, what it bends round on its way and the two numbers of [What a muscle is](../muscle/anatomy.md): its optimal fibre length, from a published table of dissected arms or, for a few muscles, from the average of several studies of dissected and living arms, and its maximum isometric force, from the volume of its atlas surface. The name in the first column is the name the laboratories use.
 
 The muscles are grouped by the joint they mainly move, as in the table of [Stage 3](../muscle/whole-arm-1d.md). Many cross more than one joint, and the groups say so.
 
@@ -59,11 +59,11 @@ All of these start on the trunk, the scapula or the clavicle and end on the hume
 
 **Supraspinatus, infraspinatus, teres minor and subscapularis.** Four short muscles that wrap the head of the humerus from above, behind and in front; their tendons blend with the joint's capsule. **Supraspinatus** fills the hollow above the spine of the scapula and ends on the top of the greater tubercle; **infraspinatus** fills the hollow below the spine and ends on the middle of the greater tubercle; **teres minor** starts on the outer border of the scapula and ends on the lowest part of the greater tubercle; **subscapularis** fills the front face of the scapula and ends on the lesser tubercle ([Gray 1918, pp. 440–441](../appendix/sources.md#gray1918)). Supraspinatus helps the deltoid raise the arm sideways; infraspinatus and teres minor turn the arm outward; subscapularis turns it inward; and all four hold the head of the humerus in its socket ([Gray 1918, pp. 440 and 442](../appendix/sources.md#gray1918)). Together they are called the **rotator cuff** ([Ward et al. 2006, title](../appendix/sources.md#ward2006cuff)). In the model each is one path, and theirs are the only shoulder tendons whose length rests on fibre lengths measured in a stated posture. Their failures are failures of a single line: measured shoulders raise the arm forward with supraspinatus and subscapularis, and the model's lines give them little or none of that action; the line of subscapularis passes just on the wrong side of the joint's centre at the start of the movement. The atlas subscapularis is also far smaller than the measured average.
 
-**Teres major.** A thick muscle from the lower corner of the scapula to the ridge below the lesser tubercle ([Gray 1918, p. 442](../appendix/sources.md#gray1918)). It helps latissimus dorsi draw a raised arm down and back, and turns the arm inward ([Gray 1918, p. 442](../appendix/sources.md#gray1918)). In the model it winds round the shaft of the humerus as the arm turns. Its fibres are as long as its whole path, so it is given a tendon of 1 mm, which does no work as a spring.
+**Teres major.** A thick muscle from the lower corner of the scapula to the ridge below the lesser tubercle ([Gray 1918, p. 442](../appendix/sources.md#gray1918)). It helps latissimus dorsi draw a raised arm down and back, and turns the arm inward ([Gray 1918, p. 442](../appendix/sources.md#gray1918)). In the model it winds round the shaft of the humerus as the arm turns. Its fibres are given the length of the whole muscle measured by MRI in ten living adults, 10.9 cm ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol)), since fibres cannot be longer than the muscle they lie in; what is left of the path, 37 mm, is its tendon.
 
 **Pectoralis major.** The fan-shaped muscle of the front of the chest. It starts on the inner half of the clavicle, on the breastbone, on the cartilages of the ribs and on the sheath of the belly muscles, and ends in one broad tendon on the ridge below the greater tubercle ([Gray 1918, pp. 436–437](../appendix/sources.md#gray1918)). It brings the arm forward and across the chest, turns it inward, and with latissimus dorsi and teres major pulls a raised arm down to the side ([Gray 1918, p. 439](../appendix/sources.md#gray1918)). The model has three paths, from the clavicle, the breastbone and the lower ribs, each round the shoulder ball and then round the shaft of the humerus. With the arm raised forward, the lower part pulls it back several times harder than measured; the upper part differs from measurement by more than 20 mm of leverage. The atlas muscle is larger than the measured average, and its middle part has the largest force of any path in the model.
 
-**Latissimus dorsi.** The broad flat muscle of the lower back. It starts on the spines of the lower six chest vertebrae and on the sheet of tissue over the lower back and pelvis, twists on itself, and ends in a flat tendon at the bottom of the intertubercular groove ([Gray 1918, pp. 433–434](../appendix/sources.md#gray1918)). It draws the arm down and back and turns it inward ([Gray 1918, p. 435](../appendix/sources.md#gray1918)). The atlas release used here does not draw it. Its three paths, with their fibre lengths and forces, are copied from a published model of the shoulder and laid on the atlas skeleton ([Seth et al. 2019, Table 1 and the model file](../appendix/sources.md#seth2019)). Its points on the spine land in front of the atlas spine, and at the ends of the shoulder's ranges the paths pass well inside the humerus. The lowest bundle, like teres major, has a tendon of 1 mm.
+**Latissimus dorsi.** The broad flat muscle of the lower back. It starts on the spines of the lower six chest vertebrae and on the sheet of tissue over the lower back and pelvis, twists on itself, and ends in a flat tendon at the bottom of the intertubercular groove ([Gray 1918, pp. 433–434](../appendix/sources.md#gray1918)). It draws the arm down and back and turns it inward ([Gray 1918, p. 435](../appendix/sources.md#gray1918)). The atlas release used here does not draw it. Its three paths, with their fibre lengths, are copied from a published model of the shoulder and laid on the atlas skeleton ([Seth et al. 2019, Table 1 and the model file](../appendix/sources.md#seth2019)). Their forces follow the rule every other muscle follows: the volume of the whole muscle, measured by MRI in ten living adults, 262.3 cm³ ([Holzbaur et al. 2007, Table 2](../appendix/sources.md#holzbaur2007vol)), is shared among the three bundles and turned into force with the specific tension. Its points on the spine land in front of the atlas spine, and at the ends of the shoulder's ranges the paths pass well inside the humerus. The lowest bundle's first point on the trunk is moved back along its line, so that the path has room for its measured fibres and for a tendon of 63 mm at the humerus, the average of two dissection studies ([Kwon et al. 2026](../appendix/sources.md#kwon2026); [Lin et al. 2025](../appendix/sources.md#lin2025)); the added length lies between two points fixed to the trunk and changes no moment arm.
 
 **Coracobrachialis.** A small muscle from the tip of the coracoid process to the middle of the inner side of the humerus ([Gray 1918, pp. 442–443](../appendix/sources.md#gray1918)). It draws the arm forward and inward ([Gray 1918, p. 444](../appendix/sources.md#gray1918)). One path in the model.
 
@@ -72,17 +72,17 @@ All of these start on the trunk, the scapula or the clavicle and end on the hume
 | deltoid clavicular | held below the head of the humerus; the shoulder ball | 9.8 | 285 |
 | deltoid acromial | held below the head of the humerus; the shoulder ball | 10.8 | 438 |
 | deltoid spinal | held below the head of the humerus; the shoulder ball | 13.7 | 631 |
-| supraspinatus | the shoulder ball | 6.8 | 251 |
+| supraspinatus | the shoulder ball | 5.5 | 311 |
 | infraspinatus | the shoulder ball | 7.6 | 710 |
 | teres minor | the shoulder ball | 7.4 | 225 |
-| subscapularis | the shoulder ball | 8.7 | 271 |
-| teres major | the shaft of the humerus | 16.2 | 117 |
+| subscapularis | the shoulder ball | 6.2 | 381 |
+| teres major | the shaft of the humerus | 10.9 | 174 |
 | pectoralis major clavicular | the shoulder ball; the shaft of the humerus | 14.4 | 167 |
 | pectoralis major sternocostal | the shoulder ball; the shaft of the humerus | 13.8 | 1462 |
 | pectoralis major abdominal | the shoulder ball; the shaft of the humerus | 13.8 | 92 |
-| latissimus dorsi superior | the shaft of the humerus | 21.1 | 202 |
-| latissimus dorsi middle | the shaft of the humerus | 26.6 | 315 |
-| latissimus dorsi inferior | the shaft of the humerus | 30.6 | 270 |
+| latissimus dorsi superior | the shaft of the humerus | 21.1 | 129 |
+| latissimus dorsi middle | the shaft of the humerus | 26.6 | 201 |
+| latissimus dorsi inferior | the shaft of the humerus | 30.6 | 172 |
 | coracobrachialis | the shoulder ball | 9.3 | 115 |
 
 The two muscles that move the shoulder most visibly by their names, biceps and triceps, belong to the next group, but their long heads cross the shoulder too.
@@ -106,7 +106,7 @@ The two muscles that move the shoulder most visibly by their names, biceps and t
 | brachialis | front of the elbow | 8.6 | 453 |
 | brachioradialis | front of the elbow | 17.3 | 232 |
 | triceps long | the shoulder ball; back of the elbow | 13.4 | 505 |
-| triceps lateral | back of the elbow | 11.4 | 579 |
+| triceps lateral | back of the elbow | 9.0 | 733 |
 | triceps medial | back of the elbow | 11.4 | 286 |
 | anconeus | back of the elbow | 4.4 | 86 |
 
@@ -143,8 +143,8 @@ The tendons of this group and the next cross the wrist close to the bones, most 
 | flexor carpi ulnaris ulnar | front of the wrist | 5.1 | 202 |
 | extensor carpi radialis longus | front of the elbow; back of the wrist | 8.1 | 159 |
 | extensor carpi radialis brevis | back of the wrist | 5.9 | 170 |
-| extensor carpi ulnaris | the side of the wrist, at the little finger | 6.2 | 84 |
-| extensor carpi ulnaris ulnar | the side of the wrist, at the little finger | 6.2 | 52 |
+| extensor carpi ulnaris | the side of the wrist, at the little finger | 4.1 | 127 |
+| extensor carpi ulnaris ulnar | the side of the wrist, at the little finger | 4.1 | 78 |
 
 ## Muscles that move the fingers and thumb
 
@@ -164,8 +164,8 @@ These muscles start in the forearm and send their tendons to the fingers and the
 | extensor digiti minimi | back of the wrist | 6.8 | 50 |
 | extensor indicis | back of the wrist | 5.9 | 26 |
 | extensor pollicis longus | back of the wrist | 5.4 | 47 |
-| extensor pollicis brevis | the side of the wrist, at the thumb | 6.8 | 27 |
-| abductor pollicis longus | the side of the wrist, at the thumb | 7.1 | 114 |
+| extensor pollicis brevis | the side of the wrist, at the thumb | 3.7 | 50 |
+| abductor pollicis longus | the side of the wrist, at the thumb | 3.8 | 213 |
 
 ## A worked example
 
@@ -173,12 +173,12 @@ How hard does each of the main elbow muscles turn the elbow at a right angle, wi
 
 | Path | Moment arm | Force | Torque about the elbow |
 |---|---|---|---|
-| biceps long | 45.45 mm | 331.0 N | $331.0 \times 0.04545 = 15.04$ N·m |
-| brachioradialis | 51.43 mm | 229.8 N | $229.8 \times 0.05143 = 11.82$ N·m |
-| brachialis | 26.84 mm | 401.3 N | $401.3 \times 0.02684 = 10.77$ N·m |
+| biceps long | 45.45 mm | 377.0 N | $377.0 \times 0.04545 = 17.14$ N·m |
+| brachioradialis | 51.43 mm | 228.4 N | $228.4 \times 0.05143 = 11.74$ N·m |
+| brachialis | 26.84 mm | 441.5 N | $441.5 \times 0.02684 = 11.85$ N·m |
 | triceps long | −21.79 mm | 496.0 N | $496.0 \times (-0.02179) = -10.81$ N·m |
 
-Three things can be read from it. Brachioradialis, with about half the force of brachialis, gives more torque, because its leverage is nearly twice as great. The long head of triceps pulls harder than any of the bending muscles, and still gives less torque than the long head of biceps, because its leverage is less than half. And the sign does the bookkeeping: positive torques bend the elbow, negative ones straighten it, and the torque a joint feels is their sum.
+Three things can be read from it. Brachioradialis, with about half the force of brachialis, gives almost as much torque, because its leverage is nearly twice as great. The long head of triceps pulls harder than any of the bending muscles, and still gives less torque than the long head of biceps, because its leverage is less than half. And the sign does the bookkeeping: positive torques bend the elbow, negative ones straighten it, and the torque a joint feels is their sum.
 
 ## Try it
 
@@ -186,7 +186,7 @@ The laboratory lists every muscle path that crosses the chosen joint, in the pos
 
 <kenoma-lab name="joint-levers"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens on the elbow at 90°. The rows for biceps long, brachioradialis, brachialis and triceps long read the numbers of the table. 18 paths cross the elbow. Fully active, those on the positive side would give 64.12 N·m together and those on the negative side −29.26 N·m.
+1. **Check the worked example.** The lab opens on the elbow at 90°. The rows for biceps long, brachioradialis, brachialis and triceps long read the numbers of the table. 18 paths cross the elbow. Fully active, those on the positive side would give 69.26 N·m together and those on the negative side −32.39 N·m.
 2. **Read the comparison.** For each elbow muscle that was measured, the readouts give the model's largest moment arm between 20° and 120°, with the forearm thumb-up, and the mean of the largest moment arms of ten cadaver arms ([Murray et al. 2002, Table 3](../appendix/sources.md#murray2002)). The plot sets the two side by side, with the smallest and largest measured beside each; a muscle that agreed exactly would lie on the dashed line. Brachioradialis is the point furthest to the right and furthest below the line: 52.03 mm in the model against a mean of 77 mm and a range of 70 to 90 mm.
 3. **Predict, then check.** A textbook says the extensors of the wrist and fingers help straighten the elbow ([Gray 1918, p. 323](../appendix/sources.md#gray1918)). Which side of the list are extensor carpi radialis brevis, extensor carpi ulnaris and extensor digitorum on at 90°? On the positive side: in the model they bend the elbow. Now set the elbow to 20°. All three have moved to the negative side, with −3.171 mm, −12.48 mm and −9.632 mm. They start on the lateral epicondyle, close to the elbow's axis, and a few millimetres of path decide which way they pull.
 4. **The shoulder at the side.** Choose "Shoulder: raise sideways" and set the elbow back to 90°. The two paths that raise the arm hardest are deltoid acromial, 24.13 mm, and supraspinatus, 19.54 mm, as the textbook says. Two paths are on the positive side that the textbook lists among the muscles that bring the arm down: subscapularis, 7.340 mm, and latissimus dorsi superior, 6.394 mm. The front and back parts of the deltoid are on the negative side, with −10.94 mm and −15.26 mm.
