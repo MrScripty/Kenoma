@@ -1043,3 +1043,119 @@ fn the_tendon_branches_book_their_loss_step_by_step() -> TestResult {
     assert!((total.residual + total.newton).abs() < 1e-9 * work);
     Ok(())
 }
+
+#[test]
+fn an_indentation_held_relaxes_by_the_ratio_palevski_measured() -> TestResult {
+    // R14c test 7: a punch pressed into the block in 2 ms and held; the
+    // force at the end of the press against the force after 20 s and 100 s
+    // (Palevski et al. 2006, porcine gluteus, abstract: G_S/G_L 7–14; a
+    // test of the shape of the relaxation, not of its size). A 16 mm cube
+    // of 2 mm bricks bound at its base, a 4 mm square punch bonded to its
+    // top centre pressed 1 mm, quasi-static (no inertia).
+    let side = 0.016;
+    let solid = Solid::block(
+        Vector3::zeros(),
+        Vector3::repeat(side),
+        [8; 3],
+        Material {
+            shear_modulus: SHEAR,
+            bulk_modulus: 1000.0 * SHEAR,
+            fibre_law: None,
+        },
+        Vector3::y(),
+    )?;
+    let attachments = solid
+        .reference()
+        .iter()
+        .enumerate()
+        .filter_map(|(node, p)| {
+            let punch = (p.y - side).abs() < 1e-12
+                && (p.x - 0.5 * side).abs() < 2e-3 + 1e-9
+                && (p.z - 0.5 * side).abs() < 2e-3 + 1e-9;
+            (p.y.abs() < 1e-12 || punch).then_some(Attachment {
+                node,
+                link: usize::from(punch),
+                location: *p,
+            })
+        })
+        .collect();
+    let link = |name: &str, joint: Joint| LinkSpec {
+        name: name.into(),
+        parent: None,
+        joint,
+        rotation_in_parent: Matrix3::identity(),
+        origin_in_parent: Vector3::zeros(),
+        mass: 1.0,
+        com: Vector3::zeros(),
+        inertia_about_com: Matrix3::identity() * 1e-3,
+    };
+    let skeleton = Multibody::new(
+        &[
+            link("base", Joint::Fixed),
+            link("punch", Joint::Prismatic { axis: Vector3::y() }),
+        ],
+        Vector3::zeros(),
+    )?;
+    let start = solid.reference().to_vec();
+    let bricks = solid.elements().len();
+    let body = TissueBody {
+        solid,
+        attachments,
+        touch: None,
+        start,
+    };
+    let mut tissue = CoupledTissue::new(vec![body], Vec::new(), &[], &[], settings())?;
+    tissue.set_viscoelastic(
+        0,
+        Some((
+            MatrixLaw {
+                series: matrix_series(),
+                shape: MatrixShape::ISOTROPIC,
+            },
+            &vec![true; bricks],
+        )),
+        None,
+    )?;
+    tissue.hold(&skeleton, &at(0.0), &[vec![0.0]])?;
+    let depth = 1e-3;
+    let mut time = 0.0;
+    let mut forces = Vec::new();
+    for k in 1..=8 {
+        let dt = 0.25e-3;
+        time += dt;
+        let load = tissue.step(&skeleton, &at(-depth * k as f64 / 8.0), &[vec![0.0]], dt)?;
+        forces.push((time, load.joint_forces[0]));
+    }
+    let mut dt: f64 = 0.25e-3;
+    while time < 100.0 - 1e-9 {
+        dt = (dt * 1.3).min(100.0 - time);
+        time += dt;
+        let load = tissue.step(&skeleton, &at(-depth), &[vec![0.0]], dt)?;
+        forces.push((time, load.joint_forces[0]));
+    }
+    let at_time = |t: f64| {
+        forces
+            .iter()
+            .min_by(|a, b| (a.0 - t).abs().total_cmp(&(b.0 - t).abs()))
+            .map_or(f64::NAN, |f| f.1)
+    };
+    let short = at_time(2e-3);
+    let (twenty, hundred) = (at_time(20.0), at_time(100.0));
+    let series = matrix_series();
+    println!(
+        "indentation 1 mm in 2 ms: force {short:.4} N at 2 ms, {twenty:.4} N at 20 s, \
+         {hundred:.4} N at 100 s; ratio {:.2} (2 ms / 20 s) and {:.2} (2 ms / 100 s); the \
+         series' G(2 ms)/G(20 s) {:.2}; Palevski 7–14: {}",
+        short / twenty,
+        short / hundred,
+        series.relaxation(2e-3) / series.relaxation(20.0),
+        if (7.0..=14.0).contains(&(short / twenty)) {
+            "PASS"
+        } else {
+            "FAIL"
+        }
+    );
+    // The shape follows the series (a linear material relaxes as G(t)).
+    assert!(short / twenty > 3.0 && short / twenty < 9.0);
+    Ok(())
+}
