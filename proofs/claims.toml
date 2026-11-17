@@ -798,3 +798,40 @@ statement = "A distance going linearly from d0 > 0 to d1 <= 0 stays positive at 
 rust_item = "biomech::interfaces::barrier::time_of_impact"
 rust_test = "a_step_cut_below_the_time_of_impact_never_crosses"
 hypotheses = "d0 > 0; the step is a straight path (the distance linear along it)."
+# ---------------------------------------------------------------- sheets ----
+
+[[claim]]
+id = "sheets.membrane.thickness"
+lean = "Kenoma.Sheets.thickness_of_incompressible"
+file = "Kenoma/Sheets.lean"
+statement = "If l1 l2 l3 = 1 then l3 = 1/(l1 l2): an incompressible sheet's stretch across its thickness follows from its two stretches in the plane."
+rust_item = "biomech::tissue::membrane::thickness_stretch"
+rust_test = "a_sheet_that_keeps_its_volume_thins_as_it_stretches"
+hypotheses = "None beyond l1 l2 l3 = 1 (which makes l1 l2 non-zero)."
+
+[[claim]]
+id = "sheets.membrane.matrix-slope"
+lean = "Kenoma.Sheets.matrix_slope"
+file = "Kenoma/Sheets.lean"
+statement = "With l3 = 1/(l1 l2) substituted, the matrix energy t0 C1 (l1^2 + l2^2 + l3^2 - 3) has slope 2 t0 C1 (l1 - l3^2/l1) in l1, and l1 times that slope is t0 times 2 C1 (l1^2 - l3^2), the neo-Hookean in-plane stress with the faces free."
+rust_item = "biomech::tissue::membrane::SheetLaw::response"
+rust_test = "the_membrane_matrix_slope_is_the_plane_stress_neo_hookean_stress"
+hypotheses = "l1 and l2 non-zero; any t0 and C1."
+
+[[claim]]
+id = "sheets.ring.laplace"
+lean = "Kenoma.Sheets.ring_balance_iff"
+file = "Kenoma/Sheets.lean"
+statement = "A node of a regular polygon of n >= 2 sides, circumradius r, side tension T and inside pressure p (each side's share p s acting square to it, half to each end) is in balance if and only if T = p r cos(pi/n)."
+rust_item = "biomech::tissue::membrane::ring_vertex_imbalance"
+rust_test = "a_pressed_ring_balances_when_its_tension_is_pressure_times_inradius"
+hypotheses = "n >= 2; any r, T and p."
+
+[[claim]]
+id = "sheets.rod.beam-resultants"
+lean = "Kenoma.Sheets.beam_stress_resultants"
+file = "Kenoma/Sheets.lean"
+statement = "For a rectangle w wide and h high with y from its centre, the beam stress N/A + M y/I with A = w h and I = w h^3/12 integrates over the section to N, and its moment about the centre to M."
+rust_item = "biomech::tissue::rod::beam_stress"
+rust_test = "beam_stress_integrates_back_to_its_force_and_moment"
+hypotheses = "w > 0, h > 0; any N and M."

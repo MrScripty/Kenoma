@@ -33,6 +33,7 @@ const PARTS: &[Part] = &[
     (solving::NAMES, solving::create),
     (shapes::NAMES, shapes::create),
     (interfaces::NAMES, interfaces::create),
+    (tissue::sheets::NAMES, tissue::sheets::create),
 ];
 
 pub(crate) fn names() -> Vec<&'static str> {

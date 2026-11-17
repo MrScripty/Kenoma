@@ -223,3 +223,13 @@ Sentences in chapters this round does not own, which the new part makes out of d
 - **`book/src/tissue/contact.md`:183**, "Everything between the points": should point to `interfaces/surface-contact.md` (the patch test, Gauss points and segments) and `interfaces/remeshing.md`.
 - **`book/src/tissue/contact.md`:186**, "A little overlap, always": should point to `interfaces/barriers.md` (the augmented Lagrangian and the barrier).
 - **`book/src/tissue/contact.md`:150** ("The points of A are tested against B, and the points of B against A"): this is two-pass node-to-segment reading, which `interfaces/surface-contact.md` shows fails the patch test on meshes that do not match; a pointer would help.
+
+## From book task B3b ("Surfaces, sheets and tendons", C10–C14)
+
+Sentences elsewhere that the new chapters bear on (not changed here):
+
+- **`book/src/tissue/elements.md`**, "What this model leaves out", first bullet (the 5.5 % shortfall from straight edges): could point on to `interfaces/thin-bending.md`, where the same straight-edge stiffness becomes shear locking of a brick one through a sheet (6.1 % of beam theory at 8 times as long as thick, lab `thin-brick-locking`).
+- **`book/src/joints/what-a-joint-is.md`:110**, **`joints/real-elbow.md`:170, :183**, **`joints/balance.md`:139, :149** ("Nothing wraps the joint", "no capsule"): true of the joint model of that part; the tissue arm has a fabric capsule of bricks (`biomech_arm::ligament_solids`, `[capsule.fabric]`), now described in `interfaces/fabrics.md`. A forward pointer would avoid the appearance of contradiction.
+- **`book/src/muscle/tendon.md`**, "What this model leaves out": a pointer to `interfaces/rods.md` and `interfaces/tendon-volumes.md` for a tendon's cross-section.
+- **`book/src/tissue/bodies-from-surfaces.md`** (fibre field): the internal-tendon re-solve of round 10 (`tissue::internal_tendon`) is described in `interfaces/tendon-volumes.md`; the fibre-field chapter could mention that the field is solved again with the internal tendon at value 1.
+- No number quoted elsewhere in the book changes.

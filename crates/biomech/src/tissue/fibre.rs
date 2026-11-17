@@ -186,6 +186,28 @@ impl FibreLaw for TendonFibre {
     }
 }
 
+/// Straight fibres with a constant modulus that carry tension only:
+/// nominal stress `E (λ − 1)` when stretched, nothing when shortened. It
+/// has no toe region and no activation; it stands for the straightened
+/// collagen of a fibre-reinforced sheet or tendon where only the ratio of
+/// fibre to matrix stiffness matters.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LinearFibre {
+    /// Modulus of the fibres, in pascals.
+    pub modulus: f64,
+}
+
+impl FibreLaw for LinearFibre {
+    fn response(&self, stretch: f64, _activation: f64) -> FibreResponse {
+        let strain = (stretch - 1.0).max(0.0);
+        FibreResponse {
+            energy: 0.5 * self.modulus * strain * strain,
+            stress: self.modulus * strain,
+            stiffness: if stretch > 1.0 { self.modulus } else { 0.0 },
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

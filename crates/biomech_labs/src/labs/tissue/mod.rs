@@ -25,6 +25,8 @@ mod stress_inside;
 pub(crate) mod surfaces;
 mod tendon;
 
+pub(crate) mod sheets;
+
 use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::solid::{equilibrium, Material, NewtonOptions, NewtonReport};
 use biomech::tissue::sparse::Held;

@@ -51,6 +51,7 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
 | `Kenoma/Shape.lean` | Area of a Fourier section, Cavalieri's rule, fibres pushed forward through a parametrisation, the Bernstein test for a brick's Jacobian, the discrete maximum principle |
 | `Kenoma/Interfaces.lean` | An embedded point's force and moment shared among its carriers; the penalty and tie energies; nodal forces of a uniform pressure by segment integration; the IPC barrier's derivatives, clamp, growth and convexity; the step cut below the time of impact |
+| `Kenoma/Sheets.lean` | Incompressible membrane thickness and matrix stress, Laplace's law for a ring of sides, beam-theory recovery of a rod's stress |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |

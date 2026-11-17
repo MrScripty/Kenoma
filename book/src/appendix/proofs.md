@@ -200,3 +200,13 @@ Proofs: [Shape.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma
 - **If all 27 Bernstein coefficients of a brick's Jacobian determinant are positive, the determinant is positive everywhere in the brick.** *Used for:* certifying the bricks of a mesh before the solver is given them. Positive values at the eight corners alone do not suffice, which a brick in the chapter shows.
 - **A potential whose values are each a weighted mean of their neighbours', with weights never negative, stays between its smallest and largest boundary values**, as long as every part of the body is joined to the boundary. *Used for:* the fibre potential stays between 0 and 1. The potential that conducts more along a direction does not have weights of this kind and is not covered.
 
+## Sheets and rods
+
+A thin sheet of tissue is described by its stretches in its own plane, and a sleeve of it round a pressed body is in balance by Laplace's law. A tendon described as a rod gives back a stress across its section from its force and moment. See [sheets that only pull](../interfaces/membranes.md) and [rods](../interfaces/rods.md).
+
+Proofs: [Sheets.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Sheets.lean)
+
+- **A sheet that keeps its volume has its thickness fixed by its two stretches in the plane**: if $\lambda_1\lambda_2\lambda_3 = 1$, then $\lambda_3 = 1/(\lambda_1\lambda_2)$. *Used for:* the sheet law needs no unknown for the thickness.
+- **With that thickness put into the energy, the sheet's stress is the solid's stress with its faces free.** The slope of $t_0 C_1(\lambda_1^2 + \lambda_2^2 + \lambda_3^2 - 3)$ with $\lambda_1$ is $2t_0C_1(\lambda_1 - \lambda_3^2/\lambda_1)$, and $\lambda_1$ times it is $t_0 \cdot 2C_1(\lambda_1^2 - \lambda_3^2)$. *Used for:* the sheet law's slope is the one the code returns.
+- **A ring of straight sides pressed from inside balances exactly when its tension is the pressure times the distance from its centre to the middle of a side**, $T = p\,r\cos(\pi/N)$ for $N \ge 2$ sides. *Used for:* the check that the sleeve laboratory's balanced ring meets Laplace's law.
+- **Beam theory's stress across a rectangular section integrates back to the force and moment it was made from**, when heights are measured from the centre. *Used for:* the laboratory that compares a tendon slice's stress with a rod's builds beam theory's line from the slice's own force and moment; this guarantees the two carry the same resultants.

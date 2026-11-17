@@ -15,3 +15,4 @@ import Kenoma.Tissue
 import Kenoma.Rigid
 import Kenoma.Shape
 import Kenoma.Interfaces
+import Kenoma.Sheets

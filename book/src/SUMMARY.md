@@ -80,6 +80,11 @@
 - [Surfaces that touch everywhere](interfaces/surface-contact.md)
 - [Stuck, sliding, or free to part](interfaces/interface-laws.md)
 - [Barriers that never let surfaces cross](interfaces/barriers.md)
+- [Sheets that only pull](interfaces/membranes.md)
+- [Bending a sheet, and why thin bricks refuse to](interfaces/thin-bending.md)
+- [Fabrics: two families of fibres](interfaces/fabrics.md)
+- [Rods: a line and a frame](interfaces/rods.md)
+- [Tendons as bodies](interfaces/tendon-volumes.md)
 
 # Shapes from numbers
 
