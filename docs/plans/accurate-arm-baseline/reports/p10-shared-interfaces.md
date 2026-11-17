@@ -14,6 +14,7 @@ Branch `worktree-agent-aa64a52dce54616a6`: `066b0585` (the work), `c3ed6a9f` (me
    - With the closest point inside the energy (R13c's true potential), the arm's first balance does not converge: the search stalls at 0.075 N for 400 iterations at one place, on the creases of the closest-point distance.
    - With the closest point held through each search and renewed at the start of each solve, it runs: but the 12 steps take **584 Newton iterations against 296** (2.0×; the pass mark was under half), and the turning to 20° 1,391 against 322. Renewed within each solve as well, re-pairing never settles: 63–127 points change triangle at every renewal, and the 12 steps take 1,590 iterations.
    - Iterations begun below 1 N: 291 of 584 against 132 of 296. The share does not fall.
+   - The whole 2 kg curl ran (2.41° largest stray, 0.34° from 110° at the end) but took 2.9× the Newton iterations, left nine of the twenty pairs with no interface (their surfaces more than 2 mm apart at rest), so the triceps' medial head ended 4.68 mm inside the lateral, and carried up to 1.9 MPa across interfaces whose points kept their atlas gaps after 40–50 mm of slip; the renewals changed the stored energy by 9.1 J.
 6. **Energy (P5's trapezoidal rule on the blocks) does not hold** with either form of the shared interface: the largest change of kinetic plus stored energy is 0.91 (held pairing) and 6.4 (inside the energy) times the starting energy, against 0.06 with today's contact on the same problem. R13c's judgement that a closest point inside the energy would cure the trapezoidal rule's failure is not borne out.
 7. **What the gaps do:** on the atlas surfaces each point keeps its rest gap `g₀` (up to the 2 mm reach either way). A held plane then reads a different gap on each neighbouring triangle, and the 1.25e9 Pa/m penalty turns microns of that difference into forces above the 10 mN tolerance; that is what keeps re-pairing from settling. The method needs the gap-free shared surfaces of R13c 6.4, which are a later round.
 
@@ -126,7 +127,39 @@ R13c's step 3 asks for the 6.4 pipeline (only these bodies plus a filler). That 
 
 ### 3.4 The 2 kg curl with `interfaces=shared`
 
-RESULT-CURL
+`tissue_lift.rs` (`measure_the_tissue_elbow_curling_a_two_kilogram_weight`), `TISSUE_PATH=interfaces=shared` (saturating shear, reach 2 mm, held pairing renewed at the start of each solve), 8 threads at load about 45; built from this round's code before the P7 merge (the same interface code path). Compared with the default curl as last measured (P3's whole-curl counts; tissue round 10's motion and overlap, `execution-ledger.md`), which are from earlier commits on quieter machines, so only large differences count.
+
+| | Default (P3 counts; round 10 motion) | `interfaces=shared` |
+|---|---|---|
+| Newton iterations over the 340 steps | 5,857 (17.2 a step) | 17,260 (50.8 a step, **2.9×**) |
+| tissue searches / solves | 565 searches | 1,096 searches in 400 solves |
+| with the positive stiffness | 72 % | 81 % |
+| symbolic analyses | 1,057 | 400 |
+| wall time | 994 s quiet (5,430 s at load 80–110) | 5,558 s at load about 45 |
+| largest distance from the target (move) | 1.82° | 2.41° |
+| at the end | 0.09° from 110° | 0.34° from 110° |
+| deepest into bone | 0.40 mm | 0.40 mm |
+| deepest overlap between paired muscles | 0.39 mm | **4.68 mm** (triceps medial in lateral) |
+| energy changed in place by updates of pressures and planes (here also the interfaces' renewals) | 0.3–2.2 J a curl (P5) | **9.13 J** |
+
+Largest values over the recorded frames, by interface (`interface_tractions()`):
+
+| Interface | Largest slip | Largest pressure | Largest shear | Largest `|g − g₀|` |
+|---|---|---|---|---|
+| biceps long / brachialis | 42.0 mm | 1.67 MPa | 300 Pa | 1.34 mm |
+| biceps short / brachialis | 49.4 mm | 1.12 MPa | 300 Pa | 0.90 mm |
+| biceps long / short | 12.4 mm | 0.84 MPa | 300 Pa | 0.67 mm |
+| brachialis / brachioradialis | 16.8 mm | 1.04 MPa | 300 Pa | 0.84 mm |
+| brachioradialis / ECRL | 23.0 mm | 1.87 MPa | 300 Pa | 1.49 mm |
+| triceps long / lateral; long / medial | 16.9; 23.8 mm | 0.98; 1.32 MPa | 300 Pa | 0.78; 1.06 mm |
+| 9 of the 20 pairs (e.g. triceps lateral / medial, brachioradialis / pronator teres) | 0 | 0 | 0 | no point of the first body lay within 2 mm of the second at rest: no interface |
+
+**Against the pass marks: fails.**
+- Iterations: 2.9× today's, not under half.
+- Zero voids: no. Nine of the twenty pairs got no interface points at all (their surfaces lie more than 2 mm apart outside the attachment zones at rest), and with the contact replaced those pairs are free of each other: the triceps' medial head ends 4.68 mm inside the lateral head, against the 0.4 mm overlap mark.
+- The bracket (frictionless, spring, bonded) was not run on the curl: one curl costs 1.5 h on this machine, and the spring run already fails.
+- **The slip is large but plausible in size:** 42 mm (long head) and 49 mm (short head) of biceps over brachialis over 20–110°, against R13c's kinematic 25–35 mm (section 2.4; a crude estimate from average moment arms). Part of the excess is the chord measure of slip on curved surfaces and part the anchors set at the atlas pose; no measurement exists to judge it (R13c section 8).
+- **The pressures are not.** Each point keeps the rest gap it had in the atlas pose; after tens of millimetres of slip it lies over a part of the neighbour where the gap was different, and the tied normal holds the old gap with the 1.25e9 Pa/m penalty: up to 1.5 mm of stretch and 1.9 MPa, in tension as well as compression. That is an artefact of the gaps, not tissue mechanics (R13c's loose tissue carries at most kilopascals). The shear is at its limit, 300 Pa, everywhere it slides.
 
 ## 4. Energy with P5's trapezoidal rule
 
