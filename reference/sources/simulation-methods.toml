@@ -959,7 +959,7 @@ url = "https://math.ucdavis.edu/~jteran/papers/ZSTB10.pdf"
 read = "abstract"
 verified = "2026-11-17"
 licence = "author copy; ACM copyright"
-notes = "Beyond the abstract, R12c read section 4 (augmentation with a pressure unknown, distributive smoothing), section 7 (corotated elasticity), section 8 (dynamics) and section 9.1 of the author copy. On embedded, irregular bodies on a uniform lattice the V-cycle reduced residuals by 0.26-0.28 per cycle even for highly incompressible material, independent of resolution, against 0.9 at nu 0.49 without the augmentation; 'the effect of inertia actually improves the conditioning' (section 8). Used for: the case that an iterative solver needs pressure as an unknown, and for the inertia shift."
+notes = "Beyond the abstract, R12c read section 4 (augmentation with a pressure unknown, distributive smoothing), section 7 (corotated elasticity), section 8 (dynamics) and section 9.1 of the author copy. On embedded, irregular bodies on a uniform lattice the V-cycle reduced residuals by 0.26-0.28 per cycle even for highly incompressible material, independent of resolution, against 0.9 at nu 0.49 without the augmentation; 'the effect of inertia actually improves the conditioning' (section 8). Used for: the case that an iterative solver needs pressure as an unknown, and for the inertia shift. Book round B2b (2026-11-17) also read section 2.2 of the author copy: a smoother (Gauss-Seidel or Jacobi) quickly removes the high-frequency part of the error and then stagnates; error that persists looks higher-frequency on a coarser discretisation, so a multilevel solver reaches a constant rate; its parts are the operator at several resolutions, a smoother at each, prolongation and restriction, and an exact solver on the coarsest level. And section 4.1: as nu -> 0.5 the dominant term (mu + lambda) grad div is rank deficient, any divergence-free field is in its null space, and such perturbations can be oscillatory errors the multigrid can neither smooth nor correct from a coarser grid; the cure is to reformulate with a pressure p = -(lambda/mu) div phi, adapted from mixed variational formulations. Section 3: the components of the deformation are stored on the faces of the grid cells (a staggered discretisation), which avoids grid-scale oscillations for near-incompressible materials."
 
 [karabelas2022]
 citation = "Karabelas E, Gsell MAF, Plank G, Haase G, Augustin CM (2022). An accurate, robust, and efficient finite element framework with applications to anisotropic, nearly and fully incompressible elasticity. Computer Methods in Applied Mechanics and Engineering 394:114887."
@@ -1015,34 +1015,34 @@ url = "http://mmacklin.com/xpbd.pdf"
 read = "abstract"
 verified = "2026-11-17"
 licence = "author copy; ACM copyright"
-notes = "Beyond the abstract, R12c read sections 3-4 and 6. The method takes K approximately M, 'which omits the geometric stiffness and constraint Hessian terms, and introduces a local error on the order of O(dt^2)', and assumes g(x_i, lambda_i) = 0, small only when constraint gradients change slowly; 'XPBD does not converge faster than PBD, simply that behavior remains consistent at different iteration counts' (section 6). Used for: why XPBD is not a reference solver."
+notes = "Beyond the abstract, R12c read sections 3-4 and 6. The method takes K approximately M, 'which omits the geometric stiffness and constraint Hessian terms, and introduces a local error on the order of O(dt^2)', and assumes g(x_i, lambda_i) = 0, small only when constraint gradients change slowly; 'XPBD does not converge faster than PBD, simply that behavior remains consistent at different iteration counts' (section 6). Used for: why XPBD is not a reference solver. Book round B2b (2026-11-17) also read section 1, section 4.1 and section 6 of the author copy: in position-based dynamics 'constraints become arbitrarily stiff as the iteration count increases, or as the time step decreases', and its effects of iteration count are non-linear (section 1); the XPBD update is a Gauss-Seidel solution of its linear system, one constraint at a time (section 4.1); Gauss-Seidel and Jacobi converge linearly (figure 3); hanging cloth under PBD becomes progressively stiffer and more heavily damped as the iteration count rises from 20 to 160, while XPBD's behaviour is consistent (section 6, figure 6)."
 
 [macklin2019-small-steps]
 citation = "Macklin M, Storey K, Lu M, Terdiman P, Chentanez N, Jeschke S, Müller M (2019). Small steps in physics simulation. Proceedings of the ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA '19), article 2."
 doi = "10.1145/3309486.3340247"
 url = "https://doi.org/10.1145/3309486.3340247"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). Many substeps of one iteration each, effectively explicit dynamics. Nothing taken beyond naming the method."
+notes = "Bibliographic record checked (R12c). Abstract read from the OpenAlex record in book round B2b (2026-11-17): one large time step with n constraint-solver iterations is less effective than n substeps of length dt/n with one XPBD iteration each; constraint error and damping are reduced against a large-step implicit integrator, and the method is more stable than an explicit integrator over a wider range of stiffness. Used for: that the method trades iterations for substeps of a dynamic simulation; it does not solve for a static balance."
 
 [bouaziz2014-pd]
 citation = "Bouaziz S, Martin S, Liu T, Kavan L, Pauly M (2014). Projective dynamics: fusing constraint projections for fast simulation. ACM Transactions on Graphics 33(4):154."
 doi = "10.1145/2601097.2601116"
 url = "https://doi.org/10.1145/2601097.2601116"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). Projective dynamics: a local projection per element alternated with a global solve of a constant matrix, for energies that are weighted squared distances to constraint sets. Nothing taken beyond naming the method; the fibre and active laws are not of that form."
+notes = "Bibliographic record checked (R12c). Abstract read from the Crossref record in book round B2b (2026-11-17): implicit time integration with 'specially designed energy potentials that can be solved efficiently using an alternating optimization approach', a bridge between nodal finite elements and position-based dynamics, compared with Newton-based and position-based solvers. The description of the alternation as a local projection per element and a global solve of a constant matrix is R12c's, not read in the paper. The fibre and active laws are not of the restricted form."
 
 [overby2017-admm-pd]
 citation = "Overby M, Brown GE, Li J, Narain R (2017). ADMM projective dynamics: fast simulation of hyperelastic models with dynamic constraints. IEEE Transactions on Visualization and Computer Graphics 23(10):2222-2234."
 doi = "10.1109/TVCG.2017.2730875"
 url = "https://doi.org/10.1109/TVCG.2017.2730875"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). ADMM splitting for general hyperelastic energies. Nothing taken beyond naming the method."
+notes = "Bibliographic record checked (R12c). Abstract read from the OpenAlex record in book round B2b (2026-11-17): ADMM applied to implicit time integration of elastic bodies, closely related to projective dynamics, but permitting nonlinear constitutive models and hard constraints while keeping a constant, prefactored system matrix. No convergence rate or accuracy figure taken."
 
 # ---------------------------------------------------------------- Stress recovery and error indicators
 

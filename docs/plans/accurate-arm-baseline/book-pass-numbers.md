@@ -196,3 +196,14 @@ Written for a tissue without mass, inertia or damping (P5, P9; rewrite when the 
 - **`book/src/solving/stiff-steps.md`**: the tissue's own integrator and the numerical and material damping of the wobble (P5 and P9 above).
 
 No other number in the existing chapters comes from the tissue curl's recording: the arm chapters' curls are the line-muscle `weight-curl` lab and the line-muscle real elbow, which the tissue defaults do not touch.
+## From book round B2b (chapters C3 `solving/multigrid.md` and C5 `solving/fast-methods.md`)
+
+Sentences in chapters this round does not own that the two new chapters make stale or that should now point to them:
+
+- **`book/src/solving/linear-systems.md`, "What this model leaves out", first item:** "The simulator has none; where iteration would be slow it factorises." The simulator now has a smoothed-aggregation multigrid preconditioner (off by default); the item could point to [Pressure as an unknown, and multigrid](multigrid.md) instead.
+- **`book/src/solving/linear-systems.md`, "Bodies too large to factorise":** "The bodies of this book are far smaller." The multigrid chapter gives the measured crossover (block: between 3 and 2 mm; arm: est. 2.5–3 mm) and could be linked here.
+- **`book/src/solving/linear-systems.md`, last line ("Next")** leads to `coupling.md`; with the new chapters it should lead to the next chapter in SUMMARY.md (C2 `saddles.md` if present, otherwise `multigrid.md`).
+- **`book/src/solving/trust.md`, last line ("Next")** leads to `arm/anatomy.md`; it should now lead to `fast-methods.md`, which itself leads to `arm/anatomy.md`.
+- **`book/src/solving/multigrid.md`, last line,** leads to `coupling.md`; if C4 `inertia.md` or C2 `saddles.md` are placed differently from r12-synthesis's layout, adjust it.
+- **The 2 kg curl's whole-run time (about 17 minutes at 8 mm, `multigrid.md`, "Why the factorisation runs out")** is R12c's 16.6 min (commit `ec145f38`); if the curl is re-timed after P5–P10, update it there.
+

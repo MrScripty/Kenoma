@@ -69,8 +69,10 @@
 
 - [Stiff equations and implicit steps](solving/stiff-steps.md)
 - [Solving many equations at once](solving/linear-systems.md)
+- [Pressure as an unknown, and multigrid](solving/multigrid.md)
 - [Tissue and skeleton together](solving/coupling.md)
 - [How the simulator is checked](solving/trust.md)
+- [Fast methods and what they converge to](solving/fast-methods.md)
 
 # The arm
 

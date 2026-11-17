@@ -4,6 +4,8 @@
 
 **Backward Euler** — the stepping rule that advances the state using the rates at the end of the step; each step means solving an equation for the new state.
 
+**Block preconditioner** — a preconditioner for a system with two kinds of unknowns, such as moves and pressures, that treats each kind with its own rough solve.
+
 **Bound node** — a node of a body of tissue that moves with a bone: its place in the bone's frame is fixed, so the bone's pose puts it in the world. The tissue pulls on the bone with the force that holds the node, reversed.
 
 **Calibration** — adjusting a model's numbers to improve its agreement with measurements. Measurements used for calibration cannot also serve as validation.
@@ -20,23 +22,53 @@
 
 **Elimination** — solving linear equations by using one equation to remove one unknown from the others, until one equation in one unknown is left, and then working backward.
 
+**Error (of a guess)** — the guess at the solution of a set of equations less the true solution. An iterative method sees only the residual, but the error decides how fast it finishes.
+
 **Factorisation** — an elimination carried out once and kept, so that the same matrix can be solved with again for little further work.
 
 **Fill-in** — entries of a sparse matrix that were zero and become non-zero during elimination.
 
+**Forcing term** — in inexact Newton, the fraction of the unbalanced force that each step's linear equations are allowed to leave unsolved.
+
+**Gauss–Seidel** — an iteration that visits the corners in turn and moves each to where the forces on it balance, with its neighbours held where they are at that moment.
+
+**Inexact Newton** — Newton's method with each step's linear equations solved only until their residual is a chosen fraction of the unbalanced force.
+
 **Jacobian** — the table whose entry in row *i* and column *j* is the rate at which the rate of change of state *i* changes when state *j* is nudged.
 
+**Levels (of a multigrid)** — the same equations written out at several resolutions, from the body's own bricks down to a few large pieces.
+
+**Linear convergence** — convergence in which each step of an iteration leaves a fixed fraction of the error; the steps needed grow without limit as that fraction approaches 1.
+
 **Linear equations** — equations in which each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve.
+
+**MINRES** — an iterative method for symmetric linear equations that need not be positive definite, such as a saddle-point system.
+
+**Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
 
 **Positive definite** — said of a symmetric matrix for which every possible move costs energy; the matrix of a body at a stable balance.
 
 **Preconditioner** — a cheap, rough solve applied to the residual in every step of an iterative method, which reshapes the bowl into a rounder one.
 
+**Prolongation** — in multigrid, carrying a correction from a coarse level to the next finer one.
+
+**Rate of convergence (of a cycle)** — the fraction of the residual one cycle of an iteration leaves.
+
 **Residual** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
+
+**Restriction** — in multigrid, carrying a residual from a level to the next coarser one.
+
+**Saddle-point system** — a set of symmetric linear equations whose energy rises in some directions and falls in others, like a saddle; its matrix is not positive definite.
+
+**Smoothed aggregation** — a way of building a multigrid's coarse levels from the matrix alone: corners are gathered into small groups, each group becomes a coarse corner that can move by its six rigid motions, and the jumps between groups are smoothed.
+
+**Smoother** — a cheap iteration that corrects each corner from its own equation and its neighbours' values. It removes error that changes sign from corner to corner quickly and smooth error slowly.
 
 **Sparse matrix** — a matrix in which almost every entry is zero.
 
 **Steepest descent** — an iterative method for linear equations that moves from each guess along the residual to the lowest point of the bowl on that line.
+
+**Sweep** — one visit of Gauss–Seidel, or of a smoother, to every corner.
 
 **Symmetric matrix** — a matrix whose entry in row *i*, column *j* equals its entry in row *j*, column *i*.
 
@@ -47,6 +79,8 @@
 **Trapezoidal rule** — advancing over an interval at the average of the slopes at its two ends.
 
 **TR-BDF2** — the simulator's implicit stepping rule: a trapezoidal stage part of the way through the step and then a stage to its end, both solved with one matrix. It is second order, never makes a decaying quantity grow, and removes infinitely fast parts completely.
+
+**V-cycle** — one pass of multigrid: smooth and restrict level by level down to the coarsest, solve there outright, then prolong and smooth level by level back up.
 
 **Validation** — determining how far a model's equations are an accurate picture of the real world, for the use the model is meant for.
 

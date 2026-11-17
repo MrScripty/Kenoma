@@ -6,6 +6,8 @@
 //! `biomech::tissue`. The labs set up a problem, count the work and draw it.
 
 mod descent_paths;
+mod iteration_budget;
+mod solver_race;
 mod step_halving;
 mod stiff_decay;
 mod stiff_tendon;
@@ -22,6 +24,8 @@ pub(crate) const NAMES: &[&str] = &[
     "tissue-iterations",
     "tissue-skeleton",
     "step-halving",
+    "solver-race",
+    "iteration-budget",
 ];
 
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
@@ -35,6 +39,8 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "tissue-iterations" => Some(boxed(tissue_iterations::TissueIterationsLab::new())),
         "tissue-skeleton" => Some(boxed(tissue_skeleton::TissueSkeletonLab::new())),
         "step-halving" => Some(boxed(step_halving::StepHalvingLab::new())),
+        "solver-race" => Some(boxed(solver_race::SolverRaceLab::new())),
+        "iteration-budget" => Some(boxed(iteration_budget::IterationBudgetLab::new())),
         _ => None,
     }
 }
