@@ -103,3 +103,11 @@ Nothing changes while the toggles are off (the default). If the owner turns weig
 - **`book/src/tissue/equilibrium.md`** :23 "The tissue has no mass here, so nothing overshoots or swings" and :174 "The tissue here has no mass and moves through no time" stay true of that chapter's statics but should point to the new treatment.
 - **`book/src/solving/stiff-steps.md`**: the tissue's own integrator (trapezoidal / Bossak / backward Euler) and backward Euler's numerical damping of a 10–14 Hz wobble (0.365 of the amplitude a period at 5 ms on the 40 mm block) belong beside TR-BDF2.
 - **`book/src/tissue/fibre-speed.md`** :39 "the step is still a search for the lowest point of an energy": with inertia the energy gains `½ c (x − x̂)ᵀ M (x − x̂)`.
+
+## From round P9 (the tissue's damping and energy ledger; `reports/p9-tissue-damping.md`)
+
+Nothing changes while the toggles are off (the default). If `damping=voigt` is turned on by default with inertia, these sentences change:
+
+- **`book/src/solving/coupling.md`:140**, "The muscle has no mass, so it has nowhere to keep energy except in its passive structures". With inertia and damping, the muscle also keeps kinetic and gravitational energy, and it loses energy through its ground substance's viscosity. The muscle's account then gains the ledger's viscous and numerical lines.
+- **`book/src/tissue/fibre-speed.md`:29**, "the passive part pulls the same whether the fibre is moving or not". This stays true of the fibres. Beside it belongs the ground substance's new stress, in proportion to its rate of shape change (Kelvin–Voigt, η = 25 Pa·s).
+- **`book/src/solving/stiff-steps.md`**: backward Euler's numerical damping of the wobble (P5) now adds to a material damping. With η = 25 Pa·s, the 32 mm block keeps 0.150 / 0.082 / 0.028 of its amplitude per period at 2.5 / 5 / 10 ms under backward Euler. Under Bossak 0.5 it keeps 0.29–0.31 at every step.
