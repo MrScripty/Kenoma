@@ -1284,3 +1284,35 @@ value = "23 mm2"
 subjects = "9 living young men, 22 y"
 method = "in vivo imaging"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/accuracy/mod.rs::SHEAR_MODULUS"
+value = 400000.0
+unit = "Pa"
+quantity = "Shear modulus of vulcanised rubber in the accuracy labs' bar"
+derivation = "direct"
+how = "bower-solids section 3.5.7: the neo-Hookean fit to Treloar's measurements."
+why = "A test material, not arm tissue."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bower-solids"
+value = "about 0.4 MPa"
+subjects = "not applicable"
+method = "textbook description"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/stress_recovery.rs::SHEAR_MODULUS"
+value = 400000.0
+unit = "Pa"
+quantity = "Shear modulus of vulcanised rubber in the stress-recovery lab"
+derivation = "direct"
+how = "bower-solids section 3.5.7: the neo-Hookean fit to Treloar's measurements."
+why = "A test material, not arm tissue."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bower-solids"
+value = "about 0.4 MPa"
+subjects = "not applicable"
+method = "textbook description"
+used = true

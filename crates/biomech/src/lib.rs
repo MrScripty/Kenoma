@@ -11,6 +11,7 @@
 
 pub mod anthropometry;
 pub mod control;
+pub mod convergence;
 pub mod descent;
 pub mod fit;
 pub mod geometry;
@@ -22,6 +23,7 @@ pub mod model;
 pub mod multibody;
 pub mod muscle;
 pub mod path;
+pub mod plane;
 pub mod rotation;
 pub mod spatial;
 pub mod task;
