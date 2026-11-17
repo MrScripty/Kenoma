@@ -197,6 +197,8 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             share.part.com.z * 1e3
         );
     }
+    // The tissue's damping and energy ledger, when `TISSUE_PATH` names them.
+    elbow.give_tissue_damping(&common::solver::tissue_damping()?)?;
     Ok(elbow)
 }
 
@@ -505,6 +507,28 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 sample.iterations,
                 elbow.tissue_kinetic_energy()
             );
+            // The ledger so far, when kept: what a run stopped early keeps.
+            if let Some(ledger) = &elbow.bodies.tissue.ledger {
+                let steps: Vec<_> = ledger
+                    .iter()
+                    .filter(|line| line.time_step.is_some())
+                    .copied()
+                    .collect();
+                let total = biomech::tissue::coupled::EnergyStep::total(&steps);
+                println!(
+                    "      ledger of the steps so far (J): muscles {:+.4}, bones {:+.4}, contact updates \
+                     {:+.4} (solves' record {:+.4}), kinetic {:.3e}, viscous {:.4}, numerical \
+                     {:+.4}, residual {:+.1e}",
+                    total.muscle_work,
+                    total.bone_work_bound + total.bone_work_contact,
+                    total.contact_update,
+                    total.contact_update_in_solve,
+                    total.kinetic,
+                    total.viscous,
+                    total.numerical,
+                    total.residual
+                );
+            }
         }
         Ok(())
     })?;
@@ -654,6 +678,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
          (work on skeleton + stored + kinetic) = {:+.3} J",
         account.fibres - (account.on_skeleton + stored_gain + kinetic_gain)
     );
+    // The tissue's energy ledger, when `TISSUE_PATH` names `ledger`
+    // (`TISSUE_LEDGER_OUT` names a file for its lines).
+    common::solver::write_ledger(&elbow.bodies.tissue)?;
 
     // The line model's own curl, for comparison.
     let line = line_curl(&elbow.model, &plan, elbow.settings.tracking, 0.001, 5)?;

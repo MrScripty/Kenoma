@@ -164,6 +164,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     }
     elbow.bodies.tissue.path = path()?;
     elbow.give_tissue_mass(&tissue_mass()?)?;
+    elbow.give_tissue_damping(&common::solver::tissue_damping()?)?;
     println!("built in {:.1} s", started.elapsed().as_secs_f64());
     let work = counters::snapshot();
 
@@ -246,6 +247,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     report_work(&work);
     print_switching(&elbow);
     print_multigrid_log();
+    // The energy ledger, when `TISSUE_PATH` names `ledger`.
+    common::solver::write_ledger(&elbow.bodies.tissue)?;
     Ok(())
 }
 

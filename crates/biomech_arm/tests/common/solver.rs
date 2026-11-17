@@ -5,10 +5,11 @@
 use std::error::Error;
 
 use biomech::tissue::counters::{self, Counts, ProbeKind};
-use biomech::tissue::coupled::TissuePath;
+use biomech::tissue::coupled::{CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER};
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
+use biomech_arm::tissue_damping::TissueDamping;
 use biomech_arm::tissue_elbow::StepControl;
 use biomech_arm::tissue_mass::TissueMass;
 
@@ -37,6 +38,8 @@ use biomech_arm::tissue_mass::TissueMass;
 ///   `switching` (only count, contact by contact, the points that switch
 ///   in and out of contact between iterations; changes no result).
 ///   With `semismooth` the switching is counted too.
+/// - round P9: the tissue's damping and energy ledger, read by
+///   [`tissue_damping`].
 /// - round P10: `interfaces=shared` (each pair of bodies held by one
 ///   permanent interface with the saturating shear of loose tissue instead
 ///   of contact), `interfaces=shared-free` (frictionless),
@@ -56,6 +59,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut interface_inside = false;
     let mut interface_repairings = 0;
     let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    let (_, others) = TissueDamping::from_items(others)?;
     for item in others {
         match item.split_once('=') {
             Some(("positive", steps)) => {
@@ -152,6 +156,73 @@ pub fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
         println!("tissue mass: {mass:?}");
     }
     Ok(mass)
+}
+
+/// The tissue's damping and energy ledger named in `TISSUE_PATH` (round
+/// P9, `biomech_arm::tissue_damping::TissueDamping::from_items`):
+/// `damping=voigt` or `damping=voigt:η` (Pa·s) and `ledger`; off unless
+/// named.
+pub fn tissue_damping() -> Result<TissueDamping, Box<dyn Error>> {
+    let Ok(list) = std::env::var("TISSUE_PATH") else {
+        return Ok(TissueDamping::default());
+    };
+    let (damping, _) = TissueDamping::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    if damping.any() {
+        println!("tissue damping: {damping:?}");
+    }
+    Ok(damping)
+}
+
+/// Writes the tissue's energy ledger to the file `TISSUE_LEDGER_OUT` names,
+/// when it does and the ledger is kept, and prints its totals.
+pub fn write_ledger(tissue: &CoupledTissue) -> Result<(), Box<dyn Error>> {
+    let Some(ledger) = &tissue.ledger else {
+        return Ok(());
+    };
+    // The time steps alone: a balance without a step (the setup's) moves
+    // the shape far with no previous forces to average, so its numerical
+    // line is the quadrature's, not an integrator's.
+    let steps: Vec<EnergyStep> = ledger
+        .iter()
+        .filter(|line| line.time_step.is_some())
+        .copied()
+        .collect();
+    let total = EnergyStep::total(&steps);
+    println!(
+        "energy ledger over {} time steps (and {} balances without one, left out) (J): in — muscles {:+.5}, bones (bound) {:+.5}, bones \
+         (contact) {:+.5}, contact updates {:+.5} (in the solves' own record {:+.5}); changes — \
+         kinetic {:+.5}, elastic {:+.5}, contact {:+.5}, gravitational {:+.5}; lost — viscous \
+         {:.5}, numerical {:+.5} (inertia {:+.5}, elastic {:+.5}, contact {:+.5}); residual \
+         {:+.2e} (unbalanced forces {:+.2e})",
+        steps.len(),
+        ledger.len() - steps.len(),
+        total.muscle_work,
+        total.bone_work_bound,
+        total.bone_work_contact,
+        total.contact_update,
+        total.contact_update_in_solve,
+        total.d_kinetic,
+        total.d_elastic,
+        total.d_contact,
+        total.d_gravitational,
+        total.viscous,
+        total.numerical,
+        total.numerical_inertia,
+        total.numerical_elastic,
+        total.numerical_contact,
+        total.residual,
+        total.newton
+    );
+    if let Ok(path) = std::env::var("TISSUE_LEDGER_OUT") {
+        let mut text = format!("{LEDGER_CSV_HEADER}\n");
+        for (index, line) in ledger.iter().enumerate() {
+            text.push_str(&line.csv_row(index));
+            text.push('\n');
+        }
+        std::fs::write(&path, text)?;
+        println!("energy ledger written to {path}");
+    }
+    Ok(())
 }
 
 /// The growing steps named in `TISSUE_STEP_CONTROL` as `tolerance,rung`

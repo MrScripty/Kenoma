@@ -427,6 +427,33 @@ On branch `worktree-agent-ab8b8f4ee053d6cb4`; report `reports/p7-semismooth-cont
 
 **Recommendation.** `semismooth` off. Use the switching table for R13c's permanent interfaces.
 
+## 2026-11-17 — P9: physical damping of the tissue and an energy ledger, as toggles
+
+On branch `worktree-agent-a2c45f0003d0d644a`; report `reports/p9-tissue-damping.md`.
+
+**Built**, both off by default:
+- `damping=voigt[:η]`: Green-strain-rate Kelvin–Voigt on the isochoric part (`biomech::tissue::viscosity`), as an incremental dissipation potential with the metric lagged. Under the Newmark integrators the strain is advanced by the integrator's own rule, which makes it second order. Muscle η defaults to 25 Pa·s (r13b: ζ 0.20 at 13.4 Hz); tendon gets η from tan δ 0.045 (`ker1981`).
+- `ledger`: one line per step (`CoupledTissue::ledger`, `EnergyStep`, CSV via `TISSUE_LEDGER_OUT`). It books kinetic, elastic, contact and gravitational energy; work by muscles and by bones (bound and through contact); contact-state updates at the step's start shape and pose; viscous and numerical dissipation; and the residual. Forces are trapezoid means, and the contact's work is taken along the step's path.
+
+**Bit-exact off** with `6a4945b6`: the curl setup and 12 steps, 28/28 dumps; also with the ledger alone.
+
+**Measured on a 32 mm block (~13 Hz):**
+- Bossak 0.5 keeps 0.291/0.302/0.313 of the amplitude a period at 2.5/5/10 ms (ζ 0.193/0.187/0.182); the trapezoidal rule keeps 0.288/0.296/0.325. Backward Euler with the same damping keeps 0.150/0.082/0.028.
+- Rigid rotation dissipates 3 × 10⁻¹⁶ J.
+- The ledger closes to the Newton tolerance's work (rounding beyond it). The trapezoidal rule's numerical loss is 10⁻⁴ of the energy after its start step.
+
+**Arm:**
+- On the undamped fast curl the contact updates inject 1.04 J (the solves' record 1.47 J), 8–11 % of the fibres' 13.4 J. The ledger's muscle work matches the arm's fibre account (13.42 vs 13.457 J).
+- With damping the trapezoidal rule no longer pumps energy (5–16 mJ kinetic to 0.195 s, against P5's 1.18 J).
+- Failures: the damped fast curls became slow (a step of 300 Newton iterations) and did not reach the stop in this round. The stop's swing with damping is unmeasured. The undamped run used a first version of the ledger whose contact split was wrong.
+
+**Cost:** about 1.3× per iteration with damping.
+
+**Checks:** workspace 924 passed, 7 failed (the known seven); clippy clean; the WASM book build passes; 74 labs pass.
+
+**Owner decisions:** in the report (not on by default yet; rerun the damped fast curls; η 25 or 21 Pa·s; Lean).
+
+
 ## 2026-11-17 — P10: shared-surface interfaces between tissues, as toggles; not recommended on the atlas surfaces
 
 On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6a9f`, then the report); report `reports/p10-shared-interfaces.md`. New `biomech::tissue::interface`: bonded, tied-normal frictionless and tied-normal with R13c's saturating shear (1e6 Pa/m, 300 Pa) as energy terms, the closest point searched inside the energy or held and renewed between solves, tractions per point (pressure, shear, slip, gap) for P6; `CoupledTissue` replaces mesh-contact pairs by interfaces when `TissuePath::interfaces` is set (`TISSUE_PATH` `interfaces=shared|shared-free|shared-bonded`, `interface-reach`, `interface-inside`, `interface-repair`). Off: the curl setup and 12 steps match `bb61354e` byte for byte (28 dumps). Two blocks: bonded against one block 0.8 µm (mark 2 % + 2τ/k), 12 mm of frictionless slide with sideways force ≤ 0.25 % and the interface pulling on lift, the shear law within 1.8 %; but 144–204 Newton iterations against 138 for today's contact. Sleeve and core (one surface from the start): Laplace within 1.4 %, no gap, bracket 9.68 > 9.25 > 5.87 mm, and 43 iterations against 140 (4 analyses against 119). The arm (all 20 muscle pairs on the atlas surfaces): inside the energy the first balance stalls at 0.075 N; held, the 12 steps take 584 iterations against 296 (291 begun below 1 N against 132) and the turning 1,391 against 322; renewed within solves the pairing never settles (1,590). The whole 2 kg curl: 17,260 iterations (2.9×), stray 2.41°, nine pairs left without interface points so 4.68 mm overlap, up to 1.9 MPa across interfaces whose points keep their atlas gaps after 40–50 mm of slip, 9.1 J changed in place by renewals. Trapezoidal energy on the blocks does not hold (0.91 and 6.4 of the starting energy against 0.06 for today's contact). Pass marks of R13c step 3 fail; the method needs R13c 6.4's gap-free surfaces. Checks: workspace 937 passed, the known 7 failed; clippy with and without `parallel`, fmt, book with WASM, 74 labs pass.
