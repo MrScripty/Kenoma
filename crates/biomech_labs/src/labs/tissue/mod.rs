@@ -22,6 +22,7 @@ mod shortening;
 mod speed;
 mod stress;
 mod stress_inside;
+mod stress_recovery;
 pub(crate) mod surfaces;
 mod tendon;
 
@@ -52,6 +53,7 @@ pub(crate) const NAMES: &[&str] = &[
     "ball-contact",
     "cylinder-squeeze",
     "stress-inside",
+    "stress-recovery",
 ];
 
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
@@ -74,6 +76,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "ball-contact" => Some(boxed(ball_contact::BallContactLab::new())),
         "cylinder-squeeze" => Some(boxed(cylinder_squeeze::CylinderSqueezeLab::new())),
         "stress-inside" => Some(boxed(stress_inside::StressInsideLab::new())),
+        "stress-recovery" => Some(boxed(stress_recovery::StressRecoveryLab::new())),
         _ => None,
     }
 }

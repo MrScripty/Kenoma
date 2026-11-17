@@ -16,3 +16,6 @@ import Kenoma.Rigid
 import Kenoma.Shape
 import Kenoma.Interfaces
 import Kenoma.Sheets
+import Kenoma.Convergence
+import Kenoma.Stress
+import Kenoma.Elements

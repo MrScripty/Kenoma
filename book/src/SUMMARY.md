@@ -86,6 +86,14 @@
 - [Rods: a line and a frame](interfaces/rods.md)
 - [Tendons as bodies](interfaces/tendon-volumes.md)
 
+# How good is the answer?
+
+- [How fine is fine enough?](accuracy/convergence.md)
+- [Reading stress out of a body](accuracy/stress.md)
+- [Bricks of two sizes](accuracy/refinement.md)
+- [Bricks that can curve](accuracy/higher-order.md)
+- [Other ways to cut a body](accuracy/other-methods.md)
+
 # Shapes from numbers
 
 - [A muscle from a few numbers](shapes/swept-sections.md)

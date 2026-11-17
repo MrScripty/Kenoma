@@ -52,6 +52,9 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Shape.lean` | Area of a Fourier section, Cavalieri's rule, fibres pushed forward through a parametrisation, the Bernstein test for a brick's Jacobian, the discrete maximum principle |
 | `Kenoma/Interfaces.lean` | An embedded point's force and moment shared among its carriers; the penalty and tie energies; nodal forces of a uniform pressure by segment integration; the IPC barrier's derivatives, clamp, growth and convexity; the step cut below the time of impact |
 | `Kenoma/Sheets.lean` | Incompressible membrane thickness and matrix stress, Laplace's law for a ring of sides, beam-theory recovery of a rod's stress |
+| `Kenoma/Convergence.lean` | The order of convergence read from three answers; Richardson extrapolation |
+| `Kenoma/Stress.lean` | Symmetry of the Cauchy stress, fibre stress between the principal stresses, von Mises without pressure, the nodal average and the checkerboard, patch fits |
+| `Kenoma/Elements.lean` | Quadratic weights, the mean volume ratio, counting volume conditions, ties at a 2:1 edge, the quadratic B-spline |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |

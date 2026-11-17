@@ -451,7 +451,7 @@ SUBJECT_WORDS = (
 # Registry files of mathematics and numerical methods: their sources are placed there whatever
 # their titles say (a paper on solving muscle on a graphics card is a paper on solving).
 MATHS_FILES = {"mathematics", "rigid-mechanics", "control", "solving", "solver-performance",
-               "tissue-machinery-chapters"}
+               "tissue-machinery-chapters", "book-accuracy"}
 MATHS_FILES |= {"book-solving-fast"}  # the multigrid and fast-methods chapters (book round B2b)
 # Where a source goes when no word of its title decides, by registry file.
 FILE_SUBJECT = {

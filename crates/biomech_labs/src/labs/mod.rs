@@ -1,5 +1,6 @@
 //! Lab registry and the shared control panel.
 
+mod accuracy;
 mod arm;
 mod interfaces;
 mod joints;
@@ -31,6 +32,7 @@ const PARTS: &[Part] = &[
     (joints::NAMES, joints::create),
     (tissue::NAMES, tissue::create),
     (solving::NAMES, solving::create),
+    (accuracy::NAMES, accuracy::create),
     (shapes::NAMES, shapes::create),
     (interfaces::NAMES, interfaces::create),
     (tissue::sheets::NAMES, tissue::sheets::create),

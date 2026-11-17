@@ -338,10 +338,10 @@ notes = "R12a read the abstract: a nodally integrated tetrahedron that needs sta
 citation = "Thoutireddy P, Molinari JF, Repetto EA, Ortiz M (2002). Tetrahedral composite finite elements. International Journal for Numerical Methods in Engineering 53(6):1337-1351."
 doi = "10.1002/nme.337"
 url = "https://doi.org/10.1002/nme.337"
-read = "not read"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Named by R12a: the composite 10-node tetrahedron, locking-free. Not read; nothing taken."
+notes = "The abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). A composite 'CT3D' tetrahedron of 12 four-node tetrahedra coupled to a linear assumed deformation over the whole composite element, minimising the volume constraints per element; it passes the patch test on distorted meshes, converges at rates comparable to linear simplicial elements that are kept as the near-incompressible limit is approached, and satisfied the Babuska-Brezzi condition on a regular mesh. A lead."
 
 [wriggers2016-inextensible]
 citation = "Wriggers P, Schröder J, Auricchio F (2016). Finite element formulations for large strain anisotropic material with inextensible fibers. Advanced Modeling and Simulation in Engineering Sciences 3:25."
@@ -414,10 +414,10 @@ notes = "Named by R12a as the cut finite element family to which the lattice bel
 citation = "Belytschko T, Lu YY, Gu L (1994). Element-free Galerkin methods. International Journal for Numerical Methods in Engineering 37(2):229-256."
 doi = "10.1002/nme.1620370205"
 url = "https://doi.org/10.1002/nme.1620370205"
-read = "not read"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Named by R12a as the origin of element-free Galerkin; the method was judged to bring no advantage over embedded finite elements here. Not read; nothing taken."
+notes = "The abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). Element-free Galerkin: moving least-squares interpolants built from nodal data alone give continuous trial and test functions; in the paper's examples (elasticity and heat conduction) the method shows no volumetric locking and can converge faster than finite elements. Named as the origin of the method; R12a judged it to bring no advantage over embedded finite elements here."
 
 [chen2000-rkpm]
 citation = "Chen JS, Yoon S, Wang HP, Liu WK (2000). An improved reproducing kernel particle method for nearly incompressible finite elasticity. Computer Methods in Applied Mechanics and Engineering 181(1-3):117-145."
@@ -1050,46 +1050,46 @@ notes = "Bibliographic record checked (R12c). Abstract read from the OpenAlex re
 citation = "Zienkiewicz OC, Zhu JZ (1987). A simple error estimator and adaptive procedure for practical engineering analysis. International Journal for Numerical Methods in Engineering 24(2):337-357."
 doi = "10.1002/nme.1620240206"
 url = "https://doi.org/10.1002/nme.1620240206"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). The Zienkiewicz-Zhu error indicator, the norm of the difference between recovered and raw stress per element. Nothing taken beyond naming the method."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found (publisher copy only). The abstract: an error estimator 'reasonably accurate' and so simple to evaluate that it 'can be readily implemented in existing finite element codes'; it estimates the global energy-norm error well and gives a good evaluation of local errors, so it can drive adaptive refinement or guide mesh redesign, and estimates other than the energy norm have been used, for example for a set accuracy of stresses. Used for: naming the indicator (the difference between recovered and raw stress, element by element) that tissue::stress reports. Its formula in the code is the project's; nothing beyond the abstract is taken."
 
 [zienkiewicz-zhu-1992a]
 citation = "Zienkiewicz OC, Zhu JZ (1992). The superconvergent patch recovery and a posteriori error estimates. Part 1: The recovery technique. International Journal for Numerical Methods in Engineering 33(7):1331-1364."
 doi = "10.1002/nme.1620330702"
 url = "https://doi.org/10.1002/nme.1620330702"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c; R12a named it as zienkiewicz-zhu-1992, merged here). Superconvergent patch recovery: a low-order polynomial fitted by least squares to the sample-point stresses of the patch around each node. Its claim of one order more accuracy on regular meshes is taken from the title and abstract record only, a lead to be read before the book relies on it."
+notes = "Bibliographic record checked (R12c; R12a named it as zienkiewicz-zhu-1992, merged here); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found. The abstract: a general recovery technique for the derivatives (stresses) of finite element solutions at nodes, simple and cheap; tested on linear, quadratic and cubic elements in one and two dimensions; recovered nodal derivatives are superconvergent, one order more accurate for linear and cubic elements and two orders for quadratic ones (O(h^4) for the quadratic triangle); global L2 projection was also superconvergent at nodes for linear elements but not for quadratic ones. The abstract does not describe the fit itself; the description of a least-squares polynomial fit over the patch of elements round a node is R12a's and R12c's, and the code's. Used for: patch recovery in tissue::stress; the orders are the abstract's claims for one- and two-dimensional tests, not measured on this model."
 
 [zienkiewicz-zhu-1992b]
 citation = "Zienkiewicz OC, Zhu JZ (1992). The superconvergent patch recovery and a posteriori error estimates. Part 2: Error estimates and adaptivity. International Journal for Numerical Methods in Engineering 33(7):1365-1382."
 doi = "10.1002/nme.1620330703"
 url = "https://doi.org/10.1002/nme.1620330703"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). The error estimate built on patch recovery, said to become asymptotically exact under refinement; a lead to be read before use."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found. The abstract: a theorem shows how the effectivity index of the Zienkiewicz-Zhu estimator (estimated over true error) depends on the convergence rate of the recovered solution, and that with superconvergent recovery it tends to one; numerical tests on various elements, and adaptive refinement examples. Used for: why a recovered stress makes a usable error map. Nothing beyond the abstract is taken."
 
 [barlow1976]
 citation = "Barlow J (1976). Optimal stress locations in finite element models. International Journal for Numerical Methods in Engineering 10(2):243-251."
 doi = "10.1002/nme.1620100202"
 url = "https://doi.org/10.1002/nme.1620100202"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). Points inside an element where gradients are more accurate than elsewhere; R12c's judgement that brick centres are such points on a uniform lattice is to be checked. Nothing else taken."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found. The abstract says only: 'The existence of optimal points for calculating accurate stresses within finite element models is discussed. A method for locating such points is proposed and applied to several popular finite elements.' Which points they are for which element was not read; that they coincide with reduced Gauss points is a later paper's summary (seen in a search result), not taken. Used for: naming the idea of optimal stress points."
 
 [sani1981]
 citation = "Sani RL, Gresho PM, Lee RL, Griffiths DF (1981). The cause and cure (?) of the spurious pressures generated by certain FEM solutions of the incompressible Navier-Stokes equations: Part 1. International Journal for Numerical Methods in Fluids 1(1):17-43."
 doi = "10.1002/fld.1650010104"
 url = "https://doi.org/10.1002/fld.1650010104"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). The checkerboard pressure mode of Q1/P0 elements. Nothing taken beyond naming the effect; R12c computed that nodal averaging cancels it on a uniform lattice."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). The abstract: spurious pressures with 'ostensibly acceptable velocities' from certain finite element solutions of the incompressible Navier-Stokes equations are explained through pressure modes, physical and spurious, in mixed and penalty methods; pressure filtering schemes that recover useful pressures are developed for two elements in two dimensions and one in three. The abstract does not name the elements; that the checkerboard is the spurious mode of the four- and eight-node element with a constant pressure is R12c's account. Used for: naming the checkerboard and that filtering can recover a usable pressure."
 
 # ---------------------------------------------------------------- Densities and intramuscular pressure
 
@@ -1115,10 +1115,10 @@ notes = "Bibliographic record checked (R12c): the standard radiological compilat
 citation = "Körner L, Parker P, Almström C, Andersson GBJ, Herberts P, Kadefors R, Palmerud G, Zetterberg C (1984). Relation of intramuscular pressure to the force output and myoelectric signal of skeletal muscle. Journal of Orthopaedic Research 2(3):289-296."
 doi = "10.1002/jor.1100020311"
 url = "https://doi.org/10.1002/jor.1100020311"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record and a search summary only (R12c): intramuscular pressure rises with force and is well correlated with it in biceps. A lead for checking recovered pressure against measurement."
+notes = "The abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). Biceps brachii during static isometric contractions in 26 arms of 23 subjects: intramuscular pressure (wick catheters or infusion) and EMG rose nearly linearly with the load at the wrist (correlation above 0.96), with regression coefficients varying considerably between people and between measuring points in one person; the authors present indirect evidence that intramuscular pressure estimates isolated muscle force under isometric static conditions. A lead for checking recovered pressure against measurement; the model's pressure is not the fluid pressure a catheter measures."
 
 [korner1984-emg]
 citation = "Körner L, Parker P, Almström C, Herberts P, Kadefors R (1984). The relation between spectral changes of the myoelectric signal and the intramuscular pressure of human skeletal muscle. European Journal of Applied Physiology and Occupational Physiology 52(2):202-206."
