@@ -1,0 +1,36 @@
+# Sources first cited by the book chapters "Pressure as an unknown, and
+# multigrid" and "Fast methods and what they converge to" (book round B2b,
+# 2026-11-17), and by their laboratories `solver-race` and `iteration-budget`.
+# Format: see reference/sources/README.md.
+#
+# The chapters also rely on sources registered elsewhere, not repeated here:
+# `zhu2010-multigrid`, `klawonn1998`, `karabelas2022`, `mcadams2011-skinning`,
+# `bouaziz2014-pd`, `overby2017-admm-pd`, `macklin2016-xpbd`,
+# `macklin2019-small-steps`, `an2008-cubature`, `chen2018-coarsening`
+# (simulation-methods), `vanek-mandel-brezina-1996`, `eisenstat-walker-1996`,
+# `dembo-eisenstat-steihaug-1982`, `steihaug-1983`, `liu-bouaziz-kavan-2017`,
+# `barbic-james-2005` (solver-performance) and `shewchuk-1994`.
+
+[paige-saunders-1975]
+authors = "Paige C. C., Saunders M. A."
+title = "Solution of sparse indefinite systems of linear equations"
+year = 1975
+venue = "SIAM Journal on Numerical Analysis 12(4):617-629"
+doi = "10.1137/0712047"
+url = "https://doi.org/10.1137/0712047"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic details and abstract from the Crossref record. The abstract: conjugate gradients for a symmetric positive definite matrix are developed from the Lanczos algorithm, and that view suggests algorithms for symmetric matrices that are indefinite, with advantages when the matrix is large and sparse. Used for: naming MINRES as the method for the symmetric, indefinite system that keeps pressure as an unknown, which P4 implemented (crates/biomech/src/tissue/multigrid/krylov.rs)."
+
+[adams2003-chebyshev]
+authors = "Adams M., Brezina M., Hu J., Tuminaro R."
+title = "Parallel multigrid smoothing: polynomial versus Gauss-Seidel"
+year = 2003
+venue = "Journal of Computational Physics 188(2):593-610"
+doi = "10.1016/S0021-9991(03)00194-3"
+url = "https://doi.org/10.1016/S0021-9991(03)00194-3"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record from Crossref; no abstract in Crossref or OpenAlex, and the paper was not read. Named as the origin of the Chebyshev polynomial smoother that P4's multigrid uses; no claim is taken from it."

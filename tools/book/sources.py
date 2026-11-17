@@ -452,6 +452,7 @@ SUBJECT_WORDS = (
 # their titles say (a paper on solving muscle on a graphics card is a paper on solving).
 MATHS_FILES = {"mathematics", "rigid-mechanics", "control", "solving", "solver-performance",
                "tissue-machinery-chapters"}
+MATHS_FILES |= {"book-solving-fast"}  # the multigrid and fast-methods chapters (book round B2b)
 # Where a source goes when no word of its title decides, by registry file.
 FILE_SUBJECT = {
     "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths", "simulation-methods": "maths",

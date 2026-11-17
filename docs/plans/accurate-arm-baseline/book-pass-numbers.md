@@ -129,3 +129,15 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From book round B2b (chapters C3 `solving/multigrid.md` and C5 `solving/fast-methods.md`)
+
+Sentences in chapters this round does not own that the two new chapters make stale or that should now point to them:
+
+- **`book/src/solving/linear-systems.md`, "What this model leaves out", first item:** "The simulator has none; where iteration would be slow it factorises." The simulator now has a smoothed-aggregation multigrid preconditioner (off by default); the item could point to [Pressure as an unknown, and multigrid](multigrid.md) instead.
+- **`book/src/solving/linear-systems.md`, "Bodies too large to factorise":** "The bodies of this book are far smaller." The multigrid chapter gives the measured crossover (block: between 3 and 2 mm; arm: est. 2.5–3 mm) and could be linked here.
+- **`book/src/solving/linear-systems.md`, last line ("Next")** leads to `coupling.md`; with the new chapters it should lead to the next chapter in SUMMARY.md (C2 `saddles.md` if present, otherwise `multigrid.md`).
+- **`book/src/solving/trust.md`, last line ("Next")** leads to `arm/anatomy.md`; it should now lead to `fast-methods.md`, which itself leads to `arm/anatomy.md`.
+- **`book/src/solving/multigrid.md`, last line,** leads to `coupling.md`; if C4 `inertia.md` or C2 `saddles.md` are placed differently from r12-synthesis's layout, adjust it.
+- **The 2 kg curl's whole-run time (about 17 minutes at 8 mm, `multigrid.md`, "Why the factorisation runs out")** is R12c's 16.6 min (commit `ec145f38`); if the curl is re-timed after P5–P10, update it there.
+
