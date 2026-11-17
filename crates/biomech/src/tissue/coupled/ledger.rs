@@ -416,9 +416,12 @@ impl CoupledTissue {
                 let acts = &activations[body];
                 let relaxed = vec![0.0; acts.len()];
                 let own = match histories {
-                    Some(list) => {
-                        body_solid.assemble_over_step(&x1[range.clone()], acts, &list[body], None)?
-                    }
+                    Some(list) => body_solid.assemble_over_step(
+                        &x1[range.clone()],
+                        acts,
+                        &list[body],
+                        None,
+                    )?,
                     None => body_solid.assemble(&x1[range.clone()], acts, None)?,
                 };
                 let passive_end = body_solid.assemble(&x1[range.clone()], &relaxed, None)?;
@@ -562,8 +565,7 @@ impl CoupledTissue {
                     let mut gradient = vec![Vector3::zeros(); x.len()];
                     let terms = self.terms(group, &kinematics)?;
                     contact_of(group, &terms, &x, Some(&mut gradient))?;
-                    let dx: Vec<Vector3<f64>> =
-                        x0.iter().zip(x1).map(|(a, b)| b - a).collect();
+                    let dx: Vec<Vector3<f64>> = x0.iter().zip(x1).map(|(a, b)| b - a).collect();
                     total += work(&dx, &gradient) * 0.5 / CONTACT_PANELS as f64;
                 }
             }

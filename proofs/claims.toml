@@ -421,6 +421,15 @@ rust_item = "biomech::tissue::dynamics::Integrator::predict"
 rust_test = "the_step_minimiser_satisfies_the_momentum_equation"
 hypotheses = "One coordinate of unit mass on a linear spring; c positive, k not negative."
 
+[[claim]]
+id = "stepping.trapezoidal.damped-energy"
+lean = "Kenoma.TimeStepping.trapezoidal_damped_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "With the trapezoidal rule and m a + c v + k x = 0 at both ends of a step, the oscillator's energy falls by exactly c h ((v0 + v1)/2)^2, the viscous force's mean work."
+rust_item = "biomech::tissue::viscosity::RateRule::Newmark"
+rust_test = "trapezoidal_rule_loses_exactly_the_viscous_mean_work"
+hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
+
 # --------------------------------------------------------------- control ----
 
 [[claim]]
@@ -550,6 +559,24 @@ statement = "Each entry of the ground-substance stress is the derivative of the 
 rust_item = "biomech::tissue::material::isochoric_response"
 rust_test = "ground_substance_stress_is_the_gradient_of_its_energy"
 hypotheses = "det F is positive; no fibres."
+
+[[claim]]
+id = "tissue.voigt.nonnegative"
+lean = "Kenoma.Tissue.voigt_bracket_nonneg"
+file = "Kenoma/Tissue.lean"
+statement = "For a symmetric 3 x 3 matrix, tr(M^2) - (tr M)^2/3 = |dev M|^2 is never negative: the Kelvin-Voigt dissipation potential and power are never negative."
+rust_item = "biomech::tissue::viscosity::Voigt"
+rust_test = "voigt_dissipation_is_never_negative"
+hypotheses = "None: any symmetric matrix (diagonal a b c, off-diagonal d e f)."
+
+[[claim]]
+id = "tissue.voigt.rigid"
+lean = "Kenoma.Tissue.green_rigid"
+file = "Kenoma/Tissue.lean"
+statement = "(QF)^T (QF) = F^T F when Q^T Q = 1: Green strain, and with it the viscous term, is unchanged by a rigid rotation."
+rust_item = "biomech::tissue::viscosity::Voigt"
+rust_test = "voigt_damping_ignores_a_rigid_motion"
+hypotheses = "Q orthogonal (Q^T Q = 1); any square size."
 
 # ----------------------------------------------------------------- rigid ----
 

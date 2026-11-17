@@ -90,7 +90,9 @@ use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
 use super::system::System;
 use super::tie::{Tie, TiedPoint};
-use super::viscosity::{advance_rates, RateRule, StrainMotion, ViscousBody, ViscousStep, Voigt};
+use super::viscosity::{
+    advance_rates, DampingOptions, RateRule, StrainMotion, ViscousBody, ViscousStep, Voigt,
+};
 use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
@@ -497,6 +499,9 @@ pub struct CoupledTissue {
     /// The Kelvin–Voigt viscosity of each brick of each body, once given
     /// ([`Self::set_viscosities`]; round P9): off unless set.
     viscosities: Vec<Option<Vec<f64>>>,
+    /// How the viscous term is stepped ([`DampingOptions`]); the law as
+    /// first built unless set.
+    pub damping: DampingOptions,
     /// The energy ledger ([`EnergyStep`]): when `Some`, every balance and
     /// step that succeeds appends its line. A diagnostic: it changes no
     /// result. Off (`None`) unless set.
@@ -1044,6 +1049,7 @@ impl CoupledTissue {
             dynamics: TissueDynamics::default(),
             masses: (0..count).map(|_| None).collect(),
             viscosities: (0..count).map(|_| None).collect(),
+            damping: DampingOptions::default(),
             ledger: None,
             ledger_start: None,
             shared: Vec::new(),
@@ -1632,6 +1638,7 @@ impl CoupledTissue {
             start: &step.start,
             time_step: step.time_step,
             rule: step.rule,
+            geometric: self.damping.geometric_stiffness,
         });
         Ok(GroupTerms {
             obstacle,
@@ -1906,7 +1913,9 @@ impl CoupledTissue {
         // Newmark rule of the inertia's integrator, or is a backward
         // difference ([`RateRule`]).
         let rule = match self.dynamics.inertia.map(|options| options.integrator) {
-            Some(Integrator::Newmark { beta, gamma, .. }) => RateRule::Newmark { beta, gamma },
+            Some(Integrator::Newmark { beta, gamma, .. }) if !self.damping.backward_rate => {
+                RateRule::Newmark { beta, gamma }
+            }
             _ => RateRule::Backward,
         };
         for (group, motion) in self.groups.iter_mut().zip(&motions) {

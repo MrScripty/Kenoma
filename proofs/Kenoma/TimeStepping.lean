@@ -425,6 +425,22 @@ theorem incremental_potential_stationary {c k xh : ℝ} (hc : 0 < c) (hk : 0 ≤
     · exact sq_nonneg _
   linarith
 
+/-- **The damped oscillator under the trapezoidal rule loses exactly the
+viscous force's mean work.** With Newmark `β = ¼, γ = ½` and
+`m a + c v + k x = 0` at both ends of a step of length `h`, the energy
+`m v²/2 + k x²/2` falls by `c h ((v₀ + v₁)/2)²`: the rule adds nothing of its
+own, and the energy ledger's viscous line (the mean force's work) is the whole
+loss. Rust items: `tissue::viscosity::RateRule::Newmark` with
+`Integrator::TRAPEZOIDAL`, and the ledger's `EnergyStep::viscous`. -/
+theorem trapezoidal_damped_energy (m c k h x0 v0 a0 x1 v1 a1 : ℝ)
+    (hx : x1 = x0 + h * v0 + h ^ 2 / 4 * (a0 + a1))
+    (hv : v1 = v0 + h / 2 * (a0 + a1))
+    (e0 : m * a0 + c * v0 + k * x0 = 0) (e1 : m * a1 + c * v1 + k * x1 = 0) :
+    (m * v1 ^ 2 / 2 + k * x1 ^ 2 / 2) - (m * v0 ^ 2 / 2 + k * x0 ^ 2 / 2)
+      = -c * h * ((v0 + v1) / 2) ^ 2 := by
+  subst hx hv
+  linear_combination (h * (2 * v0 + h / 2 * (a0 + a1)) / 4) * (e0 + e1)
+
 end
 
 end Kenoma.TimeStepping

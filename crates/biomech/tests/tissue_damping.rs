@@ -263,7 +263,10 @@ fn the_damped_block_decays_by_the_law_s_ratio_whatever_the_step() -> TestResult 
                 total.viscous,
                 total.numerical
             );
-            write_ledger(&format!("ring-{}-{}ms", name.replace(' ', "_"), dt * 1e3), &ledger)?;
+            write_ledger(
+                &format!("ring-{}-{}ms", name.replace(' ', "_"), dt * 1e3),
+                &ledger,
+            )?;
             table.push((name, dt, kept, zeta, law));
         }
     }
@@ -309,12 +312,7 @@ fn a_rigid_rotation_is_not_damped() -> TestResult {
     tissue.ledger = Some(Vec::new());
     tissue.hold(&turning, &at(0.0), &[vec![0.0]])?;
     for step in 1..=4 {
-        tissue.step(
-            &turning,
-            &at(step as f64 * 0.5),
-            &[vec![0.0]],
-            0.005,
-        )?;
+        tissue.step(&turning, &at(step as f64 * 0.5), &[vec![0.0]], 0.005)?;
     }
     let ledger = tissue.ledger.take().unwrap_or_default();
     let total = EnergyStep::total(&ledger);

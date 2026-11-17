@@ -28,7 +28,7 @@
 
 use biomech::tissue::coupled::CoupledError;
 use biomech::tissue::regions::Region;
-use biomech::tissue::viscosity::viscosity_for_loss_tangent;
+use biomech::tissue::viscosity::{viscosity_for_loss_tangent, DampingOptions};
 
 use crate::tissue_arm::TissueArm;
 
@@ -55,6 +55,9 @@ pub struct TissueDamping {
     pub voigt: Option<f64>,
     /// Keep the energy ledger.
     pub ledger: bool,
+    /// How the viscous term is stepped: `voigt-rate=backward`,
+    /// `voigt-geometric=off` (round P9's diagnosis; off by default).
+    pub options: DampingOptions,
 }
 
 impl TissueDamping {
@@ -69,6 +72,8 @@ impl TissueDamping {
         for item in items {
             match item.split_once('=') {
                 None if item == "ledger" => options.ledger = true,
+                Some(("voigt-rate", "backward")) => options.options.backward_rate = true,
+                Some(("voigt-geometric", "off")) => options.options.geometric_stiffness = false,
                 Some(("damping", law)) => {
                     let viscosity = match law.split_once(':') {
                         None if law == "voigt" => MUSCLE_VISCOSITY,
@@ -90,7 +95,7 @@ impl TissueDamping {
 
     /// Whether anything is named.
     pub fn any(&self) -> bool {
-        self.voigt.is_some() || self.ledger
+        self.voigt.is_some() || self.ledger || self.options != DampingOptions::default()
     }
 }
 
@@ -123,6 +128,7 @@ pub fn give_damping(bodies: &mut TissueArm, options: &TissueDamping) -> Result<(
     if options.ledger {
         bodies.tissue.ledger = Some(Vec::new());
     }
+    bodies.tissue.damping = options.options;
     Ok(())
 }
 
@@ -141,7 +147,8 @@ mod tests {
             options,
             TissueDamping {
                 voigt: Some(21.0),
-                ledger: true
+                ledger: true,
+                options: DampingOptions::default(),
             }
         );
         assert_eq!(others, vec!["gravity", "nd"]);

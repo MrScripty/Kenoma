@@ -168,11 +168,53 @@ pub struct Voigt<'a> {
     /// Length of the step, in seconds.
     pub time_step: f64,
     pub rule: RateRule,
+    /// Whether the exact second derivative includes the geometric part
+    /// `(G_aᵀ S G_b) I` ([`DampingOptions::geometric_stiffness`]).
+    pub geometric: bool,
+}
+
+/// Choices in how the viscous term is stepped, each a toggle of round P9's
+/// diagnosis; the defaults are the law as first built.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DampingOptions {
+    /// Take the rate as the backward difference ([`RateRule::Backward`])
+    /// even under a Newmark integrator: first order, with no strain-rate
+    /// history.
+    pub backward_rate: bool,
+    /// Include the geometric part of the viscous term's exact second
+    /// derivative. Without it the Newton matrix carries only the term's
+    /// positive semi-definite material part; the forces are unchanged.
+    pub geometric_stiffness: bool,
+}
+
+impl Default for DampingOptions {
+    fn default() -> Self {
+        Self {
+            backward_rate: false,
+            geometric_stiffness: true,
+        }
+    }
 }
 
 /// Green strain `½ (FᵀF − I)`.
 fn green(f: &Matrix3<f64>) -> Matrix3<f64> {
     (f.transpose() * f - Matrix3::identity()) * 0.5
+}
+
+/// The largest strain rate `|Ė|` and second rate `|Ë|` (Frobenius norms, in
+/// 1/s and 1/s²) that [`advance_rates`] has produced since the last
+/// [`take_rate_extremes`], and the largest offset `|b/k|` of the rate rule
+/// they make for a step of the same length: a diagnostic of round P9, which
+/// changes no result.
+static RATE_EXTREMES: std::sync::Mutex<[f64; 3]> = std::sync::Mutex::new([0.0; 3]);
+
+/// The extremes recorded since the last call ([`RATE_EXTREMES`]), which
+/// forgets them: `[|Ė|, |Ë|, |b/k|]`.
+pub fn take_rate_extremes() -> [f64; 3] {
+    RATE_EXTREMES
+        .lock()
+        .map(|mut found| std::mem::take(&mut *found))
+        .unwrap_or_default()
 }
 
 /// The strain rates at the end of a step of `time_step` seconds in which
@@ -187,7 +229,7 @@ pub fn advance_rates(
     previous: Option<&[[PointRate; 8]]>,
 ) -> Vec<[PointRate; 8]> {
     let dt = time_step;
-    solid
+    let rates: Vec<[PointRate; 8]> = solid
         .elements()
         .iter()
         .enumerate()
@@ -201,13 +243,14 @@ pub fn advance_rates(
                     - green(&deformation_gradient(&x0, &gradients[g]));
                 let before = previous.and_then(|list| list.get(index)).map(|p| p[g]);
                 let (rate0, acceleration0) = before
-                    .map_or((Matrix3::zeros(), Matrix3::zeros()), |p| (p.rate, p.acceleration));
+                    .map_or((Matrix3::zeros(), Matrix3::zeros()), |p| {
+                        (p.rate, p.acceleration)
+                    });
                 match rule {
                     RateRule::Newmark { beta, gamma } => {
-                        let acceleration = (change
-                            - rate0 * dt
-                            - acceleration0 * (dt * dt * (0.5 - beta)))
-                            / (beta * dt * dt);
+                        let acceleration =
+                            (change - rate0 * dt - acceleration0 * (dt * dt * (0.5 - beta)))
+                                / (beta * dt * dt);
                         PointRate {
                             rate: rate0
                                 + (acceleration0 * (1.0 - gamma) + acceleration * gamma) * dt,
@@ -224,7 +267,21 @@ pub fn advance_rates(
                 }
             })
         })
-        .collect()
+        .collect();
+    // The diagnostic's extremes ([`take_rate_extremes`]).
+    let mut largest = [0.0_f64; 3];
+    for point in rates.iter().flatten() {
+        let (k, b) = rule.affine(dt, Some(point));
+        largest[0] = largest[0].max(point.rate.norm());
+        largest[1] = largest[1].max(point.acceleration.norm());
+        largest[2] = largest[2].max(b.norm() / k);
+    }
+    if let Ok(mut found) = RATE_EXTREMES.lock() {
+        for (kept, new) in found.iter_mut().zip(largest) {
+            *kept = kept.max(new);
+        }
+    }
+    rates
 }
 
 /// Lagged metric of one Gauss point: `A = Cₙ⁻¹`, `Cₙ`, and `Jₙ`.
@@ -377,7 +434,13 @@ impl EnergyTerm for Voigt<'_> {
                     found: body.viscosities.len(),
                 });
             }
-            let hessian = stiffness.as_ref().map(|_| curvature);
+            let hessian = stiffness.as_ref().map(|_| {
+                if self.geometric {
+                    curvature
+                } else {
+                    Curvature::Positive
+                }
+            });
             // Each brick apart (on several threads with the `parallel`
             // feature), then added in the order of the bricks, so the sums
             // are the same bit for bit either way.
@@ -562,21 +625,19 @@ mod tests {
             gamma: 0.5,
         };
         let start = deformed(0.2);
-        let respond = |x: &[Vector3<f64>; 8]| {
-            match brick_response(
-                gradients,
-                volumes,
-                &start,
-                x,
-                25.0,
-                0.005,
-                rule,
-                Some(&rates),
-                Some(Curvature::Exact),
-            ) {
-                Ok(response) => response,
-                Err(error) => panic!("{error}"),
-            }
+        let respond = |x: &[Vector3<f64>; 8]| match brick_response(
+            gradients,
+            volumes,
+            &start,
+            x,
+            25.0,
+            0.005,
+            rule,
+            Some(&rates),
+            Some(Curvature::Exact),
+        ) {
+            Ok(response) => response,
+            Err(error) => panic!("{error}"),
         };
         let x = deformed(0.25);
         let at = respond(&x);
