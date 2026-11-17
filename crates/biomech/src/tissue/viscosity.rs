@@ -201,6 +201,22 @@ fn green(f: &Matrix3<f64>) -> Matrix3<f64> {
     (f.transpose() * f - Matrix3::identity()) * 0.5
 }
 
+/// The largest strain rate `|Ė|` and second rate `|Ë|` (Frobenius norms, in
+/// 1/s and 1/s²) that [`advance_rates`] has produced since the last
+/// [`take_rate_extremes`], and the largest offset `|b/k|` of the rate rule
+/// they make for a step of the same length: a diagnostic of round P9, which
+/// changes no result.
+static RATE_EXTREMES: std::sync::Mutex<[f64; 3]> = std::sync::Mutex::new([0.0; 3]);
+
+/// The extremes recorded since the last call ([`RATE_EXTREMES`]), which
+/// forgets them: `[|Ė|, |Ë|, |b/k|]`.
+pub fn take_rate_extremes() -> [f64; 3] {
+    RATE_EXTREMES
+        .lock()
+        .map(|mut found| std::mem::take(&mut *found))
+        .unwrap_or_default()
+}
+
 /// The strain rates at the end of a step of `time_step` seconds in which
 /// `solid`'s nodes went from `start` to `end`, from `previous` (at rest when
 /// `None`), by `rule`.
@@ -213,7 +229,7 @@ pub fn advance_rates(
     previous: Option<&[[PointRate; 8]]>,
 ) -> Vec<[PointRate; 8]> {
     let dt = time_step;
-    solid
+    let rates: Vec<[PointRate; 8]> = solid
         .elements()
         .iter()
         .enumerate()
@@ -250,7 +266,21 @@ pub fn advance_rates(
                 }
             })
         })
-        .collect()
+        .collect();
+    // The diagnostic's extremes ([`take_rate_extremes`]).
+    let mut largest = [0.0_f64; 3];
+    for point in rates.iter().flatten() {
+        let (k, b) = rule.affine(dt, Some(point));
+        largest[0] = largest[0].max(point.rate.norm());
+        largest[1] = largest[1].max(point.acceleration.norm());
+        largest[2] = largest[2].max(b.norm() / k);
+    }
+    if let Ok(mut found) = RATE_EXTREMES.lock() {
+        for (kept, new) in found.iter_mut().zip(largest) {
+            *kept = kept.max(new);
+        }
+    }
+    rates
 }
 
 /// Lagged metric of one Gauss point: `A = Cₙ⁻¹`, `Cₙ`, and `Jₙ`.

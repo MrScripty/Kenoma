@@ -500,6 +500,16 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 if let Some(line) = common::solver::switching(&[], &[]).first() {
                     println!("      {line}");
                 }
+                // And the viscous term's largest strain rates under the
+                // Newmark rule (round P9's diagnosis; changes no result).
+                let [rate, acceleration, offset] =
+                    biomech::tissue::viscosity::take_rate_extremes();
+                if rate > 0.0 {
+                    println!(
+                        "      strain rates: largest |Ė| {rate:.3e} 1/s, |Ë| {acceleration:.3e} \
+                         1/s², rate offset |b/k| {offset:.3e}"
+                    );
+                }
             }
             // The ledger so far, when kept: what a run stopped early keeps.
             if let Some(ledger) = &elbow.bodies.tissue.ledger {
