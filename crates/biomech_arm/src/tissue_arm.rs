@@ -12,8 +12,12 @@
 //!    of an attachment are bound to that bone's body. The tissue definition
 //!    gives the attachment's vertices: where the surface lies on the bone,
 //!    or, where a footprint has been measured in dissection (brachialis and
-//!    the three heads of triceps on the ulna, brachioradialis on the
-//!    humerus), only the part of that contact within the footprint
+//!    the three heads of triceps on the ulna; brachioradialis, brachialis
+//!    and the medial head of triceps on the humerus; the short head of
+//!    biceps along the long head's internal tendon), only the part of that
+//!    contact within the footprint, with, for the muscles that arise from
+//!    the intermuscular septa, the part that lies on those constructed
+//!    sheets fixed to the humerus
 //!    (`models/arm/tissue-spec.toml`, the builder's `tissue-report.md`); the
 //!    rest lies on the bone, kept out of it by contact, free to slide. The
 //!    atlas draws brachioradialis on the humerus down to the lateral

@@ -1394,7 +1394,7 @@ pub fn build(
         let largest_at = atlas_surface.mesh.vertices()[movement.largest_vertex];
         separation_notes.push(format!(
             "| {} | {} of {} | {:.1} | {:.2} | {:.2} | {:.3} | ({:.1}, {:.1}, {:.1}) | {:.3} | \
-             {:.2}, {:.2} | {:.2}, {:.2} | {:.2}, {:.2} | {:.4} → {:.4} | {:.3} → {:.3} |",
+             {:.2}, {:.2} | {:.2}, {:.2} | {:.4} → {:.4} | {:.3} → {:.3} |",
             muscle.name,
             movement.moved,
             surface.mesh.vertices().len(),
@@ -1408,8 +1408,6 @@ pub fn build(
             movement.ends_drift * 1e3,
             movement.in_bone_before * 1e3,
             movement.in_muscle_before * 1e3,
-            movement.in_bone_relaxed * 1e3,
-            movement.in_muscle_relaxed * 1e3,
             movement.in_bone_after * 1e3,
             movement.in_muscle_after * 1e3,
             movement.volume_before * 1e6,
@@ -1544,33 +1542,32 @@ pub fn build(
          each other. Before the surfaces are written they are made free of overlap, once, so \
          that no run begins by pushing them apart (issue I46; \
          `crates/arm_builder/src/tissue_overlap.rs`): the nine bodies are built on {:.0} mm cubes \
-         with their ends bound but without fibre or tendon laws, so that the overlap alone \
-         loads them; the humerus, ulna and radius and every two neighbouring bodies are kept \
-         apart as in a run, and the overlap is removed over {} balances, the contact pressures \
-         updated until no contact point lies deeper than {:.2} mm (as the contacts measure it: \
-         {:.2} mm in bone and {:.2} mm in another body before, {:.3} and {:.3} mm after). The \
-         surfaces carried by the cubes are the new shapes; the vertices of the two ends are put \
-         back where they were; what overlap is left (where the contacts' search stalls between \
-         two faces of an edge, or where two bodies meet next to both their bound ends) is pushed \
-         out point by point to {:.1} mm outside the nearest surface, half way where the other \
-         muscle can move too ({} rounds); and each muscle is given back the volume its atlas \
-         surface encloses, to within {:.0e} of it, by moving its free vertices along their \
-         normals by one common distance. Constructed. Distances in mm, areas in cm², volumes in cm³; the \
-         deepest overlaps are of a vertex or triangle centre not wholly at an end, measured \
-         exactly on the surfaces, before and after.\n\n| muscle | vertices moved | their \
-         area | mean move | largest move | rms over the surface | where the largest was | \
-         largest move of an end's vertex before it was put back | deepest in bone, in a muscle, \
-         before | after the relaxation | after the touch-up | volume | area of the two ends |\n\
-         |---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         with their ends bound and without fibre or tendon laws, so that the overlap alone \
+         loads them, their ground substance made stiff ({:.1} MPa in shear, the tissue's bulk \
+         modulus) so that slender bodies hold their shape; the humerus, ulna and radius and \
+         every two neighbouring bodies are kept apart as in a run, and the overlap is removed \
+         over {} balances, the contact pressures updated until no contact point lies deeper \
+         than {:.2} mm (as the contacts measure it: {:.2} mm in bone and {:.2} mm in another \
+         body before, {:.3} and {:.3} mm after). The surfaces carried by the cubes are the new \
+         shapes; the vertices of the ends on bone are put back where they were (the cubes hold \
+         them still), and each muscle is given back the volume its atlas surface encloses, to \
+         within {:.0e} of it, by moving its free vertices along their normals by one common \
+         distance. Constructed. Distances in mm, areas in cm², volumes in cm³; the deepest \
+         overlaps are of a vertex or triangle centre not wholly at an end, measured exactly on \
+         the surfaces, before and after, and include points next to the ends that a run's \
+         contacts leave out.\n\n| muscle | vertices moved | their area | mean move | largest \
+         move | rms over the surface | where the largest was | largest move of an end's vertex \
+         before it was put back | deepest in bone, in a muscle, before | after | volume | area \
+         of the two ends |\n\
+         |---|---|---|---|---|---|---|---|---|---|---|---|\n",
         tissue_overlap::RELAX_SPACING * 1e3,
+        tissue_overlap::RELAX_SHEAR_MODULUS * 1e-6,
         tissue_overlap::STAGES,
         tissue_overlap::RELAX_TOLERANCE * 1e3,
         separated.contact_before.0 * 1e3,
         separated.contact_before.1 * 1e3,
         separated.contact_after.0 * 1e3,
         separated.contact_after.1 * 1e3,
-        tissue_overlap::CLEARANCE * 1e3,
-        separated.touch_rounds,
         tissue_overlap::VOLUME_TOLERANCE,
     );
     for note in &separation_notes {

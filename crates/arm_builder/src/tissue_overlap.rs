@@ -24,12 +24,15 @@
 //!    and the overlap is removed over [`STAGES`] balances, as the runs did,
 //!    with the contact pressures updated until no contact point is deeper
 //!    than [`RELAX_TOLERANCE`]. What moves the surfaces is the overlap
-//!    alone: with no fibres, nothing else loads the bodies. The surface is
+//!    alone: with no fibres, nothing else loads the bodies. The ground
+//!    substance is made stiff for this ([`RELAX_SHEAR_MODULUS`]), so that
+//!    slender bodies bound only at their ends do not drift. The surface is
 //!    carried by the cubes' trilinear maps, so it moves smoothly, and the
 //!    near-incompressible ground substance keeps each body's volume.
-//! 2. **The ends keep their places.** A vertex of a muscle's two ends lies
-//!    in a cube whose corners are all bound, so it does not move; it is put
-//!    back exactly where it was.
+//! 2. **The ends keep their places.** A vertex of a muscle's end on bone
+//!    lies in a cube whose corners are all bound, so it does not move; it is
+//!    put back exactly where it was. An end tied to another muscle moves
+//!    with that muscle.
 //! 3. **The volume kept.** Each muscle is then given back the volume its
 //!    atlas surface encloses, to [`VOLUME_TOLERANCE`], by moving its free
 //!    vertices along their normals by one common distance (micrometres).
@@ -84,12 +87,6 @@ pub const RELAX_SHEAR_MODULUS: f64 = 5.0e5;
 /// Most updates of the contact pressures in one balance. Chosen.
 const RELAX_UPDATES: usize = 10;
 
-/// How far a point is put outside a surface it is still inside after the
-/// relaxation, in metres (constructed: four times the relaxation's
-/// tolerance), and the most rounds of that touch-up (chosen).
-pub const CLEARANCE: f64 = 0.2e-3;
-pub const TOUCH_ROUNDS: usize = 0;
-
 /// Relative error allowed in a muscle's volume at the end.
 pub const VOLUME_TOLERANCE: f64 = 1e-10;
 
@@ -124,9 +121,6 @@ pub struct Movement {
     /// inside a bone and inside another muscle, before and after, in metres.
     pub in_bone_before: f64,
     pub in_muscle_before: f64,
-    /// The same after the relaxation, before the touch-up.
-    pub in_bone_relaxed: f64,
-    pub in_muscle_relaxed: f64,
     pub in_bone_after: f64,
     pub in_muscle_after: f64,
 }
@@ -140,8 +134,6 @@ pub struct Separated {
     /// contacts measured them before relaxing, and after, in metres.
     pub contact_before: (f64, f64),
     pub contact_after: (f64, f64),
-    /// Rounds of the touch-up.
-    pub touch_rounds: usize,
 }
 
 /// The signed distance of `point` from one closed surface (negative
@@ -302,103 +294,6 @@ fn with_volume(
     }
 }
 
-/// Where a point lies against one closed surface: the place [`CLEARANCE`]
-/// outside the surface's nearest point when the point is inside it or
-/// closer than half that, the nearest triangle, and the signed distance;
-/// `None` otherwise.
-fn push_out(
-    tree: &WindingTree,
-    mesh: &TriangleMesh,
-    point: &Vector3<f64>,
-) -> Option<(Vector3<f64>, usize, f64)> {
-    let signed = signed_distance(tree, mesh, point)?;
-    if signed >= 0.5 * CLEARANCE {
-        return None;
-    }
-    let near = tree.bvh().closest_point_within(point, SEARCH)?;
-    let [a, b, c] = mesh.triangle(near.triangle);
-    let face = (b - a)
-        .cross(&(c - a))
-        .try_normalize(1e-30)
-        .unwrap_or_else(Vector3::zeros);
-    let offset = near.point - point;
-    let outward = if signed < 0.0 {
-        offset.try_normalize(1e-12).unwrap_or(face)
-    } else {
-        (-offset).try_normalize(1e-12).unwrap_or(face)
-    };
-    Some((near.point + outward * CLEARANCE, near.triangle, signed))
-}
-
-/// The touch-up after the relaxation: what overlap is left (where the
-/// contacts' search stalls between two faces of an edge, or where two
-/// bodies are pressed together next to both their bound ends) is pushed
-/// out point by point, each free vertex of a sample still inside a bone or
-/// another muscle moved to [`CLEARANCE`] outside the nearest surface (half
-/// way where the other muscle can move too), for at most [`TOUCH_ROUNDS`]
-/// rounds. Returns the rounds taken.
-fn touch_up(
-    meshes: &mut [TriangleMesh],
-    fixed: &[Vec<bool>],
-    bones: &[TriangleMesh],
-) -> Result<usize, BuildError> {
-    let bone_trees: Vec<WindingTree> = bones.iter().map(tree_of).collect::<Result<_, _>>()?;
-    for round in 0..TOUCH_ROUNDS {
-        let trees: Vec<WindingTree> = meshes.iter().map(tree_of).collect::<Result<_, _>>()?;
-        let mut any = false;
-        let mut next = Vec::with_capacity(meshes.len());
-        for (a, mesh) in meshes.iter().enumerate() {
-            let mut moves = vec![Vector3::<f64>::zeros(); mesh.vertices().len()];
-            for (point, owners) in samples(mesh) {
-                let free: Vec<usize> = owners.into_iter().filter(|&v| !fixed[a][v]).collect();
-                if free.is_empty() {
-                    continue;
-                }
-                let mut wanted = Vector3::zeros();
-                for (tree, bone) in bone_trees.iter().zip(bones) {
-                    if let Some((target, _, _)) = push_out(tree, bone, &point) {
-                        wanted += target - point;
-                    }
-                }
-                for (b, other) in meshes.iter().enumerate() {
-                    if b == a {
-                        continue;
-                    }
-                    if let Some((target, triangle, _)) = push_out(&trees[b], other, &point) {
-                        let stuck = other.triangles()[triangle]
-                            .iter()
-                            .all(|&corner| fixed[b][corner as usize]);
-                        wanted += (target - point) * if stuck { 1.0 } else { 0.5 };
-                    }
-                }
-                for v in free {
-                    if wanted.norm() > moves[v].norm() {
-                        moves[v] = wanted;
-                    }
-                }
-            }
-            any |= moves.iter().any(|m| m.norm() > 0.0);
-            let positions = mesh
-                .vertices()
-                .iter()
-                .zip(&moves)
-                .map(|(x, m)| x + m)
-                .collect();
-            next.push(
-                TriangleMesh::new(positions, mesh.triangles().to_vec())
-                    .map_err(|error| BuildError::Atlas(format!("a touched-up surface: {error}")))?,
-            );
-        }
-        for (mesh, moved) in meshes.iter_mut().zip(next) {
-            *mesh = moved;
-        }
-        if !any {
-            return Ok(round);
-        }
-    }
-    Ok(TOUCH_ROUNDS)
-}
-
 /// Relaxes the overlap of the muscles of `provisional` (the tissue
 /// definition on the atlas's surfaces, with any tendon already thinned)
 /// with the bones it names as obstacles and with each other, on bodies
@@ -486,8 +381,6 @@ pub fn relax(
                 .map_err(|e| fail(&provisional.muscles[index].name, &e))?,
         );
     }
-    let relaxed_overlap = deepest(&relaxed, fixed, &bones)?;
-    let touch_rounds = touch_up(&mut relaxed, fixed, &bones)?;
     let mut meshes = Vec::with_capacity(atlas.len());
     for (index, mesh) in relaxed.iter().enumerate() {
         meshes.push(with_volume(
@@ -546,8 +439,6 @@ pub fn relax(
                 ends_drift: drifts[m],
                 in_bone_before: before[m].0,
                 in_muscle_before: before[m].1,
-                in_bone_relaxed: relaxed_overlap[m].0,
-                in_muscle_relaxed: relaxed_overlap[m].1,
                 in_bone_after: after[m].0,
                 in_muscle_after: after[m].1,
             }
@@ -558,6 +449,5 @@ pub fn relax(
         movements,
         contact_before: (in_bone, in_body),
         contact_after,
-        touch_rounds,
     })
 }
