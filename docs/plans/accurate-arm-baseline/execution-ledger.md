@@ -463,3 +463,13 @@ On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6
 - **Damped fast curl to the end** (Bossak 0.5, backward rate): 21.7 Newton iterations a solve against 37.5 undamped. Against a new quasi-static reference, the swing at the stop is 9.5 mm damped and 28.4 mm undamped.
 - **Energy:** the ledger has contact updates +1.74 J, viscous 0.43 J and numerical 1.45 J (of which contact 1.33 J, mostly in update steps); the muscle line is 13.20 J against the arm's account of 13.25 J.
 - **Not done:** ρ∞ = 0.8 (stopped at 0.24 s).
+
+**Tissue round 12, the triceps** (2026-11-17; report `reports/tissue-round12-triceps.md`; R14a, R14a2, owner's ruling on anatomical anchorage):
+- **Built behind variants.** `models/arm/variants.toml` lists the variants. `arm_builder --variants` builds them into the git-ignored `models/arm/variants/`, and `KENOMA_VARIANT` selects one in the tests. The options: medial head 85 mm (sensitivity 70 and 100 mm); `triceps_origins` (lateral head bound above the radial groove, medial head below it to 2.5 cm above the trochlea, not on the nerve's strip or the medial condyle's space); `triceps_sheets` (new optional tissue.json `ties`, the existing tie anchors); `articularis` (a constructed 50 × 38 × 6 mm body carved out of the medial head). The committed files are unchanged (`--check` passes).
+- **Change 1 recommended.** Medial tendon 3.8 → 25 mm (I10). Extension +1.6–2.3 N·m against Frey-Law 2012, Holzbaur ratio 0.626 → 0.665. Curl: stray 1.84° against 1.82°, +4 % iterations.
+- **Changes 2 and 3 fail, reported as failures.**
+  - The anatomical medial-head origin makes the relaxed head pull 256–336 N at 90–110° (line 17–22 N), so R14a's pass mark fails; the lateral head improves to 0.85 of its line muscle.
+  - The atlas shapes do not touch where the sheets are: the superficial aponeurosis is not built with the bands, and the tied long head pulls 355 N relaxed.
+- **Change 4:** anchored on the humerus (191 mm²) and the olecranon (340 mm²). It brings the medial head with origins down to 85 N, but costs 2.8× the iterations. Its capsule ties are not built (no capsule body).
+- **Records.** Register: 114 mm marked unsupported. 23 tissue-spec entries added. `k_multi_triceps_r14a.csv` holds the registered-source rows.
+- **Checks.** Workspace 951 passed, the known 7 failed. Clippy clean. Book with WASM builds; 74 labs pass. `sources.py check` ok. The machine's load was 110–220 throughout; wall times are not comparable.
