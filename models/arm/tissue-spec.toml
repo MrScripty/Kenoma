@@ -330,28 +330,6 @@ source = "wegmann2022"
 note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip. The medial head's deep, muscular insertion lies next beyond the capsule (Wegmann 2022; Kamineni 2024)."
 
 [[footprints]]
-muscle = "brachialis"
-end = "origin"
-from = "epicondyles"
-
-[footprints.start]
-value_mm = 29.5
-kind = "constructed"
-source = "gray1918"
-note = "Brachialis arises from the lower half of the front of the humerus, embracing the deltoid insertion, and reaches to within about 2.5 cm of the articular margin (Gray 1918, p. 444; read in full). The articular margin is taken at the top of the trochlea, 4.5 mm above the middle of the epicondyles along the humerus's axis on the atlas (the atlas's trochlea centre lies 8.3 mm below that middle, and the trochlea fitted to the atlas humerus has a radius of 12.8 mm at the crest of its medial flange, models/arm/elbow-report.md; constructed), so the bone binding starts 4.5 + 25 = 29.5 mm above (our arithmetic). Below lies the anterior capsule: its inner (synovial) attachment, digitised in 22 elbows (registry id kamineni2015, read in full), reaches 11.6 mm (over the coronoid fossa) and 13.5 mm (over the radial fossa) above the transepicondylar line, 11.1 and 12.9 mm on the atlas's 63.8 mm line (scaled from their 66.8 mm, our arithmetic), and its fibrous attachment is wider; the deep fibres of brachialis attach to the capsule itself in 19 of 50 elbows (kamineni2015-brachialis). The footprint replaces the rule that left free the part of the origin nearer the insertion than the line muscle's fibres are long (104 mm), which bound 56 % of the contact area and left the lower origin free down to the capsule; with it the viewer export saw the lower origin drift 4-6 mm from the bone at 110 degrees (issue I44). The width is the atlas's; the upper end is the atlas's contact."
-
-[[footprints]]
-muscle = "triceps_medial"
-end = "origin"
-from = "epicondyles"
-
-[footprints.start]
-value_mm = 29.5
-kind = "constructed"
-source = "gray1918"
-note = "The medial head arises from the posterior surface of the humerus below the radial groove, from the insertion of teres major to within 2.5 cm of the trochlea, and from both intermuscular septa (Gray 1918, p. 444; read in full): with the trochlea's top as for brachialis, 4.5 mm above the middle of the epicondyles on the atlas (constructed), the bone binding starts 29.5 mm above (our arithmetic). Below, the head lies over the olecranon fossa and the posterior capsule, which Gray and barco2017 (read in full) describe in words only along the margins of the fossa. The footprint replaces the rule that left free the part of the origin nearer the insertion than the line muscle's fibres are long (84 mm), which bound 40 % of the contact area. The width is the atlas's; the upper end is the atlas's contact."
-
-[[footprints]]
 muscle = "biceps_short"
 from = "joined_insertion"
 

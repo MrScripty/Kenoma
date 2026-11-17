@@ -422,53 +422,6 @@ subjects = "17 cadaveric fresh-frozen, 63.7 y"
 method = "cadaver dissection measurement"
 
 [[parameter]]
-key = "tissue-spec.toml:footprints[brachialis.origin].start.value_mm"
-value = 29.5
-unit = "mm"
-quantity = "Lower end of the brachialis bone binding on the humerus, above the middle of the epicondyles along the humerus's axis"
-derivation = "constructed"
-how = "gray1918's 2.5 cm from the articular margin, the margin taken at the top of the trochlea fitted to the atlas (4.5 mm above the middle of the epicondyles: the atlas trochlea centre 8.3 mm below it plus the fitted radius 12.8 mm at the medial flange's crest, elbow-report.md): 4.5 + 25 = 29.5 mm (our arithmetic)."
-why = "Replaces the rule that left free the part of the origin nearer the insertion than the line muscle's fibres are long (44 % of the contact area, down to the capsule); below the level the muscle lies over the anterior capsule."
-evidence = "constructed only"
-[[parameter.candidates]]
-source = "gray1918"
-cohort = "gray1918"
-value = "brachialis from the lower half of the front of the humerus to within about 2.5 cm of the articular margin, and from both septa"
-subjects = "not applicable (textbook)"
-method = "textbook description"
-used = true
-[[parameter.candidates]]
-source = "kamineni2015"
-cohort = "kamineni2015"
-value = "anterior capsule's synovial attachment up to 11.6 mm (coronoid fossa) and 13.5 mm (radial fossa) above the transepicondylar line (mean line 66.8 mm): 11.1 and 12.9 mm on the atlas (scaled, our arithmetic)"
-subjects = "22 cadaveric elbows"
-method = "cadaver dissection measurement (digitised)"
-note = "The capsule's fibrous attachment is wider than its synovial line (no width read); the bound origin begins 16.6 mm above the line's highest point on the atlas (29.5 - 12.9, our arithmetic)."
-[[parameter.candidates]]
-source = "kamineni2015-brachialis"
-cohort = "kamineni2015-brachialis-shape"
-value = "deep fibres of brachialis attached directly to the anterior capsule in 19 of 50 elbows"
-subjects = "50 formalin-preserved cadaveric elbows"
-method = "cadaver dissection"
-
-[[parameter]]
-key = "tissue-spec.toml:footprints[triceps_medial.origin].start.value_mm"
-value = 29.5
-unit = "mm"
-quantity = "Lower end of the bone binding of the medial head of triceps on the humerus, above the middle of the epicondyles along the humerus's axis"
-derivation = "constructed"
-how = "gray1918's 2.5 cm from the trochlea, the trochlea's top taken as for brachialis (4.5 mm above the middle of the epicondyles on the atlas): 29.5 mm (our arithmetic)."
-why = "Replaces the fibre-span rule, which bound 40 % of the contact area and left the lower origin free."
-evidence = "constructed only"
-[[parameter.candidates]]
-source = "gray1918"
-cohort = "gray1918"
-value = "medial head from the posterior surface below the radial groove, from the insertion of teres major to within 2.5 cm of the trochlea, and from both septa"
-subjects = "not applicable (textbook)"
-method = "textbook description"
-used = true
-
-[[parameter]]
 key = "tissue-spec.toml:footprints[biceps_short].start.value_mm"
 value = 0.0
 unit = "mm"
