@@ -168,6 +168,32 @@ pub struct Voigt<'a> {
     /// Length of the step, in seconds.
     pub time_step: f64,
     pub rule: RateRule,
+    /// Whether the exact second derivative includes the geometric part
+    /// `(G_aᵀ S G_b) I` ([`DampingOptions::geometric_stiffness`]).
+    pub geometric: bool,
+}
+
+/// Choices in how the viscous term is stepped, each a toggle of round P9's
+/// diagnosis; the defaults are the law as first built.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DampingOptions {
+    /// Take the rate as the backward difference ([`RateRule::Backward`])
+    /// even under a Newmark integrator: first order, with no strain-rate
+    /// history.
+    pub backward_rate: bool,
+    /// Include the geometric part of the viscous term's exact second
+    /// derivative. Without it the Newton matrix carries only the term's
+    /// positive semi-definite material part; the forces are unchanged.
+    pub geometric_stiffness: bool,
+}
+
+impl Default for DampingOptions {
+    fn default() -> Self {
+        Self {
+            backward_rate: false,
+            geometric_stiffness: true,
+        }
+    }
 }
 
 /// Green strain `½ (FᵀF − I)`.
@@ -377,7 +403,13 @@ impl EnergyTerm for Voigt<'_> {
                     found: body.viscosities.len(),
                 });
             }
-            let hessian = stiffness.as_ref().map(|_| curvature);
+            let hessian = stiffness.as_ref().map(|_| {
+                if self.geometric {
+                    curvature
+                } else {
+                    Curvature::Positive
+                }
+            });
             // Each brick apart (on several threads with the `parallel`
             // feature), then added in the order of the bricks, so the sums
             // are the same bit for bit either way.

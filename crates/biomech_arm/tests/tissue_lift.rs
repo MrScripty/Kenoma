@@ -493,6 +493,14 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 sample.iterations,
                 elbow.tissue_kinetic_energy()
             );
+            // `TISSUE_SWITCHING_EACH_FRAME` with `TISSUE_PATH=switching`:
+            // each frame's contact switching (it is then not summed at the
+            // end).
+            if std::env::var("TISSUE_SWITCHING_EACH_FRAME").is_ok() {
+                if let Some(line) = common::solver::switching(&[], &[]).first() {
+                    println!("      {line}");
+                }
+            }
             // The ledger so far, when kept: what a run stopped early keeps.
             if let Some(ledger) = &elbow.bodies.tissue.ledger {
                 let steps: Vec<_> = ledger
