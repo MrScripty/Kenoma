@@ -129,3 +129,11 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+
+## From round P11 (the stiffness fallback; `reports/p11-stiffness-fallback.md`)
+
+Nothing changes while the toggles are off (the default). These sentences would change:
+
+- **`book/src/tissue/equilibrium.md`:135**, "Far from balance the tissue's stiffness matrix can be of that kind. When it is, the simulator computes the step from a repaired matrix in which every brick's downward curvatures have been set to zero." **Measured:** the matrix is of that kind in 73 % of the curl's iterations (3,920 of 5,357), near the balance as well as far from it (in the first 12 steps, at 40 of the 132 iterations begun below 1 N). Its downward curvature comes mostly from the volume term's pressure in a few bricks of each body. The repair makes the steps 1.2–1.8× too short near the balance. The sentence could say "often, and not only far from balance". If `ncg,lm=100` is adopted, it would say instead that the simulator adds a small stiffness that shrinks with the unbalanced force, and repairs the matrix only if that is not enough.
+- No number quoted in the book changes.

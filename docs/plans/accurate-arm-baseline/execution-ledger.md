@@ -463,3 +463,25 @@ On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6
 - **Damped fast curl to the end** (Bossak 0.5, backward rate): 21.7 Newton iterations a solve against 37.5 undamped. Against a new quasi-static reference, the swing at the stop is 9.5 mm damped and 28.4 mm undamped.
 - **Energy:** the ledger has contact updates +1.74 J, viscous 0.43 J and numerical 1.45 J (of which contact 1.33 J, mostly in update steps); the muscle line is 13.20 J against the arm's account of 13.25 J.
 - **Not done:** ρ∞ = 0.8 (stopped at 0.24 s).
+
+
+## 2026-11-17 — P11: why the exact stiffness is indefinite, and fallback steps as toggles; none turned on
+
+On `worktree-agent-a729c59fbfd235d86` (from `4ba8b1a4`; code `92aeffea`, report and records after it); report `reports/p11-stiffness-fallback.md`.
+
+- **New:** `biomech::tissue::indefinite` (the toggle `why`) and `biomech::tissue::fallback` (the toggles `ncg`, `trust`, `negcurv`, `partial`, `blend`, `lm=S`, `ptc=T`), each off by default and named in `TISSUE_PATH`. Also `Solid::brick_parts`, `System::stiffness_filtered`, and `EigenFilter::Keep` and `EigenFilter::Partial`.
+- **Bit-exact off:** the setup and 12 steps match `4ba8b1a4` byte for byte (28 dumps), and so do they with `why`. The whole curl matches `elbow-curl.kenrun` byte for byte.
+- **Diagnosis** (561 failures):
+  - with the bricks clamped and the terms exact, `K` factorises at 89 % of failures; with only the terms' curvature dropped, at 7 %;
+  - 76–92 % of bricks are slightly indefinite, through the volume term's `p ∂²θ` (dominant in 48–78 %) and the isochoric fibre term; the clamp discards 0.01–0.11 % of their trace;
+  - 0.04–4.6 bricks per body decide definiteness (clamping only them factorises at all 581 failures tried);
+  - along its step the clamp overstates the curvature 1.2–1.8× near balance.
+- **12 steps:** `ncg,lm=100` takes 137 iterations against 296, modelled 0.34 and wall 0.51 run side by side. Alone, `ncg` gives 0.68, `lm=100` 0.39 and `ptc=0.002` 0.47. `trust`, `negcurv`, `partial` and `blend` lose.
+- **Whole 2 kg curl, `ncg,lm=100`:** 5,782 iterations against 5,357, of them 2,543 against 2,542 begun below 1 N; positive steps 901 against 3,920. The time: a modelled 0.94 and 0.91 measured side by side. Within I46 (0.108°, 0.13 N·m, 3.5 N); MET.
+- **With `gravity,dynamics=bossak:0.5,damping=voigt,voigt-rate=backward`** (12 steps): 0.70 modelled.
+- **Not built:** Gauss-point projection (argued in report §2).
+- **Checks:**
+  - workspace: 953 passed, the known 7 failed;
+  - clippy, with and without `parallel`, and fmt: clean;
+  - book with WASM: built;
+  - labs: 74 laboratories checked, 0 failed (two earlier runs under load 190 checked only 9 and 25 laboratories, with none failed; the run at load 20 checked all 74)..
