@@ -486,9 +486,16 @@ fn the_specific_tension_is_the_best_fit_to_the_strength_of_holzbaurs_men() -> Te
         let mean = ratios.iter().sum::<f64>() / ratios.len() as f64;
         println!("{action}: {mean:.2} | {:.2}", mean * factor);
     }
-    // The specification's value is the refit to within half a per cent, far
-    // inside the fit's own standard error.
-    assert!((factor - 1.0).abs() < 0.005, "factor {factor}");
+    // With fibre lengths scaled with stature (before the owner's ruling of
+    // 2026-11-17) the refit was the specification's value to within half a
+    // per cent. With fibre lengths left unchanged it is 0.977 of it, 49.6
+    // N/cm² (SE 3.7): the specification's 50.8 is kept, inside one standard
+    // error of the refit (models/arm/spec.toml, findings).
+    assert!((factor - 0.977).abs() < 0.005, "factor {factor}");
+    assert!(
+        (factor - 1.0).abs() < standard_error,
+        "factor {factor}, standard error {standard_error}"
+    );
     assert!(standard_error > 0.005, "standard error {standard_error}");
     Ok(())
 }

@@ -1,0 +1,17 @@
+# Sources first cited by the chapter "Fitting the arm to a person"
+# (book/src/arm/scaling.md) when its scaling rule stopped scaling optimal
+# fibre length with stature (owner's ruling, 2026-11-17), and by the rule in
+# crates/biomech_arm/src/scaling.rs. Format: see reference/sources/README.md.
+#
+# The chapter also relies on sources registered elsewhere, not repeated here:
+# `murray2000`, `murray2002` (measurements), `holzbaur2007vol`,
+# `holzbaur2007mom`, `deleva1996`, `ward2009`.
+
+[son2024]
+citation = "Son J, Ward SR, Lieber RL (2024). Scaling relationships between human leg muscle architectural properties and body size. Journal of Experimental Biology 227(6):jeb246567."
+doi = "10.1242/jeb.246567"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11698033/"
+read = "full"
+verified = "2026-11-17"
+licence = "Company of Biologists user licence 1.1 (Crossref record); free full text in PubMed Central"
+notes = "Bibliographic details from the Crossref record (checked 2026-11-17); abstract re-read from Europe PMC the same day. Read in full (Methods, Results, Discussion) by research round R14a2 (docs/plans/accurate-arm-baseline/reports/r14a2-triceps-fibre-scaling.md, section 2.1). 896 muscles of 34 formaldehyde-fixed legs (18 F, 16 M; 36-103 y; 152-188 cm; 58-105 kg); every fibre length normalised by laser diffraction to a sarcomere length of 2.7 um. Muscle mass scaled with body mass to the power 1.30 and PCSA to 1.17; fibre length to 0.13 (95 % CI 0.04-0.21; isometric 0.33), mean r2 0.04, no muscle significant; against femur length exponent 0.23, r2 0.06, none significant; against tibia length none significant. Fibre length differed between the sexes by about 10 % in 13 of 28 muscles, mass and PCSA by about 40 %. The authors advise that models should not scale fibre length with body size or bony segment length. Used for: the rule that scaling the arm to a person leaves optimal fibre length unchanged, and the chapter's account of what does and does not follow body size. A correction was published (J Exp Biol 228:jeb251322, 2025); its content was not read."

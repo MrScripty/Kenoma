@@ -840,30 +840,49 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     assert!(frame.notice.is_empty(), "{}", frame.notice);
     quoted(&frame, "Every length ×", "1.004")?;
     quoted(&frame, "Every muscle volume ×", "1.117")?;
-    quoted(&frame, "Every maximum isometric force ×", "1.112")?;
-    // Since modelling round M-A (before 49.85, 55.68, 0.712, 27.14, 30.31
-    // and 0.487); the chapter is to follow.
+    // Optimal fibre lengths are not scaled (owner's ruling of 2026-11-17;
+    // before it 1.004 and 1.112, 62.46, 0.799, 33.13 and 0.532).
+    quoted(&frame, "Every optimal fibre length ×", "1.000")?;
+    quoted(&frame, "Every maximum isometric force ×", "1.117")?;
     quoted(&frame, "Elbow: bending: model at its own size", "55.92")?;
-    quoted(&frame, "Elbow: bending: model", "62.46")?;
+    quoted(&frame, "Elbow: bending: model", "62.55")?;
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "0.799")?;
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.800")?;
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
         "29.67",
     )?;
-    quoted(&frame, "Elbow: straightening: model", "33.13")?;
-    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.532")?;
+    quoted(&frame, "Elbow: straightening: model", "33.25")?;
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.534")?;
+    // The chapter's estimate by hand, the model's torque at its own size
+    // times body mass times stature: 62.71 and 33.27 N·m.
+    for (name, own, estimate) in [
+        ("Elbow: bending", 55.92, "62.71"),
+        ("Elbow: straightening", 29.67, "33.27"),
+    ] {
+        let by_hand = own * 1.117 * 1.004;
+        assert_eq!(format!("{by_hand:.2}"), estimate, "{name}");
+    }
 
     // Independently: the arm scaled to M1 and its strength worked out with
     // the arm model's own test helpers; and the derivation of the chapter,
-    // that every torque is the one at the model's own size times the
+    // that body mass enters only through the forces: every torque is the one
+    // of the model made M1's stature at its own body mass, times the
     // body-mass ratio.
     let table = measurements("c_holzbaur2007mom_table1_max_isometric_moments.csv")?;
     let m1 = row(&table, "subject", "M1")?;
     let (stature, mass) = (number(m1, "height_m")?, number(m1, "body_mass_kg")?);
     let scaled = scaled_atlas(stature, mass)?;
     let own = Arm::atlas(Tendon::Rigid)?;
+    let tall = scaled_atlas(stature, own.definition.subject.body_mass_kg)?;
+    for (before, after) in own.model.muscles().iter().zip(scaled.model.muscles()) {
+        assert_eq!(
+            before.parameters.optimal_fiber_length, after.parameters.optimal_fiber_length,
+            "{}",
+            before.name
+        );
+    }
     // The atlas man, whom every ratio of the chapter is taken against.
     assert!((own.definition.subject.stature_m - 1.72).abs() < 1e-12);
     assert!((own.definition.subject.body_mass_kg - 65.0).abs() < 1e-12);
@@ -872,6 +891,7 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
         let pick = |(up, down): (f64, f64)| if positive { up } else { down };
         let model = pick(strength(&scaled, coordinate, &pose(&scaled, posture)?)?);
         let at_own_size = pick(strength(&own, coordinate, &pose(&own, posture)?)?);
+        let at_own_mass = pick(strength(&tall, coordinate, &pose(&tall, posture)?)?);
         assert!(
             (readout(&frame, &format!("{name}: model"))? - model).abs() < 1e-9,
             "{name}"
@@ -882,8 +902,8 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
             "{name}"
         );
         assert!(
-            (model - body_mass_ratio * at_own_size).abs() < 1e-9 * model,
-            "{name}: torque is not in proportion to body mass"
+            (model - body_mass_ratio * at_own_mass).abs() < 1e-9 * model,
+            "{name}: torque is not in proportion to body mass at one stature"
         );
     }
     Ok(())
@@ -960,15 +980,15 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     let column = |motion: &str| -> Result<Vec<f64>, Failure> {
         men.iter().map(|frame| ratio(frame, motion)).collect()
     };
-    // Step 2: in every man the model raises the arm sideways with 0.33 to
-    // 0.54 of his strength (0.32 to 0.53 before modelling round M-A) and
-    // pulls it down harder than he did.
+    // Step 2: in every man the model raises the arm sideways with 0.34 to
+    // 0.55 of his strength (0.33 to 0.54 with fibre lengths scaled with
+    // stature) and pulls it down harder than he did.
     let raising = column("Shoulder: raising sideways")?;
     let low = raising.iter().copied().fold(f64::INFINITY, f64::min);
     let high = raising.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("0.33".to_string(), "0.54".to_string())
+        ("0.34".to_string(), "0.55".to_string())
     );
     // In four of six motions the model errs the same way for all five men;
     // in bending the wrist towards the palm only M5 is on the other side,
@@ -987,55 +1007,74 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         assert_eq!(above, expected, "{motion}");
     }
     assert!(ratio(&men[4], "Wrist: bending toward the palm")? > 1.0);
-    // The spread from man to man: a factor of 1.4, 1.7 and 1.8.
+    // The spread from man to man: a factor of 1.4, 1.7 and 1.9 (1.8 with
+    // fibre lengths scaled with stature).
     for (motion, factor) in [
         ("Elbow: bending", "1.4"),
         ("Elbow: straightening", "1.7"),
-        ("Wrist: bending toward the palm", "1.8"),
+        ("Wrist: bending toward the palm", "1.9"),
     ] {
         let values = column(motion)?;
         let spread = values.iter().copied().fold(0.0, f64::max)
             / values.iter().copied().fold(f64::INFINITY, f64::min);
         assert_eq!(format!("{spread:.1}"), factor, "{motion}");
     }
-    // Step 3: M1 and M4 weigh the same, so the model holds the same for both.
-    // 55.68 N·m before modelling round M-A.
-    quoted(&men[0], "Elbow: bending: model", "62.46")?;
-    quoted(&men[3], "Elbow: bending: model", "62.46")?;
+    // Step 3: M1 and M4 weigh the same; M4 is 5 cm taller, and the model
+    // holds 1 per cent more for him (62.46 N·m for both with fibre lengths
+    // scaled with stature, when stature dropped out).
+    quoted(&men[0], "Elbow: bending: model", "62.55")?;
+    quoted(&men[3], "Elbow: bending: model", "63.15")?;
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
-    // Step 4: so does F5, who is M4's size.
+    let gain =
+        readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
+    assert_eq!(format!("{gain:.3}"), "1.010");
+    // By hand, body mass times stature would give 1.030.
+    assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
+    // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "62.46")?;
+    quoted(&f5, "Elbow: bending: model", "63.15")?;
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
-    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.06"); // 1.84 before
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.08"); // 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.
     for index in 5..10 {
         assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
     }
-    // Step 5: the model's line rises straight with body mass.
-    for name in ["elbow-bending", "elbow-straightening"] {
+    // Step 5: the model's points rise with body mass, but two people of one
+    // body mass and different statures (M1 and M4) get different points, and
+    // two of one size (M4 and F5) the same.
+    for (name, motion) in [
+        ("elbow-bending", "Elbow: bending: model"),
+        ("elbow-straightening", "Elbow: straightening: model"),
+    ] {
         let line = &plot(&men[0], name)?.series[0].points;
         assert_eq!(line.len(), 10);
-        let slope = line[0][1] / line[0][0];
-        assert!(line
-            .iter()
-            .all(|point| (point[1] - slope * point[0]).abs() < 1e-9));
+        assert!(line.windows(2).all(|pair| pair[0][0] <= pair[1][0]));
+        let (m1, m4) = (readout(&men[0], motion)?, readout(&men[3], motion)?);
+        assert!(m4 > m1, "{name}");
+        for value in [m1, m4] {
+            assert!(
+                line.iter()
+                    .any(|point| (point[0] - 72.6).abs() < 1e-9 && (point[1] - value).abs() < 1e-9),
+                "{name}"
+            );
+        }
+        assert!((readout(&f5, motion)? - m4).abs() < 1e-9, "{name}");
     }
     // Step 6: muscle volume with stature cubed.
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.057")?; // 0.942 before modelling round M-A
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.064")?; // 1.057 before the ruling
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.867")?; // 0.773
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.872")?; // 0.867
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.889", // 0.793
+        "0.899", // 0.889
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.786", // 0.701
+        "0.795", // 0.786
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.

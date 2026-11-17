@@ -63,8 +63,8 @@ const SHAFT_SLAB: f64 = 0.010;
 /// the ranges of several joints.
 const RANGE_STEPS: usize = 8;
 /// The shortest tendon a muscle is given when the middle-of-range rule
-/// would leave it less.
-const SHORTEST_TENDON: f64 = 0.001;
+/// would leave it less; scaling to a person uses the same floor.
+use biomech_arm::SHORTEST_TENDON;
 /// The largest step of a joint, in radians, when the turn of a path round a
 /// cylinder is followed from the atlas pose to the ends of the joint's range.
 const TURN_STEP: f64 = 0.175;
