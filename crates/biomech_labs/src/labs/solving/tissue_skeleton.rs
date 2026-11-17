@@ -428,7 +428,11 @@ impl TissueSkeletonLab {
     }
 
     fn drive<'a>(skeleton: &'a Multibody, damping: &'a DVector<f64>) -> Drive<'a> {
-        Drive { skeleton, damping }
+        Drive {
+            skeleton,
+            damping,
+            relieved: None,
+        }
     }
 
     /// The fibres' stretches in the tissue's present shape, and their active

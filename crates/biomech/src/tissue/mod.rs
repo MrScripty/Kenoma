@@ -13,6 +13,7 @@ pub mod counters;
 pub mod coupled;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod direct;
+pub mod dynamics;
 pub mod element;
 pub mod extension;
 pub mod fibre;

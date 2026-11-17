@@ -102,6 +102,12 @@ impl Brick {
         self.weights.iter().sum()
     }
 
+    /// Reference volume belonging to each Gauss point, in the order of the
+    /// corners nearest them.
+    pub fn point_volumes(&self) -> [f64; 8] {
+        self.weights
+    }
+
     /// The reference-space shape-function gradients at each Gauss point
     /// (`[g][a]`, corner `a`) and the reference volume each Gauss point
     /// stands for: what [`super::stress`] reads to recover the stress the

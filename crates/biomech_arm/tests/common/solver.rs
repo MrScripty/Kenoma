@@ -8,6 +8,7 @@ use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech_arm::tissue_elbow::StepControl;
+use biomech_arm::tissue_mass::TissueMass;
 
 /// The ways of reaching the tissue's balance that change its path, named in
 /// `TISSUE_PATH` as a comma-separated list, each off unless named
@@ -27,14 +28,16 @@ use biomech_arm::tissue_elbow::StepControl;
 ///   order), `diagnose` (probe the curvature; changes no result);
 /// - round P4: `multigrid` (the steps by the multigrid), `multigrid-shadow`
 ///   (the direct steps, each system also solved by the multigrid and
-///   logged).
+///   logged);
+/// - round P5: the tissue's weight and inertia, read by [`tissue_mass`].
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
         return Ok(path);
     };
     let (mut adapt, mut remember) = (false, false);
-    for item in list.split(',').filter(|item| !item.is_empty()) {
+    let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    for item in others {
         match item.split_once('=') {
             Some(("positive", steps)) => {
                 path.newton.positive_steps_after_failure = steps.parse()?
@@ -85,6 +88,21 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     }
     println!("path-changing ways: {path:?}");
     Ok(path)
+}
+
+/// The tissue's weight and inertia named in `TISSUE_PATH` (round P5,
+/// `biomech_arm::tissue_mass::TissueMass::from_items`): `gravity`,
+/// `dynamics=euler|trapezoidal|bdf2|bossak:R`, `consistent`; off unless
+/// named.
+pub fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
+    let Ok(list) = std::env::var("TISSUE_PATH") else {
+        return Ok(TissueMass::default());
+    };
+    let (mass, _) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    if mass.any() {
+        println!("tissue mass: {mass:?}");
+    }
+    Ok(mass)
 }
 
 /// The growing steps named in `TISSUE_STEP_CONTROL` as `tolerance,rung`

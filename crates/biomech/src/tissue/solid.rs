@@ -314,6 +314,18 @@ impl Solid {
         &self.shares[element]
     }
 
+    /// The reference volume each Gauss point of element `element` stands for
+    /// in the energy, in cubic metres: the brick's volume at the point, times
+    /// its share ([`Self::with_point_shares`]) and the element's weight
+    /// ([`Self::weight`]). Asking for an element the solid does not have is
+    /// a programming error and panics.
+    pub fn point_volumes(&self, element: usize) -> [f64; 8] {
+        let weight = self.weight(element);
+        let volumes = self.bricks[element].point_volumes();
+        let shares = &self.shares[element];
+        std::array::from_fn(|g| weight * volumes[g] * shares[g])
+    }
+
     /// Brick `element`'s reference geometry and its material, for
     /// [`super::stress`]. Asking for an element the solid does not have is
     /// a programming error and panics.

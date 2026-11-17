@@ -82,11 +82,14 @@ use biomech::tissue::regions::Region;
 use biomech::tissue::solid::SolidError;
 use nalgebra::DVector;
 
+use biomech::multibody::Multibody;
+
 use crate::definition::ArmDefinition;
 use crate::tissue_arm::{
     line_definition, BodySettings, Contact, SolveSettings, TissueArm, TissueArmError,
 };
 use crate::tissue_definition::TissueDefinition;
+use crate::tissue_mass::{give_mass, SegmentShare, TissueMass, TissueMassError};
 use crate::{Arm, ArmError};
 
 mod step_control;
@@ -193,6 +196,8 @@ pub enum ElbowError {
     Tissue(#[from] CoupledError),
     #[error(transparent)]
     Solid(#[from] SolidError),
+    #[error(transparent)]
+    Mass(#[from] TissueMassError),
     #[error("the arm has {found} free joint coordinates; the tissue elbow needs exactly one")]
     NotAnElbow { found: usize },
     #[error("{found} activations were given for {expected} bodies")]
@@ -322,6 +327,12 @@ pub struct TissueElbow {
     pub iterations: usize,
     fibres: Vec<FibreState>,
     motion: Option<Motion>,
+    /// The skeleton the elbow is moved with when the tissue has its own
+    /// mass ([`Self::give_tissue_mass`]); the line model's otherwise.
+    moved: Option<Multibody>,
+    /// The tissue's mass alone, whose weight is taken off the skeleton
+    /// ([`biomech::tissue::motion::Drive::relieved`]).
+    relieved: Option<Multibody>,
 }
 
 impl TissueElbow {
@@ -372,6 +383,8 @@ impl TissueElbow {
             iterations: 0,
             fibres: Vec::new(),
             motion: None,
+            moved: None,
+            relieved: None,
         };
         elbow.fibres = (0..count)
             .map(|index| elbow.fibre_state(index, None))
@@ -381,6 +394,38 @@ impl TissueElbow {
 
     fn pose(&self) -> DVector<f64> {
         DVector::from_element(1, self.q)
+    }
+
+    /// Gives the bodies their own mass, with weight, inertia or both as
+    /// `options` say, and takes the same mass off the skeleton's segments
+    /// ([`crate::tissue_mass`]): with inertia the elbow is moved by the
+    /// skeleton without it; with weight alone the skeleton keeps the
+    /// tissue's inertia and loses its weight. The controller's line model
+    /// keeps the whole segments: its picture of the arm is unchanged. Call
+    /// it once, before [`Self::start`], with the bodies as built. Returns
+    /// what was taken off each segment.
+    pub fn give_tissue_mass(
+        &mut self,
+        options: &TissueMass,
+    ) -> Result<Vec<SegmentShare>, ElbowError> {
+        if !options.any() {
+            return Ok(Vec::new());
+        }
+        let split = give_mass(&self.arm, &mut self.bodies, self.model.skeleton(), options)?;
+        self.moved = Some(split.skeleton);
+        self.relieved = split.relieved;
+        Ok(split.shares)
+    }
+
+    /// The skeleton the elbow is moved with.
+    fn skeleton(&self) -> &Multibody {
+        self.moved.as_ref().unwrap_or_else(|| self.model.skeleton())
+    }
+
+    /// Kinetic energy of the tissue's own motion, in joules: zero unless
+    /// the tissue has inertia.
+    pub fn tissue_kinetic_energy(&self) -> f64 {
+        self.bodies.tissue.kinetic_energy()
     }
 
     /// Stretch and active stress of body `index`'s fibres in its present
@@ -484,12 +529,18 @@ impl TissueElbow {
                 found: activations.len(),
             });
         }
+        // Placed by hand, the tissue is brought to balance and left at rest:
+        // its inertia, when it has one, is set aside for the solve.
+        let skeleton = self.skeleton().clone();
+        let inertia = self.bodies.tissue.dynamics.inertia.take();
         let load = self.bodies.tissue.step(
-            self.model.skeleton(),
+            &skeleton,
             &DVector::from_element(1, angle),
             &self.bodies.activations(activations),
             time_step,
-        )?;
+        );
+        self.bodies.tissue.dynamics.inertia = inertia;
+        let load = load?;
         self.q = angle;
         self.qd = 0.0;
         self.activations = activations.to_vec();
@@ -506,9 +557,10 @@ impl TissueElbow {
     /// deepest contact point in a bone and in another body before it, in
     /// metres (zero when the built shapes are free of overlap).
     pub fn start(&mut self) -> Result<(f64, f64), ElbowError> {
+        let skeleton = self.skeleton().clone();
         let (in_bone, in_muscle, load) =
             self.bodies
-                .start(self.model.skeleton(), &self.pose(), &self.activations)?;
+                .start(&skeleton, &self.pose(), &self.activations)?;
         self.load = Some(load);
         self.fibres = (0..self.bodies.bodies.len())
             .map(|index| self.fibre_state(index, None))
@@ -522,12 +574,10 @@ impl TissueElbow {
     /// comparison). Returns the deepest overlap found with a bone and with
     /// another body, in metres.
     pub fn settle(&mut self, stages: usize) -> Result<(f64, f64), ElbowError> {
-        let (in_bone, in_muscle, load) = self.bodies.settle(
-            self.model.skeleton(),
-            &self.pose(),
-            &self.activations,
-            stages,
-        )?;
+        let skeleton = self.skeleton().clone();
+        let (in_bone, in_muscle, load) =
+            self.bodies
+                .settle(&skeleton, &self.pose(), &self.activations, stages)?;
         self.load = Some(load);
         self.fibres = (0..self.bodies.bodies.len())
             .map(|index| self.fibre_state(index, None))
@@ -586,13 +636,21 @@ impl TissueElbow {
     }
 
     /// Mechanical energy of the skeleton now: kinetic and gravitational.
+    /// Where the tissue carries the weight of mass the skeleton keeps the
+    /// inertia of ([`Self::give_tissue_mass`]), that mass's gravitational
+    /// energy is the tissue's ([`Self::stored_energy`]), not the skeleton's.
     pub fn skeleton_energy(&self) -> Result<f64, ElbowError> {
-        let skeleton = self.model.skeleton();
+        let skeleton = self.skeleton();
         let (q, qd) = (self.pose(), DVector::from_element(1, self.qd));
+        let relieved = match &self.relieved {
+            Some(relieved) => relieved.potential_energy(&q).map_err(CoupledError::from)?,
+            None => 0.0,
+        };
         Ok(skeleton
             .kinetic_energy(&q, &qd)
             .and_then(|kinetic| Ok(kinetic + skeleton.potential_energy(&q)?))
-            .map_err(CoupledError::from)?)
+            .map_err(CoupledError::from)?
+            - relieved)
     }
 
     /// Energy stored in the tissue's passive structures and contacts now.
@@ -607,10 +665,12 @@ impl TissueElbow {
         // well), left in it misses +0.185 J of 9.17 J with 1 kg and
         // -0.171 J of 13.25 J with 2 kg on 8 mm cubes; taken off, +0.858
         // and +0.465 J. Why it no longer closes as well is not known.
+        // With the tissue's weight ([`Self::give_tissue_mass`]) this
+        // includes the tissue's gravitational energy.
         Ok(self
             .bodies
             .tissue
-            .passive_energy(self.model.skeleton(), &self.pose())?)
+            .passive_energy(self.skeleton(), &self.pose())?)
     }
 
     /// Advances skeleton and tissue through `time_step` seconds while the
@@ -657,10 +717,12 @@ impl TissueElbow {
         halvings_left: usize,
     ) -> Result<(usize, usize), ElbowError> {
         let damping = self.model.damping().clone();
-        let skeleton = self.model.skeleton().clone();
+        let skeleton = self.skeleton().clone();
+        let relieved = self.relieved.clone();
         let drive = Drive {
             skeleton: &skeleton,
             damping: &damping,
+            relieved: relieved.as_ref(),
         };
         let mut motion = match self.motion.take() {
             Some(motion) => motion,

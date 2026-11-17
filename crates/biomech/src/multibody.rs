@@ -624,4 +624,123 @@ impl Multibody {
         }
         Ok(energy)
     }
+
+    /// The mass, centre of mass and rotational inertia of link `link`, in
+    /// its own frame.
+    pub fn mass_properties(&self, link: usize) -> Result<MassProperties, MultibodyError> {
+        let found = self
+            .links
+            .get(link)
+            .ok_or(MultibodyError::UnknownLink { link })?;
+        let c = crate::spatial::skew(&found.com);
+        let about_origin: Matrix3<f64> = found.inertia.fixed_view::<3, 3>(0, 0).into_owned();
+        Ok(MassProperties {
+            mass: found.mass,
+            com: found.com,
+            inertia_about_com: about_origin - c * c.transpose() * found.mass,
+        })
+    }
+
+    /// The same skeleton with `part` taken off link `link`: the link's mass,
+    /// first moment and rotational inertia about its origin each lose
+    /// `part`'s, so that the link and `part` together are the link as it
+    /// was. An error when what is left has negative mass or an inertia that
+    /// is not positive semi-definite.
+    pub fn with_mass_removed(
+        &self,
+        link: usize,
+        part: &MassProperties,
+    ) -> Result<Self, MultibodyError> {
+        let mut result = self.clone();
+        let found = result
+            .links
+            .get_mut(link)
+            .ok_or(MultibodyError::UnknownLink { link })?;
+        let mass = found.mass - part.mass;
+        if !mass.is_finite() || mass < -1e-12 * found.mass.max(1.0) {
+            return Err(MultibodyError::InvalidMass { link });
+        }
+        let mass = mass.max(0.0);
+        let moment = found.com * found.mass - part.com * part.mass;
+        let inertia =
+            found.inertia - spatial_inertia(part.mass, &part.com, &part.inertia_about_com);
+        let com = if mass > 0.0 {
+            moment / mass
+        } else {
+            Vector3::zeros()
+        };
+        let c = crate::spatial::skew(&com);
+        let about_com: Matrix3<f64> =
+            inertia.fixed_view::<3, 3>(0, 0).into_owned() - c * c.transpose() * mass;
+        let symmetric = 0.5 * (about_com + about_com.transpose());
+        let smallest = symmetric.symmetric_eigenvalues().min();
+        if !smallest.is_finite() || smallest < -1e-9 * symmetric.trace().abs().max(1e-12) {
+            return Err(MultibodyError::InvalidInertia { link });
+        }
+        found.mass = mass;
+        found.com = com;
+        found.inertia = spatial_inertia(mass, &com, &symmetric);
+        Ok(result)
+    }
+
+    /// The same skeleton with no mass on any link.
+    pub fn massless(&self) -> Self {
+        let mut result = self.clone();
+        for link in &mut result.links {
+            link.mass = 0.0;
+            link.com = Vector3::zeros();
+            link.inertia = Matrix6::zeros();
+        }
+        result
+    }
+
+    /// The same skeleton with `part` added to link `link`.
+    pub fn with_mass_added(
+        &self,
+        link: usize,
+        part: &MassProperties,
+    ) -> Result<Self, MultibodyError> {
+        let negative = MassProperties {
+            mass: -part.mass,
+            com: part.com,
+            inertia_about_com: -part.inertia_about_com,
+        };
+        self.with_mass_removed(link, &negative)
+    }
+}
+
+/// Mass, centre of mass and rotational inertia of a part of a link, in the
+/// link's frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MassProperties {
+    /// In kilograms.
+    pub mass: f64,
+    /// In metres.
+    pub com: Vector3<f64>,
+    /// About the centre of mass, in kg·m².
+    pub inertia_about_com: Matrix3<f64>,
+}
+
+impl MassProperties {
+    /// Of point masses `(mass, position)`, positions in the link's frame.
+    pub fn of_points(points: impl IntoIterator<Item = (f64, Vector3<f64>)>) -> Self {
+        let (mut mass, mut moment, mut about_origin) = (0.0, Vector3::zeros(), Matrix3::zeros());
+        for (m, p) in points {
+            mass += m;
+            moment += p * m;
+            about_origin += (Matrix3::identity() * p.norm_squared() - p * p.transpose()) * m;
+        }
+        let com = if mass > 0.0 {
+            moment / mass
+        } else {
+            Vector3::zeros()
+        };
+        let about_com = about_origin
+            - (Matrix3::identity() * com.norm_squared() - com * com.transpose()) * mass;
+        Self {
+            mass,
+            com,
+            inertia_about_com: about_com,
+        }
+    }
 }

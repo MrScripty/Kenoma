@@ -58,6 +58,7 @@ use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{
     line_curl, CurlPlan, ElbowSample, ElbowSettings, LineSample, TissueElbow, HELD_JOINTS,
 };
+use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
 use biomech_arm::tissue_stress::{BodyStress, StressBody, StressRecorder, StressRecording};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -182,7 +183,39 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
         elbow.bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
     }
     elbow.bodies.tissue.path = path()?;
+    // The tissue's own weight and inertia, when `TISSUE_PATH` names them.
+    let mass = tissue_mass()?;
+    for share in elbow.give_tissue_mass(&mass)? {
+        println!(
+            "tissue mass in the {}: {:.4} kg (segment {:.4} kg), centre ({:.1}, {:.1}, {:.1}) mm \
+             in its frame",
+            share.segment,
+            share.part.mass,
+            share.segment_mass,
+            share.part.com.x * 1e3,
+            share.part.com.y * 1e3,
+            share.part.com.z * 1e3
+        );
+    }
     Ok(elbow)
+}
+
+/// The tissue's weight and inertia named in `TISSUE_PATH`
+/// ([`common::solver::tissue_mass`]).
+fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
+    common::solver::tissue_mass()
+}
+
+/// The curl's plan: the claim's, or with `TISSUE_MOVE`, `TISSUE_LEAD_IN`
+/// and `TISSUE_HOLD` (seconds) a faster or slower one over the same angles.
+fn plan() -> CurlPlan {
+    let claim = CurlPlan::atlas_lift();
+    CurlPlan {
+        lead_in: number("TISSUE_LEAD_IN", claim.lead_in),
+        duration: number("TISSUE_MOVE", claim.duration),
+        hold: number("TISSUE_HOLD", claim.hold),
+        ..claim
+    }
 }
 
 /// The ways of reaching the tissue's balance that change its path, named in
@@ -323,7 +356,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         in_muscle * 1e3,
         settling.elapsed().as_secs_f64()
     );
-    let plan = CurlPlan::atlas_lift();
+    let plan = plan();
     let resting = elbow.activations.clone();
     let turning = Instant::now();
     elbow.bring(plan.from, &resting, 0.01)?;
@@ -339,7 +372,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let (solves_before, iterations_before) = (elbow.solves, elbow.iterations);
     let skeleton_before = elbow.skeleton_energy()?;
     let stored_before = elbow.stored_energy()?;
+    let kinetic_before = elbow.tissue_kinetic_energy();
     let updates_before = elbow.bodies.tissue.augmentation_energy();
+    let frame_interval = number("TISSUE_FRAME", FRAME_INTERVAL);
     let biceps = elbow.bodies.body("biceps_long").ok_or("no biceps")?;
     let brachialis = elbow.bodies.body("brachialis").ok_or("no brachialis")?;
     let forward = Vector3::x();
@@ -381,7 +416,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             }
         }
         if sample.time + 1e-9 >= next_frame {
-            next_frame += FRAME_INTERVAL;
+            next_frame += frame_interval;
             for (slot, degrees) in [20.0_f64, 110.0].iter().enumerate() {
                 let off = (sample.q.to_degrees() - degrees).abs();
                 if off < deformed[slot].0 {
@@ -442,14 +477,16 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         }
         if number("TISSUE_VERBOSE", 0.0) > 0.5 {
             println!(
-                "t {:.3}: q {:.2}° target {:.2}°, moment {:.3} (line {:.3}), {} solves {} its",
+                "t {:.3}: q {:.2}° target {:.2}°, moment {:.3} (line {:.3}), {} solves {} its, \
+                 tissue kinetic {:.3e} J",
                 sample.time,
                 sample.q.to_degrees(),
                 sample.target.to_degrees(),
                 sample.moment,
                 sample.line_moment,
                 sample.solves,
-                sample.iterations
+                sample.iterations,
+                elbow.tissue_kinetic_energy()
             );
         }
         Ok(())
@@ -576,6 +613,15 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
          (work on skeleton + stored) = {:+.3} J",
         account.fibres - (account.on_skeleton + stored_gain - updates)
     );
+    // With the tissue's own inertia its kinetic energy is part of the
+    // account (zero otherwise); with its weight, the stored energy above
+    // includes its gravitational energy.
+    let kinetic_gain = elbow.tissue_kinetic_energy() - kinetic_before;
+    println!(
+        "      the tissue's own motion gained {kinetic_gain:.4} J of kinetic energy; fibres − \
+         (work on skeleton + stored + kinetic) = {:+.3} J",
+        account.fibres - (account.on_skeleton + stored_gain + kinetic_gain)
+    );
 
     // The line model's own curl, for comparison.
     let line = line_curl(&elbow.model, &plan, elbow.settings.tracking, 0.001, 5)?;
@@ -663,7 +709,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         brachialis_thickness,
     ) in &thickness
     {
-        if ((time / FRAME_INTERVAL).round() as usize).is_multiple_of(5) {
+        if ((time / frame_interval).round() as usize).is_multiple_of(5) {
             println!(
                 "| {time:.2} s | {:.1}° | {biceps_activation:.3}, {:.1} mm | \
                  {brachialis_activation:.3}, {:.1} mm |",
@@ -737,7 +783,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             coordinates: vec!["elbow_flexion".into()],
             bodies: recorded_bodies,
             lattice_spacing: elbow.bodies.settings.spacing,
-            frame_interval: FRAME_INTERVAL,
+            frame_interval,
             frames: 0,
             origin: [0.0; 3],
             step: 0.0,
