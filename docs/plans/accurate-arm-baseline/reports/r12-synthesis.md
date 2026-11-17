@@ -1063,3 +1063,13 @@ Gathered from the four reports and grouped, with duplicates removed. R12b §5 as
 - Shapes built from published measurements are the project's own. A remesh of the atlas stays under CC BY; a new object built with the atlas as one reference among other data is original.
 - Started at once, each technique as a toggle (off by default unless bit-exact): the cheapest speed-ups (roadmap steps 1, 3, 11; round P3), a Rust multigrid solver (step 16, brought forward; P4), tissue inertia with gravity and a non-damping time stepper (steps 8 and 17, brought forward; P5), and stress recovery and display (step 2; P6). The owner: "Ignoring inertia may be fine for the curl, but it will fail on faster movements."
 - Open questions in section (d) that these decisions do not settle remain open.
+- Owner, 2026-11-17: "i agree with your recomendations for 1-8". Decided:
+  1. curls of about 30–70 min with local refinement are acceptable; multigrid as studied, no GPU yet;
+  2. volumetric tendons and a new membrane element for fascia, septa and aponeuroses;
+  3. frictionless and bonded runs bracket results where no inter-muscle friction data exist;
+  4. the barrier (IPC) gap only for skin against outside objects;
+  5. parametric shapes target measured volumes and cross-sections first, the atlas-shaped version kept for comparison;
+  6. remesh the atlas now, parametric muscles later;
+  7. an external solver (e.g. FEBio, licence to be checked) may be used offline as a reference only, never linked or shipped;
+  8. stress display: fibre stress, pressure and principal stresses, raw values beside recovered ones, von Mises only as a labelled extra.
+- Owner, 2026-11-17: `kneifl2023-darus` is not an original source: it is a simulated dataset (forward-simulation results on a geometry modelled after the Visible Human Male). It may be used to compare simulations, not as anatomical data. Not downloaded (size), nor TotalSegmentator MRI.
