@@ -16,6 +16,7 @@ pub mod fit;
 pub mod geometry;
 pub mod inertia;
 pub mod integrate;
+pub mod interfaces;
 pub mod joint;
 pub mod ligament;
 pub mod model;

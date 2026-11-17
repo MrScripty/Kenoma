@@ -1,0 +1,14 @@
+# Sources added for the part "Surfaces, sheets and tendons" (book chapters
+# "Even triangles", "Surfaces that touch everywhere", "Stuck, sliding, or
+# free to part" and "Barriers that never let surfaces cross") and their
+# laboratories. Sources already registered elsewhere are cited by their ids.
+# Format: see reference/sources/README.md.
+
+[iatridis2003]
+citation = "Iatridis JC, Wu J, Yandow JA, Langevin HM (2003). Subcutaneous tissue mechanical behavior is linear and viscoelastic under uniaxial tension. Connective Tissue Research 44(5):208-217."
+doi = "10.1080/03008200390244069"
+url = "https://doi.org/10.1080/03008200390244069"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher (closed)"
+notes = "Bibliographic details from the Crossref record; the abstract was read through Europe PMC. Ex vivo rat subcutaneous loose connective tissue in uniaxial tension by incremental stress relaxation: the elastic response was linear, the relaxation fitted by a five-parameter Maxwell solid and a continuous relaxation function. R13c (r13c-tissue-interfaces.md, section 2.1) takes from the abstract an equilibrium modulus of 2.75 kPa and an instantaneous modulus of 4.77 kPa, and from them, over a layer 0.1-1 mm thick, its estimate of the shear stiffness of loose tissue between muscles (about 1e6 Pa/m; the constant LOOSE_TISSUE_SHEAR_STIFFNESS of crates/biomech/src/tissue/interface.rs). A lead, not a measured input: no human value exists."

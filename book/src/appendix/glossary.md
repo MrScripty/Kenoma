@@ -30,6 +30,10 @@ Terms are listed by the part of the book that introduces them.
 
 {{#include glossary/solving.md}}
 
+## Surfaces, sheets and tendons
+
+{{#include glossary/interfaces.md}}
+
 ## Shapes from numbers
 
 {{#include glossary/shapes.md}}

@@ -9,15 +9,15 @@ use crate::view::{Frame, Item, PlotSpec, Readout, Role, Series, SeriesKind, Sour
 use crate::LabError;
 
 /// Wraps any model failure as the lab error that reports it to the reader.
-pub(super) fn model_error(error: impl Display) -> LabError {
+pub(crate) fn model_error(error: impl Display) -> LabError {
     LabError::Model(error.to_string())
 }
 
-pub(super) fn point(v: &Vector3<f64>) -> [f64; 3] {
+pub(crate) fn point(v: &Vector3<f64>) -> [f64; 3] {
     [v.x, v.y, v.z]
 }
 
-pub(super) fn readout(label: &str, value: f64, unit: &str) -> Readout {
+pub(crate) fn readout(label: &str, value: f64, unit: &str) -> Readout {
     // Rounding noise is reported as exactly zero.
     let value = if value.abs() < 1e-12 { 0.0 } else { value };
     Readout {
@@ -27,14 +27,14 @@ pub(super) fn readout(label: &str, value: f64, unit: &str) -> Readout {
     }
 }
 
-pub(super) fn label(at: &Vector3<f64>, text: impl Into<String>) -> Item {
+pub(crate) fn label(at: &Vector3<f64>, text: impl Into<String>) -> Item {
     Item::Label {
         at: point(at),
         text: text.into(),
     }
 }
 
-pub(super) fn sphere(center: &Vector3<f64>, radius: f64, role: Role) -> Item {
+pub(crate) fn sphere(center: &Vector3<f64>, radius: f64, role: Role) -> Item {
     Item::Sphere {
         center: point(center),
         radius,
@@ -42,7 +42,7 @@ pub(super) fn sphere(center: &Vector3<f64>, radius: f64, role: Role) -> Item {
     }
 }
 
-pub(super) fn capsule(from: &Vector3<f64>, to: &Vector3<f64>, radius: f64, role: Role) -> Item {
+pub(crate) fn capsule(from: &Vector3<f64>, to: &Vector3<f64>, radius: f64, role: Role) -> Item {
     Item::Capsule {
         from: point(from),
         to: point(to),
@@ -51,14 +51,14 @@ pub(super) fn capsule(from: &Vector3<f64>, to: &Vector3<f64>, radius: f64, role:
     }
 }
 
-pub(super) fn line(points: &[Vector3<f64>], role: Role) -> Item {
+pub(crate) fn line(points: &[Vector3<f64>], role: Role) -> Item {
     Item::Line {
         points: points.iter().map(point).collect(),
         role,
     }
 }
 
-pub(super) fn arrow(
+pub(crate) fn arrow(
     from: &Vector3<f64>,
     to: &Vector3<f64>,
     role: Role,
@@ -73,7 +73,7 @@ pub(super) fn arrow(
 }
 
 /// A flat rectangle in the plane z = `depth`, between two opposite corners.
-pub(super) fn panel(low: (f64, f64), high: (f64, f64), depth: f64, role: Role) -> Item {
+pub(crate) fn panel(low: (f64, f64), high: (f64, f64), depth: f64, role: Role) -> Item {
     Item::Mesh {
         vertices: vec![
             [low.0, low.1, depth],
@@ -88,7 +88,7 @@ pub(super) fn panel(low: (f64, f64), high: (f64, f64), depth: f64, role: Role) -
 
 /// A numbered ruler between two points of the plane z = 0.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn ruler(
+pub(crate) fn ruler(
     from: (f64, f64),
     to: (f64, f64),
     (ticks, major): (u32, u32),
@@ -123,7 +123,7 @@ pub(super) struct Upright<'a> {
 }
 
 impl Upright<'_> {
-    pub(super) fn items(&self) -> Vec<Item> {
+    pub(crate) fn items(&self) -> Vec<Item> {
         let (x, y) = self.at;
         let mut comb = Vec::new();
         let mut items = Vec::new();
@@ -155,7 +155,7 @@ impl Upright<'_> {
 }
 
 /// A number with at most `decimals` decimals and no trailing zeros.
-pub(super) fn trimmed(value: f64, decimals: usize) -> String {
+pub(crate) fn trimmed(value: f64, decimals: usize) -> String {
     let text = format!("{value:.decimals$}");
     let text = if text.contains('.') {
         text.trim_end_matches('0').trim_end_matches('.')
@@ -169,7 +169,7 @@ pub(super) fn trimmed(value: f64, decimals: usize) -> String {
     }
 }
 
-pub(super) fn plot(name: &str, title: &str, x_label: &str, y_label: &str) -> PlotSpec {
+pub(crate) fn plot(name: &str, title: &str, x_label: &str, y_label: &str) -> PlotSpec {
     PlotSpec {
         name: name.into(),
         title: title.into(),
@@ -178,7 +178,7 @@ pub(super) fn plot(name: &str, title: &str, x_label: &str, y_label: &str) -> Plo
     }
 }
 
-pub(super) fn series(label: &str, points: Vec<[f64; 2]>, kind: SeriesKind) -> Series {
+pub(crate) fn series(label: &str, points: Vec<[f64; 2]>, kind: SeriesKind) -> Series {
     Series {
         label: label.into(),
         points,
@@ -188,7 +188,7 @@ pub(super) fn series(label: &str, points: Vec<[f64; 2]>, kind: SeriesKind) -> Se
 }
 
 /// Published values drawn as markers, with the id of their source.
-pub(super) fn measured(label: &str, points: Vec<[f64; 2]>, source: &str) -> Series {
+pub(crate) fn measured(label: &str, points: Vec<[f64; 2]>, source: &str) -> Series {
     Series {
         label: label.into(),
         points,
@@ -197,7 +197,7 @@ pub(super) fn measured(label: &str, points: Vec<[f64; 2]>, source: &str) -> Seri
     }
 }
 
-pub(super) fn source(id: &str, used_for: &str) -> Source {
+pub(crate) fn source(id: &str, used_for: &str) -> Source {
     Source {
         id: id.into(),
         used_for: used_for.into(),
@@ -205,7 +205,7 @@ pub(super) fn source(id: &str, used_for: &str) -> Source {
 }
 
 /// The frame shown when the model cannot be evaluated for the chosen controls.
-pub(super) fn stopped(time: f64, error: &LabError) -> Frame {
+pub(crate) fn stopped(time: f64, error: &LabError) -> Frame {
     Frame {
         time,
         readouts: Vec::new(),
@@ -217,7 +217,7 @@ pub(super) fn stopped(time: f64, error: &LabError) -> Frame {
 
 /// A fraction that rises from 0 to 1 and falls back to 0 as `phase` runs
 /// from 0 to 1.
-pub(super) fn there_and_back(phase: f64) -> f64 {
+pub(crate) fn there_and_back(phase: f64) -> f64 {
     1.0 - (2.0 * phase.clamp(0.0, 1.0) - 1.0).abs()
 }
 

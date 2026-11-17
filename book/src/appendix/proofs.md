@@ -147,6 +147,38 @@ Proofs: [Tissue.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 - **The viscous damping of the ground substance never puts energy in.** The quantity it charges for a rate of shape change, $\operatorname{tr}(M^2) - (\operatorname{tr} M)^2/3$ for a symmetric matrix $M$, is never negative. *Used for:* the tissue's damping can only remove energy.
 - **A rigid turn leaves the strain as it was**: $(QF)^\mathsf{T}(QF) = F^\mathsf{T}F$ for a rotation $Q$. *Used for:* the damping is built on this strain, so a piece of tissue carried round by a bone without changing shape is never damped.
 
+## Surfaces that touch, join and slide
+
+A point of a body's surface is carried by the corners of the brick that holds it, with **weights** that say how much each corner counts. Two surfaces in contact are tested at **readings**, places on one surface where the gap to the other is read. The chapters [Surfaces that touch everywhere](../interfaces/surface-contact.md), [Stuck, sliding, or free to part](../interfaces/interface-laws.md) and [Barriers that never let surfaces cross](../interfaces/barriers.md) introduce them.
+
+Proofs: [Interfaces.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Interfaces.lean)
+
+**Sharing a point's force among the corners**
+
+- **The eight weights of a point in a brick add up to one**, wherever the point lies in the brick.
+- **A force shared among the corners by those weights adds back up to the whole force**, and **the corners' shares turn the body exactly as the whole force would** at the point. *Used for:* contact and ties push on corners, not on the points themselves, and neither adds nor removes any push or twist by doing so.
+
+**Penalties and ties**
+
+- **The penalty energy $\tfrac12 kA\max(0,-g)^2$ has a slope at every gap, and its force $kA\max(0,-g)$ is minus that slope**, including at the gap of zero where a point first touches. The force does not jump there; only its rate of change does. *Used for:* Newton's method needs the force to be the exact slope of the energy it minimises.
+- **A tie's energy $\tfrac12 kA|x_a-x_b|^2$ is never negative, is zero exactly when the two tied points coincide, and does not change when both move together.** *Used for:* a tie resists only the separation of what it joins, never a motion of the two as one.
+
+**A uniform pressure across a face**
+
+- **However the readings are placed, the forces a uniform pressure gives the nodes add up to the pressure times the area the readings stand for**, provided each reading's interpolation weights add up to one. *Used for:* the contact patch test: every way of placing readings carries the right total force, so a way that fails the test fails it by how the force is spread, not by how much there is.
+- **The Gauss points of a segment cut into pieces stand for exactly the segment's length.**
+
+**The barrier**
+
+- **The slope and the curvature the code uses for the barrier $b(d) = -(d-\hat d)^2\ln(d/\hat d)$ are its true first and second derivatives.**
+- **The barrier, its slope and its curvature are all zero at the reach $\hat d$, and all three are continuous**, so the barrier switched off beyond $\hat d$ joins zero without a jump in value, slope or curvature. *Used for:* Newton's method meets no kink as two surfaces come within reach.
+- **The barrier grows without limit as the distance falls to zero**, so no finite energy brings two surfaces into touch.
+- **Inside its reach the barrier falls as the distance grows and curves upwards**: it pushes harder the nearer the surfaces come, and has no negative curvature to trouble the search.
+
+**A step that never crosses**
+
+- **A step cut short of its time of impact keeps the distance positive all along it.** If the distance between two surfaces changes in a straight line over a step, from $d_0 > 0$ to $d_1 \le 0$, every fraction of the step below $d_0/(d_0-d_1)$ keeps it positive; and a distance positive at both ends is positive in between. *Used for:* the barrier's search never takes a step that would carry a surface through another, so the barrier is never asked for its value at a crossing.
+
 ## Rigid skeleton
 
 Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Rigid.lean)

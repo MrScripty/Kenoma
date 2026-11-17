@@ -74,6 +74,13 @@
 - [How the simulator is checked](solving/trust.md)
 - [Fast methods and what they converge to](solving/fast-methods.md)
 
+# Surfaces, sheets and tendons
+
+- [Even triangles](interfaces/remeshing.md)
+- [Surfaces that touch everywhere](interfaces/surface-contact.md)
+- [Stuck, sliding, or free to part](interfaces/interface-laws.md)
+- [Barriers that never let surfaces cross](interfaces/barriers.md)
+
 # Shapes from numbers
 
 - [A muscle from a few numbers](shapes/swept-sections.md)

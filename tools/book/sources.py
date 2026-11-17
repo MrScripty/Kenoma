@@ -455,7 +455,7 @@ MATHS_FILES = {"mathematics", "rigid-mechanics", "control", "solving", "solver-p
 MATHS_FILES |= {"book-solving-fast"}  # the multigrid and fast-methods chapters (book round B2b)
 # Where a source goes when no word of its title decides, by registry file.
 FILE_SUBJECT = {
-    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths", "simulation-methods": "maths",
+    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths", "simulation-methods": "maths", "book-interfaces": "maths",
     "arm-muscle-geometry": "muscle", "elbow-attachments": "muscle", "measurements": "muscle",
     "muscle-anatomy": "muscle", "muscle-leverage": "muscle", "muscle-models": "muscle",
     "muscle-stages": "muscle", "physiology": "muscle", "tissue": "muscle",

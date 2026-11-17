@@ -15,6 +15,9 @@ use std::f64::consts::{PI, SQRT_2};
 
 use biomech::control::{box_constrained_quadratic, share_load};
 use biomech::integrate::{dopri5, rk4_step, tr_bdf2, Tolerance};
+use biomech::interfaces::barrier::{barrier, barrier_curvature, barrier_slope, time_of_impact};
+use biomech::interfaces::patch_test::{nodal_forces, Method, Patch, Tested};
+use biomech::interfaces::plane::{Elastic, PlaneState};
 use biomech::ligament::LigamentLaw;
 use biomech::multibody::{Joint, LinkSpec, Multibody, MultibodyError};
 use biomech::muscle::activation::activation_rate;
@@ -33,15 +36,18 @@ use biomech::shape::map::{
 };
 use biomech::shape::sweep::{ring_surface, slice_along_x, Station};
 use biomech::spatial::rotation_about;
+use biomech::tissue::contact::contact_pressure;
 use biomech::tissue::dynamics::{
     BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction,
 };
 use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::fibre_field::FibreField;
 use biomech::tissue::lattice::{trilinear_gradients, Lattice, LatticeSettings};
+use biomech::tissue::lattice::trilinear_weights;
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
+use biomech::tissue::tie::{Tie, TiedPoint};
 use biomech::tissue::viscosity::{RateRule, ViscousBody, Voigt};
 use biomech::wrap::{wrap, Obstacle, Sense};
 use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
@@ -2859,4 +2865,300 @@ fn the_fibre_potential_stays_between_its_end_values() -> TestResult {
         assert!((-1e-9..=1.0 + 1e-9).contains(u), "potential {u}");
     }
     Ok(())
+}
+// ------------------------------------------------------------ interfaces ----
+
+/// Local coordinates sampled inside a unit cube.
+fn cube_samples() -> impl Iterator<Item = Vector3<f64>> {
+    grid(0.0, 1.0, 5).flat_map(|x| {
+        grid(0.0, 1.0, 4).flat_map(move |y| grid(0.0, 1.0, 3).map(move |z| Vector3::new(x, y, z)))
+    })
+}
+
+/// Corner `c` of the unit cube in the corner order of `trilinear_weights`.
+fn cube_corner(c: usize) -> Vector3<f64> {
+    Vector3::new((c & 1) as f64, ((c >> 1) & 1) as f64, ((c >> 2) & 1) as f64)
+}
+
+// Kenoma.Interfaces.trilinear_sum
+#[test]
+fn trilinear_weights_add_up_to_one() {
+    for local in cube_samples() {
+        let sum: f64 = trilinear_weights(&local).iter().sum();
+        assert!((sum - 1.0).abs() < 1e-15, "{local:?}: {sum}");
+    }
+}
+
+// Kenoma.Interfaces.shared_forces_sum
+#[test]
+fn shared_corner_forces_add_up_to_the_point_force() {
+    let force = Vector3::new(0.3, -1.7, 2.2);
+    for local in cube_samples() {
+        let total: Vector3<f64> = trilinear_weights(&local).iter().map(|w| force * *w).sum();
+        assert!((total - force).norm() < 1e-14 * force.norm());
+    }
+}
+
+// Kenoma.Interfaces.shared_moments_sum
+#[test]
+fn shared_corner_forces_have_the_point_force_moment() {
+    let force = Vector3::new(0.3, -1.7, 2.2);
+    // A cube of side 4 mm placed away from the origin, so the moment is not trivial.
+    let place = |c: usize| Vector3::new(0.01, -0.02, 0.005) + cube_corner(c) * 0.004;
+    for local in cube_samples() {
+        let weights = trilinear_weights(&local);
+        let mut moment = Vector3::zeros();
+        let mut point = Vector3::zeros();
+        for (c, w) in weights.iter().enumerate() {
+            moment += place(c).cross(&(force * *w));
+            point += place(c) * *w;
+        }
+        let expected = point.cross(&force);
+        assert!((moment - expected).norm() < 1e-15, "{local:?}");
+    }
+}
+
+/// The penalty energy `½ k A max(0, −g)²` of the theorem.
+fn penalty_energy(k: f64, area: f64, gap: f64) -> f64 {
+    0.5 * k * area * (-gap).max(0.0).powi(2)
+}
+
+// Kenoma.Interfaces.penalty_hasDerivAt
+#[test]
+fn penalty_force_is_minus_the_slope_of_the_energy() {
+    let (k, area) = (2.5e9, 3.0e-6);
+    for gap in grid(-1e-3, 1e-3, 200) {
+        let slope = central(|g| penalty_energy(k, area, g), gap, 1e-9);
+        // The code's pressure with no multiplier, times the area, is minus that slope.
+        let force = area * contact_pressure(0.0, k, gap);
+        assert!(
+            // A central difference across g = 0 is off by k A h / 4 there.
+            (force + slope).abs() <= 1e-6 * force.abs() + k * area * 1e-9,
+            "g = {gap}"
+        );
+    }
+}
+
+// Kenoma.Interfaces.penalty_force_continuous
+#[test]
+fn penalty_force_does_not_jump_at_touching() {
+    let k = 2.5e9;
+    for h in [1e-6, 1e-9, 1e-12] {
+        assert_eq!(contact_pressure(0.0, k, h), 0.0);
+        assert!(contact_pressure(0.0, k, -h) <= k * h * (1.0 + 1e-12));
+    }
+    assert_eq!(contact_pressure(0.0, k, 0.0), 0.0);
+}
+
+/// A tie between the points at `local` of two cubes, nodes 0–7 and 8–15.
+fn tie_at(local: &Vector3<f64>) -> Tie {
+    let w = trilinear_weights(local);
+    let mut nodes = [0; 16];
+    let mut shares = [0.0; 16];
+    for c in 0..8 {
+        nodes[c] = c;
+        shares[c] = w[c];
+        nodes[8 + c] = 8 + c;
+        shares[8 + c] = -w[c];
+    }
+    Tie {
+        points: vec![TiedPoint {
+            nodes,
+            shares,
+            area: 2.0e-6,
+        }],
+        stiffness: 1.0e9,
+    }
+}
+
+// Kenoma.Interfaces.tie_properties
+#[test]
+fn tie_energy_is_never_negative_and_ignores_a_common_motion() -> TestResult {
+    let place = |c: usize, shift: Vector3<f64>| cube_corner(c) * 0.008 + shift;
+    for local in cube_samples() {
+        let tie = tie_at(&local);
+        let energy_of = |x: &[Vector3<f64>]| -> Result<f64, SolidError> {
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            tie.accumulate(x, &mut gradient, None, Curvature::Exact)
+        };
+        // Two cubes in the same place: the tied points coincide, no energy.
+        let same: Vec<Vector3<f64>> = (0..16).map(|n| place(n % 8, Vector3::zeros())).collect();
+        assert!(energy_of(&same)?.abs() < 1e-30);
+        // The second cube moved: positive energy, unchanged by a motion of both.
+        let moved = Vector3::new(1e-4, -2e-4, 5e-5);
+        let apart: Vec<Vector3<f64>> = (0..16)
+            .map(|n| place(n % 8, if n < 8 { Vector3::zeros() } else { moved }))
+            .collect();
+        let e = energy_of(&apart)?;
+        assert!(e > 0.0);
+        let common = Vector3::new(0.3, 0.1, -0.2);
+        let shifted: Vec<Vector3<f64>> = apart.iter().map(|p| p + common).collect();
+        assert!((energy_of(&shifted)? - e).abs() < 1e-9 * e);
+    }
+    Ok(())
+}
+
+/// Two blocks on meshes that do not match, as the laboratory of the chapter
+/// "Surfaces that touch everywhere" sets them up.
+fn mismatched_patch(columns: (usize, usize)) -> Result<Patch, Box<dyn Error>> {
+    let material = Elastic {
+        young: 1.0e4,
+        poisson: 0.3,
+        thickness: 0.01,
+        state: PlaneState::Strain,
+    };
+    Ok(Patch::new(0.04, 0.01, columns, 2, material, 1000.0, 2.0e7)?)
+}
+
+// Kenoma.Interfaces.segment_forces_sum
+#[test]
+fn nodal_forces_of_a_uniform_pressure_sum_to_pressure_times_area() -> TestResult {
+    let methods = [
+        Method::OnePass,
+        Method::TwoPass,
+        Method::GaussPoints,
+        Method::Segments,
+    ];
+    for columns in [(3, 5), (4, 7), (6, 6), (7, 2)] {
+        let patch = mismatched_patch(columns)?;
+        for method in methods {
+            for tested in [Tested::Upper, Tested::Lower] {
+                let readings = patch.readings(method, tested);
+                let area: f64 = readings.iter().map(|r| r.weight).sum();
+                for upper in [true, false] {
+                    let total: f64 = nodal_forces(&readings, 1000.0, upper)
+                        .iter()
+                        .map(|(_, f)| f)
+                        .sum();
+                    assert!(
+                        (total - 1000.0 * area).abs() < 1e-12,
+                        "{columns:?} {method:?}"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Interfaces.cut_weights_sum
+#[test]
+fn cut_segments_stand_for_the_whole_face() -> TestResult {
+    for columns in [(3, 5), (4, 7), (7, 2)] {
+        let patch = mismatched_patch(columns)?;
+        for tested in [Tested::Upper, Tested::Lower] {
+            let area: f64 = patch
+                .readings(Method::Segments, tested)
+                .iter()
+                .map(|r| r.weight)
+                .sum();
+            // The face is 40 mm long and 10 mm deep.
+            assert!((area - 0.04 * 0.01).abs() < 1e-15);
+        }
+    }
+    Ok(())
+}
+
+/// Reaches `d̂` sampled, in metres.
+const REACHES: [f64; 3] = [1e-4, 5e-4, 2e-3];
+
+// Kenoma.Interfaces.barrier_hasDerivAt
+#[test]
+fn barrier_slope_is_the_derivative_of_the_barrier() {
+    for reach in REACHES {
+        for d in grid(0.02 * reach, 0.98 * reach, 60) {
+            let numeric = central(|x| barrier(x, reach), d, 1e-6 * d);
+            let exact = barrier_slope(d, reach);
+            assert!((numeric - exact).abs() < 1e-6 * exact.abs(), "d = {d}");
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrierSlope_hasDerivAt
+#[test]
+fn barrier_curvature_is_the_derivative_of_the_slope() {
+    for reach in REACHES {
+        for d in grid(0.02 * reach, 0.98 * reach, 60) {
+            let numeric = central(|x| barrier_slope(x, reach), d, 1e-6 * d);
+            let exact = barrier_curvature(d, reach);
+            assert!((numeric - exact).abs() < 1e-6 * exact.abs(), "d = {d}");
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrier_vanishes_at_reach
+#[test]
+fn barrier_and_its_derivatives_are_zero_at_the_reach() {
+    for reach in REACHES {
+        for d in [reach, 1.01 * reach, 3.0 * reach] {
+            assert_eq!(barrier(d, reach), 0.0);
+            assert_eq!(barrier_slope(d, reach), 0.0);
+            assert_eq!(barrier_curvature(d, reach), 0.0);
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrier_continuousOn
+#[test]
+fn barrier_and_its_derivatives_approach_zero_at_the_reach() {
+    for reach in REACHES {
+        for gap in [1e-3, 1e-5, 1e-7] {
+            let near = reach * (1.0 - gap);
+            let s = reach - near;
+            // Near the reach b ≈ s³/d̂, b′ ≈ −3 s²/d̂ and b″ ≈ 6 s/d̂, s = d̂ − d.
+            assert!(barrier(near, reach).abs() <= 2.0 * s.powi(3) / reach);
+            assert!(barrier_slope(near, reach).abs() <= 4.0 * s * s / reach);
+            assert!(barrier_curvature(near, reach).abs() <= 8.0 * s / reach);
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrier_tendsto_atTop
+#[test]
+fn barrier_grows_without_bound_towards_touching() {
+    for reach in REACHES {
+        let mut last = 0.0;
+        for k in 1..12 {
+            let d = reach * 10f64.powi(-k);
+            let b = barrier(d, reach);
+            assert!(b > last, "the barrier must keep growing");
+            assert!(b >= 0.99 * (reach - d).powi(2) * (reach / d).ln());
+            last = b;
+        }
+        assert_eq!(barrier(0.0, reach), f64::INFINITY);
+    }
+}
+
+// Kenoma.Interfaces.barrier_decreasing_convex
+#[test]
+fn barrier_is_decreasing_and_convex_inside_its_reach() {
+    for reach in REACHES {
+        for d in grid(1e-4 * reach, (1.0 - 1e-4) * reach, 400) {
+            assert!(barrier_slope(d, reach) < 0.0, "d = {d}");
+            assert!(barrier_curvature(d, reach) > 0.0, "d = {d}");
+        }
+    }
+}
+
+// Kenoma.Interfaces.safe_step
+#[test]
+fn a_step_cut_below_the_time_of_impact_never_crosses() {
+    for start in [1e-6, 1e-4, 2e-3] {
+        for end in grid(-5e-3, 5e-3, 101) {
+            match time_of_impact(start, end) {
+                Some(t) => {
+                    assert!(end <= 0.0 && t > 0.0 && t <= 1.0);
+                    for s in grid(0.0, 0.9 * t, 50) {
+                        assert!(start + s * (end - start) > 0.0, "{start} → {end} at {s}");
+                    }
+                }
+                None => {
+                    assert!(end > 0.0);
+                    for s in grid(0.0, 1.0, 50) {
+                        assert!(start + s * (end - start) > 0.0);
+                    }
+                }
+            }
+        }
+    }
 }
