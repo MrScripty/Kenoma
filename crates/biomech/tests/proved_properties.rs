@@ -32,6 +32,7 @@ use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
+use biomech::tissue::viscosity::{RateRule, ViscousBody, Voigt};
 use biomech::wrap::{wrap, Obstacle, Sense};
 use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
 
@@ -1715,6 +1716,36 @@ fn the_step_minimiser_satisfies_the_momentum_equation() -> TestResult {
     Ok(())
 }
 
+// Kenoma.TimeStepping.trapezoidal_damped_energy
+#[test]
+fn trapezoidal_rule_loses_exactly_the_viscous_mean_work() {
+    // One coordinate, mass m, damper c, spring k; the trapezoidal rule with
+    // the damper's rate taken by the Newmark rule (`RateRule::Newmark`):
+    // v₁ = (2/h)(x₁ − x₀) − v₀. The step solves
+    // m a₁ + c v₁ + k x₁ = 0 exactly; the energy falls by c h v̄².
+    let (beta, gamma) = (0.25, 0.5);
+    for (m, c, k, h) in [(1.0, 0.3, 4.0, 0.1), (0.02, 0.5, 300.0, 0.005), (2.0, 0.0, 9.0, 0.3)] {
+        let (mut x, mut v) = (1.0_f64, -0.4_f64);
+        let mut a = (-c * v - k * x) / m;
+        for _ in 0..40 {
+            // x₁ = x̃ + β h² a₁, v₁ = v + h((1−γ)a + γ a₁).
+            let predicted = x + h * v + h * h * (0.5 - beta) * a;
+            let a1 = -(c * (v + h * (1.0 - gamma) * a) + k * predicted)
+                / (m + c * gamma * h + k * beta * h * h);
+            let x1 = predicted + beta * h * h * a1;
+            let v1 = v + h * ((1.0 - gamma) * a + gamma * a1);
+            let energy = |x: f64, v: f64| 0.5 * m * v * v + 0.5 * k * x * x;
+            let loss = c * h * (0.5 * (v + v1)).powi(2);
+            let change = energy(x1, v1) - energy(x, v);
+            assert!(
+                (change + loss).abs() < 1e-12 * energy(x, v).max(1e-12),
+                "m {m} c {c} k {k} h {h}: change {change}, viscous {loss}"
+            );
+            (x, v, a) = (x1, v1, a1);
+        }
+    }
+}
+
 // --------------------------------------------------------------- control ----
 
 // Kenoma.Control.leastEffort_minimises
@@ -2286,6 +2317,103 @@ fn ground_substance_stress_is_the_gradient_of_its_energy() -> TestResult {
                 assert!((numeric - expected).abs() < 1e-6 * SHEAR);
             }
         }
+    }
+    Ok(())
+}
+
+/// A block of two by one by one bricks of relaxed muscle with viscosity
+/// 25 Pa·s, for the viscous term's tests.
+fn viscous_block() -> Result<Solid, SolidError> {
+    Solid::block(
+        Vector3::zeros(),
+        Vector3::new(0.02, 0.01, 0.012),
+        [2, 1, 1],
+        Material {
+            shear_modulus: 5230.0,
+            bulk_modulus: 5.23e6,
+            fibre_law: None,
+        },
+        Vector3::x(),
+    )
+}
+
+/// The viscous term's energy and gradient for a step from `start` to `x`.
+fn voigt_at(
+    solid: &Solid,
+    start: &[Vector3<f64>],
+    x: &[Vector3<f64>],
+    rule: RateRule,
+) -> Result<(f64, Vec<Vector3<f64>>), SolidError> {
+    let viscosities = vec![25.0; solid.elements().len()];
+    let term = Voigt {
+        bodies: vec![ViscousBody {
+            solid,
+            offset: 0,
+            viscosities: &viscosities,
+            rates: None,
+        }],
+        start,
+        time_step: 0.005,
+        rule,
+        geometric: true,
+    };
+    let mut gradient = vec![Vector3::zeros(); x.len()];
+    let energy = term.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+    Ok((energy, gradient))
+}
+
+/// A smooth, uneven deformation of the reference shape, scaled by `size`.
+fn deformed(reference: &[Vector3<f64>], size: f64) -> Vec<Vector3<f64>> {
+    reference
+        .iter()
+        .map(|p| {
+            p + Vector3::new(
+                size * (0.3 * p.y + 2.0 * p.x * p.z / 0.02),
+                size * (-0.2 * p.x + 0.1 * p.z),
+                size * (0.15 * p.x + 3.0 * p.y * p.y / 0.01),
+            )
+        })
+        .collect()
+}
+
+// Kenoma.Tissue.voigt_bracket_nonneg
+#[test]
+fn voigt_dissipation_is_never_negative() -> TestResult {
+    let solid = viscous_block()?;
+    let reference = solid.reference();
+    for start_size in [0.0, 0.1, -0.2] {
+        let start = deformed(reference, start_size);
+        for size in [-0.5, -0.05, 0.02, 0.3, 0.8] {
+            for rule in [
+                RateRule::Backward,
+                RateRule::Newmark {
+                    beta: 0.25,
+                    gamma: 0.5,
+                },
+            ] {
+                let (energy, _) = voigt_at(&solid, &start, &deformed(reference, size), rule)?;
+                assert!(energy >= 0.0, "energy {energy}");
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Tissue.green_rigid
+#[test]
+fn voigt_damping_ignores_a_rigid_motion() -> TestResult {
+    let solid = viscous_block()?;
+    let start = deformed(solid.reference(), 0.2);
+    for angle in [0.01, 0.7, 2.9] {
+        let turn = rotation_about(&Vector3::new(0.3, -1.0, 0.5).normalize(), angle);
+        let moved: Vec<Vector3<f64>> = start
+            .iter()
+            .map(|p| turn * p + Vector3::new(0.1, 0.02, -0.3))
+            .collect();
+        let (energy, gradient) = voigt_at(&solid, &start, &moved, RateRule::Backward)?;
+        let force = gradient.iter().map(|g| g.norm()).fold(0.0, f64::max);
+        assert!(energy.abs() < 1e-16, "energy {energy} J at {angle} rad");
+        assert!(force < 1e-12, "force {force} N at {angle} rad");
     }
     Ok(())
 }

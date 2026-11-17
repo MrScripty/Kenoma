@@ -111,6 +111,7 @@ Proofs: [TimeStepping.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs
 - **Backward Euler divides the swing's energy by exactly $1 + h^2\omega^2$ every step.** The energy dies away for every step size, whatever the material does. *Used for:* why a wobble of the soft tissue fades under backward Euler even in tissue with no damping of its own.
 - **The trapezoidal rule keeps the swing's energy exactly**, for every step size. It adds no damping of its own.
 - **A step of tissue with mass is a search for the lowest point of an energy whose answer obeys Newton's second law.** For one coordinate on a spring of stiffness $k$, $\tfrac12 c(x - \hat x)^2 + \tfrac12 kx^2$ is least where $c(x - \hat x) + kx = 0$. *Used for:* this is why the tissue's step with inertia can use the same search for balance as the step without.
+- **With a damper, the trapezoidal rule loses exactly the damper's work and nothing more.** For mass $m$, damper $c$ and spring $k$, one step of length $h$ lowers the energy by $c\,h\,\bar v^2$, with $\bar v$ the mean of the speeds at the two ends of the step. *Used for:* the energy ledger books the damper's work as the tissue's viscous loss; with this rule nothing is left over for the integrator.
 - **The faster a motion should die away, the more completely one TR-BDF2 step removes it.** The multiplier tends to zero as the decay rate grows. *Used for:* stiff systems, such as a muscle on a stiff tendon, where a rule without this property must take tiny steps or ring.
 
 ## Sharing load between muscles
@@ -143,6 +144,8 @@ Proofs: [Tissue.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 - **The pressure and its rate of change used for volume are the true first and second derivatives of the volume energy $(\kappa/2)(\ln\theta)^2$**, namely $\kappa\ln\theta/\theta$ and $\kappa(1 - \ln\theta)/\theta^2$ for volume ratio $\theta$.
 - **Volume changes with each entry of $F$ at the rate $J$ times the matching entry of the inverse of $F$, transposed.** *Used for:* the force that resists volume change is built from this rate.
 - **The stress the code computes for the ground substance is exactly the rate at which its energy changes with each entry of $F$.** *Used for:* the solver finds the resting shape by following forces downhill in energy, which works only if force and energy agree.
+- **The viscous damping of the ground substance never puts energy in.** The quantity it charges for a rate of shape change, $\operatorname{tr}(M^2) - (\operatorname{tr} M)^2/3$ for a symmetric matrix $M$, is never negative. *Used for:* the tissue's damping can only remove energy.
+- **A rigid turn leaves the strain as it was**: $(QF)^\mathsf{T}(QF) = F^\mathsf{T}F$ for a rotation $Q$. *Used for:* the damping is built on this strain, so a piece of tissue carried round by a bone without changing shape is never damped.
 
 ## Rigid skeleton
 

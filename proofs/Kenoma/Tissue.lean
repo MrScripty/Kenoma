@@ -321,6 +321,28 @@ theorem neoHookean_stress_entry (F : Matrix (Fin 3) (Fin 3) ℝ) (hJ : 0 < F.det
   field_simp
   ring
 
+/-! ## The viscous damping (`viscosity.rs`) -/
+
+/-- **The Kelvin–Voigt bracket is never negative.** For a symmetric 3 × 3
+matrix `M` with diagonal `a b c` and off-diagonal `d e f`,
+`tr(M²) − (tr M)²/3 = |dev M|² ≥ 0`. With `M = A^½ Z A^½` this is the bracket
+of the step's dissipation potential, so the potential, and the power the
+viscous stress dissipates at the step's rate, are never negative. Rust item:
+`tissue::viscosity::brick_response` (the energy `c (tr(Y Y) − tr(Y)²/3)`). -/
+theorem voigt_bracket_nonneg (a b c d e f : ℝ) :
+    0 ≤ (a ^ 2 + b ^ 2 + c ^ 2 + 2 * (d ^ 2 + e ^ 2 + f ^ 2)) - (a + b + c) ^ 2 / 3 := by
+  nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (a - c),
+    sq_nonneg d, sq_nonneg e, sq_nonneg f]
+
+/-- **Green strain is blind to a rigid rotation:** `(QF)ᵀ(QF) = FᵀF` when
+`QᵀQ = 1`. A step that turns the tissue rigidly leaves `E`, and so the
+viscous term's `ΔE`, potential and force, unchanged: rigid motion of any size
+is not damped. Rust item: `tissue::viscosity::Voigt` (through
+`brick_response`, which sees the positions only through `FᵀF`). -/
+theorem green_rigid {n : ℕ} (Q F : Matrix (Fin n) (Fin n) ℝ) (hQ : Qᵀ * Q = 1) :
+    (Q * F)ᵀ * (Q * F) = Fᵀ * F := by
+  rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Qᵀ, hQ, Matrix.one_mul]
+
 end
 
 end Kenoma.Tissue
