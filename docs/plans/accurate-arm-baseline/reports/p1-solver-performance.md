@@ -852,4 +852,4 @@ Every source cited is in the registry (`nocedal-wright-2006`, `george1973-nested
 On the worktree branch, not pushed:
 - `84439984`: the counts, the curvature probe, the toggles, the ordering, the growing steps and the harness;
 - `fd50f151`: a clippy fix in the step control;
-- P3-DOC-COMMIT: this report section, the ledger entry and the book-pass list.
+- `ac71fec1`: this report section, the ledger entry and the book-pass list.
