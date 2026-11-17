@@ -328,13 +328,72 @@ impl<'a> System<'a> {
             self.evaluate_kept_only(x, &mut fresh)?;
             return self.positive_stiffness_filtered(x, &fresh, stiffness, filter);
         }
+        self.gather_filtered(x, kept, stiffness, filter, Curvature::Positive)
+    }
+
+    /// Overwrites `stiffness` with the system's stiffness in shape `x`, each
+    /// brick's part from `kept` filtered as `filter` says and the terms'
+    /// part as `terms` says (round P11: the parts of the exact stiffness
+    /// tried one by one, [`super::newton::FallbackOptions`]). `kept` must
+    /// have been kept in this same shape, or nothing is done and `false`
+    /// returned. With [`EigenFilter::Clamp`] and [`Curvature::Positive`] it
+    /// is [`Self::positive_stiffness`].
+    pub fn stiffness_filtered(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        stiffness: &mut BlockMatrix,
+        filter: EigenFilter,
+        terms: Curvature,
+    ) -> Result<bool, SolidError> {
+        let same_shape = kept.x.len() == x.len()
+            && kept.x.iter().zip(x).all(|(a, b)| {
+                a.iter()
+                    .zip(b.iter())
+                    .all(|(p, q)| p.to_bits() == q.to_bits())
+            });
+        if !same_shape || kept.bodies.len() != self.bodies.len() {
+            return Ok(false);
+        }
+        self.gather_filtered(x, kept, stiffness, filter, terms)?;
+        Ok(true)
+    }
+
+    /// [`Self::gather_positive`] into the unknowns' matrix, reduced when
+    /// nodes are tied.
+    fn gather_filtered(
+        &self,
+        x: &[Vector3<f64>],
+        kept: &KeptStiffness,
+        stiffness: &mut BlockMatrix,
+        filter: EigenFilter,
+        terms: Curvature,
+    ) -> Result<(), SolidError> {
         if self.extension.is_empty() {
-            return self.gather_positive(x, kept, stiffness, filter);
+            return self.gather_positive(x, kept, stiffness, filter, terms);
         }
         let mut full = self.full_pattern();
-        self.gather_positive(x, kept, &mut full, filter)?;
+        self.gather_positive(x, kept, &mut full, filter, terms)?;
         self.reduction().reduce(&self.extension, &full, stiffness);
         Ok(())
+    }
+
+    /// Each body's solid, activations, fibre history and first node, for
+    /// the diagnosis of round P11 ([`super::indefinite`]).
+    pub(super) fn body_parts(&self) -> Vec<(&Solid, &[f64], Option<&FibreHistory>, usize)> {
+        self.bodies
+            .iter()
+            .map(|body| (body.solid, body.activations, body.history, body.offset))
+            .collect()
+    }
+
+    /// The bricks' stiffnesses `kept` holds for body `body`, if any.
+    pub(super) fn kept_bricks<'k>(
+        &self,
+        kept: &'k KeptStiffness,
+        body: usize,
+    ) -> Option<&'k [SMatrix<f64, 24, 24>]> {
+        kept.bodies.get(body).map(Vec::as_slice)
     }
 
     /// The positive stiffness over every node, the bricks' part from
@@ -345,6 +404,7 @@ impl<'a> System<'a> {
         kept: &KeptStiffness,
         matrix: &mut BlockMatrix,
         filter: EigenFilter,
+        terms: Curvature,
     ) -> Result<(), SolidError> {
         matrix.clear();
         for (body, bricks) in self.bodies.iter().zip(&kept.bodies) {
@@ -359,7 +419,7 @@ impl<'a> System<'a> {
         // the matrix.
         let mut gradient = vec![Vector3::zeros(); x.len()];
         for term in &self.terms {
-            term.accumulate(x, &mut gradient, Some(matrix), Curvature::Positive)?;
+            term.accumulate(x, &mut gradient, Some(matrix), terms)?;
         }
         Ok(())
     }
@@ -560,7 +620,7 @@ impl System<'_> {
 }
 
 /// How a brick's negative curvature is removed for the positive stiffness.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum EigenFilter {
     /// Negative eigenvalues set to zero ([`Curvature::Positive`]).
     #[default]
@@ -569,6 +629,13 @@ pub enum EigenFilter {
     /// (`chen2024-abs-eigen`): a path-changing prototype
     /// ([`super::newton::PathOptions::absolute_eigenvalues`]).
     Absolute,
+    /// Round P11: every brick's exact stiffness, unfiltered (the
+    /// diagnosis's parts of the exact stiffness).
+    Keep,
+    /// Round P11: negative eigenvalues set to zero only in the bricks with
+    /// an eigenvalue below minus this stiffness, in N/m; the other bricks
+    /// kept exact ([`super::newton::FallbackOptions::partial`]).
+    Partial(f64),
 }
 
 /// Each brick's stiffness in one shape, as [`System::evaluate_keeping`]

@@ -596,3 +596,24 @@ On `worktree-agent-a0f93a5d34e4f9c7c`; report `reports/joint-round-seating-ligam
 **Seated:** ulna 2.48 mm and 6.19° (R14m 2.0–2.5 mm, 6–8°), notch congruent (Eckstein abstracts only), radius slid 1.47 mm, dish 12.3 mm tilted 16° (constructed), forearm axis 95.1° to the flexion axis, 1.8 mm apart; carrying angle −0.1° (reported, not fixed); ulnar variance +2.1 mm (rough). AB-cut valgus at 30° 29.23° → 9.12° (derived band 6.4–12.2°); 1.3–2.1° of it is free axial rotation. Worse: I18 strain 13.6 % (atlas 10.1 %), medial strain 112 % of failure; radial share 0–33 % (27–40 % with one clearance). The fan does not fix I18 (13.0 %); the extensor group makes the whole-LCL-cut state finite and passes L1; the capsule passes C1. C4 and C5 still fail. Curl 301 → 310 s, 1735 → 2162 steps.
 
 **Owner decisions:** in the report, section 8.
+
+## 2026-11-17 — P11: why the exact stiffness is indefinite, and fallback steps as toggles; none turned on
+
+On `worktree-agent-a729c59fbfd235d86` (from `4ba8b1a4`; code `92aeffea`, report and records after it); report `reports/p11-stiffness-fallback.md`.
+
+- **New:** `biomech::tissue::indefinite` (the toggle `why`) and `biomech::tissue::fallback` (the toggles `ncg`, `trust`, `negcurv`, `partial`, `blend`, `lm=S`, `ptc=T`), each off by default and named in `TISSUE_PATH`. Also `Solid::brick_parts`, `System::stiffness_filtered`, and `EigenFilter::Keep` and `EigenFilter::Partial`.
+- **Bit-exact off:** the setup and 12 steps match `4ba8b1a4` byte for byte (28 dumps), and so do they with `why`. The whole curl matches `elbow-curl.kenrun` byte for byte.
+- **Diagnosis** (561 failures):
+  - with the bricks clamped and the terms exact, `K` factorises at 89 % of failures; with only the terms' curvature dropped, at 7 %;
+  - 76–92 % of bricks are slightly indefinite, through the volume term's `p ∂²θ` (dominant in 48–78 %) and the isochoric fibre term; the clamp discards 0.01–0.11 % of their trace;
+  - 0.04–4.6 bricks per body decide definiteness (clamping only them factorises at all 581 failures tried);
+  - along its step the clamp overstates the curvature 1.2–1.8× near balance.
+- **12 steps:** `ncg,lm=100` takes 137 iterations against 296, modelled 0.34 and wall 0.51 run side by side. Alone, `ncg` gives 0.68, `lm=100` 0.39 and `ptc=0.002` 0.47. `trust`, `negcurv`, `partial` and `blend` lose.
+- **Whole 2 kg curl, `ncg,lm=100`:** 5,782 iterations against 5,357, of them 2,543 against 2,542 begun below 1 N; positive steps 901 against 3,920. The time: a modelled 0.94 and 0.91 measured side by side. Within I46 (0.108°, 0.13 N·m, 3.5 N); MET.
+- **With `gravity,dynamics=bossak:0.5,damping=voigt,voigt-rate=backward`** (12 steps): 0.70 modelled.
+- **Not built:** Gauss-point projection (argued in report §2).
+- **Checks:**
+  - workspace: 953 passed, the known 7 failed;
+  - clippy, with and without `parallel`, and fmt: clean;
+  - book with WASM: built;
+  - labs: 74 laboratories checked, 0 failed (two earlier runs under load 190 checked only 9 and 25 laboratories, with none failed; the run at load 20 checked all 74)..
