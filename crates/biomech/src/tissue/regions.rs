@@ -43,6 +43,10 @@ pub enum Region {
     Muscle,
     /// Tendon between the belly and the insertion attachment.
     InsertionTendon,
+    /// Tendon inside the belly, running on from the tendon of insertion,
+    /// onto which fibres insert (an aponeurosis; [`super::internal_tendon`]).
+    /// [`Regions::from_area`] never assigns it.
+    InternalTendon,
 }
 
 /// Why regions could not be assigned.

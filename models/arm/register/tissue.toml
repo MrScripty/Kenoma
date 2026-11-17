@@ -445,3 +445,159 @@ value = "Keep 1e8 Pa as a numerical near-incompressibility setting and record it
 basis = "Chosen: the measured 2.4-2.6 GPa (ruby2021, our arithmetic) would leave the volume change unchanged in practice (both ratios to the shear modulus exceed 1e4) and stiffen the solver; no quasi-static measurement exists to prefer another value."
 population = "50 living patients (calf, ruby2021)."
 changes = "None; re-labelling only. Raising it would slow tissue_muscles.rs and tissue_lift.rs balances without changing their results measurably (expected, not run)."
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_long].internal_tendon.from_insertion_mm"
+value = 126.7
+unit = "mm"
+quantity = "Reach of the biceps's internal tendon from its insertion along the long head's body"
+derivation = "direct"
+how = "The distal tendon's whole measured length, free tendon plus internal tendon (walton2015, Table 1)."
+why = "The fibres of both heads insert on the internal tendon above the muscle-tendon junction."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "126.7 +/- 10.7 mm total; internal 63.8 +/- 11.6 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_long].internal_tendon.width_mm"
+value = 12.0
+unit = "mm"
+quantity = "Width of the biceps's internal tendon"
+derivation = "direct"
+how = "As measured (walton2015, Table 1); taken through the middle of each cross-section (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "12.0 +/- 4.2 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].internal_tendon.from_insertion_mm"
+value = 63.8
+unit = "mm"
+quantity = "Reach of the internal tendon from the short head's end (its junction with the long head)"
+derivation = "constructed"
+how = "The measured internal tendon's length (walton2015), measured from the short head's body's end, taken to be the muscle-tendon junction (constructed)."
+why = "The short head's fibres insert on the shared internal tendon."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "internal tendon 63.8 +/- 11.6 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].internal_tendon.width_mm"
+value = 12.0
+unit = "mm"
+quantity = "Width of the internal tendon in the short head's body"
+derivation = "direct"
+how = "As for the long head (walton2015)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "12.0 +/- 4.2 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachialis].internal_tendon.from_insertion_mm"
+value = 75.0
+unit = "mm"
+quantity = "Reach of brachialis's aponeurosis from its insertion"
+derivation = "constructed"
+how = "Half the length of the atlas's body along it (149 mm on 8 mm cubes); no measurement of how far the aponeurosis reaches was found (R10b)."
+why = "Its fibres run from the humerus onto an aponeurosis on its superficial side (herbert1995; leonello2007)."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "herbert1995"
+value = "fascicles to the aponeurosis at 9.0 +/- 2.0 deg relaxed; no aponeurosis length"
+subjects = "8 living adults"
+method = "ultrasound"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachioradialis].internal_tendon.from_insertion_mm"
+value = 127.5
+unit = "mm"
+quantity = "Reach of brachioradialis's tendon from its insertion (a lower bound)"
+derivation = "direct"
+how = "The tendon's length as retrieved with the aponeurosis it was cut from (blaker2026), a lower bound on how far it runs into the belly."
+why = "The fibres insert on the tendon where it runs on into the belly."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "free tendon 100.0 +/- 21.6 mm; as retrieved 127.5 +/- 14.1 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachioradialis].internal_tendon.width_mm"
+value = 6.7
+unit = "mm"
+quantity = "Width of brachioradialis's internal tendon"
+derivation = "analogue"
+how = "The free tendon's major axis at mid-length (blaker2026), taken for its part inside the belly (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "major axis 6.66 +/- 1.13 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[extensor_carpi_radialis_longus].internal_tendon.from_insertion_mm"
+value = 220.6
+unit = "mm"
+quantity = "Reach of ECRL's tendon from its insertion (a lower bound)"
+derivation = "direct"
+how = "The tendon's length as retrieved with its aponeurosis (blaker2026), a lower bound."
+why = "The fibres insert on the tendon where it runs on into the belly."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "free tendon 178.1 +/- 21.7 mm; as retrieved 220.6 +/- 21.6 mm"
+used = true
+[[parameter.candidates]]
+source = "sarosi2026"
+value = "useful overlap of belly and tendon 0.1 cm"
+subjects = "9 (abstract only)"
+method = "dissection for tendon transfer"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[extensor_carpi_radialis_longus].internal_tendon.width_mm"
+value = 6.1
+unit = "mm"
+quantity = "Width of ECRL's internal tendon"
+derivation = "analogue"
+how = "The free tendon's major axis at mid-length (blaker2026), taken for its part inside the belly (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "blaker2026"
+cohort = "blaker2026"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
+value = "major axis 6.14 mm"
+used = true

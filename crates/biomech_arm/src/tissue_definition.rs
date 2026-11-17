@@ -57,6 +57,8 @@ pub enum TissueDefinitionError {
     Duplicate { name: String },
     #[error("`{owner}` is attached to the muscle `{muscle}`, which is not defined")]
     UnknownMuscle { owner: String, muscle: String },
+    #[error("`{owner}` names the bone `{bone}`, which is not defined")]
+    UnknownBone { owner: String, bone: String },
 }
 
 /// A constant with its unit and where it comes from.
@@ -153,6 +155,37 @@ pub struct TissueMuscleDefinition {
     /// are not ends of the muscle (its fibres do not start or stop there).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub held: Vec<AttachmentDefinition>,
+    /// The tendon that runs on from the insertion into the belly (an
+    /// aponeurosis or internal tendon), onto which the fibres from the
+    /// origin insert; `None` where none is described, and the fibres then
+    /// run from origin to insertion.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub internal_tendon: Option<InternalTendonDefinition>,
+}
+
+/// Where a muscle's internal tendon lies inside its body.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct InternalTendonDefinition {
+    /// How far it reaches from the insertion end of the body, along the
+    /// body's length from origin to insertion, in metres.
+    pub from_insertion: f64,
+    pub face: InternalTendonFace,
+    /// Sources of the values and how they were chosen.
+    pub source: String,
+    pub note: String,
+}
+
+/// Which part of the body's cross-section an internal tendon takes.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum InternalTendonFace {
+    /// A band through the middle of each cross-section, `width` metres
+    /// across (and at least the cube nearest the middle).
+    Core { width: f64 },
+    /// The outer layer of the body on the side of each cross-section away
+    /// from the bone named.
+    AwayFromBone { bone: String },
 }
 
 /// A bone the bodies are kept out of.
@@ -313,6 +346,26 @@ impl TissueDefinition {
                             owner: muscle.name.clone(),
                             muscle: other.clone(),
                         });
+                    }
+                }
+            }
+            if let Some(tendon) = &muscle.internal_tendon {
+                positive(
+                    &muscle.name,
+                    "the internal tendon's reach",
+                    tendon.from_insertion,
+                )?;
+                match &tendon.face {
+                    InternalTendonFace::Core { width } => {
+                        positive(&muscle.name, "the internal tendon's width", *width)?;
+                    }
+                    InternalTendonFace::AwayFromBone { bone } => {
+                        if self.bones.iter().all(|known| &known.name != bone) {
+                            return Err(TissueDefinitionError::UnknownBone {
+                                owner: muscle.name.clone(),
+                                bone: bone.clone(),
+                            });
+                        }
                     }
                 }
             }

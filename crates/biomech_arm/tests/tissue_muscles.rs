@@ -138,6 +138,15 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok("path") => settings.path_gain = true,
         _ => {}
     }
+    // `TISSUE_FIBRES=line` builds every body's fibres from origin to
+    // insertion, as before the internal tendons (tissue round 10); `own`
+    // gives the fibres onto an internal tendon their own path's length as
+    // their resting length.
+    match std::env::var("TISSUE_FIBRES").as_deref() {
+        Ok("line") => settings.internal_tendons = false,
+        Ok("own") => settings.own_fibre_lengths = true,
+        _ => {}
+    }
     settings
 }
 
@@ -3183,8 +3192,10 @@ fn measure_how_the_smooth_surfaces_read_each_other() -> TestResult {
 /// and whether the fibre points from origin toward insertion as the path
 /// does (the fibre law reads only `|F a|`, so a reversed direction would
 /// change nothing, but a turned one would). Percentiles by tissue volume,
-/// for the tendon of origin, the belly and the tendon of insertion apart. `TISSUE_MUSCLES` chooses the
-/// bodies (every one by default), `TISSUE_SPACING` the cubes (8 mm).
+/// for the tendon of origin, the belly, the tendon of insertion and an
+/// internal tendon apart. `TISSUE_MUSCLES` chooses the bodies (every one by
+/// default), `TISSUE_SPACING` the cubes (8 mm), `TISSUE_FIBRES` the fibres
+/// ([`body_settings`]).
 #[test]
 #[ignore = "a measurement that takes seconds"]
 fn measure_fibre_directions_against_the_line_paths() -> TestResult {
@@ -3207,7 +3218,7 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
     );
     for name in &names {
         let muscle = tissue.muscle(name).ok_or("no such muscle")?;
-        let body = MuscleBody::build(&arm, &tissue, muscle, &BodySettings::with_spacing(spacing))?;
+        let body = MuscleBody::build(&arm, &tissue, muscle, &body_settings(spacing))?;
         let path = arm.model.muscles()[body.line.index]
             .path
             .state(arm.model.skeleton(), &q)?;
@@ -3229,6 +3240,7 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
             Region::OriginTendon,
             Region::Muscle,
             Region::InsertionTendon,
+            Region::InternalTendon,
         ] {
             let mut rows: Vec<(f64, f64, bool)> = Vec::new();
             for (cell, cube) in body.lattice.cells().iter().enumerate() {
@@ -3248,7 +3260,7 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
                     continue;
                 };
                 let along = (b - a).normalize();
-                let cosine = body.field.directions()[cell].dot(&along);
+                let cosine = body.directions[cell].dot(&along);
                 rows.push((
                     cosine.abs().clamp(0.0, 1.0).acos().to_degrees(),
                     cube.fill,
@@ -3286,6 +3298,7 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
                     Region::OriginTendon => "origin tendon",
                     Region::Muscle => "muscle",
                     Region::InsertionTendon => "insertion tendon",
+                    Region::InternalTendon => "internal tendon",
                 },
                 rows.len(),
                 percentile(0.1),
@@ -3295,6 +3308,105 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
                 beyond(30.0),
                 beyond(45.0)
             );
+        }
+    }
+    Ok(())
+}
+
+/// Pennation and shape under contraction, against the measurements of
+/// R10b stage 4 (tissue round 10): each muscle alone on 8 mm cubes at the
+/// elbow angles `TISSUE_ANGLES` (11.9° and 90° by default) and the
+/// activations `TISSUE_ACTIVATIONS` (relaxed, 0.3 and 1 by default). For
+/// each state: the mean angle of the fibres to the muscle's line and to the
+/// direction of the tendon in the same cube ([`TissueArm::cube_deformation`]),
+/// the thickness of the middle 40 % of the belly forward and its width
+/// across, and the deformation of the cubes. Herbert & Gandevia 1995
+/// (`herbert1995`, read in full): brachialis 9.0 ± 2.0° relaxed whatever
+/// the elbow angle, 22–30° (24.7 ± 2.4°) fully active at 90°. Akagi et al.
+/// 2011 (`akagi2011`, abstract): on contraction the elbow flexors thicken
+/// and narrow. `TISSUE_MUSCLES` chooses the muscles (brachialis and the
+/// long head of biceps by default).
+#[test]
+#[ignore = "a measurement that takes minutes"]
+fn measure_pennation_and_shape_under_contraction() -> TestResult {
+    use biomech_arm::tissue_arm::CubeDeformation;
+    use nalgebra::Vector3;
+    type Row = (
+        f64,
+        f64,
+        Option<CubeDeformation>,
+        Option<f64>,
+        Option<f64>,
+        f64,
+    );
+    let tissue = TissueDefinition::atlas()?;
+    let chosen =
+        std::env::var("TISSUE_MUSCLES").unwrap_or_else(|_| "brachialis,biceps_long".into());
+    let names: Vec<&str> = chosen.split(',').map(str::trim).collect();
+    let angles = numbers_from_env("TISSUE_ANGLES", &[11.9, 90.0]);
+    let activations = numbers_from_env("TISSUE_ACTIVATIONS", &[RESTING, 0.3, 1.0]);
+    let mut outcomes: Vec<Result<Vec<Row>, String>> = Vec::new();
+    std::thread::scope(|scope| {
+        let running: Vec<_> = names
+            .iter()
+            .map(|name| {
+                let (tissue, angles, activations) = (&tissue, &angles, &activations);
+                scope.spawn(move || {
+                    let mut rows = Vec::new();
+                    let inspect = |_: &Arm, bodies: &TissueArm, case: &Case, _: &TissueLoad| {
+                        rows.push((
+                            case.angle,
+                            case.activation,
+                            bodies.cube_deformation(0),
+                            bodies.thickness(0, &Vector3::x(), (0.3, 0.7)),
+                            bodies.thickness(0, &Vector3::z(), (0.3, 0.7)),
+                            case.body_force,
+                        ));
+                    };
+                    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+                    measure(tissue, name, spacing, angles, activations, inspect)
+                        .map(|_| rows)
+                        .map_err(|error| error.to_string())
+                })
+            })
+            .collect();
+        for handle in running {
+            outcomes.push(
+                handle
+                    .join()
+                    .unwrap_or_else(|_| Err("the measurement panicked".into())),
+            );
+        }
+    });
+    println!(
+        "| muscle | elbow | activation | pull | fibre angle to the muscle's line: reference, now | \
+         to the tendon's direction: reference, now | thickness forward | width across | cubes \
+         inverted, nearly inverted, distorted | distortion: 99th percentile, largest |\n\
+         |---|---|---|---|---|---|---|---|---|---|"
+    );
+    for (name, outcome) in names.iter().zip(&outcomes) {
+        match outcome {
+            Ok(rows) => {
+                for (angle, activation, deformation, thick, wide, pull) in rows {
+                    let Some(m) = deformation else { continue };
+                    println!(
+                        "| {name} | {angle:.1}° | {activation:.2} | {pull:.1} N | {:.1}°, {:.1}° | \
+                         {:.1}°, {:.1}° | {:.1} mm | {:.1} mm | {}, {}, {} | {:.2}, {:.2} |",
+                        m.fibre_angle_reference.to_degrees(),
+                        m.fibre_angle_now.to_degrees(),
+                        m.tendon_angle_reference.to_degrees(),
+                        m.tendon_angle_now.to_degrees(),
+                        thick.unwrap_or(f64::NAN) * 1e3,
+                        wide.unwrap_or(f64::NAN) * 1e3,
+                        m.inverted,
+                        m.near_inverted,
+                        m.distorted,
+                        m.distortion[1],
+                        m.distortion[2],
+                    );
+                }
+            }
+            Err(error) => println!("| {name} | failed: {error} |"),
         }
     }
     Ok(())

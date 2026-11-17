@@ -25,9 +25,9 @@ use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{self, BodySettings};
 use biomech_arm::tissue_definition::{
-    AttachedTo, AttachmentDefinition, Constant, SurfaceDefinition, TissueBoneDefinition,
-    TissueConstants, TissueDefinition, TissueMuscleDefinition, TissueSeptumDefinition,
-    TISSUE_SCHEMA,
+    AttachedTo, AttachmentDefinition, Constant, InternalTendonDefinition, InternalTendonFace,
+    SurfaceDefinition, TissueBoneDefinition, TissueConstants, TissueDefinition,
+    TissueMuscleDefinition, TissueSeptumDefinition, TISSUE_SCHEMA,
 };
 use biomech_arm::Arm;
 use nalgebra::Vector3;
@@ -361,7 +361,7 @@ fn muscle_definition(
     muscle: &MuscleSpec,
     surface: &Surface,
     ends: &Prepared,
-) -> TissueMuscleDefinition {
+) -> Result<TissueMuscleDefinition, BuildError> {
     let area_of = |vertices: &[usize]| vertices.iter().map(|&v| surface.area[v]).sum::<f64>();
     let indices = |vertices: &[usize]| vertices.iter().map(|&v| v as u32).collect();
     let attachment = |on: &AttachedTo, vertices: &[usize], rule: &str| AttachmentDefinition {
@@ -370,7 +370,7 @@ fn muscle_definition(
         area: rounded(area_of(vertices)),
         rule: rule.to_string(),
     };
-    TissueMuscleDefinition {
+    Ok(TissueMuscleDefinition {
         name: muscle.name.clone(),
         atlas_file: muscle.surface.clone(),
         // Rounded to 1e-13 m³: a muscle as small as ECRL (25 cm³) must keep
@@ -384,7 +384,12 @@ fn muscle_definition(
             .iter()
             .map(|(on, vertices, rule)| attachment(on, vertices, rule))
             .collect(),
-    }
+        internal_tendon: muscle
+            .internal_tendon
+            .as_ref()
+            .map(|tendon| tendon.definition(&muscle.name))
+            .transpose()?,
+    })
 }
 
 /// The landmark name of a footprint measured from the centre of the
@@ -625,8 +630,61 @@ struct MuscleSpec {
     /// two ends.
     #[serde(default)]
     held_on: Vec<String>,
+    /// The tendon that runs on from the insertion into the belly, onto which
+    /// the fibres insert.
+    #[serde(default)]
+    internal_tendon: Option<InternalTendonSpec>,
     #[serde(default)]
     note: String,
+}
+
+/// A muscle's internal tendon or aponeurosis, as `tissue-spec.toml` gives
+/// it (see the comment above its first use there).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InternalTendonSpec {
+    from_insertion_mm: f64,
+    face: InternalTendonFaceSpec,
+    /// Width of a band through the middle (`face = "core"`), in millimetres.
+    #[serde(default)]
+    width_mm: Option<f64>,
+    /// The bone the outer layer faces away from (`face = "away_from_bone"`).
+    #[serde(default)]
+    bone: Option<String>,
+    source: String,
+    note: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum InternalTendonFaceSpec {
+    Core,
+    AwayFromBone,
+}
+
+impl InternalTendonSpec {
+    fn definition(&self, muscle: &str) -> Result<InternalTendonDefinition, BuildError> {
+        let face = match (self.face, self.width_mm, &self.bone) {
+            (InternalTendonFaceSpec::Core, Some(width), None) => InternalTendonFace::Core {
+                width: width * 1e-3,
+            },
+            (InternalTendonFaceSpec::AwayFromBone, None, Some(bone)) => {
+                InternalTendonFace::AwayFromBone { bone: bone.clone() }
+            }
+            _ => {
+                return Err(BuildError::Spec(format!(
+                    "tissue-spec.toml: {muscle}'s internal tendon: a core needs `width_mm` and no \
+                     `bone`, a face away from a bone needs `bone` and no `width_mm`"
+                )))
+            }
+        };
+        Ok(InternalTendonDefinition {
+            from_insertion: self.from_insertion_mm * 1e-3,
+            face,
+            source: self.source.clone(),
+            note: self.note.clone(),
+        })
+    }
 }
 
 /// Which part of the contact with a bone is the attachment.
@@ -1360,7 +1418,7 @@ pub fn build(
             .zip(&built_surfaces)
             .zip(&prepared)
             .map(|((muscle, surface), ends)| muscle_definition(muscle, surface, ends))
-            .collect(),
+            .collect::<Result<_, _>>()?,
         bones: obstacles.clone(),
     };
     let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
@@ -1468,7 +1526,7 @@ pub fn build(
                 format!(" {}", muscle.note)
             }
         ));
-        muscles.push(muscle_definition(muscle, surface, ends));
+        muscles.push(muscle_definition(muscle, surface, ends)?);
     }
 
     let definition = TissueDefinition {
