@@ -377,19 +377,22 @@ impl EnergyTerm for Voigt<'_> {
                     found: body.viscosities.len(),
                 });
             }
-            for (index, (element, &viscosity)) in
-                elements.iter().zip(body.viscosities).enumerate()
-            {
+            let hessian = stiffness.as_ref().map(|_| curvature);
+            // Each brick apart (on several threads with the `parallel`
+            // feature), then added in the order of the bricks, so the sums
+            // are the same bit for bit either way.
+            let respond = |index: usize| -> Result<Option<BrickViscous>, SolidError> {
+                let viscosity = body.viscosities[index];
                 if viscosity == 0.0 {
-                    continue;
+                    return Ok(None);
                 }
-                let nodes = element.nodes.map(|node| node + body.offset);
+                let nodes = elements[index].nodes.map(|node| node + body.offset);
                 let corners = nodes.map(|node| x[node]);
                 let start = nodes.map(|node| self.start[node]);
                 let (brick, _) = body.solid.brick_and_material(index);
                 let (gradients, _) = brick.gauss_points();
                 let volumes = body.solid.point_volumes(index);
-                let response = brick_response(
+                brick_response(
                     gradients,
                     &volumes,
                     &start,
@@ -398,12 +401,30 @@ impl EnergyTerm for Voigt<'_> {
                     self.time_step,
                     self.rule,
                     body.rates.map(|list| &list[index]),
-                    stiffness.as_ref().map(|_| curvature),
+                    hessian,
                 )
+                .map(Some)
                 .map_err(|source| SolidError::Deformation {
                     element: index,
                     source,
-                })?;
+                })
+            };
+            #[cfg(feature = "parallel")]
+            let responses: Vec<Result<Option<BrickViscous>, SolidError>> = {
+                use rayon::prelude::*;
+                (0..elements.len())
+                    .into_par_iter()
+                    .with_min_len(super::solid::BRICKS_PER_TASK)
+                    .map(respond)
+                    .collect()
+            };
+            #[cfg(not(feature = "parallel"))]
+            let responses = (0..elements.len()).map(respond);
+            for (element, response) in elements.iter().zip(responses) {
+                let Some(response) = response? else {
+                    continue;
+                };
+                let nodes = element.nodes.map(|node| node + body.offset);
                 energy += response.energy;
                 for (node, force) in nodes.iter().zip(&response.gradient) {
                     gradient[*node] += force;
