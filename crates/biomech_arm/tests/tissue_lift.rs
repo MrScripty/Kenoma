@@ -405,6 +405,11 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         (f64::INFINITY, 0.0, Vec::new()),
         (f64::INFINITY, 0.0, Vec::new()),
     ];
+    // Round P10: the permanent interfaces' largest slip, pressure, shear
+    // and gap over the recorded frames, by pair, when `TISSUE_PATH` names
+    // `interfaces=`.
+    let mut interfaces: std::collections::BTreeMap<(usize, usize), [f64; 4]> =
+        std::collections::BTreeMap::new();
     let running = Instant::now();
     let work = biomech::tissue::counters::snapshot();
     // The round-P7 counts start with the curl, not with its setup.
@@ -456,6 +461,15 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     &elbow.activations,
                 ));
                 stress_seconds += computing.elapsed().as_secs_f64();
+            }
+            for (a, b, tractions) in elbow.bodies.tissue.interface_tractions()? {
+                let entry = interfaces.entry((a, b)).or_insert([0.0; 4]);
+                for traction in &tractions {
+                    entry[0] = entry[0].max(traction.slip.norm());
+                    entry[1] = entry[1].max(traction.pressure.abs());
+                    entry[2] = entry[2].max(traction.shear.norm());
+                    entry[3] = entry[3].max(traction.gap.abs());
+                }
             }
             thickness.push((
                 sample.time,
@@ -519,6 +533,17 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         Ok(())
     })?;
     let seconds = running.elapsed().as_secs_f64();
+    for ((a, b), [slip, pressure, shear, gap]) in &interfaces {
+        println!(
+            "interface {} / {}: largest slip {:.2} mm, pressure {:.0} Pa, shear {:.0} Pa, gap {:.4} mm",
+            elbow.bodies.bodies[*a].name,
+            elbow.bodies.bodies[*b].name,
+            slip * 1e3,
+            pressure,
+            shear,
+            gap * 1e3
+        );
+    }
     println!("curl's {}", common::solver::solver_work(&work).0);
     let names: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
     for line in common::solver::switching(&names, &elbow.bodies.obstacles) {

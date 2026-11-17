@@ -76,9 +76,11 @@ use super::contact::{
     contact_pressure, Augmented, BodyContact, BodyObstacle, ContactSettings, ContactSurface,
     ObstacleContact, RigidObstacle, Smooth,
 };
+use super::dynamics::Integrator;
 use super::dynamics::{
     BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
+use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
 use super::newton::{minimise_each_reusing, minimise_with, Factorisation, PathOptions, Problem};
@@ -88,7 +90,6 @@ use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
 use super::system::System;
 use super::tie::{Tie, TiedPoint};
-use super::dynamics::Integrator;
 use super::viscosity::{advance_rates, RateRule, StrainMotion, ViscousBody, ViscousStep, Voigt};
 use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
@@ -503,6 +504,11 @@ pub struct CoupledTissue {
     /// What the ledger keeps of the end of the last balance: the skeleton's
     /// pose and the forces of each term ([`ledger::Start`]).
     ledger_start: Option<ledger::Start>,
+    /// The permanent interface of each directed pair, when
+    /// [`TissuePath::interfaces`] is set: made at the start of the first
+    /// balance (`None` for the second direction of a pair, which the
+    /// interface of the first covers); empty until then.
+    shared: Vec<Option<SharedInterface>>,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -521,6 +527,11 @@ pub struct TissuePath {
     /// (`febio-sliding-elastic`), so that the balance is not sought again
     /// for a change that small.
     pub pressure_change: Option<f64>,
+    /// Round P10. Pairs of bodies kept apart against each other's
+    /// triangles ([`CoupledTissue::with_mesh_pairs`]) are held instead by
+    /// one permanent interface each ([`super::interface`]), paired in the
+    /// shape of the first balance; `None` keeps the contact.
+    pub interfaces: Option<SharedInterfaces>,
 }
 
 /// Updates of the contact pressures in one solve that may fail to lower
@@ -631,6 +642,7 @@ enum PairTerm<'a> {
     Cubes(Smooth<BodyContact<'a>>),
     Surface(SurfaceContact<'a>),
     Mesh(MeshContact<'a>),
+    Shared(&'a SharedInterface),
 }
 
 impl PairTerm<'_> {
@@ -647,6 +659,11 @@ impl PairTerm<'_> {
                 deepest: found.deepest,
                 touching: found.touching,
             }),
+            Self::Shared(term) => term.load(x).map(|found| super::contact::BodyLoad {
+                force: found.force,
+                deepest: found.largest_gap,
+                touching: term.points.len() - found.unpaired,
+            }),
         }
     }
 
@@ -655,6 +672,7 @@ impl PairTerm<'_> {
             Self::Cubes(term) => term.deepest_penetration(x),
             Self::Surface(term) => term.deepest_penetration(x),
             Self::Mesh(term) => term.deepest_penetration(x),
+            Self::Shared(term) => term.load(x).map(|found| found.largest_gap),
         }
     }
 }
@@ -671,6 +689,7 @@ impl super::system::EnergyTerm for PairTerm<'_> {
             Self::Cubes(term) => term.accumulate(x, gradient, stiffness, curvature),
             Self::Surface(term) => term.accumulate(x, gradient, stiffness, curvature),
             Self::Mesh(term) => term.accumulate(x, gradient, stiffness, curvature),
+            Self::Shared(term) => term.accumulate(x, gradient, stiffness, curvature),
         }
     }
 }
@@ -1027,6 +1046,7 @@ impl CoupledTissue {
             viscosities: (0..count).map(|_| None).collect(),
             ledger: None,
             ledger_start: None,
+            shared: Vec::new(),
         })
     }
 
@@ -1081,7 +1101,10 @@ impl CoupledTissue {
                 }
                 .into());
             }
-            if list.iter().any(|value| !(value.is_finite() && *value >= 0.0)) {
+            if list
+                .iter()
+                .any(|value| !(value.is_finite() && *value >= 0.0))
+            {
                 return Err(CoupledError::InvalidViscosity { body });
             }
         }
@@ -1509,6 +1532,12 @@ impl CoupledTissue {
             else {
                 continue;
             };
+            if let Some(interface) = self.shared.get(pair) {
+                if let Some(interface) = interface {
+                    body_terms.push((a, b, PairTerm::Shared(interface)));
+                }
+                continue;
+            }
             let settings = ContactSettings {
                 stiffness: self.settings.body_stiffness,
                 offset: self.pair_offsets[pair],
@@ -1840,6 +1869,7 @@ impl CoupledTissue {
         time_step: Option<f64>,
     ) -> Result<TissueLoad, CoupledError> {
         self.check_activations(activations)?;
+        self.make_interfaces()?;
         let kinematics = skeleton.kinematics(q)?;
         // Fibre state at the start of the step, body by body.
         let histories = match time_step {
@@ -1941,9 +1971,10 @@ impl CoupledTissue {
         let mut ends = ends;
         if let RateRule::Newmark { .. } = rule {
             for (index, end_motion) in ends.iter_mut().enumerate() {
-                let (Some(end_motion), Some(step)) =
-                    (end_motion.as_mut(), self.groups[index].viscous_start.as_ref())
-                else {
+                let (Some(end_motion), Some(step)) = (
+                    end_motion.as_mut(),
+                    self.groups[index].viscous_start.as_ref(),
+                ) else {
                     continue;
                 };
                 let group = &self.groups[index];
@@ -2040,10 +2071,46 @@ impl CoupledTissue {
         starts: &[Vec<Vector3<f64>>],
     ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
         self.take_planes(kinematics, activations, histories, starts)?;
+        let (moved, stale) = self.hold_interfaces(starts)?;
+        if let (Some(trace), true) = (self.trace, self.shared.iter().any(Option::is_some)) {
+            trace(&format!(
+                "interfaces at the start: {moved} points paired on another triangle, {stale} with another gap"
+            ));
+        }
         let (mut shapes, mut reports, pressures) =
             self.solve_groups(kinematics, activations, histories, starts, true)?;
         self.keep_pressures(pressures);
         self.report(&reports, None);
+        // Held interfaces are paired again where the balance found has
+        // carried their points to other triangles, and the balance sought
+        // again ([`SharedInterfaces::held`]).
+        let repairings = self.path.interfaces.map_or(0, |choice| choice.repairings);
+        for _ in 0..repairings {
+            let (moved, stale) = self.hold_interfaces(&shapes)?;
+            if let Some(trace) = self.trace {
+                trace(&format!(
+                    "interfaces: {moved} points paired on another triangle, {stale} with another gap"
+                ));
+            }
+            if stale == 0 {
+                break;
+            }
+            let (next, next_reports, pressures) =
+                self.solve_groups(kinematics, activations, histories, &shapes, false)?;
+            self.keep_pressures(pressures);
+            self.report(&next_reports, None);
+            reports = next_reports
+                .into_iter()
+                .zip(&reports)
+                .map(|((mut report, halvings), (earlier, earlier_halvings))| {
+                    report.iterations += earlier.iterations;
+                    report.positive_steps += earlier.positive_steps;
+                    report.linear_iterations += earlier.linear_iterations;
+                    (report, halvings + earlier_halvings)
+                })
+                .collect();
+            shapes = next;
+        }
         // With the pressures solved for in the searches
         // ([`PathOptions::semismooth`]) they are not updated between them:
         // only the held planes are taken again.
@@ -2306,6 +2373,106 @@ impl CoupledTissue {
     /// stored energies must take this off.
     pub fn augmentation_energy(&self) -> f64 {
         self.augmentation_energy
+    }
+
+    /// Makes the permanent interfaces of [`TissuePath::interfaces`] in the
+    /// present shapes, once: one for each pair kept apart against each
+    /// other's triangles, the first body's contact points against the
+    /// second's surface ([`SharedInterface::pair`]); the second direction
+    /// of the pair gets none. Nothing is done when the option is off.
+    fn make_interfaces(&mut self) -> Result<(), CoupledError> {
+        let Some(choice) = self.path.interfaces else {
+            return Ok(());
+        };
+        if !self.shared.is_empty() {
+            return Ok(());
+        }
+        let mut shared = Vec::with_capacity(self.directed_pairs.len());
+        for (pair, &(a, b)) in self.directed_pairs.iter().enumerate() {
+            let earlier = self.directed_pairs[..pair].contains(&(b, a));
+            let group = &self.groups[self.place[a].0];
+            let (slot_a, slot_b) = (self.place[a].1, self.place[b].1);
+            let made = match (earlier, group.samples.get(slot_a), group.meshes.get(slot_b)) {
+                (false, Some(Some(samples)), Some(Some((mesh, _)))) => Some(SharedInterface::pair(
+                    &samples.points,
+                    super::interface::InterfacePatch {
+                        vertices: mesh.vertices.clone(),
+                        triangles: mesh.triangles.clone(),
+                        closed: true,
+                    },
+                    &group.x,
+                    super::interface::InterfaceSettings {
+                        law: choice.law,
+                        stiffness: self.settings.body_stiffness,
+                        reach: choice.reach,
+                    },
+                )?),
+                _ => None,
+            };
+            shared.push(made);
+        }
+        self.shared = shared;
+        Ok(())
+    }
+
+    /// Holds each permanent interface's points where the closest-point
+    /// search pairs them in `shapes` (one shape per group), when
+    /// [`SharedInterfaces::held`] is set, and adds the change this makes to
+    /// the interfaces' energy there to [`Self::augmentation_energy`].
+    /// Returns how many points changed triangle and how many of them read
+    /// another gap ([`SharedInterface::renew`]).
+    fn hold_interfaces(
+        &mut self,
+        shapes: &[Vec<Vector3<f64>>],
+    ) -> Result<(usize, usize), CoupledError> {
+        if !self.path.interfaces.is_some_and(|choice| choice.held) {
+            return Ok((0, 0));
+        }
+        let (mut moved, mut stale) = (0, 0);
+        for (pair, &(a, _)) in self.directed_pairs.iter().enumerate() {
+            let Some(Some(interface)) = self.shared.get(pair) else {
+                continue;
+            };
+            let Some(shape) = shapes.get(self.place[a].0) else {
+                continue;
+            };
+            let energy = |interface: &SharedInterface| -> Result<f64, SolidError> {
+                let mut gradient = vec![Vector3::zeros(); shape.len()];
+                super::system::EnergyTerm::accumulate(
+                    interface,
+                    shape,
+                    &mut gradient,
+                    None,
+                    Curvature::Exact,
+                )
+            };
+            let before = energy(interface)?;
+            let mut renewed = interface.clone();
+            let (changed, read) = renewed.renew(shape)?;
+            moved += changed;
+            stale += read;
+            self.augmentation_energy += energy(&renewed)? - before;
+            self.shared[pair] = Some(renewed);
+        }
+        Ok((moved, stale))
+    }
+
+    /// The traction across each permanent interface in the present shape
+    /// ([`TissuePath::interfaces`]): the first and second body of the pair
+    /// and the traction at each of the first body's points on it. Empty
+    /// while there are none.
+    pub fn interface_tractions(
+        &self,
+    ) -> Result<Vec<(usize, usize, Vec<InterfaceTraction>)>, CoupledError> {
+        let mut found = Vec::new();
+        for (interface, &(a, b)) in self.shared.iter().zip(&self.directed_pairs) {
+            let Some(interface) = interface else {
+                continue;
+            };
+            let group = &self.groups[self.place[a].0];
+            found.push((a, b, interface.tractions(&group.x)?));
+        }
+        Ok(found)
     }
 
     /// Keeps paired bodies apart against each other's reconstructed

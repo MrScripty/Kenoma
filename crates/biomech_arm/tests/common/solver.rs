@@ -6,10 +6,11 @@ use std::error::Error;
 
 use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::{CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER};
+use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
-use biomech_arm::tissue_elbow::StepControl;
 use biomech_arm::tissue_damping::TissueDamping;
+use biomech_arm::tissue_elbow::StepControl;
 use biomech_arm::tissue_mass::TissueMass;
 
 /// The ways of reaching the tissue's balance that change its path, named in
@@ -39,12 +40,24 @@ use biomech_arm::tissue_mass::TissueMass;
 ///   With `semismooth` the switching is counted too.
 /// - round P9: the tissue's damping and energy ledger, read by
 ///   [`tissue_damping`].
+/// - round P10: `interfaces=shared` (each pair of bodies held by one
+///   permanent interface with the saturating shear of loose tissue instead
+///   of contact), `interfaces=shared-free` (frictionless),
+///   `interfaces=shared-bonded`; `interface-reach=MM` (the pairing's reach
+///   at rest, in millimetres; 2 unless named); `interface-inside` (the
+///   closest point searched inside the energy instead of held through each
+///   search and renewed at the start of each solve); `interface-repair=N`
+///   (pair again and solve again up to N times within a solve while points
+///   change triangle; 0 unless named).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
         return Ok(path);
     };
     let (mut adapt, mut remember) = (false, false);
+    let mut interface_reach = 2.0e-3;
+    let mut interface_inside = false;
+    let mut interface_repairings = 0;
     let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
     let (_, others) = TissueDamping::from_items(others)?;
     for item in others {
@@ -78,6 +91,25 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
                     path.newton.semismooth = Some(Semismooth { observe_only: true })
                 }
             }
+            Some(("interfaces", kind)) => {
+                let law = match kind {
+                    "shared" => InterfaceLaw::Sliding(Tangential::loose_tissue()),
+                    "shared-free" => InterfaceLaw::Sliding(Tangential::Free),
+                    "shared-bonded" => InterfaceLaw::Bonded,
+                    _ => return Err(format!("TISSUE_PATH: interfaces={kind} is not known").into()),
+                };
+                path.interfaces = Some(SharedInterfaces {
+                    law,
+                    reach: 0.0,
+                    held: true,
+                    repairings: 0,
+                });
+            }
+            Some(("interface-reach", millimetres)) => {
+                interface_reach = millimetres.parse::<f64>()? * 1e-3
+            }
+            None if item == "interface-inside" => interface_inside = true,
+            Some(("interface-repair", count)) => interface_repairings = count.parse()?,
             None if item == "absolute" => path.newton.absolute_eigenvalues = true,
             None if item == "predictor" => path.newton.predictor = true,
             None if item == "adapt" => adapt = true,
@@ -91,6 +123,11 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             }
             _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
         }
+    }
+    if let Some(interfaces) = &mut path.interfaces {
+        interfaces.reach = interface_reach;
+        interfaces.held = !interface_inside;
+        interfaces.repairings = interface_repairings;
     }
     match &mut path.newton.shift {
         Some(shift) => {
