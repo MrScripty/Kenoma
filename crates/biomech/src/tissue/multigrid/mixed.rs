@@ -35,7 +35,7 @@
 //! `S̃_e = 1/c₁ₑ + g_eᵀ D⁻¹ g_e`, `D` the node blocks of `A'`. MINRES then
 //! solves the symmetric indefinite system.
 
-use nalgebra::{Matrix3, SVector, Vector3};
+use nalgebra::{Matrix3, SMatrix, SVector, Vector3};
 
 use super::csr::Csr;
 use super::hierarchy::{Hierarchy, MultigridError, MultigridOptions};
@@ -79,6 +79,33 @@ impl MixedSystem {
         held: &[Held],
         augmentation: f64,
     ) -> Result<Self, MixedError> {
+        Self::split(solid, x, activations, held, augmentation, false)
+    }
+
+    /// As [`Self::for_solid`], with each brick's shape-changing part `A_e`
+    /// stripped of its negative curvature (its negative eigenvalues set to
+    /// zero) before the volume-changing part, which is positive, is added
+    /// back: the mixed form's own positive stiffness. It is not the
+    /// positive stiffness of the condensed brick, which clamps `K_e` whole
+    /// (P4 section 7, item 5).
+    pub fn for_solid_positive(
+        solid: &Solid,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        held: &[Held],
+        augmentation: f64,
+    ) -> Result<Self, MixedError> {
+        Self::split(solid, x, activations, held, augmentation, true)
+    }
+
+    fn split(
+        solid: &Solid,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        held: &[Held],
+        augmentation: f64,
+        positive: bool,
+    ) -> Result<Self, MixedError> {
         if !(0.0..1.0).contains(&augmentation) {
             return Err(MixedError::Augmentation(augmentation));
         }
@@ -92,8 +119,16 @@ impl MixedSystem {
             let mut g = response.dilatation_gradient;
             let c = weight * response.volumetric_curvature;
             let kept = augmentation * c;
-            // A'_e = w H − (c − c₀) g gᵀ.
-            let hessian = response.hessian * weight - g * g.transpose() * (c - kept);
+            // A_e = w H − c g gᵀ, then A'_e = A_e + c₀ g gᵀ.
+            let mut shape = response.hessian * weight - g * g.transpose() * c;
+            if positive {
+                let eigen = shape.symmetric_eigen();
+                let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
+                shape = eigen.eigenvectors
+                    * SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
+                    * eigen.eigenvectors.transpose();
+            }
+            let hessian = shape + g * g.transpose() * kept;
             for (a, &row) in element.nodes.iter().enumerate() {
                 for (b, &column) in element.nodes.iter().enumerate() {
                     let block: Matrix3<f64> = hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned();
@@ -116,6 +151,22 @@ impl MixedSystem {
             remaining,
             held: held.to_vec(),
         })
+    }
+
+    /// The condensed matrix `A' + Bᵀ C₁ B` as blocks, for a direct solve of
+    /// the same system (held coordinates as in the displacement block).
+    pub fn condensed(&self) -> BlockMatrix {
+        let mut matrix = self.displacement.clone();
+        for ((nodes, g), c) in self.rows.iter().zip(&self.remaining) {
+            let outer = g * g.transpose() * *c;
+            for (a, &row) in nodes.iter().enumerate() {
+                for (b, &column) in nodes.iter().enumerate() {
+                    let block: Matrix3<f64> = outer.fixed_view::<3, 3>(3 * a, 3 * b).into_owned();
+                    matrix.add(row, column, &block);
+                }
+            }
+        }
+        matrix
     }
 
     /// Unknowns of the saddle-point system: three per node, one per brick.

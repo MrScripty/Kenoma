@@ -382,17 +382,19 @@ fn measure_the_rate_against_poisson_ratio_and_cell_size() {
 #[test]
 #[ignore = "a measurement: several minutes optimised"]
 fn measure_the_mixed_form_on_the_block() {
-    // R12c's block with the arm's fibres, both ends held,
-    // its exact stiffness at the reference shape: the displacement
-    // multigrid's conjugate gradients against the mixed form's MINRES (β
-    // from `MIXED_AUGMENTATION`), to 1e-6 and 1e-2, each against the
-    // direct answer. The fibres' activation is `MIXED_ACTIVATION` (0): fully
-    // active, the exact stiffness at the reference is not positive definite.
+    // R12c's block with the arm's fibres at activation `MIXED_ACTIVATION`
+    // (1), both ends held. Its exact stiffness at the reference shape is not
+    // positive definite, so the matrix is the mixed form's own positive
+    // stiffness (`MixedSystem::for_solid_positive`: each brick's
+    // shape-changing part clamped, its volume-changing part kept), solved
+    // by the direct solver in its condensed form, by the displacement
+    // multigrid's conjugate gradients, and by the mixed form's MINRES (β
+    // from `MIXED_AUGMENTATION`), to 1e-6 and 1e-2.
     let options = options();
     let activation: f64 = std::env::var("MIXED_ACTIVATION")
         .ok()
         .and_then(|text| text.parse().ok())
-        .unwrap_or(0.0);
+        .unwrap_or(1.0);
     println!("activation {activation}");
     println!("{options:?}");
     println!(
@@ -403,20 +405,24 @@ fn measure_the_mixed_form_on_the_block() {
     for (mm, divisions) in sizes() {
         let solid = block(divisions, mm * 1e-3, muscle(1e8, true));
         let held = ends_held(&solid);
-        let mut k = solid.stiffness_pattern();
-        if solid
-            .assemble(solid.reference(), &[activation], Some(&mut k))
-            .is_err()
-        {
-            panic!("evaluates");
-        }
+        let mixed = match MixedSystem::for_solid_positive(
+            &solid,
+            solid.reference(),
+            &[activation],
+            &held,
+            augmentation(5230.0 / 1e8),
+        ) {
+            Ok(m) => m,
+            Err(error) => panic!("split: {error}"),
+        };
+        let k = mixed.condensed();
         let rhs = load(&solid);
         let started = Instant::now();
         let Some(direct) = DirectSolver::analyse(&k, &held) else {
             panic!("analysis");
         };
         let Some(reference) = direct.solve(&k, &rhs) else {
-            println!("| {mm} mm | the exact stiffness is not positive definite |");
+            println!("| {mm} mm | not positive definite |");
             continue;
         };
         let direct_seconds = started.elapsed().as_secs_f64();
@@ -439,16 +445,6 @@ fn measure_the_mixed_form_on_the_block() {
                 relative_difference(&x, &reference)
             );
         }
-        let mixed = match MixedSystem::for_solid(
-            &solid,
-            solid.reference(),
-            &[activation],
-            &held,
-            augmentation(5230.0 / 1e8),
-        ) {
-            Ok(m) => m,
-            Err(error) => panic!("split: {error}"),
-        };
         let started = Instant::now();
         let mixed_hierarchy = match multigrid::stiffness_hierarchy(
             &mixed.displacement,
