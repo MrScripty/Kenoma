@@ -727,6 +727,8 @@ impl Solid {
         let filtered = |hessian: &SMatrix<f64, 24, 24>| match filter {
             EigenFilter::Clamp => positive_part(hessian),
             EigenFilter::Absolute => absolute_part(hessian),
+            EigenFilter::Keep => *hessian,
+            EigenFilter::Partial(threshold) => partial_part(hessian, threshold),
         };
         #[cfg(feature = "parallel")]
         let positive: Vec<SMatrix<f64, 24, 24>> = {
@@ -828,6 +830,76 @@ impl Solid {
         }
         Ok(response)
     }
+
+    /// The exact stiffness of brick `index` in shape `x` split into its
+    /// three parts, which sum to it: the ground substance's shear, the
+    /// fibres, and the volume (its curvature and its pressure's geometric
+    /// term), each evaluated alone; with the brick's mean volume ratio and
+    /// fibre stretch (round P11's diagnosis,
+    /// [`super::newton::FallbackOptions::why`]). The inputs must have
+    /// passed [`Self::check`].
+    pub(super) fn brick_parts(
+        &self,
+        index: usize,
+        x: &[Vector3<f64>],
+        activations: &[f64],
+        history: Option<&FibreHistory>,
+    ) -> Result<BrickParts, SolidError> {
+        let element = &self.elements[index];
+        let material = &self.materials[element.material];
+        let fibre = match &material.fibre_law {
+            Some(law) => activations
+                .get(element.activation_group)
+                .map(|&activation| (element.fibre, law.as_ref() as &dyn FibreLaw, activation)),
+            None => None,
+        };
+        let corners = element.nodes.map(|node| x[node]);
+        let step = history.map(|history| FibreStep {
+            previous_stretch: &history.stretches[index],
+            time_step: history.time_step,
+        });
+        let part = |shear_modulus: f64, bulk_modulus: f64, with_fibre: bool| {
+            let properties = ElementMaterial {
+                shear_modulus,
+                bulk_modulus,
+                fibre: if with_fibre { fibre } else { None },
+            };
+            self.bricks[index]
+                .evaluate_part(
+                    &corners,
+                    &properties,
+                    step.as_ref(),
+                    &self.shares[index],
+                    true,
+                )
+                .map_err(|source| SolidError::Deformation {
+                    element: index,
+                    source,
+                })
+        };
+        let shear = part(material.shear_modulus, 0.0, false)?;
+        let fibres = part(0.0, 0.0, true)?;
+        let volume = part(0.0, material.bulk_modulus, false)?;
+        Ok(BrickParts {
+            shear: shear.hessian,
+            fibres: fibre.is_some().then_some(fibres.hessian),
+            volume: volume.hessian,
+            volume_ratio: volume.volume_ratio,
+            fibre_stretch: fibres.fibre_stretch,
+            activation: fibre.map_or(0.0, |(_, _, activation)| activation),
+        })
+    }
+}
+
+/// A brick's exact stiffness in parts ([`Solid::brick_parts`]).
+pub(super) struct BrickParts {
+    pub shear: SMatrix<f64, 24, 24>,
+    /// `None` for a brick without fibres.
+    pub fibres: Option<SMatrix<f64, 24, 24>>,
+    pub volume: SMatrix<f64, 24, 24>,
+    pub volume_ratio: f64,
+    pub fibre_stretch: f64,
+    pub activation: f64,
 }
 
 /// A brick's stiffness with its negative curvature removed, its negative
@@ -846,6 +918,23 @@ fn absolute_part(hessian: &SMatrix<f64, 24, 24>) -> SMatrix<f64, 24, 24> {
     let absolute = eigen.eigenvalues.map(f64::abs);
     eigen.eigenvectors
         * SMatrix::<f64, 24, 24>::from_diagonal(&absolute)
+        * eigen.eigenvectors.transpose()
+}
+
+/// A brick's stiffness with its negative eigenvalues set to zero when one
+/// is below `-threshold` (N/m), and as it is otherwise
+/// ([`EigenFilter::Partial`]).
+fn partial_part(hessian: &SMatrix<f64, 24, 24>, threshold: f64) -> SMatrix<f64, 24, 24> {
+    if positive_but_for_rounding(hessian) {
+        return *hessian;
+    }
+    let eigen = hessian.symmetric_eigen();
+    if eigen.eigenvalues.min() >= -threshold {
+        return *hessian;
+    }
+    let clamped = eigen.eigenvalues.map(|value| value.max(0.0));
+    eigen.eigenvectors
+        * SMatrix::<f64, 24, 24>::from_diagonal(&clamped)
         * eigen.eigenvectors.transpose()
 }
 

@@ -14,6 +14,7 @@ use std::error::Error;
 use biomech::tissue::extension::{
     Aggregation, Extension, ExtensionError, TiedNode, MAX_AGGREGATION_STEPS,
 };
+use biomech::tissue::fallback::{Continuation, FallbackOptions};
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::newton::{
     minimise_reusing, minimise_with, Factorisation, PathOptions, Shift, ShiftMetric,
@@ -484,10 +485,24 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
         diagnose: true,
         ..PathOptions::default()
     })?;
+    // Round P11's diagnosis of the failures changes nothing either.
+    let (examined, _) = solve(&PathOptions {
+        fallback: FallbackOptions {
+            why: true,
+            ..FallbackOptions::default()
+        },
+        ..PathOptions::default()
+    })?;
+    let failures = biomech::tissue::indefinite::take_records();
+    println!(
+        "{} failures of the exact stiffness examined",
+        failures.len()
+    );
     for (a, b) in reference
         .iter()
         .zip(&plain)
         .chain(reference.iter().zip(&probed))
+        .chain(reference.iter().zip(&examined))
     {
         for axis in 0..3 {
             assert_eq!(a[axis].to_bits(), b[axis].to_bits());
@@ -501,6 +516,14 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
             remember: !adapt,
         }),
         ..PathOptions::default()
+    };
+    let fallback = |fallback: FallbackOptions| PathOptions {
+        fallback,
+        ..PathOptions::default()
+    };
+    let continuation = |metric: ShiftMetric, size: f64| FallbackOptions {
+        continuation: Some(Continuation { metric, size }),
+        ..FallbackOptions::default()
     };
     for path in [
         PathOptions {
@@ -535,6 +558,30 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
             nested_dissection: true,
             ..PathOptions::default()
         },
+        // Round P11's ways.
+        fallback(FallbackOptions {
+            newton_cg: true,
+            ..FallbackOptions::default()
+        }),
+        fallback(FallbackOptions {
+            trust: true,
+            ..FallbackOptions::default()
+        }),
+        fallback(FallbackOptions {
+            negative_curvature: true,
+            ..FallbackOptions::default()
+        }),
+        fallback(FallbackOptions {
+            newton_cg: true,
+            negative_curvature: true,
+            ..FallbackOptions::default()
+        }),
+        fallback(FallbackOptions {
+            partial: true,
+            ..FallbackOptions::default()
+        }),
+        fallback(continuation(ShiftMetric::Identity, 1.0)),
+        fallback(continuation(ShiftMetric::LumpedMass, 1.0 / (0.005 * 0.005))),
     ] {
         let (x, iterations) = solve(&path)?;
         let apart = x

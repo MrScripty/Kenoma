@@ -6,6 +6,8 @@ use std::error::Error;
 
 use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::{CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER};
+use biomech::tissue::fallback::{self, Continuation};
+use biomech::tissue::indefinite;
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
@@ -40,6 +42,16 @@ use biomech_arm::tissue_mass::TissueMass;
 ///   With `semismooth` the switching is counted too.
 /// - round P9: the tissue's damping and energy ledger, read by
 ///   [`tissue_damping`].
+/// - round P11: `why` (diagnose each failure of the exact stiffness:
+///   which bricks and parts are indefinite, what the positive stiffness
+///   adds; changes no result), `ncg` (Newton–CG on the exact stiffness
+///   preconditioned by the positive one), `trust` (the same within a
+///   Steihaug–Toint radius), `negcurv` (the curvilinear search along a
+///   direction of negative curvature), `partial` (clamp only the most
+///   indefinite bricks first), `blend` (step with a fraction of the clamp,
+///   the smallest of a ladder that factorises), `lm=S` (`K + σI` at every iteration, `σ` =
+///   S N/m times the force over the search's first force), `ptc=T` (the
+///   same with the lumped mass over T², T in seconds).
 /// - round P10: `interfaces=shared` (each pair of bodies held by one
 ///   permanent interface with the saturating shear of loose tissue instead
 ///   of contact), `interfaces=shared-free` (frictionless),
@@ -84,6 +96,25 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
                 })
             }
             Some(("reuse", steps)) => path.newton.reuse = steps.parse()?,
+            Some(("lm", size)) => {
+                path.newton.fallback.continuation = Some(Continuation {
+                    metric: ShiftMetric::Identity,
+                    size: size.parse()?,
+                })
+            }
+            Some(("ptc", time)) => {
+                let time: f64 = time.parse()?;
+                path.newton.fallback.continuation = Some(Continuation {
+                    metric: ShiftMetric::LumpedMass,
+                    size: 1.0 / (time * time),
+                })
+            }
+            None if item == "why" => path.newton.fallback.why = true,
+            None if item == "ncg" => path.newton.fallback.newton_cg = true,
+            None if item == "trust" => path.newton.fallback.trust = true,
+            None if item == "negcurv" => path.newton.fallback.negative_curvature = true,
+            None if item == "partial" => path.newton.fallback.partial = true,
+            None if item == "blend" => path.newton.fallback.blend = true,
             Some(("pshift", size)) => path.newton.positive_shift = Some(size.parse()?),
             None if item == "semismooth" => path.newton.semismooth = Some(Semismooth::default()),
             None if item == "switching" => {
@@ -297,6 +328,18 @@ pub fn solver_work(earlier: &Counts) -> (String, Counts) {
     // P7), since the last call.
     static LAST: std::sync::Mutex<Option<semismooth::Work>> = std::sync::Mutex::new(None);
     let contact = semismooth::work();
+    // This round's fallback work (P11), since the last call.
+    static LAST_FALLBACK: std::sync::Mutex<Option<[u64; fallback::WORKS]>> =
+        std::sync::Mutex::new(None);
+    let fallback_now = fallback::work();
+    let fallback_line = match LAST_FALLBACK.lock() {
+        Ok(mut last) => {
+            let line = fallback::describe_work(&fallback_now, &last.unwrap_or_default());
+            *last = Some(fallback_now);
+            line
+        }
+        Err(_) => fallback::describe_work(&fallback_now, &[0; fallback::WORKS]),
+    };
     let since = match LAST.lock() {
         Ok(mut last) => {
             let since = contact.since(&last.unwrap_or_default());
@@ -308,7 +351,7 @@ pub fn solver_work(earlier: &Counts) -> (String, Counts) {
     (
         format!(
             "work: {}; iterations below {} N {} (shapes below it reached by a switch {}), \
-             semismooth updates {} (solves {}, active readings {}, cut back {})",
+             semismooth updates {} (solves {}, active readings {}, cut back {}); {}",
             now.since(earlier),
             semismooth::SMALL_FORCE,
             since.small_force_iterations,
@@ -316,7 +359,8 @@ pub fn solver_work(earlier: &Counts) -> (String, Counts) {
             since.updates,
             since.inner_solves,
             since.active_readings,
-            since.cut_back
+            since.cut_back,
+            fallback_line
         ),
         now,
     )
@@ -409,6 +453,144 @@ pub fn diagnosis() -> Vec<String> {
             sizes.nested_dissection,
             sizes.interface_nodes
         ));
+    }
+    lines
+}
+
+/// The diagnoses of the exact stiffness's failures since the last call
+/// (`TISSUE_PATH=why`, round P11), summarised as lines of text; `bodies`
+/// names the system's bodies.
+pub fn why(bodies: &[String]) -> Vec<String> {
+    let records = indefinite::take_records();
+    if records.is_empty() {
+        return Vec::new();
+    }
+    let mut lines = Vec::new();
+    let count = records.len();
+    let share = |n: usize| 100.0 * n as f64 / count.max(1) as f64;
+    let bands = [
+        records.iter().filter(|r| r.residual > 10.0).count(),
+        records
+            .iter()
+            .filter(|r| r.residual > 1.0 && r.residual <= 10.0)
+            .count(),
+        records.iter().filter(|r| r.residual <= 1.0).count(),
+    ];
+    let no_terms = records
+        .iter()
+        .filter(|r| r.without_term_curvature == Some(true))
+        .count();
+    let no_bricks = records
+        .iter()
+        .filter(|r| r.without_brick_curvature == Some(true))
+        .count();
+    lines.push(format!(
+        "why: {count} failures of the exact stiffness examined ({} above 10 N, {} at 1–10 N, {} \
+         below 1 N); positive definite without the terms' curvature {no_terms} ({:.0} %), with \
+         the bricks clamped and the terms exact {no_bricks} ({:.0} %)",
+        bands[0],
+        bands[1],
+        bands[2],
+        share(no_terms),
+        share(no_bricks)
+    ));
+    // The curvature the positive stiffness gives its own step, against the
+    // exact stiffness's, by band.
+    for (band, (low, high)) in [(10.0, f64::INFINITY), (1.0, 10.0), (0.0, 1.0)]
+        .into_iter()
+        .map(|(low, high)| (format!("{low}–{high} N"), (low, high)))
+    {
+        let mut ratios: Vec<f64> = records
+            .iter()
+            .filter(|r| r.residual > low && r.residual <= high && r.step_positive > 0.0)
+            .map(|r| r.step_exact / r.step_positive)
+            .collect();
+        if ratios.is_empty() {
+            continue;
+        }
+        ratios.sort_by(f64::total_cmp);
+        let negative = ratios.iter().filter(|&&q| q < 0.0).count();
+        let q = |f: f64| ratios[((ratios.len() - 1) as f64 * f).round() as usize];
+        let mut promised: Vec<f64> = records
+            .iter()
+            .filter(|r| r.residual > low && r.residual <= high && r.step_positive > 0.0)
+            .map(|r| r.step_positive / r.step_slope.max(f64::MIN_POSITIVE))
+            .collect();
+        promised.sort_by(f64::total_cmp);
+        lines.push(format!(
+            "why, {band}: along the positive stiffness's step dᵀKd / dᵀK₊d: 10 % {:.3}, median \
+             {:.3}, 90 % {:.3}; negative in {negative} of {}; dᵀK₊d / (−gᵀd) median {:.3}",
+            q(0.1),
+            q(0.5),
+            q(0.9),
+            ratios.len(),
+            promised[(promised.len() - 1) / 2]
+        ));
+    }
+    let bodies_count = records.iter().map(|r| r.bodies.len()).max().unwrap_or(0);
+    for body in 0..bodies_count {
+        let found: Vec<_> = records.iter().filter_map(|r| r.bodies.get(body)).collect();
+        let with = found.iter().filter(|b| b.indefinite > 0).count();
+        let bricks = found.first().map_or(0, |b| b.bricks);
+        let indefinite: usize = found.iter().map(|b| b.indefinite).sum();
+        let sum = |f: &dyn Fn(&indefinite::BodyCurvature) -> usize| -> usize {
+            found.iter().map(|b| f(b)).sum()
+        };
+        let discarded: f64 = found.iter().map(|b| b.discarded).sum();
+        let trace: f64 = found.iter().map(|b| b.trace).sum();
+        let most = found.iter().map(|b| b.most_negative).fold(0.0, f64::min);
+        let per = |n: usize| 100.0 * n as f64 / indefinite.max(1) as f64;
+        let name = bodies
+            .get(body)
+            .cloned()
+            .unwrap_or_else(|| format!("#{body}"));
+        lines.push(format!(
+            "why {name}: indefinite in {with} of {} failures, {:.1} of {bricks} bricks on average; \
+             discarded trace {:.2e} of {:.2e} ({:.3} %), most negative {:.3e} N/m; parts \
+             negative alone: shear {:.0} %, fibres {:.0} %, volume {:.0} %; most negative part: \
+             shear {:.0} %, fibres {:.0} %, volume {:.0} %; compressed {:.0} %, fibres short {:.0} \
+             %, active {:.0} %",
+            found.len(),
+            indefinite as f64 / found.len().max(1) as f64,
+            -discarded,
+            trace,
+            100.0 * -discarded / trace.max(f64::MIN_POSITIVE),
+            most,
+            per(sum(&|b| b.shear_negative)),
+            per(sum(&|b| b.fibre_negative)),
+            per(sum(&|b| b.volume_negative)),
+            per(sum(&|b| b.dominant[0])),
+            per(sum(&|b| b.dominant[1])),
+            per(sum(&|b| b.dominant[2])),
+            per(sum(&|b| b.compressed)),
+            per(sum(&|b| b.fibre_short)),
+            per(sum(&|b| b.active)),
+        ));
+        let strong = sum(&|b| b.strong);
+        if strong > 0 {
+            let strong_discarded: f64 = found.iter().map(|b| b.strong_discarded).sum();
+            let (low, high) = found.iter().filter(|b| b.strong > 0).fold(
+                (f64::INFINITY, 0.0_f64),
+                |(l, h), b| {
+                    (
+                        l.min(b.strong_volume_ratio.0),
+                        h.max(b.strong_volume_ratio.1),
+                    )
+                },
+            );
+            let of = |n: usize| 100.0 * n as f64 / strong as f64;
+            lines.push(format!(
+                "why {name}, strongly indefinite (below −0.1 of the mean diagonal): {:.2} bricks a \
+                 failure, {:.1} % of the discarded trace; most negative part: shear {:.0} %, \
+                 fibres {:.0} %, volume {:.0} %; compressed {:.0} %; volume ratio {low:.4}–{high:.4}",
+                strong as f64 / found.len().max(1) as f64,
+                100.0 * strong_discarded / discarded.min(-f64::MIN_POSITIVE),
+                of(sum(&|b| b.strong_dominant[0])),
+                of(sum(&|b| b.strong_dominant[1])),
+                of(sum(&|b| b.strong_dominant[2])),
+                of(sum(&|b| b.strong_compressed)),
+            ));
+        }
     }
     lines
 }

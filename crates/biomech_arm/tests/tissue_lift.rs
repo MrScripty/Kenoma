@@ -567,6 +567,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     for line in common::solver::switching(&names, &elbow.bodies.obstacles) {
         println!("curl's {line}");
     }
+    for line in common::solver::why(&names) {
+        println!("{line}");
+    }
     for line in common::solver::diagnosis() {
         println!("{line}");
     }
