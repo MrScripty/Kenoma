@@ -235,7 +235,12 @@ Registry ids: `bodyparts3d-2009` (the surfaces, unchanged from P8). Not in the r
 - **WASM:** `./book/build.sh`.
 - **Labs:** `node tools/labcheck/labcheck.mjs`.
 
-Results: (filled in below once the runs finish)
+Results:
+
+- **Workspace** (dev profile, at load 170–220): 96 test binaries, 960 passed, 7 failed. The 7 are the known seven: elbow strength against Frey-Law, wrist strength, the atlas arm's 2 kg curl, shoulder fibre lengths, `a_muscle_held_at_both_ends_pulls…`, and the two chapter-table tests.
+- **Clippy** (`--workspace --all-targets`): clean.
+- **`./book/build.sh`**: built. `biomech_arm`, with `sha2`, compiled for wasm32.
+- **`node tools/labcheck/labcheck.mjs`**: 74 laboratories, 0 failed.
 
 ## 8. For the owner
 
