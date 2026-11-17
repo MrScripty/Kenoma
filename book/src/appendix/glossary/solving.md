@@ -18,6 +18,8 @@
 
 **Conjugate gradients** — an iterative method for linear equations with a symmetric positive definite matrix, in which each step goes along the residual corrected by a share of the previous direction, so that the directions are conjugate.
 
+**Curvature along a direction** — for a stiffness matrix $K$ and a move $\mathbf{d}$, the number $\mathbf{d}\cdot K\mathbf{d} \div \mathbf{d}\cdot\mathbf{d}$: how fast the slope of the energy changes for each metre moved that way, in newtons per metre.
+
 **Damping (of a joint)** — the fall in a muscle's torque about a joint for each radian per second at which the joint turns, in N·m·s/rad. In a muscle it comes from the slope of the force–velocity curve.
 
 **Elimination** — solving linear equations by using one equation to remove one unknown from the others, until one equation in one unknown is left, and then working backward.
@@ -46,6 +48,8 @@
 
 **Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
 
+**Nested dissection** — an order of elimination that cuts a mesh in half by a separator, numbers the separator last, and does the same inside each half.
+
 **Positive definite** — said of a symmetric matrix for which every possible move costs energy; the matrix of a body at a stable balance.
 
 **Preconditioner** — a cheap, rough solve applied to the residual in every step of an iterative method, which reshapes the bowl into a rounder one.
@@ -54,17 +58,27 @@
 
 **Rate of convergence (of a cycle)** — the fraction of the residual one cycle of an iteration leaves.
 
+**Repaired stiffness** — the stiffness matrix built from bricks whose downward curvatures have each been set to zero; it is always positive semi-definite, so a step made with it points downhill.
+
 **Residual** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
 
 **Restriction** — in multigrid, carrying a residual from a level to the next coarser one.
 
+**Saddle** — a point of an energy that is lowest along some directions and highest along others; at a saddle the forces can balance without the balance being stable.
+
 **Saddle-point system** — a set of symmetric linear equations whose energy rises in some directions and falls in others, like a saddle; its matrix is not positive definite.
+
+**Separator** — a set of nodes, such as a plane of a lattice, whose removal splits a mesh into parts that share no brick.
+
+**Shift** — a stiffness $\sigma$, in newtons per metre, added to every free coordinate of a stiffness matrix to make it positive definite.
 
 **Smoothed aggregation** — a way of building a multigrid's coarse levels from the matrix alone: corners are gathered into small groups, each group becomes a coarse corner that can move by its six rigid motions, and the jumps between groups are smoothed.
 
 **Smoother** — a cheap iteration that corrects each corner from its own equation and its neighbours' values. It removes error that changes sign from corner to corner quickly and smooth error slowly.
 
 **Sparse matrix** — a matrix in which almost every entry is zero.
+
+**Stable balance** — a shape at which the forces balance and the stiffness matrix is positive definite, so that every small push stores energy.
 
 **Steepest descent** — an iterative method for linear equations that moves from each guess along the residual to the lowest point of the bowl on that line.
 
@@ -80,9 +94,11 @@
 
 **TR-BDF2** — the simulator's implicit stepping rule: a trapezoidal stage part of the way through the step and then a stage to its end, both solved with one matrix. It is second order, never makes a decaying quantity grow, and removes infinitely fast parts completely.
 
-**V-cycle** — one pass of multigrid: smooth and restrict level by level down to the coarsest, solve there outright, then prolong and smooth level by level back up.
+**Trust region** — a limit on the length of a Newton step within which the fitted quadratic is trusted; the best step inside it follows downward curvature to its edge.
 
 **Validation** — determining how far a model's equations are an accurate picture of the real world, for the use the model is meant for.
+
+**V-cycle** — one pass of multigrid: smooth and restrict level by level down to the coarsest, solve there outright, then prolong and smooth level by level back up.
 
 **Velocity Verlet** — the stepping rule that changes the velocity by half a step's worth, moves the position for a whole step with that velocity, and then changes the velocity by the other half with the acceleration at the new position. It is also called Störmer–Verlet or leapfrog, and it is of second order.
 

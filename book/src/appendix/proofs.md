@@ -214,6 +214,24 @@ Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma
 - **That mass matrix can always be inverted.** For positive masses and rod lengths it is positive definite at every angle, with determinant $m_2 l_1^2 l_2^2 (m_1 + m_2\sin^2 q_2)$. *Used for:* finding accelerations from forces means solving with this matrix, and the method used works exactly when the matrix has this property.
 - **A swinging weight that obeys the simulator's equation of motion keeps its energy.** *Used for:* any change in the energy of a simulated swing is therefore error made by the stepping rule, which is what the time-stepping laboratory measures.
 
+## Lattice of bricks
+
+A body is laid on a lattice of bricks, and every point of it is carried by the eight corners of its brick, each with a weight that depends on where the point lies in the brick ([A muscle from its surface](../tissue/bodies-from-surfaces.md)).
+
+Proofs: [Lattice.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Lattice.lean)
+
+- **The eight weights add up to one at every point.** *Used for:* a point's mass or force, shared among the corners, is handed out exactly once.
+- **The weights carry every affine motion exactly.** When every corner of a brick is moved by one stretch, shear, turn and shift, every point the brick carries is moved by the same one.
+- **A brick's weight, shared among its corners, adds up to its weight**, whatever its sample points and however its tissue lies in it; for a brick filled to the fraction $\phi$, the corner loads add up to $\rho g \phi V$. *Used for:* the tissue's weight in [Tissue that has weight](../tissue/weight.md), where only the filled part of a cut brick weighs.
+- **Copies of a brick, one for each piece of its material, hold what the brick held:** their filled fractions add up to the brick's. *Used for:* giving two pieces of tissue in one brick their own copies, in [A muscle from its surface](../tissue/bodies-from-surfaces.md), adds no tissue and loses none.
+- **A copy of a brick moves its points as the brick would** when every node, copies included, is moved by one affine motion.
+
+## Steps near a saddle
+
+Proofs: [Newton.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Newton.lean)
+
+- **A mass term larger than the worst downward curvature makes the stiffness positive definite.** If a symmetric stiffness $K$ curves downward by at most $c$ along any direction, and every node's mass is at least $m$, then $K + M/\Delta t^2$ is positive definite whenever $m/\Delta t^2 > c$. The same holds for a shift $\sigma$ larger than $c$. *Used for:* the shifted Newton step and the time step's mass term of [Steps near a saddle](../solving/saddles.md), whose factorisation then succeeds. Whether the arm's matrices have a small enough $c$ for a 5 ms step is a measurement, not a proof: for most of the failed factorisations measured, they do not.
+
 ## Shapes from numbers
 
 A muscle can be described by a few numbers: a cross-section at each place along an axis, written as a Fourier series, and a map from a unit cube onto the muscle whose Jacobian carries fibres drawn in the cube into it. The chapters [A muscle from a few numbers](../shapes/swept-sections.md), [Coordinates that live in the muscle](../shapes/muscle-coordinates.md) and [Meshes that follow the muscle](../shapes/conforming-meshes.md) introduce them.

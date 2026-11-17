@@ -19,3 +19,5 @@ import Kenoma.Sheets
 import Kenoma.Convergence
 import Kenoma.Stress
 import Kenoma.Elements
+import Kenoma.Lattice
+import Kenoma.Newton

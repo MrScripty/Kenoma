@@ -63,12 +63,14 @@
 - [Fibres that feel their own speed](tissue/fibre-speed.md)
 - [Tissues that touch](tissue/contact.md)
 - [Tissue pulling on bone](tissue/attachment.md)
+- [Tissue that has weight](tissue/weight.md)
 - [Stage 5: a muscle in three dimensions](tissue/muscle-3d.md)
 
 # Solving
 
 - [Stiff equations and implicit steps](solving/stiff-steps.md)
 - [Solving many equations at once](solving/linear-systems.md)
+- [Steps near a saddle](solving/saddles.md)
 - [Pressure as an unknown, and multigrid](solving/multigrid.md)
 - [Tissue and skeleton together](solving/coupling.md)
 - [How the simulator is checked](solving/trust.md)

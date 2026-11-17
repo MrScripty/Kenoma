@@ -4,9 +4,14 @@
 //! Every stepping rule and every linear solver these labs run is the
 //! simulator's own, from `biomech::integrate`, `biomech::descent` and
 //! `biomech::tissue`. The labs set up a problem, count the work and draw it.
+//! One exception: `newton-shift` factorises its small band matrices itself,
+//! because the shifted step needs a factorisation to say whether a matrix
+//! is positive definite and the browser build has no direct solver; the
+//! energies, forces and both stiffness matrices it uses are the simulator's.
 
 mod descent_paths;
 mod iteration_budget;
+mod newton_shift;
 mod solver_race;
 mod step_halving;
 mod stiff_decay;
@@ -22,6 +27,7 @@ pub(crate) const NAMES: &[&str] = &[
     "stiff-tendon",
     "descent-paths",
     "tissue-iterations",
+    "newton-shift",
     "tissue-skeleton",
     "step-halving",
     "solver-race",
@@ -37,6 +43,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "stiff-tendon" => Some(boxed(stiff_tendon::StiffTendonLab::new())),
         "descent-paths" => Some(Ok(Box::new(descent_paths::DescentPathsLab::new()))),
         "tissue-iterations" => Some(boxed(tissue_iterations::TissueIterationsLab::new())),
+        "newton-shift" => Some(boxed(newton_shift::NewtonShiftLab::new())),
         "tissue-skeleton" => Some(boxed(tissue_skeleton::TissueSkeletonLab::new())),
         "step-halving" => Some(boxed(step_halving::StepHalvingLab::new())),
         "solver-race" => Some(boxed(solver_race::SolverRaceLab::new())),

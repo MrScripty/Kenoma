@@ -1412,3 +1412,35 @@ value = "about 0.4 MPa"
 subjects = "not applicable"
 method = "textbook description"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/solving/newton_shift.rs::SHEAR"
+value = 5000.0
+unit = "Pa"
+quantity = "Shear modulus of the relaxed tissue of the newton-shift lab's column"
+derivation = "direct"
+how = "eby2015 Table 1, relaxed biceps at 90 deg in adults 20-29 y (5.23 kPa), rounded to 5 kPa, as the tissue labs' MUSCLE_SHEAR_MODULUS."
+why = "Measured relaxed muscle."
+evidence = "one source"
+[[parameter.candidates]]
+source = "eby2015"
+value = "5.23 (SD 1.86) kPa at 90 deg, 20-29 y"
+subjects = "45 adults aged 20-29 of 133"
+method = "in vivo elastography"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sag.rs::DENSITY"
+value = 1060.0
+unit = "kg/m3"
+quantity = "Density of the sag-and-jiggle lab's tissue"
+derivation = "direct"
+how = "ward2005-density abstract: fresh skeletal muscle 1.0597 g/cm3, quoted from Mendez and Keys 1960 (not registered), rounded; the value P5 uses for the arm's tissue."
+why = "Measured fresh muscle, second-hand through an abstract."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ward2005-density"
+value = "1.0597 g/cm3 (fresh, from Mendez and Keys 1960)"
+subjects = "not stated in the abstract"
+method = "quoted measurement"
+used = true
