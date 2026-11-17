@@ -80,6 +80,33 @@
 //!    stiffness allows the lateral head (`reference/measurements/
 //!    i_elbow_body_targets.csv`). [`BodySettings::path_gain`] turns this
 //!    off.
+//!
+//!    **Fibres onto an internal tendon** (step 4 of R10b's stages, tissue
+//!    round 10). Where the definition describes an internal tendon (an
+//!    aponeurosis or tendon that runs on from the insertion into the belly;
+//!    `models/arm/tissue-spec.toml`), its cubes are chosen from the
+//!    measured reach and side ([`biomech::tissue::internal_tendon`]) and
+//!    carry the line model's tendon curve along the field from origin to
+//!    insertion, at its own reference strain, with the line muscle's peak
+//!    force over the internal tendon's cross-section in their station. The
+//!    muscle cubes' fibres then follow a second field, from where the belly
+//!    begins onto the first tendon they meet, which conducts more along the
+//!    muscle than across it by the ratio at which the median fibre path is
+//!    as long as the line muscle's fibres in the atlas pose (fitted to the
+//!    measured optimal fibre length, within 1 to
+//!    [`CONDUCTION_RATIO_LIMIT`]; [`FibreArrangement::conduction_ratio`]).
+//!    Each muscle cube's cross-section is its station's of that field, its
+//!    pennation is the field's own (the belly law adds none), and its
+//!    fibres take the change of length of their own path onto the tendon
+//!    over the line muscle's optimal length, as in the paragraph above.
+//!    [`BodySettings::own_fibre_lengths`] gives each its own path's length as
+//!    its resting length instead (an optimal length of that length over the
+//!    line muscle's normalised fibre length in the atlas pose, every fibre at
+//!    the same sarcomere length there): tried in tissue round 10, it made the
+//!    fibres of short paths stiff, and the curl strayed further and pressed
+//!    deeper into the paired muscles (2.00° and 0.48 mm against 1.82° and
+//!    0.39 mm; the round's report), so it is off.
+//!    [`BodySettings::internal_tendons`] turns the internal tendons off.
 //! 6. **Tendon law.** Tendon cubes carry the line model's tendon curve,
 //!    stretched in the atlas pose as the line muscle's tendon is in that
 //!    balance, with the stress at its reference strain equal to the line
@@ -156,6 +183,7 @@ use biomech::tissue::coupled::{
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
+use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
 use biomech::tissue::lattice::{
     CellTissue, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
 };
@@ -166,8 +194,8 @@ use nalgebra::{DVector, Vector3};
 
 use crate::definition::ArmDefinition;
 use crate::tissue_definition::{
-    AttachedTo, AttachmentDefinition, TissueDefinition, TissueDefinitionError,
-    TissueMuscleDefinition,
+    AttachedTo, AttachmentDefinition, InternalTendonDefinition, InternalTendonFace,
+    TissueDefinition, TissueDefinitionError, TissueMuscleDefinition,
 };
 use crate::{Arm, ArmError};
 
@@ -224,6 +252,21 @@ pub struct BodySettings {
     /// alone (`crates/arm_builder/src/tissue_overlap.rs`). On in
     /// [`Self::with_spacing`].
     pub fibres: bool,
+    /// Whether a muscle whose definition describes an internal tendon gets
+    /// it: its fibres then run from the origin onto that tendon and each
+    /// takes its own path's length as its resting length (step 4 of the
+    /// module description). On in [`Self::with_spacing`]; off, every body's
+    /// fibres run from origin to insertion. The builder makes the shapes
+    /// free of overlap with it off.
+    pub internal_tendons: bool,
+    /// With an internal tendon, whether each muscle cube's fibres take
+    /// their own path's length as their resting length (an optimal length
+    /// of that length over the line muscle's normalised fibre length in the
+    /// atlas pose, so that their normalised length moves with their own
+    /// stretch); off, they keep the line muscle's optimal length and take
+    /// their path's change of length, as without one (step 5). Off in
+    /// [`Self::with_spacing`] (step 5 gives the reason).
+    pub own_fibre_lengths: bool,
 }
 
 impl BodySettings {
@@ -239,6 +282,8 @@ impl BodySettings {
             tie_outer_nodes: true,
             path_gain: true,
             fibres: true,
+            internal_tendons: true,
+            own_fibre_lengths: false,
         }
     }
 }
@@ -287,6 +332,11 @@ pub enum TissueArmError {
     JoinsAbsentBody { muscle: String, other: String },
     #[error("muscle `{muscle}`: its belly's fibres: {source}")]
     Belly { muscle: String, source: BellyError },
+    #[error("muscle `{muscle}`: its internal tendon: {source}")]
+    InternalTendon {
+        muscle: String,
+        source: InternalTendonError,
+    },
     #[error(transparent)]
     Coupled(#[from] CoupledError),
 }
@@ -367,7 +417,48 @@ pub struct BodyFacts {
     /// metres: the tenth, fiftieth and ninetieth percentiles by muscle
     /// volume ([`biomech::tissue::fibre_field::FibreField::line_lengths`]).
     pub path_lengths: [f64; 3],
+    /// Optimal lengths the muscle cubes' fibres would have, were each as
+    /// long as its path at the line muscle's normalised fibre length in the
+    /// atlas pose, in metres: the tenth, fiftieth and ninetieth percentiles
+    /// by muscle volume, to set beside the line muscle's measured optimal
+    /// length. They are the fibres' optimal lengths with
+    /// [`BodySettings::own_fibre_lengths`]; the line muscle's for every cube
+    /// of a body without an internal tendon.
+    pub optimal_lengths: [f64; 3],
+    /// Cubes of the internal tendon and the tissue they hold, in cubic
+    /// metres (zero without one).
+    pub internal_tendon_cubes: usize,
+    pub internal_tendon_volume: f64,
+    /// [`FibreArrangement::conduction_ratio`]; zero without an internal
+    /// tendon.
+    pub conduction_ratio: f64,
 }
+
+/// The fibres of a body with an internal tendon: the field from the
+/// origin's set onto the tendons, its stations, the station of each cube in
+/// it, and the cross-section of the internal tendon in each station of the
+/// field from origin to insertion (step 4 of the module description).
+pub struct FibreArrangement {
+    pub field: FibreField,
+    pub stations: Stations,
+    pub station_of_cube: Vec<usize>,
+    pub internal_area: Vec<f64>,
+    /// How many times more the field conducts along the muscle than across
+    /// it: the ratio at which the median fibre path through the belly is as
+    /// long as the line muscle's fibres in the atlas pose (step 4).
+    pub conduction_ratio: f64,
+}
+
+/// The largest conduction ratio tried when a body's fibre field is fitted
+/// to its measured fibre length ([`FibreArrangement::conduction_ratio`]):
+/// along a muscle a thousand times more than across, the paths are within
+/// a percent or so of their longest (a bound of the search, not a value of
+/// the model).
+pub const CONDUCTION_RATIO_LIMIT: f64 = 1000.0;
+
+/// Bisections of the logarithm of the conduction ratio: 16 bring it within
+/// a 1.0001th part of its range's logarithm, finer than the lattice resolves.
+const CONDUCTION_FIT_STEPS: usize = 16;
 
 /// A muscle built as a body, before it is bound to a skeleton.
 pub struct MuscleBody {
@@ -380,6 +471,12 @@ pub struct MuscleBody {
     pub field: FibreField,
     pub stations: Stations,
     pub regions: Regions,
+    /// The fibres onto the internal tendon, for a body that has one.
+    pub fibres: Option<FibreArrangement>,
+    /// Reference fibre direction of each cube: the muscle cubes' from
+    /// [`Self::fibres`] when there is one, otherwise and for tendon from
+    /// [`Self::field`].
+    pub directions: Vec<Vector3<f64>>,
     /// Nodes bound to bones.
     pub attachments: Vec<Attachment>,
     /// Nodes of the cubes that hold the vertices of an end tied to another
@@ -567,6 +664,34 @@ impl MuscleBody {
                     source,
                 }
             })?;
+        // The internal tendon and the fibres onto it (step 4).
+        let (regions, fibres) = match (&muscle.internal_tendon, settings.internal_tendons) {
+            (Some(definition), true) => {
+                let (regions, fibres) = Self::internal_tendon(
+                    tissue,
+                    definition,
+                    (&lattice, &field, &stations, &regions),
+                    (&origin, &insertion),
+                    (
+                        settings.stations,
+                        line.norm_fibre_length * line.parameters.optimal_fiber_length,
+                        settings.spacing,
+                    ),
+                )
+                .map_err(|source| TissueArmError::InternalTendon {
+                    muscle: name.clone(),
+                    source,
+                })?;
+                (regions, Some(fibres))
+            }
+            _ => (regions, None),
+        };
+        let directions: Vec<Vector3<f64>> = (0..lattice.cells().len())
+            .map(|cell| match (&fibres, regions.cells[cell]) {
+                (Some(fibres), Region::Muscle) => fibres.field.directions()[cell],
+                _ => field.directions()[cell],
+            })
+            .collect();
 
         // Bound nodes and tied nodes.
         let mut attachments = Vec::new();
@@ -632,6 +757,7 @@ impl MuscleBody {
         let facts = Self::facts(
             muscle,
             &lattice,
+            &directions,
             &field,
             &stations,
             &regions,
@@ -644,18 +770,42 @@ impl MuscleBody {
             .collect();
         // The belly length each muscle cube's fibres take their change of
         // length over: that of the fibre path through the cube (step 5), or
-        // the belly's along its stations.
-        let path_lengths = if settings.path_gain {
-            field.line_lengths(
+        // the belly's along its stations; with an internal tendon, the path
+        // from where the belly begins onto the first tendon it meets, and
+        // no shorter than a cube (step 4).
+        let path_lengths = match (&fibres, settings.path_gain) {
+            (Some(fibres), _) => fibres
+                .field
+                .line_lengths(&lattice, &fibres.stations, 0.0, 1.0)
+                .into_iter()
+                .map(|length| length.max(settings.spacing))
+                .collect(),
+            (None, true) => field.line_lengths(
                 &lattice,
                 &stations,
                 regions.origin_boundary,
                 regions.insertion_boundary,
-            )
-        } else {
-            vec![regions.belly_length; lattice.cells().len()]
+            ),
+            (None, false) => vec![regions.belly_length; lattice.cells().len()],
         };
         facts.path_lengths = Self::percentiles(&lattice, &regions, &path_lengths);
+        let optimal = line.parameters.optimal_fiber_length;
+        let optimal_lengths: Vec<f64> = match &fibres {
+            Some(_) => path_lengths
+                .iter()
+                .map(|length| length / line.norm_fibre_length)
+                .collect(),
+            _ => vec![optimal; lattice.cells().len()],
+        };
+        facts.optimal_lengths = Self::percentiles(&lattice, &regions, &optimal_lengths);
+        facts.conduction_ratio = fibres.as_ref().map_or(0.0, |f| f.conduction_ratio);
+        let cube = settings.spacing.powi(3);
+        for (cell, region) in lattice.cells().iter().zip(&regions.cells) {
+            if *region == Region::InternalTendon {
+                facts.internal_tendon_cubes += 1;
+                facts.internal_tendon_volume += cell.fill * cube;
+            }
+        }
         let (mut materials, material_of_cube, mut laws) = Self::materials(
             &line,
             &tissue.constants,
@@ -663,6 +813,7 @@ impl MuscleBody {
             &regions,
             &station_of_cube,
             &path_lengths,
+            (fibres.as_ref(), settings.own_fibre_lengths),
         )
         .map_err(|source| TissueArmError::Belly {
             muscle: name.clone(),
@@ -686,6 +837,8 @@ impl MuscleBody {
             field,
             stations,
             regions,
+            fibres,
+            directions,
             attachments,
             tied_nodes,
             materials,
@@ -739,6 +892,17 @@ impl MuscleBody {
     /// and the gain of `belly_lengths[cube]`, the belly length its fibres
     /// take their change of length over. A station with no cross-section
     /// (no cube's centre lies in it) borrows its nearest neighbour's.
+    ///
+    /// With an internal tendon (`fibres`, step 4) a muscle cube's law has
+    /// the cross-section of its station of the field onto the tendons, its
+    /// fibre path's length as its resting length (an optimal length of that
+    /// length over the line muscle's normalised fibre length in the atlas
+    /// pose; with `own_lengths` off, the line muscle's) and no pennation of
+    /// its own, the fibres' angle being drawn by
+    /// the field; and the internal tendon's cubes carry the line model's
+    /// tendon curve at its own reference strain, with the stress at that
+    /// strain the line muscle's peak force over the internal tendon's
+    /// cross-section in their station.
     #[allow(clippy::type_complexity)]
     fn materials(
         line: &LineFacts,
@@ -747,6 +911,7 @@ impl MuscleBody {
         regions: &Regions,
         station_of_cube: &[usize],
         belly_lengths: &[f64],
+        (fibres, own_lengths): (Option<&FibreArrangement>, bool),
     ) -> Result<(Vec<Material>, Vec<usize>, Vec<Option<BellyFibre>>), BellyError> {
         let parameters = &line.parameters;
         let architecture = BellyArchitecture {
@@ -759,25 +924,39 @@ impl MuscleBody {
             max_shortening_velocity: parameters.max_contraction_velocity,
             force_velocity: parameters.force_velocity,
         };
-        let count = stations.count();
-        let area = |station: usize| {
-            (0..count)
-                .filter(|&other| stations.area[other] > 0.0)
+        // A station's cross-section, or its nearest neighbour's with one.
+        let nearest = |areas: &[f64], station: usize| {
+            (0..areas.len())
+                .filter(|&other| areas[other] > 0.0)
                 .min_by_key(|&other| other.abs_diff(station))
-                .map_or(0.0, |other| stations.area[other])
+                .map_or(0.0, |other| areas[other])
         };
+        let count = stations.count();
+        let area = |station: usize| nearest(&stations.area, station);
         let laws = regions
             .cells
             .iter()
+            .enumerate()
             .zip(station_of_cube.iter().zip(belly_lengths))
-            .map(|(region, (&station, &belly_length))| {
+            .map(|((cube, region), (&station, &belly_length))| {
                 (*region == Region::Muscle)
-                    .then(|| {
-                        BellyArchitecture {
+                    .then(|| match fibres {
+                        Some(fibres) => BellyArchitecture {
+                            belly_length,
+                            optimal_fibre_length: if own_lengths {
+                                belly_length / line.norm_fibre_length
+                            } else {
+                                architecture.optimal_fibre_length
+                            },
+                            pennation_at_optimal: 0.0,
+                            ..architecture
+                        }
+                        .fibre(nearest(&fibres.stations.area, fibres.station_of_cube[cube])),
+                        None => BellyArchitecture {
                             belly_length,
                             ..architecture
                         }
-                        .fibre(area(station))
+                        .fibre(area(station)),
                     })
                     .transpose()
             })
@@ -795,29 +974,170 @@ impl MuscleBody {
                 });
             }
         }
+        let tendon = |area: f64, strain: f64| Material {
+            shear_modulus: constants.tendon_shear_modulus.value,
+            bulk_modulus: constants.tendon_bulk_modulus.value,
+            fibre_law: Some(Box::new(TendonFibre {
+                reference_stress: parameters.max_isometric_force / area,
+                strain_at_reference_stress: strain,
+                reference_norm_length: line.norm_tendon_length,
+            })),
+        };
         let first_tendon = materials.len();
         for station in 0..count {
-            materials.push(Material {
-                shear_modulus: constants.tendon_shear_modulus.value,
-                bulk_modulus: constants.tendon_bulk_modulus.value,
-                fibre_law: Some(Box::new(TendonFibre {
-                    reference_stress: parameters.max_isometric_force / area(station),
-                    strain_at_reference_stress: tendon_strain,
-                    reference_norm_length: line.norm_tendon_length,
-                })),
-            });
+            materials.push(tendon(area(station), tendon_strain));
+        }
+        let first_internal = materials.len();
+        if let Some(fibres) = fibres {
+            for station in 0..count {
+                materials.push(tendon(
+                    nearest(&fibres.internal_area, station),
+                    parameters.tendon_strain_at_one_norm_force,
+                ));
+            }
         }
         for (cube, law) in laws.iter().enumerate() {
             if law.is_none() {
-                material_of_cube[cube] = first_tendon + station_of_cube[cube];
+                let first = if regions.cells[cube] == Region::InternalTendon {
+                    first_internal
+                } else {
+                    first_tendon
+                };
+                material_of_cube[cube] = first + station_of_cube[cube];
             }
         }
         Ok((materials, material_of_cube, laws))
     }
 
+    /// The internal tendon of a body (step 4 of the module description):
+    /// its cubes, from the definition and the body's field from origin to
+    /// insertion, made internal tendon in the regions returned, and the
+    /// fibres onto it. `origin` and `insertion` are the nodes bound or tied
+    /// at the two ends.
+    fn internal_tendon(
+        tissue: &TissueDefinition,
+        definition: &InternalTendonDefinition,
+        (lattice, field, stations, regions): (&Lattice, &FibreField, &Stations, &Regions),
+        (origin, insertion): (&[usize], &[usize]),
+        (station_count, target, floor): (usize, f64, f64),
+    ) -> Result<(Regions, FibreArrangement), InternalTendonError> {
+        let band = match &definition.face {
+            InternalTendonFace::Core { width } => Band::Core { width: *width },
+            InternalTendonFace::AwayFromBone { bone } => Band::AwayFrom {
+                points: tissue
+                    .bones
+                    .iter()
+                    .filter(|known| &known.name == bone)
+                    .flat_map(|known| {
+                        known
+                            .surface
+                            .vertices
+                            .iter()
+                            .map(|v| Vector3::new(v[0], v[1], v[2]))
+                    })
+                    .collect(),
+                half_angle: AWAY_HALF_ANGLE,
+                depth: AWAY_DEPTH_CUBES * lattice.spacing(),
+            },
+        };
+        let start = internal_tendon::origin_set(lattice, regions, origin);
+        let cells = internal_tendon::cells(
+            lattice,
+            field,
+            stations,
+            regions,
+            definition.from_insertion,
+            &band,
+            &start,
+        )?;
+        // The field conducting `ratio` times more along the muscle (the
+        // field from origin to insertion) than across it, its stations, and
+        // the median length of its fibre paths through the belly by tissue.
+        let solve = |ratio: f64| -> Result<_, InternalTendonError> {
+            let (regions, fibre_field) = internal_tendon::fibre_field(
+                lattice,
+                regions,
+                &cells,
+                (origin, insertion),
+                DEFAULT_MIN_FILL,
+                Some((field.directions(), ratio)),
+            )?;
+            let fibre_stations = fibre_field.stations(lattice, station_count)?;
+            let lengths: Vec<f64> = fibre_field
+                .line_lengths(lattice, &fibre_stations, 0.0, 1.0)
+                .into_iter()
+                .map(|length| length.max(floor))
+                .collect();
+            let median = Self::percentiles(lattice, &regions, &lengths)[1];
+            Ok((regions, fibre_field, fibre_stations, median))
+        };
+        // The ratio at which that median is the measured fibre length
+        // (`target`), by bisection of its logarithm between 1 and
+        // `CONDUCTION_RATIO_LIMIT`; the bound where the target lies beyond.
+        let mut low = solve(1.0)?;
+        let ratio = if low.3 >= target {
+            1.0
+        } else {
+            let mut high = solve(CONDUCTION_RATIO_LIMIT)?;
+            if high.3 <= target {
+                low = high;
+                CONDUCTION_RATIO_LIMIT
+            } else {
+                let (mut a, mut b) = (0.0_f64, CONDUCTION_RATIO_LIMIT.ln());
+                for _ in 0..CONDUCTION_FIT_STEPS {
+                    let middle = 0.5 * (a + b);
+                    let found = solve(middle.exp())?;
+                    if found.3 < target {
+                        (a, low) = (middle, found);
+                    } else {
+                        (b, high) = (middle, found);
+                    }
+                }
+                // The nearer of the two ends.
+                if (high.3 - target).abs() < (low.3 - target).abs() {
+                    low = high;
+                    b.exp()
+                } else {
+                    a.exp()
+                }
+            }
+        };
+        let (regions, fibre_field, fibre_stations, _) = low;
+        let station_of_cube = (0..lattice.cells().len())
+            .map(|cell| fibre_stations.station_of(fibre_field.potential_at_centre(lattice, cell)))
+            .collect();
+        // The internal tendon's cross-section in each station along the
+        // muscle: the tissue its cubes there hold over the station's length.
+        let mut internal_area = vec![0.0; stations.count()];
+        let cube = lattice.spacing().powi(3);
+        for &cell in &cells {
+            let station = stations.station_of(field.potential_at_centre(lattice, cell));
+            internal_area[station] += lattice.cells()[cell].fill * cube;
+        }
+        for (area, thickness) in internal_area.iter_mut().zip(&stations.thickness) {
+            *area = if *thickness > 0.0 {
+                *area / thickness
+            } else {
+                0.0
+            };
+        }
+        Ok((
+            regions,
+            FibreArrangement {
+                field: fibre_field,
+                stations: fibre_stations,
+                station_of_cube,
+                internal_area,
+                conduction_ratio: ratio,
+            },
+        ))
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn facts(
         muscle: &TissueMuscleDefinition,
         lattice: &Lattice,
+        directions: &[Vector3<f64>],
         field: &FibreField,
         stations: &Stations,
         regions: &Regions,
@@ -863,7 +1183,7 @@ impl MuscleBody {
             let (before, after) = (station.saturating_sub(1), (station + 1).min(count - 1));
             let along = stations.centroid[after] - stations.centroid[before];
             if let Some(along) = along.try_normalize(1e-12) {
-                let cosine = field.directions()[index].dot(&along).clamp(-1.0, 1.0);
+                let cosine = directions[index].dot(&along).clamp(-1.0, 1.0);
                 angle_sum += volume * cosine.acos();
                 angle_weight += volume;
             }
@@ -905,9 +1225,31 @@ impl MuscleBody {
             tied_nodes: 0,
             free_outer_nodes: 0,
             path_lengths: [0.0; 3],
+            optimal_lengths: [0.0; 3],
+            internal_tendon_cubes: 0,
+            internal_tendon_volume: 0.0,
+            conduction_ratio: 0.0,
         }
     }
 }
+
+/// Half the angle, about the direction across the muscle away from a bone,
+/// within which the cubes cut by the surface are an internal tendon on the
+/// side away from that bone ([`InternalTendonFace::AwayFromBone`]): the face
+/// a quarter of the way round the body on either side of that direction.
+/// A construction: no source gives how far round a muscle its aponeurosis
+/// reaches.
+pub const AWAY_HALF_ANGLE: f64 = std::f64::consts::FRAC_PI_4;
+
+/// Depth of an internal tendon on the side away from a bone, in cubes of
+/// the lattice: the outer layer of cut cubes and the whole cubes under it.
+/// A construction: measured aponeuroses are 1 to 3 mm thick
+/// (`rehorn-blemker-2010`), thinner than any cube; a sheet of cut cubes
+/// alone, whose outer corners follow the whole cubes beside them (step 8),
+/// cannot carry the fibres' pull to the insertion (the long head of triceps
+/// half active on 8 mm cubes pulled 0.36 of its line muscle, against 0.81
+/// without an internal tendon; `tests/tissue_muscles.rs`).
+pub const AWAY_DEPTH_CUBES: f64 = 1.5;
 
 /// Which muscles are kept out of each other.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -984,6 +1326,9 @@ pub struct BodyInfo {
     /// First and last station that hold muscle; `None` for a body with none.
     pub belly_stations: Option<(usize, usize)>,
     pub stations: Stations,
+    /// Direction of the field from origin to insertion in each cube: along
+    /// the muscle, and along an internal tendon where there is one.
+    pub line_directions: Vec<Vector3<f64>>,
 }
 
 /// Iterations allowed to each solve that removes the starting overlap. With
@@ -1278,7 +1623,7 @@ impl TissueArm {
                 .lattice
                 .solid(body.materials, |cell| CellTissue {
                     material: material_of_cube[cell],
-                    fibre: field.directions()[cell],
+                    fibre: body.directions[cell],
                     activation_group: 0,
                 })
                 .and_then(|solid| {
@@ -1372,6 +1717,7 @@ impl TissueArm {
                     .collect(),
                 belly_stations,
                 stations: body.stations,
+                line_directions: field.directions().to_vec(),
             });
             let start = body.lattice.nodes().to_vec();
             bodies.push(TissueBody {
@@ -1686,6 +2032,222 @@ impl TissueArm {
                 .sum(),
         )
     }
+
+    /// How the cubes of body `index` are deformed now, and the angle of its
+    /// muscle cubes' fibres to the muscle's line (issue I44's measures);
+    /// see [`CubeDeformation`]. `None` for a body that does not exist.
+    pub fn cube_deformation(&self, index: usize) -> Option<CubeDeformation> {
+        let info = self.bodies.get(index)?;
+        let body = self.tissue.body(index)?;
+        let touch = body.touch.as_ref()?;
+        let x = self.tissue.positions(index);
+        let lattice = &touch.lattice;
+        let h = lattice.spacing();
+        let count = info.stations.count();
+        let offset = 0.5 / 3.0_f64.sqrt();
+        // Deformation gradient at local point `local` of cube `cube`, and
+        // where that point is now.
+        let at = |cube: usize, local: &Vector3<f64>| {
+            let nodes = &lattice.cells()[cube].nodes;
+            let shapes = biomech::tissue::lattice::trilinear_gradients(local);
+            let weights = biomech::tissue::lattice::trilinear_weights(local);
+            let mut gradient = nalgebra::Matrix3::zeros();
+            let mut place = Vector3::zeros();
+            for corner in 0..8 {
+                gradient += x[nodes[corner]] * (shapes[corner] / h).transpose();
+                place += x[nodes[corner]] * weights[corner];
+            }
+            (gradient, place)
+        };
+        // Centres of the muscle cubes of each station, reference and now,
+        // weighted by the tissue they hold: the muscle's line.
+        let mut reference_centre = vec![Vector3::zeros(); count];
+        let mut present_centre = vec![Vector3::zeros(); count];
+        let mut weight = vec![0.0; count];
+        let centre = Vector3::repeat(0.5);
+        for (cube, cell) in lattice.cells().iter().enumerate() {
+            if info.regions[cube] != Region::Muscle {
+                continue;
+            }
+            let station = info.station_of_cube[cube];
+            reference_centre[station] +=
+                (lattice.cell_corner(cube) + Vector3::repeat(0.5 * h)) * cell.fill;
+            present_centre[station] += at(cube, &centre).1 * cell.fill;
+            weight[station] += cell.fill;
+        }
+        for station in 0..count {
+            if weight[station] > 0.0 {
+                reference_centre[station] /= weight[station];
+                present_centre[station] /= weight[station];
+            }
+        }
+        let axis = |centres: &[Vector3<f64>], station: usize| {
+            let filled = |k: usize| weight[k] > 0.0;
+            let before = (0..station).rev().find(|&k| filled(k)).unwrap_or(station);
+            let after = (station + 1..count).find(|&k| filled(k)).unwrap_or(station);
+            (centres[after] - centres[before]).try_normalize(1e-12)
+        };
+        let mut found = CubeDeformation {
+            cubes: lattice.cells().len(),
+            inverted: 0,
+            near_inverted: 0,
+            smallest_volume_ratio: f64::INFINITY,
+            distortion: [0.0; 3],
+            distorted: 0,
+            fibre_angle_reference: 0.0,
+            fibre_angle_now: 0.0,
+            fibre_angle_spread_now: [0.0; 3],
+            tendon_angle_reference: 0.0,
+            tendon_angle_now: 0.0,
+        };
+        let (mut tendon_reference, mut tendon_present) = (0.0, 0.0);
+        let mut distortions: Vec<(f64, f64)> = Vec::new();
+        let mut angles: Vec<(f64, f64)> = Vec::new();
+        let (mut reference_sum, mut present_sum, mut angle_weight) = (0.0, 0.0, 0.0);
+        for (cube, cell) in lattice.cells().iter().enumerate() {
+            let mut smallest = f64::INFINITY;
+            let mut worst = 1.0_f64;
+            for point in 0..8 {
+                let sign = |axis: usize| {
+                    if (point >> axis) & 1 == 1 {
+                        offset
+                    } else {
+                        -offset
+                    }
+                };
+                let local = Vector3::new(0.5 + sign(0), 0.5 + sign(1), 0.5 + sign(2));
+                let gradient = at(cube, &local).0;
+                let j = gradient.determinant();
+                smallest = smallest.min(j);
+                if j > 0.0 {
+                    // Ratio of the largest to the smallest principal stretch
+                    // of the shape change, volume change left out.
+                    let squares = (gradient.transpose() * gradient)
+                        .symmetric_eigenvalues()
+                        .iter()
+                        .copied()
+                        .collect::<Vec<f64>>();
+                    let (low, high) = squares
+                        .iter()
+                        .fold((f64::INFINITY, 0.0_f64), |(l, u), &s| (l.min(s), u.max(s)));
+                    if low > 0.0 {
+                        worst = worst.max((high / low).sqrt());
+                    }
+                } else {
+                    worst = f64::INFINITY;
+                }
+            }
+            found.smallest_volume_ratio = found.smallest_volume_ratio.min(smallest);
+            if smallest <= 0.0 {
+                found.inverted += 1;
+            } else if smallest < NEAR_INVERTED {
+                found.near_inverted += 1;
+            }
+            if worst > DISTORTED {
+                found.distorted += 1;
+            }
+            distortions.push((worst, cell.fill));
+            if info.regions[cube] != Region::Muscle {
+                continue;
+            }
+            let station = info.station_of_cube[cube];
+            let fibre = body.solid.elements()[cube].fibre;
+            let (gradient, _) = at(cube, &centre);
+            let angle = |direction: Vector3<f64>, along: Option<Vector3<f64>>| {
+                let direction = direction.try_normalize(1e-12)?;
+                Some(direction.dot(&along?).abs().clamp(0.0, 1.0).acos())
+            };
+            if let (Some(before), Some(now)) = (
+                angle(fibre, axis(&reference_centre, station)),
+                angle(gradient * fibre, axis(&present_centre, station)),
+            ) {
+                reference_sum += before * cell.fill;
+                present_sum += now * cell.fill;
+                angle_weight += cell.fill;
+                angles.push((now, cell.fill));
+                let tendon = info.line_directions[cube];
+                tendon_reference += angle(fibre, Some(tendon)).unwrap_or(0.0) * cell.fill;
+                tendon_present += angle(gradient * fibre, (gradient * tendon).try_normalize(1e-12))
+                    .unwrap_or(0.0)
+                    * cell.fill;
+            }
+        }
+        found.distortion = weighted_percentiles(&mut distortions, [0.5, 0.99, 1.0]);
+        if angle_weight > 0.0 {
+            found.fibre_angle_reference = reference_sum / angle_weight;
+            found.fibre_angle_now = present_sum / angle_weight;
+            found.fibre_angle_spread_now = weighted_percentiles(&mut angles, [0.1, 0.5, 0.9]);
+            found.tendon_angle_reference = tendon_reference / angle_weight;
+            found.tendon_angle_now = tendon_present / angle_weight;
+        }
+        Some(found)
+    }
+}
+
+/// The values of `(value, weight)` pairs below which the given shares of the
+/// whole weight lie (a share of 1 gives the largest value); zeros for an
+/// empty list. Sorts the list.
+fn weighted_percentiles<const N: usize>(list: &mut [(f64, f64)], shares: [f64; N]) -> [f64; N] {
+    list.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let total: f64 = list.iter().map(|(_, weight)| weight).sum();
+    shares.map(|share| {
+        let mut running = 0.0;
+        list.iter()
+            .find(|(_, weight)| {
+                running += weight;
+                running >= share * total * (1.0 - 1e-12)
+            })
+            .or(list.last())
+            .map_or(0.0, |(value, _)| *value)
+    })
+}
+
+/// A cube whose smallest volume ratio at a Gauss point lies below this is
+/// counted as nearly inverted by [`TissueArm::cube_deformation`] (a
+/// threshold of this report, not of the solver, which fails only at zero).
+pub const NEAR_INVERTED: f64 = 0.2;
+
+/// A cube whose largest ratio of principal stretches (volume change left
+/// out) at a Gauss point exceeds this is counted as distorted by
+/// [`TissueArm::cube_deformation`]: a cube sheared into a rhombus of
+/// diagonals two to one or worse (a threshold of this report).
+pub const DISTORTED: f64 = 2.0;
+
+/// How the cubes of one body are deformed, and the angle of its fibres to
+/// the muscle's line; see [`TissueArm::cube_deformation`]. The muscle's line
+/// at a station runs from the centre of the muscle cubes of the station
+/// before to that of the station after, weighted by the tissue each holds.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CubeDeformation {
+    pub cubes: usize,
+    /// Cubes with a Gauss point whose volume ratio is zero or less.
+    pub inverted: usize,
+    /// Cubes not inverted whose smallest volume ratio at a Gauss point is
+    /// below [`NEAR_INVERTED`].
+    pub near_inverted: usize,
+    /// Smallest volume ratio at any Gauss point of any cube.
+    pub smallest_volume_ratio: f64,
+    /// The largest ratio of principal stretches (volume change left out)
+    /// at a cube's Gauss points: the median, the 99th percentile and the
+    /// largest, by the tissue each cube holds; infinite for an inverted cube.
+    pub distortion: [f64; 3],
+    /// Cubes whose ratio exceeds [`DISTORTED`].
+    pub distorted: usize,
+    /// Mean angle of the muscle cubes' fibres (at their centres) to the
+    /// muscle's line, by the tissue each holds, in the reference shape and
+    /// now, in radians.
+    pub fibre_angle_reference: f64,
+    pub fibre_angle_now: f64,
+    /// The tenth, fiftieth and ninetieth percentiles of that angle now.
+    pub fibre_angle_spread_now: [f64; 3],
+    /// Mean angle of the muscle cubes' fibres to the direction of the field
+    /// from origin to insertion in the same cube (which runs along an
+    /// internal tendon where there is one, so that this is the pennation
+    /// against the tendon as ultrasound measures it), in the reference
+    /// shape and now (both directions carried by the cube's deformation),
+    /// in radians; zero for a body whose fibres are that field's.
+    pub tendon_angle_reference: f64,
+    pub tendon_angle_now: f64,
 }
 
 impl TissueArm {
@@ -1878,9 +2440,40 @@ pub fn body_report(
          mean fibre angle to the muscle's line | body: fibre paths through the belly, 10th, 50th, \
          90th percentile by volume |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
+    let mut fibre_rows = String::new();
     for muscle in &tissue.muscles {
         let body = MuscleBody::build(&assembled, tissue, muscle, &settings)?;
         let (line, facts) = (&body.line, &body.facts);
+        if let Some(tendon) = &muscle.internal_tendon {
+            let _ = writeln!(
+                fibre_rows,
+                "| {} | {} | {:.1} | {} | {} | {:.2} | {:.1} | {:.1}, {:.1}, {:.1} | {:.1}, {:.1}, \
+                 {:.1} | {:.1} | {:.1}° | `{}` |",
+                muscle.name,
+                match &tendon.face {
+                    InternalTendonFace::Core { width } => format!("core, {:.1} mm", width * 1e3),
+                    InternalTendonFace::AwayFromBone { bone } => format!("away from the {bone}"),
+                },
+                tendon.from_insertion * 1e3,
+                facts.internal_tendon_cubes,
+                body.regions
+                    .cells
+                    .iter()
+                    .filter(|region| **region == Region::Muscle)
+                    .count(),
+                facts.internal_tendon_volume * 1e6,
+                facts.conduction_ratio,
+                facts.path_lengths[0] * 1e3,
+                facts.path_lengths[1] * 1e3,
+                facts.path_lengths[2] * 1e3,
+                facts.optimal_lengths[0] * 1e3,
+                facts.optimal_lengths[1] * 1e3,
+                facts.optimal_lengths[2] * 1e3,
+                line.parameters.optimal_fiber_length * 1e3,
+                facts.mean_fibre_angle.to_degrees(),
+                tendon.source,
+            );
+        }
         let _ = writeln!(
             text,
             "| {} | {} | {} | {:.4} | {}, {} | {:.1} | {:.3} | {:.1} | {:.1} | {:.1} | {:.1} | \
@@ -1931,5 +2524,34 @@ pub fn body_report(
          muscle's tendon is. The measured forces are in \
          `crates/biomech_arm/tests/tissue_muscles.rs`.\n",
     );
+    if !fibre_rows.is_empty() {
+        let _ = write!(
+            text,
+            "\n### Fibres onto the internal tendons\n\nThe muscles whose `internal_tendon` \
+             `tissue-spec.toml` describes (tissue round 10, R10b stage 4): the tendon of \
+             insertion runs on into the belly, and the fibres run from where the belly begins \
+             onto the first tendon they meet (`biomech::tissue::internal_tendon`); each muscle \
+             cube's fibres take the change of length of their own path over the line muscle's \
+             optimal length, and their angle to the muscle's line is drawn by the field, not \
+             added by the belly law. The field conducts more along the muscle than across it, by the ratio at which \
+             the median fibre path through the belly is as long as the line muscle's fibres in \
+             the atlas pose (its measured optimal fibre length times its normalised length \
+             there): fitted to the measured fibre length, which sets how far along the muscle a \
+             fibre runs between origin and tendon (1 where the paths are that long or longer \
+             already). The fibre paths in the table above and here are of these fibres; beside \
+             them, the optimal lengths the fibres would have were each as long as its path at \
+             the line muscle's normalised fibre length in the atlas pose, to set against the \
+             measured optimal length (tissue round 10 tried them as the fibres' own; \
+             `BodySettings::own_fibre_lengths`). The three heads of triceps keep fibres from \
+             origin to insertion (`tissue-spec.toml` says why). Lengths in mm, volumes in \
+             cm³.\n\n| muscle | where it lies | reach \
+             from the insertion | cubes of the internal tendon | cubes of muscle | the tissue \
+             they hold | conduction along ÷ across | fibre paths, 10th, 50th, 90th percentile by \
+             volume | path ÷ normalised fibre length, the same | line muscle's optimal fibre length \
+             (measured) | mean fibre angle to the muscle's line | source |\n\
+             |---|---|---|---|---|---|---|---|---|---|---|---|\n\
+             {fibre_rows}"
+        );
+    }
     Ok(text)
 }

@@ -40,13 +40,29 @@
 //! direction of their own. Such cubes are held rigidly by their attachment,
 //! so the choice does not affect the mechanics.
 //!
+//! # Conduction that prefers a direction
+//!
+//! [`FibreField::solve_along`] solves `∇·(D ∇u) = 0` instead, with the
+//! conductivity `D = I + (k − 1) a aᵀ` of each cube `k` times larger along a
+//! given unit direction `a` of that cube than across it, and takes the fibre
+//! direction along the flux `D ∇u`. With `k = 1` it is [`FibreField::solve`].
+//! A field line of the flux runs `√k` times further along `a` than an
+//! isotropic one does to cross the same distance across it: between a broad
+//! origin and an aponeurosis that face each other, the isotropic field's
+//! fibres cross straight over, and a larger `k` lays them along the muscle.
+//! The flux is the sense of "fibre direction" throughout below: the
+//! stations weigh each point by the gradient's component along the flux,
+//! and the field lines of [`FibreField::line_lengths`] follow the flux.
+//!
 //! # A coordinate along the muscle
 //!
 //! The surfaces `u = constant` cut the muscle across its fibres. Their areas
 //! come from the identity `∫ |∇u| dV = ∫ A(u) du` over any part of the body
 //! (the coarea formula): the area of the cross-sections in the slab between
 //! two values of `u` is the integral of `|∇u|` over the slab, divided by the
-//! difference of the two values. [`FibreField::stations`] divides the range
+//! difference of the two values. With a preferred direction the integrand is
+//! `∇u · q̂`, `q̂` the unit flux, which gives the area of the cross-sections
+//! square to the fibres. [`FibreField::stations`] divides the range
 //! 0 to 1 into equal steps and reports, for each slab, its volume, its mean
 //! cross-sectional area, and its thickness (volume over area).
 
@@ -98,6 +114,37 @@ pub enum FibreFieldError {
     NoDirection { cell: usize },
     #[error("at least one station is needed")]
     NoStations,
+    #[error(
+        "a unit preferred direction is needed for each of the {cells} cubes; {given} were given"
+    )]
+    Directions { cells: usize, given: usize },
+    #[error("the conduction along the preferred direction must be at least that across it, not {0} times")]
+    Ratio(f64),
+}
+
+/// `∫ ∇N_aᵀ D ∇N_b` over the unit cube for its eight trilinear shape
+/// functions and a constant tensor `D = I + (ratio − 1) a aᵀ`, by the
+/// two-point Gauss rule (exact for these integrands).
+fn unit_conduction(along: &Vector3<f64>, ratio: f64) -> [[f64; 8]; 8] {
+    let mut matrix = [[0.0; 8]; 8];
+    let offset = 0.5 / 3.0_f64.sqrt();
+    for point in 0..8 {
+        let at = |axis: usize| {
+            if (point >> axis) & 1 == 1 {
+                0.5 + offset
+            } else {
+                0.5 - offset
+            }
+        };
+        let gradients = trilinear_gradients(&Vector3::new(at(0), at(1), at(2)));
+        for a in 0..8 {
+            let flux = gradients[a] + along * ((ratio - 1.0) * along.dot(&gradients[a]));
+            for b in 0..8 {
+                matrix[a][b] += flux.dot(&gradients[b]) / 8.0;
+            }
+        }
+    }
+    matrix
 }
 
 /// The potential along a muscle and the fibre directions it gives.
@@ -106,6 +153,9 @@ pub struct FibreField {
     potential: Vec<f64>,
     gradients: Vec<Vector3<f64>>,
     directions: Vec<Vector3<f64>>,
+    /// The preferred direction of each cube and how much more the field
+    /// conducts along it ([`Self::solve_along`]); `None` for none.
+    conduction: Option<(Vec<Vector3<f64>>, f64)>,
 }
 
 /// `∫ ∇N_a · ∇N_b` over the unit cube for its eight trilinear shape
@@ -142,6 +192,51 @@ impl FibreField {
         insertion: &[usize],
         min_fill: f64,
     ) -> Result<Self, FibreFieldError> {
+        Self::solve_with(lattice, origin, insertion, min_fill, None)
+    }
+
+    /// As [`Self::solve`], with the field conducting `ratio` (at least 1)
+    /// times more along `along[cube]` (a unit vector for each cube of the
+    /// lattice) than across it; see the module description.
+    pub fn solve_along(
+        lattice: &Lattice,
+        origin: &[usize],
+        insertion: &[usize],
+        min_fill: f64,
+        along: &[Vector3<f64>],
+        ratio: f64,
+    ) -> Result<Self, FibreFieldError> {
+        let cells = lattice.cells().len();
+        if along.len() != cells || along.iter().any(|a| (a.norm() - 1.0).abs() > 1e-9) {
+            return Err(FibreFieldError::Directions {
+                cells,
+                given: along.len(),
+            });
+        }
+        if !(ratio.is_finite() && ratio >= 1.0) {
+            return Err(FibreFieldError::Ratio(ratio));
+        }
+        Self::solve_with(
+            lattice,
+            origin,
+            insertion,
+            min_fill,
+            Some((along.to_vec(), ratio)),
+        )
+    }
+
+    /// The flux `D ∇u` of cube `cell` for the gradient `gradient`.
+    fn flux(&self, cell: usize, gradient: &Vector3<f64>) -> Vector3<f64> {
+        flux_of(&self.conduction, cell, gradient)
+    }
+
+    fn solve_with(
+        lattice: &Lattice,
+        origin: &[usize],
+        insertion: &[usize],
+        min_fill: f64,
+        conduction: Option<(Vec<Vector3<f64>>, f64)>,
+    ) -> Result<Self, FibreFieldError> {
         let count = lattice.nodes().len();
         if origin.is_empty() {
             return Err(FibreFieldError::NoOrigin);
@@ -172,9 +267,13 @@ impl FibreField {
         let h = lattice.spacing();
         let connectivity: Vec<[usize; 8]> = lattice.cells().iter().map(|cell| cell.nodes).collect();
         let mut matrix = BlockMatrix::for_elements(count, &connectivity);
-        let unit = unit_laplacian();
-        for cell in lattice.cells() {
+        let isotropic = unit_laplacian();
+        for (index, cell) in lattice.cells().iter().enumerate() {
             let weight = cell.fill.max(min_fill) * h;
+            let unit = match &conduction {
+                Some((along, ratio)) => unit_conduction(&along[index], *ratio),
+                None => isotropic,
+            };
             for (a, &row) in cell.nodes.iter().enumerate() {
                 for (b, &column) in cell.nodes.iter().enumerate() {
                     matrix.add(row, column, &(Matrix3::identity() * (weight * unit[a][b])));
@@ -223,13 +322,13 @@ impl FibreField {
         let centre = trilinear_gradients(&Vector3::repeat(0.5));
         let mut gradients = Vec::with_capacity(lattice.cells().len());
         let mut found: Vec<Option<Vector3<f64>>> = Vec::with_capacity(lattice.cells().len());
-        for cell in lattice.cells() {
+        for (index, cell) in lattice.cells().iter().enumerate() {
             let mut gradient = Vector3::zeros();
             for (node, shape) in cell.nodes.iter().zip(&centre) {
                 gradient += shape * (potential[*node] / h);
             }
             found.push(if gradient.norm() * h > FLAT_CUBE {
-                gradient.try_normalize(0.0)
+                flux_of(&conduction, index, &gradient).try_normalize(0.0)
             } else {
                 None
             });
@@ -305,6 +404,7 @@ impl FibreField {
             potential,
             gradients,
             directions,
+            conduction,
         })
     }
 
@@ -344,6 +444,7 @@ impl FibreField {
         point: &Vector3<f64>,
     ) -> Option<(f64, Vector3<f64>)> {
         let place = lattice.embed(point)?;
+        let cell = place.cell;
         let nodes = &lattice.cells()[place.cell].nodes;
         let weights = place.weights();
         let shapes = trilinear_gradients(&place.local);
@@ -354,6 +455,12 @@ impl FibreField {
             let u = self.potential[nodes[corner]];
             value += weights[corner] * u;
             slope += shapes[corner] * (u / h);
+        }
+        // The direction followed is the flux's, at the gradient's length.
+        if self.conduction.is_some() {
+            if let Some(unit) = self.flux(cell, &slope).try_normalize(0.0) {
+                slope = unit * slope.norm();
+            }
         }
         Some((value, slope))
     }
@@ -472,6 +579,14 @@ impl FibreField {
                     centre_value += weights[corner_index] * values[corner_index];
                     gradient += shapes[corner_index] * (values[corner_index] / h);
                 }
+                // The gradient's component along the fibres (the flux).
+                let normal = match self.conduction {
+                    Some(_) => self
+                        .flux(index, &gradient)
+                        .try_normalize(0.0)
+                        .map_or(0.0, |unit| gradient.dot(&unit)),
+                    None => gradient.norm(),
+                };
                 // Across the small cube the potential is centre value +
                 // gradient · offset, the offset running over ± edge/2.
                 let across = gradient * edge;
@@ -495,7 +610,7 @@ impl FibreField {
                     };
                     let part = amount * (high - low);
                     volume[slab] += part;
-                    flux[slab] += part * gradient.norm();
+                    flux[slab] += part * normal;
                     moment[slab] += position * part;
                 }
             }
@@ -517,6 +632,22 @@ impl FibreField {
             thickness,
             centroid,
         })
+    }
+}
+
+/// The flux `D ∇u` of cube `cell` under `conduction`: the gradient itself
+/// without one.
+fn flux_of(
+    conduction: &Option<(Vec<Vector3<f64>>, f64)>,
+    cell: usize,
+    gradient: &Vector3<f64>,
+) -> Vector3<f64> {
+    match conduction {
+        Some((along, ratio)) => {
+            let a = along[cell];
+            gradient + a * ((ratio - 1.0) * a.dot(gradient))
+        }
+        None => *gradient,
     }
 }
 

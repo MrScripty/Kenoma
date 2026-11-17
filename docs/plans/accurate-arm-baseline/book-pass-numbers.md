@@ -88,3 +88,9 @@ No default changed, so no number the book quotes has moved. Sentences the pass m
 - **`book/src/solving/linear-systems.md`:35** (the minimum-degree order): on the arm's nine slender bodies a nested-dissection order gives 2.1–3.8 times the factor's entries and 5.8 times the time of a factorisation (P3.7).
 - **`book/src/solving/stiff-steps.md`:195** ("A rule can keep both for several steps and renew them only when Newton's method starts to struggle"): reusing the factor for up to three steps was measured on the arm and lost (P3.6).
 - **`book/src/solving/coupling.md`:130** (each search costs more the further the step goes): the curl with growing steps, P3.8.
+
+## From tissue round 10 (2026-11-17)
+
+No number the book quotes changed. One statement is now out of date:
+
+**`book/src/tissue/bodies-from-surfaces.md`** (line 211, "Tendon inside the belly"): "No chapter of this book adds internal tendon." The tissue arm now builds internal tendons for the biceps, brachialis, brachioradialis and ECRL, with fibres running onto them in a field fitted to the measured fibre length (`crates/biomech/src/tissue/internal_tendon.rs`, `FibreField::solve_along`; `reports/tissue-round10-fibre-fields.md`). The muscle-body table of `models/arm/tissue-report.md` changed for those muscles (fibre paths, mean fibre angles, muscle volume), if a chapter is written from it.

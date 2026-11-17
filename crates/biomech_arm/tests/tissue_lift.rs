@@ -51,7 +51,8 @@ use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
-    line_definition, BodySettings, Contact, MuscleContact, SolveSettings,
+    line_definition, BodySettings, Contact, CubeDeformation, MuscleContact, SolveSettings,
+    DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{
@@ -130,7 +131,18 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             bones: true,
             muscles,
         },
-        &BodySettings::with_spacing(number("TISSUE_SPACING", 0.008)),
+        &{
+            let mut settings = BodySettings::with_spacing(number("TISSUE_SPACING", 0.008));
+            // `TISSUE_FIBRES=line` builds the fibres from origin to insertion
+            // as before the internal tendons; `own` gives the fibres onto
+            // them their own path's length as their resting length.
+            match std::env::var("TISSUE_FIBRES").as_deref() {
+                Ok("line") => settings.internal_tendons = false,
+                Ok("own") => settings.own_fibre_lengths = true,
+                _ => {}
+            }
+            settings
+        },
         &SolveSettings {
             // `TISSUE_CONTACT=mesh` keeps paired muscles apart against each
             // other's triangles, `surface` against the reconstructed
@@ -349,6 +361,13 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let mut paired_overlap = (0.0_f64, 0, 0, 0.0);
     // Deepest contact point in bone at any solve: depth, body, bone, time.
     let mut in_bone = (0.0_f64, 0, 0, 0.0);
+    // The cubes' deformation in the frames nearest 20° and 110° (issue
+    // I44): how far that frame lay from the angle, its elbow angle, and each
+    // body's measures.
+    let mut deformed: [(f64, f64, Vec<Option<CubeDeformation>>); 2] = [
+        (f64::INFINITY, 0.0, Vec::new()),
+        (f64::INFINITY, 0.0, Vec::new()),
+    ];
     let running = Instant::now();
     let work = biomech::tissue::counters::snapshot();
     let samples = elbow.follow(&plan, |sample, elbow| {
@@ -363,6 +382,18 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         }
         if sample.time + 1e-9 >= next_frame {
             next_frame += FRAME_INTERVAL;
+            for (slot, degrees) in [20.0_f64, 110.0].iter().enumerate() {
+                let off = (sample.q.to_degrees() - degrees).abs();
+                if off < deformed[slot].0 {
+                    deformed[slot] = (
+                        off,
+                        sample.q,
+                        (0..elbow.bodies.bodies.len())
+                            .map(|index| elbow.bodies.cube_deformation(index))
+                            .collect(),
+                    );
+                }
+            }
             frames.push(Frame {
                 time: sample.time,
                 q: vec![sample.q],
@@ -639,6 +670,41 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 q.to_degrees(),
                 biceps_thickness.unwrap_or(f64::NAN) * 1e3,
                 brachialis_thickness.unwrap_or(f64::NAN) * 1e3
+            );
+        }
+    }
+
+    println!(
+        "\n| frame | muscle | cubes | inverted | nearly inverted (volume ratio under {}) | \
+         smallest volume ratio | distortion: median, 99th percentile, largest | distorted (over \
+         {}) | fibre angle to the muscle's line: reference, now (mean) | now: 10th, 50th, 90th \
+         percentile | fibre angle to the tendon's direction: reference, now |\n\
+         |---|---|---|---|---|---|---|---|---|---|---|",
+        NEAR_INVERTED, DISTORTED
+    );
+    for (_, q, measures) in &deformed {
+        for (body, measure) in elbow.bodies.bodies.iter().zip(measures) {
+            let Some(m) = measure else { continue };
+            println!(
+                "| {:.1}° | {} | {} | {} | {} | {:.3} | {:.2}, {:.2}, {:.2} | {} | {:.1}°, {:.1}° | \
+                 {:.1}°, {:.1}°, {:.1}° | {:.1}°, {:.1}° |",
+                q.to_degrees(),
+                body.name,
+                m.cubes,
+                m.inverted,
+                m.near_inverted,
+                m.smallest_volume_ratio,
+                m.distortion[0],
+                m.distortion[1],
+                m.distortion[2],
+                m.distorted,
+                m.fibre_angle_reference.to_degrees(),
+                m.fibre_angle_now.to_degrees(),
+                m.fibre_angle_spread_now[0].to_degrees(),
+                m.fibre_angle_spread_now[1].to_degrees(),
+                m.fibre_angle_spread_now[2].to_degrees(),
+                m.tendon_angle_reference.to_degrees(),
+                m.tendon_angle_now.to_degrees(),
             );
         }
     }

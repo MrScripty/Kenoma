@@ -94,6 +94,16 @@
         "rule": "the far 15 mm (along the surface from the origin) of the area within 2 mm of the radius",
         "vertices": [0,1,2,14,15,21,24,25,29,30,31,33]
       },
+      "internal_tendon": {
+        "face": {
+          "core": {
+            "width": 0.012
+          }
+        },
+        "from_insertion": 0.1267,
+        "note": "Walton et al. 2015 (read in full; 10 formalin-embalmed limbs, 7 with data, 78 y, digitised in 3-D): the distal tendon of biceps is 126.7 +/- 10.7 mm long in all, a free tendon of 63.0 mm and an internal tendon of 63.8 +/- 11.6 mm by 12.0 +/- 4.2 mm that runs up inside the belly above the muscle-tendon junction, centrally, with a thick sagittal collagen band between the two heads. Measured: the length from the insertion and the width. Constructed: that it lies through the middle of each cross-section of the long head's body.",
+        "source": "walton2015"
+      },
       "name": "biceps_long",
       "origin": {
         "area": 0.0001157,
@@ -123,6 +133,16 @@
         },
         "rule": "the far 15 mm (along the surface from the origin) of the area within 2 mm of the biceps_long",
         "vertices": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,112,113,114,115,116]
+      },
+      "internal_tendon": {
+        "face": {
+          "core": {
+            "width": 0.012
+          }
+        },
+        "from_insertion": 0.0638,
+        "note": "The same internal tendon as the long head's (Walton et al. 2015, read in full: 63.8 +/- 11.6 mm long above the muscle-tendon junction, 12.0 mm wide; the fibres of both heads insert on it, interdigitating across the central band). The short head's body ends at that junction, where it is tied to the long head, so the internal tendon's length is measured from its end. Constructed: that its end is the junction, and that the tendon lies through the middle of its cross-sections.",
+        "source": "walton2015"
       },
       "name": "biceps_short",
       "origin": {
@@ -155,6 +175,16 @@
         "rule": "the whole area within 2 mm of the ulna, where it lies from 11 to 41.8 mm along the ulna's axis (olecranon tip to ulnar styloid tip) from the coronoid tip (start chosen, `cage1995`; length pooled, `kamineni2015-brachialis`)",
         "vertices": [164,165,166,167,204,205,206,207,208,209,210,236,244,245,246,277,278,279,280,281,333,337,338,339,340,341,342,343,344,345,346,347,348,387,391,392,393]
       },
+      "internal_tendon": {
+        "face": {
+          "away_from_bone": {
+            "bone": "humerus"
+          }
+        },
+        "from_insertion": 0.075,
+        "note": "Brachialis's fibres converge to a thick tendon (gray1918, p. 444, read in full) and its deep head inserts by an aponeurosis (leonello2007, ma-chang-2011, abstracts), and in living arms its fascicles run from the humerus to the aponeurosis on its superficial side at 9.0 +/- 2.0 deg relaxed (herbert1995, read in full; the authors model it as a planar pennate muscle between the two). How far up the muscle the aponeurosis reaches has not been measured (R10b): constructed as half the length of the atlas's body along it (149 mm on 8 mm cubes), on the side away from the humerus.",
+        "source": "herbert1995"
+      },
       "name": "brachialis",
       "origin": {
         "area": 0.0035957,
@@ -185,6 +215,16 @@
         },
         "rule": "the far 15 mm (along the surface from the origin) of the area within 2 mm of the radius",
         "vertices": [0,1,2,3,4,5,6,7,8,9,10,11,12,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,65,66,67,70,73,74,75,76,77,78,79,80,81,84,85,86,96,98,107,119,120,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,152,153,154,166,169,173,175,176,177,185,186,193,194,195,196,197,229,230,231,233,234,235,236,237,238,239,240,241,242,244,245,246,254,255,256,263]
+      },
+      "internal_tendon": {
+        "face": {
+          "core": {
+            "width": 0.0067
+          }
+        },
+        "from_insertion": 0.1275,
+        "note": "Blaker et al. 2026 (read in full; 8 fresh-frozen donors, 49-65 y; per-tendon means our arithmetic from their CC BY-SA 4.0 data set, reference/measurements/d_multi_muscle_tendon_junctions_r10b.csv): the free tendon of brachioradialis, to the aponeurosis, is 100.0 +/- 21.6 mm, and the tendon as retrieved with the aponeurosis it was cut from 127.5 +/- 14.1 mm, so its tendon runs at least 127.5 mm from the insertion; the free tendon's major axis at mid-length 6.66 mm. Taken: 127.5 mm, a lower bound, and the free tendon's width. Constructed: that the internal part is as wide and lies through the middle of each cross-section.",
+        "source": "blaker2026"
       },
       "name": "brachioradialis",
       "origin": {
@@ -247,6 +287,16 @@
         },
         "rule": "the far 15 mm (along the surface from the origin) of the area within 2 mm of the second_metacarpal",
         "vertices": [0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,20,22,23,24,25,26,27,28,29,30,31,32,33,35,36,37,38,40,41,42,43,44,45,46,47,48,51,52,53,54,62,63,64,65,66,67,68,69,70,71,73,74,85]
+      },
+      "internal_tendon": {
+        "face": {
+          "core": {
+            "width": 0.0060999999999999995
+          }
+        },
+        "from_insertion": 0.2206,
+        "note": "Blaker et al. 2026 (read in full; per-tendon means our arithmetic from their CC BY-SA 4.0 data set): the free tendon of ECRL is 178.1 +/- 21.7 mm and the tendon as retrieved 220.6 +/- 21.6 mm, so it runs at least 220.6 mm from the insertion; its major axis at mid-length 6.14 mm. Sarosi et al. 2026 (abstract) measure only 0.1 cm where belly and tendon run side by side usefully for a transfer, a different measure. Taken: 220.6 mm, a lower bound, and the free tendon's width. Constructed: that the internal part is as wide and lies through the middle of each cross-section.",
+        "source": "blaker2026"
       },
       "name": "extensor_carpi_radialis_longus",
       "origin": {
