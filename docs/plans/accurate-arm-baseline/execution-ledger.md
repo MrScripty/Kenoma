@@ -514,3 +514,15 @@ On `worktree-agent-a0d5aa8ffdc601dc0` from `4ba8b1a4`; report `reports/p12-repla
 - **Font**: DejaVu Sans 2.37 bundled with licence and credit; egui 0.35 drops a combining mark its base's face lacks, so definitions use a `symbols` family led by DejaVu; λ̄ w̄′ verified by glyph test and crop.
 - **Interfaces (P10 §6)**: no run records tractions; `.kenface` data path designed in the report, not built.
 - Defaults kept (0.1×, whole-run 1st–99th percentile), now asserted. No curl run (load 50); no stress file committed.
+
+## 2026-11-17 — Scaling to a person: optimal fibre lengths no longer scaled with stature
+
+Owner's ruling of 2026-11-17, from R14a2 (`son2024`: no leg muscle's normalised fibre length followed body mass, femur or tibia length in 34 legs; `murray2000`: in ten arms only brachioradialis and ECRL followed bone length). On branch `worktree-agent-a3eea6ec0a22d9464`, from `feature/accurate-arm-baseline` at `569c7bab`. Report: `reports/scaling-rule-change.md`.
+
+- **Rule** (`ArmDefinition::scaled`, `crates/biomech_arm/src/scaling.rs`): lengths fixed to the bones × λ (so paths and moment arms); masses × μ, inertias × μλ²; optimal fibre length and pennation unchanged; muscle volume and so peak force × μ (was μ/λ); tendon slack length l_s + (λ − 1)(l_s + l₀ cos α₀), so fibres stay optimal at the same joint angles (*derived*), floored at 1 mm (`biomech_arm::SHORTEST_TENDON`, now shared with `arm_builder`). Torque near each muscle's optimum grows by about μλ; stature no longer drops out of strength.
+- **Measured:** five Holzbaur men, mean model ÷ measured 0.41 / 1.29 / 0.90 / 0.64 / 1.01 / 0.69 (was 0.40 / 1.25 / 0.89 / 0.63 / 0.98 / 0.67); M1 elbow bending 62.55 N·m (0.800); M4 63.15 (was equal to M1); Frey-Law men, flexion at 15° −1.93 SD (was −2.02). σ refit under the new rule 49.6 N/cm² (SE 3.7); 50.8 kept.
+- **Book:** `arm/scaling.md` rewritten (what follows size and what does not, with the evidence and its limits; the derived tendon rule; re-derived strength; worked example, lab steps, tables); arm glossary's two ratios; `fit-to-person` and `elbow-strength` lab text and sources; `models/arm/spec.toml` findings and `build-report.md` "Strength." item. Registry: `son2024` (`reference/sources/book-arm-scaling.toml`, DOI checked against Crossref).
+- **Tests updated to the new rule** (none loosened): `biomech_arm` `scaling.rs`, `muscle_dynamics.rs` (σ refit pinned at 0.977), `atlas_forearm.rs` (Holzbaur wrist flexion ratio 1.01); `biomech_labs` `arm_part.rs` (three `fit_to_person_*`), `arm.rs` (`elbow_strength_plots_…`).
+- **Choices not covered by research** (owner): the tendon rule and its 1 mm floor; volume ∝ body mass rather than Son's leg exponent 1.3; keeping σ = 50.8; the elbow flexors' tendon calibration, made under the old rule, not redone (its criterion may now be met).
+- **Sentences elsewhere:** `book-pass-numbers.md`, "From the scaling-rule change" (`whole-arm-1d.md` scaling table, steps, strength tables and summary; `solving/trust.md`:93; the muscle glossary; `arm.json` provenance).
+- **Checks:** see the report's last section.

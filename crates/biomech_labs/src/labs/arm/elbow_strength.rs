@@ -501,6 +501,11 @@ impl Lab for ElbowStrengthLab {
             "deleva1996",
             "Proportional scaling of body segments to another stature and body mass.",
         );
+        cite(
+            &mut sources,
+            "son2024",
+            "Fibre length does not follow body size, so scaling leaves it unchanged.",
+        );
         Description {
             name: "elbow-strength".into(),
             title: "How strong is the elbow at each angle?".into(),
@@ -508,7 +513,8 @@ impl Lab for ElbowStrengthLab {
                 "The largest torque the arm model can hold at the elbow, bending and \
                  straightening, with the muscles on one side fully active and the others at \
                  rest; the bars show what each active muscle supplies. The model is of a man of {} m \
-                 and {} kg. The sliders scale it in proportion to another size, and start at \
+                 and {} kg. The sliders scale it to another size (bones and muscle paths with \
+                 stature, masses and muscle force with body mass, fibre lengths unchanged), and start at \
                  the mean size of the 30 men whose measured strength is plotted beside it (SD \
                  is the standard deviation). Nothing moves, so speed plays no part, and the \
                  muscles on one side are taken to be fully active together.",

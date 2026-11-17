@@ -461,6 +461,7 @@ FILE_SUBJECT = {
     "muscle-stages": "muscle", "physiology": "muscle", "tissue": "muscle",
     "elbow-ligaments-3d": "ligament", "real-joints": "ligament",
 }
+FILE_SUBJECT["book-arm-scaling"] = "muscle"  # the scaling chapter's sources (scaling-rule change)
 PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "da", "dos", "du", "di", "la", "le", "ten",
              "ter", "'t"}
 NAME_WORD = r"(?:'t|[^\W\d_]+(?:['’\-][^\W\d_]+)*)"

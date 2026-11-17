@@ -10,7 +10,7 @@
 
 **Biceps** — the muscle on the front of the upper arm, with a short head from the coracoid process and a long head from above the glenoid cavity, ending on the radial tuberosity; it bends the elbow and turns the palm up.
 
-**Body-mass ratio** — a person's body mass divided by the atlas man's, written $\mu$; proportional scaling multiplies every mass by it.
+**Body-mass ratio** — a person's body mass divided by the atlas man's, written $\mu$; scaling the arm to the person multiplies every mass, muscle volumes included, by it.
 
 **Brachialis** — the muscle under biceps, from the lower half of the front of the humerus to the coronoid process of the ulna, which bends the elbow.
 
@@ -108,7 +108,7 @@
 
 **Statistical shape model** — a mean shape and its shape modes.
 
-**Stature ratio** — a person's stature divided by the atlas man's, written $\lambda$; proportional scaling multiplies every length by it.
+**Stature ratio** — a person's stature divided by the atlas man's, written $\lambda$; scaling the arm to the person multiplies every length fixed to the bones by it, but not the optimal fibre lengths, which do not follow body size.
 
 **Styloid process of the radius** — the strong cone at the lower end of the radius on the thumb side.
 
