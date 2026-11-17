@@ -27,6 +27,15 @@ kenoma-lab .klab-view {
 kenoma-lab .klab-view:focus-visible { outline: 3px solid var(--links, #2563eb); outline-offset: 2px; }
 kenoma-lab .klab-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 kenoma-lab .klab-labels { position: absolute; inset: 0; pointer-events: none; }
+kenoma-lab .klab-legends { position: absolute; top: 8px; right: 8px; display: grid; gap: 8px; pointer-events: none; max-width: 40%; }
+kenoma-lab .klab-legend {
+  font-size: 0.75em; line-height: 1.35; padding: 0.3em 0.5em; border-radius: 3px;
+  color: var(--fg, #111); background: color-mix(in srgb, var(--bg, #fff) 78%, transparent);
+}
+kenoma-lab .klab-legend-title { margin-bottom: 0.3em; }
+kenoma-lab .klab-legend-body { display: flex; gap: 0.4em; height: 9em; }
+kenoma-lab .klab-legend-bar { width: 0.9em; border: 1px solid currentColor; }
+kenoma-lab .klab-legend-numbers { display: flex; flex-direction: column; justify-content: space-between; font-variant-numeric: tabular-nums; white-space: nowrap; }
 kenoma-lab .klab-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke-width: 1; }
 kenoma-lab .klab-labels span {
   position: absolute; left: 0; top: 0;
