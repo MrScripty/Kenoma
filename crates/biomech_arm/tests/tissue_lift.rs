@@ -48,7 +48,6 @@ use std::time::Instant;
 
 use biomech::model::{Energy, Tendon};
 use biomech::tissue::coupled::TissuePath;
-use biomech::tissue::newton::LinearSolver;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
@@ -160,6 +159,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             } else {
                 None
             },
+            // `TISSUE_STEP_CONTROL=tolerance,rung` lets the steps grow
+            // (round P3; `biomech_arm::tissue_elbow::StepControl`).
+            step_control: common::solver::step_control()?,
             ..ElbowSettings::default()
         },
     )?;
@@ -172,35 +174,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
 }
 
 /// The ways of reaching the tissue's balance that change its path, named in
-/// `TISSUE_PATH` as a list (round P2's prototypes, off unless named;
-/// `biomech::tissue::coupled::TissuePath`): `positive=N` (N steps with the
-/// positive stiffness after the exact one fails), `absolute` (the
-/// absolute-value eigenvalue filter), `predictor`, `pressures=F` (stop the
-/// pressure updates below a relative change F), `multigrid` (the steps by
-/// the multigrid, round P4), `multigrid-shadow` (the direct steps, each
-/// system also solved by the multigrid and logged).
+/// `TISSUE_PATH` ([`common::solver::tissue_path`]).
 fn path() -> Result<TissuePath, Box<dyn Error>> {
-    let mut path = TissuePath::default();
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(path);
-    };
-    for item in list.split(',').filter(|item| !item.is_empty()) {
-        match item.split_once('=') {
-            Some(("positive", steps)) => {
-                path.newton.positive_steps_after_failure = steps.parse()?
-            }
-            Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
-            None if item == "absolute" => path.newton.absolute_eigenvalues = true,
-            None if item == "predictor" => path.newton.predictor = true,
-            None if item == "multigrid" => path.newton.linear_solver = LinearSolver::Multigrid,
-            None if item == "multigrid-shadow" => {
-                path.newton.linear_solver = LinearSolver::MultigridShadow
-            }
-            _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
-        }
-    }
-    println!("path-changing ways: {path:?}");
-    Ok(path)
+    common::solver::tissue_path()
 }
 
 /// The line model the tissue elbow is compared with: the nine muscles that
@@ -374,6 +350,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // Deepest contact point in bone at any solve: depth, body, bone, time.
     let mut in_bone = (0.0_f64, 0, 0, 0.0);
     let running = Instant::now();
+    let work = biomech::tissue::counters::snapshot();
     let samples = elbow.follow(&plan, |sample, elbow| {
         if let Some(load) = &elbow.load {
             for (body, entry) in load.bodies.iter().enumerate() {
@@ -447,6 +424,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         Ok(())
     })?;
     let seconds = running.elapsed().as_secs_f64();
+    println!("curl's {}", common::solver::solver_work(&work).0);
+    for line in common::solver::diagnosis() {
+        println!("{line}");
+    }
     let steps = samples.len() - 1;
     let solves = elbow.solves - solves_before;
     let iterations = elbow.iterations - iterations_before;
@@ -458,6 +439,22 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         iterations as f64 / solves.max(1) as f64,
         peak_memory_megabytes()
     );
+    if elbow.settings.step_control.is_some() {
+        // How long the growing steps were, in base steps, and when.
+        let mut lengths = std::collections::BTreeMap::new();
+        for pair in samples.windows(2) {
+            let multiple = ((pair[1].time - pair[0].time) / elbow.settings.time_step).round();
+            let phase = if pair[0].time < plan.lead_in {
+                "lead-in"
+            } else if pair[0].time < plan.lead_in + plan.duration {
+                "move"
+            } else {
+                "hold"
+            };
+            *lengths.entry((phase, multiple as usize)).or_insert(0) += 1;
+        }
+        println!("steps by phase and length in base steps: {lengths:?}");
+    }
 
     // Motion.
     let worst = samples

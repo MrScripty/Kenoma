@@ -24,13 +24,40 @@
 //! curl's tissue (`docs/plans/accurate-arm-baseline/reports/
 //! p1-solver-performance.md`, section 3).
 
+use std::sync::Arc;
+use std::time::Instant;
+
+use faer::dyn_stack::{MemBuffer, MemStack};
 use faer::linalg::solvers::Solve;
+use faer::sparse::linalg::cholesky::{
+    factorize_symbolic_cholesky, LltRef, SymbolicCholesky, SymmetricOrdering,
+};
 use faer::sparse::linalg::solvers::{Llt, SymbolicLlt};
 use faer::sparse::{Argsort, Pair, SparseColMat, SymbolicSparseColMat};
-use faer::{Mat, Side};
+use faer::{Conj, Mat, Par, Side};
 use nalgebra::Vector3;
 
+use super::counters::{self, Counter, FactorSizes};
 use super::sparse::{BlockMatrix, Held};
+
+/// The order in which a [`DirectSolver`] eliminates the free coordinates.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Ordering {
+    /// `faer`'s approximate minimum degree order, as `faer` chooses it by
+    /// default.
+    #[default]
+    MinimumDegree,
+    /// A nested-dissection order from the nodes' positions
+    /// ([`super::ordering::nested_dissection`]).
+    NestedDissection,
+}
+
+/// The symbolic factorisation: `faer`'s own, with its default order, or one
+/// made with an order given to it.
+enum Symbolic {
+    Default(SymbolicLlt<usize>),
+    Ordered(Arc<SymbolicCholesky<usize>>),
+}
 
 /// The symbolic factorisation of every matrix with one pattern of blocks and
 /// one set of held coordinates.
@@ -40,7 +67,7 @@ pub struct DirectSolver {
     /// Number of free coordinates.
     count: usize,
     /// `None` when nothing is free.
-    symbolic: Option<SymbolicLlt<usize>>,
+    symbolic: Option<Symbolic>,
     /// The pattern of the lower triangle of the free–free part, and the
     /// order its entries, as [`Self::lower_values`] reads them, take in it.
     structure: Option<(SymbolicSparseColMat<usize>, Argsort<usize>)>,
@@ -48,12 +75,29 @@ pub struct DirectSolver {
     held: Vec<Held>,
     pattern_blocks: usize,
     extra_blocks: Vec<(usize, usize)>,
+    /// The order asked for.
+    ordering: Ordering,
 }
 
 impl DirectSolver {
     /// Analyses the pattern of `matrix` with the coordinates `held` left
     /// out. `None` if the analysis fails.
     pub fn analyse(matrix: &BlockMatrix, held: &[Held]) -> Option<Self> {
+        Self::analyse_ordered(matrix, held, Ordering::MinimumDegree, &[])
+    }
+
+    /// [`Self::analyse`] with the free coordinates eliminated in the order
+    /// `ordering` gives. [`Ordering::NestedDissection`] makes it from the
+    /// nodes' `positions`, and falls back on the default order unless there
+    /// is one position for each node. With [`Ordering::MinimumDegree`] this
+    /// is [`Self::analyse`], bit for bit.
+    pub fn analyse_ordered(
+        matrix: &BlockMatrix,
+        held: &[Held],
+        ordering: Ordering,
+        positions: &[Vector3<f64>],
+    ) -> Option<Self> {
+        counters::count(Counter::Analyses);
         let mut index = vec![[usize::MAX; 3]; held.len()];
         let mut count = 0;
         for (node, flags) in held.iter().enumerate() {
@@ -72,6 +116,7 @@ impl DirectSolver {
             held: held.to_vec(),
             pattern_blocks: matrix.pattern_block_count(),
             extra_blocks: matrix.extra_blocks(),
+            ordering,
         };
         if count > 0 {
             let mut pairs = Vec::new();
@@ -80,10 +125,50 @@ impl DirectSolver {
             });
             let (structure, order) =
                 SymbolicSparseColMat::try_new_from_indices(count, count, &pairs).ok()?;
-            solver.symbolic = Some(SymbolicLlt::try_new(structure.as_ref(), Side::Lower).ok()?);
+            let dissect = ordering == Ordering::NestedDissection && positions.len() == held.len();
+            solver.symbolic = Some(if dissect {
+                let permutation = solver.dissection(matrix, positions);
+                let inverse = inverse_permutation(&permutation);
+                let symbolic = factorize_symbolic_cholesky(
+                    structure.as_ref(),
+                    Side::Lower,
+                    SymmetricOrdering::Custom(faer::perm::PermRef::new_checked(
+                        &permutation,
+                        &inverse,
+                        count,
+                    )),
+                    Default::default(),
+                )
+                .ok()?;
+                Symbolic::Ordered(Arc::new(symbolic))
+            } else {
+                Symbolic::Default(SymbolicLlt::try_new(structure.as_ref(), Side::Lower).ok()?)
+            });
             solver.structure = Some((structure, order));
         }
         Some(solver)
+    }
+
+    /// The free coordinates in a nested-dissection order of their nodes
+    /// ([`super::ordering::nested_dissection`]): `permutation[k]` is the
+    /// coordinate eliminated `k`-th.
+    fn dissection(&self, matrix: &BlockMatrix, positions: &[Vector3<f64>]) -> Vec<usize> {
+        let free = |node: usize| self.index[node].iter().any(|&i| i != usize::MAX);
+        let mut neighbours = vec![Vec::new(); self.index.len()];
+        for (row, column, _) in matrix.blocks() {
+            if row != column && free(row) && free(column) {
+                neighbours[row].push(column);
+            }
+        }
+        let placed: Vec<Option<Vector3<f64>>> = positions
+            .iter()
+            .enumerate()
+            .map(|(node, p)| free(node).then_some(*p))
+            .collect();
+        super::ordering::nested_dissection(&placed, &neighbours)
+            .into_iter()
+            .flat_map(|node| self.index[node].into_iter().filter(|&i| i != usize::MAX))
+            .collect()
     }
 
     /// Whether the analysis holds for `matrix` and `held`: the same blocks
@@ -93,6 +178,11 @@ impl DirectSolver {
             && self.pattern_blocks == matrix.pattern_block_count()
             && self.extra_blocks.len() == matrix.extra_block_count()
             && self.extra_blocks.iter().copied().eq(matrix.extra_keys())
+    }
+
+    /// The order of elimination the analysis was asked for.
+    pub fn ordering(&self) -> Ordering {
+        self.ordering
     }
 
     /// Number of coordinates solved for.
@@ -142,10 +232,26 @@ impl DirectSolver {
             None => None,
             Some(symbolic) => {
                 let sparse = self.lower_triangle(matrix)?;
-                Some(
-                    Llt::try_new_with_symbolic(symbolic.clone(), sparse.as_ref(), Side::Lower)
-                        .ok()?,
-                )
+                counters::count(Counter::Factorisations);
+                let started = Instant::now();
+                let factor = match symbolic {
+                    Symbolic::Default(symbolic) => {
+                        Llt::try_new_with_symbolic(symbolic.clone(), sparse.as_ref(), Side::Lower)
+                            .ok()
+                            .map(Numeric::Default)
+                    }
+                    Symbolic::Ordered(symbolic) => {
+                        factorise_ordered(symbolic, &sparse).map(|values| Numeric::Ordered {
+                            symbolic: Arc::clone(symbolic),
+                            values,
+                        })
+                    }
+                };
+                counters::add(
+                    Counter::FactorisationNanos,
+                    started.elapsed().as_nanos() as u64,
+                );
+                Some(factor?)
             }
         };
         Some(Factor {
@@ -156,12 +262,96 @@ impl DirectSolver {
     }
 }
 
+/// The values of `L` in `L Lᵀ` for the `lower` triangle of a matrix
+/// analysed with a given order, or `None` when it is not positive definite.
+fn factorise_ordered(
+    symbolic: &SymbolicCholesky<usize>,
+    lower: &SparseColMat<usize, f64>,
+) -> Option<Vec<f64>> {
+    let mut values = vec![0.0; symbolic.len_val()];
+    let mut buffer = MemBuffer::try_new(
+        symbolic.factorize_numeric_llt_scratch::<f64>(Par::Seq, Default::default()),
+    )
+    .ok()?;
+    symbolic
+        .factorize_numeric_llt::<f64>(
+            &mut values,
+            lower.as_ref(),
+            Side::Lower,
+            Default::default(),
+            Par::Seq,
+            MemStack::new(&mut buffer),
+            Default::default(),
+        )
+        .ok()?;
+    Some(values)
+}
+
+/// [`FactorSizes`] of `matrix` with `held` coordinates and the nodes at
+/// `positions`. `None` when an analysis fails.
+pub fn factor_sizes(
+    matrix: &BlockMatrix,
+    held: &[Held],
+    positions: &[Vector3<f64>],
+) -> Option<FactorSizes> {
+    let solver = DirectSolver::analyse(matrix, held)?;
+    let (structure, _) = solver.structure.as_ref()?;
+    let size = |ordering: SymmetricOrdering<'_, usize>| {
+        factorize_symbolic_cholesky(
+            structure.as_ref(),
+            Side::Lower,
+            ordering,
+            Default::default(),
+        )
+        .ok()
+        .map(|symbolic| symbolic.len_val())
+    };
+    let permutation = solver.dissection(matrix, positions);
+    let inverse = inverse_permutation(&permutation);
+    let free = |node: usize| solver.index[node].iter().any(|&i| i != usize::MAX);
+    let mut interface = vec![false; held.len()];
+    for (row, column) in matrix.extra_keys() {
+        for node in [row, column] {
+            interface[node] = free(node);
+        }
+    }
+    Some(FactorSizes {
+        free: solver.count,
+        matrix: structure.row_idx().len(),
+        minimum_degree: size(SymmetricOrdering::Amd)?,
+        nested_dissection: size(SymmetricOrdering::Custom(faer::perm::PermRef::new_checked(
+            &permutation,
+            &inverse,
+            solver.count,
+        )))?,
+        interface_nodes: interface.iter().filter(|&&flag| flag).count(),
+    })
+}
+
+/// `inverse[permutation[k]] = k`.
+fn inverse_permutation(permutation: &[usize]) -> Vec<usize> {
+    let mut inverse = vec![0; permutation.len()];
+    for (position, &coordinate) in permutation.iter().enumerate() {
+        inverse[coordinate] = position;
+    }
+    inverse
+}
+
+/// A numeric factorisation, as [`Symbolic`] made it.
+enum Numeric {
+    Default(Llt<usize, f64>),
+    Ordered {
+        symbolic: Arc<SymbolicCholesky<usize>>,
+        values: Vec<f64>,
+    },
+}
+
 /// A factorised matrix ([`DirectSolver::factorise`]).
 pub struct Factor {
     index: Vec<[usize; 3]>,
     count: usize,
     /// `None` when nothing is free.
-    factor: Option<Llt<usize, f64>>,
+    factor: Option<Numeric>,
 }
 
 impl Factor {
@@ -182,7 +372,19 @@ impl Factor {
                 }
             }
         }
-        factor.solve_in_place(&mut solution);
+        match factor {
+            Numeric::Default(factor) => factor.solve_in_place(&mut solution),
+            Numeric::Ordered { symbolic, values } => {
+                let mut buffer =
+                    MemBuffer::new(symbolic.solve_in_place_scratch::<f64>(1, Par::Seq));
+                LltRef::<'_, usize, f64>::new(symbolic, values).solve_in_place_with_conj(
+                    Conj::No,
+                    solution.as_mut(),
+                    Par::Seq,
+                    MemStack::new(&mut buffer),
+                );
+            }
+        }
         let mut out = vec![Vector3::zeros(); rhs.len()];
         for (node, value) in out.iter_mut().enumerate() {
             for axis in 0..3 {
@@ -273,7 +475,7 @@ mod tests {
             assert_eq!(sorted.symbolic().row_idx(), kept.symbolic().row_idx());
             let bits = |values: &[f64]| values.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
             assert_eq!(bits(sorted.val()), bits(kept.val()));
-            let Some(symbolic) = &solver.symbolic else {
+            let Some(Symbolic::Default(symbolic)) = &solver.symbolic else {
                 panic!("coordinates are free");
             };
             let Ok(factor) =
@@ -284,7 +486,7 @@ mod tests {
             let reference = Factor {
                 index: solver.index.clone(),
                 count: solver.count,
-                factor: Some(factor),
+                factor: Some(Numeric::Default(factor)),
             }
             .solve(&rhs);
             let (Some(reference), Some(found)) = (reference, solver.solve(matrix, &rhs)) else {

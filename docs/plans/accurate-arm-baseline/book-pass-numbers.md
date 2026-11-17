@@ -78,3 +78,13 @@ No sentence of the book states a number this round changed. Proposed additions, 
 
 - **New lab `stress-inside`** ("The stress inside a muscle", `crates/biomech_labs/src/labs/tissue/stress_inside.rs`) is in the lab list but in no chapter. r12c §7 proposes a section "Reading stress out of a body" after `book/src/tissue/stored-energy.md` (where `stress-stretch` is) or after `elements.md`: stress at sample points, averaging to corners, patch recovery, why a cell-constant pressure alternates, and checking a stress picture by the force through a cut (the lab's readouts give that check: 52.9–56.1 N through the planes against 54.05 N on the clamp).
 - **`book/src/tissue/elements.md`** (the brick with mean dilatation): one sentence could say that the pressure is one number per brick and that pictures average it to the corners (`reports/p6-stress-display.md` §1.1).
+
+## From round P3 (solver speed-ups as toggles, 2026-11-17)
+
+No default changed, so no number the book quotes has moved. Sentences the pass may add to or sharpen, with the report's section (`reports/p1-solver-performance.md`, P3):
+
+- **`book/src/tissue/equilibrium.md`:135**, "Far from balance the tissue's stiffness matrix can be of that kind": measured on the arm's curl, the exact matrix fails to factorise in 73–90 % of the iterations, 62 % of the failures with more than 10 N unbalanced, yet 36 of the 38 balances reached are strict minima and the other two are flat to within 0.1 N/m (P3.4).
+- **`book/src/tissue/equilibrium.md`:133 and :184** (the line search halves the step): an interpolating line search was tried and needed more iterations on the arm (P3.6); the halving stays.
+- **`book/src/solving/linear-systems.md`:35** (the minimum-degree order): on the arm's nine slender bodies a nested-dissection order gives 2.1–3.8 times the factor's entries and 5.8 times the time of a factorisation (P3.7).
+- **`book/src/solving/stiff-steps.md`:195** ("A rule can keep both for several steps and renew them only when Newton's method starts to struggle"): reusing the factor for up to three steps was measured on the arm and lost (P3.6).
+- **`book/src/solving/coupling.md`:130** (each search costs more the further the step goes): the curl with growing steps, P3.8.

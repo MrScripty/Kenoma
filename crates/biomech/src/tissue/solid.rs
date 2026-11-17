@@ -418,6 +418,20 @@ impl Solid {
             .sum()
     }
 
+    /// Each node's share of the reference volume the solver sees, in cubic
+    /// metres: an eighth of each brick's weighted volume to each of its
+    /// corners (a lumped, row-summed volume).
+    pub fn lumped_volumes(&self) -> Vec<f64> {
+        let mut volumes = vec![0.0; self.node_count()];
+        for (index, (brick, element)) in self.bricks.iter().zip(&self.elements).enumerate() {
+            let share = self.weight(index) * brick.reference_volume() / 8.0;
+            for &node in &element.nodes {
+                volumes[node] += share;
+            }
+        }
+        volumes
+    }
+
     /// Reference volume of the body the bricks represent, in cubic metres:
     /// each brick's volume times its filled fraction, without the minimum
     /// weight.
