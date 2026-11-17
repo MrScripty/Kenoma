@@ -704,10 +704,10 @@ notes = "Values read from it are in reference/measurements: f_nelson2016_fascicl
 citation = "Asakawa DS, Pappas GP, Drace JE, Delp SL (2002). Aponeurosis length and fascicle insertion angles of the biceps brachii. Journal of Mechanics in Medicine and Biology 2:449."
 doi = "10.1142/s0219519402000484"
 url = "https://api.openalex.org/works/https://doi.org/10.1152/japplphysiol.00843.2001 (bibliographic lookup only)"
-read = "not read"
-verified = "2026-11-13"
+read = "abstract"
+verified = "2026-11-17"
 licence = "not stated"
-notes = "A lead that was not read; no data table takes a value from it. Reported by pappas2002 (its reference 36) to contain ultrasound measurements of biceps brachii fascicle architecture and aponeurosis length with the elbow extended and flexed 90 deg in the same 12 subjects (distal aponeurosis 7 +/- 1 cm, LM 20 +/- 2 cm are quoted from it)."
+notes = "A lead that was not read; no data table takes a value from it. Reported by pappas2002 (its reference 36) to contain ultrasound measurements of biceps brachii fascicle architecture and aponeurosis length with the elbow extended and flexed 90 deg in the same 12 subjects (distal aponeurosis 7 +/- 1 cm, LM 20 +/- 2 cm are quoted from it). R12d (2026-11-17) read the abstract: an internal aponeurosis over 34 +/- 4 % of the long head's length. Still a lead."
 
 [fukunaga2001]
 citation = "Fukunaga T, Miyatani M, Tachi M, Kouzaki M, et al. (2001). Muscle volume is a major determinant of joint torque in humans. Acta Physiologica Scandinavica 172:249."

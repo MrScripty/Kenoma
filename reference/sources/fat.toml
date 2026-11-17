@@ -470,7 +470,7 @@ url = "https://figshare.com/articles/journal_contribution/9627524 (Loughborough 
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND (author submitted version, Loughborough Institutional Repository); journal copyright Human Kinetics"
-notes = "Whole text read. The only arm-specific soft-tissue-motion study found: one male martial artist (27 y, 1.75 m, 85 kg, 10 % body fat), 27 palm-heel strikes onto a force plate in loose, stiff and rigid forearm conditions; 28 skin markers on the anterior forearm at 240 Hz (2D); no bone pins. Table 1: mean marker displacement 1.7 +/- 0.3 cm, sector area change 0.49 +/- 0.06 cm2 (11 %), second spectral peak 13.4 +/- 2.2 Hz (markers) and 14.1 +/- 2.1 Hz (sectors), low peak about 3 Hz. Forearm 1.38 kg, soft tissue 1.14 kg (from Clarys tissue fractions, density 1020 kg/m3), CSA 43 cm2, length 0.26 m; wave speed 37 m/s; wave energy 1.1 J = 70 % of 1.6 J forearm KE; SHM force estimate 117 N; tensing halved intra-segmental motion; peak impact forces 712/1023/806 N. Damping not quantified (two small oscillations after rebound). Values in g_multi_wobbling_mass_r9."
+notes = "Whole text read. The only arm-specific soft-tissue-motion study found: one male martial artist (27 y, 1.75 m, 85 kg, 10 % body fat), 27 palm-heel strikes onto a force plate in loose, stiff and rigid forearm conditions; 28 skin markers on the anterior forearm at 240 Hz (2D); no bone pins. Table 1: mean marker displacement 1.7 +/- 0.3 cm, sector area change 0.49 +/- 0.06 cm2 (11 %), second spectral peak 13.4 +/- 2.2 Hz (markers) and 14.1 +/- 2.1 Hz (sectors), low peak about 3 Hz. Forearm 1.38 kg, soft tissue 1.14 kg (from Clarys tissue fractions, density 1020 kg/m3), CSA 43 cm2, length 0.26 m; wave speed 37 m/s; wave energy 1.1 J = 70 % of 1.6 J forearm KE; SHM force estimate 117 N; tensing halved intra-segmental motion; peak impact forces 712/1023/806 N. Damping not quantified (two small oscillations after rebound). Values in g_multi_wobbling_mass_r9. R12c (2026-11-17) used the 13.4 and 14.1 Hz forearm peaks as the soft tissue's lowest natural frequency against the curl's forcing below about 2 Hz, and the 1,020 kg/m3 modelling density."
 
 [challis2008]
 citation = "Challis J. H., Pain M. T. G. (2008). Soft tissue motion influences skeletal loads during impacts. Exercise and Sport Sciences Reviews 36(2):71-75."
@@ -1056,11 +1056,11 @@ notes = "Meeting abstract known only from lee2022's reference list; source of le
 [heidlauf2013]
 citation = "Heidlauf T, Roehrle O (2013). Modeling the chemoelectromechanical behavior of skeletal muscle using the parallel open-source software library OpenCMISS. Computational and Mathematical Methods in Medicine 2013:517287."
 doi = "10.1155/2013/517287"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1155/2013/517287%22&resultType=core"
-read = "registry"
-verified = "2026-11-16"
-licence = "CC BY (per Europe PMC record; not read)"
-notes = "Bibliographic record only. Source of the passive-muscle Mooney-Rivlin constants (c10 6.4e-10 kPa, c01 3.63 kPa) that mordhorst2015 also gives to its fat/skin layer."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3855958/"
+read = "full"
+verified = "2026-11-17"
+licence = "CC BY 3.0 (Hindawi)"
+notes = "Upgraded by R12a (2026-11-17) from a bibliographic record: the methods (section 3.1) and the parts its numbers come from (Table 2) were read in the PMC text, through a fetch that summarised them. Section 3.1: the test cube uses 'eight triquadratic/trilinear Lagrange finite elements (Taylor-Hood elements)' with 400 embedded 1-D fibre meshes of 60 linear elements each; Table 2 gives the timings (177,759 s on one core for the cube with 400 fibres). Source of the passive-muscle Mooney-Rivlin constants (c10 6.4e-10 kPa, c01 3.63 kPa) that mordhorst2015 also gives to its fat/skin layer (not re-checked in that read). Used for: the Röhrle group's Taylor-Hood muscle elements in the R12a precedent table."
 
 [wei2020]
 citation = "Wei Y, Zou Z, Wei G, Ren L, Qian Z (2020). Subject-specific finite element modelling of the human hand complex: muscle-driven simulations and experimental validation. Annals of Biomedical Engineering 48:1181-1195."

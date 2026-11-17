@@ -1,0 +1,1511 @@
+# Sources for research round R12, the simulation and modelling methods of the soft tissue: how the
+# volumes are cut into unknowns (embedded lattices, tetrahedra, higher-order and mixed elements,
+# adaptivity, isogeometric, meshless and reduced methods), thin sheets (membranes and shells), rods
+# against volumetric tendons, contact and the interfaces between tissues, linear and nonlinear
+# solvers, the tissue's weight and inertia, stress recovery, parametric muscle shapes and remeshing.
+# Reports: docs/plans/accurate-arm-baseline/reports/r12a-volume-discretisation.md, r12b-membranes-
+# tendons-contact.md, r12c-solvers-compute.md, r12d-parametric-geometry.md; merged and summarised in
+# r12-synthesis.md. Format: see reference/sources/README.md.
+#
+# Sources the reports used that were already registered are not registered again; their entries
+# elsewhere carry what R12 read of them (teran2005, mcadams2011-skinning, heidlauf2013, blemker2005,
+# blemker-delp-2005, li2020-ipc, febio-sliding-elastic, kneifl2023-darus, asakawa2002jmmb, pain2002).
+# Two sources in the reports' tables are not registered: Mendez and Keys 1960 (muscle density, quoted
+# by ward2005-density; no record of it could be found) and Ng-Thow-Hing's 2001 thesis (no record or
+# address could be confirmed).
+#
+# Read levels, from the reports' labels: "full" where the methods and the parts the numbers come from
+# were read (including reads through a fetch that summarised the text, which the notes say); a full
+# text read only in named sections ("partial", "sections") is "abstract", and the notes say which
+# sections were read beyond it, as in solver-performance.toml; a search summary, snippet or landing
+# page is "abstract"; a bibliographic record ("record", "registry") is "registry"; a source only named
+# is "not read". Numbers from anything less than "full" are leads, not model inputs.
+
+# ================================================================ R12a: discretising the soft-tissue volumes
+
+# ---------------------------------------------------------------- Element and discretisation comparisons
+
+[schneider2022-tet-hex]
+citation = "Schneider T, Hu Y, Gao X, Dumas J, Zorin D, Panozzo D (2022). A large-scale comparison of tetrahedral and hexahedral elements for solving elliptic PDEs with the finite element method. ACM Transactions on Graphics 41(3):23."
+doi = "10.1145/3508372"
+url = "https://arxiv.org/abs/1903.09332"
+read = "full"
+verified = "2026-11-17"
+licence = "arXiv preprint (author copy); ACM copyright on the journal version"
+notes = "R12a read the introduction, section 2.1, sections 4.3 and 4.6-4.7 and section 6 of the arXiv text. Taken: across thousands of meshes and five elliptic problems quadratic tetrahedra (P2) were 'generally more efficient than P1, Q1, Q2' and no disadvantage was found for them (conclusion 3); linear tetrahedra were the least efficient in every test (conclusion 1); in a transversally loaded beam (nu 0.3) P2 was about 4x faster than trilinear hexahedra at equal error and Q1 beat P1 (section 4.3); near incompressibility in 2-D Q1 gave 'a symmetric and smooth (but incorrect) result' (section 4.7); quadratic splines 3x faster to solve than P2 at equal accuracy but 12x slower to assemble (conclusion 4); automatic all-hex meshing is far less robust than tetrahedral meshing (introduction). The problems were elliptic and mostly linear, so the rankings are leads for the nonlinear muscle problem."
+
+[longva2020-embedded-ho]
+citation = "Longva A, Löschner F, Kugelstadt T, Fernández-Fernández JA, Bender J (2020). Higher-order finite elements for embedded simulation. ACM Transactions on Graphics 39(6):181."
+doi = "10.1145/3414685.3417853"
+url = "https://animation.rwth-aachen.de/media/papers/72/2020-SA-EmbeddedSimulation.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "R12a read section 6 in full and skimmed the methods (sections 4-5). Table 1, twisting cylinder at nu 0.48: embedded 20-node hexahedra matched embedded 8-node hexahedra with 11,572 nodes against 121,692 and ran 8.1x faster per step at equal surface error; conforming linear tetrahedra needed 320,000 nodes and 157x the Hex20 step time, conforming Tet10 31,805 nodes and 1.6x. Section 6.6: voxel staircases cut the convergence rate while finite-cell integration keeps O(h^2) and O(h^3) for Hex8 and Hex20; an additive-Schwarz preconditioner handles small cut cells; a simplified quadrature with 15.8x fewer evaluations. An erratum of October 2021 on the Lame parameters exists and was not read. Used for: the per-unknown advantage of quadratic embedded bricks, a lead at nu 0.48, well below the arm's bulk-to-shear ratio."
+
+[nesme2009-composite]
+citation = "Nesme M, Kry PG, Jeřábková L, Faure F (2009). Preserving topology and elasticity for embedded deformable models. ACM Transactions on Graphics 28(3):52."
+doi = "10.1145/1531326.1531358"
+url = "https://www.cs.mcgill.ca/~cg/projects/composite/composite.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "R12a read sections 3.5, 4 and 5. Section 4.3: a coarse hexahedral element is duplicated once for each disconnected piece of material inside it, so that 'topologically distant parts' are no longer 'mechanically connected'; voids are 'fully rigid with respect to interpolation, yet fully compliant with respect to stiffness'. Used for: the topology-preserving cell duplication proposed for the biceps short head's groove (R12a step 1). The ACM record also carries the SIGGRAPH 2009 papers DOI 10.1145/1576246.1531358."
+
+[teran2003-fvm]
+citation = "Teran J, Blemker S, Ng-Thow-Hing V, Fedkiw R (2003). Finite volume methods for the simulation of skeletal muscle. Proceedings of the ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA 2003), 68-74."
+doi = "10.2312/SCA03/068-074"
+url = "https://math.ucdavis.edu/~jteran/papers/TSNF03.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "author copy; Eurographics copyright"
+notes = "R12a read sections 4, 5 and 8. Biceps and triceps from the Visible Human on linear tetrahedra; 'in this case of constant strain tetrahedra, linear basis functions, etc., FVM and FEM are identical methods' (section 4.2); a quasi-incompressible penalty on J. Used for: the precedent table of muscle discretisations. Not the same paper as teran2005 or teran2005-quasistatic."
+
+[patterson2012-lattice]
+citation = "Patterson T, Mitchell N, Sifakis E (2012). Simulation of complex nonlinear elastic bodies using lattice deformers. ACM Transactions on Graphics 31(6):197."
+doi = "10.1145/2366145.2366216"
+url = "https://pages.cs.wisc.edu/~sifakis/papers/nonlinear_lattice_deformer.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "R12a read sections 2-3 and 5-6. A trilinear lattice with a volume constraint averaged per cell 'in order to mitigate locking', cut-cell quadrature matched to the first and second moments of the material (four points, section 3), muscles as 'sub-voxel features', and a per-cell pressure unknown added to avoid 'problematic conditioning even at the incompressible limit' (section 2.1). A whole human body at 10 mm (about 101,000 voxels) and 20 mm (13,500). Used for: the closest precedent of the tissue arm's lattice, and the conditioning argument for a mixed form."
+
+[chen2018-coarsening]
+citation = "Chen J, Bao H, Wang T, Desbrun M, Huang J (2018). Numerical coarsening using discontinuous shape functions. ACM Transactions on Graphics 37(4):120."
+doi = "10.1145/3197517.3201386"
+url = "https://jiong.netlify.app/pdf/dbf.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "R12a read the abstract, Fig. 1 and sections 4.2-4.6. A coarse model with eight times fewer elements matched the fine one (Fig. 1), nu 0.4999 handled (Fig. 9), coarse runs about 60 times faster than fine; the bases are built at rest for corotated linear elasticity and 'may fail to capture very large and highly nonlinear deformation' (section 4.4). Used for: numerical coarsening as a research lead, not a choice, for active anisotropic tissue."
+
+[tadepalli2011]
+citation = "Tadepalli SC, Erdemir A, Cavanagh PR (2011). Comparison of hexahedral and tetrahedral elements in finite element analysis of the foot and footwear. Journal of Biomechanics 44(12):2337-2343."
+doi = "10.1016/j.jbiomech.2011.05.006"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7458432/"
+read = "full"
+verified = "2026-11-17"
+licence = "NIH author manuscript (PMC)"
+notes = "R12a read the full text through a fetch that summarised it; the numbers were checked against the tool's table, not against the PDF by eye. Heel pad, Ogden material, nu 0.5, frictional contact: hybrid linear tetrahedra (C3D4H) gave a peak pressure of 647 kPa against 434 kPa for hybrid hexahedra (C3D8H), with 'noisy and mesh dependent' fields; at nu 0.45 their peak shear fell to 18 kPa against 183 kPa; quadratic tetrahedra (C3D10I) came within 7.5 % at 4.8x the wall time; the hybrid quadratic tetrahedra 'all ended prematurely'. Used for: why linear tetrahedra are not recommended for the arm."
+
+[badia2021-unfitted-nonlinear]
+citation = "Badia S, Caicedo MA, Martín AF, Principe J (2021). A robust and scalable unfitted adaptive finite element framework for nonlinear solid mechanics. Computer Methods in Applied Mechanics and Engineering 386:114093."
+doi = "10.1016/j.cma.2021.114093"
+url = "https://arxiv.org/abs/2012.00280"
+read = "full"
+verified = "2026-11-17"
+licence = "arXiv preprint"
+notes = "R12a read sections 3-6 (the first 100,000 characters of the arXiv text) through a fetch that summarised them. Octree refinement and coarsening with aggregated unfitted elements for large-deformation solids; Taylor-Hood mixed elements (quadratic displacement, linear pressure) for incompressibility; 2:1-balanced octrees with constrained hanging degrees of freedom (sections 3.2, 4.1); 11.7 M unknowns 'in less than two hours on 3072 cores' (Table 3). Used for: the precedent for local refinement of an unfitted lattice in nonlinear, incompressible solids. Follows badia2018-aggregated-unfitted."
+
+# ---------------------------------------------------------------- Muscle continuum models: precedents
+
+[rohrle-pullan-2007]
+citation = "Röhrle O, Pullan AJ (2007). Three-dimensional finite element modelling of muscle forces during mastication. Journal of Biomechanics 40(15):3363-3372."
+doi = "10.1016/j.jbiomech.2007.05.011"
+url = "https://doi.org/10.1016/j.jbiomech.2007.05.011"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read a search summary of the abstract only. A masseter model on quadratic Lagrange hexahedra (CMISS), named in the precedent table of the Röhrle group. A lead."
+
+[rohrle2008-bridging]
+citation = "Röhrle O, Davidson JB, Pullan AJ (2008). Bridging scales: a three-dimensional electromechanical finite element model of skeletal muscle. SIAM Journal on Scientific Computing 30(6):2882-2904."
+doi = "10.1137/070691504"
+url = "https://doi.org/10.1137/070691504"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as a Röhrle-group precedent with 1-D fibre meshes embedded in 3-D quadratic elements. Not read; nothing taken."
+
+[almonacid2024]
+citation = "Almonacid JA, Domínguez-Rivera SA, Konno RN, Nigam N, Ross SA, Tam C, Wakeling JM (2024). A three-dimensional model of skeletal muscle tissues. SIAM Journal on Applied Mathematics 84(3):S538-S566."
+doi = "10.1137/22M1506985"
+url = "https://arxiv.org/abs/2207.02421"
+read = "full"
+verified = "2026-11-17"
+licence = "arXiv preprint"
+notes = "R12a read sections 3.3 and 5.2. A Q2-P1-P1 three-field formulation on structured hexahedra in deal.II (the Flexodeal code needs a structured hexahedral mesh without hanging nodes); 'the element Q1 x P0 x P0 does not exhibit locking though the theory is lacking' (section 3.3). Used for: the formulations table and the statement that Q1/P0 works without a stability proof."
+
+[terzopoulos2009-review]
+citation = "Terzopoulos D (2009). The simulation of humans and lower animals. Proceedings of SPIE 7287, Electronic Imaging Science and Technology, 728702."
+doi = "10.1117/12.817356"
+url = "https://web.cs.ucla.edu/~dt/papers/spie09/spie09.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "author copy"
+notes = "R12a read sections 1-2 of the author copy. Section 2 describes the upper-body model of lee2009-upperbody: 'a total of 354,000 Body-Centered-Cubic (BCC) tetrahedra ... animate the detailed deformation of the embedded high-resolution surfaces of the skin and each of the muscles'. Used for: the size of that precedent, since lee2009-upperbody itself was not read."
+
+[bol-reese-2008]
+citation = "Böl M, Reese S (2008). Micromechanical modelling of skeletal muscles based on the finite element method. Computer Methods in Biomechanics and Biomedical Engineering 11(5):489-504."
+doi = "10.1080/10255840701771750"
+url = "https://doi.org/10.1080/10255840701771750"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract. A finite element micromechanical muscle model; its element type and treatment of locking were not established. A lead."
+
+[fan2014]
+citation = "Fan Y, Litven J, Pai DK (2014). Active volumetric musculoskeletal systems. ACM Transactions on Graphics 33(4):152."
+doi = "10.1145/2601097.2601215"
+url = "https://www.cs.ubc.ca/sites/default/files/research/papers/2014/06/papfinal.pdf"
+read = "abstract"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "Beyond the abstract, sections 1-4 and 8 and Table 1 were read in the author copy (R12b); R12a read the abstract (it proposed the id fan2014-elol for the same paper, merged here). An Eulerian-on-Lagrangian grid; the upper arm's muscles wrapped by a hollow incompressible soft tissue with close-contact constraints to every neighbouring muscle and bone; close contact is written as 'v_rel . g = 0' on pairs tagged from anatomy, which turns the contact problem into 'a linear system' and 'prevents muscles from separating'. Used for: the sliding, non-separating interface law and the filler that acts as a sleeve."
+
+[lee2018-volumetric]
+citation = "Lee S, Yu R, Park J, Aanjaneya M, Sifakis E, Lee J (2018). Dexterous manipulation and control with volumetric muscles. ACM Transactions on Graphics 37(4):57."
+doi = "10.1145/3197517.3201330"
+url = "https://doi.org/10.1145/3197517.3201330"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract only. Volumetric muscle actuators used in control; the discretisation was not read. A lead."
+
+[modi2021-emu]
+citation = "Modi V, Fulton L, Jacobson A, Sueda S, Levin DIW (2021). EMU: efficient muscle simulation in deformation space. Computer Graphics Forum 40(1):234-248."
+doi = "10.1111/cgf.14185"
+url = "https://arxiv.org/abs/2006.08821"
+read = "abstract"
+verified = "2026-11-17"
+licence = "arXiv preprint"
+notes = "R12a read the abstract only: per-element deformation gradients as the unknowns, with 'no model reductions, or geometric coarsening', claimed to scale better than finite elements. No accuracy data read. A lead."
+
+[zhou2005]
+citation = "Zhou X, Lu J (2005). NURBS-based Galerkin method and application to skeletal muscle modeling. Proceedings of the 2005 ACM Symposium on Solid and Physical Modeling, 71-78."
+doi = "10.1145/1060244.1060253"
+url = "https://doi.org/10.1145/1060244.1060253"
+read = "full"
+verified = "2026-11-17"
+licence = "ACM copyright; a copy found online was read and is not redistributed"
+notes = "R12d read the methods and examples (R12a read the abstract and introduction, under the id zhou2005-nurbs-muscle, merged here). A cubic NURBS surface of a Visible Human muscle belly with 56 control points, 'shrunk' onto its centre line into a trivariate solid of 63 control points (189 degrees of freedom), simulated as an active fibre-reinforced solid; fibres are the tangents of the parametric curves; bulk-to-shear ratio only 50 (500 against 10 N/cm2), so locking at the arm's ratio of about 2e4 is not addressed. Used for: the precedent of a muscle as a trivariate spline solid."
+
+[irving2007]
+citation = "Irving G, Schroeder C, Fedkiw R (2007). Volume conserving finite element simulations of deformable models. ACM Transactions on Graphics 26(3):13."
+doi = "10.1145/1276377.1276394"
+url = "https://doi.org/10.1145/1276377.1276394"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract only. Nodal volume constraints on tetrahedra used for muscle; named in the formulations table as a nodally averaged tetrahedron. A lead."
+
+[molino2004]
+citation = "Molino N, Bao Z, Fedkiw R (2004). A virtual node algorithm for changing mesh topology during simulation. ACM Transactions on Graphics 23(3):385-392."
+doi = "10.1145/1015706.1015734"
+url = "https://doi.org/10.1145/1015706.1015734"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract only. Virtual nodes duplicate an element per connected piece of material; named with teran2005 and nesme2009-composite as the origin of cell duplication. A lead."
+
+# ---------------------------------------------------------------- Software for biomechanics
+
+[maas2012-febio]
+citation = "Maas SA, Ellis BJ, Ateshian GA, Weiss JA (2012). FEBio: finite elements for biomechanics. Journal of Biomechanical Engineering 134(1):011005."
+doi = "10.1115/1.4005694"
+url = "https://doi.org/10.1115/1.4005694"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b); named, not read, by R12a. The reference publication of FEBio, whose feature manual pages are registered separately (febio-three-field, febio-ut4, febio-tied, febio-sticky, febio-sliding-elastic). Nothing taken from the paper itself."
+
+[febio-three-field]
+citation = "FEBio developers. FEBio Feature Manual: solid domain three-field-solid. febiosoftware.github.io."
+url = "https://febiosoftware.github.io/febio-feature-manual/features/solid_soliddomain_three-field-solid"
+read = "full"
+verified = "2026-11-17"
+licence = "documentation"
+notes = "R12a read the page through a fetch that summarised it. A three-field u-p-J (Simo-Taylor-Pister) formulation on linear hexahedra and pentahedra, 'recommended for ... (nearly-) incompressible materials', with an augmented Lagrangian on J = 1. Used for: the formulations table."
+
+[febio-ut4]
+citation = "FEBio developers. FEBio Feature Manual: solid domain ut4-solid. febiosoftware.github.io."
+url = "https://febiosoftware.github.io/febio-feature-manual/features/solid_soliddomain_ut4-solid"
+read = "full"
+verified = "2026-11-17"
+licence = "documentation"
+notes = "R12a read the page through a fetch that summarised it. FEBio's uniform nodal strain tetrahedron, after gee2009-ut4. Used for: the formulations table (nodally averaged tetrahedra)."
+
+[artisynth-manual-incompressibility]
+citation = "Lloyd JE, Stavness I, Fels S and the ArtiSynth developers. ArtiSynth Modeling Guide, section 6.7: Incompressibility. artisynth.org."
+url = "https://www.artisynth.org/doc/html/modelguide/Ch6.S7.html"
+read = "full"
+verified = "2026-11-17"
+licence = "documentation"
+notes = "R12a read section 6.7 through a fetch that summarised it. Hard element constraints on tetrahedra give about 5n constraints against 3n coordinates, 'and hence locking'; nodal constraints leave 2n free; the guide recommends nodal incompressibility for tetrahedral meshes and per-element for hexahedra. Used for: the constraint-counting argument in the formulations table."
+
+[lloyd2012-artisynth]
+citation = "Lloyd JE, Stavness I, Fels S (2012). ArtiSynth: a fast interactive biomechanical modeling toolkit combining multibody and finite element simulation. In Payan Y (ed.), Soft Tissue Biomechanical Modeling for Computer Assisted Surgery, Studies in Mechanobiology, Tissue Engineering and Biomaterials 11, Springer, 355-394."
+doi = "10.1007/8415_2012_126"
+url = "https://doi.org/10.1007/8415_2012_126"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the reference publication of ArtiSynth. Not read; nothing taken."
+
+[weiss1996]
+citation = "Weiss JA, Maker BN, Govindjee S (1996). Finite element implementation of incompressible, transversely isotropic hyperelasticity. Computer Methods in Applied Mechanics and Engineering 135(1-2):107-128."
+doi = "10.1016/0045-7825(96)01035-3"
+url = "https://doi.org/10.1016/0045-7825(96)01035-3"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: the uncoupled energy used by blemker2005 and the origin of the Weiss-Maker ligament law already in the code. Not read in R12; nothing taken from it here."
+
+# ---------------------------------------------------------------- Formulations against volumetric and fibre locking
+
+[desouzaneto1996-fbar]
+citation = "de Souza Neto EA, Perić D, Dutko M, Owen DRJ (1996). Design of simple low order finite elements for large strain analysis of nearly incompressible solids. International Journal of Solids and Structures 33(20-22):3277-3296."
+doi = "10.1016/0020-7683(95)00259-6"
+url = "https://doi.org/10.1016/0020-7683(95)00259-6"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the origin of the F-bar element. Not read; nothing taken."
+
+[desouzaneto2005-fbar-tet]
+citation = "de Souza Neto EA, Pires FMA, Owen DRJ (2005). F-bar-based linear triangles and tetrahedra for finite strain analysis of nearly incompressible solids. Part I: formulation and benchmarking. International Journal for Numerical Methods in Engineering 62(3):353-383."
+doi = "10.1002/nme.1187"
+url = "https://doi.org/10.1002/nme.1187"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: F-bar on patches of linear tetrahedra. Not read; nothing taken."
+
+[simo-rifai-1990]
+citation = "Simo JC, Rifai MS (1990). A class of mixed assumed strain methods and the method of incompatible modes. International Journal for Numerical Methods in Engineering 29(8):1595-1638."
+doi = "10.1002/nme.1620290802"
+url = "https://doi.org/10.1002/nme.1620290802"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: enhanced assumed strains, a cure for the shear stiffening of coarse trilinear bricks. Not read; nothing taken."
+
+[simo-armero-1992]
+citation = "Simo JC, Armero F (1992). Geometrically non-linear enhanced strain mixed methods and the method of incompatible modes. International Journal for Numerical Methods in Engineering 33(7):1413-1449."
+doi = "10.1002/nme.1620330705"
+url = "https://doi.org/10.1002/nme.1620330705"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: the large-strain form of enhanced assumed strains. Not read; nothing taken."
+
+[wriggers-reese-1996]
+citation = "Wriggers P, Reese S (1996). A note on enhanced strain methods for large deformations. Computer Methods in Applied Mechanics and Engineering 135(3-4):201-209."
+doi = "10.1016/0045-7825(96)01037-7"
+url = "https://doi.org/10.1016/0045-7825(96)01037-7"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a for the spurious hourglass modes of enhanced-strain bricks in large compression; that result is stated as textbook knowledge, not taken from a reading of this paper."
+
+[wilson1973]
+citation = "Wilson EL, Taylor RL, Doherty WP, Ghaboussi J (1973). Incompatible displacement models. In Numerical and Computer Methods in Structural Mechanics, Academic Press, 43-57."
+doi = "10.1016/B978-0-12-253250-4.50008-7"
+url = "https://doi.org/10.1016/B978-0-12-253250-4.50008-7"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the origin of incompatible modes. Not read; nothing taken."
+
+[bonet-burton-1998]
+citation = "Bonet J, Burton AJ (1998). A simple average nodal pressure tetrahedral element for incompressible and nearly incompressible dynamic explicit applications. Communications in Numerical Methods in Engineering 14(5):437-449."
+doi = "10.1002/(SICI)1099-0887(199805)14:5<437::AID-CNM162>3.0.CO;2-W"
+url = "https://doi.org/10.1002/(SICI)1099-0887(199805)14:5%3C437::AID-CNM162%3E3.0.CO;2-W"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: the average nodal pressure tetrahedron. Not read; nothing taken."
+
+[gee2009-ut4]
+citation = "Gee MW, Dohrmann CR, Key SW, Wall WA (2009). A uniform nodal strain tetrahedron with isochoric stabilization. International Journal for Numerical Methods in Engineering 78(4):429-443."
+doi = "10.1002/nme.2493"
+url = "https://doi.org/10.1002/nme.2493"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract: classical linear tetrahedra 'perform very poorly' near incompressibility, and the uniform-strain tetrahedron 'exhibits spurious modes' until stabilised on its isochoric part. Used for: the formulations table. A lead."
+
+[puso-solberg-2006]
+citation = "Puso MA, Solberg J (2006). A stabilized nodally integrated tetrahedral. International Journal for Numerical Methods in Engineering 67(6):841-867."
+doi = "10.1002/nme.1651"
+url = "https://doi.org/10.1002/nme.1651"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract: a nodally integrated tetrahedron that needs stabilisation. A lead."
+
+[thoutireddy2002]
+citation = "Thoutireddy P, Molinari JF, Repetto EA, Ortiz M (2002). Tetrahedral composite finite elements. International Journal for Numerical Methods in Engineering 53(6):1337-1351."
+doi = "10.1002/nme.337"
+url = "https://doi.org/10.1002/nme.337"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: the composite 10-node tetrahedron, locking-free. Not read; nothing taken."
+
+[wriggers2016-inextensible]
+citation = "Wriggers P, Schröder J, Auricchio F (2016). Finite element formulations for large strain anisotropic material with inextensible fibers. Advanced Modeling and Simulation in Engineering Sciences 3:25."
+doi = "10.1186/s40323-016-0079-3"
+url = "https://doi.org/10.1186/s40323-016-0079-3"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+notes = "R12a read the abstract: 'the presence of constraints ... associated to a possible fiber inextensibility ... lead to so called locking-phenomena', cured by mixed fibre-stretch fields. Used for: the warning that tendon cubes, with fibres far stiffer than their matrix running obliquely to the lattice, may lock along the fibres (not measured). A lead."
+
+[schroder2016-ska]
+citation = "Schröder J, Viebahn N, Balzani D, Wriggers P (2016). A novel mixed finite element for finite anisotropic elasticity; the SKA-element simplified kinematics for anisotropy. Computer Methods in Applied Mechanics and Engineering 310:475-494."
+doi = "10.1016/j.cma.2016.06.029"
+url = "https://doi.org/10.1016/j.cma.2016.06.029"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as a mixed element against fibre locking. Not read; nothing taken."
+
+[zdunek2016-five-field]
+citation = "Zdunek A, Rachowicz W, Eriksson T (2016). A five-field finite element formulation for nearly inextensible and nearly incompressible finite hyperelasticity. Computers & Mathematics with Applications 72(1):25-47."
+doi = "10.1016/j.camwa.2016.04.022"
+url = "https://doi.org/10.1016/j.camwa.2016.04.022"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as a mixed element against fibre and volume locking together. Not read; nothing taken."
+
+# ---------------------------------------------------------------- Finite cell, immersed and cut-cell methods
+
+[schillinger2012-fcm-large]
+citation = "Schillinger D, Ruess M, Zander N, Bazilevs Y, Düster A, Rank E (2012). Small and large deformation analysis with the p- and B-spline versions of the finite cell method. Computational Mechanics 50(4):445-478."
+doi = "10.1007/s00466-012-0684-z"
+url = "https://doi.org/10.1007/s00466-012-0684-z"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: immersed quadratic B-splines (the B-spline finite cell method) at large strain, the route to splines on the present lattice. Not read; nothing taken."
+
+[parvizian2007]
+citation = "Parvizian J, Düster A, Rank E (2007). Finite cell method: h- and p-extension for embedded domain problems in solid mechanics. Computational Mechanics 41(1):121-133."
+doi = "10.1007/s00466-007-0173-y"
+url = "https://doi.org/10.1007/s00466-007-0173-y"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c, which proposed the id parvizian2007-fcm for it, merged here); named by R12a. The origin of the finite cell method: higher-order bases on embedded domains, with higher-order rates when cut cells are integrated accurately. Nothing taken beyond naming the method."
+
+[ruess2012-fcm-bone]
+citation = "Ruess M, Tal D, Trabelsi N, Yosibash Z, Rank E (2012). The finite cell method for bone simulations: verification and validation. Biomechanics and Modeling in Mechanobiology 11(3-4):425-437."
+doi = "10.1007/s10237-011-0322-2"
+url = "https://doi.org/10.1007/s10237-011-0322-2"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: the finite cell method verified and validated on bone. Not read; nothing taken."
+
+[burman2015-cutfem]
+citation = "Burman E, Claus S, Hansbo P, Larson MG, Massing A (2015). CutFEM: discretizing geometry and partial differential equations. International Journal for Numerical Methods in Engineering 104(7):472-501."
+doi = "10.1002/nme.4823"
+url = "https://doi.org/10.1002/nme.4823"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the cut finite element family to which the lattice belongs. Not read; nothing taken."
+
+# ---------------------------------------------------------------- Meshless and particle methods
+
+[belytschko1994-efg]
+citation = "Belytschko T, Lu YY, Gu L (1994). Element-free Galerkin methods. International Journal for Numerical Methods in Engineering 37(2):229-256."
+doi = "10.1002/nme.1620370205"
+url = "https://doi.org/10.1002/nme.1620370205"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the origin of element-free Galerkin; the method was judged to bring no advantage over embedded finite elements here. Not read; nothing taken."
+
+[chen2000-rkpm]
+citation = "Chen JS, Yoon S, Wang HP, Liu WK (2000). An improved reproducing kernel particle method for nearly incompressible finite elasticity. Computer Methods in Applied Mechanics and Engineering 181(1-3):117-145."
+doi = "10.1016/S0045-7825(99)00067-5"
+url = "https://doi.org/10.1016/S0045-7825(99)00067-5"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the title and abstract record only: reproducing-kernel particle methods need special treatment for near incompressibility. A lead."
+
+[horton2010-mtled]
+citation = "Horton A, Wittek A, Joldes GR, Miller K (2010). A meshless total Lagrangian explicit dynamics algorithm for surgical simulation. International Journal for Numerical Methods in Biomedical Engineering 26(8):977-998."
+doi = "10.1002/cnm.1374"
+url = "https://doi.org/10.1002/cnm.1374"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: a meshless explicit method for brain-surgery simulation; explicit stepping does not suit a quasi-static massless model. Not read; nothing taken."
+
+[sulsky1994]
+citation = "Sulsky D, Chen Z, Schreyer HL (1994). A particle method for history-dependent materials. Computer Methods in Applied Mechanics and Engineering 118(1-2):179-196."
+doi = "10.1016/0045-7825(94)90112-0"
+url = "https://doi.org/10.1016/0045-7825(94)90112-0"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the origin of the material point method. Not read; nothing taken."
+
+[ionescu2006-mpm]
+citation = "Ionescu I, Guilkey JE, Berzins M, Kirby RM, Weiss JA (2006). Simulation of soft tissue failure using the material point method. Journal of Biomechanical Engineering 128(6):917-924."
+doi = "10.1115/1.2372490"
+url = "https://doi.org/10.1115/1.2372490"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a: the material point method applied to soft-tissue failure, a use unlike accurate muscle stress. Not read; nothing taken."
+
+[silling2000]
+citation = "Silling SA (2000). Reformulation of elasticity theory for discontinuities and long-range forces. Journal of the Mechanics and Physics of Solids 48(1):175-209."
+doi = "10.1016/S0022-5096(99)00029-0"
+url = "https://doi.org/10.1016/S0022-5096(99)00029-0"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as the origin of peridynamics. Not read; nothing taken."
+
+[navarro2020-sph]
+citation = "Navarro-Hinojosa O, Alencastre-Miranda M (2020). Simulation of skeletal muscles in real-time with parallel computing in GPU. Applied Sciences 10(6):2099."
+doi = "10.3390/app10062099"
+url = "https://doi.org/10.3390/app10062099"
+read = "not read"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+notes = "Found by R12a through a search summary only: a real-time GPU muscle model with particles and shape matching, the only particle muscle example found. Not read; nothing taken."
+
+# ---------------------------------------------------------------- Reduced-order and coarsened models
+
+[an2008-cubature]
+citation = "An SS, Kim T, James DL (2008). Optimizing cubature for efficient integration of subspace deformations. ACM Transactions on Graphics 27(5):165."
+doi = "10.1145/1409060.1409118"
+url = "https://doi.org/10.1145/1409060.1409118"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c; the Crossref record gives the journal DOI used here, the SIGGRAPH Asia papers record being 10.1145/1457515.1409118); named by R12a. Cubature for reduced forces in subspace simulation. Nothing taken beyond naming the method."
+
+[teng2015]
+citation = "Teng Y, Meyer M, DeRose T, Kim T (2015). Subspace condensation: full space adaptivity for subspace deformations. ACM Transactions on Graphics 34(4):76."
+doi = "10.1145/2766904"
+url = "https://doi.org/10.1145/2766904"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a among subspace methods. Not read; nothing taken."
+
+[niroomandi2008]
+citation = "Niroomandi S, Alfaro I, Cueto E, Chinesta F (2008). Real-time deformable models of non-linear tissues by model reduction techniques. Computer Methods and Programs in Biomedicine 91(3):223-231."
+doi = "10.1016/j.cmpb.2008.04.008"
+url = "https://hal.science/hal-01007233"
+read = "not read"
+verified = "2026-11-17"
+licence = "HAL copy"
+notes = "Named by R12a: POD reduction for soft tissue. Not read; nothing taken."
+
+[kharevych2009]
+citation = "Kharevych L, Mullen P, Owhadi H, Desbrun M (2009). Numerical coarsening of inhomogeneous elastic materials. ACM Transactions on Graphics 28(3):51."
+doi = "10.1145/1531326.1531357"
+url = "https://doi.org/10.1145/1531326.1531357"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12a as an early numerical coarsening method. Not read; nothing taken. The SIGGRAPH 2009 papers record carries 10.1145/1576246.1531357."
+
+[torres2016]
+citation = "Torres R, Rodríguez A, Espadero JM, Otaduy MA (2016). High-resolution interaction with corotational coarsening models. ACM Transactions on Graphics 35(6):211."
+doi = "10.1145/2980179.2982414"
+url = "https://doi.org/10.1145/2980179.2982414"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12a read the abstract only: corotational coarsening. A lead."
+
+# ================================================================ R12b: membranes, shells, rods, tendons and contact
+
+# ---------------------------------------------------------------- Membranes and shells
+
+[tepole2015]
+citation = "Buganza Tepole A, Kabaria H, Bletzinger K-U, Kuhl E (2015). Isogeometric Kirchhoff-Love shell formulations for biological membranes. Computer Methods in Applied Mechanics and Engineering 293:328-347."
+doi = "10.1016/j.cma.2015.05.006"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4522709/"
+read = "full"
+verified = "2026-11-17"
+licence = "NIH author manuscript (PMC)"
+notes = "R12b read it in full. Plane stress for an incompressible membrane enforced through the constitutive law, lambda3 = 1/(lambda1 lambda2) (section 3); Kirchhoff-Love shells on NURBS patches with Mooney-Rivlin, May-Newman-Yin and Gasser-Ogden-Holzapfel laws, integrated through the thickness with 3 Lobatto points; an inflated membrane converged to the same deflection (19.311 mm) under h- and k-refinement from 5 to 40 elements a side; verified against analytic biaxial tests, not against tissue experiments; skin expansion and heart valve leaflets as applications. Used for: the membrane theory and the case for and against isogeometric shells."
+
+[kiendl2009]
+citation = "Kiendl J, Bletzinger K-U, Linhard J, Wüchner R (2009). Isogeometric shell analysis with Kirchhoff-Love elements. Computer Methods in Applied Mechanics and Engineering 198(49-52):3902-3914."
+doi = "10.1016/j.cma.2009.08.013"
+url = "https://doi.org/10.1016/j.cma.2009.08.013"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The origin of isogeometric Kirchhoff-Love shells, C1 inside each NURBS patch, with bending strips at patch joins. Nothing taken beyond naming the method."
+
+[cirak2000]
+citation = "Cirak F, Ortiz M, Schröder P (2000). Subdivision surfaces: a new paradigm for thin-shell finite-element analysis. International Journal for Numerical Methods in Engineering 47(12):2039-2072."
+doi = "10.1002/(SICI)1097-0207(20000430)47:12<2039::AID-NME872>3.0.CO;2-1"
+url = "https://doi.org/10.1002/(SICI)1097-0207(20000430)47:12%3C2039::AID-NME872%3E3.0.CO;2-1"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b; proposed also by R12d). Rotation-free Kirchhoff-Love shells on Loop subdivision surfaces, C1 on triangle meshes: the triangle-mesh route to thin shells, and R12d's candidate representation for fascia, septa, aponeuroses and skin. Nothing taken beyond naming the method."
+
+[grinspun2003]
+citation = "Grinspun E, Hirani AN, Desbrun M, Schröder P (2003). Discrete shells. Proceedings of the ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA 2003), 62-67."
+doi = "10.2312/SCA03/062-067"
+url = "https://diglib.eg.org/handle/10.2312/SCA.SCA03.062-067"
+read = "abstract"
+verified = "2026-11-17"
+licence = "Eurographics copyright"
+notes = "R12b read the abstract: membrane triangles plus a bending energy at each interior edge from the dihedral angle, built 'geometrically for triangle meshes'. Used for: the cheapest bending term for a sheet (the hinge term of the recommended fascia membrane); its accuracy on irregular meshes was not measured. A lead."
+
+[baraff-witkin-1998]
+citation = "Baraff D, Witkin A (1998). Large steps in cloth simulation. Proceedings of SIGGRAPH 98, 43-54."
+doi = "10.1145/280814.280821"
+url = "https://doi.org/10.1145/280814.280821"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Named as the best-known use of constant-strain membrane triangles (cloth). Nothing taken."
+
+[bathe-dvorkin-1985]
+citation = "Bathe K-J, Dvorkin EN (1985). A four-node plate bending element based on Mindlin/Reissner plate theory and a mixed interpolation. International Journal for Numerical Methods in Engineering 21(2):367-383."
+doi = "10.1002/nme.1620210213"
+url = "https://doi.org/10.1002/nme.1620210213"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The MITC cure for shear locking of thin Reissner-Mindlin elements. Nothing taken beyond naming the method."
+
+[hauptmann1998]
+citation = "Hauptmann R, Schweizerhof K (1998). A systematic development of 'solid-shell' element formulations for linear and non-linear analyses employing only displacement degrees of freedom. International Journal for Numerical Methods in Engineering 42(1):49-69."
+doi = "10.1002/(SICI)1097-0207(19980515)42:1<49::AID-NME349>3.0.CO;2-2"
+url = "https://doi.org/10.1002/(SICI)1097-0207(19980515)42:1%3C49::AID-NME349%3E3.0.CO;2-2"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Solid-shell bricks with assumed natural and enhanced strains that pass thin-shell tests with one element through the thickness. Nothing taken beyond naming the method."
+
+[reese2007]
+citation = "Reese S (2007). A large deformation solid-shell concept based on reduced integration with hourglass stabilization. International Journal for Numerical Methods in Engineering 69(8):1671-1716."
+doi = "10.1002/nme.1827"
+url = "https://doi.org/10.1002/nme.1827"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Solid-shell bricks by reduced integration with hourglass stabilisation. Nothing taken beyond naming the method."
+
+[gasser2006]
+citation = "Gasser TC, Ogden RW, Holzapfel GA (2006). Hyperelastic modelling of arterial layers with distributed collagen fibre orientations. Journal of the Royal Society Interface 3(6):15-35."
+doi = "10.1098/rsif.2005.0073"
+url = "https://doi.org/10.1098/rsif.2005.0073"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The dispersed-fibre (Gasser-Ogden-Holzapfel) law, the form tepole2015 uses for membranes. Nothing taken beyond naming the law."
+
+[steigmann1990]
+citation = "Steigmann DJ (1990). Tension-field theory. Proceedings of the Royal Society of London A 429(1876):141-173."
+doi = "10.1098/rspa.1990.0055"
+url = "https://doi.org/10.1098/rspa.1990.0055"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Relaxed membrane energy that stores nothing in compressive directions: an exact description of a sheet that wrinkles below the mesh scale, of which the capsule's tension-only fibre families are a version. Nothing taken beyond naming the theory."
+
+[limbert2017]
+citation = "Limbert G (2017). Mathematical and computational modelling of skin biophysics: a review. Proceedings of the Royal Society A 473(2203):20170257."
+doi = "10.1098/rspa.2017.0257"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5549575/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+notes = "Beyond the abstract, R12b read the first 100,000 characters (layers, constitutive models, thickness). Skin is 'often described as a membrane' but is more accurately 'a multi-layer shell structure' because its bending stiffness is not negligible; image-based models mesh stratum corneum (15-30 um), viable epidermis (about 200 um) and dermis separately; pre-stress 'would significantly influence its mechanical response'; tested against Langer lines, 2-D and 3-D Gasser-Ogden-Holzapfel models failed to capture bulge-test anisotropy (Tonge et al., as quoted). Used for: the skin row of the sheet table. A lead."
+
+[li2013-thinskin]
+citation = "Li D, Sueda S, Neog DR, Pai DK (2013). Thin skin elastodynamics. ACM Transactions on Graphics 32(4):49."
+doi = "10.1145/2461912.2462008"
+url = "https://doi.org/10.1145/2461912.2462008"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Thin skin as a 2-D hyperelastic sheet sliding in an Eulerian frame over the body. Nothing taken beyond naming the method."
+
+[levin2011-eulerian]
+citation = "Levin DIW, Litven J, Jones GL, Sueda S, Pai DK (2011). Eulerian solid simulation with contact. ACM Transactions on Graphics 30(4):36."
+doi = "10.1145/2010324.1964931"
+url = "https://doi.org/10.1145/2010324.1964931"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The Eulerian solid method behind fan2014. Nothing taken."
+
+# ---------------------------------------------------------------- Fascia and aponeurosis models
+
+[pavan2017]
+citation = "Pavan PG, Pachera P, Forestiero A, Natali AN (2017). Investigation of interaction phenomena between crural fascia and muscles by using a three-dimensional numerical model. Medical & Biological Engineering & Computing 55(9):1683-1691."
+doi = "10.1007/s11517-017-1615-0"
+url = "https://doi.org/10.1007/s11517-017-1615-0"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12b read the abstract: an anterior leg compartment in 3-D, the crural fascia 'composed of three layers' of a hyperelastic fibre-reinforced material, the muscles lumped as one Hill-type solid, compared with measured radial deformation and intracompartmental pressure in concentric contraction. A search summary (not read) says the muscle-fascia interface was frictionless. A lead: the only fascia-in-compartment model found."
+
+[pavan2015]
+citation = "Pavan PG, Pachera P, Stecco C, Natali AN (2015). Biomechanical behavior of human crural fascia in anterior and posterior regions of the lower limb. Medical & Biological Engineering & Computing 53(10):951-959."
+doi = "10.1007/s11517-015-1308-5"
+url = "https://doi.org/10.1007/s11517-015-1308-5"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b): the same group's 2-D transverse section, fitted to fascia data along and across the leg. Nothing taken."
+
+[rahemi2014]
+citation = "Rahemi H, Nigam N, Wakeling JM (2014). Regionalizing muscle activity causes changes to the magnitude and direction of the force from whole muscles - a modeling study. Frontiers in Physiology 5:298."
+doi = "10.3389/fphys.2014.00298"
+url = "https://doi.org/10.3389/fphys.2014.00298"
+read = "registry"
+verified = "2026-11-17"
+licence = "CC BY"
+notes = "Bibliographic record and a search summary only (R12b): a 3 mm hexahedral aponeurosis in a muscle model. Not the same paper as rahemi2015. Nothing taken."
+
+# ---------------------------------------------------------------- Rods and tendons
+
+[zhang2019-elastica]
+citation = "Zhang X, Chan FK, Parthasarathy T, Gazzola M (2019). Modeling and simulation of complex dynamic musculoskeletal architectures. Nature Communications 10:4825."
+doi = "10.1038/s41467-019-12759-5"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6811595/"
+read = "full"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+notes = "R12b read the first 100,000 of 118,610 characters (methods, the elbow model, limitations). Biceps heads as 'a bundle of 18 viscoelastic Cosserat rods', tapered passive tendons, bones as stiff rods, joints as soft constraints; incompressibility through a dilatation factor of the cross-section; biceps area change at 90 deg about 28 % against 30-34 % observed; isometric and isokinetic torques matched, partly by calibration. Used for: the rod precedent for muscle and tendon."
+
+[sueda2008]
+citation = "Sueda S, Kaufman A, Pai DK (2008). Musculotendon simulation for hand animation. ACM Transactions on Graphics 27(3):83."
+doi = "10.1145/1360612.1360682"
+url = "https://www.cs.ubc.ca/labs/sensorimotor/projects/hands_sig08/SuedaKaufmanPai08.pdf"
+read = "abstract"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "Beyond the abstract, R12b read sections 3 and 7. Hand tendons as cubic B-spline strands ('3n degrees of freedom' for n control points) routed by sliding constraints through sheaths and over bones; the authors' limit: it 'should work well' where tendons are near the surface with little fat, and more work is needed 'for areas of the body with volumetric muscles, such as the shoulder'. Used for: where rods are enough."
+
+[bergou2008]
+citation = "Bergou M, Wardetzky M, Robinson S, Audoly B, Grinspun E (2008). Discrete elastic rods. ACM Transactions on Graphics 27(3):63."
+doi = "10.1145/1360612.1360662"
+url = "https://doi.org/10.1145/1360612.1360662"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Kirchhoff rods with position and one twist angle per segment. Nothing taken beyond naming the model."
+
+[simo1985-beam]
+citation = "Simo JC (1985). A finite strain beam formulation. The three-dimensional dynamic problem. Part I. Computer Methods in Applied Mechanics and Engineering 49(1):55-70."
+doi = "10.1016/0045-7825(85)90050-7"
+url = "https://doi.org/10.1016/0045-7825(85)90050-7"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The special Cosserat (Simo-Reissner) rod with six strains. Not the same paper as simo1985 (Simo, Taylor and Pister). Nothing taken beyond naming the model."
+
+[antman2005]
+citation = "Antman SS (2005). Nonlinear Problems of Elasticity, 2nd edition. Applied Mathematical Sciences 107, Springer."
+doi = "10.1007/0-387-27649-1"
+url = "https://doi.org/10.1007/0-387-27649-1"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The standard treatment of Cosserat rods. Nothing taken."
+
+[rubin2000]
+citation = "Rubin MB (2000). Cosserat Theories: Shells, Rods and Points. Solid Mechanics and Its Applications 79, Springer."
+doi = "10.1007/978-94-015-9379-3"
+url = "https://doi.org/10.1007/978-94-015-9379-3"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Directed rods with deformable directors. Nothing taken."
+
+[meier2017-beam-contact]
+citation = "Meier C, Wall WA, Popp A (2017). A unified approach for beam-to-beam contact. Computer Methods in Applied Mechanics and Engineering 315:972-1010."
+doi = "10.1016/j.cma.2016.11.028"
+url = "https://doi.org/10.1016/j.cma.2016.11.028"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Rod-to-rod contact. Nothing taken beyond naming the method."
+
+[steinbrecher2020]
+citation = "Steinbrecher I, Mayr M, Grill MJ, Kremheller J, Meier C, Popp A (2020). A mortar-type finite element approach for embedding 1D beams into 3D solid volumes. Computational Mechanics 66(6):1377-1398."
+doi = "10.1007/s00466-020-01907-0"
+url = "https://arxiv.org/abs/1912.04153"
+read = "abstract"
+verified = "2026-11-17"
+licence = "arXiv preprint"
+notes = "Beyond the abstract, R12b read sections 1-4 of the arXiv text. Geometrically exact beams embedded in 3-D solids on non-matching meshes, coupled by mortar Lagrange multipliers on the centre line; patch tests exact 'up to machine precision'; 'optimal spatial convergence' given 'relatively high beam stiffness compared to the solid stiffness as well as relatively small beam cross-section dimensions compared to the solid finite element sizes'; the line load makes the exact solution singular 'not only in the stress field, but also in the displacement field'; positions coupled, not rotations. Used for: why a rod tendon embedded in a muscle volume cannot give the stress next to it."
+
+[steinbrecher2022]
+citation = "Steinbrecher I, Popp A, Meier C (2022). Consistent coupling of positions and rotations for embedding 1D Cosserat beams into 3D solid volumes. Computational Mechanics 69(3):701-732."
+doi = "10.1007/s00466-021-02111-4"
+url = "https://doi.org/10.1007/s00466-021-02111-4"
+read = "registry"
+verified = "2026-11-17"
+licence = "open access"
+notes = "Bibliographic record checked (R12b). The follow-up that couples rotations as well. Nothing taken."
+
+[steinbrecher2025]
+citation = "Steinbrecher I, Hagmeyer N, Meier C, Popp A (2025). A consistent mixed-dimensional coupling approach for 1D Cosserat beams and 2D surfaces in 3D space. Computational Mechanics 76(5):1233-1260."
+url = "https://arxiv.org/abs/2210.16010"
+read = "abstract"
+verified = "2026-11-17"
+licence = "open access"
+notes = "R12b read the abstract, through the group's announcement and the arXiv preprint: coupling a beam to a solid's surface rather than its volume, where only a coupling that includes the surface normal conserves angular momentum. Validation is numerical (patch tests, convergence, conservation, a stent example), not against tissue. A lead. The journal DOI was not recorded."
+
+[horgan1982]
+citation = "Horgan CO (1982). Saint-Venant end effects in composites. Journal of Composite Materials 16(5):411-422."
+doi = "10.1177/002199838201600506"
+url = "https://doi.org/10.1177/002199838201600506"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12b read the abstract: for a highly anisotropic fibre-reinforced strip the decay length of end effects is 'of order b(E/G)^1/2, where b is the maximum dimension perpendicular to the fibres'; end effects are 'transmitted over a distance which is of the order of several specimen widths'. Used for: R12b's computation that the Saint-Venant zone of the distal biceps tendon (about 200 mm or more) exceeds the free tendon's 63-69 mm. A lead; the argument should be checked against the full text before a book chapter rests on it."
+
+[choi-horgan-1977]
+citation = "Choi I, Horgan CO (1977). Saint-Venant's principle and end effects in anisotropic elasticity. Journal of Applied Mechanics 44(3):424-430."
+doi = "10.1115/1.3424095"
+url = "https://doi.org/10.1115/1.3424095"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12b read the abstract: end effects decay far more slowly in anisotropic than in isotropic elasticity. A lead, with horgan1982."
+
+[handsfield2017]
+citation = "Handsfield GG, Inouye JM, Slane LC, Thelen DG, Miller GW, Blemker SS (2017). A 3D model of the Achilles tendon to determine the mechanisms underlying nonuniform tendon displacements. Journal of Biomechanics 51:17-25."
+doi = "10.1016/j.jbiomech.2016.11.062"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6383718/"
+read = "full"
+verified = "2026-11-17"
+licence = "NIH author manuscript (PMC)"
+notes = "R12b read it in full. A 3-D Achilles model with subtendons: eliminating sliding between them reduced the nonuniformity of displacement by 96 %; frictionless and tied runs bound the unknown interface. Used for: the subtendon sliding interface of the distal biceps and the practice of bounding an unmeasured interface by two runs."
+
+[diniz2022]
+citation = "Diniz P, Quental C, Violindo P, Veiga Gomes J, Pereira H, Kerkhoffs GMMJ, Castelo Ferreira F, Folgado J (2023). Design and validation of a finite element model of the aponeurotic and free Achilles tendon. Journal of Orthopaedic Research 41(3):534-545 (online 2022)."
+doi = "10.1002/jor.25408"
+url = "https://doi.org/10.1002/jor.25408"
+read = "full"
+verified = "2026-11-17"
+licence = "Wiley; the copy read (Amsterdam UMC repository) says open-access articles are under a Creative Commons licence, not confirmed for this article"
+notes = "R12b read the methods, mesh convergence and results. Aponeurotic and free tendon meshed together in quadratic tetrahedra (C3D10H, 0.9 mm), each subtendon one continuous solid from aponeurosis to calcaneus; free-tendon strain 4.19-4.37 % with sliding allowed against 3.04 % tied and 6.4 +/- 3.1 % in vivo; anisotropic friction between subtendons (1 across, 0 along) chosen 'since ... no in vivo data quantifying friction between subtendons has been published'. Used for: volumetric tendons and the bounding runs for subtendon sliding."
+
+[thorpe2012]
+citation = "Thorpe CT, Udeze CP, Birch HL, Clegg PD, Screen HRC (2012). Specialization of tendon mechanical properties results from interfascicular differences. Journal of the Royal Society Interface 9(76):3108-3117."
+doi = "10.1098/rsif.2012.0362"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3479922/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY"
+notes = "R12b read the abstract: in equine energy-storing tendon a softer interfascicular interface lets fascicles slide before they stretch. A lead for fascicle sliding inside a tendon."
+
+[genin2009]
+citation = "Genin GM, Kent A, Birman V, Wopenka B, Pasteris JD, Marquez PJ, Thomopoulos S (2009). Functional grading of mineral and collagen in the attachment of tendon to bone. Biophysical Journal 97(4):976-985."
+doi = "10.1016/j.bpj.2009.05.043"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2726319/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "not stated"
+notes = "R12b read the abstract: the tendon-to-bone attachment is graded in mineral and fibre direction, believed to reduce stress concentrations. A lead for the enthesis, which a rod cannot represent."
+
+[thomopoulos2006]
+citation = "Thomopoulos S, Marquez JP, Weinberger B, Birman V, Genin GM (2006). Collagen fiber orientation at the tendon to bone insertion and its influence on stress concentrations. Journal of Biomechanics 39(10):1842-1851."
+doi = "10.1016/j.jbiomech.2005.05.021"
+url = "https://doi.org/10.1016/j.jbiomech.2005.05.021"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Fibre orientation at the insertion and stress concentration. Nothing taken."
+
+[benjamin-ralphs-1998]
+citation = "Benjamin M, Ralphs JR (1998). Fibrocartilage in tendons and ligaments - an adaptation to compressive load. Journal of Anatomy 193(4):481-494."
+doi = "10.1046/j.1469-7580.1998.19340481.x"
+url = "https://doi.org/10.1046/j.1469-7580.1998.19340481.x"
+read = "registry"
+verified = "2026-11-17"
+licence = "not stated"
+notes = "Bibliographic record checked (R12b). Tendons that wrap bone grow fibrocartilage, an adaptation to compression: why the pressure across a wrapping tendon matters. Nothing taken beyond the title's claim."
+
+[uchiyama1995]
+citation = "Uchiyama S, Coert JH, Berglund L, Amadio PC, An KN (1995). Method for the measurement of friction between tendon and pulley. Journal of Orthopaedic Research 13(1):83-89."
+doi = "10.1002/jor.1100130113"
+url = "https://doi.org/10.1002/jor.1100130113"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b): a measurement of tendon-pulley gliding resistance in the finger. The coefficients quoted in search summaries were not read and are not used. A lead."
+
+[yucesoy2002]
+citation = "Yucesoy CA, Koopman BHFJM, Huijing PA, Grootenboer HJ (2002). Three-dimensional finite element modeling of skeletal muscle using a two-domain approach: linked fiber-matrix mesh model. Journal of Biomechanics 35(9):1253-1262."
+doi = "10.1016/S0021-9290(02)00069-6"
+url = "https://doi.org/10.1016/S0021-9290(02)00069-6"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b): a lead for myofascial force transmission as two linked meshes. Not used."
+
+[thirugnanasambanthar-esv]
+citation = "Thirugnanasambanthar M, Gromer A, Ditthardt M, Kleinbach C, Martynenko OV, Schmitt S. Investigating the influence of the 3D muscle representation with hybrid active properties in the Ansys Hans human body model for vehicle safety applications. 28th International Technical Conference on the Enhanced Safety of Vehicles (ESV), paper 26-0163."
+url = "https://static.nhtsa.gov/esv/pdf/ESV/Proceedings/28/ESV26-0163_Paper_Mukund_Thirugnanasambanthar.pdf"
+read = "abstract"
+verified = "2026-11-17"
+licence = "not stated"
+notes = "R12b read the abstract and section headings: a crash-safety human body model couples 1-D extended Hill elements to a passive hyperelastic 3-D matrix 'through shared nodes', validated at system level against tibialis anterior stress-strain data. A muscle coupling, not a rod tendon coupled to a volume. The year was not checked beyond the paper number. A lead."
+
+# ---------------------------------------------------------------- Contact and interfaces
+
+[li2021-cipc]
+citation = "Li M, Kaufman DM, Jiang C (2021). Codimensional incremental potential contact. ACM Transactions on Graphics 40(4):170."
+doi = "10.1145/3450626.3459767"
+url = "https://arxiv.org/abs/2012.04457"
+read = "abstract"
+verified = "2026-11-17"
+licence = "arXiv preprint"
+notes = "R12b read the abstract: IPC extended to shells, rods and points in one framework with friction, keeping shell mid-surfaces and rod centre lines at least their thickness apart. A lead: the closest existing method to one contact framework for muscle, fascia, tendon and skin."
+
+[li2023-convergent-ipc]
+citation = "Li M, Ferguson Z, Schneider T, Langlois T, Zorin D, Panozzo D, Jiang C, Kaufman DM (2023). Convergent incremental potential contact. arXiv preprint 2307.15908."
+doi = "10.48550/arXiv.2307.15908"
+url = "https://arxiv.org/abs/2307.15908"
+read = "abstract"
+verified = "2026-11-17"
+licence = "arXiv"
+notes = "R12b read the abstract: the original discrete IPC formulation 'prohibits convergence under refinement'; the reformulation restores it. Used for: what IPC does not guarantee. A lead."
+
+[puso-laursen-2004]
+citation = "Puso MA, Laursen TA (2004). A mortar segment-to-segment contact method for large deformation solid mechanics. Computer Methods in Applied Mechanics and Engineering 193(6-8):601-629."
+doi = "10.1016/j.cma.2003.10.010"
+url = "https://doi.org/10.1016/j.cma.2003.10.010"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The mortar segment-to-segment contact method; its properties are quoted from puso2004eccomas. Nothing taken directly."
+
+[puso2004eccomas]
+citation = "Puso MA, Laursen TA, Solberg J (2004). A 3D frictional segment-to-segment contact method for large deformations and quadratic elements. ECCOMAS 2004; Lawrence Livermore National Laboratory report UCRL-JRNL-203338."
+url = "https://www.osti.gov/servlets/purl/15014076"
+read = "abstract"
+verified = "2026-11-17"
+licence = "US government report"
+notes = "Beyond the abstract, R12b read the introduction and the examples. In a frictional sliding test of two blocks on non-matching meshes the one-pass node-to-segment run 'blew up less than half way through' and the two-pass one could not converge 'within fifty Newton iterations for several time steps'; the mortar method 'eliminated the over-constraint that caused locking and provided smooth force variations in large sliding' and passes the patch test 'when the element segments are affine'; the two-pass mortar variant has pressure modes that are harmless with penalty and augmentation. Used for: the case for testing surfaces rather than points."
+
+[puso2004-mortar-tie]
+citation = "Puso MA (2004). A 3D mortar method for solid mechanics. International Journal for Numerical Methods in Engineering 59(3):315-336."
+doi = "10.1002/nme.865"
+url = "https://doi.org/10.1002/nme.865"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). The mortar tie, exact for constant tractions on non-matching meshes without over-constraint. Nothing taken beyond naming the method."
+
+[popp2009]
+citation = "Popp A, Gee MW, Wall WA (2009). A finite deformation mortar contact formulation using a primal-dual active set strategy. International Journal for Numerical Methods in Engineering 79(11):1354-1391."
+doi = "10.1002/nme.2614"
+url = "https://doi.org/10.1002/nme.2614"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Dual mortar multipliers condensed out, with a semismooth active-set Newton. Nothing taken beyond naming the method."
+
+[el-abbasi-bathe-2001]
+citation = "El-Abbasi N, Bathe K-J (2001). Stability and patch test performance of contact discretizations and a new solution algorithm. Computers & Structures 79(16):1473-1486."
+doi = "10.1016/S0045-7949(01)00048-7"
+url = "https://doi.org/10.1016/S0045-7949(01)00048-7"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12b). Patch-test performance and the over-constraint of two-pass node-to-segment contact. Nothing taken."
+
+[zimmerman-ateshian-2018]
+citation = "Zimmerman BK, Ateshian GA (2018). A surface-to-surface finite element algorithm for large deformation frictional contact in FEBio. Journal of Biomechanical Engineering 140(8):081013."
+doi = "10.1115/1.4040497"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6056201/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "NIH author manuscript (PMC)"
+notes = "R12b read the abstract: FEBio's facet-on-facet frictional contact, penalty or augmented Lagrangian, verified on Hertz contact and patch tests. A lead for Gauss-point (segment-to-segment) contact."
+
+[febio-tied]
+citation = "FEBio developers. FEBio Feature Manual: tied-elastic, tied-facet-on-facet and tied-node-on-facet interfaces. febiosoftware.github.io."
+url = "https://febiosoftware.github.io/febio-feature-manual/features/solid_surfaceinteraction_tied-elastic"
+read = "abstract"
+verified = "2026-11-17"
+licence = "documentation"
+notes = "Known only from a search summary (R12b): FEBio's tied interfaces, node-on-facet and facet-on-facet. A lead."
+
+[febio-sticky]
+citation = "FEBio developers. FEBio Feature Manual: sticky interface. febiosoftware.github.io."
+url = "https://febiosoftware.github.io/febio-feature-manual/features/solid_surfaceinteraction_sticky"
+read = "abstract"
+verified = "2026-11-17"
+licence = "documentation"
+notes = "Known only from a search summary (R12b): a tied interface that breaks when the normal traction exceeds max_traction. A lead; not needed now."
+
+# ================================================================ R12c: solvers, compute, weight and inertia, stress output
+
+# ---------------------------------------------------------------- Linear solvers and multigrid for nearly incompressible solids
+
+[zhu2010-multigrid]
+citation = "Zhu Y, Sifakis E, Teran J, Brandt A (2010). An efficient multigrid method for the simulation of high-resolution elastic solids. ACM Transactions on Graphics 29(2):16."
+doi = "10.1145/1731047.1731054"
+url = "https://math.ucdavis.edu/~jteran/papers/ZSTB10.pdf"
+read = "abstract"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "Beyond the abstract, R12c read section 4 (augmentation with a pressure unknown, distributive smoothing), section 7 (corotated elasticity), section 8 (dynamics) and section 9.1 of the author copy. On embedded, irregular bodies on a uniform lattice the V-cycle reduced residuals by 0.26-0.28 per cycle even for highly incompressible material, independent of resolution, against 0.9 at nu 0.49 without the augmentation; 'the effect of inertia actually improves the conditioning' (section 8). Used for: the case that an iterative solver needs pressure as an unknown, and for the inertia shift."
+
+[karabelas2022]
+citation = "Karabelas E, Gsell MAF, Plank G, Haase G, Augustin CM (2022). An accurate, robust, and efficient finite element framework with applications to anisotropic, nearly and fully incompressible elasticity. Computer Methods in Applied Mechanics and Engineering 394:114887."
+doi = "10.1016/j.cma.2022.114887"
+url = "https://arxiv.org/abs/2111.00612"
+read = "abstract"
+verified = "2026-11-17"
+licence = "open access (PMC7612621); licence not checked"
+notes = "Beyond the abstract, R12c read sections 1 and 3-3.2 (the first 100,000 characters of the arXiv HTML). Stabilised P1-P1 elements and GMRES with smoothed-aggregation AMG in a block preconditioner for nearly incompressible, fibre-reinforced cardiac tissue; iterations still grew from about 100 on the coarsest to about 1,000 on the finest of seven grids, summed over the load steps of a loaded artery (section 3.1); Q1/P0 with an anisotropic split converged to a lower value even on fine grids (fibre locking). Used for: block preconditioning at scale and the fibre-locking warning."
+
+[klawonn1998]
+citation = "Klawonn A (1998). Block-triangular preconditioners for saddle point problems with a penalty term. SIAM Journal on Scientific Computing 19(1):172-184."
+doi = "10.1137/S1064827596303624"
+url = "https://doi.org/10.1137/S1064827596303624"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). Block preconditioners robust in nu for saddle-point problems with a penalty term, which the bulk modulus is here. Nothing taken beyond the title's claim."
+
+[augustin2016-amg]
+citation = "Augustin CM, Neic A, Liebmann M, Prassl AJ, Niederer SA, Haase G, Plank G (2016). Anatomically accurate high resolution modeling of human whole heart electromechanics: a strongly scalable algebraic multigrid solver method for nonlinear deformation. Journal of Computational Physics 305:622-646."
+doi = "10.1016/j.jcp.2015.10.045"
+url = "https://doi.org/10.1016/j.jcp.2015.10.045"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). Algebraic multigrid for nonlinear cardiac deformation at scale. Nothing taken."
+
+[lipton1979-nested-dissection]
+citation = "Lipton RJ, Rose DJ, Tarjan RE (1979). Generalized nested dissection. SIAM Journal on Numerical Analysis 16(2):346-358."
+doi = "10.1137/0716027"
+url = "https://doi.org/10.1137/0716027"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). The O(n^2) operations and O(n^(4/3)) memory of nested dissection on three-dimensional lattices, stated as the standard result; R12c measured the arm's factorisation growing as n^2.2-2.3. Nothing else taken."
+
+[allgower1986-mesh-independence]
+citation = "Allgower EL, Böhmer K, Potra FA, Rheinboldt WC (1986). A mesh-independence principle for operator equations and their discretizations. SIAM Journal on Numerical Analysis 23(1):160-169."
+doi = "10.1137/0723011"
+url = "https://doi.org/10.1137/0723011"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). The principle that Newton's iteration count is asymptotically independent of the mesh for smooth problems, named as support for assuming unchanged iteration counts under refinement; contact and near-instability may not obey it. Nothing else taken."
+
+# ---------------------------------------------------------------- Fast methods and what they converge to
+
+[macklin2016-xpbd]
+citation = "Macklin M, Müller M, Chentanez N (2016). XPBD: position-based simulation of compliant constrained dynamics. Proceedings of the 9th International Conference on Motion in Games (MIG '16), 49-54."
+doi = "10.1145/2994258.2994272"
+url = "http://mmacklin.com/xpbd.pdf"
+read = "abstract"
+verified = "2026-11-17"
+licence = "author copy; ACM copyright"
+notes = "Beyond the abstract, R12c read sections 3-4 and 6. The method takes K approximately M, 'which omits the geometric stiffness and constraint Hessian terms, and introduces a local error on the order of O(dt^2)', and assumes g(x_i, lambda_i) = 0, small only when constraint gradients change slowly; 'XPBD does not converge faster than PBD, simply that behavior remains consistent at different iteration counts' (section 6). Used for: why XPBD is not a reference solver."
+
+[macklin2019-small-steps]
+citation = "Macklin M, Storey K, Lu M, Terdiman P, Chentanez N, Jeschke S, Müller M (2019). Small steps in physics simulation. Proceedings of the ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA '19), article 2."
+doi = "10.1145/3309486.3340247"
+url = "https://doi.org/10.1145/3309486.3340247"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). Many substeps of one iteration each, effectively explicit dynamics. Nothing taken beyond naming the method."
+
+[bouaziz2014-pd]
+citation = "Bouaziz S, Martin S, Liu T, Kavan L, Pauly M (2014). Projective dynamics: fusing constraint projections for fast simulation. ACM Transactions on Graphics 33(4):154."
+doi = "10.1145/2601097.2601116"
+url = "https://doi.org/10.1145/2601097.2601116"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). Projective dynamics: a local projection per element alternated with a global solve of a constant matrix, for energies that are weighted squared distances to constraint sets. Nothing taken beyond naming the method; the fibre and active laws are not of that form."
+
+[overby2017-admm-pd]
+citation = "Overby M, Brown GE, Li J, Narain R (2017). ADMM projective dynamics: fast simulation of hyperelastic models with dynamic constraints. IEEE Transactions on Visualization and Computer Graphics 23(10):2222-2234."
+doi = "10.1109/TVCG.2017.2730875"
+url = "https://doi.org/10.1109/TVCG.2017.2730875"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). ADMM splitting for general hyperelastic energies. Nothing taken beyond naming the method."
+
+# ---------------------------------------------------------------- Stress recovery and error indicators
+
+[zienkiewicz-zhu-1987]
+citation = "Zienkiewicz OC, Zhu JZ (1987). A simple error estimator and adaptive procedure for practical engineering analysis. International Journal for Numerical Methods in Engineering 24(2):337-357."
+doi = "10.1002/nme.1620240206"
+url = "https://doi.org/10.1002/nme.1620240206"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). The Zienkiewicz-Zhu error indicator, the norm of the difference between recovered and raw stress per element. Nothing taken beyond naming the method."
+
+[zienkiewicz-zhu-1992a]
+citation = "Zienkiewicz OC, Zhu JZ (1992). The superconvergent patch recovery and a posteriori error estimates. Part 1: The recovery technique. International Journal for Numerical Methods in Engineering 33(7):1331-1364."
+doi = "10.1002/nme.1620330702"
+url = "https://doi.org/10.1002/nme.1620330702"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c; R12a named it as zienkiewicz-zhu-1992, merged here). Superconvergent patch recovery: a low-order polynomial fitted by least squares to the sample-point stresses of the patch around each node. Its claim of one order more accuracy on regular meshes is taken from the title and abstract record only, a lead to be read before the book relies on it."
+
+[zienkiewicz-zhu-1992b]
+citation = "Zienkiewicz OC, Zhu JZ (1992). The superconvergent patch recovery and a posteriori error estimates. Part 2: Error estimates and adaptivity. International Journal for Numerical Methods in Engineering 33(7):1365-1382."
+doi = "10.1002/nme.1620330703"
+url = "https://doi.org/10.1002/nme.1620330703"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). The error estimate built on patch recovery, said to become asymptotically exact under refinement; a lead to be read before use."
+
+[barlow1976]
+citation = "Barlow J (1976). Optimal stress locations in finite element models. International Journal for Numerical Methods in Engineering 10(2):243-251."
+doi = "10.1002/nme.1620100202"
+url = "https://doi.org/10.1002/nme.1620100202"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). Points inside an element where gradients are more accurate than elsewhere; R12c's judgement that brick centres are such points on a uniform lattice is to be checked. Nothing else taken."
+
+[sani1981]
+citation = "Sani RL, Gresho PM, Lee RL, Griffiths DF (1981). The cause and cure (?) of the spurious pressures generated by certain FEM solutions of the incompressible Navier-Stokes equations: Part 1. International Journal for Numerical Methods in Fluids 1(1):17-43."
+doi = "10.1002/fld.1650010104"
+url = "https://doi.org/10.1002/fld.1650010104"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). The checkerboard pressure mode of Q1/P0 elements. Nothing taken beyond naming the effect; R12c computed that nodal averaging cancels it on a uniform lattice."
+
+# ---------------------------------------------------------------- Densities and intramuscular pressure
+
+[ward2005-density]
+citation = "Ward SR, Lieber RL (2005). Density and hydration of fresh and fixed human skeletal muscle. Journal of Biomechanics 38(11):2317-2320."
+doi = "10.1016/j.jbiomech.2004.10.001"
+url = "https://doi.org/10.1016/j.jbiomech.2004.10.001"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12c read the abstract: fresh skeletal muscle 1.0597 g/cm3 (from Mendez and Keys 1960, as quoted; that record could not be found and is not registered), 4 % formaldehyde-fixed 1.112 +/- 0.006 g/cm3 and 37 % fixed 1.055 +/- 0.006 g/cm3 (n = 54); the wrong density or hydration gives 5-10 % errors in PCSA. A lead; a value for the model needs the full text."
+
+[woodard-white-1986]
+citation = "Woodard HQ, White DR (1986). The composition of body tissues. British Journal of Radiology 59(708):1209-1218."
+doi = "10.1259/0007-1285-59-708-1209"
+url = "https://doi.org/10.1259/0007-1285-59-708-1209"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c): the standard radiological compilation of tissue compositions and densities, to be read before a density for skin or tendon is used. Nothing taken."
+
+[korner1984-imp]
+citation = "Körner L, Parker P, Almström C, Andersson GBJ, Herberts P, Kadefors R, Palmerud G, Zetterberg C (1984). Relation of intramuscular pressure to the force output and myoelectric signal of skeletal muscle. Journal of Orthopaedic Research 2(3):289-296."
+doi = "10.1002/jor.1100020311"
+url = "https://doi.org/10.1002/jor.1100020311"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record and a search summary only (R12c): intramuscular pressure rises with force and is well correlated with it in biceps. A lead for checking recovered pressure against measurement."
+
+[korner1984-emg]
+citation = "Körner L, Parker P, Almström C, Herberts P, Kadefors R (1984). The relation between spectral changes of the myoelectric signal and the intramuscular pressure of human skeletal muscle. European Journal of Applied Physiology and Occupational Physiology 52(2):202-206."
+doi = "10.1007/BF00433393"
+url = "https://doi.org/10.1007/BF00433393"
+read = "registry"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Bibliographic record checked (R12c). A companion paper on intramuscular pressure. Nothing taken."
+
+# ---------------------------------------------------------------- Hardware and software listings
+
+[gpu-spec-rtx5090-laptop]
+citation = "Third-party specification listing for the NVIDIA GeForce RTX 5090 Laptop GPU (FP32 33.5-45.3 TFLOPS, FP64 0.52-0.71 TFLOPS by power tier). hmc-tech.com, accessed 2026-11-17."
+url = "https://hmc-tech.com/gpus/nvidia-geforce-rtx-5090-laptop-150w"
+read = "abstract"
+verified = "2026-11-17"
+licence = "not stated"
+notes = "R12c read the listing. Not an NVIDIA source: a lead only, for the statement that the machine's GPU runs 64-bit arithmetic at about 1/64 of its 32-bit rate and so gains nothing over the CPU there."
+
+[cratesio-search-2026-11-17]
+citation = "crates.io search API for 'amg', 'multigrid', 'krylov', 'conjugate gradient' and 'preconditioner', sorted by downloads, 2026-11-17."
+url = "https://crates.io/api/v1/crates?q=multigrid"
+read = "full"
+verified = "2026-11-17"
+licence = "not applicable"
+notes = "R12c read the listings: kryst 4.3, scirs2-sparse 0.6, oxiblas-sparse 0.2, nalgebra-sparse-linalg 0.1, schwarz-precond 0.4 and russell_sparse 5.4 (an FFI wrapper of MUMPS and UMFPACK); none documents multigrid for nearly incompressible elasticity. Used for: the statement that a lattice multigrid would be written in this project."
+
+# ================================================================ R12d: parametric muscle shapes and remeshing
+
+# ---------------------------------------------------------------- Parametric muscle shapes
+
+[ngthowhing2002]
+citation = "Ng-Thow-Hing V, Fiume E (2002). Application-specific muscle representations. Proceedings of Graphics Interface 2002, 107-115."
+url = "https://www.dgp.toronto.edu/papers/vngthowhing_GI2002.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "not stated (author copy)"
+notes = "R12d read it in full. B-spline solids fitted to Visible Human contour stacks of soleus and gastrocnemius: centre line through the contour centroids, degree 2 around and along and 1 radially, arc-length parametrisation along the axis, a rotation-minimising frame; fibres built from contour data 'do not match muscle architecture observed in real muscle' (Figure 2, posterior soleus); B-spline solids cannot 'inherently model branching structures', for which subdivision solids are suggested; fibre-set solids interpolate between digitised fibres. Used for: the swept-section parametrisation and its limits. The proceedings page numbers were not checked."
+
+[ngthowhing1997]
+citation = "Ng-Thow-Hing V, Fiume E (1997). Interactive display and animation of B-spline solids as muscle shape primitives. In Thalmann D, van de Panne M (eds), Computer Animation and Simulation '97, Eurographics, Springer, 81-97."
+doi = "10.1007/978-3-7091-6874-5_6"
+url = "https://doi.org/10.1007/978-3-7091-6874-5_6"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Listed by R12d as the first B-spline-solid muscle primitive. Not read; nothing taken."
+
+[agur2003]
+citation = "Agur AMR, Ng-Thow-Hing V, Ball KA, Fiume E, McKee NH (2003). Documentation and three-dimensional modelling of human soleus muscle architecture. Clinical Anatomy 16(4):285-293."
+doi = "10.1002/ca.10112"
+url = "https://doi.org/10.1002/ca.10112"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d: the digitised soleus fibre bundles behind ngthowhing2002's fibre-set solids. Not read; the title, journal and pages were confirmed against the Crossref record. Nothing taken."
+
+[boss2012]
+citation = "Boss MJ (2012). Analysis-ready isogeometric model of skeletal muscles. MS thesis, University of Iowa."
+doi = "10.17077/etd.j7imnnia"
+url = "https://doi.org/10.17077/etd.j7imnnia"
+read = "abstract"
+verified = "2026-11-17"
+licence = "In Copyright (free to read)"
+notes = "R12d read the abstract: 28 arm muscles built as isogeometric 'tensor-product rods' with harmonic coordinates and NURBS, fibres as parametric lines. No validation numbers were read. A lead."
+
+[gilles2010]
+citation = "Gilles B, Magnenat-Thalmann N (2010). Musculoskeletal MRI segmentation using multi-resolution simplex meshes with medial representations. Medical Image Analysis 14(3):291-302."
+doi = "10.1016/j.media.2010.01.006"
+url = "https://www.lirmm.fr/~gilles/papers/gilles_MEDIA10.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "Elsevier copyright; the author copy is posted for research use and is not redistributed"
+notes = "R12d read it in full. Generic hip and thigh muscles fitted to MRI of 7 subjects, against expert segmentations of 21 muscles (Table 3): attachment wrapping only 24.7 +/- 22.6 mm, skinning by joint angles 5.75 +/- 5.68 mm, generic shape parameters 5.48 +/- 5.82 mm, plus contact between neighbours 3.79 +/- 3.68 mm, plus image forces 1.58 +/- 1.92 mm (about 8 min); a medial representation sampled at 8 mm stores a muscle 14 times more compactly than its surface at 0.61 +/- 0.65 mm. Used for: the honest limit of personalising a template without images (1.6-5.5 mm)."
+
+[modenese2020]
+citation = "Modenese L, Kohout J (2020). Automated generation of three-dimensional complex muscle geometries for use in personalised musculoskeletal models. Annals of Biomedical Engineering 48(6):1793-1804."
+doi = "10.1007/s10439-020-02490-4"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7280327/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0 (article); the code repository's licence is not stated"
+notes = "R12d read a page summary of the abstract: fibre sets generated automatically from a surface and attachment areas, a parallel template of 100 fibres in about 20 ms per muscle. A lead."
+
+[kohout2014]
+citation = "Kohout J, Kukačka M (2014). Real-time modelling of fibrous muscle. Computer Graphics Forum 33(8):1-15."
+doi = "10.1111/cgf.12354"
+url = "https://doi.org/10.1111/cgf.12354"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Listed by R12d among fibre-template methods. Not read; nothing taken."
+
+[aigner2009]
+citation = "Aigner M, Heinrich C, Jüttler B, Pilgerstorfer E, Simeon B, Vuong A-V (2009). Swept volume parameterization for isogeometric analysis. In Mathematics of Surfaces XIII, Lecture Notes in Computer Science 5654, Springer, 19-44."
+doi = "10.1007/978-3-642-03596-8_2"
+url = "https://doi.org/10.1007/978-3-642-03596-8_2"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read the abstract: a cross-section swept along a guiding curve into an analysis-ready multi-patch NURBS volume; R12d's O-grid of five patches for tubes is the usual cure for the singular axis. A lead."
+
+[martin2009]
+citation = "Martin T, Cohen E, Kirby RM (2009). Volumetric parameterization and trivariate B-spline fitting using harmonic functions. Computer Aided Geometric Design 26(6):648-664."
+doi = "10.1016/j.cagd.2008.09.008"
+url = "https://doi.org/10.1016/j.cagd.2008.09.008"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read the abstract: a single trivariate B-spline fitted through harmonic coordinates. A lead."
+
+[zhang2007-vascular]
+citation = "Zhang Y, Bazilevs Y, Goswami S, Bajaj CL, Hughes TJR (2007). Patient-specific vascular NURBS modeling for isogeometric analysis of blood flow. Computer Methods in Applied Mechanics and Engineering 196(29-30):2943-2959."
+doi = "10.1016/j.cma.2007.02.009"
+url = "https://doi.org/10.1016/j.cma.2007.02.009"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d: patient-specific swept NURBS vessels for isogeometric analysis. Not read; nothing taken."
+
+# ---------------------------------------------------------------- Isogeometric and subdivision methods
+
+[hughes2005]
+citation = "Hughes TJR, Cottrell JA, Bazilevs Y (2005). Isogeometric analysis: CAD, finite elements, NURBS, exact geometry and mesh refinement. Computer Methods in Applied Mechanics and Engineering 194(39-41):4135-4195."
+doi = "10.1016/j.cma.2004.10.008"
+url = "https://doi.org/10.1016/j.cma.2004.10.008"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read the abstract (R12a used the same id): the spline basis that describes the geometry also carries the solution, with more accuracy per degree of freedom on smooth problems. A lead."
+
+[elguedj2008]
+citation = "Elguedj T, Bazilevs Y, Calo VM, Hughes TJR (2008). B-bar and F-bar projection methods for nearly incompressible linear and non-linear elasticity and plasticity using higher-order NURBS elements. Computer Methods in Applied Mechanics and Engineering 197(33-40):2732-2762."
+doi = "10.1016/j.cma.2008.01.012"
+url = "https://doi.org/10.1016/j.cma.2008.01.012"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read the abstract (R12a used the same id): B-bar and F-bar projections for higher-order NURBS, effective for any degree but costly in their global form (the last per a search summary of a later paper). A lead."
+
+[delorenzis2014]
+citation = "De Lorenzis L, Wriggers P, Hughes TJR (2014). Isogeometric contact: a review. GAMM-Mitteilungen 37(1):85-123."
+doi = "10.1002/gamm.201410005"
+url = "https://doi.org/10.1002/gamm.201410005"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d and R12a: contact between spline surfaces as a research area of its own. Not read; nothing taken."
+
+[schillinger2015]
+citation = "Schillinger D, Ruess M (2015). The finite cell method: a review in the context of higher-order structural analysis of CAD and image-based geometric models. Archives of Computational Methods in Engineering 22(3):391-455."
+doi = "10.1007/s11831-014-9115-y"
+url = "https://doi.org/10.1007/s11831-014-9115-y"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d and R12a: the review of the finite cell (immersed) method, the route to higher-order cells on the present lattice. Not read; nothing taken."
+
+[elbadry2025]
+citation = "Elbadry YT, Antolín P, Weeger O (2025). Immersed isogeometric analysis with boundary conformal quadrature for finite deformation elasticity. Archive of Applied Mechanics 95(9):219."
+doi = "10.1007/s00419-025-02924-2"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12399451/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+notes = "R12d read a page summary of the first 100,000 characters: immersed isogeometric analysis at finite strain, small cut cells handled by fictitious-domain penalisation and diagonal scaling (the matrix became 'nearly singular' at degree 6 without them). A lead."
+
+[catmull1978]
+citation = "Catmull E, Clark J (1978). Recursively generated B-spline surfaces on arbitrary topological meshes. Computer-Aided Design 10(6):350-355."
+doi = "10.1016/0010-4485(78)90110-0"
+url = "https://doi.org/10.1016/0010-4485(78)90110-0"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d: Catmull-Clark subdivision, a smooth limit surface from a quad cage of any topology. Not read; nothing taken."
+
+[burkhart2010]
+citation = "Burkhart D, Hamann B, Umlauf G (2010). Iso-geometric finite element analysis based on Catmull-Clark subdivision solids. Computer Graphics Forum 29(5):1575-1584."
+doi = "10.1111/j.1467-8659.2010.01766.x"
+url = "https://doi.org/10.1111/j.1467-8659.2010.01766.x"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d: subdivision solids as an isogeometric basis, the branching-capable answer. Not read; nothing taken."
+
+[vaillant2013]
+citation = "Vaillant R, Barthe L, Guennebaud G, Cani M-P, Rohmer D, Wyvill B, Gourmel O, Paulin M (2013). Implicit skinning: real-time skin deformation with contact modeling. ACM Transactions on Graphics 32(4):125."
+doi = "10.1145/2461912.2461960"
+url = "https://doi.org/10.1145/2461912.2461960"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d as a precedent for implicit shapes in graphics. Not read; nothing taken."
+
+# ---------------------------------------------------------------- Statistical shape models and fibre fields
+
+[lindemann2025]
+citation = "Lindemann I, Cieri RL, Clemente CJ, Dick TJM (2025). Landmark-free statistical shape modelling reveals effects of age and sex on whole muscle morphology among the triceps surae. Royal Society Open Science 12(4):250198."
+doi = "10.1098/rsos.250198"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11978459/"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0 (article); the Figshare data (10.6084/m9.figshare.23896254.v1) licence not verified"
+notes = "R12d read a page summary of the abstract: triceps surae of 36 adults by landmark-free generalised Procrustes surface analysis; PC1 (width and thickness) explains 27.2-42.3 % and PC1-10 explain 69-79 % of shape variance; age and sex effects appear on PC1 and PC2. A lead: muscle shape models exist only for the calf."
+
+[binghouth2022]
+citation = "Bin Ghouth SG, Williams SA, Reid SL, Besier TF, Handsfield GG (2022). A statistical shape model of soleus muscle morphology in spastic cerebral palsy. Scientific Reports 12:7711."
+doi = "10.1038/s41598-022-11611-z"
+url = "https://doi.org/10.1038/s41598-022-11611-z"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY (journal policy; not checked for this article)"
+notes = "R12d read a search snippet of the abstract: a statistical shape model of soleus in cerebral palsy. A lead."
+
+[binghouth2025]
+citation = "Bin Ghouth S, Besier T, Handsfield G (2025). Statistical shape and fibre orientation model for muscle architecture characterisation of the medial gastrocnemius. Annals of Biomedical Engineering 53(12):3376-3388."
+doi = "10.1007/s10439-025-03866-0"
+url = "https://doi.org/10.1007/s10439-025-03866-0"
+read = "abstract"
+verified = "2026-11-17"
+licence = "not checked"
+notes = "R12d read a search snippet of the abstract: a combined shape and fibre-orientation model of medial gastrocnemius from DTI. A lead."
+
+[froeling2012]
+citation = "Froeling M, Nederveen AJ, Heijtel DFR, Lataster A, Bos C, Nicolay K, Maas M, Drost MR, Strijkers GJ (2012). Diffusion-tensor MRI reveals the complex muscle architecture of the human forearm. Journal of Magnetic Resonance Imaging 36(1):237-248."
+doi = "10.1002/jmri.23608"
+url = "https://doi.org/10.1002/jmri.23608"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read the abstract: forearm muscle architecture traced by DTI at 3 T. No numbers for the elbow muscles. A lead."
+
+[bolsterlee2018]
+citation = "Bolsterlee B, Finni T, D'Souza A, Eguchi J, Clarke EC, Herbert RD (2018). Three-dimensional architecture of the whole human soleus muscle in vivo. PeerJ 6:e4610."
+doi = "10.7717/peerj.4610"
+url = "https://doi.org/10.7717/peerj.4610"
+read = "abstract"
+verified = "2026-11-17"
+licence = "CC BY 4.0"
+notes = "R12d read a search snippet of the abstract: anatomically constrained tractography ending fascicles on the aponeuroses; soleus fascicles 37 +/- 8 mm, pennation 31 +/- 3 deg, curvature 17 +/- 4 /m in six adults. A lead for validating fibre fields on the calf."
+
+[bolsterlee2019]
+citation = "Bolsterlee B, D'Souza A, Herbert RD (2019). Reliability and robustness of muscle architecture measurements obtained using diffusion tensor imaging with anatomically constrained tractography. Journal of Biomechanics 86:71-78."
+doi = "10.1016/j.jbiomech.2019.01.043"
+url = "https://doi.org/10.1016/j.jbiomech.2019.01.043"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read a search snippet of the abstract: test-retest ICCs of 0.81 for fascicle length and 0.73 for pennation. A lead."
+
+[inouye2015]
+citation = "Inouye JM, Handsfield GG, Blemker SS (2015). Fiber tractography for finite-element modeling of transversely isotropic biological tissues of arbitrary shape using computational fluid dynamics. Proceedings of the Summer Computer Simulation Conference 2015, 1-6."
+url = "https://simtk.org/projects/m3lab_cfd4fea"
+read = "abstract"
+verified = "2026-11-17"
+licence = "code on SimTK; licence not checked"
+notes = "R12d read the abstract: fibre fields as streamlines of a flow solved through the muscle. A lead."
+
+[bayer2012]
+citation = "Bayer JD, Blake RC, Plank G, Trayanova NA (2012). A novel rule-based algorithm for assigning myocardial fiber orientation to computational heart models. Annals of Biomedical Engineering 40(10):2243-2254."
+doi = "10.1007/s10439-012-0593-5"
+url = "https://doi.org/10.1007/s10439-012-0593-5"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d: rule-based Laplace-Dirichlet fibre fields from several harmonic coordinates, from cardiac modelling. Not read; nothing taken."
+
+# ---------------------------------------------------------------- Remeshing and tetrahedral meshing
+
+[botsch2004]
+citation = "Botsch M, Kobbelt L (2004). A remeshing approach to multiresolution modeling. Proceedings of the Eurographics/ACM SIGGRAPH Symposium on Geometry Processing, 185-192."
+doi = "10.1145/1057432.1057457"
+url = "https://doi.org/10.1145/1057432.1057457"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "Named by R12d as the standard isotropic remeshing algorithm (split long edges, collapse short ones, flip towards valence 6, smooth tangentially, project back). Not read; the steps are stated as standard practice and from the implementations registered as remesh-0.0.5, baby-shark-0.3.12 and pmp-library."
+
+[jakob2015]
+citation = "Jakob W, Tarini M, Panozzo D, Sorkine-Hornung O (2015). Instant field-aligned meshes. ACM Transactions on Graphics 34(6):189."
+doi = "10.1145/2816795.2818078"
+url = "https://doi.org/10.1145/2816795.2818078"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher; the Instant Meshes code is BSD-3-Clause (licence file read by R12d)"
+notes = "Named by R12d: field-aligned quad or triangle remeshing. The paper was not read; only the code's licence was checked."
+
+[huang2018]
+citation = "Huang J, Zhou Y, Niessner M, Shewchuk JR, Guibas LJ (2018). QuadriFlow: a scalable and robust method for quadrangulation. Computer Graphics Forum 37(5):147-160."
+doi = "10.1111/cgf.13498"
+url = "https://doi.org/10.1111/cgf.13498"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher; code BSD-3-Clause style (licence file read by R12d)"
+notes = "Named by R12d: quad remeshing. The paper was not read; only the code's licence was checked."
+
+[hu2018]
+citation = "Hu Y, Zhou Q, Gao X, Jacobson A, Zorin D, Panozzo D (2018). Tetrahedral meshing in the wild. ACM Transactions on Graphics 37(4):60."
+doi = "10.1145/3197517.3201353"
+url = "https://doi.org/10.1145/3197517.3201353"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher; TetWild code MPL-2.0 core with GPL-3.0 parts (licence files read by R12d)"
+notes = "Named by R12d: TetWild. The paper was not read; only the code's licences were checked."
+
+[hu2020]
+citation = "Hu Y, Schneider T, Wang B, Zorin D, Panozzo D (2020). Fast tetrahedral meshing in the wild. ACM Transactions on Graphics 39(4):117."
+doi = "10.1145/3386569.3392385"
+url = "https://arxiv.org/abs/1908.03581"
+read = "abstract"
+verified = "2026-11-17"
+licence = "arXiv preprint; fTetWild code MPL-2.0"
+notes = "R12d read the abstract (R12a used the same id): fTetWild converts 'triangle soups into high-quality tetrahedral meshes' with running time 'comparable to less robust Delaunay-based' meshers, meshing 98.7 % of the Thingi10k models in under 2 minutes, without guaranteeing that every input triangle is kept. A lead for the conforming reference mesh."
+
+[si2015]
+citation = "Si H (2015). TetGen, a Delaunay-based quality tetrahedral mesh generator. ACM Transactions on Mathematical Software 41(2):11."
+doi = "10.1145/2629697"
+url = "https://doi.org/10.1145/2629697"
+read = "not read"
+verified = "2026-11-17"
+licence = "publisher; TetGen code AGPL-3.0 or commercial (licence read by R12d)"
+notes = "Named by R12d: constrained Delaunay tetrahedra with quality bounds. The paper was not read. Its AGPL licence means it must not be linked into Kenoma's Apache-2.0 code."
+
+[labelle2007]
+citation = "Labelle F, Shewchuk JR (2007). Isosurface stuffing: fast tetrahedral meshes with good dihedral angles. ACM Transactions on Graphics 26(3):57."
+doi = "10.1145/1276377.1276448"
+url = "https://doi.org/10.1145/1276377.1276448"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher"
+notes = "R12d read the abstract: tetrahedra on a body-centred cubic lattice cut to an implicit surface, with dihedral angles guaranteed between 10.7 and 164.8 deg; the tetrahedral cousin of the present lattice. A lead."
+
+# ---------------------------------------------------------------- Geometry software (licences read 2026-11-17)
+
+["remesh-0.0.5"]
+citation = "eadf. remesh: isotropic remeshing in Rust (split, collapse, flip, smooth, project; QEM mode). Version 0.0.5, as published on crates.io."
+url = "https://crates.io/crates/remesh"
+read = "full"
+verified = "2026-11-17"
+licence = "MIT or Apache-2.0"
+notes = "R12d read the README and the licence (repository https://codeberg.org/eadf/remesh_rs). Experimental; its to-do list notes 'smooth + projection sometimes causes overlaps'. Used for: evidence that isotropic remeshing is practical in Rust under a permissive licence."
+
+["baby-shark-0.3.12"]
+citation = "dima634. baby_shark: geometry processing in Rust (isotropic remeshing with projection, voxel remeshing, decimation). Version 0.3.12."
+url = "https://github.com/dima634/baby_shark"
+read = "full"
+verified = "2026-11-17"
+licence = "MIT"
+notes = "R12d read the README and the licence. No tetrahedral meshing. Used for: the remeshing tool survey."
+
+["tritet-3.4"]
+citation = "cpmech. tritet: Triangle and TetGen wrappers for Rust. Version 3.4."
+url = "https://github.com/cpmech/tritet"
+read = "full"
+verified = "2026-11-17"
+licence = "MIT without TetGen; AGPL-3.0 with the with_tetgen feature"
+notes = "R12d read the README's licence section, which also warns that the crate is not thread-safe. Used for: the warning that enabling TetGen would bring AGPL terms into the build."
+
+[pmp-library]
+citation = "Sieger D, Botsch M and contributors. The Polygon Mesh Processing (PMP) library (C++): isotropic remeshing, smoothing, subdivision."
+url = "https://github.com/pmp-library/pmp-library"
+read = "registry"
+verified = "2026-11-17"
+licence = "MIT"
+notes = "R12d read the licence only. A permissive reference implementation of Botsch-Kobbelt remeshing."
+
+[geogram]
+citation = "Lévy B and contributors (Inria). Geogram: a programming library of geometric algorithms (C++), including CVT remeshing and 3-D Delaunay."
+url = "https://github.com/BrunoLevy/geogram"
+read = "registry"
+verified = "2026-11-17"
+licence = "BSD-3-Clause"
+notes = "R12d read the licence only. Listed in the tool survey."
+
+[ftetwild]
+citation = "Hu Y, Schneider T and contributors. fTetWild: fast tetrahedral meshing in the wild (C++)."
+url = "https://github.com/wildmeshing/fTetWild"
+read = "registry"
+verified = "2026-11-17"
+licence = "MPL-2.0"
+notes = "R12d read the licence only. It can be run offline as a tool; its output meshes are not covered by the MPL. The method is hu2020."
+
+[tetgen]
+citation = "Si H. TetGen: a quality tetrahedral mesh generator and 3-D Delaunay triangulator (C++)."
+url = "https://github.com/tetgen/tetgen"
+read = "registry"
+verified = "2026-11-17"
+licence = "AGPL-3.0 (commercial licence otherwise)"
+notes = "R12d read the licence only. Not to be linked into Kenoma's Apache-2.0 code. The method is si2015."

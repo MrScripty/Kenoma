@@ -875,10 +875,10 @@ notes = "Clause 2.1 'free license'; 2.3.2 'The Model Data or works derived from 
 citation = "Kneifl J, Rosin D, Avci O, Roehrle O, Fehr J (2023). Continuum-mechanical Forward Simulation Results of a Human Upper-limb Model Under Varying Muscle Activations. DaRUS dataset."
 doi = "10.18419/darus-3302"
 url = "https://b2find.eudat.eu/dataset/467047ed-781c-5ac0-82c3-c7b6f5e17e30"
-read = "registry"
-verified = "2026-11-16"
+read = "abstract"
+verified = "2026-11-17"
 licence = "CC BY 4.0"
-notes = "B2FIND/DaRUS record: FE results (HDF5) of an upper-arm model from the Visible Human Male: humerus, radius, ulna, elbow hinge, five muscles (triceps, anconeus, biceps, brachialis, brachioradialis); element and node positions, stresses and node connectivity at equilibrium per activation; Python loader. Gives the mesh topology of the Stuttgart (Roehrle) arm model under CC BY. Companion DaRUS-3795 (PerSiVal biceps surrogate data)."
+notes = "B2FIND/DaRUS record: FE results (HDF5) of an upper-arm model from the Visible Human Male: humerus, radius, ulna, elbow hinge, five muscles (triceps, anconeus, biceps, brachialis, brachioradialis); element and node positions, stresses and node connectivity at equilibrium per activation; Python loader. Gives the mesh topology of the Stuttgart (Roehrle) arm model under CC BY. Companion DaRUS-3795 (PerSiVal biceps surrogate data). R12d (2026-11-17) read the DaRUS landing page (https://darus.uni-stuttgart.de/, dataset doi:10.18419/darus-3302): licence CC BY 4.0 confirmed; files arm_dataset.hdf5 (7.1 GB), load_data.py and README.md; the geometry is 'modeled after the Visible Human Male dataset'. Linear tetrahedra, 52,188-272,313 per muscle (avci-rohrle-2024). A second, independent arm geometry for surface-distance checks."
 
 [dsem-simtk]
 citation = "Delft Shoulder and Elbow Model SimTK project page (downloads CWRU upper limb model, DSEM-4-3, Shoulder movements database)."
