@@ -469,6 +469,9 @@ pub struct Recovery {
     point_volumes: Vec<[f64; 8]>,
     /// For each node, the bricks around it with their tissue volumes.
     node_bricks: Vec<Vec<(u32, f64)>>,
+    /// Whether each Gauss point of each brick holds at least the floor's
+    /// share of tissue (all of a brick's points when none does).
+    kept: Vec<[bool; 8]>,
     /// Reference centre of each brick.
     centres: Vec<Vector3<f64>>,
     /// Reference positions of the nodes.
@@ -629,6 +632,17 @@ impl Recovery {
             elements,
             point_volumes,
             node_bricks,
+            kept: point_tissue
+                .iter()
+                .map(|tissue| {
+                    let kept = tissue.map(|t| t >= floor);
+                    if kept.iter().any(|&k| k) {
+                        kept
+                    } else {
+                        [true; 8]
+                    }
+                })
+                .collect(),
             centres,
             reference: reference.to_vec(),
         })
@@ -700,6 +714,18 @@ impl Recovery {
 
     pub fn node_count(&self) -> usize {
         self.node_weights.len()
+    }
+
+    /// Whether Gauss point `g` of brick `element` holds enough tissue to be
+    /// counted (at least the floor's share, or the brick has no such
+    /// point): the points the fits and the error indicator use, and those
+    /// summaries of a body's stress should use.
+    pub fn counts(&self, element: usize, g: usize) -> bool {
+        self.kept
+            .get(element)
+            .and_then(|points| points.get(g))
+            .copied()
+            .unwrap_or(false)
     }
 
     /// Carries Gauss-point values (`values[8 e + g]`) to the nodes.
@@ -804,15 +830,19 @@ impl Recovery {
         let mut element_error = Vec::with_capacity(self.elements.len());
         let mut checkerboard = Vec::with_capacity(self.elements.len());
         let (mut error_sum, mut size_sum) = (0.0, 0.0);
-        for ((element, stress), volumes) in self
+        for (((element, stress), volumes), kept) in self
             .elements
             .iter()
             .zip(&sampled.elements)
             .zip(&self.point_volumes)
+            .zip(&self.kept)
         {
             let mut squared = 0.0;
             let mut volume = 0.0;
-            for g in 0..8 {
+            // Points left out of the fits are left out here too: an eighth
+            // of a cube with almost no tissue in it has a stress that stands
+            // for nothing.
+            for g in (0..8).filter(|&g| kept[g]) {
                 let recovered: Matrix3<f64> = element
                     .iter()
                     .zip(&shapes[g])

@@ -139,7 +139,9 @@ pub fn channels() -> Vec<Channel> {
 }
 
 /// Numbers that checks against data need, for one body in one frame.
-/// Stresses in pascals; means are weighted by tissue volume.
+/// Stresses in pascals; means are weighted by tissue volume. Fibre values
+/// are over the Gauss points the recovery counts (those whose eighth of the
+/// cube holds at least 2 % tissue, [`Recovery::counts`]).
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct BodySummary {
@@ -334,7 +336,10 @@ impl StressRecorder {
             {
                 let shares = solid.point_shares(element);
                 for (g, point) in raw.points.iter().enumerate() {
-                    let Some(fibre) = &point.fibre else {
+                    // Eighths of a cube with almost no tissue are left out,
+                    // as the recovery leaves them out.
+                    let Some(fibre) = point.fibre.as_ref().filter(|_| recovery.counts(element, g))
+                    else {
                         continue;
                     };
                     let weight = made.fill * shares[g];
