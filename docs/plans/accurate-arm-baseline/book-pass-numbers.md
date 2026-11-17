@@ -57,3 +57,12 @@ Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 
 **`book/src/joints/contact.md`**: E = 0.7 MPa, ν = 0.495, S = 23.6 MPa → 6 MPa, 0.4, S = 12.86 MPa; "12.6 / 12.8 MPa per mm" → about 6.9 MPa per mm.
 
 **`book/src/joints/what-a-joint-is.md`**: steps 3 and 6 were measured with the old cartilage; re-measure.
+
+## From round P5 (the tissue's weight and inertia; `reports/p5-tissue-dynamics.md`)
+
+Nothing changes while the toggles are off (the default). If the owner turns weight or inertia on by default, these sentences change:
+
+- **`book/src/solving/coupling.md`** :3 "A muscle with no mass of its own…", :17 "The tissue has no mass, so nothing in that search needs an acceleration", :29 "One more consequence of masslessness: the forces … add up to nothing" (with weight and inertia they add up to the tissue's weight less the rate of change of its momentum), :140 "The muscle has no mass, so it has nowhere to keep energy except in its passive structures" (it also keeps kinetic and gravitational energy); the four lines of the step gain the tissue's integrator step.
+- **`book/src/tissue/equilibrium.md`** :23 "The tissue has no mass here, so nothing overshoots or swings" and :174 "The tissue here has no mass and moves through no time" stay true of that chapter's statics but should point to the new treatment.
+- **`book/src/solving/stiff-steps.md`**: the tissue's own integrator (trapezoidal / Bossak / backward Euler) and backward Euler's numerical damping of a 10–14 Hz wobble (0.365 of the amplitude a period at 5 ms on the 40 mm block) belong beside TR-BDF2.
+- **`book/src/tissue/fibre-speed.md`** :39 "the step is still a search for the lowest point of an energy": with inertia the energy gains `½ c (x − x̂)ᵀ M (x − x̂)`.

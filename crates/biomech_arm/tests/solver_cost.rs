@@ -409,10 +409,22 @@ fn compare_recordings() -> TestResult {
         force = largest(&x.joint_forces, &y.joint_forces).max(force);
         activation = largest(&x.activations, &y.activations).max(activation);
         pull = largest(&x.pulls, &y.pulls).max(pull);
+        let mut in_frame: f64 = 0.0;
         for (p, r) in x.surfaces.iter().zip(&y.surfaces) {
             for (u, v) in p.iter().zip(r) {
-                surface = (u - v).norm().max(surface);
+                in_frame = (u - v).norm().max(in_frame);
             }
+        }
+        surface = in_frame.max(surface);
+        // `SOLVER_EACH_FRAME` prints the differences frame by frame.
+        if std::env::var("SOLVER_EACH_FRAME").is_ok() {
+            println!(
+                "  {:.3} s: angle {:+.4}°, joint force {:+.4} N·m, surface {:.3} mm",
+                x.time,
+                (y.q[0] - x.q[0]).to_degrees(),
+                y.joint_forces[0] - x.joint_forces[0],
+                in_frame * 1e3
+            );
         }
     }
     println!(
@@ -423,6 +435,19 @@ fn compare_recordings() -> TestResult {
         surface * 1e3
     );
     if let (Some(x), Some(y)) = (a.frames.last(), b.frames.last()) {
+        // Where the surfaces differ at the end, body by body.
+        for ((body, p), r) in a.header.bodies.iter().zip(&x.surfaces).zip(&y.surfaces) {
+            let mut distances: Vec<f64> = p.iter().zip(r).map(|(u, v)| (u - v).norm()).collect();
+            distances.sort_by(f64::total_cmp);
+            if let Some(most) = distances.last() {
+                println!(
+                    "  last frame, {}: largest {:.3} mm, median {:.3} mm",
+                    body.name,
+                    most * 1e3,
+                    distances[distances.len() / 2] * 1e3
+                );
+            }
+        }
         println!(
             "last frame: {:.3}° and {:.3}°, joint force {:.4} and {:.4} N·m",
             x.q[0].to_degrees(),
