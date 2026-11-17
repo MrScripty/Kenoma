@@ -129,3 +129,10 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From round P15 (lagged contact and a consistent start; `reports/p15-lagged-contact.md`)
+
+Nothing changes while the toggles are off (the default). If `contact=lagged` were adopted:
+- **`book/src/tissue/contact.md`**: the augmented-Lagrangian passage ("after a balance is found every λ is set to the pressure it pushed with", then the balance sought again) would hold only for balances without a time step. Within a step the pressures would be fixed and updated between steps.
+- A chapter on energy (R13b's proposed "Energy is the referee") should state P15's fact: an update of the contact pressures at a fixed shape always raises the stored energy (k d² a penetrating point), so a contact that "never creates energy" cannot update its pressures.
+- P9's figure of 1.74 J of contact updates on the fast curl, if quoted, becomes 0.151 J against 0.047 J in-solve at 0.22 s with lagged contact (more, not less).
