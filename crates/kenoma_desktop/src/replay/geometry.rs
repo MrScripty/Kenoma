@@ -1,8 +1,6 @@
-//! The geometry the player does on the processor: cutting surfaces open
-//! with a plane, and finding the surface point under the pointer.
-//!
-//! A recording holds only the muscles' outer surfaces, so a cut shows the
-//! inside of each surface (and what lies behind it), not a filled section.
+//! The geometry the player does on the processor: the cut plane, and
+//! finding the surface point under the pointer. The cut itself, and the
+//! filling of the cut face, are in [`super::section`].
 
 // Triangle corners index the vertex list they come with; every access goes
 // through `corner`, which checks.
@@ -39,27 +37,6 @@ impl CutPlane {
 
 fn corner(positions: &[[f32; 3]], index: u32) -> Option<Vec3> {
     positions.get(index as usize).map(|p| Vec3::from_array(*p))
-}
-
-/// The triangles of a surface that are kept by `plane`: those whose centre
-/// lies on the kept side. Triangles with a corner outside the vertex list
-/// are dropped.
-pub fn kept_triangles(
-    positions: &[[f32; 3]],
-    triangles: &[[u32; 3]],
-    plane: &CutPlane,
-) -> Vec<[u32; 3]> {
-    triangles
-        .iter()
-        .filter(|triangle| {
-            let corners = triangle.map(|i| corner(positions, i));
-            match corners {
-                [Some(a), Some(b), Some(c)] => plane.distance((a + b + c) / 3.0) <= 0.0,
-                _ => false,
-            }
-        })
-        .copied()
-        .collect()
 }
 
 /// Where a ray meets a surface.
@@ -164,27 +141,6 @@ mod tests {
             ],
             vec![[0, 1, 2], [0, 2, 3]],
         )
-    }
-
-    #[test]
-    fn a_cut_keeps_the_triangles_whose_centres_lie_behind_it() {
-        let (positions, triangles) = square();
-        // Removes x > 0.5: triangle 0 (centre x = 2/3) goes, 1 (x = 1/3) stays.
-        let plane = CutPlane {
-            point: Vec3::new(0.5, 0.0, 0.0),
-            normal: Vec3::X,
-        };
-        assert_eq!(kept_triangles(&positions, &triangles, &plane), [[0, 2, 3]]);
-        let flipped = CutPlane {
-            normal: -Vec3::X,
-            ..plane
-        };
-        assert_eq!(
-            kept_triangles(&positions, &triangles, &flipped),
-            [[0, 1, 2]]
-        );
-        // A corner outside the list drops its triangle rather than panicking.
-        assert!(kept_triangles(&positions, &[[0, 1, 9]], &flipped).is_empty());
     }
 
     #[test]

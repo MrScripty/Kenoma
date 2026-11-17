@@ -215,3 +215,6 @@ The new part sits after "Solving"; the part "How good is the answer?" was not on
 - **`book/src/tissue/bodies-from-surfaces.md`:211**, "No chapter of this book adds internal tendon": [Coordinates that live in the muscle](../shapes/muscle-coordinates.md) now treats internal tendon as a sheet in muscle coordinates, and the potential that ends on it and conducts along the muscle (round 10's `FibreField::solve_along`); round 10's internal tendons are also in the arm's spec.
 - **`book/src/arm/limits.md`** (not yet written): should list that no muscle is shaped to a person and no arm muscle has a shape model (C24), and that the swept and O-grid muscles are built but not solved (C23).
 
+## From round P12 (replay player follow-ups; `reports/p12-replay-followups.md`)
+
+No number or sentence of the book changes: the book does not describe the recording or stress file formats or the player's cut and dialogs. If P8's proposed additions to **`book/src/appendix/build.md`** are made, the `crates/kenoma_desktop` row could add "opened with its own or the desktop's file dialog".

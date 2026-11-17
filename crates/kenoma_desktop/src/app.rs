@@ -165,6 +165,7 @@ impl KenomaApp {
                 .options_mut(|options| options.fallback_theme = theme);
         }
 
+        crate::fonts::install(&context.egui_ctx);
         let render_state = context.wgpu_render_state.as_ref();
         Self {
             workbench: render_state.map(|state| {

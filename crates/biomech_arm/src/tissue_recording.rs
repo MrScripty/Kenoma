@@ -16,7 +16,7 @@
 //!
 //! ```text
 //! 8 bytes   the magic "KENRUN\0\0"
-//! u32       format version (1)
+//! u32       format version (2; version 1 is still read)
 //! u32       length of the header in bytes
 //! header    JSON: `RecordingHeader`
 //! frames    `header.frames` frames, each:
@@ -34,23 +34,39 @@
 //! the largest extent of the recorded motion divided by 65,535: about 10 µm
 //! for an arm, far below the lattice spacing.
 //!
-//! The file is written once by the run that it records and read by viewers
-//! built from the same source, so a file of another version is refused, not
-//! converted.
+//! # Versions
+//!
+//! - **2** (written now): the header also states the load the arm carried
+//!   ([`RecordingHeader::load`]: the mass, where it was held, gravity, and
+//!   any other external force), `null` when it carried none.
+//! - **1**: the same layout without `load`; the load was named only in the
+//!   description. Read as it is, with the load not recorded.
+//!
+//! The frames are laid out the same in both. A file of any other version is
+//! refused, not converted.
+//!
+//! A stress file (`crate::tissue_stress`) names the recording it was written
+//! with by [`RunIdentity`]: the recording's format version and the SHA-256 of
+//! its bytes, so that a viewer can refuse a stress file beside the wrong run.
 
 use nalgebra::Vector3;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+
+use crate::definition::ArmDefinition;
 
 /// The first eight bytes of a recording.
 pub const MAGIC: [u8; 8] = *b"KENRUN\0\0";
-/// The format version this crate reads and writes.
-pub const RECORDING_VERSION: u32 = 1;
+/// The format version this crate writes.
+pub const RECORDING_VERSION: u32 = 2;
+/// The format versions this crate reads (see the module's "Versions").
+pub const READ_VERSIONS: [u32; 2] = [1, 2];
 
 #[derive(Debug, thiserror::Error, PartialEq)]
 pub enum RecordingError {
     #[error("not a recording: the file does not begin with the recording's magic bytes")]
     NotARecording,
-    #[error("the recording is version {found}; this build reads version {RECORDING_VERSION}")]
+    #[error("the recording is version {found}; this build reads versions 1 and 2")]
     Version { found: u32 },
     #[error("the recording is cut short: {needed} bytes are needed, {found} are there")]
     Truncated { needed: usize, found: usize },
@@ -80,6 +96,105 @@ pub struct RecordedBody {
     pub vertices: usize,
 }
 
+/// The load an arm carried through a run (format version 2): a point mass
+/// fixed at a landmark, under the arm's gravity, and any other force applied
+/// there.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct RecordedLoad {
+    /// The mass held, in kilograms.
+    pub mass: f64,
+    /// The landmark it is held at (for the curls, `grip`).
+    pub landmark: String,
+    /// The body that landmark is fixed to.
+    pub body: String,
+    /// The landmark's place in the arm definition's reference pose, world
+    /// metres (as [`crate::definition::LandmarkDefinition::at`]).
+    pub at: [f64; 3],
+    /// The arm's gravitational acceleration, world frame, m/s².
+    pub gravity: [f64; 3],
+    /// Any other force applied at the landmark, world frame, newtons; `None`
+    /// when there was none.
+    pub external_force: Option<[f64; 3]>,
+}
+
+/// Why a load could not be described.
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum LoadError {
+    #[error("the arm has no landmark `{0}`")]
+    UnknownLandmark(String),
+    #[error("the held mass must be finite and not negative, not {0}")]
+    Mass(f64),
+}
+
+impl RecordedLoad {
+    /// A mass `mass` (kilograms) held at the landmark `landmark` of
+    /// `definition`, with no other external force: what
+    /// [`crate::ArmDefinition::carrying`] adds to an arm.
+    pub fn held_at(
+        definition: &ArmDefinition,
+        landmark: &str,
+        mass: f64,
+    ) -> Result<Self, LoadError> {
+        if !(mass.is_finite() && mass >= 0.0) {
+            return Err(LoadError::Mass(mass));
+        }
+        let mark = definition
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == landmark)
+            .ok_or_else(|| LoadError::UnknownLandmark(landmark.into()))?;
+        Ok(Self {
+            mass,
+            landmark: mark.name.clone(),
+            body: mark.body.clone(),
+            at: mark.at,
+            gravity: definition.gravity,
+            external_force: None,
+        })
+    }
+
+    /// The weight of the mass under the recorded gravity, newtons.
+    pub fn weight(&self) -> f64 {
+        self.mass * Vector3::from(self.gravity).norm()
+    }
+}
+
+/// Which recording a companion file (a stress file) was written with: the
+/// recording's format version and the SHA-256 of the recording file's bytes,
+/// in lower-case hexadecimal.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct RunIdentity {
+    pub recording_version: u32,
+    pub recording_sha256: String,
+}
+
+impl RunIdentity {
+    /// The identity of the recording file whose bytes are `bytes`. Only the
+    /// magic and the version are read; the rest is hashed as it is.
+    pub fn of_recording_file(bytes: &[u8]) -> Result<Self, RecordingError> {
+        let mut rest = bytes;
+        if take(&mut rest, MAGIC.len()).map_err(|_| RecordingError::NotARecording)? != MAGIC {
+            return Err(RecordingError::NotARecording);
+        }
+        let recording_version = take_u32(&mut rest)?;
+        let digest = Sha256::digest(bytes);
+        let recording_sha256 = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+        Ok(Self {
+            recording_version,
+            recording_sha256,
+        })
+    }
+
+    /// The first twelve hexadecimal digits of the hash, for messages.
+    pub fn short(&self) -> &str {
+        self.recording_sha256
+            .get(..12)
+            .unwrap_or(&self.recording_sha256)
+    }
+}
+
 /// What a recording holds besides its frames.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -99,6 +214,11 @@ pub struct RecordingHeader {
     /// Positions are `origin + n × step`, in metres.
     pub origin: [f64; 3],
     pub step: f64,
+    /// The load the arm carried (version 2), `None` when it carried none.
+    /// Absent from version 1 headers, where it reads as `None`; there
+    /// [`Recording::load_recorded`] is false.
+    #[serde(default)]
+    pub load: Option<RecordedLoad>,
 }
 
 /// One instant of a run.
@@ -121,6 +241,9 @@ pub struct Frame {
 /// A run, frame by frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Recording {
+    /// The format version the recording was read in, or
+    /// [`RECORDING_VERSION`] for one made here.
+    pub version: u32,
     pub header: RecordingHeader,
     pub frames: Vec<Frame>,
 }
@@ -207,18 +330,46 @@ impl Recording {
         header.frames = frames.len();
         header.origin = [low.x, low.y, low.z];
         header.step = ((high - low).max() / f64::from(u16::MAX)).max(f64::MIN_POSITIVE);
-        Ok(Self { header, frames })
+        Ok(Self {
+            version: RECORDING_VERSION,
+            header,
+            frames,
+        })
     }
 
-    /// The recording as the bytes of a file.
+    /// Whether the header states the load (format version 2 and later); in
+    /// version 1 the load was not a recorded number.
+    pub fn load_recorded(&self) -> bool {
+        self.version >= 2
+    }
+
+    /// The recording as the bytes of a file, in its own version
+    /// ([`Self::version`]): a recording read from a version 1 file is written
+    /// back as version 1, without a load, so that it does not claim to have
+    /// carried nothing.
     pub fn to_bytes(&self) -> Result<Vec<u8>, RecordingError> {
-        let header = serde_json::to_vec(&self.header)
-            .map_err(|error| RecordingError::Header(error.to_string()))?;
+        let invalid = |error: serde_json::Error| RecordingError::Header(error.to_string());
+        let header = match self.version {
+            1 => {
+                if self.header.load.is_some() {
+                    return Err(RecordingError::Header(
+                        "a version 1 header cannot state a load".into(),
+                    ));
+                }
+                let mut value = serde_json::to_value(&self.header).map_err(invalid)?;
+                if let Some(fields) = value.as_object_mut() {
+                    fields.remove("load");
+                }
+                serde_json::to_vec(&value).map_err(invalid)?
+            }
+            RECORDING_VERSION => serde_json::to_vec(&self.header).map_err(invalid)?,
+            found => return Err(RecordingError::Version { found }),
+        };
         let length = u32::try_from(header.len())
             .map_err(|_| RecordingError::Header("the header is too long".into()))?;
         let mut bytes = Vec::new();
         bytes.extend_from_slice(&MAGIC);
-        bytes.extend_from_slice(&RECORDING_VERSION.to_le_bytes());
+        bytes.extend_from_slice(&self.version.to_le_bytes());
         bytes.extend_from_slice(&length.to_le_bytes());
         bytes.extend_from_slice(&header);
         let origin = Vector3::from(self.header.origin);
@@ -257,12 +408,17 @@ impl Recording {
             return Err(RecordingError::NotARecording);
         }
         let version = take_u32(bytes)?;
-        if version != RECORDING_VERSION {
+        if !READ_VERSIONS.contains(&version) {
             return Err(RecordingError::Version { found: version });
         }
         let length = take_u32(bytes)? as usize;
         let header: RecordingHeader = serde_json::from_slice(take(bytes, length)?)
             .map_err(|error| RecordingError::Header(error.to_string()))?;
+        if version == 1 && header.load.is_some() {
+            return Err(RecordingError::Header(
+                "a version 1 header cannot state a load".into(),
+            ));
+        }
         let usable = header.step.is_finite()
             && header.step > 0.0
             && header.origin.iter().all(|value| value.is_finite());
@@ -325,7 +481,11 @@ impl Recording {
         if !bytes.is_empty() {
             return Err(RecordingError::TrailingBytes { found: bytes.len() });
         }
-        Ok(Self { header, frames })
+        Ok(Self {
+            version,
+            header,
+            frames,
+        })
     }
 }
 
@@ -353,6 +513,14 @@ mod tests {
             frames: 0,
             origin: [0.0; 3],
             step: 0.0,
+            load: Some(RecordedLoad {
+                mass: 2.0,
+                landmark: "grip".into(),
+                body: "hand".into(),
+                at: [0.25, 0.75, 0.125],
+                gravity: [0.0, -9.81, 0.0],
+                external_force: None,
+            }),
         };
         let frame = |time: f64, shift: f64| Frame {
             time,
@@ -402,6 +570,99 @@ mod tests {
     }
 
     #[test]
+    fn the_load_is_recorded_in_version_2_and_version_1_files_still_read(
+    ) -> Result<(), RecordingError> {
+        // Version 2: the load comes back as written.
+        let recording = sample()?;
+        assert_eq!(recording.version, RECORDING_VERSION);
+        let read = Recording::from_bytes(&recording.to_bytes()?)?;
+        assert_eq!(read.version, 2);
+        assert!(read.load_recorded());
+        assert_eq!(read.header.load, recording.header.load);
+        let weight = read.header.load.as_ref().map_or(0.0, RecordedLoad::weight);
+        assert!((weight - 19.62).abs() < 1e-12);
+        // Carrying nothing is `null`, and reads back as no load, recorded.
+        let mut unloaded = recording.clone();
+        unloaded.header.load = None;
+        let bytes = unloaded.to_bytes()?;
+        assert!(String::from_utf8_lossy(&bytes).contains("\"load\":null"));
+        let read = Recording::from_bytes(&bytes)?;
+        assert!(read.load_recorded() && read.header.load.is_none());
+        // Version 1, as the files written before the load was recorded: no
+        // `load` in the header; it reads with the load not recorded, and
+        // writes back as version 1, byte for byte.
+        let mut old = unloaded;
+        old.version = 1;
+        let bytes = old.to_bytes()?;
+        assert_eq!(bytes.get(8..12), Some(&1u32.to_le_bytes()[..]));
+        assert!(!String::from_utf8_lossy(&bytes).contains("load"));
+        let read = Recording::from_bytes(&bytes)?;
+        assert_eq!(read.version, 1);
+        assert!(!read.load_recorded());
+        assert_eq!(read.to_bytes()?, bytes);
+        // A version 1 recording cannot be given a load.
+        let mut wrong = read;
+        wrong.header.load = recording.header.load.clone();
+        assert!(matches!(wrong.to_bytes(), Err(RecordingError::Header(_))));
+        Ok(())
+    }
+
+    #[test]
+    fn a_run_identity_names_the_recording_files_bytes() -> Result<(), RecordingError> {
+        let bytes = sample()?.to_bytes()?;
+        let identity = RunIdentity::of_recording_file(&bytes)?;
+        assert_eq!(identity.recording_version, 2);
+        assert_eq!(identity.recording_sha256.len(), 64);
+        assert_eq!(identity.short().len(), 12);
+        // The same bytes, the same identity; one byte changed, another.
+        assert_eq!(RunIdentity::of_recording_file(&bytes)?, identity);
+        let mut changed = bytes.clone();
+        if let Some(last) = changed.last_mut() {
+            *last ^= 1;
+        }
+        assert_ne!(RunIdentity::of_recording_file(&changed)?, identity);
+        // The SHA-256 of the empty input, as a check of the hash itself
+        // (FIPS 180-4), through the same encoding: a file of the magic and
+        // a version only is not empty, so compare a known digest directly.
+        let empty: String = Sha256::digest(b"")
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(
+            empty,
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+        assert_eq!(
+            RunIdentity::of_recording_file(b"KENSTRS\0\x02\0\0\0").err(),
+            Some(RecordingError::NotARecording)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn a_load_is_described_from_the_arm_definition() -> Result<(), Box<dyn std::error::Error>> {
+        let definition: ArmDefinition = serde_json::from_str(crate::ATLAS_ARM_JSON)?;
+        let load = RecordedLoad::held_at(&definition, "grip", 2.0)?;
+        let mark = definition
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == "grip")
+            .ok_or("the atlas arm has a grip")?;
+        assert_eq!((load.body.as_str(), load.at), (mark.body.as_str(), mark.at));
+        assert_eq!(load.gravity, definition.gravity);
+        assert_eq!(load.external_force, None);
+        assert_eq!(
+            RecordedLoad::held_at(&definition, "nowhere", 2.0),
+            Err(LoadError::UnknownLandmark("nowhere".into()))
+        );
+        assert!(matches!(
+            RecordedLoad::held_at(&definition, "grip", f64::NAN),
+            Err(LoadError::Mass(_))
+        ));
+        Ok(())
+    }
+
+    #[test]
     fn every_header_number_reads_back_exactly() -> Result<(), RecordingError> {
         // The 1 kg tissue curl once ended because its header's `origin` read
         // back one unit in the last place away from what was written (I34):
@@ -438,11 +699,18 @@ mod tests {
             Some(RecordingError::NotARecording)
         );
         let mut newer = bytes.clone();
-        newer[8] = 2;
+        newer[8] = 3;
         assert_eq!(
             Recording::from_bytes(&newer).err(),
-            Some(RecordingError::Version { found: 2 })
+            Some(RecordingError::Version { found: 3 })
         );
+        // A version 1 file that states a load is not one this crate wrote.
+        let mut claimed = bytes.clone();
+        claimed[8] = 1;
+        assert!(matches!(
+            Recording::from_bytes(&claimed).err(),
+            Some(RecordingError::Header(_))
+        ));
         assert!(matches!(
             Recording::from_bytes(&bytes[..bytes.len() - 1]).err(),
             Some(RecordingError::Truncated { .. })

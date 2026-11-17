@@ -12,9 +12,10 @@ use egui::{Align, Layout, RichText};
 use egui_plot::{Legend, Line, Plot, PlotPoints, VLine};
 use glam::{Mat4, Vec2, Vec3};
 
-use super::geometry::{kept_triangles, nearest_hit, pointer_ray, CutPlane, Hit};
+use super::geometry::{nearest_hit, pointer_ray, CutPlane, Hit};
 use super::playback::{Playback, SPEEDS};
-use super::run::ReplayRun;
+use super::run::{LoadInfo, ReplayRun};
+use super::section::{self, Cap, Clipped};
 use super::stress::{ColourScale, RangeMode};
 use crate::lab_scene::SceneLegend;
 use crate::scene3d::{linear_from_srgb, Framing, MeshData, MeshError, MeshId, Rgba, Scene};
@@ -128,15 +129,63 @@ struct DrawKey {
     scale: Option<ColourScale>,
 }
 
+/// One surface as it is drawn now.
+#[derive(Debug, Default)]
+struct DrawnSurface {
+    /// The vertices drawn, when they are not the recorded ones: after a
+    /// cut, the surface's vertices and the new ones on the cut edge.
+    positions: Option<Vec<[f32; 3]>>,
+    /// The triangles drawn (after any cut).
+    triangles: Vec<[u32; 3]>,
+    /// After a cut, the value shown at each vertex of `positions`.
+    values: Option<Vec<f32>>,
+    /// The filled cut face: its mesh (made the first time a cut meets the
+    /// surface) and what it holds now (empty when the plane misses).
+    cap: Option<MeshId>,
+    cap_positions: Vec<[f32; 3]>,
+    cap_triangles: Vec<[u32; 3]>,
+}
+
 /// The meshes the player keeps in its viewport's renderer.
 #[derive(Debug, Default)]
 struct Uploaded {
     muscles: Vec<MeshId>,
     bones: Vec<MeshId>,
-    /// The triangles of each surface drawn now (after any cut).
-    muscle_triangles: Vec<Vec<[u32; 3]>>,
-    bone_triangles: Vec<Vec<[u32; 3]>>,
+    muscle_drawn: Vec<DrawnSurface>,
+    bone_drawn: Vec<DrawnSurface>,
     drawn: Option<DrawKey>,
+}
+
+/// How much darker than its surface a cut face is drawn.
+const CUT_FACE_SHADE: f32 = 0.72;
+
+/// Whether a cut left a surface of `vertices` vertices and `triangles`
+/// triangles as it was (the plane missed it, or it lies wholly on the kept
+/// side).
+fn untouched(clipped: &Clipped, vertices: usize, triangles: usize) -> bool {
+    clipped.positions.len() == vertices && clipped.triangles.len() == triangles
+}
+
+/// Puts `cap` into `slot`'s cut-face mesh, making the mesh if need be.
+fn upload_cap(
+    renderer: &mut crate::scene3d::Renderer,
+    slot: &mut DrawnSurface,
+    cap: Cap,
+) -> Result<(), MeshError> {
+    if !cap.triangles.is_empty() {
+        let data = MeshData {
+            positions: &cap.positions,
+            normals: None,
+            triangles: &cap.triangles,
+        };
+        match slot.cap {
+            Some(id) => renderer.replace_mesh(id, &data)?,
+            None => slot.cap = Some(renderer.create_mesh(&data)?),
+        }
+    }
+    slot.cap_positions = cap.positions;
+    slot.cap_triangles = cap.triangles;
+    Ok(())
 }
 
 pub struct ReplayPlayer {
@@ -228,7 +277,18 @@ impl ReplayPlayer {
     pub fn close(mut self, egui_renderer: &mut egui_wgpu::Renderer) {
         if let Some(uploaded) = self.uploaded.take() {
             let renderer = self.viewport.renderer_mut();
-            for id in uploaded.muscles.into_iter().chain(uploaded.bones) {
+            let caps = uploaded
+                .muscle_drawn
+                .iter()
+                .chain(&uploaded.bone_drawn)
+                .filter_map(|drawn| drawn.cap);
+            let caps: Vec<MeshId> = caps.collect();
+            for id in uploaded
+                .muscles
+                .into_iter()
+                .chain(uploaded.bones)
+                .chain(caps)
+            {
                 renderer.remove_mesh(id);
             }
         }
@@ -364,31 +424,52 @@ impl ReplayPlayer {
             None => Rgba::from_srgb_hex(palette.muscle),
         }
         .with_opacity(self.settings.muscle_opacity);
-        for (index, id) in uploaded.muscles.iter().enumerate() {
-            let shown = self
+        // The cut face is one colour (the stress inside is not recorded),
+        // a shade darker than the plain surface.
+        let muscle_face = Rgba::from_srgb_hex(palette.muscle)
+            .scaled(CUT_FACE_SHADE)
+            .with_opacity(self.settings.muscle_opacity);
+        for (index, (id, drawn)) in uploaded
+            .muscles
+            .iter()
+            .zip(&uploaded.muscle_drawn)
+            .enumerate()
+        {
+            if !self
                 .settings
                 .muscle_visible
                 .get(index)
                 .copied()
                 .unwrap_or(true)
-                && uploaded
-                    .muscle_triangles
-                    .get(index)
-                    .is_some_and(|t| !t.is_empty());
-            if shown {
+            {
+                continue;
+            }
+            if !drawn.triangles.is_empty() {
                 scene.mesh(*id, Mat4::IDENTITY, muscle_colour);
+            }
+            if let (Some(cap), false) = (drawn.cap, drawn.cap_triangles.is_empty()) {
+                scene.mesh(cap, Mat4::IDENTITY, muscle_face);
             }
         }
         if self.settings.bones_visible {
             let colour = Rgba::from_srgb_hex(palette.bone).with_opacity(self.settings.bone_opacity);
-            for ((id, bone), triangles) in uploaded
+            let face = Rgba::from_srgb_hex(palette.bone)
+                .scaled(CUT_FACE_SHADE)
+                .with_opacity(self.settings.bone_opacity);
+            for ((id, bone), drawn) in uploaded
                 .bones
                 .iter()
                 .zip(&self.run.bones)
-                .zip(&uploaded.bone_triangles)
+                .zip(&uploaded.bone_drawn)
             {
-                if let (Some(pose), false) = (bone.poses.get(frame), triangles.is_empty()) {
+                let Some(pose) = bone.poses.get(frame) else {
+                    continue;
+                };
+                if !drawn.triangles.is_empty() {
                     scene.mesh(*id, *pose, colour);
+                }
+                if let (Some(cap), false) = (drawn.cap, drawn.cap_triangles.is_empty()) {
+                    scene.mesh(cap, *pose, face);
                 }
             }
         }
@@ -427,7 +508,10 @@ impl ReplayPlayer {
                 normals: None,
                 triangles: &muscle.triangles,
             })?);
-            uploaded.muscle_triangles.push(muscle.triangles.clone());
+            uploaded.muscle_drawn.push(DrawnSurface {
+                triangles: muscle.triangles.clone(),
+                ..DrawnSurface::default()
+            });
         }
         for bone in &self.run.bones {
             uploaded.bones.push(renderer.create_mesh(&MeshData {
@@ -435,29 +519,38 @@ impl ReplayPlayer {
                 normals: None,
                 triangles: &bone.triangles,
             })?);
-            uploaded.bone_triangles.push(bone.triangles.clone());
+            uploaded.bone_drawn.push(DrawnSurface {
+                triangles: bone.triangles.clone(),
+                ..DrawnSurface::default()
+            });
         }
         Ok(uploaded)
     }
 
     /// Uploads the shapes, triangles and colours that `key` needs.
+    ///
+    /// Without a cut, a muscle's vertices are moved in place (its triangles
+    /// never change). With one, each surface is cut exactly at the plane
+    /// ([`section::clip`]), which adds vertices on the cut edge, so the mesh
+    /// is replaced, and its cut face is filled ([`section::cap`]).
     fn refresh(&mut self, key: &DrawKey) -> Result<(), MeshError> {
-        let colours: Vec<Option<Vec<[f32; 4]>>> = (0..self.run.muscles.len())
-            .map(|body| {
-                let (scale, _, _) = self.scale()?;
-                let values = self.shown_values(body)?;
-                Some(
-                    values
-                        .iter()
-                        .map(|v| {
-                            let [r, g, b] = scale.colour(f64::from(*v));
-                            let linear = |c: f64| linear_from_srgb(c.clamp(0.0, 1.0) as f32);
-                            [linear(r), linear(g), linear(b), 1.0]
-                        })
-                        .collect(),
-                )
-            })
+        let scale = self.scale().map(|(scale, _, _)| scale);
+        let values: Vec<Option<Vec<f32>>> = (0..self.run.muscles.len())
+            .map(|body| scale.and(self.shown_values(body)))
             .collect();
+        let colour_of = |values: &[f32]| -> Option<Vec<[f32; 4]>> {
+            let scale = scale?;
+            Some(
+                values
+                    .iter()
+                    .map(|v| {
+                        let [r, g, b] = scale.colour(f64::from(*v));
+                        let linear = |c: f64| linear_from_srgb(c.clamp(0.0, 1.0) as f32);
+                        [linear(r), linear(g), linear(b), 1.0]
+                    })
+                    .collect(),
+            )
+        };
         let previous_cut = self
             .uploaded
             .as_ref()
@@ -469,62 +562,123 @@ impl ReplayPlayer {
         let renderer = self.viewport.renderer_mut();
         let frame = key.frame;
         for (index, muscle) in self.run.muscles.iter().enumerate() {
-            let (Some(id), Some(positions)) =
-                (uploaded.muscles.get(index), muscle.positions.get(frame))
-            else {
+            let (Some(id), Some(positions), Some(drawn)) = (
+                uploaded.muscles.get(index).copied(),
+                muscle.positions.get(frame),
+                uploaded.muscle_drawn.get_mut(index),
+            ) else {
                 continue;
             };
-            let triangles = match &key.cut {
-                Some(plane) => kept_triangles(positions, &muscle.triangles, plane),
-                None => muscle.triangles.clone(),
-            };
-            let same = uploaded.muscle_triangles.get(index) == Some(&triangles);
-            if same {
-                renderer.update_mesh_vertices(*id, positions, None)?;
-            } else if !triangles.is_empty() {
-                renderer.replace_mesh(
-                    *id,
-                    &MeshData {
-                        positions,
-                        normals: None,
-                        triangles: &triangles,
-                    },
-                )?;
-            }
-            if !triangles.is_empty() {
-                let white = || vec![[1.0; 4]; positions.len()];
-                let colours = colours.get(index).cloned().flatten().unwrap_or_else(white);
-                renderer.set_mesh_colors(*id, &colours)?;
-            }
-            if let Some(slot) = uploaded.muscle_triangles.get_mut(index) {
-                *slot = triangles;
+            let shown = values.get(index).cloned().flatten();
+            // A cut that leaves the surface whole is no cut for it.
+            let cut = key.cut.as_ref().map(|plane| {
+                let clipped = section::clip(positions, &muscle.triangles, shown.as_deref(), plane);
+                (clipped, plane)
+            });
+            let cut = cut.filter(|(clipped, _)| {
+                !untouched(clipped, positions.len(), muscle.triangles.len())
+            });
+            match cut {
+                None => {
+                    let whole = drawn.positions.is_none() && drawn.triangles == muscle.triangles;
+                    if whole {
+                        renderer.update_mesh_vertices(id, positions, None)?;
+                    } else {
+                        renderer.replace_mesh(
+                            id,
+                            &MeshData {
+                                positions,
+                                normals: None,
+                                triangles: &muscle.triangles,
+                            },
+                        )?;
+                    }
+                    let colours = shown.as_deref().and_then(colour_of);
+                    let white = || vec![[1.0; 4]; positions.len()];
+                    renderer.set_mesh_colors(id, &colours.unwrap_or_else(white))?;
+                    *drawn = DrawnSurface {
+                        triangles: muscle.triangles.clone(),
+                        cap: drawn.cap,
+                        ..DrawnSurface::default()
+                    };
+                }
+                Some((clipped, plane)) => {
+                    let cap = section::cap(&clipped, plane);
+                    if !clipped.triangles.is_empty() {
+                        renderer.replace_mesh(
+                            id,
+                            &MeshData {
+                                positions: &clipped.positions,
+                                normals: None,
+                                triangles: &clipped.triangles,
+                            },
+                        )?;
+                        let colours = clipped.values.as_deref().and_then(colour_of);
+                        let white = || vec![[1.0; 4]; clipped.positions.len()];
+                        renderer.set_mesh_colors(id, &colours.unwrap_or_else(white))?;
+                    }
+                    upload_cap(renderer, drawn, cap)?;
+                    drawn.triangles = clipped.triangles;
+                    drawn.values = clipped.values;
+                    drawn.positions = Some(clipped.positions);
+                }
             }
         }
-        // Bones move rigidly; their triangles change only with a cut.
+        // Bones move rigidly; their triangles change only with a cut, which
+        // is made in each bone's own frame.
         if key.cut.is_some() || previous_cut.flatten().is_some() {
             for (index, bone) in self.run.bones.iter().enumerate() {
-                let (Some(id), Some(pose)) = (uploaded.bones.get(index), bone.poses.get(frame))
-                else {
+                let (Some(id), Some(pose), Some(drawn)) = (
+                    uploaded.bones.get(index).copied(),
+                    bone.poses.get(frame),
+                    uploaded.bone_drawn.get_mut(index),
+                ) else {
                     continue;
                 };
-                let triangles = match &key.cut {
-                    Some(plane) => {
-                        kept_triangles(&bone.vertices, &bone.triangles, &plane.in_frame(pose))
+                let cut = key.cut.as_ref().map(|plane| {
+                    let local = plane.in_frame(pose);
+                    (
+                        section::clip(&bone.vertices, &bone.triangles, None, &local),
+                        local,
+                    )
+                });
+                let cut = cut.filter(|(clipped, _)| {
+                    !untouched(clipped, bone.vertices.len(), bone.triangles.len())
+                });
+                match cut {
+                    None => {
+                        if drawn.positions.is_some() {
+                            renderer.replace_mesh(
+                                id,
+                                &MeshData {
+                                    positions: &bone.vertices,
+                                    normals: None,
+                                    triangles: &bone.triangles,
+                                },
+                            )?;
+                        }
+                        *drawn = DrawnSurface {
+                            triangles: bone.triangles.clone(),
+                            cap: drawn.cap,
+                            ..DrawnSurface::default()
+                        };
                     }
-                    None => bone.triangles.clone(),
-                };
-                if uploaded.bone_triangles.get(index) != Some(&triangles) && !triangles.is_empty() {
-                    renderer.replace_mesh(
-                        *id,
-                        &MeshData {
-                            positions: &bone.vertices,
-                            normals: None,
-                            triangles: &triangles,
-                        },
-                    )?;
-                }
-                if let Some(slot) = uploaded.bone_triangles.get_mut(index) {
-                    *slot = triangles;
+                    Some((clipped, local)) => {
+                        let cap = section::cap(&clipped, &local);
+                        if !clipped.triangles.is_empty() {
+                            renderer.replace_mesh(
+                                id,
+                                &MeshData {
+                                    positions: &clipped.positions,
+                                    normals: None,
+                                    triangles: &clipped.triangles,
+                                },
+                            )?;
+                        }
+                        upload_cap(renderer, drawn, cap)?;
+                        drawn.triangles = clipped.triangles;
+                        drawn.positions = Some(clipped.positions);
+                    }
                 }
             }
         }
@@ -537,14 +691,15 @@ impl ReplayPlayer {
     fn pick(&self, origin: Vec3, direction: Vec3) -> Option<Pointed> {
         let uploaded = self.uploaded.as_ref()?;
         let frame = self.playback.frame();
-        let mut best: Option<(Hit, Option<usize>, usize)> = None;
-        let mut consider = |hit: Option<Hit>, muscle: Option<usize>, index: usize| {
+        // (hit, a muscle or a bone, its index, whether on its cut face)
+        let mut best: Option<(Hit, Option<usize>, usize, bool)> = None;
+        let mut consider = |hit: Option<Hit>, muscle: Option<usize>, index: usize, face: bool| {
             if let Some(hit) = hit {
                 if best
                     .as_ref()
-                    .is_none_or(|(b, _, _)| hit.distance < b.distance)
+                    .is_none_or(|(b, _, _, _)| hit.distance < b.distance)
                 {
-                    best = Some((hit, muscle, index));
+                    best = Some((hit, muscle, index, face));
                 }
             }
         };
@@ -558,49 +713,76 @@ impl ReplayPlayer {
             {
                 continue;
             }
-            let (Some(positions), Some(triangles)) = (
+            let (Some(recorded), Some(drawn)) = (
                 muscle.positions.get(frame),
-                uploaded.muscle_triangles.get(index),
+                uploaded.muscle_drawn.get(index),
             ) else {
                 continue;
             };
-            let hit = nearest_hit(origin, direction, positions, triangles, &Mat4::IDENTITY);
-            consider(hit, Some(index), index);
+            let positions = drawn.positions.as_deref().unwrap_or(recorded);
+            let at = Mat4::IDENTITY;
+            let hit = nearest_hit(origin, direction, positions, &drawn.triangles, &at);
+            consider(hit, Some(index), index, false);
+            let face = nearest_hit(
+                origin,
+                direction,
+                &drawn.cap_positions,
+                &drawn.cap_triangles,
+                &at,
+            );
+            consider(face, Some(index), index, true);
         }
         if self.settings.bones_visible {
             for (index, bone) in self.run.bones.iter().enumerate() {
-                let (Some(pose), Some(triangles)) =
-                    (bone.poses.get(frame), uploaded.bone_triangles.get(index))
+                let (Some(pose), Some(drawn)) =
+                    (bone.poses.get(frame), uploaded.bone_drawn.get(index))
                 else {
                     continue;
                 };
+                let positions = drawn.positions.as_deref().unwrap_or(&bone.vertices);
                 consider(
-                    nearest_hit(origin, direction, &bone.vertices, triangles, pose),
+                    nearest_hit(origin, direction, positions, &drawn.triangles, pose),
                     None,
                     index,
+                    false,
                 );
+                let face = nearest_hit(
+                    origin,
+                    direction,
+                    &drawn.cap_positions,
+                    &drawn.cap_triangles,
+                    pose,
+                );
+                consider(face, None, index, true);
             }
         }
-        let (hit, muscle, index) = best?;
+        let (hit, muscle, index, face) = best?;
+        let cut = if face { " (cut face)" } else { "" };
         match muscle {
             None => Some(Pointed {
-                what: self
-                    .run
-                    .bones
-                    .get(index)
-                    .map_or_else(|| "bone".to_owned(), |b| format!("bone: {}", b.label)),
+                what: self.run.bones.get(index).map_or_else(
+                    || format!("bone{cut}"),
+                    |b| format!("bone: {}{cut}", b.label),
+                ),
                 value: None,
             }),
             Some(body) => {
-                let name = self.run.muscles.get(body).map_or("", |m| m.name.as_str());
+                let name = muscle_label(self.run.muscles.get(body).map_or("", |m| m.name.as_str()));
+                if face {
+                    return Some(Pointed {
+                        what: format!("{name}: cut face (the stress inside is not recorded)"),
+                        value: None,
+                    });
+                }
                 let value = self.scale().and_then(|(_, _, unit)| {
-                    let values = self.shown_values(body)?;
+                    let drawn = uploaded.muscle_drawn.get(body)?;
+                    let values = match &drawn.values {
+                        Some(values) => values.clone(),
+                        None => self.shown_values(body)?,
+                    };
                     Some((f64::from(hit.blend(&values)?), unit))
                 });
-                Some(Pointed {
-                    what: muscle_label(name),
-                    value,
-                })
+                Some(Pointed { what: name, value })
             }
         }
     }
@@ -794,13 +976,12 @@ impl ReplayPlayer {
             ui.monospace(format!("t = {:.3} s", frame.time))
                 .on_hover_text("Seconds since the run began");
             ui.separator();
-            ui.weak("load: not a recorded number; see the description above")
-                .on_hover_text(
-                    "The recording holds the joint angles and forces, the muscles' activations and \
-                     pulls and their surfaces. The held load is named only in the description; \
-                     the sphere marks where the grip is.",
-                );
+            let (text, hover) = load_text(&self.run.load);
+            ui.monospace(text).on_hover_text(hover);
         });
+        for warning in &self.run.warnings {
+            ui.colored_label(ui.visuals().warn_fg_color, warning.as_str());
+        }
     }
 
     fn inspector(&mut self, ui: &mut egui::Ui) {
@@ -846,10 +1027,17 @@ impl ReplayPlayer {
                         .text("bone opacity"),
                 );
                 if self.run.grip.is_some() {
-                    ui.checkbox(
-                        &mut self.settings.weight_visible,
-                        "Held weight (at the grip)",
-                    );
+                    let label = match &self.run.load {
+                        LoadInfo::Held(load) => format!(
+                            "Held weight ({} kg at the {})",
+                            load.mass,
+                            load.landmark.replace('_', " ")
+                        ),
+                        LoadInfo::NotRecorded | LoadInfo::None => {
+                            "Held weight (at the grip)".to_owned()
+                        }
+                    };
+                    ui.checkbox(&mut self.settings.weight_visible, label);
                 }
                 ui.separator();
                 self.cut_controls(ui);
@@ -917,12 +1105,14 @@ impl ReplayPlayer {
                 }
                 self.settings.range = range;
                 if let Some(info) = stress.channels.get(channel) {
+                    // In the font that draws λ̄ and w̄′ (`crate::fonts`).
                     ui.label(
                         RichText::new(format!(
                             "{} ({}): {}.",
                             info.label, info.unit, info.definition
                         ))
-                        .small(),
+                        .small()
+                        .family(crate::fonts::symbols()),
                     );
                 }
                 ui.label(
@@ -1010,8 +1200,9 @@ impl ReplayPlayer {
                 ui.checkbox(&mut cut.flip, "Remove the other side");
                 ui.label(
                     RichText::new(
-                        "The recording holds the muscles' outer surfaces only, so a cut shows the \
-                         inside of each surface, not a filled section.",
+                        "Each surface is cut at the plane and its cut face filled, a shade darker \
+                         than the surface. The face shows the section's shape only: the stress \
+                         file holds the stress at the surfaces' vertices, not inside them.",
                     )
                     .small()
                     .weak(),
@@ -1180,6 +1371,50 @@ fn paint_readout(
     painter.galley(corner + padding, galley, color32(palette.text));
 }
 
+/// The load as one line, and the longer account behind it.
+pub fn load_text(load: &LoadInfo) -> (String, String) {
+    match load {
+        LoadInfo::NotRecorded => (
+            "load: not recorded (version 1 recording)".to_owned(),
+            "A version 1 recording does not state its load: it is named only in the description \
+             above, and the sphere marks where the grip is."
+                .to_owned(),
+        ),
+        LoadInfo::None => (
+            "load: none".to_owned(),
+            "The recording states that the arm carried no load.".to_owned(),
+        ),
+        LoadInfo::Held(load) => {
+            let force = match load.external_force {
+                None => "no other external force".to_owned(),
+                Some([x, y, z]) => format!("external force ({x:.2}, {y:.2}, {z:.2}) N"),
+            };
+            (
+                format!(
+                    "load: {} kg at the {} ({:.1} N), {force}",
+                    load.mass,
+                    load.landmark.replace('_', " "),
+                    load.weight()
+                ),
+                format!(
+                    "A point mass of {} kg fixed to the {} at the landmark `{}`, ({:.1}, {:.1}, \
+                     {:.1}) mm in the reference pose, under gravity ({:.2}, {:.2}, {:.2}) m/s², \
+                     as the run's header records it (format version 2).",
+                    load.mass,
+                    load.body.replace('_', " "),
+                    load.landmark,
+                    load.at[0] * 1000.0,
+                    load.at[1] * 1000.0,
+                    load.at[2] * 1000.0,
+                    load.gravity[0],
+                    load.gravity[1],
+                    load.gravity[2]
+                ),
+            )
+        }
+    }
+}
+
 /// How many of the file's units make one of the unit shown.
 fn unit_factor(unit: &str) -> f64 {
     if unit == "Pa" {
@@ -1214,22 +1449,25 @@ fn home_framing(run: &ReplayRun) -> Framing {
 
 /// The credit line for the surfaces, with the full notice behind it.
 pub fn credits(ui: &mut egui::Ui) {
-    egui::CollapsingHeader::new(RichText::new("Shapes: BodyParts3D (CC BY 4.0) · credits").small())
-        .id_salt("replay-credits")
-        .show(ui, |ui| {
-            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
-            ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new("Bone and muscle shapes:").small());
-                ui.hyperlink_to(RichText::new("BodyParts3D").small(), CREDIT_SOURCE_URL);
-                ui.label(
-                    RichText::new(", © The Database Center for Life Science licensed under")
-                        .small(),
-                );
-                ui.hyperlink_to(
-                    RichText::new("CC Attribution 4.0 International").small(),
-                    CREDIT_LICENCE_URL,
-                );
-                ui.label(RichText::new(format!(". {CREDIT_CHANGES} {CREDIT_DISCLAIMER}")).small());
-            });
+    egui::CollapsingHeader::new(
+        RichText::new("Shapes: BodyParts3D (CC BY 4.0) · symbols: DejaVu Sans · credits").small(),
+    )
+    .id_salt("replay-credits")
+    .show(ui, |ui| {
+        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new("Bone and muscle shapes:").small());
+            ui.hyperlink_to(RichText::new("BodyParts3D").small(), CREDIT_SOURCE_URL);
+            ui.label(
+                RichText::new(", © The Database Center for Life Science licensed under").small(),
+            );
+            ui.hyperlink_to(
+                RichText::new("CC Attribution 4.0 International").small(),
+                CREDIT_LICENCE_URL,
+            );
+            ui.label(RichText::new(format!(". {CREDIT_CHANGES} {CREDIT_DISCLAIMER}")).small());
         });
+        ui.label(RichText::new(crate::fonts::CREDIT).small())
+            .on_hover_text(crate::fonts::LICENCE);
+    });
 }

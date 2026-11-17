@@ -317,6 +317,7 @@ struct Painter {
 impl Painter {
     fn new(gpu: &Gpu, theme: Theme) -> Self {
         let context = egui::Context::default();
+        crate::fonts::install(&context);
         context.set_theme(match theme {
             Theme::Light => egui::Theme::Light,
             Theme::Dark => egui::Theme::Dark,

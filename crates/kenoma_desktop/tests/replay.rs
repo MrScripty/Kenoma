@@ -15,10 +15,13 @@ mod common;
 use std::path::{Path, PathBuf};
 
 use biomech_arm::tissue_definition::{SurfaceDefinition, TissueDefinition};
-use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
+use biomech_arm::tissue_recording::{
+    Frame, RecordedBody, RecordedLoad, Recording, RecordingHeader, RunIdentity,
+};
 use biomech_arm::tissue_stress::{channels, BodyStress, BodySummary, StressBody, StressRecording};
 use kenoma_desktop::headless::{self, ReplayRequest, Subject};
-use kenoma_desktop::replay::player::CutAxis;
+use kenoma_desktop::replay::player::{load_text, CutAxis};
+use kenoma_desktop::replay::run::LoadInfo;
 use kenoma_desktop::replay::{ReplayError, ReplayRun};
 use kenoma_desktop::theme::Theme;
 use kenoma_desktop::workbench::{Graphics, Workbench};
@@ -62,6 +65,11 @@ fn tetra_recording(tissue: &TissueDefinition) -> Result<Recording, Box<dyn std::
         frames: 0,
         origin: [0.0; 3],
         step: 0.0,
+        load: Some(RecordedLoad::held_at(
+            &biomech_arm::Arm::atlas(biomech::model::Tendon::Rigid)?.definition,
+            "grip",
+            2.0,
+        )?),
     };
     let surface = &tissue.muscles.first().ok_or("no muscle")?.surface;
     let frames = (0..3)
@@ -258,6 +266,74 @@ fn files_that_do_not_belong_together_or_are_damaged_are_refused() -> TestResult 
     Ok(())
 }
 
+#[test]
+fn a_stress_file_names_its_run_and_the_recordings_load_is_shown() -> TestResult {
+    let tissue = tetra_tissue()?;
+    let recording = tetra_recording(&tissue)?;
+    let run = recording.to_bytes()?;
+    let identity = RunIdentity::of_recording_file(&run)?;
+
+    // A stress file that names this recording opens without a warning, and
+    // the version 2 recording states its load.
+    let named = stress_for(&recording)?
+        .for_run(identity.clone())
+        .to_bytes()?;
+    let opened = ReplayRun::with_tissue(&run, Some(&named), &tissue)?;
+    assert!(opened.warnings.is_empty(), "{:?}", opened.warnings);
+    assert_eq!((opened.recording_version, &opened.identity), (2, &identity));
+    let LoadInfo::Held(load) = &opened.load else {
+        return Err(format!("the load reads as {:?}", opened.load).into());
+    };
+    assert_eq!((load.mass, load.landmark.as_str()), (2.0, "grip"));
+    assert_eq!(opened.grip.as_ref().map(Vec::len), Some(3));
+    let (line, _) = load_text(&opened.load);
+    assert_eq!(
+        line,
+        "load: 2 kg at the grip (19.6 N), no other external force"
+    );
+
+    // One written with another run, alike in muscles, vertices and frame
+    // times (the shapes differ by a millimetre in one frame): refused, with
+    // both identities named.
+    let mut other = recording.clone();
+    other.frames[1].surfaces[0][0].x += 1e-3;
+    let other_run = Recording::new(other.header, other.frames)?.to_bytes()?;
+    let stray = stress_for(&recording)?
+        .for_run(RunIdentity::of_recording_file(&other_run)?)
+        .to_bytes()?;
+    match ReplayRun::with_tissue(&run, Some(&stray), &tissue) {
+        Err(ReplayError::NotThisRun(reason)) => {
+            assert!(reason.contains(identity.short()), "{reason}");
+        }
+        other => return Err(format!("a stray stress file opened: {other:?}").into()),
+    }
+    // The same stress file beside the run it names opens.
+    assert!(ReplayRun::with_tissue(&other_run, Some(&stray), &tissue).is_ok());
+
+    // A version 1 stress file names no run: it opens, with a warning.
+    let mut old = stress_for(&recording)?.to_bytes()?;
+    old[8] = 1;
+    let opened = ReplayRun::with_tissue(&run, Some(&old), &tissue)?;
+    assert_eq!(opened.warnings.len(), 1, "{:?}", opened.warnings);
+    assert!(opened.stress.is_some());
+
+    // A version 1 recording does not state its load; the weight is still
+    // drawn at the grip, as before.
+    let mut first = recording.clone();
+    first.version = 1;
+    first.header.load = None;
+    let opened = ReplayRun::with_tissue(&first.to_bytes()?, None, &tissue)?;
+    assert_eq!(opened.load, LoadInfo::NotRecorded);
+    assert!(opened.grip.is_some());
+    // A version 2 recording that carried nothing draws no weight.
+    let mut unloaded = recording;
+    unloaded.header.load = None;
+    let opened = ReplayRun::with_tissue(&unloaded.to_bytes()?, None, &tissue)?;
+    assert_eq!(opened.load, LoadInfo::None);
+    assert!(opened.grip.is_none());
+    Ok(())
+}
+
 fn committed_recording() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models/arm/recordings/elbow-curl.kenrun")
 }
@@ -266,6 +342,9 @@ fn committed_recording() -> PathBuf {
 fn the_committed_curl_opens_with_its_nine_muscles_and_the_forearm_following_the_elbow() -> TestResult
 {
     let run = ReplayRun::open(&committed_recording(), None)?;
+    // Written before the load was recorded: version 1, still read.
+    assert_eq!(run.recording_version, 1);
+    assert_eq!(run.load, LoadInfo::NotRecorded);
     assert_eq!(run.muscles.len(), 9);
     assert_eq!(run.frames.len(), 35);
     assert!(run.stress.is_none());
@@ -420,6 +499,13 @@ fn the_players_panels_keep_their_size_and_play_runs_through_the_frames() -> Test
     });
     workbench.open_replay(&committed_recording(), None)?;
     let player = workbench.replay_mut().ok_or("the run did not open")?;
+    // The defaults the owner kept (P8 decision 4): a tenth of real time,
+    // and the whole run's 1st to 99th percentile.
+    assert_eq!(player.playback().speed(), 0.1);
+    assert_eq!(
+        player.settings.range,
+        kenoma_desktop::replay::stress::RangeMode::RunPercentiles
+    );
     player.playback_mut().set_speed(1.0);
     player.playback_mut().set_playing(true);
     let context = egui::Context::default();

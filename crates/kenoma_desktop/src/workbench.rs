@@ -18,6 +18,8 @@ use egui::{Align, Layout, RichText};
 
 use crate::lab_scene;
 use crate::plots;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::replay::native_dialog::{NativeDialog, NativeOutcome};
 use crate::replay::{DialogOutcome, OpenDialog, ReplayError, ReplayPlayer, ReplayRun};
 use crate::scene3d::Framing;
 use crate::session::Session;
@@ -62,6 +64,9 @@ pub struct Workbench {
     replay: Option<ReplayPlayer>,
     /// The dialog choosing a run to replay, while it is open.
     open_dialog: Option<OpenDialog>,
+    /// The desktop's own file dialog, while it is open.
+    #[cfg(not(target_arch = "wasm32"))]
+    native_dialog: Option<NativeDialog>,
     /// Why the last run chosen could not be opened.
     replay_error: Option<String>,
 }
@@ -89,6 +94,8 @@ impl Workbench {
             problems: Vec::new(),
             replay: None,
             open_dialog: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            native_dialog: None,
             replay_error: None,
         };
         workbench.select(0);
@@ -260,6 +267,8 @@ impl Workbench {
             self.select(index);
         }
         self.show_open_dialog(ui.ctx());
+        #[cfg(not(target_arch = "wasm32"))]
+        self.poll_native_dialog(ui.ctx());
 
         if let Some(player) = self.replay.as_mut() {
             let problems = player.ui(ui, &self.graphics, palette);
@@ -306,7 +315,33 @@ impl Workbench {
         }
     }
 
-    /// The recorded runs: the one open, and the button that opens another.
+    /// Opens what the desktop's dialog chose once it closes; until then,
+    /// keeps frames coming so that its answer is noticed.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn poll_native_dialog(&mut self, context: &egui::Context) {
+        let Some(dialog) = self.native_dialog.as_ref() else {
+            return;
+        };
+        match dialog.poll() {
+            NativeOutcome::Waiting => {
+                context.request_repaint_after(std::time::Duration::from_millis(100));
+            }
+            NativeOutcome::Cancelled => self.native_dialog = None,
+            NativeOutcome::Refused(reason) => {
+                self.native_dialog = None;
+                self.replay_error = Some(format!("Nothing was opened: {reason}."));
+            }
+            NativeOutcome::Chosen { run, stress } => {
+                self.native_dialog = None;
+                if let Err(error) = self.open_replay(&run, stress.as_deref()) {
+                    self.replay_error =
+                        Some(format!("{} could not be opened: {error}", run.display()));
+                }
+            }
+        }
+    }
+
+    /// The recorded runs: the one open, and the buttons that open another.
     fn replay_list(&mut self, ui: &mut egui::Ui) {
         ui.strong("Recorded runs");
         ui.separator();
@@ -318,6 +353,25 @@ impl Workbench {
         }
         if ui.button("Open a recording…").clicked() {
             self.open_dialog = Some(OpenDialog::at_default_folder());
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let waiting = self.native_dialog.is_some();
+            let button = ui
+                .add_enabled(!waiting, egui::Button::new("Open with the system dialog…"))
+                .on_hover_text(
+                    "The desktop's own file dialog. Choose a recording, or a recording and its \
+                     stress file together.",
+                );
+            if button.clicked() {
+                match NativeDialog::open(&crate::replay::open::default_folder()) {
+                    Ok(dialog) => self.native_dialog = Some(dialog),
+                    Err(reason) => self.replay_error = Some(reason),
+                }
+            }
+            if waiting {
+                ui.weak("The system dialog is open.");
+            }
         }
         if let Some(error) = &self.replay_error {
             ui.colored_label(ui.visuals().warn_fg_color, error.as_str());
