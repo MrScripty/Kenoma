@@ -739,7 +739,7 @@ doi = "10.1080/10255842.2014.917294"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=AUTH:%22Lee%20D%22%20AND%20AUTH:%22Agur%20A%22%20AND%20TITLE:%22pennation%20angle%22&resultType=core"
 read = "abstract"
 verified = "2026-11-16"
-notes = "Paywalled. The Agur-lab software ('Lee et al. 2015') used by mcgee2026, campisi2023 for FBL/PA/PCSA. Abstract: 3-D PA defined from the geometry of fascicle attachment on digitised cadaveric data, compared with simulated 2-D ultrasound; 2-D vs 3-D differences 1.1-47.1%, ultrasound can under- or over-estimate depending on architecture."
+notes = "Paywalled. The Agur-lab software ('Lee et al. 2015') used by mcgee2026, campisi2023 for FBL/PA/PCSA. Abstract: 3-D PA defined from the geometry of fascicle attachment on digitised cadaveric data, compared with simulated 2-D ultrasound; 2-D vs 3-D differences 1.1-47.1%, ultrasound can under- or over-estimate depending on architecture. Muscle label (owner, 2026-11-17, from R13a): the author-posted preprint's row 'brachialis (BR)', 3.1 +/- 2.2 deg pennation, 182 fascicles, classed fusiform and paired with ECRL, is brachioradialis, not brachialis; use it only for brachioradialis."
 
 [joshi2024]
 citation = "Joshi D, Sohn MH, Dewald JPA, Murray WM, Ingo C (2024). Sensitivity analyses of probabilistic and deterministic DTI tractography methodologies for studying arm muscle architecture. Magnetic Resonance in Medicine. PMC10841115."

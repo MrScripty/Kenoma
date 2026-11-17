@@ -138,7 +138,7 @@ Nothing was built. No code, spec, register, chapter, plan, issue, ledger or data
 | Lateral head fascicle length change with extension, distal half | −15.3 ± 1.9 mm (SE); longest subject mean 75.3 mm | 11 adults | `nelson2016` (full; in data) |
 | Pennation at the distal attachment, 3-D digitised cadaver muscle labelled "BR" | 3.1 ± 2.2° (0.1–10.8), 182 fascicles; classed "non-pennate" and "fusiform" | Agur laboratory digitisation; author-posted preprint | `lee2015-pa` (preprint read in full) |
 
-- **The `lee2015-pa` row is probably not brachialis.** The preprint lists "brachialis (BR)", but calls BR fusiform and pairs it with ECRL. That describes brachioradialis, and the Agur group digitises brachioradialis. Do not use it for brachialis **(judgement)**.
+- **The `lee2015-pa` row is probably not brachialis.** The preprint lists "brachialis (BR)", but calls BR fusiform and pairs it with ECRL. That describes brachioradialis, and the Agur group digitises brachioradialis. Do not use it for brachialis **(judgement)**. *Owner, 2026-11-17: confirmed; the registry note now labels the row brachioradialis.*
 - **No DTI study gives numbers for brachialis or the medial head.** R10b found none, and this round's searches found only biceps tractography (fascicle lengths in figures) and the Agur cadaver digitisations, which do not include either muscle.
 
 ### 2.3 Fascicle paths and compartments
