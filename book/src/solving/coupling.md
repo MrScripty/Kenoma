@@ -187,4 +187,4 @@ No measurement of a joint moved by a deformable muscle was compared with the mod
 - The step is stable while it is shorter than $2\sqrt{I/k}$ and $2I/c$: 298 ms and 2.25 s in the worked example, where accuracy and cost set the step instead.
 - Two accounts check a run: the bone's gain against the work done on it, and the fibres' work against that work plus the energy stored. Both close to second order in the step.
 
-**Next:** with the methods in hand, how can anyone believe the simulator's numbers? [How the simulator is checked](trust.md).
+**Next:** the tissue here has no mass of its own; when does its own inertia matter? [When tissue's own inertia matters](inertia.md).

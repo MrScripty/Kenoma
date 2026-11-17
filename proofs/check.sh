@@ -66,7 +66,9 @@ duplicates="$(printf '%s\n' "${tests[@]}" | sort | uniq -d)"
 for file in Kenoma/*.lean; do
     module="$(basename "${file}" .lean)"
     while read -r theorem; do
-        printf '%s\n' "${names[@]}" | grep -qxF "Kenoma.${module}.${theorem}" \
+        # grep reads the whole list (no -q): stopping at the first match
+        # can kill printf with SIGPIPE, which pipefail reports as a failure.
+        printf '%s\n' "${names[@]}" | grep -xF "Kenoma.${module}.${theorem}" >/dev/null \
             || fail "theorem Kenoma.${module}.${theorem} is not registered in claims.toml"
     done < <(sed -n 's/^theorem \([^ ]*\).*/\1/p' "${file}")
 done

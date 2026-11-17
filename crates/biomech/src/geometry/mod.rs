@@ -20,11 +20,13 @@
 //! - [`winding`]: the generalized winding number, exact and accelerated.
 //! - [`sdf`]: a signed distance sampled on a regular grid.
 //! - [`section`]: where a plane cuts a closed surface, and the area of the cut.
+//! - [`remesh`]: a surface rebuilt with triangles of nearly one edge length.
 
 pub mod bvh;
 pub mod distance;
 pub mod mesh;
 pub mod obj;
+pub mod remesh;
 pub mod sdf;
 pub mod section;
 pub mod winding;

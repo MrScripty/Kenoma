@@ -430,6 +430,15 @@ rust_item = "biomech::tissue::viscosity::RateRule::Newmark"
 rust_test = "trapezoidal_rule_loses_exactly_the_viscous_mean_work"
 hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
 
+[[claim]]
+id = "stepping.backward-euler.damped-energy"
+lean = "Kenoma.TimeStepping.backwardEuler_damped_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "With backward Euler, x1 = x0 + h v1 and m (v1 - v0) = -h (c v1 + k x1), the oscillator's energy falls by exactly c h v1^2 + m (v1 - v0)^2/2 + k (x1 - x0)^2/2: the damper's work and a numerical loss of the rule's own."
+rust_item = "biomech::tissue::dynamics::Integrator::BackwardEuler"
+rust_test = "backward_euler_loses_the_damper_s_work_and_its_own_numerical_share"
+hypotheses = "One coordinate with mass m, viscosity c, stiffness k, linear; any step and state."
+
 # --------------------------------------------------------------- control ----
 
 [[claim]]
@@ -578,6 +587,15 @@ rust_item = "biomech::tissue::viscosity::Voigt"
 rust_test = "voigt_damping_ignores_a_rigid_motion"
 hypotheses = "Q orthogonal (Q^T Q = 1); any square size."
 
+[[claim]]
+id = "tissue.damping.decrement"
+lean = "Kenoma.Tissue.decrement_damping_ratio"
+file = "Kenoma/Tissue.lean"
+statement = "For 0 <= zeta < 1 the logarithmic decrement delta = 2 pi zeta / sqrt(1 - zeta^2) gives back delta / sqrt(4 pi^2 + delta^2) = zeta: a decay per period and a damping ratio are one quantity."
+rust_item = "biomech::tissue::viscosity::damping_ratio_of_decrement"
+rust_test = "a_decrement_returns_the_damping_ratio_it_came_from"
+hypotheses = "0 <= zeta < 1 (an underdamped mode)."
+
 # ----------------------------------------------------------------- rigid ----
 
 [[claim]]
@@ -662,3 +680,375 @@ statement = "If every interior value is a mean of the values with weights that a
 rust_item = "biomech::tissue::fibre_field::FibreField::solve"
 rust_test = "the_fibre_potential_stays_between_its_end_values"
 hypotheses = "Non-negative weights (an M-matrix discretisation), which the isotropic trilinear cubes give (off-diagonal entries 0 and -1/12); FibreField::solve_along with any ratio above 1, even along a lattice axis, gives some positive entries and is not covered."
+# ------------------------------------------------------------ interfaces ----
+
+[[claim]]
+id = "interfaces.embedded.weights"
+lean = "Kenoma.Interfaces.trilinear_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The eight trilinear weights of a cube add up to one at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_add_up_to_one"
+hypotheses = "None: any local coordinates x, y, z."
+
+[[claim]]
+id = "interfaces.embedded.forces"
+lean = "Kenoma.Interfaces.shared_forces_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "A point's force shared among its carriers in proportion to weights that add up to one adds back up to the point's force."
+rust_item = "biomech::tissue::contact"
+rust_test = "shared_corner_forces_add_up_to_the_point_force"
+hypotheses = "The weights add up to one; any finite set of carriers."
+
+[[claim]]
+id = "interfaces.embedded.moments"
+lean = "Kenoma.Interfaces.shared_moments_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The carriers' shares of a force have the moment about the origin that the whole force has at the weighted position of the carriers."
+rust_item = "biomech::tissue::contact"
+rust_test = "shared_corner_forces_have_the_point_force_moment"
+hypotheses = "None: any weights, carrier positions and force; the point is the weighted position (with weights adding to one, the moment then balances about any point)."
+
+[[claim]]
+id = "interfaces.penalty.derivative"
+lean = "Kenoma.Interfaces.penalty_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "The penalty energy (1/2) k A max(0, -g)^2 has the derivative -k A max(0, -g) at every gap g, including g = 0."
+rust_item = "biomech::tissue::contact::contact_pressure"
+rust_test = "penalty_force_is_minus_the_slope_of_the_energy"
+hypotheses = "None: any k, A and g."
+
+[[claim]]
+id = "interfaces.penalty.continuous"
+lean = "Kenoma.Interfaces.penalty_force_continuous"
+file = "Kenoma/Interfaces.lean"
+statement = "The penalty's force -k A max(0, -g) is continuous in the gap, so the energy is continuously differentiable."
+rust_item = "biomech::tissue::contact::contact_pressure"
+rust_test = "penalty_force_does_not_jump_at_touching"
+hypotheses = "None: any k and A."
+
+[[claim]]
+id = "interfaces.tie"
+lean = "Kenoma.Interfaces.tie_properties"
+file = "Kenoma/Interfaces.lean"
+statement = "The tie energy (1/2) k A |x_a - x_b|^2 is never negative, is zero exactly when the two points coincide, and is unchanged by a translation common to both."
+rust_item = "biomech::tissue::tie::Tie"
+rust_test = "tie_energy_is_never_negative_and_ignores_a_common_motion"
+hypotheses = "k A > 0; any normed space of positions."
+
+[[claim]]
+id = "interfaces.segment.forces"
+lean = "Kenoma.Interfaces.segment_forces_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The nodal forces a uniform pressure gives through readings whose interpolation weights each add up to one sum to the pressure times the readings' total area, whatever the meshes."
+rust_item = "biomech::interfaces::patch_test::nodal_forces"
+rust_test = "nodal_forces_of_a_uniform_pressure_sum_to_pressure_times_area"
+hypotheses = "Each reading's weights over the nodes add up to one; finite sets of readings and nodes; any pressure."
+
+[[claim]]
+id = "interfaces.segment.pieces"
+lean = "Kenoma.Interfaces.cut_weights_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The two Gauss weights of half a piece each, over the pieces of a segment cut at any points, add up to the segment's length."
+rust_item = "biomech::interfaces::patch_test::Patch::readings"
+rust_test = "cut_segments_stand_for_the_whole_face"
+hypotheses = "None: any cut points, in any order (the sum telescopes)."
+
+[[claim]]
+id = "interfaces.barrier.slope"
+lean = "Kenoma.Interfaces.barrier_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "barrier_slope is the derivative of the barrier b(d) = -(d - dhat)^2 ln(d/dhat) at every distance d > 0."
+rust_item = "biomech::interfaces::barrier::barrier_slope"
+rust_test = "barrier_slope_is_the_derivative_of_the_barrier"
+hypotheses = "d > 0 and dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.curvature"
+lean = "Kenoma.Interfaces.barrierSlope_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "barrier_curvature is the derivative of barrier_slope at every distance d > 0."
+rust_item = "biomech::interfaces::barrier::barrier_curvature"
+rust_test = "barrier_curvature_is_the_derivative_of_the_slope"
+hypotheses = "d > 0 and dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.clamp"
+lean = "Kenoma.Interfaces.barrier_vanishes_at_reach"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier, its slope and its curvature are all zero at d = dhat, where the code switches to zero."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_and_its_derivatives_are_zero_at_the_reach"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.continuous"
+lean = "Kenoma.Interfaces.barrier_continuousOn"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier, its slope and its curvature are continuous for d > 0; with barrier_vanishes_at_reach, the barrier clamped to zero beyond dhat has continuous value, slope and curvature."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_and_its_derivatives_approach_zero_at_the_reach"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.unbounded"
+lean = "Kenoma.Interfaces.barrier_tendsto_atTop"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier tends to plus infinity as the distance falls to zero from above."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_grows_without_bound_towards_touching"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.shape"
+lean = "Kenoma.Interfaces.barrier_decreasing_convex"
+file = "Kenoma/Interfaces.lean"
+statement = "Inside its reach (0 < d < dhat) the barrier's slope is negative and its curvature positive: it is decreasing and convex."
+rust_item = "biomech::interfaces::barrier::barrier_curvature"
+rust_test = "barrier_is_decreasing_and_convex_inside_its_reach"
+hypotheses = "0 < d < dhat."
+
+[[claim]]
+id = "interfaces.safe-step"
+lean = "Kenoma.Interfaces.safe_step"
+file = "Kenoma/Interfaces.lean"
+statement = "A distance going linearly from d0 > 0 to d1 <= 0 stays positive at every fraction t in [0, s] when s is below the time of impact d0/(d0 - d1); a distance positive at both ends stays positive on all of [0, 1]."
+rust_item = "biomech::interfaces::barrier::time_of_impact"
+rust_test = "a_step_cut_below_the_time_of_impact_never_crosses"
+hypotheses = "d0 > 0; the step is a straight path (the distance linear along it)."
+# ---------------------------------------------------------------- sheets ----
+
+[[claim]]
+id = "sheets.membrane.thickness"
+lean = "Kenoma.Sheets.thickness_of_incompressible"
+file = "Kenoma/Sheets.lean"
+statement = "If l1 l2 l3 = 1 then l3 = 1/(l1 l2): an incompressible sheet's stretch across its thickness follows from its two stretches in the plane."
+rust_item = "biomech::tissue::membrane::thickness_stretch"
+rust_test = "a_sheet_that_keeps_its_volume_thins_as_it_stretches"
+hypotheses = "None beyond l1 l2 l3 = 1 (which makes l1 l2 non-zero)."
+
+[[claim]]
+id = "sheets.membrane.matrix-slope"
+lean = "Kenoma.Sheets.matrix_slope"
+file = "Kenoma/Sheets.lean"
+statement = "With l3 = 1/(l1 l2) substituted, the matrix energy t0 C1 (l1^2 + l2^2 + l3^2 - 3) has slope 2 t0 C1 (l1 - l3^2/l1) in l1, and l1 times that slope is t0 times 2 C1 (l1^2 - l3^2), the neo-Hookean in-plane stress with the faces free."
+rust_item = "biomech::tissue::membrane::SheetLaw::response"
+rust_test = "the_membrane_matrix_slope_is_the_plane_stress_neo_hookean_stress"
+hypotheses = "l1 and l2 non-zero; any t0 and C1."
+
+[[claim]]
+id = "sheets.ring.laplace"
+lean = "Kenoma.Sheets.ring_balance_iff"
+file = "Kenoma/Sheets.lean"
+statement = "A node of a regular polygon of n >= 2 sides, circumradius r, side tension T and inside pressure p (each side's share p s acting square to it, half to each end) is in balance if and only if T = p r cos(pi/n)."
+rust_item = "biomech::tissue::membrane::ring_vertex_imbalance"
+rust_test = "a_pressed_ring_balances_when_its_tension_is_pressure_times_inradius"
+hypotheses = "n >= 2; any r, T and p."
+
+[[claim]]
+id = "sheets.rod.beam-resultants"
+lean = "Kenoma.Sheets.beam_stress_resultants"
+file = "Kenoma/Sheets.lean"
+statement = "For a rectangle w wide and h high with y from its centre, the beam stress N/A + M y/I with A = w h and I = w h^3/12 integrates over the section to N, and its moment about the centre to M."
+rust_item = "biomech::tissue::rod::beam_stress"
+rust_test = "beam_stress_integrates_back_to_its_force_and_moment"
+hypotheses = "w > 0, h > 0; any N and M."
+
+# ----------------------------------------------------- convergence (B4) ----
+
+[[claim]]
+id = "convergence.observed-order"
+lean = "Kenoma.Convergence.observed_order_exact"
+file = "Kenoma/Convergence.lean"
+statement = "If the answer on cells of size h is exactly u + C h^p, then ln((u_h - u_{h/r}) / (u_{h/r} - u_{h/r^2})) / ln r = p."
+rust_item = "biomech::convergence::observed_order"
+rust_test = "observed_order_gives_back_the_order_of_an_exact_power_law"
+hypotheses = "C is not zero, h and p are positive, the ratio r is above 1; the error is exactly a power of h."
+
+[[claim]]
+id = "convergence.richardson"
+lean = "Kenoma.Convergence.richardson_exact"
+file = "Kenoma/Convergence.lean"
+statement = "If the answer on cells of size h is exactly u + C h^p, then u_{h/r^2} + (u_{h/r^2} - u_{h/r}) / (r^p - 1) = u."
+rust_item = "biomech::convergence::richardson"
+rust_test = "richardson_removes_an_error_of_known_order"
+hypotheses = "h and p are positive, the ratio r is above 1; the error is exactly a power of h."
+
+# ---------------------------------------------------------- stress (B4) ----
+
+[[claim]]
+id = "stress.cauchy.symmetric"
+lean = "Kenoma.Stress.piola_mul_transpose_symmetric"
+file = "Kenoma/Stress.lean"
+statement = "For P = alpha F + beta F (a a^T) + gamma F^-T, the form of the ground substance's and the fibres' first Piola-Kirchhoff stress, P F^T is symmetric, so the Cauchy stress is."
+rust_item = "biomech::tissue::material::isochoric_response"
+rust_test = "the_cauchy_stress_of_the_ground_substance_and_fibres_is_symmetric"
+hypotheses = "det F is not zero; any coefficients and any fibre vector."
+
+[[claim]]
+id = "stress.fibre-normal.between-principal"
+lean = "Kenoma.Stress.fibreNormal_between"
+file = "Kenoma/Stress.lean"
+statement = "For sigma = Q diag(l) Q^T with Q orthogonal and a unit vector a, a . sigma a lies between the smallest and the largest principal stress l_i."
+rust_item = "biomech::tissue::stress::principal"
+rust_test = "the_normal_stress_along_a_fibre_lies_between_the_principal_stresses"
+hypotheses = "Q^T Q = 1; a . a = 1; lo and hi bound every l_i."
+
+[[claim]]
+id = "stress.von-mises.pressure-free"
+lean = "Kenoma.Stress.vonMises_add_pressure"
+file = "Kenoma/Stress.lean"
+statement = "von Mises stress of sigma + p I equals that of sigma: it does not see the pressure."
+rust_item = "biomech::tissue::stress::von_mises"
+rust_test = "von_mises_stress_does_not_change_with_the_pressure"
+hypotheses = "None: any 3 x 3 stress and any pressure."
+
+[[claim]]
+id = "stress.recovery.checkerboard"
+lean = "Kenoma.Stress.nodal_average_checkerboard"
+file = "Kenoma/Stress.lean"
+statement = "The volume-weighted average, at an interior node of a regular lattice, of the eight surrounding bricks' checkerboard pressures q (-1)^(i+j+k) is zero."
+rust_item = "biomech::tissue::stress::Recovery::average_bricks"
+rust_test = "averaging_brick_pressures_to_interior_nodes_cancels_a_checkerboard"
+hypotheses = "The eight bricks have equal volumes (a regular lattice, all tissue)."
+
+[[claim]]
+id = "stress.recovery.patch-reproduces"
+lean = "Kenoma.Stress.patch_fit_reproduces"
+file = "Kenoma/Stress.lean"
+statement = "The weighted least-squares fit (A^T W A)^-1 A^T W y of data y = A c0 is c0: a patch fit returns exactly any field in its basis."
+rust_item = "biomech::tissue::stress::Recovery::recover_points"
+rust_test = "patch_recovery_gives_back_a_linear_field_at_every_node"
+hypotheses = "A^T W A is invertible (enough sample points, not all in one plane)."
+
+# -------------------------------------------------------- elements (B4) ----
+
+[[claim]]
+id = "elements.quad9.partition-affine"
+lean = "Kenoma.Elements.quad9_partition_affine"
+file = "Kenoma/Elements.lean"
+statement = "The nine-node square's weights q_a(s) q_b(t) sum to 1 and reproduce the parent coordinates s and t."
+rust_item = "biomech::plane::shape::Layout::weights"
+rust_test = "nine_node_weights_add_to_one_and_carry_an_affine_field"
+hypotheses = "None: every point (s, t)."
+
+[[claim]]
+id = "elements.quad27.partition-affine"
+lean = "Kenoma.Elements.quad27_partition_affine"
+file = "Kenoma/Elements.lean"
+statement = "The 27-node brick's weights q_a(s) q_b(t) q_c(u) sum to 1 and reproduce the parent coordinates s, t and u."
+rust_item = "biomech::plane::shape::quadratic"
+rust_test = "twenty_seven_node_weights_add_to_one_and_carry_an_affine_field"
+hypotheses = "None: every point (s, t, u). The simulator's tissue has no 27-node brick; the test exercises the edge weight it is built from."
+
+[[claim]]
+id = "elements.mean-volume-ratio.between"
+lean = "Kenoma.Elements.meanVolumeRatio_between"
+file = "Kenoma/Elements.lean"
+statement = "theta = sum of w_g J_g with w_g >= 0 summing to 1 lies between the smallest and the largest J_g."
+rust_item = "biomech::tissue::stress::ElementStress::volume_ratio"
+rust_test = "a_brick_s_mean_volume_ratio_lies_between_its_points_volume_ratios"
+hypotheses = "Weights non-negative and summing to 1; any number of sample points."
+
+[[claim]]
+id = "elements.mean-volume-ratio.not-pointwise"
+lean = "Kenoma.Elements.meanVolumeRatio_one_not_pointwise"
+file = "Kenoma/Elements.lean"
+statement = "There are volume ratios J_g, none equal to 1, whose mean with equal weights is 1."
+rust_item = "biomech::tissue::stress::ElementStress::volume_ratio"
+rust_test = "a_bent_brick_keeps_its_mean_volume_while_its_points_do_not"
+hypotheses = "None (an example: 1/2 and 3/2)."
+
+[[claim]]
+id = "elements.condition-count"
+lean = "Kenoma.Elements.conditionRatio_limits"
+file = "Kenoma/Elements.lean"
+statement = "On an n x m x m block clamped on one face, conditions per free coordinate tend to 8/3 with a volume condition at each of eight sample points and to 1/3 with one per brick, as m grows."
+rust_item = "biomech::tissue::solid::Solid::block"
+rust_test = "keeping_the_volume_at_every_point_puts_more_conditions_on_a_finer_block"
+hypotheses = "n is positive; the clamped face is an m x m end face."
+
+[[claim]]
+id = "elements.tie.continuous"
+lean = "Kenoma.Elements.tie_continuous"
+file = "Kenoma/Elements.lean"
+statement = "With the middle node of a coarse edge tied to the mean of its ends, linear interpolation on each half of the edge equals the coarse edge's interpolation, and an affine field is carried exactly."
+rust_item = "biomech::plane::mesh::Mesh::quadtree"
+rust_test = "tied_nodes_keep_a_refined_mesh_in_one_piece"
+hypotheses = "None: any end values and any point along the edge (the plane mesh's 2:1 edges; the 3-D face case is not proved)."
+
+[[claim]]
+id = "elements.bspline.convex"
+lean = "Kenoma.Elements.bspline_convex"
+file = "Kenoma/Elements.lean"
+statement = "For |t| <= 1/2 the uniform quadratic B-spline weights (1/2 - t)^2/2, 3/4 - t^2, (1/2 + t)^2/2 are non-negative and sum to 1, so the interpolated value lies between the smallest and largest node value."
+rust_item = "biomech::tissue::contact::smooth_interpolant"
+rust_test = "the_smooth_distance_lies_within_its_nearest_node_values"
+hypotheses = "|t| <= 1/2; uniform quadratic case only (no general clamped knot vector)."
+
+# --------------------------------------------------------------- lattice ----
+
+[[claim]]
+id = "lattice.trilinear.partition-of-unity"
+lean = "Kenoma.Lattice.weights_sum_to_one"
+file = "Kenoma/Lattice.lean"
+statement = "The eight trilinear weights of a brick add up to one at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "lattice_trilinear_weights_add_up_to_one"
+hypotheses = "None: any position, inside the brick or not."
+
+[[claim]]
+id = "lattice.trilinear.affine"
+lean = "Kenoma.Lattice.weights_reproduce_affine"
+file = "Kenoma/Lattice.lean"
+statement = "Corner values taken from an affine function k0 + k1 X + k2 Y + k3 Z are interpolated by the trilinear weights to that function's value at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_carry_points_with_an_affine_motion"
+hypotheses = "None: any coefficients and position."
+
+[[claim]]
+id = "lattice.weight.corner-shares"
+lean = "Kenoma.Lattice.corner_masses_sum"
+file = "Kenoma/Lattice.lean"
+statement = "The masses of a brick's sample points, shared among its corners by the trilinear weights at those points, add up over the corners to the sum of the masses."
+rust_item = "biomech::tissue::dynamics::BodyMass::new"
+rust_test = "a_bricks_lumped_masses_add_up_to_its_point_masses"
+hypotheses = "Any finite set of sample points with any masses and positions."
+
+[[claim]]
+id = "lattice.weight.cut-brick"
+lean = "Kenoma.Lattice.cut_brick_weight"
+file = "Kenoma/Lattice.lean"
+statement = "With eight sample points sharing rho phi V equally, the corner loads of a cut brick add up to its weight rho g phi V."
+rust_item = "biomech::tissue::dynamics::Weight"
+rust_test = "a_cut_bricks_corner_loads_add_up_to_its_weight"
+hypotheses = "Any density, filled fraction, volume, gravity and sample positions."
+
+[[claim]]
+id = "lattice.duplication.fill"
+lean = "Kenoma.Lattice.copies_keep_the_fill"
+file = "Kenoma/Lattice.lean"
+statement = "When the inside sample points of a brick are shared out among pieces, the copies' filled fractions add up to the brick's."
+rust_item = "biomech::tissue::duplication::SplitLattice::new"
+rust_test = "copies_of_a_split_brick_keep_its_filled_fraction"
+hypotheses = "Each inside sample point belongs to exactly one piece; any number of pieces and points."
+
+[[claim]]
+id = "lattice.duplication.affine"
+lean = "Kenoma.Lattice.copies_follow_affine_motion"
+file = "Kenoma/Lattice.lean"
+statement = "When every node, copies included, is moved by one affine motion, every point a copy of a brick carries is moved by that motion."
+rust_item = "biomech::tissue::duplication::SplitLattice::new"
+rust_test = "copies_of_a_split_brick_follow_an_affine_motion"
+hypotheses = "Each copy's corner nodes sit at the brick's corners before the motion."
+
+# ---------------------------------------------------------------- newton ----
+
+[[claim]]
+id = "newton.mass-term.positive-definite"
+lean = "Kenoma.Newton.mass_term_positive_definite"
+file = "Kenoma/Newton.lean"
+statement = "If K is symmetric with x^T K x >= -c x^T x and every diagonal mass is at least m, then K + M / dt^2 is positive definite whenever m / dt^2 > c."
+rust_item = "biomech::tissue::dynamics::Inertia"
+rust_test = "a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise"
+hypotheses = "K symmetric; dt positive; the lower bound on the curvature holds for every direction."

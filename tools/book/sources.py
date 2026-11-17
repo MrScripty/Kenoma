@@ -451,15 +451,16 @@ SUBJECT_WORDS = (
 # Registry files of mathematics and numerical methods: their sources are placed there whatever
 # their titles say (a paper on solving muscle on a graphics card is a paper on solving).
 MATHS_FILES = {"mathematics", "rigid-mechanics", "control", "solving", "solver-performance",
-               "tissue-machinery-chapters"}
+               "tissue-machinery-chapters", "book-accuracy"}
 MATHS_FILES |= {"book-solving-fast"}  # the multigrid and fast-methods chapters (book round B2b)
 # Where a source goes when no word of its title decides, by registry file.
 FILE_SUBJECT = {
-    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths", "simulation-methods": "maths",
+    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths", "simulation-methods": "maths", "book-interfaces": "maths",
     "arm-muscle-geometry": "muscle", "elbow-attachments": "muscle", "measurements": "muscle",
     "muscle-anatomy": "muscle", "muscle-leverage": "muscle", "muscle-models": "muscle",
     "muscle-stages": "muscle", "physiology": "muscle", "tissue": "muscle",
     "elbow-ligaments-3d": "ligament", "real-joints": "ligament",
+    "book-solving-dynamics": "maths",
 }
 FILE_SUBJECT["book-arm-scaling"] = "muscle"  # the scaling chapter's sources (scaling-rule change)
 PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "da", "dos", "du", "di", "la", "le", "ten",

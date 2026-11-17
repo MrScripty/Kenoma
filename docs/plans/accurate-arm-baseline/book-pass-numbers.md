@@ -236,3 +236,56 @@ No number or sentence of the book changes: the book does not describe the record
 - **`book/src/appendix/glossary/muscle.md`:169**, "Proportional scaling — … multiplying every length by one number": the arm's scaling now keeps optimal fibre lengths; the entry could say so or point to `arm/scaling.md` (the arm glossary's "Stature ratio" and "Body-mass ratio" are updated in this round).
 - **`book/src/arm/shape-variation.md`:61** ("At the same fibre length … 1.874 times as strong") is about volume, not body size; it stands.
 
+## From book round B3a (part "Surfaces, sheets and tendons", chapters C6–C9)
+
+Sentences in chapters this round does not own, which the new part makes out of date:
+
+- **`book/src/tissue/contact.md`:182**, "no chapter of this book adds friction between tissues": `interfaces/interface-laws.md` now teaches the bounded shear of loose tissue and why Coulomb friction is not used; the item should point there.
+- **`book/src/tissue/contact.md`:183**, "Everything between the points": should point to `interfaces/surface-contact.md` (the patch test, Gauss points and segments) and `interfaces/remeshing.md`.
+- **`book/src/tissue/contact.md`:186**, "A little overlap, always": should point to `interfaces/barriers.md` (the augmented Lagrangian and the barrier).
+- **`book/src/tissue/contact.md`:150** ("The points of A are tested against B, and the points of B against A"): this is two-pass node-to-segment reading, which `interfaces/surface-contact.md` shows fails the patch test on meshes that do not match; a pointer would help.
+
+## From book task B3b ("Surfaces, sheets and tendons", C10–C14)
+
+Sentences elsewhere that the new chapters bear on (not changed here):
+
+- **`book/src/tissue/elements.md`**, "What this model leaves out", first bullet (the 5.5 % shortfall from straight edges): could point on to `interfaces/thin-bending.md`, where the same straight-edge stiffness becomes shear locking of a brick one through a sheet (6.1 % of beam theory at 8 times as long as thick, lab `thin-brick-locking`).
+- **`book/src/joints/what-a-joint-is.md`:110**, **`joints/real-elbow.md`:170, :183**, **`joints/balance.md`:139, :149** ("Nothing wraps the joint", "no capsule"): true of the joint model of that part; the tissue arm has a fabric capsule of bricks (`biomech_arm::ligament_solids`, `[capsule.fabric]`), now described in `interfaces/fabrics.md`. A forward pointer would avoid the appearance of contradiction.
+- **`book/src/muscle/tendon.md`**, "What this model leaves out": a pointer to `interfaces/rods.md` and `interfaces/tendon-volumes.md` for a tendon's cross-section.
+- **`book/src/tissue/bodies-from-surfaces.md`** (fibre field): the internal-tendon re-solve of round 10 (`tissue::internal_tendon`) is described in `interfaces/tendon-volumes.md`; the fibre-field chapter could mention that the field is solved again with the internal tendon at value 1.
+- No number quoted elsewhere in the book changes.
+
+## From book part "How good is the answer?" (B4, 2026-11-17)
+
+No number in another chapter changed. Sentences elsewhere that could now point to the new part:
+
+- **`book/src/tissue/elements.md`, "A brick that must keep its volume locks"** ("Making the bricks smaller helps only a little, because the count of conditions grows as fast as the count of coordinates"): the count is now proved (`Kenoma.Elements.conditionRatio_limits`): clamped on one face, conditions per free coordinate are `8/3 · m/(m+1) · k/(k+1)`, which *rises* towards 8/3 as the bricks across multiply (1.19 at two across, 1.71 at four); one per brick rises only to 1/3. The sentence could link `accuracy/higher-order.md` and the proofs appendix section "How good is the answer?".
+- **`book/src/tissue/elements.md`, "What this model leaves out", first bullet ("The last few percent")**: could link `accuracy/convergence.md` (order of convergence, Richardson) and `accuracy/higher-order.md` (shear locking of straight-edged bricks).
+- **`book/src/solving/trust.md`, "A worked example: halving the step"**: the same idea in space is `accuracy/convergence.md`; a one-line forward link would fit.
+- **`book/src/tissue/stored-energy.md`**: P6's proposed section "Reading stress out of a body" is now the chapter `accuracy/stress.md`, which embeds `stress-inside`; the P6 proposal above is done.
+- **Lab `stress-inside`'s summary** says the pressure "can alternate from brick to brick; averaging it to the corners removes that": now proved (`Kenoma.Stress.nodal_average_checkerboard`).
+- **`book/src/arm/limits.md`**, if it lists what is unconverged: the arm has been solved statically at 8 and 6 mm only (P6 §2), not on the three sizes an order needs; `accuracy/convergence.md` says so.
+
+## From book part B2a (weight, steps near a saddle, two pieces in one brick, fill-in; 2026-11-17)
+
+New: `tissue/weight.md`, `solving/saddles.md`, the section "Two pieces in one brick" in `tissue/bodies-from-surfaces.md` and "Fill-in in three dimensions" in `solving/linear-systems.md`. Sentences elsewhere that should follow them (not edited here: other chapters' owners):
+
+- **`book/src/tissue/equilibrium.md`** :135, the paragraph on the repaired matrix ("One new difficulty has no counterpart on a curve…"), and the leaves-out item "More than one valley": both can point to [Steps near a saddle](../solving/saddles.md), which measures the repair's linear finish and the balance a path reaches.
+- **`book/src/tissue/equilibrium.md`** :23 and :174, and **`book/src/solving/coupling.md`** :3, :17, :29 and :140 ("no mass"): the tissue can now have weight (the chapter "Tissue that has weight"); the statements stay true of a weightless tissue but should say so. Listed under P5 as well.
+- **`book/src/tissue/weight.md`**, leaves-out item "Inertia": points to `solving/stiff-steps.md` because `solving/inertia.md` (C4) is not written; point it to C4 when it is. The same chapter's `sag-and-jiggle` laboratory has only the gravity preset; C4's motion preset belongs to the same laboratory (`crates/biomech_labs/src/labs/tissue/sag.rs`).
+- **`book/src/solving/saddles.md`**, "Next": leads to `coupling.md`; when C3 (`solving/multigrid.md`) is written it comes between them and the sentence should lead there.
+- **`r12-synthesis.md` (c), S2**: names the `matrix-order` laboratory for fill-in, but that laboratory is about the order of two matrix products (`math/matrices.md`), not elimination order; S2 has no laboratory.
+- If cell duplication (R12a step 1) is built into the arm's lattice builder, `tissue/bodies-from-surfaces.md` ("The lattices of the arm's muscles in this book are built without it…" and the leaves-out item "Separate pieces in the arm's bricks") changes, and the measured share of extra nodes replaces the 5–15 % estimate.
+
+## From book task B2c (the chapters on inertia, damping and the energy ledger)
+
+New chapters `book/src/solving/inertia.md`, `damping.md` and `energy-ledger.md` sit between `coupling.md` and `trust.md`. Sentences elsewhere that should change:
+
+- **`book/src/solving/coupling.md`**, the closing "**Next:**" line points to `trust.md`; it should lead to [When tissue's own inertia matters](inertia.md). Its leaves-out item "**The muscle's own mass.** The tissue has none. In the arm its mass is counted in the bones'" should point to `inertia.md`.
+- **`book/src/solving/stiff-steps.md`**, leaves-out item "**Fast motion that should be kept.**": the tissue's own integrators (backward Euler, trapezoidal, Bossak) are in `inertia.md` and can be linked there.
+- **`book/src/tissue/fibre-speed.md`:29** ("the passive part pulls the same whether the fibre is moving or not") can link to `damping.md` for the ground substance's viscous stress.
+- The damping value (η = 25 Pa·s; ζ 0.15–0.25 composite) is stated in `damping.md` as provisional. When R14c settles it, `damping.md` (sections "How much tissue loses", "The viscous law", the worked example, the table) and the default of the `damped-wobble` lab (`crates/biomech_labs/src/labs/solving/tissue_wobble.rs`, `Experiment::default_viscosity`) change together.
+
+### Integration note (B2c damping value, 2026-11-17)
+
+- **`book/src/solving/damping.md`** keeps η = 25 Pa·s. R14c (`reports/r14c-rate-dependent-tissue.md`, item 5) now recommends η = 20 Pa·s (range 16–30), ζ = 0.16 at 13.4 Hz, but the chapter's worked example (ζ = 0.190 from the block's 12.43 Hz ring), its rate-rule table, the lab's steps (η = 0 and η = 50) and its "what the lab shows" figures (12.4–12.7 Hz, ζ ≈ 0.19) were measured with 25 Pa·s, the simulator's current value. Changing the text alone would make those numbers wrong. If the owner adopts 20 Pa·s (R14c's open decision (b)), change the simulator's value and the lab's default, rerun `tissue-wobble`/`damped-wobble`, and update lines 53, 81–83, 103 and 118 of `damping.md` with the new measurements and a citation of R14c.

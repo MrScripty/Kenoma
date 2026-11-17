@@ -117,3 +117,9 @@
 **Unevenness** — half the difference between the fibre stretches of the two halves of a block.
 
 **Winding number** — the number of times a closed line, or a closed surface, wraps round a point: 1 for a point inside it and 0 for a point outside.
+
+**Body force** — a force spread through the volume of a body, such as gravity, given for each cubic metre, in newtons per cubic metre.
+
+**Connected piece** — a part of the tissue inside a brick any bit of which can be reached from any other without leaving the tissue or the brick.
+
+**Nodal loads** — the forces on the nodes that stand for a load spread through or over a body, found with the bricks' weights of each corner.

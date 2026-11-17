@@ -92,6 +92,16 @@ pub fn damping_ratio(viscosity: f64, shear: f64, frequency: f64) -> f64 {
     viscosity * 2.0 * std::f64::consts::PI * frequency / (2.0 * shear)
 }
 
+/// The damping ratio of a single mode whose amplitude falls by the
+/// logarithmic decrement `decrement` each period (`δ = ln(aₙ/aₙ₊₁)`, so the
+/// fraction kept per period is `e^(−δ)`): `ζ = δ/√(4π² + δ²)`, the inverse of
+/// `δ = 2πζ/√(1 − ζ²)` for `0 ≤ ζ < 1` (Lean:
+/// `Kenoma.Tissue.decrement_damping_ratio`).
+pub fn damping_ratio_of_decrement(decrement: f64) -> f64 {
+    let two_pi = 2.0 * std::f64::consts::PI;
+    decrement / (two_pi * two_pi + decrement * decrement).sqrt()
+}
+
 /// How the strain rate at the end of a step is taken ([`self`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RateRule {

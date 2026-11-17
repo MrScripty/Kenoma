@@ -14,7 +14,13 @@ use std::error::Error;
 use std::f64::consts::{PI, SQRT_2};
 
 use biomech::control::{box_constrained_quadratic, share_load};
+use biomech::convergence::{observed_order, richardson};
+use biomech::geometry::mesh::TriangleMesh;
+use biomech::geometry::sdf::{SdfSettings, SignedDistanceGrid};
 use biomech::integrate::{dopri5, rk4_step, tr_bdf2, Tolerance};
+use biomech::interfaces::barrier::{barrier, barrier_curvature, barrier_slope, time_of_impact};
+use biomech::interfaces::patch_test::{nodal_forces, Method, Patch, Tested};
+use biomech::interfaces::plane::{Elastic as InterfaceElastic, PlaneState};
 use biomech::ligament::LigamentLaw;
 use biomech::multibody::{Joint, LinkSpec, Multibody, MultibodyError};
 use biomech::muscle::activation::activation_rate;
@@ -24,6 +30,10 @@ use biomech::muscle::curves::{
 };
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::{MusclePath, PathError, PathPoint};
+use biomech::plane::analysis::{displacement_at, solve};
+use biomech::plane::mesh::Mesh;
+use biomech::plane::shape::{quadratic, Layout, QUAD9_NODES};
+use biomech::plane::{Elastic, Kind};
 use biomech::shape::fourier::FourierSection;
 use biomech::shape::hex::{
     bernstein_coefficients, jacobian, quality, CORNERS_POSITIVE_INSIDE_NEGATIVE,
@@ -33,16 +43,25 @@ use biomech::shape::map::{
 };
 use biomech::shape::sweep::{ring_surface, slice_along_x, Station};
 use biomech::spatial::rotation_about;
+use biomech::tissue::duplication::SplitLattice;
+use biomech::tissue::contact::smooth_interpolant;
+use biomech::tissue::contact::contact_pressure;
 use biomech::tissue::dynamics::{
-    BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction,
+    BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction, Weight,
 };
 use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::fibre_field::FibreField;
 use biomech::tissue::lattice::{trilinear_gradients, Lattice, LatticeSettings};
+use biomech::tissue::lattice::trilinear_weights;
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
+use biomech::tissue::membrane::{ring_vertex_imbalance, thickness_stretch, PressedRing, SheetLaw};
+use biomech::tissue::rod::{beam_stress, rectangle, resultants};
+use biomech::tissue::solid::Element;
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
+use biomech::tissue::stress::{self as tissue_stress, Recovery, RecoveryMethod};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
-use biomech::tissue::viscosity::{RateRule, ViscousBody, Voigt};
+use biomech::tissue::tie::{Tie, TiedPoint};
+use biomech::tissue::viscosity::{damping_ratio_of_decrement, RateRule, ViscousBody, Voigt};
 use biomech::wrap::{wrap, Obstacle, Sense};
 use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
 
@@ -1760,6 +1779,47 @@ fn trapezoidal_rule_loses_exactly_the_viscous_mean_work() {
     }
 }
 
+// Kenoma.TimeStepping.backwardEuler_damped_energy
+#[test]
+fn backward_euler_loses_the_damper_s_work_and_its_own_numerical_share() {
+    // One coordinate, mass m, damper c, spring k, stepped by the simulator's
+    // `Integrator::BackwardEuler`: its inertia term ½ m c_I (x − x̂)², the
+    // spring ½ k x² and the damper's backward-rate potential
+    // (c/2h)(x − x₀)² (`RateRule::Backward`), minimised exactly. The energy
+    // falls by c h v₁² (viscous) plus m Δv²/2 + k Δx²/2 (numerical).
+    let integrator = Integrator::BackwardEuler;
+    for (m, c, k, h) in [
+        (1.0, 0.3, 4.0, 0.1),
+        (0.02, 0.5, 300.0, 0.005),
+        (2.0, 0.0, 9.0, 0.3),
+    ] {
+        let mut x = vec![Vector3::new(1.0, 0.0, 0.0)];
+        let mut motion = NodeMotion::at_rest(1);
+        motion.velocities[0] = Vector3::new(-0.4, 0.0, 0.0);
+        let energy = |x: f64, v: f64| 0.5 * m * v * v + 0.5 * k * x * x;
+        for _ in 0..40 {
+            let Prediction {
+                coefficient,
+                anchor,
+            } = integrator.predict(h, &x, &motion);
+            let (x0, v0) = (x[0].x, motion.velocities[0].x);
+            let x1 = (m * coefficient * anchor[0].x + c / h * x0) / (m * coefficient + k + c / h);
+            let end = vec![Vector3::new(x1, 0.0, 0.0)];
+            motion = integrator.advance(h, &x, &end, &motion);
+            let v1 = motion.velocities[0].x;
+            let viscous = c * h * v1 * v1;
+            let numerical = 0.5 * m * (v1 - v0).powi(2) + 0.5 * k * (x1 - x0).powi(2);
+            let change = energy(x1, v1) - energy(x0, v0);
+            assert!(
+                (change + viscous + numerical).abs() < 1e-12 * energy(x0, v0).max(1e-12),
+                "m {m} c {c} k {k} h {h}: change {change}, viscous {viscous}, numerical \
+                 {numerical}"
+            );
+            x = end;
+        }
+    }
+}
+
 // --------------------------------------------------------------- control ----
 
 // Kenoma.Control.leastEffort_minimises
@@ -2432,6 +2492,27 @@ fn voigt_damping_ignores_a_rigid_motion() -> TestResult {
     Ok(())
 }
 
+// Kenoma.Tissue.decrement_damping_ratio
+#[test]
+fn a_decrement_returns_the_damping_ratio_it_came_from() {
+    // δ = 2πζ/√(1 − ζ²) for ζ across [0, 1), then back through
+    // `damping_ratio_of_decrement`; and the sampled decay of a damped
+    // oscillator x = e^(−ζωt) cos(ω_d t) read back to its ζ.
+    for i in 0..100 {
+        let zeta = f64::from(i) / 100.0;
+        let decrement = 2.0 * PI * zeta / (1.0 - zeta * zeta).sqrt();
+        let back = damping_ratio_of_decrement(decrement);
+        assert!((back - zeta).abs() < 1e-14, "ζ {zeta}: {back}");
+    }
+    let (omega, zeta) = (2.0 * PI * 13.4, 0.2_f64);
+    let damped = omega * (1.0 - zeta * zeta).sqrt();
+    let period = 2.0 * PI / damped;
+    // Successive peaks of the same sign are one period apart.
+    let peak = |n: f64| (-zeta * omega * n * period).exp();
+    let decrement = (peak(0.0) / peak(1.0)).ln();
+    assert!((damping_ratio_of_decrement(decrement) - zeta).abs() < 1e-12);
+}
+
 // ----------------------------------------------------------------- rigid ----
 
 const G: f64 = 9.81;
@@ -2857,6 +2938,1146 @@ fn the_fibre_potential_stays_between_its_end_values() -> TestResult {
     let field = FibreField::solve(&lattice, &origin, &insertion, 0.02)?;
     for u in field.potential() {
         assert!((-1e-9..=1.0 + 1e-9).contains(u), "potential {u}");
+    }
+    Ok(())
+}
+// ------------------------------------------------------------ interfaces ----
+
+/// Local coordinates sampled inside a unit cube.
+fn cube_samples() -> impl Iterator<Item = Vector3<f64>> {
+    grid(0.0, 1.0, 5).flat_map(|x| {
+        grid(0.0, 1.0, 4).flat_map(move |y| grid(0.0, 1.0, 3).map(move |z| Vector3::new(x, y, z)))
+    })
+}
+
+/// Corner `c` of the unit cube in the corner order of `trilinear_weights`.
+fn cube_corner(c: usize) -> Vector3<f64> {
+    Vector3::new((c & 1) as f64, ((c >> 1) & 1) as f64, ((c >> 2) & 1) as f64)
+}
+
+// Kenoma.Interfaces.trilinear_sum
+#[test]
+fn trilinear_weights_add_up_to_one() {
+    for local in cube_samples() {
+        let sum: f64 = trilinear_weights(&local).iter().sum();
+        assert!((sum - 1.0).abs() < 1e-15, "{local:?}: {sum}");
+    }
+}
+
+// Kenoma.Interfaces.shared_forces_sum
+#[test]
+fn shared_corner_forces_add_up_to_the_point_force() {
+    let force = Vector3::new(0.3, -1.7, 2.2);
+    for local in cube_samples() {
+        let total: Vector3<f64> = trilinear_weights(&local).iter().map(|w| force * *w).sum();
+        assert!((total - force).norm() < 1e-14 * force.norm());
+    }
+}
+
+// Kenoma.Interfaces.shared_moments_sum
+#[test]
+fn shared_corner_forces_have_the_point_force_moment() {
+    let force = Vector3::new(0.3, -1.7, 2.2);
+    // A cube of side 4 mm placed away from the origin, so the moment is not trivial.
+    let place = |c: usize| Vector3::new(0.01, -0.02, 0.005) + cube_corner(c) * 0.004;
+    for local in cube_samples() {
+        let weights = trilinear_weights(&local);
+        let mut moment = Vector3::zeros();
+        let mut point = Vector3::zeros();
+        for (c, w) in weights.iter().enumerate() {
+            moment += place(c).cross(&(force * *w));
+            point += place(c) * *w;
+        }
+        let expected = point.cross(&force);
+        assert!((moment - expected).norm() < 1e-15, "{local:?}");
+    }
+}
+
+/// The penalty energy `½ k A max(0, −g)²` of the theorem.
+fn penalty_energy(k: f64, area: f64, gap: f64) -> f64 {
+    0.5 * k * area * (-gap).max(0.0).powi(2)
+}
+
+// Kenoma.Interfaces.penalty_hasDerivAt
+#[test]
+fn penalty_force_is_minus_the_slope_of_the_energy() {
+    let (k, area) = (2.5e9, 3.0e-6);
+    for gap in grid(-1e-3, 1e-3, 200) {
+        let slope = central(|g| penalty_energy(k, area, g), gap, 1e-9);
+        // The code's pressure with no multiplier, times the area, is minus that slope.
+        let force = area * contact_pressure(0.0, k, gap);
+        assert!(
+            // A central difference across g = 0 is off by k A h / 4 there.
+            (force + slope).abs() <= 1e-6 * force.abs() + k * area * 1e-9,
+            "g = {gap}"
+        );
+    }
+}
+
+// Kenoma.Interfaces.penalty_force_continuous
+#[test]
+fn penalty_force_does_not_jump_at_touching() {
+    let k = 2.5e9;
+    for h in [1e-6, 1e-9, 1e-12] {
+        assert_eq!(contact_pressure(0.0, k, h), 0.0);
+        assert!(contact_pressure(0.0, k, -h) <= k * h * (1.0 + 1e-12));
+    }
+    assert_eq!(contact_pressure(0.0, k, 0.0), 0.0);
+}
+
+/// A tie between the points at `local` of two cubes, nodes 0–7 and 8–15.
+fn tie_at(local: &Vector3<f64>) -> Tie {
+    let w = trilinear_weights(local);
+    let mut nodes = [0; 16];
+    let mut shares = [0.0; 16];
+    for c in 0..8 {
+        nodes[c] = c;
+        shares[c] = w[c];
+        nodes[8 + c] = 8 + c;
+        shares[8 + c] = -w[c];
+    }
+    Tie {
+        points: vec![TiedPoint {
+            nodes,
+            shares,
+            area: 2.0e-6,
+        }],
+        stiffness: 1.0e9,
+    }
+}
+
+// Kenoma.Interfaces.tie_properties
+#[test]
+fn tie_energy_is_never_negative_and_ignores_a_common_motion() -> TestResult {
+    let place = |c: usize, shift: Vector3<f64>| cube_corner(c) * 0.008 + shift;
+    for local in cube_samples() {
+        let tie = tie_at(&local);
+        let energy_of = |x: &[Vector3<f64>]| -> Result<f64, SolidError> {
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            tie.accumulate(x, &mut gradient, None, Curvature::Exact)
+        };
+        // Two cubes in the same place: the tied points coincide, no energy.
+        let same: Vec<Vector3<f64>> = (0..16).map(|n| place(n % 8, Vector3::zeros())).collect();
+        assert!(energy_of(&same)?.abs() < 1e-30);
+        // The second cube moved: positive energy, unchanged by a motion of both.
+        let moved = Vector3::new(1e-4, -2e-4, 5e-5);
+        let apart: Vec<Vector3<f64>> = (0..16)
+            .map(|n| place(n % 8, if n < 8 { Vector3::zeros() } else { moved }))
+            .collect();
+        let e = energy_of(&apart)?;
+        assert!(e > 0.0);
+        let common = Vector3::new(0.3, 0.1, -0.2);
+        let shifted: Vec<Vector3<f64>> = apart.iter().map(|p| p + common).collect();
+        assert!((energy_of(&shifted)? - e).abs() < 1e-9 * e);
+    }
+    Ok(())
+}
+
+/// Two blocks on meshes that do not match, as the laboratory of the chapter
+/// "Surfaces that touch everywhere" sets them up.
+fn mismatched_patch(columns: (usize, usize)) -> Result<Patch, Box<dyn Error>> {
+    let material = InterfaceElastic {
+        young: 1.0e4,
+        poisson: 0.3,
+        thickness: 0.01,
+        state: PlaneState::Strain,
+    };
+    Ok(Patch::new(0.04, 0.01, columns, 2, material, 1000.0, 2.0e7)?)
+}
+
+// Kenoma.Interfaces.segment_forces_sum
+#[test]
+fn nodal_forces_of_a_uniform_pressure_sum_to_pressure_times_area() -> TestResult {
+    let methods = [
+        Method::OnePass,
+        Method::TwoPass,
+        Method::GaussPoints,
+        Method::Segments,
+    ];
+    for columns in [(3, 5), (4, 7), (6, 6), (7, 2)] {
+        let patch = mismatched_patch(columns)?;
+        for method in methods {
+            for tested in [Tested::Upper, Tested::Lower] {
+                let readings = patch.readings(method, tested);
+                let area: f64 = readings.iter().map(|r| r.weight).sum();
+                for upper in [true, false] {
+                    let total: f64 = nodal_forces(&readings, 1000.0, upper)
+                        .iter()
+                        .map(|(_, f)| f)
+                        .sum();
+                    assert!(
+                        (total - 1000.0 * area).abs() < 1e-12,
+                        "{columns:?} {method:?}"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Interfaces.cut_weights_sum
+#[test]
+fn cut_segments_stand_for_the_whole_face() -> TestResult {
+    for columns in [(3, 5), (4, 7), (7, 2)] {
+        let patch = mismatched_patch(columns)?;
+        for tested in [Tested::Upper, Tested::Lower] {
+            let area: f64 = patch
+                .readings(Method::Segments, tested)
+                .iter()
+                .map(|r| r.weight)
+                .sum();
+            // The face is 40 mm long and 10 mm deep.
+            assert!((area - 0.04 * 0.01).abs() < 1e-15);
+        }
+    }
+    Ok(())
+}
+
+/// Reaches `d̂` sampled, in metres.
+const REACHES: [f64; 3] = [1e-4, 5e-4, 2e-3];
+
+// Kenoma.Interfaces.barrier_hasDerivAt
+#[test]
+fn barrier_slope_is_the_derivative_of_the_barrier() {
+    for reach in REACHES {
+        for d in grid(0.02 * reach, 0.98 * reach, 60) {
+            let numeric = central(|x| barrier(x, reach), d, 1e-6 * d);
+            let exact = barrier_slope(d, reach);
+            assert!((numeric - exact).abs() < 1e-6 * exact.abs(), "d = {d}");
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrierSlope_hasDerivAt
+#[test]
+fn barrier_curvature_is_the_derivative_of_the_slope() {
+    for reach in REACHES {
+        for d in grid(0.02 * reach, 0.98 * reach, 60) {
+            let numeric = central(|x| barrier_slope(x, reach), d, 1e-6 * d);
+            let exact = barrier_curvature(d, reach);
+            assert!((numeric - exact).abs() < 1e-6 * exact.abs(), "d = {d}");
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrier_vanishes_at_reach
+#[test]
+fn barrier_and_its_derivatives_are_zero_at_the_reach() {
+    for reach in REACHES {
+        for d in [reach, 1.01 * reach, 3.0 * reach] {
+            assert_eq!(barrier(d, reach), 0.0);
+            assert_eq!(barrier_slope(d, reach), 0.0);
+            assert_eq!(barrier_curvature(d, reach), 0.0);
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrier_continuousOn
+#[test]
+fn barrier_and_its_derivatives_approach_zero_at_the_reach() {
+    for reach in REACHES {
+        for gap in [1e-3, 1e-5, 1e-7] {
+            let near = reach * (1.0 - gap);
+            let s = reach - near;
+            // Near the reach b ≈ s³/d̂, b′ ≈ −3 s²/d̂ and b″ ≈ 6 s/d̂, s = d̂ − d.
+            assert!(barrier(near, reach).abs() <= 2.0 * s.powi(3) / reach);
+            assert!(barrier_slope(near, reach).abs() <= 4.0 * s * s / reach);
+            assert!(barrier_curvature(near, reach).abs() <= 8.0 * s / reach);
+        }
+    }
+}
+
+// Kenoma.Interfaces.barrier_tendsto_atTop
+#[test]
+fn barrier_grows_without_bound_towards_touching() {
+    for reach in REACHES {
+        let mut last = 0.0;
+        for k in 1..12 {
+            let d = reach * 10f64.powi(-k);
+            let b = barrier(d, reach);
+            assert!(b > last, "the barrier must keep growing");
+            assert!(b >= 0.99 * (reach - d).powi(2) * (reach / d).ln());
+            last = b;
+        }
+        assert_eq!(barrier(0.0, reach), f64::INFINITY);
+    }
+}
+
+// Kenoma.Interfaces.barrier_decreasing_convex
+#[test]
+fn barrier_is_decreasing_and_convex_inside_its_reach() {
+    for reach in REACHES {
+        for d in grid(1e-4 * reach, (1.0 - 1e-4) * reach, 400) {
+            assert!(barrier_slope(d, reach) < 0.0, "d = {d}");
+            assert!(barrier_curvature(d, reach) > 0.0, "d = {d}");
+        }
+    }
+}
+
+// Kenoma.Interfaces.safe_step
+#[test]
+fn a_step_cut_below_the_time_of_impact_never_crosses() {
+    for start in [1e-6, 1e-4, 2e-3] {
+        for end in grid(-5e-3, 5e-3, 101) {
+            match time_of_impact(start, end) {
+                Some(t) => {
+                    assert!(end <= 0.0 && t > 0.0 && t <= 1.0);
+                    for s in grid(0.0, 0.9 * t, 50) {
+                        assert!(start + s * (end - start) > 0.0, "{start} → {end} at {s}");
+                    }
+                }
+                None => {
+                    assert!(end > 0.0);
+                    for s in grid(0.0, 1.0, 50) {
+                        assert!(start + s * (end - start) > 0.0);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- sheets ----
+
+const STRETCHES: [f64; 6] = [0.7, 0.95, 1.0, 1.013, 1.2, 1.6];
+
+// Kenoma.Sheets.thickness_of_incompressible
+#[test]
+fn a_sheet_that_keeps_its_volume_thins_as_it_stretches() {
+    for l1 in STRETCHES {
+        for l2 in STRETCHES {
+            let l3 = thickness_stretch(l1, l2);
+            assert!((l1 * l2 * l3 - 1.0).abs() < 1e-15, "{l1} {l2}");
+        }
+    }
+}
+
+// Kenoma.Sheets.matrix_slope
+#[test]
+fn the_membrane_matrix_slope_is_the_plane_stress_neo_hookean_stress() {
+    let law = SheetLaw {
+        thickness: 0.7e-3,
+        matrix_c1: 0.3e6,
+        fibre_modulus: 0.0,
+        fibre_angle: 0.4,
+    };
+    for l1 in STRETCHES {
+        for l2 in STRETCHES {
+            let slope = law.response(l1, l2).slope;
+            let l3 = thickness_stretch(l1, l2);
+            let expected = 2.0 * law.thickness * law.matrix_c1 * (l1 * l1 - l3 * l3);
+            assert!((l1 * slope - expected).abs() <= 1e-12 * expected.abs().max(1.0));
+            let h = 1e-6;
+            let numeric = (law.energy(l1 + h, l2) - law.energy(l1 - h, l2)) / (2.0 * h);
+            assert!(
+                (slope - numeric).abs() <= 1e-6 * slope.abs().max(1.0),
+                "{l1} {l2}"
+            );
+        }
+    }
+}
+
+// Kenoma.Sheets.ring_balance_iff
+#[test]
+fn a_pressed_ring_balances_when_its_tension_is_pressure_times_inradius() -> TestResult {
+    for sides in [3, 8, 64, 1000] {
+        for (r, p) in [(0.04, 1733.0), (0.01, 50.0), (1.0, 1.0)] {
+            let inradius = r * (PI / sides as f64).cos();
+            let t = p * inradius;
+            // The sides' pull on a node, 2 T sin(π/n), sets the scale.
+            let pull = 2.0 * t * (PI / sides as f64).sin();
+            assert!(ring_vertex_imbalance(sides, r, t, p).abs() <= 1e-12 * pull);
+            // One per cent more tension leaves a per cent of the pull unbalanced.
+            let off = ring_vertex_imbalance(sides, r, 1.01 * t, p);
+            assert!((off + 0.01 * pull).abs() <= 1e-9 * pull);
+        }
+    }
+    // The ring that the sleeve laboratory balances by Newton's method meets it.
+    let ring = PressedRing {
+        sides: 64,
+        radius: 0.04,
+        law: SheetLaw {
+            thickness: 0.7e-3,
+            matrix_c1: 0.3e6,
+            fibre_modulus: 102.0e6,
+            fibre_angle: 53f64.to_radians(),
+        },
+    };
+    let state = ring.balance(1733.0)?;
+    let r = state.nodes[0][0].hypot(state.nodes[0][1]);
+    for (&t, node) in state.tensions.iter().zip(&state.nodes) {
+        assert!(ring_vertex_imbalance(64, r, t, 1733.0).abs() <= 1e-8 * t);
+        assert!((node[0].hypot(node[1]) - r).abs() < 1e-12);
+    }
+    Ok(())
+}
+
+// Kenoma.Sheets.beam_stress_resultants
+#[test]
+fn beam_stress_integrates_back_to_its_force_and_moment() {
+    for (width, height) in [(0.004, 0.006), (1.0, 0.1), (0.002, 0.02)] {
+        let (area, inertia) = rectangle(width, height);
+        for (n, m) in [(120.0_f64, 0.05_f64), (-3.0, 2.0), (0.0, -0.4)] {
+            // Two Gauss points in each strip: exact for a stress linear in y
+            // and its moment, quadratic in y.
+            let strips = 7;
+            let strip = height / strips as f64;
+            let offset = 0.5 * strip / 3f64.sqrt();
+            let samples: Vec<(f64, f64, f64)> = (0..strips)
+                .flat_map(|k| {
+                    let centre = -0.5 * height + (k as f64 + 0.5) * strip;
+                    [centre - offset, centre + offset]
+                })
+                .map(|y| (y, beam_stress(n, m, area, inertia, y), 0.5 * width * strip))
+                .collect();
+            let (n2, m2) = resultants(&samples);
+            let scale = n.abs() + m.abs() / height;
+            assert!((n2 - n).abs() <= 1e-12 * scale, "{n2} against {n}");
+            assert!((m2 - m).abs() <= 1e-12 * scale * height, "{m2} against {m}");
+        }
+    }
+}
+
+// ------------------------------------------------- how good is the answer ----
+
+// Kenoma.Convergence.observed_order_exact
+#[test]
+fn observed_order_gives_back_the_order_of_an_exact_power_law() {
+    for (u, c, p, h, r) in [
+        (3.6, -0.8, 2.0, 0.01, 2.0),
+        (-1.0, 4.0, 1.0, 1.0, 2.0),
+        (0.0, 2.5, 0.7, 0.3, 3.0),
+        (12.0, -0.01, 4.0, 2.0, 1.5),
+    ] {
+        let at = |size: f64| u + c * size.powf(p);
+        let order = observed_order(at(h), at(h / r), at(h / (r * r)), r).unwrap_or(f64::NAN);
+        assert!((order - p).abs() < 1e-8 * p, "{order} against {p}");
+    }
+}
+
+// Kenoma.Convergence.richardson_exact
+#[test]
+fn richardson_removes_an_error_of_known_order() {
+    for (u, c, p, h, r) in [
+        (3.6, -0.8, 2.0, 0.01, 2.0),
+        (-1.0, 4.0, 1.0, 1.0, 2.0),
+        (0.0, 2.5, 0.7, 0.3, 3.0),
+    ] {
+        let at = |size: f64| u + c * size.powf(p);
+        let limit = richardson(at(h / r), at(h / (r * r)), r, p).unwrap_or(f64::NAN);
+        assert!(
+            (limit - u).abs() < 1e-10 * (1.0 + u.abs() + c.abs()),
+            "{limit} against {u}"
+        );
+    }
+}
+
+/// Deformation gradients with positive determinant, including large ones.
+fn sampled_gradients() -> Vec<Matrix3<f64>> {
+    (0..12)
+        .map(|n| {
+            let k = f64::from(n);
+            Matrix3::new(
+                1.0 + 0.3 * (0.7 * k).sin(),
+                0.2 * (1.3 * k).cos(),
+                -0.15 * (0.4 * k).sin(),
+                0.1 * (2.1 * k).sin(),
+                0.8 + 0.25 * (0.9 * k).cos(),
+                0.12 * (0.5 * k).cos(),
+                -0.05 * (1.7 * k).cos(),
+                0.18 * (0.3 * k).sin(),
+                1.1 + 0.2 * (1.1 * k).sin(),
+            )
+        })
+        .collect()
+}
+
+// Kenoma.Stress.piola_mul_transpose_symmetric
+#[test]
+fn the_cauchy_stress_of_the_ground_substance_and_fibres_is_symmetric() -> TestResult {
+    let law = LinearFibre {
+        modulus: 3.0e5,
+        active_stress: 2.0e5,
+    };
+    let direction = Vector3::new(0.6, 0.0, 0.8);
+    for f in sampled_gradients() {
+        for fibre in [None, Some((&direction, &law as &dyn FibreLaw, 0.7))] {
+            let point = isochoric_response(&f, 5.0e3, fibre)?;
+            let sigma = point.stress * f.transpose();
+            let size = sigma.norm().max(1.0);
+            assert!((sigma - sigma.transpose()).norm() < 1e-12 * size, "{sigma}");
+        }
+    }
+    Ok(())
+}
+
+/// Symmetric stresses with principal values of both signs.
+fn sampled_stresses() -> Vec<Matrix3<f64>> {
+    sampled_gradients()
+        .iter()
+        .enumerate()
+        .map(|(n, f)| {
+            let m = f - Matrix3::identity() * (0.9 + 0.1 * n as f64);
+            (m + m.transpose()) * 1.0e4
+        })
+        .collect()
+}
+
+// Kenoma.Stress.fibreNormal_between
+#[test]
+fn the_normal_stress_along_a_fibre_lies_between_the_principal_stresses() {
+    for sigma in sampled_stresses() {
+        let principal = tissue_stress::principal(&sigma);
+        let (largest, smallest) = (principal[0].0, principal[2].0);
+        for n in 0..20 {
+            let k = f64::from(n);
+            let a = Vector3::new(
+                (0.9 * k).sin(),
+                (1.7 * k + 0.4).cos(),
+                (0.3 * k - 1.0).sin(),
+            )
+            .normalize();
+            let normal = a.dot(&(sigma * a));
+            let slack = 1e-9 * sigma.norm();
+            assert!(normal >= smallest - slack && normal <= largest + slack);
+        }
+        // The principal directions themselves reach the ends.
+        let along = principal[0].1.dot(&(sigma * principal[0].1));
+        assert!((along - largest).abs() < 1e-9 * sigma.norm());
+    }
+}
+
+// Kenoma.Stress.vonMises_add_pressure
+#[test]
+fn von_mises_stress_does_not_change_with_the_pressure() {
+    for sigma in sampled_stresses() {
+        for p in [-3.0e5, -1.0, 0.0, 250.0, 7.0e6] {
+            let shifted = sigma + Matrix3::identity() * p;
+            let (a, b) = (
+                tissue_stress::von_mises(&sigma),
+                tissue_stress::von_mises(&shifted),
+            );
+            assert!((a - b).abs() < 1e-9 * (a + p.abs()), "{a} against {b}");
+        }
+    }
+}
+
+/// A block of 4 mm bricks of passive tissue, `divisions` along x, y and z.
+fn tissue_block(divisions: [usize; 3]) -> Result<Solid, SolidError> {
+    let side = |n: usize| 0.004 * n as f64;
+    Solid::block(
+        Vector3::zeros(),
+        Vector3::new(side(divisions[0]), side(divisions[1]), side(divisions[2])),
+        divisions,
+        Material {
+            shear_modulus: 1.0e3,
+            bulk_modulus: 1.0e6,
+            fibre_law: None,
+        },
+        Vector3::x(),
+    )
+}
+
+// Kenoma.Stress.nodal_average_checkerboard
+#[test]
+fn averaging_brick_pressures_to_interior_nodes_cancels_a_checkerboard() -> TestResult {
+    let divisions = [4, 3, 3];
+    let solid = tissue_block(divisions)?;
+    let recovery = Recovery::new(&solid)?;
+    let [nx, ny, nz] = divisions;
+    let pressures: Vec<f64> = (0..nx * ny * nz)
+        .map(|e| {
+            let (i, j, k) = (e % nx, (e / nx) % ny, e / (nx * ny));
+            if (i + j + k) % 2 == 0 {
+                2.5e3
+            } else {
+                -2.5e3
+            }
+        })
+        .collect();
+    let nodal = recovery.average_bricks(&pressures);
+    let mut interior = 0;
+    for k in 1..nz {
+        for j in 1..ny {
+            for i in 1..nx {
+                let node = i + (nx + 1) * (j + (ny + 1) * k);
+                assert!(nodal[node].abs() < 1e-9, "node {node}: {}", nodal[node]);
+                interior += 1;
+            }
+        }
+    }
+    assert_eq!(interior, 3 * 2 * 2);
+    Ok(())
+}
+
+// Kenoma.Stress.patch_fit_reproduces
+#[test]
+fn patch_recovery_gives_back_a_linear_field_at_every_node() -> TestResult {
+    let solid = tissue_block([3, 2, 2])?;
+    let recovery = Recovery::with(&solid, RecoveryMethod::Patch, 0.02)?;
+    let field = |p: &Vector3<f64>| 3.0 + 200.0 * p.x - 150.0 * p.y + 75.0 * p.z;
+    // The Gauss points of each brick, in the order of the corners nearest
+    // them: corner n has local coordinate +1 along axis b where bit b of n is set.
+    let g = 1.0 / 3.0_f64.sqrt();
+    let sign = |n: usize, axis: usize| if (n >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+    let mut values = Vec::new();
+    for element in solid.elements() {
+        for point in 0..8 {
+            let mut at = Vector3::zeros();
+            for (corner, &node) in element.nodes.iter().enumerate() {
+                let weight: f64 = (0..3)
+                    .map(|axis| 0.5 * (1.0 + sign(corner, axis) * sign(point, axis) * g))
+                    .product();
+                at += solid.reference()[node] * weight;
+            }
+            values.push(field(&at));
+        }
+    }
+    let nodal = recovery.recover_points(&values);
+    for (node, p) in solid.reference().iter().enumerate() {
+        assert!(
+            (nodal[node] - field(p)).abs() < 1e-9,
+            "node {node}: {} against {}",
+            nodal[node],
+            field(p)
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Elements.quad9_partition_affine
+#[test]
+fn nine_node_weights_add_to_one_and_carry_an_affine_field() {
+    for s in grid(-1.0, 1.0, 9) {
+        for t in grid(-1.0, 1.0, 7) {
+            let w = Layout::Quad9.weights([s, t]);
+            let sum: f64 = w.value.iter().sum();
+            let x: f64 = w
+                .value
+                .iter()
+                .zip(&QUAD9_NODES)
+                .map(|(n, p)| n * p[0])
+                .sum();
+            let y: f64 = w
+                .value
+                .iter()
+                .zip(&QUAD9_NODES)
+                .map(|(n, p)| n * p[1])
+                .sum();
+            assert!((sum - 1.0).abs() < 1e-14 && (x - s).abs() < 1e-14 && (y - t).abs() < 1e-14);
+        }
+    }
+}
+
+// Kenoma.Elements.quad27_partition_affine
+#[test]
+fn twenty_seven_node_weights_add_to_one_and_carry_an_affine_field() {
+    let nodes = [-1.0, 0.0, 1.0];
+    for s in grid(-1.0, 1.0, 5) {
+        for t in grid(-1.0, 1.0, 4) {
+            for u in grid(-1.0, 1.0, 3) {
+                let (mut sum, mut x, mut y, mut z) = (0.0, 0.0, 0.0, 0.0);
+                for a in nodes {
+                    for b in nodes {
+                        for c in nodes {
+                            let w = quadratic(a, s).0 * quadratic(b, t).0 * quadratic(c, u).0;
+                            sum += w;
+                            x += w * a;
+                            y += w * b;
+                            z += w * c;
+                        }
+                    }
+                }
+                assert!((sum - 1.0).abs() < 1e-14);
+                assert!((x - s).abs() < 1e-14 && (y - t).abs() < 1e-14 && (z - u).abs() < 1e-14);
+            }
+        }
+    }
+}
+
+// Kenoma.Elements.meanVolumeRatio_between
+#[test]
+fn a_brick_s_mean_volume_ratio_lies_between_its_points_volume_ratios() -> TestResult {
+    let solid = tissue_block([1, 1, 1])?;
+    for (n, f) in sampled_gradients().into_iter().enumerate() {
+        // A homogeneous deformation and a bend, so that the points differ.
+        let bend = 0.4 + 0.1 * n as f64;
+        let x: Vec<Vector3<f64>> = solid
+            .reference()
+            .iter()
+            .map(|p| f * p + Vector3::new(bend * 100.0 * p.y * p.z, 0.0, -bend * 80.0 * p.x * p.y))
+            .collect();
+        let sampled = tissue_stress::sample(&solid, &x, &[], None)?;
+        for element in &sampled.elements {
+            let lo = element
+                .points
+                .iter()
+                .map(|p| p.volume_ratio)
+                .fold(f64::INFINITY, f64::min);
+            let hi = element
+                .points
+                .iter()
+                .map(|p| p.volume_ratio)
+                .fold(f64::NEG_INFINITY, f64::max);
+            assert!(element.volume_ratio >= lo - 1e-12 && element.volume_ratio <= hi + 1e-12);
+            assert!(hi > lo + 1e-6, "the points should differ");
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Elements.meanVolumeRatio_one_not_pointwise
+#[test]
+fn a_bent_brick_keeps_its_mean_volume_while_its_points_do_not() -> TestResult {
+    // u_x = κ x y on a cube centred on the origin: J = 1 + κ y at each point,
+    // so the points above and below the middle gain and lose volume and
+    // their mean is exactly 1.
+    let solid = Solid::block(
+        Vector3::new(-0.005, -0.005, -0.005),
+        Vector3::new(0.01, 0.01, 0.01),
+        [1, 1, 1],
+        Material {
+            shear_modulus: 1.0e3,
+            bulk_modulus: 1.0e6,
+            fibre_law: None,
+        },
+        Vector3::x(),
+    )?;
+    let kappa = 20.0;
+    let x: Vec<Vector3<f64>> = solid
+        .reference()
+        .iter()
+        .map(|p| p + Vector3::new(kappa * p.x * p.y, 0.0, 0.0))
+        .collect();
+    let sampled = tissue_stress::sample(&solid, &x, &[], None)?;
+    let element = sampled.elements.first().ok_or("no brick")?;
+    assert!(
+        (element.volume_ratio - 1.0).abs() < 1e-12,
+        "{}",
+        element.volume_ratio
+    );
+    for point in &element.points {
+        assert!(
+            (point.volume_ratio - 1.0).abs() > 0.05,
+            "{}",
+            point.volume_ratio
+        );
+    }
+    Ok(())
+}
+
+// Kenoma.Elements.conditionRatio_limits
+#[test]
+fn keeping_the_volume_at_every_point_puts_more_conditions_on_a_finer_block() -> TestResult {
+    let mut last = 0.0;
+    for m in [1, 2, 4, 8] {
+        let n = 6 * m;
+        let solid = tissue_block([n, m, m])?;
+        // Clamped on the face x = 0: (m + 1)² nodes do not move.
+        let free = 3 * (solid.node_count() - (m + 1) * (m + 1));
+        let bricks = solid.elements().len();
+        let pointwise = (8 * bricks) as f64 / free as f64;
+        let per_brick = bricks as f64 / free as f64;
+        let share = (m as f64 / (m as f64 + 1.0)).powi(2);
+        assert!((pointwise - 8.0 / 3.0 * share).abs() < 1e-12);
+        assert!((per_brick - 1.0 / 3.0 * share).abs() < 1e-12);
+        assert!(pointwise > last && pointwise < 8.0 / 3.0 && per_brick < 1.0 / 3.0);
+        last = pointwise;
+    }
+    Ok(())
+}
+
+// Kenoma.Elements.tie_continuous
+#[test]
+fn tied_nodes_keep_a_refined_mesh_in_one_piece() -> TestResult {
+    let mesh = Mesh::quadtree(
+        Kind::Q4Mean,
+        [0.0, 0.0],
+        [0.04, 0.02],
+        [4, 2],
+        2,
+        |_| true,
+        |c| if c[0] < 0.015 && c[1] < 0.012 { 2 } else { 0 },
+    )?;
+    assert!(mesh.ties().len() >= 4);
+    // A displacement that is not affine, prescribed on the whole boundary.
+    let field = |p: [f64; 2]| {
+        [
+            1e-3 * (40.0 * p[0]).sin() * p[1],
+            2e-3 * p[0] * p[0] - 1e-3 * p[1],
+        ]
+    };
+    let on_edge =
+        |p: &[f64; 2]| p[0] < 1e-12 || p[0] > 0.04 - 1e-12 || p[1] < 1e-12 || p[1] > 0.02 - 1e-12;
+    let prescribed: Vec<[Option<f64>; 2]> = mesh
+        .nodes()
+        .iter()
+        .map(|p| {
+            let u = field(*p);
+            if on_edge(p) {
+                [Some(u[0]), Some(u[1])]
+            } else {
+                [None, None]
+            }
+        })
+        .collect();
+    let material = Elastic::new(1.0e3, 1.0e5)?;
+    let loads = vec![[0.0; 2]; mesh.nodes().len()];
+    let solution = solve(&mesh, &material, 0.01, &prescribed, &loads)?;
+    for tie in mesh.ties() {
+        let [a, b] = tie.between;
+        let (ua, ub) = (solution.displacement[a], solution.displacement[b]);
+        let um = solution.displacement[tie.node];
+        for c in 0..2 {
+            assert!((um[c] - 0.5 * (ua[c] + ub[c])).abs() < 1e-15);
+        }
+        // Along the coarse edge the field seen from either side is the same.
+        let (pa, pb) = (mesh.nodes()[a], mesh.nodes()[b]);
+        let across = if (pa[0] - pb[0]).abs() < 1e-12 {
+            [1e-10, 0.0]
+        } else {
+            [0.0, 1e-10]
+        };
+        for s in [0.1, 0.3, 0.5, 0.7, 0.9] {
+            let p = [pa[0] + s * (pb[0] - pa[0]), pa[1] + s * (pb[1] - pa[1])];
+            let one = displacement_at(&mesh, &solution, [p[0] - across[0], p[1] - across[1]]);
+            let other = displacement_at(&mesh, &solution, [p[0] + across[0], p[1] + across[1]]);
+            let (Some(one), Some(other)) = (one, other) else {
+                continue;
+            };
+            let expected = [ua[0] + s * (ub[0] - ua[0]), ua[1] + s * (ub[1] - ua[1])];
+            for c in 0..2 {
+                // Within what the 0.1 nm step off the edge changes.
+                assert!((one[c] - other[c]).abs() < 1e-11, "{one:?} {other:?}");
+                assert!((one[c] - expected[c]).abs() < 1e-11, "{one:?} {expected:?}");
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Elements.bspline_convex
+#[test]
+fn the_smooth_distance_lies_within_its_nearest_node_values() -> TestResult {
+    let vertices = vec![
+        Vector3::new(0.0, 0.0, 0.0),
+        Vector3::new(0.03, 0.0, 0.0),
+        Vector3::new(0.0, 0.03, 0.0),
+        Vector3::new(0.0, 0.0, 0.03),
+    ];
+    let triangles = vec![[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
+    let mesh = TriangleMesh::new(vertices, triangles)?;
+    let grid = SignedDistanceGrid::build(
+        &mesh,
+        &SdfSettings {
+            spacing: 0.003,
+            padding: 0.01,
+            narrow_band: None,
+        },
+    )?;
+    let h = grid.spacing();
+    let mut checked = 0;
+    for n in 0..60 {
+        let k = f64::from(n);
+        let point = Vector3::new(
+            0.01 + 0.012 * (0.7 * k).sin(),
+            0.01 + 0.012 * (1.3 * k).cos(),
+            0.01 + 0.012 * (0.4 * k + 1.0).sin(),
+        );
+        let Some((value, _, _)) = smooth_interpolant(&grid, &point) else {
+            continue;
+        };
+        let mut middle = [0_usize; 3];
+        for (axis, slot) in middle.iter_mut().enumerate() {
+            let along = (point[axis] - grid.origin()[axis]) / h;
+            *slot = (along.round() as usize).clamp(1, grid.dimensions()[axis] - 2);
+        }
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        for c in 0..3 {
+            for b in 0..3 {
+                for a in 0..3 {
+                    let v =
+                        grid.node_value([middle[0] + a - 1, middle[1] + b - 1, middle[2] + c - 1]);
+                    lo = lo.min(v);
+                    hi = hi.max(v);
+                }
+            }
+        }
+        assert!(
+            value >= lo - 1e-15 && value <= hi + 1e-15,
+            "{value} outside {lo}..{hi}"
+        );
+        checked += 1;
+    }
+    assert!(checked > 40);
+    Ok(())
+}
+
+// ---------------------------------------------------------------- lattice ----
+
+/// The corner of the unit cube with corner number `corner` (bits x, y, z).
+fn unit_corner(corner: usize) -> Vector3<f64> {
+    Vector3::new(
+        (corner & 1) as f64,
+        ((corner >> 1) & 1) as f64,
+        ((corner >> 2) & 1) as f64,
+    )
+}
+
+/// Positions inside and outside the unit cube.
+fn cube_points() -> impl Iterator<Item = Vector3<f64>> {
+    grid(-0.5, 1.5, 8).flat_map(|x| {
+        grid(-0.25, 1.25, 6)
+            .flat_map(move |y| grid(0.0, 1.0, 5).map(move |z| Vector3::new(x, y, z)))
+    })
+}
+
+/// Lean: `Kenoma.Lattice.weights_sum_to_one`.
+#[test]
+fn lattice_trilinear_weights_add_up_to_one() {
+    for local in cube_points() {
+        let sum: f64 = trilinear_weights(&local).iter().sum();
+        assert!((sum - 1.0).abs() < 1e-14, "{sum} at {local:?}");
+    }
+}
+
+/// Lean: `Kenoma.Lattice.weights_reproduce_affine`.
+#[test]
+fn trilinear_weights_carry_points_with_an_affine_motion() {
+    let a = Matrix3::new(1.3, -0.4, 0.2, 0.1, 0.8, -0.7, 0.5, 0.3, 1.1);
+    let b = Vector3::new(0.02, -0.01, 0.005);
+    for local in cube_points() {
+        let carried: Vector3<f64> = trilinear_weights(&local)
+            .iter()
+            .enumerate()
+            .map(|(corner, w)| (a * unit_corner(corner) + b) * *w)
+            .sum();
+        assert!((carried - (a * local + b)).norm() < 1e-14);
+    }
+}
+
+/// One brick of tissue, 10 × 20 × 15 mm, with filled fraction `fill` and
+/// its tissue shared unevenly among its eighths.
+fn cut_brick(fill: f64) -> Result<Solid, SolidError> {
+    let corners: Vec<Vector3<f64>> = (0..8)
+        .map(|corner| unit_corner(corner).component_mul(&Vector3::new(0.01, 0.02, 0.015)))
+        .collect();
+    let element = Element {
+        nodes: [0, 1, 2, 3, 4, 5, 6, 7],
+        material: 0,
+        fibre: Vector3::x(),
+        activation_group: 0,
+        fill,
+    };
+    let material = Material {
+        shear_modulus: 1.0e3,
+        bulk_modulus: 1.0e6,
+        fibre_law: None,
+    };
+    Solid::new(corners, vec![element], vec![material])?
+        .with_point_shares(vec![[1.7, 0.2, 0.9, 1.4, 0.3, 1.1, 0.6, 1.8]])
+}
+
+/// Lean: `Kenoma.Lattice.corner_masses_sum`.
+#[test]
+fn a_bricks_lumped_masses_add_up_to_its_point_masses() -> TestResult {
+    for fill in [1.0, 0.43, 0.05] {
+        let solid = cut_brick(fill)?;
+        let density = 1060.0;
+        let mass = BodyMass::new(&solid, &[density])?;
+        let points: f64 = solid.point_volumes(0).iter().map(|v| density * v).sum();
+        assert!(
+            (mass.total() - points).abs() < 1e-15,
+            "{} kg against {points} kg",
+            mass.total()
+        );
+    }
+    Ok(())
+}
+
+/// Lean: `Kenoma.Lattice.cut_brick_weight`.
+#[test]
+fn a_cut_bricks_corner_loads_add_up_to_its_weight() -> TestResult {
+    let gravity = Vector3::new(0.0, -9.81, 0.0);
+    for fill in [1.0, 0.43, 0.05] {
+        // Even shares: each of the eight points stands for an eighth.
+        let corners: Vec<Vector3<f64>> = (0..8).map(|corner| unit_corner(corner) * 0.008).collect();
+        let element = Element {
+            nodes: [0, 1, 2, 3, 4, 5, 6, 7],
+            material: 0,
+            fibre: Vector3::x(),
+            activation_group: 0,
+            fill,
+        };
+        let material = Material {
+            shear_modulus: 1.0e3,
+            bulk_modulus: 1.0e6,
+            fibre_law: None,
+        };
+        let solid = Solid::new(corners.clone(), vec![element], vec![material])?;
+        let density = 1060.0;
+        let mass = BodyMass::new(&solid, &[density])?;
+        let weight = Weight {
+            masses: mass.lumped(),
+            gravity,
+        };
+        let mut gradient = vec![Vector3::zeros(); 8];
+        weight.accumulate(&corners, &mut gradient, None, Curvature::Exact)?;
+        // The loads are minus the gradient of the weight's energy.
+        let loads: Vector3<f64> = gradient.iter().map(|g| -g).sum();
+        let expected = gravity * (density * fill * 0.008_f64.powi(3));
+        assert!(
+            (loads - expected).norm() < 1e-15,
+            "{loads:?} against {expected:?}"
+        );
+    }
+    Ok(())
+}
+
+/// The U of the book's laboratory: two prongs with a 4 mm slot between them.
+fn slotted(p: &Vector3<f64>) -> bool {
+    let (x, y) = (1000.0 * p.x, 1000.0 * p.y);
+    (2.0..22.0).contains(&x)
+        && ((2.0..14.0).contains(&y) || ((14.0..78.0).contains(&y) && !(10.0..14.0).contains(&x)))
+}
+
+/// Lean: `Kenoma.Lattice.copies_keep_the_fill`.
+#[test]
+fn copies_of_a_split_brick_keep_its_filled_fraction() -> TestResult {
+    let plain = SplitLattice::new(Vector3::zeros(), 0.008, [3, 10, 2], 4, slotted, false)?;
+    let split = SplitLattice::new(Vector3::zeros(), 0.008, [3, 10, 2], 4, slotted, true)?;
+    assert!(split.split_cube_count() > 0);
+    for cube in &plain.copies {
+        let copies: f64 = split
+            .copies
+            .iter()
+            .filter(|copy| copy.index == cube.index)
+            .map(|copy| copy.fill)
+            .sum();
+        assert!((copies - cube.fill).abs() < 1e-14, "{:?}", cube.index);
+    }
+    Ok(())
+}
+
+/// Lean: `Kenoma.Lattice.copies_follow_affine_motion`.
+#[test]
+fn copies_of_a_split_brick_follow_an_affine_motion() -> TestResult {
+    let split = SplitLattice::new(Vector3::zeros(), 0.008, [3, 10, 2], 4, slotted, true)?;
+    let a = Matrix3::new(1.1, 0.3, -0.2, -0.4, 0.9, 0.1, 0.2, -0.1, 1.2);
+    let b = Vector3::new(0.004, -0.002, 0.01);
+    let moved: Vec<Vector3<f64>> = split.reference.iter().map(|p| a * p + b).collect();
+    let h = split.sample_spacing();
+    let counts = split.sample_counts();
+    let mut checked = 0;
+    for k in 0..counts[2] {
+        for j in 0..counts[1] {
+            for i in 0..counts[0] {
+                let Some(copy) = split.owner([i, j, k]) else {
+                    continue;
+                };
+                let centre = Vector3::new(i as f64 + 0.5, j as f64 + 0.5, k as f64 + 0.5) * h;
+                let local = split.local(copy, &centre);
+                let carried: Vector3<f64> = trilinear_weights(&local)
+                    .iter()
+                    .zip(split.copies[copy].nodes)
+                    .map(|(w, node)| moved[node] * *w)
+                    .sum();
+                assert!((carried - (a * centre + b)).norm() < 1e-15);
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 1000);
+    Ok(())
+}
+
+// ----------------------------------------------------------------- newton ----
+
+/// Lean: `Kenoma.Newton.mass_term_positive_definite`.
+#[test]
+fn a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise() -> TestResult {
+    // A column of six bricks squeezed to 70 % of its height without being
+    // let widen: its exact stiffness has a direction of downward curvature.
+    let solid = Solid::block(
+        Vector3::zeros(),
+        Vector3::new(0.008, 0.048, 0.008),
+        [1, 6, 1],
+        Material {
+            shear_modulus: 5.0e3,
+            bulk_modulus: 5.0e6,
+            fibre_law: None,
+        },
+        Vector3::y(),
+    )?;
+    let x: Vec<Vector3<f64>> = solid
+        .reference()
+        .iter()
+        .map(|p| Vector3::new(p.x, 0.7 * p.y, p.z))
+        .collect();
+    let free: Vec<usize> = (0..solid.node_count())
+        .filter(|&n| solid.reference()[n].y > 1e-9 && solid.reference()[n].y < 0.048 - 1e-9)
+        .collect();
+    let mut index = vec![usize::MAX; solid.node_count()];
+    for (slot, &node) in free.iter().enumerate() {
+        index[node] = slot;
+    }
+    let dense = |matrix: &biomech::tissue::sparse::BlockMatrix| -> DMatrix<f64> {
+        let mut out = DMatrix::zeros(3 * free.len(), 3 * free.len());
+        for (row, column, block) in matrix.blocks() {
+            if index[row] == usize::MAX || index[column] == usize::MAX {
+                continue;
+            }
+            for a in 0..3 {
+                for b in 0..3 {
+                    out[(3 * index[row] + a, 3 * index[column] + b)] += block[(a, b)];
+                }
+            }
+        }
+        out
+    };
+    let mut stiffness = solid.stiffness_pattern();
+    solid.assemble(&x, &[0.0], Some(&mut stiffness))?;
+    let k = dense(&stiffness);
+    let lowest = k.clone().symmetric_eigenvalues().min();
+    assert!(
+        lowest < 0.0,
+        "the squeezed column should curve downward somewhere"
+    );
+    assert!(k.clone().cholesky().is_none());
+    let c = -lowest;
+    let mass = BodyMass::new(&solid, &vec![1060.0; solid.elements().len()])?;
+    let group = GroupMass::new(&[(Some(&mass), 0)], solid.node_count());
+    let m = free
+        .iter()
+        .map(|&n| group.lumped()[n])
+        .fold(f64::INFINITY, f64::min);
+    for margin in [1.01, 1.5, 4.0] {
+        // The step's coefficient 1/Δt² chosen so that m/Δt² = margin × c.
+        let coefficient = margin * c / m;
+        let prediction = Prediction {
+            coefficient,
+            anchor: x.clone(),
+        };
+        let inertia = Inertia {
+            mass: &group,
+            kind: MassMatrix::Lumped,
+            prediction: &prediction,
+        };
+        let mut with_mass = solid.stiffness_pattern();
+        solid.assemble(&x, &[0.0], Some(&mut with_mass))?;
+        let mut gradient = vec![Vector3::zeros(); solid.node_count()];
+        inertia.accumulate(&x, &mut gradient, Some(&mut with_mass), Curvature::Exact)?;
+        let shifted = dense(&with_mass);
+        assert!(shifted.clone().cholesky().is_some(), "margin {margin}");
+        // Sampled directions: the curvature is at least (m/Δt² − c) |d|².
+        for seed in 0..20 {
+            let d = DVector::from_fn(shifted.nrows(), |i, _| {
+                ((i * 7919 + seed * 104_729) % 1000) as f64 / 500.0 - 1.0
+            });
+            let curvature = d.dot(&(&shifted * &d));
+            assert!(curvature >= (coefficient * m - c) * d.dot(&d) * (1.0 - 1e-9));
+        }
     }
     Ok(())
 }

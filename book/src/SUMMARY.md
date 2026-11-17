@@ -63,16 +63,41 @@
 - [Fibres that feel their own speed](tissue/fibre-speed.md)
 - [Tissues that touch](tissue/contact.md)
 - [Tissue pulling on bone](tissue/attachment.md)
+- [Tissue that has weight](tissue/weight.md)
 - [Stage 5: a muscle in three dimensions](tissue/muscle-3d.md)
 
 # Solving
 
 - [Stiff equations and implicit steps](solving/stiff-steps.md)
 - [Solving many equations at once](solving/linear-systems.md)
+- [Steps near a saddle](solving/saddles.md)
 - [Pressure as an unknown, and multigrid](solving/multigrid.md)
 - [Tissue and skeleton together](solving/coupling.md)
+- [When tissue's own inertia matters](solving/inertia.md)
+- [Tissue that loses energy](solving/damping.md)
+- [Keeping the books on energy](solving/energy-ledger.md)
 - [How the simulator is checked](solving/trust.md)
 - [Fast methods and what they converge to](solving/fast-methods.md)
+
+# Surfaces, sheets and tendons
+
+- [Even triangles](interfaces/remeshing.md)
+- [Surfaces that touch everywhere](interfaces/surface-contact.md)
+- [Stuck, sliding, or free to part](interfaces/interface-laws.md)
+- [Barriers that never let surfaces cross](interfaces/barriers.md)
+- [Sheets that only pull](interfaces/membranes.md)
+- [Bending a sheet, and why thin bricks refuse to](interfaces/thin-bending.md)
+- [Fabrics: two families of fibres](interfaces/fabrics.md)
+- [Rods: a line and a frame](interfaces/rods.md)
+- [Tendons as bodies](interfaces/tendon-volumes.md)
+
+# How good is the answer?
+
+- [How fine is fine enough?](accuracy/convergence.md)
+- [Reading stress out of a body](accuracy/stress.md)
+- [Bricks of two sizes](accuracy/refinement.md)
+- [Bricks that can curve](accuracy/higher-order.md)
+- [Other ways to cut a body](accuracy/other-methods.md)
 
 # Shapes from numbers
 
