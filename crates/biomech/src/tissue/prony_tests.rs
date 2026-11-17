@@ -313,15 +313,14 @@ fn the_anisotropic_shape_has_the_two_shear_moduli() {
     across[(1, 2)] = gamma; // shear in the y–z plane
     assert!((2.0 * energy(&along) / (gamma * gamma) - 1.0).abs() < 1e-3);
     assert!((2.0 * energy(&across) / (gamma * gamma) - r).abs() < 1e-3);
-    // No energy from the anisotropic part under stretch along the fibres.
-    let stretch = Matrix3::from_diagonal(&Vector3::new(
-        1.2,
-        1.0 / 1.2_f64.sqrt(),
-        1.0 / 1.2_f64.sqrt(),
-    ));
-    let iso = match matrix_response(&stretch, MatrixShape::ISOTROPIC, &fibre, r, false) {
-        Ok((w, _, _)) => w,
-        Err(error) => panic!("{error}"),
-    };
-    assert!((energy(&stretch) - iso).abs() < 1e-12);
+    // A small isochoric stretch along the fibres: the isotropic stiffness,
+    // energy (3/2) ε² per unit modulus.
+    let e: f64 = 1e-3;
+    let l = 1.0 + e;
+    let stretch = Matrix3::from_diagonal(&Vector3::new(l, 1.0 / l.sqrt(), 1.0 / l.sqrt()));
+    assert!(
+        (energy(&stretch) / (1.5 * e * e) - 1.0).abs() < 1e-2,
+        "{}",
+        energy(&stretch)
+    );
 }

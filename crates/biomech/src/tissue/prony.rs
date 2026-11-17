@@ -173,15 +173,21 @@ impl PronySeries {
 /// transversely isotropic about the brick's fibre direction `a₀`,
 ///
 /// ```text
-/// ψ̂ = (r/2)(Ī₁ − 3) + ((1 − r)/2)(Ī₅/Ī₄ − Ī₄),   Ī₄ = J^{-2/3} a₀·C a₀, Ī₅ = J^{-4/3} a₀·C² a₀,
+/// ψ̂ = (r/2)(Ī₁ − 3) + (1 − r)[½(Ī₅/Ī₄ − Ī₄) + ⅜(Ī₄ − 1)²],
+/// Ī₄ = J^{-2/3} a₀·C a₀,   Ī₅ = J^{-4/3} a₀·C² a₀,
 /// ```
 ///
 /// with `r` the ratio of the shear modulus across the fibres (in the plane
 /// normal to them) to that along them (in a plane that contains them). At
 /// small strain it gives shear modulus 1 for shear in a plane containing
-/// the fibres and `r` for shear across them; the second part vanishes under
-/// any stretch along the fibres and under any rigid motion. `r = 1` is the
-/// isotropic matrix.
+/// the fibres, `r` for shear across them, and the isotropic matrix's
+/// stiffness 3 for an isochoric stretch along them: the `Ī₅` part vanishes
+/// under any stretch along the fibres, and the `Ī₄` part gives that
+/// stretch back the stiffness the `r`-scaled `Ī₁` part takes from it (the
+/// measurements, shear-wave speeds along and across the fibres, fix the
+/// two shear moduli only; keeping the along-fibre extension as it was is a
+/// judgement). Neither part sees a rigid motion. `r = 1` is the isotropic
+/// matrix.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MatrixShape {
     pub transverse_ratio: f64,
@@ -255,7 +261,14 @@ fn anisotropic_part(
     let d_i5 = (fa * ca.transpose() + (f * ca) * a.transpose()) * 2.0;
     let d_u = d_i5 / i4 - d_i4 * (i5 / (i4 * i4)) - d_i4;
     let d_s = inverse.transpose() * (-2.0 / 3.0 * s);
-    Ok((0.5 * s * u, (d_s * u + d_u * s) * 0.5))
+    // (3/4)(Ī₄ − 1)²/2: the along-fibre extension's stiffness given back.
+    let i4_bar = s * i4;
+    let d_i4_bar = d_s * i4 + d_i4 * s;
+    let e = i4_bar - 1.0;
+    Ok((
+        0.5 * s * u + 0.375 * e * e,
+        (d_s * u + d_u * s) * 0.5 + d_i4_bar * (0.75 * e),
+    ))
 }
 
 /// Second Piola–Kirchhoff stress of `ψ̂` at `f`: `Ŝ = F⁻¹ ∂ψ̂/∂F`.

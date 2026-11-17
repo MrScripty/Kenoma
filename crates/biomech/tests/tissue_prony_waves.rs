@@ -23,6 +23,8 @@
 //! Ignored measurements (`--ignored --nocapture`); they print each of
 //! R14c's criteria with its verdict.
 
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
 use std::f64::consts::PI;
 
 const DENSITY: f64 = 1060.0;

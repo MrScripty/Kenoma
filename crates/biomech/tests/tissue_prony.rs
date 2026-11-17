@@ -39,6 +39,9 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
+/// A time, a strain and a stress.
+type Sample = (f64, f64, f64);
+
 const SHEAR: f64 = 5230.0;
 const DENSITY: f64 = 1060.0;
 
@@ -410,7 +413,7 @@ fn tendon_history(
     law: &BodyLaw,
     strain: impl Fn(f64) -> f64,
     times: &[f64],
-) -> Result<Vec<(f64, f64, f64)>, Box<dyn Error>> {
+) -> Result<Vec<Sample>, Box<dyn Error>> {
     tendon_history_on(&one_brick(true)?, law, strain, times)
 }
 
@@ -419,7 +422,7 @@ fn tendon_history_on(
     law: &BodyLaw,
     strain: impl Fn(f64) -> f64,
     times: &[f64],
-) -> Result<Vec<(f64, f64, f64)>, Box<dyn Error>> {
+) -> Result<Vec<Sample>, Box<dyn Error>> {
     let reference = solid.reference().to_vec();
     let s_of = |e: f64| e - 0.02; // `placed` stretches to 1.02 + s
     let mut state = BodyState::relaxed(law);
@@ -644,6 +647,12 @@ fn skeleton(joint: Joint) -> Result<Multibody, Box<dyn Error>> {
 /// The block of relaxed muscle bound at its base, its ground substance the
 /// matrix law.
 fn block() -> Result<CoupledTissue, Box<dyn Error>> {
+    block_with(MatrixShape::ISOTROPIC, Vector3::y())
+}
+
+/// [`block`] with the matrix law's shape `shape` about fibres along
+/// `fibre`.
+fn block_with(shape: MatrixShape, fibre: Vector3<f64>) -> Result<CoupledTissue, Box<dyn Error>> {
     let solid = Solid::block(
         Vector3::zeros(),
         Vector3::repeat(SIDE),
@@ -653,7 +662,7 @@ fn block() -> Result<CoupledTissue, Box<dyn Error>> {
             bulk_modulus: 1000.0 * SHEAR,
             fibre_law: None,
         },
-        Vector3::y(),
+        fibre,
     )?;
     let attachments = solid
         .reference()
@@ -681,7 +690,7 @@ fn block() -> Result<CoupledTissue, Box<dyn Error>> {
         Some((
             MatrixLaw {
                 series: matrix_series(),
-                shape: MatrixShape::ISOTROPIC,
+                shape,
             },
             &vec![true; bricks],
         )),
@@ -702,7 +711,15 @@ fn ring(
     dt: f64,
     duration: f64,
 ) -> Result<(Vec<f64>, Vec<EnergyStep>), Box<dyn Error>> {
-    let mut tissue = block()?;
+    ring_in(block()?, integrator, dt, duration)
+}
+
+fn ring_in(
+    mut tissue: CoupledTissue,
+    integrator: Integrator,
+    dt: f64,
+    duration: f64,
+) -> Result<(Vec<f64>, Vec<EnergyStep>), Box<dyn Error>> {
     let carriage = skeleton(Joint::Prismatic { axis: Vector3::x() })?;
     let node = tissue
         .body(0)
@@ -822,6 +839,46 @@ fn the_prony_block_rings_with_the_law_s_damping_at_any_step() -> TestResult {
             - zetas.iter().cloned().fold(f64::INFINITY, f64::min);
         assert!(spread < 0.02, "ρ∞ {rho}: ζ spread {spread}");
     }
+    Ok(())
+}
+
+#[test]
+fn the_anisotropic_matrix_rings_slower_when_it_shears_across_the_fibres() -> TestResult {
+    // `matrix-anisotropic` (Gennisson 2010's 1.58/5.86): the block's
+    // sideways mode shears it in the x–y plane. With fibres along y that
+    // plane contains them (the along-fibre modulus, unchanged); with fibres
+    // along z it is across them (r = 0.27 of it).
+    let ratio = 1.58 / 5.86;
+    let mut found = Vec::new();
+    for (name, shape, fibre) in [
+        ("isotropic", MatrixShape::ISOTROPIC, Vector3::y()),
+        (
+            "anisotropic, fibres along y",
+            MatrixShape {
+                transverse_ratio: ratio,
+            },
+            Vector3::y(),
+        ),
+        (
+            "anisotropic, fibres along z",
+            MatrixShape {
+                transverse_ratio: ratio,
+            },
+            Vector3::z(),
+        ),
+    ] {
+        let (x, _) = ring_in(
+            block_with(shape, fibre)?,
+            Integrator::bossak(0.5),
+            0.0025,
+            0.6,
+        )?;
+        let (period, kept) = period_and_decay(&x, 0.0025, 2.5);
+        println!("{name}: {:.2} Hz, {kept:.3} kept per period", 1.0 / period);
+        found.push(1.0 / period);
+    }
+    assert!((found[1] / found[0] - 1.0).abs() < 0.1, "{found:?}");
+    assert!(found[2] < 0.8 * found[0], "{found:?}");
     Ok(())
 }
 
