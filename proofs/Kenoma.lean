@@ -13,3 +13,6 @@ import Kenoma.TimeStepping
 import Kenoma.Control
 import Kenoma.Tissue
 import Kenoma.Rigid
+import Kenoma.Convergence
+import Kenoma.Stress
+import Kenoma.Elements

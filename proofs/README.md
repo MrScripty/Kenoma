@@ -49,6 +49,9 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
 | `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance |
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
+| `Kenoma/Convergence.lean` | The order of convergence read from three answers; Richardson extrapolation |
+| `Kenoma/Stress.lean` | Symmetry of the Cauchy stress, fibre stress between the principal stresses, von Mises without pressure, the nodal average and the checkerboard, patch fits |
+| `Kenoma/Elements.lean` | Quadratic weights, the mean volume ratio, counting volume conditions, ties at a 2:1 edge, the quadratic B-spline |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |
