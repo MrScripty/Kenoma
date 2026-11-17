@@ -96,7 +96,9 @@ use super::viscosity::{
 use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
+mod in_time;
 mod ledger;
+pub use in_time::{ContactInTime, LaggedUpdate, LIMITED_SHARES};
 pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
 
 /// The surface of a body that can touch bones and other bodies.
@@ -514,6 +516,12 @@ pub struct CoupledTissue {
     /// balance (`None` for the second direction of a pair, which the
     /// interface of the first covers); empty until then.
     shared: Vec<Option<SharedInterface>>,
+    /// The pose and activations the last balance ended with, kept while
+    /// [`TissuePath::contact_in_time`] or [`TissuePath::consistent_start`]
+    /// needs them for the next step's start ([`in_time`]).
+    last_balance: Option<in_time::LastBalance>,
+    /// The contact updates made between steps ([`Self::lagged_updates`]).
+    lagged_updates: Vec<LaggedUpdate>,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -537,6 +545,12 @@ pub struct TissuePath {
     /// one permanent interface each ([`super::interface`]), paired in the
     /// shape of the first balance; `None` keeps the contact.
     pub interfaces: Option<SharedInterfaces>,
+    /// Round P15. Whether the contact state is updated within each solve or
+    /// once between time steps ([`ContactInTime`], [`in_time`]).
+    pub contact_in_time: ContactInTime,
+    /// Round P15. A time step from rest begins with the acceleration that
+    /// balances the forces at its start instead of none ([`in_time`]).
+    pub consistent_start: bool,
 }
 
 /// Updates of the contact pressures in one solve that may fail to lower
@@ -1053,6 +1067,8 @@ impl CoupledTissue {
             ledger: None,
             ledger_start: None,
             shared: Vec::new(),
+            last_balance: None,
+            lagged_updates: Vec::new(),
         })
     }
 
@@ -1755,8 +1771,10 @@ impl CoupledTissue {
             self.ledger.as_ref().map(Vec::len),
             self.ledger_start.clone(),
         );
+        let last_balance = self.last_balance.clone();
         let outcome = self.advance(skeleton, q, activations, None);
         self.set_shape(&shape)?;
+        self.last_balance = last_balance;
         // Nothing happened: the ledger forgets the balance.
         if let (Some(ledger), Some(lines)) = (self.ledger.as_mut(), lines) {
             ledger.truncate(lines);
@@ -1895,15 +1913,36 @@ impl CoupledTissue {
         // ([`super::dynamics`]). A balance without a step leaves the tissue
         // at rest, as does a step without inertia.
         let inertia = time_step.zip(self.dynamics.inertia);
+        // Where the last balance ended: the pose a lagged contact update and
+        // a consistent start are taken in ([`in_time`]).
+        let last_kinematics = match &self.last_balance {
+            Some(last) if last.pose.len() == q.len() => skeleton.kinematics(&last.pose)?,
+            _ => kinematics.clone(),
+        };
+        let mut at_rest: Vec<Option<NodeMotion>> = match inertia {
+            Some(_) if self.path.consistent_start => {
+                let last_activations = self
+                    .last_balance
+                    .as_ref()
+                    .map(|last| &last.activations[..])
+                    .filter(|list| list.len() == activations.len())
+                    .unwrap_or(activations);
+                self.consistent_starts(&last_kinematics, last_activations)?
+            }
+            _ => vec![None; self.groups.len()],
+        };
         let motions: Vec<Option<NodeMotion>> = self
             .groups
             .iter_mut()
-            .map(|group| {
+            .zip(at_rest.iter_mut())
+            .map(|(group, at_rest)| {
                 let motion = group.motion.take();
                 let (Some((step, options)), Some(_)) = (inertia, &group.mass) else {
                     return None;
                 };
-                let motion = motion.unwrap_or_else(|| NodeMotion::at_rest(group.x.len()));
+                let motion = motion
+                    .or_else(|| at_rest.take())
+                    .unwrap_or_else(|| NodeMotion::at_rest(group.x.len()));
                 group.prediction = Some(options.integrator.predict(step, &group.x, &motion));
                 Some(motion)
             })
@@ -1943,7 +1982,16 @@ impl CoupledTissue {
         let pair_multipliers = self.pair_multipliers.clone();
         let pair_frozen = self.pair_frozen.clone();
         let energy_before = self.augmentation_energy;
-        let outcome = self.solve_augmented(&kinematics, activations, histories.as_deref(), &starts);
+        let lagged = (time_step.is_some() && self.path.contact_in_time.is_lagged())
+            .then_some(&last_kinematics);
+        let updates_before = self.lagged_updates.len();
+        let outcome = self.solve_augmented(
+            &kinematics,
+            activations,
+            histories.as_deref(),
+            &starts,
+            lagged,
+        );
         let (shapes, reports) = match outcome {
             Ok(solved) => solved,
             Err(error) => {
@@ -1958,6 +2006,7 @@ impl CoupledTissue {
                 self.pair_multipliers = pair_multipliers;
                 self.pair_frozen = pair_frozen;
                 self.augmentation_energy = energy_before;
+                self.lagged_updates.truncate(updates_before);
                 return Err(error);
             }
         };
@@ -2063,6 +2112,12 @@ impl CoupledTissue {
             ledger.push(line);
             self.ledger_start = start;
         }
+        if load.is_ok() && (self.path.contact_in_time.is_lagged() || self.path.consistent_start) {
+            self.last_balance = Some(in_time::LastBalance {
+                pose: q.clone(),
+                activations: activations.to_vec(),
+            });
+        }
         load
     }
 
@@ -2078,8 +2133,15 @@ impl CoupledTissue {
         activations: &[Vec<f64>],
         histories: Option<&[FibreHistory]>,
         starts: &[Vec<Vector3<f64>>],
+        lagged: Option<&Kinematics>,
     ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
-        self.take_planes(kinematics, activations, histories, starts)?;
+        // Lagged ([`TissuePath::contact_in_time`]): the contact state is
+        // updated once, where the last step ended, and held through the
+        // step's one solve.
+        match lagged {
+            Some(last) => self.lagged_update(last, starts)?,
+            None => self.take_planes(kinematics, activations, histories, starts)?,
+        }
         let (moved, stale) = self.hold_interfaces(starts)?;
         if let (Some(trace), true) = (self.trace, self.shared.iter().any(Option::is_some)) {
             trace(&format!(
@@ -2119,6 +2181,9 @@ impl CoupledTissue {
                 })
                 .collect();
             shapes = next;
+        }
+        if lagged.is_some() {
+            return Ok((shapes, reports));
         }
         // With the pressures solved for in the searches
         // ([`PathOptions::semismooth`]) they are not updated between them:
