@@ -4,6 +4,7 @@
 use std::process::ExitCode;
 
 use kenoma_desktop::cli::{self, Command};
+use kenoma_desktop::replay::ReplayRun;
 use kenoma_desktop::{app, headless};
 
 /// Exit status for a command line that could not be understood.
@@ -49,24 +50,70 @@ fn run(command: Command) -> Result<(), String> {
             );
         }
         Command::Window => {
-            app::run(None).map_err(|error| error.to_string())?;
+            app::run(None, None).map_err(|error| error.to_string())?;
         }
-        Command::Smoke { frames } => {
-            let report = app::run(Some(frames))
+        Command::Replay {
+            request,
+            out: Some(out),
+            ..
+        } => {
+            let shot =
+                headless::replay_screenshot(&request, &out).map_err(|error| error.to_string())?;
+            println!(
+                "wrote {} ({}×{}, {} at t = {:.3} s, rendered by {})",
+                out.display(),
+                shot.shot.width,
+                shot.shot.height,
+                request.run.display(),
+                shot.shot.time,
+                shot.shot.adapter,
+            );
+            if let Some(pointed) = shot.pointed {
+                println!("under the pointer: {pointed}");
+            }
+        }
+        Command::Replay {
+            request,
+            out: None,
+            smoke: None,
+        } => {
+            let run = ReplayRun::open(&request.run, request.stress_path().as_deref())
+                .map_err(|error| error.to_string())?;
+            app::run(None, Some((run, request))).map_err(|error| error.to_string())?;
+        }
+        Command::Replay {
+            request,
+            out: None,
+            smoke: Some(frames),
+        } => {
+            let run = ReplayRun::open(&request.run, request.stress_path().as_deref())
+                .map_err(|error| error.to_string())?;
+            let report = app::run(Some(frames), Some((run, request)))
                 .map_err(|error| error.to_string())?
                 .ok_or("the smoke run produced no report")?;
-            println!(
-                "smoke: {} frames drawn, {} with the 3D viewport rendered; labs shown: {}; \
-                 rendered by {}",
-                report.frames_drawn,
-                report.viewport_frames,
-                report.labs_shown.join(", "),
-                report.adapter,
-            );
-            if let Some(failure) = report.failure() {
-                return Err(format!("smoke run failed: {failure}"));
-            }
+            smoke_verdict(&report)?;
+        }
+        Command::Smoke { frames } => {
+            let report = app::run(Some(frames), None)
+                .map_err(|error| error.to_string())?
+                .ok_or("the smoke run produced no report")?;
+            smoke_verdict(&report)?;
         }
     }
     Ok(())
+}
+
+/// Prints what a smoke run saw; an error if it does not count as a pass.
+fn smoke_verdict(report: &app::SmokeReport) -> Result<(), String> {
+    println!(
+        "smoke: {} frames drawn, {} with the 3D viewport rendered; shown: {}; rendered by {}",
+        report.frames_drawn,
+        report.viewport_frames,
+        report.labs_shown.join(", "),
+        report.adapter,
+    );
+    match report.failure() {
+        Some(failure) => Err(format!("smoke run failed: {failure}")),
+        None => Ok(()),
+    }
 }

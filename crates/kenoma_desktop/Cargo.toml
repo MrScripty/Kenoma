@@ -13,7 +13,13 @@ name = "kenoma"
 path = "src/main.rs"
 
 [dependencies]
+# The replay player reads recordings and stress files with the readers in
+# `biomech_arm` and places the bones with `biomech`'s kinematics.
+biomech = { path = "../biomech" }
+biomech_arm = { path = "../biomech_arm" }
 biomech_labs = { path = "../biomech_labs" }
+nalgebra.workspace = true
+serde_json.workspace = true
 bytemuck.workspace = true
 # Window, event loop and egui integration. `wgpu_no_default_features` selects
 # the wgpu renderer without pulling in every wgpu backend; the backends are

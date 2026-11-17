@@ -259,6 +259,49 @@ impl Viewport {
         })
     }
 
+    /// Renders a scene its caller built, with meshes it put on the GPU
+    /// through [`Self::renderer_mut`], into the colour target, with
+    /// `legends` to be painted over it. Draws no labels.
+    pub fn draw_scene(
+        &mut self,
+        scene: &scene3d::Scene,
+        legends: Vec<SceneLegend>,
+        palette: &Palette,
+        size: [u32; 2],
+        pixels_per_point: f32,
+    ) -> Result<DrawnFrame, ViewportError> {
+        let [width, height] = size;
+        self.camera.set_aspect(width as f32, height as f32);
+        let view = self.camera.view();
+        let environment = Environment::studio(Rgba::from_srgb_hex(palette.background));
+        let stats = self
+            .renderer
+            .render(size, pixels_per_point, &view, scene, &environment)?;
+        self.frames_rendered += 1;
+        Ok(DrawnFrame {
+            view,
+            labels: Vec::new(),
+            callouts: Vec::new(),
+            legends,
+            stats,
+        })
+    }
+
+    /// The renderer behind the viewport, for a caller that keeps meshes of
+    /// its own on the GPU and draws them with [`Self::draw_scene`]. Such a
+    /// caller owns those meshes and removes them when it is done.
+    pub fn renderer_mut(&mut self) -> &mut scene3d::Renderer {
+        &mut self.renderer
+    }
+
+    /// Frees the egui texture that shows this viewport, for a viewport that
+    /// is being closed while the interface that showed it lives on.
+    pub fn release_texture(&mut self, egui_renderer: &mut egui_wgpu::Renderer) {
+        if let Some((id, _)) = self.texture.take() {
+            egui_renderer.free_texture(&id);
+        }
+    }
+
     /// Puts the lab's meshes on the GPU and adds them to the scene.
     ///
     /// Meshes are matched to last frame's by position in the list. One whose
@@ -366,6 +409,28 @@ impl Viewport {
         palette: &Palette,
         lab_azimuth: f32,
     ) -> egui::Response {
+        self.show_with(
+            ui,
+            device,
+            egui_renderer,
+            palette,
+            |viewport, pixels, scale| viewport.draw_lab(items, palette, pixels, scale, lab_azimuth),
+        )
+    }
+
+    /// [`Self::show`] for a picture drawn by `draw` instead of a lab's
+    /// scene: the same input, texture, legends, labels and error handling.
+    /// `draw` receives the viewport, the size in physical pixels and the
+    /// physical pixels per logical pixel, and renders one frame, for
+    /// example with [`Self::draw_scene`].
+    pub fn show_with(
+        &mut self,
+        ui: &mut egui::Ui,
+        device: &wgpu::Device,
+        egui_renderer: &egui::mutex::RwLock<egui_wgpu::Renderer>,
+        palette: &Palette,
+        draw: impl FnOnce(&mut Self, [u32; 2], f32) -> Result<DrawnFrame, ViewportError>,
+    ) -> egui::Response {
         let size = ui.available_size().max(egui::vec2(32.0, 32.0));
         let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
         response.widget_info(|| {
@@ -379,7 +444,7 @@ impl Viewport {
             ((rect.height() * pixels_per_point).round() as u32).max(1),
         ];
         let painter = ui.painter().with_clip_rect(rect);
-        match self.draw_lab(items, palette, pixels, pixels_per_point, lab_azimuth) {
+        match draw(self, pixels, pixels_per_point) {
             Ok(frame) => {
                 let texture = self.texture_id(device, &mut egui_renderer.write());
                 if let Some(texture) = texture {
