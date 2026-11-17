@@ -373,7 +373,9 @@ fn muscle_definition(
     TissueMuscleDefinition {
         name: muscle.name.clone(),
         atlas_file: muscle.surface.clone(),
-        volume: rounded(surface.mesh.signed_volume() * 1e3) / 1e3,
+        // Rounded to 1e-13 m³: a muscle as small as ECRL (25 cm³) must keep
+        // its enclosed volume to better than a millionth.
+        volume: rounded(surface.mesh.signed_volume() * 1e6) / 1e6,
         surface: surface_definition(&surface.mesh),
         origin: attachment(&ends.from_on, &ends.origin, &ends.origin_rule),
         insertion: attachment(&ends.to_on, &ends.insertion, &ends.rule),
