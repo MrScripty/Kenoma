@@ -559,11 +559,11 @@ notes = "14 young men; MRI elbow flexor CSA at 8 sites (1 cm proximal to 6 cm di
 [kobayashi2026]
 citation = "Kobayashi Y, Maeo S, Eihara Y, Ono M, Sato M, Sugiyama T, Kanehisa H, Isaka T (2026). Exercise-specific preferential hypertrophy of individual elbow flexor muscles after incline versus preacher dumbbell curl training. Journal of Sports Sciences 44:3288-3301."
 doi = "10.1080/02640414.2026.2741751"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1080/02640414.2026.2741751%22&resultType=core&format=json"
-read = "abstract"
-verified = "2026-11-16"
-licence = "CC BY (per Unpaywall)"
-notes = "21 untrained adults; MRI CSA profiles of biceps, brachialis and brachioradialis sampled at 1% intervals along muscle length, regional volumes (proximal 1-33%, middle 34-66%, distal 67-100%). Abstract gives only hypertrophy percentages. Open CC BY version at tandfonline returned HTTP 403 to our tools; the full text should hold baseline per-muscle CSA profiles - high-value lead."
+url = "https://doi.org/10.1080/02640414.2026.2741751"
+read = "full"
+verified = "2026-11-17"
+licence = "CC BY 4.0 (stated on the article's first page: 'distributed under the terms of the Creative Commons Attribution License (http://creativecommons.org/licenses/by/4.0/)')"
+notes = "Read in full on 2026-11-17 from the publisher's PDF supplied by the owner (the tandfonline page returns HTTP 403 to our tools). Values in reference/measurements/f_kobayashi2026_elbow_flexor_acsa_profiles.csv. 21 untrained adults (11 F, 10 M; 23.3 +/- 2.1 y; 167.8 +/- 7.4 cm; 63.5 +/- 12.6 kg; all right-dominant), one arm trained with incline and the other with preacher dumbbell curls for 12 weeks. 3 T MRI, supine, arm extended and relaxed; 2.5 mm slices with 2.5 mm gaps, areas traced on every other slice; profiles resampled every 1 % of length. The mean cross-section profiles (Pre and Post, +/- SD) are ONLY in Figure 4, a raster image, so they were not digitised; the peak places and values were read by eye (biceps peak about 48 % of length from the proximal end, about 7.2 cm2 before training; brachialis plateau 50-65 %, about 8.3 cm2; brachioradialis about 57 %, 5.6 cm2). Absolute volumes are only in Figure 3 (raster) and the supplementary tables, which were not obtained. Text gives the volume changes (biceps +22.1 % incline, +18.9 % preacher). Data on request from the corresponding author (S. Maeo)."
 
 [maeo2023]
 citation = "Maeo S, Wu Y, Huang M, Sakurai H, Kusagawa Y, Sugiyama T, Kanehisa H, Isaka T (2023). Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position. European Journal of Sport Science 23(7):1240-1250."
@@ -771,9 +771,9 @@ citation = "Fukuda N, Konda S, Umehara J, Hirashima M (2024). Efficient musculos
 doi = "10.1038/s41598-024-67125-3"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11239816/fullTextXML"
 read = "full"
-verified = "2026-11-16"
-licence = "CC BY 4.0 (article)"
-notes = "88 healthy males (22.7 +/- 2.6 y, 172.0 +/- 5.2 cm, 64.0 +/- 9.1 kg), left upper limb neck to wrist, 3 T T1 VIBE Dixon 1.0 x 1.0 x 1.5 mm. 24-element template (upper arm and shoulder) segmented by an expert in >50 h; tool-assisted labels for 87 participants and expert-refined labels for 20 (about 20 h each); 22 musculoskeletal elements (pectoralis major parts merged). Element list is in Fig. 3c (not in text). 'The data that support the findings of this study are available from the corresponding author on reasonable request.' Largest arm-muscle segmentation set found, but on request only."
+verified = "2026-11-17"
+licence = "CC BY 4.0 (article; stated in the publisher's PDF, read 2026-11-17). The data carry no licence: on request only. (The authors' Seg Muscle plugin for 3D Slicer has its own terms, stated in the Discussion; it is not used here.)"
+notes = "Re-read 2026-11-17 in the publisher's PDF supplied by the owner; values in reference/measurements/f_multi_arm_muscle_image_datasets.csv; data request note for the owner in docs/plans/accurate-arm-baseline/reports/fukuda2024-data-request.md. Corresponding author M. Hirashima (NICT CiNet). 88 healthy males (22.7 +/- 2.6 y, 172.0 +/- 5.2 cm, 64.0 +/- 9.1 kg), left upper limb neck to wrist, 3 T T1 VIBE Dixon 1.0 x 1.0 x 1.5 mm. 24-element template (upper arm and shoulder) segmented by an expert in >50 h; tool-assisted labels for 87 participants and expert-refined labels for 20 (about 20 h each); 22 musculoskeletal elements (pectoralis major parts merged). Element list (Fig. 3c): humerus, clavicle, scapula, biceps brachii, brachialis, coracobrachialis, three deltoid parts, triceps brachii, infraspinatus, pectoralis minor, subscapularis, supraspinatus, teres minor, teres major, trapezius, latissimus dorsi, serratus anterior, three pectoralis major parts, rhomboid, levator scapulae; no forearm muscles. Network Dice 78.6 +/- 6.99 % (Expert-20), 80.7 +/- 2.78 % (Tool-87); volume error 15.8 +/- 10.3 cm3 averaged over elements; per-element values in Fig. 6 (vector graphics). 'The data that support the findings of this study are available from the corresponding author on reasonable request.' Largest arm-muscle segmentation set found, but on request only."
 
 [diaz2026-bham]
 citation = "Diaz MT, Benoit AR, Kearney KM, Kelly TF, Lindbeck EM, Tappan I, et al. (2026). A hand biomechanics dataset of kinematics, kinetics, electromyography, and imaging in healthy adults. Scientific Data. PMC13111597."
@@ -821,13 +821,13 @@ licence = "CC BY-NC 3.0 (article)"
 notes = "Visible Korean male cadaver: 'age, 33 yr; cause of death, pneumonia; height, 1.64 m; weight, 55 kg'. 642 surface models, about three-quarters from 286 muscles and 187 bones, including an 'Upper limb (Right)' bookmark. Distributed as one 73 MB 3-D PDF (Adobe Reader, Windows) from anatomy.co.kr, 'free and does not require registration'. Meshes are reduced and locked inside PDF; full-resolution Mimics/STL data not stated as downloadable."
 
 [pallareslopez2026]
-citation = "Pallares-Lopez R, Folgado D, Magana-Salgado U, Rosendorf J, et al. (2026). A multimodal biomechanics dataset with synchronized kinematics and internal tissue motions during reaching. Scientific Data. PMC13149674. Data: Figshare 10.6084/m9.figshare.31030252."
+citation = "Pallares-Lopez R, Folgado D, Magana-Salgado U, Rosendorf J, Ryu E, Feigin-Almon M, Gamboa H, Daniel L, Anthony BW, Namburi P (2026). A multimodal biomechanics dataset with synchronized kinematics and internal tissue motions during reaching. Scientific Data 13:709. PMC13149674. Data: Figshare 10.6084/m9.figshare.31030252."
 doi = "10.1038/s41597-026-07019-3"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13149674/fullTextXML"
 read = "full"
-verified = "2026-11-16"
-licence = "CC BY 4.0 (article and Figshare dataset)"
-notes = "36 adults (26.1 +/- 7.3 y; 15 M, 19 F, 2 non-binary; 171.6 +/- 9.0 cm; 65.4 +/- 10.8 kg). Transverse B-mode ultrasound video of triceps and brachialis during slow reaching with 11 frame-tracked points (humerus, inside each muscle, intermuscular boundary), 5-marker motion capture, EMG, accelerometry. Not a 3-D segmentation, but open validation data for in-plane deformation of the upper-arm muscles."
+verified = "2026-11-17"
+licence = "CC BY 4.0 (article and Figshare dataset; both stated in the publisher's PDF, Data availability and licence footer, read 2026-11-17)"
+notes = "Re-read 2026-11-17 in the publisher's PDF supplied by the owner; values in reference/measurements/f_multi_arm_muscle_image_datasets.csv. Data: https://doi.org/10.6084/m9.figshare.31030252 (dataset.csv, data.zip with one HDF5 and one MP4 per participant, about 2 GB; not downloaded). Code: https://github.com/RogerPallares/reaching-dataset (licence not read). Probe muscle thickness (humerus to fat) 13.4 +/- 4.6 mm. 36 adults (26.1 +/- 7.3 y; 15 M, 19 F, 2 non-binary; 171.6 +/- 9.0 cm; 65.4 +/- 10.8 kg). Transverse B-mode ultrasound video of triceps and brachialis during slow reaching with 11 frame-tracked points (humerus, inside each muscle, intermuscular boundary), 5-marker motion capture, EMG, accelerometry. Not a 3-D segmentation, but open validation data for in-plane deformation of the upper-arm muscles."
 
 [shang2026]
 citation = "Shang RG, Xie SY, Liao LQ, Qin GZ, Zhu XY, Wang ZH, Xie JH, et al. (2026). Development, validation, and biomechanical evaluation of a high-fidelity finite element model of the forearm musculoskeletal system. BMC Musculoskeletal Disorders. PMC13001280."
@@ -878,7 +878,7 @@ url = "https://b2find.eudat.eu/dataset/467047ed-781c-5ac0-82c3-c7b6f5e17e30"
 read = "abstract"
 verified = "2026-11-17"
 licence = "CC BY 4.0"
-notes = "B2FIND/DaRUS record: FE results (HDF5) of an upper-arm model from the Visible Human Male: humerus, radius, ulna, elbow hinge, five muscles (triceps, anconeus, biceps, brachialis, brachioradialis); element and node positions, stresses and node connectivity at equilibrium per activation; Python loader. Gives the mesh topology of the Stuttgart (Roehrle) arm model under CC BY. Companion DaRUS-3795 (PerSiVal biceps surrogate data). R12d (2026-11-17) read the DaRUS landing page (https://darus.uni-stuttgart.de/, dataset doi:10.18419/darus-3302): licence CC BY 4.0 confirmed; files arm_dataset.hdf5 (7.1 GB), load_data.py and README.md; the geometry is 'modeled after the Visible Human Male dataset'. Linear tetrahedra, 52,188-272,313 per muscle (avci-rohrle-2024). A second, independent arm geometry for surface-distance checks."
+notes = "B2FIND/DaRUS record: FE results (HDF5) of an upper-arm model from the Visible Human Male: humerus, radius, ulna, elbow hinge, five muscles (triceps, anconeus, biceps, brachialis, brachioradialis); element and node positions, stresses and node connectivity at equilibrium per activation; Python loader. Gives the mesh topology of the Stuttgart (Roehrle) arm model under CC BY. Companion DaRUS-3795 (PerSiVal biceps surrogate data). R12d (2026-11-17) read the DaRUS landing page (https://darus.uni-stuttgart.de/, dataset doi:10.18419/darus-3302): licence CC BY 4.0 confirmed; files arm_dataset.hdf5 (7.1 GB), load_data.py and README.md; the geometry is 'modeled after the Visible Human Male dataset'. Linear tetrahedra, 52,188-272,313 per muscle (avci-rohrle-2024). CORRECTION (owner, 2026-11-17): this is not an original source but a simulated data set: forward-simulation results on a finite-element geometry modelled after the Visible Human Male. Use it to compare simulations (this project's against Stuttgart's), not as anatomical data, and not as a second, independent subject or geometry; R10b, R12d and the R12 synthesis carry a correction note where they called it one. Not downloaded (7.1 GB)."
 
 [dsem-simtk]
 citation = "Delft Shoulder and Elbow Model SimTK project page (downloads CWRU upper limb model, DSEM-4-3, Shoulder movements database)."

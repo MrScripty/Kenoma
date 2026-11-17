@@ -361,7 +361,7 @@ One ordered list combining R12a §8, R12b §4, R12c §5 and R12d §7.
   - volume (`holzbaur2007vol`, `vidt2012`);
   - footprints (R10b);
   - shape under contraction (`openarm_simtk`, `zhong2008`, `akagi2011`);
-  - surface distance to a second subject (`kneifl2023-darus`).
+  - surface distance to a second subject (`kneifl2023-darus`). [Corrected by the owner, 2026-11-17, below: it is a simulated data set, usable to compare simulations, not as a second subject.]
 - **Fixes.**
   - The atlas brachialis is about half the measured young-adult mean (76.7 against 143.7 cm³), so the flexors' share of strength is the atlas's.
   - Pennation at broad origins.

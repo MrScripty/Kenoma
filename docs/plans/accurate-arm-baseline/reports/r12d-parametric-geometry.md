@@ -11,6 +11,8 @@ Research round R12d, 2026-11-17. The owner wants to consider building the muscle
 
 Proposed registry ids are given in the Sources table (section 9). Ids already in the registry are used as they are.
 
+**Correction (2026-11-17, owner).** `kneifl2023-darus` is not an original anatomical source. It is a simulated data set: forward-simulation results of a finite-element model whose geometry was modelled after the Visible Human Male. It may be used to compare simulations with simulations, not as anatomical data, and so not as a second, independent subject or geometry. The text below that calls it so is kept as written and marked "[corrected]".
+
 ## Summary
 
 1. **The atlas meshes are poor input for contact and for anything thinner than a cell** (computed here, section 1).
@@ -36,7 +38,7 @@ Proposed registry ids are given in the Sources table (section 9). Ids already in
    - In the calf, the first mode, mostly width and thickness, explains 27–42 % of the shape variance (`lindemann2025`).
    - An upper-limb shape model would need the on-request NICT set (`fukuda2024`, 88 men) or new segmentations.
 5. **Open data to drive and check shapes is thin but real** (section 4).
-   - Under CC BY: Stuttgart's five Visible-Human elbow muscles (`kneifl2023-darus`, now confirmed CC BY 4.0, 7.1 GB HDF5) and OpenArm's volumetric ultrasound of the biceps at three elbow angles and three loads (`openarm_simtk`).
+   - Under CC BY: Stuttgart's five Visible-Human elbow muscles (`kneifl2023-darus`, now confirmed CC BY 4.0, 7.1 GB HDF5; [corrected]: simulation results, not anatomical data) and OpenArm's volumetric ultrasound of the biceps at three elbow angles and three loads (`openarm_simtk`).
    - Volumes: Holzbaur 2007 and Vidt 2012, already committed as numbers.
    - Cross-section profiles every 1 % of length for biceps, brachialis and brachioradialis are in `kobayashi2026`, CC BY but blocked to our fetchers.
 6. **Remeshing tools** (section 5):
@@ -262,7 +264,7 @@ Licence policy (shared brief): cite anything; derived values may feed the model;
 | Data | What it gives for shape | Licence | Derived numbers committed? | Data itself committed? | Read |
 |---|---|---|---|---|---|
 | BodyParts3D 4.0 (`bodyparts3d-licence`) | the current surfaces | CC BY 4.0 | yes | yes, with attribution and a change notice; remeshed or fitted surfaces are adaptations and stay CC BY 4.0 (`LICENSE-AND-ATTRIBUTION.md`) | full |
-| Stuttgart upper-arm FE data (`kneifl2023-darus`) | node and element meshes of biceps, brachialis, brachioradialis, triceps and anconeus from the Visible Human Male; a second, independent geometry. Tet counts 52,188–272,313 per muscle (`avci-rohrle-2024`) | CC BY 4.0 (DaRUS landing page, read this round) | yes | yes, with attribution (7.1 GB: extract the meshes only) | landing page |
+| Stuttgart upper-arm FE data (`kneifl2023-darus`) | node and element meshes of biceps, brachialis, brachioradialis, triceps and anconeus from the Visible Human Male; a second, independent geometry [corrected: a simulated data set, for comparing simulations only]. Tet counts 52,188–272,313 per muscle (`avci-rohrle-2024`) | CC BY 4.0 (DaRUS landing page, read this round) | yes | yes, with attribution (7.1 GB: extract the meshes only) | landing page |
 | Visible Human (`vhp-nlm-terms`, `nlm-vhp-terms`) | cryosections every 1 mm (male), CT, MRI; no segmentation | NLM Terms and Conditions: credit "Courtesy of the U.S. National Library of Medicine", no endorsement | yes | own segmentations probably yes, with the credit (lead's judgement already noted in the registry) | full |
 | OpenArm 1.0 and 2.0 (`openarm_simtk`) | volumetric ultrasound of the arm at 30, 60 and 90° and three loads; biceps (and humerus) ground-truth segmentations | CC BY 4.0 | yes | yes | full |
 | Holzbaur 2007 (`holzbaur2007vol`) | upper-limb muscle volumes (33 rows in the committed Table 2) in 10 young adults (MRI), and volume fractions | publisher copyright; author-lab copy | yes (already committed as numbers) | no | full |
@@ -403,7 +405,7 @@ Further notes:
 | Cross-section along the length | sections square to the curved centreline at every 1 % of length; normalised profile A(s)/A_max and the place of the peak | `kobayashi2026` (when obtained), `hallock2018` (peak at 46 %), atlas (biceps 41–49 %, computed here) | peak within ±5 % of length; RMS of the normalised profile ≤ 0.1 |
 | Volume | enclosed volume; muscle part only (tendon split by the existing rule) | `holzbaur2007vol`, `vidt2012` by sex | within 1 % of the chosen target; target within 1 SD of the cohort |
 | Footprint areas | contact patch by the 2 mm rule, trimmed to the measured footprint | R10b tables: conjoint coracoid 48.9 mm² (`chahla2018`), biceps insertion 48 / 60 mm² (`athwal2007`), brachialis ulnar 224 mm² (`kamineni2015-brachialis`), brachioradialis origin bounds | inside the source's 95 % CI, or ±20 % where no CI is given |
-| Surface distance to the atlas | symmetric mean, 95th percentile and Hausdorff distance, both ways, vertex to surface | atlas (remeshed); and the Stuttgart Visible Human geometry (`kneifl2023-darus`) as a second subject, which gives the spread between subjects | atlas-fit variant: mean ≤ 0.7 mm, 95th percentile ≤ 2.5 mm. Data variant: report it; no pass mark, since the atlas is one man |
+| Surface distance to the atlas | symmetric mean, 95th percentile and Hausdorff distance, both ways, vertex to surface | atlas (remeshed); and the Stuttgart Visible Human geometry (`kneifl2023-darus`) as a second subject, which gives the spread between subjects [corrected: it is simulation output, not a subject; use it only to compare simulations] | atlas-fit variant: mean ≤ 0.7 mm, 95th percentile ≤ 2.5 mm. Data variant: report it; no pass mark, since the atlas is one man |
 | Thickness in front of the humerus | anterior ray from the humeral axis (R10b's method) | `sato2021`, `attarieh2025` | within the measured range for the target sex |
 | Shape under contraction | at 30, 60 and 90° and three loads: mid-belly thickness and width change, section profile, principal strains in the mid-sagittal plane | `openarm_simtk` volumes (biceps), `zhong2008` (core −0.23 / +0.34), `akagi2011` (thicker and narrower), `pappas2002` (non-uniform shortening), `shi2008` (+10 % thickness at MVC) | right sign at every level; magnitude within 1 SD where an SD is given |
 | Mesh quality (for the solver) | smallest triangle angle; edge-length spread; for hexes, the Jacobian at Gauss points and its ratio | — | 99 % of triangles above 25°; every Jacobian positive, ratio ≤ 10 |
