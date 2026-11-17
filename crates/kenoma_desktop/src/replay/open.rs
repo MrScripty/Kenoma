@@ -1,8 +1,9 @@
 //! The dialog that chooses a recording, and its stress file, to open.
 //!
 //! It is drawn by egui inside the application, so it works the same on
-//! every desktop and in the headless path, and needs no further
-//! dependency. It lists one folder at a time: its sub-folders and the files
+//! every desktop and in the headless path. (The desktop's own dialog is
+//! offered beside it, [`super::native_dialog`].) It lists one folder at a
+//! time: its sub-folders and the files
 //! a player can open (`.kenrun`, `.kenstress`). Choosing a recording fills
 //! in the stress file of the same name beside it, when there is one.
 
@@ -50,6 +51,18 @@ pub fn companion_stress(run: &Path) -> Option<PathBuf> {
     candidate.is_file().then_some(candidate)
 }
 
+/// The folder a dialog opens in: the model's recordings folder when the
+/// program runs from the workspace, otherwise the working folder.
+pub fn default_folder() -> PathBuf {
+    let here = std::env::current_dir().unwrap_or_default();
+    let recordings = here.join("models").join("arm").join("recordings");
+    if recordings.is_dir() {
+        recordings
+    } else {
+        here
+    }
+}
+
 impl OpenDialog {
     /// A dialog showing `folder`.
     pub fn new(folder: PathBuf) -> Self {
@@ -64,16 +77,9 @@ impl OpenDialog {
         dialog
     }
 
-    /// A dialog showing the recordings folder of the model when the
-    /// program runs from the workspace, otherwise the working folder.
+    /// A dialog showing [`default_folder`].
     pub fn at_default_folder() -> Self {
-        let here = std::env::current_dir().unwrap_or_default();
-        let recordings = here.join("models").join("arm").join("recordings");
-        Self::new(if recordings.is_dir() {
-            recordings
-        } else {
-            here
-        })
+        Self::new(default_folder())
     }
 
     fn enter(&mut self, folder: PathBuf) {

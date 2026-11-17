@@ -129,3 +129,7 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From round P12 (replay player follow-ups; `reports/p12-replay-followups.md`)
+
+No number or sentence of the book changes: the book does not describe the recording or stress file formats or the player's cut and dialogs. If P8's proposed additions to **`book/src/appendix/build.md`** are made, the `crates/kenoma_desktop` row could add "opened with its own or the desktop's file dialog".

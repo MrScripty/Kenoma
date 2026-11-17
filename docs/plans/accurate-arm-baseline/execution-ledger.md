@@ -463,3 +463,14 @@ On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6
 - **Damped fast curl to the end** (Bossak 0.5, backward rate): 21.7 Newton iterations a solve against 37.5 undamped. Against a new quasi-static reference, the swing at the stop is 9.5 mm damped and 28.4 mm undamped.
 - **Energy:** the ledger has contact updates +1.74 J, viscous 0.43 J and numerical 1.45 J (of which contact 1.33 J, mostly in update steps); the muscle line is 13.20 J against the arm's account of 13.25 J.
 - **Not done:** ρ∞ = 0.8 (stopped at 0.24 s).
+
+## 2026-11-17 — P12: replay player follow-ups (run identity, load in the recording, native dialog, filled cut faces, symbols font)
+
+On `worktree-agent-a0d5aa8ffdc601dc0` from `4ba8b1a4`; report `reports/p12-replay-followups.md`. No solver change; frames of both files laid out as before.
+- **Stress file version 2** names its recording (`RunIdentity`: format version + SHA-256 of the bytes); the player refuses a stray pair with both hashes, opens version 1 files with a warning.
+- **Recording version 2** states its load (`RecordedLoad`: mass, landmark, body, place, gravity, external force; `null` = none); shown in the readouts; version 1 (the committed curl) still reads, "load: not recorded", and writes back byte for byte.
+- **Native dialog** (`rfd` 0.18, XDG portal over dlopened libdbus, MIT; all new deps MIT/Apache/Zlib/ISC) beside the in-app one, on its own thread; the real portal was not exercised (needs a person).
+- **Cut**: exact clipping at the plane with filled faces (earcut), muscles and bones; one shaded colour, because the files hold surface stress only (interior stress needs nodal data: owner decision).
+- **Font**: DejaVu Sans 2.37 bundled with licence and credit; egui 0.35 drops a combining mark its base's face lacks, so definitions use a `symbols` family led by DejaVu; λ̄ w̄′ verified by glyph test and crop.
+- **Interfaces (P10 §6)**: no run records tractions; `.kenface` data path designed in the report, not built.
+- Defaults kept (0.1×, whole-run 1st–99th percentile), now asserted. No curl run (load 50); no stress file committed.

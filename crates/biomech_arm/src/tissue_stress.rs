@@ -18,7 +18,7 @@
 //!
 //! ```text
 //! 8 bytes   the magic "KENSTRS\0"
-//! u32       format version (1)
+//! u32       format version (2; version 1 is still read)
 //! u32       length of the header in bytes
 //! header    JSON: `StressHeader`
 //! frames    `header.frames` frames, each: for every body in turn, for
@@ -33,8 +33,18 @@
 //! tendon, pressures, contact) are in the header's `summaries`, as doubles.
 //!
 //! The file is written once by the run that it accompanies and read by
-//! viewers built from the same source; a file of another version is
-//! refused.
+//! viewers built from the same source.
+//!
+//! # Versions
+//!
+//! - **2** (written now): the header may name the recording it accompanies
+//!   ([`StressHeader::run`], a [`RunIdentity`]: the recording's format
+//!   version and the SHA-256 of its bytes), so that a viewer can refuse a
+//!   stress file opened beside another run. The run writes it.
+//! - **1**: the same layout without `run`; such a file can be matched to a
+//!   recording only by its muscles, vertex counts and frame times.
+//!
+//! A file of any other version is refused.
 
 use biomech::multibody::Multibody;
 use biomech::tissue::coupled::{CoupledError, SurfacePressures};
@@ -44,11 +54,14 @@ use nalgebra::DVector;
 use serde::{Deserialize, Serialize};
 
 use crate::tissue_arm::TissueArm;
+pub use crate::tissue_recording::RunIdentity;
 
 /// The first eight bytes of a stress file.
 pub const MAGIC: [u8; 8] = *b"KENSTRS\0";
-/// The format version this crate reads and writes.
-pub const STRESS_VERSION: u32 = 1;
+/// The format version this crate writes.
+pub const STRESS_VERSION: u32 = 2;
+/// The format versions this crate reads (see the module's "Versions").
+pub const READ_VERSIONS: [u32; 2] = [1, 2];
 
 /// The recovered quantities recorded at each surface vertex, in the order
 /// of the file's channels; the two contact pressures follow them.
@@ -82,7 +95,7 @@ pub enum TissueStressError {
     },
     #[error("not a stress file: the file does not begin with its magic bytes")]
     NotAStressFile,
-    #[error("the stress file is version {found}; this build reads version {STRESS_VERSION}")]
+    #[error("the stress file is version {found}; this build reads versions 1 and 2")]
     Version { found: u32 },
     #[error("the stress file is cut short: {needed} bytes are needed, {found} are there")]
     Truncated { needed: usize, found: usize },
@@ -207,6 +220,11 @@ pub struct StressHeader {
     pub times: Vec<f64>,
     /// `summaries[frame][body]`.
     pub summaries: Vec<Vec<BodySummary>>,
+    /// The recording this file was written with (version 2); `None` in a
+    /// version 1 file, or when the writer did not name it (and then left
+    /// out of the header, which is then as a version 1 header).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run: Option<RunIdentity>,
 }
 
 /// The stress of one body in one frame: one list of values per channel, one
@@ -463,9 +481,18 @@ impl StressRecording {
                 frames: frames.len(),
                 times,
                 summaries,
+                run: None,
             },
             frames,
         })
+    }
+
+    /// The same file naming the recording it accompanies: `identity` is
+    /// [`RunIdentity::of_recording_file`] of the recording's bytes as
+    /// written.
+    pub fn for_run(mut self, identity: RunIdentity) -> Self {
+        self.header.run = Some(identity);
+        self
     }
 
     /// The file's bytes.
@@ -515,12 +542,17 @@ impl StressRecording {
         }
         let word = |raw: &[u8]| u32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]);
         let version = word(take(4)?);
-        if version != STRESS_VERSION {
+        if !READ_VERSIONS.contains(&version) {
             return Err(TissueStressError::Version { found: version });
         }
         let length = word(take(4)?) as usize;
         let header: StressHeader = serde_json::from_slice(take(length)?)
             .map_err(|error| TissueStressError::Header(error.to_string()))?;
+        if version == 1 && header.run.is_some() {
+            return Err(TissueStressError::Header(
+                "a version 1 header cannot name its run".into(),
+            ));
+        }
         let channel_count = header.channels.len();
         let mut frames = Vec::with_capacity(header.frames);
         for f in 0..header.frames {
@@ -652,7 +684,7 @@ mod tests {
             StressRecording::from_bytes(&longer),
             Err(TissueStressError::TrailingBytes { found: 1 })
         ));
-        let mut other = bytes;
+        let mut other = bytes.clone();
         other[8] = 9;
         assert!(matches!(
             StressRecording::from_bytes(&other),
@@ -661,6 +693,44 @@ mod tests {
         assert!(matches!(
             StressRecording::from_bytes(b"KENRUN\0\0...."),
             Err(TissueStressError::NotAStressFile)
+        ));
+        // Version 1 files, written before a stress file named its run, still
+        // read: the frames are laid out the same and the header has no
+        // `run`.
+        let mut old = bytes;
+        old[8] = 1;
+        let read = StressRecording::from_bytes(&old)?;
+        assert_eq!(read.header.run, None);
+        assert_eq!(read.frames.len(), 2);
+        Ok(())
+    }
+
+    #[test]
+    fn a_stress_file_names_the_run_it_was_written_with() -> Result<(), TissueStressError> {
+        let identity = RunIdentity {
+            recording_version: 2,
+            recording_sha256: "ab".repeat(32),
+        };
+        let file = StressRecording::new(
+            "one frame".into(),
+            vec![StressBody {
+                name: "one".into(),
+                vertices: 3,
+            }],
+            vec![0.0],
+            vec![vec![body(3, 0.0)]],
+        )?
+        .for_run(identity.clone());
+        let bytes = file.to_bytes()?;
+        assert_eq!(bytes.get(8..12), Some(&2u32.to_le_bytes()[..]));
+        let read = StressRecording::from_bytes(&bytes)?;
+        assert_eq!(read.header.run, Some(identity));
+        // A file that says it is version 1 cannot name a run.
+        let mut claimed = bytes;
+        claimed[8] = 1;
+        assert!(matches!(
+            StressRecording::from_bytes(&claimed),
+            Err(TissueStressError::Header(_))
         ));
         Ok(())
     }

@@ -29,7 +29,8 @@ It does not own any physics, any lab content, or the meaning of a lab's descript
 | `session` | One open lab, its named surfaces and its run state | `biomech_labs` |
 | `viewport` | The viewport as an egui widget: input, texture, labels; holds a lab's named surfaces on the GPU | `scene3d`, `lab_scene`, egui |
 | `plots` | One `egui_plot` plot per `PlotSpec` | egui_plot |
-| `replay` | The player for recorded tissue runs (`.kenrun`, with `.kenstress`): loading and checking the files, bones placed from the recorded joint angles, playback, stress colour scales, cut plane, picking, the open dialog, and its interface | `biomech_arm` readers, `biomech` kinematics, `biomech_labs::arm_bone_surfaces`, `viewport`, egui |
+| `replay` | The player for recorded tissue runs (`.kenrun`, with `.kenstress`): loading and checking the files (a stress file's run identity, the recorded load), bones placed from the recorded joint angles, playback, stress colour scales, the cut plane with filled cut faces, picking, the in-app and the desktop's own open dialogs, and its interface | `biomech_arm` readers, `biomech` kinematics, `biomech_labs::arm_bone_surfaces`, `viewport`, egui, earcut, rfd |
+| `fonts` | egui's fonts, with DejaVu Sans (`assets/fonts/`) for the stress quantities' symbols (λ̄, w̄′) | egui |
 | `workbench` | The whole interface; needs a GPU device but no window | the above |
 | `app` | The eframe window hosting the workbench; the smoke run | eframe |
 | `gpu`, `headless` | A device with no surface; screenshots made with it | wgpu, png |
@@ -79,7 +80,7 @@ This opens the real window, shows every lab in turn (playing) for 60 frames in t
 
 ### Replaying a recorded run
 
-A tissue run writes its recording where `TISSUE_RECORDING_OUT` says (the committed one is `models/arm/recordings/elbow-curl.kenrun`) and, with `TISSUE_STRESS_OUT`, its stress beside it (`.kenstress`). Open them from the window ("Open a recording…" above the lab list) or from the command line:
+A tissue run writes its recording where `TISSUE_RECORDING_OUT` says (the committed one is `models/arm/recordings/elbow-curl.kenrun`) and, with `TISSUE_STRESS_OUT`, its stress beside it (`.kenstress`). Open them from the window ("Open a recording…", drawn in the window, or "Open with the system dialog…", the desktop's own file chooser, above the lab list) or from the command line:
 
 ```sh
 target/release/kenoma --replay models/arm/recordings/elbow-curl.kenrun [--stress run.kenstress]
@@ -91,7 +92,7 @@ target/release/kenoma --replay run.kenrun --stress run.kenstress --frame 20 \
 target/release/kenoma --replay run.kenrun --smoke-frames 120
 ```
 
-Without `--stress`, a `.kenstress` of the same name beside the recording is opened. The player shows recorded frames only (no blending between frames); the muscles' triangles come from `models/arm/tissue.json` and the bones are placed from the recorded joint angles by the arm's kinematics, every unrecorded joint held at its atlas angle. Stress colours follow P6: active fibre stress first, viridis for one-signed and cool–warm for signed quantities, the range from the 1st to the 99th percentile over the whole run. A recording made with another tissue definition, or a stress file whose muscles, vertex counts or frame times differ from the recording's, is refused with the reason.
+Without `--stress`, a `.kenstress` of the same name beside the recording is opened. The player shows recorded frames only (no blending between frames); the muscles' triangles come from `models/arm/tissue.json` and the bones are placed from the recorded joint angles by the arm's kinematics, every unrecorded joint held at its atlas angle. Stress colours follow P6: active fibre stress first, viridis for one-signed and cool–warm for signed quantities, the range from the 1st to the 99th percentile over the whole run. A recording made with another tissue definition, or a stress file whose muscles, vertex counts or frame times differ from the recording's, is refused with the reason. A stress file of format version 2 names the recording it was written with (its format version and the SHA-256 of its bytes) and is refused beside any other; a version 1 stress file names none and opens with a warning. A recording of format version 2 states the load the arm carried (mass, landmark, gravity, any other external force), which the readouts show; a version 1 recording still opens, with the load "not recorded". A cut removes everything on one side of the plane exactly at the plane and fills each surface's cut face in one colour: the files hold the surfaces only, so the face shows the section's shape, not the stress inside.
 
 ### When there is no GPU
 

@@ -20,6 +20,10 @@ serde.workspace = true
 # recording's header does not survive being written and read (issue I34).
 serde_json = { workspace = true, features = ["float_roundtrip"] }
 thiserror.workspace = true
+# SHA-256 of a recording file's bytes: the run identity a stress file names
+# (`tissue_recording::RunIdentity`). RustCrypto, MIT OR Apache-2.0; pure
+# Rust, builds for wasm32.
+sha2 = "0.10"
 
 [lints]
 workspace = true
