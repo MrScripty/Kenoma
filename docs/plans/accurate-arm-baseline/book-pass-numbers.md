@@ -129,3 +129,11 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From round P13 (labelled volume and shared surfaces; `reports/p13-arm-volume-pipeline.md`)
+
+Nothing changes while `surfaces=volume` is off (the default). If the volume's surfaces are adopted for the tissue bodies, these sentences change:
+
+- **`book/src/tissue/bodies-from-surfaces.md`:110**, "the atlas's surface of the long head of the right biceps, 1,416 triangles … it encloses the same 95.46 cm³": the shared surface has 13,504 triangles of about 2 mm (smallest angle 41.6° on average against 13.6°) and encloses 98.8 cm³ (its voxels 95.6 cm³).
+- **`book/src/tissue/contact.md`:154**, "The atlas was drawn, not solved, and its bodies overlap. The surfaces of the long head of the biceps and of the brachialis beneath it lie up to 2.1 mm inside each other…": on the volume's surfaces neighbours meet on one surface with the same vertices; the deepest point of any muscle inside a bone or another muscle is 0.00 mm, so the offset that forgives the start's overlap has nothing to forgive.
+- A chapter on what fills a limb (R14f section 6, "When an atlas has holes") would quote: at mid-arm the atlas's convex hull leaves 7.2 cm² empty, a 5 mm closing of the muscles and bones only 1.85 cm² (4.3 % of 42.8 cm²), under R14f's 2.1–3.9 cm² of real filler.

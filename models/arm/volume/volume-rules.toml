@@ -213,77 +213,77 @@ name = "cartilage_trochlea"
 kind = "cartilage"
 structure = "articular cartilage of the trochlea"
 elements = { file = "cartilage.json", part = "cartilage_trochlea" }
-source = "built (models/arm/cartilage-build-report.md)"
+built = "models/arm/cartilage-build-report.md"
 
 [[body]]
 name = "cartilage_capitellum"
 kind = "cartilage"
 structure = "articular cartilage of the capitellum"
 elements = { file = "cartilage.json", part = "cartilage_capitellum" }
-source = "built (models/arm/cartilage-build-report.md)"
+built = "models/arm/cartilage-build-report.md"
 
 [[body]]
 name = "cartilage_notch"
 kind = "cartilage"
 structure = "articular cartilage of the trochlear notch"
 elements = { file = "cartilage.json", part = "cartilage_notch" }
-source = "built (models/arm/cartilage-build-report.md)"
+built = "models/arm/cartilage-build-report.md"
 
 [[body]]
 name = "cartilage_dish"
 kind = "cartilage"
 structure = "articular cartilage of the radial head's dish"
 elements = { file = "cartilage.json", part = "cartilage_dish" }
-source = "built (models/arm/cartilage-build-report.md)"
+built = "models/arm/cartilage-build-report.md"
 
 [[body]]
 name = "annular"
 kind = "ligament"
 structure = "annular ligament"
 elements = { file = "ligaments.json", part = "annular" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "mcl_anterior_bundle"
 kind = "ligament"
 structure = "medial collateral ligament, anterior bundle"
 elements = { file = "ligaments.json", part = "mcl_anterior_bundle" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "mcl_posterior_bundle"
 kind = "ligament"
 structure = "medial collateral ligament, posterior bundle"
 elements = { file = "ligaments.json", part = "mcl_posterior_bundle" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "lcl_radial"
 kind = "ligament"
 structure = "radial collateral ligament"
 elements = { file = "ligaments.json", part = "lcl_radial" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "lcl_lateral_ulnar"
 kind = "ligament"
 structure = "lateral ulnar collateral ligament"
 elements = { file = "ligaments.json", part = "lcl_lateral_ulnar" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "capsule_anterior"
 kind = "ligament"
 structure = "elbow joint capsule, anterior"
 elements = { file = "ligaments.json", part = "capsule_anterior" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "capsule_posterior"
 kind = "ligament"
 structure = "elbow joint capsule, posterior"
 elements = { file = "ligaments.json", part = "capsule_posterior" }
-source = "built (models/arm/ligament-build-report.md)"
+built = "models/arm/ligament-build-report.md"
 
 [[body]]
 name = "interosseous_membrane"

@@ -204,7 +204,23 @@ pub struct BodyRule {
     /// the `part` named in it.
     #[serde(default)]
     pub elements: Option<Elements>,
-    pub source: String,
+    /// The registry source of an atlas body ...
+    #[serde(default)]
+    pub source: Option<String>,
+    /// ... or the build report of a constructed one.
+    #[serde(default)]
+    pub built: Option<String>,
+}
+
+impl BodyRule {
+    /// The source as the label table gives it.
+    pub fn provenance(&self) -> String {
+        match (&self.source, &self.built) {
+            (Some(source), _) => source.clone(),
+            (None, Some(report)) => format!("built ({report})"),
+            (None, None) => String::new(),
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]

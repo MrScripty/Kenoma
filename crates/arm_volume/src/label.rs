@@ -573,7 +573,7 @@ pub fn build(
                 (_, Some(e)) => format!("the hexahedra of `{}` in models/arm/{}", e.part, e.file),
                 _ => String::new(),
             },
-            source: body.source.clone(),
+            source: body.provenance(),
         });
     }
     let gap_first = table.len();
