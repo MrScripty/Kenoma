@@ -87,8 +87,13 @@ use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
 use super::system::System;
 use super::tie::{Tie, TiedPoint};
+use super::dynamics::Integrator;
+use super::viscosity::{advance_rates, RateRule, StrainMotion, ViscousBody, ViscousStep, Voigt};
 use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
+
+mod ledger;
+pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
 
 /// The surface of a body that can touch bones and other bodies.
 pub struct TouchSurface {
@@ -212,6 +217,8 @@ pub enum CoupledError {
     NoStiffness { what: &'static str, stiffness: f64 },
     #[error("at least one stage is needed to remove the starting overlap")]
     NoStages,
+    #[error("body {body}: a viscosity must be finite and not negative")]
+    InvalidViscosity { body: usize },
     #[error(
         "the bodies {bodies:?} did not reach equilibrium: {iterations} iterations left {residual} N unbalanced, most at ({}, {}, {}) m", at[0], at[1], at[2]
     )]
@@ -397,6 +404,10 @@ struct Group {
     motion: Option<NodeMotion>,
     /// The inertia term of the step being taken; `None` between steps.
     prediction: Option<Prediction>,
+    /// The shape the step being taken began with and its length, for the
+    /// viscous term ([`CoupledTissue::set_viscosities`]); `None` between
+    /// steps and while no body of the group is damped.
+    viscous_start: Option<ViscousStep>,
     /// Indices of the bodies, in the order of the group's node numbering.
     bodies: Vec<usize>,
     /// Index of each body's first node in the group's numbering.
@@ -481,6 +492,16 @@ pub struct CoupledTissue {
     pub dynamics: TissueDynamics,
     /// The mass of each body, once given.
     masses: Vec<Option<BodyMass>>,
+    /// The Kelvin–Voigt viscosity of each brick of each body, once given
+    /// ([`Self::set_viscosities`]; round P9): off unless set.
+    viscosities: Vec<Option<Vec<f64>>>,
+    /// The energy ledger ([`EnergyStep`]): when `Some`, every balance and
+    /// step that succeeds appends its line. A diagnostic: it changes no
+    /// result. Off (`None`) unless set.
+    pub ledger: Option<Vec<EnergyStep>>,
+    /// What the ledger keeps of the end of the last balance: the skeleton's
+    /// pose and the forces of each term ([`ledger::Start`]).
+    ledger_start: Option<ledger::Start>,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -598,6 +619,8 @@ struct GroupTerms<'a> {
     weight: Option<Weight<'a>>,
     /// The inertia of the step being taken, when there is one.
     inertia: Option<Inertia<'a>>,
+    /// The viscous damping of the step being taken, when there is one.
+    viscous: Option<Voigt<'a>>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -781,6 +804,7 @@ impl CoupledTissue {
                     mass: None,
                     motion: None,
                     prediction: None,
+                    viscous_start: None,
                     bodies: Vec::new(),
                     offsets: Vec::new(),
                     x: Vec::new(),
@@ -886,6 +910,9 @@ impl CoupledTissue {
             path: TissuePath::default(),
             dynamics: TissueDynamics::default(),
             masses: (0..count).map(|_| None).collect(),
+            viscosities: (0..count).map(|_| None).collect(),
+            ledger: None,
+            ledger_start: None,
         })
     }
 
@@ -913,6 +940,38 @@ impl CoupledTissue {
             .map(|(&member, &offset)| (self.masses[member].as_ref(), offset))
             .collect();
         group.mass = Some(GroupMass::new(&parts, group.x.len()));
+        Ok(())
+    }
+
+    /// Gives body `body` a Kelvin–Voigt damping of its shape changes
+    /// ([`super::viscosity`]): brick `e` of its solid has shear viscosity
+    /// `viscosities[e]`, in Pa·s (zero: undamped). The damping acts in time
+    /// steps ([`Self::step`]) only; a balance without a step has no rate.
+    /// Off until given; `None` takes it off again.
+    pub fn set_viscosities(
+        &mut self,
+        body: usize,
+        viscosities: Option<&[f64]>,
+    ) -> Result<(), CoupledError> {
+        let count = self.bodies.len();
+        let solid = &self
+            .bodies
+            .get(body)
+            .ok_or(CoupledError::UnknownBody { body, count })?
+            .solid;
+        if let Some(list) = viscosities {
+            if list.len() != solid.elements().len() {
+                return Err(SolidError::WrongLength {
+                    expected: solid.elements().len(),
+                    found: list.len(),
+                }
+                .into());
+            }
+            if list.iter().any(|value| !(value.is_finite() && *value >= 0.0)) {
+                return Err(CoupledError::InvalidViscosity { body });
+            }
+        }
+        self.viscosities[body] = viscosities.map(<[f64]>::to_vec);
         Ok(())
     }
 
@@ -1142,6 +1201,9 @@ impl CoupledTissue {
             group.earlier.clone_from(earlier);
             group.motion = shape.motions.get(index).cloned().flatten();
         }
+        // The ledger's forces at the end of the last balance no longer
+        // belong to this shape.
+        self.ledger_start = None;
         if shape.multipliers.len() == self.multipliers.len() {
             self.multipliers.clone_from(&shape.multipliers);
         }
@@ -1404,11 +1466,36 @@ impl CoupledTissue {
             }),
             _ => None,
         };
+        let viscous = group.viscous_start.as_ref().map(|step| Voigt {
+            bodies: group
+                .bodies
+                .iter()
+                .zip(&group.offsets)
+                .enumerate()
+                .filter_map(|(slot, (&body, &offset))| {
+                    Some(ViscousBody {
+                        solid: &self.bodies[body].solid,
+                        offset,
+                        viscosities: self.viscosities[body].as_deref()?,
+                        rates: step
+                            .rates
+                            .as_ref()
+                            .and_then(|rates| rates.bodies.get(slot))
+                            .filter(|list| !list.is_empty())
+                            .map(Vec::as_slice),
+                    })
+                })
+                .collect(),
+            start: &step.start,
+            time_step: step.time_step,
+            rule: step.rule,
+        });
         Ok(GroupTerms {
             obstacle,
             body: body_terms,
             weight,
             inertia,
+            viscous,
         })
     }
 
@@ -1443,6 +1530,9 @@ impl CoupledTissue {
         }
         if let Some(inertia) = &terms.inertia {
             system.add_term(inertia);
+        }
+        if let Some(viscous) = &terms.viscous {
+            system.add_term(viscous);
         }
         system
     }
@@ -1489,8 +1579,17 @@ impl CoupledTissue {
         activations: &[Vec<f64>],
     ) -> Result<TissueLoad, CoupledError> {
         let shape = self.shape();
+        let (lines, kept) = (
+            self.ledger.as_ref().map(Vec::len),
+            self.ledger_start.clone(),
+        );
         let outcome = self.advance(skeleton, q, activations, None);
         self.set_shape(&shape)?;
+        // Nothing happened: the ledger forgets the balance.
+        if let (Some(ledger), Some(lines)) = (self.ledger.as_mut(), lines) {
+            ledger.truncate(lines);
+        }
+        self.ledger_start = kept;
         outcome
     }
 
@@ -1636,6 +1735,28 @@ impl CoupledTissue {
                 Some(motion)
             })
             .collect();
+        // The viscous damping over the step, for each group with a damped
+        // body ([`Self::set_viscosities`]): the strain rate follows the
+        // Newmark rule of the inertia's integrator, or is a backward
+        // difference ([`RateRule`]).
+        let rule = match self.dynamics.inertia.map(|options| options.integrator) {
+            Some(Integrator::Newmark { beta, gamma, .. }) => RateRule::Newmark { beta, gamma },
+            _ => RateRule::Backward,
+        };
+        for (group, motion) in self.groups.iter_mut().zip(&motions) {
+            let damped = group
+                .bodies
+                .iter()
+                .any(|&body| self.viscosities[body].is_some());
+            group.viscous_start = time_step.filter(|_| damped).map(|step| ViscousStep {
+                start: group.x.clone(),
+                time_step: step,
+                rule,
+                rates: motion.as_ref().and_then(|motion| motion.strain.clone()),
+            });
+        }
+        // What the ledger needs of the start ([`EnergyStep`]).
+        let kinetic_before = self.ledger.is_some().then(|| self.kinetic_of(&motions));
 
         // Take the shapes out so they can be changed while the bodies are read.
         let starts: Vec<Vec<Vector3<f64>>> = self
@@ -1656,6 +1777,7 @@ impl CoupledTissue {
                     group.x = start;
                     group.motion = motion;
                     group.prediction = None;
+                    group.viscous_start = None;
                 }
                 self.multipliers = multipliers;
                 self.pair_multipliers = pair_multipliers;
@@ -1678,6 +1800,68 @@ impl CoupledTissue {
                 .collect(),
             None => vec![None; self.groups.len()],
         };
+        // The damped bodies' strain rates at the end, carried with the
+        // motion under the Newmark rule.
+        let mut ends = ends;
+        if let RateRule::Newmark { .. } = rule {
+            for (index, end_motion) in ends.iter_mut().enumerate() {
+                let (Some(end_motion), Some(step)) =
+                    (end_motion.as_mut(), self.groups[index].viscous_start.as_ref())
+                else {
+                    continue;
+                };
+                let group = &self.groups[index];
+                let bodies = group
+                    .bodies
+                    .iter()
+                    .enumerate()
+                    .map(|(slot, &body)| {
+                        if self.viscosities[body].is_none() {
+                            return Vec::new();
+                        }
+                        let solid = &self.bodies[body].solid;
+                        let nodes = group.offsets[slot]..group.offsets[slot] + solid.node_count();
+                        let previous = step
+                            .rates
+                            .as_ref()
+                            .and_then(|rates| rates.bodies.get(slot))
+                            .filter(|list| !list.is_empty())
+                            .map(Vec::as_slice);
+                        advance_rates(
+                            solid,
+                            &starts[index][nodes.clone()],
+                            &shapes[index][nodes],
+                            rule,
+                            step.time_step,
+                            previous,
+                        )
+                    })
+                    .collect();
+                end_motion.strain = Some(StrainMotion { bodies });
+            }
+        }
+        // A ledger that cannot be made (a shape it cannot evaluate) is a
+        // line of NaN: the diagnostic never fails the step.
+        let line = match kinetic_before {
+            Some(kinetic_before) => Some(self.ledger_step(
+                skeleton,
+                q,
+                activations,
+                histories.as_deref(),
+                ledger::Before {
+                    shapes: &starts,
+                    multipliers: &multipliers,
+                    pair_multipliers: &pair_multipliers,
+                    pair_frozen: &pair_frozen,
+                    kinetic: kinetic_before,
+                    contact_update_in_solve: self.augmentation_energy - energy_before,
+                },
+                &shapes,
+                self.kinetic_of(&ends),
+                time_step,
+            )),
+            None => None,
+        };
         for ((group, shape), start) in self.groups.iter_mut().zip(shapes).zip(starts) {
             group.x = shape;
             group.earlier = time_step.map(|step| (start, step));
@@ -1694,7 +1878,14 @@ impl CoupledTissue {
         );
         for ((group, end), start) in self.groups.iter_mut().zip(ends).zip(motions) {
             group.prediction = None;
+            group.viscous_start = None;
             group.motion = if load.is_ok() { end } else { start };
+        }
+        if let (Some((line, start)), Some(ledger), true) =
+            (line, self.ledger.as_mut(), load.is_ok())
+        {
+            ledger.push(line);
+            self.ledger_start = start;
         }
         load
     }

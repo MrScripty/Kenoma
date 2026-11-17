@@ -200,6 +200,7 @@ impl Integrator {
             velocities,
             accelerations,
             previous: Some((start.to_vec(), v.clone(), dt)),
+            strain: None,
         }
     }
 
@@ -236,6 +237,10 @@ pub struct NodeMotion {
     /// length.
     #[allow(clippy::type_complexity)]
     previous: Option<(Vec<Vector3<f64>>, Vec<Vector3<f64>>, f64)>,
+    /// The strain rates of the damped bodies' Gauss points, when the
+    /// tissue has viscous damping stepped by the Newmark rule
+    /// ([`super::viscosity::StrainMotion`]); `None` otherwise.
+    pub(crate) strain: Option<super::viscosity::StrainMotion>,
 }
 
 impl NodeMotion {
@@ -245,6 +250,7 @@ impl NodeMotion {
             velocities: vec![Vector3::zeros(); count],
             accelerations: vec![Vector3::zeros(); count],
             previous: None,
+            strain: None,
         }
     }
 }
