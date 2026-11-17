@@ -22,7 +22,7 @@ mod shortening;
 mod speed;
 mod stress;
 mod stress_inside;
-mod surfaces;
+pub(crate) mod surfaces;
 mod tendon;
 
 use biomech::tissue::fibre::MuscleFibre;

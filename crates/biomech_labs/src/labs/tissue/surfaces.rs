@@ -14,7 +14,7 @@ use nalgebra::{Matrix3, Rotation3, Vector3};
 use crate::view::MeshAsset;
 use crate::LabError;
 
-pub(super) fn geometry_error(error: impl std::fmt::Display) -> LabError {
+pub(crate) fn geometry_error(error: impl std::fmt::Display) -> LabError {
     LabError::Model(error.to_string())
 }
 
@@ -305,9 +305,15 @@ const BICEPS_LONG_HEAD: &str = include_str!("../../../assets/muscles/FJ1478.obj"
 /// the middle of its uppermost 5 mm to the middle of its lowest 5 mm runs
 /// along +x.
 pub(super) fn biceps_long_head() -> Result<TriangleMesh, LabError> {
-    let atlas = parse_obj(BICEPS_LONG_HEAD)
-        .map_err(geometry_error)?
-        .welded();
+    atlas_muscle_along_x(BICEPS_LONG_HEAD)
+}
+
+/// An atlas muscle surface (OBJ text, millimetres, the atlas's axes), in
+/// metres and laid along the x axis as [`biceps_long_head`] describes: its
+/// upper end at the left, the line between the middles of its uppermost
+/// and lowest 5 mm along +x, the middle of its bounding box at the origin.
+pub(crate) fn atlas_muscle_along_x(text: &str) -> Result<TriangleMesh, LabError> {
+    let atlas = parse_obj(text).map_err(geometry_error)?.welded();
     // Atlas up becomes −x, atlas left becomes +y, atlas front becomes +z.
     let upright = Matrix3::new(0.0, 0.0, -1.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0) * 1.0e-3;
     let turned = atlas
@@ -342,7 +348,7 @@ pub(super) fn biceps_long_head() -> Result<TriangleMesh, LabError> {
 /// The surface as an asset a scene can place by name. Positions are kept to
 /// a hundredth of a millimetre, finer than any screen, which keeps the text
 /// sent to the viewer short.
-pub(super) fn asset(name: &str, mesh: &TriangleMesh) -> MeshAsset {
+pub(crate) fn asset(name: &str, mesh: &TriangleMesh) -> MeshAsset {
     const STEPS_PER_METRE: f64 = 1e5;
     MeshAsset {
         name: name.into(),

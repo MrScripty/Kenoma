@@ -606,3 +606,59 @@ statement = "Along any motion obeying theta'' = -(g/l) sin(theta), the energy m 
 rust_item = "biomech::multibody::Multibody::forward_dynamics"
 rust_test = "pendulum_energy_does_not_change_along_the_equation_of_motion"
 hypotheses = "Rod length not zero; angle and angular speed differentiable at all times and satisfying the equation of motion."
+
+# ---------------------------------------------------------------- shapes ----
+
+[[claim]]
+id = "shape.fourier.area"
+lean = "Kenoma.Shape.fourier_section_area"
+file = "Kenoma/Shape.lean"
+statement = "For r(t) = a0 + sum over k < K of (a_k cos((k+1)t) + b_k sin((k+1)t)), half the integral of r^2 over a whole turn is pi a0^2 + (pi/2) sum (a_k^2 + b_k^2)."
+rust_item = "biomech::shape::fourier::FourierSection::area"
+rust_test = "fourier_section_area_is_half_the_integral_of_r_squared"
+hypotheses = "None for the integral. It is the area of the section when r stays positive all round, as for a star-shaped section."
+
+[[claim]]
+id = "shape.cavalieri"
+lean = "Kenoma.Shape.cavalieri_volume"
+file = "Kenoma/Shape.lean"
+statement = "The volume of a measurable set of points (s, (y, z)) is the integral over s of the area of its section at s."
+rust_item = "biomech::shape::sweep::Slices::midpoint_volume"
+rust_test = "cavalieri_sum_matches_the_enclosed_volume"
+hypotheses = "A straight axis and sections square to it; the body is a measurable set. The code's midpoint sum is a quadrature of this integral, tested, not proved."
+
+[[claim]]
+id = "shape.push-forward.nonzero"
+lean = "Kenoma.Shape.push_forward_nonzero"
+file = "Kenoma/Shape.lean"
+statement = "If det J is not zero and t is not zero, then J t is not zero, so the fibre direction J t / |J t| is defined."
+rust_item = "biomech::shape::map::push_forward"
+rust_test = "pushed_fibres_are_defined_where_the_map_does_not_squash"
+hypotheses = "J a real 3 x 3 matrix with non-zero determinant; t a non-zero vector."
+
+[[claim]]
+id = "shape.push-forward.tangent"
+lean = "Kenoma.Shape.push_forward_tangent"
+file = "Kenoma/Shape.lean"
+statement = "If t has no component along w, J t = t_0 J e_u + t_1 J e_v: the pushed fibre lies in the plane of the image of the face w = constant."
+rust_item = "biomech::shape::map::push_forward"
+rust_test = "pushed_fibres_along_a_face_stay_on_its_image"
+hypotheses = "None: any 3 x 3 matrix and any vector whose third component is zero."
+
+[[claim]]
+id = "shape.bernstein.positive"
+lean = "Kenoma.Shape.bernstein_positive"
+file = "Kenoma/Shape.lean"
+statement = "If all 27 coefficients of a polynomial in the tensor-product quadratic Bernstein basis are positive, the polynomial is positive at every point of the unit cube."
+rust_item = "biomech::shape::hex::bernstein_coefficients"
+rust_test = "positive_bernstein_coefficients_bound_the_jacobian_below"
+hypotheses = "The point lies in the unit cube. That the code's 27 coefficients are those of the brick's Jacobian determinant is tested, not proved."
+
+[[claim]]
+id = "shape.maximum-principle"
+lean = "Kenoma.Shape.potential_between_boundary_values"
+file = "Kenoma/Shape.lean"
+statement = "If every interior value is a mean of the values with weights that are never negative and sum to one, and every set of interior nodes has a positive weight to a node outside it, every value lies between the bounds of the boundary values."
+rust_item = "biomech::tissue::fibre_field::FibreField::solve"
+rust_test = "the_fibre_potential_stays_between_its_end_values"
+hypotheses = "Non-negative weights (an M-matrix discretisation), which the isotropic trilinear cubes give (off-diagonal entries 0 and -1/12); FibreField::solve_along with any ratio above 1, even along a lattice axis, gives some positive entries and is not covered."

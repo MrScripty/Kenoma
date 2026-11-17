@@ -487,3 +487,20 @@ Report `reports/reproducibility-r13-r14.md`. Every "computed here" result of R13
 **Failures (reports not changed):** R13a triceps fibre 9.0, not 9.6 cm; R13c 28–280, not 26–260 kPa; R14b CSA change 0 to +9 %, 7 OpenArm subjects; R14c Klatt tan δ 0.40–0.49; R14d relaxation 53–63 % lost, Brum 0.003–0.027, 1.3° delay; R14f void 1.8–3.5 times; R14g2 ratio 1.4–2.7; R14h anterior stretch 0.14–0.57 and an inverted wrinkle formula; R14l −3.5 %, 14 N/mm; R14m sum within 2.1°, end-to-end slope 0.38; R14n 381 and 361 (not 426 and 316), ettema1998 415 rows. Rounding slips are listed in the report. R14m's seated-notch turn and shift are not unique.
 
 **Owner decisions:** correct the reports or keep them as records; require research tasks to write scripts into `tools/research/<round>/`; whether the numpy exception is acceptable.
+## 2026-11-17 — Book part B5: "Shapes from numbers" (C21–C23) and "One muscle, many people" (C24)
+
+On branch `worktree-agent-a9993c3f4a5982a32`, from `feature/accurate-arm-baseline` at `4ba8b1a4`.
+
+**Built:**
+- `biomech::shape` (new): `fourier` (Fourier sections, closed-form area, least-squares fit by the discrete transform), `spline` (clamped cubic B-splines and their least-squares fit), `sweep` (slicing a surface along x with star-shape detection, the swept fit `SweptShape`, Cavalieri midpoint volume, error, `ring_surface`), `map` (cube maps: spindle, bent bar, broad block; five fibre templates; `push_forward`; inversion; boundary surface), `hex` (O-grid and polar meshes from a swept shape; brick Jacobian, 27 Bernstein coefficients, quality; a brick with positive corners and a negative inside).
+- Three labs in a new `shapes` part: `section-fit`, `fibre-template` (templates against the end-to-end, sheet-ending and conducting-along potentials, `FibreField::solve_along`), `muscle-o-grid`. Tests in `crates/biomech_labs/tests/shapes.rs`. `tissue::surfaces::atlas_muscle_along_x` factored out of `biceps_long_head`.
+- Chapters `shapes/swept-sections.md`, `shapes/muscle-coordinates.md`, `shapes/conforming-meshes.md`, `arm/shape-variation.md`; glossary `glossary/shapes.md` and five terms in `glossary/arm.md`; proofs appendix section.
+- Lean `proofs/Kenoma/Shape.lean`: L27 `fourier_section_area` (any K), L28 `cavalieri_volume` (straight axis), L29 `push_forward_nonzero` and `push_forward_tangent`, L26 `bernstein_positive`, L30 `potential_between_boundary_values`; claims and paired tests in `proved_properties.rs`. `check.sh`: 71 theorems.
+
+**Measured (labs, atlas surfaces as the labs hold them, straight axis, 5 mm slabs, 72 rays):** long head K = 4, n = 10: 110 numbers, 1.00 mm RMS (R12d, with exact centroids: 0.65); K = 6, n = 16: 0.49 mm (R12d 0.47). Brachioradialis (500-triangle surface) 0.76 / 0.43 mm. Brachialis 27 of 45 sections not star-shaped (as R12d), 2.25 mm at 110 numbers. O-grid on the fitted long head: 700 bricks against 1,329 lattice cubes of 5 mm; 690 certified, 10 folded in the last layer at the elbow end. The isotropic trilinear potential's off-diagonal entries are 0 and −1/12 (an M-matrix); `solve_along` with k = 30, even along a lattice axis, has positive entries.
+
+**Not built:** solving on the O-grid; a curved axis; the block parametrisation fitted to brachialis; any personalisation.
+
+**Note for the lead:** the shared `CARGO_TARGET_DIR` for book agents is unsafe: two worktrees of the same workspace give their crates the same hashes, and a build in one left the other with a stale `biomech` (a "could not find `shape` in `biomech`" error here). This round used its own target directory, `.claude/target-b5`.
+
+**Checks:** `book/build.sh` (WASM and mdBook) passes; labcheck 77 labs, all pass (the three new ones after giving them a running clock); `proofs/check.sh` OK, 71 theorems; `cargo test -p biomech_labs` passes except the two chapter-table tests of `arm_part.rs` that book-pass-numbers.md already lists as failing until the I47 numbers are applied; `biomech` lib and `proved_properties` pass; clippy clean on both crates; `sources.py check` passes.

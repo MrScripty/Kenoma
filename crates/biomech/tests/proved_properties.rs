@@ -24,11 +24,21 @@ use biomech::muscle::curves::{
 };
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::{MusclePath, PathError, PathPoint};
+use biomech::shape::fourier::FourierSection;
+use biomech::shape::hex::{
+    bernstein_coefficients, jacobian, quality, CORNERS_POSITIVE_INSIDE_NEGATIVE,
+};
+use biomech::shape::map::{
+    boundary_surface, push_forward, BentBar, BroadBlock, CubeMap, FibreTemplate, Spindle,
+};
+use biomech::shape::sweep::{ring_surface, slice_along_x, Station};
 use biomech::spatial::rotation_about;
 use biomech::tissue::dynamics::{
     BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction,
 };
 use biomech::tissue::element::{Brick, ElementMaterial};
+use biomech::tissue::fibre_field::FibreField;
+use biomech::tissue::lattice::{trilinear_gradients, Lattice, LatticeSettings};
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
@@ -2566,5 +2576,287 @@ fn pendulum_energy_does_not_change_along_the_equation_of_motion() -> TestResult 
     }
     let drift = (energy(state[0], state[1])? - initial).abs();
     assert!(drift < 1e-10, "energy drifted by {drift} J");
+    Ok(())
+}
+
+// ------------------------------------------------------------- shapes ----
+
+/// A small deterministic generator of numbers in [−1, 1), so that the
+/// sampled checks below are the same on every run.
+struct Lcg(u64);
+
+impl Lcg {
+    fn next(&mut self) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        ((self.0 >> 11) as f64 / (1u64 << 53) as f64) * 2.0 - 1.0
+    }
+}
+
+// Kenoma.Shape.fourier_section_area
+#[test]
+fn fourier_section_area_is_half_the_integral_of_r_squared() -> TestResult {
+    let mut random = Lcg(7);
+    for harmonics in 0..6 {
+        for _ in 0..20 {
+            let section = FourierSection {
+                mean: 0.01 + 0.005 * random.next(),
+                cosines: (0..harmonics).map(|_| 0.002 * random.next()).collect(),
+                sines: (0..harmonics).map(|_| 0.002 * random.next()).collect(),
+            };
+            let integral = 0.5 * simpson(|t| section.radius(t).powi(2), 0.0, 2.0 * PI);
+            let area = section.area();
+            assert!(
+                (integral - area).abs() < 1e-12 * area,
+                "{integral} against {area}"
+            );
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Shape.cavalieri_volume
+#[test]
+fn cavalieri_sum_matches_the_enclosed_volume() -> TestResult {
+    // A prism: every section is the same, and the midpoint sum is exact.
+    let oval = FourierSection {
+        mean: 0.012,
+        cosines: vec![0.0, 0.003],
+        sines: vec![0.0, 0.0],
+    };
+    let prism = ring_surface(
+        &[(0.0, [0.0, 0.0], oval.clone()), (0.12, [0.0, 0.0], oval)],
+        180,
+        [Vector3::zeros(), Vector3::new(0.12, 0.0, 0.0)],
+    )?;
+    let slices = slice_along_x(&prism, 0.005, 72)?;
+    let volume = prism.signed_volume();
+    assert!((slices.midpoint_volume() / volume - 1.0).abs() < 1e-9);
+    // A body of revolution whose radius changes along it: the midpoint sum
+    // closes on the volume as the slabs get thinner.
+    let stations: Vec<Station> = (0..=480)
+        .map(|i| {
+            let x = 0.12 * f64::from(i) / 480.0;
+            (
+                x,
+                [0.0, 0.0],
+                FourierSection::circle(0.004 + 0.01 * (PI * x / 0.12).sin()),
+            )
+        })
+        .collect();
+    let spindle = ring_surface(
+        &stations,
+        180,
+        [Vector3::zeros(), Vector3::new(0.12, 0.0, 0.0)],
+    )?;
+    let volume = spindle.signed_volume();
+    let error = |slab: f64| -> Result<f64, Box<dyn Error>> {
+        Ok((slice_along_x(&spindle, slab, 72)?.midpoint_volume() - volume).abs() / volume)
+    };
+    let (coarse, fine) = (error(0.008)?, error(0.004)?);
+    assert!(coarse < 2e-3 && fine < coarse / 3.0, "{coarse} then {fine}");
+    Ok(())
+}
+
+/// The three bodies of the laboratory "fibre-template" and the five templates.
+fn cube_maps() -> (Spindle, BentBar, BroadBlock, [FibreTemplate; 5]) {
+    (
+        Spindle {
+            length: 0.12,
+            end_half_width: 0.005,
+            belly_half_width: 0.015,
+            end_half_depth: 0.004,
+            belly_half_depth: 0.01,
+        },
+        BentBar {
+            bend_radius: 0.06,
+            angle: 0.5 * PI,
+            half_width: 0.012,
+            half_depth: 0.01,
+        },
+        BroadBlock {
+            length: 0.12,
+            origin_width: 0.05,
+            insertion_width: 0.02,
+            end_thickness: 0.008,
+            belly_thickness: 0.02,
+        },
+        [
+            FibreTemplate::Parallel,
+            FibreTemplate::Unipennate { angle: 0.4 },
+            FibreTemplate::Bipennate { angle: 0.7 },
+            FibreTemplate::Curved { rise: 0.3 },
+            FibreTemplate::Fanned { convergence: 0.8 },
+        ],
+    )
+}
+
+// Kenoma.Shape.push_forward_nonzero
+#[test]
+fn pushed_fibres_are_defined_where_the_map_does_not_squash() -> TestResult {
+    let (spindle, bent, broad, templates) = cube_maps();
+    let maps: [&dyn CubeMapDyn; 3] = [&spindle, &bent, &broad];
+    let mut random = Lcg(11);
+    for map in maps {
+        for _ in 0..200 {
+            let p =
+                Vector3::new(random.next(), random.next(), random.next()).map(|c| 0.5 + 0.5 * c);
+            let j = map.jacobian_at(&p);
+            assert!(j.determinant() > 0.0);
+            for template in &templates {
+                // det J > 0 and t ≠ 0, so J t ≠ 0 and the fibre is defined.
+                assert!((j * template.direction(&p)).norm() > 0.0);
+                assert!(map.pushed(template, &p).is_some());
+            }
+        }
+    }
+    Ok(())
+}
+
+// Kenoma.Shape.push_forward_tangent
+#[test]
+fn pushed_fibres_along_a_face_stay_on_its_image() -> TestResult {
+    let (spindle, bent, broad, templates) = cube_maps();
+    let maps: [&dyn CubeMapDyn; 3] = [&spindle, &bent, &broad];
+    let mut random = Lcg(13);
+    let mut checked = 0;
+    for map in maps {
+        for _ in 0..200 {
+            // A point of the face w = 0.
+            let p = Vector3::new(0.5 + 0.5 * random.next(), 0.5 + 0.5 * random.next(), 0.0);
+            let j = map.jacobian_at(&p);
+            let normal = j.column(0).cross(&j.column(1));
+            for template in &templates {
+                let t = template.direction(&p);
+                if t.z != 0.0 {
+                    continue;
+                }
+                checked += 1;
+                let pushed = j * t;
+                assert!(pushed.dot(&normal).abs() < 1e-12 * pushed.norm() * normal.norm());
+            }
+        }
+    }
+    assert_eq!(checked, 3 * 200 * 3);
+    Ok(())
+}
+
+/// The cube maps behind one object-safe interface for the test above.
+trait CubeMapDyn {
+    fn jacobian_at(&self, p: &Vector3<f64>) -> Matrix3<f64>;
+    fn pushed(&self, template: &FibreTemplate, p: &Vector3<f64>) -> Option<Vector3<f64>>;
+}
+
+impl<M: CubeMap> CubeMapDyn for M {
+    fn jacobian_at(&self, p: &Vector3<f64>) -> Matrix3<f64> {
+        self.jacobian(p)
+    }
+    fn pushed(&self, template: &FibreTemplate, p: &Vector3<f64>) -> Option<Vector3<f64>> {
+        push_forward(self, template, p)
+    }
+}
+
+// Kenoma.Shape.bernstein_positive
+#[test]
+fn positive_bernstein_coefficients_bound_the_jacobian_below() -> TestResult {
+    let mut random = Lcg(3);
+    let cube: [Vector3<f64>; 8] = std::array::from_fn(|c| {
+        Vector3::new((c & 1) as f64, ((c >> 1) & 1) as f64, ((c >> 2) & 1) as f64)
+    });
+    let mut certified = 0;
+    for trial in 0..300 {
+        let spread = if trial % 2 == 0 { 0.2 } else { 0.45 };
+        let corners: [Vector3<f64>; 8] = std::array::from_fn(|c| {
+            cube[c] + Vector3::new(random.next(), random.next(), random.next()) * spread
+        });
+        let bound = bernstein_coefficients(&corners)
+            .into_iter()
+            .fold(f64::INFINITY, f64::min);
+        let mut smallest = f64::INFINITY;
+        for i in 0..=10 {
+            for k in 0..=10 {
+                for l in 0..=10 {
+                    let local = Vector3::new(f64::from(i), f64::from(k), f64::from(l)) / 10.0;
+                    smallest = smallest.min(jacobian(&corners, &local).determinant());
+                }
+            }
+        }
+        // The determinant is never below the smallest coefficient, so a
+        // positive smallest coefficient means a positive determinant.
+        assert!(smallest >= bound - 1e-12, "{smallest} below {bound}");
+        if bound > 0.0 {
+            certified += 1;
+            assert!(smallest > 0.0);
+        }
+    }
+    assert!(certified > 50, "only {certified} bricks certified");
+    // Corners alone are not enough.
+    let counterexample: [Vector3<f64>; 8] =
+        std::array::from_fn(|c| Vector3::from(CORNERS_POSITIVE_INSIDE_NEGATIVE[c]));
+    let q = quality(&counterexample);
+    assert!(q.corner_determinant > 0.0 && q.bernstein_bound < 0.0);
+    assert!(jacobian(&counterexample, &Vector3::new(0.0, 0.0, 0.5)).determinant() < 0.0);
+    Ok(())
+}
+
+/// `∫ ∇N_a · D ∇N_b` over the unit cube for the trilinear weights, by the
+/// two-point Gauss rule (exact here).
+fn trilinear_conduction(d: &Matrix3<f64>) -> [[f64; 8]; 8] {
+    let g = 0.5 / 3.0_f64.sqrt();
+    let mut k = [[0.0; 8]; 8];
+    for point in 0..8 {
+        let local = Vector3::new(
+            0.5 + if point & 1 == 1 { g } else { -g },
+            0.5 + if point & 2 == 2 { g } else { -g },
+            0.5 + if point & 4 == 4 { g } else { -g },
+        );
+        let gradients = trilinear_gradients(&local);
+        for a in 0..8 {
+            for b in 0..8 {
+                k[a][b] += gradients[a].dot(&(d * gradients[b])) / 8.0;
+            }
+        }
+    }
+    k
+}
+
+// Kenoma.Shape.potential_between_boundary_values
+#[test]
+fn the_fibre_potential_stays_between_its_end_values() -> TestResult {
+    // The isotropic trilinear cube couples each corner to every other with a
+    // weight that is never negative (an off-diagonal entry never positive),
+    // which is the theorem's hypothesis; so does any sum of such cubes
+    // weighted by their filled fractions.
+    let iso = trilinear_conduction(&Matrix3::identity());
+    for (a, row) in iso.iter().enumerate() {
+        for (b, entry) in row.iter().enumerate() {
+            if a != b {
+                assert!(*entry <= 1e-15, "K[{a}][{b}] = {entry}");
+            }
+        }
+    }
+    // Conducting 30 times more along one direction, even a lattice axis,
+    // gives positive off-diagonal entries (19/12 between corners joined by
+    // an edge across it), outside the theorem.
+    let along = Vector3::x();
+    let aniso = trilinear_conduction(&(Matrix3::identity() + 29.0 * along * along.transpose()));
+    assert!((0..8).any(|a| (0..8).any(|b| a != b && aniso[a][b] > 1e-12)));
+    // On a body, the potential stays within 0 to 1.
+    let bent = BentBar {
+        bend_radius: 0.06,
+        angle: 0.5 * PI,
+        half_width: 0.012,
+        half_depth: 0.01,
+    };
+    let surface = boundary_surface(&bent, [24, 8, 6])?;
+    let lattice = Lattice::from_surface(&surface, &LatticeSettings::with_spacing(0.004))?;
+    let origin = lattice.nodes_where(|x| x.x < 0.002);
+    let insertion = lattice.nodes_where(|x| x.y < 0.002);
+    let field = FibreField::solve(&lattice, &origin, &insertion, 0.02)?;
+    for u in field.potential() {
+        assert!((-1e-9..=1.0 + 1e-9).contains(u), "potential {u}");
+    }
     Ok(())
 }
