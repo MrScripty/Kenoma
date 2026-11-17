@@ -13,3 +13,4 @@ import Kenoma.TimeStepping
 import Kenoma.Control
 import Kenoma.Tissue
 import Kenoma.Rigid
+import Kenoma.Interfaces

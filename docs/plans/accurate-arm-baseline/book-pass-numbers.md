@@ -129,3 +129,12 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From book round B3a (part "Surfaces, sheets and tendons", chapters C6–C9)
+
+Sentences in chapters this round does not own, which the new part makes out of date:
+
+- **`book/src/tissue/contact.md`:182**, "no chapter of this book adds friction between tissues": `interfaces/interface-laws.md` now teaches the bounded shear of loose tissue and why Coulomb friction is not used; the item should point there.
+- **`book/src/tissue/contact.md`:183**, "Everything between the points": should point to `interfaces/surface-contact.md` (the patch test, Gauss points and segments) and `interfaces/remeshing.md`.
+- **`book/src/tissue/contact.md`:186**, "A little overlap, always": should point to `interfaces/barriers.md` (the augmented Lagrangian and the barrier).
+- **`book/src/tissue/contact.md`:150** ("The points of A are tested against B, and the points of B against A"): this is two-pass node-to-segment reading, which `interfaces/surface-contact.md` shows fails the patch test on meshes that do not match; a pointer would help.

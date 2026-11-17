@@ -606,3 +606,140 @@ statement = "Along any motion obeying theta'' = -(g/l) sin(theta), the energy m 
 rust_item = "biomech::multibody::Multibody::forward_dynamics"
 rust_test = "pendulum_energy_does_not_change_along_the_equation_of_motion"
 hypotheses = "Rod length not zero; angle and angular speed differentiable at all times and satisfying the equation of motion."
+
+# ------------------------------------------------------------ interfaces ----
+
+[[claim]]
+id = "interfaces.embedded.weights"
+lean = "Kenoma.Interfaces.trilinear_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The eight trilinear weights of a cube add up to one at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_add_up_to_one"
+hypotheses = "None: any local coordinates x, y, z."
+
+[[claim]]
+id = "interfaces.embedded.forces"
+lean = "Kenoma.Interfaces.shared_forces_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "A point's force shared among its carriers in proportion to weights that add up to one adds back up to the point's force."
+rust_item = "biomech::tissue::contact"
+rust_test = "shared_corner_forces_add_up_to_the_point_force"
+hypotheses = "The weights add up to one; any finite set of carriers."
+
+[[claim]]
+id = "interfaces.embedded.moments"
+lean = "Kenoma.Interfaces.shared_moments_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The carriers' shares of a force have the moment about the origin that the whole force has at the weighted position of the carriers."
+rust_item = "biomech::tissue::contact"
+rust_test = "shared_corner_forces_have_the_point_force_moment"
+hypotheses = "None: any weights, carrier positions and force; the point is the weighted position (with weights adding to one, the moment then balances about any point)."
+
+[[claim]]
+id = "interfaces.penalty.derivative"
+lean = "Kenoma.Interfaces.penalty_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "The penalty energy (1/2) k A max(0, -g)^2 has the derivative -k A max(0, -g) at every gap g, including g = 0."
+rust_item = "biomech::tissue::contact::contact_pressure"
+rust_test = "penalty_force_is_minus_the_slope_of_the_energy"
+hypotheses = "None: any k, A and g."
+
+[[claim]]
+id = "interfaces.penalty.continuous"
+lean = "Kenoma.Interfaces.penalty_force_continuous"
+file = "Kenoma/Interfaces.lean"
+statement = "The penalty's force -k A max(0, -g) is continuous in the gap, so the energy is continuously differentiable."
+rust_item = "biomech::tissue::contact::contact_pressure"
+rust_test = "penalty_force_does_not_jump_at_touching"
+hypotheses = "None: any k and A."
+
+[[claim]]
+id = "interfaces.tie"
+lean = "Kenoma.Interfaces.tie_properties"
+file = "Kenoma/Interfaces.lean"
+statement = "The tie energy (1/2) k A |x_a - x_b|^2 is never negative, is zero exactly when the two points coincide, and is unchanged by a translation common to both."
+rust_item = "biomech::tissue::tie::Tie"
+rust_test = "tie_energy_is_never_negative_and_ignores_a_common_motion"
+hypotheses = "k A > 0; any normed space of positions."
+
+[[claim]]
+id = "interfaces.segment.forces"
+lean = "Kenoma.Interfaces.segment_forces_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The nodal forces a uniform pressure gives through readings whose interpolation weights each add up to one sum to the pressure times the readings' total area, whatever the meshes."
+rust_item = "biomech::interfaces::patch_test::nodal_forces"
+rust_test = "nodal_forces_of_a_uniform_pressure_sum_to_pressure_times_area"
+hypotheses = "Each reading's weights over the nodes add up to one; finite sets of readings and nodes; any pressure."
+
+[[claim]]
+id = "interfaces.segment.pieces"
+lean = "Kenoma.Interfaces.cut_weights_sum"
+file = "Kenoma/Interfaces.lean"
+statement = "The two Gauss weights of half a piece each, over the pieces of a segment cut at any points, add up to the segment's length."
+rust_item = "biomech::interfaces::patch_test::Patch::readings"
+rust_test = "cut_segments_stand_for_the_whole_face"
+hypotheses = "None: any cut points, in any order (the sum telescopes)."
+
+[[claim]]
+id = "interfaces.barrier.slope"
+lean = "Kenoma.Interfaces.barrier_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "barrier_slope is the derivative of the barrier b(d) = -(d - dhat)^2 ln(d/dhat) at every distance d > 0."
+rust_item = "biomech::interfaces::barrier::barrier_slope"
+rust_test = "barrier_slope_is_the_derivative_of_the_barrier"
+hypotheses = "d > 0 and dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.curvature"
+lean = "Kenoma.Interfaces.barrierSlope_hasDerivAt"
+file = "Kenoma/Interfaces.lean"
+statement = "barrier_curvature is the derivative of barrier_slope at every distance d > 0."
+rust_item = "biomech::interfaces::barrier::barrier_curvature"
+rust_test = "barrier_curvature_is_the_derivative_of_the_slope"
+hypotheses = "d > 0 and dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.clamp"
+lean = "Kenoma.Interfaces.barrier_vanishes_at_reach"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier, its slope and its curvature are all zero at d = dhat, where the code switches to zero."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_and_its_derivatives_are_zero_at_the_reach"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.continuous"
+lean = "Kenoma.Interfaces.barrier_continuousOn"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier, its slope and its curvature are continuous for d > 0; with barrier_vanishes_at_reach, the barrier clamped to zero beyond dhat has continuous value, slope and curvature."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_and_its_derivatives_approach_zero_at_the_reach"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.unbounded"
+lean = "Kenoma.Interfaces.barrier_tendsto_atTop"
+file = "Kenoma/Interfaces.lean"
+statement = "The barrier tends to plus infinity as the distance falls to zero from above."
+rust_item = "biomech::interfaces::barrier::barrier"
+rust_test = "barrier_grows_without_bound_towards_touching"
+hypotheses = "dhat > 0."
+
+[[claim]]
+id = "interfaces.barrier.shape"
+lean = "Kenoma.Interfaces.barrier_decreasing_convex"
+file = "Kenoma/Interfaces.lean"
+statement = "Inside its reach (0 < d < dhat) the barrier's slope is negative and its curvature positive: it is decreasing and convex."
+rust_item = "biomech::interfaces::barrier::barrier_curvature"
+rust_test = "barrier_is_decreasing_and_convex_inside_its_reach"
+hypotheses = "0 < d < dhat."
+
+[[claim]]
+id = "interfaces.safe-step"
+lean = "Kenoma.Interfaces.safe_step"
+file = "Kenoma/Interfaces.lean"
+statement = "A distance going linearly from d0 > 0 to d1 <= 0 stays positive at every fraction t in [0, s] when s is below the time of impact d0/(d0 - d1); a distance positive at both ends stays positive on all of [0, 1]."
+rust_item = "biomech::interfaces::barrier::time_of_impact"
+rust_test = "a_step_cut_below_the_time_of_impact_never_crosses"
+hypotheses = "d0 > 0; the step is a straight path (the distance linear along it)."

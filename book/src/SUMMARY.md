@@ -72,6 +72,13 @@
 - [Tissue and skeleton together](solving/coupling.md)
 - [How the simulator is checked](solving/trust.md)
 
+# Surfaces, sheets and tendons
+
+- [Even triangles](interfaces/remeshing.md)
+- [Surfaces that touch everywhere](interfaces/surface-contact.md)
+- [Stuck, sliding, or free to part](interfaces/interface-laws.md)
+- [Barriers that never let surfaces cross](interfaces/barriers.md)
+
 # The arm
 
 - [The arm, piece by piece](arm/anatomy.md)

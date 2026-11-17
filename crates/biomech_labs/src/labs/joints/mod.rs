@@ -6,7 +6,7 @@ mod cartilage_contact;
 mod circle_fit;
 mod elbow;
 mod joint_balance;
-mod kit;
+pub(crate) mod kit;
 mod ligament_bundles;
 mod newton_balance;
 mod real_elbow;
