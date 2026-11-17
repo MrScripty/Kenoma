@@ -958,6 +958,7 @@ fn swing(
     let drive = Drive {
         skeleton: &skeleton,
         damping: &damping,
+        relieved: None,
     };
     let activations = [vec![activation]];
     // Reach the starting state gradually, then let the fibres come to rest.

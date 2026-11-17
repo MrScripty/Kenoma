@@ -101,6 +101,12 @@ impl Brick {
     pub fn reference_volume(&self) -> f64 {
         self.weights.iter().sum()
     }
+
+    /// Reference volume belonging to each Gauss point, in the order of the
+    /// corners nearest them.
+    pub fn point_volumes(&self) -> [f64; 8] {
+        self.weights
+    }
 }
 
 /// The deformation gradient at a Gauss point whose shape-function gradients

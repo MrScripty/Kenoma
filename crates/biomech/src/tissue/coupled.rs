@@ -21,10 +21,13 @@
 //! - **Reactions.** Whatever holds the tissue is pushed back by it: each
 //!   bound node pulls on its link with minus the force that holds it, and
 //!   each obstacle receives minus the contact force on the tissue. Mapped to
-//!   the joints, these are the tissue's joint forces. The tissue has no mass
-//!   of its own here (it is counted in the skeleton's segments), so the
-//!   forces and moments it applies to the skeleton add up to nothing: action
-//!   equals reaction.
+//!   the joints, these are the tissue's joint forces. By default the tissue
+//!   has no mass of its own (it is counted in the skeleton's segments), so
+//!   the forces and moments it applies to the skeleton add up to nothing:
+//!   action equals reaction. Given a mass ([`CoupledTissue::set_densities`])
+//!   it can carry its own weight and inertia ([`CoupledTissue::dynamics`],
+//!   [`super::dynamics`]); the forces on the skeleton then add up to the
+//!   tissue's weight less the rate of change of its momentum.
 //!
 //! The joint forces are minus the derivative of the tissue's stored energy
 //! with respect to the joint coordinates, at fixed activations. For a time
@@ -72,6 +75,9 @@ use super::attached::Attachment;
 use super::contact::{
     contact_pressure, Augmented, BodyContact, BodyObstacle, ContactSettings, ContactSurface,
     ObstacleContact, RigidObstacle, Smooth,
+};
+use super::dynamics::{
+    BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
@@ -220,6 +226,8 @@ pub enum CoupledError {
     Solid(#[from] SolidError),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
+    #[error(transparent)]
+    Mass(#[from] MassError),
 }
 
 /// What one body does to one link through its attachments.
@@ -332,6 +340,9 @@ pub struct NodeForces {
     pub bodies: Vec<Vector3<f64>>,
     /// Force applied by ties to other bodies.
     pub ties: Vec<Vector3<f64>>,
+    /// The tissue's weight on each node ([`CoupledTissue::dynamics`]);
+    /// zero while the tissue is weightless.
+    pub weight: Vec<Vector3<f64>>,
     /// Whether each node is bound to a link; at a bound node the binding
     /// applies `solid − (the sum of the others)`. For a body with tied nodes
     /// ([`Solid::with_extension`]) that holds once each list has been carried
@@ -362,10 +373,20 @@ pub struct TissueShape {
     multipliers: Vec<Vec<Vec<f64>>>,
     pair_multipliers: Vec<Vec<f64>>,
     pair_planes: Vec<Vec<HeldPlane>>,
+    /// The nodes' velocities of each group, when its inertia is modelled.
+    motions: Vec<Option<NodeMotion>>,
 }
 
 /// Bodies solved together, and their shape.
 struct Group {
+    /// The mass of the group's bodies ([`CoupledTissue::set_densities`]);
+    /// `None` while every one is massless.
+    mass: Option<GroupMass>,
+    /// The nodes' velocities and accelerations, when the last change was a
+    /// step with inertia ([`TissueDynamics::inertia`]); `None` at rest.
+    motion: Option<NodeMotion>,
+    /// The inertia term of the step being taken; `None` between steps.
+    prediction: Option<Prediction>,
     /// Indices of the bodies, in the order of the group's node numbering.
     bodies: Vec<usize>,
     /// Index of each body's first node in the group's numbering.
@@ -444,6 +465,12 @@ pub struct CoupledTissue {
     /// contact pressures stop: ways that change the path to a balance,
     /// prototyped in round P2 and off by default ([`TissuePath`]).
     pub path: TissuePath,
+    /// Whether the tissue has weight and inertia ([`super::dynamics`]); off
+    /// unless set, and then the tissue is massless as described above. Both
+    /// need the bodies' masses ([`Self::set_densities`]).
+    pub dynamics: TissueDynamics,
+    /// The mass of each body, once given.
+    masses: Vec<Option<BodyMass>>,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -557,6 +584,10 @@ fn lock(kept: &Mutex<Factorisation>) -> MutexGuard<'_, Factorisation> {
 struct GroupTerms<'a> {
     obstacle: Vec<(usize, usize, Augmented<'a, Smooth<ObstacleContact<'a>>>)>,
     body: Vec<(usize, usize, PairTerm<'a>)>,
+    /// The tissue's weight, when it has one.
+    weight: Option<Weight<'a>>,
+    /// The inertia of the step being taken, when there is one.
+    inertia: Option<Inertia<'a>>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -737,6 +768,9 @@ impl CoupledTissue {
             if group_of_root[leader] == usize::MAX {
                 group_of_root[leader] = groups.len();
                 groups.push(Group {
+                    mass: None,
+                    motion: None,
+                    prediction: None,
                     bodies: Vec::new(),
                     offsets: Vec::new(),
                     x: Vec::new(),
@@ -840,11 +874,75 @@ impl CoupledTissue {
             place,
             settings,
             path: TissuePath::default(),
+            dynamics: TissueDynamics::default(),
+            masses: (0..count).map(|_| None).collect(),
         })
     }
 
     pub fn body_count(&self) -> usize {
         self.bodies.len()
+    }
+
+    /// Gives body `body` its mass: brick `e` of its solid has density
+    /// `densities[e]`, in kg/m³ ([`BodyMass::new`]). The mass is used only
+    /// when [`Self::dynamics`] asks for weight or inertia.
+    pub fn set_densities(&mut self, body: usize, densities: &[f64]) -> Result<(), CoupledError> {
+        let count = self.bodies.len();
+        let solid = &self
+            .bodies
+            .get(body)
+            .ok_or(CoupledError::UnknownBody { body, count })?
+            .solid;
+        self.masses[body] = Some(BodyMass::new(solid, densities)?);
+        let (index, _) = self.place[body];
+        let group = &mut self.groups[index];
+        let parts: Vec<(Option<&BodyMass>, usize)> = group
+            .bodies
+            .iter()
+            .zip(&group.offsets)
+            .map(|(&member, &offset)| (self.masses[member].as_ref(), offset))
+            .collect();
+        group.mass = Some(GroupMass::new(&parts, group.x.len()));
+        Ok(())
+    }
+
+    /// The mass of body `index`, once given ([`Self::set_densities`]).
+    pub fn body_mass(&self, index: usize) -> Option<&BodyMass> {
+        self.masses.get(index)?.as_ref()
+    }
+
+    /// Kinetic energy of the tissue's nodes, in joules: zero at rest and
+    /// whenever its inertia is not modelled.
+    pub fn kinetic_energy(&self) -> f64 {
+        let Some(inertia) = self.dynamics.inertia else {
+            return 0.0;
+        };
+        self.groups
+            .iter()
+            .filter_map(|group| {
+                let (mass, motion) = (group.mass.as_ref()?, group.motion.as_ref()?);
+                Some(mass.kinetic_energy(inertia.mass, &motion.velocities))
+            })
+            .sum()
+    }
+
+    /// Momentum of the tissue's nodes, in kg·m/s: zero at rest and whenever
+    /// its inertia is not modelled.
+    pub fn momentum(&self) -> Vector3<f64> {
+        self.groups
+            .iter()
+            .filter_map(|group| {
+                let (mass, motion) = (group.mass.as_ref()?, group.motion.as_ref()?);
+                Some(mass.momentum(&motion.velocities))
+            })
+            .sum()
+    }
+
+    /// Sets the tissue at rest: every node's velocity and acceleration zero.
+    pub fn stop(&mut self) {
+        for group in &mut self.groups {
+            group.motion = None;
+        }
     }
 
     pub fn body(&self, index: usize) -> Option<&TissueBody> {
@@ -901,6 +999,11 @@ impl CoupledTissue {
             multipliers: self.multipliers.clone(),
             pair_multipliers: self.pair_multipliers.clone(),
             pair_planes: self.pair_frozen.clone(),
+            motions: self
+                .groups
+                .iter()
+                .map(|group| group.motion.clone())
+                .collect(),
         }
     }
 
@@ -923,9 +1026,11 @@ impl CoupledTissue {
                 .into());
             }
         }
-        for (group, (x, earlier)) in self.groups.iter_mut().zip(&shape.groups) {
+        for (index, (group, (x, earlier))) in self.groups.iter_mut().zip(&shape.groups).enumerate()
+        {
             group.x.clone_from(x);
             group.earlier.clone_from(earlier);
+            group.motion = shape.motions.get(index).cloned().flatten();
         }
         if shape.multipliers.len() == self.multipliers.len() {
             self.multipliers.clone_from(&shape.multipliers);
@@ -1000,6 +1105,10 @@ impl CoupledTissue {
                     *sum += force;
                 }
             }
+            let weight_forces = match &terms.weight {
+                Some(weight) => force_of(weight)?,
+                None => vec![Vector3::zeros(); size],
+            };
             for (slot, &body) in group.bodies.iter().enumerate() {
                 let solid = &self.bodies[body].solid;
                 let nodes = group.offsets[slot]..group.offsets[slot] + solid.node_count();
@@ -1018,7 +1127,8 @@ impl CoupledTissue {
                     solid: own.gradient,
                     obstacles,
                     bodies: body_forces[nodes.clone()].to_vec(),
-                    ties: tie_forces[nodes].to_vec(),
+                    ties: tie_forces[nodes.clone()].to_vec(),
+                    weight: weight_forces[nodes].to_vec(),
                     bound,
                 });
             }
@@ -1168,9 +1278,27 @@ impl CoupledTissue {
                 })),
             ));
         }
+        let weight = self
+            .dynamics
+            .gravity
+            .zip(group.mass.as_ref())
+            .map(|(gravity, mass)| Weight {
+                masses: mass.lumped(),
+                gravity,
+            });
+        let inertia = match (&group.mass, &group.prediction, self.dynamics.inertia) {
+            (Some(mass), Some(prediction), Some(options)) => Some(Inertia {
+                mass,
+                kind: options.mass,
+                prediction,
+            }),
+            _ => None,
+        };
         Ok(GroupTerms {
             obstacle,
             body: body_terms,
+            weight,
+            inertia,
         })
     }
 
@@ -1199,6 +1327,12 @@ impl CoupledTissue {
         }
         for (_, _, tie) in &group.ties {
             system.add_term(tie);
+        }
+        if let Some(weight) = &terms.weight {
+            system.add_term(weight);
+        }
+        if let Some(inertia) = &terms.inertia {
+            system.add_term(inertia);
         }
         system
     }
@@ -1374,6 +1508,25 @@ impl CoupledTissue {
             None => None,
         };
 
+        // The tissue's inertia over the step, when it is modelled: each
+        // group's motion at the start, and the inertia term of the step
+        // ([`super::dynamics`]). A balance without a step leaves the tissue
+        // at rest, as does a step without inertia.
+        let inertia = time_step.zip(self.dynamics.inertia);
+        let motions: Vec<Option<NodeMotion>> = self
+            .groups
+            .iter_mut()
+            .map(|group| {
+                let motion = group.motion.take();
+                let (Some((step, options)), Some(_)) = (inertia, &group.mass) else {
+                    return None;
+                };
+                let motion = motion.unwrap_or_else(|| NodeMotion::at_rest(group.x.len()));
+                group.prediction = Some(options.integrator.predict(step, &group.x, &motion));
+                Some(motion)
+            })
+            .collect();
+
         // Take the shapes out so they can be changed while the bodies are read.
         let starts: Vec<Vec<Vector3<f64>>> = self
             .groups
@@ -1389,8 +1542,10 @@ impl CoupledTissue {
             Ok(solved) => solved,
             Err(error) => {
                 // Leave the tissue as it was.
-                for (group, start) in self.groups.iter_mut().zip(starts) {
+                for ((group, start), motion) in self.groups.iter_mut().zip(starts).zip(motions) {
                     group.x = start;
+                    group.motion = motion;
+                    group.prediction = None;
                 }
                 self.multipliers = multipliers;
                 self.pair_multipliers = pair_multipliers;
@@ -1399,18 +1554,39 @@ impl CoupledTissue {
                 return Err(error);
             }
         };
+        // The motion at the end of the step, from where each group started.
+        let ends: Vec<Option<NodeMotion>> = match inertia {
+            Some((step, options)) => motions
+                .iter()
+                .zip(&starts)
+                .zip(&shapes)
+                .map(|((motion, start), end)| {
+                    motion
+                        .as_ref()
+                        .map(|motion| options.integrator.advance(step, start, end, motion))
+                })
+                .collect(),
+            None => vec![None; self.groups.len()],
+        };
         for ((group, shape), start) in self.groups.iter_mut().zip(shapes).zip(starts) {
             group.x = shape;
             group.earlier = time_step.map(|step| (start, step));
         }
-        self.load(
+        // The load includes the inertia of the step, so it is found before
+        // the inertia term is let go.
+        let load = self.load(
             skeleton,
             q,
             &kinematics,
             activations,
             histories.as_deref(),
             &reports,
-        )
+        );
+        for ((group, end), start) in self.groups.iter_mut().zip(ends).zip(motions) {
+            group.prediction = None;
+            group.motion = if load.is_ok() { end } else { start };
+        }
+        load
     }
 
     /// [`Self::solve_groups`], then, while a contact point is deeper in an

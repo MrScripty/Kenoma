@@ -17,6 +17,7 @@ mod scaling;
 pub mod tissue_arm;
 pub mod tissue_definition;
 pub mod tissue_elbow;
+pub mod tissue_mass;
 pub mod tissue_recording;
 
 use biomech::model::{Model, Muscle, Tendon};

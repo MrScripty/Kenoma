@@ -1,8 +1,12 @@
 //! The skeleton and the tissue that moves it, advanced through time together.
 //!
-//! The skeleton has inertia; the tissue has none of its own and is always in
-//! balance with the pose and with the rate at which its fibres change length
-//! ([`super::coupled`]). Each needs the other: the skeleton's acceleration
+//! The skeleton has inertia; by default the tissue has none of its own and
+//! is always in balance with the pose and with the rate at which its fibres
+//! change length ([`super::coupled`]). Given inertia ([`super::dynamics`]),
+//! the tissue's step is its integrator's, solved once at the pose this
+//! scheme puts the skeleton in, and the inertial forces of the tissue the
+//! bones carry come back in its joint forces: the coupling stays staggered,
+//! one tissue solve a step. Each needs the other: the skeleton's acceleration
 //! depends on the tissue's joint forces, and those depend on where the
 //! skeleton is and how fast it got there.
 //!
@@ -105,6 +109,13 @@ pub struct Drive<'a> {
     pub skeleton: &'a Multibody,
     /// Viscous damping of each joint coordinate, in N·m·s/rad (or N·s/m).
     pub damping: &'a DVector<f64>,
+    /// Masses of `skeleton` whose weight the tissue carries instead
+    /// ([`super::dynamics`]), on a skeleton of the same links that has no
+    /// other mass: their weight is taken off the skeleton, their inertia
+    /// stays on it. For a quasi-static tissue that has been given its weight:
+    /// its inertia rides with the bones, its weight acts through the tissue,
+    /// and nothing is counted twice. `None` takes nothing off.
+    pub relieved: Option<&'a Multibody>,
 }
 
 impl Drive<'_> {
@@ -114,7 +125,13 @@ impl Drive<'_> {
         qd: &DVector<f64>,
         load: &TissueLoad,
     ) -> Result<DVector<f64>, CoupledError> {
-        let applied = &load.joint_forces - self.damping.component_mul(qd);
+        let mut applied = &load.joint_forces - self.damping.component_mul(qd);
+        if let Some(relieved) = self.relieved {
+            // The joint force that holds the relieved masses still against
+            // gravity is their weight's: supplying it takes the weight off.
+            let zero = DVector::zeros(q.len());
+            applied += relieved.inverse_dynamics(q, &zero, &zero, &[])?;
+        }
         Ok(self.skeleton.forward_dynamics(q, qd, &applied, &[])?)
     }
 

@@ -40,6 +40,7 @@ use biomech_arm::real_elbow::{
 use biomech_arm::tissue_arm::{BodySettings, Contact, MuscleContact, SolveSettings};
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{CurlPlan, ElbowError, ElbowSettings, TissueElbow};
+use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::Recording;
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
@@ -95,7 +96,9 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
     let Ok(list) = std::env::var("TISSUE_PATH") else {
         return Ok(path);
     };
-    for item in list.split(',').filter(|item| !item.is_empty()) {
+    // The tissue's weight and inertia are read by `tissue_mass`.
+    let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    for item in others {
         match item.split_once('=') {
             Some(("positive", steps)) => {
                 path.newton.positive_steps_after_failure = steps.parse()?
@@ -108,6 +111,17 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
     }
     println!("path-changing ways: {path:?}");
     Ok(path)
+}
+
+/// The tissue's weight and inertia named in `TISSUE_PATH` (see
+/// `tissue_lift.rs`).
+fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
+    let Ok(list) = std::env::var("TISSUE_PATH") else {
+        return Ok(TissueMass::default());
+    };
+    let (mass, _) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    println!("tissue mass: {mass:?}");
+    Ok(mass)
 }
 
 #[test]
@@ -137,6 +151,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         elbow.bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
     }
     elbow.bodies.tissue.path = path()?;
+    elbow.give_tissue_mass(&tissue_mass()?)?;
     println!("built in {:.1} s", started.elapsed().as_secs_f64());
 
     // The first balance from the shapes as built (issue I46: the builder
