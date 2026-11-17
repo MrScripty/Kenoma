@@ -522,52 +522,6 @@ value = "6.0 x 3.0 mm at mid-length"
 subjects = "10 embalmed arms"
 method = "cadaver dissection, 3-D digitisation"
 
-[[parameter]]
-key = "tissue-spec.toml:septa[lateral_intermuscular_septum].top.value_mm"
-value = 137.0
-unit = "mm"
-quantity = "Upper end of the constructed lateral intermuscular septum above the lateral epicondyle, along the humerus's axis"
-derivation = "constructed"
-how = "The lower end of the deltoid's contact with the atlas humerus (137-154 mm across its three parts, R10b section 3.2), where wegiel2023's description has the deltoid tendon merge with the septum's upper end."
-why = "No source gives the septum's outline (tubbs2009's full text is closed); no muscle of the tissue arm arises from it higher up."
-evidence = "constructed only"
-[[parameter.candidates]]
-source = "wegiel2023"
-cohort = "wegiel2023"
-value = "from the crest of the greater tubercle down the lateral supracondylar ridge to the lateral epicondyle; the deep posterior deltoid tendon merges with its upper end"
-subjects = "not applicable (review)"
-method = "review of dissection studies"
-used = true
-[[parameter.candidates]]
-source = "tubbs2009"
-cohort = "tubbs2009"
-value = "mean thickness 1.0 mm; brachialis, triceps, brachioradialis, ECRL and part of ECRB arise from it"
-subjects = "25 adult fixed cadavers, 50 sides"
-method = "cadaver dissection (abstract only)"
-
-[[parameter]]
-key = "tissue-spec.toml:septa[medial_intermuscular_septum].top.value_mm"
-value = 118.0
-unit = "mm"
-quantity = "Upper end of the constructed medial intermuscular septum above the medial epicondyle, along the humerus's axis"
-derivation = "constructed"
-how = "The lower end of coracobrachialis's contact with the atlas humerus (118-162 mm above the medial epicondyle, R10b section 3.5), where ferremartinez2023 has the septum blend with that tendon."
-why = "No source gives the septum's outline; the medial head of triceps arises from its whole length."
-evidence = "constructed only"
-[[parameter.candidates]]
-source = "ferremartinez2023"
-cohort = "ferremartinez2023"
-value = "blends with the distal coracobrachialis tendon at mid-shaft and inserts on the medial epicondyle; the medial head of triceps arises from its whole length"
-subjects = "cadaveric dissection"
-method = "cadaver dissection"
-used = true
-[[parameter.candidates]]
-source = "nasr2024"
-cohort = "nasr2024"
-value = "coracobrachialis inserts on the middle of the anteromedial surface in 96 %"
-subjects = "cadaveric arms"
-method = "cadaver dissection"
-
 [[finding]]
 id = "brachioradialis-origin-upper-end"
 kind = "evidence argues for another value"
