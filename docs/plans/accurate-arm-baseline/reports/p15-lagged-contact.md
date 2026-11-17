@@ -4,7 +4,7 @@ Round P15, 2026-11-17. It builds r14j's option (a) (`r14j-integrator-contact-num
 
 **Labels.** "Measured" numbers come from runs made in this round. Logs, ledgers and recordings are in this worktree's `tmp/runs/` (not committed). **(judgement)** marks a judgement. The machine's load average was 150–200 throughout (24 cores shared by many agents). Wall times are therefore not cost figures; Newton iterations are.
 
-**Failure to report.** The arm curls did not finish in this round. At the time of writing, the fast curls (0.7 s) had reached 0.22–0.235 s, which is before the stop. The slow 2 kg curls (1.7 s) had reached 0.93 s. Everything below on the arm is over those common times only. The stop and the hold, where P9 found most of the 1.74 J, are not measured. The runs continue in the background (`tmp/runs/{F0..F4,S0..S2}`); they write recordings for `solver_cost compare_two_recordings` when they end.
+**Failure to report.** The arm curls did not finish in this round. At the time of writing, the fast curls (0.7 s) had reached 0.22–0.235 s, which is before the stop. The slow 2 kg curls (1.7 s) had reached 0.93 s. Everything below on the arm is over those common times only. The stop and the hold, where P9 found most of the 1.74 J, are not measured. To relieve the overloaded machine, the runs were then **stopped**: the fast curls at 0.22–0.235 s and the slow curls at 0.93 s. Their partial logs and ledger lines are kept in `tmp/runs/{F0..F4,S0..S2}` (not committed). Because they were stopped, no recordings were written.
 
 ## 1. Summary
 
