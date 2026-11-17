@@ -20,7 +20,7 @@ use biomech::geometry::sdf::{SdfSettings, SignedDistanceGrid};
 use biomech::integrate::{dopri5, rk4_step, tr_bdf2, Tolerance};
 use biomech::interfaces::barrier::{barrier, barrier_curvature, barrier_slope, time_of_impact};
 use biomech::interfaces::patch_test::{nodal_forces, Method, Patch, Tested};
-use biomech::interfaces::plane::{Elastic, PlaneState};
+use biomech::interfaces::plane::{Elastic as InterfaceElastic, PlaneState};
 use biomech::ligament::LigamentLaw;
 use biomech::multibody::{Joint, LinkSpec, Multibody, MultibodyError};
 use biomech::muscle::activation::activation_rate;
@@ -3012,7 +3012,7 @@ fn tie_energy_is_never_negative_and_ignores_a_common_motion() -> TestResult {
 /// Two blocks on meshes that do not match, as the laboratory of the chapter
 /// "Surfaces that touch everywhere" sets them up.
 fn mismatched_patch(columns: (usize, usize)) -> Result<Patch, Box<dyn Error>> {
-    let material = Elastic {
+    let material = InterfaceElastic {
         young: 1.0e4,
         poisson: 0.3,
         thickness: 0.01,
