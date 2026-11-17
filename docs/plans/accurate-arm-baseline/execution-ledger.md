@@ -479,3 +479,11 @@ On `worktree-agent-a04f7ff3943d655af`, from `feature/accurate-arm-baseline` at `
 - **Build directory:** a private `CARGO_TARGET_DIR` (`.claude/target-b2b`) was used, because the shared `.claude/shared-target-book` served a stale `biomech_labs` built from another worktree (cargo's path-independent hashes let worktrees overwrite each other's artefacts).
 - **Sentences elsewhere:** `book-pass-numbers.md`, "From book round B2b".
 
+
+## 2026-11-17 — Reproducibility of the R13 and R14 "computed here" results
+
+Report `reports/reproducibility-r13-r14.md`. Every "computed here" result of R13a–c and R14a–n (with R14g2) now has a script in `tools/research/r13/` and `tools/research/r14/`, each folder with a README (inputs with sha256, or URL, licence and checksum; command; expected output). Scratch scripts from the git-ignored `local/scratch-archive-2026-11-17/` were cleaned and rerun (R14d, f, g2, h, j, k, m, n); R13 and R14c had none left and are reconstructions. Standard-library `python3 -I`, except the R14k census (pinned `.tools/opensim-env` numpy). Open data (Kolz 2021, MULTIS; CC BY 4.0) are fetched into `local/research-data/`, not committed; the Kolz refetch and the MULTIS parse are byte-identical to the round's copies.
+
+**Failures (reports not changed):** R13a triceps fibre 9.0, not 9.6 cm; R13c 28–280, not 26–260 kPa; R14b CSA change 0 to +9 %, 7 OpenArm subjects; R14c Klatt tan δ 0.40–0.49; R14d relaxation 53–63 % lost, Brum 0.003–0.027, 1.3° delay; R14f void 1.8–3.5 times; R14g2 ratio 1.4–2.7; R14h anterior stretch 0.14–0.57 and an inverted wrinkle formula; R14l −3.5 %, 14 N/mm; R14m sum within 2.1°, end-to-end slope 0.38; R14n 381 and 361 (not 426 and 316), ettema1998 415 rows. Rounding slips are listed in the report. R14m's seated-notch turn and shift are not unique.
+
+**Owner decisions:** correct the reports or keep them as records; require research tasks to write scripts into `tools/research/<round>/`; whether the numpy exception is acceptable.
