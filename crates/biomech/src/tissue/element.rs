@@ -101,6 +101,14 @@ impl Brick {
     pub fn reference_volume(&self) -> f64 {
         self.weights.iter().sum()
     }
+
+    /// The reference-space shape-function gradients at each Gauss point
+    /// (`[g][a]`, corner `a`) and the reference volume each Gauss point
+    /// stands for: what [`super::stress`] reads to recover the stress the
+    /// element carries.
+    pub(super) fn gauss_points(&self) -> (&[[Vector3<f64>; 8]; 8], &[f64; 8]) {
+        (&self.gradients, &self.weights)
+    }
 }
 
 /// The deformation gradient at a Gauss point whose shape-function gradients
@@ -141,6 +149,14 @@ pub struct ElementResponse {
     pub fibre_stretch: f64,
     /// Isochoric fibre stretch at each Gauss point (1 without fibres).
     pub point_fibre_stretch: [f64; 8],
+    /// Derivative of the mean volume ratio `θ` with respect to the corner
+    /// positions, in the order of [`Self::gradient`].
+    pub dilatation_gradient: SVector<f64, 24>,
+    /// `V U''(θ)`, `V` the element's (shared) reference volume: the
+    /// stiffness has the part `V U''(θ) ∇θ ∇θᵀ`, whose condensed pressure
+    /// a mixed displacement–pressure solve keeps as an unknown
+    /// ([`super::multigrid::mixed`]).
+    pub volumetric_curvature: f64,
 }
 
 /// The time step an element is evaluated over, for fibre laws that depend
@@ -350,6 +366,8 @@ impl Brick {
             min_point_volume_ratio,
             fibre_stretch,
             point_fibre_stretch,
+            dilatation_gradient,
+            volumetric_curvature: volume * curvature,
         })
     }
 }

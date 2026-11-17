@@ -58,6 +58,27 @@ Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 
 
 **`book/src/joints/what-a-joint-is.md`**: steps 3 and 6 were measured with the old cartilage; re-measure.
 
+## From round P4 (multigrid, `reports/p4-multigrid.md`)
+
+The multigrid is a toggle and off by default, so no sentence of the book is wrong today. These sentences would change if it is adopted, or could take its measured numbers now:
+
+- **`book/src/solving/linear-systems.md`, "Which solver the simulator uses":** "On the desktop, every Newton step of a deformable body is solved by sparse Cholesky factorisation." With `TISSUE_PATH=multigrid`, it is instead solved by conjugate gradients with a smoothed-aggregation multigrid preconditioner, to a tolerance set by the Newton search (Eisenstat–Walker). The browser sentence ("conjugate gradients with the corner-by-corner preconditioner") would also change if the browser build switched.
+- **`book/src/solving/linear-systems.md`, "Why tissue is slow" and "Preconditioning":** the measured counterpart for a multigrid preconditioner, on a 40 × 40 × 200 mm block at 8 mm without fibres:
+  - CG iterations to 1e-8 of 14 at κ/μ = 2.2;
+  - 33 at κ/μ = 50;
+  - 407 at κ/μ = 16,700;
+  - against block Jacobi's 23× growth already in the chapter.
+
+  With the pressure kept as an unknown (MINRES), the count stays at 67–107 for κ/μ from 500 to 16,700. These numbers are for a teaching sentence that the multigrid also slows as tissue gets harder to squeeze, unless the pressure is solved for.
+- **`book/src/tissue/elements.md` or `volume.md`, if it describes the mean-dilatation brick:** the brick's condensed pressure can be kept as an unknown without changing the element or its answer (P4 section 2.4).
+
+## From round P6 (stress display)
+
+No sentence of the book states a number this round changed. Proposed additions, for the chapter writer:
+
+- **New lab `stress-inside`** ("The stress inside a muscle", `crates/biomech_labs/src/labs/tissue/stress_inside.rs`) is in the lab list but in no chapter. r12c §7 proposes a section "Reading stress out of a body" after `book/src/tissue/stored-energy.md` (where `stress-stretch` is) or after `elements.md`: stress at sample points, averaging to corners, patch recovery, why a cell-constant pressure alternates, and checking a stress picture by the force through a cut (the lab's readouts give that check: 52.9–56.1 N through the planes against 54.05 N on the clamp).
+- **`book/src/tissue/elements.md`** (the brick with mean dilatation): one sentence could say that the pressure is one number per brick and that pictures average it to the corners (`reports/p6-stress-display.md` §1.1).
+
 ## From round P3 (solver speed-ups as toggles, 2026-11-17)
 
 No default changed, so no number the book quotes has moved. Sentences the pass may add to or sharpen, with the report's section (`reports/p1-solver-performance.md`, P3):

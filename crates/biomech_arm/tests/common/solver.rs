@@ -6,7 +6,7 @@ use std::error::Error;
 
 use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::TissuePath;
-use biomech::tissue::newton::{Shift, ShiftMetric};
+use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech_arm::tissue_elbow::StepControl;
 
 /// The ways of reaching the tissue's balance that change its path, named in
@@ -24,7 +24,10 @@ use biomech_arm::tissue_elbow::StepControl;
 ///   to the next), `remember` (start the shifts from the last that worked), `interpolate` (the line search by interpolation),
 ///   `reuse=N` (up to N steps with a kept factor), `pshift=S` (S N/m added
 ///   to the positive stiffness), `nd` (nested-dissection
-///   order), `diagnose` (probe the curvature; changes no result).
+///   order), `diagnose` (probe the curvature; changes no result);
+/// - round P4: `multigrid` (the steps by the multigrid), `multigrid-shadow`
+///   (the direct steps, each system also solved by the multigrid and
+///   logged).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
@@ -63,6 +66,10 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "interpolate" => path.newton.interpolate = true,
             None if item == "nd" => path.newton.nested_dissection = true,
             None if item == "diagnose" => path.newton.diagnose = true,
+            None if item == "multigrid" => path.newton.linear_solver = LinearSolver::Multigrid,
+            None if item == "multigrid-shadow" => {
+                path.newton.linear_solver = LinearSolver::MultigridShadow
+            }
             _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
         }
     }

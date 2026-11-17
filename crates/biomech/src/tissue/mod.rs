@@ -22,6 +22,7 @@ pub mod layer_contact;
 pub mod material;
 pub mod mesh_contact;
 pub mod motion;
+pub mod multigrid;
 pub mod newton;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ordering;
@@ -32,6 +33,7 @@ pub mod rate;
 pub mod regions;
 pub mod solid;
 pub mod sparse;
+pub mod stress;
 pub mod surface_contact;
 pub mod system;
 pub mod tie;

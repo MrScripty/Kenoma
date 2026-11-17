@@ -31,6 +31,12 @@
 //! triceps pairs apart; `TISSUE_CONTACT=surface` uses the reconstructed
 //! surfaces of `biomech::tissue::surface_contact` instead of the triangles.
 //! `TISSUE_TRACE` prints a line after every search of the tissue.
+//!
+//! `TISSUE_STRESS_OUT` names a file to which the curl also writes the
+//! internal stress of every body at every recorded frame
+//! (`biomech_arm::tissue_stress`), and prints a summary of it; the stress is
+//! computed from the shapes found and changes nothing in the run. Off unless
+//! named.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -52,6 +58,7 @@ use biomech_arm::tissue_elbow::{
     line_curl, CurlPlan, ElbowSample, ElbowSettings, LineSample, TissueElbow, HELD_JOINTS,
 };
 use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
+use biomech_arm::tissue_stress::{BodyStress, StressBody, StressRecorder, StressRecording};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
@@ -325,6 +332,14 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let brachialis = elbow.bodies.body("brachialis").ok_or("no brachialis")?;
     let forward = Vector3::x();
     let mut frames = Vec::new();
+    // The stress at each recorded frame, when `TISSUE_STRESS_OUT` asks.
+    let stress_out = std::env::var("TISSUE_STRESS_OUT").ok();
+    let recorder = match &stress_out {
+        Some(_) => Some(StressRecorder::new(&elbow.bodies)?),
+        None => None,
+    };
+    let mut stresses = Vec::new();
+    let mut stress_seconds = 0.0;
     let mut thickness = Vec::new();
     let mut next_frame = 0.0;
     // Deepest overlap of one muscle's contact points with another muscle,
@@ -359,6 +374,18 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     .map(|index| elbow.bodies.tissue.surface_positions(index))
                     .collect(),
             });
+            if let Some(recorder) = &recorder {
+                // A failure is kept and reported after the run (the
+                // callback's error type is the elbow's).
+                let computing = Instant::now();
+                stresses.push(recorder.frame(
+                    &elbow.bodies,
+                    elbow.model.skeleton(),
+                    &DVector::from_element(1, elbow.q),
+                    &elbow.activations,
+                ));
+                stress_seconds += computing.elapsed().as_secs_f64();
+            }
             thickness.push((
                 sample.time,
                 sample.q,
@@ -676,6 +703,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         std::fs::write(directory.join("elbow-curl.kenrun"), &bytes)?;
         println!("written to models/arm/recordings/elbow-curl.kenrun");
     }
+    if let Some(path) = &stress_out {
+        let stresses: Vec<Vec<BodyStress>> = stresses.into_iter().collect::<Result<_, _>>()?;
+        write_stress(path, &recording, stresses, stress_seconds)?;
+    }
     println!("whole run {:.0} s", started.elapsed().as_secs_f64());
 
     // What the claim asks for and what holds.
@@ -713,6 +744,83 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     );
     // Muscles that are not kept apart overlap; by how much is printed above
     // and is not asserted.
+    Ok(())
+}
+
+/// Writes the stress of the recorded frames to `path` and prints, for the
+/// frame of the largest flexor activation and the last frame, each body's
+/// fibre, tendon, pressure and contact stresses.
+fn write_stress(
+    path: &str,
+    recording: &Recording,
+    stresses: Vec<Vec<BodyStress>>,
+    seconds: f64,
+) -> TestResult {
+    let bodies = recording
+        .header
+        .bodies
+        .iter()
+        .map(|body| StressBody {
+            name: body.name.clone(),
+            vertices: body.vertices,
+        })
+        .collect();
+    let times = recording.frames.iter().map(|frame| frame.time).collect();
+    let file = StressRecording::new(
+        recording.header.description.clone(),
+        bodies,
+        times,
+        stresses,
+    )?;
+    let bytes = file.to_bytes()?;
+    std::fs::write(path, &bytes)?;
+    println!(
+        "\nstress: {} frames, {} bytes, written to {path}; computed in {seconds:.1} s",
+        file.frames.len(),
+        bytes.len()
+    );
+    let peak = file
+        .header
+        .summaries
+        .iter()
+        .enumerate()
+        .max_by(|(_, a), (_, b)| {
+            let most = |list: &Vec<biomech_arm::tissue_stress::BodySummary>| {
+                list.iter().map(|s| s.activation).fold(0.0, f64::max)
+            };
+            most(a).total_cmp(&most(b))
+        })
+        .map_or(0, |(frame, _)| frame);
+    for frame in [peak, file.frames.len().saturating_sub(1)] {
+        println!(
+            "\nat {:.2} s: | body | activation | σ₀ (kPa) | nominal active fibre stress mean / p95 / \
+             max (kPa) | tendon nominal mean / p95 / max (kPa) | pressure p05 / p95 (kPa) | \
+             contact bone p95 / max (kPa) | contact muscle p95 / max (kPa) | ZZ relative |",
+            file.header.times[frame]
+        );
+        for (body, summary) in file.header.bodies.iter().zip(&file.header.summaries[frame]) {
+            println!(
+                "| {} | {:.3} | {:.0} | {:.1} / {:.1} / {:.1} | {:.0} / {:.0} / {:.0} | {:.1} / {:.1} \
+                 | {:.1} / {:.1} | {:.1} / {:.1} | {:.3} |",
+                body.name,
+                summary.activation,
+                summary.specific_tension * 1e-3,
+                summary.muscle_nominal_active_mean * 1e-3,
+                summary.muscle_nominal_active_p95 * 1e-3,
+                summary.muscle_nominal_active_max * 1e-3,
+                summary.tendon_nominal_mean * 1e-3,
+                summary.tendon_nominal_p95 * 1e-3,
+                summary.tendon_nominal_max * 1e-3,
+                summary.pressure_p05 * 1e-3,
+                summary.pressure_p95 * 1e-3,
+                summary.contact_bone_p95 * 1e-3,
+                summary.contact_bone_max * 1e-3,
+                summary.contact_muscle_p95 * 1e-3,
+                summary.contact_muscle_max * 1e-3,
+                summary.zz_relative
+            );
+        }
+    }
     Ok(())
 }
 

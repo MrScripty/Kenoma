@@ -1415,27 +1415,7 @@ method_class = ["in vivo imaging"]
 method_detail = "MRI elbow flexor CSA at 8 levels around 60% upper-arm length, at rest and during isometric flexion at 10-80% MVC."
 basis = "Abstract, Europe PMC, 2026-11-16"
 
-[kobayashi2026]
-source = "kobayashi2026"
-tables = ["f_multi_muscle_shape_r10b"]
-provenance = "primary"
-read = "abstract"
-n_subjects = 21
-n_specimens = 42
-subject_type = ["living"]
-age_y = "not read"
-height_m = "not read"
-body_mass_kg = "not read"
-bmi = "not read"
-body_fat_percent = "not read"
-sex = "not read"
-side = "both arms"
-dominance = "not read"
-condition = "untrained adults"
-preparation = "not applicable"
-method_class = ["in vivo imaging"]
-method_detail = "MRI CSA profiles of biceps, brachialis, brachioradialis at 1% intervals of muscle length, before and after 12 weeks curls."
-basis = "Abstract, Europe PMC, 2026-11-16"
+# kobayashi2026: its record, first written from the abstract, is below with the imports of 2026-11-17.
 
 [maeo2023]
 source = "maeo2023"
@@ -1943,3 +1923,103 @@ method_class = ["in vivo imaging"]
 method_detail = "1.5 T T1 VIBE and DW-EPI (12 directions, b 400), FSL probabilistic tractography of FCR and FDP."
 basis = "Methods and Table 1, Europe PMC full-text XML, 2026-11-16."
 
+
+# ---------------------------------------------------------------- imports of 2026-11-17
+# Cross-section profiles, segmentation data sets and the OpenArm 2.0 ultrasound volumes, read from
+# the files the owner supplied (docs/plans/accurate-arm-baseline/reports/data-import-2026-11-17.md).
+
+[kobayashi2026]
+source = "kobayashi2026"
+tables = ["f_kobayashi2026_elbow_flexor_acsa_profiles", "f_multi_muscle_shape_r10b"]
+rows = "all; the one row in f_multi_muscle_shape_r10b was written from the abstract (R10b) and is unchanged"
+provenance = "primary"
+read = "full"
+n_subjects = 21
+n_specimens = 42
+subject_type = ["living"]
+age_y = { mean = 23.3, sd = 2.1, min = "not reported", max = "not reported" }
+height_m = { mean = 1.678, sd = 0.074, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 63.5, sd = 12.6, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 10, female = 11, unit = "participants", note = "22 enrolled; one withdrew (appendicitis) and is not counted" }
+side = "both arms: one trained with incline curls, the other with preacher curls, allocation randomised and counterbalanced for dominance"
+dominance = "all right-dominant (preferred throwing arm)"
+condition = "healthy, untrained (no systematic upper-arm resistance training in the past 12 months)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3 T Siemens Skyra T1-weighted axial MRI, supine with the arm extended and relaxed; 2.5 mm slices with 2.5 mm gaps; biceps (both heads together), brachialis and brachioradialis traced on every other slice; profiles resampled every 1 % of length; before and after 12 weeks of dumbbell-curl training."
+basis = "Methods (Participants, MRI) and Results (Participant flow), publisher's PDF supplied by the owner, 2026-11-17."
+population = "university participants, Shiga, Japan (recruitment not described further)"
+
+[fukuda2024]
+source = "fukuda2024"
+tables = ["f_multi_arm_muscle_image_datasets"]
+rows = "rows with source_id fukuda2024"
+provenance = "primary"
+read = "full"
+n_subjects = 88
+n_specimens = 88
+subject_type = ["living"]
+age_y = { mean = 22.7, sd = 2.6, min = "not reported", max = "not reported" }
+height_m = { mean = 1.72, sd = 0.052, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 64.0, sd = 9.1, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 88, female = 0, unit = "participants" }
+side = "left upper limb, neck to wrist"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "3 T Siemens Vida T1 VIBE Dixon (opposed phase), coronal, 1.0 x 1.0 x 1.5 mm, three or four bed positions composed; segmented by deforming a 24-element template (non-experts, 87 participants) and refined by hand with expert review (20 participants)."
+basis = "Materials and methods, publisher's PDF supplied by the owner, 2026-11-17."
+population = "recruited at NICT, Osaka, Japan (ethics B160051702)"
+
+[pallareslopez2026]
+source = "pallareslopez2026"
+tables = ["f_multi_arm_muscle_image_datasets"]
+rows = "rows with source_id pallareslopez2026"
+provenance = "primary"
+read = "full"
+n_subjects = 36
+n_specimens = 36
+subject_type = ["living"]
+age_y = { mean = 26.1, sd = 7.3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.716, sd = 0.090, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 65.4, sd = 10.8, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 15, female = 19, unit = "participants", note = "two more identified as non-binary" }
+side = "17 right, 19 left (the reaching arm was randomised; our arithmetic from 47.2 % and 52.8 %)"
+dominance = "32 right-dominant, 4 left (our arithmetic from 88.9 % and 11.1 %)"
+condition = "healthy; 11 national- or international-level athletes or performers, 14 intermediate (regional or long-term recreational), 11 without formal movement training"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo kinematics"]
+method_detail = "Transverse B-mode ultrasound of triceps and brachialis (7.5 MHz linear probe, 60 frames per second, 11 tracked points), 5-marker optical motion capture at 240 Hz, surface EMG and accelerometry, during slow metronome-paced forward reaching while standing."
+basis = "Methods (Participants, Experimental procedures, Data collection), Table 1 and Table 4, publisher's PDF supplied by the owner, 2026-11-17."
+population = "recruited at MIT, Cambridge, MA, USA, by movement background"
+
+[openarm_simtk]
+source = "openarm_simtk"
+tables = ["f_openarm2_subjects", "f_openarm2_biceps_scans", "f_openarm2_biceps_profiles", "f_openarm2_biceps_load_change", "f_openarm2_biceps_summary"]
+rows = "OpenArm 2.0 only; f_openarm2_subjects lists all 11 subjects, the other tables the 9 (Sub3-Sub11) in the local copy"
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = "9 arms analysed (Sub3-Sub11); 172 scans"
+subject_type = ["living"]
+age_y = { mean = 27.2, sd = 19.3, min = 19, max = 85, median = 21, note = "computed by us over the 11 subjects of demographics.csv; ten aged 19-26 and one aged 85 (Sub11)" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 6, female = 5, unit = "subjects", note = "Sub3-Sub11: 4 male, 5 female (counted by us)" }
+side = "not read"
+dominance = "all 11 right-handed (demographics.csv)"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Freehand ultrasound swept along the upper arm with motion capture, reconstructed into 0.5 mm volumes; elbow at 0, 30, 60 and 90 deg, each fully supported at the wrist and with 0, 10, 30 and 50 % of the subject's MVC at the wrist; biceps and humerus segmented by a neural network (all scans) and by hand (four scans here)."
+basis = "The release's readme.txt and demographics.csv, read 2026-11-17. demographics.csv has age, sex, handedness, MVC, arm lengths and circumferences but no height or mass; the Nozik et al. 2019 paper, which describes the subjects, was not read, hence 'not read'."
+notes = "Data collected at UC Berkeley, 2018-07/08 (IRB 2016-01-8261). The upper-arm length, forearm length and five circumferences of each subject are in f_openarm2_subjects."

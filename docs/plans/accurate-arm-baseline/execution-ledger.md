@@ -351,6 +351,40 @@ Merged from `worktree-agent-a39e29cdd263d47ad` (its 15 commits moved onto the re
 
 From `worktree-agent-af5d507821da19dbf`. Merged (cherry-picked): I46's overlap-free shapes, relaxed once in the builder on fibre-less 8 mm bodies with a stiff constructed ground substance, atlas volumes restored, bone-bound ends put back exactly; runs start from them in one balance (23–29 s instead of 88 s of settling) with 0.65/0.63 mm of overlap left; two solver paths now reach the same reference within 0.034 mm and the same curl within stated tolerances (P1 had found 35 mm apart). Kept on branch `tissue-round9-bindings`, not merged, because each made the 2 kg curl worse: re-binding to measured attachments (brachioradialis to 68.6 mm, the biceps heads tied through walton2015's internal tendon, brachialis and the medial triceps down to the capsule) failed the curl's contact limit (1.20 mm into a muscle) with the medial head pulling 257 N relaxed; adding the septa as rigid sheets with septal origins bound left the elbow at 96.8° (relaxed lateral triceps 548 N). The cause in both is short fibres in the newly bound distal regions whose resting lengths are those of the whole muscle's path; a fibre field spread from each broad origin (R10b stage 4) must accompany the re-binding. Folds did not fall with brachioradialis's shorter binding (90 → 125), refuting I44's first suspected cause. With the re-binding, brachialis thickens on contraction (5.2 % at 0.2 activation, rudroff2008 12 %) and biceps long shortens 14–20 % along its length (pappas2002 7.3/26.3 %), both closer to measurement than before. ECRL and pronator teres keep the wrong moment sign at every step (I38).
 
+## 2026-11-17 — P4: a multigrid solver for the tissue, a toggle beside the direct one
+
+From `worktree-agent-a6e4d93f4af6e08b3`; report `reports/p4-multigrid.md`.
+
+**Built:** `crates/biomech/src/tissue/multigrid/`. It holds:
+- smoothed-aggregation algebraic multigrid with the rigid motions as near-null space;
+- a Chebyshev smoother;
+- conjugate gradients truncated at negative curvature;
+- Eisenstat–Walker forcing terms;
+- a prototype mixed displacement–pressure solve (MINRES with a block preconditioner) built on the brick's own mean dilatation. It needs no element change; `ElementResponse` now also returns ∇θ and V U''.
+
+It is plain Rust, builds for wasm32, and gives the same bits on any number of threads.
+
+**The toggle.** `PathOptions::linear_solver` (`TISSUE_PATH=multigrid` or `multigrid-shadow`); the default `Direct` is unchanged. The shadow mode left the arm's first balance byte-identical to the direct run.
+
+**Measured** on a machine at load 40–130:
+- **Rate per cycle on a fibre-less block:** 0.43–0.50 at ν = 0.3 and 0.996–0.998 at the arm's ν, from 8 to 3 mm. That is grid-independent, but not robust in ν. CG took 14 iterations at ν = 0.3 and 407–646 at the arm's ν.
+- **The mixed form** stays at 67–107 MINRES iterations at 8 mm for ν from 0.499 up, but grows with refinement (300 at 3 mm, β = 1). On the fibre-reinforced block it does not help.
+- **R12c's block:** CG took 123–147 iterations from 8 to 2 mm. At 2 mm that is 26× fewer multiply–adds than the factorisation, and 0.23 GB against a 2.0 GB factor.
+- **Crossover with faer** on one thread: between 3 and 2 mm. Eight threads gained nothing on the loaded machine.
+- **The arm at 8 mm:** the multigrid's steps converge (137 Newton iterations against 142), but take 4.4× the direct time. They land in another balance, two bodies up to 35 mm away (I46 again).
+- **Hierarchy reuse:** keeping the hierarchy between steps was tried, measured slower and reverted.
+
+**Owner decisions:**
+- adopting a path-changing solver at all (I46);
+- a factorisation-free definiteness test;
+- whether to carry the mixed form into the System.
+
+**The arm at 5 mm** (shadow, 23,337 coordinates): the direct solve took 0.52 s per system and the multigrid 3.8 s, so no crossover. The ratio fell from 14× at 8 mm to 7.3× at 5 mm, which points to about 2.5–3 mm (est.).
+
+## 2026-11-17 — P6: internal stress computed and shown
+
+Branch `worktree-agent-af6cf024879b6c951`; report `reports/p6-stress-display.md`. Post-processing only, no change to any solve: `biomech::tissue::stress` (Cauchy stress at Gauss points with active/passive fibre split, pressure averaged to nodes with the patch extended inward at the boundary, patch recovery of the rest, Zienkiewicz–Zhu indicator; patch, closed-form, objectivity and cut-balance tests: moment through a cut of a bent bar within 0.13 %); `CoupledTissue::contact_pressures` and `earlier_positions`; an optional stress companion file for the curl (`TISSUE_STRESS_OUT`, `biomech_arm::tissue_stress`, 3.99 MB for the 2 kg curl, off by default, read-only; paired bit-for-bit curl not run) and its export (`CURL_STRESS`, web export 6.5 MB); per-vertex colours and a legend in the desktop renderer and the book viewer; lab `stress-inside` (not yet in a chapter). The 2 kg curl with stress (5,791 s on a loaded machine) met A8 as before. Flexor nominal active fibre stress 300–550 kPa per unit activation (model 508 kPa; persad2024 median 268, elbow flexors 534); tendon means up to 3.2 MPa; contact pressures are vertex spikes up to 7.3 MPa; the arm's raw pressure checkerboards (RMS up to 1.4 MPa); fibre stress in thin stiff-fibre parts does not converge at 8 mm. Workspace tests: the seven known failures, no new one; clippy, fmt, WASM book build and labcheck (74 labs) pass.
+
 ## 2026-11-17 — P3: the cheapest speed-ups of R12c as toggles; none turned on
 
 From `worktree-agent-a9895eef9548ad548`; report `reports/p1-solver-performance.md`, section P3. Built, each off and selectable by `TISSUE_PATH` or `TISSUE_STEP_CONTROL`: counts of the solver's work that do not depend on load (`biomech::tissue::counters`), a curvature probe that changes no result, shifted Newton (identity or solver-side lumped-mass metric, adapted or remembered), a regularised positive stiffness, an interpolating line search, factor reuse, a nested-dissection order for faer, and growing time steps with a stated error measure. With every toggle off the whole 2 kg curl wrote the same recording byte for byte as a build of `ec145f38`. After I46 the curl takes 17.2 Newton iterations a step (19.4 before), 72 % with the positive stiffness. 36 of 38 balances probed are strict minima, the other two flat to 0.1 N/m; the exact stiffness fails far from the balances (62 % above 10 N unbalanced), and `M/(5 ms)²` would cure 3.6 % of the failures. About half of each step's iterations are spent below 1 N, where 30 % of full exact Newton steps raise the largest force again: the contact terms' switching, the target of semismooth Newton (not built). On the whole curl the two best toggles from 12-step runs were slower (remembered shift 1.17×, regularised positive stiffness 1.61×, modelled from the counts); growing steps were 1.17× slower though within the claim; nested dissection was 5.8× slower per factorisation and the predictor 1.37× slower on 12 steps; a body-wise Schur complement would have up to 2,800 interface coordinates. Every way stays within the I46 spread (at most 0.21° and 0.52 N·m). Recommendation: none on by default. Found: the committed `elbow-curl.kenrun` is not reproduced by `ec145f38`'s code (0.11°, 0.20 N·m, 6.0 mm apart). Checks: fmt, clippy with and without `parallel`, the wasm32 check, the book build, 74 labs; workspace 874 passed, 7 failed (the known seven).

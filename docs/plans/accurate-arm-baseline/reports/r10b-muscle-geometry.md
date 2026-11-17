@@ -336,7 +336,7 @@ New footprints, recorded for later bodies:
 | Data set | Source id | Access, licence | Subjects | What it would give this project |
 |---|---|---|---|---|
 | Hominoid shoulder muscle meshes | `vanbeesel2025` | open (Zenodo), CC BY 4.0 | 1 man, 81 y (and 8 apes) | OBJ meshes of the cuff and teres major and their scapular origin areas; the one open set with origin areas |
-| Stuttgart upper-arm FE results | `kneifl2023-darus` | open (DaRUS), CC BY 4.0 (registry depth) | 1 (Visible Human Male geometry) | volumetric meshes with node connectivity for triceps, anconeus, biceps, brachialis and brachioradialis: a second, independent geometry of the same elbow muscles |
+| Stuttgart upper-arm FE results | `kneifl2023-darus` | open (DaRUS), CC BY 4.0 (registry depth) | 1 (Visible Human Male geometry) | volumetric meshes with node connectivity for triceps, anconeus, biceps, brachialis and brachioradialis: a second, independent geometry of the same elbow muscles [corrected 2026-11-17: see the note under this table] |
 | Digital human forearm and hand | `kerkhof2018` | MorphoSource P419; licence not verified (fetch blocked) | 1 man, 60 y, fresh-frozen | 7 T MRI and CT, segmented forearm muscles, STL |
 | Multis in vivo | `neumann2018` | open (SimTK), CC BY 4.0 with a use agreement | 100 (50 M, 50 F), age, height, mass, activity | skin, fat and muscle thickness at three levels and four sides; muscle as one layer |
 | Multis cadaver limbs | `schimmoeller2020` | open (SimTK), CC BY 4.0 | 9 (4 F, 5 M), 52 y, BMI 23 | raw CT (0.6 mm) and 3 T MRI of whole limbs, unsegmented |
@@ -350,6 +350,8 @@ New footprints, recorded for later bodies:
 | Visible Korean | `shin2012-vkh`, `visible-korean-ajou`, `park2018-vkphantom` | free, no explicit data licence; meshes inside a 3-D PDF | 1 man, 33 y, 1.64 m, 55 kg | 286 muscle surfaces |
 | IT'IS Virtual Family 2.0 | `itis-vf2-licence` | free licence forbidding redistribution of models or derivatives | 4 | not usable in a repository |
 | Z-Anatomy | `z-anatomy` | CC BY-SA 4.0: inspect only, never commit | derived from BodyParts3D | nothing new beyond the atlas in use |
+
+**Correction (2026-11-17, owner).** `kneifl2023-darus` is not an original anatomical source. It is a simulated data set: forward-simulation results of a finite-element model whose geometry was modelled after the Visible Human Male. It may be used to compare simulations with simulations, not as anatomical data, and so not as a second, independent subject or geometry. The table row above that calls it so is kept as written and marked "[corrected]".
 | Delft Shoulder and Elbow Model | `dsem-simtk` | custom use agreement, not read | 1 cadaver | attachment data (kleinbreteler1999 registered) |
 | MyoSuite models | `myo-sim` | Apache 2.0 | — | MuJoCo models; muscle representation not stated |
 | Hand–forearm FE | `chen2026` (registered), `shang2026` | on request; not stated | 1 each | — |

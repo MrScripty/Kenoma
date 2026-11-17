@@ -222,6 +222,29 @@ pub enum Item {
         triangles: Vec<[u32; 3]>,
         role: Role,
     },
+    /// A triangle surface coloured vertex by vertex: a field such as a
+    /// stress drawn on it. `colours` holds one sRGB colour (each component
+    /// 0 to 1) per vertex, already taken through the lab's colour scale
+    /// ([`ColourMap::colour`]); a viewer blends it across each triangle and
+    /// lights it as any surface. The scale itself is shown by an
+    /// [`Item::Legend`].
+    Field {
+        vertices: Vec<[f64; 3]>,
+        triangles: Vec<[u32; 3]>,
+        colours: Vec<[f64; 3]>,
+    },
+    /// The key to the colours of the [`Item::Field`] surfaces: a bar running
+    /// from `min` at its foot to `max` at its head through `colours` (sRGB,
+    /// evenly spaced), with the two ends and the middle labelled in `unit`,
+    /// and `title` above it. Viewers draw it at the right-hand edge of the
+    /// view, fixed on screen.
+    Legend {
+        title: String,
+        unit: String,
+        min: f64,
+        max: f64,
+        colours: Vec<[f64; 3]>,
+    },
     /// A surface from the lab's asset list ([`MeshAsset`]), moved as a rigid
     /// body: the asset's origin is at `origin`, and `axes[i]` is the world
     /// direction (a unit vector) of the asset's local axis `i`. `scale`
@@ -323,6 +346,56 @@ pub enum Item {
         radius: f64,
         label: String,
     },
+}
+
+/// A colour scale for fields drawn on surfaces ([`Item::Field`]). Both are
+/// perceptually uniform (equal steps of value look like equal steps of
+/// colour) and readable with the common forms of colour blindness.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ColourMap {
+    /// Dark blue through green to yellow, for quantities of one sign:
+    /// matplotlib's *viridis* (van der Walt & Smith 2015), sampled at nine
+    /// points and interpolated.
+    Viridis,
+    /// Blue through grey to red, centred on zero, for quantities of both
+    /// signs: Moreland's (2009) cool–warm diverging map, sampled at nine
+    /// points and interpolated.
+    CoolWarm,
+}
+
+/// sRGB samples of the colour maps at nine evenly spaced points.
+const VIRIDIS: [u32; 9] = [
+    0x440154, 0x472d7b, 0x3b528b, 0x2c728e, 0x21918c, 0x28ae80, 0x5ec962, 0xaddc30, 0xfde725,
+];
+const COOL_WARM: [u32; 9] = [
+    0x3b4cc0, 0x6282ea, 0x8db0fe, 0xb8d0f9, 0xdddcdc, 0xf5c4ad, 0xf49a7b, 0xde604d, 0xb40426,
+];
+
+impl ColourMap {
+    /// The colour at `t` from 0 (the scale's foot) to 1 (its head), sRGB
+    /// components from 0 to 1. Values outside are held at the ends; a value
+    /// that is not a number takes the middle.
+    pub fn colour(self, t: f64) -> [f64; 3] {
+        let table = match self {
+            Self::Viridis => &VIRIDIS,
+            Self::CoolWarm => &COOL_WARM,
+        };
+        let t = if t.is_nan() { 0.5 } else { t.clamp(0.0, 1.0) };
+        let place = t * (table.len() - 1) as f64;
+        let below = (place.floor() as usize).min(table.len() - 2);
+        let share = place - below as f64;
+        let channel = |hex: u32, shift: u32| f64::from((hex >> shift) & 0xff) / 255.0;
+        let (a, b) = (table[below], table[below + 1]);
+        [16, 8, 0].map(|shift| channel(a, shift) + (channel(b, shift) - channel(a, shift)) * share)
+    }
+
+    /// `count` colours evenly spaced from foot to head, for a legend.
+    pub fn samples(self, count: usize) -> Vec<[f64; 3]> {
+        let last = count.max(2) - 1;
+        (0..=last)
+            .map(|i| self.colour(i as f64 / last as f64))
+            .collect()
+    }
 }
 
 /// One label of an [`Item::Callouts`]: its text and the point it names.
@@ -482,6 +555,43 @@ mod tests {
     use super::*;
 
     const VIEW: [f64; 2] = [400.0, 300.0];
+
+    /// Relative luminance of an sRGB colour (WCAG 2 definition).
+    fn luminance(c: [f64; 3]) -> f64 {
+        let linear = |v: f64| {
+            if v <= 0.040_45 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
+    }
+
+    #[test]
+    fn the_colour_maps_run_end_to_end_and_viridis_brightens_steadily() {
+        let close = |a: [f64; 3], hex: u32| {
+            let b = [16, 8, 0].map(|s| f64::from((hex >> s) & 0xff) / 255.0);
+            a.iter().zip(&b).all(|(x, y)| (x - y).abs() < 1e-12)
+        };
+        assert!(close(ColourMap::Viridis.colour(0.0), 0x440154));
+        assert!(close(ColourMap::Viridis.colour(1.0), 0xfde725));
+        assert!(close(ColourMap::Viridis.colour(-3.0), 0x440154));
+        assert!(close(ColourMap::CoolWarm.colour(0.5), 0xdddcdc));
+        assert!(close(ColourMap::CoolWarm.colour(f64::NAN), 0xdddcdc));
+        // A sequential map whose lightness only rises: read from dark to
+        // light without a colour-only cue.
+        let samples = ColourMap::Viridis.samples(101);
+        assert!(samples
+            .windows(2)
+            .all(|pair| luminance(pair[1]) > luminance(pair[0])));
+        // The diverging map is lightest in the middle and darker towards
+        // both ends.
+        let diverging = ColourMap::CoolWarm.samples(101);
+        let middle = luminance(diverging[50]);
+        assert!(luminance(diverging[0]) < middle && luminance(diverging[100]) < middle);
+        assert_eq!(ColourMap::CoolWarm.samples(1).len(), 2);
+    }
 
     fn label(anchor: [f64; 2], width: f64) -> CalloutBox {
         CalloutBox {

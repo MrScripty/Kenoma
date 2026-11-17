@@ -196,6 +196,9 @@ impl GrowBuffer {
 struct GpuMesh {
     positions: wgpu::Buffer,
     normals: wgpu::Buffer,
+    /// One linear-light colour per vertex, multiplied with the draw's
+    /// colour: white unless [`Renderer::set_mesh_colors`] has set it.
+    colors: wgpu::Buffer,
     indices: wgpu::Buffer,
     /// Kept on the CPU to recompute normals when positions change.
     triangles: Vec<[u32; 3]>,
@@ -255,6 +258,9 @@ pub struct Renderer {
     shapes: UnitShapes,
     shape_positions: wgpu::Buffer,
     shape_normals: wgpu::Buffer,
+    /// White for every vertex of the unit shapes: they take their colour
+    /// from the instance alone.
+    shape_colors: wgpu::Buffer,
     shape_indices: wgpu::Buffer,
 
     instances: GrowBuffer,
@@ -347,6 +353,11 @@ impl Renderer {
             bytemuck::cast_slice(&shapes.normals),
             wgpu::BufferUsages::VERTEX,
         );
+        let shape_colors = static_buffer(
+            "scene3d unit shape colours",
+            bytemuck::cast_slice(&vec![[1.0_f32; 4]; shapes.positions.len()]),
+            wgpu::BufferUsages::VERTEX,
+        );
         let shape_indices = static_buffer(
             "scene3d unit shape indices",
             bytemuck::cast_slice(&shapes.indices),
@@ -367,6 +378,7 @@ impl Renderer {
             shapes,
             shape_positions,
             shape_normals,
+            shape_colors,
             shape_indices,
             instances: GrowBuffer::new(
                 device,
@@ -494,6 +506,24 @@ impl Renderer {
         Ok(())
     }
 
+    /// Gives each vertex of a mesh its own colour, in linear light with
+    /// opacity, multiplied with the colour of each draw of the mesh: a
+    /// surface coloured by a field, such as a stress, drawn in white. The
+    /// buffer is overwritten in place; nothing is allocated. A new mesh, and
+    /// one replaced by [`Self::replace_mesh`], is white until this is called.
+    pub fn set_mesh_colors(&mut self, id: MeshId, colors: &[[f32; 4]]) -> Result<(), MeshError> {
+        let mesh = find_mesh_mut(&mut self.meshes, id)?;
+        if colors.len() != mesh.vertex_count {
+            return Err(MeshError::ColorCountMismatch {
+                colors: colors.len(),
+                vertex_count: mesh.vertex_count,
+            });
+        }
+        self.queue
+            .write_buffer(&mesh.colors, 0, bytemuck::cast_slice(colors));
+        Ok(())
+    }
+
     /// Frees a mesh's GPU buffers. Returns whether the handle was live.
     pub fn remove_mesh(&mut self, id: MeshId) -> bool {
         let Some(entry) = self.meshes.get_mut(id.slot as usize) else {
@@ -575,6 +605,11 @@ impl Renderer {
             normals: buffer(
                 "scene3d mesh normals",
                 bytemuck::cast_slice(normals),
+                vertex_usage,
+            ),
+            colors: buffer(
+                "scene3d mesh colours",
+                bytemuck::cast_slice(&vec![[1.0_f32; 4]; vertex_count]),
                 vertex_usage,
             ),
             indices: buffer(
@@ -939,6 +974,7 @@ impl Renderer {
     fn bind_unit_shapes(&self, pass: &mut wgpu::RenderPass<'_>) {
         pass.set_vertex_buffer(0, self.shape_positions.slice(..));
         pass.set_vertex_buffer(1, self.shape_normals.slice(..));
+        pass.set_vertex_buffer(3, self.shape_colors.slice(..));
         pass.set_index_buffer(self.shape_indices.slice(..), wgpu::IndexFormat::Uint32);
     }
 
@@ -979,6 +1015,7 @@ impl Renderer {
         };
         pass.set_vertex_buffer(0, mesh.positions.slice(..));
         pass.set_vertex_buffer(1, mesh.normals.slice(..));
+        pass.set_vertex_buffer(3, mesh.colors.slice(..));
         pass.set_index_buffer(mesh.indices.slice(..), wgpu::IndexFormat::Uint32);
         pass.draw_indexed(
             0..(mesh.triangles.len() * 3) as u32,
@@ -1072,6 +1109,7 @@ impl Pipelines<'_> {
         const INSTANCE: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
             2 => Float32x4, 3 => Float32x4, 4 => Float32x4, 5 => Float32x4, 6 => Float32x4
         ];
+        const TINT: [wgpu::VertexAttribute; 1] = wgpu::vertex_attr_array![7 => Float32x4];
         let per_vertex = std::mem::size_of::<[f32; 3]>() as u64;
         self.build(
             label,
@@ -1091,6 +1129,11 @@ impl Pipelines<'_> {
                     array_stride: std::mem::size_of::<Instance>() as u64,
                     step_mode: wgpu::VertexStepMode::Instance,
                     attributes: &INSTANCE,
+                },
+                wgpu::VertexBufferLayout {
+                    array_stride: std::mem::size_of::<[f32; 4]>() as u64,
+                    step_mode: wgpu::VertexStepMode::Vertex,
+                    attributes: &TINT,
                 },
             ],
             blend,

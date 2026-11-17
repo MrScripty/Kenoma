@@ -454,7 +454,7 @@ MATHS_FILES = {"mathematics", "rigid-mechanics", "control", "solving", "solver-p
                "tissue-machinery-chapters"}
 # Where a source goes when no word of its title decides, by registry file.
 FILE_SUBJECT = {
-    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths",
+    "arm-connective-tissue": "fat", "fat": "fat", "tissue-chapters": "maths", "simulation-methods": "maths",
     "arm-muscle-geometry": "muscle", "elbow-attachments": "muscle", "measurements": "muscle",
     "muscle-anatomy": "muscle", "muscle-leverage": "muscle", "muscle-models": "muscle",
     "muscle-stages": "muscle", "physiology": "muscle", "tissue": "muscle",

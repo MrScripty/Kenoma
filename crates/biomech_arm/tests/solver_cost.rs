@@ -16,7 +16,10 @@
 //! unless given), so that two builds can be compared byte for byte with
 //! `cmp`; `TISSUE_TRACE` prints a line after every search of the tissue, to
 //! compare the searches' paths too. `SOLVER_STEPS` sets the curl's steps
-//! (12), and `TISSUE_PATH` the path-changing ways, as in `tissue_lift.rs`.
+//! (12), `SOLVER_SPACING` the lattice spacing in metres (0.008),
+//! `SOLVER_STOP=first` stops after the first balance, and `TISSUE_PATH` the path-changing ways, as in `tissue_lift.rs`;
+//! with `multigrid` or `multigrid-shadow` among them a summary of the
+//! multigrid's solves is printed at the end.
 //! `compare_two_recordings` compares two curl recordings
 //! (`SOLVER_RECORDINGS=a.kenrun,b.kenrun`).
 
@@ -128,6 +131,11 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     // bodies built, their first balance from the shapes as built, the
     // elbow turned to 20°, then the curl's first steps of 5 ms with 2 kg.
     let started = Instant::now();
+    // The lattice spacing, 8 mm unless `SOLVER_SPACING` (metres) says.
+    let spacing: f64 = match std::env::var("SOLVER_SPACING") {
+        Ok(text) => text.parse()?,
+        Err(_) => 0.008,
+    };
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let mut elbow = TissueElbow::new(
@@ -137,7 +145,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             bones: true,
             muscles: MuscleContact::Near,
         },
-        &BodySettings::with_spacing(0.008),
+        &BodySettings::with_spacing(spacing),
         &SolveSettings::default(),
         ElbowSettings {
             load: 2.0,
@@ -168,6 +176,10 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     );
     let work = report_work(&work);
     dump_elbow("settled", &elbow)?;
+    if std::env::var("SOLVER_STOP").is_ok_and(|phase| phase == "first") {
+        print_multigrid_log();
+        return Ok(());
+    }
 
     let plan = CurlPlan::atlas_lift();
     let resting = elbow.activations.clone();
@@ -222,7 +234,94 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         started.elapsed().as_secs_f64()
     );
     report_work(&work);
+    print_multigrid_log();
     Ok(())
+}
+
+/// A summary of the multigrid's solves (`TISSUE_PATH=multigrid` or
+/// `multigrid-shadow`, round P4): for the exact and the positive stiffness,
+/// the solves, the failed setups, the truncated iterations, the iterations,
+/// the counted work and the times; in the shadow mode also the direct
+/// solves' time and the answers' difference. Nothing when neither is on.
+fn print_multigrid_log() {
+    let records = biomech::tissue::multigrid::record::take();
+    if records.is_empty() {
+        return;
+    }
+    for positive in [false, true] {
+        let set: Vec<_> = records.iter().filter(|r| r.positive == positive).collect();
+        if set.is_empty() {
+            continue;
+        }
+        let count = set.len() as f64;
+        let failed = set.iter().filter(|r| r.setup_error.is_some()).count();
+        let truncated = set.iter().filter(|r| r.truncated).count();
+        let unconverged = set
+            .iter()
+            .filter(|r| r.setup_error.is_none() && !r.truncated && !r.converged)
+            .count();
+        let iterations: usize = set.iter().map(|r| r.iterations).sum();
+        let flops: f64 = set
+            .iter()
+            .map(|r| r.cycle_flops * (r.iterations + 1) as f64)
+            .sum();
+        let setup: f64 = set.iter().map(|r| r.setup_seconds).sum();
+        let solve: f64 = set.iter().map(|r| r.solve_seconds).sum();
+        let direct: f64 = set.iter().filter_map(|r| r.direct_seconds).sum();
+        let mut differences: Vec<f64> = set
+            .iter()
+            .filter_map(|r| r.difference_from_direct)
+            .collect();
+        differences.sort_by(f64::total_cmp);
+        let coordinates = set.iter().map(|r| r.coordinates).max().unwrap_or(0);
+        let bytes = set.iter().map(|r| r.bytes).max().unwrap_or(0);
+        let complexity = set.iter().map(|r| r.operator_complexity).sum::<f64>() / count;
+        let tolerance = set.iter().map(|r| r.tolerance).sum::<f64>() / count;
+        println!(
+            "multigrid, {} stiffness: {} solves (up to {coordinates} coordinates), {failed} \
+             setups failed, {truncated} truncated, {unconverged} not converged; {iterations} \
+             iterations ({:.1} a solve), mean tolerance {tolerance:.2e}; {flops:.3e} flops in the \
+             cycles, operator complexity {complexity:.2}, up to {:.1} MB; setup {setup:.1} s, \
+             iterations {solve:.1} s; direct {direct:.1} s; difference from direct: median \
+             {:.1e}, largest {:.1e}",
+            if positive { "positive" } else { "exact" },
+            set.len(),
+            iterations as f64 / count,
+            bytes as f64 / 1e6,
+            differences
+                .get(differences.len() / 2)
+                .copied()
+                .unwrap_or(f64::NAN),
+            differences.last().copied().unwrap_or(f64::NAN),
+        );
+        // Shadow mode: whether the multigrid saw what the factorisation saw
+        // (a failed setup or a truncated iteration standing for a failed
+        // factorisation).
+        let mut agreement = [[0usize; 2]; 2];
+        for record in &set {
+            if let Some(direct_ok) = record.direct_succeeded {
+                let multigrid_ok = record.setup_error.is_none() && !record.truncated;
+                agreement[usize::from(direct_ok)][usize::from(multigrid_ok)] += 1;
+            }
+        }
+        if agreement.iter().flatten().sum::<usize>() > 0 {
+            let entries: Vec<usize> = set
+                .iter()
+                .filter(|r| r.setup_error.is_none())
+                .map(|r| r.nonzeros)
+                .collect();
+            println!(
+                "  factorised and multigrid went on {}, factorisation failed and multigrid \
+                 stopped {}, factorised but multigrid stopped {}, factorisation failed but \
+                 multigrid went on {}; mean stored entries {:.0}",
+                agreement[1][1],
+                agreement[0][0],
+                agreement[1][0],
+                agreement[0][1],
+                entries.iter().sum::<usize>() as f64 / entries.len().max(1) as f64
+            );
+        }
+    }
 }
 
 /// The ligament bodies' state in pose `q`: the pose, every node, the stored
