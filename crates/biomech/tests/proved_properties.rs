@@ -3773,7 +3773,7 @@ fn cube_points() -> impl Iterator<Item = Vector3<f64>> {
 
 /// Lean: `Kenoma.Lattice.weights_sum_to_one`.
 #[test]
-fn trilinear_weights_add_up_to_one() {
+fn lattice_trilinear_weights_add_up_to_one() {
     for local in cube_points() {
         let sum: f64 = trilinear_weights(&local).iter().sum();
         assert!((sum - 1.0).abs() < 1e-14, "{sum} at {local:?}");

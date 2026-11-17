@@ -976,7 +976,7 @@ lean = "Kenoma.Lattice.weights_sum_to_one"
 file = "Kenoma/Lattice.lean"
 statement = "The eight trilinear weights of a brick add up to one at every point."
 rust_item = "biomech::tissue::lattice::trilinear_weights"
-rust_test = "trilinear_weights_add_up_to_one"
+rust_test = "lattice_trilinear_weights_add_up_to_one"
 hypotheses = "None: any position, inside the brick or not."
 
 [[claim]]
