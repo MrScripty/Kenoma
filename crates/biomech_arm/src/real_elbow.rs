@@ -43,6 +43,7 @@ use crate::cartilage_layers::{
 use crate::definition::{
     ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
 };
+use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
 };
@@ -91,6 +92,11 @@ pub struct ElbowDefinition {
     pub fits: SurfaceFits,
     /// Where the values come from.
     pub provenance: Vec<Provenance>,
+    /// How the forearm bones are moved from the atlas pose to sit on the
+    /// humerus (issue I16); absent when the elbow is built in the atlas
+    /// pose. Every position of this definition is in the pose it gives.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seating: Option<SeatingDefinition>,
 }
 
 /// The cartilage between a pair of joint surfaces.
@@ -146,13 +152,31 @@ pub struct HumeroradialDefinition {
     pub radius: f64,
     /// Unit vector from the capitellum's centre to the middle of the dish.
     pub dish_pole: [f64; 3],
-    /// The dish covers the ball within this angle of the pole, in radians.
+    /// The dish covers the ball within this angle of the pole, in radians
+    /// (about the centre of the dish's own sphere when `dish` is given).
     pub dish_half_angle: f64,
     /// Number of rings and of patch points per ring.
     pub dish_grid: [usize; 2],
     /// Gap left between the two cartilage surfaces in the reference pose.
     pub clearance: f64,
     pub cartilage: CartilageDefinition,
+    /// The dish's own cartilage surface, when it is not a mate of the ball.
+    /// Absent: the dish is the ball's surface moved out by the clearance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dish: Option<DishDefinition>,
+}
+
+/// A dish of the radial head with a curvature of its own: the part of a
+/// sphere within `dish_half_angle` of `axis` about its centre, placed so
+/// that it lies `clearance` from the ball at its nearest point.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct DishDefinition {
+    pub centre: [f64; 3],
+    pub radius: f64,
+    /// Unit vector from the centre to the middle of the dish (away from the
+    /// capitellum); a different clearance moves the dish along it.
+    pub axis: [f64; 3],
 }
 
 /// One bundle of a ligament.
@@ -176,6 +200,14 @@ pub struct LigamentDefinition {
     /// measurement was found.
     pub failure_strain: Option<f64>,
     pub provenance: Vec<Provenance>,
+    /// A bundle of an optional group: it takes part only when the group is
+    /// asked for ([`ElbowOptions::ligament_groups`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+    /// A bundle that the named group replaces: it is left out when that
+    /// group is asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaced_by: Option<String>,
 }
 
 /// How well the smooth joint surfaces fit the atlas bones. Lengths in
@@ -254,6 +286,15 @@ pub enum ElbowError {
          describes the proximal radio-ulnar joint: the annular ligament must hold it"
     )]
     RadiusNeedsRing,
+    #[error(transparent)]
+    Seating(#[from] SeatingError),
+    #[error("no ligament of the elbow belongs to the group `{0}`")]
+    UnknownGroup(String),
+    #[error(
+        "the seated elbow has ligament bodies and cartilage layers built for the atlas pose \
+         only: use line bundles and the elastic foundation with it"
+    )]
+    SeatedNeedsLines,
 }
 
 /// What holds the elbow's bones together besides cartilage contact.
@@ -329,6 +370,9 @@ pub struct ElbowOptions {
     /// for the humero-ulnar and humero-radial joints. The proximal
     /// radio-ulnar joint, when the radius is freed, keeps its foundation.
     pub cartilage: CartilageModel,
+    /// Optional groups of line bundles to put in (see
+    /// [`LigamentDefinition::group`]); none by default.
+    pub ligament_groups: Vec<String>,
 }
 
 impl Default for ElbowOptions {
@@ -341,6 +385,7 @@ impl Default for ElbowOptions {
             ligaments: LigamentModel::Lines,
             radius_free: false,
             cartilage: CartilageModel::Foundation,
+            ligament_groups: Vec::new(),
         }
     }
 }
@@ -455,6 +500,29 @@ fn vector(v: &[f64; 3]) -> Vector3<f64> {
     Vector3::new(v[0], v[1], v[2])
 }
 
+/// The definition with only the bundles that take part when `groups` are
+/// asked for: every bundle without a group, less those a chosen group
+/// replaces, and the bundles of the chosen groups.
+fn with_groups(
+    mut elbow: ElbowDefinition,
+    groups: &[String],
+) -> Result<ElbowDefinition, ElbowError> {
+    for group in groups {
+        if !elbow
+            .ligaments
+            .iter()
+            .any(|ligament| ligament.group.as_ref() == Some(group))
+        {
+            return Err(ElbowError::UnknownGroup(group.clone()));
+        }
+    }
+    let chosen = |name: &Option<String>| name.as_ref().is_some_and(|name| groups.contains(name));
+    elbow.ligaments.retain(|ligament| {
+        (ligament.group.is_none() || chosen(&ligament.group)) && !chosen(&ligament.replaced_by)
+    });
+    Ok(elbow)
+}
+
 impl ElbowDefinition {
     /// The arm definition with this elbow's six joints in place of the hinge.
     ///
@@ -470,6 +538,9 @@ impl ElbowDefinition {
     pub fn applied_to(&self, mut arm: ArmDefinition) -> Result<ArmDefinition, ElbowError> {
         if self.schema != ELBOW_SCHEMA {
             return Err(ElbowError::Schema { found: self.schema });
+        }
+        if let Some(seating) = &self.seating {
+            arm = seat_forearm(arm, seating, &self.ulna, &self.radius)?;
         }
         let ulna = arm
             .bodies
@@ -547,6 +618,13 @@ impl RealElbow {
         tendon: Tendon,
         options: &ElbowOptions,
     ) -> Result<Self, ElbowError> {
+        let elbow = with_groups(elbow, &options.ligament_groups)?;
+        if elbow.seating.is_some()
+            && (!matches!(options.ligaments, LigamentModel::Lines)
+                || !matches!(options.cartilage, CartilageModel::Foundation))
+        {
+            return Err(ElbowError::SeatedNeedsLines);
+        }
         let radioulnar = if options.radius_free {
             let LigamentModel::Solids { definition, .. } = &options.ligaments else {
                 return Err(ElbowError::RadiusNeedsRing);
@@ -677,10 +755,21 @@ impl RealElbow {
         let pair = &elbow.humeroradial;
         let humeroradial = if options.radial_head {
             let centre = vector(&pair.centre);
+            let pole = vector(&pair.dish_pole).normalize();
+            let reach = pair.radius + options.clearance.unwrap_or(pair.clearance);
+            // A mate of the ball, or a sphere of its own.
+            let (dish_centre, dish_radius, middle) = match &pair.dish {
+                Some(own) => {
+                    let axis = vector(&own.axis).normalize();
+                    let further = options.clearance.map_or(0.0, |c| c - pair.clearance);
+                    (vector(&own.centre) + axis * further, own.radius, axis)
+                }
+                None => (centre, reach, pole),
+            };
             let dish = sphere_cap_patch(
-                &centre,
-                pair.radius + options.clearance.unwrap_or(pair.clearance),
-                &vector(&pair.dish_pole).normalize(),
+                &dish_centre,
+                dish_radius,
+                &middle,
                 pair.dish_half_angle,
                 (pair.dish_grid[0], pair.dish_grid[1]),
             );

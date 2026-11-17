@@ -928,3 +928,121 @@ value = "Target 50-60 % radial share at every load from 100 to 1000 N (not a par
 basis = "Pooled acceptance band over smithson2021 (57.8 % SE 4.6), france2024 (48.9-53.8 %), birkbeck1997 (51 %), kahmann2023 (57.2 %) and asik2022 (55 %); markolf2000's 89-93 % through the proximal radius measures a different path and is left out."
 population = "Cadaveric adult forearms, mostly older donors (fresh-frozen)."
 changes = "Adds a 100 N case to axial_load_against_kahmann_and_asik; the clearance found by it changes radial_share and the valgus tests."
+
+# ---------------------------------------------------------------------------
+# The seated elbow (elbow-spec.toml [seated]; joint round, 2026-11-17).
+
+[[parameter]]
+key = "elbow-spec.toml:seated.dish.radius_mm"
+value = 12.3
+unit = "mm"
+quantity = "Radius of the radial head's dish (cartilage surface) in the seated elbow"
+derivation = "direct"
+how = "The median of griswold2023's MRI measurement; the dish is a sphere of this radius through the rim of the atlas dish."
+why = "The atlas dish fits a sphere of about 19 mm (R14m section 1.3), too flat to seat; the measured value replaces it."
+evidence = "one source"
+[[parameter.candidates]]
+source = "griswold2023"
+value = "radial head radius of curvature, median 12.3 mm (IQR 1.6); capitellum 11.9 mm (IQR 1.7)"
+subjects = "83 patients (57 M, 26 F), 43 +/- 17 y"
+method = "in vivo MRI"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.forearm_axis.dorsal_of_ulnar_head_mm"
+value = 1.9
+unit = "mm"
+quantity = "Distance of the forearm's rotation axis dorsal of the fitted ulnar head centre"
+derivation = "direct"
+how = "matsuki2010's mean offset, applied posterior of the fitted sphere's centre in the supinated atlas pose."
+why = "R14m recommendation 3; abstract-level, so a lead used as an input at the joint round's brief, labelled so in the spec."
+evidence = "one source"
+[[parameter.candidates]]
+source = "matsuki2010"
+value = "1.9 (SD 0.7) mm posterior to the ulnar head's geometric centroid"
+subjects = "10 forearms of 5 healthy men, 37 y"
+method = "fluoroscopy with 3D-2D registration (abstract)"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.forearm_axis.*"
+value = "fit windows for the ulnar head's sphere (2-12 mm from the distal end, 6 mm clear of the styloid)"
+unit = "mm"
+quantity = "Which ulna surface points the ulnar head's sphere is fitted to"
+derivation = "numerical"
+how = "Chosen by looking at the atlas ulna; the fit's radius and misfit are reported in elbow-seated-report.md."
+why = "They select the articular head of one atlas subject and leave out the styloid."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.fan.*"
+value = "5 sub-bands over an 8.0 mm base, just taut from 80 to 120 deg and slack to 60 deg, 52.2 N/mm shared, failure strain 0.094 (derived)"
+unit = "1, mm, deg, N/mm, 1"
+quantity = "The posterior bundle of the medial ligament as a fan (group pb_fan of the seated elbow)"
+derivation = "constructed"
+how = "R14l section 2.3: base from ikezu2020's 6.9 mm, Regan's 8.8 mm (as quoted) and camp2018's 7.4 mm; taut angles extend terzini2017's 80/100 deg; stiffness miguel2017's 52.2 N/mm split equally; failure strain derived in R14l section 2.2 from Regan's structural ratio (1.08) times the anterior bundle's 8.7 %."
+why = "Issue I18: one band where anatomy has a fan strains past failure beyond 137 deg."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "ikezu2020"
+value = "posterior bundle widths 4.4 / 4.7 / 6.9 mm proximal / middle / distal; in situ thickness 1.0 mm"
+subjects = "cadaveric elbows (see registry)"
+method = "dissection"
+[[parameter.candidates]]
+source = "terzini2017"
+value = "posterior bundle bands active from 80 and 100 deg (targets traced to Regan 1991)"
+subjects = "model"
+method = "finite-element model targets"
+[[parameter.candidates]]
+source = "miguel2017"
+value = "52.2 N/mm for the posterior part of the medial ligament"
+subjects = "model"
+method = "finite-element model input, attributed to Regan 1991"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.extensor.*"
+value = "E 100 MPa, thickness 2.7 mm, width 9.1 mm, origin 4 mm anterior of the landmark, insertions 12 and 24 mm below the supinator crest"
+unit = "MPa, mm"
+quantity = "The common extensor origin's aponeurosis as two lines (group extensor of the seated elbow)"
+derivation = "analogue"
+how = "E t w / L with R14g's internal-aponeurosis composite (100 MPa; human calf and porcine triceps aponeurosis), krogh2017's 4.87 mm less the 2.2 mm lateral complex beneath, fukai2022's 9.1 mm attachment width; placements chosen."
+why = "R14l section 1.2: the aponeurosis carries lateral load (arrigoni2021b) and the model had none."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "krogh2017"
+value = "common extensor tendon 4.87 +/- 0.78 mm thick (dominant), including the LCL complex"
+subjects = "264 adults, 20-96 y"
+method = "ultrasound"
+[[parameter.candidates]]
+source = "fukai2022"
+value = "lateral capsulo-aponeurotic membrane 4.8 +/- 1.2 mm thick; humeral attachment 9.1 +/- 1.1 mm wide below the EDC/EDM origin"
+subjects = "20 embalmed elbows, 54-99 y"
+method = "micro-CT"
+[[parameter.candidates]]
+source = "grega2020"
+value = "porcine triceps aponeurosis, equibiaxial fit (R14g: 44 MPa effective)"
+subjects = "porcine"
+method = "biaxial tensile test"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capsule.*"
+value = "E 2.97 MPa (lead 17.7 MPa), thickness 1.3 / 2.5 mm, width 40 / 21.9 mm, three lines in front and three behind"
+unit = "MPa, mm, 1"
+quantity = "The joint capsule as six lines (groups capsule and capsule_lead of the seated elbow)"
+derivation = "analogue"
+how = "E t w / L per strip: moore2010's glenohumeral mean modulus (the elbow capsule's own tensile value, 17.7 MPa from a thesis seen only as a search-engine summary, is the lead group's, for sensitivity); fukai2022's thicknesses; widths from kamineni2015 and barco2017; just taut at the ends of the arc."
+why = "Issue I19: the model had no capsule to take load when a ligament is cut (R14l section 3)."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "moore2010"
+value = "glenohumeral capsule E 2.05-4.92 MPa by region, mean 2.97"
+subjects = "one cadaveric shoulder"
+method = "regional tensile tests fitted by finite elements"
+[[parameter.candidates]]
+source = "fukai2022"
+value = "anterior capsule 1.3 +/- 0.4 mm; posterolateral 2.5 +/- 0.9 mm"
+subjects = "20 embalmed elbows, 54-99 y"
+method = "micro-CT"
+[[parameter.candidates]]
+source = "barco2017"
+value = "posterior capsule olecranon footprint 21.9 mm wide, 6.8 mm long, 4 mm from the tip"
+subjects = "10 limbs"
+method = "dissection"

@@ -1,0 +1,1116 @@
+//! The seated elbow (issue I16): `models/arm/elbow-seated.json`.
+//!
+//! The owner's ruling: "The joint surfaces should match real anatomy, not
+//! try to fit fictional spacing made by illustrators." In the atlas pose the
+//! notch of the ulna is tilted on the trochlea and the radial head stands
+//! off the capitellum. Here the forearm bones are moved instead:
+//!
+//! 1. The ulna (with the radius and hand on it) is moved rigidly so that the
+//!    surface points of its notch lie, in the least-squares sense, at the
+//!    published cartilage plus the joint's clearance from the trochlea's
+//!    bone. The notch keeps its own extent; its surface is the trochlea's
+//!    mate (congruent), because the measured incongruity is known from
+//!    abstracts only.
+//! 2. The forearm's rotation axis is put through the fitted centre of the
+//!    radial head and a stated distance dorsal of the fitted centre of the
+//!    ulnar head.
+//! 3. The dish of the radial head is rebuilt as a sphere of the measured
+//!    radius through the rim of the atlas dish, and the radius is slid
+//!    along that axis until the dish meets the capitellum's cartilage at
+//!    the joint's clearance.
+//!
+//! The rest of the definition is built by the same rules as the atlas
+//! elbow, in the seated pose. Optional groups of bundles (a posterior-bundle
+//! fan, the common extensor origin, capsule lines) are added for the
+//! experiments of issues I18 and I19.
+
+use biomech_arm::elbow_seating::{RigidMove, SeatingDefinition};
+use biomech_arm::real_elbow::DishDefinition;
+use nalgebra::{Matrix3, Matrix4, Vector4};
+
+use super::*;
+
+// ---------------------------------------------------------------------------
+// The specification (`[seated]` in elbow-spec.toml).
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct SeatedSpec {
+    note: String,
+    notch_note: String,
+    dish: DishSpec,
+    forearm_axis: ForearmAxisSpec,
+    fan: FanSpec,
+    extensor: ExtensorSpec,
+    capsule: CapsuleSpec,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DishSpec {
+    source: String,
+    radius_mm: f64,
+    note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ForearmAxisSpec {
+    source: String,
+    dorsal_of_ulnar_head_mm: f64,
+    /// The ulnar head's sphere is fitted to the points of the ulna within
+    /// this distance of its distal end, further than `styloid_clear_mm`
+    /// from the styloid's tip.
+    head_window_mm: [f64; 2],
+    styloid_clear_mm: f64,
+    note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FanSpec {
+    group: String,
+    count: usize,
+    base_mm: f64,
+    taut_from_deg: [f64; 2],
+    /// No sub-band is taut below this flexion angle.
+    slack_to_deg: f64,
+    stiffness_n_per_mm: f64,
+    failure_strain: f64,
+    note: String,
+    failure_note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ExtensorSpec {
+    group: String,
+    source: String,
+    modulus_mpa: f64,
+    thickness_mm: f64,
+    width_mm: f64,
+    origin_anterior_mm: f64,
+    distal_of_crest_mm: Vec<f64>,
+    note: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CapsuleSpec {
+    group: String,
+    lead_group: String,
+    source: String,
+    modulus_mpa: f64,
+    lead_source: String,
+    lead_modulus_mpa: f64,
+    anterior_thickness_mm: f64,
+    posterior_thickness_mm: f64,
+    anterior_width_mm: f64,
+    posterior_width_mm: f64,
+    /// Positions of the lines' humeral ends along the transepicondylar line,
+    /// from the medial epicondyle (0) to the lateral (1), and how far above it.
+    anterior_across: Vec<f64>,
+    posterior_across: Vec<f64>,
+    above_line_mm: [f64; 2],
+    olecranon_from_tip_mm: f64,
+    note: String,
+    lead_note: String,
+}
+
+// ---------------------------------------------------------------------------
+// Geometry.
+
+/// The rotation that turns the unit vector `from` onto `to` by the least angle.
+fn turning(from: &Vector3<f64>, to: &Vector3<f64>) -> Matrix3<f64> {
+    let about = from.cross(to);
+    let sine = about.norm();
+    if sine < 1e-15 {
+        return Matrix3::identity();
+    }
+    rotation_about(&(about / sine), sine.atan2(from.dot(to)))
+}
+
+struct Move {
+    rotation: Matrix3<f64>,
+    translation: Vector3<f64>,
+}
+
+impl Move {
+    fn point(&self, p: &Vector3<f64>) -> Vector3<f64> {
+        self.rotation * p + self.translation
+    }
+
+    fn direction(&self, d: &Vector3<f64>) -> Vector3<f64> {
+        self.rotation * d
+    }
+}
+
+fn moved_mesh(
+    mesh: &TriangleMesh,
+    to: &dyn Fn(&Vector3<f64>) -> Vector3<f64>,
+) -> Result<TriangleMesh, BuildError> {
+    TriangleMesh::new(
+        mesh.vertices().iter().map(to).collect(),
+        mesh.triangles().to_vec(),
+    )
+    .map_err(|error| BuildError::Atlas(format!("a moved bone: {error}")))
+}
+
+/// The seat of the ulna: the rigid move after which the notch points lie
+/// most nearly at one distance from the trochlea's bone surface (the
+/// notch's own axis on the trochlea's); `target` is the distance they
+/// would lie at with published cartilage, for the report.
+struct UlnaSeat {
+    motion: Move,
+    /// Root-mean-square, mean, least and greatest space from the bone after the move.
+    spaces: [f64; 4],
+    shift: f64,
+    turn: f64,
+}
+
+fn seat_ulna(samples: &[Vector3<f64>], humeral: &Humeral, target: f64) -> UlnaSeat {
+    let axis = &humeral.axis;
+    let spaces = |line: &Axis, shift: f64| -> Vec<f64> {
+        samples
+            .iter()
+            .map(|p| {
+                let (along, radius) = line.along_and_radius(p);
+                radius - humeral.profile.at(along + shift).0
+            })
+            .collect()
+    };
+    let mut cost = |x: &[f64]| {
+        // Most nearly one distance from the trochlea: the notch's axis
+        // brought onto the trochlea's (as `measure_notch`, R14m section 1.3).
+        let found = spaces(&axis.adjusted(&x[..4]), x[4] * 20.0 * MM);
+        let mean = found.iter().sum::<f64>() / found.len().max(1) as f64;
+        rms(&found.iter().map(|space| space - mean).collect::<Vec<_>>())
+    };
+    let found = minimise(&mut cost, &[0.0; 5], &[0.05; 5]);
+    let line = axis.adjusted(&found[..4]);
+    let shift = found[4] * 20.0 * MM;
+    // The line in the ulna becomes the trochlea's axis, and points along it
+    // slide by `shift`.
+    let rotation = turning(&line.direction, &axis.direction);
+    let translation = axis.point + axis.direction * shift - rotation * line.point;
+    let motion = Move {
+        rotation,
+        translation,
+    };
+    let after: Vec<f64> = samples
+        .iter()
+        .map(|p| {
+            let q = motion.point(p);
+            let (along, radius) = axis.along_and_radius(&q);
+            radius - humeral.profile.at(along).0
+        })
+        .collect();
+    let mean = after.iter().sum::<f64>() / after.len().max(1) as f64;
+    let (least, greatest) = after
+        .iter()
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| {
+            (a.min(*v), b.max(*v))
+        });
+    let residual: Vec<f64> = after.iter().map(|v| v - target).collect();
+    // The size of the move at the middle of the notch.
+    let middle = axis.point + axis.direction * humeral.profile.centre;
+    UlnaSeat {
+        shift: (motion.point(&middle) - middle).norm(),
+        turn: line.direction.angle(&axis.direction),
+        spaces: [rms(&residual), mean, least, greatest],
+        motion,
+    }
+}
+
+/// Centre and radius of the circle through points given in a plane (Kåsa's
+/// algebraic fit), and the root-mean-square misfit.
+fn circle(points: &[(f64, f64)]) -> Option<((f64, f64), f64, f64)> {
+    let mut normal = Matrix3::zeros();
+    let mut right = Vector3::zeros();
+    for (u, v) in points {
+        let row = Vector3::new(*u, *v, 1.0);
+        normal += row * row.transpose();
+        right += row * (u * u + v * v);
+    }
+    let x = normal.lu().solve(&right)?;
+    let centre = (0.5 * x[0], 0.5 * x[1]);
+    let radius = (x[2] + centre.0 * centre.0 + centre.1 * centre.1).sqrt();
+    let errors: Vec<f64> = points
+        .iter()
+        .map(|(u, v)| (u - centre.0).hypot(v - centre.1) - radius)
+        .collect();
+    Some((centre, radius, rms(&errors)))
+}
+
+/// Centre and radius of the sphere through `points` (algebraic fit), and the
+/// root-mean-square misfit.
+fn sphere(points: &[Vector3<f64>]) -> Option<(Vector3<f64>, f64, f64)> {
+    let mut normal = Matrix4::zeros();
+    let mut right = Vector4::zeros();
+    for p in points {
+        let row = Vector4::new(p.x, p.y, p.z, 1.0);
+        normal += row * row.transpose();
+        right += row * p.norm_squared();
+    }
+    let x = normal.lu().solve(&right)?;
+    let centre = Vector3::new(0.5 * x[0], 0.5 * x[1], 0.5 * x[2]);
+    let radius = (x[3] + centre.norm_squared()).sqrt();
+    let errors: Vec<f64> = points
+        .iter()
+        .map(|p| (p - centre).norm() - radius)
+        .collect();
+    Some((centre, radius, rms(&errors)))
+}
+
+/// Two unit vectors square to `axis` and to each other.
+fn plane(axis: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>) {
+    let helper = if axis.x.abs() < 0.9 {
+        Vector3::x()
+    } else {
+        Vector3::y()
+    };
+    let u = axis.cross(&helper).normalize();
+    (u, axis.cross(&u))
+}
+
+/// The radial head as fitted: the centre of the circle of its side wall
+/// (on the forearm's axis line through it), its radius and the depth of the
+/// dish on its proximal face.
+struct FittedHead {
+    centre: Vector3<f64>,
+    radius: f64,
+    rms: f64,
+    /// Position along `axis` of the highest point of the head.
+    top: f64,
+    depth: f64,
+}
+
+fn fit_head(
+    bone: &TriangleMesh,
+    point: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    fit: &Fit,
+) -> Result<FittedHead, BuildError> {
+    let (u, v) = plane(axis);
+    let normals = bone.vertex_normals();
+    let mut origin = *point;
+    // The wall is chosen about the line through `origin`; the circle fitted
+    // to it moves the line, and the choice is made again, three times.
+    let mut fitted = None;
+    for _ in 0..3 {
+        let line = Axis {
+            point: origin,
+            direction: *axis,
+        };
+        let top = bone
+            .vertices()
+            .iter()
+            .map(|p| line.along_and_radius(p).0)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let band: Vec<&Vector3<f64>> = bone
+            .vertices()
+            .iter()
+            .filter(|p| top - line.along_and_radius(p).0 < fit.head_band_mm * MM)
+            .collect();
+        let widest = band
+            .iter()
+            .map(|p| line.along_and_radius(p).1)
+            .fold(0.0, f64::max);
+        let wall: Vec<&Vector3<f64>> = band
+            .into_iter()
+            .filter(|p| line.along_and_radius(p).1 > 0.8 * widest)
+            .collect();
+        if wall.len() < 6 {
+            return Err(BuildError::Atlas(
+                "too few surface points on the side of the radial head".into(),
+            ));
+        }
+        let flat: Vec<(f64, f64)> = wall
+            .iter()
+            .map(|p| {
+                let offset = *p - origin;
+                (offset.dot(&u), offset.dot(&v))
+            })
+            .collect();
+        let ((cu, cv), radius, misfit) = circle(&flat).ok_or_else(|| {
+            BuildError::Atlas("the side of the radial head does not fit a circle".into())
+        })?;
+        let height =
+            wall.iter().map(|p| line.along_and_radius(p).0).sum::<f64>() / wall.len() as f64;
+        origin += u * cu + v * cv + axis * height;
+        fitted = Some((radius, misfit, top - height));
+    }
+    let Some((radius, misfit, top)) = fitted else {
+        return Err(BuildError::Atlas("the radial head was not fitted".into()));
+    };
+    let line = Axis {
+        point: origin,
+        direction: *axis,
+    };
+    // The dish: points of the proximal face that face up the forearm.
+    let face: Vec<(f64, f64)> = bone
+        .vertices()
+        .iter()
+        .zip(&normals)
+        .map(|(p, normal)| (line.along_and_radius(p), normal))
+        .filter(|((along, _), normal)| {
+            top - along < fit.head_band_mm * MM && normal.dot(axis) > 0.5
+        })
+        .map(|(found, _)| found)
+        .collect();
+    if face.is_empty() {
+        return Err(BuildError::Atlas(
+            "no surface points on the proximal face of the radial head".into(),
+        ));
+    }
+    Ok(FittedHead {
+        centre: origin,
+        radius,
+        rms: misfit,
+        top,
+        depth: top
+            - face
+                .iter()
+                .map(|(along, _)| *along)
+                .fold(f64::INFINITY, f64::min),
+    })
+}
+
+/// The ulnar head's sphere: centre, radius and misfit.
+fn fit_ulnar_head(
+    ulna: &TriangleMesh,
+    olecranon: &Vector3<f64>,
+    styloid: &Vector3<f64>,
+    spec: &ForearmAxisSpec,
+) -> Result<(Vector3<f64>, f64, f64, usize), BuildError> {
+    let down = (styloid - olecranon).normalize();
+    let end = ulna
+        .vertices()
+        .iter()
+        .map(|p| p.dot(&down))
+        .fold(f64::NEG_INFINITY, f64::max);
+    let [near, far] = spec.head_window_mm.map(|v| v * MM);
+    let points: Vec<Vector3<f64>> = ulna
+        .vertices()
+        .iter()
+        .filter(|p| {
+            let short = end - p.dot(&down);
+            (near..=far).contains(&short) && (*p - styloid).norm() > spec.styloid_clear_mm * MM
+        })
+        .copied()
+        .collect();
+    if points.len() < 12 {
+        return Err(BuildError::Atlas(format!(
+            "only {} surface points of the ulnar head",
+            points.len()
+        )));
+    }
+    let (centre, radius, misfit) = sphere(&points)
+        .ok_or_else(|| BuildError::Atlas("the ulnar head does not fit a sphere".into()))?;
+    Ok((centre, radius, misfit, points.len()))
+}
+
+/// Frontal-plane angle between the upper arm and the forearm with the elbow
+/// straight (degrees, positive when the hand lies lateral of the line of the
+/// upper arm): the line from the shoulder centre to the elbow centre against
+/// the line from the elbow centre to the wrist centre, both seen from the
+/// front, the forearm turned to full extension about the hinge axis.
+fn carrying_angle(frames: &Frames, wrist: &Vector3<f64>, reference: f64) -> f64 {
+    let triad = Triad::new(frames);
+    let straight = rotation_about(&frames.elbow_axis, -reference) * (wrist - frames.elbow);
+    let seen = |v: &Vector3<f64>| (v.dot(&triad.lateral), -v.dot(&triad.proximal));
+    let upper = seen(&(frames.elbow - frames.shoulder));
+    let lower = seen(&straight);
+    let angle = |(x, y): (f64, f64)| x.atan2(y);
+    (angle(lower) - angle(upper)).to_degrees()
+}
+
+/// Ulnar variance (mm, positive when the ulna reaches further towards the
+/// hand than the radius): along the forearm's axis, the most distal point of
+/// the fitted ulnar head's sphere against the most distal point of the
+/// radius within `reach` of the ulnar head's centre (the rim of the radius's
+/// notch for the ulna, the ulnar corner of its joint surface). Rough: it
+/// stands for the radiographic measurement, which is not defined on a mesh.
+fn ulnar_variance(
+    radius: &TriangleMesh,
+    ulnar_centre: &Vector3<f64>,
+    ulnar_radius: f64,
+    axis: &Vector3<f64>,
+    reach: f64,
+) -> f64 {
+    let ulna_end = ulnar_centre.dot(axis) - ulnar_radius;
+    let radius_end = radius
+        .vertices()
+        .iter()
+        .filter(|p| (*p - ulnar_centre).norm() < reach)
+        .map(|p| p.dot(axis))
+        .fold(f64::INFINITY, f64::min);
+    mm(radius_end - ulna_end)
+}
+
+// ---------------------------------------------------------------------------
+// Building.
+
+pub(super) struct Context<'a> {
+    pub atlas: &'a Atlas,
+    pub spec: &'a ElbowSpec,
+    pub directory: &'a Path,
+    pub check: bool,
+    pub arm_definition: &'a ArmDefinition,
+    pub hinge: &'a JointDefinition,
+    pub humerus: &'a TriangleMesh,
+    pub humeral: &'a Humeral,
+    pub ulna: &'a TriangleMesh,
+    pub radius: &'a TriangleMesh,
+    pub frames: &'a Frames,
+    pub atlas_built: &'a Built,
+}
+
+/// Writes `elbow-seated.json` and `elbow-seated-report.md`.
+pub(super) fn build(c: &Context) -> Result<(), BuildError> {
+    let spec = c.spec;
+    let seated_spec = &spec.seated;
+    let thickness = &spec.contact.thickness;
+    let notch_layer = mean(&thickness.notch_mm)?;
+    let atlas_definition = &c.atlas_built.definition;
+    let ulnar_clearance = atlas_definition.humeroulnar.clearance;
+    let radial_clearance = atlas_definition.humeroradial.clearance;
+    let triad = Triad::new(c.frames);
+    let landmark = |name: &str| c.atlas.landmark(name);
+
+    // 1. The ulna, with the radius and hand on it.
+    let target = (thickness.trochlea_mm + notch_layer) * MM + ulnar_clearance;
+    let seat = seat_ulna(&c.atlas_built.notch.samples, c.humeral, target);
+    let motion = &seat.motion;
+    let ulna = moved_mesh(c.ulna, &|p| motion.point(p))?;
+    let radius_on_ulna = moved_mesh(c.radius, &|p| motion.point(p))?;
+    let olecranon = motion.point(&landmark("olecranon_tip")?);
+    let styloid = motion.point(&landmark("ulnar_styloid_tip")?);
+
+    // 2. The forearm's axis.
+    let atlas_axis = motion.direction(&c.frames.forearm_axis);
+    let head = fit_head(
+        &radius_on_ulna,
+        &motion.point(&c.frames.radial_head),
+        &atlas_axis,
+        &spec.fit,
+    )?;
+    let axis_spec = &seated_spec.forearm_axis;
+    let (ulnar_centre, ulnar_radius, ulnar_rms, ulnar_points) =
+        fit_ulnar_head(&ulna, &olecranon, &styloid, axis_spec)?;
+    let dorsal = {
+        let back = -motion.direction(&triad.anterior);
+        (back - atlas_axis * back.dot(&atlas_axis)).normalize()
+    };
+    let distal = ulnar_centre + dorsal * (axis_spec.dorsal_of_ulnar_head_mm * MM);
+    let axis = (head.centre - distal).normalize();
+    // Refit the head about the new axis.
+    let head = fit_head(&radius_on_ulna, &head.centre, &axis, &spec.fit)?;
+
+    // 3. The dish and the radius's slide. The dish keeps the atlas head's
+    // rim height and the depth of the atlas dish; its own axis is put
+    // through the capitellum's centre, so that the head bears on the middle
+    // of its dish, and the radius slides along the forearm's axis until the
+    // dish's middle stands the clearance from the capitellum's cartilage.
+    let dish_radius = seated_spec.dish.radius_mm * MM;
+    let depth = head.depth.min(dish_radius);
+    let rim = (dish_radius * dish_radius - (dish_radius - depth).powi(2)).sqrt();
+    let half_angle = (rim / dish_radius).asin();
+    let dish_layer = mean(&thickness.dish_mm)?;
+    // The middle of the dish's cartilage surface, on the forearm's axis.
+    let middle = head.centre + axis * (head.top - depth + dish_layer * MM);
+    let ball_centre = c.humeral.capitellum_centre;
+    let ball = c.humeral.capitellum_radius + thickness.capitellum_mm * MM;
+    let reach = ball + radial_clearance;
+    // |middle + s axis - ball_centre| = reach, the root below (approaching).
+    let offset = middle - ball_centre;
+    let (b_half, c_term) = (offset.dot(&axis), offset.norm_squared() - reach * reach);
+    let discriminant = b_half * b_half - c_term;
+    if discriminant < 0.0 {
+        return Err(BuildError::Atlas(
+            "the radius cannot be slid onto the capitellum along the forearm's axis".into(),
+        ));
+    }
+    let slide_length = -b_half - discriminant.sqrt();
+    let slide = axis * slide_length;
+    let radius = moved_mesh(&radius_on_ulna, &|p| p + slide)?;
+    let middle = middle + slide;
+    let pole = (middle - ball_centre).normalize();
+    let dish_centre = middle - pole * dish_radius;
+    let contact_off_axis = pole.angle(&(-axis)).to_degrees();
+    let off_line = {
+        let offset = ball_centre - middle;
+        mm((offset - axis * offset.dot(&axis)).norm())
+    };
+
+    // The seated frames.
+    let mut frames = c.frames.clone();
+    frames.radial_head = head.centre + slide;
+    frames.ulnar_head = motion.point(&c.frames.ulnar_head);
+    frames.forearm_axis = axis;
+    frames.wrist = motion.point(&c.frames.wrist) + slide;
+    frames.knuckle = motion.point(&c.frames.knuckle) + slide;
+    frames.wrist_flexion_axis = motion.direction(&c.frames.wrist_flexion_axis);
+    frames.wrist_deviation_axis = motion.direction(&c.frames.wrist_deviation_axis);
+
+    // 4. The definition in the seated pose.
+    let built = definition(
+        c.atlas,
+        spec,
+        c.arm_definition,
+        c.hinge,
+        c.humerus,
+        c.humeral,
+        Pose {
+            name: "seated pose",
+            ulna: &ulna,
+            radius: &radius,
+            frames: &frames,
+        },
+    )?;
+    let mut definition = built.definition.clone();
+    definition.name = format!("{} (forearm bones seated)", definition.name);
+    let pair = &mut definition.humeroradial;
+    pair.dish_pole = list(&pole);
+    pair.dish = Some(DishDefinition {
+        centre: list(&dish_centre),
+        radius: round(dish_radius),
+        axis: list(&pole),
+    });
+    pair.dish_half_angle = round(half_angle);
+    let r = motion.rotation;
+    definition.seating = Some(SeatingDefinition {
+        ulna: RigidMove {
+            rotation: [0, 1, 2].map(|i| [0, 1, 2].map(|j| round(r[(i, j)]))),
+            translation: list(&motion.translation),
+        },
+        radius_slide: list(&slide),
+        forearm_point: list(&frames.radial_head),
+        forearm_axis: list(&axis),
+    });
+    definition.provenance.push(provenance(
+        "seating of the forearm bones",
+        "derived",
+        "bodyparts3d-2009",
+        &format!("{} {}", seated_spec.note, seated_spec.notch_note),
+    ));
+    definition.provenance.push(provenance(
+        "dish of the radial head",
+        "measured",
+        &seated_spec.dish.source,
+        &seated_spec.dish.note,
+    ));
+    definition.provenance.push(provenance(
+        "forearm rotation axis",
+        "derived",
+        &axis_spec.source,
+        &axis_spec.note,
+    ));
+
+    // 5. The optional groups.
+    let groups = Groups {
+        spec,
+        frames: &frames,
+        humerus: c.humerus,
+        ulna: &ulna,
+        flexing: &built.flexing,
+        attached: &built.attached,
+        head_ball: (frames.radial_head, built.head.radius),
+        olecranon,
+        hinge: c.hinge,
+        atlas: c.atlas,
+    };
+    let (extra, notes) = groups.bundles()?;
+    for ligament in &mut definition.ligaments {
+        if ligament.name == "mcl_posterior_bundle" {
+            ligament.replaced_by = Some(seated_spec.fan.group.clone());
+        }
+    }
+    definition.ligaments.extend(extra);
+    let every = vec![
+        seated_spec.fan.group.clone(),
+        seated_spec.extensor.group.clone(),
+        seated_spec.capsule.group.clone(),
+    ];
+    for groups in [
+        Vec::new(),
+        every.clone(),
+        vec![seated_spec.capsule.lead_group.clone()],
+    ] {
+        RealElbow::assemble(
+            c.arm_definition.clone(),
+            definition.clone(),
+            Tendon::Rigid,
+            &ElbowOptions {
+                ligament_groups: groups,
+                ..ElbowOptions::default()
+            },
+        )
+        .map_err(|error| {
+            BuildError::Spec(format!("the seated elbow does not assemble: {error}"))
+        })?;
+    }
+
+    // 6. The report.
+    let atlas_wrist = c.frames.wrist;
+    let ulnar_reach = 15.0 * MM;
+    let (atlas_ulnar, atlas_ulnar_radius, _, _) = fit_ulnar_head(
+        c.ulna,
+        &landmark("olecranon_tip")?,
+        &landmark("ulnar_styloid_tip")?,
+        axis_spec,
+    )?;
+    let variance_atlas = ulnar_variance(
+        c.radius,
+        &atlas_ulnar,
+        atlas_ulnar_radius,
+        &c.frames.forearm_axis,
+        ulnar_reach,
+    );
+    let variance_seated = ulnar_variance(&radius, &ulnar_centre, ulnar_radius, &axis, ulnar_reach);
+    let flexion_axis = c.humeral.axis.direction;
+    let humeral_long = (c.frames.shoulder - c.frames.elbow).normalize();
+    let frontal = |v: &Vector3<f64>| v - triad.anterior * v.dot(&triad.anterior);
+    let least_distance = |point: &Vector3<f64>, direction: &Vector3<f64>| {
+        let across = flexion_axis.cross(direction);
+        ((point - c.humeral.axis.point).dot(&across) / across.norm()).abs()
+    };
+    let old_axis_point = c.frames.radial_head;
+    let lines = vec![
+        format!(
+            "Ulna: moved rigidly by {:.2} mm (at the middle of the notch) and turned {:.2}°, so that its {} notch points lie most nearly at one distance from the trochlea's bone, its axis on the trochlea's: after the move they lie {:.2} mm (mean; {:.2} to {:.2} mm) from it, against {:.2} mm for published cartilage ({:.2} mm) and the clearance ({:.2} mm); root mean square {:.2} mm about the target. The rest, a notch deeper than the trochlea by the difference all round, cannot be closed by a rigid move: the joint's notch surface is laid at the cartilage and clearance from the trochlea, so it stands that much off the atlas notch's bone. {}",
+            mm(seat.shift),
+            seat.turn.to_degrees(),
+            c.atlas_built.notch.points,
+            mm(seat.spaces[1]),
+            mm(seat.spaces[2]),
+            mm(seat.spaces[3]),
+            mm(target),
+            thickness.trochlea_mm + notch_layer,
+            mm(ulnar_clearance),
+            mm(seat.spaces[0]),
+            seated_spec.notch_note
+        ),
+        format!(
+            "Forearm axis: through the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm) and {:.1} mm dorsal of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
+            mm(head.radius),
+            mm(head.rms),
+            axis_spec.dorsal_of_ulnar_head_mm,
+            mm(ulnar_radius),
+            ulnar_points,
+            mm(ulnar_rms),
+            axis.angle(&atlas_axis).to_degrees(),
+            axis.angle(&flexion_axis).to_degrees(),
+            c.frames.forearm_axis.angle(&flexion_axis).to_degrees(),
+            mm(least_distance(&frames.radial_head, &axis)),
+            mm(least_distance(&old_axis_point, &c.frames.forearm_axis)),
+        ),
+        format!(
+            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (source `{}`) as deep as the atlas dish ({:.2} mm, from the head's highest point to its lowest point facing up the forearm), so {:.2} mm across to its rim (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius). The dish's own axis is put through the capitellum's centre, {:.1}° from the forearm's axis (the capitellum's centre lies {:.2} mm off the forearm's axis): constructed, because a dish of the measured curvature on the forearm's axis would bear on its rim (R14m), and the atlas, too flat, does not show the dish's tilt.",
+            seated_spec.dish.radius_mm,
+            seated_spec.dish.source,
+            mm(depth),
+            mm(2.0 * rim),
+            mm(head.radius),
+            mm(slide_length),
+            mm(radial_clearance),
+            mm(ball),
+            contact_off_axis,
+            off_line
+        ),
+        format!(
+            "Ulnar variance at the wrist (rough, along the forearm axis: the distal point of the ulnar head's sphere against the most distal point of the radius within {:.0} mm of the ulnar head's centre): atlas {:+.1} mm, seated {:+.1} mm (published {:+.1} mm relaxed, `li2026druj`, abstract).",
+            mm(ulnar_reach),
+            variance_atlas,
+            variance_seated,
+            -1.0
+        ),
+        format!(
+            "Carrying angle with the elbow straight (shoulder centre to elbow centre against elbow centre to wrist centre, seen from the front): atlas {:.1}°, seated {:.1}° (published 11.6 ± 3.2° in men, 16.7 ± 2.6° in women, `vanroy2005`, abstract). Not corrected here: it is set by the shapes of the atlas humerus and ulna. Fitted flexion axis against the humeral long axis in the frontal plane: {:.1}° (published 86.1 ± 2.5°, `bottlang2000`).",
+            carrying_angle(c.frames, &atlas_wrist, c.hinge.reference_angle),
+            carrying_angle(&frames, &frames.wrist, c.hinge.reference_angle),
+            frontal(&flexion_axis).angle(&frontal(&-humeral_long)).to_degrees()
+        ),
+    ];
+    let mut report = String::from(
+        "# Seated elbow build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n",
+    );
+    report.push_str(
+        "The forearm bones moved onto the humerus (issue I16). `elbow-seated.json` is read with `biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON`; `elbow.json` (the atlas pose) is unchanged. Every position below is in the seated pose.\n\n## Seating\n\n",
+    );
+    for line in &lines {
+        report.push_str("- ");
+        report.push_str(line);
+        report.push('\n');
+    }
+    report.push_str("\n## Joint surfaces and attachments (seated pose)\n\n");
+    for line in &built.lines {
+        report.push_str("- ");
+        report.push_str(line);
+        report.push('\n');
+    }
+    report.push_str("\n## Ligament bundles\n\n");
+    for line in built.ligament_notes.iter().chain(&notes) {
+        report.push_str("- ");
+        report.push_str(line);
+        report.push('\n');
+    }
+    let mut json = serde_json::to_string_pretty(&definition).map_err(BuildError::Serialize)?;
+    json.push('\n');
+    emit(&c.directory.join("elbow-seated.json"), &json, c.check)?;
+    emit(
+        &c.directory.join("elbow-seated-report.md"),
+        &report,
+        c.check,
+    )?;
+    if !c.check {
+        print!("{report}");
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// The optional groups of bundles.
+
+struct Groups<'a> {
+    spec: &'a ElbowSpec,
+    frames: &'a Frames,
+    humerus: &'a TriangleMesh,
+    ulna: &'a TriangleMesh,
+    flexing: &'a Flexing,
+    attached: &'a Attached,
+    head_ball: (Vector3<f64>, f64),
+    olecranon: Vector3<f64>,
+    hinge: &'a JointDefinition,
+    atlas: &'a Atlas,
+}
+
+/// One bundle to be built.
+struct Line {
+    name: String,
+    group: String,
+    origin: Vector3<f64>,
+    insertion: Vector3<f64>,
+    wraps_head: bool,
+    /// Just taut at this flexion angle (degrees), or in the seated pose.
+    taut_at: Option<f64>,
+    /// …but no shorter than its longest length from full extension to this
+    /// angle (degrees), so that it is slack there.
+    slack_to: Option<f64>,
+    stiffness: Stiffness,
+    failure_strain: Option<(f64, String)>,
+    provenance: Vec<Provenance>,
+}
+
+enum Stiffness {
+    /// Newtons per metre.
+    Spring(f64),
+    /// A sheet of this modulus (Pa), thickness and width (m): E t w / L.
+    Sheet(f64, f64, f64),
+}
+
+impl Groups<'_> {
+    fn length(&self, line: &Line, angle: f64) -> Result<f64, BuildError> {
+        let ball = line.wraps_head.then_some(&self.head_ball);
+        bundle_length(self.flexing, angle, &line.origin, &line.insertion, ball)
+    }
+
+    fn bundles(&self) -> Result<(Vec<LigamentDefinition>, Vec<String>), BuildError> {
+        let mut lines = self.fan()?;
+        lines.extend(self.extensor()?);
+        lines.extend(self.capsule()?);
+        let law = &self.spec.ligament_law;
+        let (humerus_body, ulna_body) = (&self.spec.bones.humerus.body, &self.spec.bones.ulna.body);
+        let mut definitions = Vec::new();
+        let mut notes = Vec::new();
+        for line in lines {
+            let reference = self.hinge.reference_angle;
+            let mut zero = self.length(&line, line.taut_at.map_or(reference, f64::to_radians))?;
+            if let Some(last) = line.slack_to {
+                let mut angle = 0.0;
+                while angle <= last {
+                    zero = zero.max(self.length(&line, f64::to_radians(angle))?);
+                    angle += 1.0;
+                }
+            }
+            let stiffness = match line.stiffness {
+                Stiffness::Spring(k) => k,
+                Stiffness::Sheet(modulus, thick, wide) => modulus * thick * wide / zero,
+            };
+            let mut table = String::new();
+            for angle in (0..=140).step_by(20) {
+                let strain = self.length(&line, f64::from(angle).to_radians())? / zero - 1.0;
+                table.push_str(&format!(" {angle}° {:+.1}%;", 100.0 * strain));
+            }
+            notes.push(format!(
+                "**{}** (group `{}`) — {:.1} mm in the seated pose, zero-load length {:.1} mm, {:.1} N/mm; strain with the forearm turning about the fitted axis:{}",
+                line.name,
+                line.group,
+                mm(self.length(&line, reference)?),
+                mm(zero),
+                stiffness * 1e-3,
+                table.trim_end_matches(';')
+            ));
+            let mut provenance = line.provenance;
+            provenance.push(super::provenance(
+                "toe_strain and damping",
+                "assumed",
+                &law.source,
+                &law.note,
+            ));
+            if let Some((_, note)) = &line.failure_strain {
+                provenance.push(super::provenance("failure_strain", "derived", "", note));
+            }
+            definitions.push(LigamentDefinition {
+                name: line.name,
+                points: vec![
+                    PointDefinition {
+                        body: humerus_body.clone(),
+                        at: list(&line.origin),
+                    },
+                    PointDefinition {
+                        body: ulna_body.clone(),
+                        at: list(&line.insertion),
+                    },
+                ],
+                wraps: if line.wraps_head {
+                    vec![WrapDefinition {
+                        after_point: 0,
+                        body: ulna_body.clone(),
+                        surface: Surface::Sphere {
+                            centre: list(&self.head_ball.0),
+                            radius: round(self.head_ball.1),
+                        },
+                    }]
+                } else {
+                    Vec::new()
+                },
+                stiffness: round(stiffness),
+                zero_load_length: round(zero),
+                toe_strain: law.toe_strain,
+                damping: law.damping_n_s_per_mm * 1e3,
+                failure_strain: line.failure_strain.map(|(value, _)| value),
+                provenance,
+                group: Some(line.group),
+                replaced_by: None,
+            });
+        }
+        Ok((definitions, notes))
+    }
+
+    /// The posterior bundle as a fan from one apex to a base along the
+    /// olecranon's medial margin, its sub-bands taut from successive angles.
+    fn fan(&self) -> Result<Vec<Line>, BuildError> {
+        let fan = &self.spec.seated.fan;
+        let on_ulna =
+            Bvh::build(self.ulna).map_err(|error| BuildError::Atlas(format!("ulna: {error}")))?;
+        let axis = &self.flexing.axis;
+        let insertion = self.attached.posterior_insertion;
+        let along = axis.direction.cross(&axis.radial(&insertion)).normalize();
+        let origin = self.attached.posterior_origin;
+        let count = fan.count.max(1);
+        let mut bands: Vec<(f64, Vector3<f64>)> = Vec::new();
+        for index in 0..count {
+            let t = if count == 1 {
+                0.0
+            } else {
+                index as f64 / (count - 1) as f64 - 0.5
+            };
+            let at = on_ulna
+                .closest_point(&(insertion + along * (t * fan.base_mm * MM)))
+                .point;
+            // How much the sub-band lengthens from 60° to 140°.
+            let probe = Line {
+                name: String::new(),
+                group: String::new(),
+                origin,
+                insertion: at,
+                wraps_head: false,
+                taut_at: None,
+                slack_to: None,
+                stiffness: Stiffness::Spring(0.0),
+                failure_strain: None,
+                provenance: Vec::new(),
+            };
+            let gain = self.length(&probe, 140f64.to_radians())?
+                - self.length(&probe, 60f64.to_radians())?;
+            bands.push((gain, at));
+        }
+        // The least lengthening sub-band comes taut first.
+        let mut order: Vec<usize> = (0..count).collect();
+        order.sort_by(|a, b| {
+            bands[*a]
+                .0
+                .partial_cmp(&bands[*b].0)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+        let [first, last] = fan.taut_from_deg;
+        let mut lines = Vec::new();
+        for (rank, index) in order.into_iter().enumerate() {
+            let taut = if count == 1 {
+                first
+            } else {
+                first + (last - first) * rank as f64 / (count - 1) as f64
+            };
+            lines.push(Line {
+                name: format!("mcl_posterior_bundle_fan_{}", index + 1),
+                group: fan.group.clone(),
+                origin,
+                insertion: bands[index].1,
+                wraps_head: false,
+                taut_at: Some(taut),
+                slack_to: Some(fan.slack_to_deg),
+                stiffness: Stiffness::Spring(fan.stiffness_n_per_mm * 1e3 / count as f64),
+                failure_strain: Some((fan.failure_strain, fan.failure_note.clone())),
+                provenance: vec![super::provenance("fan", "constructed", "", &fan.note)],
+            });
+        }
+        Ok(lines)
+    }
+
+    /// The common extensor origin's aponeurosis, from the front of the
+    /// lateral epicondyle over the radial head to the ulna below the crest.
+    fn extensor(&self) -> Result<Vec<Line>, BuildError> {
+        let spec = &self.spec.seated.extensor;
+        let tree = |name: &str, mesh: &TriangleMesh| {
+            Bvh::build(mesh).map_err(|error| BuildError::Atlas(format!("{name}: {error}")))
+        };
+        let (on_humerus, on_ulna) = (tree("humerus", self.humerus)?, tree("ulna", self.ulna)?);
+        let triad = Triad::new(self.frames);
+        let origin = on_humerus
+            .closest_point(
+                &(self.atlas.landmark("lateral_epicondyle")?
+                    + triad.anterior * (spec.origin_anterior_mm * MM)),
+            )
+            .point;
+        let down = (self.frames.ulnar_head - self.frames.elbow).normalize();
+        let count = spec.distal_of_crest_mm.len().max(1) as f64;
+        let mut lines = Vec::new();
+        for (index, distal) in spec.distal_of_crest_mm.iter().enumerate() {
+            let insertion = on_ulna
+                .closest_point(&(self.attached.crest + down * (distal * MM)))
+                .point;
+            lines.push(Line {
+                name: format!("common_extensor_origin_{}", index + 1),
+                group: spec.group.clone(),
+                origin,
+                insertion,
+                wraps_head: true,
+                taut_at: None,
+                slack_to: None,
+                stiffness: Stiffness::Sheet(
+                    spec.modulus_mpa * 1e6,
+                    spec.thickness_mm * MM,
+                    spec.width_mm * MM / count,
+                ),
+                failure_strain: None,
+                provenance: vec![super::provenance(
+                    "common extensor origin",
+                    "constructed",
+                    &spec.source,
+                    &spec.note,
+                )],
+            });
+        }
+        Ok(lines)
+    }
+
+    /// Lines standing for the capsule's anterior and posterior parts.
+    fn capsule(&self) -> Result<Vec<Line>, BuildError> {
+        let spec = &self.spec.seated.capsule;
+        let tree = |name: &str, mesh: &TriangleMesh| {
+            Bvh::build(mesh).map_err(|error| BuildError::Atlas(format!("{name}: {error}")))
+        };
+        let (on_humerus, on_ulna) = (tree("humerus", self.humerus)?, tree("ulna", self.ulna)?);
+        let triad = Triad::new(self.frames);
+        let (medial, lateral) = (
+            self.atlas.landmark("medial_epicondyle")?,
+            self.atlas.landmark("lateral_epicondyle")?,
+        );
+        let across = |t: f64| medial + (lateral - medial) * t;
+        let reach = 25.0 * MM;
+        let flexed_end = self.hinge.range[1].to_degrees();
+        // Distal ends: in front, from the sublime tubercle across the
+        // coronoid to the annular ligament; behind, across the olecranon.
+        let front_ends =
+            |t: f64| self.attached.tubercle + (self.attached.annular - self.attached.tubercle) * t;
+        let down = (self.frames.ulnar_head - self.frames.elbow).normalize();
+        let back_middle = self.olecranon + down * (spec.olecranon_from_tip_mm * MM);
+        let mut lines = Vec::new();
+        for (group, modulus, source, note) in [
+            (&spec.group, spec.modulus_mpa, &spec.source, &spec.note),
+            (
+                &spec.lead_group,
+                spec.lead_modulus_mpa,
+                &spec.lead_source,
+                &spec.lead_note,
+            ),
+        ] {
+            let suffix = if group == &spec.group { "" } else { "_lead" };
+            for (side, positions, thick, wide, above, taut) in [
+                (
+                    "anterior",
+                    &spec.anterior_across,
+                    spec.anterior_thickness_mm,
+                    spec.anterior_width_mm,
+                    spec.above_line_mm[0],
+                    0.0,
+                ),
+                (
+                    "posterior",
+                    &spec.posterior_across,
+                    spec.posterior_thickness_mm,
+                    spec.posterior_width_mm,
+                    spec.above_line_mm[1],
+                    flexed_end,
+                ),
+            ] {
+                let count = positions.len().max(1);
+                for (index, t) in positions.iter().enumerate() {
+                    let face = if side == "anterior" { 1.0 } else { -1.0 };
+                    let origin = on_humerus
+                        .closest_point(
+                            &(across(*t)
+                                + triad.proximal * (above * MM)
+                                + triad.anterior * (face * reach)),
+                        )
+                        .point;
+                    let share = if count == 1 {
+                        0.5
+                    } else {
+                        index as f64 / (count - 1) as f64
+                    };
+                    let guess = if side == "anterior" {
+                        front_ends(share) + triad.anterior * (5.0 * MM)
+                    } else {
+                        back_middle + triad.lateral * ((share - 0.5) * spec.posterior_width_mm * MM)
+                            - triad.anterior * (5.0 * MM)
+                    };
+                    let insertion = on_ulna.closest_point(&guess).point;
+                    lines.push(Line {
+                        name: format!("capsule_{side}_{}{suffix}", index + 1),
+                        group: group.clone(),
+                        origin,
+                        insertion,
+                        wraps_head: false,
+                        taut_at: Some(taut),
+                        slack_to: None,
+                        stiffness: Stiffness::Sheet(
+                            modulus * 1e6,
+                            thick * MM,
+                            wide * MM / count as f64,
+                        ),
+                        failure_strain: None,
+                        provenance: vec![super::provenance(
+                            "capsule line",
+                            "constructed",
+                            source,
+                            note,
+                        )],
+                    });
+                }
+            }
+        }
+        Ok(lines)
+    }
+}

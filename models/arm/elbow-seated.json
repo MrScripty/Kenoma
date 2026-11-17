@@ -1,0 +1,1515 @@
+{
+  "schema": 1,
+  "name": "Real elbow built on BodyParts3D release 4.0 (forearm bones seated)",
+  "humerus": "humerus",
+  "ulna": "ulna",
+  "radius": "radius",
+  "joints": [
+    {
+      "coordinate": "elbow_shift_anterior",
+      "kind": "slide",
+      "axis": [
+        0.9915326862,
+        0.002573774,
+        0.1298318446
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.005,
+        0.005
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_shift_proximal",
+      "kind": "slide",
+      "axis": [
+        0.0243645925,
+        0.9783603722,
+        -0.2054686077
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.005,
+        0.005
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_shift_lateral",
+      "kind": "slide",
+      "axis": [
+        -0.1275511616,
+        0.2068921405,
+        0.970013579
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.005,
+        0.005
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_flexion",
+      "axis": [
+        -0.1275511616,
+        0.2068921405,
+        0.970013579
+      ],
+      "reference_angle": 0.2076930356,
+      "range": [
+        -0.013962634,
+        2.5237460984
+      ],
+      "source": "cdc-normal-rom"
+    },
+    {
+      "coordinate": "elbow_valgus",
+      "axis": [
+        -0.9788928433,
+        -0.1837185367,
+        -0.089533796
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.3490658504,
+        0.3490658504
+      ],
+      "source": ""
+    },
+    {
+      "coordinate": "elbow_axial",
+      "axis": [
+        -0.1754005477,
+        0.9800622112,
+        -0.0933418982
+      ],
+      "reference_angle": 0.0,
+      "range": [
+        -0.3490658504,
+        0.3490658504
+      ],
+      "source": ""
+    }
+  ],
+  "humeroulnar": {
+    "axis_point": [
+      0.068982116,
+      1.0452680978,
+      0.21670071
+    ],
+    "axis": [
+      -0.1091998752,
+      0.1653269865,
+      0.9801746654
+    ],
+    "profile_centre": -0.00905875,
+    "profile_half_width": 0.00969375,
+    "profile_coefficients": [
+      0.0094344524,
+      -0.0040952093,
+      0.0051127242,
+      0.0045276557,
+      -0.0024284683,
+      -0.0020252644,
+      -0.0001020928
+    ],
+    "notch_along": [
+      -0.0187525,
+      0.000635
+    ],
+    "notch_angles": [
+      -1.9490099659,
+      1.390700274
+    ],
+    "zero_direction": [
+      -0.4626476952,
+      -0.8812095922,
+      0.0970915278
+    ],
+    "notch_grid": [
+      16,
+      40
+    ],
+    "clearance": 0.0002571541,
+    "cartilage": {
+      "youngs_modulus": 6000000.0,
+      "poisson_ratio": 0.4,
+      "thickness": 0.00187,
+      "large_strain": false,
+      "damping": 80000000.0,
+      "damping_depth": 0.0001
+    }
+  },
+  "humeroradial": {
+    "centre": [
+      0.067349671,
+      1.0477395952,
+      0.231353485
+    ],
+    "radius": 0.0114178758,
+    "dish_pole": [
+      0.3424928704,
+      -0.9313007873,
+      -0.1240059568
+    ],
+    "dish_half_angle": 0.6936759117,
+    "dish_grid": [
+      6,
+      20
+    ],
+    "clearance": 0.0004090233,
+    "cartilage": {
+      "youngs_modulus": 6000000.0,
+      "poisson_ratio": 0.4,
+      "thickness": 0.0018525,
+      "large_strain": false,
+      "damping": 80000000.0,
+      "damping_depth": 0.0001
+    },
+    "dish": {
+      "centre": [
+        0.0671876373,
+        1.0481801944,
+        0.2314121523
+      ],
+      "radius": 0.0123,
+      "axis": [
+        0.3424928704,
+        -0.9313007873,
+        -0.1240059568
+      ]
+    }
+  },
+  "ligaments": [
+    {
+      "name": "mcl_anterior_bundle_anterior_band",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0708228902,
+            1.0403548023,
+            0.18390033
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0683549824,
+            1.0254956439,
+            0.1981716562
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 36150.0,
+      "zero_load_length": 0.0204322645,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.087,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "terzini2017",
+          "note": "Table I (read in full): 36.15 N/mm for each of the two bands of the anterior bundle; together 72.3 N/mm, the value of Miguel-Andres et al. 2017 (registry id miguel2017, read in full). Both models give Regan et al. 1991 (registry id regan1991, abstract only) as the origin of their values; a review prints Regan's stiffness of the anterior bundle as 1528 N and another its length as 21.1 mm (registry ids vantrigt2021, labott2018), and 72.3 N/mm times 21.1 mm is 1526 N (our arithmetic). The value is therefore second-hand."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "derived",
+          "source": "terzini2017",
+          "note": "Table I (read in full) gives the band as active from 0 to 50 degrees of flexion in neutral loading, as targets taken from Regan et al. 1991 (abstract only)."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "origin within the footprint",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+        },
+        {
+          "of": "origin",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Distance from the centre of the origin to the apex of the sublime tubercle at four angles of flexion (Table 3; read in full; 10 elbows). The tubercle is taken as the most medial point of the upper end of the atlas ulna. The distances are those of the forearm turning about the fitted axis of the joint surfaces."
+        },
+        {
+          "of": "origin, second study",
+          "kind": "derived",
+          "source": "labott2018",
+          "note": "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "measured",
+          "source": "looney2026",
+          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+        }
+      ]
+    },
+    {
+      "name": "mcl_anterior_bundle_posterior_band",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0689338725,
+            1.0394188594,
+            0.1827639698
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0683549824,
+            1.0254956439,
+            0.1981716562
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 36150.0,
+      "zero_load_length": 0.0238637601,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.087,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "terzini2017",
+          "note": "As the anterior band."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "derived",
+          "source": "terzini2017",
+          "note": "Table I: active from 85 to 140 degrees in neutral loading."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "origin within the footprint",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+        },
+        {
+          "of": "origin",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Distance from the centre of the origin to the apex of the sublime tubercle at four angles of flexion (Table 3; read in full; 10 elbows). The tubercle is taken as the most medial point of the upper end of the atlas ulna. The distances are those of the forearm turning about the fitted axis of the joint surfaces."
+        },
+        {
+          "of": "origin, second study",
+          "kind": "derived",
+          "source": "labott2018",
+          "note": "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "measured",
+          "source": "looney2026",
+          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+        }
+      ]
+    },
+    {
+      "name": "mcl_posterior_bundle",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.055527382,
+            1.0413515648,
+            0.1979895168
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 52200.0,
+      "zero_load_length": 0.017002687,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.087,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "The humeral footprint of the posterior bundle is centred 5.4 mm (SD 0.9) from the centre of the anterior bundle's origin (Results, paragraph 2; read in full), on the posterior surface of the medial epicondyle (Fuss 1991, registry id fuss1991, abstract only). The builder takes the surface of the humerus within one standard deviation of that distance from the anterior bundle's origin, behind it."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "miguel2017",
+          "note": "Methods, material properties (read in full): 52.2 N/mm for the posterior part of the medial ligament; Terzini et al. 2017 give two bands of 26 N/mm. Second-hand, as for the anterior bundle."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "derived",
+          "source": "terzini2017",
+          "note": "Table I: the anterior band of the posterior bundle is active from 80 to 140 degrees in neutral loading (its posterior band from 100), so the bundle, modelled as one band, is taken as slack from 0 to 80 degrees; Regan et al. 1991 (abstract only) report it taut only when the elbow is flexed."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "insertion",
+          "kind": "derived",
+          "source": "camp2018",
+          "note": "Distance between the centres of the posterior bundle's two footprints (Table 3; read in full). No description of where the bundle inserts on the ulna was read (the source shows it in figures only), so the builder chooses the origin, within the surface just described, and the insertion, on the medial surface of the upper end of the ulna, together, as the pair whose distances at these four angles are closest to the measured ones."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "measured",
+          "source": "looney2026",
+          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+        }
+      ],
+      "replaced_by": "pb_fan"
+    },
+    {
+      "name": "lcl_radial",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0665419755,
+            1.0489624342,
+            0.2386033348
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0706365766,
+            1.0357138618,
+            0.2403120334
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 15500.0,
+      "zero_load_length": 0.0139717601,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "morrey1985",
+          "note": "The lateral collateral ligament arises where the flexion axis leaves the lateral side of the humerus (abstract only; Moritomo et al. 2007, registry id moritomo2007, abstract only, put the point of least length change 2 mm proximal to the centre of the capitellum). The builder takes the point where the fitted axis of the joint surfaces leaves the bone, for both lateral bundles. Only abstracts were read for the lateral side, so these placements are provisional."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "miguel2017",
+          "note": "Methods, material properties (read in full): 15.5 N/mm. Terzini et al. 2017 give two bands of 23.25 N/mm, three times as much in total; the two models cite the same origin and disagree, and the lower value is used. Modelling round M-B (2026-11-16; register finding lateral-fibre-factor) gave the ligament bodies the higher value (ligament-spec.toml) and kept this one: with 46.5 N/mm here the line elbow rests in a pose that moves the long head of triceps 2.05 mm from the hinged arm's moment arm at 20 degrees (tests/real_elbow.rs allows 2 mm) and the step-to-step axis of the joint wanders 5.75 degrees (Bottlang 2000 allows 5.7), so the two elbow models give this ligament different stiffnesses until the joint is seated (issue I16)."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "chosen",
+          "source": "morrey1985",
+          "note": "Chosen: just taut in the atlas pose. The ligament's length does not change with flexion (abstract only), so no flexion angle marks where it goes slack, and no measurement of its strain in place was read."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "insertion",
+          "kind": "derived",
+          "source": "hackl2016",
+          "note": "The radial collateral ligament blends into the annular ligament (abstract only). The builder attaches it to the point of the annular ligament on the lateral side of the radial head, at the head's fitted radius from the forearm's axis; the annular ligament is fixed to the ulna, so the point moves with the ulna. Provisional."
+        }
+      ]
+    },
+    {
+      "name": "lcl_lateral_ulnar",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0665419755,
+            1.0489624342,
+            0.2386033348
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0613592849,
+            1.0216525855,
+            0.2248164789
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "ulna",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.071721338,
+                1.0349313717,
+                0.2300577241
+              ],
+              "radius": 0.0103411728
+            }
+          }
+        }
+      ],
+      "stiffness": 57000.0,
+      "zero_load_length": 0.0314083245,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "path",
+          "kind": "derived",
+          "source": "morrey1985",
+          "note": "The lateral collateral ligament arises where the flexion axis leaves the lateral side of the humerus (abstract only; Moritomo et al. 2007, registry id moritomo2007, abstract only, put the point of least length change 2 mm proximal to the centre of the capitellum). The builder takes the point where the fitted axis of the joint surfaces leaves the bone, for both lateral bundles. Only abstracts were read for the lateral side, so these placements are provisional."
+        },
+        {
+          "of": "stiffness",
+          "kind": "assumed",
+          "source": "miguel2017",
+          "note": "Methods, material properties (read in full): 57.0 N/mm; the same in Terzini et al. 2017."
+        },
+        {
+          "of": "zero_load_length",
+          "kind": "chosen",
+          "source": "morrey1985",
+          "note": "Chosen: just taut in the atlas pose. With its origin on the flexion axis the bundle keeps its length through flexion in this model; the published tightening in flexion (abstracts only, no magnitudes) is not reproduced."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "insertion",
+          "kind": "derived",
+          "source": "camp2019",
+          "note": "The lateral ulnar collateral ligament inserts 3.3 mm distal to the apex of the supinator crest (abstract only). The crest's apex is taken as the most lateral point of the ulna between the stated distances from the elbow centre along the ulna (chosen window, distal to the radial notch). Provisional."
+        }
+      ]
+    },
+    {
+      "name": "mcl_posterior_bundle_fan_1",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0549689771,
+            1.0452366043,
+            0.1979810353
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0187213367,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_fan"
+    },
+    {
+      "name": "mcl_posterior_bundle_fan_2",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0552481796,
+            1.0432940846,
+            0.1979852761
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0177746604,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_fan"
+    },
+    {
+      "name": "mcl_posterior_bundle_fan_3",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.055527382,
+            1.0413515648,
+            0.1979895168
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0172970954,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_fan"
+    },
+    {
+      "name": "mcl_posterior_bundle_fan_4",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0555717178,
+            1.0394104214,
+            0.1984505603
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0184504553,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_fan"
+    },
+    {
+      "name": "mcl_posterior_bundle_fan_5",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0556160536,
+            1.037469278,
+            0.1989116039
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0198399252,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_fan"
+    },
+    {
+      "name": "common_extensor_origin_1",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0638070578,
+            1.0550236809,
+            0.2401680504
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0631682994,
+            1.0131984557,
+            0.2258803977
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "ulna",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.071721338,
+                1.0349313717,
+                0.2300577241
+              ],
+              "radius": 0.0103411728
+            }
+          }
+        }
+      ],
+      "stiffness": 27723.3380170544,
+      "zero_load_length": 0.0443128457,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "common extensor origin",
+          "kind": "constructed",
+          "source": "fukai2022",
+          "note": "Constructed (R14l section 1.2: releasing the front half of the common extensor origin doubles the radiocapitellar gap under load, arrigoni2021b, read in full). The deep aponeuroses of extensor digitorum, digiti minimi and carpi ulnaris join the posterior edge of the lateral ulnar collateral ligament by dense tissue (fukai2022, read in full; R8). The aponeurosis is two lines from the front of the lateral epicondyle (4 mm anterior of the atlas landmark, projected onto the bone; ECRB, EDC and EDM arise on the superior lateral epicondyle, zoner2010, abstract) round the radial head to the ulna 12 and 24 mm below the supinator crest (chosen). Stiffness E t w / L: E 100 MPa, R14g's composite for internal aponeuroses (an analogue from human calf and porcine triceps aponeurosis; no tensile test of the common extensor origin exists); thickness 2.7 mm, the common extensor tendon's 4.87 mm by ultrasound (krogh2017, read in full), which includes the lateral collateral complex beneath, less that complex's 2.2 mm (ligament-spec.toml; derived); width 9.1 mm, the lateral membrane's humeral attachment below the EDC/EDM origin (fukai2022), shared between the two lines. Just taut in the seated pose (chosen, as for the lateral ligaments)."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "extensor"
+    },
+    {
+      "name": "common_extensor_origin_2",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0638070578,
+            1.0550236809,
+            0.2401680504
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0652399347,
+            1.0015120863,
+            0.2277882106
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "ulna",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.071721338,
+                1.0349313717,
+                0.2300577241
+              ],
+              "radius": 0.0103411728
+            }
+          }
+        }
+      ],
+      "stiffness": 22334.1312929502,
+      "zero_load_length": 0.0550054974,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "common extensor origin",
+          "kind": "constructed",
+          "source": "fukai2022",
+          "note": "Constructed (R14l section 1.2: releasing the front half of the common extensor origin doubles the radiocapitellar gap under load, arrigoni2021b, read in full). The deep aponeuroses of extensor digitorum, digiti minimi and carpi ulnaris join the posterior edge of the lateral ulnar collateral ligament by dense tissue (fukai2022, read in full; R8). The aponeurosis is two lines from the front of the lateral epicondyle (4 mm anterior of the atlas landmark, projected onto the bone; ECRB, EDC and EDM arise on the superior lateral epicondyle, zoner2010, abstract) round the radial head to the ulna 12 and 24 mm below the supinator crest (chosen). Stiffness E t w / L: E 100 MPa, R14g's composite for internal aponeuroses (an analogue from human calf and porcine triceps aponeurosis; no tensile test of the common extensor origin exists); thickness 2.7 mm, the common extensor tendon's 4.87 mm by ultrasound (krogh2017, read in full), which includes the lateral collateral complex beneath, less that complex's 2.2 mm (ligament-spec.toml; derived); width 9.1 mm, the lateral membrane's humeral attachment below the EDC/EDM origin (fukai2022), shared between the two lines. Just taut in the seated pose (chosen, as for the lateral ligaments)."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "extensor"
+    },
+    {
+      "name": "capsule_anterior_1",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0796698807,
+            1.0504718877,
+            0.2011256806
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0724454129,
+            1.0253388978,
+            0.2000925781
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 1883.6629249217,
+      "zero_load_length": 0.0273297305,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "moore2010",
+          "note": "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.3 mm in front and 2.5 mm behind (fukai2022, read in full); width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule"
+    },
+    {
+      "name": "capsule_anterior_2",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0753292589,
+            1.0527144887,
+            0.2164661701
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0744121949,
+            1.0298374252,
+            0.218685965
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 2131.9901371646,
+      "zero_load_length": 0.0241464532,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "moore2010",
+          "note": "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.3 mm in front and 2.5 mm behind (fukai2022, read in full); width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule"
+    },
+    {
+      "name": "capsule_anterior_3",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0748264,
+            1.05412,
+            0.230021
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0732493233,
+            1.0259963758,
+            0.2206570694
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 1671.4509658758,
+      "zero_load_length": 0.0307995873,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "moore2010",
+          "note": "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.3 mm in front and 2.5 mm behind (fukai2022, read in full); width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule"
+    },
+    {
+      "name": "capsule_posterior_1",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.059453056,
+            1.066063295,
+            0.195617129
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0538662589,
+            1.0452395709,
+            0.197842819
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 1236.6852987398,
+      "zero_load_length": 0.0438288545,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "moore2010",
+          "note": "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.3 mm in front and 2.5 mm behind (fukai2022, read in full); width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule"
+    },
+    {
+      "name": "capsule_posterior_2",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0555295563,
+            1.0698737512,
+            0.2123417965
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0499751155,
+            1.050010831,
+            0.2053689123
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 1077.381494484,
+      "zero_load_length": 0.0503094774,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "moore2010",
+          "note": "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.3 mm in front and 2.5 mm behind (fukai2022, read in full); width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule"
+    },
+    {
+      "name": "capsule_posterior_3",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0512851767,
+            1.0679101356,
+            0.2243295308
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0515231921,
+            1.0499343424,
+            0.2179153726
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 1199.7841801413,
+      "zero_load_length": 0.0451768751,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "moore2010",
+          "note": "Constructed (R14l section 3; issue I19). The capsule as three anterior and three posterior lines, each with the stiffness of its strip of sheet, E t w / L. E 2.97 MPa, the mean of the glenohumeral capsule's regional moduli (moore2010, read in full; an analogue, as in the ligament bodies); thickness 1.3 mm in front and 2.5 mm behind (fukai2022, read in full); width 40 mm in front (the humeral attachment from 35 % of the transepicondylar line from the medial epicondyle, kamineni2015 as read for ligament-spec.toml, to about 95 %; constructed) and 21.9 mm behind (the olecranon footprint, barco2017, read in full), shared equally. Humeral ends at the stated fractions of the transepicondylar line, 11.6 mm above it in front (the apex over the coronoid fossa, kamineni2015) and 15 mm behind (chosen: the margin of the olecranon fossa), projected onto the bone from in front or behind; distal ends in front from the sublime tubercle across to the annular ligament, behind across the olecranon 7.4 mm from its tip (barco2017: the footprint starts 4 mm from the tip and is 6.8 mm long). The anterior lines are just taut at full extension and the posterior lines at the end of the flexion range ('just taut at the ends of the arc', as ligament-spec.toml): slack in mid-range, which nielsen1999 requires."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule"
+    },
+    {
+      "name": "capsule_anterior_1_lead",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0796698807,
+            1.0504718877,
+            0.2011256806
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0724454129,
+            1.0253388978,
+            0.2000925781
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 11225.8699566039,
+      "zero_load_length": 0.0273297305,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "stanescu2004",
+          "note": "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule_lead"
+    },
+    {
+      "name": "capsule_anterior_2_lead",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0753292589,
+            1.0527144887,
+            0.2164661701
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0744121949,
+            1.0298374252,
+            0.218685965
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 12705.7998073444,
+      "zero_load_length": 0.0241464532,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "stanescu2004",
+          "note": "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule_lead"
+    },
+    {
+      "name": "capsule_anterior_3_lead",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0748264,
+            1.05412,
+            0.230021
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0732493233,
+            1.0259963758,
+            0.2206570694
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 9961.1724228964,
+      "zero_load_length": 0.0307995873,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "stanescu2004",
+          "note": "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule_lead"
+    },
+    {
+      "name": "capsule_posterior_1_lead",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.059453056,
+            1.066063295,
+            0.195617129
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0538662589,
+            1.0452395709,
+            0.197842819
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 7370.1447096615,
+      "zero_load_length": 0.0438288545,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "stanescu2004",
+          "note": "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule_lead"
+    },
+    {
+      "name": "capsule_posterior_2_lead",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0555295563,
+            1.0698737512,
+            0.2123417965
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0499751155,
+            1.050010831,
+            0.2053689123
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 6420.7584014705,
+      "zero_load_length": 0.0503094774,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "stanescu2004",
+          "note": "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule_lead"
+    },
+    {
+      "name": "capsule_posterior_3_lead",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0512851767,
+            1.0679101356,
+            0.2243295308
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0515231921,
+            1.0499343424,
+            0.2179153726
+          ]
+        }
+      ],
+      "wraps": [],
+      "stiffness": 7150.2289523574,
+      "zero_load_length": 0.0451768751,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": null,
+      "provenance": [
+        {
+          "of": "capsule line",
+          "kind": "constructed",
+          "source": "stanescu2004",
+          "note": "As the capsule group, with E 17.7 MPa: the only elbow capsule tensile value located, a lead from a thesis seen as a search-engine summary only (stanescu2004, snippet; R14l section 3.1). For sensitivity only; not a model input."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        }
+      ],
+      "group": "capsule_lead"
+    }
+  ],
+  "fits": {
+    "trochlea_rms": 0.0002571541,
+    "trochlea_points": 142,
+    "capitellum_rms": 0.0004090233,
+    "capitellum_points": 85,
+    "axis_angle_to_hinge": 0.0465625504,
+    "axis_offset_from_hinge": 0.000448158,
+    "notch_space_mean": 0.0037436934,
+    "notch_space_min": 0.0025191812,
+    "notch_space_max": 0.0058380352,
+    "notch_points": 66,
+    "notch_seated_rms": 0.0005543486,
+    "notch_seated_space": 0.0036343261,
+    "notch_seated_shift": 0.0004484835,
+    "notch_seated_turn": 0.0483007209,
+    "dish_space_mean": 0.0043145196,
+    "dish_space_min": 0.0004147527,
+    "dish_space_max": 0.0079527799,
+    "dish_points": 28
+  },
+  "provenance": [
+    {
+      "of": "joint surfaces of the humerus",
+      "kind": "derived",
+      "source": "bodyparts3d-2009",
+      "note": "One axis, a polynomial profile for the trochlea and a ball for the capitellum centred on the axis, fitted together to the surface points of the atlas humerus. Chosen. The windows pick the articular part of the lower end of the humerus and leave out the fossae above it; the trim discards points further from a first fit than the stated distance before the final fit. They were set by looking at where the surface points lie, and the fit errors are reported for what they select."
+    },
+    {
+      "of": "joint surfaces of the ulna and radius",
+      "kind": "chosen",
+      "source": "",
+      "note": "Chosen. The atlas does not show cartilage, and the space it leaves between the bones (reported in elbow-report.md) is wider than published cartilage and uneven, so it cannot supply the fit of the joint. The surfaces of the ulna and of the radial head are therefore built as mates of the humeral surfaces in the atlas pose, set off from them by the misfit with which each humeral surface is known. No measurement of the play of the unloaded joint was read. Exact mates (no gap) were tried first and made the joint about three times stiffer against a valgus moment than measured; the present value was chosen after seeing that, so the agreement of the intact valgus laxity with measurement is not an independent test. tests/real_elbow.rs prints the laxity for gaps from 0 to 0.5 mm."
+    },
+    {
+      "of": "cartilage thickness",
+      "kind": "measured",
+      "source": "miyamura2019",
+      "note": "Mean cartilage thickness measured by laser scanning in 20 elderly embalmed elbows (Results, paragraphs 1 to 3; read in full). Notch: mean of the coronoid and olecranon parts. Dish of the radial head: mean of the four measurements from its deepest point to three quarters of the way to the rim. The layers of a pair are added to give the thickness of the elastic foundation; the humeral layers are also added to the fitted bone radii to give the cartilage surfaces."
+    },
+    {
+      "of": "cartilage stiffness",
+      "kind": "assumed",
+      "source": "kahmann2023",
+      "note": "Modelling round M-B (2026-11-16; register finding cartilage-two-moduli): one short-time cartilage material in the foundation and in the solid layers (cartilage-spec.toml). Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows (4 donors, 78 y) loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4 and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best. It is a joint-level fit of the response over seconds, the loading time of the validation tests, nearer the knee's instantaneous moduli (4.4-27 MPa at 20 ms, shepherd1997, abstract) than its equilibrium ones (0.22-0.78 MPa; loy2018's glenohumeral equilibrium aggregate modulus 0.32 +/- 0.12 MPa is recorded as the drained value of upper-limb cartilage). Poisson's ratio is taken with the modulus, 0.4, because the 6 MPa was fitted with it: the foundation's pressure per depth, (1 - nu) E / ((1 + nu)(1 - 2 nu)) over the combined thickness, is then the layers' confined modulus, 12.86 MPa, over it (our arithmetic). Until round M-B the foundation used 0.7 MPa and 0.495, the values of Rahman, Cil and Stylianou 2018 (registry id rahman2018mcl, read in full; from Athanasiou et al. 1991 and Willing et al. 2013, not read), a confined modulus of 23.6 MPa; the proposal's 6 MPa with 0.495 would be 203 MPa, sixteen times the layers' (our arithmetic). The pressure law is equation 3 of rahman2018mcl, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
+    },
+    {
+      "of": "contact damping",
+      "kind": "assumed",
+      "source": "rahman2018mcl",
+      "note": "Contact damping of the same model: 2 N·s/mm for each 5 mm × 5 mm element, fully engaged at 0.1 mm of penetration. Here it is a viscous pressure, the damping divided by the element's area, engaged in proportion to depth up to that depth."
+    },
+    {
+      "of": "ranges of the added coordinates",
+      "kind": "chosen",
+      "source": "",
+      "note": "Chosen. Bounds that a held elbow does not approach; they are recorded for display and are not enforced."
+    },
+    {
+      "of": "seating of the forearm bones",
+      "kind": "derived",
+      "source": "bodyparts3d-2009",
+      "note": "Derived (joint round, 2026-11-17; issue I16, the owner's ruling of 2026-11-16: 'The joint surfaces should match real anatomy, not try to fit fictional spacing made by illustrators'). The atlas ulna is tilted on the trochlea (R14m section 1.3): it is moved rigidly, with the radius and hand on it, so that the surface points of its notch lie most nearly at one distance from the fitted trochlear bone (its own axis on the trochlea's, the move R14m and elbow-report.md measure); the notch's surface is laid at the published cartilage (miyamura2019, read in full) plus the joint's clearance from the trochlea. The radius is then slid along the forearm's axis until its rebuilt dish meets the capitellum's cartilage at the same clearance as in elbow.json. Ligament attachments, joint surfaces and the forearm's axes are found by the rules above in that pose. The bones' meshes are not moved; only the definition is. The notch's surface is the trochlea's mate (congruent). The real notch is deliberately incongruent, touching the trochlea front and back at low load (eckstein1993, eckstein1995a), but both are read as abstracts only (leads, not inputs), and the atlas mesh, with vertices about 2 mm apart and 0.5 mm of noise, cannot show it (R14m section 1.3). The atlas notch, seated, lies 1.0 to 1.7 mm deeper than trochlea and cartilage, uniformly; that depth cannot be closed by a rigid move and is not used. Peak pressures of a congruent joint are expected to be low against kahmann2023 (R14m)."
+    },
+    {
+      "of": "dish of the radial head",
+      "kind": "measured",
+      "source": "griswold2023",
+      "note": "Radius of curvature of the radial head's articular dish, median 12.3 mm (IQR 1.6) by MRI in 83 elbows (read in full); the capitellum's is 11.9 mm in the same study. The atlas dish fits a sphere of about 19 mm (R14m section 1.3, computed there): too flat. The dish is rebuilt as a sphere of the measured radius, as deep as the atlas dish (from the head's highest point to its lowest point facing up the forearm), under the atlas head's rim (R14m recommendation 2). The sphere is the dish's cartilage surface, its middle the dish's cartilage (miyamura2019) above the atlas dish's deepest point. Its own axis is put through the capitellum's centre in the seated pose (constructed: an incongruent dish on the forearm's axis bears on its rim when the capitellum's centre lies more than the difference of the radii, about 0.5 mm, off that axis, and the atlas does not show the dish's tilt on the neck)."
+    },
+    {
+      "of": "forearm rotation axis",
+      "kind": "derived",
+      "source": "matsuki2010",
+      "note": "The forearm's rotation axis runs through the radial head (tay2010, abstract) and through the ulnar head 1.9 mm (SD 0.7) dorsal of its geometric centroid (matsuki2010, abstract; 10 forearms of 5 men; registered in h_joint_axes_and_frames.csv). An abstract-level value, used as R14m recommendation 3 and the joint round's brief ask. The radial head's centre is the centre of the circle fitted to its side wall; the ulnar head's is the centre of a sphere fitted to the ulna's surface points 2 to 12 mm short of its distal end and further than 6 mm from the styloid's tip (chosen windows). Dorsal is taken as posterior in the atlas pose, whose forearm is supinated."
+    }
+  ],
+  "seating": {
+    "ulna": {
+      "rotation": [
+        [
+          0.9967435163,
+          0.0183039122,
+          0.0785323474
+        ],
+        [
+          -0.023890147,
+          0.9972048466,
+          0.0707937476
+        ],
+        [
+          -0.0770170349,
+          -0.0724393582,
+          0.9943947484
+        ]
+      ],
+      "translation": [
+        -0.0360142466,
+        -0.0080338078,
+        0.0810951969
+      ]
+    },
+    "radius_slide": [
+      -0.0002582853,
+      0.0014431863,
+      -0.0001374502
+    ],
+    "forearm_point": [
+      0.071721338,
+      1.0349313717,
+      0.2300577241
+    ],
+    "forearm_axis": [
+      -0.1754005477,
+      0.9800622112,
+      -0.0933418982
+    ]
+  }
+}
