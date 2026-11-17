@@ -4,6 +4,7 @@
 #![allow(dead_code)] // each test file uses its own subset
 
 pub mod solver;
+pub mod variant;
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -129,8 +130,8 @@ pub fn path_length(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box
 /// (metres) and body mass (kilograms), with tendons that do not stretch
 /// (strength is evaluated with tendons in balance whichever is chosen).
 pub fn scaled_atlas(stature: f64, body_mass: f64) -> Result<Arm, Box<dyn Error>> {
-    let definition: biomech_arm::definition::ArmDefinition =
-        serde_json::from_str(biomech_arm::ATLAS_ARM_JSON)?;
+    // The committed arm, or the variant `KENOMA_VARIANT` names.
+    let definition = variant::arm_definition()?;
     Ok(Arm::assemble(
         definition.scaled(stature, body_mass)?,
         biomech::model::Tendon::Rigid,

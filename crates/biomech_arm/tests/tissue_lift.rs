@@ -54,14 +54,13 @@ use biomech_arm::tissue_arm::{
     line_definition, BodySettings, Contact, CubeDeformation, MuscleContact, SolveSettings,
     DISTORTED, NEAR_INVERTED,
 };
-use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{
     line_curl, CurlPlan, ElbowSample, ElbowSettings, LineSample, TissueElbow, HELD_JOINTS,
 };
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
 use biomech_arm::tissue_stress::{BodyStress, StressBody, StressRecorder, StressRecording};
-use biomech_arm::{Arm, ATLAS_ARM_JSON};
+use biomech_arm::Arm;
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
 
@@ -115,8 +114,11 @@ fn peak_memory_megabytes() -> f64 {
 /// The tissue elbow with its nine bodies, kept out of the bones; see the top
 /// of the file for muscle against muscle.
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
-    let tissue = TissueDefinition::atlas()?;
-    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    // The committed model, or the variant `KENOMA_VARIANT` names
+    // (`common::variant`).
+    let tissue = common::variant::tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    println!("model: {}", common::variant::name());
     // Every neighbouring pair of muscles is kept apart unless
     // `TISSUE_PAIRS` says otherwise (0: none).
     let muscles = match number("TISSUE_PAIRS", 1.0) as usize {
@@ -229,8 +231,8 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
 /// The line model the tissue elbow is compared with: the nine muscles that
 /// have bodies, on the same skeleton with the same weight.
 fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
-    let tissue = TissueDefinition::atlas()?;
-    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let tissue = common::variant::tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
     let definition = line_definition(&definition, &tissue, &names)?
         .holding(&HELD_JOINTS)

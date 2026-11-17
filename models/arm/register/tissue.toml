@@ -601,3 +601,240 @@ subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
 method = "ruler and ex vivo ultrasound; per-tendon means our arithmetic from the CC BY-SA 4.0 data set"
 value = "major axis 6.14 mm"
 used = true
+
+# Tissue round 12 (R14a): entries behind the options of tissue-spec.toml.
+# They change no committed body; the variants of models/arm/variants.toml
+# turn them on. carlan2007, akamatsu2020 and benes2024 are ids R13a and R14a
+# propose that are not yet in the registry, so they are named in `how`
+# rather than as candidates.
+
+[[parameter]]
+key = "tissue-spec.toml:radial_groove.medial_level.value_mm"
+value = 171.0
+unit = "mm"
+quantity = "Level of the radial groove at the medial border of the humerus, above the lateral epicondyle (option triceps_origins)"
+derivation = "constructed"
+how = "carlan2007 (abstract, 27 specimens; proposed id): the radial nerve lies on the periosteum from 17.1 +/- 1.6 to 10.9 +/- 1.5 cm above the lateral epicondyle; the upper limit is taken at the shaft's medial border, the crossing's direction from gray1918 (p. 591) and gerwin1996 (abstract; proposed id). R14a section 4.1."
+why = "The lateral head is bound above the groove and the medial head below it (gray1918 pp. 211-212, 444); where the groove lies decides which part of each head's contact is its origin."
+evidence = "one source"
+[[parameter.candidates]]
+source = "gray1918"
+value = "lateral head above, medial head below the groove for the radial nerve; the nerve winds round from the medial to the lateral side between the heads"
+subjects = "descriptive anatomy"
+method = "textbook, read in full (pp. 211-212, 444, 591)"
+
+[[parameter]]
+key = "tissue-spec.toml:radial_groove.lateral_level.value_mm"
+value = 109.0
+unit = "mm"
+quantity = "Level of the radial groove at the lateral border of the humerus (option triceps_origins)"
+derivation = "constructed"
+how = "The lower limit of the nerve's contact with bone, 10.9 +/- 1.5 cm above the lateral epicondyle (carlan2007, abstract; proposed id), taken at the shaft's lateral border; gerwin1996 (abstract) has the crossing end 14.2 cm above it."
+why = "As the medial level."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:radial_groove.half_width.value_mm"
+value = 5.0
+unit = "mm"
+quantity = "Half the width of the strip along the radial groove bound to neither head (option triceps_origins)"
+derivation = "chosen"
+how = "R14a's judgement: at least 5-10 mm wide (the nerve about 5 mm2 in section, the deep brachial artery about 2.3 mm across, R10a); 10 mm taken."
+why = "The nerve and artery lie on the bone there in loose tissue; the muscle over them slides."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].lowest.value_mm"
+value = 29.5
+unit = "mm"
+quantity = "Lowest level of the medial head's bone origin above the middle of the epicondyles (option triceps_origins)"
+derivation = "constructed"
+how = "gray1918 p. 444: to within 2.5 cm of the trochlea; the trochlea's top 4.5 mm above the epicondyles' middle on the atlas (constructed in tissue round 9), so 29.5 mm (our arithmetic)."
+why = "Below lie the olecranon fossa, the posterior capsule and the fat pad, over which the head slides."
+evidence = "one source"
+[[parameter.candidates]]
+source = "gray1918"
+value = "from the insertion of teres major to within 2.5 cm of the trochlea"
+subjects = "descriptive anatomy"
+method = "textbook, read in full (p. 444)"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].gaps[pre-tricipital space over the medial condyle].start.value_mm"
+value = 35.5
+unit = "mm"
+quantity = "Lower end of the unbound space over the medial condyle, above the olecranon tip (option triceps_origins)"
+derivation = "constructed"
+how = "akamatsu2020 (full; 41 elbows, 33 M and 8 F, elbow about 30 degrees; proposed id): the space lies 43 +/- 3.5 mm from the olecranon (men) and is about 15 mm long; taken centred there along the humerus's axis from the olecranon tip, in the atlas pose (constructed)."
+why = "A bursa-like space of loose tissue under the medial head's lower edge: it lies on the bone there without being attached."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].gaps[pre-tricipital space over the medial condyle].length.value_mm"
+value = 15.0
+unit = "mm"
+quantity = "Length of the unbound space over the medial condyle (option triceps_origins)"
+derivation = "direct"
+how = "About 1.5 cm long (akamatsu2020, full; proposed id)."
+why = "As its start."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:origin_bands[triceps_medial].gaps[pre-tricipital space over the medial condyle].medial_share"
+value = 0.33
+unit = "fraction"
+quantity = "Share of the shaft's width, from its medial border, that the space over the medial condyle covers (option triceps_origins)"
+derivation = "constructed"
+how = "The medial third; akamatsu2020 put its floor on the medial condyle and give no width."
+why = "Keeps the gap on the medial condyle."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[intramuscular tendon].start.value_mm"
+value = 25.0
+unit = "mm"
+quantity = "Lowest level, above the olecranon tip, at which the medial head is tied to the long head (option triceps_sheets)"
+derivation = "constructed"
+how = "The middle of the 20-30 mm over which a cleavage plane separates the medial head's deep insertion from the common tendon (barco2017, read in full, 10 of 10 limbs; madsen2006, abstract, 8 of 8)."
+why = "Over the last 2-3 cm the two are separate layers, rejoined at the bone."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "barco2017"
+value = "a cleavage plane between the deep muscular and the superficial tendinous insertions in every specimen"
+subjects = "10 fresh-frozen limbs (5 pairs; 3 M, 2 F; 72.4 +/- 11.9 y)"
+method = "dissection"
+used = true
+[[parameter.candidates]]
+source = "madsen2006"
+value = "the medial head's deep insertion separate on gross inspection, confluent at the olecranon on histology"
+subjects = "8 fresh-frozen elbows (abstract only)"
+method = "dissection and histology"
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[intramuscular tendon].stop.value_mm"
+value = 150.0
+unit = "mm"
+quantity = "Highest level, above the olecranon tip, at which the medial head is tied to the long head (option triceps_sheets)"
+derivation = "analogue"
+how = "The intramuscular tendon between the long and medial heads (yamamoto2025, abstract: 2.2 +/- 0.4 mm thick) has no measured length; the medial aponeurosis reaches 150 +/- 17 mm from the olecranon tip (wahlers2026, read in full) and is taken as its top."
+why = "The two heads are bonded through the sheet only where both insert on it."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "wahlers2026"
+value = "medial aponeurosis 150 +/- 17 mm, lateral 115 +/- 18 mm from the olecranon tip"
+subjects = "54 formalin-fixed arms, elbow at 90 degrees"
+method = "dissection, calliper"
+used = true
+[[parameter.candidates]]
+source = "yamamoto2025"
+value = "intramuscular tendon between the long and medial heads, 2.2 +/- 0.4 mm thick"
+subjects = "25 elbows of 18 Japanese cadavers (21 analysed; abstract only)"
+method = "dissection and micro-CT"
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[superficial aponeurosis].start.value_mm"
+value = 25.0
+unit = "mm"
+quantity = "Lowest level, above the olecranon tip, at which the medial head is tied to the lateral head (option triceps_sheets)"
+derivation = "constructed"
+how = "As the intramuscular tendon's (barco2017, madsen2006)."
+why = "As the intramuscular tendon's."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "barco2017"
+value = "a cleavage plane between the deep and superficial insertions in every specimen"
+subjects = "10 fresh-frozen limbs"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:sheets[superficial aponeurosis].stop.value_mm"
+value = 115.0
+unit = "mm"
+quantity = "Highest level, above the olecranon tip, at which the medial head is tied to the lateral head (option triceps_sheets)"
+derivation = "analogue"
+how = "The superficial aponeurosis attached to the lateral and medial heads (yamamoto2025, abstract: 0.9 +/- 0.2 mm) over the lower half of the muscle (gray1918); the lateral aponeurosis reaches 115 +/- 18 mm from the olecranon tip (wahlers2026), taken as its top."
+why = "As the intramuscular tendon's."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "wahlers2026"
+value = "lateral aponeurosis 115 +/- 18 mm from the olecranon tip"
+subjects = "54 formalin-fixed arms"
+method = "dissection, calliper"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.length.value_mm"
+value = 50.0
+unit = "mm"
+quantity = "Length of the articularis cubiti (option articularis)"
+derivation = "pooled"
+how = "Between benes2024's 54 +/- 7 mm (20 embalmed limbs) and 45 +/- 12 mm (MRI, 20 living elbows; read in full; proposed id)."
+why = "Its length up the humerus from the top of the olecranon."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.width.value_mm"
+value = 38.0
+unit = "mm"
+quantity = "Width of the articularis cubiti (option articularis)"
+derivation = "direct"
+how = "38 +/- 7 mm (24-50) in 20 embalmed limbs (benes2024, read in full; proposed id)."
+why = "The slab's width."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.thickness.value_mm"
+value = 6.0
+unit = "mm"
+quantity = "Thickness of the articularis cubiti (option articularis)"
+derivation = "direct"
+how = "6 +/- 2 mm (4-8) in 20 embalmed limbs (benes2024, read in full; proposed id)."
+why = "The slab's thickness."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.below_tip.value_mm"
+value = 5.0
+unit = "mm"
+quantity = "How far the articularis's lower end lies below the olecranon tip's level (option articularis)"
+derivation = "chosen"
+how = "Chosen so that the slab's lower end lies on the top of the olecranon, where the layer mainly inserts (benes2024)."
+why = "Places its insertion."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.origin_area.value_mm2"
+value = 138.0
+unit = "mm2"
+quantity = "Area of the articularis's top bound to the humerus (option articularis)"
+derivation = "analogue"
+how = "No area of its humeral origin is measured; taken: the medial head's deep muscular insertion on the olecranon, 138 +/- 30 mm2 (wegmann2022), as the round's brief states."
+why = "Sets how much of its deep face is its origin."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "wegmann2022"
+value = "deep muscular insertion of the medial head 138 +/- 30 mm2, 5.5 +/- 1.3 mm high"
+subjects = "82 formalin-embalmed elbows of 41 donors, 84 +/- 9 y"
+method = "digitised footprints"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.fibres.optimal_at_deg"
+value = 70.0
+unit = "deg"
+quantity = "Elbow flexion at which the articularis's fibres are at their optimal length (option articularis)"
+derivation = "constructed"
+how = "R14a section 3: no sarcomere length has been measured; the layer is set at its optimal length at mid-range, about 70 degrees."
+why = "Fixes its tendon slack length."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:articularis.fibres.optimal_fibre_length.value_mm"
+value = 50.0
+unit = "mm"
+quantity = "Optimal fibre length of the articularis cubiti (option articularis)"
+derivation = "analogue"
+how = "R14a section 3: fibres about as long as the layer (45-54 mm, benes2024, proposed id); the knee's articularis genus has fascicles of 59 +/- 10 mm (woodley2012, abstract, proposed id). No fibre count."
+why = "Sets its force-length range and its peak force (volume over this length)."
+evidence = "analogue only"

@@ -6,6 +6,7 @@
 //! cargo run -p arm_builder                 # rewrite models/arm/arm.json and build-report.md
 //! cargo run -p arm_builder -- --check      # fail if the committed files differ from a fresh build
 //! cargo run -p arm_builder -- --look DIR   # write the bones and muscle paths in several poses to DIR, to look at
+//! cargo run -p arm_builder -- --variants   # build the variants of models/arm/variants.toml into models/arm/variants/
 //! ```
 
 // See the `biomech` crate root: element access on vectors and matrices is the
@@ -26,6 +27,7 @@ mod spec;
 mod surface;
 mod tissue;
 mod tissue_overlap;
+mod variants;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -115,11 +117,13 @@ fn fibre_dynamics(spec: &spec::FibreDynamics) -> Result<FibreDynamicsDefinition,
 
 fn run() -> Result<(), BuildError> {
     let mut check = false;
+    let mut variants = false;
     let mut look: Option<PathBuf> = None;
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--check" => check = true,
+            "--variants" => variants = true,
             "--look" => {
                 look = Some(PathBuf::from(arguments.next().ok_or_else(|| {
                     BuildError::Argument("--look needs a directory".into())
@@ -133,8 +137,40 @@ fn run() -> Result<(), BuildError> {
     let arm_directory = root.join("models").join("arm");
     let spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
     let atlas = atlas::Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
+    if variants {
+        return variants::build(&atlas, &root, &arm_directory);
+    }
 
-    let skeleton = skeleton::build(&atlas, &spec)?;
+    let (definition, skeleton, built) = arm_definition(&atlas, &spec)?;
+    // The definition must assemble before it is written.
+    let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let looking = look.is_some();
+    write_arm(
+        &arm_directory,
+        &root,
+        &definition,
+        &spec,
+        &skeleton,
+        &built,
+        &arm,
+        &atlas,
+        look,
+        check,
+    )?;
+    if looking {
+        return Ok(());
+    }
+    elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)?;
+    tissue::build(&atlas, &arm_directory, &definition, check)
+}
+
+/// The arm definition built from `spec` and the atlas, with the skeleton
+/// and the muscles' build notes.
+fn arm_definition(
+    atlas: &atlas::Atlas,
+    spec: &spec::Spec,
+) -> Result<(ArmDefinition, skeleton::Skeleton, muscles::Built), BuildError> {
+    let skeleton = skeleton::build(atlas, spec)?;
     let mut definition = ArmDefinition {
         schema: SCHEMA,
         name: spec.name.clone(),
@@ -151,17 +187,25 @@ fn run() -> Result<(), BuildError> {
             source: spec.activation.source.clone(),
         },
         fibres: fibre_dynamics(&spec.fibre_dynamics)?,
-        bodies: skeleton.bodies,
-        landmarks: skeleton.landmarks,
+        bodies: skeleton.bodies.clone(),
+        landmarks: skeleton.landmarks.clone(),
         muscles: Vec::new(),
     };
-    let built = muscles::build(&atlas, &spec, &definition, &skeleton.frames)?;
-    definition.muscles = built.muscles;
-    // The definition must assemble before it is written.
-    let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let mut built = muscles::build(atlas, spec, &definition, &skeleton.frames)?;
+    definition.muscles = std::mem::take(&mut built.muscles);
+    Ok((definition, skeleton, built))
+}
 
-    let mut json = serde_json::to_string_pretty(&definition).map_err(BuildError::Serialize)?;
-    json.push('\n');
+/// The arm's build report.
+fn arm_report(
+    root: &Path,
+    definition: &ArmDefinition,
+    spec: &spec::Spec,
+    skeleton: &skeleton::Skeleton,
+    built: &muscles::Built,
+    arm: &Arm,
+    atlas: &atlas::Atlas,
+) -> Result<String, BuildError> {
     let mut report = String::from(
         "# Arm model build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n## Skeleton\n\n",
     );
@@ -200,27 +244,47 @@ fn run() -> Result<(), BuildError> {
     }
     report.push_str(&report::strength(
         &built.strengths,
-        &spec,
+        spec,
         &root.join("reference").join("measurements"),
     )?);
     for pronation in [0.0, -75.0, 60.0] {
-        report.push_str(&report::elbow_moment_arms(&arm, pronation)?);
+        report.push_str(&report::elbow_moment_arms(arm, pronation)?);
     }
     for sweep in report::SWEEPS {
-        report.push_str(&report::moment_arms(&arm, sweep)?);
+        report.push_str(&report::moment_arms(arm, sweep)?);
     }
-    report.push_str(&report::fibre_lengths(&arm)?);
-    report.push_str(&clearance::report(&arm, &atlas, &spec)?);
+    report.push_str(&report::fibre_lengths(arm)?);
+    report.push_str(&clearance::report(arm, atlas, spec)?);
+    Ok(report)
+}
+
+/// Writes `arm.json` and its build report (or with `check` compares them),
+/// or with `look` the pictures instead.
+#[allow(clippy::too_many_arguments)]
+fn write_arm(
+    arm_directory: &Path,
+    root: &Path,
+    definition: &ArmDefinition,
+    spec: &spec::Spec,
+    skeleton: &skeleton::Skeleton,
+    built: &muscles::Built,
+    arm: &Arm,
+    atlas: &atlas::Atlas,
+    look: Option<PathBuf>,
+    check: bool,
+) -> Result<(), BuildError> {
+    let mut json = serde_json::to_string_pretty(definition).map_err(BuildError::Serialize)?;
+    json.push('\n');
+    let report = arm_report(root, definition, spec, skeleton, built, arm, atlas)?;
     if let Some(directory) = look {
-        return look::write(&arm, &atlas, &spec, &directory);
+        return look::write(arm, atlas, spec, &directory);
     }
     emit(&arm_directory.join("arm.json"), &json, check)?;
     emit(&arm_directory.join("build-report.md"), &report, check)?;
     if !check {
         print!("{report}");
     }
-    elbow::build(&atlas, &arm_directory, &definition, &skeleton.frames, check)?;
-    tissue::build(&atlas, &arm_directory, &definition, check)
+    Ok(())
 }
 
 fn main() -> ExitCode {

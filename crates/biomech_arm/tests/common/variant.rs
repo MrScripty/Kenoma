@@ -1,0 +1,77 @@
+//! The model's variants, for the measurements (tissue round 12).
+//!
+//! A variant is a set of changes to the model that are measured against the
+//! committed one before the owner adopts them. `cargo run -p arm_builder --
+//! --variants` builds each variant that `models/arm/variants.toml` lists
+//! into `models/arm/variants/<name>/`: an `arm.json`, and a `tissue.json`
+//! when the variant changes the tissue. `KENOMA_VARIANT=<name>` makes the
+//! tests that read the model through this module read that variant's files
+//! instead of the committed ones (a file the variant does not have is the
+//! committed one). Unset, they read exactly the committed files.
+
+use std::borrow::Cow;
+use std::error::Error;
+use std::path::PathBuf;
+
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::tissue_definition::{TissueDefinition, ATLAS_TISSUE_JSON};
+use biomech_arm::ATLAS_ARM_JSON;
+
+/// The directory of the variant `KENOMA_VARIANT` names, if any.
+fn directory() -> Option<PathBuf> {
+    let name = std::env::var("KENOMA_VARIANT").ok()?;
+    let name = name.trim();
+    (!name.is_empty()).then(|| {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../models/arm/variants")
+            .join(name)
+    })
+}
+
+/// The text of `file` in the variant's directory, or `committed`.
+fn text(file: &str, committed: &'static str) -> Result<Cow<'static, str>, Box<dyn Error>> {
+    let Some(directory) = directory() else {
+        return Ok(Cow::Borrowed(committed));
+    };
+    if !directory.is_dir() {
+        return Err(format!(
+            "KENOMA_VARIANT names {}, which has not been built (cargo run -p arm_builder -- \
+             --variants)",
+            directory.display()
+        )
+        .into());
+    }
+    let path = directory.join(file);
+    if !path.exists() {
+        return Ok(Cow::Borrowed(committed));
+    }
+    Ok(Cow::Owned(
+        std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?,
+    ))
+}
+
+/// The text of the arm definition: the variant's or the committed one.
+pub fn arm_json() -> Result<Cow<'static, str>, Box<dyn Error>> {
+    text("arm.json", ATLAS_ARM_JSON)
+}
+
+/// The arm definition: the variant's or the committed one.
+pub fn arm_definition() -> Result<ArmDefinition, Box<dyn Error>> {
+    Ok(serde_json::from_str(&arm_json()?)?)
+}
+
+/// The tissue definition: the variant's or the committed one.
+pub fn tissue() -> Result<TissueDefinition, Box<dyn Error>> {
+    Ok(TissueDefinition::from_json(&text(
+        "tissue.json",
+        ATLAS_TISSUE_JSON,
+    )?)?)
+}
+
+/// The variant's name, for the logs ("committed" when none is named).
+pub fn name() -> String {
+    std::env::var("KENOMA_VARIANT")
+        .ok()
+        .filter(|name| !name.trim().is_empty())
+        .unwrap_or_else(|| "committed".into())
+}

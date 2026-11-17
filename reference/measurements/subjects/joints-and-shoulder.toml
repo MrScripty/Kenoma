@@ -1178,7 +1178,7 @@ basis = "Abstract re-read 2026-11-15 from Europe PMC (core record); registry not
 
 [langenderfer2004]
 source = "langenderfer2004"
-tables = ["h_sarcomere_lengths_in_situ"]
+tables = ["h_sarcomere_lengths_in_situ", "k_multi_triceps_r14a"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"

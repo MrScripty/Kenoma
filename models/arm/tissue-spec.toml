@@ -336,3 +336,184 @@ value_mm = 45.2
 kind = "measured"
 source = "bernholt2020"
 note = "Brachioradialis arises from the upper two-thirds of the lateral supracondylar ridge and extensor carpi radialis longus from the lower third (Gray 1918, pp. 451-452; p. 211: the ridge's anterior lip gives origin to brachioradialis above and extensor carpi radialis longus below; read in full): the origin of brachioradialis begins where that of extensor carpi radialis longus ends. Bernholt et al. 2020 (read in full; 10 cadaveric arms, Table 2) put the most proximal point of the ECRL's humeral origin 45.2 mm (95 % CI 39.2-51.2) proximal to the lateral epicondyle along the humeral shaft's axis; no measurement of the brachioradialis origin itself was found (research R7, section 6). The atlas's surface of brachioradialis lies within the contact reach of the humerus from 5.7 mm below the epicondyle to 96.3 mm above it, over the ECRL's origin too (the atlas's ECRL surface touches the humerus from 4.3 mm below to 48.7 mm above it, 461 mm2, where Bernholt measured 451 mm2); bound there, the body of brachioradialis was held at the elbow's axis and turned the elbow toward extension when bent (issue I36). The upper end is the atlas's: Gray adds the lateral intermuscular septum, which is not bone."
+
+# ---------------------------------------------------------------------------
+# Tissue round 12: the triceps (research R14a,
+# docs/plans/accurate-arm-baseline/reports/r14a-triceps.md). Every entry
+# below is behind an `option`; the committed tissue.json is built without
+# them. `cargo run -p arm_builder -- --variants` builds the variants of
+# models/arm/variants.toml that turn them on, into models/arm/variants/, and
+# KENOMA_VARIANT names the one a measurement reads. carlan2007, gerwin1996,
+# akamatsu2020, benes2024, kawakami1993, tubbs2006subanc, xia2026 and
+# woodley2012 are ids R13a and R14a propose that are not yet in the
+# registry: an entry whose source is one of them leaves `source` empty and
+# names it in its note.
+#
+# `triceps_origins`: each head bound to the humerus only over its origin,
+# in place of the rule that leaves free the part of the contact nearer the
+# insertion than the line muscle's fibres are long (which kept 0.40 of the
+# medial head's contact). The lateral head arises from the back of the
+# shaft above the radial groove, the medial head below it to within 2.5 cm
+# of the trochlea (gray1918, pp. 210-212 and 444, read in full). Neither is
+# bound on a strip along the radial nerve, over the last 2.5 cm and the
+# olecranon fossa, or over the space on the medial condyle; there they lie
+# on the bone and slide, kept out of it by contact.
+
+[radial_groove]
+option = "triceps_origins"
+
+[radial_groove.medial_level]
+value_mm = 171.0
+kind = "measured"
+source = ""
+note = "Carlan et al. 2007 (abstract; 27 cadaveric specimens, 18 embalmed and 9 fresh-frozen; proposed id): 6.3 +/- 1.7 cm of the radial nerve lies directly on the periosteum of the posterior humerus, from 17.1 +/- 1.6 to 10.9 +/- 1.5 cm proximal to the lateral epicondyle. The nerve crosses the back of the shaft from medial above to lateral below (gray1918, p. 591; gerwin1996, abstract, proposed id: from 20.7 cm above the medial epicondyle to 14.2 cm above the lateral). Constructed: the groove is a straight line on the back of the shaft, unrolled, from its medial border at the upper limit of the nerve's contact to its lateral border at the lower."
+
+[radial_groove.lateral_level]
+value_mm = 109.0
+kind = "measured"
+source = ""
+note = "The lower limit of the nerve's contact with the bone, 10.9 +/- 1.5 cm above the lateral epicondyle (carlan2007), taken at the lateral border of the shaft."
+
+[radial_groove.half_width]
+value_mm = 5.0
+kind = "chosen"
+source = ""
+note = "R14a's judgement: the strip under the nerve and the deep brachial artery is at least 5 to 10 mm wide (nerve about 5 mm2 in section, artery about 2.3 mm across; R10a). Taken: 10 mm, 5 mm either side of the line."
+
+[[origin_bands]]
+option = "triceps_origins"
+muscle = "triceps_lateral"
+side = "above"
+
+[[origin_bands]]
+option = "triceps_origins"
+muscle = "triceps_medial"
+side = "below"
+
+[origin_bands.lowest]
+value_mm = 29.5
+kind = "constructed"
+source = "gray1918"
+note = "The medial head arises from the back of the shaft below the radial groove, from the insertion of teres major to within 2.5 cm of the trochlea (Gray 1918, p. 444, read in full): with the trochlea's top 4.5 mm above the middle of the epicondyles on the atlas (constructed in round 9), the binding starts 29.5 mm above (our arithmetic). Below lie the olecranon fossa, the posterior capsule and the fat pad (kato2025; R13a, R13c)."
+
+[[origin_bands.gaps]]
+name = "pre-tricipital space over the medial condyle"
+medial_share = 0.33
+medial_share_note = "Constructed: the medial third of the shaft's width at each level; the space's floor is the medial condyle (akamatsu2020)."
+
+[origin_bands.gaps.start]
+value_mm = 35.5
+kind = "measured"
+source = ""
+note = "Akamatsu et al. 2020 (full; 41 elbows, 33 M and 8 F, fixed with the elbow at about 30 degrees; proposed id): a space of loose connective tissue, 'suggesting a bursa or sac', lies under the medial head's lower edge 43 +/- 3.5 mm (men) from the olecranon and about 15 mm long. Taken centred there: from 35.5 mm above the olecranon tip along the humerus's axis (constructed: the atlas's elbow is at about 12 degrees, not 30)."
+
+[origin_bands.gaps.length]
+value_mm = 15.0
+kind = "measured"
+source = ""
+note = "About 1.5 cm long (akamatsu2020). The medial head can snap over the medial epicondyle here (xia2026, proposed id)."
+
+# `triceps_sheets`: the heads tied to each other only where both insert on
+# one sheet of tendon (R14a section 1.1), with the ties of
+# `crates/biomech/src/tissue/tie.rs` between the shapes as written;
+# elsewhere they slide on each other, kept apart by contact as before.
+# Both sheets stop 25 mm above the olecranon tip: over the last 20 to 30
+# mm the medial head's deep insertion and the common tendon are separate
+# layers with a cleavage plane between them (barco2017, read in full, 10 of
+# 10 limbs; madsen2006, abstract, 8 of 8), rejoined only at the bone.
+
+[[sheets]]
+option = "triceps_sheets"
+name = "intramuscular tendon"
+from = "triceps_medial"
+into = "triceps_long"
+
+[sheets.start]
+value_mm = 25.0
+kind = "constructed"
+source = "barco2017"
+note = "The middle of the 20 to 30 mm over which the cleavage plane separates the medial head's deep insertion from the common tendon (barco2017; madsen2006)."
+
+[sheets.stop]
+value_mm = 150.0
+kind = "measured"
+source = "wahlers2026"
+note = "The long and medial heads insert from either side on a tendon inside the muscle, 2.2 +/- 0.4 mm thick (yamamoto2025, abstract; 21 elbows; kawakami1993, abstract, proposed id: one aponeurosis of the long and medial heads; gray1918, pp. 444-445). Its length is not measured; the medial aponeurosis reaches 150 +/- 17 mm from the olecranon tip (wahlers2026, read in full; 54 formalin-fixed arms at 90 degrees), taken as its top."
+
+[[sheets]]
+option = "triceps_sheets"
+name = "superficial aponeurosis"
+from = "triceps_medial"
+into = "triceps_lateral"
+
+[sheets.start]
+value_mm = 25.0
+kind = "constructed"
+source = "barco2017"
+note = "As for the intramuscular tendon."
+
+[sheets.stop]
+value_mm = 115.0
+kind = "measured"
+source = "wahlers2026"
+note = "A superficial aponeurosis 0.9 +/- 0.2 mm thick over the back of the lower half of the muscle is attached to the lateral and medial heads (yamamoto2025, abstract; gray1918: the subcutaneous lamina over the lower half). The lateral aponeurosis reaches 115 +/- 18 mm from the olecranon tip (wahlers2026), taken as its top."
+
+# `articularis`: the articularis cubiti (subanconeus), the deepest distal
+# layer of the medial head, as a body of its own (R13a section 1.2, R14a
+# section 3): on the back of the humerus above the olecranon fossa, onto
+# the top of the olecranon, loosely joined to the medial head (benes2024,
+# read in full, proposed id: 'easily separated by blunt dissection') and so
+# sliding against it. Its winding bands to the posterior capsule
+# (benes2024) are not built: the tissue model has no capsule body, and
+# pulled on, the layer compressed the capsule rather than retracting it
+# (tubbs2006subanc, abstract, proposed id), so a slack-capable tie would
+# carry no tension in these motions. Constructed as a slab, carved out of
+# the medial head, whose atlas surface draws it as part of itself.
+
+[articularis]
+option = "articularis"
+name = "articularis_cubiti"
+carved_from = "triceps_medial"
+note = "Its origin's area is not measured; its fibre length, sarcomere length and stiffness are not measured (R14a section 3). The volume of the slab is taken from the medial head, whose peak force falls with it."
+
+[articularis.length]
+value_mm = 50.0
+kind = "measured"
+source = ""
+note = "54 +/- 7 mm (41-64) in 20 embalmed limbs and 45 +/- 12 mm on MRI of 20 living elbows (benes2024, read in full); taken 50 mm, between the two."
+
+[articularis.width]
+value_mm = 38.0
+kind = "measured"
+source = ""
+note = "38 +/- 7 mm (24-50) in the cadavers, 36 +/- 9 mm on MRI (benes2024)."
+
+[articularis.thickness]
+value_mm = 6.0
+kind = "measured"
+source = ""
+note = "6 +/- 2 mm (4-8) in the cadavers (benes2024)."
+
+[articularis.below_tip]
+value_mm = 5.0
+kind = "chosen"
+source = ""
+note = "Chosen so that the slab's lower end lies on the top of the olecranon, where the layer mainly inserts (benes2024)."
+
+[articularis.origin_area]
+value_mm2 = 138.0
+kind = "chosen"
+source = "wegmann2022"
+note = "No area of its humeral origin has been measured (R13a, R14a). Taken: the area of the medial head's deep muscular insertion on the olecranon, 138 +/- 30 mm2, 5.5 mm high (wegmann2022, 82 elbows), as the round's brief states."
+
+[articularis.fibres]
+optimal_at_deg = 70.0
+optimal_at_kind = "derived"
+optimal_at_source = ""
+optimal_at_note = "No sarcomere length has been measured; R14a (section 3) proposes the layer at its optimal length at mid-range, about 70 degrees of flexion."
+
+[articularis.fibres.optimal_fibre_length]
+value_mm = 50.0
+kind = "derived"
+source = ""
+note = "Derived (R14a section 3): a short parallel-fibred layer whose fibres run about its whole length, 45-54 mm (benes2024); the knee's articularis genus has fascicles of 59 +/- 10 mm (woodley2012, abstract, proposed id; 22 limbs of 11 donors). No fibre count."

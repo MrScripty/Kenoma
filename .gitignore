@@ -41,3 +41,6 @@ __pycache__/
 
 # Local-only material that may not be distributed: share-alike data, BodyParts3D release 3.0 (issue I48)
 /local/
+
+# Model variants built from models/arm/variants.toml (cargo run -p arm_builder -- --variants)
+/models/arm/variants/

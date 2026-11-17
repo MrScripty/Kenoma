@@ -1525,6 +1525,48 @@ impl TissueArm {
                 });
             }
         }
+        // Bonds between bodies that are not ends of either (the definition's
+        // `ties`; none in the committed definition): kept only when both
+        // bodies are built, and their tied nodes, like an end's, take no
+        // part in contact.
+        let mut sheet_tied: Vec<Vec<usize>> = vec![Vec::new(); built.len()];
+        for tie in &tissue.ties {
+            let position = |name: &str| chosen.iter().position(|m| m.name == name);
+            let (Some(index), Some(into)) = (position(&tie.from), position(&tie.into)) else {
+                continue;
+            };
+            let body = &built[index];
+            let points: Vec<_> = tie
+                .vertices
+                .iter()
+                .filter_map(|&vertex| {
+                    let position = body.mesh.vertices()[vertex as usize];
+                    built[into].lattice.embed(&position).map(|place| {
+                        (
+                            body.surface.points[vertex as usize],
+                            place,
+                            body.surface.areas[vertex as usize],
+                        )
+                    })
+                })
+                .collect();
+            if points.is_empty() {
+                return Err(TissueArmError::NothingToTie {
+                    muscle: tie.from.clone(),
+                    other: tie.into.clone(),
+                });
+            }
+            sheet_tied[index].extend(nodes_of_vertices(
+                &body.lattice,
+                &body.surface,
+                &tie.vertices,
+            ));
+            ties.push(BodyTie {
+                from: index,
+                into,
+                points,
+            });
+        }
 
         // Distance grids, for the bodies to be kept out of each other.
         let grid = |owner: &str, mesh: &TriangleMesh, spacing: f64| {
@@ -1610,7 +1652,9 @@ impl TissueArm {
 
         let mut infos = Vec::new();
         let mut bodies = Vec::new();
-        for ((muscle, body), distance) in chosen.iter().zip(built).zip(distances) {
+        for (((muscle, body), distance), sheet_tied) in
+            chosen.iter().zip(built).zip(distances).zip(sheet_tied)
+        {
             let link_of = |end: &AttachmentDefinition| match &end.on {
                 AttachedTo::Bone { body, .. } => arm.body(body).map(|carrier| carrier.link),
                 AttachedTo::Muscle { .. } => None,
@@ -1667,7 +1711,8 @@ impl TissueArm {
                 .attachments
                 .iter()
                 .map(|attachment| attachment.node)
-                .chain(body.tied_nodes.iter().copied());
+                .chain(body.tied_nodes.iter().copied())
+                .chain(sheet_tied);
             let active = points_away_from_nodes(
                 &body.lattice,
                 &body.surface,

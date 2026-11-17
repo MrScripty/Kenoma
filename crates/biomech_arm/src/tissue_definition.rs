@@ -218,6 +218,30 @@ pub struct TissueDefinition {
     /// are part of their origins. Not obstacles.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub septa: Vec<TissueSeptumDefinition>,
+    /// Places where two muscles are bonded to each other without either
+    /// ending there: the heads of triceps through the tendon sheets they
+    /// share (tissue round 12, R14a). Empty in the committed definition; a
+    /// variant built with `cargo run -p arm_builder -- --variants` may have
+    /// them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ties: Vec<TissueTieDefinition>,
+}
+
+/// Part of one muscle's surface bonded to the material of another muscle
+/// that lies against it, where both are attached to one sheet of tendon.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct TissueTieDefinition {
+    /// The muscle whose surface vertices are tied.
+    pub from: String,
+    /// The muscle they are tied into.
+    pub into: String,
+    /// Indices of `from`'s surface vertices that are tied.
+    pub vertices: Vec<u32>,
+    /// Area of surface those vertices stand for, in square metres.
+    pub area: f64,
+    /// The rule that chose them, with its sources.
+    pub rule: String,
 }
 
 /// A sheet carried rigidly by a bone, from which muscles arise (an
@@ -380,6 +404,35 @@ impl TissueDefinition {
                 });
             }
             closed(&bone.name, &bone.surface)?;
+        }
+        for tie in &self.ties {
+            let from =
+                self.muscle(&tie.from)
+                    .ok_or_else(|| TissueDefinitionError::UnknownMuscle {
+                        owner: "a tie".into(),
+                        muscle: tie.from.clone(),
+                    })?;
+            if tie.into == tie.from || self.muscle(&tie.into).is_none() {
+                return Err(TissueDefinitionError::UnknownMuscle {
+                    owner: tie.from.clone(),
+                    muscle: tie.into.clone(),
+                });
+            }
+            if tie.vertices.is_empty() {
+                return Err(TissueDefinitionError::EmptyAttachment {
+                    owner: tie.from.clone(),
+                    end: "tie",
+                });
+            }
+            let count = from.surface.vertices.len();
+            if let Some(&vertex) = tie.vertices.iter().find(|&&v| v as usize >= count) {
+                return Err(TissueDefinitionError::UnknownVertex {
+                    owner: tie.from.clone(),
+                    end: "tie",
+                    vertex,
+                    count,
+                });
+            }
         }
         Ok(())
     }

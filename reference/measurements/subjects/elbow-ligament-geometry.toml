@@ -94,7 +94,7 @@ basis = "Registry notes and table rows (abstract only); the abstract re-read on 
 
 [barco2017]
 source = "barco2017"
-tables = ["i_elbow_ligament_geometry", "k_multi_aponeuroses_origins_r10a"]
+tables = ["i_elbow_ligament_geometry", "k_multi_aponeuroses_origins_r10a", "k_multi_triceps_r14a"]
 provenance = "primary"
 read = "full"
 n_subjects = 5

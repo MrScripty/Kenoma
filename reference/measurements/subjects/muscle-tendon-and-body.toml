@@ -31,7 +31,7 @@ basis = "Registry notes: Materials and methods re-read on the PMC page on 2026-1
 
 [ettema1998]
 source = "ettema1998"
-tables = ["a_ettema1998_table2_elbow_forearm_moment_arms", "i_elbow_body_targets"]
+tables = ["a_ettema1998_table2_elbow_forearm_moment_arms", "i_elbow_body_targets", "k_multi_triceps_r14a"]
 provenance = "primary"
 read = "full"
 n_subjects = 3
@@ -211,7 +211,7 @@ basis = "Registry notes and the table's columns."
 
 [murray2000]
 source = "murray2000"
-tables = ["a_murray2000_table1_specimens", "a_murray2000_table2_elbow_muscle_summary", "a_murray2000_text_values", "b_murray2000_table3_published_architecture", "b_specific_tension_used_by_models", "i_elbow_body_targets"]
+tables = ["a_murray2000_table1_specimens", "a_murray2000_table2_elbow_muscle_summary", "a_murray2000_text_values", "b_murray2000_table3_published_architecture", "b_specific_tension_used_by_models", "i_elbow_body_targets", "k_multi_triceps_r14a"]
 rows = "All rows except those of b_murray2000_table3_published_architecture marked secondary (murray2000-compiled); the first, primary line for each muscle there is this record."
 provenance = "primary"
 read = "full"
@@ -1708,7 +1708,7 @@ basis = "Europe PMC full-text XML (PMC13279798), Methods (Participants, Experime
 
 [ruggiero2016]
 source = "ruggiero2016"
-tables = ["b_ruggiero2016_table2_upper_limb_architecture"]
+tables = ["b_ruggiero2016_table2_upper_limb_architecture", "k_multi_triceps_r14a"]
 provenance = "primary"
 read = "full"
 n_subjects = 1
@@ -4153,3 +4153,25 @@ method_class = ["goniometry"]
 method_detail = "Custom jig constraining shoulder and wrist; supination and pronation at elbow full extension, 45 deg, 90 deg and full flexion."
 basis = "Data round 3 (2026-11-15): Abstract via Europe PMC REST."
 population = "not read"
+
+[friden2001deltoid]
+source = "friden2001deltoid"
+tables = ["k_multi_triceps_r14a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not reported"
+n_specimens = 10
+subject_type = ["cadaveric embalmed"]
+sex = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "not reported"
+preparation = "high-pressure perfusion with buffered formaldehyde"
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+method_class = ["cadaver dissection measurement"]
+method_detail = "microdissection after high-pressure formaldehyde perfusion; laser diffraction sarcomere length (values not in abstract)"
+basis = "Abstract (Europe PMC, PMID 11172382); record proposed in R14a section 6"

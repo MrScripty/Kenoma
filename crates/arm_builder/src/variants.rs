@@ -1,0 +1,137 @@
+//! Variants of the model (tissue round 12): changes measured against the
+//! committed model before the owner adopts them.
+//!
+//! `models/arm/variants.toml` lists each variant: fibre entries of
+//! `spec.toml` it replaces, and options of `tissue-spec.toml` it turns on.
+//! `cargo run -p arm_builder -- --variants` builds each into
+//! `models/arm/variants/<name>/`: its `arm.json` and `build-report.md`,
+//! and, when it turns on a tissue option, its `tissue.json` and
+//! `tissue-report.md`. A variant without tissue options uses the committed
+//! `tissue.json`. The tests read a variant when `KENOMA_VARIANT` names it
+//! (`crates/biomech_arm/tests/common/variant.rs`). The directory is not
+//! committed: it is rebuilt from the two specifications.
+
+use std::path::Path;
+
+use biomech::model::Tendon;
+use biomech_arm::Arm;
+use serde::Deserialize;
+
+use crate::atlas::Atlas;
+use crate::{read, spec, tissue, BuildError};
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VariantsFile {
+    variants: Vec<Variant>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Variant {
+    name: String,
+    note: String,
+    /// Fibre entries of `spec.toml` replaced.
+    #[serde(default)]
+    fibres: Vec<FibreChange>,
+    /// Options of `tissue-spec.toml` turned on.
+    #[serde(default)]
+    tissue: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FibreChange {
+    muscle: String,
+    optimal_fibre_length_m: f64,
+    source: String,
+    locator: String,
+}
+
+/// Builds every variant of `models/arm/variants.toml`.
+pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), BuildError> {
+    let file: VariantsFile = toml::from_str(&read(&arm_directory.join("variants.toml"))?)?;
+    // `KENOMA_VARIANTS` (names separated by commas) builds only those.
+    let only: Option<Vec<String>> = std::env::var("KENOMA_VARIANTS").ok().map(|list| {
+        list.split(',')
+            .map(|name| name.trim().to_string())
+            .collect()
+    });
+    for variant in file
+        .variants
+        .iter()
+        .filter(|v| only.as_ref().is_none_or(|names| names.contains(&v.name)))
+    {
+        if variant.name.is_empty()
+            || !variant
+                .name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-')
+        {
+            return Err(BuildError::Spec(format!(
+                "variants.toml: `{}` is not a name of letters, digits and hyphens",
+                variant.name
+            )));
+        }
+        let mut spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+        for change in &variant.fibres {
+            let muscle = spec
+                .muscles
+                .iter_mut()
+                .find(|m| m.name == change.muscle)
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no muscle `{}`",
+                        variant.name, change.muscle
+                    ))
+                })?;
+            muscle.fibres.optimal_fibre_length_m = change.optimal_fibre_length_m;
+            muscle.fibres.source = change.source.clone();
+            muscle.fibres.locator = change.locator.clone();
+        }
+        let (mut definition, skeleton, built) = crate::arm_definition(atlas, &spec)?;
+        let out = arm_directory.join("variants").join(&variant.name);
+        std::fs::create_dir_all(&out).map_err(|source| BuildError::Write {
+            path: out.clone(),
+            source,
+        })?;
+        let options: tissue::Options = variant.tissue.iter().cloned().collect();
+        if !options.is_empty() {
+            let extras =
+                tissue::build_variant(atlas, arm_directory, &out, &definition, &options, false)?;
+            // A muscle carved to make room for a constructed body keeps the
+            // force of the volume it has left; the constructed bodies join
+            // the arm.
+            for (name, ratio) in &extras.volume_ratios {
+                if let Some(muscle) = definition.muscles.iter_mut().find(|m| &m.name == name) {
+                    muscle.peak_force *= ratio;
+                    muscle.provenance.push(biomech_arm::definition::Provenance {
+                        of: "peak_force".into(),
+                        kind: "derived".into(),
+                        source: String::new(),
+                        note: format!(
+                            "Variant `{}`: times {ratio:.4}, the share of its atlas volume left \
+                             after the constructed bodies were carved out of it.",
+                            variant.name
+                        ),
+                    });
+                }
+            }
+            definition.muscles.extend(extras.line_muscles);
+        }
+        let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+        let mut json = serde_json::to_string_pretty(&definition).map_err(BuildError::Serialize)?;
+        json.push('\n');
+        let report = format!(
+            "# Variant `{}`\n\n{}\n\nWritten by `cargo run -p arm_builder -- --variants`. Do not \
+             edit.\n\n{}",
+            variant.name,
+            variant.note,
+            crate::arm_report(root, &definition, &spec, &skeleton, &built, &arm, atlas)?
+        );
+        crate::emit(&out.join("arm.json"), &json, false)?;
+        crate::emit(&out.join("build-report.md"), &report, false)?;
+        println!("variant {}: built in {}", variant.name, out.display());
+    }
+    Ok(())
+}

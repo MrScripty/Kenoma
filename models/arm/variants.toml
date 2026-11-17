@@ -1,0 +1,95 @@
+# Variants of the model: changes measured against the committed model
+# before the owner adopts them (tissue round 12, the triceps; report
+# docs/plans/accurate-arm-baseline/reports/tissue-round12-triceps.md).
+#
+# `cargo run -p arm_builder -- --variants` builds each variant into
+# models/arm/variants/<name>/ (not committed): its arm.json and
+# build-report.md, with the fibre entries of spec.toml below replaced, and,
+# when it names tissue options, its tissue.json and tissue-report.md, built
+# from tissue-spec.toml with the entries behind those options. A variant
+# without tissue options uses the committed tissue.json. A measurement reads
+# a variant when KENOMA_VARIANT names it
+# (crates/biomech_arm/tests/common/variant.rs).
+#
+# The options of tissue-spec.toml: `triceps_origins` (each head bound to the
+# humerus only over its origin), `triceps_sheets` (the heads tied through
+# their shared sheets of tendon), `articularis` (the articularis cubiti as
+# its own body).
+
+[[variants]]
+name = "medial-85"
+note = "The medial head of triceps with the derived optimal fibre length of R14a2, 85 mm (range 70 to 100; it replaces R14a's composite 75 mm), in place of the 114 mm holzbaur2005 copies from the lateral head; at fixed volume its cross-section, and so its peak force, rises by 114/85 = 1.34. The tissue is the committed one: its fibres take the new length from the line muscle."
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "DERIVED, not a measurement (R14a2, reports/r14a2-triceps-fibre-scaling.md, replacing R14a section 2.5; register finding triceps-medial-copied): 85 mm (range 70 to 100 mm) at the model's 2.7 micrometres, from same-study ratios of the medial head to the lateral and long heads (composites 0.89 and 0.89; ruggiero2016, friden2001deltoid, li2016tong, akima2020) applied to the model's lateral head (89.7 mm, murray2000) and long head, with Akima's panoramic ultrasound; no body-size scaling (son2024, murray2000). Pennation 9 degrees: holzbaur2005, Table 1, TRImed (copied from the lateral head)"
+
+[[variants]]
+name = "medial-70"
+note = "As medial-85 at the low end of R14a2's range, 70 mm."
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.070
+source = "friden2001deltoid"
+locator = "Sensitivity run: the low end of R14a2's derived range (70 to 100 mm). Pennation 9 degrees: holzbaur2005, Table 1, TRImed"
+
+[[variants]]
+name = "medial-100"
+note = "As medial-85 at the high end of R14a2's range, 100 mm."
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.100
+source = "friden2001deltoid"
+locator = "Sensitivity run: the high end of R14a2's derived range (70 to 100 mm). Pennation 9 degrees: holzbaur2005, Table 1, TRImed"
+
+[[variants]]
+name = "origins"
+note = "Change 2 alone: the lateral and medial heads bound to the humerus only over their origins (tissue option `triceps_origins`), with the committed fibre lengths."
+tissue = ["triceps_origins"]
+
+[[variants]]
+name = "sheets"
+note = "Change 3 alone: the heads tied through their shared sheets (tissue option `triceps_sheets`), with the committed origins and fibre lengths."
+tissue = ["triceps_sheets"]
+
+[[variants]]
+name = "articularis"
+note = "Change 4 alone: the articularis cubiti as its own body, carved out of the medial head (tissue option `articularis`), with the committed origins and fibre lengths."
+tissue = ["articularis"]
+
+[[variants]]
+name = "medial-85-origins"
+note = "Changes 1 and 2: medial-85 with each head bound only over its origin."
+tissue = ["triceps_origins"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "As in medial-85"
+
+[[variants]]
+name = "medial-85-origins-sheets"
+note = "Changes 1, 2 and 3."
+tissue = ["triceps_origins", "triceps_sheets"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "As in medial-85"
+
+[[variants]]
+name = "r14a"
+note = "Changes 1 to 4: R14a's recommendation as built, with R14a2's 85 mm."
+tissue = ["triceps_origins", "triceps_sheets", "articularis"]
+
+[[variants.fibres]]
+muscle = "triceps_medial"
+optimal_fibre_length_m = 0.085
+source = "friden2001deltoid"
+locator = "As in medial-85"

@@ -62,7 +62,22 @@ struct TissueSpec {
     /// septa of the arm.
     #[serde(default)]
     septa: Vec<SeptumSpec>,
+    /// Tissue round 12 (R14a), each behind its option ([`triceps`]): the
+    /// radial nerve's groove, the heads of triceps bound only on their side
+    /// of it, the heads tied through their shared sheets, and the
+    /// articularis cubiti.
+    #[serde(default)]
+    radial_groove: Option<triceps::GrooveSpec>,
+    #[serde(default)]
+    origin_bands: Vec<triceps::OriginBandSpec>,
+    #[serde(default)]
+    sheets: Vec<triceps::SheetSpec>,
+    #[serde(default)]
+    articularis: Option<triceps::ArticularisSpec>,
 }
+
+mod triceps;
+pub use triceps::Options;
 
 /// An intermuscular septum, constructed as a rigid sheet carried by its
 /// bone (`tissue-spec.toml`; R10a's stage 1). It runs up the ridge of the
@@ -825,7 +840,59 @@ pub fn build(
     arm: &ArmDefinition,
     check: bool,
 ) -> Result<(), BuildError> {
-    let spec: TissueSpec = toml::from_str(&read(&arm_directory.join("tissue-spec.toml"))?)?;
+    build_variant(
+        atlas,
+        arm_directory,
+        arm_directory,
+        arm,
+        &Options::new(),
+        check,
+    )
+    .map(|_| ())
+}
+
+/// What a variant's tissue changes in its arm: the line muscles of the
+/// bodies it constructs, and the muscles carved to make room for them with
+/// the ratio of their volume after to before.
+#[derive(Default)]
+pub struct TissueExtras {
+    pub line_muscles: Vec<biomech_arm::definition::MuscleDefinition>,
+    pub volume_ratios: Vec<(String, f64)>,
+}
+
+/// [`build`] with the entries of the specification behind `options` (tissue
+/// round 12), writing to `out_directory`.
+pub fn build_variant(
+    atlas: &Atlas,
+    arm_directory: &Path,
+    out_directory: &Path,
+    arm: &ArmDefinition,
+    options: &Options,
+    check: bool,
+) -> Result<TissueExtras, BuildError> {
+    let mut extras = TissueExtras::default();
+    let mut spec: TissueSpec = toml::from_str(&read(&arm_directory.join("tissue-spec.toml"))?)?;
+    for name in options {
+        let named = |option: &Option<String>| option.as_deref() == Some(name.as_str());
+        let known = spec
+            .radial_groove
+            .as_ref()
+            .is_some_and(|g| named(&g.option))
+            || spec.origin_bands.iter().any(|b| named(&b.option))
+            || spec.sheets.iter().any(|s| named(&s.option))
+            || spec.articularis.as_ref().is_some_and(|a| named(&a.option));
+        if !known {
+            return Err(BuildError::Spec(format!(
+                "tissue-spec.toml has no entry behind the option `{name}`"
+            )));
+        }
+    }
+    // The radial groove, when an origin band of this build needs it.
+    let bands: Vec<&triceps::OriginBandSpec> = spec
+        .origin_bands
+        .iter()
+        .filter(|band| triceps::wanted(&band.option, options))
+        .collect();
     let reach = spec.contact_reach_mm * 1e-3;
     let tendon_end = spec.tendon_end_mm * 1e-3;
 
@@ -909,6 +976,28 @@ pub fn build(
             )));
         }
     }
+    let medial_epicondyle = atlas.landmark("medial_epicondyle")?;
+    let groove = match (&spec.radial_groove, bands.is_empty()) {
+        (_, true) => None,
+        (Some(groove), false) if triceps::wanted(&groove.option, options) => {
+            let humerus = bone_meshes.get("humerus").ok_or_else(|| {
+                BuildError::Spec("the tissue specification has no humerus".into())
+            })?;
+            Some(triceps::Groove::new(
+                groove,
+                humerus,
+                lateral_epicondyle,
+                medial_epicondyle,
+                up_humerus,
+            )?)
+        }
+        _ => {
+            return Err(BuildError::Spec(
+                "an origin band needs the radial groove, with the same option".into(),
+            ))
+        }
+    };
+    let mut band_notes = Vec::new();
     // The part of a contact area that lies within a footprint's range, with
     // the footprint's line of the report and the rule as tissue.json states
     // it; `bone` is the bone the contact area lies on.
@@ -1017,7 +1106,6 @@ pub fn build(
 
     // The septa, constructed on their bone; they reach out as far as the
     // muscles that arise from them lie against them.
-    let medial_epicondyle = atlas.landmark("medial_epicondyle")?;
     let mut septa = Vec::new();
     for spec_septum in &spec.septa {
         let bone = bone_meshes.get(spec_septum.bone.as_str()).ok_or_else(|| {
@@ -1187,10 +1275,30 @@ pub fn build(
         // The muscle still lies on the bone there, kept out of it by
         // contact, free to slide.
         let contact_area = area_of(&origin);
-        let measured_origin = spec
-            .footprints
-            .iter()
-            .any(|f| f.muscle == muscle.name && f.end == FootprintEnd::Origin);
+        // Tissue round 12: a head bound only on its side of the radial
+        // groove (option `triceps_origins`), in place of the rule below.
+        let band = bands.iter().find(|band| band.muscle == muscle.name);
+        let (origin, origin_rule) = match (band, &groove) {
+            (Some(band), Some(groove)) => {
+                let (kept, rule, note) = triceps::band_origin(
+                    band,
+                    groove,
+                    surface,
+                    &origin,
+                    &epicondyles,
+                    &olecranon,
+                    &origin_rule,
+                )?;
+                band_notes.push(note);
+                (kept, rule)
+            }
+            _ => (origin, origin_rule),
+        };
+        let measured_origin = band.is_some()
+            || spec
+                .footprints
+                .iter()
+                .any(|f| f.muscle == muscle.name && f.end == FootprintEnd::Origin);
         let (origin, origin_rule) = if matches!(from.on, AttachedTo::Bone { .. })
             && !measured_origin
         {
@@ -1333,6 +1441,136 @@ pub fn build(
         });
     }
 
+    // Tissue round 12: the articularis cubiti, carved out of the medial
+    // head (option `articularis`), with its line muscle added to the arm.
+    let mut arm_with = arm.clone();
+    let mut articularis_note = None;
+    if let Some(articularis) = spec
+        .articularis
+        .as_ref()
+        .filter(|a| triceps::wanted(&a.option, options))
+    {
+        let carved_index = spec
+            .muscles
+            .iter()
+            .position(|m| m.name == articularis.carved_from)
+            .ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "the articularis is carved from `{}`, which the specification does not have",
+                    articularis.carved_from
+                ))
+            })?;
+        let bone = |name: &str| {
+            bones
+                .get(name)
+                .ok_or_else(|| BuildError::Spec(format!("the tissue specification has no {name}")))
+        };
+        let (humerus, humerus_spec) = bone("humerus")?;
+        let (ulna_bone, ulna_spec) = bone("ulna")?;
+        let elbow_bones = Bone::new(
+            "humerus and ulna",
+            vec![bone_meshes["humerus"].clone(), bone_meshes["ulna"].clone()],
+        )?;
+        let mut carved_fixed = vec![false; surfaces[carved_index].mesh.vertices().len()];
+        for &vertex in prepared[carved_index]
+            .origin
+            .iter()
+            .chain(&prepared[carved_index].insertion)
+        {
+            carved_fixed[vertex] = true;
+        }
+        let built = triceps::articularis(
+            articularis,
+            &elbow_bones,
+            humerus,
+            ulna_bone,
+            olecranon,
+            up_humerus,
+            &surfaces[carved_index].mesh,
+            &carved_fixed,
+            reach,
+        )?;
+        let before = surfaces[carved_index].mesh.signed_volume();
+        extras.volume_ratios.push((
+            articularis.carved_from.clone(),
+            built.carved.signed_volume() / before,
+        ));
+        surfaces[carved_index] = Surface::new(built.carved.clone());
+        let surface = Surface::new(as_written(&built.mesh, &articularis.name)?);
+        let (origin_centre, insertion_centre) = (
+            surface.centre_of(&built.origin),
+            surface.centre_of(&built.insertion),
+        );
+        let (Some(origin_centre), Some(insertion_centre)) = (origin_centre, insertion_centre)
+        else {
+            return Err(BuildError::Spec("the articularis has an empty end".into()));
+        };
+        let line = triceps::articularis_line(
+            articularis,
+            arm,
+            origin_centre,
+            insertion_centre,
+            surface.mesh.signed_volume(),
+            spec.constants.specific_tension.value,
+            &spec.constants.specific_tension.source,
+        )?;
+        arm_with.muscles.push(line.clone());
+        extras.line_muscles.push(line);
+        let contact_area: f64 = surface
+            .touching(humerus, reach)
+            .iter()
+            .map(|&v| surface.area[v])
+            .sum();
+        prepared.push(Prepared {
+            from_on: AttachedTo::Bone {
+                bone: humerus_spec.name.clone(),
+                body: humerus_spec.body.clone(),
+            },
+            from_name: humerus_spec.name.clone(),
+            to_on: AttachedTo::Bone {
+                bone: ulna_spec.name.clone(),
+                body: ulna_spec.body.clone(),
+            },
+            to_name: ulna_spec.name.clone(),
+            origin: built.origin.clone(),
+            origin_rule: format!(
+                "constructed: the top rows of the slab's deep face that lie within {} mm of the \
+                 humerus, until they hold {} mm² (`{}`)",
+                spec.contact_reach_mm,
+                articularis.origin_area.value_mm2,
+                articularis.origin_area.source
+            ),
+            contact_area,
+            insertion: built.insertion.clone(),
+            rule: format!(
+                "the whole area of the constructed slab within {} mm of the ulna",
+                spec.contact_reach_mm
+            ),
+            held: Vec::new(),
+            held_note: String::new(),
+        });
+        surfaces.push(surface);
+        spec.muscles.push(MuscleSpec {
+            name: articularis.name.clone(),
+            surface: "constructed".into(),
+            origin: EndSpec {
+                bone: Some(humerus_spec.name.clone()),
+                muscle: None,
+                region: Region::Footprint,
+            },
+            insertion: EndSpec {
+                bone: Some(ulna_spec.name.clone()),
+                muscle: None,
+                region: Region::Footprint,
+            },
+            held_on: Vec::new(),
+            internal_tendon: None,
+            note: "Constructed (tissue round 12; see the articularis section below).".into(),
+        });
+        articularis_note = Some(built.note);
+    }
+    let arm = &arm_with;
+
     // The surfaces made free of overlap with the bones the bodies are kept
     // out of and with each other, outside the muscles' ends (issue I46).
     let fixed: Vec<Vec<bool>> = prepared
@@ -1420,6 +1658,7 @@ pub fn build(
             .map(|((muscle, surface), ends)| muscle_definition(muscle, surface, ends))
             .collect::<Result<_, _>>()?,
         bones: obstacles.clone(),
+        ties: Vec::new(),
     };
     let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
     let separated = tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes)?;
@@ -1500,11 +1739,19 @@ pub fn build(
                 ""
             },
             if matches!(from_on, AttachedTo::Bone { .. }) && *contact_area > 0.0 {
-                format!(
-                    ", {:.2} of the area within the contact reach of it (the rest lies nearer \
-                     the insertion than the line muscle's fibres are long)",
-                    atlas_area_of(origin) / contact_area
-                )
+                if bands.iter().any(|band| band.muscle == muscle.name) {
+                    format!(
+                        ", {:.2} of the area within the contact reach of it (its origin band, \
+                         below)",
+                        atlas_area_of(origin) / contact_area
+                    )
+                } else {
+                    format!(
+                        ", {:.2} of the area within the contact reach of it (the rest lies \
+                         nearer the insertion than the line muscle's fibres are long)",
+                        atlas_area_of(origin) / contact_area
+                    )
+                }
             } else {
                 String::new()
             },
@@ -1527,6 +1774,100 @@ pub fn build(
             }
         ));
         muscles.push(muscle_definition(muscle, surface, ends)?);
+    }
+
+    // Tissue round 12: the heads tied through their shared sheets (option
+    // `triceps_sheets`), found on the shapes as written.
+    let mut ties = Vec::new();
+    let mut sheet_notes = Vec::new();
+    for sheet in spec
+        .sheets
+        .iter()
+        .filter(|sheet| triceps::wanted(&sheet.option, options))
+    {
+        let find = |name: &str| {
+            muscles
+                .iter()
+                .position(|m: &TissueMuscleDefinition| m.name == name)
+                .ok_or_else(|| {
+                    BuildError::Spec(format!("sheet `{}`: no muscle `{name}`", sheet.name))
+                })
+        };
+        let (from, into) = (find(&sheet.from)?, find(&sheet.into)?);
+        let mesh = |index: usize| {
+            muscles[index]
+                .surface
+                .mesh()
+                .map_err(|error| BuildError::Atlas(format!("sheet `{}`: {error}", sheet.name)))
+        };
+        let from_surface = Surface::new(mesh(from)?);
+        let ends: Vec<usize> = muscles[from]
+            .origin
+            .vertices
+            .iter()
+            .chain(&muscles[from].insertion.vertices)
+            .map(|&v| v as usize)
+            .collect();
+        let vertices = triceps::sheet_vertices(
+            sheet,
+            &from_surface,
+            &mesh(into)?,
+            &ends,
+            &olecranon,
+            &up_humerus,
+            reach,
+        )?;
+        if vertices.is_empty() {
+            return Err(BuildError::Spec(format!(
+                "sheet `{}`: `{}` does not lie on `{}` over its range",
+                sheet.name, sheet.from, sheet.into
+            )));
+        }
+        let area: f64 = vertices.iter().map(|&v| from_surface.area[v]).sum();
+        let levels = vertices
+            .iter()
+            .map(|&v| (from_surface.mesh.vertices()[v] - olecranon).dot(&up_humerus))
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), level| {
+                (low.min(level), high.max(level))
+            });
+        sheet_notes.push(format!(
+            "**{}** (option `{}`): `{}` tied into `{}` where it lies within {} mm of it from {:.0} \
+             to {:.0} mm above the olecranon tip along the humerus's axis: {} vertices, {:.1} \
+             cm², found from {:.1} to {:.1} mm. Start {} `{}`: {} Stop {} `{}`: {}",
+            sheet.name,
+            sheet.option.as_deref().unwrap_or(""),
+            sheet.from,
+            sheet.into,
+            spec.contact_reach_mm,
+            sheet.start.value_mm,
+            sheet.stop.value_mm,
+            vertices.len(),
+            area * 1e4,
+            levels.0 * 1e3,
+            levels.1 * 1e3,
+            sheet.start.kind,
+            sheet.start.source,
+            sheet.start.note,
+            sheet.stop.kind,
+            sheet.stop.source,
+            sheet.stop.note,
+        ));
+        ties.push(biomech_arm::tissue_definition::TissueTieDefinition {
+            from: sheet.from.clone(),
+            into: sheet.into.clone(),
+            vertices: vertices.iter().map(|&v| v as u32).collect(),
+            area: rounded(area),
+            rule: format!(
+                "the vertices within {} mm of `{}` from {} to {} mm above the olecranon tip along \
+                 the humerus's axis, less its ends (`{}`, `{}`)",
+                spec.contact_reach_mm,
+                sheet.into,
+                sheet.start.value_mm,
+                sheet.stop.value_mm,
+                sheet.start.source,
+                sheet.stop.source
+            ),
+        });
     }
 
     let definition = TissueDefinition {
@@ -1554,6 +1895,7 @@ pub fn build(
             .collect::<Result<_, _>>()?,
         muscles,
         bones: obstacles,
+        ties,
     };
     // The definition must pass the reader's checks before it is written.
     definition
@@ -1665,6 +2007,25 @@ pub fn build(
             report.push('\n');
         }
     }
+    if !band_notes.is_empty() || !sheet_notes.is_empty() || articularis_note.is_some() {
+        report.push_str(&format!(
+            "\n## Tissue round 12: the triceps (options {})\n\n",
+            options
+                .iter()
+                .map(|o| format!("`{o}`"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
+        for note in band_notes
+            .iter()
+            .chain(&sheet_notes)
+            .chain(articularis_note.iter())
+        {
+            report.push_str("- ");
+            report.push_str(note);
+            report.push('\n');
+        }
+    }
     report.push_str("\n## Obstacles\n\n");
     for bone in &definition.bones {
         let _ = writeln!(
@@ -1681,12 +2042,12 @@ pub fn build(
         &tissue_arm::body_report(arm, &definition, REPORT_SPACING)
             .map_err(|error| BuildError::Spec(format!("the tissue bodies: {error}")))?,
     );
-    emit(&arm_directory.join("tissue.json"), &json, check)?;
-    emit(&arm_directory.join("tissue-report.md"), &report, check)?;
+    emit(&out_directory.join("tissue.json"), &json, check)?;
+    emit(&out_directory.join("tissue-report.md"), &report, check)?;
     if !check {
         println!("tissue.json: {} bytes", json.len());
     }
-    Ok(())
+    Ok(extras)
 }
 
 #[cfg(test)]

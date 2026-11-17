@@ -57,7 +57,8 @@ const PENETRATION_TOLERANCE: f64 = 0.001;
 /// The arm with only its elbow free and only the line muscles `muscles`,
 /// their peak forces computed from the atlas volumes.
 fn elbow_arm(tissue: &TissueDefinition, muscles: &[&str]) -> Result<Arm, Box<dyn Error>> {
-    let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    // The committed arm, or the variant `KENOMA_VARIANT` names.
+    let definition: ArmDefinition = common::variant::arm_definition()?;
     let definition = line_definition(&definition, tissue, muscles)?.holding(&HELD);
     Ok(Arm::assemble(definition, Tendon::Stretchy)?)
 }
@@ -950,7 +951,7 @@ fn report_overlap(bodies: &TissueArm) {
 #[test]
 #[ignore = "a measurement that takes about an hour"]
 fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
-    let tissue = TissueDefinition::atlas()?;
+    let tissue = common::variant::tissue()?;
     // `TISSUE_MUSCLES` (names separated by commas) measures other muscles
     // than the three of the claim.
     let chosen = std::env::var("TISSUE_MUSCLES")
@@ -1057,7 +1058,7 @@ fn measure_single_muscles_beside_their_line_muscles() -> TestResult {
 #[test]
 #[ignore = "a measurement that takes minutes"]
 fn measure_the_passive_elbow_moment_of_every_muscle() -> TestResult {
-    let tissue = TissueDefinition::atlas()?;
+    let tissue = common::variant::tissue()?;
     let all: Vec<String> = tissue
         .muscles
         .iter()

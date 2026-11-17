@@ -1890,7 +1890,7 @@ basis = "Europe PMC abstract record, read 2026-11-16; the methods were not read.
 
 [yamamoto2025]
 source = "yamamoto2025"
-tables = ["k_multi_aponeuroses_origins_r10a"]
+tables = ["k_multi_aponeuroses_origins_r10a", "k_multi_triceps_r14a"]
 provenance = "primary"
 read = "abstract"
 n_subjects = 18
