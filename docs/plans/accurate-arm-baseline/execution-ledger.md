@@ -451,3 +451,10 @@ On branch `worktree-agent-a2c45f0003d0d644a`; report `reports/p9-tissue-damping.
 **Checks:** workspace 924 passed, 7 failed (the known seven); clippy clean; the WASM book build passes; 74 labs pass.
 
 **Owner decisions:** in the report (not on by default yet; rerun the damped fast curls; η 25 or 21 Pa·s; Lean).
+
+**P9 continued** (after merge 9f7ec97a; report section 13):
+- **Lean:** the three statements are in `proofs/` (`Tissue.lean`, `TimeStepping.lean`, claims, tests, appendix, README); `check.sh` passes with 65 theorems.
+- **Diagnosis:** new toggles `voigt-rate=backward` and `voigt-geometric=off`, off by default and bit-exact off. The slow damped steps come from the Newmark strain-rate history (|Ė| up to 8 × 10³ 1/s, rate offset up to 15), not from contact switching (`switching`: the undamped run switches as much). The backward rate fixes them; dropping the geometric stiffness makes them worse.
+- **Damped fast curl to the end** (Bossak 0.5, backward rate): 21.7 Newton iterations a solve against 37.5 undamped. Against a new quasi-static reference, the swing at the stop is 9.5 mm damped and 28.4 mm undamped.
+- **Energy:** the ledger has contact updates +1.74 J, viscous 0.43 J and numerical 1.45 J (of which contact 1.33 J, mostly in update steps); the muscle line is 13.20 J against the arm's account of 13.25 J.
+- **Not done:** ρ∞ = 0.8 (stopped at 0.24 s).

@@ -9,6 +9,13 @@ Round P9, 2026-11-17. It builds what R13b recommended (`r13b-tissue-damping-ener
 
 ## 1. Summary
 
+**After the merge (section 13):**
+- The Lean statements are in `proofs/`; `check.sh` passes with 65 theorems.
+- The slow damped steps come from the Newmark strain-rate history, not from contact switching. `voigt-rate=backward` (a toggle, off by default) removes them.
+- With it, the damped fast curl ran to the end at 21.7 Newton iterations a solve, against 37.5 undamped.
+- The swing past the quasi-static shape at the stop is 9.5 mm damped against 28.4 mm undamped (P5: 12.6 / 15.8 mm on the older model).
+- Over that curl the contact updates put 1.74 J into the tissue, against the viscous term's 0.43 J of dissipation.
+
 - **The law.** The viscous stress is `σ_v = 2η dev(d)` with the rate taken from Green strain, so a rigid motion of any size is never damped. Each step stays one Newton minimisation: it adds the incremental dissipation potential `k η V Jₙ |dev(Cₙ⁻¹ Z)|²`, with the metric lagged to the step's start (`biomech::tissue::viscosity`).
   - Under backward Euler, BDF2 or a quasi-static tissue, the rate is the backward difference: `Z = ΔE`, `k = 1/Δt`.
   - Under the Newmark integrators (trapezoidal, Bossak), the strain is advanced by the integrator's own rule: `Z = ΔE + b/k`, `k = γ/(βΔt)`, with each Gauss point carrying `Ė` and `Ë` from step to step. This makes the viscous force second order in Δt.
@@ -279,4 +286,110 @@ New, for the registry (all from r13b section 9, which has the full citations; re
 3. **Next runs** (not made for lack of time): the damped Bossak and trapezoidal fast curls to the end with the final ledger, with recordings, to measure the stop's swing with damping (r13b 8.4.6). On this machine each takes 2.5–4 hours.
 4. **η: 25 Pa·s (the composite's middle) or 21 Pa·s (the arm-specific Myoton, which includes its probe).** The difference is ζ 0.20 against 0.17.
 5. **Tendon's fibre-direction loss.** It is not modelled; it needs a fibre viscosity term. R13b judges it minor for the wobble.
-6. **Lean.** Whether to add section 9's three statements with their Rust items.
+6. **Lean.** Whether to add section 9's three statements with their Rust items. (Done after the merge: section 13.1.)
+
+## 13. Continuation (after the merge into `feature/accurate-arm-baseline` at 9f7ec97a)
+
+### 13.1 Lean, added to `proofs/`
+
+Section 9's three statements are now in `proofs/` in the project's pattern:
+- `Kenoma.Tissue.voigt_bracket_nonneg` and `Kenoma.Tissue.green_rigid` are in `Tissue.lean`.
+- `Kenoma.TimeStepping.trapezoidal_damped_energy` is in `TimeStepping.lean`.
+
+Each doc comment names its Rust item. Each is registered in `claims.toml` (`tissue.voigt.nonnegative`, `tissue.voigt.rigid`, `stepping.trapezoidal.damped-energy`) and paired with a sampled test in `crates/biomech/tests/proved_properties.rs`:
+- `voigt_dissipation_is_never_negative`: the `Voigt` term on a two-brick block, both rate rules;
+- `voigt_damping_ignores_a_rigid_motion`: rotations of 0.01–2.9 rad give energy below 10⁻¹⁶ J and force below 10⁻¹² N;
+- `trapezoidal_rule_loses_exactly_the_viscous_mean_work`: to 10⁻¹² of the energy.
+
+They are also listed in the book's proofs appendix and the `proofs/README.md` table. `proofs/check.sh`: **OK, 65 theorems** (clean build, no sorry, only the standard axioms, 65 Rust tests registered).
+
+### 13.2 Why the damped fast curl was slow
+
+**Toggles added** (`DampingOptions`, `CoupledTissue::damping`; off by default):
+- `voigt-rate=backward`: the backward-difference rate even under a Newmark integrator.
+- `voigt-geometric=off`: the viscous term's exact Hessian without its geometric part. The forces are unchanged.
+
+**Diagnostics added** (they change no result):
+- `TISSUE_SWITCHING_EACH_FRAME`, which prints P7's switching count every frame;
+- the viscous term's largest strain rates `|Ė|`, `|Ë|` and rate offset `|b/k|` under the Newmark rule (`viscosity::take_rate_extremes`), printed per frame by the same variable.
+
+With every toggle off, the curl's setup and 12 steps on the merged branch are bit-exact with `6a4945b6` (28/28 files).
+
+Measured on P5's fast curl, Bossak 0.5, weight, η = 25 Pa·s, Newton iterations summed over the frames:
+
+| Run | to 0.20 s | 0.20–0.26 s | worst step in 0.20–0.26 s |
+|---|---|---|---|
+| undamped | 832 | 336 | 57 (0.26 s) |
+| damped, Newmark rate (as built) | 735 | 695 | **300** (0.25 s) |
+| damped, `voigt-geometric=off` | 781 | 973 | **398** (0.24 s); stopped at 0.245 s |
+| damped, `voigt-rate=backward` | 816 | 549 | 171 (0.26 s); **ran to the end** |
+
+**The contact-chatter hypothesis, tested with `switching`.**
+- The damped run (Newmark rate, with or without the ledger) switches 200–330 contact points per frame between 0.205 and 0.235 s. The undamped run switches 200–600 per frame at the same times, yet stays fast. Switching is not what separates the slow steps from the fast ones.
+- **What does separate them is the Newmark strain rule's history.** The largest Gauss-point strain rate in the damped run grows to `|Ė|` = 2–8 × 10³ 1/s, and `|Ë|` to 1–4 × 10⁶ 1/s². The rate offset `|b/k|` (in strain units) grows from 1.2 at 0.1 s to 15 at 0.235 s, just before the 99- and 300-iteration steps.
+- Physical strain rates in this curl are of order 10 1/s. So the strain-rate recurrence `Ė₁ = k ΔE + b` amplifies the step-to-step jitter of a few Gauss points: P5's contact kicks, and nearly empty boundary bricks (judgement, the points were not located). The viscous stresses that follow make the steps hard.
+- The backward difference has no such history and removes the slow steps. Dropping the geometric part of the stiffness made them worse.
+- **Recommendation:** on the arm, `damping=voigt,voigt-rate=backward`. Its cost is first order in Δt on the block: Bossak 0.5 keeps 0.288 / 0.307 / 0.351 of the amplitude per period at 2.5 / 5 / 10 ms (section 3), against 0.291 / 0.302 / 0.313 with the Newmark rate. A filtered strain rate (a strain rule with numerical damping of its own) would be the next thing to try for a second-order rate.
+
+### 13.3 The damped fast curl to the end (Bossak 0.5, `voigt-rate=backward`, ledger)
+
+It ran 140 steps in 4,731 s (33.8 s a step, 292 solves). That is **21.7 Newton iterations a solve, against 37.5 for the undamped run** (8,688 s, under more load). With the backward rate, damping makes the fast curl cheaper.
+
+**Energy balance over the curl's 301 steps (J):**
+
+| In | | Changes and losses | |
+|---|---|---|---|
+| muscles | +13.202 (the arm's own fibre account: 13.246) | Δ kinetic | +0.007 |
+| bones, bound nodes | −11.133 | Δ elastic | +2.544 |
+| bones, through contact | +0.184 | Δ contact | −0.585 |
+| contact updates | **+1.740** (the solves' own record +1.888) | Δ gravitational | +0.142 |
+| | | viscous | **0.429** |
+| | | numerical | +1.454 (inertia 0.077, elastic 0.046, contact 1.331) |
+| | | residual | +2.4 × 10⁻⁴ (= the unbalanced force's work) |
+
+- **The contact-update line** is 1.74 J, 13 % of the fibres' work.
+  - By phase: 0.23 J during the move and 1.51 J during the hold.
+  - The largest single steps were 0.37 J at 0.577 s and 0.33 J at 0.470 s, both during the rebound after the stop.
+- **Where the books still don't close cleanly** is the contact's numerical line, 1.33 J. Of it, 0.95 J falls in the steps where the contact state was updated by more than 1 mJ. For example, at 0.470 s there was an update of 0.33 J and a numerical contact line of 0.31 J.
+  - There the trapezoid mean mixes the contact forces of two different potentials: the last step's state and this step's.
+  - It is the in-solve updates' cost seen a second way, and a `contact=lagged` would remove both lines together (judgement).
+- **Viscous dissipation** is 0.13 J in the move and 0.30 J in the hold.
+- **Kinetic energy.** The tissue's peak kinetic energy is 55 mJ (undamped 54 mJ), at the move's peak speed: it is bone-driven, so damping hardly changes it.
+
+**Damped against undamped** (both Bossak 0.5; `compare_two_recordings`):
+- angle within 1.65°, joint force within 1.36 N·m, pulls within 34.8 N, surfaces within 24.6 mm (at 0.42 s);
+- at the end, surface medians 0.4–6.2 mm by body, the largest 21.1 mm (brachioradialis).
+
+**The stop's swing.** This uses a new quasi-static reference (weight only, same curl, 4,083 s), compared frame by frame (10 ms) as P5 did. P5's own recordings are of an older model: its Bossak run differs from this branch's by up to 27 mm, so its reference cannot be reused.
+
+| Largest surface difference from the quasi-static tissue | During the move (to 0.355 s) | **The stop (0.36–0.50 s)** | After (0.50–0.70 s) | Whole run: angle / joint force / pull |
+|---|---|---|---|---|
+| P5, backward Euler / Bossak 0.5 undamped (older model) | 3.9 / 6.7 mm | **12.6 / 15.8 mm** | — | 0.31° / 0.61 N·m / 18.6 N; 0.94° / 1.18 N·m / 15.7 N |
+| Bossak 0.5, undamped (this model) | 21.0 mm | **28.4 mm** (0.42 s) | 25.3 mm | 1.56° / 1.66 N·m / 36.6 N |
+| Bossak 0.5, damped (η = 25 Pa·s, backward rate) | 10.6 mm | **9.5 mm** (0.37 s) | 8.2 mm | 0.43° / 1.04 N·m / 30.6 N |
+
+At the end (0.7 s), against the quasi-static tissue:
+- damped: surface medians 0.25–3.1 mm by body, the largest 7.6 mm (brachioradialis);
+- undamped: medians 0.46–8.8 mm, the largest 25.3 mm (brachioradialis).
+
+**What this shows.**
+- With the tissue's own damping, the bellies' swing past the quasi-static shape at the stop falls threefold, from 28.4 to 9.5 mm. The swing left after the stop falls from 25 to 8 mm, so the tissue settles.
+- The elbow's own path stays closer to the quasi-static one too: 0.43° against 1.56°.
+- The undamped model swings more than P5's did on its model (28.4 against 15.8 mm), mostly in brachioradialis. That is a difference between the models, not measured further.
+- Measured soft-tissue displacement after impacts on the forearm is 1.7 ± 0.3 cm (`pain2002`); the loadings differ (judgement, as in P5).
+
+### 13.4 ρ∞ = 0.8
+
+Started (Bossak 0.8, backward rate, ledger) and stopped at 0.24 s, to give the quasi-static reference run the machine. Not measured.
+
+### 13.5 Checks and owner decisions
+
+- `cargo clippy -p biomech -p biomech_arm --all-targets --features biomech/parallel`: clean.
+- The new `proved_properties` tests pass, and so does `proofs/check.sh`.
+- With every toggle off, the curl's setup and 12 steps are bit-exact (28/28).
+- The workspace tests were not rerun after the merge; the changes since are a test file, the Lean sources and off-by-default toggles.
+
+Owner decisions:
+- **Damping on the arm:** `damping=voigt,voigt-rate=backward`, with inertia. Measured on the fast curl, it cuts the stop's swing threefold and the Newton work by 42 %. Recommendation: adopt it with inertia once a slow 2 kg curl with it has been compared under I46's tolerances (not run).
+- **The second-order strain rule** (the default Newmark rate) needs damping of its own history before it can be used on the arm. Keep it for the block, where it is step-independent.
+- **`contact=lagged`:** the contact-update line (1.74 J) and the contact-numerical line (1.33 J, mostly in the same steps) are its targets.
