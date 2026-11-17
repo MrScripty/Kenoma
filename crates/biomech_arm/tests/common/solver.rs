@@ -53,7 +53,9 @@ use biomech_arm::tissue_mass::TissueMass;
 ///   change triangle; 0 unless named).
 /// - round P15: `contact=lagged` (the contact state updated once between
 ///   time steps and held within each), `contact=lagged-limited` (each such
-///   update taken only as far as it creates no energy), `start=consistent`
+///   update taken only as far as it creates no energy),
+///   `contact=lagged-relaxed:F` (each taken only as far as it creates at
+///   most F times the tissue's kinetic energy), `start=consistent`
 ///   (a step from rest begins with the acceleration of the forces at its
 ///   start).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
@@ -118,6 +120,10 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("contact", "lagged")) => path.contact_in_time = ContactInTime::Lagged,
             Some(("contact", "lagged-limited")) => {
                 path.contact_in_time = ContactInTime::LaggedLimited
+            }
+            Some(("contact", kind)) if kind.starts_with("lagged-relaxed:") => {
+                let fraction = kind.trim_start_matches("lagged-relaxed:").parse()?;
+                path.contact_in_time = ContactInTime::LaggedRelaxed { fraction };
             }
             Some(("start", "consistent")) => path.consistent_start = true,
             None if item == "interface-inside" => interface_inside = true,

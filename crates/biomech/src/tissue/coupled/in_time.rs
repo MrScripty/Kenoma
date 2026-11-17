@@ -37,6 +37,12 @@
 //! are those that the planes' renewal pays for; the overlap is then removed
 //! by the penalty alone, more slowly.
 //!
+//! **Relaxed** ([`ContactInTime::LaggedRelaxed`]): the same shares, the
+//! largest taken whose update creates at most a given fraction of the
+//! tissue's kinetic energy at the step's start, so that an update cannot
+//! put more into the motion than a set part of what is moving (a
+//! construction, not from a source).
+//!
 //! **A consistent start** ([`TissuePath::consistent_start`]). A step from
 //! rest begins the Newmark family with the acceleration that balances the
 //! forces at the start, `M a₀ = f − ∇E(x₀)` (r14j section 1, item 6), with
@@ -55,7 +61,7 @@ use super::{CoupledError, CoupledTissue, PairTerm};
 use crate::multibody::Kinematics;
 
 /// How the contact state is treated in time.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum ContactInTime {
     /// Updated within each solve, the balance sought again after each
     /// update (the path before round P15).
@@ -66,6 +72,10 @@ pub enum ContactInTime {
     /// As [`Self::Lagged`], each update taken only as far as it creates no
     /// energy.
     LaggedLimited,
+    /// As [`Self::Lagged`], each update taken only as far as the energy it
+    /// creates stays at most `fraction` of the tissue's kinetic energy at
+    /// the start of the step (a relaxed update; a construction).
+    LaggedRelaxed { fraction: f64 },
 }
 
 impl ContactInTime {
@@ -295,7 +305,15 @@ impl CoupledTissue {
         kinematics: &Kinematics,
         shapes: &[Vec<Vector3<f64>>],
     ) -> Result<(), CoupledError> {
-        let limited = self.path.contact_in_time == ContactInTime::LaggedLimited;
+        // The most energy an update may create: none when limited, a share
+        // of the kinetic energy when relaxed, any otherwise.
+        let allowed = match self.path.contact_in_time {
+            ContactInTime::LaggedLimited => Some(0.0),
+            ContactInTime::LaggedRelaxed { fraction } => Some(fraction * self.step_kinetic),
+            _ => None,
+        };
+        let limited = allowed.is_some();
+        let allowed = allowed.unwrap_or(f64::INFINITY);
         let old = self.contact_state();
         let before = self.contact_energy(kinematics, shapes)?;
         let (obstacles, pairs, deepest) = self.proposed_pressures(kinematics, shapes)?;
@@ -311,7 +329,7 @@ impl CoupledTissue {
             if share == 1.0 {
                 record.proposed = change;
             }
-            if !limited || change <= 0.0 {
+            if change <= allowed {
                 record.energy = change;
                 record.share = Some(share);
                 break;

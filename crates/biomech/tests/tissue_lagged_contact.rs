@@ -186,6 +186,8 @@ fn a_lagged_contact_books_every_update_and_a_limited_one_creates_no_energy() -> 
             ContactInTime::InSolve,
             ContactInTime::Lagged,
             ContactInTime::LaggedLimited,
+            ContactInTime::LaggedRelaxed { fraction: 0.1 },
+            ContactInTime::LaggedRelaxed { fraction: 0.01 },
         ] {
             let (ledger, tissue, deepest, released) =
                 drop_onto_the_plate(integrator, how, dt, steps)?;
@@ -195,7 +197,7 @@ fn a_lagged_contact_books_every_update_and_a_limited_one_creates_no_energy() -> 
             let deepest_any = deepest.iter().copied().fold(0.0, f64::max);
             println!(
                 "| {name} | {how:?} | {:+.3e} J | {:+.3e} J | {:+.3e} ({:+.3e}) J | {:.3e} J | \
-                 {:+.1e} J | {:.3} mm | {} updates |",
+                 {:+.1e} J | {:.3} mm | {} updates, mean share {:.3} |",
                 total.contact_update,
                 total.contact_update_in_solve,
                 total.numerical,
@@ -203,7 +205,9 @@ fn a_lagged_contact_books_every_update_and_a_limited_one_creates_no_energy() -> 
                 total.kinetic,
                 total.residual,
                 deepest_any * 1e3,
-                updates.len()
+                updates.len(),
+                updates.iter().map(|u| u.share.unwrap_or(0.0)).sum::<f64>()
+                    / updates.len().max(1) as f64
             );
             // The ledger's identity holds whatever the contact does.
             assert!(
@@ -228,6 +232,20 @@ fn a_lagged_contact_books_every_update_and_a_limited_one_creates_no_energy() -> 
             if how == ContactInTime::LaggedLimited {
                 for update in updates {
                     assert!(update.energy <= 0.0, "{name}: {update:?}");
+                }
+            }
+            if let ContactInTime::LaggedRelaxed { fraction } = how {
+                // No update creates more than its share of the kinetic
+                // energy the step starts with (the last line's).
+                for (index, update) in updates.iter().enumerate() {
+                    let kinetic = index
+                        .checked_sub(1)
+                        .and_then(|last| ledger.get(last))
+                        .map_or(0.0, |line| line.kinetic);
+                    assert!(
+                        update.energy <= fraction * kinetic + 1e-15 * released,
+                        "{name} {how:?} step {index}: {update:?}, kinetic {kinetic}"
+                    );
                 }
             }
             if how == ContactInTime::Lagged {

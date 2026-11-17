@@ -522,6 +522,9 @@ pub struct CoupledTissue {
     last_balance: Option<in_time::LastBalance>,
     /// The contact updates made between steps ([`Self::lagged_updates`]).
     lagged_updates: Vec<LaggedUpdate>,
+    /// The tissue's kinetic energy at the start of the step being taken,
+    /// for [`ContactInTime::LaggedRelaxed`]; zero otherwise.
+    step_kinetic: f64,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -1069,6 +1072,7 @@ impl CoupledTissue {
             shared: Vec::new(),
             last_balance: None,
             lagged_updates: Vec::new(),
+            step_kinetic: 0.0,
         })
     }
 
@@ -1985,6 +1989,9 @@ impl CoupledTissue {
         let lagged = (time_step.is_some() && self.path.contact_in_time.is_lagged())
             .then_some(&last_kinematics);
         let updates_before = self.lagged_updates.len();
+        if let ContactInTime::LaggedRelaxed { .. } = self.path.contact_in_time {
+            self.step_kinetic = self.kinetic_of(&motions);
+        }
         let outcome = self.solve_augmented(
             &kinematics,
             activations,
