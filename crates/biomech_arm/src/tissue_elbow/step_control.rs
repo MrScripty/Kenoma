@@ -74,7 +74,7 @@ impl StepControl {
     pub fn fitting_rung(rung: usize, at: usize, end: usize) -> usize {
         (0..=rung.min(Self::LADDER.len() - 1))
             .rev()
-            .find(|&r| at % Self::LADDER[r] == 0 && at + Self::LADDER[r] <= end)
+            .find(|&r| at.is_multiple_of(Self::LADDER[r]) && at + Self::LADDER[r] <= end)
             .unwrap_or(0)
     }
 }
