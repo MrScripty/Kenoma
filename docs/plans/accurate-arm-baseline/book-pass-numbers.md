@@ -57,3 +57,17 @@ Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 
 **`book/src/joints/contact.md`**: E = 0.7 MPa, ν = 0.495, S = 23.6 MPa → 6 MPa, 0.4, S = 12.86 MPa; "12.6 / 12.8 MPa per mm" → about 6.9 MPa per mm.
 
 **`book/src/joints/what-a-joint-is.md`**: steps 3 and 6 were measured with the old cartilage; re-measure.
+
+## From round P4 (multigrid, `reports/p4-multigrid.md`)
+
+The multigrid is a toggle and off by default, so no sentence of the book is wrong today. These sentences would change if it is adopted, or could take its measured numbers now:
+
+- **`book/src/solving/linear-systems.md`, "Which solver the simulator uses":** "On the desktop, every Newton step of a deformable body is solved by sparse Cholesky factorisation." With `TISSUE_PATH=multigrid`, it is instead solved by conjugate gradients with a smoothed-aggregation multigrid preconditioner, to a tolerance set by the Newton search (Eisenstat–Walker). The browser sentence ("conjugate gradients with the corner-by-corner preconditioner") would also change if the browser build switched.
+- **`book/src/solving/linear-systems.md`, "Why tissue is slow" and "Preconditioning":** the measured counterpart for a multigrid preconditioner, on a 40 × 40 × 200 mm block at 8 mm without fibres:
+  - CG iterations to 1e-8 of 14 at κ/μ = 2.2;
+  - 33 at κ/μ = 50;
+  - 407 at κ/μ = 16,700;
+  - against block Jacobi's 23× growth already in the chapter.
+
+  With the pressure kept as an unknown (MINRES), the count stays at 67–107 for κ/μ from 500 to 16,700. These numbers are for a teaching sentence that the multigrid also slows as tissue gets harder to squeeze, unless the pressure is solved for.
+- **`book/src/tissue/elements.md` or `volume.md`, if it describes the mean-dilatation brick:** the brick's condensed pressure can be kept as an unknown without changing the element or its answer (P4 section 2.4).

@@ -350,3 +350,33 @@ Merged from `worktree-agent-a39e29cdd263d47ad` (its 15 commits moved onto the re
 ## 2026-11-16 — Tissue round 9: the overlap-free start merged; the re-bindings and septa kept aside
 
 From `worktree-agent-af5d507821da19dbf`. Merged (cherry-picked): I46's overlap-free shapes, relaxed once in the builder on fibre-less 8 mm bodies with a stiff constructed ground substance, atlas volumes restored, bone-bound ends put back exactly; runs start from them in one balance (23–29 s instead of 88 s of settling) with 0.65/0.63 mm of overlap left; two solver paths now reach the same reference within 0.034 mm and the same curl within stated tolerances (P1 had found 35 mm apart). Kept on branch `tissue-round9-bindings`, not merged, because each made the 2 kg curl worse: re-binding to measured attachments (brachioradialis to 68.6 mm, the biceps heads tied through walton2015's internal tendon, brachialis and the medial triceps down to the capsule) failed the curl's contact limit (1.20 mm into a muscle) with the medial head pulling 257 N relaxed; adding the septa as rigid sheets with septal origins bound left the elbow at 96.8° (relaxed lateral triceps 548 N). The cause in both is short fibres in the newly bound distal regions whose resting lengths are those of the whole muscle's path; a fibre field spread from each broad origin (R10b stage 4) must accompany the re-binding. Folds did not fall with brachioradialis's shorter binding (90 → 125), refuting I44's first suspected cause. With the re-binding, brachialis thickens on contraction (5.2 % at 0.2 activation, rudroff2008 12 %) and biceps long shortens 14–20 % along its length (pappas2002 7.3/26.3 %), both closer to measurement than before. ECRL and pronator teres keep the wrong moment sign at every step (I38).
+
+## 2026-11-17 — P4: a multigrid solver for the tissue, a toggle beside the direct one
+
+From `worktree-agent-a6e4d93f4af6e08b3`; report `reports/p4-multigrid.md`.
+
+**Built:** `crates/biomech/src/tissue/multigrid/`. It holds:
+- smoothed-aggregation algebraic multigrid with the rigid motions as near-null space;
+- a Chebyshev smoother;
+- conjugate gradients truncated at negative curvature;
+- Eisenstat–Walker forcing terms;
+- a prototype mixed displacement–pressure solve (MINRES with a block preconditioner) built on the brick's own mean dilatation. It needs no element change; `ElementResponse` now also returns ∇θ and V U''.
+
+It is plain Rust, builds for wasm32, and gives the same bits on any number of threads.
+
+**The toggle.** `PathOptions::linear_solver` (`TISSUE_PATH=multigrid` or `multigrid-shadow`); the default `Direct` is unchanged. The shadow mode left the arm's first balance byte-identical to the direct run.
+
+**Measured** on a machine at load 40–130:
+- **Rate per cycle on a fibre-less block:** 0.43–0.50 at ν = 0.3 and 0.996–0.998 at the arm's ν, from 8 to 3 mm. That is grid-independent, but not robust in ν. CG took 14 iterations at ν = 0.3 and 407–646 at the arm's ν.
+- **The mixed form** stays at 67–107 MINRES iterations at 8 mm for ν from 0.499 up, but grows with refinement (300 at 3 mm, β = 1). On the fibre-reinforced block it does not help.
+- **R12c's block:** CG took 123–147 iterations from 8 to 2 mm. At 2 mm that is 26× fewer multiply–adds than the factorisation, and 0.23 GB against a 2.0 GB factor.
+- **Crossover with faer** on one thread: between 3 and 2 mm. Eight threads gained nothing on the loaded machine.
+- **The arm at 8 mm:** the multigrid's steps converge (137 Newton iterations against 142), but take 4.4× the direct time. They land in another balance, two bodies up to 35 mm away (I46 again).
+- **Hierarchy reuse:** keeping the hierarchy between steps was tried, measured slower and reverted.
+
+**Owner decisions:**
+- adopting a path-changing solver at all (I46);
+- a factorisation-free definiteness test;
+- whether to carry the mixed form into the System.
+
+**The arm at 5 mm** (shadow, 23,337 coordinates): the direct solve took 0.52 s per system and the multigrid 3.8 s, so no crossover. The ratio fell from 14× at 8 mm to 7.3× at 5 mm, which points to about 2.5–3 mm (est.).
