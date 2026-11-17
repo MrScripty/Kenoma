@@ -281,6 +281,12 @@ impl Bones {
         self.assets.clone()
     }
 
+    /// Every surface with the name of the body that carries it, in the
+    /// order the model file lists them.
+    pub(super) fn into_surfaces(self) -> Vec<(String, MeshAsset)> {
+        self.bodies.into_iter().zip(self.assets).collect()
+    }
+
     /// Adds every bone to the scene where `arm` has it in the pose
     /// `kinematics`, laid out as `layout` says. `arm` may be the atlas arm or
     /// one derived from it (with joints held, or scaled).

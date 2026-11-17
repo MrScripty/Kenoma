@@ -103,3 +103,10 @@ Nothing changes while the toggles are off (the default). If the owner turns weig
 - **`book/src/tissue/equilibrium.md`** :23 "The tissue has no mass here, so nothing overshoots or swings" and :174 "The tissue here has no mass and moves through no time" stay true of that chapter's statics but should point to the new treatment.
 - **`book/src/solving/stiff-steps.md`**: the tissue's own integrator (trapezoidal / Bossak / backward Euler) and backward Euler's numerical damping of a 10–14 Hz wobble (0.365 of the amplitude a period at 5 ms on the 40 mm block) belong beside TR-BDF2.
 - **`book/src/tissue/fibre-speed.md`** :39 "the step is still a search for the lowest point of an energy": with inertia the energy gains `½ c (x − x̂)ᵀ M (x − x̂)`.
+
+## From round P8 (replay player; `reports/p8-replay-player.md`)
+
+No number changes. Proposed additions to **`book/src/appendix/build.md`**:
+
+- :14, the `crates/kenoma_desktop` row: "The desktop application, which draws the same laboratories natively and replays recorded tissue runs with their stress."
+- The task table after :49: "Replay a recorded tissue run | `cargo run --release -p kenoma_desktop -- --replay models/arm/recordings/elbow-curl.kenrun`".

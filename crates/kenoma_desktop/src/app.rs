@@ -9,6 +9,8 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 
 use crate::gpu::describe_adapter;
+use crate::headless::ReplayRequest;
+use crate::replay::ReplayRun;
 use crate::system_theme;
 use crate::workbench::{Graphics, Workbench};
 
@@ -87,7 +89,13 @@ impl SmokeReport {
 ///
 /// With `smoke_frames`, the application instead shows every lab in turn,
 /// playing, for that many frames in total, closes itself and returns what it saw.
-pub fn run(smoke_frames: Option<u32>) -> Result<Option<SmokeReport>, AppError> {
+/// With `replay`, the window opens on that recorded run instead of the
+/// first lab; a smoke run then plays that run, round and round, instead of
+/// showing the labs.
+pub fn run(
+    smoke_frames: Option<u32>,
+    replay: Option<(ReplayRun, ReplayRequest)>,
+) -> Result<Option<SmokeReport>, AppError> {
     let outcome = Rc::new(Cell::new(None));
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -109,7 +117,7 @@ pub fn run(smoke_frames: Option<u32>) -> Result<Option<SmokeReport>, AppError> {
     eframe::run_native(
         "Kenoma",
         options,
-        Box::new(move |context| Ok(Box::new(KenomaApp::new(context, smoke)))),
+        Box::new(move |context| Ok(Box::new(KenomaApp::new(context, smoke, replay)))),
     )
     .map_err(|error| match error {
         eframe::Error::Wgpu(error) => AppError::Gpu(error.to_string()),
@@ -143,7 +151,11 @@ struct KenomaApp {
 }
 
 impl KenomaApp {
-    fn new(context: &eframe::CreationContext<'_>, smoke: Option<Smoke>) -> Self {
+    fn new(
+        context: &eframe::CreationContext<'_>,
+        smoke: Option<Smoke>,
+        replay: Option<(ReplayRun, ReplayRequest)>,
+    ) -> Self {
         // Where the windowing layer cannot say whether the desktop is light
         // or dark (X11), ask the desktop. egui uses this only while its theme
         // preference is "System" and the windowing layer stays silent.
@@ -156,11 +168,21 @@ impl KenomaApp {
         let render_state = context.wgpu_render_state.as_ref();
         Self {
             workbench: render_state.map(|state| {
-                Workbench::new(Graphics {
+                let mut workbench = Workbench::new(Graphics {
                     device: state.device.clone(),
                     queue: state.queue.clone(),
                     egui_renderer: state.renderer.clone(),
-                })
+                });
+                if let Some((run, request)) = replay {
+                    workbench.show_replay(run);
+                    let configured = workbench
+                        .replay_mut()
+                        .map(|player| request.configure(player));
+                    if let Some(Err(message)) = configured {
+                        workbench.note_replay_error(message);
+                    }
+                }
+                workbench
             }),
             adapter: render_state.map_or_else(
                 || "none".to_owned(),
@@ -201,20 +223,39 @@ impl KenomaApp {
                 ));
             }
             smoke.finished = true;
+            // A smoke run of a recorded run shows that run alone, and its
+            // own viewport does the drawing.
+            let (viewport_frames, labs_listed) = match workbench.replay() {
+                Some(player) => (player.viewport().frames_rendered(), vec![player.title()]),
+                None => (
+                    workbench.viewport().frames_rendered(),
+                    workbench
+                        .lab_names()
+                        .into_iter()
+                        .map(str::to_owned)
+                        .collect(),
+                ),
+            };
             smoke.outcome.set(Some(SmokeReport {
                 frames_wanted: smoke.frames_wanted,
                 frames_drawn: smoke.frames_drawn,
-                viewport_frames: workbench.viewport().frames_rendered(),
+                viewport_frames,
                 labs_shown: std::mem::take(&mut smoke.labs_shown),
-                labs_listed: workbench
-                    .lab_names()
-                    .into_iter()
-                    .map(str::to_owned)
-                    .collect(),
+                labs_listed,
                 problems: std::mem::take(&mut smoke.problems),
                 adapter: self.adapter.clone(),
             }));
             context.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+
+        if let Some(player) = workbench.replay_mut() {
+            // Play the run round and round, so that every frame is drawn.
+            player.playback_mut().looping = true;
+            if !player.playback().playing() {
+                player.playback_mut().set_speed(1.0);
+                player.playback_mut().set_playing(true);
+            }
             return;
         }
 
@@ -264,11 +305,15 @@ impl eframe::App for KenomaApp {
 
         if let Some(smoke) = self.smoke.as_mut().filter(|smoke| !smoke.finished) {
             smoke.frames_drawn += 1;
-            let showing = workbench
-                .selected()
-                .filter(|_| workbench.session().is_some())
-                .and_then(|index| workbench.lab_names().get(index).copied());
-            if let Some(name) = showing {
+            let showing = match workbench.replay() {
+                Some(player) => Some(player.title()),
+                None => workbench
+                    .selected()
+                    .filter(|_| workbench.session().is_some())
+                    .and_then(|index| workbench.lab_names().get(index).copied())
+                    .map(str::to_owned),
+            };
+            if let Some(name) = showing.as_deref() {
                 if !smoke.labs_shown.iter().any(|shown| shown == name) {
                     smoke.labs_shown.push(name.to_owned());
                 }

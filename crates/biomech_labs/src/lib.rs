@@ -79,3 +79,12 @@ pub fn names() -> Vec<&'static str> {
 pub fn create(name: &str) -> Result<Box<dyn Lab>, LabError> {
     labs::create(name)
 }
+
+/// The bone surfaces the arm labs draw for `arm` (at its atlas size), each
+/// with the name of the body that carries it. Each surface is in its body's
+/// frame: origin at the body's joint centre, axes parallel to the world's in
+/// the atlas pose. A viewer of a recorded run places them with the
+/// skeleton's kinematics, as the labs do.
+pub fn arm_bone_surfaces(arm: &biomech_arm::Arm) -> Result<Vec<(String, MeshAsset)>, LabError> {
+    labs::bone_surfaces(arm)
+}

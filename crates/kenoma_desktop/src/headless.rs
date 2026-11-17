@@ -16,6 +16,8 @@ use glam::{Vec2, Vec3};
 
 use crate::gpu::{Gpu, GpuError};
 use crate::lab_scene;
+use crate::replay::player::{Cut, CutAxis};
+use crate::replay::{ReplayPlayer, ReplayRun};
 use crate::scene3d::{read_texture_rgba8, Framing, ReadbackError, COLOR_FORMAT};
 use crate::session::{Session, SettingError};
 use crate::theme::{Palette, Theme};
@@ -104,6 +106,8 @@ pub enum HeadlessError {
     Interface(String),
     #[error(transparent)]
     Readback(#[from] ReadbackError),
+    #[error("the recorded run could not be shown: {0}")]
+    Replay(String),
     #[error("could not write {path}: {reason}")]
     Write { path: PathBuf, reason: String },
 }
@@ -239,7 +243,7 @@ fn capture_viewport(
     let screen =
         egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width as f32, height as f32));
     let mut labels_visible = 0;
-    let rgba = painter.paint(gpu, request.size, 1, |ui| {
+    let rgba = painter.paint(gpu, request.size, 1, None, |ui| {
         if let Some(texture) = texture {
             labels_visible = viewport::paint(ui.painter(), screen, texture, &frame, palette);
         }
@@ -285,7 +289,9 @@ fn capture_window(
         workbench.look_from(wanted);
     }
 
-    let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, |ui| workbench.ui(ui))?;
+    let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, None, |ui| {
+        workbench.ui(ui)
+    })?;
     if let Some(problem) = workbench.take_problems().into_iter().next() {
         return Err(HeadlessError::Interface(problem));
     }
@@ -330,12 +336,14 @@ impl Painter {
     /// the last one as RGBA bytes.
     ///
     /// `ui` may lock [`Self::renderer`] while it runs; this method holds the
-    /// lock only between frames.
+    /// lock only between frames. With `pointer`, the mouse rests at that
+    /// point of the image in every pass, so what it hovers shows.
     fn paint(
         &self,
         gpu: &Gpu,
         size: [u32; 2],
         passes: u32,
+        pointer: Option<egui::Pos2>,
         mut ui: impl FnMut(&mut egui::Ui),
     ) -> Result<Vec<u8>, ReadbackError> {
         let [width, height] = size;
@@ -346,6 +354,9 @@ impl Painter {
             let input = egui::RawInput {
                 screen_rect: Some(screen),
                 time: Some(f64::from(pass) * PASS_INTERVAL),
+                events: pointer
+                    .map(|at| vec![egui::Event::PointerMoved(at)])
+                    .unwrap_or_default(),
                 ..egui::RawInput::default()
             };
             let output = self.context.run_ui(input, &mut ui);
@@ -444,6 +455,161 @@ pub fn write_png(path: &Path, width: u32, height: u32, rgba: &[u8]) -> Result<()
         .write_image_data(rgba)
         .map_err(|error| failed(error.to_string()))?;
     writer.finish().map_err(|error| failed(error.to_string()))
+}
+
+/// A recorded run to open: in the window, or rendered to an image.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReplayRequest {
+    /// The recording (`.kenrun`).
+    pub run: PathBuf,
+    /// Its stress file; when `None`, the `.kenstress` of the same name
+    /// beside the recording, if there is one.
+    pub stress: Option<PathBuf>,
+    /// The frame to show, from 0; the first when `None`.
+    pub frame: Option<usize>,
+    /// What to colour the muscles by: a stress quantity's key,
+    /// `activation` or `plain`. The player's default when `None`.
+    pub colour: Option<String>,
+    /// A cut square to an axis, at a percentage across the run's box.
+    pub cut: Option<(CutAxis, u32)>,
+    pub hide_bones: bool,
+    /// For an image: the pixel the mouse rests on.
+    pub pointer: Option<[u32; 2]>,
+    pub size: [u32; 2],
+    pub theme: Theme,
+    pub subject: Subject,
+    /// Azimuth and elevation to look from, whole degrees.
+    pub direction: Option<[i32; 2]>,
+    pub zoom_percent: Option<u32>,
+}
+
+impl ReplayRequest {
+    /// The stress file to open with the run, if any.
+    pub fn stress_path(&self) -> Option<PathBuf> {
+        self.stress
+            .clone()
+            .or_else(|| crate::replay::open::companion_stress(&self.run))
+    }
+
+    /// Sets a player up as the request asks.
+    pub fn configure(&self, player: &mut ReplayPlayer) -> Result<(), String> {
+        let cut = self.cut.map(|(axis, percent)| Cut {
+            axis,
+            at: percent as f32 / 100.0,
+            flip: false,
+        });
+        player.configure(self.frame, self.colour.as_deref(), cut, self.hide_bones)?;
+        if self.direction.is_some() || self.zoom_percent.is_some() {
+            let camera = player.viewport_mut().camera_mut();
+            if let Some([azimuth, elevation]) = self.direction {
+                let [now_azimuth, now_elevation] = [camera.azimuth(), camera.elevation()];
+                camera.orbit(
+                    (azimuth as f32).to_radians() - now_azimuth,
+                    (elevation as f32).to_radians() - now_elevation,
+                );
+            }
+            if let Some(percent) = self.zoom_percent {
+                camera.zoom_by(100.0 / percent as f32);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A rendered replay and what the pointer read.
+#[derive(Clone, Debug)]
+pub struct ReplayShot {
+    pub shot: Screenshot,
+    /// What lay under the pointer, as the readout shows it.
+    pub pointed: Option<String>,
+}
+
+/// Opens a recorded run and renders it as `request` asks.
+pub fn capture_replay(request: &ReplayRequest) -> Result<ReplayShot, HeadlessError> {
+    let [width, height] = request.size;
+    if width == 0 || height == 0 {
+        return Err(ViewportError::Render(crate::scene3d::RenderError::EmptyTarget).into());
+    }
+    let run = ReplayRun::open(&request.run, request.stress_path().as_deref())
+        .map_err(|error| HeadlessError::Replay(error.to_string()))?;
+    let gpu = Gpu::headless()?;
+    let painter = Painter::new(&gpu, request.theme);
+    let graphics = Graphics {
+        device: gpu.device.clone(),
+        queue: gpu.queue.clone(),
+        egui_renderer: Arc::clone(&painter.renderer),
+    };
+    let pointer = request.pointer.map(|[x, y]| egui::pos2(x as f32, y as f32));
+    let palette = Palette::of(request.theme);
+    let (rgba, time, pointed) = match request.subject {
+        Subject::Window => {
+            let mut workbench = Workbench::new(graphics);
+            workbench.show_replay(run);
+            let player = workbench
+                .replay_mut()
+                .ok_or_else(|| HeadlessError::Replay("the run did not open".into()))?;
+            request.configure(player).map_err(HeadlessError::Replay)?;
+            let rgba = painter.paint(&gpu, request.size, WINDOW_PASSES, pointer, |ui| {
+                workbench.ui(ui)
+            })?;
+            if let Some(problem) = workbench.take_problems().into_iter().next() {
+                return Err(HeadlessError::Interface(problem));
+            }
+            let player = workbench
+                .replay()
+                .ok_or_else(|| HeadlessError::Replay("the run closed".into()))?;
+            (rgba, frame_time(player), player.pointed().map(|p| p.text()))
+        }
+        Subject::Viewport => {
+            let mut player = ReplayPlayer::new(run, &graphics);
+            request
+                .configure(&mut player)
+                .map_err(HeadlessError::Replay)?;
+            let rgba = painter.paint(&gpu, request.size, WINDOW_PASSES, pointer, |ui| {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, |ui| player.show_view(ui, &graphics, palette));
+            })?;
+            if let Some(error) = player.viewport().last_error() {
+                return Err(HeadlessError::Interface(error.to_string()));
+            }
+            (
+                rgba,
+                frame_time(&player),
+                player.pointed().map(|p| p.text()),
+            )
+        }
+    };
+    Ok(ReplayShot {
+        shot: Screenshot {
+            width,
+            height,
+            rgba,
+            time,
+            labels_visible: 0,
+            labels_total: 0,
+            adapter: gpu.describe(),
+        },
+        pointed,
+    })
+}
+
+fn frame_time(player: &ReplayPlayer) -> f64 {
+    player
+        .run()
+        .frames
+        .get(player.playback().frame())
+        .map_or(0.0, |frame| frame.time)
+}
+
+/// Renders a recorded run and writes it to `path`.
+pub fn replay_screenshot(
+    request: &ReplayRequest,
+    path: &Path,
+) -> Result<ReplayShot, HeadlessError> {
+    let shot = capture_replay(request)?;
+    write_png(path, shot.shot.width, shot.shot.height, &shot.shot.rgba)?;
+    Ok(shot)
 }
 
 /// Captures a lab and writes it to `path`.
