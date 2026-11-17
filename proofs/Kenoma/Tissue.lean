@@ -343,6 +343,28 @@ theorem green_rigid {n : ℕ} (Q F : Matrix (Fin n) (Fin n) ℝ) (hQ : Qᵀ * Q 
     (Q * F)ᵀ * (Q * F) = Fᵀ * F := by
   rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Qᵀ, hQ, Matrix.one_mul]
 
+/-- **A decay per period gives the damping ratio.** A single mode with damping
+ratio `0 ≤ ζ < 1` keeps `e^(−δ)` of its amplitude each period, with the
+logarithmic decrement `δ = 2πζ/√(1 − ζ²)`; and `δ/√(4π² + δ²)` returns
+exactly `ζ`. So a measured decay and a damping ratio are one quantity, which
+is how the book compares the model's wobble with measured ones (chapter
+"Tissue that loses energy"). Rust item:
+`tissue::viscosity::damping_ratio_of_decrement`. -/
+theorem decrement_damping_ratio {ζ : ℝ} (h0 : 0 ≤ ζ) (h1 : ζ < 1) :
+    (2 * π * ζ / Real.sqrt (1 - ζ ^ 2)) /
+        Real.sqrt (4 * π ^ 2 + (2 * π * ζ / Real.sqrt (1 - ζ ^ 2)) ^ 2) = ζ := by
+  have hpos : 0 < 1 - ζ ^ 2 := by nlinarith
+  have hs0 : 0 < Real.sqrt (1 - ζ ^ 2) := Real.sqrt_pos.mpr hpos
+  have hss : Real.sqrt (1 - ζ ^ 2) ^ 2 = 1 - ζ ^ 2 := Real.sq_sqrt hpos.le
+  have hpi : 0 < π := Real.pi_pos
+  have key : 4 * π ^ 2 + (2 * π * ζ / Real.sqrt (1 - ζ ^ 2)) ^ 2
+      = (2 * π / Real.sqrt (1 - ζ ^ 2)) ^ 2 := by
+    rw [div_pow, div_pow, hss]
+    field_simp
+    ring
+  rw [key, Real.sqrt_sq (by positivity)]
+  field_simp
+
 end
 
 end Kenoma.Tissue

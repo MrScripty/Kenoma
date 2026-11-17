@@ -459,6 +459,7 @@ FILE_SUBJECT = {
     "muscle-anatomy": "muscle", "muscle-leverage": "muscle", "muscle-models": "muscle",
     "muscle-stages": "muscle", "physiology": "muscle", "tissue": "muscle",
     "elbow-ligaments-3d": "ligament", "real-joints": "ligament",
+    "book-solving-dynamics": "maths",
 }
 PARTICLES = {"van", "von", "der", "den", "de", "del", "della", "da", "dos", "du", "di", "la", "le", "ten",
              "ter", "'t"}

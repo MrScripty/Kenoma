@@ -32,7 +32,7 @@ use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
-use biomech::tissue::viscosity::{RateRule, ViscousBody, Voigt};
+use biomech::tissue::viscosity::{damping_ratio_of_decrement, RateRule, ViscousBody, Voigt};
 use biomech::wrap::{wrap, Obstacle, Sense};
 use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
 
@@ -1750,6 +1750,47 @@ fn trapezoidal_rule_loses_exactly_the_viscous_mean_work() {
     }
 }
 
+// Kenoma.TimeStepping.backwardEuler_damped_energy
+#[test]
+fn backward_euler_loses_the_damper_s_work_and_its_own_numerical_share() {
+    // One coordinate, mass m, damper c, spring k, stepped by the simulator's
+    // `Integrator::BackwardEuler`: its inertia term ½ m c_I (x − x̂)², the
+    // spring ½ k x² and the damper's backward-rate potential
+    // (c/2h)(x − x₀)² (`RateRule::Backward`), minimised exactly. The energy
+    // falls by c h v₁² (viscous) plus m Δv²/2 + k Δx²/2 (numerical).
+    let integrator = Integrator::BackwardEuler;
+    for (m, c, k, h) in [
+        (1.0, 0.3, 4.0, 0.1),
+        (0.02, 0.5, 300.0, 0.005),
+        (2.0, 0.0, 9.0, 0.3),
+    ] {
+        let mut x = vec![Vector3::new(1.0, 0.0, 0.0)];
+        let mut motion = NodeMotion::at_rest(1);
+        motion.velocities[0] = Vector3::new(-0.4, 0.0, 0.0);
+        let energy = |x: f64, v: f64| 0.5 * m * v * v + 0.5 * k * x * x;
+        for _ in 0..40 {
+            let Prediction {
+                coefficient,
+                anchor,
+            } = integrator.predict(h, &x, &motion);
+            let (x0, v0) = (x[0].x, motion.velocities[0].x);
+            let x1 = (m * coefficient * anchor[0].x + c / h * x0) / (m * coefficient + k + c / h);
+            let end = vec![Vector3::new(x1, 0.0, 0.0)];
+            motion = integrator.advance(h, &x, &end, &motion);
+            let v1 = motion.velocities[0].x;
+            let viscous = c * h * v1 * v1;
+            let numerical = 0.5 * m * (v1 - v0).powi(2) + 0.5 * k * (x1 - x0).powi(2);
+            let change = energy(x1, v1) - energy(x0, v0);
+            assert!(
+                (change + viscous + numerical).abs() < 1e-12 * energy(x0, v0).max(1e-12),
+                "m {m} c {c} k {k} h {h}: change {change}, viscous {viscous}, numerical \
+                 {numerical}"
+            );
+            x = end;
+        }
+    }
+}
+
 // --------------------------------------------------------------- control ----
 
 // Kenoma.Control.leastEffort_minimises
@@ -2420,6 +2461,27 @@ fn voigt_damping_ignores_a_rigid_motion() -> TestResult {
         assert!(force < 1e-12, "force {force} N at {angle} rad");
     }
     Ok(())
+}
+
+// Kenoma.Tissue.decrement_damping_ratio
+#[test]
+fn a_decrement_returns_the_damping_ratio_it_came_from() {
+    // δ = 2πζ/√(1 − ζ²) for ζ across [0, 1), then back through
+    // `damping_ratio_of_decrement`; and the sampled decay of a damped
+    // oscillator x = e^(−ζωt) cos(ω_d t) read back to its ζ.
+    for i in 0..100 {
+        let zeta = f64::from(i) / 100.0;
+        let decrement = 2.0 * PI * zeta / (1.0 - zeta * zeta).sqrt();
+        let back = damping_ratio_of_decrement(decrement);
+        assert!((back - zeta).abs() < 1e-14, "ζ {zeta}: {back}");
+    }
+    let (omega, zeta) = (2.0 * PI * 13.4, 0.2_f64);
+    let damped = omega * (1.0 - zeta * zeta).sqrt();
+    let period = 2.0 * PI / damped;
+    // Successive peaks of the same sign are one period apart.
+    let peak = |n: f64| (-zeta * omega * n * period).exp();
+    let decrement = (peak(0.0) / peak(1.0)).ln();
+    assert!((damping_ratio_of_decrement(decrement) - zeta).abs() < 1e-12);
 }
 
 // ----------------------------------------------------------------- rigid ----

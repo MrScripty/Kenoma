@@ -1284,3 +1284,35 @@ value = "23 mm2"
 subjects = "9 living young men, 22 y"
 method = "in vivo imaging"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/solving/tissue_wobble.rs::SHEAR"
+value = 5230.0
+unit = "Pa"
+quantity = "Shear modulus of relaxed muscle in the wobble and ledger labs"
+derivation = "direct"
+how = "eby2015 Table 1, relaxed biceps at 90 deg in adults 20-29 y (5.23 kPa), the value the tissue model uses (tissue-spec.toml) and rounds P5 and P9 used for their blocks."
+why = "Measured relaxed muscle; the same block as the reports whose numbers the chapters quote."
+evidence = "one source"
+[[parameter.candidates]]
+source = "eby2015"
+value = "5.23 (SD 1.86) kPa at 90 deg, 20-29 y"
+subjects = "45 adults aged 20-29 of 133"
+method = "in vivo elastography"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/solving/tissue_wobble.rs::MEASURED_HZ"
+value = 13.4
+unit = "Hz"
+quantity = "Forearm soft tissue's vibration frequency, for comparison in the wobble lab"
+derivation = "direct"
+how = "pain2002 Table 1, second spectral peak of the anterior forearm's skin markers after palm-heel impacts, 13.4 +/- 2.2 Hz."
+why = "The only arm-specific measurement of the soft tissue's vibration found; a comparison, not a model input."
+evidence = "one source"
+[[parameter.candidates]]
+source = "pain2002"
+value = "13.4 (SD 2.2) Hz (markers); 14.1 (SD 2.1) Hz (sectors)"
+subjects = "1 man, 27 y, 85 kg, 10 % body fat; 27 strikes"
+method = "skin markers at 240 Hz, spectral analysis"
+used = true

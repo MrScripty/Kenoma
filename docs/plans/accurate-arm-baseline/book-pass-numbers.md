@@ -129,3 +129,12 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From book task B2c (the chapters on inertia, damping and the energy ledger)
+
+New chapters `book/src/solving/inertia.md`, `damping.md` and `energy-ledger.md` sit between `coupling.md` and `trust.md`. Sentences elsewhere that should change:
+
+- **`book/src/solving/coupling.md`**, the closing "**Next:**" line points to `trust.md`; it should lead to [When tissue's own inertia matters](inertia.md). Its leaves-out item "**The muscle's own mass.** The tissue has none. In the arm its mass is counted in the bones'" should point to `inertia.md`.
+- **`book/src/solving/stiff-steps.md`**, leaves-out item "**Fast motion that should be kept.**": the tissue's own integrators (backward Euler, trapezoidal, Bossak) are in `inertia.md` and can be linked there.
+- **`book/src/tissue/fibre-speed.md`:29** ("the passive part pulls the same whether the fibre is moving or not") can link to `damping.md` for the ground substance's viscous stress.
+- The damping value (η = 25 Pa·s; ζ 0.15–0.25 composite) is stated in `damping.md` as provisional. When R14c settles it, `damping.md` (sections "How much tissue loses", "The viscous law", the worked example, the table) and the default of the `damped-wobble` lab (`crates/biomech_labs/src/labs/solving/tissue_wobble.rs`, `Experiment::default_viscosity`) change together.

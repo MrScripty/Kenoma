@@ -70,6 +70,9 @@
 - [Stiff equations and implicit steps](solving/stiff-steps.md)
 - [Solving many equations at once](solving/linear-systems.md)
 - [Tissue and skeleton together](solving/coupling.md)
+- [When tissue's own inertia matters](solving/inertia.md)
+- [Tissue that loses energy](solving/damping.md)
+- [Keeping the books on energy](solving/energy-ledger.md)
 - [How the simulator is checked](solving/trust.md)
 
 # The arm

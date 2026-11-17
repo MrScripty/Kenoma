@@ -112,6 +112,7 @@ Proofs: [TimeStepping.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs
 - **The trapezoidal rule keeps the swing's energy exactly**, for every step size. It adds no damping of its own.
 - **A step of tissue with mass is a search for the lowest point of an energy whose answer obeys Newton's second law.** For one coordinate on a spring of stiffness $k$, $\tfrac12 c(x - \hat x)^2 + \tfrac12 kx^2$ is least where $c(x - \hat x) + kx = 0$. *Used for:* this is why the tissue's step with inertia can use the same search for balance as the step without.
 - **With a damper, the trapezoidal rule loses exactly the damper's work and nothing more.** For mass $m$, damper $c$ and spring $k$, one step of length $h$ lowers the energy by $c\,h\,\bar v^2$, with $\bar v$ the mean of the speeds at the two ends of the step. *Used for:* the energy ledger books the damper's work as the tissue's viscous loss; with this rule nothing is left over for the integrator.
+- **With a damper, backward Euler loses the damper's work and more.** One step lowers the energy by $c\,h\,v_1^2 + \tfrac12 m(v_1 - v_0)^2 + \tfrac12 k(x_1 - x_0)^2$, with $v_0$ and $v_1$ the speeds and $x_0$ and $x_1$ the positions at the two ends of the step. The first term is the damper's work; the other two are lost by the rule alone. *Used for:* the energy ledger books the two parts separately, as viscous and numerical; see [keeping the books on energy](../solving/energy-ledger.md).
 - **The faster a motion should die away, the more completely one TR-BDF2 step removes it.** The multiplier tends to zero as the decay rate grows. *Used for:* stiff systems, such as a muscle on a stiff tendon, where a rule without this property must take tiny steps or ring.
 
 ## Sharing load between muscles
@@ -146,6 +147,7 @@ Proofs: [Tissue.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 - **The stress the code computes for the ground substance is exactly the rate at which its energy changes with each entry of $F$.** *Used for:* the solver finds the resting shape by following forces downhill in energy, which works only if force and energy agree.
 - **The viscous damping of the ground substance never puts energy in.** The quantity it charges for a rate of shape change, $\operatorname{tr}(M^2) - (\operatorname{tr} M)^2/3$ for a symmetric matrix $M$, is never negative. *Used for:* the tissue's damping can only remove energy.
 - **A rigid turn leaves the strain as it was**: $(QF)^\mathsf{T}(QF) = F^\mathsf{T}F$ for a rotation $Q$. *Used for:* the damping is built on this strain, so a piece of tissue carried round by a bone without changing shape is never damped.
+- **A decay per period and a damping ratio are one number.** A swing with damping ratio $\zeta$ between 0 and 1 shrinks each period by the factor $e^{-\delta}$ with $\delta = 2\pi\zeta/\sqrt{1 - \zeta^2}$, and $\delta/\sqrt{4\pi^2 + \delta^2}$ gives $\zeta$ back exactly. *Used for:* turning a measured decay into the damping ratio the tissue's viscosity is compared with; see [tissue that loses energy](../solving/damping.md).
 
 ## Rigid skeleton
 

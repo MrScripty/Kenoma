@@ -11,6 +11,7 @@ mod stiff_decay;
 mod stiff_tendon;
 mod tissue_iterations;
 mod tissue_skeleton;
+mod tissue_wobble;
 
 use crate::view::{Frame, Item, PlotSpec, Readout, Role, Series, SeriesKind, Source};
 use crate::{Lab, LabError};
@@ -21,6 +22,9 @@ pub(crate) const NAMES: &[&str] = &[
     "descent-paths",
     "tissue-iterations",
     "tissue-skeleton",
+    "tissue-wobble",
+    "damped-wobble",
+    "energy-ledger",
     "step-halving",
 ];
 
@@ -34,6 +38,15 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "descent-paths" => Some(Ok(Box::new(descent_paths::DescentPathsLab::new()))),
         "tissue-iterations" => Some(boxed(tissue_iterations::TissueIterationsLab::new())),
         "tissue-skeleton" => Some(boxed(tissue_skeleton::TissueSkeletonLab::new())),
+        "tissue-wobble" => Some(boxed(tissue_wobble::TissueWobbleLab::new(
+            tissue_wobble::Experiment::Wobble,
+        ))),
+        "damped-wobble" => Some(boxed(tissue_wobble::TissueWobbleLab::new(
+            tissue_wobble::Experiment::DampedWobble,
+        ))),
+        "energy-ledger" => Some(boxed(tissue_wobble::TissueWobbleLab::new(
+            tissue_wobble::Experiment::Ledger,
+        ))),
         "step-halving" => Some(boxed(step_halving::StepHalvingLab::new())),
         _ => None,
     }
