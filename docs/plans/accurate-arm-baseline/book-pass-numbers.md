@@ -129,3 +129,13 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+
+## From tissue round 12 (the triceps; `reports/tissue-round12-triceps.md`)
+
+Nothing changes while the variants are not adopted. If the owner adopts the medial head's 85 mm (variant `medial-85`), these sentences change:
+
+- **`book/src/arm/anatomy.md`:98**, "The medial head's path is almost exactly as long as its fibres, which leaves it a tendon of a few millimetres": with 85 mm fibres it has a tendon of 25 mm.
+- **`book/src/muscle/whole-arm-1d.md`:325**, "The tendon slack length of the medial head of triceps comes out at 3.8 mm. The table gives this head the fibre length of the lateral head, 114 mm": 25.0 mm, from a derived 85 mm (R14a2); the medial head leaves the list of near-rigid tendons (four remain).
+- Elbow extension strength as the build report quotes it (35.6, 35.1, 35.4, 38.3 and 39.4 N·m against Frey-Law 2012; 0.63 of Holzbaur 2007's men) becomes 37.2, 37.0, 37.7, 40.6 and 41.4 N·m and 0.665, wherever a chapter quotes it.
+- If `triceps_origins` were adopted, `book/src/arm/anatomy.md`:98's "the lateral head and the medial head start on the back of the humerus, above and below the groove of the radial nerve" would become true of the tissue model too; no chapter sentence states the present fibre-span rule. It is not recommended (the report's section 3).

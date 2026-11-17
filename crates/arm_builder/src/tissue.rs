@@ -1817,11 +1817,22 @@ pub fn build_variant(
             &up_humerus,
             reach,
         )?;
+        // Where the two shapes as written do not lie together over the
+        // sheet's range, the sheet is not built, and the report says so: a
+        // tie across a gap would be a bond the anatomy does not have.
         if vertices.is_empty() {
-            return Err(BuildError::Spec(format!(
-                "sheet `{}`: `{}` does not lie on `{}` over its range",
-                sheet.name, sheet.from, sheet.into
-            )));
+            sheet_notes.push(format!(
+                "**{}** (option `{}`): NOT BUILT — `{}` lies nowhere within {} mm of `{}` from {} \
+                 to {} mm above the olecranon tip in the shapes as written.",
+                sheet.name,
+                sheet.option.as_deref().unwrap_or(""),
+                sheet.from,
+                spec.contact_reach_mm,
+                sheet.into,
+                sheet.start.value_mm,
+                sheet.stop.value_mm
+            ));
+            continue;
         }
         let area: f64 = vertices.iter().map(|&v| from_surface.area[v]).sum();
         let levels = vertices

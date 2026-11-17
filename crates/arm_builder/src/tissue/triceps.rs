@@ -228,7 +228,7 @@ impl<'a> Groove<'a> {
                 |(low, high), &(_, x)| (low.min(x), high.max(x)),
             );
         let width = high - low;
-        if !(width > 1e-3) {
+        if width.is_nan() || width <= 1e-3 {
             return None;
         }
         let across = (x - low) / width;
