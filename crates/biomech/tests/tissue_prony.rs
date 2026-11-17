@@ -879,6 +879,28 @@ fn the_anisotropic_matrix_rings_slower_when_it_shears_across_the_fibres() -> Tes
     }
     assert!((found[1] / found[0] - 1.0).abs() < 0.1, "{found:?}");
     assert!(found[2] < 0.8 * found[0], "{found:?}");
+    // The anisotropic shape alone (an elastic matrix, no branches), as
+    // `matrix-anisotropic` without `matrix=prony` gives it.
+    let mut tissue = block_with(MatrixShape { transverse_ratio: ratio }, Vector3::z())?;
+    let bricks = tissue.body(0).map_or(0, |b| b.solid.elements().len());
+    tissue.set_viscoelastic(
+        0,
+        Some((
+            MatrixLaw {
+                series: PronySeries {
+                    equilibrium: 1.0,
+                    terms: Vec::new(),
+                },
+                shape: MatrixShape { transverse_ratio: ratio },
+            },
+            &vec![true; bricks],
+        )),
+        None,
+    )?;
+    let (x, _) = ring_in(tissue, Integrator::bossak(0.5), 0.0025, 0.4)?;
+    let (period, kept) = period_and_decay(&x, 0.0025, 2.5);
+    println!("anisotropic, elastic, fibres along z: {:.2} Hz, {kept:.3} kept per period", 1.0 / period);
+    assert!(period.is_finite());
     Ok(())
 }
 

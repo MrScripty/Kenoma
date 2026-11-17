@@ -496,7 +496,7 @@ impl BodyStep {
                 for (g, grads) in gradients.iter().enumerate() {
                     let p = 8 * index + g;
                     let f0 = deformation_gradient(&x0, grads);
-                    if let (Some(m), true) = (&law.matrix, reference > 0.0) {
+                    if let (Some(m), true) = (&law.matrix, reference > 0.0 && nm > 0) {
                         let s0 = unit_stress(&f0, m.shape, &element.fibre).map_err(wrap(index))?;
                         let mut h = Matrix3::zeros();
                         for (i, (t, (a, b))) in
@@ -506,7 +506,7 @@ impl BodyStep {
                         }
                         matrix_history[p] = h;
                     }
-                    if let (Some(m), true) = (&law.fibre, modulus > 0.0) {
+                    if let (Some(m), true) = (&law.fibre, modulus > 0.0 && nf > 0) {
                         let (_, s0) = fibre_stress(solid, index, &f0).map_err(wrap(index))?;
                         let mut h = 0.0;
                         for (i, (t, (a, b))) in
