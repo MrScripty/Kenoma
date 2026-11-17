@@ -113,3 +113,11 @@ No number changes. Proposed additions to **`book/src/appendix/build.md`**:
 ## From round P7 (semismooth contact and switching counts; `reports/p7-semismooth-contact.md`)
 
 Nothing changes while the toggles are off (the default), and no chapter quotes P3's reading that the iterations spent below 1 N come from contact switching. If a chapter is written on the solver's cost, it should give P7's count instead: only 403 of the 2,542 iterations taken below 1 N in the 2 kg curl (16 %) follow a contact switch. If `semismooth` were turned on by default, **`book/src/tissue/contact.md`** :61–65 and :193 (the penalty sized for a twentieth of a brick at the largest pressure; "too soft a penalty and the bodies sink") would describe only the search's matrix, because the gaps of pressed points would close exactly.
+
+## From round P10 (shared-surface interfaces; `reports/p10-shared-interfaces.md`)
+
+Nothing changes while the toggles are off (the default), and they are not recommended on the atlas surfaces. If the shared interfaces are adopted after gap-free surfaces are built, these sentences change:
+
+- **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
+- **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
+- No number quoted in the book changes.

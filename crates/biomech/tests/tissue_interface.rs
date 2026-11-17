@@ -334,8 +334,8 @@ fn solve(
 /// The balance of `bodies` (each with its activations) held together by
 /// `interface` with its closest points held through each search and paired
 /// again after it, the search repeated while any point changes triangle
-/// with another gap (at most ten times; `SharedInterface::renew`), as
-/// `CoupledTissue` drives a held interface with `interface-repair=10`.
+/// with another gap (at most `rounds` times; `SharedInterface::renew`), as
+/// `CoupledTissue` drives a held interface with `interface-repair=rounds`.
 /// Returns the work, and the number of points paired on another triangle
 /// and with another gap.
 fn solve_held(
@@ -344,10 +344,11 @@ fn solve_held(
     x: &mut [Vector3<f64>],
     held: &[Held],
     tolerance: f64,
+    rounds: usize,
 ) -> Fallible<(Work, usize, usize)> {
     let (mut moved, mut stale) = interface.renew(x)?;
     let mut total = Work::default();
-    for _ in 0..=10 {
+    for round in 0..=rounds {
         let mut system = System::new();
         for (solid, activations) in bodies {
             system.add_body(solid, activations, None);
@@ -355,6 +356,9 @@ fn solve_held(
         system.add_term(&*interface);
         let (_, work) = counted(|| solve(&system, x, held, tolerance))?;
         total.add(&work);
+        if round == rounds {
+            break;
+        }
         let (changed, read) = interface.renew(x)?;
         moved += changed;
         stale += read;
@@ -1063,7 +1067,10 @@ fn remove_caps_and_close(
 
 /// Pass marks (step 2), set before running, for a core of fibres along its
 /// axis, fully activated (peak 20 kPa), shortening inside a sleeve three
-/// times stiffer, both held at the lower end, on 1.5 mm cubes:
+/// times stiffer, both held at the lower end (set for 1.5 mm cubes; run on
+/// 2 mm cubes, activation raised in four steps, the pairing held through
+/// each search and renewed between them, because on 1.5 mm cubes with the
+/// pairing renewed within each search one law took over 50 minutes):
 ///  - Laplace: the sleeve's hoop force per length over the middle third,
 ///    `∫σ_θθ dr`, equals the interface pressure there times the radius,
 ///    `p a`, within 10 % (tied-normal frictionless);
@@ -1089,7 +1096,7 @@ fn a_core_shortening_in_a_sleeve_obeys_laplace_and_leaves_no_gap() -> TestResult
             let ramp = [activation];
             let bodies: [(&Solid, &[f64]); 2] =
                 [(&rig.core.solid, &ramp), (&rig.sleeve.solid, &[])];
-            let (work, moved, stale) = solve_held(&bodies, &mut interface, &mut x, &held, 1e-6)?;
+            let (work, moved, stale) = solve_held(&bodies, &mut interface, &mut x, &held, 1e-6, 0)?;
             println!(
                 "{law:?} at activation {activation}: {} searches, {} iterations, {moved} on another triangle, {stale} with another gap, {:.1} s",
                 work.searches, work.iterations, work.seconds
@@ -1227,7 +1234,7 @@ fn measure_blocks_sliding_against_todays_contact() -> TestResult {
             let held = blocks.held(&mut x, *top);
             let bodies: [(&Solid, &[f64]); 2] = [(solids[0], &[]), (solids[1], &[])];
             let (step, changed_here, stale) =
-                solve_held(&bodies, &mut interface, &mut x, &held, BLOCK_TOLERANCE)?;
+                solve_held(&bodies, &mut interface, &mut x, &held, BLOCK_TOLERANCE, 10)?;
             repairs += changed_here;
             total.add(&step);
             let mut system = System::new();
@@ -1324,7 +1331,7 @@ fn measure_blocks_sliding_against_todays_contact() -> TestResult {
 #[test]
 #[ignore = "a measurement; run by hand with --test-threads=1"]
 fn measure_sleeve_against_todays_contact() -> TestResult {
-    let spacing = 0.0015;
+    let spacing = 0.002;
     let rig = Sleeve::new(spacing)?;
     let k = 0.1 * BULK / spacing;
     let held = rig.held();
@@ -1343,7 +1350,7 @@ fn measure_sleeve_against_todays_contact() -> TestResult {
             let activations = [activation];
             let bodies: [(&Solid, &[f64]); 2] =
                 [(&rig.core.solid, &activations), (&rig.sleeve.solid, &[])];
-            let (work, moved, _) = solve_held(&bodies, &mut interface, &mut x, &held, 1e-6)?;
+            let (work, moved, _) = solve_held(&bodies, &mut interface, &mut x, &held, 1e-6, 0)?;
             total.add(&work);
             repairs += moved;
         }
@@ -1403,7 +1410,7 @@ fn measure_sleeve_against_todays_contact() -> TestResult {
                 system.add_body(solid, list, None);
             }
             system.add_term(&contact);
-            let (_, work) = counted(|| solve(&system, &mut x, &held, 1e-7))?;
+            let (_, work) = counted(|| solve(&system, &mut x, &held, 1e-6))?;
             total.add(&work);
             let deepest = today.deepest(&x)?;
             let now = today.pressing(&surface, &x)?;
