@@ -72,11 +72,18 @@
 - [Tissue and skeleton together](solving/coupling.md)
 - [How the simulator is checked](solving/trust.md)
 
+# Shapes from numbers
+
+- [A muscle from a few numbers](shapes/swept-sections.md)
+- [Coordinates that live in the muscle](shapes/muscle-coordinates.md)
+- [Meshes that follow the muscle](shapes/conforming-meshes.md)
+
 # The arm
 
 - [The arm, piece by piece](arm/anatomy.md)
 - [The whole arm in three dimensions](arm/whole-arm-3d.md)
 - [Fitting the arm to a person](arm/scaling.md)
+- [One muscle, many people](arm/shape-variation.md)
 - [What the model leaves out](arm/limits.md)
 
 # Appendices

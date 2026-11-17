@@ -129,3 +129,13 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From book part B5, "Shapes from numbers" (C21–C24)
+
+The new part sits after "Solving"; the part "How good is the answer?" was not on this base, so the lead places the two when both are merged. Sentences in chapters this part does not own that should change:
+
+- **`book/src/solving/trust.md`:154**, "Next: … the book turns to the thing itself: [the arm, piece by piece]": the next chapter is now [A muscle from a few numbers](../shapes/swept-sections.md) (or the first chapter of whichever new part follows "Solving").
+- **`book/src/arm/scaling.md`:160**, "Next: [What the model leaves out](limits.md)": the next chapter is now [One muscle, many people](shape-variation.md).
+- **`book/src/tissue/bodies-from-surfaces.md`:211**, "No chapter of this book adds internal tendon": [Coordinates that live in the muscle](../shapes/muscle-coordinates.md) now treats internal tendon as a sheet in muscle coordinates, and the potential that ends on it and conducts along the muscle (round 10's `FibreField::solve_along`); round 10's internal tendons are also in the arm's spec.
+- **`book/src/arm/limits.md`** (not yet written): should list that no muscle is shaped to a person and no arm muscle has a shape model (C24), and that the swept and O-grid muscles are built but not solved (C23).
+

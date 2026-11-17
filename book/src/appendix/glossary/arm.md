@@ -72,6 +72,8 @@
 
 **Lesser tubercle** — the smaller knob in front of the head of the humerus, where subscapularis ends.
 
+**Mean shape** — the average, number by number, of the same muscle described in the same way in many people.
+
 **Medial epicondyle** — the projection on the inner side of the lower end of the humerus, where most of the muscles that bend the wrist and fingers start.
 
 **Metacarpals** — the five bones of the palm, numbered from the thumb (first) to the little finger (fifth).
@@ -83,6 +85,8 @@
 **Pectoralis major** — the fan-shaped muscle of the front of the chest, ending below the greater tubercle; it brings the arm forward and across the chest and turns it inward.
 
 **Phalanges** — the bones of the fingers and thumb: three in each finger and two in the thumb.
+
+**Principal component analysis** — a way of finding, among many lists of numbers that differ, the few directions in which they differ most, in order of how much of the difference each accounts for.
 
 **Pronator quadratus** — a small square muscle across the front of the lower ends of the ulna and radius, which turns the palm down.
 
@@ -96,9 +100,13 @@
 
 **Scapula** — the shoulder blade: the flat triangular bone on the back of the chest that carries the socket of the shoulder.
 
+**Shape mode** — one of the patterns of difference between people's muscles that principal component analysis finds; a person's muscle is the mean shape plus a weighted sum of a few of them.
+
 **Share of the variation explained** — written $r^2$: how much of the spread of one measured quantity a fitted line through another accounts for, from 0 (none) to 1 (all).
 
 **Spine of the scapula** — the plate of bone across the upper back of the scapula that divides it into a hollow above and a hollow below.
+
+**Statistical shape model** — a mean shape and its shape modes.
 
 **Stature ratio** — a person's stature divided by the atlas man's, written $\lambda$; proportional scaling multiplies every length by it.
 
@@ -117,3 +125,5 @@
 **Triceps** — the muscle on the back of the upper arm, with a long head from below the glenoid cavity and lateral and medial heads from the humerus, ending on the olecranon; it straightens the elbow.
 
 **Ulnar deviation** — tilting the hand towards the little finger.
+
+**Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.

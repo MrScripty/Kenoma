@@ -5,6 +5,7 @@ mod joints;
 mod math;
 mod muscle;
 mod rigid;
+mod shapes;
 mod skeleton;
 mod solving;
 mod tissue;
@@ -29,6 +30,7 @@ const PARTS: &[Part] = &[
     (joints::NAMES, joints::create),
     (tissue::NAMES, tissue::create),
     (solving::NAMES, solving::create),
+    (shapes::NAMES, shapes::create),
 ];
 
 pub(crate) fn names() -> Vec<&'static str> {

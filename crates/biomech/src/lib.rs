@@ -23,6 +23,7 @@ pub mod multibody;
 pub mod muscle;
 pub mod path;
 pub mod rotation;
+pub mod shape;
 pub mod spatial;
 pub mod task;
 pub mod tissue;

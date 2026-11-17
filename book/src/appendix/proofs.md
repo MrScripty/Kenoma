@@ -154,3 +154,17 @@ Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma
 - **The mass matrix of two swinging links gives their true energy of motion.** For two point masses on rods, the kinetic energy worked out from the speeds of the two masses equals the one the matrix gives, at every pose.
 - **That mass matrix can always be inverted.** For positive masses and rod lengths it is positive definite at every angle, with determinant $m_2 l_1^2 l_2^2 (m_1 + m_2\sin^2 q_2)$. *Used for:* finding accelerations from forces means solving with this matrix, and the method used works exactly when the matrix has this property.
 - **A swinging weight that obeys the simulator's equation of motion keeps its energy.** *Used for:* any change in the energy of a simulated swing is therefore error made by the stepping rule, which is what the time-stepping laboratory measures.
+
+## Shapes from numbers
+
+A muscle can be described by a few numbers: a cross-section at each place along an axis, written as a Fourier series, and a map from a unit cube onto the muscle whose Jacobian carries fibres drawn in the cube into it. The chapters [A muscle from a few numbers](../shapes/swept-sections.md), [Coordinates that live in the muscle](../shapes/muscle-coordinates.md) and [Meshes that follow the muscle](../shapes/conforming-meshes.md) introduce them.
+
+Proofs: [Shape.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Shape.lean)
+
+- **The area of a section whose radius is a Fourier series is $\pi a_0^2 + \tfrac{\pi}{2}\sum(a_k^2 + b_k^2)$**, for any number of harmonics: half the integral of the radius squared over a whole turn. *Used for:* the area of every fitted section, and so the volume of a swept muscle.
+- **Cavalieri's rule: a body's volume is the integral along an axis of the areas of its sections square to it.** *Used for:* the volume of a swept shape and of a sliced surface, which the simulator takes by the midpoint rule.
+- **A fibre pushed through a map whose Jacobian determinant is not zero is never the zero arrow**, so its direction is always defined.
+- **A fibre drawn along a face of the cube is carried onto the image of that face**: fibres that start on a muscle's surface stay on it.
+- **If all 27 Bernstein coefficients of a brick's Jacobian determinant are positive, the determinant is positive everywhere in the brick.** *Used for:* certifying the bricks of a mesh before the solver is given them. Positive values at the eight corners alone do not suffice, which a brick in the chapter shows.
+- **A potential whose values are each a weighted mean of their neighbours', with weights never negative, stays between its smallest and largest boundary values**, as long as every part of the body is joined to the boundary. *Used for:* the fibre potential stays between 0 and 1. The potential that conducts more along a direction does not have weights of this kind and is not covered.
+
