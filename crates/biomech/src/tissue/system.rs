@@ -144,6 +144,12 @@ impl<'a> System<'a> {
         self.node_count
     }
 
+    /// The index of each body's first node, in the order the bodies were
+    /// added.
+    pub fn body_offsets(&self) -> Vec<usize> {
+        self.bodies.iter().map(|body| body.offset).collect()
+    }
+
     /// The terms whose contact pressures the search may change
     /// ([`EnergyTerm::complementarity`]), in the order they were added.
     pub fn complementarities(&self) -> Vec<&dyn Complementarity> {

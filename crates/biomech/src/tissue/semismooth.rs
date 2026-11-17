@@ -148,12 +148,13 @@ impl Observer {
 /// Reads the active set of every term in shape `x` (a reading is active
 /// where `λ − k g > 0`) and counts the readings that switched since the
 /// last reading in the same search; `largest` is the largest unbalanced
-/// force at `x`. Counting changes no result.
+/// force at `x`. Returns whether any reading switched. Counting changes no
+/// result.
 pub fn observe(
     terms: &[&dyn Complementarity],
     x: &[Vector3<f64>],
     largest: f64,
-) -> Result<(), SolidError> {
+) -> Result<bool, SolidError> {
     let mut switched = false;
     for term in terms {
         let k = term.stiffness();
@@ -205,7 +206,7 @@ pub fn observe(
     if switched && largest < SMALL_FORCE {
         SWITCHING_NEAR_BALANCE.fetch_add(1, Ordering::Relaxed);
     }
-    Ok(())
+    Ok(switched)
 }
 
 /// Inner iterations allowed in one Newton iteration to close the

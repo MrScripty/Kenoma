@@ -417,6 +417,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // The round-P7 counts start with the curl, not with its setup.
     let _ = common::solver::solver_work(&work);
     let _ = common::solver::switching(&[], &[]);
+    let _ = common::solver::near_balance("setup");
     let samples = elbow.follow(&plan, |sample, elbow| {
         if let Some(load) = &elbow.load {
             for (body, entry) in load.bodies.iter().enumerate() {
@@ -565,6 +566,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         );
     }
     println!("curl's {}", common::solver::solver_work(&work).0);
+    for line in common::solver::near_balance("curl") {
+        println!("{line}");
+    }
     let names: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
     for line in common::solver::switching(&names, &elbow.bodies.obstacles) {
         println!("curl's {line}");

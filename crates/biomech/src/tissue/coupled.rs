@@ -83,6 +83,7 @@ use super::dynamics::{
 use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
+use super::near_balance::{self, SearchOrigin};
 use super::newton::{minimise_each_reusing, minimise_with, Factorisation, PathOptions, Problem};
 use super::semismooth::{ContactLabel, LiveMesh, LiveObstacle, Multipliers, Observer};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
@@ -2142,6 +2143,44 @@ impl CoupledTissue {
         starts: &[Vec<Vector3<f64>>],
         lagged: Option<&Kinematics>,
     ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
+        // Round P16 ([`super::near_balance::NearBalanceOptions::loose_updates`]):
+        // the searches to a loose tolerance, then one to the tolerance.
+        let Some(loose) = self.path.newton.near.loose_updates else {
+            return self.solve_augmented_to(kinematics, activations, histories, starts, lagged);
+        };
+        let tight = self.settings.newton.force_tolerance;
+        self.settings.newton.force_tolerance = loose.max(tight);
+        let outcome = self.solve_augmented_to(kinematics, activations, histories, starts, lagged);
+        self.settings.newton.force_tolerance = tight;
+        let (shapes, reports) = outcome?;
+        near_balance::set_origin(SearchOrigin::Polish);
+        let (next, next_reports, pressures) =
+            self.solve_groups(kinematics, activations, histories, &shapes, false)?;
+        self.keep_pressures(pressures);
+        self.report(&next_reports, None);
+        let reports = next_reports
+            .into_iter()
+            .zip(&reports)
+            .map(|((mut report, halvings), (earlier, earlier_halvings))| {
+                report.iterations += earlier.iterations;
+                report.positive_steps += earlier.positive_steps;
+                report.linear_iterations += earlier.linear_iterations;
+                (report, halvings + earlier_halvings)
+            })
+            .collect();
+        Ok((next, reports))
+    }
+
+    /// [`Self::solve_augmented`] with the searches to the settings' tolerance.
+    #[allow(clippy::type_complexity)]
+    fn solve_augmented_to(
+        &mut self,
+        kinematics: &Kinematics,
+        activations: &[Vec<f64>],
+        histories: Option<&[FibreHistory]>,
+        starts: &[Vec<Vector3<f64>>],
+        lagged: Option<&Kinematics>,
+    ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
         // Lagged ([`TissuePath::contact_in_time`]): the contact state is
         // updated once, where the last step ended, and held through the
         // step's one solve.
@@ -2155,6 +2194,7 @@ impl CoupledTissue {
                 "interfaces at the start: {moved} points paired on another triangle, {stale} with another gap"
             ));
         }
+        near_balance::set_origin(SearchOrigin::SolveStart);
         let (mut shapes, mut reports, pressures) =
             self.solve_groups(kinematics, activations, histories, starts, true)?;
         self.keep_pressures(pressures);
@@ -2163,7 +2203,10 @@ impl CoupledTissue {
         // carried their points to other triangles, and the balance sought
         // again ([`SharedInterfaces::held`]).
         let repairings = self.path.interfaces.map_or(0, |choice| choice.repairings);
-        for _ in 0..repairings {
+        for repairing in 0..repairings {
+            near_balance::set_origin(SearchOrigin::InterfaceRepair(
+                (repairing + 1).min(255) as u8,
+            ));
             let (moved, stale) = self.hold_interfaces(&shapes)?;
             if let Some(trace) = self.trace {
                 trace(&format!(
@@ -2202,7 +2245,8 @@ impl CoupledTissue {
             .is_some_and(|options| !options.observe_only);
         // The least depth found so far, and how many updates since it fell.
         let (mut least, mut stalled) = (f64::INFINITY, 0);
-        for _ in 0..self.augmentation.max_updates {
+        for update in 0..self.augmentation.max_updates {
+            near_balance::set_origin(SearchOrigin::PressureUpdate((update + 1).min(255) as u8));
             // Each point's new pressure in the shapes found, the deepest
             // penetration, and the energy there before the update.
             let mut updates = Vec::new();
@@ -2839,6 +2883,7 @@ impl CoupledTissue {
         for (node, target) in targets {
             x[*node] = *target;
         }
+        near_balance::set_origin(SearchOrigin::Halving);
         let outcome = match self.factorisations.get(index) {
             Some(kept) => minimise_with(
                 system,

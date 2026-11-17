@@ -116,9 +116,12 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
 
 /// Prints the solver's work since `earlier` and, when the searches
 /// diagnose, the curvature probes; returns the counts now.
-fn report_work(earlier: &Counts) -> Counts {
+fn report_work(earlier: &Counts, phase: &str) -> Counts {
     let (line, now) = common::solver::solver_work(earlier);
     println!("{line}");
+    for line in common::solver::near_balance(phase) {
+        println!("{line}");
+    }
     for line in common::solver::diagnosis() {
         println!("{line}");
     }
@@ -183,7 +186,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         in_bone * 1e3,
         in_muscle * 1e3,
     );
-    let work = report_work(&work);
+    let work = report_work(&work, "first");
     print_switching(&elbow);
     dump_elbow("settled", &elbow)?;
     if std::env::var("SOLVER_STOP").is_ok_and(|phase| phase == "first") {
@@ -201,7 +204,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         phase.elapsed().as_secs_f64(),
         elbow.solves
     );
-    let work = report_work(&work);
+    let work = report_work(&work, "turning");
     print_switching(&elbow);
     dump_elbow("turned", &elbow)?;
 
@@ -244,7 +247,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         seconds / taken.max(1) as f64,
         started.elapsed().as_secs_f64()
     );
-    report_work(&work);
+    report_work(&work, "steps");
     print_switching(&elbow);
     print_multigrid_log();
     // The energy ledger, when `TISSUE_PATH` names `ledger`.
