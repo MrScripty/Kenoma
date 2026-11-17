@@ -400,3 +400,29 @@ On branch `worktree-agent-a8b6a8a59b9e6a4a6`; report `reports/p5-tissue-dynamics
 ## 2026-11-17 — P8: a replay player for recorded tissue runs in the desktop application
 
 On branch `worktree-agent-a8885a5750f61a60d`; report `reports/p8-replay-player.md`. New `kenoma_desktop::replay`: opens a `.kenrun` with its optional `.kenstress` (in-app dialog or `kenoma --replay <run> [--stress <file>]`), refuses files that do not fit the tissue definition or each other, places the bones from the recorded joint angles by the arm's kinematics, and shows the run frame by frame (play, speed, loop, scrub, step; angle, target, tissue moment, activations, pulls, plots), with per-muscle visibility, opacity, a cut plane, stress colouring with P6's defaults (active fibre stress, viridis / cool–warm, whole-run 1st–99th percentile, colour bar in kPa), the value under the pointer, and a BodyParts3D credit line. Headless PNG (`--out`) and a window smoke run (`--smoke-frames` with `--replay`). Small shared changes: `biomech_labs::arm_bone_surfaces`, `Viewport::{show_with, draw_scene, renderer_mut, release_texture}`. No solver change. Limits: a stress file is matched to its run only by muscles, vertex counts and frame times; load and raw stress are not in the files; cuts show surfaces, not sections. Owner decisions in the report.
+## 2026-11-17 — P7: semismooth contact and the switching counts, as toggles
+
+On branch `worktree-agent-ab8b8f4ee053d6cb4`; report `reports/p7-semismooth-contact.md`.
+
+**Built.** New `biomech::tissue::semismooth`:
+- `TISSUE_PATH=semismooth`: contact as a complementarity condition, solved by primal–dual active-set (semismooth) Newton. The active readings' pressures are found in each iteration by Uzawa on the linearised active set, with the step's own factor, so the system is condensed and not enlarged.
+- `TISSUE_PATH=switching`: per-pair counts of the points entering and leaving contact between iterations; it changes no result.
+- The iterations below 1 N are counted on every path.
+
+**Bit-exact.** Off and `switching` give the 14 dumps of the curl's setup and 12 steps byte for byte, and `switching` writes the committed 2 kg curl recording byte for byte.
+
+**Measured, semismooth.**
+- On the block it closes the gaps exactly in 6 iterations (the penalty: 10 iterations, 19 nominal depths).
+- On the curl's first 12 steps it takes 2.0× the iterations (592 against 296) and 2.9× the wall time a step; the turn takes 7.9× the iterations, with halvings.
+- Deepest points fall to 0.0003 mm (bone) and 0.0007 mm (muscles), and the joint moves 0.002° and 0.015 N·m.
+- A hybrid (updates only below 1 N) failed the first balance and was removed.
+- With the trapezoidal rule on P5's fast curl the kinetic-energy gain shrinks four- to ninefold, but still diverges (0.67 J at 0.140 s).
+
+**Measured, switching (whole curl).** 5,357 iterations, 2,542 below 1 N, of which only 403 follow any switch: P3's switching hypothesis is mostly wrong.
+- Muscle–bone pairs make 55 % of the 6,760 switches: pronator teres–radius 25 %, ECRL–radius 15 %, brachioradialis–radius 6 %, triceps medial–humerus 6 %.
+- Muscle–muscle pairs make 45 %: BR–ECRL 7 %, brachialis–triceps medial 6.5 %, brachialis–BR 5 %, the triceps heads 8 %.
+- The curl has no muscle–ligament contact.
+
+**Checks.** Workspace tests: the known seven fail, 912 pass. Clippy with and without `parallel`, fmt, the book and WASM build, and 74 labs pass.
+
+**Recommendation.** `semismooth` off. Use the switching table for R13c's permanent interfaces.

@@ -21,6 +21,7 @@ use nalgebra::{Matrix3, SMatrix, Vector3};
 #[cfg(feature = "parallel")]
 use super::element::ElementResponse;
 use super::extension::{Extension, Reduction};
+use super::semismooth::Complementarity;
 #[cfg(feature = "parallel")]
 use super::solid::BRICKS_PER_TASK;
 use super::solid::{Curvature, FibreHistory, Solid, SolidError};
@@ -50,6 +51,12 @@ pub trait EnergyTerm: Sync {
     /// declared are still stored when they arise.
     fn couplings(&self) -> Vec<[usize; 8]> {
         Vec::new()
+    }
+
+    /// The term as a contact whose pressures the search may change
+    /// ([`super::semismooth`]); `None` for every other term.
+    fn complementarity(&self) -> Option<&dyn Complementarity> {
+        None
     }
 }
 
@@ -135,6 +142,15 @@ impl<'a> System<'a> {
 
     pub fn node_count(&self) -> usize {
         self.node_count
+    }
+
+    /// The terms whose contact pressures the search may change
+    /// ([`EnergyTerm::complementarity`]), in the order they were added.
+    pub fn complementarities(&self) -> Vec<&dyn Complementarity> {
+        self.terms
+            .iter()
+            .filter_map(|term| term.complementarity())
+            .collect()
     }
 
     /// The tied nodes of every body, in the system's numbering.

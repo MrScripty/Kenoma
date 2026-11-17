@@ -393,7 +393,7 @@ pub struct HeldPlane {
 /// point's, or its held plane's), the point, its gap beyond the offset, the
 /// unit gradient of the gap with respect to the point, and the triangle of
 /// B and the barycentric place on it the gap is read against.
-type Reading = (usize, usize, f64, Vector3<f64>, usize, [f64; 3]);
+pub(super) type Reading = (usize, usize, f64, Vector3<f64>, usize, [f64; 3]);
 
 /// Where one point of A was held against B when the planes were taken: the
 /// triangle of B and the barycentric place on it closest to the point, and
@@ -472,7 +472,7 @@ impl MeshContact<'_> {
     /// reach of B, with the point's index, the unit gradient with respect to
     /// the point, and the triangle and barycentric weights of the closest
     /// point.
-    fn readings(
+    pub(super) fn readings(
         &self,
         x: &[Vector3<f64>],
         offset: f64,

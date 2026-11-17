@@ -82,6 +82,7 @@ use super::dynamics::{
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
 use super::newton::{minimise_each_reusing, minimise_with, Factorisation, PathOptions, Problem};
+use super::semismooth::{ContactLabel, LiveMesh, LiveObstacle, Multipliers, Observer};
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
@@ -650,6 +651,119 @@ impl super::system::EnergyTerm for PairTerm<'_> {
         }
     }
 }
+
+/// The contact pressures of one group's terms while a search may change
+/// them ([`PathOptions::semismooth`]), in the order of [`GroupTerms`]: one
+/// list for each obstacle term, and one for each pair kept apart against
+/// the other body's triangles, with the pair's index.
+struct LiveStores {
+    obstacle: Vec<Multipliers>,
+    body: Vec<Option<(usize, Multipliers)>>,
+}
+
+impl LiveStores {
+    /// The pressures `terms` carry now; `pairs` are the directed pairs.
+    fn new(terms: &GroupTerms<'_>, pairs: &[(usize, usize)]) -> Self {
+        let mut stores = Self {
+            obstacle: Vec::new(),
+            body: Vec::new(),
+        };
+        for (_, _, term) in &terms.obstacle {
+            let count = term.contact.0.surface.points.len();
+            stores
+                .obstacle
+                .push(Multipliers::new(term.multipliers, count));
+        }
+        for (a, b, term) in &terms.body {
+            let pair = pairs.iter().position(|pair| pair == &(*a, *b));
+            stores.body.push(match (term, pair) {
+                (PairTerm::Mesh(term), Some(pair)) => {
+                    let count = term
+                        .frozen
+                        .map_or(term.surface.points.len(), |planes| planes.len());
+                    Some((pair, Multipliers::new(term.multipliers, count)))
+                }
+                _ => None,
+            });
+        }
+        stores
+    }
+
+    /// Puts back the pressures `terms` carry.
+    fn reset(&self, terms: &GroupTerms<'_>) {
+        for ((_, _, term), store) in terms.obstacle.iter().zip(&self.obstacle) {
+            for index in 0..store.len() {
+                store.set(index, term.multipliers.get(index).copied().unwrap_or(0.0));
+            }
+        }
+        for ((_, _, term), store) in terms.body.iter().zip(&self.body) {
+            if let (PairTerm::Mesh(term), Some((_, store))) = (term, store) {
+                for index in 0..store.len() {
+                    store.set(index, term.multipliers.get(index).copied().unwrap_or(0.0));
+                }
+            }
+        }
+    }
+
+    /// The contact terms of `terms` that read these pressures.
+    fn terms<'a>(&'a self, terms: &GroupTerms<'a>) -> LiveTerms<'a> {
+        LiveTerms {
+            obstacle: terms
+                .obstacle
+                .iter()
+                .zip(&self.obstacle)
+                .map(|((body, obstacle, term), multipliers)| LiveObstacle {
+                    contact: term.contact.clone(),
+                    multipliers,
+                    observer: Observer::new(ContactLabel {
+                        body: *body,
+                        other: *obstacle,
+                        bone: true,
+                    }),
+                })
+                .collect(),
+            body: terms
+                .body
+                .iter()
+                .zip(&self.body)
+                .map(|((a, b, term), store)| match (term, store) {
+                    (PairTerm::Mesh(term), Some((_, multipliers))) => Some(LiveMesh {
+                        contact: *term,
+                        multipliers,
+                        observer: Observer::new(ContactLabel {
+                            body: *a,
+                            other: *b,
+                            bone: false,
+                        }),
+                    }),
+                    _ => None,
+                })
+                .collect(),
+        }
+    }
+}
+
+/// The contact terms of a group that read [`LiveStores`].
+struct LiveTerms<'a> {
+    obstacle: Vec<LiveObstacle<'a>>,
+    body: Vec<Option<LiveMesh<'a>>>,
+}
+
+/// The pressures a semismooth search ended with: of body `.0` against
+/// obstacle `.1`, or (`Pair`) of a directed pair's held planes or points.
+enum SolvedPressures {
+    Obstacle(usize, usize, Vec<f64>),
+    Pair(usize, Vec<f64>),
+}
+
+/// What [`CoupledTissue::solve_groups`] finds: each group's shape, its
+/// search's report and halvings, and the pressures its searches solved for
+/// (none unless [`PathOptions::semismooth`]).
+type Solved = (
+    Vec<Vec<Vector3<f64>>>,
+    Vec<(NewtonReport, usize)>,
+    Vec<SolvedPressures>,
+);
 
 /// The surface of one body of a group as the group's nodes carry it, for
 /// [`SurfaceContact`]: its vertices, the triangles whose three vertices take
@@ -1421,6 +1535,19 @@ impl CoupledTissue {
         activations: &'a [Vec<f64>],
         histories: Option<&'a [FibreHistory]>,
     ) -> System<'a> {
+        self.system_with(group, terms, None, activations, histories)
+    }
+
+    /// [`Self::system`], the contact terms that `live` holds reading its
+    /// pressures ([`PathOptions::semismooth`]).
+    fn system_with<'a>(
+        &'a self,
+        group: &'a Group,
+        terms: &'a GroupTerms<'a>,
+        live: Option<&'a LiveTerms<'a>>,
+        activations: &'a [Vec<f64>],
+        histories: Option<&'a [FibreHistory]>,
+    ) -> System<'a> {
         let mut system = System::new();
         for &body in &group.bodies {
             system.add_body(
@@ -1429,11 +1556,20 @@ impl CoupledTissue {
                 histories.map(|list| &list[body]),
             );
         }
-        for (_, _, term) in &terms.obstacle {
-            system.add_term(term);
+        for (index, (_, _, term)) in terms.obstacle.iter().enumerate() {
+            match live.and_then(|live| live.obstacle.get(index)) {
+                Some(term) => system.add_term(term),
+                None => system.add_term(term),
+            }
         }
-        for (_, _, term) in &terms.body {
-            system.add_term(term);
+        for (index, (_, _, term)) in terms.body.iter().enumerate() {
+            match live
+                .and_then(|live| live.body.get(index))
+                .and_then(Option::as_ref)
+            {
+                Some(term) => system.add_term(term),
+                None => system.add_term(term),
+            }
         }
         for (_, _, tie) in &group.ties {
             system.add_term(tie);
@@ -1713,9 +1849,18 @@ impl CoupledTissue {
         starts: &[Vec<Vector3<f64>>],
     ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
         self.take_planes(kinematics, activations, histories, starts)?;
-        let (mut shapes, mut reports) =
+        let (mut shapes, mut reports, pressures) =
             self.solve_groups(kinematics, activations, histories, starts, true)?;
+        self.keep_pressures(pressures);
         self.report(&reports, None);
+        // With the pressures solved for in the searches
+        // ([`PathOptions::semismooth`]) they are not updated between them:
+        // only the held planes are taken again.
+        let solved = self
+            .path
+            .newton
+            .semismooth
+            .is_some_and(|options| !options.observe_only);
         // The least depth found so far, and how many updates since it fell.
         let (mut least, mut stalled) = (f64::INFINITY, 0);
         for _ in 0..self.augmentation.max_updates {
@@ -1751,6 +1896,9 @@ impl CoupledTissue {
                         .enumerate()
                         .map(|(point, gap)| {
                             let multiplier = term.multipliers.get(point).copied().unwrap_or(0.0);
+                            if solved {
+                                return multiplier;
+                            }
                             gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
                         })
                         .collect();
@@ -1795,6 +1943,9 @@ impl CoupledTissue {
                         .enumerate()
                         .map(|(point, gap)| {
                             let multiplier = term.multipliers.get(point).copied().unwrap_or(0.0);
+                            if solved {
+                                return multiplier;
+                            }
                             gap.map_or(0.0, |gap| contact_pressure(multiplier, k, gap))
                         })
                         .collect();
@@ -1823,7 +1974,7 @@ impl CoupledTissue {
                 }
             }
             self.report(&[], Some((deepest, deepest_at)));
-            if deepest <= self.augmentation.tolerance {
+            if deepest <= self.augmentation.tolerance || (solved && !self.pair_planes) {
                 break;
             }
             if let Some(tolerance) = self.path.pressure_change {
@@ -1861,8 +2012,9 @@ impl CoupledTissue {
                 after += system.evaluate(shape, None, Curvature::Exact)?.energy;
             }
             self.augmentation_energy += after - before;
-            let (next, next_reports) =
+            let (next, next_reports, pressures) =
                 self.solve_groups(kinematics, activations, histories, &shapes, false)?;
+            self.keep_pressures(pressures);
             self.report(&next_reports, None);
             reports = next_reports
                 .into_iter()
@@ -2092,17 +2244,33 @@ impl CoupledTissue {
         histories: Option<&[FibreHistory]>,
         starts: &[Vec<Vector3<f64>>],
         extrapolate: bool,
-    ) -> Result<(Vec<Vec<Vector3<f64>>>, Vec<(NewtonReport, usize)>), CoupledError> {
+    ) -> Result<Solved, CoupledError> {
         let terms: Vec<GroupTerms<'_>> = self
             .groups
             .iter()
             .map(|group| self.terms(group, kinematics))
             .collect::<Result<_, _>>()?;
+        // The pressures the searches may change ([`PathOptions::semismooth`]).
+        let stores: Vec<LiveStores> = match self.path.newton.semismooth {
+            Some(_) => terms
+                .iter()
+                .map(|terms| LiveStores::new(terms, &self.directed_pairs))
+                .collect(),
+            None => Vec::new(),
+        };
+        let live: Vec<LiveTerms<'_>> = stores
+            .iter()
+            .zip(&terms)
+            .map(|(stores, terms)| stores.terms(terms))
+            .collect();
         let systems: Vec<System<'_>> = self
             .groups
             .iter()
             .zip(&terms)
-            .map(|(group, terms)| self.system(group, terms, activations, histories))
+            .enumerate()
+            .map(|(index, (group, terms))| {
+                self.system_with(group, terms, live.get(index), activations, histories)
+            })
             .collect();
         let targets: Vec<Vec<(usize, Vector3<f64>)>> = self
             .groups
@@ -2168,8 +2336,12 @@ impl CoupledTissue {
                 Ok(report) if report.converged => reports.push((report, 0)),
                 Ok(_) | Err(SolidError::Deformation { .. }) => {
                     // Start again from the shape the step began with and
-                    // carry the bound nodes in halves as far as is needed.
+                    // carry the bound nodes in halves as far as is needed,
+                    // with the pressures the step began with.
                     shapes[index].clone_from(&starts[index]);
+                    if let Some(stores) = stores.get(index) {
+                        stores.reset(&terms[index]);
+                    }
                     let mut halvings = 0;
                     let report = self.carry(
                         index,
@@ -2185,7 +2357,29 @@ impl CoupledTissue {
                 Err(error) => return Err(error.into()),
             }
         }
-        Ok((shapes, reports))
+        let mut pressures = Vec::new();
+        for (stores, terms) in stores.iter().zip(&terms) {
+            for ((body, obstacle, _), store) in terms.obstacle.iter().zip(&stores.obstacle) {
+                pressures.push(SolvedPressures::Obstacle(*body, *obstacle, store.values()));
+            }
+            for (pair, store) in stores.body.iter().flatten() {
+                pressures.push(SolvedPressures::Pair(*pair, store.values()));
+            }
+        }
+        Ok((shapes, reports, pressures))
+    }
+
+    /// Keeps the pressures a semismooth search ended with
+    /// ([`PathOptions::semismooth`]).
+    fn keep_pressures(&mut self, pressures: Vec<SolvedPressures>) {
+        for solved in pressures {
+            match solved {
+                SolvedPressures::Obstacle(body, obstacle, values) => {
+                    self.multipliers[body][obstacle] = values
+                }
+                SolvedPressures::Pair(pair, values) => self.pair_multipliers[pair] = values,
+            }
+        }
     }
 
     /// Moves the bound nodes of group `index` to `targets` and finds the

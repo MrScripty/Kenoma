@@ -7,6 +7,7 @@ use std::error::Error;
 use biomech::tissue::counters::{self, Counts, ProbeKind};
 use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
+use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_elbow::StepControl;
 use biomech_arm::tissue_mass::TissueMass;
 
@@ -29,7 +30,12 @@ use biomech_arm::tissue_mass::TissueMass;
 /// - round P4: `multigrid` (the steps by the multigrid), `multigrid-shadow`
 ///   (the direct steps, each system also solved by the multigrid and
 ///   logged);
-/// - round P5: the tissue's weight and inertia, read by [`tissue_mass`].
+/// - round P5: the tissue's weight and inertia, read by [`tissue_mass`];
+/// - round P7: `semismooth` (the contact pressures solved with the
+///   displacements by semismooth Newton, the gaps closed exactly),
+///   `switching` (only count, contact by contact, the points that switch
+///   in and out of contact between iterations; changes no result).
+///   With `semismooth` the switching is counted too.
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
@@ -62,6 +68,12 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             }
             Some(("reuse", steps)) => path.newton.reuse = steps.parse()?,
             Some(("pshift", size)) => path.newton.positive_shift = Some(size.parse()?),
+            None if item == "semismooth" => path.newton.semismooth = Some(Semismooth::default()),
+            None if item == "switching" => {
+                if path.newton.semismooth.is_none() {
+                    path.newton.semismooth = Some(Semismooth { observe_only: true })
+                }
+            }
             None if item == "absolute" => path.newton.absolute_eigenvalues = true,
             None if item == "predictor" => path.newton.predictor = true,
             None if item == "adapt" => adapt = true,
@@ -123,11 +135,83 @@ pub fn step_control() -> Result<Option<StepControl>, Box<dyn Error>> {
     Ok(Some(control))
 }
 
+/// The points that switched in and out of contact since the last call,
+/// contact by contact, as lines of text, the busiest first; `bodies` and
+/// `obstacles` name them. Nothing unless `TISSUE_PATH` names `switching` or
+/// `semismooth` (round P7).
+pub fn switching(bodies: &[String], obstacles: &[String]) -> Vec<String> {
+    let mut found = semismooth::take_switching();
+    if found.is_empty() {
+        return Vec::new();
+    }
+    found.sort_by_key(|(_, counted)| std::cmp::Reverse(counted.entries + counted.exits));
+    let total: u64 = found.iter().map(|(_, c)| c.entries + c.exits).sum();
+    let near: u64 = found.iter().map(|(_, c)| c.near_balance).sum();
+    let mut lines = vec![format!(
+        "switching: {total} switches, {near} of them arriving below {} N",
+        semismooth::SMALL_FORCE
+    )];
+    let name = |list: &[String], index: usize| {
+        list.get(index)
+            .cloned()
+            .unwrap_or_else(|| format!("#{index}"))
+    };
+    for (label, counted) in found {
+        if counted.entries + counted.exits == 0 {
+            continue;
+        }
+        let other = if label.bone {
+            format!("bone {}", name(obstacles, label.other))
+        } else {
+            name(bodies, label.other)
+        };
+        lines.push(format!(
+            "switching {} | {}: entries {}, exits {}, near balance {} (in {} iterations), mean \
+             active {:.1} over {} readings of the active set",
+            name(bodies, label.body),
+            other,
+            counted.entries,
+            counted.exits,
+            counted.near_balance,
+            counted.near_balance_iterations,
+            counted.active as f64 / counted.observations.max(1) as f64,
+            counted.observations
+        ));
+    }
+    lines
+}
+
 /// The tissue solver's work since `earlier`, as one line, and the counts
 /// now.
 pub fn solver_work(earlier: &Counts) -> (String, Counts) {
     let now = counters::snapshot();
-    (format!("work: {}", now.since(earlier)), now)
+    // The iterations near the balance and the semismooth updates (round
+    // P7), since the last call.
+    static LAST: std::sync::Mutex<Option<semismooth::Work>> = std::sync::Mutex::new(None);
+    let contact = semismooth::work();
+    let since = match LAST.lock() {
+        Ok(mut last) => {
+            let since = contact.since(&last.unwrap_or_default());
+            *last = Some(contact);
+            since
+        }
+        Err(_) => contact,
+    };
+    (
+        format!(
+            "work: {}; iterations below {} N {} (shapes below it reached by a switch {}), \
+             semismooth updates {} (solves {}, active readings {}, cut back {})",
+            now.since(earlier),
+            semismooth::SMALL_FORCE,
+            since.small_force_iterations,
+            since.switching_near_balance,
+            since.updates,
+            since.inner_solves,
+            since.active_readings,
+            since.cut_back
+        ),
+        now,
+    )
 }
 
 /// The curvature probes and factor sizes kept since the last call
