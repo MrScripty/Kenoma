@@ -396,3 +396,30 @@ On `worktree-agent-aee581fc253a5a109`; report `reports/tissue-round10-fibre-fiel
 ## 2026-11-17 — P5: the tissue's weight and inertia, as toggles
 
 On branch `worktree-agent-a8b6a8a59b9e6a4a6`; report `reports/p5-tissue-dynamics.md`. New `biomech::tissue::dynamics` (mass per brick from Gauss-point volumes; weight and inertia energy terms; integrators backward Euler, Newmark/trapezoidal with the Bossak shift, BDF2; lumped or consistent mass), `CoupledTissue::{dynamics, set_densities, kinetic_energy, momentum}`, `Multibody::{mass_properties, with_mass_removed, with_mass_added, massless}`, `Drive::relieved`, `biomech_arm::tissue_mass` (densities, de Leva plane assignment: 0.628 kg off the humerus, 0.112 kg off ulna and radius). Off by default and bit-exact when off (curl setup and 12 steps, 14 dumps identical). Measured: weight changes the 2 kg curl by ≤ 0.11°, 0.30 N·m, surfaces ≤ 7.4 mm; the trapezoidal rule fails on the arm (contact's in-place updates pump 0.3–2.2 J a curl into kinetic energy; 1.18 J by 0.135 s in a fast curl) while backward Euler and Bossak 0.5 run; slow curl dynamic against quasi-static ≤ 0.10°, 0.22 N·m, 5.1 N; fast curl (90° in 0.3 s) the elbow's motion changes ≤ 0.08° in the move but the bellies swing up to 12.6–15.8 mm from the quasi-static shape at the stop; a 40 mm relaxed block rings at 10.4 Hz (pain2002 forearm 13.4 ± 2.2 Hz), and the model has no damping of its own; the mass term cuts Newton's iterations 27 % on the slow curl. Workspace tests: the known seven fail, nothing else. Owner decisions listed in the report (defaults, the tissue's own damping, contact for a conservative integrator, tendon density).
+
+## 2026-11-17 — P7: semismooth contact and the switching counts, as toggles
+
+On branch `worktree-agent-ab8b8f4ee053d6cb4`; report `reports/p7-semismooth-contact.md`.
+
+**Built.** New `biomech::tissue::semismooth`:
+- `TISSUE_PATH=semismooth`: contact as a complementarity condition, solved by primal–dual active-set (semismooth) Newton. The active readings' pressures are found in each iteration by Uzawa on the linearised active set, with the step's own factor, so the system is condensed and not enlarged.
+- `TISSUE_PATH=switching`: per-pair counts of the points entering and leaving contact between iterations; it changes no result.
+- The iterations below 1 N are counted on every path.
+
+**Bit-exact.** Off and `switching` give the 14 dumps of the curl's setup and 12 steps byte for byte, and `switching` writes the committed 2 kg curl recording byte for byte.
+
+**Measured, semismooth.**
+- On the block it closes the gaps exactly in 6 iterations (the penalty: 10 iterations, 19 nominal depths).
+- On the curl's first 12 steps it takes 2.0× the iterations (592 against 296) and 2.9× the wall time a step; the turn takes 7.9× the iterations, with halvings.
+- Deepest points fall to 0.0003 mm (bone) and 0.0007 mm (muscles), and the joint moves 0.002° and 0.015 N·m.
+- A hybrid (updates only below 1 N) failed the first balance and was removed.
+- With the trapezoidal rule on P5's fast curl the kinetic-energy gain shrinks four- to ninefold, but still diverges (0.67 J at 0.140 s).
+
+**Measured, switching (whole curl).** 5,357 iterations, 2,542 below 1 N, of which only 403 follow any switch: P3's switching hypothesis is mostly wrong.
+- Muscle–bone pairs make 55 % of the 6,760 switches: pronator teres–radius 25 %, ECRL–radius 15 %, brachioradialis–radius 6 %, triceps medial–humerus 6 %.
+- Muscle–muscle pairs make 45 %: BR–ECRL 7 %, brachialis–triceps medial 6.5 %, brachialis–BR 5 %, the triceps heads 8 %.
+- The curl has no muscle–ligament contact.
+
+**Checks.** Workspace tests: the known seven fail, 912 pass. Clippy with and without `parallel`, fmt, the book and WASM build, and 74 labs pass.
+
+**Recommendation.** `semismooth` off. Use the switching table for R13c's permanent interfaces.
