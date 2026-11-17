@@ -31,6 +31,12 @@
 //! triceps pairs apart; `TISSUE_CONTACT=surface` uses the reconstructed
 //! surfaces of `biomech::tissue::surface_contact` instead of the triangles.
 //! `TISSUE_TRACE` prints a line after every search of the tissue.
+//!
+//! `TISSUE_STRESS_OUT` names a file to which the curl also writes the
+//! internal stress of every body at every recorded frame
+//! (`biomech_arm::tissue_stress`), and prints a summary of it; the stress is
+//! computed from the shapes found and changes nothing in the run. Off unless
+//! named.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -45,7 +51,8 @@ use biomech::tissue::coupled::TissuePath;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
-    line_definition, BodySettings, Contact, MuscleContact, SolveSettings,
+    line_definition, BodySettings, Contact, CubeDeformation, MuscleContact, SolveSettings,
+    DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{
@@ -53,6 +60,7 @@ use biomech_arm::tissue_elbow::{
 };
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
+use biomech_arm::tissue_stress::{BodyStress, StressBody, StressRecorder, StressRecording};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
@@ -124,7 +132,18 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             bones: true,
             muscles,
         },
-        &BodySettings::with_spacing(number("TISSUE_SPACING", 0.008)),
+        &{
+            let mut settings = BodySettings::with_spacing(number("TISSUE_SPACING", 0.008));
+            // `TISSUE_FIBRES=line` builds the fibres from origin to insertion
+            // as before the internal tendons; `own` gives the fibres onto
+            // them their own path's length as their resting length.
+            match std::env::var("TISSUE_FIBRES").as_deref() {
+                Ok("line") => settings.internal_tendons = false,
+                Ok("own") => settings.own_fibre_lengths = true,
+                _ => {}
+            }
+            settings
+        },
         &SolveSettings {
             // `TISSUE_CONTACT=mesh` keeps paired muscles apart against each
             // other's triangles, `surface` against the reconstructed
@@ -153,6 +172,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
             } else {
                 None
             },
+            // `TISSUE_STEP_CONTROL=tolerance,rung` lets the steps grow
+            // (round P3; `biomech_arm::tissue_elbow::StepControl`).
+            step_control: common::solver::step_control()?,
             ..ElbowSettings::default()
         },
     )?;
@@ -179,17 +201,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
 }
 
 /// The tissue's weight and inertia named in `TISSUE_PATH`
-/// (`biomech_arm::tissue_mass::TissueMass::from_items`): `gravity`,
-/// `inertia=euler|trapezoidal|bdf2|bossak:R`, `consistent`; off unless named.
+/// ([`common::solver::tissue_mass`]).
 fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(TissueMass::default());
-    };
-    let (mass, _) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
-    if mass.any() {
-        println!("tissue mass: {mass:?}");
-    }
-    Ok(mass)
+    common::solver::tissue_mass()
 }
 
 /// The curl's plan: the claim's, or with `TISSUE_MOVE`, `TISSUE_LEAD_IN`
@@ -205,31 +219,9 @@ fn plan() -> CurlPlan {
 }
 
 /// The ways of reaching the tissue's balance that change its path, named in
-/// `TISSUE_PATH` as a list (round P2's prototypes, off unless named;
-/// `biomech::tissue::coupled::TissuePath`): `positive=N` (N steps with the
-/// positive stiffness after the exact one fails), `absolute` (the
-/// absolute-value eigenvalue filter), `predictor`, `pressures=F` (stop the
-/// pressure updates below a relative change F).
+/// `TISSUE_PATH` ([`common::solver::tissue_path`]).
 fn path() -> Result<TissuePath, Box<dyn Error>> {
-    let mut path = TissuePath::default();
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(path);
-    };
-    // The tissue's weight and inertia are read by `tissue_mass`.
-    let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
-    for item in others {
-        match item.split_once('=') {
-            Some(("positive", steps)) => {
-                path.newton.positive_steps_after_failure = steps.parse()?
-            }
-            Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
-            None if item == "absolute" => path.newton.absolute_eigenvalues = true,
-            None if item == "predictor" => path.newton.predictor = true,
-            _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
-        }
-    }
-    println!("path-changing ways: {path:?}");
-    Ok(path)
+    common::solver::tissue_path()
 }
 
 /// The line model the tissue elbow is compared with: the nine muscles that
@@ -387,6 +379,14 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let brachialis = elbow.bodies.body("brachialis").ok_or("no brachialis")?;
     let forward = Vector3::x();
     let mut frames = Vec::new();
+    // The stress at each recorded frame, when `TISSUE_STRESS_OUT` asks.
+    let stress_out = std::env::var("TISSUE_STRESS_OUT").ok();
+    let recorder = match &stress_out {
+        Some(_) => Some(StressRecorder::new(&elbow.bodies)?),
+        None => None,
+    };
+    let mut stresses = Vec::new();
+    let mut stress_seconds = 0.0;
     let mut thickness = Vec::new();
     let mut next_frame = 0.0;
     // Deepest overlap of one muscle's contact points with another muscle,
@@ -396,7 +396,15 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let mut paired_overlap = (0.0_f64, 0, 0, 0.0);
     // Deepest contact point in bone at any solve: depth, body, bone, time.
     let mut in_bone = (0.0_f64, 0, 0, 0.0);
+    // The cubes' deformation in the frames nearest 20° and 110° (issue
+    // I44): how far that frame lay from the angle, its elbow angle, and each
+    // body's measures.
+    let mut deformed: [(f64, f64, Vec<Option<CubeDeformation>>); 2] = [
+        (f64::INFINITY, 0.0, Vec::new()),
+        (f64::INFINITY, 0.0, Vec::new()),
+    ];
     let running = Instant::now();
+    let work = biomech::tissue::counters::snapshot();
     let samples = elbow.follow(&plan, |sample, elbow| {
         if let Some(load) = &elbow.load {
             for (body, entry) in load.bodies.iter().enumerate() {
@@ -409,6 +417,18 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         }
         if sample.time + 1e-9 >= next_frame {
             next_frame += frame_interval;
+            for (slot, degrees) in [20.0_f64, 110.0].iter().enumerate() {
+                let off = (sample.q.to_degrees() - degrees).abs();
+                if off < deformed[slot].0 {
+                    deformed[slot] = (
+                        off,
+                        sample.q,
+                        (0..elbow.bodies.bodies.len())
+                            .map(|index| elbow.bodies.cube_deformation(index))
+                            .collect(),
+                    );
+                }
+            }
             frames.push(Frame {
                 time: sample.time,
                 q: vec![sample.q],
@@ -420,6 +440,18 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     .map(|index| elbow.bodies.tissue.surface_positions(index))
                     .collect(),
             });
+            if let Some(recorder) = &recorder {
+                // A failure is kept and reported after the run (the
+                // callback's error type is the elbow's).
+                let computing = Instant::now();
+                stresses.push(recorder.frame(
+                    &elbow.bodies,
+                    elbow.model.skeleton(),
+                    &DVector::from_element(1, elbow.q),
+                    &elbow.activations,
+                ));
+                stress_seconds += computing.elapsed().as_secs_f64();
+            }
             thickness.push((
                 sample.time,
                 sample.q,
@@ -460,6 +492,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         Ok(())
     })?;
     let seconds = running.elapsed().as_secs_f64();
+    println!("curl's {}", common::solver::solver_work(&work).0);
+    for line in common::solver::diagnosis() {
+        println!("{line}");
+    }
     let steps = samples.len() - 1;
     let solves = elbow.solves - solves_before;
     let iterations = elbow.iterations - iterations_before;
@@ -471,6 +507,22 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         iterations as f64 / solves.max(1) as f64,
         peak_memory_megabytes()
     );
+    if elbow.settings.step_control.is_some() {
+        // How long the growing steps were, in base steps, and when.
+        let mut lengths = std::collections::BTreeMap::new();
+        for pair in samples.windows(2) {
+            let multiple = ((pair[1].time - pair[0].time) / elbow.settings.time_step).round();
+            let phase = if pair[0].time < plan.lead_in {
+                "lead-in"
+            } else if pair[0].time < plan.lead_in + plan.duration {
+                "move"
+            } else {
+                "hold"
+            };
+            *lengths.entry((phase, multiple as usize)).or_insert(0) += 1;
+        }
+        println!("steps by phase and length in base steps: {lengths:?}");
+    }
 
     // Motion.
     let worst = samples
@@ -668,6 +720,41 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         }
     }
 
+    println!(
+        "\n| frame | muscle | cubes | inverted | nearly inverted (volume ratio under {}) | \
+         smallest volume ratio | distortion: median, 99th percentile, largest | distorted (over \
+         {}) | fibre angle to the muscle's line: reference, now (mean) | now: 10th, 50th, 90th \
+         percentile | fibre angle to the tendon's direction: reference, now |\n\
+         |---|---|---|---|---|---|---|---|---|---|---|",
+        NEAR_INVERTED, DISTORTED
+    );
+    for (_, q, measures) in &deformed {
+        for (body, measure) in elbow.bodies.bodies.iter().zip(measures) {
+            let Some(m) = measure else { continue };
+            println!(
+                "| {:.1}° | {} | {} | {} | {} | {:.3} | {:.2}, {:.2}, {:.2} | {} | {:.1}°, {:.1}° | \
+                 {:.1}°, {:.1}°, {:.1}° | {:.1}°, {:.1}° |",
+                q.to_degrees(),
+                body.name,
+                m.cubes,
+                m.inverted,
+                m.near_inverted,
+                m.smallest_volume_ratio,
+                m.distortion[0],
+                m.distortion[1],
+                m.distortion[2],
+                m.distorted,
+                m.fibre_angle_reference.to_degrees(),
+                m.fibre_angle_now.to_degrees(),
+                m.fibre_angle_spread_now[0].to_degrees(),
+                m.fibre_angle_spread_now[1].to_degrees(),
+                m.fibre_angle_spread_now[2].to_degrees(),
+                m.tendon_angle_reference.to_degrees(),
+                m.tendon_angle_now.to_degrees(),
+            );
+        }
+    }
+
     // The recording.
     let first_frame = frames.first().ok_or("no frames")?;
     let recorded_bodies = elbow
@@ -728,6 +815,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         std::fs::write(directory.join("elbow-curl.kenrun"), &bytes)?;
         println!("written to models/arm/recordings/elbow-curl.kenrun");
     }
+    if let Some(path) = &stress_out {
+        let stresses: Vec<Vec<BodyStress>> = stresses.into_iter().collect::<Result<_, _>>()?;
+        write_stress(path, &recording, stresses, stress_seconds)?;
+    }
     println!("whole run {:.0} s", started.elapsed().as_secs_f64());
 
     // What the claim asks for and what holds.
@@ -765,6 +856,83 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     );
     // Muscles that are not kept apart overlap; by how much is printed above
     // and is not asserted.
+    Ok(())
+}
+
+/// Writes the stress of the recorded frames to `path` and prints, for the
+/// frame of the largest flexor activation and the last frame, each body's
+/// fibre, tendon, pressure and contact stresses.
+fn write_stress(
+    path: &str,
+    recording: &Recording,
+    stresses: Vec<Vec<BodyStress>>,
+    seconds: f64,
+) -> TestResult {
+    let bodies = recording
+        .header
+        .bodies
+        .iter()
+        .map(|body| StressBody {
+            name: body.name.clone(),
+            vertices: body.vertices,
+        })
+        .collect();
+    let times = recording.frames.iter().map(|frame| frame.time).collect();
+    let file = StressRecording::new(
+        recording.header.description.clone(),
+        bodies,
+        times,
+        stresses,
+    )?;
+    let bytes = file.to_bytes()?;
+    std::fs::write(path, &bytes)?;
+    println!(
+        "\nstress: {} frames, {} bytes, written to {path}; computed in {seconds:.1} s",
+        file.frames.len(),
+        bytes.len()
+    );
+    let peak = file
+        .header
+        .summaries
+        .iter()
+        .enumerate()
+        .max_by(|(_, a), (_, b)| {
+            let most = |list: &Vec<biomech_arm::tissue_stress::BodySummary>| {
+                list.iter().map(|s| s.activation).fold(0.0, f64::max)
+            };
+            most(a).total_cmp(&most(b))
+        })
+        .map_or(0, |(frame, _)| frame);
+    for frame in [peak, file.frames.len().saturating_sub(1)] {
+        println!(
+            "\nat {:.2} s: | body | activation | σ₀ (kPa) | nominal active fibre stress mean / p95 / \
+             max (kPa) | tendon nominal mean / p95 / max (kPa) | pressure p05 / p95 (kPa) | \
+             contact bone p95 / max (kPa) | contact muscle p95 / max (kPa) | ZZ relative |",
+            file.header.times[frame]
+        );
+        for (body, summary) in file.header.bodies.iter().zip(&file.header.summaries[frame]) {
+            println!(
+                "| {} | {:.3} | {:.0} | {:.1} / {:.1} / {:.1} | {:.0} / {:.0} / {:.0} | {:.1} / {:.1} \
+                 | {:.1} / {:.1} | {:.1} / {:.1} | {:.3} |",
+                body.name,
+                summary.activation,
+                summary.specific_tension * 1e-3,
+                summary.muscle_nominal_active_mean * 1e-3,
+                summary.muscle_nominal_active_p95 * 1e-3,
+                summary.muscle_nominal_active_max * 1e-3,
+                summary.tendon_nominal_mean * 1e-3,
+                summary.tendon_nominal_p95 * 1e-3,
+                summary.tendon_nominal_max * 1e-3,
+                summary.pressure_p05 * 1e-3,
+                summary.pressure_p95 * 1e-3,
+                summary.contact_bone_p95 * 1e-3,
+                summary.contact_bone_max * 1e-3,
+                summary.contact_muscle_p95 * 1e-3,
+                summary.contact_muscle_max * 1e-3,
+                summary.zz_relative
+            );
+        }
+    }
     Ok(())
 }
 

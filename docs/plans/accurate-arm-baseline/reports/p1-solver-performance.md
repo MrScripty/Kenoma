@@ -583,3 +583,273 @@ On the final branch (exact changes, settings and harness):
   - `6cc556d3`: `TISSUE_PATH`.
 - Harness:
   - `e8d771ce`: `solver_cost.rs`.
+
+## P3
+
+Round P3, 2026-11-17. The speed-ups that round R12c ranked cheapest (`reports/r12c-solvers-compute.md`, section 5), each built as a toggle: the Newton iterations first (its rank 1), the factorisation's order and a body-by-body split (rank 2), growing time steps (rank 3), and the predictor (rank 4). The multigrid solver, real inertia and the stress output belong to other agents and were left alone.
+
+**Labels.** "Measured" numbers come from this round's runs; their logs and state dumps are in the session's scratch directory, `p3/`. **(est.)** marks this round's estimate, **(judgement)** a reading that no single number states.
+
+**The machine.** Up to five agents shared it. The load average was 8–16 at the start of the round and 80–110 for most of it, on 24 hardware threads, so wall times are inflated several times over and noisy. They are given only for runs made side by side. The comparisons rest on counts that do not depend on load: Newton iterations, factorisations, assemblies, line-search trials and symbolic analyses, counted by the new `biomech::tissue::counters`.
+
+**Modelled time.** The counts are turned into seconds with P2.3's unit costs on 8 threads:
+- an assembly of the exact stiffness, 47 ms (bricks 18.7, reduction 15.5, contact 13);
+- a positive stiffness, 32 ms;
+- a line-search trial, 14 ms;
+- a factorisation, 15 ms;
+- a symbolic analysis, 37 ms.
+
+It is a model, not a measurement. The winners are for the lead to re-time on a quiet machine.
+
+### P3.1 Summary
+
+- **Built:** ten toggles in `PathOptions` and `ElbowSettings`, each named in `TISSUE_PATH` or `TISSUE_STEP_CONTROL`, and counts of the solver's work that do not depend on the machine's load. **With every toggle off the whole 2 kg curl is byte for byte what the code before this round gives.**
+- **Iterations after I46:** 17.2 Newton iterations a step over the whole curl (19.4 before I46), 72 % of them with the positive stiffness, as before.
+- **The balances are minima:** 36 of 38 probed are strict minima, and the other two are flat to within 0.1 N/m. The exact stiffness fails far from the balances: 62 % of the failures with more than 10 N unbalanced, against a 10 mN tolerance. A mass term `M/(5 ms)²` would make only 3.6 % of the failed matrices positive definite.
+- **Where the iterations go:** about half of each step's iterations are spent below 1 N, where full Newton steps of a positive definite stiffness raise the largest force again in 30 % of cases. That points at the contact terms' switching, not at the curvature (judgement). R12c's semismooth Newton for contact is the next thing to try; it was not built here.
+- **No Newton toggle is faster on the whole curl.** The two best on 12 steps, a remembered shift and a regularised positive stiffness, modelled 0.74 and 0.78 of the default's time there, and 1.17× and 1.61× slower over the whole curl. Twelve steps cannot rank path-changing ways, because each lands in a different balance (I46) and the next search's cost depends on which.
+- **Orderings:** faer offers minimum degree, none, or a given order. A nested-dissection order gives 2.1–3.8 times the factor's entries and 5.8 times the time of a factorisation on the arm's slender bodies. A body-by-body Schur complement would have up to 2,800 interface coordinates, a dense block costlier than the whole sparse factor. Neither is worth it at 8 mm.
+- **Growing time steps** meet the claim (peak 110.1°, stray 1.82° against the 2° limit) with 22 % fewer steps, but 13 % more iterations: modelled 1.17× slower.
+- **The predictor** now costs 1.37× on the 12 steps; P2 measured it 1.07× faster before I46.
+- **Recommendation: turn none on by default** (P3.11). Keep `diagnose` and the counts for measuring.
+- **For the lead:** the committed recording `elbow-curl.kenrun` is not reproduced by the committed code (P3.10).
+
+### P3.2 What was built
+
+Every technique is a field of `biomech::tissue::newton::PathOptions` (the steps: of `ElbowSettings`). Each is off by default and named in `TISSUE_PATH`, now parsed in one place (`crates/biomech_arm/tests/common/solver.rs`) for `tissue_lift.rs` and `solver_cost.rs`.
+
+| `TISSUE_PATH` item | Field | What it does |
+|---|---|---|
+| `diagnose` | `diagnose` | Probes the curvature without changing the search (bitwise the default path). Wherever the exact stiffness `K` fails to factorise, and at every balance reached, it finds the smallest `σ` that makes `K + σI` factorise (by tens from 10⁻³ N/m, then bisection to within 1.2×) and whether `K + M/τ²` factorises, `M` the lumped mass at 1,060 kg/m³ and `τ` 5 ms. It records each step: the largest force before it, the fraction the line search took, and whether the positive stiffness made it. Once per search it records the factor's size in both orders |
+| `shift=S` | `shift`, `ShiftMetric::Identity` | When `K` fails, try `K + σI` from `σ` = S N/m, ×4 up to eight times, before the positive stiffness: shifted Newton (`nocedal-wright-2006` ch. 3) |
+| `inertia=T` | `shift`, `ShiftMetric::LumpedMass` | The same with `σM` from `σ` = 1/T²: the term an implicit step of T seconds would add for the tissue's inertia (R12c §3.5). It regularises the step only; the forces, and so the balance, are unchanged. It is named `LumpedMass` and `REGULARISER_DENSITY` so that it is not mistaken for the real inertia another agent is building |
+| `adapt` | `Shift::adapt` | Levenberg–Marquardt: keep `σ` between iterations without trying `K`, lower it fourfold after a full step and double it after a shortened one, and drop it below S/16. The shift stands for a trust region's radius (`nocedal-wright-2006` ch. 4) |
+| `remember` | `Shift::remember` | Still try `K` first in each iteration, but start the shifts at a quarter of the last one that worked |
+| `pshift=S` | `positive_shift` | Add S N/m to every free coordinate of the positive stiffness, in place of 10⁻⁹ of its largest diagonal entry: a regularised projected Newton step |
+| `interpolate` | `interpolate` | The line search's next trial at the minimum of the quadratic through the start, its slope and the rejected trial, kept within 0.1–0.5 of it, instead of half (`nocedal-wright-2006` §3.5). An inside-out trial is still halved |
+| `reuse=N` | `reuse` | Up to N more steps with the last factor, against the forces only, while each halves the largest force. This is a chord Newton method, the form of inexact Newton open to a direct solver; Eisenstat–Walker tolerances (`eisenstat-walker-1996`) need an iterative linear solver, which the multigrid agent owns |
+| `nd` | `nested_dissection` | Eliminate in a nested-dissection order (`biomech::tissue::ordering`: recursive coordinate bisection with a vertex separator, `george1973-nested-dissection`), handed to faer as `SymmetricOrdering::Custom` |
+| `TISSUE_STEP_CONTROL=tol,rung` | `ElbowSettings::step_control` | Growing time steps (P3.8) |
+
+P2's `positive=N`, `absolute`, `predictor` and `pressures=F` are unchanged.
+
+Also new:
+- `counters::snapshot()` and `Counts`, printed after each phase by `solver_cost.rs` and for the curl by `tissue_lift.rs`;
+- `Solid::lumped_volumes` and `System::lumped_volumes`, for the mass metric;
+- `direct::factor_sizes`;
+- `solver_cost.rs` writes every surface vertex beside the nodes (`…-surface.txt`). A lattice node outside a body (a tied corner, or a cube of small fill) can move by centimetres between two balances without any consequence, so the nodes alone overstate how far two states are apart.
+
+**With every toggle off, the results are unchanged bit for bit.** The 14 state dumps of the curl's setup and first 12 steps match those of the code before this round byte for byte: every node, the energy, the joint and contact forces, the deepest contacts, the pose and the activations. So do those of a run with `diagnose`, of default runs on 4, 6 and 8 threads, and of a default run with the round's final build (8 threads, load 14: the whole measurement in 248 s). Over the whole curl, a build from early in the round (the counts and the first toggles) wrote the same recording byte for byte as a build of the code before it (P3.10); the toggles added later are branches the default path does not enter. `tests/tissue_extension.rs` checks both on the twisted bar, and that every new way reaches the bar's single balance to within 3 nm.
+
+### P3.3 Newton iterations after I46
+
+Measured on the curl's setup and first 12 steps (`solver_cost.rs`), default path, after I46 (`TissueElbow::start`):
+
+| Phase | Searches | Newton iterations | With the positive stiffness | Line-search trials per iteration | Factorisations | Analyses |
+|---|---|---|---|---|---|---|
+| First balance (`start`) | 2 | 142 | 109 (77 %) | 2.4 | 251 | 56 |
+| Turning to 20° (9 solves) | 23 | 623 | 560 (90 %) | 4.2 | 1,183 | 131 |
+| 12 steps of 5 ms | 21 | 293 | 215 (73 %) | 2.6 | 508 | 89 |
+
+- **24 iterations a step** in the lead-in's first 12 steps (P2 measured 19.4 over the whole curl before I46). The first step alone took 97: the curl's first search begins far from its balance. Steps 2–12 took 196, about 18 a step, half of them below 1 N.
+- **The whole 2 kg curl** (`tissue_lift.rs`, default path, 6 threads at load 80–110; the 340 steps only, after the first balance and the turning):
+
+  | Searches | Newton iterations | With the positive stiffness | Assemblies | Line-search trials | Analyses | Factorisations |
+  |---|---|---|---|---|---|---|
+  | 565 | 5,857 (17.2 a step) | 4,220 (72 %) | 6,422 | 14,089 (2.4 an iteration) | 1,057 | 10,077 |
+
+  So I46 cut the iterations a step from 19.4 to 17.2, 11 %; the share with the positive stiffness, 72 %, did not change. The 340 steps took 5,430 s here against 994 s for the recording's run on a quiet machine with 8 threads: the load, not the code. Modelled from the counts they take 824 s, against 994 s measured quiet: the model leaves out the contact readings between balances, the pressure updates' evaluations and the skeleton's work, so it is a lower bound and good for ratios.
+
+### P3.4 Are the balances minima?
+
+From the `diagnose` run, on the same setup and 12 steps:
+
+- **Yes.** Of the 38 balances probed, 36 have a positive definite exact stiffness on the free coordinates: they are strict minima. The other two need a shift of 0.087 and 0.015 N/m, a nearly flat direction rather than a saddle; the lumped mass at 5 ms (about 20 N/m a node on 8 mm cubes) makes all 38 positive definite. The other 8 of the 46 searches ended without a balance (and were taken again, in halves), so there was none to probe.
+- **The exact stiffness fails far from the balances.** 884 failures were probed:
+  - 547 (62 %) at a largest force above 10 N, against the 10 mN tolerance;
+  - 157 needed more than 10⁸ N/m (none tried was enough), mostly in the turning, where searches begin with forces of 10⁶–10³⁸ N after the bound nodes are moved;
+  - the shift needed had a median of 100 N/m in the first balance, 2.4 × 10⁵ N/m in the turning and 21 N/m in the steps.
+- **The mass term would not cure them.** `K + M/(5 ms)²` is positive definite at 32 of the 884 failures (3.6 %); a shift of up to 20 N/m (about the mass term) cures 203 (23 %).
+
+So the 72–90 % of iterations with the positive stiffness are not the sign of balances near a saddle: they come from searches that begin, or pass, far from the balance, where the curvature is strongly negative (judgement from the numbers above).
+
+### P3.5 Where the iterations go
+
+The step records (`diagnose`) show two regimes:
+
+- **Far from the balance,** most steps are cut by the line search to 1/4–1/64 of their length, nearly all with the positive stiffness. In the turning, 8 of the 15 traced searches begin above 10⁶ N, where the bound nodes have been moved by a whole solve's turn and the bricks next to them are nearly inside out; each takes 20–60 cut steps to come down.
+- **Near the balance** the search stalls. In the 12 steps, 139 of the 293 iterations (47 %) are taken with the largest force already below 1 N. Of the 54 full steps of the exact stiffness, which near a strict minimum should cut the force quadratically, 16 (30 %) were followed by a larger force. One search of the turning ends: 0.40 → 3.8 → 3.8 → 0.097 → 1.8 → 0.44 → 1.2 → 0.41 → 0.68 → 0.41 → 0.65 → 0.11 → 0.26 → 0.10 → 0.15 → 0.014 → 0.024 N.
+
+**What the bouncing means** (judgement). A smooth energy cannot do this under full Newton steps at a positive definite minimum. The contact terms are not smooth: the penalty `max(0, λ + k d)` switches as points come and go, and the bone's distance field is interpolated trilinearly, so its gradient jumps at cell faces. The search then cycles near the balance while contact points switch on and off. That is the case for which R12c ranked **semismooth Newton for contact** (its rank 4; `hintermueller2002`): it treats the switching as part of the Newton step instead of between them. It was not built in this round (P3.9).
+
+### P3.6 The Newton toggles, on the setup and 12 steps
+
+**How they were run.** `solver_cost.rs`'s measurement, 4 threads each, three or four side by side at load average 80–110. The reference is a default run made beside the first of them (`default2`, bitwise the same as the first default run). Times are given for the record only; the counts decide.
+
+**The columns.**
+- *Iterations*: in the three phases, first balance / turning / 12 steps; then the 12 steps split into the first step and steps 2–12.
+- *Positive*: steps with the positive stiffness, in the 12 steps.
+- *Factorisations*: all tried in the 12 steps, failures included.
+- *Modelled*: the 12 steps' time from the counts (see the labels), and its ratio to the default's.
+- *Apart after 12 steps*: from the default's state. Surface: largest and median distance of the 9,578 surface vertices. Joint force: the elbow's tissue moment. Bone: the deepest contact point in bone (default 0.220 mm).
+
+| Way | Iterations | 12 steps: first / 2–12 | Positive | Factorisations | Modelled 12 steps | Wall, whole run | Apart after 12 steps: surface; joint force; bone |
+|---|---|---|---|---|---|---|---|
+| default | 142 / 623 / 293 | 97 / 196 | 215 | 508 | 43.2 s (1) | 1,004 s | — |
+| `shift=10` | 239 / 847 / 217 | 90 / 127 | 46 | 923 | 38.1 s (0.88) | 1,020 s | not dumped¹; −0.006 N·m; 0.257 mm |
+| `shift=10,remember` | 262 / 861 / 216 | 56 / 160 | 28 | 683 | 32.0 s (0.74) | 1,033 s | 2.0 mm, median 0.017 mm; −0.029 N·m; 0.321 mm |
+| `shift=10,adapt` | 157 / 576 / 329 | 76 / 253 | 54 | 971 | 47.2 s (1.09) | 830 s | 1.9 mm, median 0.017 mm; −0.009 N·m; 0.170 mm |
+| `shift=40` | 151 / 462 / 1,410 | 75 / 935 | 905 | 10,625 | 374.9 s (8.7) | 1,902 s | 1.8 mm, median 0.026 mm; −0.046 N·m; 0.313 mm |
+| `inertia=0.005` | 114 / 532 / 263 | 62 / 201 | 40 | 1,076 | 42.4 s (0.98) | 746 s | not dumped¹; −0.030 N·m; 0.323 mm |
+| `pshift=10` | 199 / 864 / 220 | 68 / 152 | 159 | 379 | 33.5 s (0.78) | 1,333 s | not dumped¹; −0.001 N·m; 0.263 mm |
+| `pshift=30` | 141 / 939 / 390 | 93 / 297 | 388 | 778 | 56.8 s (1.31) | 1,820 s | 2.1 mm, median 0.016 mm; −0.031 N·m; 0.256 mm |
+| `interpolate` | 191 / 1,321 / 271 | 154 / 117 | 206 | 477 | 44.7 s (1.03) | 1,816 s | 0.65 mm, median 0.007 mm; −0.034 N·m; 0.316 mm |
+| `reuse=3` | 171 / 664 / 397 | 70 / 327 | 203 | 496 | 52.3 s (1.21) | 1,191 s | 1.1 mm, median 0.020 mm; −0.006 N·m; 0.256 mm |
+| `predictor` (P2) | 150 / 584 / 381 | 51 / 330 | 290 | 671 | 59.3 s (1.37) | 1,212 s | 0.95 mm, median 0.015 mm; −0.001 N·m; 0.071 mm |
+
+¹ The first batch ran before the surfaces were dumped. Their lattice nodes lie 35–39 mm from the default's at most, as do every other way's; the surfaces of the later ways show these to be nodes outside the bodies.
+
+**What this shows.**
+- **No toggle cuts the iterations by the 1.5–3× R12c hoped for.** The best on the 12 steps, the remembered shift and the regularised positive stiffness, model at 0.74–0.78 of the default's time. Both are slower in the first balance and the turning: more halvings, and many failed shifted factorisations.
+- **A larger first shift is not safer.** `shift=40` made the turning the cheapest of all (462 iterations), then spent 1,410 iterations on the 12 steps: some searches went on with shifted steps that the line search cut to almost nothing, and fell back on the positive stiffness only after eight failed shifts each (8,310 tried).
+- **The shifts do what they are meant to:** with them, 13–21 % of the steps use the positive stiffness instead of 73 %. But a shift large enough to factorise is often far above the negative curvature that matters (P3.4), and each failed try costs a factorisation. Remembering the last shift halves the failed tries.
+- **The inertia-like shift at 5 ms is no better than the plain one.** As the probes predicted, `M/(5 ms)²` is too small for most failures, and it is raised fourfold four or five times per iteration (1,076 factorisations).
+- **Adapting the shift (Levenberg–Marquardt) costs iterations near the balance,** where it keeps a shift on a matrix that no longer needs one.
+- **Interpolation, reuse and the predictor lose.** Interpolation picks short steps where the potential jumps (contact, nearly inverted bricks). A reused factor halves the force less often than expected near the balance (P3.5's bouncing), so its steps are wasted. The predictor, which gave 1.07× before I46 (P2.7), now costs 1.37×: the first step after the turning starts better (51 against 97 iterations), the rest worse.
+- **Twelve steps are too few to rank the ways.** Steps 2–12 took 117–330 iterations depending on the way, a spread larger than any toggle's effect. Each way lands in a slightly different balance (I46), and the next step's search depends on where it landed. Only whole curls average that out (P3.10).
+- **How far the results move.** After 12 steps every way is within 0.034 N·m of the default's joint force (of 3.99 N·m) and 0.007° of its angle. The surfaces are at most 0.65–2.2 mm apart with medians of 0.007–0.020 mm: the I46 effect, a few points in a few places, and smaller than the claim's tolerances.
+
+### P3.7 Factorisation: orderings and a body-by-body split
+
+**faer's orderings.** faer 0.24's sparse Cholesky offers three: `SymmetricOrdering::Amd` (approximate minimum degree, the default and today's), `Identity` (no reordering), and `Custom` (a permutation given by the caller). It has no nested dissection of its own, and its numeric factorisation runs the supernodes in sequence: `Par::rayon` parallelises only the dense work inside a supernode, and was measured slower on these matrices (`crates/biomech/Cargo.toml`). The custom order needs faer's lower-level `factorize_symbolic_cholesky` and `LltRef`, which `direct.rs` now uses for `nd`; the default path still uses `SymbolicLlt` and `Llt`, as before.
+
+**Measured: the factor's size in each order** (`diagnose`, 38 searches, 9,453 free coordinates, 0.40–0.57 million entries in the matrix's lower triangle):
+
+| Order | Entries of `L` |
+|---|---|
+| Minimum degree (faer, now) | 0.73–1.19 million |
+| Nested dissection (this round's, geometric) | 1.50–4.36 million: 2.1–3.8 times as many |
+
+**Measured: the time of a factorisation** (`nd` and `default2`, 4 threads each, at about the same load average, 85–110, half an hour apart):
+
+| | Factorisations in the run | Seconds in them | Each |
+|---|---|---|---|
+| Minimum degree (`default2`) | 1,942 | 70.1 s | 36 ms |
+| Nested dissection (`nd`) | 1,677 | 352.4 s | 210 ms |
+
+At that load both are several times P2's 15 ms. The ratio, 5.8×, is larger than the 2.1–3.8× of the factor's entries, as the separators' dense blocks cost more than their size. The `nd` run follows the default's path to rounding: after the first balance its surfaces are 0.002 mm from the default's. By the 12th step they are 0.61 mm apart (median 0.005 mm), and the joint force 0.024 N·m. **A change to rounding alone grows into the I46 differences within a dozen steps**, so a toggle that changes the answer only to rounding cannot be held to a tighter test than one that changes the path.
+
+
+- **Why nested dissection loses here** (judgement). Its advantage is asymptotic, on large compact three-dimensional meshes (R12c §1.3). The nine bodies are slender, 134–549 cubes each, side by side; minimum degree eliminates along them with little fill. A plane that halves the arm cuts across every body, and its separator becomes a dense block. A better ND (METIS, `karypis-kumar-1998`, through the `metis` crate, which compiles C) might narrow the gap, but at 8 mm the numeric factorisation is 9–14 % of a phase's time (4.5 s of 37.5 s in the first balance, 17.9 of 132.6 s in the turning, 11.7 of 125.0 s in the 12 steps, in the first default run at load 12–40), so even halving it would give 1.05–1.07×.
+- **A body-by-body factorisation with a Schur complement is not worth building at 8 mm** (est.). The coupling is not small: 279–944 free nodes (840–2,800 coordinates) carry contact blocks. Their Schur complement would be a dense matrix of up to 2,800², whose Cholesky factorisation alone (about 7 × 10⁹ operations) exceeds the whole sparse factorisation now (1.2 million entries of `L`, about 15 ms). Its gain would need much finer cubes, where R12c's multigrid applies instead.
+
+### P3.8 Growing time steps
+
+**What was built** (`biomech_arm::tissue_elbow::StepControl`, `ElbowSettings::step_control`, `TISSUE_STEP_CONTROL=tolerance,rung`):
+- **The steps.** A step is 1, 2, 5 or 10 base steps of 5 ms. Each multiple divides the next, and a step starts only where its own length divides the time, so the steps fall on the 50 ms frames of the recording and the plan's end.
+- **The error measure.** The skeleton is stepped by velocity Verlet, whose local error in position is of order `h³ q⃛`. The change of the elbow's acceleration over a step estimates `h q⃛`, so a step's error is estimated as `e = h² |q̈(t + h) − q̈(t)| / 6`, in radians. Its tolerance is stated in the setting.
+- **The controller.** Since `e` grows as `h³`, the next step is one rung longer when the prediction `e (r_next/r)³` is within half the tolerance, one rung shorter when `e` exceeded it, and the same otherwise. A step that erred is not taken again; one rung beyond a step within half the tolerance errs by at most the cube of the rungs' ratio times that half.
+- **What it leaves out.** The measure covers the skeleton's integration only. The controller is sampled once a step and the fibres' rate is a difference over the step, so longer steps change those too; the curl's own tolerances decide.
+- With `None` (the default) every step is one base step, and the loop gives the curl's numbers bit for bit (P3.2).
+
+**Measured: the whole 2 kg curl with a tolerance of 10⁻⁵ rad (0.000 57°) and steps up to 50 ms**, beside the default run (6 threads each, load 50–110):
+
+| | Default, 5 ms | Growing steps |
+|---|---|---|
+| Steps | 340 | 266: lead-in 36 of 5 ms and 2 of 10 ms; move 156 of 5 ms and 22 of 10 ms; hold 50 of 10 ms |
+| Tissue solves (steps in parts included) | 375 | 317 |
+| Searches / Newton iterations | 565 / 5,857 | 534 / 6,630 |
+| Iterations a solve | 15.6 | 20.9 |
+| Assemblies / positive / line-search trials | 6,422 / 4,220 / 14,089 | 7,164 / 5,051 / 16,972 |
+| Factorisations / analyses | 10,077 / 1,057 | 11,681 / 1,415 |
+| Modelled time of the 340 or 266 steps | 824 s (1) | 964 s (**1.17× slower**) |
+| Wall time of the steps | 5,430 s | 5,034 s |
+| Peak; end, from 110° | 110.1°; 0.05° | 110.1°; 0.03° |
+| Largest stray: lead-in; from the move on | 0.90°; 1.62° | 0.90°; 1.82° |
+| Deepest point in bone; in a muscle; deepest overlap of surfaces | 0.39; 0.40; 2.23 mm | 0.38; 0.40; 2.24 mm |
+| Skeleton unaccounted; fibres − (skeleton + stored) | −0.0001; +0.019 J | −0.0001; +0.029 J |
+| Largest difference from the default: angle; joint force; pull; surface | — | 0.21°; 0.52 N·m; 13.2 N; 3.5 mm |
+
+- **The curl still meets its claim** with the growing steps: the test passes, peak 110.1°, 0.03° from 110° at the end, the largest stray 1.82° (the test's limit is 2°), contact within 0.40 mm.
+- **But it is slower.** It took 22 % fewer steps, yet 13 % more iterations, because the search grows with the step (R12c §2.3's limit, measured here: 20.9 iterations a solve against 15.6). The steps did not grow where R12c expected: the controller kept 5 ms for nearly all the lead-in, where the activations still ramp, and doubled only in the hold.
+- **Its effect on the motion** is larger than the I46 spread between paths: 0.21° and 0.52 N·m at most against 0.11° and 0.20 N·m (P3.10). It moves the answer more than it saves.
+- A looser tolerance would let more steps grow (est.), but each longer step costs more iterations, and R12c's 1.2–1.4× would need steps of 20–50 ms in the lead-in and hold at no more iterations a step, which this measurement contradicts. **Not recommended** at the curl's 8 mm and 5 ms.
+
+### P3.9 The predictor and semismooth Newton
+
+- **The predictor** (P2's `predictor`) was re-measured on the 12 steps after I46: modelled 1.37× slower (P3.6). It is no longer worth having on.
+- **Semismooth Newton for contact** was not built. It replaces the augmented-Lagrangian loop and the penalty's switching by contact pressures solved with the displacements, on a saddle-point system (`hintermueller2002`). That needs an indefinite linear solve (faer's LBLᵀ, or a reduction to the inactive set), a new contact interface for all three contact kinds, and its own tests: more than this round could build and measure. P3.5 makes it the most promising next step for the iterations (judgement): about half of each step's iterations are spent near the balance, where its local convergence would be superlinear instead of the bouncing measured. It also enforces the contact exactly at the points, which changes the constraint's accuracy (R12c §2.2) and so needs the owner's decision.
+
+### P3.10 The whole curl with the two best Newton toggles
+
+The two ways that modelled best on the 12 steps, `pshift=10` and `shift=10,remember`, were run through the whole 2 kg curl (`tissue_lift.rs`), with the default and the code before this round, 6 threads each, at load 15–110.
+
+| | Before this round (`ec145f38`) | Default (all off) | `shift=10,remember` | `pshift=10` |
+|---|---|---|---|---|
+| The recording | — | **byte for byte the run before this round's** | | |
+| Searches / Newton iterations | — | 565 / 5,857 | 531 / 6,516 | 606 / 8,274 |
+| Steps with the positive stiffness | — | 4,220 (72 %) | 1,030 (16 %); 3,757 shifted | 6,935 (84 %) |
+| Assemblies / line-search trials | — | 6,422 / 14,089 | 7,047 / 14,874 | 8,880 / 29,600 |
+| Factorisations / analyses | — | 10,077 / 1,057 | 22,075 / 1,624 | 15,242 / 1,303 |
+| Modelled time of the 340 steps | — | 824 s (1) | 964 s (**1.17× slower**) | 1,330 s (**1.61× slower**) |
+| Wall time of the 340 steps | 2,578 s | 5,430 s | 2,897 s | 5,067 s |
+| Peak; end, from 110° | 110.1°; 0.05° | 110.1°; 0.05° | 110.1°; 0.05° | 110.1°; 0.08° |
+| Largest stray: lead-in; from the move on | 0.90°; 1.62° | 0.90°; 1.62° | 0.90°; 1.68° | 0.89°; 1.57° |
+| Deepest point in bone; in a muscle; deepest overlap of surfaces | 0.39; 0.40; 2.23 mm | 0.39; 0.40; 2.23 mm | 0.39; 0.39; 2.56 mm | 0.40; 0.40; 2.51 mm |
+| Skeleton unaccounted; fibres − (skeleton + stored) | −0.0001; +0.019 J | −0.0001; +0.019 J | −0.0000; −0.003 J | −0.0001; +0.073 J |
+| Largest difference from the default: angle; joint force; pull; surface | 0 | — | 0.11°; 0.20 N·m; 6.6 N; 6.2 mm | 0.13°; 0.29 N·m; 6.9 N; 10.7 mm |
+
+The wall times come from different spells of load: the default (with the growing steps of P3.8 beside it) ran mostly at 50–110, `pshift=10` at 25–110, and the code before this round with `shift=10,remember` beside it at 15–50. Only that last pair ran over nearly the same hour.
+
+- **Both toggles are slower on the whole curl,** though both looked faster on the 12 steps. The remembered shift takes 11 % more iterations and twice the factorisations; the regularised positive stiffness 41 % more iterations and twice the line-search trials. In wall time, `shift=10,remember` was 1.12× slower than the run beside it.
+- **Both meet the claim**, with every result within the I46 spread: 0.11–0.13° and 0.20–0.29 N·m at most from the default over the 35 frames.
+- **The default path is the old one over the whole curl:** this round's build with every toggle off (an early build; see P3.2) wrote the same recording, byte for byte, as a build of `ec145f38` made for the comparison.
+- **The committed `models/arm/recordings/elbow-curl.kenrun` is not reproduced by `ec145f38`'s code.** Both runs differ from it by 0.11° of angle, 0.20 N·m of joint force and 6.0 mm of surface at most (its header's quantisation step too). **The cause is the stored muscle volumes.** The recording was made with `models/arm/tissue.json` as it was before `be3738e5`, which stored the muscles' volumes with fewer digits (for one muscle 0.0000954564 m³, now 0.0000954563626 m³; the builder's comment gives 10⁻¹³ m³ now). With the old file, today's code reaches the recording's state after 10 steps (its frame at 0.05 s) to within the recording's quantisation of 0.0084 mm, at most 0.007 mm apart. With today's file it is 0.92 mm apart there. Both files give the same state after the turning to within that quantisation; the first balance moves by 0.015 mm, and the difference grows in the curl's first steps as P3.7's rounding test showed. The thread count is not the cause: the 12-step dumps were the same on 4, 6 and 8 threads. Re-recording the curl with today's file would make the recording match the code.
+
+### P3.11 Recommendation per toggle
+
+The owner decides; this round recommends:
+
+| Toggle | Measured | Same answer? | Recommendation |
+|---|---|---|---|
+| `diagnose`, the counts | No change to any result; a diagnose run costs about twice the time | bitwise | Keep, off; use for measurements |
+| `shift=S` (`remember`, `adapt`) | 12 steps: 0.74–1.09× modelled, `shift=40` 8.7×; whole curl with `remember`: 1.17× slower | to tolerance (I46 spread) | Off |
+| `inertia=T` (solver-side lumped mass) | 12 steps: 0.98×, with 1,076 factorisations; cures 3.6 % of failures at 5 ms | to tolerance | Off. Real inertia (another agent) would add the same diagonal term to the forces as well, which this round's numbers say will not cure most failures at 5 ms |
+| `pshift=S` | 12 steps: 0.78× (S = 10), 1.31× (S = 30); whole curl 1.61× slower | to tolerance | Off |
+| `interpolate` | 12 steps: 1.03× modelled, the turning twice the iterations | to tolerance | Off |
+| `reuse=N` | 12 steps: 1.21× | to tolerance | Off |
+| `nd` | factorisations 5.8× slower | to rounding, which grows to the I46 spread in 12 steps | Off |
+| `step_control` | whole curl 1.17× slower; meets the claim | changes the time discretisation | Off |
+| `predictor` (P2) | 12 steps: 1.37× | to tolerance | Off (was the best of P2) |
+
+**What would help instead** (judgement, in order):
+1. **Semismooth Newton for the contact** (R12c rank 4), for the half of each step's iterations spent bouncing near the balance (P3.5).
+2. **A better start for the turning's searches**, which begin at 10⁶–10³⁸ N because the bound nodes are moved and the nearby bricks almost inverted. Carrying the free nodes along by the bound nodes' motion (a tangent predictor for the turning alone) would remove most of the 623 iterations of the setup. It is a one-off cost of a run, 2–4 minutes.
+3. **The multigrid** that another agent builds pays only at finer cubes (R12c rank 5); at 8 mm the factorisation is 9–14 % of the time.
+
+### P3.12 Checks
+
+On the branch with this round's commits:
+- `cargo fmt --check` passes.
+- `cargo clippy --workspace --all-targets -- -D warnings` passes, with and without `--features biomech/parallel`.
+- `cargo check -p biomech --target wasm32-unknown-unknown` passes without warnings; `./book/build.sh` builds the WASM labs and the book.
+- `node tools/labcheck/labcheck.mjs`: 74 laboratories checked, 0 failed.
+- `cargo test -p biomech --features parallel`: 419 passed, 13 ignored, none failed. New: `ordering`'s test, and the twisted bar's test extended to every P3 way and to `diagnose` bit for bit. `biomech_arm`'s `step_control` tests: 2 passed.
+- `cargo test --workspace --release --no-fail-fast`: 874 passed, 59 ignored, 7 failed. These are the seven known failures: wrist strength, elbow flexion at 15°, the supraspinatus at 0.38, the line-model 2 kg curl's stray, the two chapter-table tests, and `a_muscle_held_at_both_ends_pulls…`.
+- Long runs: the setup and 12 steps for 16 ways; the whole curl for the default, the code before this round, the growing steps, `shift=10,remember` and `pshift=10`. A `diagnose` whole curl was stopped early to free the machine; its 12-step runs stand for it.
+
+### P3.13 Sources
+
+Every source cited is in the registry (`nocedal-wright-2006`, `george1973-nested-dissection`, `karypis-kumar-1998`, `eisenstat-walker-1996`, `longva2023-pitfalls`, `hintermueller2002`, `faer-0.24`) or quoted from R12c as R12c cites it:
+
+| Id | What | Read in this round | Use |
+|---|---|---|---|
+| `lipton1979-nested-dissection` | Lipton, Rose, Tarjan 1979, generalized nested dissection | not read; as quoted in R12c §1.3 | the `O(n²)` / `O(n^{4/3})` bound in `ordering.rs`'s comment |
+| `mendez-keys-1960` | Mendez & Keys 1960, density of muscle, 1.06 g/cm³ | not read; as quoted in R12c §3.2 | `REGULARISER_DENSITY`, the scale of the solver-side mass term only |
+
+### P3.14 Commits
+
+On the worktree branch, not pushed:
+- `84439984`: the counts, the curvature probe, the toggles, the ordering, the growing steps and the harness;
+- `fd50f151`: a clippy fix in the step control;
+- `ac71fec1`: this report section, the ledger entry and the book-pass list.

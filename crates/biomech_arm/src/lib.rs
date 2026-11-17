@@ -19,6 +19,7 @@ pub mod tissue_definition;
 pub mod tissue_elbow;
 pub mod tissue_mass;
 pub mod tissue_recording;
+pub mod tissue_stress;
 
 use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};

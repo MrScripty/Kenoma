@@ -155,6 +155,17 @@ function layOutCallouts(width, height, drawing, labels) {
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+// One sRGB channel (0 to 1) in linear light: vertex colours are given to
+// three.js in linear light, as the desktop viewer gives them to the GPU.
+const linearFromSrgb = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+
+// A legend's number: about four significant figures, as the desktop viewer writes it.
+function legendNumber(value) {
+  const magnitude = Math.abs(value);
+  const decimals = magnitude >= 100 || magnitude === 0 ? 0 : magnitude >= 10 ? 1 : magnitude >= 1 ? 2 : 3;
+  return value.toFixed(decimals);
+}
+
 class SceneView {
   constructor(host, camera) {
     this.host = host;
@@ -169,7 +180,9 @@ class SceneView {
     this.leaders = document.createElementNS(SVG, 'svg');
     this.leaders.setAttribute('class', 'klab-leaders');
     this.leaders.setAttribute('aria-hidden', 'true');
-    host.append(this.canvas, this.leaders, this.labels);
+    // Keys to the colours of fields drawn on surfaces (`Item::Legend`).
+    this.legends = el('div', { class: 'klab-legends' });
+    host.append(this.canvas, this.leaders, this.labels, this.legends);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene = new THREE.Scene();
@@ -448,6 +461,7 @@ class SceneView {
       this.items.remove(child);
     }
     const labels = [];
+    const legends = [];
     const thin = this.distance * 0.004;
     let placed = 0;
     for (const item of items) {
@@ -497,6 +511,25 @@ class SceneView {
           this.items.add(mesh);
           break;
         }
+        case 'field': {
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute('position', new THREE.Float32BufferAttribute(item.vertices.flat(), 3));
+          geometry.setAttribute('color', new THREE.Float32BufferAttribute(item.colours.flat().map(linearFromSrgb), 3));
+          geometry.setIndex(item.triangles.flat());
+          geometry.computeVertexNormals();
+          if (!this.fieldMaterial) {
+            this.fieldMaterial = new THREE.MeshStandardMaterial({
+              color: 0xffffff, vertexColors: true, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide,
+            });
+          }
+          const mesh = new THREE.Mesh(geometry, this.fieldMaterial);
+          mesh.userData.ownsGeometry = true;
+          this.items.add(mesh);
+          break;
+        }
+        case 'legend':
+          legends.push(item);
+          break;
         case 'asset': {
           const geometry = this.assetGeometry.get(item.name);
           if (!geometry) break;
@@ -569,9 +602,34 @@ class SceneView {
     }
     while (this.placed.children.length > placed) this.placed.remove(this.placed.children[placed]);
     this.flushInstances();
+    this.drawLegends(legends);
     this.pendingLabels = labels;
     this.palette = palette;
     this.dirty = true;
+  }
+
+  // Each legend at the right-hand edge of the view: its title, a bar of its
+  // colours from `min` at the foot to `max` at the head, and the two ends
+  // and the middle numbered in its unit.
+  drawLegends(legends) {
+    while (this.legends.children.length < legends.length) {
+      this.legends.append(el('div', { class: 'klab-legend' }, el('div', { class: 'klab-legend-title' }),
+        el('div', { class: 'klab-legend-body' }, el('div', { class: 'klab-legend-bar' }),
+          el('div', { class: 'klab-legend-numbers' }, el('span'), el('span'), el('span')))));
+    }
+    while (this.legends.children.length > legends.length) this.legends.lastChild.remove();
+    legends.forEach((legend, index) => {
+      const node = this.legends.children[index];
+      node.querySelector('.klab-legend-title').textContent = legend.title;
+      const stops = legend.colours
+        .map((c) => `rgb(${c.map((v) => Math.round(Math.min(Math.max(v, 0), 1) * 255)).join(',')})`)
+        .reverse();
+      node.querySelector('.klab-legend-bar').style.background = `linear-gradient(to bottom, ${stops.join(', ')})`;
+      const values = [legend.max, 0.5 * (legend.min + legend.max), legend.min];
+      [...node.querySelectorAll('.klab-legend-numbers span')].forEach((span, i) => {
+        span.textContent = `${legendNumber(values[i])} ${legend.unit}`.trim();
+      });
+    });
   }
 
   render() {

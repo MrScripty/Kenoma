@@ -326,6 +326,16 @@ impl Solid {
         std::array::from_fn(|g| weight * volumes[g] * shares[g])
     }
 
+    /// Brick `element`'s reference geometry and its material, for
+    /// [`super::stress`]. Asking for an element the solid does not have is
+    /// a programming error and panics.
+    pub(super) fn brick_and_material(&self, element: usize) -> (&Brick, &Material) {
+        (
+            &self.bricks[element],
+            &self.materials[self.elements[element].material],
+        )
+    }
+
     /// The smallest weight an element is given.
     pub fn min_fill(&self) -> f64 {
         self.min_fill
@@ -418,6 +428,20 @@ impl Solid {
             .enumerate()
             .map(|(index, brick)| self.weight(index) * brick.reference_volume())
             .sum()
+    }
+
+    /// Each node's share of the reference volume the solver sees, in cubic
+    /// metres: an eighth of each brick's weighted volume to each of its
+    /// corners (a lumped, row-summed volume).
+    pub fn lumped_volumes(&self) -> Vec<f64> {
+        let mut volumes = vec![0.0; self.node_count()];
+        for (index, (brick, element)) in self.bricks.iter().zip(&self.elements).enumerate() {
+            let share = self.weight(index) * brick.reference_volume() / 8.0;
+            for &node in &element.nodes {
+                volumes[node] += share;
+            }
+        }
+        volumes
     }
 
     /// Reference volume of the body the bricks represent, in cubic metres:

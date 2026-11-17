@@ -16,7 +16,10 @@
 //! unless given), so that two builds can be compared byte for byte with
 //! `cmp`; `TISSUE_TRACE` prints a line after every search of the tissue, to
 //! compare the searches' paths too. `SOLVER_STEPS` sets the curl's steps
-//! (12), and `TISSUE_PATH` the path-changing ways, as in `tissue_lift.rs`.
+//! (12), `SOLVER_SPACING` the lattice spacing in metres (0.008),
+//! `SOLVER_STOP=first` stops after the first balance, and `TISSUE_PATH` the path-changing ways, as in `tissue_lift.rs`;
+//! with `multigrid` or `multigrid-shadow` among them a summary of the
+//! multigrid's solves is printed at the end.
 //! `compare_two_recordings` compares two curl recordings
 //! (`SOLVER_RECORDINGS=a.kenrun,b.kenrun`).
 
@@ -30,6 +33,7 @@ use std::time::Instant;
 
 use biomech::joint::statics::StaticSettings;
 use biomech::model::Tendon;
+use biomech::tissue::counters::{self, Counts};
 use biomech::tissue::coupled::TissuePath;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::ligament_solids::LigamentSolidOptions;
@@ -90,38 +94,41 @@ fn elbow_state(elbow: &TissueElbow) -> Result<String, Box<dyn Error>> {
     Ok(text)
 }
 
-/// The path-changing ways named in `TISSUE_PATH` (see `tissue_lift.rs`).
-fn path() -> Result<TissuePath, Box<dyn Error>> {
-    let mut path = TissuePath::default();
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(path);
-    };
-    // The tissue's weight and inertia are read by `tissue_mass`.
-    let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
-    for item in others {
-        match item.split_once('=') {
-            Some(("positive", steps)) => {
-                path.newton.positive_steps_after_failure = steps.parse()?
-            }
-            Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
-            None if item == "absolute" => path.newton.absolute_eigenvalues = true,
-            None if item == "predictor" => path.newton.predictor = true,
-            _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
+/// Writes the tissue elbow's state as phase `name` (`SOLVER_DUMP`), and its
+/// surface vertices beside it as phase `name-surface`, in the same form as
+/// the nodes, so that [`compare_two_states`] compares either.
+fn dump_elbow(name: &str, elbow: &TissueElbow) -> Result<(), Box<dyn Error>> {
+    dump(name, &elbow_state(elbow)?)?;
+    let mut text = String::new();
+    for index in 0..elbow.bodies.bodies.len() {
+        for p in elbow.bodies.tissue.surface_positions(index) {
+            writeln!(text, "{index} {:e} {:e} {:e}", p.x, p.y, p.z)?;
         }
     }
-    println!("path-changing ways: {path:?}");
-    Ok(path)
+    dump(&format!("{name}-surface"), &text)
 }
 
-/// The tissue's weight and inertia named in `TISSUE_PATH` (see
-/// `tissue_lift.rs`).
+/// The path-changing ways named in `TISSUE_PATH`
+/// ([`common::solver::tissue_path`]).
+fn path() -> Result<TissuePath, Box<dyn Error>> {
+    common::solver::tissue_path()
+}
+
+/// Prints the solver's work since `earlier` and, when the searches
+/// diagnose, the curvature probes; returns the counts now.
+fn report_work(earlier: &Counts) -> Counts {
+    let (line, now) = common::solver::solver_work(earlier);
+    println!("{line}");
+    for line in common::solver::diagnosis() {
+        println!("{line}");
+    }
+    now
+}
+
+/// The tissue's weight and inertia named in `TISSUE_PATH`
+/// ([`common::solver::tissue_mass`]).
 fn tissue_mass() -> Result<TissueMass, Box<dyn Error>> {
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(TissueMass::default());
-    };
-    let (mass, _) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
-    println!("tissue mass: {mass:?}");
-    Ok(mass)
+    common::solver::tissue_mass()
 }
 
 #[test]
@@ -131,6 +138,11 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     // bodies built, their first balance from the shapes as built, the
     // elbow turned to 20°, then the curl's first steps of 5 ms with 2 kg.
     let started = Instant::now();
+    // The lattice spacing, 8 mm unless `SOLVER_SPACING` (metres) says.
+    let spacing: f64 = match std::env::var("SOLVER_SPACING") {
+        Ok(text) => text.parse()?,
+        Err(_) => 0.008,
+    };
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let mut elbow = TissueElbow::new(
@@ -140,7 +152,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             bones: true,
             muscles: MuscleContact::Near,
         },
-        &BodySettings::with_spacing(0.008),
+        &BodySettings::with_spacing(spacing),
         &SolveSettings::default(),
         ElbowSettings {
             load: 2.0,
@@ -153,6 +165,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     elbow.bodies.tissue.path = path()?;
     elbow.give_tissue_mass(&tissue_mass()?)?;
     println!("built in {:.1} s", started.elapsed().as_secs_f64());
+    let work = counters::snapshot();
 
     // The first balance from the shapes as built (issue I46: the builder
     // makes them free of overlap); `SOLVER_SETTLE` (stages) settles them
@@ -169,7 +182,12 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         in_bone * 1e3,
         in_muscle * 1e3,
     );
-    dump("settled", &elbow_state(&elbow)?)?;
+    let work = report_work(&work);
+    dump_elbow("settled", &elbow)?;
+    if std::env::var("SOLVER_STOP").is_ok_and(|phase| phase == "first") {
+        print_multigrid_log();
+        return Ok(());
+    }
 
     let plan = CurlPlan::atlas_lift();
     let resting = elbow.activations.clone();
@@ -181,7 +199,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         phase.elapsed().as_secs_f64(),
         elbow.solves
     );
-    dump("turned", &elbow_state(&elbow)?)?;
+    let work = report_work(&work);
+    dump_elbow("turned", &elbow)?;
 
     let steps: usize = std::env::var("SOLVER_STEPS")
         .ok()
@@ -198,9 +217,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                 sample.q.to_degrees(),
                 sample.moment
             );
-            if let Err(error) =
-                elbow_state(elbow).and_then(|text| dump(&format!("step{taken}"), &text))
-            {
+            if let Err(error) = dump_elbow(&format!("step{taken}"), elbow) {
                 failed = Some(error.to_string());
             }
         }
@@ -224,7 +241,95 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         seconds / taken.max(1) as f64,
         started.elapsed().as_secs_f64()
     );
+    report_work(&work);
+    print_multigrid_log();
     Ok(())
+}
+
+/// A summary of the multigrid's solves (`TISSUE_PATH=multigrid` or
+/// `multigrid-shadow`, round P4): for the exact and the positive stiffness,
+/// the solves, the failed setups, the truncated iterations, the iterations,
+/// the counted work and the times; in the shadow mode also the direct
+/// solves' time and the answers' difference. Nothing when neither is on.
+fn print_multigrid_log() {
+    let records = biomech::tissue::multigrid::record::take();
+    if records.is_empty() {
+        return;
+    }
+    for positive in [false, true] {
+        let set: Vec<_> = records.iter().filter(|r| r.positive == positive).collect();
+        if set.is_empty() {
+            continue;
+        }
+        let count = set.len() as f64;
+        let failed = set.iter().filter(|r| r.setup_error.is_some()).count();
+        let truncated = set.iter().filter(|r| r.truncated).count();
+        let unconverged = set
+            .iter()
+            .filter(|r| r.setup_error.is_none() && !r.truncated && !r.converged)
+            .count();
+        let iterations: usize = set.iter().map(|r| r.iterations).sum();
+        let flops: f64 = set
+            .iter()
+            .map(|r| r.cycle_flops * (r.iterations + 1) as f64)
+            .sum();
+        let setup: f64 = set.iter().map(|r| r.setup_seconds).sum();
+        let solve: f64 = set.iter().map(|r| r.solve_seconds).sum();
+        let direct: f64 = set.iter().filter_map(|r| r.direct_seconds).sum();
+        let mut differences: Vec<f64> = set
+            .iter()
+            .filter_map(|r| r.difference_from_direct)
+            .collect();
+        differences.sort_by(f64::total_cmp);
+        let coordinates = set.iter().map(|r| r.coordinates).max().unwrap_or(0);
+        let bytes = set.iter().map(|r| r.bytes).max().unwrap_or(0);
+        let complexity = set.iter().map(|r| r.operator_complexity).sum::<f64>() / count;
+        let tolerance = set.iter().map(|r| r.tolerance).sum::<f64>() / count;
+        println!(
+            "multigrid, {} stiffness: {} solves (up to {coordinates} coordinates), {failed} \
+             setups failed, {truncated} truncated, {unconverged} not converged; {iterations} \
+             iterations ({:.1} a solve), mean tolerance {tolerance:.2e}; {flops:.3e} flops in the \
+             cycles, operator complexity {complexity:.2}, up to {:.1} MB; setup {setup:.1} s, \
+             iterations {solve:.1} s; direct {direct:.1} s; difference from direct: median \
+             {:.1e}, largest {:.1e}",
+            if positive { "positive" } else { "exact" },
+            set.len(),
+            iterations as f64 / count,
+            bytes as f64 / 1e6,
+            differences
+                .get(differences.len() / 2)
+                .copied()
+                .unwrap_or(f64::NAN),
+            differences.last().copied().unwrap_or(f64::NAN),
+        );
+        // Shadow mode: whether the multigrid saw what the factorisation saw
+        // (a failed setup or a truncated iteration standing for a failed
+        // factorisation).
+        let mut agreement = [[0usize; 2]; 2];
+        for record in &set {
+            if let Some(direct_ok) = record.direct_succeeded {
+                let multigrid_ok = record.setup_error.is_none() && !record.truncated;
+                agreement[usize::from(direct_ok)][usize::from(multigrid_ok)] += 1;
+            }
+        }
+        if agreement.iter().flatten().sum::<usize>() > 0 {
+            let entries: Vec<usize> = set
+                .iter()
+                .filter(|r| r.setup_error.is_none())
+                .map(|r| r.nonzeros)
+                .collect();
+            println!(
+                "  factorised and multigrid went on {}, factorisation failed and multigrid \
+                 stopped {}, factorised but multigrid stopped {}, factorisation failed but \
+                 multigrid went on {}; mean stored entries {:.0}",
+                agreement[1][1],
+                agreement[0][0],
+                agreement[1][0],
+                agreement[0][1],
+                entries.iter().sum::<usize>() as f64 / entries.len().max(1) as f64
+            );
+        }
+    }
 }
 
 /// The ligament bodies' state in pose `q`: the pose, every node, the stored

@@ -65,10 +65,11 @@ impl TissueMass {
     }
 
     /// The options named in a list such as the measurements'
-    /// `TISSUE_PATH`: `gravity`; `inertia=euler`, `inertia=trapezoidal`,
-    /// `inertia=bdf2` or `inertia=bossak:R` (R the spectral radius at
+    /// `TISSUE_PATH`: `gravity`; `dynamics=euler`, `dynamics=trapezoidal`,
+    /// `dynamics=bdf2` or `dynamics=bossak:R` (R the spectral radius at
     /// infinite frequency); `consistent` for the consistent mass matrix
-    /// (lumped otherwise). Returns them and the items that are none of these.
+    /// (lumped otherwise). Returns them and the items that are none of these
+    /// (round P3's `inertia=T` is a shift of the Newton step, not this).
     pub fn from_items<'a>(
         items: impl IntoIterator<Item = &'a str>,
     ) -> Result<(Self, Vec<&'a str>), String> {
@@ -78,7 +79,7 @@ impl TissueMass {
             match item.split_once('=') {
                 None if item == "gravity" => options.gravity = true,
                 None if item == "consistent" => mass = MassMatrix::Consistent,
-                Some(("inertia", name)) => {
+                Some(("dynamics", name)) => {
                     integrator = Some(match name.split_once(':') {
                         None if name == "euler" => Integrator::BackwardEuler,
                         None if name == "trapezoidal" => Integrator::TRAPEZOIDAL,
@@ -155,7 +156,9 @@ pub fn give_mass(
             .iter()
             .map(|region| match region {
                 Region::Muscle => MUSCLE_DENSITY,
-                Region::OriginTendon | Region::InsertionTendon => TENDON_DENSITY,
+                Region::OriginTendon | Region::InsertionTendon | Region::InternalTendon => {
+                    TENDON_DENSITY
+                }
             })
             .collect();
         bodies.tissue.set_densities(index, &densities)?;

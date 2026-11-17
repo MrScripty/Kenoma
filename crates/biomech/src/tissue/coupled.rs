@@ -361,6 +361,16 @@ pub struct VolumeMeasure {
     pub total: f64,
 }
 
+/// The contact pressures on one body's surface vertices, in pascals
+/// ([`CoupledTissue::contact_pressures`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SurfacePressures {
+    /// Against bone: the largest over the obstacles.
+    pub bone: Vec<f64>,
+    /// Against the other bodies this body is kept apart from.
+    pub muscle: Vec<f64>,
+}
+
 /// The shape of every body of a [`CoupledTissue`] at one moment.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TissueShape {
@@ -985,6 +995,106 @@ impl CoupledTissue {
                     .collect()
             })
             .unwrap_or_default()
+    }
+
+    /// Where body `index`'s nodes were when the last time step began, and
+    /// the length of that step, in seconds; `None` when the last change was
+    /// not a time step (or for a body that does not exist). With
+    /// [`Solid::fibre_history`] it gives the fibres' state the solver
+    /// evaluated the current shape over.
+    pub fn earlier_positions(&self, index: usize) -> Option<(&[Vector3<f64>], f64)> {
+        let &(group, slot) = self.place.get(index)?;
+        let group = &self.groups[group];
+        let (earlier, step) = group.earlier.as_ref()?;
+        let from = group.offsets[slot];
+        let nodes = earlier.get(from..from + self.bodies[index].solid.node_count())?;
+        Some((nodes, *step))
+    }
+
+    /// The contact pressures on every body's surface in the current shape
+    /// with the skeleton in pose `q`, in pascals, as the solver has them:
+    /// `max(0, λ − k g)` at each contact point, with the multiplier `λ` of
+    /// the augmented Lagrangian, the penalty `k` and the gap `g`. For each
+    /// body, one value per vertex of its surface ([`TouchSurface::surface`]):
+    /// against bone (the largest over the obstacles) and against other
+    /// bodies (the pairs kept apart against each other's triangles, where
+    /// this body's points press). Zero at vertices that take no part in
+    /// contact; empty lists for a body without a surface.
+    pub fn contact_pressures(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+    ) -> Result<Vec<SurfacePressures>, CoupledError> {
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found: Vec<SurfacePressures> = self
+            .bodies
+            .iter()
+            .map(|body| {
+                let count = body.touch.as_ref().map_or(0, |t| t.surface.points.len());
+                SurfacePressures {
+                    bone: vec![0.0; count],
+                    muscle: vec![0.0; count],
+                }
+            })
+            .collect();
+        // The contact points of a body are its active vertices, in order,
+        // then the centres of its triangles.
+        let active_vertices = |body: usize| -> Vec<usize> {
+            self.bodies[body]
+                .touch
+                .as_ref()
+                .map(|touch| {
+                    touch
+                        .active
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, &on)| on)
+                        .map(|(vertex, _)| vertex)
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            for (body, _, term) in &terms.obstacle {
+                let vertices = active_vertices(*body);
+                let k = term.stiffness();
+                for (point, gap) in term.gaps(&group.x).iter().enumerate() {
+                    let (Some(&vertex), Some(gap)) = (vertices.get(point), gap) else {
+                        continue;
+                    };
+                    let multiplier = term.multipliers.get(point).copied().unwrap_or(0.0);
+                    let pressure = contact_pressure(multiplier, k, *gap);
+                    let slot = &mut found[*body].bone[vertex];
+                    *slot = slot.max(pressure);
+                }
+            }
+            for (a, _, term) in &terms.body {
+                let PairTerm::Mesh(term) = term else {
+                    continue;
+                };
+                let vertices = active_vertices(*a);
+                let k = term.stiffness();
+                // One reading per held plane when planes are held (a point
+                // by an edge of the other body may have two: the larger
+                // pressure is kept), else one per point.
+                for (reading, gap) in term.held_gaps(&group.x)?.iter().enumerate() {
+                    let point = term
+                        .frozen
+                        .map_or(Some(reading), |planes| planes.get(reading).map(|p| p.point));
+                    let (Some(&vertex), Some(gap)) =
+                        (point.and_then(|point| vertices.get(point)), gap)
+                    else {
+                        continue;
+                    };
+                    let multiplier = term.multipliers.get(reading).copied().unwrap_or(0.0);
+                    let pressure = contact_pressure(multiplier, k, *gap);
+                    let slot = &mut found[*a].muscle[vertex];
+                    *slot = slot.max(pressure);
+                }
+            }
+        }
+        Ok(found)
     }
 
     /// The current shape of every body, to return to with

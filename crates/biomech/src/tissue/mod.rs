@@ -9,6 +9,7 @@
 pub mod attached;
 pub mod belly;
 pub mod contact;
+pub mod counters;
 pub mod coupled;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod direct;
@@ -17,12 +18,16 @@ pub mod element;
 pub mod extension;
 pub mod fibre;
 pub mod fibre_field;
+pub mod internal_tendon;
 pub mod lattice;
 pub mod layer_contact;
 pub mod material;
 pub mod mesh_contact;
 pub mod motion;
+pub mod multigrid;
 pub mod newton;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ordering;
 pub mod outer_faces;
 pub mod overlap;
 pub mod pointwise_volume;
@@ -30,6 +35,7 @@ pub mod rate;
 pub mod regions;
 pub mod solid;
 pub mod sparse;
+pub mod stress;
 pub mod surface_contact;
 pub mod system;
 pub mod tie;

@@ -6,7 +6,7 @@ Round P5, 2026-11-17. The owner: "Ignoring inertia may be fine for the curl, but
 
 ## 1. Summary
 
-- **Built, as toggles off by default (bit-exact when off, checked on the curl's setup and 12 steps):** the tissue's mass from a density per brick; its **weight** as a body force in the step's potential; its **inertia** as the incremental potential `½ c (x − x̂)ᵀ M (x − x̂)` of a selectable integrator (backward Euler, trapezoidal, Bossak/generalised-α with α_f = 0, BDF2), lumped or consistent mass, so each step stays one Newton minimisation with the same matrix pattern. The same mass, first moment and inertia come off the de Leva segments (0.628 kg of 1.76 kg upper arm, 0.112 kg of 1.05 kg forearm), or, with weight alone, only its weight. `TISSUE_PATH`: `gravity`, `inertia=euler|trapezoidal|bdf2|bossak:R`, `consistent`.
+- **Built, as toggles off by default (bit-exact when off, checked on the curl's setup and 12 steps):** the tissue's mass from a density per brick; its **weight** as a body force in the step's potential; its **inertia** as the incremental potential `½ c (x − x̂)ᵀ M (x − x̂)` of a selectable integrator (backward Euler, trapezoidal, Bossak/generalised-α with α_f = 0, BDF2), lumped or consistent mass, so each step stays one Newton minimisation with the same matrix pattern. The same mass, first moment and inertia come off the de Leva segments (0.628 kg of 1.76 kg upper arm, 0.112 kg of 1.05 kg forearm), or, with weight alone, only its weight. `TISSUE_PATH`: `gravity`, `dynamics=euler|trapezoidal|bdf2|bossak:R`, `consistent`.
 - **Weight in the 2 kg curl:** elbow and forces change by at most 0.11° and 0.30 N·m (−0.05 N·m, 0.7 %, at the end); shapes by medians up to 0.6 mm and maxima of 0.5–4 mm by body at the end, 7.4 mm at most.
 - **Integrator.** The trapezoidal rule, which keeps a wobble undamped, **failed on the arm**: the contact's in-place pressure and plane updates (0.3–2.2 J of stored energy changed per curl) became kinetic energy it never lost (1.18 J by 0.135 s in the fast curl), and Newton's iterations doubled. **Backward Euler** (robust; damps the 13.4 Hz wobble to 0.29 a period at 5 ms, by numerics) and **Bossak ρ∞ = 0.5** (second order, keeps 0.98 of a 10 Hz mode a period, damps unresolved modes) both ran. Recommended: Bossak 0.5 when the wobble matters, backward Euler when robustness does; neither until the tissue has damping of its own fitted to data.
 - **Fast curl (1 kg, 90° in 0.3 s, hard stop):** the elbow's motion barely changes with inertia (≤ 0.08° and 0.28 N·m during the move, the forearm's tissue being 0.3 % of the elbow's inertia), but **the tissue's shape does**: at the stop the dynamic bellies swing up to 12.6 mm (BE) and 15.8 mm (Bossak) from the quasi-static shape, and stay millimetres apart through the hold; peak tissue kinetic energy 0.043 J.
@@ -24,7 +24,7 @@ Every technique is a toggle, off by default. With every toggle off the code take
 | Toggle | Where | `TISSUE_PATH` item | What it does |
 |---|---|---|---|
 | Weight | `CoupledTissue::dynamics.gravity` | `gravity` | A body force `ρ g` on every Gauss point, as nodal loads, in the step's potential as `−Σ f·x` |
-| Inertia | `CoupledTissue::dynamics.inertia` | `inertia=euler`, `inertia=trapezoidal`, `inertia=bdf2`, `inertia=bossak:R` | Each step minimises the incremental potential of the chosen integrator |
+| Inertia | `CoupledTissue::dynamics.inertia` | `dynamics=euler`, `dynamics=trapezoidal`, `dynamics=bdf2`, `dynamics=bossak:R` (renamed from `inertia=` on merging round P3, whose `inertia=T` is a Newton shift) | Each step minimises the incremental potential of the chosen integrator |
 | Mass matrix | `InertiaOptions::mass` | `consistent` (lumped otherwise) | Lumped (row sums) or consistent brick mass matrix |
 | Segment masses | `TissueElbow::give_tissue_mass` (`biomech_arm::tissue_mass`) | follows the two above | Takes the tissue's mass, first moment and inertia off the de Leva segments |
 
@@ -142,7 +142,7 @@ The staggered scheme is explicit in the inertial reaction, like added mass in fl
 
 ## 5. The arm: slow and fast curls
 
-All on 8 mm cubes, 5 ms steps, with `TISSUE_VERBOSE` (each step's angle, joint force and the tissue's kinetic energy) and recordings compared frame by frame. "Weight" is `gravity`; "BE" `inertia=euler`; "Bossak" `inertia=bossak:0.5`; "trapezoidal" `inertia=trapezoidal`; all lumped.
+All on 8 mm cubes, 5 ms steps, with `TISSUE_VERBOSE` (each step's angle, joint force and the tissue's kinetic energy) and recordings compared frame by frame. "Weight" is `gravity`; "BE" `dynamics=euler`; "Bossak" `dynamics=bossak:0.5`; "trapezoidal" `dynamics=trapezoidal` (named `inertia=` when these runs were made); all lumped.
 
 ### 5.1 The slow 2 kg curl: dynamic against quasi-static
 

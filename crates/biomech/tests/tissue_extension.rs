@@ -15,7 +15,9 @@ use biomech::tissue::extension::{
     Aggregation, Extension, ExtensionError, TiedNode, MAX_AGGREGATION_STEPS,
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
-use biomech::tissue::newton::{minimise_reusing, minimise_with, Factorisation, PathOptions};
+use biomech::tissue::newton::{
+    minimise_reusing, minimise_with, Factorisation, PathOptions, Shift, ShiftMetric,
+};
 use biomech::tissue::solid::{equilibrium, Curvature, Material, NewtonOptions, SolidError};
 use biomech::tissue::sparse::{BlockMatrix, Held};
 use biomech::tissue::system::{KeptStiffness, NodeSpring, NodeSprings, System};
@@ -404,9 +406,10 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
     // A tied bar whose ends are turned against each other and pulled, in
     // two searches, the second from the first's balance (where the
     // predictor has a factor to start from). The bar has one balance: each
-    // way of choosing the steps (round P2's prototypes) reaches it, to well
-    // within what the force tolerance allows, and the default way is the
-    // one `minimise_reusing` takes, bit for bit.
+    // way of choosing the steps (round P2's prototypes and round P3's) reaches
+    // it, to well within what the force tolerance allows; the default way is
+    // the one `minimise_reusing` takes, bit for bit, and so is the way that
+    // only probes the curvature.
     let (lattice, _) = bar(0.013, 0.005)?;
     let ends = lattice.nodes_where(|p| p.z < 1e-9 || p.z > 0.06 - 1e-9);
     let aggregation = Aggregation::of(&lattice, &ends)?;
@@ -477,11 +480,28 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
             &mut factorisation,
         )?;
     }
-    for (a, b) in reference.iter().zip(&plain) {
+    let (probed, _) = solve(&PathOptions {
+        diagnose: true,
+        ..PathOptions::default()
+    })?;
+    for (a, b) in reference
+        .iter()
+        .zip(&plain)
+        .chain(reference.iter().zip(&probed))
+    {
         for axis in 0..3 {
             assert_eq!(a[axis].to_bits(), b[axis].to_bits());
         }
     }
+    let shift = |metric: ShiftMetric, size: f64, adapt: bool| PathOptions {
+        shift: Some(Shift {
+            metric,
+            size,
+            adapt,
+            remember: !adapt,
+        }),
+        ..PathOptions::default()
+    };
     for path in [
         PathOptions {
             positive_steps_after_failure: 4,
@@ -493,6 +513,26 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
         },
         PathOptions {
             predictor: true,
+            ..PathOptions::default()
+        },
+        shift(ShiftMetric::Identity, 1.0, false),
+        shift(ShiftMetric::Identity, 1.0, true),
+        shift(ShiftMetric::LumpedMass, 1.0 / (0.005 * 0.005), false),
+        shift(ShiftMetric::LumpedMass, 1.0 / (0.005 * 0.005), true),
+        PathOptions {
+            interpolate: true,
+            ..PathOptions::default()
+        },
+        PathOptions {
+            reuse: 3,
+            ..PathOptions::default()
+        },
+        PathOptions {
+            positive_shift: Some(1.0),
+            ..PathOptions::default()
+        },
+        PathOptions {
+            nested_dissection: true,
             ..PathOptions::default()
         },
     ] {

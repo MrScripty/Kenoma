@@ -105,6 +105,18 @@ obstacle = false
 # spec.toml. A muscle whose surface ends on another muscle names that muscle
 # instead of a bone. `held_on` lists bones the surface is also bound to
 # wherever it lies on them, without that being an end of the muscle.
+#
+# `internal_tendon` (tissue round 10, R10b stage 4): the tendon that runs on
+# from the insertion into the belly, an aponeurosis or internal tendon, onto
+# which the fibres from the origin insert. `from_insertion_mm` is how far it
+# reaches from the insertion end of the body, measured along the body (the
+# stations of its field from origin to insertion); `face` is "core" (a band
+# `width_mm` across through the middle of each cross-section) or
+# "away_from_bone" (the outer layer on the side away from `bone`). The
+# fibres then run from where the belly begins onto the first tendon they
+# meet, laid along the muscle as far as makes their median path as long as
+# the measured fibres (`crates/biomech_arm/src/tissue_arm.rs`, step 5). A
+# muscle without one keeps fibres that run from origin to insertion.
 
 [[muscles]]
 name = "biceps_long"
@@ -122,12 +134,26 @@ insertion = { bone = "radius", region = "end" }
 held_on = ["humerus"]
 note = "The atlas draws the tendon shared by both heads as part of this surface. Its long tendon of origin lies in the groove of the humerus; it is bound there while the shoulder is held (see tissue-spec.toml)."
 
+[muscles.internal_tendon]
+from_insertion_mm = 126.7
+face = "core"
+width_mm = 12.0
+source = "walton2015"
+note = "Walton et al. 2015 (read in full; 10 formalin-embalmed limbs, 7 with data, 78 y, digitised in 3-D): the distal tendon of biceps is 126.7 +/- 10.7 mm long in all, a free tendon of 63.0 mm and an internal tendon of 63.8 +/- 11.6 mm by 12.0 +/- 4.2 mm that runs up inside the belly above the muscle-tendon junction, centrally, with a thick sagittal collagen band between the two heads. Measured: the length from the insertion and the width. Constructed: that it lies through the middle of each cross-section of the long head's body."
+
 [[muscles]]
 name = "biceps_short"
 surface = "FJ1512"
 origin = { bone = "scapula" }
 insertion = { muscle = "biceps_long", region = "end" }
 note = "Its atlas surface ends where it joins the long head, 20 mm above the elbow; the body is tied to the long head there and pulls on the radius through the long head's tendon."
+
+[muscles.internal_tendon]
+from_insertion_mm = 63.8
+face = "core"
+width_mm = 12.0
+source = "walton2015"
+note = "The same internal tendon as the long head's (Walton et al. 2015, read in full: 63.8 +/- 11.6 mm long above the muscle-tendon junction, 12.0 mm wide; the fibres of both heads insert on it, interdigitating across the central band). The short head's body ends at that junction, where it is tied to the long head, so the internal tendon's length is measured from its end. Constructed: that its end is the junction, and that the tendon lies through the middle of its cross-sections."
 
 [[muscles]]
 name = "brachialis"
@@ -136,12 +162,26 @@ origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 note = "A fleshy origin over most of the muscle's deep surface."
 
+[muscles.internal_tendon]
+from_insertion_mm = 75.0
+face = "away_from_bone"
+bone = "humerus"
+source = "herbert1995"
+note = "Brachialis's fibres converge to a thick tendon (gray1918, p. 444, read in full) and its deep head inserts by an aponeurosis (leonello2007, ma-chang-2011, abstracts), and in living arms its fascicles run from the humerus to the aponeurosis on its superficial side at 9.0 +/- 2.0 deg relaxed (herbert1995, read in full; the authors model it as a planar pennate muscle between the two). How far up the muscle the aponeurosis reaches has not been measured (R10b): constructed as half the length of the atlas's body along it (149 mm on 8 mm cubes), on the side away from the humerus."
+
 [[muscles]]
 name = "brachioradialis"
 surface = "FJ1487"
 origin = { bone = "humerus" }
 insertion = { bone = "radius", region = "end" }
 note = ""
+
+[muscles.internal_tendon]
+from_insertion_mm = 127.5
+face = "core"
+width_mm = 6.7
+source = "blaker2026"
+note = "Blaker et al. 2026 (read in full; 8 fresh-frozen donors, 49-65 y; per-tendon means our arithmetic from their CC BY-SA 4.0 data set, reference/measurements/d_multi_muscle_tendon_junctions_r10b.csv): the free tendon of brachioradialis, to the aponeurosis, is 100.0 +/- 21.6 mm, and the tendon as retrieved with the aponeurosis it was cut from 127.5 +/- 14.1 mm, so its tendon runs at least 127.5 mm from the insertion; the free tendon's major axis at mid-length 6.66 mm. Taken: 127.5 mm, a lower bound, and the free tendon's width. Constructed: that the internal part is as wide and lies through the middle of each cross-section."
 
 [[muscles]]
 name = "pronator_teres"
@@ -157,12 +197,32 @@ origin = { bone = "humerus" }
 insertion = { bone = "second_metacarpal", region = "end" }
 note = ""
 
+[muscles.internal_tendon]
+from_insertion_mm = 220.6
+face = "core"
+width_mm = 6.1
+source = "blaker2026"
+note = "Blaker et al. 2026 (read in full; per-tendon means our arithmetic from their CC BY-SA 4.0 data set): the free tendon of ECRL is 178.1 +/- 21.7 mm and the tendon as retrieved 220.6 +/- 21.6 mm, so it runs at least 220.6 mm from the insertion; its major axis at mid-length 6.14 mm. Sarosi et al. 2026 (abstract) measure only 0.1 cm where belly and tendon run side by side usefully for a transfer, a different measure. Taken: 220.6 mm, a lower bound, and the free tendon's width. Constructed: that the internal part is as wide and lies through the middle of each cross-section."
+
 [[muscles]]
 name = "triceps_long"
 surface = "FJ1479"
 origin = { bone = "scapula" }
 insertion = { bone = "ulna" }
 note = ""
+
+# Tried in tissue round 10 and left out: with this internal tendon the
+# relaxed head pulled far more than its line muscle at 90 and 110 degrees
+# (lateral head 578 N at 110 degrees against 146 N without it, medial head
+# 531 N against 16 N, on 8 mm cubes alone; tissue round 10 report), and
+# the long head held at both ends pulled 0.64 of its line muscle half active
+# against 0.81 without it.
+# [muscles.internal_tendon]
+# from_insertion_mm = 150.0
+# face = "core"
+# width_mm = 12.0
+# source = "wahlers2026"
+# note = "The tendon of triceps begins about the middle of the muscle as two aponeurotic laminae, one subcutaneous, covering the back of the lower half of the muscle, the other more deeply seated in the substance of the muscle; after receiving the muscular fibres the two join above the elbow (gray1918, pp. 444-445, read in full). Wahlers et al. 2026 (read in full; 54 formalin-fixed arms, elbow at 90 deg) measure its medial aponeurosis 150 +/- 17 mm and its lateral aponeurosis 115 +/- 18 mm from the olecranon tip. Taken: 150 mm for the long head, which lies on the medial side of the back of the arm (constructed assignment). Constructed: the lamina in the substance of the muscle, through the middle of each cross-section, 12 mm wide (the width of the biceps's internal tendon, walton2015; no width of the triceps laminae is measured). Placed instead as the subcutaneous lamina, the outer layer of the body away from the humerus, the body half active on 8 mm cubes pulled 0.39 of its line muscle in the atlas pose, against 0.65 with the lamina in the middle and 0.81 with no internal tendon (crates/biomech_arm/tests/tissue_muscles.rs, a_muscle_held_at_both_ends_pulls...)."
 
 [[muscles]]
 name = "triceps_lateral"
@@ -171,12 +231,38 @@ origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 note = "A fleshy origin along the back of the humerus."
 
+# Tried in tissue round 10 and left out: with this internal tendon the
+# relaxed head pulled far more than its line muscle at 90 and 110 degrees
+# (lateral head 578 N at 110 degrees against 146 N without it, medial head
+# 531 N against 16 N, on 8 mm cubes alone; tissue round 10 report), and
+# the long head held at both ends pulled 0.64 of its line muscle half active
+# against 0.81 without it.
+# [muscles.internal_tendon]
+# from_insertion_mm = 115.0
+# face = "core"
+# width_mm = 12.0
+# source = "wahlers2026"
+# note = "Wahlers et al. 2026 (read in full; 54 formalin-fixed arms): the lateral aponeurosis of triceps reaches 115 +/- 18 mm from the olecranon tip, about 0.44 of the ulna's length. Taken for the lateral head. The authors warn that formalin fixation alters absolute lengths. Constructed, as for the long head: the lamina in the substance of the muscle (gray1918, pp. 444-445), through the middle of each cross-section, 12 mm wide."
+
 [[muscles]]
 name = "triceps_medial"
 surface = "FJ1480"
 origin = { bone = "humerus" }
 insertion = { bone = "ulna" }
 note = "A fleshy origin over most of the muscle's deep surface."
+
+# Tried in tissue round 10 and left out: with this internal tendon the
+# relaxed head pulled far more than its line muscle at 90 and 110 degrees
+# (lateral head 578 N at 110 degrees against 146 N without it, medial head
+# 531 N against 16 N, on 8 mm cubes alone; tissue round 10 report), and
+# the long head held at both ends pulled 0.64 of its line muscle half active
+# against 0.81 without it.
+# [muscles.internal_tendon]
+# from_insertion_mm = 115.0
+# face = "core"
+# width_mm = 12.0
+# source = "gray1918"
+# note = "The medial head's fibres insert partly on the deep of the triceps tendon's two aponeurotic laminae, which lies in the substance of the muscle (gray1918, p. 444, read in full), and partly as muscle on the olecranon under a superficial aponeurosis (kamineni2024, read in full); Wahlers et al. 2026 measured no aponeurosis of the medial head, which is muscular almost to the bone. Constructed: the deep lamina reaches as far as the lateral aponeurosis does, 115 mm from the olecranon tip (wahlers2026), through the middle of each cross-section, 12 mm wide, as for the other two heads."
 
 # ---------------------------------------------------------------------------
 # Footprints: where on the ulna an insertion's tendon is bound to bone. A
