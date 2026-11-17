@@ -27,25 +27,34 @@
 //!   activation zero (ground substance and passive fibres);
 //! - muscles: the rest of `∇S`, the active fibres' force: their work is
 //!   `W_muscle = −Δx · (∇S − ∇U)`;
-//! - contact: `Δx · ∇C(s₁, q₁) = C(x₁; s₁, q₁) − C(x₀; s₁, q₁) + D_contact`;
+//! - contact: `Δx · ∇C = T + D_contact`, with `T` the tissue's share of the
+//!   change below;
 //! - weight: `Δx · ∇G = ΔG` exactly (a linear potential; any difference is
 //!   rounding, added to the numerical line);
 //! - viscous: `Δx · ∇V`, the work of the viscous force, dissipated.
 //!
-//! The change of the contact's stored energy from the state at the start,
-//! `C(x₀; s₀, q₀)`, to the end, `C(x₁; s₁, q₁)`, adds two lines measured at
-//! the step's start shape:
+//! The change of the contact's stored energy from the start,
+//! `C(x₀; s₀, q₀)`, to the end, `C(x₁; s₁, q₁)`, is split three ways, all
+//! but the first with the end's contact state `s₁` (`Cᵢⱼ = C(xᵢ; s₁, qⱼ)`):
 //!
-//! - **contact update** `C(x₀; s₁, q₁) − C(x₀; s₀, q₁)`: the energy the
+//! - **contact update** `C(x₀; s₁, q₀) − C(x₀; s₀, q₀)`: the energy the
 //!   change of contact state (pressures and held planes updated within the
-//!   solve) put into the potential, at no displacement: work done by no
-//!   modelled agent (r13b section 6.3). Its own line, so that a later
-//!   `contact=lagged`, which changes the state between steps, can be booked
-//!   on the same line and compared. The pressures' own record of their
-//!   updates, each measured at the shape where it was made
-//!   ([`CoupledTissue::augmentation_energy`]), is reported beside it.
-//! - **bones through contact** `C(x₀; s₀, q₁) − C(x₀; s₀, q₀)`: the work of
-//!   the moving obstacles (bones) on the tissue at the start shape.
+//!   solve) put into the potential, at the step's start shape and pose: work
+//!   done by no modelled agent (r13b section 6.3). Its own line, so that a
+//!   later `contact=lagged` can be compared on it: an update made between
+//!   steps, at the end shape and pose of one step, is exactly this line of
+//!   the next. The pressures' own record of their updates, each measured at
+//!   the shape where it was made ([`CoupledTissue::augmentation_energy`]),
+//!   is reported beside it.
+//! - the tissue's share `T = ∫₀¹ ∇ₓC(x(s), q(s)) · Δx ds` along the step's
+//!   straight path in shape and pose, by Gauss quadrature on panels: the
+//!   contact force's work on the tissue's motion;
+//! - **bones through contact** `C₁₁ − C(x₀; s₁, q₀) − T`: the rest, the
+//!   moving obstacles' work. (Valued at the step's ends alone, a bone that
+//!   moves a few millimetres in a step into the start shape, or the tissue
+//!   into the start pose, gives a penetration energy far from either path,
+//!   and the numerical line has to take it back: on the curl's first turn,
+//!   ±2 J.)
 //!
 //! Then
 //!
@@ -101,6 +110,10 @@ fn mean(now: &[Vector3<f64>], then: Option<&[Vector3<f64>]>) -> Vec<Vector3<f64>
     }
 }
 use crate::multibody::{Kinematics, Multibody};
+
+/// Panels of the two-point Gauss rule for the contact's work along a step
+/// ([`CoupledTissue::contact_work_along`]).
+const CONTACT_PANELS: usize = 4;
 
 /// The header of [`EnergyStep::csv_row`]'s columns.
 pub const LEDGER_CSV_HEADER: &str = "step,time_step,kinetic,elastic,contact,gravitational,\
@@ -388,8 +401,6 @@ impl CoupledTissue {
             contact_update_in_solve: before.contact_update_in_solve,
             ..EnergyStep::default()
         };
-        // Contact at the start shape with the end's state and pose.
-        let mut contact_start_end_state = 0.0;
         let mut contact_end = 0.0;
         let (mut elastic_start, mut gravity_start) = (0.0, 0.0);
         for (index, group) in self.groups.iter().enumerate() {
@@ -422,8 +433,6 @@ impl CoupledTissue {
             let mut contact = vec![Vector3::zeros(); size];
             let (bones, rest) = contact_of(group, &terms, x1, Some(&mut contact))?;
             contact_end += bones + rest;
-            let (bones, rest) = contact_of(group, &terms, x0, None)?;
-            contact_start_end_state += bones + rest;
             let mut weight = vec![Vector3::zeros(); size];
             if let Some(term) = &terms.weight {
                 line.gravitational += energy_of(term, x1, Some(&mut weight))?;
@@ -477,8 +486,12 @@ impl CoupledTissue {
                 viscous,
             });
         }
-        // The contact at the start shape with the start's state: with the
-        // end's pose, and with the start's.
+        // The contact with the end's state at the start shape and pose, and
+        // the tissue's share of its change along the step's straight path.
+        let (_, start_shape_start_pose) = self.contact_at(before.shapes, &end, &start)?;
+        let tissue_part =
+            self.contact_work_along(skeleton, &start_pose, q, before.shapes, shapes)?;
+        // The contact at the start shape and pose with the start's state.
         let mut multipliers = before.multipliers.to_vec();
         let mut pair_multipliers = before.pair_multipliers.to_vec();
         let mut pair_frozen = before.pair_frozen.to_vec();
@@ -489,18 +502,21 @@ impl CoupledTissue {
         std::mem::swap(&mut self.multipliers, &mut multipliers);
         std::mem::swap(&mut self.pair_multipliers, &mut pair_multipliers);
         std::mem::swap(&mut self.pair_frozen, &mut pair_frozen);
-        let (start_state_end_pose, start_state_start_pose) = old_state?;
+        let (_, start_state_start_pose) = old_state?;
 
         line.contact = contact_end;
         line.d_elastic = line.elastic - elastic_start;
         line.d_contact = contact_end - start_state_start_pose;
         line.d_gravitational = line.gravitational - gravity_start;
-        line.contact_update = contact_start_end_state - start_state_end_pose;
-        line.bone_work_contact = start_state_end_pose - start_state_start_pose;
-        // The end-point work less the change of each state function.
+        // The change of state, at the start shape and pose.
+        line.contact_update = start_shape_start_pose - start_state_start_pose;
+        // With the end's state, the change from (x₀, q₀) to (x₁, q₁) less
+        // the tissue's share is the bones'.
+        line.bone_work_contact = contact_end - start_shape_start_pose - tissue_part;
+        // The quadrature's work less the change of each state function.
         line.numerical -= line.d_gravitational;
         line.numerical_elastic -= line.d_elastic;
-        line.numerical_contact -= contact_end - contact_start_end_state;
+        line.numerical_contact -= tissue_part;
         line.numerical_inertia -= line.d_kinetic;
         line.numerical += line.numerical_elastic + line.numerical_contact + line.numerical_inertia;
         line.residual = line.work_in()
@@ -517,6 +533,42 @@ impl CoupledTissue {
                 forces: kept,
             },
         ))
+    }
+
+    /// `∫₀¹ ∇ₓC(x(s), q(s)) · Δx ds` along the straight path from
+    /// (`starts`, `start_pose`) to (`ends`, `end_pose`) with the present
+    /// contact state: the work of the contact forces on the tissue's
+    /// motion while the bones move too, by the two-point Gauss rule on
+    /// [`CONTACT_PANELS`] panels (the contact is a stiff, kinked function of
+    /// both, so one evaluation at each end does not do).
+    fn contact_work_along(
+        &self,
+        skeleton: &Multibody,
+        start_pose: &DVector<f64>,
+        end_pose: &DVector<f64>,
+        starts: &[Vec<Vector3<f64>>],
+        ends: &[Vec<Vector3<f64>>],
+    ) -> Result<f64, CoupledError> {
+        let point = 0.5 / 3.0_f64.sqrt();
+        let mut total = 0.0;
+        for panel in 0..CONTACT_PANELS {
+            for offset in [0.5 - point, 0.5 + point] {
+                let s = (panel as f64 + offset) / CONTACT_PANELS as f64;
+                let pose = start_pose + (end_pose - start_pose) * s;
+                let kinematics = skeleton.kinematics(&pose)?;
+                for ((group, x0), x1) in self.groups.iter().zip(starts).zip(ends) {
+                    let x: Vec<Vector3<f64>> =
+                        x0.iter().zip(x1).map(|(a, b)| a + (b - a) * s).collect();
+                    let mut gradient = vec![Vector3::zeros(); x.len()];
+                    let terms = self.terms(group, &kinematics)?;
+                    contact_of(group, &terms, &x, Some(&mut gradient))?;
+                    let dx: Vec<Vector3<f64>> =
+                        x0.iter().zip(x1).map(|(a, b)| b - a).collect();
+                    total += work(&dx, &gradient) * 0.5 / CONTACT_PANELS as f64;
+                }
+            }
+        }
+        Ok(total)
     }
 
     /// The contact energy of every group at `shapes` with the present

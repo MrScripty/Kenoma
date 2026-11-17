@@ -244,6 +244,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     );
     report_work(&work);
     print_multigrid_log();
+    // The energy ledger, when `TISSUE_PATH` names `ledger`.
+    common::solver::write_ledger(&elbow.bodies.tissue)?;
     Ok(())
 }
 
