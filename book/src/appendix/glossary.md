@@ -30,6 +30,10 @@ Terms are listed by the part of the book that introduces them.
 
 {{#include glossary/solving.md}}
 
+## How good is the answer?
+
+{{#include glossary/accuracy.md}}
+
 ## The arm
 
 {{#include glossary/arm.md}}

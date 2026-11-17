@@ -147,6 +147,33 @@ Proofs: [Tissue.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 - **The viscous damping of the ground substance never puts energy in.** The quantity it charges for a rate of shape change, $\operatorname{tr}(M^2) - (\operatorname{tr} M)^2/3$ for a symmetric matrix $M$, is never negative. *Used for:* the tissue's damping can only remove energy.
 - **A rigid turn leaves the strain as it was**: $(QF)^\mathsf{T}(QF) = F^\mathsf{T}F$ for a rotation $Q$. *Used for:* the damping is built on this strain, so a piece of tissue carried round by a bone without changing shape is never damped.
 
+## How good is the answer?
+
+The chapters of the part [How good is the answer?](../accuracy/convergence.md) rely on facts about orders of convergence, stresses, and the weights and ties of elements.
+
+Proofs: [Convergence.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Convergence.lean), [Stress.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Stress.lean), [Elements.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Elements.lean)
+
+**Order of convergence**
+
+- **If an answer's error is exactly a constant times the brick size to a power $p$, three answers on sizes $h$, $h/r$ and $h/r^2$ give $p$ back**: it is the logarithm of the ratio of their two differences divided by the logarithm of $r$. *Used for:* reading the order of a method from its own answers.
+- **Under the same condition, Richardson extrapolation gives the exact answer**: the last answer plus its last change divided by $r^p - 1$.
+
+**Stress**
+
+- **The Cauchy stress of the ground substance and the fibres is symmetric** for every deformation: the nominal stress has the form $\alpha F + \beta F\mathbf a\mathbf a^{\mathsf T} + \gamma F^{-\mathsf T}$, and that times $F^{\mathsf T}$ is symmetric.
+- **The normal stress along any direction, a fibre's included, lies between the smallest and the largest principal stress.**
+- **von Mises stress does not change when a pressure is added**: it cannot see the pressure.
+- **Averaging a checkerboard of brick pressures to an interior node of a regular lattice gives exactly zero.** *Used for:* pictures of pressure averaged to the corners show no checkerboard.
+- **A weighted least-squares fit returns exactly any field its basis can represent**, when the points determine the fit. *Used for:* patch recovery reproduces a linear stress at every node.
+
+**Elements**
+
+- **The weights of the nine-node square and of the 27-node brick add up to 1 and carry a uniform deformation exactly.**
+- **A brick's mean volume ratio lies between the volume ratios of its sample points; and a mean of 1 does not need any point to keep its volume.** *Used for:* why one volume ratio per brick lets a brick bend.
+- **On a block clamped on one face, keeping the volume at eight sample points of every brick puts conditions on the free coordinates in a ratio that rises to 8/3 as the bricks across become more numerous; with one condition per brick, to 1/3.** *Used for:* why smaller bricks do not cure locking.
+- **With the middle node of a large square's edge tied to the mean of its ends, the small squares' edges follow the large one exactly**, and a uniform deformation is carried on both sides. *Used for:* a refined mesh stays in one piece.
+- **The three weights of a uniform quadratic B-spline are never negative and add up to 1**, so the spline lies within its control values. *Used for:* the smooth distance used for deep contact.
+
 ## Rigid skeleton
 
 Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Rigid.lean)

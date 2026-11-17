@@ -129,3 +129,14 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From book part "How good is the answer?" (B4, 2026-11-17)
+
+No number in another chapter changed. Sentences elsewhere that could now point to the new part:
+
+- **`book/src/tissue/elements.md`, "A brick that must keep its volume locks"** ("Making the bricks smaller helps only a little, because the count of conditions grows as fast as the count of coordinates"): the count is now proved (`Kenoma.Elements.conditionRatio_limits`): clamped on one face, conditions per free coordinate are `8/3 · m/(m+1) · k/(k+1)`, which *rises* towards 8/3 as the bricks across multiply (1.19 at two across, 1.71 at four); one per brick rises only to 1/3. The sentence could link `accuracy/higher-order.md` and the proofs appendix section "How good is the answer?".
+- **`book/src/tissue/elements.md`, "What this model leaves out", first bullet ("The last few percent")**: could link `accuracy/convergence.md` (order of convergence, Richardson) and `accuracy/higher-order.md` (shear locking of straight-edged bricks).
+- **`book/src/solving/trust.md`, "A worked example: halving the step"**: the same idea in space is `accuracy/convergence.md`; a one-line forward link would fit.
+- **`book/src/tissue/stored-energy.md`**: P6's proposed section "Reading stress out of a body" is now the chapter `accuracy/stress.md`, which embeds `stress-inside`; the P6 proposal above is done.
+- **Lab `stress-inside`'s summary** says the pressure "can alternate from brick to brick; averaging it to the corners removes that": now proved (`Kenoma.Stress.nodal_average_checkerboard`).
+- **`book/src/arm/limits.md`**, if it lists what is unconverged: the arm has been solved statically at 8 and 6 mm only (P6 §2), not on the three sizes an order needs; `accuracy/convergence.md` says so.

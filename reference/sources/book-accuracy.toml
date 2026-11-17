@@ -1,0 +1,15 @@
+# Sources first cited by the book's part "How good is the answer?" (chapters C16-C20 of
+# docs/plans/accurate-arm-baseline/reports/r12-synthesis.md section (c): accuracy/convergence.md,
+# stress.md, refinement.md, higher-order.md, other-methods.md). Sources these chapters cite that
+# were already registered keep their entries elsewhere (most in simulation-methods.toml); the
+# read levels of the Zienkiewicz-Zhu, Barlow, Sani, Korner, Thoutireddy and Belytschko entries
+# there were raised to the abstracts read for this part. Format: see reference/sources/README.md.
+
+[augarde-deeks-2008]
+citation = "Augarde CE, Deeks AJ (2008). The use of Timoshenko's exact solution for a cantilever beam in adaptive analysis. Finite Elements in Analysis and Design 44(9-10):595-601."
+doi = "10.1016/j.finel.2008.01.010"
+url = "https://durham-repository.worktribe.com/output/1532936"
+read = "abstract"
+verified = "2026-11-17"
+licence = "publisher; the accepted manuscript is in Durham Research Online, which refused the automated fetch"
+notes = "Bibliographic details from the Crossref record (no abstract there); the content from the Durham repository record and a search summary of it: the paper takes Timoshenko and Goodier's exact solution for a cantilever under a parabolic end load, the standard closed-form test of finite elements, and points out that the boundary conditions of a finite element model must match those of the exact solution (the held end held in the exact shape), or errors appear that refinement does not remove. Used for: naming the test and the held end of the accuracy labs. The displacement and strain formulas the labs use are checked in this project by differentiation and equilibrium (biomech plane::cantilever tests), not taken from the paper's text."
