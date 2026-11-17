@@ -30,6 +30,8 @@ use biomech_arm::real_elbow::{
 use nalgebra::{DMatrix, DVector, Vector3};
 use serde::Deserialize;
 
+mod seating;
+
 use crate::atlas::Atlas;
 use crate::skeleton::{round, Frames};
 use crate::{emit, read, BuildError};
@@ -49,6 +51,7 @@ struct ElbowSpec {
     ligament_law: LigamentLawSpec,
     failure_strain: FailureStrain,
     ligaments: Vec<LigamentSpec>,
+    seated: seating::SeatedSpec,
 }
 
 #[derive(Debug, Deserialize)]
@@ -678,6 +681,8 @@ struct Notch {
     /// First and last angle of the notch about the axis from that direction.
     angles: [f64; 2],
     points: usize,
+    /// The surface points themselves.
+    samples: Vec<Vector3<f64>>,
     /// Mean, least and greatest radial space to the trochlea's bone surface.
     space: [f64; 3],
     /// After the best rigid move of the ulna: misfit, uniform space, shift, turn.
@@ -758,6 +763,7 @@ fn measure_notch(ulna: &TriangleMesh, humeral: &Humeral, fit: &Fit) -> Result<No
         angles: [low, high],
         points: points.len(),
         space: [mean_space, least, greatest],
+        samples: points,
         seated: [misfit, uniform, shift, turn],
     })
 }
@@ -1158,15 +1164,158 @@ pub fn build(
 
     let landmark_capitellum = atlas.landmark("capitellum_centre")?;
     let humeral = fit_humerus(&humerus, frames, &landmark_capitellum, &spec.fit)?;
-    let notch = measure_notch(&ulna, &humeral, &spec.fit)?;
-    let head = measure_head(&radius, frames, &humeral, &spec.fit)?;
+    let built = definition(
+        atlas,
+        &spec,
+        arm_definition,
+        &hinge,
+        &humerus,
+        &humeral,
+        Pose {
+            name: "atlas pose",
+            ulna: &ulna,
+            radius: &radius,
+            frames,
+        },
+    )?;
+    let Built {
+        definition,
+        lines,
+        ligament_notes,
+        head,
+        attached,
+        cartilage,
+        ..
+    } = &built;
+    let triad = Triad::new(frames);
+    let mut report = String::from(
+        "# Real elbow build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n## Joint surfaces and attachments\n\n",
+    );
+    for line in lines {
+        report.push_str("- ");
+        report.push_str(line);
+        report.push('\n');
+    }
+    report.push_str("\n## Ligament bundles\n\n");
+    for line in ligament_notes {
+        report.push_str("- ");
+        report.push_str(line);
+        report.push('\n');
+    }
+
+    let mut json = serde_json::to_string_pretty(definition).map_err(BuildError::Serialize)?;
+    json.push('\n');
+    emit(&directory.join("elbow.json"), &json, check)?;
+    emit(&directory.join("elbow-report.md"), &report, check)?;
+    if !check {
+        print!("{report}");
+    }
+    let (humerus_body, ulna_body) = (&spec.bones.humerus.body, &spec.bones.ulna.body);
+    crate::ligaments::build(&crate::ligaments::Context {
+        atlas,
+        directory,
+        check,
+        humerus: &humerus,
+        ulna: &ulna,
+        radius: &radius,
+        bodies: [humerus_body, ulna_body, &spec.bones.radius.body],
+        anterior: triad.anterior,
+        proximal: triad.proximal,
+        lateral: triad.lateral,
+        axis_point: humeral.axis.point,
+        axis: humeral.axis.direction,
+        reference_angle: hinge.reference_angle,
+        radial_head: frames.radial_head,
+        forearm_axis: frames.forearm_axis,
+        head_radius: head.radius,
+        anterior_origin: attached.anterior_origin,
+        tubercle: attached.tubercle,
+        posterior_origin: attached.posterior_origin,
+        posterior_insertion: attached.posterior_insertion,
+        crest: attached.crest,
+        lateral_origin: attached.lateral_origin,
+        cartilage: cartilage.clone(),
+    })?;
+    let flexion = definition
+        .joints
+        .get(3)
+        .ok_or_else(|| BuildError::Spec("the elbow has no flexion joint".into()))?;
+    crate::cartilage::build(&crate::cartilage::Context {
+        directory,
+        check,
+        definition,
+        anterior: triad.anterior,
+        proximal: triad.proximal,
+        flexion_axis: Vector3::from(flexion.axis),
+        reference_angle: flexion.reference_angle,
+        trochlea_mm: spec.contact.thickness.trochlea_mm,
+        capitellum_mm: spec.contact.thickness.capitellum_mm,
+    })?;
+    seating::build(&seating::Context {
+        atlas,
+        spec: &spec,
+        directory,
+        check,
+        arm_definition,
+        hinge: &hinge,
+        humerus: &humerus,
+        humeral: &humeral,
+        ulna: &ulna,
+        radius: &radius,
+        frames,
+        atlas_built: &built,
+    })
+}
+
+/// The forearm bones and the frames of the arm in one pose.
+struct Pose<'a> {
+    /// How the pose is named in the report.
+    name: &'a str,
+    ulna: &'a TriangleMesh,
+    radius: &'a TriangleMesh,
+    frames: &'a Frames,
+}
+
+/// An elbow definition and what it was built from.
+struct Built {
+    definition: ElbowDefinition,
+    /// Lines of the report: joint surfaces and attachments, then bundles.
+    lines: Vec<String>,
+    ligament_notes: Vec<String>,
+    notch: Notch,
+    head: Head,
+    attached: Attached,
+    flexing: Flexing,
+    /// The cartilage material with no thickness, for the ligament bodies.
+    cartilage: CartilageDefinition,
+}
+
+/// The elbow definition for the forearm bones in `pose`, with the fitted
+/// joint surfaces of the humerus.
+#[allow(clippy::too_many_arguments)] // the spec, the humerus and the pose it is built from
+fn definition(
+    atlas: &Atlas,
+    spec: &ElbowSpec,
+    arm_definition: &ArmDefinition,
+    hinge: &JointDefinition,
+    humerus: &TriangleMesh,
+    humeral: &Humeral,
+    pose: Pose,
+) -> Result<Built, BuildError> {
+    let Pose {
+        name: pose_name,
+        ulna,
+        radius: radius_bone,
+        frames,
+    } = pose;
+    let landmark_capitellum = atlas.landmark("capitellum_centre")?;
+    let notch = measure_notch(ulna, humeral, &spec.fit)?;
+    let head = measure_head(radius_bone, frames, humeral, &spec.fit)?;
     let flexing = Flexing {
         axis: humeral.axis,
         reference: hinge.reference_angle,
     };
-    let attached = attach(
-        atlas, &spec, frames, &flexing, &humerus, &ulna, &humeral, &head,
-    )?;
+    let attached = attach(atlas, spec, frames, &flexing, humerus, ulna, humeral, &head)?;
 
     // Cartilage: the humeral layers are added to the bone radii to give the
     // cartilage surfaces; each pair's layers together are the foundation.
@@ -1215,6 +1364,7 @@ pub fn build(
         dish_grid: spec.contact.dish_grid,
         clearance: radial_clearance,
         cartilage: cartilage(thickness.capitellum_mm + dish_layer),
+        dish: None,
     };
 
     // The six freedoms: slides along the humerus's own directions at the
@@ -1340,7 +1490,7 @@ pub fn build(
             table.push_str(&format!(" {angle}° {:+.1}%;", 100.0 * strain));
         }
         ligament_notes.push(format!(
-            "**{}** — {:.1} mm in the atlas pose, zero-load length {:.1} mm; strain with the forearm turning about the fitted axis:{}",
+            "**{}** — {:.1} mm in the {pose_name}, zero-load length {:.1} mm; strain with the forearm turning about the fitted axis:{}",
             ligament.name,
             mm(length(hinge.reference_angle)?),
             mm(zero_load_length),
@@ -1417,6 +1567,8 @@ pub fn build(
             damping: law.damping_n_s_per_mm * 1e3,
             failure_strain: ligament.medial.then_some(spec.failure_strain.medial),
             provenance: sources,
+            group: None,
+            replaced_by: None,
         });
     }
 
@@ -1499,6 +1651,7 @@ pub fn build(
                 &spec.joints.note,
             ),
         ],
+        seating: None,
     };
     // The definition must assemble before it is written.
     RealElbow::assemble(
@@ -1549,7 +1702,7 @@ pub fn build(
             mm((humeral.capitellum_centre - landmark_capitellum).norm())
         ),
         format!(
-            "Trochlear notch: {} surface points of the atlas ulna face the trochlea, over {:.0}° about the axis. In the atlas pose they lie {:.2} mm (mean; {:.2} to {:.2} mm) outside the trochlea's bone surface, against {:.2} mm of published cartilage. Moving the ulna rigidly by {:.1} mm and {:.1}° would leave them a uniform {:.2} mm outside it with a root-mean-square misfit of {:.2} mm: the atlas ulna is not seated on the atlas humerus.",
+            "Trochlear notch: {} surface points of the atlas ulna face the trochlea, over {:.0}° about the axis. In the {pose_name} they lie {:.2} mm (mean; {:.2} to {:.2} mm) outside the trochlea's bone surface, against {:.2} mm of published cartilage. Moving the ulna rigidly by {:.1} mm and {:.1}° would leave them a uniform {:.2} mm outside it with a root-mean-square misfit of {:.2} mm{}.",
             fits.notch_points,
             (notch.angles[1] - notch.angles[0]).to_degrees(),
             mm(fits.notch_space_mean),
@@ -1559,10 +1712,15 @@ pub fn build(
             mm(fits.notch_seated_shift),
             fits.notch_seated_turn.to_degrees(),
             mm(fits.notch_seated_space),
-            mm(fits.notch_seated_rms)
+            mm(fits.notch_seated_rms),
+            if pose_name == "atlas pose" {
+                ": the atlas ulna is not seated on the atlas humerus"
+            } else {
+                ""
+            }
         ),
         format!(
-            "Radial head: radius {:.2} mm about the forearm's axis. The {} surface points of its proximal face lie {:.2} mm (mean; {:.2} to {:.2} mm) from the capitellum's bone surface in the atlas pose, against {:.2} mm of published cartilage.",
+            "Radial head: radius {:.2} mm about the forearm's axis. The {} surface points of its proximal face lie {:.2} mm (mean; {:.2} to {:.2} mm) from the capitellum's bone surface in the {pose_name}, against {:.2} mm of published cartilage.",
             mm(head.radius),
             fits.dish_points,
             mm(fits.dish_space_mean),
@@ -1571,7 +1729,7 @@ pub fn build(
             thickness.capitellum_mm + dish_layer
         ),
         format!(
-            "Joint surfaces used: the trochlea's and capitellum's bone surfaces moved outward by their cartilage ({:.2} and {:.2} mm); the notch and the dish of the radial head are those surfaces again, {:.2} and {:.2} mm further out, over the part of each that the atlas ulna and radius cover, fixed to the ulna and radius in the atlas pose. {}",
+            "Joint surfaces used: the trochlea's and capitellum's bone surfaces moved outward by their cartilage ({:.2} and {:.2} mm); the notch and the dish of the radial head are those surfaces again, {:.2} and {:.2} mm further out, over the part of each that the atlas ulna and radius cover, fixed to the ulna and radius in the {pose_name}. {}",
             thickness.trochlea_mm,
             thickness.capitellum_mm,
             mm(ulnar_clearance),
@@ -1622,67 +1780,15 @@ pub fn build(
             side(&attached.crest_insertion)
         ),
     ];
-    let mut report = String::from(
-        "# Real elbow build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n## Joint surfaces and attachments\n\n",
-    );
-    for line in &lines {
-        report.push_str("- ");
-        report.push_str(line);
-        report.push('\n');
-    }
-    report.push_str("\n## Ligament bundles\n\n");
-    for line in &ligament_notes {
-        report.push_str("- ");
-        report.push_str(line);
-        report.push('\n');
-    }
-
-    let mut json = serde_json::to_string_pretty(&definition).map_err(BuildError::Serialize)?;
-    json.push('\n');
-    emit(&directory.join("elbow.json"), &json, check)?;
-    emit(&directory.join("elbow-report.md"), &report, check)?;
-    if !check {
-        print!("{report}");
-    }
-    crate::ligaments::build(&crate::ligaments::Context {
-        atlas,
-        directory,
-        check,
-        humerus: &humerus,
-        ulna: &ulna,
-        radius: &radius,
-        bodies: [humerus_body, ulna_body, &spec.bones.radius.body],
-        anterior: triad.anterior,
-        proximal: triad.proximal,
-        lateral: triad.lateral,
-        axis_point: humeral.axis.point,
-        axis: humeral.axis.direction,
-        reference_angle: hinge.reference_angle,
-        radial_head: frames.radial_head,
-        forearm_axis: frames.forearm_axis,
-        head_radius: head.radius,
-        anterior_origin: attached.anterior_origin,
-        tubercle: attached.tubercle,
-        posterior_origin: attached.posterior_origin,
-        posterior_insertion: attached.posterior_insertion,
-        crest: attached.crest,
-        lateral_origin: attached.lateral_origin,
+    Ok(Built {
+        definition,
+        lines,
+        ligament_notes,
+        notch,
+        head,
+        attached,
+        flexing,
         cartilage: cartilage(0.0),
-    })?;
-    let flexion = definition
-        .joints
-        .get(3)
-        .ok_or_else(|| BuildError::Spec("the elbow has no flexion joint".into()))?;
-    crate::cartilage::build(&crate::cartilage::Context {
-        directory,
-        check,
-        definition: &definition,
-        anterior: triad.anterior,
-        proximal: triad.proximal,
-        flexion_axis: Vector3::from(flexion.axis),
-        reference_angle: flexion.reference_angle,
-        trochlea_mm: spec.contact.thickness.trochlea_mm,
-        capitellum_mm: spec.contact.thickness.capitellum_mm,
     })
 }
 

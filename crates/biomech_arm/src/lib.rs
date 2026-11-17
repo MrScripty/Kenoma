@@ -11,6 +11,7 @@
 
 pub mod cartilage_layers;
 pub mod definition;
+pub mod elbow_seating;
 pub mod ligament_solids;
 pub mod real_elbow;
 mod scaling;

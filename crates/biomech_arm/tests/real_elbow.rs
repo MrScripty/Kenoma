@@ -17,6 +17,7 @@ use biomech::joint::statics::StaticsError;
 use biomech::model::{ModelError, PathMemo, Tendon};
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
+use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::real_elbow::{
     screw_between, BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow,
     ATLAS_ELBOW_JSON,
@@ -41,11 +42,34 @@ const HELD: [&str; 6] = [
 /// and the neglect of the layers' spreading are no longer good).
 const DEEPEST: f64 = 0.25;
 
+/// The atlas elbow, or with `ELBOW_DEFINITION=seated` the seated one
+/// (issue I16; `models/arm/elbow-seated.json`).
 fn definitions() -> Result<(ArmDefinition, ElbowDefinition), Box<dyn Error>> {
+    let elbow = match std::env::var("ELBOW_DEFINITION").as_deref() {
+        Ok("seated") => ATLAS_SEATED_ELBOW_JSON,
+        Ok("atlas") | Err(_) => ATLAS_ELBOW_JSON,
+        Ok(other) => return Err(format!("ELBOW_DEFINITION={other}: atlas or seated").into()),
+    };
     Ok((
         serde_json::from_str(ATLAS_ARM_JSON)?,
-        serde_json::from_str(ATLAS_ELBOW_JSON)?,
+        serde_json::from_str(elbow)?,
     ))
+}
+
+/// `options` with the optional ligament groups named in `ELBOW_GROUPS`
+/// (comma-separated; the seated elbow's `pb_fan`, `extensor`, `capsule`,
+/// `capsule_lead`).
+fn grouped(options: &ElbowOptions) -> ElbowOptions {
+    let mut options = options.clone();
+    if let Ok(groups) = std::env::var("ELBOW_GROUPS") {
+        options.ligament_groups.extend(
+            groups
+                .split(',')
+                .filter(|g| !g.is_empty())
+                .map(String::from),
+        );
+    }
+    options
 }
 
 /// The arm with its real elbow, other joints held, with or without gravity.
@@ -58,7 +82,7 @@ fn elbow(options: &ElbowOptions, gravity: bool) -> Result<RealElbow, Box<dyn Err
         arm.holding(&HELD),
         elbow,
         Tendon::Rigid,
-        options,
+        &grouped(options),
     )?)
 }
 
@@ -474,9 +498,15 @@ fn ligament_strains_follow_the_published_pattern_and_stay_below_failure() -> Tes
     let (gauge, _) = published("failure_strain_anterior_bundle_gauge")?;
     let free = elbow(&ElbowOptions::default(), false)?;
     for ligament in &free.definition.ligaments {
-        // The definition carries the published failure strain it is held to.
+        // The definition carries the published failure strain it is held to
+        // (an optional group, such as the posterior-bundle fan, may carry a
+        // derived one, labelled in its provenance).
         if let Some(limit) = ligament.failure_strain {
-            assert_eq!(limit, failure, "{}", ligament.name);
+            assert!(
+                limit == failure || ligament.group.is_some(),
+                "{}",
+                ligament.name
+            );
         }
     }
     println!(
@@ -857,7 +887,7 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         arm.holding(&HELD).carrying("grip", LOAD)?,
         definition,
         Tendon::Rigid,
-        &ElbowOptions::default(),
+        &grouped(&ElbowOptions::default()),
     )?;
     let c = elbow.coordinates;
     let coordinates = elbow.arm.coordinates.len();
