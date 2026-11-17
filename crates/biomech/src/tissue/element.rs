@@ -101,6 +101,14 @@ impl Brick {
     pub fn reference_volume(&self) -> f64 {
         self.weights.iter().sum()
     }
+
+    /// The reference-space shape-function gradients at each Gauss point
+    /// (`[g][a]`, corner `a`) and the reference volume each Gauss point
+    /// stands for: what [`super::stress`] reads to recover the stress the
+    /// element carries.
+    pub(super) fn gauss_points(&self) -> (&[[Vector3<f64>; 8]; 8], &[f64; 8]) {
+        (&self.gradients, &self.weights)
+    }
 }
 
 /// The deformation gradient at a Gauss point whose shape-function gradients
