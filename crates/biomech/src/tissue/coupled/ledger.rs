@@ -301,7 +301,7 @@ fn energy_of(
 
 /// The contact and tie energy of a group at `x`: with bones, and the rest
 /// (between bodies and ties), adding the gradient when given.
-fn contact_of(
+pub(super) fn contact_of(
     group: &Group,
     terms: &GroupTerms<'_>,
     x: &[Vector3<f64>],

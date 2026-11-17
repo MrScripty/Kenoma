@@ -572,3 +572,17 @@ On `worktree-agent-a5eb75aa6a4e34d6e` (from `feature/accurate-arm-baseline` at `
 - **Lean:** `Kenoma.TimeStepping.backwardEuler_damped_energy` (r13b 10.3 item 4: backward Euler with a damper loses c h v₁² plus m Δv²/2 + k Δx²/2) and `Kenoma.Tissue.decrement_damping_ratio` (r13b item 5), with claims, sampled tests in `proved_properties.rs`, appendix and README. New `biomech::tissue::viscosity::damping_ratio_of_decrement`. `proofs/check.sh`: 67 theorems.
 - **Sources:** `reference/sources/book-solving-dynamics.toml` (12 entries, records checked at Crossref or arXiv; Mooney 2013 and Klatt 2009 read in full here).
 - **Not proved, tested:** the 3-D block's decay and ledger closure. r14j's Bossak limit polynomial and r12's L18 amplitude form were not added (the energy forms already in `TimeStepping.lean` cover L18).
+## 2026-11-17 — P15: contact frozen within each step and a consistent start, as toggles; lagged contact not recommended for impacts
+
+On `worktree-agent-a0d7c2edd526c02d7` (base 77b2e8d1); report `reports/p15-lagged-contact.md`.
+- **Built** in new `biomech::tissue::coupled::in_time` (`TISSUE_PATH`): `contact=lagged` (pressures and held planes updated once between steps, at the last step's end shape and pose, held through one solve per step, each update booked: exactly the ledger's contact-update line), `contact=lagged-limited` (only the share that creates no energy), `contact=lagged-relaxed:F` (at most F × the tissue's kinetic energy), `start=consistent` (M a₀ = f − ∇E(x₀), lumped).
+- **Bit-exact off:** setup and 12 steps 28/28, off and on the dynamic path.
+- **Finding:** a pressure update at fixed shape is dual ascent and always adds energy (k d² a point), so "limited" reduces to no pressure updates (25 of 26 refused on the 12 steps).
+- **Measured.** On the block, the consistent start cuts the first step's error from 2.2e-6 J to 1e-13 J. On a 1 mm drop the unrestricted lagged update injects 4× the drop energy; relaxed F = 0.1 cuts this fivefold.
+- **Fast curl to 0.22 s:** the lagged update line is 0.151 J against 0.047 J in-solve.
+  - The trapezoidal rule with lagged contact puts in 0.352 J, its numerical line is 0.238 J and it takes 1.5× the iterations: energy does not hold.
+  - ρ∞ 0.8 with lagged contact moves the moment by 0.52 N·m.
+  - Limited closes the books but moves the angle by 0.31°.
+- **Slow 2 kg curl to 0.93 s:** lagged −29 % update energy, within 0.07° and 0.26 N·m; limited 0.17°.
+- **Failure:** the curls did not reach the stop (load average 150–200). The runs continue in `tmp/runs/`.
+- **Checks:** workspace 953 passed, the known 7 failed; clippy and fmt clean; book with WASM builds; 74 labs pass.

@@ -289,3 +289,9 @@ New chapters `book/src/solving/inertia.md`, `damping.md` and `energy-ledger.md` 
 ### Integration note (B2c damping value, 2026-11-17)
 
 - **`book/src/solving/damping.md`** keeps η = 25 Pa·s. R14c (`reports/r14c-rate-dependent-tissue.md`, item 5) now recommends η = 20 Pa·s (range 16–30), ζ = 0.16 at 13.4 Hz, but the chapter's worked example (ζ = 0.190 from the block's 12.43 Hz ring), its rate-rule table, the lab's steps (η = 0 and η = 50) and its "what the lab shows" figures (12.4–12.7 Hz, ζ ≈ 0.19) were measured with 25 Pa·s, the simulator's current value. Changing the text alone would make those numbers wrong. If the owner adopts 20 Pa·s (R14c's open decision (b)), change the simulator's value and the lab's default, rerun `tissue-wobble`/`damped-wobble`, and update lines 53, 81–83, 103 and 118 of `damping.md` with the new measurements and a citation of R14c.
+## From round P15 (lagged contact and a consistent start; `reports/p15-lagged-contact.md`)
+
+Nothing changes while the toggles are off (the default). If `contact=lagged` were adopted:
+- **`book/src/tissue/contact.md`**: the augmented-Lagrangian passage ("after a balance is found every λ is set to the pressure it pushed with", then the balance sought again) would hold only for balances without a time step. Within a step the pressures would be fixed and updated between steps.
+- A chapter on energy (R13b's proposed "Energy is the referee") should state P15's fact: an update of the contact pressures at a fixed shape always raises the stored energy (k d² a penetrating point), so a contact that "never creates energy" cannot update its pressures.
+- P9's figure of 1.74 J of contact updates on the fast curl, if quoted, becomes 0.151 J against 0.047 J in-solve at 0.22 s with lagged contact (more, not less).

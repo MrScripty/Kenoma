@@ -5,7 +5,9 @@
 use std::error::Error;
 
 use biomech::tissue::counters::{self, Counts, ProbeKind};
-use biomech::tissue::coupled::{CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER};
+use biomech::tissue::coupled::{
+    ContactInTime, CoupledTissue, EnergyStep, TissuePath, LEDGER_CSV_HEADER,
+};
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
@@ -49,6 +51,13 @@ use biomech_arm::tissue_mass::TissueMass;
 ///   search and renewed at the start of each solve); `interface-repair=N`
 ///   (pair again and solve again up to N times within a solve while points
 ///   change triangle; 0 unless named).
+/// - round P15: `contact=lagged` (the contact state updated once between
+///   time steps and held within each), `contact=lagged-limited` (each such
+///   update taken only as far as it creates no energy),
+///   `contact=lagged-relaxed:F` (each taken only as far as it creates at
+///   most F times the tissue's kinetic energy), `start=consistent`
+///   (a step from rest begins with the acceleration of the forces at its
+///   start).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
@@ -108,6 +117,15 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("interface-reach", millimetres)) => {
                 interface_reach = millimetres.parse::<f64>()? * 1e-3
             }
+            Some(("contact", "lagged")) => path.contact_in_time = ContactInTime::Lagged,
+            Some(("contact", "lagged-limited")) => {
+                path.contact_in_time = ContactInTime::LaggedLimited
+            }
+            Some(("contact", kind)) if kind.starts_with("lagged-relaxed:") => {
+                let fraction = kind.trim_start_matches("lagged-relaxed:").parse()?;
+                path.contact_in_time = ContactInTime::LaggedRelaxed { fraction };
+            }
+            Some(("start", "consistent")) => path.consistent_start = true,
             None if item == "interface-inside" => interface_inside = true,
             Some(("interface-repair", count)) => interface_repairings = count.parse()?,
             None if item == "absolute" => path.newton.absolute_eigenvalues = true,
@@ -176,6 +194,7 @@ pub fn tissue_damping() -> Result<TissueDamping, Box<dyn Error>> {
 /// Writes the tissue's energy ledger to the file `TISSUE_LEDGER_OUT` names,
 /// when it does and the ledger is kept, and prints its totals.
 pub fn write_ledger(tissue: &CoupledTissue) -> Result<(), Box<dyn Error>> {
+    lagged_summary(tissue);
     let Some(ledger) = &tissue.ledger else {
         return Ok(());
     };
@@ -223,6 +242,46 @@ pub fn write_ledger(tissue: &CoupledTissue) -> Result<(), Box<dyn Error>> {
         println!("energy ledger written to {path}");
     }
     Ok(())
+}
+
+/// Prints the contact updates made between steps (`contact=lagged` or
+/// `contact=lagged-limited`, round P15): how many, their energy, the
+/// overlap each step left, and how many a limited update took in part or
+/// refused. Nothing when there were none.
+fn lagged_summary(tissue: &CoupledTissue) {
+    let updates = tissue.lagged_updates();
+    if updates.is_empty() {
+        return;
+    }
+    let energy: f64 = updates.iter().map(|u| u.energy).sum();
+    let proposed: f64 = updates.iter().map(|u| u.proposed).sum();
+    let positive: f64 = updates.iter().map(|u| u.energy.max(0.0)).sum();
+    let mut deepest: Vec<f64> = updates.iter().map(|u| u.deepest).collect();
+    deepest.sort_by(f64::total_cmp);
+    let quantile = |q: f64| {
+        deepest
+            .get(((deepest.len() - 1) as f64 * q).round() as usize)
+            .copied()
+            .unwrap_or(f64::NAN)
+    };
+    let full = updates.iter().filter(|u| u.share == Some(1.0)).count();
+    let refused = updates.iter().filter(|u| u.share.is_none()).count();
+    let planes_only = updates.iter().filter(|u| u.share == Some(0.0)).count();
+    let largest = updates
+        .iter()
+        .map(|u| u.energy)
+        .fold(f64::NEG_INFINITY, f64::max);
+    println!(
+        "contact updated between steps: {} updates, energy {energy:+.5} J (positive parts \
+         {positive:+.5} J, largest {largest:+.4} J; full updates would have made {proposed:+.5} \
+         J); full {full}, planes alone {planes_only}, refused {refused}, in part {}; overlap left \
+         by the steps (mm): median {:.3}, 90 % {:.3}, largest {:.3}",
+        updates.len(),
+        updates.len() - full - refused - planes_only,
+        quantile(0.5) * 1e3,
+        quantile(0.9) * 1e3,
+        quantile(1.0) * 1e3
+    );
 }
 
 /// The growing steps named in `TISSUE_STEP_CONTROL` as `tolerance,rung`
