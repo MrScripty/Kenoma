@@ -42,6 +42,7 @@ use std::time::Instant;
 
 use biomech::model::{Energy, Tendon};
 use biomech::tissue::coupled::TissuePath;
+use biomech::tissue::newton::LinearSolver;
 use biomech::tissue::overlap::DeformedSurface;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
@@ -168,7 +169,9 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
 /// `biomech::tissue::coupled::TissuePath`): `positive=N` (N steps with the
 /// positive stiffness after the exact one fails), `absolute` (the
 /// absolute-value eigenvalue filter), `predictor`, `pressures=F` (stop the
-/// pressure updates below a relative change F).
+/// pressure updates below a relative change F), `multigrid` (the steps by
+/// the multigrid, round P4), `multigrid-shadow` (the direct steps, each
+/// system also solved by the multigrid and logged).
 fn path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
@@ -182,6 +185,10 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
             None if item == "absolute" => path.newton.absolute_eigenvalues = true,
             None if item == "predictor" => path.newton.predictor = true,
+            None if item == "multigrid" => path.newton.linear_solver = LinearSolver::Multigrid,
+            None if item == "multigrid-shadow" => {
+                path.newton.linear_solver = LinearSolver::MultigridShadow
+            }
             _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
         }
     }

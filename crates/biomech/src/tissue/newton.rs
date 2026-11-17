@@ -27,6 +27,8 @@
 
 use nalgebra::Vector3;
 
+use super::multigrid::forcing::Forcing;
+use super::multigrid::step as multigrid_step;
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
 use super::system::{EigenFilter, KeptStiffness, System};
@@ -168,6 +170,33 @@ pub struct PathOptions {
     /// taken with the line search; the search then goes on from where it
     /// leads.
     pub predictor: bool,
+    /// How each step's linear system is solved.
+    pub linear_solver: LinearSolver,
+}
+
+/// The solver of each Newton step's linear system (round P4,
+/// `docs/plans/accurate-arm-baseline/reports/p4-multigrid.md`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LinearSolver {
+    /// Sparse Cholesky factorisation (native builds; the browser build uses
+    /// block-Jacobi conjugate gradients), which also decides whether the
+    /// exact stiffness is positive definite.
+    #[default]
+    Direct,
+    /// Conjugate gradients preconditioned by a smoothed-aggregation
+    /// multigrid ([`super::multigrid`]), solved only as accurately as the
+    /// search needs (Eisenstat–Walker forcing terms,
+    /// [`super::multigrid::forcing`]). Negative curvature met by the
+    /// iteration on the exact stiffness, or a hierarchy that cannot be
+    /// built, sends the step to the positive stiffness, as a failed
+    /// factorisation does. Changes the path: the steps are inexact.
+    Multigrid,
+    /// The direct solver, as [`Self::Direct`], with every system also
+    /// solved by the multigrid to the forcing tolerance and logged with
+    /// both times and the two answers' difference
+    /// ([`super::multigrid::record`]). The search is exactly that of
+    /// [`Self::Direct`].
+    MultigridShadow,
 }
 
 fn free_residual(
@@ -227,6 +256,41 @@ fn iterative_exact_step(
     _linear_iterations: &mut usize,
 ) -> Option<Vec<Vector3<f64>>> {
     None
+}
+
+/// The direct solver's step, as [`Direct::step`]; in the shadow mode
+/// ([`LinearSolver::MultigridShadow`]) the same system is also solved by the
+/// multigrid to `tolerance` and logged, without changing the step.
+#[allow(clippy::too_many_arguments)]
+fn direct_step_shadowed(
+    direct: &mut Direct,
+    matrix: &BlockMatrix,
+    rhs: &[Vector3<f64>],
+    held: &[Held],
+    x: &[Vector3<f64>],
+    tolerance: f64,
+    options: &NewtonOptions,
+    path: &PathOptions,
+    positive: bool,
+) -> Option<Vec<Vector3<f64>>> {
+    if path.linear_solver != LinearSolver::MultigridShadow {
+        return direct.step(matrix, rhs, held);
+    }
+    let seconds = multigrid_step::clock();
+    let step = direct.step(matrix, rhs, held);
+    let seconds = seconds();
+    multigrid_step::shadow(
+        matrix,
+        rhs,
+        held,
+        x,
+        tolerance,
+        options.max_linear_iterations,
+        positive,
+        step.as_deref(),
+        seconds,
+    );
+    step
 }
 
 /// The backtracking line search on the total potential along `step` from
@@ -648,6 +712,7 @@ pub fn minimise_with(
         EigenFilter::Clamp
     };
     let mut linear_iterations = 0;
+    let mut forcing = Forcing::default();
     let mut positive_steps = 0;
     // Steps still to be taken with the positive stiffness alone
     // ([`PathOptions::positive_steps_after_failure`]).
@@ -670,13 +735,49 @@ pub fn minimise_with(
             });
         }
         let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
+        // The linear tolerance of an iterative step (only the multigrid's
+        // solves use it).
+        let forced = if path.linear_solver == LinearSolver::Direct {
+            options.linear_tolerance
+        } else {
+            let norm = residual
+                .iter()
+                .map(Vector3::norm_squared)
+                .sum::<f64>()
+                .sqrt();
+            forcing.tolerance(norm, options.force_tolerance)
+        };
         let exact = if positive_only > 0 {
             positive_only -= 1;
             None
         } else {
-            let exact = direct.step(&stiffness, &downhill, held).or_else(|| {
-                iterative_exact_step(&stiffness, &downhill, held, options, &mut linear_iterations)
-            });
+            let exact = match path.linear_solver {
+                LinearSolver::Multigrid => multigrid_step::step(
+                    &stiffness,
+                    &downhill,
+                    held,
+                    x,
+                    forced,
+                    options.max_linear_iterations,
+                    false,
+                )
+                .map(|(step, report)| {
+                    linear_iterations += report.iterations;
+                    step
+                }),
+                _ => direct_step_shadowed(
+                    direct, &stiffness, &downhill, held, x, forced, options, path, false,
+                )
+                .or_else(|| {
+                    iterative_exact_step(
+                        &stiffness,
+                        &downhill,
+                        held,
+                        options,
+                        &mut linear_iterations,
+                    )
+                }),
+            };
             if exact.is_none() {
                 positive_only = path.positive_steps_after_failure;
             }
@@ -689,7 +790,34 @@ pub fn minimise_with(
                 system.positive_stiffness_filtered(x, &kept, &mut positive_stiffness, filter)?;
                 positive_stiffness
                     .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal());
-                match direct.step(&positive_stiffness, &downhill, held) {
+                let solved = match path.linear_solver {
+                    LinearSolver::Multigrid => multigrid_step::step(
+                        &positive_stiffness,
+                        &downhill,
+                        held,
+                        x,
+                        forced,
+                        options.max_linear_iterations,
+                        true,
+                    )
+                    .map(|(step, report)| {
+                        linear_iterations += report.iterations;
+                        step
+                    })
+                    .or_else(|| direct.step(&positive_stiffness, &downhill, held)),
+                    _ => direct_step_shadowed(
+                        direct,
+                        &positive_stiffness,
+                        &downhill,
+                        held,
+                        x,
+                        forced,
+                        options,
+                        path,
+                        true,
+                    ),
+                };
+                match solved {
                     Some(step) => step,
                     None => {
                         let (step, report) = conjugate_gradient(

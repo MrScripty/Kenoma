@@ -21,6 +21,7 @@ pub mod layer_contact;
 pub mod material;
 pub mod mesh_contact;
 pub mod motion;
+pub mod multigrid;
 pub mod newton;
 pub mod outer_faces;
 pub mod overlap;
