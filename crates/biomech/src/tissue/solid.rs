@@ -314,6 +314,16 @@ impl Solid {
         &self.shares[element]
     }
 
+    /// Brick `element`'s reference geometry and its material, for
+    /// [`super::stress`]. Asking for an element the solid does not have is
+    /// a programming error and panics.
+    pub(super) fn brick_and_material(&self, element: usize) -> (&Brick, &Material) {
+        (
+            &self.bricks[element],
+            &self.materials[self.elements[element].material],
+        )
+    }
+
     /// The smallest weight an element is given.
     pub fn min_fill(&self) -> f64 {
         self.min_fill

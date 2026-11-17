@@ -29,6 +29,18 @@
 //! recorded elbow angle, every joint but the elbow held in the atlas pose
 //! (`biomech_arm::tissue_elbow`).
 //!
+//! # Stress (optional)
+//!
+//! When `CURL_STRESS` names the stress file a run wrote beside its
+//! recording (`TISSUE_STRESS_OUT`, `biomech_arm::tissue_stress`), each
+//! muscle's stress at its surface vertices is exported too: per channel and
+//! frame, one byte per vertex and the channel's range on that muscle in that
+//! frame (`value = low + n / 255 × (high − low)`, pascals), with the
+//! channels' units and definitions and the file's per-frame summaries.
+//! `CURL_RECORDING` names another recording than the committed one (the
+//! run the stress file belongs to). Without `CURL_STRESS` the export is as
+//! before, byte for byte.
+//!
 //! # The placement check
 //!
 //! For each muscle end (and each other place where it is bound to a bone),
@@ -56,6 +68,7 @@ use biomech_arm::tissue_definition::{
 };
 use biomech_arm::tissue_elbow::{ElbowSettings, HELD_JOINTS};
 use biomech_arm::tissue_recording::Recording;
+use biomech_arm::tissue_stress::StressRecording;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::{DVector, Matrix3, Vector3};
@@ -267,6 +280,16 @@ impl Blob {
         Self::entry(offset, "u16", 2, count, shape)
     }
 
+    fn u8s(&mut self, values: impl IntoIterator<Item = u8>, shape: &[usize]) -> Value {
+        let offset = self.start();
+        let mut count = 0;
+        for value in values {
+            self.bytes.push(value);
+            count += 1;
+        }
+        Self::entry(offset, "u8", 1, count, shape)
+    }
+
     fn u32s(&mut self, values: impl IntoIterator<Item = u32>, shape: &[usize]) -> Value {
         let offset = self.start();
         let mut count = 0;
@@ -314,11 +337,16 @@ struct Instant<'a> {
 fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
     // Inputs: the recording, the tissue definition it names, and the arm
     // the run was made with (`TissueElbow::new`).
-    let recording_path = workspace()
-        .join("models")
-        .join("arm")
-        .join("recordings")
-        .join("elbow-curl.kenrun");
+    let recording_path = std::env::var_os("CURL_RECORDING").map_or_else(
+        || {
+            workspace()
+                .join("models")
+                .join("arm")
+                .join("recordings")
+                .join("elbow-curl.kenrun")
+        },
+        PathBuf::from,
+    );
     let recording = Recording::from_bytes(&std::fs::read(&recording_path)?)?;
     let header = &recording.header;
     let tissue = TissueDefinition::atlas()?;
@@ -447,9 +475,37 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
         ("hand".into(), metacarpal.hierarchy()?),
     );
 
+    // The stress file, when one is named; it must be of this recording.
+    let stress = match std::env::var_os("CURL_STRESS") {
+        Some(path) => {
+            let stress = StressRecording::from_bytes(&std::fs::read(path)?)?;
+            let names: Vec<(&str, usize)> = stress
+                .header
+                .bodies
+                .iter()
+                .map(|b| (b.name.as_str(), b.vertices))
+                .collect();
+            let expected: Vec<(&str, usize)> = header
+                .bodies
+                .iter()
+                .map(|b| (b.name.as_str(), b.vertices))
+                .collect();
+            if names != expected || stress.frames.len() != recording.frames.len() {
+                return Err("the stress file is not of this recording".into());
+            }
+            Some(stress)
+        }
+        None => None,
+    };
+
     // Frames kept.
     let frames = recording.frames.len();
-    let surface_bytes: usize = 6 * header.bodies.iter().map(|b| b.vertices).sum::<usize>();
+    let stress_bytes = stress.as_ref().map_or(0, |stress| {
+        stress.header.channels.len()
+            * (header.bodies.iter().map(|b| b.vertices).sum::<usize>() + 8 * header.bodies.len())
+    });
+    let surface_bytes: usize =
+        6 * header.bodies.iter().map(|b| b.vertices).sum::<usize>() + stress_bytes;
     let bone_frame_bytes = 64 * bones.len();
     let per_frame = surface_bytes + bone_frame_bytes + 4 * (4 + 2 * header.bodies.len() + 3);
     let fixed: usize = bones
@@ -528,6 +584,43 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
             }
         }
         let positions = blob.u16s(steps, &[count, vertices, 3]);
+        let stress_entry = match &stress {
+            Some(stress) => {
+                let mut channels = Vec::new();
+                for (c, channel) in stress.header.channels.iter().enumerate() {
+                    let mut bytes = Vec::with_capacity(count * vertices);
+                    let mut ranges = Vec::with_capacity(2 * count);
+                    for &f in &kept {
+                        let values = &stress.frames[f][index].channels[c];
+                        let low = values.iter().copied().fold(f64::INFINITY, f64::min);
+                        let high = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                        // A channel with one value (or none) in a frame
+                        // decodes to that value (or zero) everywhere.
+                        let low = if low.is_finite() { low } else { 0.0 };
+                        let high = if high > low { high } else { low };
+                        let (low32, high32) = (f64::from(low as f32), f64::from(high as f32));
+                        ranges.extend([low32, high32]);
+                        for &value in values {
+                            let n = if high32 > low32 {
+                                ((value - low32) / (high32 - low32) * 255.0)
+                                    .round()
+                                    .clamp(0.0, 255.0)
+                            } else {
+                                0.0
+                            };
+                            bytes.push(n as u8);
+                        }
+                    }
+                    channels.push(json!({
+                        "key": channel.key,
+                        "values": blob.u8s(bytes, &[count, vertices]),
+                        "ranges": blob.f32s(ranges, &[count, 2]),
+                    }));
+                }
+                json!(channels)
+            }
+            None => Value::Null,
+        };
         let attachments: Vec<Value> = muscle_ends(muscle)
             .into_iter()
             .map(|(kind, end)| {
@@ -550,6 +643,11 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
             "frame_stride_bytes": 6 * vertices,
             "attachments": attachments,
         }));
+        if !stress_entry.is_null() {
+            if let Some(Value::Object(entry)) = muscle_entries.last_mut() {
+                entry.insert("stress".into(), stress_entry);
+            }
+        }
     }
 
     let mut bone_entries = Vec::new();
@@ -766,6 +864,22 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
             "results": checks,
         },
     });
+    let mut description = description;
+    if let (Some(stress), Value::Object(map)) = (&stress, &mut description) {
+        let summaries: Vec<&Vec<biomech_arm::tissue_stress::BodySummary>> =
+            kept.iter().map(|&f| &stress.header.summaries[f]).collect();
+        map.insert(
+            "stress".into(),
+            json!({
+                "source": "the stress file named by CURL_STRESS (biomech_arm::tissue_stress), written by the same run as the recording",
+                "recovery": stress.header.recovery,
+                "channels": stress.header.channels,
+                "decode": "per muscle `stress[c].values` u8 [frame][vertex]; value = low + n / 255 * (high - low), with [low, high] = `stress[c].ranges` f32 [frame][2], in the channel's unit",
+                "summaries": summaries,
+                "summary_notes": "[frame][muscle]: stresses in pascals; nominal = force per reference area across the fibres; specific_tension = the fibre laws' F0/A",
+            }),
+        );
+    }
 
     let directory = std::env::var_os("CURL_EXPORT_DIR").map_or_else(
         || workspace().join("target").join("curl-viewer"),

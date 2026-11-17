@@ -37,6 +37,9 @@ struct LitInput {
     @location(4) model_2: vec4<f32>,
     @location(5) model_3: vec4<f32>,
     @location(6) color: vec4<f32>,
+    // Per vertex: a colour multiplied with the instance's (white unless a
+    // mesh is coloured by a field).
+    @location(7) tint: vec4<f32>,
 };
 
 struct LitOutput {
@@ -62,7 +65,7 @@ fn vs_lit(in: LitInput) -> LitOutput {
     out.clip = globals.view_proj * world;
     out.world = world.xyz;
     out.normal = normal;
-    out.color = in.color;
+    out.color = in.color * in.tint;
     return out;
 }
 

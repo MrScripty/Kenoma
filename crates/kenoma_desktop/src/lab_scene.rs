@@ -8,7 +8,7 @@
 use biomech_labs::view::{self, Item, Role};
 use glam::{Mat3, Mat4, Quat, Vec2, Vec3};
 
-use crate::scene3d::{Framing, Rgba, Scene};
+use crate::scene3d::{linear_from_srgb, Framing, Rgba, Scene};
 use crate::theme::Palette;
 
 /// Thickness of thin lines (polylines, rulers, arcs), in logical pixels.
@@ -119,6 +119,21 @@ pub struct LabMesh {
     pub positions: Vec<[f32; 3]>,
     pub triangles: Vec<[u32; 3]>,
     pub color: Rgba,
+    /// One linear-light colour per vertex for a surface coloured by a field
+    /// ([`Item::Field`]), multiplied with `color`; `None` for one colour.
+    pub vertex_colors: Option<Vec<[f32; 4]>>,
+}
+
+/// The key to a field's colours ([`Item::Legend`]), which the viewport
+/// paints at the right-hand edge of the view.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SceneLegend {
+    pub title: String,
+    pub unit: String,
+    pub min: f64,
+    pub max: f64,
+    /// sRGB colours from the foot of the bar to its head, evenly spaced.
+    pub colours: Vec<[u8; 3]>,
 }
 
 /// One placement of a surface from the lab's asset list: which surface,
@@ -142,6 +157,7 @@ pub struct LabScene {
     pub placed: Vec<PlacedAsset>,
     pub labels: Vec<SceneLabel>,
     pub callouts: Vec<SceneCallouts>,
+    pub legends: Vec<SceneLegend>,
 }
 
 /// The transform of a placed asset: its local axis `i` points along
@@ -238,9 +254,49 @@ pub fn build(items: &[Item], palette: &Palette, thin: f32, sight: Vec3) -> LabSc
                         positions: vertices.iter().map(|v| point(*v).to_array()).collect(),
                         triangles: triangles.clone(),
                         color: palette.surface(*role),
+                        vertex_colors: None,
                     });
                 }
             }
+            Item::Field {
+                vertices,
+                triangles,
+                colours,
+            } => {
+                // A field must give one colour per vertex; anything else has
+                // nothing well defined to draw.
+                if !vertices.is_empty() && !triangles.is_empty() && colours.len() == vertices.len()
+                {
+                    let linear = |c: f64| linear_from_srgb(c.clamp(0.0, 1.0) as f32);
+                    out.meshes.push(LabMesh {
+                        positions: vertices.iter().map(|v| point(*v).to_array()).collect(),
+                        triangles: triangles.clone(),
+                        color: Rgba::WHITE,
+                        vertex_colors: Some(
+                            colours
+                                .iter()
+                                .map(|c| [linear(c[0]), linear(c[1]), linear(c[2]), 1.0])
+                                .collect(),
+                        ),
+                    });
+                }
+            }
+            Item::Legend {
+                title,
+                unit,
+                min,
+                max,
+                colours,
+            } => out.legends.push(SceneLegend {
+                title: title.clone(),
+                unit: unit.clone(),
+                min: *min,
+                max: *max,
+                colours: colours
+                    .iter()
+                    .map(|c| c.map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8))
+                    .collect(),
+            }),
             Item::Asset {
                 name,
                 origin,
@@ -946,6 +1002,7 @@ mod tests {
                 positions: vec![[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
                 triangles: vec![[0, 1, 2]],
                 color: palette().surface(Role::Muscle),
+                vertex_colors: None,
             }]
         );
         assert!(built.scene.meshes().is_empty());

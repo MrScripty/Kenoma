@@ -46,6 +46,8 @@ pub enum MeshError {
         "the mesh has {vertex_count} vertices, more than the {limit} the GPU buffers can hold"
     )]
     TooLarge { vertex_count: usize, limit: usize },
+    #[error("{colors} colours were supplied for {vertex_count} vertices")]
+    ColorCountMismatch { colors: usize, vertex_count: usize },
     #[error("this mesh handle does not refer to a live mesh")]
     UnknownMesh,
 }

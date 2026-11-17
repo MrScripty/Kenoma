@@ -10,7 +10,7 @@ use biomech_labs::view::{lay_out_callouts, CalloutBox, Item, MeshAsset, Role};
 use egui::{Color32, CornerRadius, FontId, Rect, Stroke, StrokeKind};
 use glam::Vec2;
 
-use crate::lab_scene::{self, SceneCallouts, SceneLabel, THIN_PER_DISTANCE};
+use crate::lab_scene::{self, SceneCallouts, SceneLabel, SceneLegend, THIN_PER_DISTANCE};
 use crate::scene3d::{
     self, pixels_from_ndc, place_label, Environment, Framing, MeshData, MeshError, MeshId,
     OrbitCamera, ReadbackError, RenderError, RenderStats, Rgba, View,
@@ -63,6 +63,8 @@ struct CachedMesh {
     id: MeshId,
     vertex_count: usize,
     triangles: Vec<[u32; 3]>,
+    /// Whether its vertices have colours of their own.
+    colored: bool,
 }
 
 /// One rendered frame: where things ended up, for the label overlay.
@@ -72,6 +74,8 @@ pub struct DrawnFrame {
     pub labels: Vec<SceneLabel>,
     /// Labels laid out on screen beside what they name, with leaders.
     pub callouts: Vec<SceneCallouts>,
+    /// Keys to the colours of fields drawn on surfaces.
+    pub legends: Vec<SceneLegend>,
     pub stats: RenderStats,
 }
 
@@ -250,6 +254,7 @@ impl Viewport {
             view,
             labels: built.labels,
             callouts: built.callouts,
+            legends: built.legends,
             stats,
         })
     }
@@ -293,10 +298,23 @@ impl Viewport {
                         id,
                         vertex_count: mesh.positions.len(),
                         triangles: mesh.triangles.clone(),
+                        colored: false,
                     });
                     id
                 }
             };
+            match &mesh.vertex_colors {
+                Some(colors) => self.renderer.set_mesh_colors(id, colors)?,
+                // A mesh that had colours last frame is put back to white.
+                None if self.meshes.get(index).is_some_and(|cached| cached.colored) => {
+                    self.renderer
+                        .set_mesh_colors(id, &vec![[1.0; 4]; mesh.positions.len()])?;
+                }
+                None => {}
+            }
+            if let Some(cached) = self.meshes.get_mut(index) {
+                cached.colored = mesh.vertex_colors.is_some();
+            }
             built.scene.mesh(id, glam::Mat4::IDENTITY, mesh.color);
         }
         Ok(())
@@ -467,8 +485,122 @@ pub fn paint(
 ) -> usize {
     let whole_texture = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
     painter.image(texture, rect, whole_texture, Color32::WHITE);
+    paint_legends(painter, rect, &frame.legends, palette);
     paint_labels(painter, rect, &frame.view, &frame.labels, palette)
         + paint_callouts(painter, rect, &frame.view, &frame.callouts, palette)
+}
+
+/// Height and width of a legend's colour bar, in logical pixels.
+const LEGEND_BAR: [f32; 2] = [180.0, 14.0];
+/// Space between a legend and the edge of the view, in logical pixels.
+const LEGEND_MARGIN: f32 = 12.0;
+
+/// A number for a legend: about four significant figures.
+fn legend_number(value: f64) -> String {
+    let magnitude = value.abs();
+    let decimals = if magnitude >= 100.0 || magnitude == 0.0 {
+        0
+    } else if magnitude >= 10.0 {
+        1
+    } else if magnitude >= 1.0 {
+        2
+    } else {
+        3
+    };
+    format!("{value:.decimals$}")
+}
+
+/// Paints each legend at the right-hand edge of the view, the first at the
+/// top: its title, a bar of its colours from `min` at the foot to `max` at
+/// the head, and the two ends and the middle numbered in its unit.
+pub fn paint_legends(
+    painter: &egui::Painter,
+    rect: Rect,
+    legends: &[SceneLegend],
+    palette: &Palette,
+) {
+    let backing = label_backing(palette);
+    let text = color32(palette.text);
+    let font = FontId::proportional(LABEL_FONT_SIZE);
+    let mut top = rect.min.y + LEGEND_MARGIN;
+    for legend in legends {
+        if legend.colours.len() < 2 {
+            continue;
+        }
+        let numbers: Vec<(f32, String)> = [
+            (0.0, legend.max),
+            (0.5, 0.5 * (legend.min + legend.max)),
+            (1.0, legend.min),
+        ]
+        .iter()
+        .map(|(at, value)| (*at, format!("{} {}", legend_number(*value), legend.unit)))
+        .collect();
+        let title = painter.layout(
+            legend.title.clone(),
+            font.clone(),
+            text,
+            (rect.width() * 0.35).max(120.0),
+        );
+        let widest = numbers
+            .iter()
+            .map(|(_, number)| {
+                painter
+                    .layout_no_wrap(number.clone(), font.clone(), text)
+                    .size()
+                    .x
+            })
+            .fold(0.0_f32, f32::max);
+        let width = (LEGEND_BAR[1] + 6.0 + widest).max(title.size().x) + 2.0 * LABEL_PADDING.x;
+        let height = title.size().y + 10.0 + LEGEND_BAR[0] + 2.0 * LABEL_PADDING.y + 8.0;
+        let min = egui::pos2(rect.max.x - LEGEND_MARGIN - width, top).round();
+        painter.rect_filled(
+            Rect::from_min_size(min, egui::vec2(width, height)),
+            CornerRadius::same(LABEL_CORNER_RADIUS),
+            backing,
+        );
+        let inner = min + LABEL_PADDING;
+        let bar_top = inner.y + title.size().y + 10.0;
+        painter.galley(inner, title, text);
+        // The bar, as bands blended from one sample to the next.
+        let bands = legend.colours.len() - 1;
+        let band = LEGEND_BAR[0] / bands as f32;
+        let colour = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
+        let mut mesh = egui::Mesh::default();
+        for (index, pair) in legend.colours.windows(2).enumerate() {
+            let (Some(&low), Some(&high)) = (pair.first(), pair.get(1)) else {
+                continue;
+            };
+            let y0 = bar_top + LEGEND_BAR[0] - (index as f32 + 1.0) * band;
+            let y1 = y0 + band;
+            let (x0, x1) = (inner.x, inner.x + LEGEND_BAR[1]);
+            let base = mesh.vertices.len() as u32;
+            for (x, y, c) in [(x0, y0, high), (x1, y0, high), (x1, y1, low), (x0, y1, low)] {
+                mesh.colored_vertex(egui::pos2(x, y), colour(c));
+            }
+            mesh.add_triangle(base, base + 1, base + 2);
+            mesh.add_triangle(base, base + 2, base + 3);
+        }
+        painter.add(egui::Shape::mesh(mesh));
+        painter.rect_stroke(
+            Rect::from_min_size(
+                egui::pos2(inner.x, bar_top),
+                egui::vec2(LEGEND_BAR[1], LEGEND_BAR[0]),
+            ),
+            CornerRadius::ZERO,
+            Stroke::new(1.0, text),
+            StrokeKind::Outside,
+        );
+        for (at, number) in numbers {
+            painter.text(
+                egui::pos2(inner.x + LEGEND_BAR[1] + 6.0, bar_top + at * LEGEND_BAR[0]),
+                egui::Align2::LEFT_CENTER,
+                number,
+                font.clone(),
+                text,
+            );
+        }
+        top += height + LEGEND_MARGIN;
+    }
 }
 
 /// An arrow head as it appears on screen, in logical pixels.
