@@ -398,137 +398,13 @@ subjects = "5 fresh-frozen cadaveric arms (1 M, 4 F), 78 y (59-88)"
 method = "joint-level cadaver test"
 note = "R10b: much of the muscle's pull reaches the radius through fascia and periosteum proximal to its bony footprint, so a body bound only at its bony ends misses a load path (R10a's fascia)."
 
-[[parameter]]
-key = "tissue-spec.toml:footprints[brachioradialis].length.value_mm"
-value = 23.4
-unit = "mm"
-quantity = "Length of the brachioradialis bone binding above its start, 45.2 mm above the lateral epicondyle: it ends 68.6 mm above it"
-derivation = "direct"
-how = "bernholt2020's length of the lateral supracondylar ridge, 68.6 mm, as the top of bone the muscle can arise from, less the start: 68.6 - 45.2 = 23.4 mm (our arithmetic); park2019's upper end, 55-72 mm on the atlas, agrees (finding brachioradialis-origin-upper-end, applied in tissue round 9)."
-why = "Above the ridge the origin is the lateral intermuscular septum (gray1918), bound to the constructed septum; the 69-96 mm of the atlas's contact bound until round 9 lay above any measured bony origin."
-evidence = "several sources"
-[[parameter.candidates]]
-source = "bernholt2020"
-cohort = "bernholt2020"
-value = "lateral supracondylar ridge 68.6 mm long"
-subjects = "10 male fresh-frozen cadaveric arms, 42.2 y (28-64)"
-method = "cadaver dissection measurement (3-D digitiser)"
-used = true
-[[parameter.candidates]]
-source = "park2019"
-cohort = "park2019"
-value = "origin begins 81.8 (+/-14.9) mm distal to the deltoid tuberosity: 55-72 mm above the lateral epicondyle on the atlas humerus (R10b, our arithmetic)"
-subjects = "17 cadaveric fresh-frozen, 63.7 y"
-method = "cadaver dissection measurement"
-
-[[parameter]]
-key = "tissue-spec.toml:footprints[biceps_short].start.value_mm"
-value = 0.0
-unit = "mm"
-quantity = "Start of the tie of the short head of biceps to the long head, up the humerus's axis from the centre of the long head's insertion"
-derivation = "constructed"
-how = "From the insertion itself: the whole contact of the short head with the long head below the top of the shared internal tendon is tied."
-why = "The short head's surface ends 14 mm above the epicondyles, well above the insertion; the start only says that nothing below the tendon's top is left free."
-evidence = "constructed only"
-[[parameter.candidates]]
-source = "walton2015"
-cohort = "walton2015"
-value = "free distal tendon 63.0 +/- 9.4 mm, then the deep aponeurosis 63.8 +/- 11.6 mm up inside the belly"
-subjects = "10 embalmed arms"
-method = "cadaver dissection, 3-D digitisation"
-used = true
-
-[[parameter]]
-key = "tissue-spec.toml:footprints[biceps_short].length.value_mm"
-value = 126.7
-unit = "mm"
-quantity = "How far up from the long head's insertion the short head of biceps is tied to the long head: the top of their shared internal tendon"
-derivation = "direct"
-how = "walton2015's whole distal tendon, 126.7 mm: the free tendon (63.0 mm) and the internal aponeurosis above the muscle-tendon junction (63.8 mm); the tendon taken to run along the humerus's axis (14 degrees of flexion in the atlas pose)."
-why = "The heads share an internal tendon and a sagittal band between them over the lower half of the belly; tying the short head only at its tip (3.9 cm2 until round 9) let the bellies separate where they are joined (issue I45)."
-evidence = "several sources"
-[[parameter.candidates]]
-source = "walton2015"
-cohort = "walton2015"
-value = "total distal tendon 126.7 mm: free 63.0 +/- 9.4 mm, deep aponeurosis 63.8 +/- 11.6 x 12.0 +/- 4.2 mm"
-subjects = "10 embalmed arms"
-method = "cadaver dissection, 3-D digitisation"
-used = true
-[[parameter.candidates]]
-source = "gray1918"
-cohort = "gray1918"
-value = "the two bellies separable to about 7.5 cm above the elbow"
-subjects = "not applicable (textbook)"
-method = "textbook description"
-[[parameter.candidates]]
-source = "szewczyk2022"
-cohort = "szewczyk2022"
-value = "two bellies joining at mid-arm in 59 % of 100 limbs"
-subjects = "100 limbs"
-method = "cadaver dissection"
-
-[[parameter]]
-key = "tissue-spec.toml:tendons[biceps_long].below.value_mm"
-value = 0.0
-unit = "mm"
-quantity = "Level, up the humerus's axis from the middle of the epicondyles, below which the atlas's long head of biceps is free distal tendon"
-derivation = "constructed"
-how = "Measured on the atlas (R10b section 3.3): below this level the long head's surface is tendon alone, with sections of 33-50 mm2."
-why = "The level where the atlas's tendon begins; walton2015's free tendon length would put the top inside the atlas's belly."
-evidence = "constructed only"
-[[parameter.candidates]]
-source = "walton2015"
-cohort = "walton2015"
-value = "free tendon 63.0 +/- 9.4 mm long"
-subjects = "10 embalmed arms"
-method = "cadaver dissection, 3-D digitisation"
-
-[[parameter]]
-key = "tissue-spec.toml:tendons[biceps_long].blend.value_mm"
-value = 10.0
-unit = "mm"
-quantity = "Height over which the thinning of the biceps tendon fades out above its top"
-derivation = "chosen"
-how = "Chosen, so that the surface does not step where the tendon meets the belly."
-why = "A smooth join; no measurement bears on it."
-evidence = "constructed only"
-
-[[parameter]]
-key = "tissue-spec.toml:tendons[biceps_long].area.value_mm2"
-value = 23.0
-unit = "mm2"
-quantity = "Cross-section of the free distal biceps tendon"
-derivation = "direct"
-how = "smart2021's about 23 mm2 in young men (ultrasound); blaker2026's 22.2 +/- 3.5 mm2 ex vivo agrees within its SD (our arithmetic on its dataset, kept locally)."
-why = "The atlas's tendon is 1.4-2.3 times the measured section (R10b), which puts its line of pull and its contact with the radius in the wrong place."
-evidence = "several sources"
-[[parameter.candidates]]
-source = "smart2021"
-cohort = "smart2021-young-males"
-value = "about 23 mm2"
-subjects = "young men"
-method = "ultrasound in vivo"
-used = true
-[[parameter.candidates]]
-source = "blaker2026"
-cohort = "blaker2026"
-value = "22.2 +/- 3.5 mm2 (our arithmetic from the CC BY-SA dataset, not distributed)"
-subjects = "8 fresh-frozen arms"
-method = "ultrasound ex vivo"
-[[parameter.candidates]]
-source = "walton2015"
-cohort = "walton2015"
-value = "6.0 x 3.0 mm at mid-length"
-subjects = "10 embalmed arms"
-method = "cadaver dissection, 3-D digitisation"
-
 [[finding]]
 id = "brachioradialis-origin-upper-end"
 kind = "evidence argues for another value"
-parameters = ["tissue-spec.toml:footprints[brachioradialis].start.value_mm", "tissue-spec.toml:footprints[brachioradialis].length.value_mm"]
+parameters = ["tissue-spec.toml:footprints[brachioradialis].start.value_mm"]
 text = "The brachioradialis body is bound from 45.2 mm above the lateral epicondyle (the ECRL's upper end, bernholt2020) to the upper end of the atlas's contact with the humerus, 96.3 mm above it (tissue-report.md). No source measures the origin directly (R7, R10b), but two read in full bound its upper end lower: the lateral supracondylar ridge is 68.6 mm long (bernholt2020, 10 male arms), and park2019's origin, 81.8 +/- 14.9 mm below the deltoid tuberosity (17 arms), falls 55-72 mm above the epicondyle on the atlas humerus (our arithmetic). Gray 1918 puts the rest of the origin on the lateral intermuscular septum, which is not bone. The upper 27 mm of the present binding (69 to 96 mm) is the fifth of the muscle nearest its origin where issue I44 counts most of brachioradialis' surface folds."
 [finding.proposal]
-status = "applied 2026-11-16 in tissue round 9: the bone binding ends 68.6 mm above the lateral epicondyle (footprint length 23.4 mm); the part above is bound to the constructed lateral intermuscular septum where it lies against it"
+status = "proposal for the owner and a later modelling round; no model value is changed by it"
 value = "Keep the start at 45.2 mm and end the bone binding at 68.6 mm above the lateral epicondyle (a footprint about 23 mm long, our arithmetic); bind the part above to the lateral intermuscular septum when R10a's septum exists, and leave it free until then."
 basis = "Chosen from the two full-text bounds: bernholt2020's ridge length (68.6 mm) as the top of bone on which the muscle can arise, cross-checked by park2019's upper end (55-72 mm above the epicondyle on the atlas humerus, our arithmetic, whose midpoint 63.5 mm lies 5 mm below the ridge's top); the start stays at the ECRL's measured upper end since the two origins do not overlap (gray1918)."
 population = "10 male fresh-frozen arms, 42 y (bernholt2020); 17 fresh-frozen arms, 64 y, sex not reported (park2019); one atlas subject for the conversion."
@@ -594,6 +470,40 @@ unit = "mm"
 quantity = "Width of the biceps's internal tendon"
 derivation = "direct"
 how = "As measured (walton2015, Table 1); taken through the middle of each cross-section (constructed)."
+why = "Sets how many cubes the internal tendon takes."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "12.0 +/- 4.2 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].internal_tendon.from_insertion_mm"
+value = 63.8
+unit = "mm"
+quantity = "Reach of the internal tendon from the short head's end (its junction with the long head)"
+derivation = "constructed"
+how = "The measured internal tendon's length (walton2015), measured from the short head's body's end, taken to be the muscle-tendon junction (constructed)."
+why = "The short head's fibres insert on the shared internal tendon."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "internal tendon 63.8 +/- 11.6 mm"
+used = true
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].internal_tendon.width_mm"
+value = 12.0
+unit = "mm"
+quantity = "Width of the internal tendon in the short head's body"
+derivation = "direct"
+how = "As for the long head (walton2015)."
 why = "Sets how many cubes the internal tendon takes."
 evidence = "one source"
 [[parameter.candidates]]

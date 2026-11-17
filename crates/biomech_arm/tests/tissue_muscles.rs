@@ -2676,12 +2676,11 @@ fn turning_report(
     let (s, nn, w) = frame(&centroid(&insertion));
     writeln!(
         text,
-        "TURN {tag} | joint force {:+.3} N·m (contact {:+.3}; line muscle {:+.3}) | insertion pull {:.1} N, (s, n, w) \
+        "TURN {tag} | joint force {:+.3} N·m (contact {:+.3}) | insertion pull {:.1} N, (s, n, w) \
          components ({:+.2}, {:+.2}, {:+.2}), moment {:+.3} N·m, lever {:+.1} mm, its bound nodes' \
          centre at ({s:.1}, {nn:.1}, {w:.1}) mm |",
         load.joint_forces[0],
         load.contact_joint_forces[0],
-        case.line_moment,
         f_ins.norm(),
         f_ins.dot(&e_s) / f_ins.norm(),
         f_ins.dot(&e_n) / f_ins.norm(),

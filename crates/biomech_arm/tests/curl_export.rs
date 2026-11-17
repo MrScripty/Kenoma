@@ -313,13 +313,12 @@ struct Instant<'a> {
 #[ignore = "writes the viewer's files; run by hand"]
 fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
     // Inputs: the recording, the tissue definition it names, and the arm
-    // the run was made with (`TissueElbow::new`). `TISSUE_RECORDING` names
-    // another recording (in `models/arm/recordings`, or a whole path).
+    // the run was made with (`TissueElbow::new`).
     let recording_path = workspace()
         .join("models")
         .join("arm")
         .join("recordings")
-        .join(std::env::var("TISSUE_RECORDING").unwrap_or_else(|_| "elbow-curl.kenrun".into()));
+        .join("elbow-curl.kenrun");
     let recording = Recording::from_bytes(&std::fs::read(&recording_path)?)?;
     let header = &recording.header;
     let tissue = TissueDefinition::atlas()?;
