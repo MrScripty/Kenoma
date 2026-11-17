@@ -129,3 +129,15 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From round P14 (rate-dependent matrix and tendon damping; `reports/p14-rate-dependent-matrix.md`)
+
+Nothing changes while the toggles are off (the default). One number changes now in P9's list above: the default of `damping=voigt` is 20 Pa·s, not 25 (R14c 6.2), so the sentence proposed for **`book/src/tissue/fibre-speed.md`:29** would read "η = 20 Pa·s", and the backward-Euler block figures quoted there for 25 Pa·s would be remeasured. If `matrix=prony` and `tendon=prony` are adopted, these sentences change:
+
+- **`book/src/tissue/stored-energy.md`:67** ("This is the law the simulator uses for the soft material in which muscle fibres lie"): with the Prony matrix the neo-Hookean law is the shape of the energy, but its modulus depends on how fast the tissue is loaded, from 448 Pa held long to 5.3 kPa at 300 Hz; μ = 5.23 kPa (`eby2015`) is the shear-wave (about 300 Hz) value.
+- **`book/src/tissue/stored-energy.md`:161** ("The ground substance here always does [give back all the work], and no later chapter changes that"): it no longer does; its loss tangent is about 0.33 at every frequency from 0.01 to 800 Hz.
+- **`book/src/muscle/tendon.md`:132** ("The model tendon is perfectly elastic … No chapter adds this"): the tendon fibres then have tan δ 0.045 (about 7 % hysteresis a cycle, 8.8 % in a 0.5 s ramp to a third of F₀); creep is still not modelled beyond `tendon-slow`'s relaxation.
+- **`book/src/tissue/fibre-speed.md`:160** ("The ground substance is elastic and has no resistance to speed of its own, and neither has the passive part of the fibre stress"): the ground substance and the tendon fibres then resist speed; the muscle's passive fibre stress still does not.
+- **`book/src/tissue/fibres.md`:134** ("The ground substance has one shear modulus for every direction"): with `matrix-anisotropic` it has two (5.23 and 1.41 kPa at 300 Hz, Gennisson's ratio 0.27).
+- **`book/src/solving/coupling.md`:140** (the muscle's account): it gains the ledger's Prony line, the matrix's and tendon branches' dissipation.
+- The 32 mm block of relaxed muscle (the damping chapters' wobble) rings at 9.5 Hz with the Prony matrix, not 12.5 Hz, and keeps 0.35 of its amplitude a period.
