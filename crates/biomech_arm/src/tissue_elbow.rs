@@ -89,6 +89,9 @@ use crate::tissue_arm::{
 use crate::tissue_definition::TissueDefinition;
 use crate::{Arm, ArmError};
 
+mod step_control;
+pub use step_control::StepControl;
+
 /// Every joint of the arm but the elbow.
 pub const HELD_JOINTS: [&str; 6] = [
     "shoulder_flexion",
@@ -126,6 +129,10 @@ pub struct ElbowSettings {
     /// seconds; `None` for a controller without one (see the module
     /// description).
     pub model_error_time: Option<f64>,
+    /// Round P3: steps that grow, as whole numbers of `time_step`, where the
+    /// elbow's motion allows ([`StepControl`]); `None` takes every step of
+    /// `time_step`.
+    pub step_control: Option<StepControl>,
 }
 
 impl Default for ElbowSettings {
@@ -143,6 +150,7 @@ impl Default for ElbowSettings {
             turn_step: 1.0_f64.to_radians(),
             max_halvings: 3,
             model_error_time: Some(MODEL_ERROR_TIME),
+            step_control: None,
         }
     }
 }
@@ -801,8 +809,8 @@ impl TissueElbow {
         plan: &CurlPlan,
         mut each: impl FnMut(&ElbowSample, &Self) -> Result<(), ElbowError>,
     ) -> Result<Vec<ElbowSample>, ElbowError> {
-        let dt = self.settings.time_step;
-        let steps = (plan.length() / dt).round() as usize;
+        let base = self.settings.time_step;
+        let steps = (plan.length() / base).round() as usize;
         let mut samples = Vec::with_capacity(steps + 1);
         let first = self.sample(
             0.0,
@@ -812,8 +820,22 @@ impl TissueElbow {
         )?;
         each(&first, self)?;
         samples.push(first);
-        for step in 0..steps {
-            let time = step as f64 * dt;
+        // The base step reached, and the rung of the next step
+        // ([`StepControl`]); without step control every step is one base
+        // step.
+        let (mut step, mut rung) = (0, 0);
+        while step < steps {
+            let time = step as f64 * base;
+            if self.settings.step_control.is_some() {
+                rung = StepControl::fitting_rung(rung, step, steps);
+            }
+            let multiple = StepControl::LADDER[rung];
+            let dt = if multiple == 1 {
+                base
+            } else {
+                multiple as f64 * base
+            };
+            let before = self.motion.as_ref().map(|motion| motion.qdd[0]);
             let line = self.line_activations(&self.activations);
             let state =
                 self.model
@@ -874,6 +896,15 @@ impl TissueElbow {
                 })
                 .collect();
             let cost = self.advance(&next, dt, self.settings.max_halvings)?;
+            if let Some(control) = self.settings.step_control {
+                let after = self.motion.as_ref().map(|motion| motion.qdd[0]);
+                let error = match (before, after) {
+                    (Some(before), Some(after)) => StepControl::error(dt, before, after),
+                    _ => 0.0,
+                };
+                rung = control.next_rung(rung, error);
+            }
+            step += multiple;
             let after = time + dt;
             let sample = self.sample(
                 after,

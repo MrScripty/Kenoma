@@ -30,6 +30,7 @@ use std::time::Instant;
 
 use biomech::joint::statics::StaticSettings;
 use biomech::model::Tendon;
+use biomech::tissue::counters::{self, Counts};
 use biomech::tissue::coupled::TissuePath;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::ligament_solids::LigamentSolidOptions;
@@ -89,25 +90,35 @@ fn elbow_state(elbow: &TissueElbow) -> Result<String, Box<dyn Error>> {
     Ok(text)
 }
 
-/// The path-changing ways named in `TISSUE_PATH` (see `tissue_lift.rs`).
-fn path() -> Result<TissuePath, Box<dyn Error>> {
-    let mut path = TissuePath::default();
-    let Ok(list) = std::env::var("TISSUE_PATH") else {
-        return Ok(path);
-    };
-    for item in list.split(',').filter(|item| !item.is_empty()) {
-        match item.split_once('=') {
-            Some(("positive", steps)) => {
-                path.newton.positive_steps_after_failure = steps.parse()?
-            }
-            Some(("pressures", fraction)) => path.pressure_change = Some(fraction.parse()?),
-            None if item == "absolute" => path.newton.absolute_eigenvalues = true,
-            None if item == "predictor" => path.newton.predictor = true,
-            _ => return Err(format!("TISSUE_PATH: {item} is not a known way").into()),
+/// Writes the tissue elbow's state as phase `name` (`SOLVER_DUMP`), and its
+/// surface vertices beside it as phase `name-surface`, in the same form as
+/// the nodes, so that [`compare_two_states`] compares either.
+fn dump_elbow(name: &str, elbow: &TissueElbow) -> Result<(), Box<dyn Error>> {
+    dump(name, &elbow_state(elbow)?)?;
+    let mut text = String::new();
+    for index in 0..elbow.bodies.bodies.len() {
+        for p in elbow.bodies.tissue.surface_positions(index) {
+            writeln!(text, "{index} {:e} {:e} {:e}", p.x, p.y, p.z)?;
         }
     }
-    println!("path-changing ways: {path:?}");
-    Ok(path)
+    dump(&format!("{name}-surface"), &text)
+}
+
+/// The path-changing ways named in `TISSUE_PATH`
+/// ([`common::solver::tissue_path`]).
+fn path() -> Result<TissuePath, Box<dyn Error>> {
+    common::solver::tissue_path()
+}
+
+/// Prints the solver's work since `earlier` and, when the searches
+/// diagnose, the curvature probes; returns the counts now.
+fn report_work(earlier: &Counts) -> Counts {
+    let (line, now) = common::solver::solver_work(earlier);
+    println!("{line}");
+    for line in common::solver::diagnosis() {
+        println!("{line}");
+    }
+    now
 }
 
 #[test]
@@ -138,6 +149,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     }
     elbow.bodies.tissue.path = path()?;
     println!("built in {:.1} s", started.elapsed().as_secs_f64());
+    let work = counters::snapshot();
 
     // The first balance from the shapes as built (issue I46: the builder
     // makes them free of overlap); `SOLVER_SETTLE` (stages) settles them
@@ -154,7 +166,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         in_bone * 1e3,
         in_muscle * 1e3,
     );
-    dump("settled", &elbow_state(&elbow)?)?;
+    let work = report_work(&work);
+    dump_elbow("settled", &elbow)?;
 
     let plan = CurlPlan::atlas_lift();
     let resting = elbow.activations.clone();
@@ -166,7 +179,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         phase.elapsed().as_secs_f64(),
         elbow.solves
     );
-    dump("turned", &elbow_state(&elbow)?)?;
+    let work = report_work(&work);
+    dump_elbow("turned", &elbow)?;
 
     let steps: usize = std::env::var("SOLVER_STEPS")
         .ok()
@@ -183,9 +197,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                 sample.q.to_degrees(),
                 sample.moment
             );
-            if let Err(error) =
-                elbow_state(elbow).and_then(|text| dump(&format!("step{taken}"), &text))
-            {
+            if let Err(error) = dump_elbow(&format!("step{taken}"), elbow) {
                 failed = Some(error.to_string());
             }
         }
@@ -209,6 +221,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         seconds / taken.max(1) as f64,
         started.elapsed().as_secs_f64()
     );
+    report_work(&work);
     Ok(())
 }
 

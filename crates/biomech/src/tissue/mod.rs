@@ -9,6 +9,7 @@
 pub mod attached;
 pub mod belly;
 pub mod contact;
+pub mod counters;
 pub mod coupled;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod direct;
@@ -22,6 +23,8 @@ pub mod material;
 pub mod mesh_contact;
 pub mod motion;
 pub mod newton;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ordering;
 pub mod outer_faces;
 pub mod overlap;
 pub mod pointwise_volume;

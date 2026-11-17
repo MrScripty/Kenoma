@@ -142,6 +142,27 @@ impl<'a> System<'a> {
         &self.extension
     }
 
+    /// Each unknown node's lumped share of the bodies' reference volume, in
+    /// cubic metres ([`Solid::lumped_volumes`]), with the share of each tied
+    /// node carried to the nodes it follows in proportion to the sizes of
+    /// its weights; zero on tied nodes.
+    pub fn lumped_volumes(&self) -> Vec<f64> {
+        let mut volumes = Vec::with_capacity(self.node_count);
+        for body in &self.bodies {
+            volumes.extend(body.solid.lumped_volumes());
+        }
+        for entry in self.extension.tied() {
+            let volume = std::mem::take(&mut volumes[entry.node]);
+            let total: f64 = entry.weights.iter().map(|w| w.abs()).sum();
+            if total > 0.0 {
+                for (master, weight) in entry.masters.iter().zip(&entry.weights) {
+                    volumes[*master] += volume * weight.abs() / total;
+                }
+            }
+        }
+        volumes
+    }
+
     /// A zero matrix with a block wherever two unknowns share an element or
     /// a declared coupling, a tied node standing for the nodes it follows.
     pub fn stiffness_pattern(&self) -> BlockMatrix {

@@ -3,6 +3,8 @@
 
 #![allow(dead_code)] // each test file uses its own subset
 
+pub mod solver;
+
 use std::collections::HashMap;
 use std::error::Error;
 use std::path::Path;

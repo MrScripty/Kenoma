@@ -25,8 +25,9 @@
 //! it, which is computed from the forces and keeps its relative accuracy: it
 //! is accepted when the size of the slope has at least halved.
 
-use nalgebra::Vector3;
+use nalgebra::{Matrix3, Vector3};
 
+use super::counters::{self, Counter, Probe, ProbeKind, StepRecord};
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
 use super::system::{EigenFilter, KeptStiffness, System};
@@ -53,6 +54,40 @@ const POTENTIAL_RESOLUTION: f64 = 1e-12;
 /// Newton step near the answer takes the slope to almost nothing.
 const SLOPE_REDUCTION: f64 = 0.5;
 
+/// Factor by which a shift ([`Shift`]) is raised after the shifted
+/// stiffness fails to factorise, and lowered after a full step
+/// ([`Shift::adapt`]).
+const SHIFT_GROWTH: f64 = 4.0;
+
+/// Shifts tried in one iteration before the positive stiffness is used: up
+/// to `SHIFT_GROWTH⁷`, about 16,000 times the first.
+const SHIFT_TRIES: usize = 8;
+
+/// An adapted shift ([`Shift::adapt`]) lowered below this fraction of the
+/// first shift is dropped, and the exact stiffness is tried again.
+const SHIFT_DROP: f64 = 1.0 / 16.0;
+
+/// A step with a kept factor ([`PathOptions::reuse`]) is followed by
+/// another only if it brought the largest unbalanced force down to at most
+/// this fraction of what it was.
+const REUSE_CONTRACTION: f64 = 0.5;
+
+/// Density that turns a node's lumped volume into the mass of the
+/// inertia-like shift ([`ShiftMetric::LumpedMass`]) and of the curvature
+/// probes ([`PathOptions::diagnose`]): skeletal muscle, 1,060 kg/m³
+/// (`mendez-keys-1960`, as quoted in round R12c). It sets the size of a
+/// regulariser of the search's steps only; the tissue has no mass.
+pub const REGULARISER_DENSITY: f64 = 1060.0;
+
+/// Time over which the curvature probes take the lumped mass
+/// ([`PathOptions::diagnose`]): the curl's step, 5 ms.
+pub const DIAGNOSE_TIME: f64 = 0.005;
+
+/// Shifts the curvature probes try ([`PathOptions::diagnose`]), in N/m:
+/// from the first, by factors of ten up to the last, then halved and
+/// doubled to within a factor of about 1.2.
+const PROBE_SHIFTS: (f64, f64) = (1e-3, 1e8);
+
 /// The direct solver of one search, which analyses a matrix pattern once
 /// and reuses the analysis for as long as the pattern stays the same.
 #[cfg(not(target_arch = "wasm32"))]
@@ -60,9 +95,13 @@ const SLOPE_REDUCTION: f64 = 0.5;
 struct Direct {
     solver: Option<super::direct::DirectSolver>,
     /// The last factor a step was solved with, when asked to keep it
-    /// ([`PathOptions::predictor`]).
+    /// ([`PathOptions::predictor`], [`PathOptions::reuse`]).
     last: Option<super::direct::Factor>,
     keep_last: bool,
+    /// The order of elimination asked for, and the nodes' positions it is
+    /// made from ([`PathOptions::nested_dissection`]).
+    ordering: super::direct::Ordering,
+    positions: Vec<Vector3<f64>>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -75,13 +114,7 @@ impl Direct {
         rhs: &[Vector3<f64>],
         held: &[Held],
     ) -> Option<Vec<Vector3<f64>>> {
-        let reusable = self
-            .solver
-            .as_ref()
-            .is_some_and(|solver| solver.matches(matrix, held));
-        if !reusable {
-            self.solver = super::direct::DirectSolver::analyse(matrix, held);
-        }
+        self.analyse(matrix, held);
         if !self.keep_last {
             return self.solver.as_ref()?.solve(matrix, rhs);
         }
@@ -91,6 +124,49 @@ impl Direct {
             self.last = Some(factor);
         }
         step
+    }
+
+    /// Analyses the pattern of `matrix` unless the analysis kept holds for
+    /// it.
+    fn analyse(&mut self, matrix: &BlockMatrix, held: &[Held]) {
+        let reusable = self.solver.as_ref().is_some_and(|solver| {
+            solver.matches(matrix, held) && solver.ordering() == self.ordering
+        });
+        if !reusable {
+            self.solver = match self.ordering {
+                super::direct::Ordering::MinimumDegree => {
+                    super::direct::DirectSolver::analyse(matrix, held)
+                }
+                ordering => super::direct::DirectSolver::analyse_ordered(
+                    matrix,
+                    held,
+                    ordering,
+                    &self.positions,
+                ),
+            };
+        }
+    }
+
+    /// Whether `matrix` is positive definite on the free coordinates, for
+    /// the curvature probes; the factor kept is left as it is.
+    fn factorises(&mut self, matrix: &BlockMatrix, held: &[Held]) -> bool {
+        self.analyse(matrix, held);
+        self.solver
+            .as_ref()
+            .and_then(|solver| solver.factorise(matrix))
+            .is_some()
+    }
+
+    /// Eliminate in a nested-dissection order made from the nodes at `x`,
+    /// or in `faer`'s default order.
+    fn order_by(&mut self, nested_dissection: bool, x: &[Vector3<f64>]) {
+        self.positions.clear();
+        self.ordering = if nested_dissection {
+            self.positions.extend_from_slice(x);
+            super::direct::Ordering::NestedDissection
+        } else {
+            super::direct::Ordering::MinimumDegree
+        };
     }
 
     /// A step solved with the last factor kept, if one is.
@@ -134,6 +210,12 @@ impl Direct {
         None
     }
 
+    fn factorises(&mut self, _matrix: &BlockMatrix, _held: &[Held]) -> bool {
+        false
+    }
+
+    fn order_by(&mut self, _nested_dissection: bool, _x: &[Vector3<f64>]) {}
+
     fn keep_last(&mut self, _keep: bool) {}
 
     fn forget_last(&mut self) {}
@@ -150,7 +232,7 @@ impl Direct {
 /// passes the same force test, but the tissue has more than one balance near
 /// its starting state (issue I46), so adopting one waits for I46's
 /// reference state and the curl's results within stated tolerances.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct PathOptions {
     /// After the exact stiffness fails to factorise, take this many more
     /// steps with the positive stiffness without trying the exact one, and
@@ -168,6 +250,83 @@ pub struct PathOptions {
     /// taken with the line search; the search then goes on from where it
     /// leads.
     pub predictor: bool,
+    /// Round P3. When the exact stiffness `K` fails to factorise, try
+    /// `K + σD` before the positive stiffness, with `σ` raised until it
+    /// factorises (a shifted, or regularised, Newton step;
+    /// `nocedal-wright-2006` chapter 3). `None` does not.
+    pub shift: Option<Shift>,
+    /// Round P3. Add this stiffness, in N/m, to every free coordinate of the
+    /// positive stiffness, in place of the shift of a billionth of its
+    /// largest diagonal entry that keeps it factorisable: a regularised
+    /// projected Newton step, which keeps the step short along the
+    /// directions whose curvature the projection removed. `None` keeps the
+    /// billionth.
+    pub positive_shift: Option<f64>,
+    /// Round P3. The line search tries its next, shorter step at the
+    /// minimum of the quadratic through the potential at the start, its
+    /// slope there and the potential at the step just rejected, kept within
+    /// a tenth and a half of that step (`nocedal-wright-2006` section 3.5),
+    /// instead of halving the step. A step rejected because a brick turned
+    /// inside out is still halved.
+    pub interpolate: bool,
+    /// Round P3. After a step with a new factor, take up to this many more
+    /// steps with the same factor, against the forces only, while each
+    /// brings the largest unbalanced force down to at most half what it was
+    /// (a chord, or simplified, Newton method: an inexact Newton method
+    /// whose inexactness is in the matrix, the form open to a direct
+    /// solver). Zero renews the stiffness at every step.
+    pub reuse: usize,
+    /// Round P3. Eliminate the free coordinates in a nested-dissection
+    /// order made from the nodes' positions at the start of each search
+    /// ([`super::ordering`]), instead of `faer`'s minimum-degree order.
+    /// The factor is the same to rounding; the steps differ by it.
+    pub nested_dissection: bool,
+    /// Round P3. Probe the stiffness's curvature without changing the
+    /// search: wherever the exact stiffness fails to factorise, and at each
+    /// balance reached, find the smallest shift `σ` that makes `K + σI`
+    /// factorise and whether `K + M/τ²` does, `M` the lumped mass and `τ`
+    /// [`DIAGNOSE_TIME`]; the probes are kept by
+    /// [`super::counters::take_probes`]. Each probe costs a dozen
+    /// factorisations, so the time of a run with it is not the search's.
+    pub diagnose: bool,
+}
+
+/// How the shift of [`PathOptions::shift`] is laid on the coordinates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShiftMetric {
+    /// `σI`: the same stiffness `σ`, in N/m, added to every free
+    /// coordinate.
+    Identity,
+    /// `σM`: on each node, `σ` (in 1/s²) times the node's lumped mass,
+    /// [`REGULARISER_DENSITY`] times its lumped volume. With `σ = 1/τ²` it
+    /// is the term an implicit step of `τ` seconds would add for the
+    /// tissue's inertia (round R12c, section 3.5), used here as a
+    /// regulariser of the step only: it changes the matrix the step is
+    /// solved with, not the forces, so the balance sought is the same.
+    LumpedMass,
+}
+
+/// The shift of [`PathOptions::shift`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shift {
+    pub metric: ShiftMetric,
+    /// The first shift tried: in N/m for [`ShiftMetric::Identity`], in
+    /// 1/s² for [`ShiftMetric::LumpedMass`]. It is raised fourfold after
+    /// each failed factorisation, up to eight times.
+    pub size: f64,
+    /// Keep the shift that worked from one iteration to the next instead of
+    /// starting again from the exact stiffness and `size`: lowered fourfold
+    /// after each full step, doubled after a step the line search had to
+    /// shorten, and dropped, so that the exact stiffness is tried again,
+    /// once it falls below a sixteenth of `size` (Levenberg–Marquardt, the
+    /// shift standing for the radius of a trust region; `nocedal-wright-2006`
+    /// chapter 4).
+    pub adapt: bool,
+    /// Start the shifts of an iteration whose exact stiffness fails at a
+    /// quarter of the last shift that worked in the search, if that is more
+    /// than `size`, instead of at `size`: the exact stiffness is still tried
+    /// first in every iteration, but fewer shifts fail before one works.
+    pub remember: bool,
 }
 
 fn free_residual(
@@ -233,6 +392,11 @@ fn iterative_exact_step(
 /// `x`, whose stored energy is `energy` and whose potential falls along the
 /// step at `slope`: the accepted shape, or `None` when no step is
 /// acceptable.
+/// A step the line search accepted: the shape it leads to, and the
+/// fraction of the step taken.
+type Accepted = (Vec<Vector3<f64>>, f64);
+
+#[allow(clippy::too_many_arguments)]
 fn line_search(
     system: &System<'_>,
     x: &[Vector3<f64>],
@@ -241,7 +405,8 @@ fn line_search(
     energy: f64,
     loads: &[Vector3<f64>],
     potential: &dyn Fn(f64, &[Vector3<f64>]) -> f64,
-) -> Result<Option<Vec<Vector3<f64>>>, SolidError> {
+    interpolate: bool,
+) -> Result<Option<Accepted>, SolidError> {
     let start = potential(energy, x);
     // Close to equilibrium the decrease in potential falls below what
     // floating-point arithmetic can resolve; allow for that rounding.
@@ -251,6 +416,8 @@ fn line_search(
     let mut scale = 1.0;
     for _ in 0..MAX_HALVINGS {
         let trial: Vec<Vector3<f64>> = x.iter().zip(step).map(|(p, d)| p + d * scale).collect();
+        counters::count(Counter::LineSearchTrials);
+        counters::count(Counter::ForceEvaluations);
         match system.evaluate(&trial, None, Curvature::Exact) {
             Ok(candidate) => {
                 let value = potential(candidate.energy, &trial);
@@ -269,15 +436,97 @@ fn line_search(
                     trial_slope.abs() <= SLOPE_REDUCTION * slope.abs()
                 };
                 if by_potential || by_slope {
-                    return Ok(Some(trial));
+                    return Ok(Some((trial, scale)));
                 }
-                scale *= 0.5;
+                scale = if interpolate {
+                    interpolated_scale(scale, value - start, slope)
+                } else {
+                    scale * 0.5
+                };
             }
             Err(SolidError::Deformation { .. }) => scale *= 0.5,
             Err(error) => return Err(error),
         }
     }
     Ok(None)
+}
+
+/// [`PathOptions::interpolate`]: the next step's scale after one of `scale`
+/// changed the potential by `change`, the slope at the start being
+/// `slope`: the minimum of the quadratic through the two, within a tenth
+/// and a half of `scale`.
+fn interpolated_scale(scale: f64, change: f64, slope: f64) -> f64 {
+    let curvature = (change - slope * scale) / (scale * scale);
+    let minimum = -slope / (2.0 * curvature);
+    if curvature > 0.0 && minimum.is_finite() {
+        minimum.clamp(0.1 * scale, 0.5 * scale)
+    } else {
+        0.5 * scale
+    }
+}
+
+/// Adds `size` times `weights[node]` (or `size` alone, without weights) to
+/// the diagonal block of every node of `matrix` with a free coordinate.
+fn add_shift(matrix: &mut BlockMatrix, size: f64, weights: Option<&[f64]>, held: &[Held]) {
+    for (node, flags) in held.iter().enumerate() {
+        if flags.iter().all(|&flag| flag) {
+            continue;
+        }
+        let value = size * weights.map_or(1.0, |weights| weights[node]);
+        if value > 0.0 {
+            matrix.add(node, node, &(Matrix3::identity() * value));
+        }
+    }
+}
+
+/// [`PathOptions::diagnose`]: probes the curvature of `stiffness` and
+/// keeps what it finds.
+#[allow(clippy::too_many_arguments)]
+fn probe(
+    kind: ProbeKind,
+    direct: &mut Direct,
+    stiffness: &BlockMatrix,
+    shifted: &mut BlockMatrix,
+    masses: &[f64],
+    held: &[Held],
+    residual: f64,
+) {
+    let mut factorises_with = |size: f64, weights: Option<&[f64]>| {
+        shifted.clone_from(stiffness);
+        add_shift(shifted, size, weights, held);
+        direct.factorises(shifted, held)
+    };
+    let positive_definite = kind == ProbeKind::Balance && factorises_with(0.0, None);
+    let cured_by_mass = factorises_with(1.0 / (DIAGNOSE_TIME * DIAGNOSE_TIME), Some(masses));
+    let shift = if positive_definite {
+        0.0
+    } else {
+        let (mut low, mut high) = (0.0, PROBE_SHIFTS.0);
+        while high <= PROBE_SHIFTS.1 && !factorises_with(high, None) {
+            (low, high) = (high, high * 10.0);
+        }
+        if high > PROBE_SHIFTS.1 {
+            f64::INFINITY
+        } else {
+            // Halve the bracket's ratio until it is within 1.2.
+            while low > 0.0 && high / low > 1.2 {
+                let middle = (low * high).sqrt();
+                if factorises_with(middle, None) {
+                    high = middle;
+                } else {
+                    low = middle;
+                }
+            }
+            high
+        }
+    };
+    counters::record(Probe {
+        kind,
+        residual,
+        positive_definite,
+        shift,
+        cured_by_mass,
+    });
 }
 
 /// [`PathOptions::predictor`]: one step of the factor the last search kept,
@@ -294,6 +543,7 @@ fn predict(
     if !direct.has_last() {
         return Ok(());
     }
+    counters::count(Counter::ForceEvaluations);
     let state = system.evaluate(x, None, Curvature::Exact)?;
     let (residual, _) = free_residual(&state.gradient, loads, held);
     let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
@@ -306,7 +556,16 @@ fn predict(
     }
     let extension = system.extension();
     extension.place(&mut step);
-    if let Some(next) = line_search(system, x, &step, slope, state.energy, loads, potential)? {
+    if let Some((next, _)) = line_search(
+        system,
+        x,
+        &step,
+        slope,
+        state.energy,
+        loads,
+        potential,
+        false,
+    )? {
         x.copy_from_slice(&next);
         extension.place(x);
     }
@@ -635,8 +894,30 @@ pub fn minimise_with(
     };
     let mut stiffness = system.stiffness_pattern();
     let mut positive_stiffness = system.stiffness_pattern();
+    counters::count(Counter::Searches);
+    // The exact stiffness with a shift added ([`PathOptions::shift`],
+    // [`PathOptions::diagnose`]), and each node's lumped mass.
+    let mut shifted = if path.shift.is_some() || path.diagnose {
+        system.stiffness_pattern()
+    } else {
+        BlockMatrix::for_elements::<[usize; 0]>(0, &[])
+    };
+    let masses: Vec<f64> = if path.diagnose
+        || path
+            .shift
+            .is_some_and(|shift| shift.metric == ShiftMetric::LumpedMass)
+    {
+        system
+            .lumped_volumes()
+            .into_iter()
+            .map(|volume| REGULARISER_DENSITY * volume)
+            .collect()
+    } else {
+        Vec::new()
+    };
     let direct = &mut factorisation.direct;
-    direct.keep_last(path.predictor);
+    direct.order_by(path.nested_dissection, x);
+    direct.keep_last(path.predictor || path.reuse > 0);
     if path.predictor {
         predict(system, x, held, loads, direct, &potential)?;
     } else {
@@ -656,10 +937,42 @@ pub fn minimise_with(
     // positive stiffness is formed when the exact one is not positive
     // definite.
     let mut kept = KeptStiffness::default();
+    counters::count(Counter::Assemblies);
     let mut state = system.evaluate_keeping(x, &mut stiffness, &mut kept)?;
+    #[cfg(not(target_arch = "wasm32"))]
+    if path.diagnose {
+        if let Some(sizes) = super::direct::factor_sizes(&stiffness, held, x) {
+            counters::record_sizes(sizes);
+        }
+    }
+    // Whether `stiffness` is the exact stiffness in the present shape; it is
+    // not after a step with a kept factor ([`PathOptions::reuse`]), nor while
+    // only the positive stiffness is used.
+    let mut assembled = true;
+    // Steps the kept factor may still be used for, and whether the next
+    // step is to be one ([`PathOptions::reuse`]).
+    let mut reuses_left = 0;
+    let mut reuse_next = false;
+    // The shift kept from the last iteration ([`Shift::adapt`]); zero tries
+    // the exact stiffness.
+    let mut kept_shift = 0.0;
+    // The last shift that worked ([`Shift::remember`]).
+    let mut last_shift = 0.0_f64;
     for iteration in 0..=options.max_iterations {
         let (residual, largest) = free_residual(&state.gradient, loads, held);
         if largest <= options.force_tolerance || iteration == options.max_iterations {
+            counters::add(Counter::Iterations, iteration as u64);
+            if path.diagnose && assembled && largest <= options.force_tolerance {
+                probe(
+                    ProbeKind::Balance,
+                    direct,
+                    &stiffness,
+                    &mut shifted,
+                    &masses,
+                    held,
+                    largest,
+                );
+            }
             return Ok(NewtonReport {
                 converged: largest <= options.force_tolerance,
                 iterations: iteration,
@@ -670,28 +983,105 @@ pub fn minimise_with(
             });
         }
         let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
-        let exact = if positive_only > 0 {
+        let positive_before = positive_steps;
+        // A step with the factor kept from an earlier iteration
+        // ([`PathOptions::reuse`]).
+        let reused = if reuse_next {
+            direct.predicted(&downhill)
+        } else {
+            None
+        };
+        if reused.is_some() {
+            counters::count(Counter::ReusedSteps);
+        } else if reuse_next {
+            counters::count(Counter::Assemblies);
+            state = system.evaluate_keeping(x, &mut stiffness, &mut kept)?;
+            assembled = true;
+        }
+        reuse_next = false;
+        // Whether this iteration's step comes from a factor made in it, and
+        // whether from a shifted stiffness.
+        let mut new_factor = reused.is_none();
+        let mut shift_used = None;
+        let adapting = path.shift.is_some_and(|shift| shift.adapt) && kept_shift > 0.0;
+        let exact = if reused.is_some() {
+            reused
+        } else if positive_only > 0 {
             positive_only -= 1;
             None
+        } else if adapting {
+            None
         } else {
+            counters::count(Counter::ExactAttempts);
             let exact = direct.step(&stiffness, &downhill, held).or_else(|| {
                 iterative_exact_step(&stiffness, &downhill, held, options, &mut linear_iterations)
             });
             if exact.is_none() {
+                counters::count(Counter::ExactFailures);
                 positive_only = path.positive_steps_after_failure;
+                if path.diagnose {
+                    probe(
+                        ProbeKind::Failure,
+                        direct,
+                        &stiffness,
+                        &mut shifted,
+                        &masses,
+                        held,
+                        largest,
+                    );
+                }
             }
             exact
+        };
+        // The shifted stiffness ([`PathOptions::shift`]).
+        let exact = match (exact, path.shift) {
+            (None, Some(shift)) if assembled => {
+                let weights = (shift.metric == ShiftMetric::LumpedMass).then_some(&masses[..]);
+                let mut size = if adapting {
+                    kept_shift
+                } else if shift.remember {
+                    shift.size.max(last_shift / SHIFT_GROWTH)
+                } else {
+                    shift.size
+                };
+                let mut found = None;
+                for _ in 0..SHIFT_TRIES {
+                    counters::count(Counter::ShiftedAttempts);
+                    shifted.clone_from(&stiffness);
+                    add_shift(&mut shifted, size, weights, held);
+                    if let Some(step) = direct.step(&shifted, &downhill, held) {
+                        counters::count(Counter::ShiftedSteps);
+                        shift_used = Some(size);
+                        last_shift = size;
+                        found = Some(step);
+                        break;
+                    }
+                    counters::count(Counter::ShiftedFailures);
+                    size *= SHIFT_GROWTH;
+                }
+                if found.is_none() {
+                    kept_shift = 0.0;
+                }
+                found
+            }
+            (exact, _) => exact,
         };
         let mut step = match exact {
             Some(step) => step,
             None => {
                 positive_steps += 1;
+                counters::count(Counter::PositiveSteps);
+                counters::count(Counter::PositiveAssemblies);
                 system.positive_stiffness_filtered(x, &kept, &mut positive_stiffness, filter)?;
-                positive_stiffness
-                    .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal());
+                match path.positive_shift {
+                    Some(size) => add_shift(&mut positive_stiffness, size, None, held),
+                    None => positive_stiffness
+                        .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal()),
+                }
                 match direct.step(&positive_stiffness, &downhill, held) {
                     Some(step) => step,
                     None => {
+                        new_factor = false;
                         let (step, report) = conjugate_gradient(
                             &positive_stiffness,
                             &downhill,
@@ -714,9 +1104,19 @@ pub fn minimise_with(
         // The tied nodes move as the nodes they follow. The slope is
         // unchanged: the residual is zero on them.
         extension.place(&mut step);
-        let accepted = line_search(system, x, &step, slope, state.energy, loads, &potential)?;
-        let Some(next) = accepted else {
+        let accepted = line_search(
+            system,
+            x,
+            &step,
+            slope,
+            state.energy,
+            loads,
+            &potential,
+            path.interpolate,
+        )?;
+        let Some((next, scale)) = accepted else {
             // No acceptable step: report the current, unconverged state.
+            counters::add(Counter::Iterations, iteration as u64);
             return Ok(NewtonReport {
                 converged: false,
                 iterations: iteration,
@@ -729,11 +1129,51 @@ pub fn minimise_with(
         x.copy_from_slice(&next);
         // Keep rounding from moving the tied nodes off their places.
         extension.place(x);
+        if path.diagnose {
+            counters::record_step(StepRecord {
+                iteration,
+                residual: largest,
+                scale,
+                positive: positive_steps > positive_before,
+            });
+        }
+        if let (Some(shift), Some(size)) = (path.shift, shift_used) {
+            if shift.adapt {
+                kept_shift = if scale < 1.0 {
+                    size * 2.0
+                } else if size / SHIFT_GROWTH < SHIFT_DROP * shift.size {
+                    0.0
+                } else {
+                    size / SHIFT_GROWTH
+                };
+            }
+        }
+        if new_factor {
+            reuses_left = path.reuse;
+        }
+        if reuses_left > 0 {
+            // A step with the kept factor follows if this one has brought
+            // the forces down enough ([`PathOptions::reuse`]).
+            counters::count(Counter::ForceEvaluations);
+            let forces = system.evaluate(x, None, Curvature::Exact)?;
+            let (_, next_largest) = free_residual(&forces.gradient, loads, held);
+            if next_largest <= REUSE_CONTRACTION * largest {
+                reuses_left -= 1;
+                state = forces;
+                assembled = false;
+                reuse_next = true;
+                continue;
+            }
+            reuses_left = 0;
+        }
+        counters::count(Counter::Assemblies);
         state = if positive_only > 0 {
             // The exact stiffness will not be tried: only the bricks'
             // stiffnesses are kept, for the positive one.
+            assembled = false;
             system.evaluate_kept_only(x, &mut kept)?
         } else {
+            assembled = true;
             system.evaluate_keeping(x, &mut stiffness, &mut kept)?
         };
     }
