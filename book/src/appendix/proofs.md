@@ -108,6 +108,9 @@ Proofs: [TimeStepping.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs
 - **One TR-BDF2 step on the test equation multiplies $y$ by $\dfrac{1 + (\sqrt2 - 1)z}{(1 - dz)^2}$ with $d = 1 - \sqrt2/2$, and its error estimate starts at the $z^3$ term.** *Used for:* the rule that picks its next step size assumes exactly this.
 - **TR-BDF2 never makes a decaying or steadily swinging motion grow, whatever the step.** The multiplier above has size at most 1 whenever the motion it is applied to is one that should not grow.
 - **The same holds along pure decay**, the special case with no swinging.
+- **Backward Euler divides the swing's energy by exactly $1 + h^2\omega^2$ every step.** The energy dies away for every step size, whatever the material does. *Used for:* why a wobble of the soft tissue fades under backward Euler even in tissue with no damping of its own.
+- **The trapezoidal rule keeps the swing's energy exactly**, for every step size. It adds no damping of its own.
+- **A step of tissue with mass is a search for the lowest point of an energy whose answer obeys Newton's second law.** For one coordinate on a spring of stiffness $k$, $\tfrac12 c(x - \hat x)^2 + \tfrac12 kx^2$ is least where $c(x - \hat x) + kx = 0$. *Used for:* this is why the tissue's step with inertia can use the same search for balance as the step without.
 - **The faster a motion should die away, the more completely one TR-BDF2 step removes it.** The multiplier tends to zero as the decay rate grows. *Used for:* stiff systems, such as a muscle on a stiff tendon, where a rule without this property must take tiny steps or ring.
 
 ## Sharing load between muscles

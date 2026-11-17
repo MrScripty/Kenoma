@@ -394,6 +394,33 @@ rust_item = "biomech::integrate::tr_bdf2"
 rust_test = "tr_bdf2_damps_very_stiff_modes_to_zero"
 hypotheses = "None."
 
+[[claim]]
+id = "stepping.backward-euler.energy"
+lean = "Kenoma.TimeStepping.backwardEuler_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Each backward Euler step divides the oscillator's energy by exactly 1 + h^2 w^2."
+rust_item = "biomech::tissue::dynamics::Integrator::BackwardEuler"
+rust_test = "backward_euler_divides_oscillator_energy_by_one_plus_h2w2"
+hypotheses = "None: any step, frequency and state of the oscillator x'' = -w^2 x."
+
+[[claim]]
+id = "stepping.trapezoidal.energy"
+lean = "Kenoma.TimeStepping.trapezoidal_energy"
+file = "Kenoma/TimeStepping.lean"
+statement = "Each step of the trapezoidal rule (Newmark beta = 1/4, gamma = 1/2) keeps the oscillator's energy exactly."
+rust_item = "biomech::tissue::dynamics::Integrator::TRAPEZOIDAL"
+rust_test = "trapezoidal_rule_keeps_the_oscillator_energy"
+hypotheses = "None: any step, frequency and state of the oscillator."
+
+[[claim]]
+id = "stepping.incremental-potential.stationary"
+lean = "Kenoma.TimeStepping.incremental_potential_stationary"
+file = "Kenoma/TimeStepping.lean"
+statement = "The potential c(x - xh)^2/2 + k x^2/2 is least at x = c xh/(c + k), where c(x - xh) + k x = 0: the step's minimiser satisfies the integrator's momentum equation."
+rust_item = "biomech::tissue::dynamics::Integrator::predict"
+rust_test = "the_step_minimiser_satisfies_the_momentum_equation"
+hypotheses = "One coordinate of unit mass on a linear spring; c positive, k not negative."
+
 # --------------------------------------------------------------- control ----
 
 [[claim]]

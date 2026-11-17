@@ -3,8 +3,10 @@ Time-stepping rules on linear test problems: what each rule does to the energy
 of the oscillator `ẍ = −ω²x` and to the linear test equation `y' = λy`.
 
 Rust sources: `crates/biomech/src/integrate.rs` (`rk4_step`, `dopri5`,
-`tr_bdf2`) and `crates/biomech_labs/src/labs/rigid/time_stepping.rs` (the
-explicit and semi-implicit Euler rules of `TimeSteppingLab::step`).
+`tr_bdf2`), `crates/biomech_labs/src/labs/rigid/time_stepping.rs` (the
+explicit and semi-implicit Euler rules of `TimeSteppingLab::step`) and
+`crates/biomech/src/tissue/dynamics.rs` (the tissue's integrators,
+`Integrator`).
 -/
 import Mathlib
 
@@ -349,6 +351,79 @@ theorem trbdf2Stability_tendsto_zero : Tendsto trbdf2Stability atBot (𝓝 0) :=
   rw [div_eq_div_iff (pow_ne_zero 2 h2) (pow_ne_zero 2 h1)]
   field_simp
   ring
+
+/-! ## The tissue's inertia (`tissue/dynamics.rs::Integrator`) -/
+
+/-- One backward Euler step on the oscillator, solved:
+`x₁ = x + h v₁`, `v₁ = v − hω² x₁` (`Integrator::BackwardEuler`). -/
+def backwardEuler (ω h : ℝ) (s : ℝ × ℝ) : ℝ × ℝ :=
+  ((s.1 + h * s.2) / (1 + h ^ 2 * ω ^ 2), (s.2 - h * ω ^ 2 * s.1) / (1 + h ^ 2 * ω ^ 2))
+
+/-- The step above solves the backward Euler equations. -/
+lemma backwardEuler_solves (ω h : ℝ) (s : ℝ × ℝ) :
+    (backwardEuler ω h s).1 = s.1 + h * (backwardEuler ω h s).2 ∧
+      (backwardEuler ω h s).2 = s.2 - h * ω ^ 2 * (backwardEuler ω h s).1 := by
+  have hd : (1 + h ^ 2 * ω ^ 2) ≠ 0 := by positivity
+  constructor <;> simp only [backwardEuler] <;> field_simp <;> ring
+
+/-- **Backward Euler divides the oscillator's energy by exactly `1 + h²ω²`
+every step**, for every step size: a loss made by the rule, not by the
+material. It is why the tissue's wobble dies under backward Euler whatever its
+own damping (0.29 of a 13.4 Hz wobble's amplitude a period at 5 ms). Rust item:
+`tissue::dynamics::Integrator::BackwardEuler`. -/
+theorem backwardEuler_energy (ω h : ℝ) (s : ℝ × ℝ) :
+    energy ω (backwardEuler ω h s).1 (backwardEuler ω h s).2
+      = energy ω s.1 s.2 / (1 + h ^ 2 * ω ^ 2) := by
+  have hd : (1 + h ^ 2 * ω ^ 2) ≠ 0 := by positivity
+  simp only [backwardEuler, energy]
+  field_simp
+  ring
+
+/-- One step of the trapezoidal rule (Newmark with `β = ¼`, `γ = ½`) on the
+oscillator, solved: `x₁ = x + h (v + v₁)/2`, `v₁ = v − hω² (x + x₁)/2`
+(`Integrator::TRAPEZOIDAL`). -/
+def trapezoidal (ω h : ℝ) (s : ℝ × ℝ) : ℝ × ℝ :=
+  ((((1 - h ^ 2 * ω ^ 2 / 4) * s.1 + h * s.2) / (1 + h ^ 2 * ω ^ 2 / 4)),
+    (((1 - h ^ 2 * ω ^ 2 / 4) * s.2 - h * ω ^ 2 * s.1) / (1 + h ^ 2 * ω ^ 2 / 4)))
+
+/-- The step above solves the trapezoidal rule's equations. -/
+lemma trapezoidal_solves (ω h : ℝ) (s : ℝ × ℝ) :
+    (trapezoidal ω h s).1 = s.1 + h * (s.2 + (trapezoidal ω h s).2) / 2 ∧
+      (trapezoidal ω h s).2 = s.2 - h * ω ^ 2 * (s.1 + (trapezoidal ω h s).1) / 2 := by
+  have hd : (1 + h ^ 2 * ω ^ 2 / 4) ≠ 0 := by positivity
+  constructor <;> simp only [trapezoidal] <;> field_simp <;> ring
+
+/-- **The trapezoidal rule keeps the oscillator's energy exactly**, for every
+step size: it adds no damping of its own, so a wobble lasts as long as the
+material lets it. Rust item: `tissue::dynamics::Integrator::TRAPEZOIDAL`. -/
+theorem trapezoidal_energy (ω h : ℝ) (s : ℝ × ℝ) :
+    energy ω (trapezoidal ω h s).1 (trapezoidal ω h s).2 = energy ω s.1 s.2 := by
+  have hd : (1 + h ^ 2 * ω ^ 2 / 4) ≠ 0 := by positivity
+  simp only [trapezoidal, energy]
+  field_simp
+  ring
+
+/-- **A step of the tissue with inertia is a minimisation whose answer obeys
+the momentum equation** (one coordinate of unit mass, a spring of stiffness
+`k`): for `c > 0` and `k ≥ 0` the potential `½c(x − x̂)² + ½kx²` is least at
+`x = c x̂/(c + k)`, where `c(x − x̂) + kx = 0`, the integrator's acceleration
+`c(x − x̂)` times the mass balancing the force. Rust item:
+`tissue::dynamics::Integrator::predict` with the `Inertia` energy term. -/
+theorem incremental_potential_stationary {c k xh : ℝ} (hc : 0 < c) (hk : 0 ≤ k) :
+    c * (c * xh / (c + k) - xh) + k * (c * xh / (c + k)) = 0 ∧
+      ∀ y, c / 2 * (c * xh / (c + k) - xh) ^ 2 + k / 2 * (c * xh / (c + k)) ^ 2
+        ≤ c / 2 * (y - xh) ^ 2 + k / 2 * y ^ 2 := by
+  have hd : c + k ≠ 0 := by linarith
+  refine ⟨by field_simp; ring, fun y => ?_⟩
+  have key : c / 2 * (y - xh) ^ 2 + k / 2 * y ^ 2
+      - (c / 2 * (c * xh / (c + k) - xh) ^ 2 + k / 2 * (c * xh / (c + k)) ^ 2)
+      = (c + k) / 2 * (y - c * xh / (c + k)) ^ 2 := by
+    field_simp; ring
+  have hpos : 0 ≤ (c + k) / 2 * (y - c * xh / (c + k)) ^ 2 := by
+    apply mul_nonneg
+    · linarith
+    · exact sq_nonneg _
+  linarith
 
 end
 

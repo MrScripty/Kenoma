@@ -25,8 +25,13 @@ use biomech::muscle::curves::{
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::{MusclePath, PathError, PathPoint};
 use biomech::spatial::rotation_about;
+use biomech::tissue::dynamics::{
+    BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction,
+};
 use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
+use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
+use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
 use biomech::wrap::{wrap, Obstacle, Sense};
 use nalgebra::{DMatrix, DVector, Matrix3, Vector3};
 
@@ -1572,6 +1577,141 @@ fn tr_bdf2_damps_very_stiff_modes_to_zero() -> TestResult {
         last = modulus;
     }
     assert!(last < 1e-13);
+    Ok(())
+}
+
+/// One step of the tissue's `integrator` on a unit mass on a spring
+/// `x'' = −ω² x`, the step's minimisation solved exactly: the minimiser of
+/// `½ c (x − x̂)² + ½ ω² x²` (`Integrator::predict`, then
+/// `Integrator::advance`). Returns the new position and velocity.
+fn tissue_step(
+    integrator: Integrator,
+    omega: f64,
+    h: f64,
+    [x, v]: [f64; 2],
+    motion: &mut NodeMotion,
+) -> [f64; 2] {
+    let start = [Vector3::new(x, 0.0, 0.0)];
+    motion.velocities[0] = Vector3::new(v, 0.0, 0.0);
+    let prediction = integrator.predict(h, &start, motion);
+    let c = prediction.coefficient;
+    let end = [prediction.anchor[0] * (c / (c + omega * omega))];
+    *motion = integrator.advance(h, &start, &end, motion);
+    [end[0].x, motion.velocities[0].x]
+}
+
+// Kenoma.TimeStepping.backwardEuler_energy
+#[test]
+fn backward_euler_divides_oscillator_energy_by_one_plus_h2w2() {
+    for (omega, h) in OSCILLATORS {
+        let factor = 1.0 + h * h * omega * omega;
+        for start in [[1.0, 0.0], [0.3, -2.0], [-0.7, 4.1]] {
+            let mut motion = NodeMotion::at_rest(1);
+            let mut state = start;
+            for _ in 0..50 {
+                let before = oscillator_energy(omega, state);
+                state = tissue_step(Integrator::BackwardEuler, omega, h, state, &mut motion);
+                let after = oscillator_energy(omega, state);
+                assert!((after * factor / before - 1.0).abs() < 1e-12);
+            }
+        }
+    }
+}
+
+// Kenoma.TimeStepping.trapezoidal_energy
+#[test]
+fn trapezoidal_rule_keeps_the_oscillator_energy() {
+    for (omega, h) in OSCILLATORS {
+        for start in [[1.0, 0.0], [0.3, -2.0], [-0.7, 4.1]] {
+            let initial = oscillator_energy(omega, start);
+            let mut motion = NodeMotion::at_rest(1);
+            // The rule's acceleration at the start: the spring's.
+            motion.accelerations[0] = Vector3::new(-omega * omega * start[0], 0.0, 0.0);
+            let mut state = start;
+            for _ in 0..5000 {
+                state = tissue_step(Integrator::TRAPEZOIDAL, omega, h, state, &mut motion);
+                assert!(
+                    (oscillator_energy(omega, state) / initial - 1.0).abs() < 1e-10,
+                    "energy moved from {initial} to {}",
+                    oscillator_energy(omega, state)
+                );
+            }
+        }
+    }
+}
+
+// Kenoma.TimeStepping.incremental_potential_stationary
+#[test]
+fn the_step_minimiser_satisfies_the_momentum_equation() -> TestResult {
+    // A brick of tissue's lumped masses, its inertia term over a step, and a
+    // spring of stiffness k from every node to the origin: at
+    // x = c m x̂/(c m + k) the forces of the two terms balance, and the sum
+    // of their energies is larger anywhere else.
+    let solid = Solid::block(
+        Vector3::zeros(),
+        Vector3::new(0.01, 0.02, 0.015),
+        [1, 1, 1],
+        Material {
+            shear_modulus: 1.0e3,
+            bulk_modulus: 1.0e6,
+            fibre_law: None,
+        },
+        Vector3::x(),
+    )?;
+    let mass = BodyMass::new(&solid, &[1060.0])?;
+    let group = GroupMass::new(&[(Some(&mass), 0)], solid.node_count());
+    for (c, k) in [
+        (1.0 / 0.005_f64.powi(2), 50.0),
+        (4.0e2, 0.0),
+        (1.0e6, 3.0e3),
+    ] {
+        let anchor: Vec<Vector3<f64>> = (0..8)
+            .map(|n| Vector3::new(0.01 * n as f64, -0.02, 0.003 * (n * n) as f64))
+            .collect();
+        let prediction = Prediction {
+            coefficient: c,
+            anchor: anchor.clone(),
+        };
+        let inertia = Inertia {
+            mass: &group,
+            kind: MassMatrix::Lumped,
+            prediction: &prediction,
+        };
+        let springs = NodeSprings {
+            springs: (0..8)
+                .map(|node| NodeSpring {
+                    node,
+                    anchor: Vector3::zeros(),
+                    stiffness: Vector3::repeat(k),
+                })
+                .collect(),
+        };
+        let total = |x: &[Vector3<f64>]| -> Result<(f64, Vec<Vector3<f64>>), SolidError> {
+            let mut gradient = vec![Vector3::zeros(); 8];
+            let energy = inertia.accumulate(x, &mut gradient, None, Curvature::Exact)?
+                + springs.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+            Ok((energy, gradient))
+        };
+        let x: Vec<Vector3<f64>> = (0..8)
+            .map(|n| {
+                let m = group.lumped()[n];
+                anchor[n] * (c * m / (c * m + k))
+            })
+            .collect();
+        let (least, gradient) = total(&x)?;
+        let scale: f64 = anchor.iter().map(|a| c * a.norm()).fold(0.0, f64::max);
+        for force in &gradient {
+            assert!(force.norm() < 1e-12 * scale, "unbalanced {force:?}");
+        }
+        for trial in 1..=20 {
+            let moved: Vec<Vector3<f64>> = x
+                .iter()
+                .enumerate()
+                .map(|(n, p)| p + Vector3::new(1.0, -0.5, 0.25) * (1e-3 * ((n + trial) % 5) as f64))
+                .collect();
+            assert!(total(&moved)?.0 > least);
+        }
+    }
     Ok(())
 }
 

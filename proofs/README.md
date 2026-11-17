@@ -45,7 +45,7 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Muscle.lean` | Muscle curves, activation dynamics, pennation, fibre–tendon balance |
 | `Kenoma/Ligament.lean` | Ligament force law |
 | `Kenoma/Path.lean` | Path length, moment arms, wrapping |
-| `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems |
+| `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems; the tissue integrators (backward Euler, trapezoidal) and the step as a minimisation |
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
 | `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks |
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
