@@ -9,6 +9,7 @@
 //! same interface is drawn into the real window by [`crate::app`] and into an
 //! image by [`crate::headless`].
 
+use std::path::Path;
 use std::sync::Arc;
 
 use biomech_labs::view::{Control, ControlKind};
@@ -17,6 +18,7 @@ use egui::{Align, Layout, RichText};
 
 use crate::lab_scene;
 use crate::plots;
+use crate::replay::{DialogOutcome, OpenDialog, ReplayError, ReplayPlayer, ReplayRun};
 use crate::scene3d::Framing;
 use crate::session::Session;
 use crate::theme::{Palette, Theme};
@@ -56,6 +58,12 @@ pub struct Workbench {
     graphics: Graphics,
     /// Things that went wrong since the last [`Self::take_problems`].
     problems: Vec<String>,
+    /// A recorded run being replayed; shown in place of the lab while open.
+    replay: Option<ReplayPlayer>,
+    /// The dialog choosing a run to replay, while it is open.
+    open_dialog: Option<OpenDialog>,
+    /// Why the last run chosen could not be opened.
+    replay_error: Option<String>,
 }
 
 impl Workbench {
@@ -79,6 +87,9 @@ impl Workbench {
             viewport: Viewport::new(&graphics.device, &graphics.queue),
             graphics,
             problems: Vec::new(),
+            replay: None,
+            open_dialog: None,
+            replay_error: None,
         };
         workbench.select(0);
         workbench
@@ -113,8 +124,49 @@ impl Workbench {
         std::mem::take(&mut self.problems)
     }
 
+    /// The recorded run being replayed, if one is open.
+    pub fn replay(&self) -> Option<&ReplayPlayer> {
+        self.replay.as_ref()
+    }
+
+    pub fn replay_mut(&mut self) -> Option<&mut ReplayPlayer> {
+        self.replay.as_mut()
+    }
+
+    /// Opens a recorded run, with its stress file if one is given, in
+    /// place of the lab, replacing any run open before.
+    pub fn open_replay(&mut self, run: &Path, stress: Option<&Path>) -> Result<(), ReplayError> {
+        self.show_replay(ReplayRun::open(run, stress)?);
+        Ok(())
+    }
+
+    /// Shows a run already read, in place of the lab, replacing any run
+    /// open before.
+    pub fn show_replay(&mut self, run: ReplayRun) {
+        self.close_replay();
+        self.replay = Some(ReplayPlayer::new(run, &self.graphics));
+        self.replay_error = None;
+    }
+
+    /// Shows `message` under the recorded runs: something asked of the run
+    /// that could not be done.
+    pub fn note_replay_error(&mut self, message: String) {
+        self.replay_error = Some(message);
+    }
+
+    /// Closes the recorded run, if one is open, and shows the lab again.
+    pub fn close_replay(&mut self) {
+        if let Some(player) = self.replay.take() {
+            player.close(&mut self.graphics.egui_renderer.write());
+        }
+    }
+
     /// Opens lab `index` from the list, replacing the current one.
     pub fn select(&mut self, index: usize) {
+        if index >= self.labs.len() {
+            return;
+        }
+        self.close_replay();
         let Some(lab) = self.labs.get(index) else {
             return;
         };
@@ -164,6 +216,9 @@ impl Workbench {
     /// the lab is playing or the camera still gliding, so the caller knows
     /// to keep drawing frames.
     pub fn tick(&mut self, elapsed_seconds: f64) -> bool {
+        if let Some(player) = self.replay.as_mut() {
+            return player.tick(elapsed_seconds);
+        }
         let Some(session) = self.session.as_mut() else {
             return false;
         };
@@ -204,6 +259,17 @@ impl Workbench {
         if let Some(index) = chosen {
             self.select(index);
         }
+        self.show_open_dialog(ui.ctx());
+
+        if let Some(player) = self.replay.as_mut() {
+            let problems = player.ui(ui, &self.graphics, palette);
+            for problem in problems {
+                if !self.problems.contains(&problem) {
+                    self.problems.push(problem);
+                }
+            }
+            return;
+        }
 
         if let Some(session) = self.session.as_mut() {
             egui::Panel::right("inspector")
@@ -222,10 +288,48 @@ impl Workbench {
         egui::CentralPanel::default().show(ui, |ui| self.stage(ui, palette));
     }
 
+    /// The open-run dialog, while it is open; opens what it chooses.
+    fn show_open_dialog(&mut self, context: &egui::Context) {
+        let Some(dialog) = self.open_dialog.as_mut() else {
+            return;
+        };
+        match dialog.show(context) {
+            DialogOutcome::Open => {}
+            DialogOutcome::Cancelled => self.open_dialog = None,
+            DialogOutcome::Chosen { run, stress } => {
+                self.open_dialog = None;
+                if let Err(error) = self.open_replay(&run, stress.as_deref()) {
+                    self.replay_error =
+                        Some(format!("{} could not be opened: {error}", run.display()));
+                }
+            }
+        }
+    }
+
+    /// The recorded runs: the one open, and the button that opens another.
+    fn replay_list(&mut self, ui: &mut egui::Ui) {
+        ui.strong("Recorded runs");
+        ui.separator();
+        if let Some(player) = &self.replay {
+            let _ = ui.selectable_label(true, player.title());
+            if ui.small_button("Close the run").clicked() {
+                self.close_replay();
+            }
+        }
+        if ui.button("Open a recording…").clicked() {
+            self.open_dialog = Some(OpenDialog::at_default_folder());
+        }
+        if let Some(error) = &self.replay_error {
+            ui.colored_label(ui.visuals().warn_fg_color, error.as_str());
+        }
+        ui.add_space(8.0);
+    }
+
     /// The list of labs. Returns the index of one the user just chose.
-    fn lab_list(&self, ui: &mut egui::Ui) -> Option<usize> {
+    fn lab_list(&mut self, ui: &mut egui::Ui) -> Option<usize> {
         let mut chosen = None;
         ui.add_space(4.0);
+        self.replay_list(ui);
         ui.strong("Laboratories");
         ui.separator();
         egui::ScrollArea::vertical()
@@ -234,7 +338,10 @@ impl Workbench {
                 ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
                 for (index, lab) in self.labs.iter().enumerate() {
                     let response = ui
-                        .selectable_label(self.selected == Some(index), lab.title.as_str())
+                        .selectable_label(
+                            self.replay.is_none() && self.selected == Some(index),
+                            lab.title.as_str(),
+                        )
                         .on_hover_text(lab.name);
                     if response.clicked() {
                         chosen = Some(index);

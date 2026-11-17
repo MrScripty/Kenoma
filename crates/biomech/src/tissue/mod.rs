@@ -34,6 +34,7 @@ pub mod overlap;
 pub mod pointwise_volume;
 pub mod rate;
 pub mod regions;
+pub mod semismooth;
 pub mod solid;
 pub mod sparse;
 pub mod stress;

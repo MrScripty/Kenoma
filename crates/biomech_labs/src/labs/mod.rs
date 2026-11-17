@@ -12,6 +12,8 @@ mod tissue;
 use crate::view::{Control, ControlKind};
 use crate::{Lab, LabError};
 
+pub(crate) use arm::bone_surfaces;
+
 /// One part of the book: its lab names in reading order and their constructor.
 type Part = (
     &'static [&'static str],

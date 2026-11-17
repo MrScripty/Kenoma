@@ -30,6 +30,7 @@ use nalgebra::{Matrix3, Vector3};
 use super::counters::{self, Counter, Probe, ProbeKind, StepRecord};
 use super::multigrid::forcing::Forcing;
 use super::multigrid::step as multigrid_step;
+use super::semismooth::{self, Semismooth};
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
 use super::system::{EigenFilter, KeptStiffness, System};
@@ -293,6 +294,12 @@ pub struct PathOptions {
     pub diagnose: bool,
     /// How each step's linear system is solved.
     pub linear_solver: LinearSolver,
+    /// Round P7. Solve the contact pressures with the displacements by
+    /// semismooth Newton ([`super::semismooth`]): in each iteration the
+    /// active readings' pressures are found with the step's factor so that
+    /// their linearised gaps close, instead of being held fixed through the
+    /// search. `None` holds them fixed.
+    pub semismooth: Option<Semismooth>,
 }
 
 /// How the shift of [`PathOptions::shift`] is laid on the coordinates.
@@ -981,7 +988,17 @@ pub fn minimise_with(
     };
     let direct = &mut factorisation.direct;
     direct.order_by(path.nested_dissection, x);
-    direct.keep_last(path.predictor || path.reuse > 0);
+    // The contact terms whose pressures the search solves for
+    // ([`PathOptions::semismooth`]); none unless asked.
+    let constraints = if path.semismooth.is_some() {
+        system.complementarities()
+    } else {
+        Vec::new()
+    };
+    let contact = path.semismooth.filter(|_| !constraints.is_empty());
+    // Whether the pressures are solved for, not only watched.
+    let solving = contact.filter(|options| !options.observe_only);
+    direct.keep_last(path.predictor || path.reuse > 0 || solving.is_some());
     if path.predictor {
         predict(system, x, held, loads, direct, &potential)?;
     } else {
@@ -1024,8 +1041,18 @@ pub fn minimise_with(
     // The last shift that worked ([`Shift::remember`]).
     let mut last_shift = 0.0_f64;
     for iteration in 0..=options.max_iterations {
-        let (residual, largest) = free_residual(&state.gradient, loads, held);
-        if largest <= options.force_tolerance || iteration == options.max_iterations {
+        let (mut residual, largest) = free_residual(&state.gradient, loads, held);
+        // How far the contact pressures miss their complementarity
+        // condition ([`PathOptions::semismooth`]); zero when they are held.
+        if contact.is_some() {
+            semismooth::observe(&constraints, x, largest)?;
+        }
+        let unmet = match solving {
+            Some(_) => semismooth::residual(&constraints, x)?,
+            None => 0.0,
+        };
+        let balanced = largest <= options.force_tolerance && unmet <= options.force_tolerance;
+        if balanced || iteration == options.max_iterations {
             counters::add(Counter::Iterations, iteration as u64);
             if path.diagnose && assembled && largest <= options.force_tolerance {
                 probe(
@@ -1039,7 +1066,7 @@ pub fn minimise_with(
                 );
             }
             return Ok(NewtonReport {
-                converged: largest <= options.force_tolerance,
+                converged: balanced,
                 iterations: iteration,
                 residual: largest,
                 energy: state.energy,
@@ -1047,7 +1074,8 @@ pub fn minimise_with(
                 positive_steps,
             });
         }
-        let downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
+        semismooth::count_iteration(largest);
+        let mut downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
         let positive_before = positive_steps;
         // A step with the factor kept from an earlier iteration
         // ([`PathOptions::reuse`]).
@@ -1223,6 +1251,24 @@ pub fn minimise_with(
                 }
             }
         };
+        // The contact pressures for this step, found with its factor
+        // ([`PathOptions::semismooth`]); the step and the forces become
+        // those with the new pressures.
+        if solving.is_some() && new_factor && path.linear_solver != LinearSolver::Multigrid {
+            let update = semismooth::update(
+                &constraints,
+                x,
+                &mut step,
+                &downhill,
+                &mut state.gradient,
+                extension,
+                options.force_tolerance,
+                &mut |rhs| direct.predicted(rhs),
+            )?;
+            state.energy += update.energy;
+            residual = free_residual(&state.gradient, loads, held).0;
+            downhill = residual.iter().map(|r| -r).collect();
+        }
         let mut slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
         if slope.is_nan() || slope >= 0.0 {
             // Not a descent direction: fall back to steepest descent.

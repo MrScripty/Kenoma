@@ -21,6 +21,14 @@ pub(crate) const NAMES: &[&str] = &[
     "fit-to-person",
 ];
 
+/// The bone surfaces the arm labs draw, each with the name of the body that
+/// carries it (see [`bones`]).
+pub(crate) fn bone_surfaces(
+    arm: &biomech_arm::Arm,
+) -> Result<Vec<(String, crate::view::MeshAsset)>, LabError> {
+    Ok(bones::Bones::load(arm)?.into_surfaces())
+}
+
 fn boxed<L: Lab + 'static>(lab: Result<L, LabError>) -> Option<Result<Box<dyn Lab>, LabError>> {
     Some(lab.map(|lab| Box::new(lab) as Box<dyn Lab>))
 }

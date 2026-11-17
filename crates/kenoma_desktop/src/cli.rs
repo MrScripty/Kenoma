@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 
-use crate::headless::{ScreenshotRequest, Subject};
+use crate::headless::{ReplayRequest, ScreenshotRequest, Subject};
+use crate::replay::player::CutAxis;
 use crate::theme::Theme;
 
 pub const USAGE: &str = "\
@@ -30,8 +31,28 @@ Usage:
                               millimetres of the scene; --see-through draws bones
                               pale and see-through, so that what passes inside
                               them shows (3D view only, not with --window).
+  kenoma --replay <run.kenrun> [--stress <file.kenstress>] [--frame <N>]
+                             [--colour <quantity>] [--cut <side|front|top>,<percent>]
+                             [--hide-bones] [--out <file.png> [--size <W>x<H>] [--dark]
+                             [--window] [--view <A>,<E>] [--zoom <percent>]
+                             [--pointer <X>,<Y>]]
+                              Open a recorded tissue run in the replay player, with
+                              its stress file if --stress names one (otherwise the
+                              .kenstress of the same name beside it, if there is
+                              one). --frame shows frame N (from 0; default the
+                              first); --colour colours the muscles by a stress
+                              quantity (its key, such as fibre_active or pressure),
+                              by `activation` or `plain`; --cut cuts the arm open
+                              square to the side, front or top at that percentage
+                              across it. With --out, render to a PNG without a
+                              window instead (default the 3D view only; --window
+                              the whole player); --pointer then points at pixel
+                              X, Y of the image to show the value read there.
+                              With --smoke-frames <N>, play the run in the window
+                              for N frames and exit (see below).
   kenoma --smoke-frames <N>   Open the window, show every lab in turn for N frames
                               in total, then exit. Exits 0 only if every frame drew.
+                              With --replay, play that recorded run instead.
   kenoma --help               Print this text.";
 
 /// Default screenshot size in pixels.
@@ -50,6 +71,13 @@ pub enum Command {
     },
     Smoke {
         frames: u32,
+    },
+    /// Open a recorded run: in the window, or with `out` in a PNG; with
+    /// `smoke`, play it in the window for that many frames and exit.
+    Replay {
+        request: ReplayRequest,
+        out: Option<PathBuf>,
+        smoke: Option<u32>,
     },
     Help,
 }
@@ -70,6 +98,10 @@ pub enum CliError {
     MissingOut,
     #[error("`{0}` only applies to `--screenshot`")]
     NeedsScreenshot(&'static str),
+    #[error("`{0}` only applies to `--replay`")]
+    NeedsReplay(&'static str),
+    #[error("`{0}` only applies to `--replay` with `--out`")]
+    NeedsReplayOut(&'static str),
     #[error("`{0}` cannot be combined with `{1}`")]
     Conflict(&'static str, &'static str),
 }
@@ -94,6 +126,14 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
     let mut centre = None;
     let mut see_through = false;
     let mut fit_accent = false;
+    let mut run = None;
+    let mut stress = None;
+    let mut frame = None;
+    let mut colour = None;
+    let mut cut = None;
+    let mut pointer = None;
+    let mut hide_bones = false;
+    let mut smoke = None;
 
     while let Some(argument) = arguments.next() {
         let chosen = match argument.as_str() {
@@ -202,18 +242,127 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 fit_accent = true;
                 None
             }
+            "--replay" => {
+                run = Some(PathBuf::from(value_of("--replay", &mut arguments)?));
+                Some(("--replay", Command::Window))
+            }
+            "--stress" => {
+                stress = Some(PathBuf::from(value_of("--stress", &mut arguments)?));
+                None
+            }
+            "--frame" => {
+                let value = value_of("--frame", &mut arguments)?;
+                frame = Some(value.parse::<usize>().map_err(|_| CliError::InvalidValue {
+                    flag: "--frame",
+                    value,
+                    expected: "a whole frame number, from 0",
+                })?);
+                None
+            }
+            "--colour" | "--color" => {
+                colour = Some(value_of("--colour", &mut arguments)?);
+                None
+            }
+            "--cut" => {
+                let value = value_of("--cut", &mut arguments)?;
+                cut = Some(parse_cut(&value).ok_or(CliError::InvalidValue {
+                    flag: "--cut",
+                    value,
+                    expected: "<side|front|top>,<percent from 0 to 100>",
+                })?);
+                None
+            }
+            "--pointer" => {
+                let value = value_of("--pointer", &mut arguments)?;
+                pointer = Some(parse_pixel(&value).ok_or(CliError::InvalidValue {
+                    flag: "--pointer",
+                    value,
+                    expected: "<x>,<y> in whole pixels of the 3D view",
+                })?);
+                None
+            }
+            "--hide-bones" => {
+                hide_bones = true;
+                None
+            }
             other => return Err(CliError::UnknownArgument(other.to_owned())),
         };
         if let Some((flag, command)) = chosen {
-            if let Some(earlier) = mode.as_ref().map(|(earlier, _)| *earlier) {
-                return Err(CliError::Conflict(earlier, flag));
+            if let Command::Smoke { frames } = command {
+                smoke = Some(frames);
             }
-            mode = Some((flag, command));
+            match mode.as_ref().map(|(earlier, _)| *earlier) {
+                // A smoke run of a recorded run: the replay is the mode.
+                Some("--replay") if flag == "--smoke-frames" => {}
+                Some("--smoke-frames") if flag == "--replay" => mode = Some((flag, command)),
+                Some(earlier) => return Err(CliError::Conflict(earlier, flag)),
+                None => mode = Some((flag, command)),
+            }
         }
     }
 
     if see_through && whole_window {
         return Err(CliError::Conflict("--see-through", "--window"));
+    }
+    if let (Some(("--replay", _)), Some(run)) = (&mode, run) {
+        let lab_only = [
+            ("--steps", steps.is_some()),
+            ("--set", !settings.is_empty()),
+            ("--centre", centre.is_some()),
+            ("--see-through", see_through),
+            ("--fit-accent", fit_accent),
+        ];
+        if let Some((flag, _)) = lab_only.iter().find(|(_, given)| *given) {
+            return Err(CliError::NeedsScreenshot(flag));
+        }
+        if out.is_none() {
+            let image_only = [
+                ("--size", size.is_some()),
+                ("--dark", dark),
+                ("--window", whole_window),
+                ("--view", direction.is_some()),
+                ("--zoom", zoom.is_some()),
+                ("--pointer", pointer.is_some()),
+            ];
+            if let Some((flag, _)) = image_only.iter().find(|(_, given)| *given) {
+                return Err(CliError::NeedsReplayOut(flag));
+            }
+        } else if smoke.is_some() {
+            return Err(CliError::Conflict("--out", "--smoke-frames"));
+        }
+        return Ok(Command::Replay {
+            request: ReplayRequest {
+                run,
+                stress,
+                frame,
+                colour,
+                cut,
+                hide_bones,
+                pointer,
+                size: size.unwrap_or(DEFAULT_SIZE),
+                theme: if dark { Theme::Dark } else { Theme::Light },
+                subject: if whole_window {
+                    Subject::Window
+                } else {
+                    Subject::Viewport
+                },
+                direction,
+                zoom_percent: zoom,
+            },
+            out,
+            smoke,
+        });
+    }
+    let replay_only = [
+        ("--stress", stress.is_some()),
+        ("--frame", frame.is_some()),
+        ("--colour", colour.is_some()),
+        ("--cut", cut.is_some()),
+        ("--pointer", pointer.is_some()),
+        ("--hide-bones", hide_bones),
+    ];
+    if let Some((flag, _)) = replay_only.iter().find(|(_, given)| *given) {
+        return Err(CliError::NeedsReplay(flag));
     }
     match (mode, lab) {
         (Some(("--screenshot", _)), Some(lab)) => Ok(Command::Screenshot {
@@ -279,6 +428,26 @@ fn parse_point(text: &str) -> Option<[i32; 3]> {
     });
     let point = [parts.next()??, parts.next()??, parts.next()??];
     parts.next().is_none().then_some(point)
+}
+
+/// Parses `<side|front|top>,<percent>`.
+fn parse_cut(text: &str) -> Option<(CutAxis, u32)> {
+    let (axis, percent) = text.split_once(',')?;
+    let axis = match axis.trim() {
+        "side" => CutAxis::Side,
+        "front" => CutAxis::FrontBack,
+        "top" => CutAxis::UpDown,
+        _ => return None,
+    };
+    let percent = percent.trim().parse::<u32>().ok().filter(|p| *p <= 100)?;
+    Some((axis, percent))
+}
+
+/// Parses `<x>,<y>` in whole pixels.
+fn parse_pixel(text: &str) -> Option<[u32; 2]> {
+    let (x, y) = text.split_once(',')?;
+    let side = |text: &str| text.trim().parse::<u32>().ok().filter(|v| *v <= MAX_SIDE);
+    Some([side(x)?, side(y)?])
 }
 
 /// Parses `<width>x<height>`.
@@ -489,6 +658,89 @@ mod tests {
                 value: "0".into(),
                 expected: "a whole number of frames, at least 1",
             })
+        );
+    }
+
+    #[test]
+    fn a_replay_opens_in_the_window_or_renders_with_its_options() {
+        let window = parse_words(&["--replay", "a.kenrun", "--frame", "3", "--cut", "side,40"]);
+        let Ok(Command::Replay {
+            request,
+            out: None,
+            smoke: None,
+        }) = window
+        else {
+            panic!("expected a replay in the window, found {window:?}");
+        };
+        assert_eq!(request.run, PathBuf::from("a.kenrun"));
+        assert_eq!(request.frame, Some(3));
+        assert_eq!(request.cut, Some((CutAxis::Side, 40)));
+        assert_eq!(request.stress, None);
+
+        let shot = parse_words(&[
+            "--replay",
+            "a.kenrun",
+            "--stress",
+            "a.kenstress",
+            "--colour",
+            "pressure",
+            "--out",
+            "a.png",
+            "--window",
+            "--pointer",
+            "400,300",
+        ]);
+        let Ok(Command::Replay {
+            request,
+            out: Some(out),
+            smoke: None,
+        }) = shot
+        else {
+            panic!("expected a replay screenshot, found {shot:?}");
+        };
+        assert_eq!(out, PathBuf::from("a.png"));
+        assert_eq!(request.stress, Some(PathBuf::from("a.kenstress")));
+        assert_eq!(request.colour.as_deref(), Some("pressure"));
+        assert_eq!(request.subject, Subject::Window);
+        assert_eq!(request.pointer, Some([400, 300]));
+
+        assert_eq!(
+            parse_words(&["--replay", "a.kenrun", "--dark"]),
+            Err(CliError::NeedsReplayOut("--dark"))
+        );
+        assert_eq!(
+            parse_words(&["--stress", "a.kenstress"]),
+            Err(CliError::NeedsReplay("--stress"))
+        );
+        assert_eq!(
+            parse_words(&["--replay", "a.kenrun", "--steps", "2"]),
+            Err(CliError::NeedsScreenshot("--steps"))
+        );
+        assert_eq!(
+            parse_words(&["--replay", "a", "--screenshot", "force"]),
+            Err(CliError::Conflict("--replay", "--screenshot"))
+        );
+        assert!(matches!(
+            parse_words(&["--replay", "a", "--cut", "diagonal,10"]),
+            Err(CliError::InvalidValue { flag: "--cut", .. })
+        ));
+        // A smoke run of a recorded run, either way round; not with --out.
+        for words in [
+            ["--smoke-frames", "30", "--replay", "a"],
+            ["--replay", "a", "--smoke-frames", "30"],
+        ] {
+            assert!(matches!(
+                parse_words(&words),
+                Ok(Command::Replay {
+                    out: None,
+                    smoke: Some(30),
+                    ..
+                })
+            ));
+        }
+        assert_eq!(
+            parse_words(&["--replay", "a", "--smoke-frames", "3", "--out", "a.png"]),
+            Err(CliError::Conflict("--out", "--smoke-frames"))
         );
     }
 

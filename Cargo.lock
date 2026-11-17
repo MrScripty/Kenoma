@@ -2075,6 +2075,8 @@ dependencies = [
 name = "kenoma_desktop"
 version = "0.1.0"
 dependencies = [
+ "biomech",
+ "biomech_arm",
  "biomech_labs",
  "bytemuck",
  "eframe",
@@ -2082,8 +2084,10 @@ dependencies = [
  "egui-wgpu",
  "egui_plot",
  "glam 0.30.10",
+ "nalgebra",
  "png",
  "pollster",
+ "serde_json",
  "thiserror 2.0.21",
  "wgpu",
 ]

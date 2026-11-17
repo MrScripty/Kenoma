@@ -17,6 +17,8 @@
 //! - [`viewport`] — joins the above with egui: input, the rendered texture
 //!   and the label overlay.
 //! - [`plots`] — the lab's plots, drawn with `egui_plot`.
+//! - [`replay`] — a player for recorded tissue runs (`.kenrun`, with their
+//!   stress, `.kenstress`), drawn in the same viewport.
 //! - [`workbench`] — the interface: lab list, viewport, controls, readouts,
 //!   plots. It needs egui and a GPU device but no window.
 //! - [`app`] — the eframe window that hosts the workbench, and the smoke run.
@@ -30,6 +32,7 @@ pub mod gpu;
 pub mod headless;
 pub mod lab_scene;
 pub mod plots;
+pub mod replay;
 pub mod scene3d;
 pub mod session;
 mod system_theme;

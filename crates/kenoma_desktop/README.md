@@ -13,6 +13,7 @@ This crate owns:
 - the application window and its layout;
 - the 3D viewport: camera, GPU rendering, label overlay;
 - the conversion from a lab's scene description to drawables;
+- the player for recorded tissue runs (it reads the files with `biomech_arm`'s readers and owns no format);
 - running a lab in real time (play, step, reset) and showing its errors;
 - headless rendering to PNG and the window smoke run.
 
@@ -28,6 +29,7 @@ It does not own any physics, any lab content, or the meaning of a lab's descript
 | `session` | One open lab, its named surfaces and its run state | `biomech_labs` |
 | `viewport` | The viewport as an egui widget: input, texture, labels; holds a lab's named surfaces on the GPU | `scene3d`, `lab_scene`, egui |
 | `plots` | One `egui_plot` plot per `PlotSpec` | egui_plot |
+| `replay` | The player for recorded tissue runs (`.kenrun`, with `.kenstress`): loading and checking the files, bones placed from the recorded joint angles, playback, stress colour scales, cut plane, picking, the open dialog, and its interface | `biomech_arm` readers, `biomech` kinematics, `biomech_labs::arm_bone_surfaces`, `viewport`, egui |
 | `workbench` | The whole interface; needs a GPU device but no window | the above |
 | `app` | The eframe window hosting the workbench; the smoke run | eframe |
 | `gpu`, `headless` | A device with no surface; screenshots made with it | wgpu, png |
@@ -74,6 +76,22 @@ target/release/kenoma --smoke-frames 60
 ```
 
 This opens the real window, shows every lab in turn (playing) for 60 frames in total, closes, and prints a one-line report. It exits 0 only if every frame was drawn, the 3D viewport rendered in every frame, every listed lab was shown, and no lab or draw error occurred. It proves that the windowed path starts and draws on this machine; it does not check what the frames look like.
+
+### Replaying a recorded run
+
+A tissue run writes its recording where `TISSUE_RECORDING_OUT` says (the committed one is `models/arm/recordings/elbow-curl.kenrun`) and, with `TISSUE_STRESS_OUT`, its stress beside it (`.kenstress`). Open them from the window ("Open a recording…" above the lab list) or from the command line:
+
+```sh
+target/release/kenoma --replay models/arm/recordings/elbow-curl.kenrun [--stress run.kenstress]
+# Rendered without a window: frame 20, coloured by pressure, cut open from the side,
+# the value under pixel (490, 200) printed.
+target/release/kenoma --replay run.kenrun --stress run.kenstress --frame 20 \
+    --colour pressure --cut side,50 --pointer 490,200 --out /tmp/replay.png
+# The window, playing the run for 120 frames, then closing (exit 0 only if every frame drew).
+target/release/kenoma --replay run.kenrun --smoke-frames 120
+```
+
+Without `--stress`, a `.kenstress` of the same name beside the recording is opened. The player shows recorded frames only (no blending between frames); the muscles' triangles come from `models/arm/tissue.json` and the bones are placed from the recorded joint angles by the arm's kinematics, every unrecorded joint held at its atlas angle. Stress colours follow P6: active fibre stress first, viridis for one-signed and cool–warm for signed quantities, the range from the 1st to the 99th percentile over the whole run. A recording made with another tissue definition, or a stress file whose muscles, vertex counts or frame times differ from the recording's, is refused with the reason.
 
 ### When there is no GPU
 

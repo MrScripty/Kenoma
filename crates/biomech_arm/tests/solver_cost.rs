@@ -183,6 +183,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         in_muscle * 1e3,
     );
     let work = report_work(&work);
+    print_switching(&elbow);
     dump_elbow("settled", &elbow)?;
     if std::env::var("SOLVER_STOP").is_ok_and(|phase| phase == "first") {
         print_multigrid_log();
@@ -200,6 +201,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         elbow.solves
     );
     let work = report_work(&work);
+    print_switching(&elbow);
     dump_elbow("turned", &elbow)?;
 
     let steps: usize = std::env::var("SOLVER_STEPS")
@@ -242,8 +244,18 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         started.elapsed().as_secs_f64()
     );
     report_work(&work);
+    print_switching(&elbow);
     print_multigrid_log();
     Ok(())
+}
+
+/// The points that switched in and out of contact since the last call,
+/// contact by contact (`TISSUE_PATH=switching` or `semismooth`, round P7).
+fn print_switching(elbow: &TissueElbow) {
+    let bodies: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
+    for line in common::solver::switching(&bodies, &elbow.bodies.obstacles) {
+        println!("{line}");
+    }
 }
 
 /// A summary of the multigrid's solves (`TISSUE_PATH=multigrid` or
