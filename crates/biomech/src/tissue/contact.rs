@@ -512,7 +512,7 @@ impl ObstacleContact<'_> {
     /// Signed gap `φ + offset` of each surface point (negative where it
     /// penetrates), with the gradient and second derivative of `φ`; `None`
     /// for a point outside the obstacle's grid.
-    fn gap(
+    pub(super) fn gap(
         &self,
         point: &ContactPoint,
         x: &[Vector3<f64>],
