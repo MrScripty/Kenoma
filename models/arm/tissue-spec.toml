@@ -145,15 +145,18 @@ note = "Walton et al. 2015 (read in full; 10 formalin-embalmed limbs, 7 with dat
 name = "biceps_short"
 surface = "FJ1512"
 origin = { bone = "scapula" }
-insertion = { muscle = "biceps_long", region = "end" }
-note = "Its atlas surface ends where it joins the long head, 20 mm above the elbow; the body is tied to the long head there and pulls on the radius through the long head's tendon."
+insertion = { muscle = "biceps_long" }
+note = "Its atlas surface ends where it joins the long head, 14 mm above the middle of the epicondyles; the body is tied to the long head along their shared internal tendon (footprint below) and pulls on the radius through the long head's tendon. The short head's own share of the tuberosity, its distal part (athwal2007, abstract only: 60 of 108 mm2), is not built: the atlas draws one distal tendon, which is the long head's surface."
 
-[muscles.internal_tendon]
-from_insertion_mm = 63.8
-face = "core"
-width_mm = 12.0
-source = "walton2015"
-note = "The same internal tendon as the long head's (Walton et al. 2015, read in full: 63.8 +/- 11.6 mm long above the muscle-tendon junction, 12.0 mm wide; the fibres of both heads insert on it, interdigitating across the central band). The short head's body ends at that junction, where it is tied to the long head, so the internal tendon's length is measured from its end. Constructed: that its end is the junction, and that the tendon lies through the middle of its cross-sections."
+# Left out once the short head is tied to the long head along their shared
+# internal tendon (the footprint below): the tie is where its fibres end,
+# so its insertion is the internal tendon itself. Before the re-binding:
+# [muscles.internal_tendon]
+# from_insertion_mm = 63.8
+# face = "core"
+# width_mm = 12.0
+# source = "walton2015"
+# note = "The same internal tendon as the long head's (Walton et al. 2015, read in full: 63.8 +/- 11.6 mm long above the muscle-tendon junction, 12.0 mm wide; the fibres of both heads insert on it, interdigitating across the central band). The short head's body ends at that junction, where it is tied to the long head, so the internal tendon's length is measured from its end. Constructed: that its end is the junction, and that the tendon lies through the middle of its cross-sections."
 
 [[muscles]]
 name = "brachialis"
@@ -327,6 +330,44 @@ source = "wegmann2022"
 note = "As for the long head: no binding over the posterior capsule's 7.4 mm next to the tip. The medial head's deep, muscular insertion lies next beyond the capsule (Wegmann 2022; Kamineni 2024)."
 
 [[footprints]]
+muscle = "brachialis"
+end = "origin"
+from = "epicondyles"
+
+[footprints.start]
+value_mm = 29.5
+kind = "constructed"
+source = "gray1918"
+note = "Brachialis arises from the lower half of the front of the humerus, embracing the deltoid insertion, and reaches to within about 2.5 cm of the articular margin (Gray 1918, p. 444; read in full). The articular margin is taken at the top of the trochlea, 4.5 mm above the middle of the epicondyles along the humerus's axis on the atlas (the atlas's trochlea centre lies 8.3 mm below that middle, and the trochlea fitted to the atlas humerus has a radius of 12.8 mm at the crest of its medial flange, models/arm/elbow-report.md; constructed), so the bone binding starts 4.5 + 25 = 29.5 mm above (our arithmetic). Below lies the anterior capsule: its inner (synovial) attachment, digitised in 22 elbows (registry id kamineni2015, read in full), reaches 11.6 mm (over the coronoid fossa) and 13.5 mm (over the radial fossa) above the transepicondylar line, 11.1 and 12.9 mm on the atlas's 63.8 mm line (scaled from their 66.8 mm, our arithmetic), and its fibrous attachment is wider; the deep fibres of brachialis attach to the capsule itself in 19 of 50 elbows (kamineni2015-brachialis). The footprint replaces the rule that left free the part of the origin nearer the insertion than the line muscle's fibres are long (104 mm), which bound 56 % of the contact area and left the lower origin free down to the capsule; with it the viewer export saw the lower origin drift 4-6 mm from the bone at 110 degrees (issue I44). The width is the atlas's; the upper end is the atlas's contact."
+
+[[footprints]]
+muscle = "triceps_medial"
+end = "origin"
+from = "epicondyles"
+
+[footprints.start]
+value_mm = 29.5
+kind = "constructed"
+source = "gray1918"
+note = "The medial head arises from the posterior surface of the humerus below the radial groove, from the insertion of teres major to within 2.5 cm of the trochlea, and from both intermuscular septa (Gray 1918, p. 444; read in full): with the trochlea's top as for brachialis, 4.5 mm above the middle of the epicondyles on the atlas (constructed), the bone binding starts 29.5 mm above (our arithmetic). Below, the head lies over the olecranon fossa and the posterior capsule, which Gray and barco2017 (read in full) describe in words only along the margins of the fossa. The footprint replaces the rule that left free the part of the origin nearer the insertion than the line muscle's fibres are long (84 mm), which bound 40 % of the contact area. The width is the atlas's; the upper end is the atlas's contact."
+
+[[footprints]]
+muscle = "biceps_short"
+from = "joined_insertion"
+
+[footprints.start]
+value_mm = 0.0
+kind = "constructed"
+source = "walton2015"
+note = "The tie is measured up the humerus's axis from the centre of the long head's insertion on the radius, where the shared distal tendon ends (the forearm is bent 14 degrees in the atlas pose, so the tendon is taken to run along that axis; constructed)."
+
+[footprints.length]
+value_mm = 126.7
+kind = "measured"
+source = "walton2015"
+note = "Walton et al. 2015 (read in full; 10 embalmed arms digitised in 3-D): the distal tendon of biceps is 126.7 mm long in all, a free tendon of 63.0 +/- 9.4 mm and a deep (internal) aponeurosis of 63.8 +/- 11.6 mm by 12.0 +/- 4.2 mm that runs up inside the belly above the muscle-tendon junction, with a thick sagittal collagen band between the two heads; the tendon turns 90 degrees so that the short head's fibres reach the distal part of the tuberosity. The short head is therefore tied to the long head wherever its surface lies within the contact reach of the long head's within 126.7 mm of the insertion along the humerus's axis, about the lower half of the 184 mm over which the two heads' atlas surfaces touch (R10b section 3.3), in place of the far 15 mm of that contact only (3.9 cm2 until round 9). Above, the heads are free of each other: separable to about 7.5 cm above the elbow (gray1918, p. 443), two bellies joining at mid-arm in 59 % of 100 limbs (szewczyk2022, read in full)."
+
+[[footprints]]
 muscle = "brachioradialis"
 end = "origin"
 from = "lateral_epicondyle"
@@ -335,4 +376,40 @@ from = "lateral_epicondyle"
 value_mm = 45.2
 kind = "measured"
 source = "bernholt2020"
-note = "Brachioradialis arises from the upper two-thirds of the lateral supracondylar ridge and extensor carpi radialis longus from the lower third (Gray 1918, pp. 451-452; p. 211: the ridge's anterior lip gives origin to brachioradialis above and extensor carpi radialis longus below; read in full): the origin of brachioradialis begins where that of extensor carpi radialis longus ends. Bernholt et al. 2020 (read in full; 10 cadaveric arms, Table 2) put the most proximal point of the ECRL's humeral origin 45.2 mm (95 % CI 39.2-51.2) proximal to the lateral epicondyle along the humeral shaft's axis; no measurement of the brachioradialis origin itself was found (research R7, section 6). The atlas's surface of brachioradialis lies within the contact reach of the humerus from 5.7 mm below the epicondyle to 96.3 mm above it, over the ECRL's origin too (the atlas's ECRL surface touches the humerus from 4.3 mm below to 48.7 mm above it, 461 mm2, where Bernholt measured 451 mm2); bound there, the body of brachioradialis was held at the elbow's axis and turned the elbow toward extension when bent (issue I36). The upper end is the atlas's: Gray adds the lateral intermuscular septum, which is not bone."
+note = "Brachioradialis arises from the upper two-thirds of the lateral supracondylar ridge and extensor carpi radialis longus from the lower third (Gray 1918, pp. 451-452; p. 211: the ridge's anterior lip gives origin to brachioradialis above and extensor carpi radialis longus below; read in full): the origin of brachioradialis begins where that of extensor carpi radialis longus ends. Bernholt et al. 2020 (read in full; 10 cadaveric arms, Table 2) put the most proximal point of the ECRL's humeral origin 45.2 mm (95 % CI 39.2-51.2) proximal to the lateral epicondyle along the humeral shaft's axis; no measurement of the brachioradialis origin itself was found (research R7, section 6). The atlas's surface of brachioradialis lies within the contact reach of the humerus from 5.7 mm below the epicondyle to 96.3 mm above it, over the ECRL's origin too (the atlas's ECRL surface touches the humerus from 4.3 mm below to 48.7 mm above it, 461 mm2, where Bernholt measured 451 mm2); bound there, the body of brachioradialis was held at the elbow's axis and turned the elbow toward extension when bent (issue I36). Gray adds the lateral intermuscular septum, which is not bone."
+
+[footprints.length]
+value_mm = 23.4
+kind = "measured"
+source = "bernholt2020"
+note = "The bone binding ends 68.6 mm above the lateral epicondyle, the length of the lateral supracondylar ridge in Bernholt et al. 2020 (read in full; 10 male fresh-frozen arms of 42 y): 68.6 - 45.2 = 23.4 mm (our arithmetic). No source measures the brachioradialis origin itself (R7, R10b). Park et al. 2019 (registry id park2019, read in full; 17 fresh-frozen arms of 64 y, sex not reported) put the origin's upper end 81.8 +/- 14.9 mm below the deltoid tuberosity, which falls 55 to 72 mm above the epicondyle on the atlas humerus (R10b section 3.2, our arithmetic; Park does not say which point of the tuberosity was used); its middle, 63.5 mm, lies 5 mm below the ridge's top. Above the ridge Gray 1918 (pp. 451-452) puts the rest of the origin on the lateral intermuscular septum, where it is bound to the septum below; until round 9 the binding ran on to the top of the atlas's contact with the humerus, 96.3 mm above the epicondyle, the fifth of the muscle nearest its origin where issue I44 counts most of brachioradialis' surface folds (register finding brachioradialis-origin-upper-end, applied in tissue round 9)."
+
+# ---------------------------------------------------------------------------
+# Tendons: a free tendon whose atlas surface is thicker than measured is
+# thinned to the measured cross-section. The part of the muscle's surface
+# below `below` (measured up the humerus's axis from the middle of the
+# epicondyles), less the vertices of its ends, is drawn in toward the centre
+# of each cross-section square to that axis until the section has `area`;
+# the change fades over `blend` above. The volume it gives up is given back
+# over the rest of the muscle (tissue-report.md, Shapes free of overlap).
+
+[[tendons]]
+muscle = "biceps_long"
+
+[tendons.below]
+value_mm = 0.0
+kind = "constructed"
+source = "walton2015"
+note = "The free distal tendon in the atlas is taken to begin at the level of the middle of the epicondyles: below it the long head's surface is tendon alone, its sections 33 to 50 mm2 from 40 mm below to that level (R10b section 3.3, measured on the atlas). The free tendon's measured length, 63.0 +/- 9.4 mm (walton2015, read in full) and 69 mm by MRI (beeler2021), would put its top higher, inside the atlas's belly; the atlas's level is kept."
+
+[tendons.blend]
+value_mm = 10.0
+kind = "chosen"
+source = "walton2015"
+note = "Chosen: the thinning fades out over 10 mm above, so that the surface does not step where the tendon meets the belly."
+
+[tendons.area]
+value_mm2 = 23.0
+kind = "measured"
+source = "smart2021"
+note = "About 23 mm2 in young men by ultrasound (smart2021, read in full). Blaker et al. 2026's dataset (CC BY-SA 4.0, kept locally; read in full) gives 22.2 +/- 3.5 mm2 ex vivo in 8 arms (our arithmetic) and walton2015 6.0 x 3.0 mm at mid-length; the atlas's section is 1.4 to 2.3 times the measured (R10b section 3.3)."
