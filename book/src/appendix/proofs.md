@@ -154,3 +154,14 @@ Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma
 - **The mass matrix of two swinging links gives their true energy of motion.** For two point masses on rods, the kinetic energy worked out from the speeds of the two masses equals the one the matrix gives, at every pose.
 - **That mass matrix can always be inverted.** For positive masses and rod lengths it is positive definite at every angle, with determinant $m_2 l_1^2 l_2^2 (m_1 + m_2\sin^2 q_2)$. *Used for:* finding accelerations from forces means solving with this matrix, and the method used works exactly when the matrix has this property.
 - **A swinging weight that obeys the simulator's equation of motion keeps its energy.** *Used for:* any change in the energy of a simulated swing is therefore error made by the stepping rule, which is what the time-stepping laboratory measures.
+
+## Sheets and rods
+
+A thin sheet of tissue is described by its stretches in its own plane, and a sleeve of it round a pressed body is in balance by Laplace's law. A tendon described as a rod gives back a stress across its section from its force and moment. See [sheets that only pull](../interfaces/membranes.md) and [rods](../interfaces/rods.md).
+
+Proofs: [Sheets.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Sheets.lean)
+
+- **A sheet that keeps its volume has its thickness fixed by its two stretches in the plane**: if $\lambda_1\lambda_2\lambda_3 = 1$, then $\lambda_3 = 1/(\lambda_1\lambda_2)$. *Used for:* the sheet law needs no unknown for the thickness.
+- **With that thickness put into the energy, the sheet's stress is the solid's stress with its faces free.** The slope of $t_0 C_1(\lambda_1^2 + \lambda_2^2 + \lambda_3^2 - 3)$ with $\lambda_1$ is $2t_0C_1(\lambda_1 - \lambda_3^2/\lambda_1)$, and $\lambda_1$ times it is $t_0 \cdot 2C_1(\lambda_1^2 - \lambda_3^2)$. *Used for:* the sheet law's slope is the one the code returns.
+- **A ring of straight sides pressed from inside balances exactly when its tension is the pressure times the distance from its centre to the middle of a side**, $T = p\,r\cos(\pi/N)$ for $N \ge 2$ sides. *Used for:* the check that the sleeve laboratory's balanced ring meets Laplace's law.
+- **Beam theory's stress across a rectangular section integrates back to the force and moment it was made from**, when heights are measured from the centre. *Used for:* the laboratory that compares a tendon slice's stress with a rod's builds beam theory's line from the slice's own force and moment; this guarantees the two carry the same resultants.

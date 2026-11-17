@@ -1284,3 +1284,99 @@ value = "23 mm2"
 subjects = "9 living young men, 22 y"
 method = "in vivo imaging"
 used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sheets/sleeve.rs::THICKNESS"
+value = 0.0007
+unit = "m"
+quantity = "Thickness of the fascia sleeve in the pressed-sleeve lab"
+derivation = "direct"
+how = "pirri2021 Tables 2 and 4: antebrachial fascia 0.70 to 0.72 mm at four sites by ultrasound; 0.7 mm taken."
+why = "The forearm's fascia; the arm's is 0.60 anterior and 0.80 posterior."
+evidence = "one source"
+[[parameter.candidates]]
+source = "pirri2021"
+value = "0.70-0.72 mm (antebrachial), 0.60-0.81 mm (brachial)"
+subjects = "25 healthy volunteers (13 F, 12 M), 20-60 y"
+method = "ultrasound, short axis"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sheets/sleeve.rs::FIBRE_MODULUS"
+value = 102000000.0
+unit = "Pa"
+quantity = "Modulus of the straightened fibres of the fascia sleeve"
+derivation = "analogue"
+how = "bonaldi2023 Table 1: fascia lata's stiffer layer along its fibres, mean 102.2 MPa (55.7-191.9)."
+why = "No tensile test of the arm's fascia is published; fascia lata is the analogue."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "bonaldi2023"
+value = "102.2 MPa (55.7-191.9) along; 4.5-12.5 MPa across"
+subjects = "4 fresh-frozen donors (2 F, 2 M), 54-89 y, anterior thigh"
+method = "uniaxial tension per layer and direction"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sheets/sleeve.rs::MATRIX_C1"
+value = 300000.0
+unit = "Pa"
+quantity = "Matrix constant C1 of the fascia sleeve"
+derivation = "analogue"
+how = "Geometric mean of bonaldi2023's per-donor matrix fits, 0.107 to 0.681 MPa (our arithmetic), rounded to 0.30 MPa."
+why = "The one human fit of a fascia matrix read in full."
+evidence = "analogue only"
+[[parameter.candidates]]
+source = "bonaldi2023"
+value = "C1 0.107-0.681 MPa per donor"
+subjects = "4 fresh-frozen donors (2 F, 2 M), 54-89 y"
+method = "HGO fit, Table 3"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sheets/thin_brick.rs::SHEAR_MODULUS"
+value = 400000.0
+unit = "Pa"
+quantity = "Shear modulus of vulcanised rubber in the thin-brick lab"
+derivation = "direct"
+how = "bower-solids section 3.5.7: the neo-Hookean fit to Treloar's measurements."
+why = "A test material, not arm tissue; the share of beam theory does not depend on it."
+evidence = "one source"
+[[parameter.candidates]]
+source = "bower-solids"
+value = "about 0.4 MPa"
+subjects = "not applicable"
+method = "textbook description"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sheets/saint_venant.rs::SHEAR_MODULUS"
+value = 50000.0
+unit = "Pa"
+quantity = "Shear modulus of the tendon matrix in the Saint-Venant lab"
+derivation = "direct"
+how = "blemker2005 Table 2: tendon and aponeurosis ground substance, 50 kPa."
+why = "The value the tissue arm's own tendon uses; the lab varies E/G, not G."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blemker2005"
+value = "50 kPa"
+subjects = "model parameter"
+method = "finite-element model of the biceps"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_labs/src/labs/tissue/sheets/saint_venant.rs::WIDTH"
+value = 0.006
+unit = "m"
+quantity = "Width of the tendon slice in the Saint-Venant lab"
+derivation = "chosen"
+how = "About the long axis of the distal biceps tendon's section by ultrasound (blaker2026), rounded to 6 mm, eight bricks of 0.75 mm; walton2015 gives 6.0 mm by dissection."
+why = "A whole number of bricks near the measured width."
+evidence = "one source"
+[[parameter.candidates]]
+source = "blaker2026"
+value = "flattened elliptical section, elbow tendons"
+subjects = "8 fresh-frozen donors (5 M, 3 F), 49-65 y"
+method = "ex vivo ultrasound"
+used = true

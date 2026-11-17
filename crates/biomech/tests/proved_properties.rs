@@ -30,6 +30,8 @@ use biomech::tissue::dynamics::{
 };
 use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
+use biomech::tissue::membrane::{ring_vertex_imbalance, thickness_stretch, PressedRing, SheetLaw};
+use biomech::tissue::rod::{beam_stress, rectangle, resultants};
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
 use biomech::tissue::viscosity::{RateRule, ViscousBody, Voigt};
@@ -2567,4 +2569,105 @@ fn pendulum_energy_does_not_change_along_the_equation_of_motion() -> TestResult 
     let drift = (energy(state[0], state[1])? - initial).abs();
     assert!(drift < 1e-10, "energy drifted by {drift} J");
     Ok(())
+}
+
+// ---------------------------------------------------------------- sheets ----
+
+const STRETCHES: [f64; 6] = [0.7, 0.95, 1.0, 1.013, 1.2, 1.6];
+
+// Kenoma.Sheets.thickness_of_incompressible
+#[test]
+fn a_sheet_that_keeps_its_volume_thins_as_it_stretches() {
+    for l1 in STRETCHES {
+        for l2 in STRETCHES {
+            let l3 = thickness_stretch(l1, l2);
+            assert!((l1 * l2 * l3 - 1.0).abs() < 1e-15, "{l1} {l2}");
+        }
+    }
+}
+
+// Kenoma.Sheets.matrix_slope
+#[test]
+fn the_membrane_matrix_slope_is_the_plane_stress_neo_hookean_stress() {
+    let law = SheetLaw {
+        thickness: 0.7e-3,
+        matrix_c1: 0.3e6,
+        fibre_modulus: 0.0,
+        fibre_angle: 0.4,
+    };
+    for l1 in STRETCHES {
+        for l2 in STRETCHES {
+            let slope = law.response(l1, l2).slope;
+            let l3 = thickness_stretch(l1, l2);
+            let expected = 2.0 * law.thickness * law.matrix_c1 * (l1 * l1 - l3 * l3);
+            assert!((l1 * slope - expected).abs() <= 1e-12 * expected.abs().max(1.0));
+            let h = 1e-6;
+            let numeric = (law.energy(l1 + h, l2) - law.energy(l1 - h, l2)) / (2.0 * h);
+            assert!(
+                (slope - numeric).abs() <= 1e-6 * slope.abs().max(1.0),
+                "{l1} {l2}"
+            );
+        }
+    }
+}
+
+// Kenoma.Sheets.ring_balance_iff
+#[test]
+fn a_pressed_ring_balances_when_its_tension_is_pressure_times_inradius() -> TestResult {
+    for sides in [3, 8, 64, 1000] {
+        for (r, p) in [(0.04, 1733.0), (0.01, 50.0), (1.0, 1.0)] {
+            let inradius = r * (PI / sides as f64).cos();
+            let t = p * inradius;
+            // The sides' pull on a node, 2 T sin(π/n), sets the scale.
+            let pull = 2.0 * t * (PI / sides as f64).sin();
+            assert!(ring_vertex_imbalance(sides, r, t, p).abs() <= 1e-12 * pull);
+            // One per cent more tension leaves a per cent of the pull unbalanced.
+            let off = ring_vertex_imbalance(sides, r, 1.01 * t, p);
+            assert!((off + 0.01 * pull).abs() <= 1e-9 * pull);
+        }
+    }
+    // The ring that the sleeve laboratory balances by Newton's method meets it.
+    let ring = PressedRing {
+        sides: 64,
+        radius: 0.04,
+        law: SheetLaw {
+            thickness: 0.7e-3,
+            matrix_c1: 0.3e6,
+            fibre_modulus: 102.0e6,
+            fibre_angle: 53f64.to_radians(),
+        },
+    };
+    let state = ring.balance(1733.0)?;
+    let r = state.nodes[0][0].hypot(state.nodes[0][1]);
+    for (&t, node) in state.tensions.iter().zip(&state.nodes) {
+        assert!(ring_vertex_imbalance(64, r, t, 1733.0).abs() <= 1e-8 * t);
+        assert!((node[0].hypot(node[1]) - r).abs() < 1e-12);
+    }
+    Ok(())
+}
+
+// Kenoma.Sheets.beam_stress_resultants
+#[test]
+fn beam_stress_integrates_back_to_its_force_and_moment() {
+    for (width, height) in [(0.004, 0.006), (1.0, 0.1), (0.002, 0.02)] {
+        let (area, inertia) = rectangle(width, height);
+        for (n, m) in [(120.0_f64, 0.05_f64), (-3.0, 2.0), (0.0, -0.4)] {
+            // Two Gauss points in each strip: exact for a stress linear in y
+            // and its moment, quadratic in y.
+            let strips = 7;
+            let strip = height / strips as f64;
+            let offset = 0.5 * strip / 3f64.sqrt();
+            let samples: Vec<(f64, f64, f64)> = (0..strips)
+                .flat_map(|k| {
+                    let centre = -0.5 * height + (k as f64 + 0.5) * strip;
+                    [centre - offset, centre + offset]
+                })
+                .map(|y| (y, beam_stress(n, m, area, inertia, y), 0.5 * width * strip))
+                .collect();
+            let (n2, m2) = resultants(&samples);
+            let scale = n.abs() + m.abs() / height;
+            assert!((n2 - n).abs() <= 1e-12 * scale, "{n2} against {n}");
+            assert!((m2 - m).abs() <= 1e-12 * scale * height, "{m2} against {m}");
+        }
+    }
 }

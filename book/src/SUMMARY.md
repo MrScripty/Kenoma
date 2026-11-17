@@ -72,6 +72,14 @@
 - [Tissue and skeleton together](solving/coupling.md)
 - [How the simulator is checked](solving/trust.md)
 
+# Surfaces, sheets and tendons
+
+- [Sheets that only pull](interfaces/membranes.md)
+- [Bending a sheet, and why thin bricks refuse to](interfaces/thin-bending.md)
+- [Fabrics: two families of fibres](interfaces/fabrics.md)
+- [Rods: a line and a frame](interfaces/rods.md)
+- [Tendons as bodies](interfaces/tendon-volumes.md)
+
 # The arm
 
 - [The arm, piece by piece](arm/anatomy.md)

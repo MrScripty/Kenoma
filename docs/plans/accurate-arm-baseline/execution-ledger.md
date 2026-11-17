@@ -463,3 +463,16 @@ On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6
 - **Damped fast curl to the end** (Bossak 0.5, backward rate): 21.7 Newton iterations a solve against 37.5 undamped. Against a new quasi-static reference, the swing at the stop is 9.5 mm damped and 28.4 mm undamped.
 - **Energy:** the ledger has contact updates +1.74 J, viscous 0.43 J and numerical 1.45 J (of which contact 1.33 J, mostly in update steps); the muscle line is 13.20 J against the arm's account of 13.25 J.
 - **Not done:** ρ∞ = 0.8 (stopped at 0.24 s).
+
+
+## 2026-11-17 — Book B3b: "Surfaces, sheets and tendons", chapters C10–C14
+
+On `worktree-agent-a9b0ef4cd3cf0d965` (from `feature/accurate-arm-baseline` at `15218ad4`). Layout from `reports/r12-synthesis.md` (c); sources R12b, R10a, R13c, R14g, R14b, round 10.
+
+- **Chapters** (`book/src/interfaces/`): `membranes.md` (C10), `thin-bending.md` (C11, with R14b finding 6 as the worked example: the brachialis aponeurosis of 8–16 mm cube layers is 600–5,000× too stiff to bend across its fibres), `fabrics.md` (C12, the capsule's fabric as the worked case), `rods.md` (C13), `tendon-volumes.md` (C14, round 10's internal tendons; the volumetric distal biceps tendon stated as not built). Part heading and SUMMARY lines added after "Solving"; C6–C9 (B3a) and C15 not written here. Glossary `appendix/glossary/interfaces.md`.
+- **Physics added to `biomech`** (additive): `tissue::membrane` (incompressible plane-stress sheet law with a tension-only fibre pair; a ring of membrane pressed from inside, balanced by Newton with a Cholesky that reports a slack ring as having no defined shape), `tissue::rod` (beam-theory stress and resultants), `tissue::fibre::LinearFibre`.
+- **Labs** (`biomech_labs::labs::tissue::sheets`): `pressed-sleeve` (Laplace's law to rounding; 0.095 / 0.63 / 4.6 % stretch at 13 mmHg for fibres round / ±37° / along), `thin-brick-locking` (plane-strain cantilever one brick thick; 0.229 at aspect 4 and 0.061 at 8, matching R12b's 2-D table; 1.70–2.48× too soft at aspect ≤ 1, a factor up to 3 derived in the chapter), `saint-venant-tendon` (distance to within 5 % of beam theory 11, 9, 15, 27 mm at E/G 4, 16, 64, 256 on a 6 mm strip). The proposed `sleeve-and-belly` was built as a pressure-driven sleeve without a solid belly and without the bonded/sliding toggle.
+- **Lean** (`proofs/Kenoma/Sheets.lean`): L12 as two theorems (thickness from incompressibility; the substituted energy's slope is the plane-stress neo-Hookean stress), L13 in the consistent-load form `T = p r cos(π/N)` (R12's lumped form `T = p r` is not what the code computes), L14. Claims, paired tests in `proved_properties.rs`, appendix and README. `check.sh`: 69 theorems. `check.sh`'s registration loop used `grep -q` in a pipeline under `pipefail` and failed intermittently by SIGPIPE; changed to read the whole list.
+- **Register:** six lab constants in `models/arm/register/labs.toml`.
+- **Build note:** the shared `CARGO_TARGET_DIR` gave stale `biomech` artefacts from another worktree (same metadata hash); a private target dir was used.
+- **Checks:** sources check passes; `check.sh` passes; `cargo test -p biomech_labs` passes except two `arm_part.rs` tests (chapter tables against the model; untouched by this task); clippy clean on `biomech`, `biomech_labs`; book builds; labcheck passes.

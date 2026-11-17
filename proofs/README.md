@@ -49,6 +49,7 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
 | `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance |
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
+| `Kenoma/Sheets.lean` | Incompressible membrane thickness and matrix stress, Laplace's law for a ring of sides, beam-theory recovery of a rod's stress |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |
