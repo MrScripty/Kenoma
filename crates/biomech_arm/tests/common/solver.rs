@@ -10,8 +10,10 @@ use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_damping::TissueDamping;
+use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::StepControl;
 use biomech_arm::tissue_mass::TissueMass;
+use biomech_arm::tissue_surfaces::TissueSurfaces;
 
 /// The ways of reaching the tissue's balance that change its path, named in
 /// `TISSUE_PATH` as a comma-separated list, each off unless named
@@ -60,6 +62,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut interface_repairings = 0;
     let (_, others) = TissueMass::from_items(list.split(',').filter(|item| !item.is_empty()))?;
     let (_, others) = TissueDamping::from_items(others)?;
+    let (_, others) = TissueSurfaces::from_items(others)?;
     for item in others {
         match item.split_once('=') {
             Some(("positive", steps)) => {
@@ -171,6 +174,21 @@ pub fn tissue_damping() -> Result<TissueDamping, Box<dyn Error>> {
         println!("tissue damping: {damping:?}");
     }
     Ok(damping)
+}
+
+/// The tissue definition named in `TISSUE_PATH` (round P13,
+/// `biomech_arm::tissue_surfaces::TissueSurfaces::from_items`):
+/// `surfaces=volume` builds the bodies on the labelled volume's shared
+/// surfaces (`models/arm/tissue-volume.json`); `surfaces=atlas`, or nothing,
+/// on the atlas's (`models/arm/tissue.json`).
+pub fn tissue_definition() -> Result<TissueDefinition, Box<dyn Error>> {
+    let list = std::env::var("TISSUE_PATH").unwrap_or_default();
+    let (surfaces, _) =
+        TissueSurfaces::from_items(list.split(',').filter(|item| !item.is_empty()))?;
+    if surfaces != TissueSurfaces::Atlas {
+        println!("tissue surfaces: {surfaces:?}");
+    }
+    Ok(surfaces.definition()?)
 }
 
 /// Writes the tissue's energy ledger to the file `TISSUE_LEDGER_OUT` names,

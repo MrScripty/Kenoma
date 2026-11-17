@@ -440,6 +440,11 @@ struct Group {
     ties: Vec<(usize, usize, Tie)>,
 }
 
+/// The first and second body of a permanent interface, and the rest gap
+/// (metres) and area (square metres) of each of its points
+/// ([`CoupledTissue::interface_rest_gaps`]).
+pub type InterfaceRestGaps = (usize, usize, Vec<(f64, f64)>);
+
 /// Several deformable bodies bound to one skeleton.
 pub struct CoupledTissue {
     bodies: Vec<TissueBody>,
@@ -2464,6 +2469,26 @@ impl CoupledTissue {
             self.shared[pair] = Some(renewed);
         }
         Ok((moved, stale))
+    }
+
+    /// The rest gap `g₀` and area of each point of each permanent interface
+    /// (the first and second body of the pair), as paired; empty while
+    /// there are none (round P13: on shared surfaces the gaps are zero).
+    pub fn interface_rest_gaps(&self) -> Vec<InterfaceRestGaps> {
+        self.shared
+            .iter()
+            .zip(&self.directed_pairs)
+            .filter_map(|(interface, &(a, b))| {
+                interface.as_ref().map(|interface| {
+                    let gaps = interface
+                        .points
+                        .iter()
+                        .map(|p| (p.rest_gap, p.area))
+                        .collect();
+                    (a, b, gaps)
+                })
+            })
+            .collect()
     }
 
     /// The traction across each permanent interface in the present shape
