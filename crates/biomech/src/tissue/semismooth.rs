@@ -586,7 +586,7 @@ pub fn update(
             break;
         }
         if let Some((before, earlier_step, earlier_pressures)) = last.take() {
-            if !(worst < before) {
+            if worst >= before || worst.is_nan() {
                 *step = earlier_step;
                 pressures = earlier_pressures;
                 DIVERGED.fetch_add(1, Ordering::Relaxed);

@@ -405,6 +405,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     ];
     let running = Instant::now();
     let work = biomech::tissue::counters::snapshot();
+    // The round-P7 counts start with the curl, not with its setup.
+    let _ = common::solver::solver_work(&work);
+    let _ = common::solver::switching(&[], &[]);
     let samples = elbow.follow(&plan, |sample, elbow| {
         if let Some(load) = &elbow.load {
             for (body, entry) in load.bodies.iter().enumerate() {
@@ -493,6 +496,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     })?;
     let seconds = running.elapsed().as_secs_f64();
     println!("curl's {}", common::solver::solver_work(&work).0);
+    let names: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
+    for line in common::solver::switching(&names, &elbow.bodies.obstacles) {
+        println!("curl's {line}");
+    }
     for line in common::solver::diagnosis() {
         println!("{line}");
     }
