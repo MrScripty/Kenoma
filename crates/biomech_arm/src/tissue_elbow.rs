@@ -417,6 +417,17 @@ impl TissueElbow {
         Ok(split.shares)
     }
 
+    /// Gives the bodies their own viscous damping and starts the tissue's
+    /// energy ledger as `options` say ([`crate::tissue_damping`]); with
+    /// nothing named, nothing changes.
+    pub fn give_tissue_damping(
+        &mut self,
+        options: &crate::tissue_damping::TissueDamping,
+    ) -> Result<(), ElbowError> {
+        crate::tissue_damping::give_damping(&mut self.bodies, options)?;
+        Ok(())
+    }
+
     /// The skeleton the elbow is moved with.
     fn skeleton(&self) -> &Multibody {
         self.moved.as_ref().unwrap_or_else(|| self.model.skeleton())

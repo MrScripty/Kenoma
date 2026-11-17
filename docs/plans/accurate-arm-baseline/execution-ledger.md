@@ -426,3 +426,28 @@ On branch `worktree-agent-ab8b8f4ee053d6cb4`; report `reports/p7-semismooth-cont
 **Checks.** Workspace tests: the known seven fail, 912 pass. Clippy with and without `parallel`, fmt, the book and WASM build, and 74 labs pass.
 
 **Recommendation.** `semismooth` off. Use the switching table for R13c's permanent interfaces.
+## 2026-11-17 — P9: physical damping of the tissue and an energy ledger, as toggles
+
+On branch `worktree-agent-a2c45f0003d0d644a`; report `reports/p9-tissue-damping.md`.
+
+**Built**, both off by default:
+- `damping=voigt[:η]`: Green-strain-rate Kelvin–Voigt on the isochoric part (`biomech::tissue::viscosity`), as an incremental dissipation potential with the metric lagged. Under the Newmark integrators the strain is advanced by the integrator's own rule, which makes it second order. Muscle η defaults to 25 Pa·s (r13b: ζ 0.20 at 13.4 Hz); tendon gets η from tan δ 0.045 (`ker1981`).
+- `ledger`: one line per step (`CoupledTissue::ledger`, `EnergyStep`, CSV via `TISSUE_LEDGER_OUT`). It books kinetic, elastic, contact and gravitational energy; work by muscles and by bones (bound and through contact); contact-state updates at the step's start shape and pose; viscous and numerical dissipation; and the residual. Forces are trapezoid means, and the contact's work is taken along the step's path.
+
+**Bit-exact off** with `6a4945b6`: the curl setup and 12 steps, 28/28 dumps; also with the ledger alone.
+
+**Measured on a 32 mm block (~13 Hz):**
+- Bossak 0.5 keeps 0.291/0.302/0.313 of the amplitude a period at 2.5/5/10 ms (ζ 0.193/0.187/0.182); the trapezoidal rule keeps 0.288/0.296/0.325. Backward Euler with the same damping keeps 0.150/0.082/0.028.
+- Rigid rotation dissipates 3 × 10⁻¹⁶ J.
+- The ledger closes to the Newton tolerance's work (rounding beyond it). The trapezoidal rule's numerical loss is 10⁻⁴ of the energy after its start step.
+
+**Arm:**
+- On the undamped fast curl the contact updates inject 1.04 J (the solves' record 1.47 J), 8–11 % of the fibres' 13.4 J. The ledger's muscle work matches the arm's fibre account (13.42 vs 13.457 J).
+- With damping the trapezoidal rule no longer pumps energy (5–16 mJ kinetic to 0.195 s, against P5's 1.18 J).
+- Failures: the damped fast curls became slow (a step of 300 Newton iterations) and did not reach the stop in this round. The stop's swing with damping is unmeasured. The undamped run used a first version of the ledger whose contact split was wrong.
+
+**Cost:** about 1.3× per iteration with damping.
+
+**Checks:** workspace 924 passed, 7 failed (the known seven); clippy clean; the WASM book build passes; 74 labs pass.
+
+**Owner decisions:** in the report (not on by default yet; rerun the damped fast curls; η 25 or 21 Pa·s; Lean).

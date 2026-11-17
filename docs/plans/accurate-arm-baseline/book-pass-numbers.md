@@ -113,3 +113,10 @@ No number changes. Proposed additions to **`book/src/appendix/build.md`**:
 ## From round P7 (semismooth contact and switching counts; `reports/p7-semismooth-contact.md`)
 
 Nothing changes while the toggles are off (the default), and no chapter quotes P3's reading that the iterations spent below 1 N come from contact switching. If a chapter is written on the solver's cost, it should give P7's count instead: only 403 of the 2,542 iterations taken below 1 N in the 2 kg curl (16 %) follow a contact switch. If `semismooth` were turned on by default, **`book/src/tissue/contact.md`** :61–65 and :193 (the penalty sized for a twentieth of a brick at the largest pressure; "too soft a penalty and the bodies sink") would describe only the search's matrix, because the gaps of pressed points would close exactly.
+## From round P9 (the tissue's damping and energy ledger; `reports/p9-tissue-damping.md`)
+
+Nothing changes while the toggles are off (the default). If `damping=voigt` is turned on by default with inertia, these sentences change:
+
+- **`book/src/solving/coupling.md`:140**, "The muscle has no mass, so it has nowhere to keep energy except in its passive structures". With inertia and damping, the muscle also keeps kinetic and gravitational energy, and it loses energy through its ground substance's viscosity. The muscle's account then gains the ledger's viscous and numerical lines.
+- **`book/src/tissue/fibre-speed.md`:29**, "the passive part pulls the same whether the fibre is moving or not". This stays true of the fibres. Beside it belongs the ground substance's new stress, in proportion to its rate of shape change (Kelvin–Voigt, η = 25 Pa·s).
+- **`book/src/solving/stiff-steps.md`**: backward Euler's numerical damping of the wobble (P5) now adds to a material damping. With η = 25 Pa·s, the 32 mm block keeps 0.150 / 0.082 / 0.028 of its amplitude per period at 2.5 / 5 / 10 ms under backward Euler. Under Bossak 0.5 it keeps 0.29–0.31 at every step.

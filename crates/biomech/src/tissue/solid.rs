@@ -336,6 +336,12 @@ impl Solid {
         )
     }
 
+    /// The material of element `element`, or `None` for an element the
+    /// solid does not have.
+    pub fn material_of(&self, element: usize) -> Option<&Material> {
+        self.materials.get(self.elements.get(element)?.material)
+    }
+
     /// The smallest weight an element is given.
     pub fn min_fill(&self) -> f64 {
         self.min_fill
