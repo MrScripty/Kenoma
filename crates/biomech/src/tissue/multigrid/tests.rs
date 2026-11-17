@@ -303,3 +303,33 @@ fn newton_with_the_multigrid_reaches_the_direct_balance_and_the_shadow_changes_n
     let records = super::record::take();
     assert!(records.iter().any(|r| r.direct_seconds.is_some()));
 }
+
+#[cfg(feature = "parallel")]
+#[test]
+fn the_multigrid_gives_the_same_bits_on_one_thread_and_on_several() {
+    // The setup and the solve on a pool of one thread and on one of five
+    // give the same answer to the last bit (`par.rs`).
+    let (solid, k, held) = elastic_block([4, 4, 12], 0.45);
+    let rhs = k.multiply(&smooth_field(solid.reference()));
+    let run = |threads: usize| {
+        let Ok(pool) = rayon::ThreadPoolBuilder::new().num_threads(threads).build() else {
+            panic!("a pool");
+        };
+        pool.install(|| {
+            let Ok(hierarchy) =
+                stiffness_hierarchy(&k, &held, solid.reference(), &MultigridOptions::default())
+            else {
+                panic!("positive definite");
+            };
+            solve(&hierarchy, &rhs, &held, 1e-10, 200)
+        })
+    };
+    let (one, one_report) = run(1);
+    let (five, five_report) = run(5);
+    assert_eq!(one_report, five_report);
+    for (a, b) in one.iter().zip(&five) {
+        for axis in 0..3 {
+            assert_eq!(a[axis].to_bits(), b[axis].to_bits());
+        }
+    }
+}
