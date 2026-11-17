@@ -18,6 +18,7 @@ pub mod element;
 pub mod extension;
 pub mod fibre;
 pub mod fibre_field;
+pub mod interface;
 pub mod internal_tendon;
 pub mod lattice;
 pub mod layer_contact;
