@@ -16,6 +16,7 @@ pub mod real_elbow;
 mod scaling;
 pub mod tissue_arm;
 pub mod tissue_damping;
+pub mod tissue_viscoelastic;
 pub mod tissue_definition;
 pub mod tissue_elbow;
 pub mod tissue_mass;

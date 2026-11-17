@@ -8,15 +8,20 @@
 //! reports/r13b-tissue-damping-energy.md`, sections 3.1, 4.1 and 5). Its
 //! viscosity per region:
 //!
-//! - **Muscle**: η, by default [`MUSCLE_VISCOSITY`] = 25 Pa·s. r13b's
-//!   composite for relaxed arm tissue at 10–15 Hz is ζ = 0.15–0.25 (tan δ
-//!   about 0.35), which with μ = 5.23 kPa (`eby2015`) at 13.4 Hz
-//!   (`pain2002`) is η = 21–31 Pa·s. 25 Pa·s gives ζ = 0.20 there: the
-//!   middle of that range, between the Myoton biceps (ζ 0.17; Mooney, Warner
-//!   and Stokes 2013, `mooney2013` proposed) and thigh MR elastography (ζ
-//!   0.20–0.25 from springpot α 0.24–0.29; Klatt et al. 2009,
-//!   `klatt2009ismrm` proposed), and r13b's own test target (ζ = 0.2, 0.28
-//!   of the amplitude kept per period).
+//! - **Muscle**: η, by default [`MUSCLE_VISCOSITY`] = 20 Pa·s (round P14;
+//!   R14c, `docs/plans/accurate-arm-baseline/reports/
+//!   r14c-rate-dependent-tissue.md` sections 4 and 6.2). R14c's composite
+//!   loss tangent at 13–15 Hz is 0.32 (range 16–30 Pa·s): the arm's own
+//!   Myoton biceps (Mooney, Warner and Stokes 2013, `mooney2013` proposed;
+//!   14.8 Hz, decrement 1.06) less wave radiation into the tissue gives
+//!   tan δ 0.30 (η 16–21 Pa·s), and the composite power law α = 0.20 gives
+//!   20 Pa·s; thigh MR elastography gives 24–29 (`klatt2009ismrm`
+//!   proposed). With μ = 5.23 kPa (`eby2015`) that is ζ = 0.16 at 13.4 Hz
+//!   (`pain2002`). R14c shows that the Myoton probe's mass does not bias
+//!   the decrement, which is why round P9 had set the arm value aside and
+//!   used 25 Pa·s (ζ 0.20, the middle of r13b's 21–31).
+//!   `damping=tendon` damps the tendon regions only (below), for use with
+//!   the muscle's Prony matrix ([`crate::tissue_viscoelastic`]).
 //! - **Tendon** (origin, insertion and internal): its measured loss tangent,
 //!   [`TENDON_LOSS_TANGENT`] = 0.045 (sheep plantaris tendon to 11 Hz,
 //!   Ker 1981, `ker1981`; r13b 3.1(b)), on its own ground
@@ -31,10 +36,11 @@ use biomech::tissue::regions::Region;
 use biomech::tissue::viscosity::{viscosity_for_loss_tangent, DampingOptions};
 
 use crate::tissue_arm::TissueArm;
+use crate::tissue_viscoelastic::{give_viscoelasticity, Viscoelasticity};
 
-/// Shear viscosity of relaxed muscle, Pa·s (r13b stage 1; see the module
-/// description).
-pub const MUSCLE_VISCOSITY: f64 = 25.0;
+/// Shear viscosity of relaxed muscle, Pa·s (R14c section 6.2, stage 1;
+/// see the module description).
+pub const MUSCLE_VISCOSITY: f64 = 20.0;
 
 /// The frequency the viscosities are tuned at, Hz: the forearm's soft
 /// tissue wobble (`pain2002`, 13.4 ± 2.2 Hz).
@@ -51,8 +57,12 @@ pub const FAT_LOSS_TANGENT: f64 = 0.36;
 /// The tissue's damping and the energy ledger, as named.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct TissueDamping {
-    /// The muscle's Kelvin–Voigt viscosity, Pa·s; `None`: undamped.
+    /// The muscle's Kelvin–Voigt viscosity, Pa·s; `None`: undamped. With
+    /// `damping=tendon`, zero: the tendon regions alone are damped.
     pub voigt: Option<f64>,
+    /// The rate-dependent stiffness of round P14 (`matrix=prony`,
+    /// `matrix-anisotropic[:r]`, `tendon=prony`, `tendon-slow`).
+    pub viscoelastic: Viscoelasticity,
     /// Keep the energy ledger.
     pub ledger: bool,
     /// How the viscous term is stepped: `voigt-rate=backward`,
@@ -70,6 +80,9 @@ impl TissueDamping {
         let mut options = Self::default();
         let mut others = Vec::new();
         for item in items {
+            if options.viscoelastic.read(item)? {
+                continue;
+            }
             match item.split_once('=') {
                 None if item == "ledger" => options.ledger = true,
                 Some(("voigt-rate", "backward")) => options.options.backward_rate = true,
@@ -77,6 +90,7 @@ impl TissueDamping {
                 Some(("damping", law)) => {
                     let viscosity = match law.split_once(':') {
                         None if law == "voigt" => MUSCLE_VISCOSITY,
+                        None if law == "tendon" => 0.0,
                         Some(("voigt", value)) => value
                             .parse()
                             .map_err(|_| format!("{item}: the viscosity is not a number"))?,
@@ -95,7 +109,10 @@ impl TissueDamping {
 
     /// Whether anything is named.
     pub fn any(&self) -> bool {
-        self.voigt.is_some() || self.ledger || self.options != DampingOptions::default()
+        self.voigt.is_some()
+            || self.ledger
+            || self.options != DampingOptions::default()
+            || self.viscoelastic.any()
     }
 }
 
@@ -125,6 +142,7 @@ pub fn give_damping(bodies: &mut TissueArm, options: &TissueDamping) -> Result<(
             bodies.tissue.set_viscosities(index, Some(&viscosities))?;
         }
     }
+    give_viscoelasticity(bodies, &options.viscoelastic)?;
     if options.ledger {
         bodies.tissue.ledger = Some(Vec::new());
     }
@@ -147,6 +165,7 @@ mod tests {
             options,
             TissueDamping {
                 voigt: Some(21.0),
+                viscoelastic: Viscoelasticity::default(),
                 ledger: true,
                 options: DampingOptions::default(),
             }
