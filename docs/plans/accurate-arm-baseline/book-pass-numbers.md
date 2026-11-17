@@ -129,3 +129,14 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+
+## From the joint round (seating, ligament groups; 2026-11-17)
+
+Only if the owner makes the seated elbow the default (it is an option, `ELBOW_DEFINITION=seated`; nothing in the book changes while it stays off):
+
+- **`book/src/joints/real-elbow.md`:90**, the 30° row: anterior bundle cut 28.37° → 9.12° (further opening 25.8° → 6.37°; today's atlas base gives 29.23°/26.55°); the 60/90/120° rows 13.46/8.54/4.29° → 7.12/4.86/1.91°; intact 2.68/2.46/2.28/1.75° → 2.75/2.39/2.24/1.25°.
+- **`book/src/joints/real-elbow.md`:167**, "The joint surfaces of the ulna and radius are constructed … not seated": the seated elbow moves the ulna 2.48 mm and 6.19° and slides the radius 1.47 mm; the notch stays a congruent mate, the dish a 12.3 mm sphere tilted 16° (constructed).
+- **`book/src/joints/real-elbow.md`:14**, the dish: a sphere of 12.3 mm (`griswold2023`) instead of a mate of the 11.42 mm ball.
+- **`book/src/joints/balance.md`:133**, "opens 9.8° further at 60°": seated 4.73°.
+- The real-elbow curl's quoted numbers (stray 0.021°, fibre work 8.693 J, 1735 steps) → 0.027°, 9.211 J, 2162 steps.

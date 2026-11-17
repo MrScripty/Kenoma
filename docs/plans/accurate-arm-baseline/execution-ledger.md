@@ -463,3 +463,14 @@ On `worktree-agent-aa64a52dce54616a6` (`066b0585`, merge of `a876d5d5` in `c3ed6
 - **Damped fast curl to the end** (Bossak 0.5, backward rate): 21.7 Newton iterations a solve against 37.5 undamped. Against a new quasi-static reference, the swing at the stop is 9.5 mm damped and 28.4 mm undamped.
 - **Energy:** the ledger has contact updates +1.74 J, viscous 0.43 J and numerical 1.45 J (of which contact 1.33 J, mostly in update steps); the muscle line is 13.20 J against the arm's account of 13.25 J.
 - **Not done:** ρ∞ = 0.8 (stopped at 0.24 s).
+
+
+## 2026-11-17 — Joint round: seated elbow (I16), posterior-bundle fan (I18), capsule and extensor origin (I19), as options
+
+On `worktree-agent-a0f93a5d34e4f9c7c`; report `reports/joint-round-seating-ligaments.md`. New `biomech_arm::elbow_seating` (`SeatingDefinition`, `seat_forearm`, `ATLAS_SEATED_ELBOW_JSON`); `real_elbow.rs` gains optional `seating`, an own-curvature `humeroradial.dish`, ligament `group`/`replaced_by` and `ElbowOptions::ligament_groups`; `arm_builder` writes `models/arm/elbow-seated.json` and `elbow-seated-report.md` from `elbow-spec.toml [seated]` (register entries added). Toggles: `ELBOW_DEFINITION=seated`, `ELBOW_GROUPS=pb_fan,extensor,capsule,capsule_lead`.
+
+**Bit-exact off:** `arm_builder --check` passes on the committed files (`elbow.json` and every other file unchanged); the atlas `real_elbow` suite passes with its quoted numbers.
+
+**Seated:** ulna 2.48 mm and 6.19° (R14m 2.0–2.5 mm, 6–8°), notch congruent (Eckstein abstracts only), radius slid 1.47 mm, dish 12.3 mm tilted 16° (constructed), forearm axis 95.1° to the flexion axis, 1.8 mm apart; carrying angle −0.1° (reported, not fixed); ulnar variance +2.1 mm (rough). AB-cut valgus at 30° 29.23° → 9.12° (derived band 6.4–12.2°); 1.3–2.1° of it is free axial rotation. Worse: I18 strain 13.6 % (atlas 10.1 %), medial strain 112 % of failure; radial share 0–33 % (27–40 % with one clearance). The fan does not fix I18 (13.0 %); the extensor group makes the whole-LCL-cut state finite and passes L1; the capsule passes C1. C4 and C5 still fail. Curl 301 → 310 s, 1735 → 2162 steps.
+
+**Owner decisions:** in the report, section 8.
