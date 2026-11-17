@@ -286,6 +286,33 @@ fn print_multigrid_log() {
                 .unwrap_or(f64::NAN),
             differences.last().copied().unwrap_or(f64::NAN),
         );
+        // Shadow mode: whether the multigrid saw what the factorisation saw
+        // (a failed setup or a truncated iteration standing for a failed
+        // factorisation).
+        let mut agreement = [[0usize; 2]; 2];
+        for record in &set {
+            if let Some(direct_ok) = record.direct_succeeded {
+                let multigrid_ok = record.setup_error.is_none() && !record.truncated;
+                agreement[usize::from(direct_ok)][usize::from(multigrid_ok)] += 1;
+            }
+        }
+        if agreement.iter().flatten().sum::<usize>() > 0 {
+            let entries: Vec<usize> = set
+                .iter()
+                .filter(|r| r.setup_error.is_none())
+                .map(|r| r.nonzeros)
+                .collect();
+            println!(
+                "  factorised and multigrid went on {}, factorisation failed and multigrid \
+                 stopped {}, factorised but multigrid stopped {}, factorisation failed but \
+                 multigrid went on {}; mean stored entries {:.0}",
+                agreement[1][1],
+                agreement[0][0],
+                agreement[1][0],
+                agreement[0][1],
+                entries.iter().sum::<usize>() as f64 / entries.len().max(1) as f64
+            );
+        }
     }
 }
 

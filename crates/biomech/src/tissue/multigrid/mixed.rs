@@ -192,6 +192,7 @@ impl MixedSystem {
                     iterations: 0,
                     relative_residual: 0.0,
                     truncated: false,
+                    preconditioner_failed: false,
                     converged: true,
                 },
                 0.0,

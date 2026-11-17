@@ -382,12 +382,18 @@ fn measure_the_rate_against_poisson_ratio_and_cell_size() {
 #[test]
 #[ignore = "a measurement: several minutes optimised"]
 fn measure_the_mixed_form_on_the_block() {
-    // R12c's block with the arm's fibres at activation 1, both ends held,
+    // R12c's block with the arm's fibres, both ends held,
     // its exact stiffness at the reference shape: the displacement
     // multigrid's conjugate gradients against the mixed form's MINRES (β
     // from `MIXED_AUGMENTATION`), to 1e-6 and 1e-2, each against the
-    // direct answer.
+    // direct answer. The fibres' activation is `MIXED_ACTIVATION` (0): fully
+    // active, the exact stiffness at the reference is not positive definite.
     let options = options();
+    let activation: f64 = std::env::var("MIXED_ACTIVATION")
+        .ok()
+        .and_then(|text| text.parse().ok())
+        .unwrap_or(0.0);
+    println!("activation {activation}");
     println!("{options:?}");
     println!(
         "| cell | free | direct s | CG 1e-6: it, s, diff | CG 1e-2: it, s, diff | MINRES 1e-6: it, s, \
@@ -399,7 +405,7 @@ fn measure_the_mixed_form_on_the_block() {
         let held = ends_held(&solid);
         let mut k = solid.stiffness_pattern();
         if solid
-            .assemble(solid.reference(), &[1.0], Some(&mut k))
+            .assemble(solid.reference(), &[activation], Some(&mut k))
             .is_err()
         {
             panic!("evaluates");
@@ -436,7 +442,7 @@ fn measure_the_mixed_form_on_the_block() {
         let mixed = match MixedSystem::for_solid(
             &solid,
             solid.reference(),
-            &[1.0],
+            &[activation],
             &held,
             augmentation(5230.0 / 1e8),
         ) {
@@ -489,15 +495,14 @@ fn measure_newton_on_a_pressed_block() {
         let solid = block(divisions, mm * 1e-3, muscle(1e8, true));
         let held = ends_held(&solid);
         let top = solid.reference().iter().map(|p| p.z).fold(0.0, f64::max);
+        // Every node moved by the same affine map as the top face, so that
+        // no brick starts inside out.
         let start: Vec<Vector3<f64>> = solid
             .reference()
             .iter()
             .map(|p| {
-                if (p.z - top).abs() < 1e-9 {
-                    p + Vector3::new(0.002, 0.0, -0.04 * top)
-                } else {
-                    *p
-                }
+                let t = p.z / top;
+                p + Vector3::new(0.002 * t, 0.0, -0.04 * top * t)
             })
             .collect();
         let activations = [1.0];

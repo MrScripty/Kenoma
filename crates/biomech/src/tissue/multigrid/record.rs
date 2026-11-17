@@ -12,6 +12,8 @@ use std::sync::Mutex;
 pub struct SolveRecord {
     /// Free coordinates of the system.
     pub coordinates: usize,
+    /// The hierarchy was kept from an earlier system, not built for this one.
+    pub reused: bool,
     /// The matrix was the positive stiffness, not the exact one.
     pub positive: bool,
     /// Relative tolerance asked for.

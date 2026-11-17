@@ -264,6 +264,7 @@ fn iterative_exact_step(
 #[allow(clippy::too_many_arguments)]
 fn direct_step_shadowed(
     direct: &mut Direct,
+    reuse: &mut multigrid_step::Reuse,
     matrix: &BlockMatrix,
     rhs: &[Vector3<f64>],
     held: &[Held],
@@ -280,13 +281,16 @@ fn direct_step_shadowed(
     let step = direct.step(matrix, rhs, held);
     let seconds = seconds();
     multigrid_step::shadow(
-        matrix,
-        rhs,
-        held,
-        x,
-        tolerance,
-        options.max_linear_iterations,
-        positive,
+        reuse,
+        &multigrid_step::System {
+            matrix,
+            rhs,
+            held,
+            positions: x,
+            tolerance,
+            max_iterations: options.max_linear_iterations,
+            positive,
+        },
         step.as_deref(),
         seconds,
     );
@@ -470,6 +474,9 @@ pub fn minimise_each_reusing(
 #[derive(Default)]
 pub struct Factorisation {
     direct: Direct,
+    /// The multigrid hierarchy kept for the next steps
+    /// ([`LinearSolver::Multigrid`]).
+    multigrid: multigrid_step::Reuse,
 }
 
 impl std::fmt::Debug for Factorisation {
@@ -700,6 +707,7 @@ pub fn minimise_with(
     let mut stiffness = system.stiffness_pattern();
     let mut positive_stiffness = system.stiffness_pattern();
     let direct = &mut factorisation.direct;
+    let reuse = &mut factorisation.multigrid;
     direct.keep_last(path.predictor);
     if path.predictor {
         predict(system, x, held, loads, direct, &potential)?;
@@ -753,20 +761,23 @@ pub fn minimise_with(
         } else {
             let exact = match path.linear_solver {
                 LinearSolver::Multigrid => multigrid_step::step(
-                    &stiffness,
-                    &downhill,
-                    held,
-                    x,
-                    forced,
-                    options.max_linear_iterations,
-                    false,
+                    reuse,
+                    &multigrid_step::System {
+                        matrix: &stiffness,
+                        rhs: &downhill,
+                        held,
+                        positions: x,
+                        tolerance: forced,
+                        max_iterations: options.max_linear_iterations,
+                        positive: false,
+                    },
                 )
                 .map(|(step, report)| {
                     linear_iterations += report.iterations;
                     step
                 }),
                 _ => direct_step_shadowed(
-                    direct, &stiffness, &downhill, held, x, forced, options, path, false,
+                    direct, reuse, &stiffness, &downhill, held, x, forced, options, path, false,
                 )
                 .or_else(|| {
                     iterative_exact_step(
@@ -792,13 +803,16 @@ pub fn minimise_with(
                     .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal());
                 let solved = match path.linear_solver {
                     LinearSolver::Multigrid => multigrid_step::step(
-                        &positive_stiffness,
-                        &downhill,
-                        held,
-                        x,
-                        forced,
-                        options.max_linear_iterations,
-                        true,
+                        reuse,
+                        &multigrid_step::System {
+                            matrix: &positive_stiffness,
+                            rhs: &downhill,
+                            held,
+                            positions: x,
+                            tolerance: forced,
+                            max_iterations: options.max_linear_iterations,
+                            positive: true,
+                        },
                     )
                     .map(|(step, report)| {
                         linear_iterations += report.iterations;
@@ -807,6 +821,7 @@ pub fn minimise_with(
                     .or_else(|| direct.step(&positive_stiffness, &downhill, held)),
                     _ => direct_step_shadowed(
                         direct,
+                        reuse,
                         &positive_stiffness,
                         &downhill,
                         held,

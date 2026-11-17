@@ -19,6 +19,9 @@ pub struct KrylovReport {
     /// The iteration met a direction of non-positive curvature, or a
     /// preconditioner that is not positive, and stopped there.
     pub truncated: bool,
+    /// It stopped because the preconditioner was not positive (`rᵀ M⁻¹ r ≤ 0`),
+    /// which says nothing about the matrix.
+    pub preconditioner_failed: bool,
     /// The tolerance was met.
     pub converged: bool,
 }
@@ -45,6 +48,7 @@ pub fn conjugate_gradient(
         iterations: 0,
         relative_residual: 1.0,
         truncated: false,
+        preconditioner_failed: false,
         converged: false,
     };
     let b_norm = par::dot(b, b).sqrt();
@@ -60,6 +64,7 @@ pub fn conjugate_gradient(
     if rz.is_nan() || rz <= 0.0 {
         // Not a positive preconditioner here: steepest descent.
         report.truncated = true;
+        report.preconditioner_failed = true;
         return (r, report);
     }
     let mut p = z.clone();
@@ -87,6 +92,7 @@ pub fn conjugate_gradient(
         let next = par::dot(&r, &z);
         if next.is_nan() || next <= 0.0 {
             report.truncated = true;
+            report.preconditioner_failed = true;
             return (x, report);
         }
         let beta = next / rz;
@@ -148,6 +154,7 @@ pub fn minres(
         iterations: 0,
         relative_residual: 1.0,
         truncated: false,
+        preconditioner_failed: false,
         converged: false,
     };
     let mut v_old = vec![0.0; n];
