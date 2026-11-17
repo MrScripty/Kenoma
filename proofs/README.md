@@ -49,6 +49,8 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
 | `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance |
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
+| `Kenoma/Lattice.lean` | Trilinear weights (sum to one, carry affine motions), the weight of a cut brick shared among its corners, copies of a brick for each piece of its material |
+| `Kenoma/Newton.lean` | A mass term or shift larger than the worst downward curvature makes the stiffness positive definite |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |

@@ -16,6 +16,8 @@
 
 **Conjugate gradients** — an iterative method for linear equations with a symmetric positive definite matrix, in which each step goes along the residual corrected by a share of the previous direction, so that the directions are conjugate.
 
+**Curvature along a direction** — for a stiffness matrix $K$ and a move $\mathbf{d}$, the number $\mathbf{d}\cdot K\mathbf{d} \div \mathbf{d}\cdot\mathbf{d}$: how fast the slope of the energy changes for each metre moved that way, in newtons per metre.
+
 **Damping (of a joint)** — the fall in a muscle's torque about a joint for each radian per second at which the joint turns, in N·m·s/rad. In a muscle it comes from the slope of the force–velocity curve.
 
 **Elimination** — solving linear equations by using one equation to remove one unknown from the others, until one equation in one unknown is left, and then working backward.
@@ -26,15 +28,29 @@
 
 **Jacobian** — the table whose entry in row *i* and column *j* is the rate at which the rate of change of state *i* changes when state *j* is nudged.
 
+**Linear convergence** — the way a search finishes when each step removes about the same fraction of the error, so that it gains a fixed number of correct digits a step.
+
 **Linear equations** — equations in which each unknown appears multiplied by a fixed number, and nothing is squared or put through a curve.
+
+**Nested dissection** — an order of elimination that cuts a mesh in half by a separator, numbers the separator last, and does the same inside each half.
 
 **Positive definite** — said of a symmetric matrix for which every possible move costs energy; the matrix of a body at a stable balance.
 
 **Preconditioner** — a cheap, rough solve applied to the residual in every step of an iterative method, which reshapes the bowl into a rounder one.
 
+**Repaired stiffness** — the stiffness matrix built from bricks whose downward curvatures have each been set to zero; it is always positive semi-definite, so a step made with it points downhill.
+
 **Residual** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
 
+**Saddle** — a point of an energy that is lowest along some directions and highest along others; at a saddle the forces can balance without the balance being stable.
+
+**Separator** — a set of nodes, such as a plane of a lattice, whose removal splits a mesh into parts that share no brick.
+
+**Shift** — a stiffness $\sigma$, in newtons per metre, added to every free coordinate of a stiffness matrix to make it positive definite.
+
 **Sparse matrix** — a matrix in which almost every entry is zero.
+
+**Stable balance** — a shape at which the forces balance and the stiffness matrix is positive definite, so that every small push stores energy.
 
 **Steepest descent** — an iterative method for linear equations that moves from each guess along the residual to the lowest point of the bowl on that line.
 
@@ -47,6 +63,8 @@
 **Trapezoidal rule** — advancing over an interval at the average of the slopes at its two ends.
 
 **TR-BDF2** — the simulator's implicit stepping rule: a trapezoidal stage part of the way through the step and then a stage to its end, both solved with one matrix. It is second order, never makes a decaying quantity grow, and removes infinitely fast parts completely.
+
+**Trust region** — a limit on the length of a Newton step within which the fitted quadratic is trusted; the best step inside it follows downward curvature to its edge.
 
 **Validation** — determining how far a model's equations are an accurate picture of the real world, for the use the model is meant for.
 

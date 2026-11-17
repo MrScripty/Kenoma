@@ -129,3 +129,14 @@ Nothing changes while the toggles are off (the default), and they are not recomm
 - **`book/src/tissue/contact.md`:182**, "Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues": the interfaces add R13c's bounded shear of loose tissue (`τ_max tanh(k_t δ/τ_max)`, measured within 2 % of the law on two blocks).
 - **`book/src/tissue/contact.md`:5 and :7** ("kept out of each other"): neighbouring muscles would be held together across one surface, sliding but not parting; contact would remain for bone, cartilage and skin.
 - No number quoted in the book changes.
+
+## From book part B2a (weight, steps near a saddle, two pieces in one brick, fill-in; 2026-11-17)
+
+New: `tissue/weight.md`, `solving/saddles.md`, the section "Two pieces in one brick" in `tissue/bodies-from-surfaces.md` and "Fill-in in three dimensions" in `solving/linear-systems.md`. Sentences elsewhere that should follow them (not edited here: other chapters' owners):
+
+- **`book/src/tissue/equilibrium.md`** :135, the paragraph on the repaired matrix ("One new difficulty has no counterpart on a curve…"), and the leaves-out item "More than one valley": both can point to [Steps near a saddle](../solving/saddles.md), which measures the repair's linear finish and the balance a path reaches.
+- **`book/src/tissue/equilibrium.md`** :23 and :174, and **`book/src/solving/coupling.md`** :3, :17, :29 and :140 ("no mass"): the tissue can now have weight (the chapter "Tissue that has weight"); the statements stay true of a weightless tissue but should say so. Listed under P5 as well.
+- **`book/src/tissue/weight.md`**, leaves-out item "Inertia": points to `solving/stiff-steps.md` because `solving/inertia.md` (C4) is not written; point it to C4 when it is. The same chapter's `sag-and-jiggle` laboratory has only the gravity preset; C4's motion preset belongs to the same laboratory (`crates/biomech_labs/src/labs/tissue/sag.rs`).
+- **`book/src/solving/saddles.md`**, "Next": leads to `coupling.md`; when C3 (`solving/multigrid.md`) is written it comes between them and the sentence should lead there.
+- **`r12-synthesis.md` (c), S2**: names the `matrix-order` laboratory for fill-in, but that laboratory is about the order of two matrix products (`math/matrices.md`), not elimination order; S2 has no laboratory.
+- If cell duplication (R12a step 1) is built into the arm's lattice builder, `tissue/bodies-from-surfaces.md` ("The lattices of the arm's muscles in this book are built without it…" and the leaves-out item "Separate pieces in the arm's bricks") changes, and the measured share of extra nodes replaces the 5–15 % estimate.

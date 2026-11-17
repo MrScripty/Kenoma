@@ -606,3 +606,70 @@ statement = "Along any motion obeying theta'' = -(g/l) sin(theta), the energy m 
 rust_item = "biomech::multibody::Multibody::forward_dynamics"
 rust_test = "pendulum_energy_does_not_change_along_the_equation_of_motion"
 hypotheses = "Rod length not zero; angle and angular speed differentiable at all times and satisfying the equation of motion."
+
+# --------------------------------------------------------------- lattice ----
+
+[[claim]]
+id = "lattice.trilinear.partition-of-unity"
+lean = "Kenoma.Lattice.weights_sum_to_one"
+file = "Kenoma/Lattice.lean"
+statement = "The eight trilinear weights of a brick add up to one at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_add_up_to_one"
+hypotheses = "None: any position, inside the brick or not."
+
+[[claim]]
+id = "lattice.trilinear.affine"
+lean = "Kenoma.Lattice.weights_reproduce_affine"
+file = "Kenoma/Lattice.lean"
+statement = "Corner values taken from an affine function k0 + k1 X + k2 Y + k3 Z are interpolated by the trilinear weights to that function's value at every point."
+rust_item = "biomech::tissue::lattice::trilinear_weights"
+rust_test = "trilinear_weights_carry_points_with_an_affine_motion"
+hypotheses = "None: any coefficients and position."
+
+[[claim]]
+id = "lattice.weight.corner-shares"
+lean = "Kenoma.Lattice.corner_masses_sum"
+file = "Kenoma/Lattice.lean"
+statement = "The masses of a brick's sample points, shared among its corners by the trilinear weights at those points, add up over the corners to the sum of the masses."
+rust_item = "biomech::tissue::dynamics::BodyMass::new"
+rust_test = "a_bricks_lumped_masses_add_up_to_its_point_masses"
+hypotheses = "Any finite set of sample points with any masses and positions."
+
+[[claim]]
+id = "lattice.weight.cut-brick"
+lean = "Kenoma.Lattice.cut_brick_weight"
+file = "Kenoma/Lattice.lean"
+statement = "With eight sample points sharing rho phi V equally, the corner loads of a cut brick add up to its weight rho g phi V."
+rust_item = "biomech::tissue::dynamics::Weight"
+rust_test = "a_cut_bricks_corner_loads_add_up_to_its_weight"
+hypotheses = "Any density, filled fraction, volume, gravity and sample positions."
+
+[[claim]]
+id = "lattice.duplication.fill"
+lean = "Kenoma.Lattice.copies_keep_the_fill"
+file = "Kenoma/Lattice.lean"
+statement = "When the inside sample points of a brick are shared out among pieces, the copies' filled fractions add up to the brick's."
+rust_item = "biomech::tissue::duplication::SplitLattice::new"
+rust_test = "copies_of_a_split_brick_keep_its_filled_fraction"
+hypotheses = "Each inside sample point belongs to exactly one piece; any number of pieces and points."
+
+[[claim]]
+id = "lattice.duplication.affine"
+lean = "Kenoma.Lattice.copies_follow_affine_motion"
+file = "Kenoma/Lattice.lean"
+statement = "When every node, copies included, is moved by one affine motion, every point a copy of a brick carries is moved by that motion."
+rust_item = "biomech::tissue::duplication::SplitLattice::new"
+rust_test = "copies_of_a_split_brick_follow_an_affine_motion"
+hypotheses = "Each copy's corner nodes sit at the brick's corners before the motion."
+
+# ---------------------------------------------------------------- newton ----
+
+[[claim]]
+id = "newton.mass-term.positive-definite"
+lean = "Kenoma.Newton.mass_term_positive_definite"
+file = "Kenoma/Newton.lean"
+statement = "If K is symmetric with x^T K x >= -c x^T x and every diagonal mass is at least m, then K + M / dt^2 is positive definite whenever m / dt^2 > c."
+rust_item = "biomech::tissue::dynamics::Inertia"
+rust_test = "a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise"
+hypotheses = "K symmetric; dt positive; the lower bound on the curvature holds for every direction."

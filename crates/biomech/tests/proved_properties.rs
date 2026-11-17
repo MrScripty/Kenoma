@@ -25,11 +25,14 @@ use biomech::muscle::curves::{
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::{MusclePath, PathError, PathPoint};
 use biomech::spatial::rotation_about;
+use biomech::tissue::duplication::SplitLattice;
 use biomech::tissue::dynamics::{
-    BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction,
+    BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction, Weight,
 };
 use biomech::tissue::element::{Brick, ElementMaterial};
+use biomech::tissue::lattice::trilinear_weights;
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
+use biomech::tissue::solid::Element;
 use biomech::tissue::solid::{Curvature, Material, Solid, SolidError};
 use biomech::tissue::system::{EnergyTerm, NodeSpring, NodeSprings};
 use biomech::tissue::viscosity::{RateRule, ViscousBody, Voigt};
@@ -2566,5 +2569,273 @@ fn pendulum_energy_does_not_change_along_the_equation_of_motion() -> TestResult 
     }
     let drift = (energy(state[0], state[1])? - initial).abs();
     assert!(drift < 1e-10, "energy drifted by {drift} J");
+    Ok(())
+}
+
+// ---------------------------------------------------------------- lattice ----
+
+/// The corner of the unit cube with corner number `corner` (bits x, y, z).
+fn unit_corner(corner: usize) -> Vector3<f64> {
+    Vector3::new(
+        (corner & 1) as f64,
+        ((corner >> 1) & 1) as f64,
+        ((corner >> 2) & 1) as f64,
+    )
+}
+
+/// Positions inside and outside the unit cube.
+fn cube_points() -> impl Iterator<Item = Vector3<f64>> {
+    grid(-0.5, 1.5, 8).flat_map(|x| {
+        grid(-0.25, 1.25, 6)
+            .flat_map(move |y| grid(0.0, 1.0, 5).map(move |z| Vector3::new(x, y, z)))
+    })
+}
+
+/// Lean: `Kenoma.Lattice.weights_sum_to_one`.
+#[test]
+fn trilinear_weights_add_up_to_one() {
+    for local in cube_points() {
+        let sum: f64 = trilinear_weights(&local).iter().sum();
+        assert!((sum - 1.0).abs() < 1e-14, "{sum} at {local:?}");
+    }
+}
+
+/// Lean: `Kenoma.Lattice.weights_reproduce_affine`.
+#[test]
+fn trilinear_weights_carry_points_with_an_affine_motion() {
+    let a = Matrix3::new(1.3, -0.4, 0.2, 0.1, 0.8, -0.7, 0.5, 0.3, 1.1);
+    let b = Vector3::new(0.02, -0.01, 0.005);
+    for local in cube_points() {
+        let carried: Vector3<f64> = trilinear_weights(&local)
+            .iter()
+            .enumerate()
+            .map(|(corner, w)| (a * unit_corner(corner) + b) * *w)
+            .sum();
+        assert!((carried - (a * local + b)).norm() < 1e-14);
+    }
+}
+
+/// One brick of tissue, 10 × 20 × 15 mm, with filled fraction `fill` and
+/// its tissue shared unevenly among its eighths.
+fn cut_brick(fill: f64) -> Result<Solid, SolidError> {
+    let corners: Vec<Vector3<f64>> = (0..8)
+        .map(|corner| unit_corner(corner).component_mul(&Vector3::new(0.01, 0.02, 0.015)))
+        .collect();
+    let element = Element {
+        nodes: [0, 1, 2, 3, 4, 5, 6, 7],
+        material: 0,
+        fibre: Vector3::x(),
+        activation_group: 0,
+        fill,
+    };
+    let material = Material {
+        shear_modulus: 1.0e3,
+        bulk_modulus: 1.0e6,
+        fibre_law: None,
+    };
+    Solid::new(corners, vec![element], vec![material])?
+        .with_point_shares(vec![[1.7, 0.2, 0.9, 1.4, 0.3, 1.1, 0.6, 1.8]])
+}
+
+/// Lean: `Kenoma.Lattice.corner_masses_sum`.
+#[test]
+fn a_bricks_lumped_masses_add_up_to_its_point_masses() -> TestResult {
+    for fill in [1.0, 0.43, 0.05] {
+        let solid = cut_brick(fill)?;
+        let density = 1060.0;
+        let mass = BodyMass::new(&solid, &[density])?;
+        let points: f64 = solid.point_volumes(0).iter().map(|v| density * v).sum();
+        assert!(
+            (mass.total() - points).abs() < 1e-15,
+            "{} kg against {points} kg",
+            mass.total()
+        );
+    }
+    Ok(())
+}
+
+/// Lean: `Kenoma.Lattice.cut_brick_weight`.
+#[test]
+fn a_cut_bricks_corner_loads_add_up_to_its_weight() -> TestResult {
+    let gravity = Vector3::new(0.0, -9.81, 0.0);
+    for fill in [1.0, 0.43, 0.05] {
+        // Even shares: each of the eight points stands for an eighth.
+        let corners: Vec<Vector3<f64>> = (0..8).map(|corner| unit_corner(corner) * 0.008).collect();
+        let element = Element {
+            nodes: [0, 1, 2, 3, 4, 5, 6, 7],
+            material: 0,
+            fibre: Vector3::x(),
+            activation_group: 0,
+            fill,
+        };
+        let material = Material {
+            shear_modulus: 1.0e3,
+            bulk_modulus: 1.0e6,
+            fibre_law: None,
+        };
+        let solid = Solid::new(corners.clone(), vec![element], vec![material])?;
+        let density = 1060.0;
+        let mass = BodyMass::new(&solid, &[density])?;
+        let weight = Weight {
+            masses: mass.lumped(),
+            gravity,
+        };
+        let mut gradient = vec![Vector3::zeros(); 8];
+        weight.accumulate(&corners, &mut gradient, None, Curvature::Exact)?;
+        // The loads are minus the gradient of the weight's energy.
+        let loads: Vector3<f64> = gradient.iter().map(|g| -g).sum();
+        let expected = gravity * (density * fill * 0.008_f64.powi(3));
+        assert!(
+            (loads - expected).norm() < 1e-15,
+            "{loads:?} against {expected:?}"
+        );
+    }
+    Ok(())
+}
+
+/// The U of the book's laboratory: two prongs with a 4 mm slot between them.
+fn slotted(p: &Vector3<f64>) -> bool {
+    let (x, y) = (1000.0 * p.x, 1000.0 * p.y);
+    (2.0..22.0).contains(&x)
+        && ((2.0..14.0).contains(&y) || ((14.0..78.0).contains(&y) && !(10.0..14.0).contains(&x)))
+}
+
+/// Lean: `Kenoma.Lattice.copies_keep_the_fill`.
+#[test]
+fn copies_of_a_split_brick_keep_its_filled_fraction() -> TestResult {
+    let plain = SplitLattice::new(Vector3::zeros(), 0.008, [3, 10, 2], 4, slotted, false)?;
+    let split = SplitLattice::new(Vector3::zeros(), 0.008, [3, 10, 2], 4, slotted, true)?;
+    assert!(split.split_cube_count() > 0);
+    for cube in &plain.copies {
+        let copies: f64 = split
+            .copies
+            .iter()
+            .filter(|copy| copy.index == cube.index)
+            .map(|copy| copy.fill)
+            .sum();
+        assert!((copies - cube.fill).abs() < 1e-14, "{:?}", cube.index);
+    }
+    Ok(())
+}
+
+/// Lean: `Kenoma.Lattice.copies_follow_affine_motion`.
+#[test]
+fn copies_of_a_split_brick_follow_an_affine_motion() -> TestResult {
+    let split = SplitLattice::new(Vector3::zeros(), 0.008, [3, 10, 2], 4, slotted, true)?;
+    let a = Matrix3::new(1.1, 0.3, -0.2, -0.4, 0.9, 0.1, 0.2, -0.1, 1.2);
+    let b = Vector3::new(0.004, -0.002, 0.01);
+    let moved: Vec<Vector3<f64>> = split.reference.iter().map(|p| a * p + b).collect();
+    let h = split.sample_spacing();
+    let counts = split.sample_counts();
+    let mut checked = 0;
+    for k in 0..counts[2] {
+        for j in 0..counts[1] {
+            for i in 0..counts[0] {
+                let Some(copy) = split.owner([i, j, k]) else {
+                    continue;
+                };
+                let centre = Vector3::new(i as f64 + 0.5, j as f64 + 0.5, k as f64 + 0.5) * h;
+                let local = split.local(copy, &centre);
+                let carried: Vector3<f64> = trilinear_weights(&local)
+                    .iter()
+                    .zip(split.copies[copy].nodes)
+                    .map(|(w, node)| moved[node] * *w)
+                    .sum();
+                assert!((carried - (a * centre + b)).norm() < 1e-15);
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 1000);
+    Ok(())
+}
+
+// ----------------------------------------------------------------- newton ----
+
+/// Lean: `Kenoma.Newton.mass_term_positive_definite`.
+#[test]
+fn a_large_enough_mass_term_makes_an_indefinite_stiffness_factorise() -> TestResult {
+    // A column of six bricks squeezed to 70 % of its height without being
+    // let widen: its exact stiffness has a direction of downward curvature.
+    let solid = Solid::block(
+        Vector3::zeros(),
+        Vector3::new(0.008, 0.048, 0.008),
+        [1, 6, 1],
+        Material {
+            shear_modulus: 5.0e3,
+            bulk_modulus: 5.0e6,
+            fibre_law: None,
+        },
+        Vector3::y(),
+    )?;
+    let x: Vec<Vector3<f64>> = solid
+        .reference()
+        .iter()
+        .map(|p| Vector3::new(p.x, 0.7 * p.y, p.z))
+        .collect();
+    let free: Vec<usize> = (0..solid.node_count())
+        .filter(|&n| solid.reference()[n].y > 1e-9 && solid.reference()[n].y < 0.048 - 1e-9)
+        .collect();
+    let mut index = vec![usize::MAX; solid.node_count()];
+    for (slot, &node) in free.iter().enumerate() {
+        index[node] = slot;
+    }
+    let dense = |matrix: &biomech::tissue::sparse::BlockMatrix| -> DMatrix<f64> {
+        let mut out = DMatrix::zeros(3 * free.len(), 3 * free.len());
+        for (row, column, block) in matrix.blocks() {
+            if index[row] == usize::MAX || index[column] == usize::MAX {
+                continue;
+            }
+            for a in 0..3 {
+                for b in 0..3 {
+                    out[(3 * index[row] + a, 3 * index[column] + b)] += block[(a, b)];
+                }
+            }
+        }
+        out
+    };
+    let mut stiffness = solid.stiffness_pattern();
+    solid.assemble(&x, &[0.0], Some(&mut stiffness))?;
+    let k = dense(&stiffness);
+    let lowest = k.clone().symmetric_eigenvalues().min();
+    assert!(
+        lowest < 0.0,
+        "the squeezed column should curve downward somewhere"
+    );
+    assert!(k.clone().cholesky().is_none());
+    let c = -lowest;
+    let mass = BodyMass::new(&solid, &vec![1060.0; solid.elements().len()])?;
+    let group = GroupMass::new(&[(Some(&mass), 0)], solid.node_count());
+    let m = free
+        .iter()
+        .map(|&n| group.lumped()[n])
+        .fold(f64::INFINITY, f64::min);
+    for margin in [1.01, 1.5, 4.0] {
+        // The step's coefficient 1/Δt² chosen so that m/Δt² = margin × c.
+        let coefficient = margin * c / m;
+        let prediction = Prediction {
+            coefficient,
+            anchor: x.clone(),
+        };
+        let inertia = Inertia {
+            mass: &group,
+            kind: MassMatrix::Lumped,
+            prediction: &prediction,
+        };
+        let mut with_mass = solid.stiffness_pattern();
+        solid.assemble(&x, &[0.0], Some(&mut with_mass))?;
+        let mut gradient = vec![Vector3::zeros(); solid.node_count()];
+        inertia.accumulate(&x, &mut gradient, Some(&mut with_mass), Curvature::Exact)?;
+        let shifted = dense(&with_mass);
+        assert!(shifted.clone().cholesky().is_some(), "margin {margin}");
+        // Sampled directions: the curvature is at least (m/Δt² − c) |d|².
+        for seed in 0..20 {
+            let d = DVector::from_fn(shifted.nrows(), |i, _| {
+                ((i * 7919 + seed * 104_729) % 1000) as f64 / 500.0 - 1.0
+            });
+            let curvature = d.dot(&(&shifted * &d));
+            assert!(curvature >= (coefficient * m - c) * d.dot(&d) * (1.0 - 1e-9));
+        }
+    }
     Ok(())
 }

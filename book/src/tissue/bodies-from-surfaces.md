@@ -119,6 +119,46 @@ The last of its shapes is the atlas's surface of the long head of the right bice
 6. **A muscle.** Choose the long head of the biceps at 6 mm. It has 886 bricks, and only 184 of them are whole: a long thin body is nearly all surface. Whole bricks hold 191.4 cm³ where the surface holds 95.46 cm³; filled fractions hold 95.88 cm³.
 7. **Watch it refine.** Press **Play**. The spacing falls from 12 mm to 4 mm. The curves under the laboratory were recorded from the same construction down to 2 mm.
 
+## Two pieces in one brick
+
+Embedding has a price. A brick's eight corners carry everything that lies in the brick, so two pieces of tissue that share a brick move as one, however they are shaped inside it. Where the two heads of the biceps lie against each other, one curls round the other and leaves a groove narrower than a brick between them, and an embedded lattice glues the two sides of that groove together. Teran and his colleagues met this case, "the concavity between the two heads of the bicep", in their simulation of the arm's muscles ([Teran et al. 2005, section VI](../appendix/sources.md#teran2005)), and Nesme and his colleagues describe the general fault: on such a lattice, "topologically distant parts" are "mechanically connected" ([Nesme et al. 2009, section 4.3](../appendix/sources.md#nesme2009-composite)).
+
+The cure both describe is to look inside each brick. Two bits of tissue in a brick belong to the same **connected piece** if one can be reached from the other without leaving the tissue or the brick. A brick that holds two pieces is given two copies of itself, one for each piece. Each copy has its own eight corners, at the same places as the brick's, and carries only its own piece. Copies of neighbouring bricks then share the four corners of the face between them only where the tissue runs on across that face. The same idea, with "virtual nodes" for the extra corners, was used to cut meshes during a simulation ([Molino et al. 2004, abstract](../appendix/sources.md#molino2004)).
+
+To find the pieces, a brick is divided into small cubes, and two small cubes of tissue belong to the same piece when they share a face. The laboratory below uses 64 small cubes in each brick, four along each edge.
+
+Two things stay as they were. **The tissue is the same:** the copies' filled fractions add up to the brick's, because each small cube of tissue is given to exactly one piece. **Motion is followed as before:** every copy has its corners at the brick's corners, so when every node, copies included, is moved by one stretch, shear and turn, every point of every piece moves with it, as it did in the brick. Both are proved in the appendix of [proved properties](../appendix/proofs.md). What changes is that the pieces are free to part.
+
+The simulator builds such a lattice for the laboratory below. The lattices of the arm's muscles in this book are built without it, one brick to every place in the lattice.
+
+### Worked example: a U on bricks of 8 mm
+
+A U of soft tissue is 20 mm wide, with two prongs 8 mm wide and 4 mm apart, standing on a base, 76 mm tall from the foot of the base to the top of the prongs, and 24 mm deep. Its lattice has 3 bricks across, 10 up and 3 deep. The middle column of bricks spans 8 to 16 mm across: it holds the inner 2 mm of the left prong, the 4 mm slot and the inner 2 mm of the right prong.
+
+| Quantity | Count | Result |
+|---|---|---|
+| Bricks that hold tissue | all $3 \times 10 \times 3$ | 90 |
+| Bricks holding two pieces | the middle column above the base: 8 layers × 3 deep | 24 |
+| Bricks after copying | $90 + 24$ | 114 |
+| Nodes of the plain lattice | $4 \times 11 \times 4$ | 176 |
+| New corners | two planes of corners, at 8 and 16 mm, each 8 heights × 4 deep | 64 |
+| Nodes after copying | $176 + 64$ | 240 |
+
+In the plain lattice the left prong's corners at 16 mm are the right prong's corners too. After copying, the middle column's left copies have their own corners at 16 mm and its right copies their own at 8 mm. The lowest layer of corners above the base stays shared, because both prongs run on into the base there.
+
+The copies cost unknowns: here 36 % more nodes, because the slot runs through a whole column of a small body. For the arm's muscles the share has been estimated at 5 to 15 % of the nodes; it has not been measured.
+
+### Try it: pulling the prongs apart
+
+The foot of the U is held, and the top of the right prong is pulled to the right. The left prong is free.
+
+<kenoma-lab name="split-brick"></kenoma-lab>
+
+1. **Check the worked example.** With one brick shared by both pieces, the lab counts 90 bricks, none in two pieces, and 176 nodes. Choose one copy for each piece: 114 bricks, 24 of them holding two pieces, and 240 nodes.
+2. **Predict, then check.** Go back to one shared brick and pull the right prong's top 4 mm. How far will the left prong's top follow? It moves 3.89 mm, and the slot at the top stays 4.01 mm wide: the two prongs move as one body.
+3. **Give each piece its own copy.** With the same pull, the left prong's top now moves 0.12 mm, dragged only through the base, and the slot opens to 7.72 mm.
+4. **Read the plot.** The two lines are the left prong's movement against the pull for the two lattices. With shared bricks it follows almost one for one; with copies it hardly moves.
+
 ## Fibre directions from the shape
 
 The bricks now need fibres. The block of the chapter on [fibres](fibres.md) had one direction for all of its bricks. A muscle's fibres run from its [origin](../muscle/muscle-on-bone.md) to its insertion and follow its shape on the way, round a bend or through a narrowing. The simulator works the directions out from the shape and the two attachments, using an idea that has nothing to do with muscle.
@@ -210,6 +250,7 @@ The comparison is a loose one. The atlas is one man's anatomy, tidied by hand, a
 - **Where the muscle really attaches.** The attachments here were the two ends of each shape. A muscle is attached to bone over an area, and for some muscles over a long strip. [Tissue pulling on bone](attachment.md) takes the attachments from the atlas.
 - **Tendon inside the belly.** Many muscles have sheets of tendon running into them, with short fibres slanting between the sheets. A potential fixed only at the two ends sends every fibre from end to end, and the rule for tendon looks only at the two ends of the body. No chapter of this book adds internal tendon.
 - **Parts thinner than a brick.** The tendon of the atlas biceps is about 5 mm across, the size of the bricks it was laid on. Its volume is still counted well, but a body one brick thick can hardly bend or twist as the real one does.
+- **Separate pieces in the arm's bricks.** The arm's lattices keep one brick in each place, so where two pieces of one muscle, or the two heads of the biceps, lie closer together than a brick, they are glued. Copies for each piece were built here for a small body only.
 - **The shape of the tissue inside a cut brick.** A filled fraction says how much of a brick is tissue and not where in the brick it lies.
 - **Neighbours.** Each body is built alone. [Tissues that touch](contact.md) is about what happens where two of them meet.
 
@@ -218,7 +259,7 @@ The comparison is a loose one. The atlas is one man's anatomy, tidied by hand, a
 - A body is laid over a lattice of equal bricks; a brick is kept if any of the body is inside it. Whether a point is inside is decided by the winding number of the surface about it.
 - Counted whole, the kept bricks make a staircase with far too much volume and stiffness: 92 % too much volume for a ball four bricks across.
 - Each brick is weighted by its filled fraction, the share of it inside the surface, and never by less than 0.02. The same ball is then 0.7 % out, and the error falls fourfold when the spacing is halved.
-- The smooth surface is embedded: each of its points is carried by the eight corners of the brick it lies in.
+- The smooth surface is embedded: each of its points is carried by the eight corners of the brick it lies in. Two pieces of tissue in one brick are glued together, unless the brick is given one copy, with its own corners, for each piece.
 - Fibres run along the gradient of a potential that is 0 at the origin, 1 at the insertion and smooth between. Slices of equal steps of the potential give the cross-section along the muscle, and the body is tendon from each end for as long as its cross-section is below a quarter of the largest.
 
 **Next:** the fibres now have directions, but the solver still treats them as standing still. A muscle that is working is moving: [Fibres that feel their own speed](fibre-speed.md).

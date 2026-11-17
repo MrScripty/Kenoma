@@ -36,6 +36,37 @@ A sparse factorisation therefore begins by choosing its order. The library the s
 
 Cholesky factorisation has one more use. It breaks down, by meeting the square root of a negative number, exactly when the matrix is not positive definite ([Driscoll and Braun, section 2.9](../appendix/sources.md#driscoll-braun-fnc)). The simulator treats that failure as information: the present shape is not near a stable balance, and the Newton step needs the care described in [Finding the shape that balances](../tissue/equilibrium.md).
 
+## Fill-in in three dimensions
+
+A chain of beads makes no fill-in in any order that follows the chain. A block of bricks is not a chain, and however its unknowns are ordered, elimination fills in. How much decides how small the bricks can be made.
+
+Here is one good order, worked out for a cube of corners, $n$ along each edge, so $N = n^3$ corners in all. Cut the cube in half by the plane of corners across its middle, $n^2$ of them, and number those corners last. Nothing in one half touches the other half except through the plane, so the two halves can be eliminated without ever creating an entry that ties them together. Do the same inside each half, and inside each quarter, and so on. This order is called **nested dissection**, and its cutting planes are its **separators**. It was devised for meshes of squares ([George 1973, abstract](../appendix/sources.md#george1973-nested-dissection)) and later generalised to other meshes (Lipton, Rose and Tarjan, [listed as a lead](../appendix/sources.md#lipton1979-nested-dissection); only their paper's bibliographic record was checked for this book).
+
+The work is set by the first plane. By the time its $n^2$ corners are reached, eliminating the two halves has tied every one of them to every other, so their equations form a full matrix of $n^2$ rows. A full matrix of $n^2$ rows costs about a third of $(n^2)^3$ operations to factorise and keeps about half of $(n^2)^2$ entries:
+
+$$ \text{work} \approx \tfrac13\,n^6 = \tfrac13\,N^2, \qquad \text{memory} \approx \tfrac12\,n^4 = \tfrac12\,N^{4/3} $$
+
+In words: **for a block of bricks, the work of factorisation grows as the square of the number of unknowns, and its memory as the four-thirds power.** The planes that cut the two halves add less: each has half as many corners as the first, and so an eighth of its work, and there are only two of them. Each later round adds less again. For a mesh of squares the same argument gives a separator of $n$ corners and work in proportion to $n^3$, the result George found. In three dimensions the separators are planes, not lines, which is why a block fills in so much more than a sheet.
+
+Making the bricks half the size puts eight times as many unknowns in the same body. The work of building the matrix, one brick at a time, grows eightfold too; the work of factorising it grows about 64-fold.
+
+The simulator was timed on a block of muscle 40 × 40 × 200 mm, about the size and slenderness of the biceps, held at both ends, on one thread of a desktop computer, with its own factorisation:
+
+| Brick size | Free coordinates | Building the exact stiffness | Factorising and solving |
+|---|---|---|---|
+| 8 mm | 2,592 | 0.010 s | 0.0046 s |
+| 6 mm | 6,144 | 0.020 s | 0.028 s |
+| 5 mm | 9,477 | 0.032 s | 0.056 s |
+| 4 mm | 17,787 | 0.061 s | 0.30 s |
+| 3 mm | 38,808 | 0.155 s | 1.48 s |
+| 2 mm | 130,977 | 0.52 s | 29.4 s |
+
+From 8 to 4 mm the unknowns grew 6.9 times and the factorisation 64 times; from 4 to 2 mm, 7.4 and 99 times. Building the matrix grew 6 and 8.5 times. Measured, the factorisation grows as the 2.2th to 2.3th power of the unknowns, a little faster than the square; the default order is chosen one unknown at a time, not by planes. At 8 mm factorising takes 30 % of the time of building the matrix and factorising it; at 2 mm it takes 95 %.
+
+Scaled from the same measurements, the curl of a 2 kg weight with the whole arm, which takes about 17 minutes on eight threads with bricks of 8 mm, would take about an hour and a half on bricks of 5 mm, about 5 hours on 4 mm, about 21 hours on 3 mm and about two weeks on 2 mm, with the factor needing about 14 GB of memory at 2 mm. These are estimates: they assume each step takes as many Newton steps as now. Below about 5 mm the factorisation decides the cost, and that is why the direct solver runs out there.
+
+The simulator's desktop solver can also eliminate in a nested-dissection order of its own, made by cutting the arm with planes. On the arm's bodies at 8 mm it made factors with 2.1 to 3.8 times as many entries as the default order, and took 5.8 times as long to factorise. The arm is not a cube: it is nine slender bodies side by side, which the default order eliminates along their length with little fill, while a plane across the arm cuts through every body at once. Nested dissection pays on large, compact blocks.
+
 ## Solving by repeated improvement
 
 The other family of methods never touches the matrix except to multiply it by a list of numbers, which for a sparse matrix is cheap and creates no fill-in. They start from a guess and improve it.
@@ -168,14 +199,14 @@ A block of tissue stands on a smooth table against two smooth walls and is pulle
 - **Stronger preconditioners.** There are preconditioners that look further than one corner, such as a factorisation with its fill-in thrown away ([Driscoll and Braun, section 8.8](../appendix/sources.md#driscoll-braun-fnc)). The simulator has none; where iteration would be slow it factorises.
 - **Bodies too large to factorise.** For a large enough body the factors, with all their fill-in, no longer fit in the computer's memory, and iteration is the only way left ([Shewchuk 1994, section 1](../appendix/sources.md#shewchuk-1994)). The bodies of this book are far smaller.
 - **Tissue tied to a moving skeleton.** Here the body stood alone. How its equations are joined to those of the skeleton is the subject of [Tissue and skeleton together](coupling.md).
-- **Shapes far from balance.** There the matrix may fail to be positive definite and the bowl is no longer a bowl. What the simulator does then belongs to [Finding the shape that balances](../tissue/equilibrium.md).
+- **Shapes far from balance.** There the matrix may fail to be positive definite and the bowl is no longer a bowl. What the simulator does then is the subject of [Steps near a saddle](saddles.md).
 
 ## Summary
 
 - Each Newton step of a deformable body solves $K d = b$. The matrix is sparse, because each corner shares bricks with at most 26 others, and symmetric, because the forces come from one energy.
-- Elimination, kept as a factorisation, costs the same whatever the stiffnesses are. For a sparse matrix its cost is set by fill-in, and so by the order in which unknowns are removed.
+- Elimination, kept as a factorisation, costs the same whatever the stiffnesses are. For a sparse matrix its cost is set by fill-in, and so by the order in which unknowns are removed. On a block of bricks even a good order makes the work grow as the square of the unknowns: halving the bricks multiplies it by 64 to 100.
 - Solving $K d = b$ is finding the bottom of a bowl. Steepest descent zigzags and needs steps in proportion to the condition number; conjugate gradients need steps in proportion to its square root.
 - Tissue that hardly changes volume makes the bowl a narrow valley, and a corner-by-corner preconditioner does not widen it.
 - The simulator factorises on the desktop and uses preconditioned conjugate gradients in the browser.
 
-**Next:** a deformable muscle pulls on a rigid skeleton that is moving: [tissue and skeleton together](coupling.md).
+**Next:** a stiffness matrix that is not positive definite, and what Newton's method should do with it: [Steps near a saddle](saddles.md).
