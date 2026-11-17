@@ -29,6 +29,17 @@ This round answers that question with the literature, recommends a law and its p
   - Lichtwark & Wilson 2005 (the JEB page served a different article).
 - **No human tendon complex modulus in 10–30 Hz was found.** Above 11 Hz, all along-fibre numbers below are extrapolations.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §9.1, tendon slow relaxation (Huang at 37 and 22 °C) | 37–53 % lost | 53–63 % lost (37 % is the stress left at 37 °C) | `tools/research/r14/r14d_tendon_viscoelasticity.py` |
+| summary 2 and §4, brum2014 tan δ at 500 Hz | 0.008–0.027 (summary 0.01–0.03) | 0.003–0.027 (η 1.7 Pa·s with μ 1537 kPa) | `tools/research/r14/r14d_tendon_viscoelasticity.py` |
+| §3.2, extra phase of a 4 ms delay from 0.1 to 1 Hz | 1.4° | 1.3° (1.4° needs 4.3 ms) | `tools/research/r14/r14d_tendon_viscoelasticity.py` |
+| rounding: Huang 37 °C at 1 Hz; 37/22 °C ratio; summary weights; 1 − 1/1.13; T5 at 0.05 | 0.107; 1.19; 0.066, 0.028; 11 %; 1.087 | 0.106; 1.20; 0.065, 0.027; 11.5 %; 1.088 | `tools/research/r14/r14d_tendon_viscoelasticity.py` |
+
 ## 1. Summary
 
 1. **Tendons do damp along their fibres.** The measured loss along the fibres is about 5–10 % of the energy per load–unload cycle in vitro: the loss tangent is about 0.03–0.07. It is roughly independent of frequency from 0.1 to 11 Hz.

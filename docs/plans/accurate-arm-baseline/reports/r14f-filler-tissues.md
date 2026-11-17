@@ -30,6 +30,15 @@ Research round R14, topic f. Written on 2026-11-17 by one delegated research tas
 
 Ids already in the registry are in `code font`. New sources carry a proposed id, listed in the Sources table at the end.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §1.3, atlas void against the real fillers | two to three times | 1.8–3.5 times | `tools/research/r14/r14f_arithmetic.py` |
+| §1.3, muscle area at mid-arm | 37.8 cm² | 37.9 cm² (rounding) | `tools/research/r14/r14f_arithmetic.py` |
+
 ## Summary
 
 1. **What really fills the spaces.** Inside the deep fascia of a healthy upper arm there is no void. Between and around the muscles there are four things:

@@ -16,6 +16,17 @@ Research round R14, topic m. Written on 2026-11-17 by one delegated research tas
 
 **Labels.** As in `r10a-connective-tissue.md`: `full` (methods and the parts the numbers come from were read), `abstract` (leads, not model inputs), "as quoted", "computed here", **(judgement)**. Existing registry ids are in `code font`. New sources carry a proposed id and are listed in the Sources table.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §3.2, upward rotation + GH elevation against humeral elevation | within 1° in every bin | within 2.1° (largest at 80°) | `tools/research/r14/r14m_kolz_rhythm.py` |
+| §3.2, end-to-end upward-rotation slope | −8 → 42° over 14 → 160° (0.34 °/°) | −8.1 → 46.8° over 16.2 → 160.6° (0.38 °/°) | `tools/research/r14/r14m_kolz_rhythm.py` |
+| §1.3, seated-notch turn and shift (7.6°, 2.0 mm) | a single answer | not unique: rotation about the trochlear axis is free (7.7°, 2.0 mm in the port; 6.2°, 2.4 mm without it); mean 2.87 and RMS 0.56 mm are unique and reproduce | `tools/research/r14/r14m_notch_dish.py` |
+| summary 2, dish "5 to 8 mm from the capitellum's bone" | from bone | measured to the 11.42 mm cartilage sphere, as §1.3 says | `tools/research/r14/r14m_notch_dish.py` |
+
 ## Summary
 
 1. **The atlas ulna is displaced, not misshapen.**

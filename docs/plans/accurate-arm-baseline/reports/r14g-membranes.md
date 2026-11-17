@@ -39,6 +39,14 @@ Nothing was built. No code, book, plan, issue, ledger, specification or registry
 
 Existing registry ids are in `code font`. New sources carry a proposed id and are listed in the Sources table.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §2.2, bonaldi2023 E·t upper end | 131 N/mm | 130 N/mm (130.5; rounding) | `tools/research/r14/r14g_arithmetic.py` |
+
 ## Summary
 
 1. **No tensile test of any arm membrane except the IOM has been published in a form we can read.**

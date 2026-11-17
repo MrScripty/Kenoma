@@ -31,6 +31,16 @@ Collected on 2026-11-17 by one delegated literature task (round R14, topic h), f
 - **(judgement)**: a reading of the evidence that no single source states.
 - **(derived)**: a value no source gives, obtained here from known values and a stated model, to be replaced by measurement.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written, except the one formula fixed in place.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §7.2 item 2, anterior skin stretch for Green −0.34 to −0.49 | 0.45–0.57 | 0.14–0.57 (the CSV row of section 11 already says so) | `tools/research/r14/r14h_arithmetic.py` |
+| §7.2 item 2, wrinkle wavelength formula | λ = 2πh(E_f/3E_s)^⅓ | λ = 2πh(E_s/3E_f)^⅓, fixed in place; the 9–50 mm were computed with this form | `tools/research/r14/r14h_arithmetic.py` |
+| §1.2, upper-arm thinning from 22 to 70 y | 0.14 mm | 0.15 mm with the unrounded coefficient | `tools/research/r14/r14h_skin_regression.py` |
+
 ## Summary
 
 - **Thickness is known well; the stiffness of skin is not.**
@@ -321,7 +331,7 @@ Main source: Derler and Gerhardt 2012, a review of 60+ studies with an analysis 
    - The skin over the olecranon therefore cannot be taut at full extension. It must carry slack (the visible folds over the extended elbow) and slide (`choi2023`).
    - **(judgement)** The skin's rest shape must not be the shape at full extension. Use an unstressed shape with slack over the olecranon, or a reference shape near mid-flexion. Without this, a pre-stretched membrane bonded at full extension would demand near-failure stress at 90°.
 2. **The anterior skin is compressed to a stretch of 0.45–0.57 along the limb** (Green −0.34 to −0.49; computed here). A membrane cannot carry that compression; it folds.
-   - An elastic wrinkle of a 1–1.5 mm sheet of E 130–660 kPa on fat of E 1.5–15 kPa would have a wavelength of about 9–50 mm (computed here, λ = 2πh(E_f/3E_s)^⅓).
+   - An elastic wrinkle of a 1–1.5 mm sheet of E 130–660 kPa on fat of E 1.5–15 kPa would have a wavelength of about 9–50 mm (computed here, λ = 2πh(E_s/3E_f)^⅓; corrected 2026-11-17, the original text had the moduli inverted).
    - Real cubital creases are fixed lines where tight retinacula pin the skin (`francalancia2026`).
    - **(judgement)** The model should let the membrane go slack in compression (tension-field behaviour: zero stiffness when compressed), and not try to resolve folds at an 8 mm cell size.
 3. **The sliding is large compared with the cell size.** 79 mm of skin slip is about ten 8 mm cells. Skin bonded to muscle would drag muscle surfaces. Interfaces 16 and 18 of R13c (deep fat on deep fascia, skin over the olecranon) must slide, as R13c already proposed.

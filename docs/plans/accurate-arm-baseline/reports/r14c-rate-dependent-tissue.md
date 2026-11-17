@@ -27,6 +27,18 @@ It builds nothing. No code, book, plan, issue, ledger or registry file was chang
 - Four papers were seen as abstracts only: Deffieux et al. 2009 (shear-wave spectroscopy of the biceps, IEEE), Chatelin et al. 2015 (biceps dispersion), Palevski et al. 2006 (relaxation time constants) and van Turnhout et al. 2005 (frequency curves). They are in the "Access needed" table.
 - The PubMed web pages and ResearchGate refused automated fetches. NCBI E-utilities served the abstracts and PMC texts instead.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §3.2, Klatt 2009 α 0.24–0.29 as tan δ | 0.39–0.47 | 0.40–0.49 (so the thigh-MRE η is 25–31 Pa·s) | `tools/research/r14/r14c_rate_dependence.py` |
+| tan(0.1π) | 0.33 in places | 0.325 | `tools/research/r14/r14c_rate_dependence.py` |
+| §4.3, corrected Myoton upper bounds ζ, tan δ | 0.167, 0.334 | 0.168, 0.335 (rounding) | `tools/research/r14/r14c_rate_dependence.py` |
+| §4.3, Voigt tan δ at 13.4 Hz | 0.271 | 0.270 (rounding) | `tools/research/r14/r14c_rate_dependence.py` |
+| summary 3 and §6.1, long-time plateau 0.45–0.65 / 0.5–0.7 kPa | no method stated | the §6.3 Prony law gives G(20–100 s) = 0.49–0.58 kPa, G∞ 0.45 kPa | `tools/research/r14/r14c_rate_dependence.py` |
+
 ## 1. Summary
 
 1. **Where the model's μ comes from.** μ = 5.23 kPa is `eby2015` Table 1: the slack long head of biceps at 90° elbow flexion, 45 adults aged 20–29.

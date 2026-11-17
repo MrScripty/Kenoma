@@ -31,6 +31,15 @@ Research round R14, topic g2: a follow-up to R14g (`r14g-membranes.md`). Written
 
 Registry ids are in `code font`. New sources have proposed ids, listed in the Sources table.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| summary 2, ±37° hoop strain over the circumferential family's | 1.5–3.5 times | 1.4–2.7 times at 6–12 mmHg with the same C₄ | `tools/research/r14/r14g_prestrain.py` |
+| §2.2 table, biceps pressure per % MVC | 3–5 mmHg per % | 3–5 at 10 % MVC, 2.1 at 20 % MVC | `tools/research/r14/r14g_arithmetic.py` |
+
 ## Summary
 
 1. **The arm fascia's fibre angles have still not been measured.** No human study gives collagen bundle angles in the brachial or antebrachial fascia relative to the limb axis. That includes polarised light, SHG (second-harmonic generation, a microscope method that sees collagen directly), micro-CT and dissection. Checked across six query families.

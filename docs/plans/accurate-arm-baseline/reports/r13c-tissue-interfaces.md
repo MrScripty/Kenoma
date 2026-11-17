@@ -28,6 +28,16 @@ Research round R13, topic c. Written on 2026-11-17 by one delegated research tas
 
 Existing registry ids are in `code font`. New sources carry a proposed id and are listed in the Sources table at the end.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| summary 4, linear-spring shear over 28 mm at 10⁶–10⁷ Pa/m | 26–260 kPa | 28–280 kPa | `tools/research/r13/r13c_sliding.py` |
+| §2.2, viscosity ratio at 35 µg/ml | 1.07 | 1.06 (1.0647; rounding) | `tools/research/r13/r13c_sliding.py` |
+| §2.2, specific viscosity at 0.35 mg/ml, 6 MDa | 6.3 | 6.24 (rounding; 5 mPa·s unchanged) | `tools/research/r13/r13c_sliding.py` |
+
 ## Summary
 
 1. **Inside a healthy limb, no interface between soft tissues opens a void.** Every neighbouring pair of muscles, and every muscle against its fascia, is joined by loose areolar connective tissue. The fascia and the epimysium also carry a hyaluronan-rich gliding layer (`stecco2011ha`, `stecco2018fasciacytes`, abstracts).

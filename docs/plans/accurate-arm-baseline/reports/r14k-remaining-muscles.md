@@ -22,6 +22,14 @@ Earlier reports cover several of the 36 and are not repeated:
 - R13a: brachialis and the triceps medial head;
 - R6: the shoulder girdle.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §1 table, smallest sliver share (supinator) | 0.25 (so 25–57 %) | 0.24 (0.2447; so 24–57 %) | `tools/research/r14/r14k_atlas_census.py` |
+
 ## Summary
 
 1. **Geometry exists for 35 of the 36.** BodyParts3D 4.0 (CC BY 4.0) has a surface for every one except latissimus dorsi (I23). It even has separate files for the second heads that the line model splits: ECU (FJ1472, FJ1517), FDS (FJ1475, FJ1499), FCU (FJ1473, FJ1518) and pronator teres ulnar (FJ1516). A remesh of these surfaces stays CC BY 4.0, which is usable with attribution. For latissimus there is **no openly licensed surface without share-alike**:
