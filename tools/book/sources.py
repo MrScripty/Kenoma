@@ -12,7 +12,10 @@
                           inputs taken from an abstract or second-hand (issue I41) and the
                           measurement rows whose source is under share-alike or non-commercial
                           terms, counted as derived or summarised, cited facts or unclassified,
-                          and list the unclassified ones so that each can be checked
+                          and list the unclassified ones so that each can be checked; count the
+                          same for sources with no open licence (closed or unknown)
+    sources.py licences   list, by source and table, the unclassified rows of sources with no open
+                          licence (licence_class closed or unknown; report R14n)
     sources.py ids        print every registered id, one per line
     sources.py subjects   print how many subject and method fields are filled, field by field
     sources.py register   print the parameter register's size by file and derivation, and list the
@@ -70,6 +73,14 @@ WITHHELD_URL = re.compile(r"openstax\.org", re.I)
 # the transcribed tables that nothing used to the local file). It lists the rows that are
 # neither, so that a person can classify each, and does not fail on them.
 RESTRICTED = re.compile(r"\bBY-(?:NC-)?SA\b|\bBY-NC\b|share-?alike|non-?commercial", re.I)
+# Each registry entry's `licence_class` (report R14n, item N605; owner, 2026-11-18) sorts its
+# free-text `licence` so the check need not read prose: open, share-alike, non-commercial, closed
+# (copyright, no open licence) or unknown (none stated, so closed by default). An optional
+# `data_licence_class` gives the class of the source's data, code or model files where it differs
+# from the article's. tools/data/licence_class.py fills the field for new entries by R14n's rule.
+LICENCE_CLASSES = ("open", "share-alike", "non-commercial", "closed", "unknown")
+RESTRICTED_CLASSES = ("share-alike", "non-commercial")
+NOT_OPEN_CLASSES = ("closed", "unknown")
 DERIVED_OR_SUMMARISED = re.compile(
     r"computed by us|computed here|our arithmetic|our conversion|counted by us|summari[sz]ed", re.I)
 CITED_FACT = re.compile(r"^\s*cited fact\b", re.I)
@@ -219,7 +230,24 @@ def load():
     for key, entry in sources.items():
         problems += entry_problems(key, entry)
         problems += credit_problems(key, entry, sources)
+        for field in ("licence_class", "data_licence_class"):
+            if field in entry and entry[field] not in LICENCE_CLASSES:
+                problems.append(f"{key}: {field} must be one of {', '.join(LICENCE_CLASSES)}")
+        if entry.get("licence_class") == "open" and RESTRICTED.search(entry.get("licence", "")) \
+                and "data_licence_class" not in entry:
+            problems.append(f"{key}: licence_class is open but its licence reads share-alike or non-commercial")
     return sources, problems
+
+
+def licence_class(entry):
+    """An entry's licence class: its `licence_class`, or, where that is not yet set, share-alike or
+    non-commercial when its licence text says so and 'unknown' otherwise (closed by default)."""
+    if entry.get("licence_class"):
+        return entry["licence_class"]
+    licence = entry.get("licence", "")
+    if RESTRICTED.search(licence):
+        return "non-commercial" if re.search(r"\bBY-NC\b|non-?commercial", licence, re.I) else "share-alike"
+    return "unknown"
 
 
 def load_extra(sources):
@@ -316,10 +344,10 @@ def row_class(row):
     return "unclassified"
 
 
-def restricted_rows(sources):
+def restricted_rows(sources, classes=RESTRICTED_CLASSES):
     """{source id: {table name: {class: rows}}} for the measurement and joint table rows whose
-    source's registered licence is share-alike or non-commercial (RESTRICTED), by row_class. A
-    row citing several such sources counts once for each."""
+    source's licence class (licence_class) is one of `classes`, by default share-alike or
+    non-commercial, by row_class. A row citing several such sources counts once for each."""
     found = {}
     for stem, path in record_tables().items():
         with path.open(encoding="utf-8", newline="") as handle:
@@ -329,7 +357,7 @@ def restricted_rows(sources):
             for row in reader:
                 kind = row_class(row)
                 for key in filter(None, (p.strip() for p in re.split(r"[;|]", row["source_id"] or ""))):
-                    if RESTRICTED.search(sources.get(key, {}).get("licence", "")):
+                    if key in sources and licence_class(sources[key]) in classes:
                         counts = found.setdefault(key, {}).setdefault(stem, dict.fromkeys(ROW_CLASSES, 0))
                         counts[kind] += 1
     return found
@@ -364,6 +392,33 @@ def restricted_report(sources):
         while re.search(r"\([^()]*\)", licence):  # without the brackets, which say where it was read
             licence = re.sub(r"\s*\([^()]*\)", "", licence)
         lines.append(f"  {key} [{licence}]: {tables}")
+    return lines
+
+
+def closed_report(sources, listing=False):
+    """Lines reporting the measurement rows whose source has no open licence (licence_class closed
+    or unknown; report R14n): their number by class, and, when `listing`, the unclassified ones by
+    source and table. Such a source's single facts may be committed as cited facts; its whole
+    tables stay local, as for share-alike and non-commercial sources."""
+    found = restricted_rows(sources, NOT_OPEN_CLASSES)
+    total = dict.fromkeys(ROW_CLASSES, 0)
+    for tables in found.values():
+        for counts in tables.values():
+            for kind, n in counts.items():
+                total[kind] += n
+    by_class = {c: sum(1 for k in found if licence_class(sources[k]) == c) for c in NOT_OPEN_CLASSES}
+    unset = sum(1 for entry in sources.values() if not entry.get("licence_class"))
+    lines = [f"report: {sum(total.values())} measurement rows cite {len(found)} sources with no open licence "
+             f"({by_class['closed']} closed, {by_class['unknown']} with none stated): "
+             f"{total['derived or summarised']} marked as derived or summarised, {total['cited fact']} as cited "
+             f"facts, {total['unclassified']} unclassified; `sources.py licences` lists them (report R14n). "
+             f"{unset} registry entries have no licence_class (tools/data/licence_class.py fills it)."]
+    if listing:
+        for key in sorted(found):
+            tables = {stem: c["unclassified"] for stem, c in found[key].items() if c["unclassified"]}
+            if tables:
+                lines.append(f"  {key} [{licence_class(sources[key])}]: "
+                             + ", ".join(f"{stem} ({n})" for stem, n in sorted(tables.items())))
     return lines
 
 
@@ -1144,6 +1199,9 @@ def main():
     elif command == "register":
         register_summary(sources)
         return
+    elif command == "licences":
+        print("\n".join(closed_report(sources, listing=True)))
+        return
     else:
         sys.exit(__doc__)
     if problems:
@@ -1151,6 +1209,7 @@ def main():
     if command == "check":
         print(f"report: {weak_summary(weak_inputs(sources))}")
         print("\n".join(restricted_report(sources)))
+        print("\n".join(closed_report(sources)))
         local = EXTRA.relative_to(ROOT)
         print(f"local: {len(extra)} entries in {local} ok" if EXTRA.is_file() else f"local: no {local} (optional)")
     print(f"{command}: {len(sources)} sources ok")
