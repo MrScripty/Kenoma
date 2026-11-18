@@ -998,6 +998,26 @@ why = "Joint round 3 (owner's approval of 2026-11-17, on by default for the seat
 evidence = "constructed only"
 
 [[parameter]]
+key = "elbow-spec.toml:seated.outline.reach_mm"
+value = 2.0
+unit = "mm"
+quantity = "Reach for the trochlear notch's articular outline on its grid (the denominator of Eckstein's contact fraction; tests only)"
+derivation = "numerical"
+how = "About the atlas mesh's vertex spacing (R14m section 1.3); per row of the grid, the arc spanned by the seated notch's surface points within this distance, widened by it at each end (joint round 4)."
+why = "R17 section 4: eckstein1994 divided by the notch's articular outline, not the model's rectangular patch."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.radial_play.*"
+value = "40 N moving the head 1.55 mm front to back and 0.7 mm sideways (25.8 and 57.1 N/mm); slides +/-6 mm; oval head 23.95 x 21.86 mm, its long axis at the notch at 33.46 deg of pronation; head centre 1.0 mm off the axis, lateral in neutral (0 deg)"
+unit = "N, mm, deg"
+quantity = "The radial head's play in its ring, on by default for the seated elbow"
+derivation = "constructed"
+how = "Stiffness: biewener2019 (read in full) whole-joint secants, R16 section 2. Oval and its orientation: deschrijver2019 (read in full; proposed for the registry), R17 section 1. Head-centre offset: 2 e sin(arc/2) with baeyens2006's 1.96 mm (abstract) over matsuki2010's 157 deg, R17 section 2.2; lateral of the axis from tay2010 (abstract), the pose (neutral) constructed. Slide range chosen not to bind."
+why = "Joint round 4 (the owner's approval of 2026-11-18): R17 recommendations 1 and 6; the rigid radius rim-loads off neutral and cannot give the measured travel of the head."
+evidence = "several sources"
+
+[[parameter]]
 key = "elbow-spec.toml:seated.forearm_axis.dorsal_of_ulnar_head_mm"
 value = 1.9
 unit = "mm"

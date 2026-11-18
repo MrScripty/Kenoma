@@ -719,6 +719,23 @@ On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); repo
 - **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 - **Fixes (2026-11-18):** overlap relaxed over 9 stages (0.17 mm left; option `relax_6_stages` for the old model); `volume-tolerance` off by default; `estop` kept (34 % fewer step iterations, 18 % more in the turning). Curl re-recorded: MET, stray 1.86°, 6.72 N·m, 5,318 iterations (9.3 a solve), 794 s steps / 969 s, 0.38 mm into bone, 0.39 mm between muscles (passes), folds 507.
 
+## 2026-11-18 — Joint round 4: R17 on the seated elbow
+
+On `worktree-agent-a09031bf33d8d0e02` (base `0d211167`); report `reports/joint-round4-r17.md`.
+
+- **Built (seated elbow only; `elbow.json` byte-identical):**
+  - the radial head's play **on by default** for the seated elbow, in its definition (`ElbowDefinition::radial_play`, `[seated.radial_play]`); `ElbowOptions::rigid_radius` or `ELBOW_RADIUS=rigid` turns it off;
+  - `RadialPlay::r17()`: the oval's long axis at +33.46° (`deschrijver2019`), the head's centre 1.0 mm off the axis (`HeadCentre`; derived, lateral in neutral constructed);
+  - the notch's articular outline (`articular_cells`, 584 of 640 cells, 90 %);
+  - `tests/real_elbow_round4.rs` (T5 under the muscles, Solitro with flexion free, T3 over the outline); round 3's tests now also run R17's play.
+- **Results:**
+  - T3 over the outline: **pass** (6.7–18.6 % at 10 N, 60.0–65.2 % at 1280 N).
+  - T5: 1.22 mm unloaded (Kim 1.17 ± 0.56: pass); **FAIL** under 40 and 80 N per rotator (1.76, 2.64 mm); Geyer offset change 2.96 mm **FAIL**.
+  - Solitro, AOL cut: **FAIL** in every variant. Linear to 4 N·m at 0.58–0.64 N·m/°, then the head leaves the capitellum. The pivot sits at the radiocapitellar joint, but the posterior bundle's lever is 8–19 mm (R17: 31–37), its strain 17 % and its tension 128 N at 4 N·m. With flexion free, the joint extends 50° and gives way by 3 N·m.
+  - T4 mean share 37.6 % **FAIL**. T1 loaded passes at both angles.
+  - The seated curl with the play: stray 0.669° (rigid 0.110°), 3499 steps.
+- **Checks:** workspace 1,011 passed and 5 failed, all known (wrist strength, the atlas 2 kg curl, supraspinatus, `a_muscle_held_at_both_ends_pulls…`, the `real-elbow` lab's 139°); clippy clean; `./book/build.sh` built (register entries added); labcheck 100 laboratories, 0 failed.
+
 ## 2026-11-18 — Book pass after the P17 defaults
 
 On `worktree-agent-ab5eaf3fcbd8c05a7` (base `fad6e0bd`), commit `0a4d7c7f`; every item of `book-pass-numbers.md` marked there.
