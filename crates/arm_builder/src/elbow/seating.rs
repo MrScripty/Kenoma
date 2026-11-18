@@ -30,6 +30,8 @@ use nalgebra::{Matrix3, Matrix4, Vector4};
 
 use super::*;
 
+mod pb_wrap;
+
 // ---------------------------------------------------------------------------
 // The specification (`[seated]` in elbow-spec.toml).
 
@@ -41,6 +43,7 @@ pub(super) struct SeatedSpec {
     dish: DishSpec,
     forearm_axis: ForearmAxisSpec,
     fan: FanSpec,
+    pb_wrap: pb_wrap::PbWrapSpec,
     extensor: ExtensorSpec,
     capsule: CapsuleSpec,
 }
@@ -623,7 +626,11 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     let (extra, notes) = groups.bundles()?;
     for ligament in &mut definition.ligaments {
         if ligament.name == "mcl_posterior_bundle" {
-            ligament.replaced_by = Some(seated_spec.fan.group.clone());
+            ligament.replaced_by = vec![
+                seated_spec.fan.group.clone(),
+                seated_spec.pb_wrap.group.clone(),
+                seated_spec.pb_wrap.late_group.clone(),
+            ];
         }
     }
     definition.ligaments.extend(extra);
@@ -636,6 +643,8 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         Vec::new(),
         every.clone(),
         vec![seated_spec.capsule.lead_group.clone()],
+        vec![seated_spec.pb_wrap.group.clone()],
+        vec![seated_spec.pb_wrap.late_group.clone()],
     ] {
         RealElbow::assemble(
             c.arm_definition.clone(),
@@ -792,11 +801,17 @@ struct Line {
     origin: Vector3<f64>,
     insertion: Vector3<f64>,
     wraps_head: bool,
+    /// A sphere fixed to the humerus (centre, radius) that the line passes
+    /// round (`pb_wrap`).
+    humeral_ball: Option<(Vector3<f64>, f64)>,
     /// Just taut at this flexion angle (degrees), or in the seated pose.
     taut_at: Option<f64>,
     /// …but no shorter than its longest length from full extension to this
     /// angle (degrees), so that it is slack there.
     slack_to: Option<f64>,
+    /// Instead of both: strained this much, unloaded, at its longest over
+    /// the flexion range.
+    strained_at_longest: Option<f64>,
     stiffness: Stiffness,
     failure_strain: Option<(f64, String)>,
     provenance: Vec<Provenance>,
@@ -811,18 +826,24 @@ enum Stiffness {
 
 impl Groups<'_> {
     fn length(&self, line: &Line, angle: f64) -> Result<f64, BuildError> {
+        if let Some((centre, radius)) = &line.humeral_ball {
+            let end = self.flexing.at(angle, &line.insertion);
+            return pb_wrap::round_humeral_ball(&line.origin, &end, centre, *radius);
+        }
         let ball = line.wraps_head.then_some(&self.head_ball);
         bundle_length(self.flexing, angle, &line.origin, &line.insertion, ball)
     }
 
     fn bundles(&self) -> Result<(Vec<LigamentDefinition>, Vec<String>), BuildError> {
         let mut lines = self.fan()?;
+        let (wrapped, wrap_notes) = self.wrapped_fan()?;
+        lines.extend(wrapped);
         lines.extend(self.extensor()?);
         lines.extend(self.capsule()?);
         let law = &self.spec.ligament_law;
         let (humerus_body, ulna_body) = (&self.spec.bones.humerus.body, &self.spec.bones.ulna.body);
         let mut definitions = Vec::new();
-        let mut notes = Vec::new();
+        let mut notes = wrap_notes;
         for line in lines {
             let reference = self.hinge.reference_angle;
             let mut zero = self.length(&line, line.taut_at.map_or(reference, f64::to_radians))?;
@@ -832,6 +853,9 @@ impl Groups<'_> {
                     zero = zero.max(self.length(&line, f64::to_radians(angle))?);
                     angle += 1.0;
                 }
+            }
+            if let Some(strain) = line.strained_at_longest {
+                zero = self.longest(&line)? / (1.0 + strain);
             }
             let stiffness = match line.stiffness {
                 Stiffness::Spring(k) => k,
@@ -873,17 +897,24 @@ impl Groups<'_> {
                         at: list(&line.insertion),
                     },
                 ],
-                wraps: if line.wraps_head {
-                    vec![WrapDefinition {
+                wraps: match (line.wraps_head, &line.humeral_ball) {
+                    (true, _) => vec![WrapDefinition {
                         after_point: 0,
                         body: ulna_body.clone(),
                         surface: Surface::Sphere {
                             centre: list(&self.head_ball.0),
                             radius: round(self.head_ball.1),
                         },
-                    }]
-                } else {
-                    Vec::new()
+                    }],
+                    (false, Some((centre, radius))) => vec![WrapDefinition {
+                        after_point: 0,
+                        body: humerus_body.clone(),
+                        surface: Surface::Sphere {
+                            centre: list(centre),
+                            radius: round(*radius),
+                        },
+                    }],
+                    (false, None) => Vec::new(),
                 },
                 stiffness: round(stiffness),
                 zero_load_length: round(zero),
@@ -892,80 +923,103 @@ impl Groups<'_> {
                 failure_strain: line.failure_strain.map(|(value, _)| value),
                 provenance,
                 group: Some(line.group),
-                replaced_by: None,
+                replaced_by: Vec::new(),
             });
         }
         Ok((definitions, notes))
     }
 
-    /// The posterior bundle as a fan from one apex to a base along the
-    /// olecranon's medial margin, its sub-bands taut from successive angles.
-    fn fan(&self) -> Result<Vec<Line>, BuildError> {
+    /// The posterior bundle's apex and the points of its base along the
+    /// olecranon's medial margin, one per sub-band.
+    fn fan_attachments(&self) -> Result<(Vector3<f64>, Vec<Vector3<f64>>), BuildError> {
         let fan = &self.spec.seated.fan;
         let on_ulna =
             Bvh::build(self.ulna).map_err(|error| BuildError::Atlas(format!("ulna: {error}")))?;
         let axis = &self.flexing.axis;
         let insertion = self.attached.posterior_insertion;
         let along = axis.direction.cross(&axis.radial(&insertion)).normalize();
-        let origin = self.attached.posterior_origin;
         let count = fan.count.max(1);
-        let mut bands: Vec<(f64, Vector3<f64>)> = Vec::new();
-        for index in 0..count {
-            let t = if count == 1 {
-                0.0
-            } else {
-                index as f64 / (count - 1) as f64 - 0.5
-            };
-            let at = on_ulna
-                .closest_point(&(insertion + along * (t * fan.base_mm * MM)))
-                .point;
-            // How much the sub-band lengthens from 60° to 140°.
-            let probe = Line {
-                name: String::new(),
-                group: String::new(),
+        let base = (0..count)
+            .map(|index| {
+                let t = if count == 1 {
+                    0.0
+                } else {
+                    index as f64 / (count - 1) as f64 - 0.5
+                };
+                on_ulna
+                    .closest_point(&(insertion + along * (t * fan.base_mm * MM)))
+                    .point
+            })
+            .collect();
+        Ok((self.attached.posterior_origin, base))
+    }
+
+    /// The posterior bundle as a fan from one apex to a base along the
+    /// olecranon's medial margin, its sub-bands taut from successive angles.
+    fn fan(&self) -> Result<Vec<Line>, BuildError> {
+        let fan = &self.spec.seated.fan;
+        let (origin, base) = self.fan_attachments()?;
+        self.ranked_fan(
+            origin,
+            &base,
+            None,
+            &fan.group,
+            "mcl_posterior_bundle_fan",
+            vec![super::provenance("fan", "constructed", "", &fan.note)],
+        )
+    }
+
+    /// Sub-bands from `origin` to each point of `base` (round `humeral_ball`
+    /// when given), each just taut at an angle from the fan's first taut
+    /// angle, for the sub-band that lengthens least from 60° to 140°, to its
+    /// last, for the one that lengthens most, and slack to the fan's slack
+    /// angle; listed in the order they come taut.
+    fn ranked_fan(
+        &self,
+        origin: Vector3<f64>,
+        base: &[Vector3<f64>],
+        humeral_ball: Option<(Vector3<f64>, f64)>,
+        group: &str,
+        stem: &str,
+        provenance: Vec<Provenance>,
+    ) -> Result<Vec<Line>, BuildError> {
+        let fan = &self.spec.seated.fan;
+        let count = base.len().max(1);
+        let mut bands = Vec::new();
+        for (index, at) in base.iter().enumerate() {
+            let line = Line {
+                name: format!("{stem}_{}", index + 1),
+                group: group.into(),
                 origin,
-                insertion: at,
+                insertion: *at,
                 wraps_head: false,
+                humeral_ball,
                 taut_at: None,
-                slack_to: None,
-                stiffness: Stiffness::Spring(0.0),
-                failure_strain: None,
-                provenance: Vec::new(),
-            };
-            let gain = self.length(&probe, 140f64.to_radians())?
-                - self.length(&probe, 60f64.to_radians())?;
-            bands.push((gain, at));
-        }
-        // The least lengthening sub-band comes taut first.
-        let mut order: Vec<usize> = (0..count).collect();
-        order.sort_by(|a, b| {
-            bands[*a]
-                .0
-                .partial_cmp(&bands[*b].0)
-                .unwrap_or(std::cmp::Ordering::Equal)
-        });
-        let [first, last] = fan.taut_from_deg;
-        let mut lines = Vec::new();
-        for (rank, index) in order.into_iter().enumerate() {
-            let taut = if count == 1 {
-                first
-            } else {
-                first + (last - first) * rank as f64 / (count - 1) as f64
-            };
-            lines.push(Line {
-                name: format!("mcl_posterior_bundle_fan_{}", index + 1),
-                group: fan.group.clone(),
-                origin,
-                insertion: bands[index].1,
-                wraps_head: false,
-                taut_at: Some(taut),
                 slack_to: Some(fan.slack_to_deg),
+                strained_at_longest: None,
                 stiffness: Stiffness::Spring(fan.stiffness_n_per_mm * 1e3 / count as f64),
                 failure_strain: Some((fan.failure_strain, fan.failure_note.clone())),
-                provenance: vec![super::provenance("fan", "constructed", "", &fan.note)],
-            });
+                provenance: provenance.clone(),
+            };
+            let gain = self.length(&line, 140f64.to_radians())?
+                - self.length(&line, 60f64.to_radians())?;
+            bands.push((gain, line));
         }
-        Ok(lines)
+        // The least lengthening sub-band comes taut first.
+        bands.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+        let [first, last] = fan.taut_from_deg;
+        Ok(bands
+            .into_iter()
+            .enumerate()
+            .map(|(rank, (_, mut line))| {
+                line.taut_at = Some(if count == 1 {
+                    first
+                } else {
+                    first + (last - first) * rank as f64 / (count - 1) as f64
+                });
+                line
+            })
+            .collect())
     }
 
     /// The common extensor origin's aponeurosis, from the front of the
@@ -996,8 +1050,10 @@ impl Groups<'_> {
                 origin,
                 insertion,
                 wraps_head: true,
+                humeral_ball: None,
                 taut_at: None,
                 slack_to: None,
+                strained_at_longest: None,
                 stiffness: Stiffness::Sheet(
                     spec.modulus_mpa * 1e6,
                     spec.thickness_mm * MM,
@@ -1093,8 +1149,10 @@ impl Groups<'_> {
                         origin,
                         insertion,
                         wraps_head: false,
+                        humeral_ball: None,
                         taut_at: Some(taut),
                         slack_to: None,
+                        strained_at_longest: None,
                         stiffness: Stiffness::Sheet(
                             modulus * 1e6,
                             thick * MM,

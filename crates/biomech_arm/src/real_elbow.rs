@@ -204,10 +204,38 @@ pub struct LigamentDefinition {
     /// asked for ([`ElbowOptions::ligament_groups`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
-    /// A bundle that the named group replaces: it is left out when that
-    /// group is asked for.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub replaced_by: Option<String>,
+    /// A bundle that the named groups replace: it is left out when any of
+    /// them is asked for. Written as one name, or as a list for several.
+    #[serde(default, skip_serializing_if = "Vec::is_empty", with = "one_or_many")]
+    pub replaced_by: Vec<String>,
+}
+
+/// A list of names written as a single string when it has one entry.
+mod one_or_many {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Deserialize, Serialize)]
+    #[serde(untagged)]
+    enum Names {
+        One(String),
+        Many(Vec<String>),
+    }
+
+    pub fn serialize<S: Serializer>(names: &[String], serializer: S) -> Result<S::Ok, S::Error> {
+        match names {
+            [one] => one.serialize(serializer),
+            many => many.serialize(serializer),
+        }
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Vec<String>, D::Error> {
+        Ok(match Names::deserialize(deserializer)? {
+            Names::One(one) => vec![one],
+            Names::Many(many) => many,
+        })
+    }
 }
 
 /// How well the smooth joint surfaces fit the atlas bones. Lengths in
@@ -516,9 +544,9 @@ fn with_groups(
             return Err(ElbowError::UnknownGroup(group.clone()));
         }
     }
-    let chosen = |name: &Option<String>| name.as_ref().is_some_and(|name| groups.contains(name));
+    let chosen = |name: &String| groups.contains(name);
     elbow.ligaments.retain(|ligament| {
-        (ligament.group.is_none() || chosen(&ligament.group)) && !chosen(&ligament.replaced_by)
+        ligament.group.as_ref().is_none_or(chosen) && !ligament.replaced_by.iter().any(chosen)
     });
     Ok(elbow)
 }
