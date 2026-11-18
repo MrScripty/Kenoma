@@ -140,6 +140,20 @@
       "large_strain": false,
       "damping": 80000000.0,
       "damping_depth": 0.0001
+    },
+    "incongruity": {
+      "coronoid_angle": 1.390700274,
+      "sector_middles": [
+        55.0,
+        150.0
+      ],
+      "sector_half_widths": [
+        25.0,
+        20.0
+      ],
+      "sector_edge_gap": 0.0003,
+      "depth_gap": 0.001,
+      "edge_factor": 1.45
     }
   },
   "humeroradial": {
@@ -150,11 +164,11 @@
     ],
     "radius": 0.0114178758,
     "dish_pole": [
-      0.3424928704,
-      -0.9313007873,
-      -0.1240059568
+      0.4099949849,
+      -0.8872922086,
+      0.2112265346
     ],
-    "dish_half_angle": 0.6936759117,
+    "dish_half_angle": 0.5782903173,
     "dish_grid": [
       6,
       20
@@ -170,15 +184,15 @@
     },
     "dish": {
       "centre": [
-        0.0671876373,
-        1.0481801944,
-        0.2314121523
+        0.0663573613,
+        1.0476388888,
+        0.2272887926
       ],
       "radius": 0.0123,
       "axis": [
-        0.3424928704,
-        -0.9313007873,
-        -0.1240059568
+        0.4099949849,
+        -0.8872922086,
+        0.2112265346
       ]
     }
   },
@@ -421,15 +435,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0706365766,
-            1.0357138618,
-            0.2403120334
+            0.0707843547,
+            1.0348881415,
+            0.2403906756
           ]
         }
       ],
       "wraps": [],
       "stiffness": 15500.0,
-      "zero_load_length": 0.0139717601,
+      "zero_load_length": 0.0148080412,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -493,9 +507,9 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.071721338,
-                1.0349313717,
-                0.2300577241
+                0.0718691161,
+                1.0341056514,
+                0.2301363664
               ],
               "radius": 0.0103411728
             }
@@ -503,7 +517,7 @@
         }
       ],
       "stiffness": 57000.0,
-      "zero_load_length": 0.0314083245,
+      "zero_load_length": 0.0313467237,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -1467,17 +1481,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.071721338,
-                1.0349313717,
-                0.2300577241
+                0.0718691161,
+                1.0341056514,
+                0.2301363664
               ],
               "radius": 0.0103411728
             }
           }
         }
       ],
-      "stiffness": 27723.3380170544,
-      "zero_load_length": 0.0443128457,
+      "stiffness": 27726.5312176221,
+      "zero_load_length": 0.0443077423,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -1524,17 +1538,17 @@
           "surface": {
             "sphere": {
               "centre": [
-                0.071721338,
-                1.0349313717,
-                0.2300577241
+                0.0718691161,
+                1.0341056514,
+                0.2301363664
               ],
               "radius": 0.0103411728
             }
           }
         }
       ],
-      "stiffness": 22334.1312929502,
-      "zero_load_length": 0.0550054974,
+      "stiffness": 22332.5551856431,
+      "zero_load_length": 0.0550093793,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -1610,15 +1624,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0744121949,
-            1.0298374252,
-            0.218685965
+            0.074501349,
+            1.0296760425,
+            0.2187566939
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 2131.9901371646,
-      "zero_load_length": 0.0241464532,
+      "stiffness": 2117.0086282339,
+      "zero_load_length": 0.0243173312,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -1652,15 +1666,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0732493233,
-            1.0259963758,
-            0.2206570694
+            0.0729584247,
+            1.0257664947,
+            0.2208008312
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 1671.4509658758,
-      "zero_load_length": 0.0307995873,
+      "stiffness": 1661.6930186184,
+      "zero_load_length": 0.0309804515,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -1862,15 +1876,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0744121949,
-            1.0298374252,
-            0.218685965
+            0.074501349,
+            1.0296760425,
+            0.2187566939
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 12705.7998073444,
-      "zero_load_length": 0.0241464532,
+      "stiffness": 12616.5160672524,
+      "zero_load_length": 0.0243173312,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -1904,15 +1918,15 @@
         {
           "body": "ulna",
           "at": [
-            0.0732493233,
-            1.0259963758,
-            0.2206570694
+            0.0729584247,
+            1.0257664947,
+            0.2208008312
           ]
         }
       ],
       "wraps": [],
-      "stiffness": 9961.1724228964,
-      "zero_load_length": 0.0307995873,
+      "stiffness": 9903.0189998469,
+      "zero_load_length": 0.0309804515,
       "toe_strain": 0.03,
       "damping": 500.0,
       "failure_strain": null,
@@ -2074,9 +2088,9 @@
     "notch_seated_space": 0.0036343261,
     "notch_seated_shift": 0.0004484835,
     "notch_seated_turn": 0.0483007209,
-    "dish_space_mean": 0.0043145196,
-    "dish_space_min": 0.0004147527,
-    "dish_space_max": 0.0079527799,
+    "dish_space_mean": 0.0049403532,
+    "dish_space_min": 0.0011970575,
+    "dish_space_max": 0.0085225525,
     "dish_points": 28
   },
   "provenance": [
@@ -2120,13 +2134,25 @@
       "of": "seating of the forearm bones",
       "kind": "derived",
       "source": "bodyparts3d-2009",
-      "note": "Derived (joint round, 2026-11-17; issue I16, the owner's ruling of 2026-11-16: 'The joint surfaces should match real anatomy, not try to fit fictional spacing made by illustrators'). The atlas ulna is tilted on the trochlea (R14m section 1.3): it is moved rigidly, with the radius and hand on it, so that the surface points of its notch lie most nearly at one distance from the fitted trochlear bone (its own axis on the trochlea's, the move R14m and elbow-report.md measure); the notch's surface is laid at the published cartilage (miyamura2019, read in full) plus the joint's clearance from the trochlea. The radius is then slid along the forearm's axis until its rebuilt dish meets the capitellum's cartilage at the same clearance as in elbow.json. Ligament attachments, joint surfaces and the forearm's axes are found by the rules above in that pose. The bones' meshes are not moved; only the definition is. The notch's surface is the trochlea's mate (congruent). The real notch is deliberately incongruent, touching the trochlea front and back at low load (eckstein1993, eckstein1995a), but both are read as abstracts only (leads, not inputs), and the atlas mesh, with vertices about 2 mm apart and 0.5 mm of noise, cannot show it (R14m section 1.3). The atlas notch, seated, lies 1.0 to 1.7 mm deeper than trochlea and cartilage, uniformly; that depth cannot be closed by a rigid move and is not used. Peak pressures of a congruent joint are expected to be low against kahmann2023 (R14m)."
+      "note": "Derived (joint round, 2026-11-17; issue I16, the owner's ruling of 2026-11-16: 'The joint surfaces should match real anatomy, not try to fit fictional spacing made by illustrators'). The atlas ulna is tilted on the trochlea (R14m section 1.3): it is moved rigidly, with the radius and hand on it, so that the surface points of its notch lie most nearly at one distance from the fitted trochlear bone (its own axis on the trochlea's, the move R14m and elbow-report.md measure); the notch's surface is laid at the published cartilage (miyamura2019, read in full) plus the joint's clearance from the trochlea. The radius is then slid along the forearm's axis until its rebuilt dish meets the capitellum's cartilage at the same clearance as in elbow.json. Ligament attachments, joint surfaces and the forearm's axes are found by the rules above in that pose. The bones' meshes are not moved; only the definition is. The notch's surface is laid as the trochlea's mate at the clearance, and the measured incongruity ([seated.incongruity], joint round 3; eckstein1993 and eckstein1994, read in full) is added to it unless ElbowOptions::congruent_notch is set. The atlas mesh, with vertices about 2 mm apart and 0.5 mm of noise, cannot show the incongruity (R14m section 1.3). The atlas notch, seated, lies 1.0 to 1.7 mm deeper than trochlea and cartilage, uniformly; that depth cannot be closed by a rigid move and is not used."
     },
     {
       "of": "dish of the radial head",
       "kind": "measured",
       "source": "griswold2023",
-      "note": "Radius of curvature of the radial head's articular dish, median 12.3 mm (IQR 1.6) by MRI in 83 elbows (read in full); the capitellum's is 11.9 mm in the same study. The atlas dish fits a sphere of about 19 mm (R14m section 1.3, computed there): too flat. The dish is rebuilt as a sphere of the measured radius, as deep as the atlas dish (from the head's highest point to its lowest point facing up the forearm), under the atlas head's rim (R14m recommendation 2). The sphere is the dish's cartilage surface, its middle the dish's cartilage (miyamura2019) above the atlas dish's deepest point. Its own axis is put through the capitellum's centre in the seated pose (constructed: an incongruent dish on the forearm's axis bears on its rim when the capitellum's centre lies more than the difference of the radii, about 0.5 mm, off that axis, and the atlas does not show the dish's tilt on the neck)."
+      "note": "Radius of curvature of the radial head's articular dish, median 12.3 mm (IQR 1.6) by MRI in 83 elbows (read in full); the capitellum's is 11.9 mm in the same study. The atlas dish fits a sphere of about 19 mm (R14m section 1.3, computed there): too flat. The dish is rebuilt as a sphere of the measured radius under the atlas head's top (R14m recommendation 2). The sphere is the dish's cartilage surface, its middle the dish's cartilage (miyamura2019) above the dish's deepest point. Depth (joint round 3, owner's approval of 2026-11-17): 2.03 +/- 0.20 mm (1.71-2.38) at the cartilage, measured from the line joining the medial and lateral rims, by CT arthrography of 8 elbows of 7 formalin cadavers (luenam2021, read in full; R15 section 1.2), rounded to 2.0 mm as R15 recommends. Other series agree: 1.92 +/- 0.32 (swieszkowski2001, abstract), 1.85 +/- 0.38 (ampadiotaki2026, abstract), 1.9 +/- 0.4 (kadel2020, full, dry bone). With the 12.3 mm sphere the rim is 6.77 mm from the dish's axis, a half-angle of 33.4 degrees. The joint round's dish was as deep as the atlas dish from the head's highest point (2.84 mm), which overstates a tilted dish's depth (R15)."
+    },
+    {
+      "of": "tilt of the radial head's dish",
+      "kind": "derived",
+      "source": "bodyparts3d-2009",
+      "note": "Derived seating rule (joint round 3; R15 section 2, owner's approval of 2026-11-17): the dish's own axis is put through the capitellum's centre with the forearm in neutral rotation (forearm_pronation 0, thumb-up), not in the atlas's supination (-77.4 degrees). In vivo the radiocapitellar joint is most congruent in pronation and the head lies 2.4 mm (IQR 1.5-3.2) dorsal of the capitellum's centre in extension and supination against 0.7 mm (0.3-1.4) in pronation (geyer2025, read in full, 40 elbows, unloaded MRI); neutral is R15's recommendation between the two. The tilt this gives on the forearm's axis is a fit to the bones, not a measured angle: a dish of the measured curvature (12.3 mm) on a capitellum of 11.83 mm with its cartilage and clearance bears on its rim when its axis is 2 degrees off (R15 section 2), and published angles scatter by more than that. Printed beside the derived tilt, not used: the radial neck's axis lies 5.1 +/- 2.2 degrees from the forearm's rotation axis (velasquezgarcia2026, abstract, 20 forearms, CT); the head tilts 4.2-9.8 degrees on its neck (kadel2020 and luenam2021 rim-line proxies, computed in R15; swieszkowski2001's 9.5 and 2.5 degrees combined, abstract). The neck's axis is fitted here to circles through the radius's surface points in 1 mm slabs from 14 to 22 mm below its proximal tip (R15's window; chosen)."
+    },
+    {
+      "of": "incongruity of the trochlear notch",
+      "kind": "measured",
+      "source": "eckstein1993",
+      "note": "Measured magnitudes, constructed shape (joint round 3; R15 section 4.2; owner's approval of 2026-11-17: on by default for the seated elbow). The notch is deeper than the trochlea: at 10 N and 90 degrees the joint space of 8 formalin-fixed specimens with divided cartilage is under 0.3 mm at the front and back of the notch, about 1.0 mm in the centre of its depth, 2.3 mm at its medial and 2.6 mm at its lateral edge (eckstein1993, read in full; 15 specimens, 60-93 y, polyether casts); at 80 N the contacts lie at 30-80 and 130-170 degrees of the arc from the coronoid tip (0) to the olecranon tip (180) and merge at 640 N (eckstein1993) to 1280 N (eckstein1994, read in full, 16 elbows: about 10 % of the notch in contact at 10 N, 64-73 % at 1280 N). The gap g = min(0.3 ((t - 55)/25)^2, 0.3 ((t - 150)/20)^2, 1.0) mm x (1 + 1.45 u^2), t the arc in degrees and u across the notch from -1 to 1, is zero at the middles of the 80 N sectors, 0.3 mm at their edges, capped at the centre's 1.0 mm, and 2.45 mm (the mean of 2.3 and 2.6) at the edges. It is added to the clearance of the notch's surface. The specimens were old and fixed; Eckstein argues fixation and youth would make the true incongruity larger. The arc is mapped linearly onto the model's notch from its coronoid end to its olecranon end."
     },
     {
       "of": "forearm rotation axis",
@@ -2161,19 +2187,31 @@
       ]
     },
     "radius_slide": [
-      -0.0002582853,
-      0.0014431863,
-      -0.0001374502
+      -0.0001105071,
+      0.000617466,
+      -0.0000588079
     ],
     "forearm_point": [
-      0.071721338,
-      1.0349313717,
-      0.2300577241
+      0.0718691161,
+      1.0341056514,
+      0.2301363664
     ],
     "forearm_axis": [
       -0.1754005477,
       0.9800622112,
       -0.0933418982
+    ],
+    "radial_neck": [
+      [
+        0.0755873531,
+        1.0205370541,
+        0.2317371054
+      ],
+      [
+        -0.3041694236,
+        0.9425199319,
+        -0.1383370513
+      ]
     ]
   }
 }

@@ -362,3 +362,12 @@ Nothing committed changes (every change is a variant). The measurements contradi
 - **`book/src/interfaces/thin-bending.md`:101** (summary bullet "the tissue arm's 8 to 16 mm brachialis aponeurosis is 600 to 5,000 times too stiff"): qualify as the rule's depth, and add that thinning it changed nothing measurable.
 - **`book/src/interfaces/thin-bending.md`:95** ("The tissue arm has neither; its one sheet, the elbow capsule, is made of bricks"): the tissue arm now has embedded membranes (`biomech::tissue::embedded_sheet`), behind variants only: the brachialis aponeurosis and the brachial fascia.
 
+## From joint round 3 (the radial head's dish, the notch's incongruity, the radial head's play, the 90° valgus rigs; `reports/joint-round3-radial-head.md`)
+
+Nothing in the book changes while the seated elbow stays an option and the play stays off. If the seated elbow is adopted, the joint round's proposals above change again:
+
+- **`book/src/joints/real-elbow.md`:167** (the joint round's replacement sentence): the dish is 2.0 mm deep (`luenam2021`), fitted to face the capitellum with the forearm in neutral rotation, and its 16° on the forearm's axis is a derived seating rule (8.0° on the neck, published 4.2-9.8°); the notch carries Eckstein's incongruity (6.0 % of the notch in contact at 10 N, 54.7 % at 1280 N, the two contacts merging between 160 and 640 N).
+- **`book/src/joints/real-elbow.md`:90** (the joint round's seated values): intact valgus 4.45/3.73/2.94/1.61°, anterior bundle cut 6.91/5.12/4.61/3.41°.
+- **The real-elbow curl's quoted numbers** (the joint round's 0.027°, 9.211 J, 2162 steps) → 0.109°, 9.193 J, 2267 steps; deepest overlap 66.4 % of the cartilage.
+- **Wherever the 0.9-1.3 N·m/° target at 90° is quoted** (R14l's C4 and the posterior bundle's test b, e.g. `book/src/joints/ligaments-3d.md`), it is a post-slack slope of whole cadaver preparations (R16); like for like, the cadaver secants are 0.38-0.66 (roth2021) and ≤ 0.41 N·m/° (solitro2021). R14l's derived 17-39 N/mm of missing medial stiffness is withdrawn.
+
