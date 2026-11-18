@@ -12,6 +12,7 @@
 //! the brick's own: the two the player shows side by side.
 
 use biomech_arm::tissue_stress::StressRecording;
+use glam::{DMat3, DVec3, UVec3, Vec3};
 
 /// Which value a cut face shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -111,13 +112,16 @@ impl VolumeTrack {
 /// Edge of the grid of brick boxes, in metres.
 const GRID: f32 = 0.008;
 
+/// Most grid cells along an axis.
+const MOST_CELLS: u32 = 512;
+
 /// Where points lie among one body's bricks in one frame.
 pub struct Locator<'a> {
     positions: &'a [[f32; 3]],
     bricks: &'a [[u32; 8]],
     data: &'a BodyFrame,
-    low: [f32; 3],
-    cells: [usize; 3],
+    low: Vec3,
+    cells: UVec3,
     /// The bricks whose box meets each grid cell.
     grid: Vec<Vec<u32>>,
 }
@@ -126,40 +130,44 @@ pub struct Locator<'a> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Place {
     pub brick: usize,
-    pub local: [f64; 3],
+    pub local: DVec3,
+}
+
+/// The box of `points`: its lowest and highest corner.
+fn bounds(points: impl Iterator<Item = Vec3>) -> (Vec3, Vec3) {
+    points.fold(
+        (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)),
+        |(low, high), p| (low.min(p), high.max(p)),
+    )
 }
 
 impl<'a> Locator<'a> {
     fn new(positions: &'a [[f32; 3]], bricks: &'a [[u32; 8]], data: &'a BodyFrame) -> Self {
-        let mut low = [f32::INFINITY; 3];
-        let mut high = [f32::NEG_INFINITY; 3];
-        for p in positions {
-            for a in 0..3 {
-                low[a] = low[a].min(p[a]);
-                high[a] = high[a].max(p[a]);
-            }
-        }
+        let (low, high) = bounds(positions.iter().map(|p| Vec3::from_array(*p)));
         let cells =
-            std::array::from_fn(|a| (((high[a] - low[a]) / GRID).floor() as usize + 1).min(512));
-        let mut grid = vec![Vec::new(); cells[0] * cells[1] * cells[2]];
+            (((high - low) / GRID).floor().as_uvec3() + UVec3::ONE).min(UVec3::splat(MOST_CELLS));
+        let mut grid = vec![Vec::new(); (cells.x * cells.y * cells.z) as usize];
+        let cell_of = |p: Vec3| -> UVec3 {
+            ((p - low) / GRID)
+                .floor()
+                .max(Vec3::ZERO)
+                .as_uvec3()
+                .min(cells - UVec3::ONE)
+        };
         for (index, brick) in bricks.iter().enumerate() {
-            let (mut lo, mut hi) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
-            for &node in brick {
-                let Some(p) = positions.get(node as usize) else {
-                    continue;
-                };
-                for a in 0..3 {
-                    lo[a] = lo[a].min(p[a]);
-                    hi[a] = hi[a].max(p[a]);
-                }
-            }
-            let cell = |v: f32, a: usize| {
-                (((v - low[a]) / GRID).floor().max(0.0) as usize).min(cells[a] - 1)
-            };
-            for i in cell(lo[0], 0)..=cell(hi[0], 0) {
-                for j in cell(lo[1], 1)..=cell(hi[1], 1) {
-                    for k in cell(lo[2], 2)..=cell(hi[2], 2) {
-                        grid[(k * cells[1] + j) * cells[0] + i].push(index as u32);
+            let corners = brick
+                .iter()
+                .filter_map(|&node| positions.get(node as usize))
+                .map(|p| Vec3::from_array(*p));
+            let (lo, hi) = bounds(corners);
+            let (from, to) = (cell_of(lo), cell_of(hi));
+            for k in from.z..=to.z {
+                for j in from.y..=to.y {
+                    for i in from.x..=to.x {
+                        if let Some(list) = grid.get_mut(((k * cells.y + j) * cells.x + i) as usize)
+                        {
+                            list.push(index as u32);
+                        }
                     }
                 }
             }
@@ -174,11 +182,11 @@ impl<'a> Locator<'a> {
         }
     }
 
-    fn corners(&self, brick: usize) -> Option<[[f64; 3]; 8]> {
+    fn corners(&self, brick: usize) -> Option<[DVec3; 8]> {
         let nodes = self.bricks.get(brick)?;
-        let mut out = [[0.0; 3]; 8];
+        let mut out = [DVec3::ZERO; 8];
         for (slot, &node) in out.iter_mut().zip(nodes) {
-            *slot = self.positions.get(node as usize)?.map(f64::from);
+            *slot = Vec3::from_array(*self.positions.get(node as usize)?).as_dvec3();
         }
         Some(out)
     }
@@ -186,13 +194,19 @@ impl<'a> Locator<'a> {
     /// The brick that holds `point` and the point's place in it; `None`
     /// when no brick does (within a hundredth of a brick).
     pub fn find(&self, point: [f32; 3]) -> Option<Place> {
-        let cell: [usize; 3] =
-            std::array::from_fn(|a| ((point[a] - self.low[a]) / GRID).floor().max(0.0) as usize);
-        if (0..3).any(|a| cell[a] >= self.cells[a]) {
+        let point = Vec3::from_array(point);
+        let cell = ((point - self.low) / GRID).floor();
+        if cell.min_element() < 0.0 {
             return None;
         }
-        let candidates = &self.grid[(cell[2] * self.cells[1] + cell[1]) * self.cells[0] + cell[0]];
-        let target = point.map(f64::from);
+        let cell = cell.as_uvec3();
+        if cell.cmpge(self.cells).any() {
+            return None;
+        }
+        let candidates = self
+            .grid
+            .get(((cell.z * self.cells.y + cell.y) * self.cells.x + cell.x) as usize)?;
+        let target = point.as_dvec3();
         let mut best: Option<(f64, Place)> = None;
         for &brick in candidates {
             let brick = brick as usize;
@@ -203,10 +217,10 @@ impl<'a> Locator<'a> {
                 continue;
             };
             // How far outside the unit cube the place lies (0 inside).
-            let outside = local
-                .iter()
-                .map(|&u| (-u).max(u - 1.0).max(0.0))
-                .fold(0.0, f64::max);
+            let outside = (-local)
+                .max(local - DVec3::ONE)
+                .max(DVec3::ZERO)
+                .max_element();
             if best.as_ref().is_none_or(|(b, _)| outside < *b) {
                 best = Some((outside, Place { brick, local }));
             }
@@ -215,9 +229,9 @@ impl<'a> Locator<'a> {
             }
         }
         best.filter(|(outside, _)| *outside < 0.01)
-            .map(|(_, mut place)| {
-                place.local = place.local.map(|u| u.clamp(0.0, 1.0));
-                place
+            .map(|(_, place)| Place {
+                local: place.local.clamp(DVec3::ZERO, DVec3::ONE),
+                ..place
             })
     }
 
@@ -229,9 +243,8 @@ impl<'a> Locator<'a> {
             Inside::Recovered => {
                 let values = self.data.nodal.get(channel)?;
                 let nodes = self.bricks.get(place.brick)?;
-                let weights = trilinear(place.local);
                 let mut sum = 0.0;
-                for (&node, w) in nodes.iter().zip(weights) {
+                for (&node, w) in nodes.iter().zip(trilinear(place.local)) {
                     sum += f64::from(*values.get(node as usize)?) * w;
                 }
                 Some(sum as f32)
@@ -240,92 +253,68 @@ impl<'a> Locator<'a> {
     }
 }
 
-/// Trilinear weights at `local`, ordered by the bits of the corner number
-/// (x, then y, then z), as the lattice numbers corners.
-fn trilinear(local: [f64; 3]) -> [f64; 8] {
+/// Along axis `axis` of corner `corner` (numbered by its bits, x then y
+/// then z, as the lattice numbers corners): `u` when the bit is set, `1 − u`
+/// otherwise.
+fn along(corner: usize, axis: u32, u: f64) -> f64 {
+    if (corner >> axis) & 1 == 1 {
+        u
+    } else {
+        1.0 - u
+    }
+}
+
+/// Trilinear weights at `local`, ordered by the bits of the corner number.
+fn trilinear(local: DVec3) -> [f64; 8] {
     std::array::from_fn(|corner| {
-        (0..3)
-            .map(|a| {
-                if (corner >> a) & 1 == 1 {
-                    local[a]
-                } else {
-                    1.0 - local[a]
-                }
-            })
-            .product()
+        along(corner, 0, local.x) * along(corner, 1, local.y) * along(corner, 2, local.z)
+    })
+}
+
+/// The derivatives of the trilinear weights at `local` along x, y and z.
+fn trilinear_gradients(local: DVec3) -> [DVec3; 8] {
+    std::array::from_fn(|corner| {
+        let sign = |axis: u32| if (corner >> axis) & 1 == 1 { 1.0 } else { -1.0 };
+        let (x, y, z) = (
+            along(corner, 0, local.x),
+            along(corner, 1, local.y),
+            along(corner, 2, local.z),
+        );
+        DVec3::new(sign(0) * y * z, x * sign(1) * z, x * y * sign(2))
     })
 }
 
 /// The local coordinates of `target` in the trilinear brick `corners`, by
 /// Newton's method from the brick's centre; `None` when it does not
 /// converge (a badly distorted brick).
-fn inverse_trilinear(corners: &[[f64; 3]; 8], target: [f64; 3]) -> Option<[f64; 3]> {
-    let mut u = [0.5; 3];
+fn inverse_trilinear(corners: &[DVec3; 8], target: DVec3) -> Option<DVec3> {
+    let mut u = DVec3::splat(0.5);
     for _ in 0..20 {
-        let w = trilinear(u);
-        let mut x = [0.0; 3];
-        for (c, weight) in corners.iter().zip(w) {
-            for a in 0..3 {
-                x[a] += c[a] * weight;
-            }
-        }
-        let r: [f64; 3] = std::array::from_fn(|a| target[a] - x[a]);
-        // The Jacobian dx/du.
-        let mut j = [[0.0; 3]; 3];
-        for (corner, c) in corners.iter().enumerate() {
-            for d in 0..3 {
-                let mut dw = 1.0;
-                for a in 0..3 {
-                    let bit = (corner >> a) & 1 == 1;
-                    dw *= if a == d {
-                        if bit {
-                            1.0
-                        } else {
-                            -1.0
-                        }
-                    } else if bit {
-                        u[a]
-                    } else {
-                        1.0 - u[a]
-                    };
-                }
-                for (row, value) in j.iter_mut().zip(c) {
-                    row[d] += value * dw;
-                }
-            }
-        }
-        let du = solve3(&j, r)?;
-        for a in 0..3 {
-            u[a] += du[a];
-        }
-        if du.iter().map(|v| v.abs()).fold(0.0, f64::max) < 1e-9 {
-            return Some(u);
-        }
-        if u.iter().any(|v| !v.is_finite() || v.abs() > 10.0) {
+        let place: DVec3 = corners.iter().zip(trilinear(u)).map(|(c, w)| *c * w).sum();
+        // The Jacobian dx/du, column by column.
+        let gradients = trilinear_gradients(u);
+        let column = |pick: fn(DVec3) -> f64| -> DVec3 {
+            corners
+                .iter()
+                .zip(&gradients)
+                .map(|(c, g)| *c * pick(*g))
+                .sum()
+        };
+        let jacobian = DMat3::from_cols(column(|g| g.x), column(|g| g.y), column(|g| g.z));
+        let det = jacobian.determinant();
+        if !(det.is_finite() && det.abs() > 1e-30) {
             return None;
+        }
+        let step = jacobian.inverse() * (target - place);
+        u += step;
+        if !u.is_finite() || u.abs().max_element() > 10.0 {
+            return None;
+        }
+        if step.abs().max_element() < 1e-9 {
+            return Some(u);
         }
     }
     Some(u)
-}
-
-/// `m x = b` by Cramer's rule; `None` for a singular `m`.
-fn solve3(m: &[[f64; 3]; 3], b: [f64; 3]) -> Option<[f64; 3]> {
-    let det = |m: &[[f64; 3]; 3]| {
-        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
-            - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
-            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
-    };
-    let d = det(m);
-    if d.abs() < 1e-30 || !d.is_finite() {
-        return None;
-    }
-    Some(std::array::from_fn(|column| {
-        let mut replaced = *m;
-        for (row, value) in replaced.iter_mut().zip(b) {
-            row[column] = value;
-        }
-        det(&replaced) / d
-    }))
 }
 
 /// The triangles `triangles` of `positions` split in four, again and again,
@@ -337,24 +326,28 @@ pub fn subdivide(
     edge: f32,
     levels: usize,
 ) -> (Vec<[f32; 3]>, Vec<[u32; 3]>) {
-    let mut points = positions.to_vec();
+    let mut points: Vec<Vec3> = positions.iter().map(|p| Vec3::from_array(*p)).collect();
     let mut list = triangles.to_vec();
-    let length = |a: [f32; 3], b: [f32; 3]| {
-        ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
-    };
+    let at = |points: &[Vec3], index: u32| points.get(index as usize).copied();
     for _ in 0..levels {
-        let long = list.iter().any(|t| {
-            (0..3).any(|k| length(points[t[k] as usize], points[t[(k + 1) % 3] as usize]) > edge)
+        let long = list.iter().any(|&[a, b, c]| {
+            [(a, b), (b, c), (c, a)].iter().any(|&(p, q)| {
+                at(&points, p)
+                    .zip(at(&points, q))
+                    .is_some_and(|(p, q)| p.distance(q) > edge)
+            })
         });
         if !long {
             break;
         }
         let mut middles = std::collections::HashMap::new();
-        let mut middle = |a: u32, b: u32, points: &mut Vec<[f32; 3]>| -> u32 {
+        let mut middle = |a: u32, b: u32, points: &mut Vec<Vec3>| -> u32 {
             let key = (a.min(b), a.max(b));
             *middles.entry(key).or_insert_with(|| {
-                let (p, q) = (points[a as usize], points[b as usize]);
-                points.push(std::array::from_fn(|k| 0.5 * (p[k] + q[k])));
+                let mid = at(points, a)
+                    .zip(at(points, b))
+                    .map_or(Vec3::NAN, |(p, q)| 0.5 * (p + q));
+                points.push(mid);
                 (points.len() - 1) as u32
             })
         };
@@ -367,7 +360,7 @@ pub fn subdivide(
         }
         list = next;
     }
-    (points, list)
+    (points.iter().map(Vec3::to_array).collect(), list)
 }
 
 #[cfg(test)]
@@ -419,13 +412,10 @@ mod tests {
         let positions = [[0.0, 0.0, 0.0], [0.02, 0.0, 0.0], [0.0, 0.02, 0.0]];
         let (points, triangles) = subdivide(&positions, &[[0, 1, 2]], 0.006, 6);
         assert_eq!(triangles.len(), 64);
-        let area = |t: &[u32; 3]| {
-            let (a, b, c) = (
-                points[t[0] as usize],
-                points[t[1] as usize],
-                points[t[2] as usize],
-            );
-            0.5 * ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+        let point = |i: u32| Vec3::from_array(points.get(i as usize).copied().unwrap_or_default());
+        let area = |&[a, b, c]: &[u32; 3]| {
+            let (a, b, c) = (point(a), point(b), point(c));
+            0.5 * (b - a).cross(c - a).z
         };
         let total: f32 = triangles.iter().map(area).sum();
         assert!((total - 2.0e-4).abs() < 1e-9, "{total}");

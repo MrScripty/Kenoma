@@ -1266,8 +1266,9 @@ fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volum
         ("subscapularis", "SUBSCAP", Some(0.062), Some(21.0)),
         ("teres_major", "TMAJ", Some(0.109), None),
         ("triceps_lateral", "TRIlat", Some(0.090), None),
-        // Kept, not derived: the medial head copies the published table.
-        ("triceps_medial", "TRImed", None, None),
+        // R14a2's derived 85 mm in place of the 114 mm the published table
+        // copies from the lateral head (adopted in round P17).
+        ("triceps_medial", "TRImed", Some(0.085), None),
         ("anconeus", "ANC", Some(0.044), Some(13.0)),
         ("biceps_long", "BIClong", None, None),
     ];
