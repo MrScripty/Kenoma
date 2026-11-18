@@ -96,8 +96,9 @@ fn both_surfaces_bind_the_long_head_to_the_humerus_only_by_its_tendon_of_origin(
         let tissue = surfaces.definition()?;
         let muscle = tissue.muscle("biceps_long").ok_or("no long head")?;
         assert!(muscle.held_tendon_of_origin_only, "{surfaces:?}");
-        let line = biomech_arm::tissue_arm::line_definition(&definition, &tissue, &["biceps_long"])?
-            .holding(&biomech_arm::tissue_elbow::HELD_JOINTS);
+        let line =
+            biomech_arm::tissue_arm::line_definition(&definition, &tissue, &["biceps_long"])?
+                .holding(&biomech_arm::tissue_elbow::HELD_JOINTS);
         let arm = biomech_arm::Arm::assemble(line, biomech::model::Tendon::Rigid)?;
         let body = biomech_arm::tissue_arm::MuscleBody::build(
             &arm,

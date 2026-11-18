@@ -362,7 +362,9 @@ struct FootprintSpec {
     /// On the ulna, `olecranon_tip` (an atlas landmark) or `coronoid_tip`
     /// (constructed, see [`coronoid_tip`]), measured along the ulna's axis;
     /// on the humerus, `lateral_epicondyle` (an atlas landmark), measured
-    /// up the humerus's axis ([`humerus_axis`]).
+    /// up the humerus's axis ([`humerus_axis`]); on the radius,
+    /// `radial_styloid_tip` (an atlas landmark), measured from it toward the
+    /// centre of the radial head.
     from: String,
     start: FootprintNumber,
     #[serde(default)]
@@ -1113,6 +1115,10 @@ fn build_from(
     let olecranon = atlas.landmark("olecranon_tip")?;
     let lateral_epicondyle = atlas.landmark("lateral_epicondyle")?;
     let epicondyles = 0.5 * (lateral_epicondyle + atlas.landmark("medial_epicondyle")?);
+    let radial_styloid = atlas.landmark("radial_styloid_tip")?;
+    let up_radius = (atlas.landmark("radial_head_centre")? - radial_styloid)
+        .try_normalize(1e-12)
+        .ok_or_else(|| BuildError::Atlas("the radius's landmarks coincide".into()))?;
     let landmark = |name: &str| match name {
         "olecranon_tip" | "coronoid_tip" => Ok(Landmark {
             point: if name == "olecranon_tip" {
@@ -1134,6 +1140,14 @@ fn build_from(
             axis: up_humerus,
             axis_name: "humerus's axis",
         }),
+        // Tissue round 13: on the radius, from the styloid's tip toward the
+        // centre of the radial head.
+        "radial_styloid_tip" => Ok(Landmark {
+            point: radial_styloid,
+            bone: "radius".into(),
+            axis: up_radius,
+            axis_name: "radius's axis",
+        }),
         // The centre of the insertion of the muscle an end joins, measured
         // up the humerus's axis; the point is given where the footprint is
         // applied ([`JOINED_INSERTION`]).
@@ -1145,7 +1159,8 @@ fn build_from(
         }),
         other => Err(BuildError::Spec(format!(
             "a footprint is measured from `{other}`, which is none of `olecranon_tip`, \
-             `coronoid_tip`, `lateral_epicondyle`, `epicondyles` and `{JOINED_INSERTION}`"
+             `coronoid_tip`, `lateral_epicondyle`, `epicondyles`, `radial_styloid_tip` and \
+             `{JOINED_INSERTION}`"
         ))),
     };
     for footprint in &spec.footprints {
@@ -1258,6 +1273,7 @@ fn build_from(
         };
         let axis_ends = match landmark.bone.as_str() {
             "ulna" => "olecranon tip to ulnar styloid tip",
+            "radius" => "radial styloid tip to the centre of the radial head",
             _ => "middle of the epicondyles to the centre of the head",
         };
         Ok((
@@ -1462,6 +1478,11 @@ fn build_from(
         let contact_area = area_of(&origin);
         // Tissue round 12: a head bound only on its side of the radial
         // groove (option `triceps_origins`), in place of the rule below.
+        // Tissue round 13: the lateral head's band is committed (no
+        // option). A band with `fibre_span` keeps the rule below after it.
+        // The first band of the specification that this build wants is the
+        // head's, so an option's band listed before a committed one
+        // replaces it.
         let band = bands.iter().find(|band| band.muscle == muscle.name);
         let (origin, origin_rule) = match (band, &groove) {
             (Some(band), Some(groove)) => {
@@ -1479,7 +1500,7 @@ fn build_from(
             }
             _ => (origin, origin_rule),
         };
-        let measured_origin = band.is_some()
+        let measured_origin = band.is_some_and(|band| !band.fibre_span)
             || spec
                 .footprints
                 .iter()
@@ -2282,8 +2303,10 @@ fn build_from(
             "\n## Footprints\n\nA footprint keeps the part of an attachment's contact area that \
              lies within a measured distance range from a landmark, measured along its bone's \
              axis: on the ulna from the olecranon tip toward the ulnar styloid tip, on the \
-             humerus from the middle of the two epicondyles toward the centre of the head (atlas \
-             landmarks). The olecranon tip and the lateral epicondyle are atlas landmarks. The \
+             humerus from the middle of the two epicondyles toward the centre of the head, on \
+             the radius from the radial styloid tip toward the centre of the radial head (atlas \
+             landmarks). The olecranon tip, the lateral epicondyle and the radial styloid tip \
+             are atlas landmarks. The \
              coronoid tip is constructed: the ulna vertex furthest forward (the world's x made \
              square to the ulna's axis) within {:.0} mm of the olecranon tip along that axis; it \
              lies {:.1} mm down the axis from the olecranon tip and {:.1} mm in front of it. The \
@@ -2368,13 +2391,18 @@ fn build_from(
         }
     }
     if !band_notes.is_empty() || !sheet_notes.is_empty() || articularis_note.is_some() {
+        let named = options
+            .iter()
+            .map(|o| format!("`{o}`"))
+            .collect::<Vec<_>>()
+            .join(", ");
         report.push_str(&format!(
-            "\n## Tissue round 12: the triceps (options {})\n\n",
-            options
-                .iter()
-                .map(|o| format!("`{o}`"))
-                .collect::<Vec<_>>()
-                .join(", ")
+            "\n## The triceps: origin bands (tissue rounds 12 and 13){}\n\n",
+            if named.is_empty() {
+                String::new()
+            } else {
+                format!(", options {named}")
+            }
         ));
         for note in band_notes
             .iter()

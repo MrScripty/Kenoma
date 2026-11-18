@@ -15,6 +15,20 @@ use nalgebra::DVector;
 
 pub type TestResult = Result<(), Box<dyn Error>>;
 
+/// Tissue round 13's toggle `TISSUE_BIND`: `area` binds every attachment
+/// on bone by its footprint's area per cube (cubes holding at least 0.1 of
+/// a face), `area:SHARE` at another share; unset or anything else, by the
+/// cubes the footprint's vertices fall in, as before
+/// (`BodySettings::bind_by_area`).
+pub fn bind_by_area() -> Option<f64> {
+    let text = std::env::var("TISSUE_BIND").ok()?;
+    match text.split_once(':') {
+        Some(("area", share)) => share.parse().ok(),
+        None if text == "area" => Some(0.1),
+        _ => None,
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];
