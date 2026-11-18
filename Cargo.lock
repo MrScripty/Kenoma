@@ -207,8 +207,21 @@ dependencies = [
 name = "arm_builder"
 version = "0.1.0"
 dependencies = [
+ "arm_volume",
  "biomech",
  "biomech_arm",
+ "nalgebra",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "arm_volume"
+version = "0.1.0"
+dependencies = [
+ "biomech",
  "nalgebra",
  "serde",
  "serde_json",

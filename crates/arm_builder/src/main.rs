@@ -6,6 +6,7 @@
 //! cargo run -p arm_builder                 # rewrite models/arm/arm.json and build-report.md
 //! cargo run -p arm_builder -- --check      # fail if the committed files differ from a fresh build
 //! cargo run -p arm_builder -- --look DIR   # write the bones and muscle paths in several poses to DIR, to look at
+//! cargo run -p arm_builder -- --volume     # only tissue-volume.json, from models/arm/volume/arm-surfaces.json (with --check: compare)
 //! ```
 
 // See the `biomech` crate root: element access on vectors and matrices is the
@@ -115,11 +116,13 @@ fn fibre_dynamics(spec: &spec::FibreDynamics) -> Result<FibreDynamicsDefinition,
 
 fn run() -> Result<(), BuildError> {
     let mut check = false;
+    let mut volume = false;
     let mut look: Option<PathBuf> = None;
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "--check" => check = true,
+            "--volume" => volume = true,
             "--look" => {
                 look = Some(PathBuf::from(arguments.next().ok_or_else(|| {
                     BuildError::Argument("--look needs a directory".into())
@@ -133,6 +136,14 @@ fn run() -> Result<(), BuildError> {
     let arm_directory = root.join("models").join("arm");
     let spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
     let atlas = atlas::Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
+    if volume {
+        // Only the tissue bodies from the labelled volume's shared surfaces
+        // (round P13), from the committed arm definition.
+        let path = arm_directory.join("arm.json");
+        let arm: ArmDefinition = serde_json::from_str(&read(&path)?)
+            .map_err(|source| BuildError::Json { path, source })?;
+        return tissue::build_volume(&atlas, &arm_directory, &arm, check);
+    }
 
     let skeleton = skeleton::build(&atlas, &spec)?;
     let mut definition = ArmDefinition {

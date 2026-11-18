@@ -22,6 +22,7 @@ pub mod tissue_elbow;
 pub mod tissue_mass;
 pub mod tissue_recording;
 pub mod tissue_stress;
+pub mod tissue_surfaces;
 
 pub use scaling::SHORTEST_TENDON;
 

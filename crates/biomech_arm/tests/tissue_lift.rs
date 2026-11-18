@@ -117,7 +117,7 @@ fn peak_memory_megabytes() -> f64 {
 /// The tissue elbow with its nine bodies, kept out of the bones; see the top
 /// of the file for muscle against muscle.
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
-    let tissue = TissueDefinition::atlas()?;
+    let tissue = common::solver::tissue_definition()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     // Every neighbouring pair of muscles is kept apart unless
     // `TISSUE_PAIRS` says otherwise (0: none).
