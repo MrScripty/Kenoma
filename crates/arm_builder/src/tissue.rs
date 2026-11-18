@@ -408,6 +408,8 @@ fn muscle_definition(
             .iter()
             .map(|(on, vertices, rule)| attachment(on, vertices, rule))
             .collect(),
+        // Set for the volume's surfaces by `build_from` (round P18).
+        held_tendon_of_origin_only: false,
         internal_tendon: muscle
             .internal_tendon
             .as_ref()
@@ -2008,7 +2010,14 @@ fn build_from(
                 format!(" {}", muscle.note)
             }
         ));
-        muscles.push(muscle_definition(muscle, surface, ends)?);
+        let mut definition = muscle_definition(muscle, surface, ends)?;
+        // Round P18: on the volume's surfaces the long head of biceps also
+        // touches the humerus with its internal tendon and, above the
+        // elbow, with its distal tendon; binding those took 117 of the 190 N
+        // of its belly off before the radius. The rule binds the tendon of
+        // origin in the groove, so the volume's definition says so.
+        definition.held_tendon_of_origin_only = source.is_volume() && !definition.held.is_empty();
+        muscles.push(definition);
     }
 
     // Tissue round 11: thin aponeuroses in place of slabs of tendon cubes,

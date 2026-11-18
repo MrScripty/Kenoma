@@ -434,6 +434,13 @@ Nothing in the book changes while the seated elbow stays an option and the play 
 
 **Checked, no change** (book pass P17, 0a4d7c7f): the seated elbow is not the default; no chapter quotes the 0.9–1.3 N·m/° target.
 
+## From round P18 (the elbow moment on the volume's surfaces; `reports/p18-volume-moment.md`)
+
+Nothing changes while `surfaces=volume` is off (the default): `tissue.json` and the atlas bodies are as they were. If the volume's surfaces are adopted, add to P13's list:
+
+- **Wherever the long head's binding in the groove is described** (`book/src/arm/anatomy.md`:92 "The long head is held in the groove" is about the line model and stands; a tissue chapter describing `held_on` would change): on the volume's surfaces the long head touches the humerus down most of the shaft and just above the elbow, so "bound wherever it lies on the humerus" bound its distal tendon too; the volume's definition binds only the tendon of origin (`held_tendon_of_origin_only`).
+- No chapter quotes P13's 2.0–2.1 N·m. If one is written from P13's report: after the curl's first 12 steps the moment on the volume's surfaces is 3.50 N·m (19.274°) with contact and 2.91 N·m (18.971°) with `interfaces=shared`, against 3.905 N·m (19.372°) on the atlas.
+
 ## From joint round 4 (R17 on the seated elbow: the radial head's oval and centre, its travel, Solitro's rig with flexion free, Eckstein's denominator; `reports/joint-round4-r17.md`)
 
 The atlas elbow, which the book's chapters and labs run, is unchanged, so nothing in the book changes while the seated elbow is not the default elbow. If the seated elbow is adopted, the proposals above change again:
