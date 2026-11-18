@@ -44,6 +44,13 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 Each step lists what it waits for. Agents work in worktrees. The lead merges in this order to avoid clashes in shared files (`tissue_arm.rs`, `arm_volume`, `coupled.rs`).
 
 1. **P18, the volume-surface moment discrepancy.** Running.
+1a. **Tissue round 13, anchorage on the default path** (2026-11-18, `reports/tissue-round13-anchorage.md`): done.
+    - **Committed:** the long head of biceps is bound by its tendon of origin only, on both paths; the lateral head of triceps is bound above the radial groove; brachioradialis is bound on the base of the styloid. The 2 kg curl was re-recorded: MET, stray 1.56°, 4,942 iterations.
+    - **Built as a toggle:** binding by footprint area (`TISSUE_BIND=area`). It makes the atlas and volume paths agree, and lifts P21's long head of triceps to 0.873. **Next:** a curl with the toggle, and the owner's decision on making it the default.
+    - **Still open:**
+      - the medial head of triceps is bound above the groove; a band below it failed, its upper part overlapping the short head of biceps;
+      - the biceps tendon is bound in the groove where it should slide;
+      - missing attachments: the lacertus fibrosus (needs a forearm fascia), the septa, the capsule ties, and the distal brachialis and medial-head origins.
 2. **Tissue round V1 on the volume surfaces:** the sliding fascia sleeve; the aponeurosis membrane; the triceps shared sheets; the common tendon as one label; the articularis capsule ties; the filler minimum round neurovascular bundles; fascia and skin as membranes. Waits for P18.
 3. **Filler, fat and fat pads as simulated solids** (r14f, r14i). Waits for V1.
 4. **Skin and subcutaneous fat**, stage S1 (r14h), with an IPC barrier for impacts and outside contact. Waits for step 3.

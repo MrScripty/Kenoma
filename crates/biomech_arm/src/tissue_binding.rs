@@ -6,7 +6,7 @@
 //! vertex of the footprint, so the count of bound nodes follows the
 //! triangles' density as much as the footprint's area (round P18): on the
 //! same footprint and lattice, cutting the atlas's triangles in four binds
-//! up to 18 % more nodes, and the same brachialis origin binds 141 nodes on
+//! up to 32 % more nodes, and the same brachialis origin binds 141 nodes on
 //! the atlas's surface and 208 on the volume's. This rule binds instead the
 //! corners of every cube that holds at least `share` of a cube face of the
 //! footprint's area, the area found by sampling every triangle that meets
