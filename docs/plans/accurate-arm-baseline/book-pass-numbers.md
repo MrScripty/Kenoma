@@ -339,3 +339,9 @@ Nothing changes while the toggles are off (the default). One number changes now 
 - **`book/src/tissue/fibres.md`:134** ("The ground substance has one shear modulus for every direction"): with `matrix-anisotropic` it has two (5.23 and 1.41 kPa at 300 Hz, Gennisson's ratio 0.27).
 - **`book/src/solving/coupling.md`:140** (the muscle's account): it gains the ledger's Prony line, the matrix's and tendon branches' dissipation.
 - The 32 mm block of relaxed muscle (the damping chapters' wobble) rings at 9.5 Hz with the Prony matrix, not 12.5 Hz, and keeps 0.35 of its amplitude a period.
+
+## From round P16 (the iterations begun below 1 N; `reports/p16-near-balance.md`)
+
+Nothing changes while the toggles are off (the default). The measurements contradict one sentence:
+
+- **`book/src/solving/saddles.md`:91**, "The linear convergence of the repaired stiffness is the reading that remains." P11 removed the repaired stiffness from most steps and the iterations below 1 N stayed (2,543 against 2,542). P16: at the median such iteration the shape is still 1.7 mm from where its search ends; the steps are accurate in energy but move nodes 0.1–2 mm for under 1 N, and the force after a full step grows with the step's length (median contraction 0.05 below 0.1 mm, 1.7 above 1 mm). A third of them are in searches of a halved move after a failed first search; pressure updates restart 4 %; round-off of the potential plays no part. The bullet's "Only 16 % … switching" stays (P16 with `ncg,lm=100`: 12 % follow a switch).

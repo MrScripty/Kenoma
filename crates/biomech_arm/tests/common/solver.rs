@@ -11,6 +11,7 @@ use biomech::tissue::coupled::{
 use biomech::tissue::fallback::{self, Continuation};
 use biomech::tissue::indefinite;
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
+use biomech::tissue::near_balance::{self, StepKind};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_damping::TissueDamping;
@@ -72,6 +73,16 @@ use biomech_arm::tissue_surfaces::TissueSurfaces;
 ///   most F times the tissue's kinetic energy), `start=consistent`
 ///   (a step from rest begins with the acceleration of the forces at its
 ///   start).
+/// - round P16: `near` (record every iteration and search, and where each
+///   search began; changes no result; with `NEAR_BALANCE_CSV` naming a file
+///   the records are appended to it), `loose=F` (searches that the contact
+///   pressures will be updated after stop at F N, then one search to the
+///   tolerance), `estop=E` (stop near the balance when a Newton step
+///   promises less than E J), `merit` (near the balance, a Newton step must
+///   also lower the forces' sum of squares), `exact-near` (with `lm=` or
+///   `ptc=`, try the exact stiffness first below 1 N), `stretch` (below 1 N,
+///   lengthen a shifted or positive step to the exact model's minimum along
+///   it).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
@@ -122,6 +133,12 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
                 })
             }
             None if item == "why" => path.newton.fallback.why = true,
+            None if item == "near" => path.newton.near.observe = true,
+            None if item == "merit" => path.newton.near.force_merit = true,
+            None if item == "exact-near" => path.newton.near.exact_first = true,
+            None if item == "stretch" => path.newton.near.stretch = true,
+            Some(("loose", force)) => path.newton.near.loose_updates = Some(force.parse()?),
+            Some(("estop", energy)) => path.newton.near.energy_stop = Some(energy.parse()?),
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
             None if item == "trust" => path.newton.fallback.trust = true,
             None if item == "negcurv" => path.newton.fallback.negative_curvature = true,
@@ -669,5 +686,143 @@ pub fn why(bodies: &[String]) -> Vec<String> {
             ));
         }
     }
+    lines
+}
+
+/// The iteration and search records kept since the last call
+/// (`TISSUE_PATH=near`, round P16), as summary lines; with
+/// `NEAR_BALANCE_CSV` naming a file, every record is appended to it, each
+/// line headed by `label`.
+pub fn near_balance(label: &str) -> Vec<String> {
+    let iterations = near_balance::take_iterations();
+    let searches = near_balance::take_searches();
+    if iterations.is_empty() && searches.is_empty() {
+        return Vec::new();
+    }
+    if let Ok(file) = std::env::var("NEAR_BALANCE_CSV") {
+        use std::io::Write;
+        if let Ok(mut out) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(file)
+        {
+            for r in &iterations {
+                let _ = writeln!(
+                    out,
+                    "I,{label},{},{},{},{:e},{:e},{:e},{},{},{:e},{},{},{},{:e},{},{:e},{:e},{:e},{:e},{:e},{:e},{},{:e}",
+                    r.search,
+                    r.origin.label(),
+                    r.iteration,
+                    r.residual,
+                    r.residual_norm,
+                    r.start_residual,
+                    r.node,
+                    r.body,
+                    r.node_volume,
+                    u8::from(r.same_node),
+                    u8::from(r.switched),
+                    r.kind.letter(),
+                    r.scale,
+                    r.trials,
+                    r.slope,
+                    r.curvature,
+                    r.step_largest,
+                    r.potential,
+                    r.change,
+                    r.next_residual,
+                    u8::from(r.switched_after),
+                    r.distance_to_end,
+                );
+            }
+            for r in &searches {
+                let _ = writeln!(
+                    out,
+                    "S,{label},{},{},{:e},{:e},{},{},{},{:e}",
+                    r.search,
+                    r.origin.label(),
+                    r.start_residual,
+                    r.end_residual,
+                    r.iterations,
+                    r.near,
+                    u8::from(r.converged),
+                    r.tolerance
+                );
+            }
+        }
+    }
+    let near: Vec<_> = iterations
+        .iter()
+        .filter(|r| r.residual < near_balance::NEAR)
+        .collect();
+    let count = near.len();
+    let mut lines = vec![format!(
+        "near ({label}): {} searches, {} iterations, {count} begun below {} N; steps \
+         lengthened so far {}",
+        searches.len(),
+        iterations.len(),
+        near_balance::NEAR,
+        near_balance::stretched()
+    )];
+    // By where the search began.
+    let mut origins: Vec<String> = searches.iter().map(|s| s.origin.label()).collect();
+    origins.sort();
+    origins.dedup();
+    for origin in &origins {
+        let of: Vec<_> = searches
+            .iter()
+            .filter(|s| &s.origin.label() == origin)
+            .collect();
+        let begun_near = of
+            .iter()
+            .filter(|s| s.start_residual < near_balance::NEAR)
+            .count();
+        let near_in: usize = of.iter().map(|s| s.near).sum();
+        let all: usize = of.iter().map(|s| s.iterations).sum();
+        lines.push(format!(
+            "near ({label}) {origin}: {} searches ({begun_near} begun below 1 N), {all} \
+             iterations, {near_in} below 1 N",
+            of.len()
+        ));
+    }
+    let share = |n: usize| 100.0 * n as f64 / count.max(1) as f64;
+    let by =
+        |f: &dyn Fn(&near_balance::IterationRecord) -> bool| near.iter().filter(|r| f(r)).count();
+    for kind in [
+        StepKind::Exact,
+        StepKind::Shifted,
+        StepKind::Positive,
+        StepKind::PositiveCg,
+        StepKind::Reused,
+        StepKind::Steepest,
+    ] {
+        let n = by(&|r| r.kind == kind);
+        if n > 0 {
+            lines.push(format!(
+                "near ({label}) steps {kind:?}: {n} ({:.0} %)",
+                share(n)
+            ));
+        }
+    }
+    let fast = by(&|r| r.next_residual < 0.1 * r.residual);
+    let slow = by(&|r| r.next_residual >= 0.1 * r.residual && r.next_residual < r.residual);
+    let rise = by(&|r| r.next_residual >= r.residual);
+    let cut = by(&|r| r.scale < 1.0);
+    let switched = by(&|r| r.switched_after);
+    let by_slope = by(&|r| {
+        let noise = 8.0 * f64::EPSILON * r.potential.abs();
+        r.change > 1e-4 * r.scale * r.slope + noise
+    });
+    let unresolved = by(&|r| r.predicted().abs() < 1e-12 * r.potential.abs());
+    lines.push(format!(
+        "near ({label}): force after the step below a tenth {fast} ({:.0} %), a tenth to one {slow} \
+         ({:.0} %), not lower {rise} ({:.0} %); step cut {cut} ({:.0} %); a contact switched over \
+         the step {switched} ({:.0} %); accepted by the slope, not the potential {by_slope}; \
+         predicted change below the potential's resolution {unresolved}",
+        share(fast),
+        share(slow),
+        share(rise),
+        share(cut),
+        share(switched)
+    ));
     lines
 }

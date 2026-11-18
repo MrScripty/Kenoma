@@ -30,6 +30,7 @@ pub mod membrane;
 pub mod mesh_contact;
 pub mod motion;
 pub mod multigrid;
+pub mod near_balance;
 pub mod newton;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ordering;

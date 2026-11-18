@@ -32,6 +32,7 @@ use super::fallback::{self, FallbackOptions, TrustRadius};
 use super::indefinite::{self, FailureRecord};
 use super::multigrid::forcing::Forcing;
 use super::multigrid::step as multigrid_step;
+use super::near_balance::{self, NearBalanceOptions, SearchObserver, StepKind};
 use super::semismooth::{self, Semismooth};
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
@@ -306,6 +307,10 @@ pub struct PathOptions {
     /// positive definite other than the positive stiffness alone, and their
     /// diagnosis ([`super::fallback`]); each off by default.
     pub fallback: FallbackOptions,
+    /// Round P16. The record of the iterations near the balance, and ways
+    /// of stopping or stepping there ([`super::near_balance`]); each off by
+    /// default.
+    pub near: NearBalanceOptions,
 }
 
 /// How the shift of [`PathOptions::shift`] is laid on the coordinates.
@@ -520,6 +525,62 @@ fn line_search(
                 } else {
                     scale * 0.5
                 };
+            }
+            Err(SolidError::Deformation { .. }) => scale *= 0.5,
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(None)
+}
+
+/// [`NearBalanceOptions::force_merit`]: the backtracking line search of
+/// [`line_search`], halving, that also asks the free forces' sum of squares
+/// to fall as a Newton step promises ([`near_balance::force_merit_met`]);
+/// `None` when no step of [`MAX_HALVINGS`] passes both tests.
+#[allow(clippy::too_many_arguments)]
+fn merit_line_search(
+    system: &System<'_>,
+    x: &[Vector3<f64>],
+    step: &[Vector3<f64>],
+    slope: f64,
+    energy: f64,
+    loads: &[Vector3<f64>],
+    held: &[Held],
+    potential: &dyn Fn(f64, &[Vector3<f64>]) -> f64,
+    start_squares: f64,
+) -> Result<Option<Accepted>, SolidError> {
+    let start = potential(energy, x);
+    let size = start.abs().max(energy.abs());
+    let noise = 8.0 * f64::EPSILON * size;
+    let resolution = POTENTIAL_RESOLUTION * size;
+    let squares = |gradient: &[Vector3<f64>]| -> f64 {
+        free_residual(gradient, loads, held)
+            .0
+            .iter()
+            .map(Vector3::norm_squared)
+            .sum()
+    };
+    let mut scale = 1.0;
+    for _ in 0..MAX_HALVINGS {
+        let trial: Vec<Vector3<f64>> = x.iter().zip(step).map(|(p, d)| p + d * scale).collect();
+        counters::count(Counter::LineSearchTrials);
+        counters::count(Counter::ForceEvaluations);
+        match system.evaluate(&trial, None, Curvature::Exact) {
+            Ok(candidate) => {
+                let value = potential(candidate.energy, &trial);
+                let required = SUFFICIENT_DECREASE * scale * slope;
+                let by_potential = value <= start + required + noise
+                    || (required.abs() < resolution && value <= start + resolution);
+                if by_potential
+                    && near_balance::force_merit_met(
+                        start_squares,
+                        squares(&candidate.gradient),
+                        scale,
+                    )
+                {
+                    return Ok(Some((trial, scale)));
+                }
+                scale *= 0.5;
             }
             Err(SolidError::Deformation { .. }) => scale *= 0.5,
             Err(error) => return Err(error),
@@ -1069,6 +1130,8 @@ pub fn minimise_with(
     } else {
         BlockMatrix::for_elements::<[usize; 0]>(0, &[])
     };
+    // The record of the search ([`PathOptions::near`]).
+    let mut observer = SearchObserver::new(path.near.observe, system);
     for iteration in 0..=options.max_iterations {
         let (mut residual, largest) = free_residual(&state.gradient, loads, held);
         if iteration == 0 {
@@ -1076,8 +1139,20 @@ pub fn minimise_with(
         }
         // How far the contact pressures miss their complementarity
         // condition ([`PathOptions::semismooth`]); zero when they are held.
-        if contact.is_some() {
-            semismooth::observe(&constraints, x, largest)?;
+        let switched = if contact.is_some() {
+            semismooth::observe(&constraints, x, largest)?
+        } else {
+            false
+        };
+        if path.near.observe {
+            observer.begin(
+                iteration,
+                x,
+                &residual,
+                largest,
+                potential(state.energy, x),
+                switched,
+            );
         }
         let unmet = match solving {
             Some(_) => semismooth::residual(&constraints, x)?,
@@ -1086,6 +1161,7 @@ pub fn minimise_with(
         let balanced = largest <= options.force_tolerance && unmet <= options.force_tolerance;
         if balanced || iteration == options.max_iterations {
             counters::add(Counter::Iterations, iteration as u64);
+            observer.finish(iteration, x, largest, balanced, options.force_tolerance);
             if path.diagnose && assembled && largest <= options.force_tolerance {
                 probe(
                     ProbeKind::Balance,
@@ -1116,6 +1192,7 @@ pub fn minimise_with(
         } else {
             None
         };
+        let was_reused = reused.is_some();
         if reused.is_some() {
             counters::count(Counter::ReusedSteps);
         } else if reuse_next {
@@ -1158,12 +1235,16 @@ pub fn minimise_with(
                 .sqrt();
             forcing.tolerance(norm, options.force_tolerance)
         };
+        // Near the balance the exact stiffness is tried before the shift
+        // that shrinks with the force ([`NearBalanceOptions::exact_first`]).
+        let exact_first =
+            continuing.is_some() && path.near.exact_first && largest < near_balance::NEAR;
         let exact = if reused.is_some() {
             reused
         } else if positive_only > 0 {
             positive_only -= 1;
             None
-        } else if adapting || continuing.is_some() {
+        } else if adapting || (continuing.is_some() && !exact_first) {
             None
         } else {
             counters::count(Counter::ExactAttempts);
@@ -1222,6 +1303,7 @@ pub fn minimise_with(
             }
             exact
         };
+        let exact_found = exact_first && exact.is_some();
         // The shifted stiffness ([`PathOptions::shift`]).
         let exact = match (exact, path.shift) {
             (None, _) if continuing.is_some() => continuing.and_then(|(continuation, size)| {
@@ -1436,10 +1518,45 @@ pub fn minimise_with(
             }
         }
         let mut slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
+        let mut steepest = false;
         if slope.is_nan() || slope >= 0.0 {
             // Not a descent direction: fall back to steepest descent.
             step = downhill;
             slope = -residual.iter().map(Vector3::norm_squared).sum::<f64>();
+            steepest = true;
+        }
+        // How the step was made ([`PathOptions::near`]).
+        let kind = if was_reused {
+            StepKind::Reused
+        } else if steepest {
+            StepKind::Steepest
+        } else if fallen_back {
+            if trust_step.is_some() {
+                StepKind::PositiveCg
+            } else {
+                StepKind::Positive
+            }
+        } else if shift_used.is_some() || (continuing.is_some() && !exact_found) {
+            StepKind::Shifted
+        } else {
+            StepKind::Exact
+        };
+        let newton_kind = matches!(kind, StepKind::Exact | StepKind::Shifted);
+        // The energy test near the balance ([`NearBalanceOptions::energy_stop`]):
+        // the step promises less than the energy asked for, and is not taken.
+        if let Some(energy) = path.near.energy_stop {
+            if newton_kind && largest < near_balance::NEAR && -0.5 * slope < energy {
+                counters::add(Counter::Iterations, iteration as u64);
+                observer.finish(iteration, x, largest, true, options.force_tolerance);
+                return Ok(NewtonReport {
+                    converged: true,
+                    iterations: iteration,
+                    residual: largest,
+                    energy: state.energy,
+                    linear_iterations,
+                    positive_steps,
+                });
+            }
         }
         // The tied nodes move as the nodes they follow. The slope is
         // unchanged: the residual is zero on them.
@@ -1460,9 +1577,59 @@ pub fn minimise_with(
             }
             None => None,
         };
-        let accepted = match curved {
-            Some(accepted) => Some(accepted),
-            None => line_search(
+        // A step whose length the exact stiffness's model along it says is
+        // too short is lengthened to that model's minimum
+        // ([`NearBalanceOptions::stretch`]).
+        if path.near.stretch
+            && largest < near_balance::NEAR
+            && assembled
+            && matches!(
+                kind,
+                StepKind::Shifted | StepKind::Positive | StepKind::PositiveCg
+            )
+        {
+            let curvature: f64 = stiffness
+                .multiply(&step)
+                .iter()
+                .zip(&step)
+                .map(|(k, d)| k.dot(d))
+                .sum();
+            if curvature > 0.0 {
+                let length = (-slope / curvature).min(near_balance::STRETCH_LIMIT);
+                if length > 1.0 {
+                    for d in &mut step {
+                        *d *= length;
+                    }
+                    slope *= length;
+                    near_balance::count_stretch();
+                }
+            }
+        }
+        let trials_before = if path.near.observe {
+            counters::snapshot().line_search_trials
+        } else {
+            0
+        };
+        // The forces' sum of squares as a second test near the balance
+        // ([`NearBalanceOptions::force_merit`]).
+        let merit = if path.near.force_merit && newton_kind && largest < near_balance::NEAR {
+            merit_line_search(
+                system,
+                x,
+                &step,
+                slope,
+                state.energy,
+                loads,
+                held,
+                &potential,
+                residual.iter().map(Vector3::norm_squared).sum(),
+            )?
+        } else {
+            None
+        };
+        let accepted = match (curved, merit) {
+            (Some(accepted), _) | (None, Some(accepted)) => Some(accepted),
+            (None, None) => line_search(
                 system,
                 x,
                 &step,
@@ -1476,6 +1643,7 @@ pub fn minimise_with(
         let Some((next, scale)) = accepted else {
             // No acceptable step: report the current, unconverged state.
             counters::add(Counter::Iterations, iteration as u64);
+            observer.finish(iteration, x, largest, false, options.force_tolerance);
             return Ok(NewtonReport {
                 converged: false,
                 iterations: iteration,
@@ -1485,6 +1653,16 @@ pub fn minimise_with(
                 positive_steps,
             });
         };
+        if path.near.observe {
+            observer.stepped(
+                kind,
+                scale,
+                counters::snapshot().line_search_trials - trials_before,
+                slope,
+                &step,
+                (assembled && !was_reused).then_some(&stiffness),
+            );
+        }
         x.copy_from_slice(&next);
         // Keep rounding from moving the tied nodes off their places.
         extension.place(x);
