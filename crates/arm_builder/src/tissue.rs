@@ -2015,8 +2015,10 @@ fn build_from(
         // touches the humerus with its internal tendon and, above the
         // elbow, with its distal tendon; binding those took 117 of the 190 N
         // of its belly off before the radius. The rule binds the tendon of
-        // origin in the groove, so the volume's definition says so.
-        definition.held_tendon_of_origin_only = source.is_volume() && !definition.held.is_empty();
+        // origin in the groove, so the volume's definition says so. Tissue
+        // round 13 (owner, 2026-11-18): the atlas's too, where the same rule
+        // bound 6 nodes of the belly's first station to the humerus.
+        definition.held_tendon_of_origin_only = !definition.held.is_empty();
         muscles.push(definition);
     }
 
