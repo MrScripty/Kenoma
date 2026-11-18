@@ -371,3 +371,10 @@ Nothing in the book changes while the seated elbow stays an option and the play 
 - **The real-elbow curl's quoted numbers** (the joint round's 0.027°, 9.211 J, 2162 steps) → 0.109°, 9.193 J, 2267 steps; deepest overlap 66.4 % of the cartilage.
 - **Wherever the 0.9-1.3 N·m/° target at 90° is quoted** (R14l's C4 and the posterior bundle's test b, e.g. `book/src/joints/ligaments-3d.md`), it is a post-slack slope of whole cadaver preparations (R16); like for like, the cadaver secants are 0.38-0.66 (roth2021) and ≤ 0.41 N·m/° (solitro2021). R14l's derived 17-39 N/mm of missing medial stiffness is withdrawn.
 
+## From round P18 (the elbow moment on the volume's surfaces; `reports/p18-volume-moment.md`)
+
+Nothing changes while `surfaces=volume` is off (the default): `tissue.json` and the atlas bodies are as they were. If the volume's surfaces are adopted, add to P13's list:
+
+- **Wherever the long head's binding in the groove is described** (`book/src/arm/anatomy.md`:92 "The long head is held in the groove" is about the line model and stands; a tissue chapter describing `held_on` would change): on the volume's surfaces the long head touches the humerus down most of the shaft and just above the elbow, so "bound wherever it lies on the humerus" bound its distal tendon too; the volume's definition binds only the tendon of origin (`held_tendon_of_origin_only`).
+- No chapter quotes P13's 2.0–2.1 N·m. If one is written from P13's report: after the curl's first 12 steps the moment on the volume's surfaces is 3.50 N·m (19.274°) with contact and 2.91 N·m (18.971°) with `interfaces=shared`, against 3.905 N·m (19.372°) on the atlas.
+

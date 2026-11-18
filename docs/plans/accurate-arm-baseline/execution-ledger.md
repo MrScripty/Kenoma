@@ -706,3 +706,15 @@ On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); repo
   - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
 - **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 
+## 2026-11-17 — P18: why the elbow moment halves on the volume's surfaces
+
+On `worktree-agent-a2a2f8bc9d46b1bcb` (from `190c19fe`, merged with `feature/accurate-arm-baseline` at `e95ee8ce`); report `reports/p18-volume-moment.md`.
+
+- **Cause (build error, fixed on the volume path):** the long head's `held_on = ["humerus"]` area is "every vertex within 2 mm of the humerus"; on the volume's shared surfaces that reaches its internal tendon and its distal tendon above the elbow, and 16 distal-tendon nodes were bound to the humerus. After the curl's 12 steps they took 117 of the 190 N of its belly off before the radius (29 N reached it; atlas 101 N). New `TissueMuscleDefinition::held_tendon_of_origin_only` (serde default false, absent from `tissue.json`), written by `arm_builder --volume`; `tissue-volume.json` rebuilt.
+- **12 steps:** moment 2.115 → 3.498 N·m (atlas 3.905), 18.867° → 19.274° (atlas 19.372°); contact 122 / 1,240 / 238 iterations (atlas 126 / 322 / 296); with `interfaces=shared` 1.961 → 2.907 N·m, 49 / 1,120 / 196.
+- **The remaining −0.41 N·m is real, body by body:** long head −0.61 (presses 31 N into the brachialis it now lies on), brachioradialis +0.44 (grown, larger arm at the radius), triceps −0.17 (passive; small insertions), pronator teres −0.15 (presses on the radius), brachialis +0.12. Fill fractions, volumes, fibre fields, internal tendons, fat/fascia/filler (not solver bodies): no effect. Bound nodes follow vertex density (brachialis origin 208 against 141 nodes for the same 37 cm²).
+- **Whole 2 kg curl, `surfaces=volume`: FAILED** after 3 h 47 min (a tissue solve not converged: 400 iterations, 5.17 N left at (61, 1058, 212) mm, just above the epicondyles). With `interfaces=shared`: stopped by the lead after 9 h 31 min, no result (turn to 20° took 689 s; the test prints nothing more until the end). The 12-step counts do not predict the moving curl.
+- **Bit-exact off:** with no `TISSUE_PATH` 126 / 322 / 296 iterations, 19.372093°, 3.905026 N·m (P13's); `arm_builder --check` and `--volume --check` pass.
+- **New:** `crates/biomech_arm/tests/volume_moment.rs` (body-by-body elbow moment, binding and tension along each body; a regression test for the fix).
+- **Checks:** workspace 1,137 passed, 4 failed (the known: wrist strength, the atlas 2 kg curl, supraspinatus, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+
