@@ -163,6 +163,42 @@ pub struct TissueMuscleDefinition {
     /// run from origin to insertion.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub internal_tendon: Option<InternalTendonDefinition>,
+    /// The deep fascia over the muscle's free surface, bonded to it (tissue
+    /// round 11, R14b rank 3; a variant's option, absent from the committed
+    /// definition): see [`FasciaDefinition`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fascia: Option<FasciaDefinition>,
+}
+
+/// The brachial fascia over a muscle (tissue round 11): a membrane embedded
+/// in the triangles of the muscle's surface that lie on no other muscle and
+/// no bone, the deep fascia's share of that surface. The sleeve is bonded
+/// to each muscle where it lies on it; its continuity from one muscle to the
+/// next and its sliding over them are not built. Its fibres are two crossed
+/// families at `±crossed_angle` to the humerus's axis, except within
+/// `distal_reach` above the elbow's centre, where one runs along the axis
+/// and one round it, with `distal_shares` of the fibre modulus (R14g2
+/// section 1.3, after `macchi2014`).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct FasciaDefinition {
+    /// The triangles of the muscle's surface the fascia covers.
+    pub triangles: Vec<u32>,
+    /// Thickness, in metres.
+    pub thickness: f64,
+    /// Matrix constant `C₁`, in pascals.
+    pub matrix_c1: f64,
+    /// Modulus of the straightened fibres, all families together, pascals.
+    pub fibre_modulus: f64,
+    /// Angle of each crossed family to the humerus's axis, in radians.
+    pub crossed_angle: f64,
+    /// How far above the elbow's centre the longitudinal and circumferential
+    /// families take over, in metres.
+    pub distal_reach: f64,
+    /// Shares of the fibre modulus along and round the axis there.
+    pub distal_shares: [f64; 2],
+    pub source: String,
+    pub note: String,
 }
 
 /// Where a muscle's internal tendon lies inside its body.
@@ -174,6 +210,49 @@ pub struct InternalTendonDefinition {
     pub from_insertion: f64,
     pub face: InternalTendonFace,
     /// Sources of the values and how they were chosen.
+    pub source: String,
+    pub note: String,
+    /// A thin aponeurosis in place of the layer of tendon cubes (tissue
+    /// round 11, R14b; a variant's option, absent from the committed
+    /// definition): see [`AponeurosisDefinition`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub aponeurosis: Option<AponeurosisDefinition>,
+}
+
+/// How a superficial aponeurosis ([`InternalTendonFace::AwayFromBone`]) is
+/// built when it is not the default slab of tendon cubes (tissue round 11,
+/// `reports/tissue-round11-transverse.md`). The measured sheet is about
+/// 0.5 mm thick, about 200 MPa along its fibres and about 1 MPa across
+/// (`shan2019`, `grega2020`; R14b section 2); a lattice of 8 mm cubes
+/// cannot hold it as cubes, so it is either the thinnest layer of cubes
+/// with the sheet's stiffness across it spread over the layer, or an
+/// embedded membrane.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct AponeurosisDefinition {
+    /// Depth of the band of cubes the fibres end on, in cubes (the default
+    /// slab is 1.5: the outer layer of cut cubes and the whole cubes under
+    /// it; 0.5 keeps the outermost layer only).
+    pub depth_cubes: f64,
+    /// Half the angle round the body, about the direction away from the
+    /// bone, that the band covers, in radians (the default slab's is 45°,
+    /// `AWAY_HALF_ANGLE`); `None` keeps that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub half_angle: Option<f64>,
+    /// The sheet's thickness, in metres.
+    pub thickness: f64,
+    /// Its modulus along its fibres (along the muscle), in pascals.
+    pub along_modulus: f64,
+    /// Its modulus across them, in its plane, in pascals.
+    pub across_modulus: f64,
+    /// `false`: the band's cubes keep the tendon law along the muscle, and
+    /// their ground substance carries the sheet's stiffness across, spread
+    /// over the layer (shear modulus `E_across t / (3 h)`). `true`: the
+    /// band's cubes are muscle ground substance without fibres, and the
+    /// sheet is an incompressible membrane embedded in the body's surface
+    /// over the band and the tendon of insertion
+    /// ([`biomech::tissue::embedded_sheet`]).
+    pub membrane: bool,
     pub source: String,
     pub note: String,
 }
