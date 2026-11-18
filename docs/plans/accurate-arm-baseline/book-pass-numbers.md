@@ -496,3 +496,15 @@ If the seated elbow is adopted, joint round 4's proposals above change again:
 - **The weight-curl lab's chapter (`whole-arm-1d.md`, "Try it: raising a weight"):** fibre work 8.67 → 8.69 J, stretch −2.49 → −2.47 J, gained 7.96 → 7.98 J, biceps long at 110° 0.16 → 0.17; no weight 1.16 → 1.18 J; fast 9.39 → 9.41 J; stretching 8.92 → 8.94 J and 8.22 → 8.24 J; 9 kg 34.93 → 34.95 J; 9 kg in 0.5 s falls 9.9 → 9.8 N·m short (the lab test's quotes were updated, as the test's convention is).
 - **The real elbow's chapter (`real-elbow`):** the lab's holding force at 60° 280 → 277 N (`the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured`, failing); the curl's fibre work 8.667 → 8.686 J (hinged) and 8.77 → 8.79 J (real elbow), 714 → 715 and 1753 → 1750 steps (`real_elbow.rs`, failing; real-elbow code is another lane's, not changed).
 - **Tendon friction:** wherever the line model's pulleys are called frictionless, add the capstan option (off): ±0.2–2.4 % of wrist strength, ±4.5 % of grip at μ 0.03 (R18g's candidate section "The capstan equation").
+## From shoulder round 1 (2026-11-18)
+
+The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no quoted number changes yet. When the owner makes it the default, these sentences change (`reports/shoulder-round1-girdle.md`):
+
+- `book/src/muscle/whole-arm-1d.md:28` "The model has five rigid parts: the shoulder blade and collar bone, which are fixed in space" -> seven parts; the clavicle and scapula move with the humerus by a measured rhythm.
+- `book/src/muscle/whole-arm-1d.md:274` shoulder strength against Holzbaur's men: abduction 0.41 -> 0.21, adduction 1.29 -> 1.22 (with the reason: the scapula's muscles are absent).
+- `book/src/muscle/whole-arm-1d.md:270` the Ackland comparison: still three of the other sign (subscapularis now in abduction at 94°) and nine far (teres major in flexion replaces subscapularis).
+- `book/src/muscle/whole-arm-1d.md:322` and `book/src/arm/anatomy.md:213` "The scapula and clavicle are fixed": the girdle moves by a rhythm; what stays left out is its own muscles and its free motion on the ribs.
+- `book/src/skeleton/joints.md:108` the shoulder blade and collar bone: add the SC and AC centres and the rhythm.
+- The whole-arm run's quoted numbers (0.30°, 9.88 J, 0.87 J, 9.01 J; infraspinatus 0.80, deltoid_acromial 0.68, deltoid_clavicular 0.56) -> 0.31°, 9.90 J, 0.87 J, 9.04 J; deltoid_clavicular 0.74, infraspinatus 0.68, deltoid_acromial 0.62.
+- `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
+- New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).

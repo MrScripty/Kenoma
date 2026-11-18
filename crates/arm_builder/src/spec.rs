@@ -9,6 +9,9 @@ use serde::Deserialize;
 #[serde(deny_unknown_fields)]
 pub struct Spec {
     pub name: String,
+    /// The shoulder girdle as moving bones (`crate::girdle`).
+    #[serde(default)]
+    pub girdle: Option<crate::girdle::GirdleSpec>,
     pub subject: Subject,
     pub activation: Activation,
     pub fibre_dynamics: FibreDynamics,

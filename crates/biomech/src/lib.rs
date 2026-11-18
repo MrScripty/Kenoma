@@ -13,6 +13,7 @@ pub mod anthropometry;
 pub mod control;
 pub mod convergence;
 pub mod descent;
+pub mod drive;
 pub mod fit;
 pub mod geometry;
 pub mod inertia;
