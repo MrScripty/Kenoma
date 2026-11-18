@@ -89,6 +89,12 @@ pub struct RadialPlay {
     /// (joint round 3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub centre: Option<HeadCentre>,
+    /// A dashpot in parallel with the ring, in N·s/m, on the head's speed
+    /// square to the forearm's axis relative to the ulna (joint round 5: the
+    /// annular ligament damped as the elbow's other ligaments are, after
+    /// `rahman2018mcl`); `None` for none. It acts only in motion.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub damping: Option<f64>,
 }
 
 impl RadialPlay {
@@ -105,6 +111,7 @@ impl RadialPlay {
                 long_axis_at_notch: 0.0,
             }),
             centre: None,
+            damping: None,
         }
     }
 
@@ -281,9 +288,22 @@ impl ForceElement for AnnularSpring {
             Ok(k.force_on_link(link, &(v * torque), &(at + u * 0.5))?
                 + k.force_on_link(link, &(-v * torque), &(at - u * 0.5))?)
         };
-        let on_radius = k.force_on_link(self.radius_link, &found.force_on_radius, &at)?
+        // The dashpot: the head's speed square to the axis, relative to the
+        // point of the ulna it passes over.
+        let mut dissipation = 0.0;
+        let mut force_on_radius = found.force_on_radius;
+        if let (Some(c), Some((_, velocities))) = (self.play.damping, state.motion) {
+            let on_ulna_now =
+                k.rotation(self.ulna_link)?.transpose() * (at - k.origin(self.ulna_link)?);
+            let relative = velocities.point(self.radius_link, &self.on_radius)?
+                - velocities.point(self.ulna_link, &on_ulna_now)?;
+            let across = relative - axis * relative.dot(&axis);
+            force_on_radius -= across * c;
+            dissipation = c * across.norm_squared();
+        }
+        let on_radius = k.force_on_link(self.radius_link, &force_on_radius, &at)?
             + couple(self.radius_link, found.torque_on_radius)?;
-        let on_ulna = k.force_on_link(self.ulna_link, &(-found.force_on_radius), &at)?
+        let on_ulna = k.force_on_link(self.ulna_link, &(-force_on_radius), &at)?
             + couple(self.ulna_link, -found.torque_on_radius)?;
         *forces
             .get_mut(self.radius_link)
@@ -293,7 +313,7 @@ impl ForceElement for AnnularSpring {
             .ok_or_else(|| unknown(self.ulna_link))? += on_ulna;
         Ok(ElementLoad {
             energy: found.energy,
-            dissipation: 0.0,
+            dissipation,
         })
     }
 }

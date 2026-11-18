@@ -96,6 +96,10 @@ mod pb_wrap;
 pub(super) struct SeatedSpec {
     note: String,
     notch_note: String,
+    /// The large-strain pressure law for both joints' cartilage (joint
+    /// round 5).
+    large_strain: bool,
+    large_strain_note: String,
     dish: DishSpec,
     incongruity: IncongruitySpec,
     outline: OutlineSpec,
@@ -142,6 +146,9 @@ struct IncongruitySpec {
     depth_gap_mm: f64,
     edge_factor: f64,
     note: String,
+    /// The largest gap beyond the sectors' middles (joint round 5).
+    tip_cap_mm: f64,
+    tip_cap_note: String,
 }
 
 /// The notch's articular outline on its grid (joint round 4, R17 section 4).
@@ -170,9 +177,12 @@ struct RadialPlaySpec {
     long_axis_at_notch_deg: f64,
     centre_offset_mm: f64,
     centre_lateral_at_deg: f64,
+    /// The ring's dashpot (joint round 5).
+    damping_n_s_per_mm: f64,
     note: String,
     head_note: String,
     centre_note: String,
+    damping_note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -822,6 +832,9 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         axis: list(&pole),
     });
     pair.dish_half_angle = round(half_angle);
+    // Cartilage cannot be pressed thinner than nothing (joint round 5).
+    pair.cartilage.large_strain = seated_spec.large_strain;
+    definition.humeroulnar.cartilage.large_strain = seated_spec.large_strain;
     // The notch's incongruity: the coronoid tip is the end of the notch
     // that faces forward in the seated pose.
     let gap_spec = &seated_spec.incongruity;
@@ -847,6 +860,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         sector_edge_gap: round(gap_spec.sector_edge_gap_mm * MM),
         depth_gap: round(gap_spec.depth_gap_mm * MM),
         edge_factor: gap_spec.edge_factor,
+        tip_cap: Some(round(gap_spec.tip_cap_mm * MM)),
     });
     // The notch's articular outline (joint round 4): the grid cells with one
     // of the seated ulna's notch surface points near their middle.
@@ -875,6 +889,8 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             offset: round(play_spec.centre_offset_mm * MM),
             lateral_at: round(play_spec.centre_lateral_at_deg.to_radians()),
         }),
+        // N·s/mm to N·s/m.
+        damping: Some(round(play_spec.damping_n_s_per_mm * 1e3)),
     });
     let r = motion.rotation;
     definition.seating = Some(SeatingDefinition {
@@ -909,10 +925,16 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         ),
     ));
     definition.provenance.push(provenance(
+        "cartilage pressure law of the seated elbow",
+        "measured",
+        "bei2004",
+        &seated_spec.large_strain_note,
+    ));
+    definition.provenance.push(provenance(
         "incongruity of the trochlear notch",
         "measured",
         &gap_spec.source,
-        &gap_spec.note,
+        &format!("{} {}", gap_spec.note, gap_spec.tip_cap_note),
     ));
     definition.provenance.push(provenance(
         "articular outline of the trochlear notch",
@@ -925,8 +947,8 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         "derived",
         &play_spec.source,
         &format!(
-            "{} {} {}",
-            play_spec.note, play_spec.head_note, play_spec.centre_note
+            "{} {} {} {}",
+            play_spec.note, play_spec.head_note, play_spec.centre_note, play_spec.damping_note
         ),
     ));
     definition.provenance.push(provenance(
@@ -1075,7 +1097,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             mm(reference_gap),
         ),
         format!(
-            "Notch incongruity (`eckstein1993` and `eckstein1994`, read in full, proposed for the registry by R15; R15 section 4.2): the notch's surface stands off the trochlea by the clearance plus a gap that is zero at the middles of the two contact sectors ({:.0}° and {:.0}° of the arc from the coronoid tip, 0°, to the olecranon tip, 180°), {:.2} mm at their edges (±{:.0}° and ±{:.0}°), at most {:.2} mm in the notch's depth, and {:.2} times that at its medial and lateral edges; the coronoid tip is the notch's end at {:.3} rad. On unless `ElbowOptions::congruent_notch`.",
+            "Notch incongruity (`eckstein1993` and `eckstein1994`, read in full, proposed for the registry by R15; R15 section 4.2): the notch's surface stands off the trochlea by the clearance plus a gap that is zero at the middles of the two contact sectors ({:.0}° and {:.0}° of the arc from the coronoid tip, 0°, to the olecranon tip, 180°), {:.2} mm at their edges (±{:.0}° and ±{:.0}°), at most {:.2} mm in the notch's depth, and {:.2} times that at its medial and lateral edges; beyond the sectors' middles, towards the tips, at most {:.2} mm, edges included (joint round 5, R18h section 3.3); the coronoid tip is the notch's end at {:.3} rad. On unless `ElbowOptions::congruent_notch`.",
             gap_spec.sector_middles_deg[0],
             gap_spec.sector_middles_deg[1],
             gap_spec.sector_edge_gap_mm,
@@ -1083,6 +1105,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             gap_spec.sector_half_widths_deg[1],
             gap_spec.depth_gap_mm,
             1.0 + gap_spec.edge_factor,
+            gap_spec.tip_cap_mm,
             coronoid_angle,
         ),
         format!(

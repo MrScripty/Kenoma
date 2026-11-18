@@ -115,6 +115,7 @@
       -0.0020252644,
       -0.0001020928
     ],
+    "profile_ramp": 0.002,
     "notch_along": [
       -0.0187525,
       0.000635
@@ -137,7 +138,7 @@
       "youngs_modulus": 6000000.0,
       "poisson_ratio": 0.4,
       "thickness": 0.00187,
-      "large_strain": false,
+      "large_strain": true,
       "damping": 80000000.0,
       "damping_depth": 0.0001
     },
@@ -153,7 +154,8 @@
       ],
       "sector_edge_gap": 0.0003,
       "depth_gap": 0.001,
-      "edge_factor": 1.45
+      "edge_factor": 1.45,
+      "tip_cap": 0.0003
     },
     "articular_cells": [
       10,
@@ -764,7 +766,7 @@
       "youngs_modulus": 6000000.0,
       "poisson_ratio": 0.4,
       "thickness": 0.0018525,
-      "large_strain": false,
+      "large_strain": true,
       "damping": 80000000.0,
       "damping_depth": 0.0001
     },
@@ -2687,6 +2689,12 @@
       "note": "One axis, a polynomial profile for the trochlea and a ball for the capitellum centred on the axis, fitted together to the surface points of the atlas humerus. Chosen. The windows pick the articular part of the lower end of the humerus and leave out the fossae above it; the trim discards points further from a first fit than the stated distance before the final fit. They were set by looking at where the surface points lie, and the fit errors are reported for what they select."
     },
     {
+      "of": "trochlea beyond its crests",
+      "kind": "constructed",
+      "source": "",
+      "note": "Constructed continuation (joint round 5; R18h section 2.4; owner's approval of 2026-11-18). No paper measures the trochlea's surface beyond the crests of the medial flange and the lateral ridge (R18h section 2.3). Beyond each end of the fitted range the profile's second derivative falls linearly to zero over this length, and the profile then runs straight on, so radius, slope and second derivative are continuous (before: a straight line, whose second derivative jumps to zero at the crest; that step in the contact force stalled P20's balance search at 139 degrees). R18h derives 1-2 mm. 2 mm is taken because it follows the atlas bone best: laterally the surface then curves down into the capitulotrochlear groove (bone radius 9.41 / 9.09 mm at 1 / 2 mm past the end, against the atlas's medians of 9.5 / 8.7 mm; 9.44 / 9.36 mm with the straight line), and medially the flange stays within 0.1 mm of the atlas's 12.6 mm median for 3 mm, where the atlas rolls off (R18h section 2.2; computed in joint-round5-seating.md). Laterally cartilage runs on over the groove into the capitellum (misir2021, miyamura2019); medially the cartilage's edge is unmeasured."
+    },
+    {
       "of": "joint surfaces of the ulna and radius",
       "kind": "chosen",
       "source": "",
@@ -2735,10 +2743,16 @@
       "note": "Derived seating rule (joint round 3; R15 section 2, owner's approval of 2026-11-17): the dish's own axis is put through the capitellum's centre with the forearm in neutral rotation (forearm_pronation 0, thumb-up), not in the atlas's supination (-77.4 degrees). In vivo the radiocapitellar joint is most congruent in pronation and the head lies 2.4 mm (IQR 1.5-3.2) dorsal of the capitellum's centre in extension and supination against 0.7 mm (0.3-1.4) in pronation (geyer2025, read in full, 40 elbows, unloaded MRI); neutral is R15's recommendation between the two. The tilt this gives on the forearm's axis is a fit to the bones, not a measured angle: a dish of the measured curvature (12.3 mm) on a capitellum of 11.83 mm with its cartilage and clearance bears on its rim when its axis is 2 degrees off (R15 section 2), and published angles scatter by more than that. Printed beside the derived tilt, not used: the radial neck's axis lies 5.1 +/- 2.2 degrees from the forearm's rotation axis (velasquezgarcia2026, abstract, 20 forearms, CT); the head tilts 4.2-9.8 degrees on its neck (kadel2020 and luenam2021 rim-line proxies, computed in R15; swieszkowski2001's 9.5 and 2.5 degrees combined, abstract). The neck's axis is fitted here to circles through the radius's surface points in 1 mm slabs from 14 to 22 mm below its proximal tip (R15's window; chosen)."
     },
     {
+      "of": "cartilage pressure law of the seated elbow",
+      "kind": "measured",
+      "source": "bei2004",
+      "note": "Joint round 5 (R18h section 3.4, the owner's approval of 2026-11-18 to retarget the valgus give-way at the joint's seating). With the linear (small-strain) foundation, the seated elbow's notch gave way in Solitro's rig by sinking its olecranon tip 1.4 mm (73 % of the 1.87 mm of combined cartilage) into the trochlea at 4.5 N m and then 2.6 mm, through the cartilage into the bone, before the ulna slid off medially (joint-round5-seating.md section 2). Cartilage cannot be compressed through its own thickness: bone stops it. The large-strain law of the elastic foundation, p = -S ln(1 - d/h) (bei2004, equation 2, read in full; the form rahman2018mcl uses for the elbow), rises without bound as the depth d approaches the thickness h, as the tissue does, and equals the linear law at small depth (the two differ by under 10 % below 18 % of the thickness). It is used for both joints of the seated elbow. The atlas elbow keeps the linear law ([contact] large_strain) until the owner decides."
+    },
+    {
       "of": "incongruity of the trochlear notch",
       "kind": "measured",
       "source": "",
-      "note": "Measured magnitudes, constructed shape (joint round 3; R15 section 4.2; owner's approval of 2026-11-17: on by default for the seated elbow). The notch is deeper than the trochlea: at 10 N and 90 degrees the joint space of 8 formalin-fixed specimens with divided cartilage is under 0.3 mm at the front and back of the notch, about 1.0 mm in the centre of its depth, 2.3 mm at its medial and 2.6 mm at its lateral edge (eckstein1993, read in full; 15 specimens, 60-93 y, polyether casts); at 80 N the contacts lie at 30-80 and 130-170 degrees of the arc from the coronoid tip (0) to the olecranon tip (180) and merge at 640 N (eckstein1993) to 1280 N (eckstein1994, read in full, 16 elbows: about 10 % of the notch in contact at 10 N, 64-73 % at 1280 N). The gap g = min(0.3 ((t - 55)/25)^2, 0.3 ((t - 150)/20)^2, 1.0) mm x (1 + 1.45 u^2), t the arc in degrees and u across the notch from -1 to 1, is zero at the middles of the 80 N sectors, 0.3 mm at their edges, capped at the centre's 1.0 mm, and 2.45 mm (the mean of 2.3 and 2.6) at the edges. It is added to the clearance of the notch's surface. The specimens were old and fixed; Eckstein argues fixation and youth would make the true incongruity larger. The arc is mapped linearly onto the model's notch from its coronoid end to its olecranon end."
+      "note": "Measured magnitudes, constructed shape (joint round 3; R15 section 4.2; owner's approval of 2026-11-17: on by default for the seated elbow). The notch is deeper than the trochlea: at 10 N and 90 degrees the joint space of 8 formalin-fixed specimens with divided cartilage is under 0.3 mm at the front and back of the notch, about 1.0 mm in the centre of its depth, 2.3 mm at its medial and 2.6 mm at its lateral edge (eckstein1993, read in full; 15 specimens, 60-93 y, polyether casts); at 80 N the contacts lie at 30-80 and 130-170 degrees of the arc from the coronoid tip (0) to the olecranon tip (180) and merge at 640 N (eckstein1993) to 1280 N (eckstein1994, read in full, 16 elbows: about 10 % of the notch in contact at 10 N, 64-73 % at 1280 N). The gap g = min(0.3 ((t - 55)/25)^2, 0.3 ((t - 150)/20)^2, 1.0) mm x (1 + 1.45 u^2), t the arc in degrees and u across the notch from -1 to 1, is zero at the middles of the 80 N sectors, 0.3 mm at their edges, capped at the centre's 1.0 mm, and 2.45 mm (the mean of 2.3 and 2.6) at the edges. It is added to the clearance of the notch's surface. The specimens were old and fixed; Eckstein argues fixation and youth would make the true incongruity larger. The arc is mapped linearly onto the model's notch from its coronoid end to its olecranon end. Measured cap (joint round 5; R18h section 3.3; owner's approval of 2026-11-18). eckstein1993 (read in full) found the joint space under 0.3 mm everywhere at the front and back of the notch at 10 N. The quadratic sectors above keep growing past their outer edges (30 and 170 degrees) towards the tips, to 1.0 mm at the coronoid tip and 0.68 mm at the olecranon tip at mid-width and 2.45 mm at the corners (R18h, computed there). Beyond each sector's middle, towards its tip, the gap is therefore held at or below 0.3 mm, edges included; the gap is zero at the middles, so the cap joins the rest of the notch without a step. Between the middles the shape is unchanged."
     },
     {
       "of": "articular outline of the trochlear notch",
@@ -2750,7 +2764,7 @@
       "of": "play of the radial head in its ring",
       "kind": "derived",
       "source": "biewener2019",
-      "note": "Derived (joint round 4; the owner's approval of 2026-11-18: on by default for the seated elbow; ElbowOptions::rigid_radius leaves it out). The radius may slide on the ulna square to the forearm's axis, held by a spring at the proximal radio-ulnar joint's measured secant stiffness: 40 N moves the intact head 1.5 mm anteriorly, 0.7 mm laterally and 1.6 mm posteriorly in 8 stripped specimens (biewener2019, read in full), so 40/1.55 N/mm front to back (the mean of 1.5 and 1.6) and 40/0.7 N/mm sideways (R16 section 2). These are whole-joint values, not the annular ligament's own; no slack zone larger than about 0.2 mm is supported (mingo2025, hayami2017; R17 section 2.1), so none is modelled. Each slide's range, 6 mm, is chosen wide enough never to bind. The oval head, 23.95 x 21.86 mm (deschrijver2019, read in full, 27 living adults by CT; R16): its long axis points at the ulna's radial notch at 33.46 degrees of pronation (deschrijver2019: 33.46 +/- 13.91 degrees, the long axis against the normal of the radio-ulnar joint's plane corrected to neutral; R17 section 1), so it lies 33 degrees from the notch in neutral rotation. The atlas's own styloid would give -8.5 degrees by deschrijver2019's other rule (R17 section 1.2, computed there); the notch-relative value is used because the oval's job is the head's support in the notch. Joint round 3 had constructed 0 degrees. The head's centre lies 1.0 mm off the forearm's rotation axis (derived, R17 section 2.2): a centre e off the axis travels 2 e sin(arc/2) as the forearm turns, and over the 157 degree arc (matsuki2010) the 1.96 +/- 0.24 mm measured in active rotation (baeyens2006, abstract, 3 subjects) needs e = 1.00 mm (kim2011's static 1.17 mm, abstract, 12 elbows, needs 0.60 mm). In vivo the axis runs between the head's kinematic centre and the radio-ulnar joint (tay2010, abstract), so the centre is put lateral of the axis, away from the notch; the pose in which it lies straight lateral is constructed as neutral rotation, because no source gives it. The ring follows the head round this orbit (the travel is kinematic, not stretch: cutting the ring raises it only 24 % front to back, galik2007, abstract); the notch, a bony wall, holds the head's rim sideways. The atlas's radius (388 vertices) cannot show the offset; its fitted head centre lies on the axis by construction."
+      "note": "Derived (joint round 4; the owner's approval of 2026-11-18: on by default for the seated elbow; ElbowOptions::rigid_radius leaves it out). The radius may slide on the ulna square to the forearm's axis, held by a spring at the proximal radio-ulnar joint's measured secant stiffness: 40 N moves the intact head 1.5 mm anteriorly, 0.7 mm laterally and 1.6 mm posteriorly in 8 stripped specimens (biewener2019, read in full), so 40/1.55 N/mm front to back (the mean of 1.5 and 1.6) and 40/0.7 N/mm sideways (R16 section 2). These are whole-joint values, not the annular ligament's own; no slack zone larger than about 0.2 mm is supported (mingo2025, hayami2017; R17 section 2.1), so none is modelled. Each slide's range, 6 mm, is chosen wide enough never to bind. The oval head, 23.95 x 21.86 mm (deschrijver2019, read in full, 27 living adults by CT; R16): its long axis points at the ulna's radial notch at 33.46 degrees of pronation (deschrijver2019: 33.46 +/- 13.91 degrees, the long axis against the normal of the radio-ulnar joint's plane corrected to neutral; R17 section 1), so it lies 33 degrees from the notch in neutral rotation. The atlas's own styloid would give -8.5 degrees by deschrijver2019's other rule (R17 section 1.2, computed there); the notch-relative value is used because the oval's job is the head's support in the notch. Joint round 3 had constructed 0 degrees. The head's centre lies 1.0 mm off the forearm's rotation axis (derived, R17 section 2.2): a centre e off the axis travels 2 e sin(arc/2) as the forearm turns, and over the 157 degree arc (matsuki2010) the 1.96 +/- 0.24 mm measured in active rotation (baeyens2006, abstract, 3 subjects) needs e = 1.00 mm (kim2011's static 1.17 mm, abstract, 12 elbows, needs 0.60 mm). In vivo the axis runs between the head's kinematic centre and the radio-ulnar joint (tay2010, abstract), so the centre is put lateral of the axis, away from the notch; the pose in which it lies straight lateral is constructed as neutral rotation, because no source gives it. The ring follows the head round this orbit (the travel is kinematic, not stretch: cutting the ring raises it only 24 % front to back, galik2007, abstract); the notch, a bony wall, holds the head's rim sideways. The atlas's radius (388 vertices) cannot show the offset; its fitted head centre lies on the axis by construction. Joint round 5 (the seated curl's stray with the play on, owner's item 5 of 2026-11-18). The ring is the annular ligament, and every other ligament of the elbow carries a parallel damper of 0.5 N s/mm ([ligament_law], rahman2018mcl, read in full; terzini2017 uses the same). The ring's spring had none, so the radius, carrying the hand and the weight, could ring in it (about 15 Hz at 25.8 N/mm under 2.9 kg). The same damper acts on the head's speed square to the forearm's axis, relative to the ulna, in both directions. It acts only in motion: no balance changes."
     },
     {
       "of": "forearm rotation axis",
@@ -2828,6 +2842,7 @@
     "centre": {
       "offset": 0.001,
       "lateral_at": 0.0
-    }
+    },
+    "damping": 500.0
   }
 }
