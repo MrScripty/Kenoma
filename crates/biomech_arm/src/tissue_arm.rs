@@ -727,6 +727,16 @@ impl MuscleBody {
         // fibres pulling on rigidly held nodes beside them keep the search
         // from balance (a stall of 9 mN at the top of the long head's belly,
         // which reaches into the drawn contact with the humerus).
+        // With `held_tendon_of_origin_only` (round P18) only the tendon on
+        // the origin's side of the belly: before the first station that
+        // holds a muscle cube.
+        let belly_start = muscle.held_tendon_of_origin_only.then(|| {
+            (0..lattice.cells().len())
+                .filter(|&cell| regions.cells[cell] == Region::Muscle)
+                .map(|cell| stations.station_of(field.potential_at_centre(&lattice, cell)))
+                .min()
+                .unwrap_or(0)
+        });
         for area in &muscle.held {
             let AttachedTo::Bone { body, .. } = &area.on else {
                 continue;
@@ -740,7 +750,11 @@ impl MuscleBody {
                 .iter()
                 .copied()
                 .filter(|&vertex| {
-                    regions.cells[surface.points[vertex as usize].cell] != Region::Muscle
+                    let cell = surface.points[vertex as usize].cell;
+                    regions.cells[cell] != Region::Muscle
+                        && belly_start.is_none_or(|first| {
+                            stations.station_of(field.potential_at_centre(&lattice, cell)) < first
+                        })
                 })
                 .collect();
             for node in nodes_of_vertices(&lattice, &surface, &tendon) {

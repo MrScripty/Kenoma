@@ -157,6 +157,15 @@ pub struct TissueMuscleDefinition {
     /// are not ends of the muscle (its fibres do not start or stop there).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub held: Vec<AttachmentDefinition>,
+    /// Round P18: whether `held` binds only the tendon of origin (the
+    /// tendon cubes on the origin's side of the belly), as the rule behind
+    /// it means (the long head's tendon in the groove of the humerus),
+    /// instead of every tendon cube it touches. Written by the builder for
+    /// the labelled volume's surfaces (`arm_builder --volume`), on which the
+    /// long head's distal tendon and internal tendon touch the humerus too;
+    /// absent (false) in `tissue.json`, whose bodies are unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub held_tendon_of_origin_only: bool,
     /// The tendon that runs on from the insertion into the belly (an
     /// aponeurosis or internal tendon), onto which the fibres from the
     /// origin insert; `None` where none is described, and the fibres then
