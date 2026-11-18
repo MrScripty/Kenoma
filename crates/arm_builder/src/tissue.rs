@@ -1062,7 +1062,8 @@ fn build_from(
             || spec.sheets.iter().any(|s| named(&s.option))
             || spec.articularis.as_ref().is_some_and(|a| named(&a.option))
             || spec.aponeuroses.iter().any(|a| &a.option == name)
-            || spec.fascia.iter().any(|f| &f.option == name);
+            || spec.fascia.iter().any(|f| &f.option == name)
+            || name == tissue_overlap::EARLIER_STAGES_OPTION;
         if !known {
             return Err(BuildError::Spec(format!(
                 "tissue-spec.toml has no entry behind the option `{name}`"
@@ -1886,9 +1887,15 @@ fn build_from(
             meshes,
             contact_before: worst,
             contact_after: worst,
+            stages: 0,
         }
     } else {
-        tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes)?
+        let stages = if options.contains(tissue_overlap::EARLIER_STAGES_OPTION) {
+            tissue_overlap::EARLIER_STAGES
+        } else {
+            tissue_overlap::STAGES
+        };
+        tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes, stages)?
     };
     let mut separation_notes = Vec::new();
 
@@ -2306,7 +2313,7 @@ fn build_from(
          |---|---|---|---|---|---|---|---|---|---|---|---|\n",
         tissue_overlap::RELAX_SPACING * 1e3,
         tissue_overlap::RELAX_SHEAR_MODULUS * 1e-6,
-        tissue_overlap::STAGES,
+        separated.stages,
         tissue_overlap::RELAX_TOLERANCE * 1e3,
         separated.contact_before.0 * 1e3,
         separated.contact_before.1 * 1e3,

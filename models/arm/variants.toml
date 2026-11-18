@@ -24,8 +24,9 @@
 
 [[variants]]
 name = "medial-114"
-note = "The committed model before round P17 (2026-11-17): the medial head of triceps with holzbaur2005's 114 mm, copied from the lateral head. Since round P17 spec.toml has R14a2's 85 mm (medial-85 is now the committed model); this variant rebuilds the old arm.json, so that TISSUE_PATH=legacy with KENOMA_VARIANT=medial-114 reproduces the runs made before. It builds its own tissue.json (own_tissue): the shapes made free of overlap depend on the fibre lengths."
+note = "The committed model before round P17 (2026-11-17): the medial head of triceps with holzbaur2005's 114 mm, copied from the lateral head. Since round P17 spec.toml has R14a2's 85 mm (medial-85 is now the committed model); this variant rebuilds the old arm.json, so that TISSUE_PATH=legacy with KENOMA_VARIANT=medial-114 reproduces the runs made before. It builds its own tissue.json (own_tissue): the shapes made free of overlap depend on the fibre lengths, and on the six relaxation stages of that time (relax_6_stages; twelve since round P17)."
 own_tissue = true
+tissue = ["relax_6_stages"]
 
 [[variants.fibres]]
 muscle = "triceps_medial"

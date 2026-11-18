@@ -16,10 +16,13 @@
 //!   branches (P14, R14d), Kelvin–Voigt damping of the tendon matrix with
 //!   the backward strain rate (P9);
 //! - `ncg`, `lm=100`: Newton–CG with a Levenberg–Marquardt shift (P11);
-//! - `estop=1e-6`, `balance-cap=0.01`, `volume-tolerance`: the balance's
-//!   stopping rule (P16, P17): an energy test near the balance, capped at
-//!   1 % of the smallest active muscle pull, and a force test per unit of
-//!   node volume.
+//! - `estop=1e-6`, `balance-cap=0.01`: the balance's stopping rule (P16,
+//!   P17): an energy test near the balance, taken only while no node is
+//!   left with more than 1 % of the smallest active muscle pull.
+//!
+//! `volume-tolerance` (the force test per unit of node volume, P17) is an
+//! option, not a default: it took 4.1 times the iterations for a result
+//! 0.03° from the plain force test (the coordinator's ruling, 2026-11-17).
 //!
 //! **The list a run takes** ([`resolve`]): the defaults, then the named
 //! items. A named item replaces the default of the same key (the text
@@ -30,7 +33,7 @@
 //! model of that time, `KENOMA_VARIANT=medial-114`).
 
 /// The default items (see the module description).
-pub const DEFAULT_ITEMS: [&str; 13] = [
+pub const DEFAULT_ITEMS: [&str; 12] = [
     "gravity",
     "dynamics=bossak:0.5",
     "start=consistent",
@@ -43,7 +46,6 @@ pub const DEFAULT_ITEMS: [&str; 13] = [
     "lm=100",
     "estop=1e-6",
     "balance-cap=0.01",
-    "volume-tolerance",
 ];
 
 /// The item that drops every default.
