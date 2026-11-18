@@ -346,9 +346,12 @@ fn committed_recording() -> PathBuf {
 fn the_committed_curl_opens_with_its_nine_muscles_and_the_forearm_following_the_elbow() -> TestResult
 {
     let run = ReplayRun::open(&committed_recording(), None)?;
-    // Written before the load was recorded: version 1, still read.
-    assert_eq!(run.recording_version, 1);
-    assert_eq!(run.load, LoadInfo::NotRecorded);
+    // Re-recorded in round P17: version 2, with the load it carried.
+    assert_eq!(run.recording_version, 2);
+    let LoadInfo::Held(load) = &run.load else {
+        return Err(format!("the load is not recorded: {:?}", run.load).into());
+    };
+    assert_eq!((load.mass, load.landmark.as_str()), (2.0, "grip"));
     assert_eq!(run.muscles.len(), 9);
     assert_eq!(run.frames.len(), 35);
     assert!(run.stress.is_none());

@@ -24,6 +24,8 @@
 //! fan, the common extensor origin, capsule lines) are added for the
 //! experiments of issues I18 and I19.
 
+use biomech::joint::contact::sphere_cap_patch;
+use biomech_arm::elbow_incongruity::NotchIncongruity;
 use biomech_arm::elbow_seating::{RigidMove, SeatingDefinition};
 use biomech_arm::real_elbow::DishDefinition;
 use nalgebra::{Matrix3, Matrix4, Vector4};
@@ -41,6 +43,7 @@ pub(super) struct SeatedSpec {
     note: String,
     notch_note: String,
     dish: DishSpec,
+    incongruity: IncongruitySpec,
     forearm_axis: ForearmAxisSpec,
     fan: FanSpec,
     pb_wrap: pb_wrap::PbWrapSpec,
@@ -53,6 +56,35 @@ pub(super) struct SeatedSpec {
 struct DishSpec {
     source: String,
     radius_mm: f64,
+    note: String,
+    /// Depth of the dish at its cartilage, from the line of its rims.
+    depth_mm: f64,
+    depth_note: String,
+    /// The forearm rotation (the `forearm_pronation` coordinate, degrees;
+    /// zero is thumb-up) in which the dish is fitted to face the
+    /// capitellum's centre.
+    fit_rotation_deg: f64,
+    fit_rotation_note: String,
+    /// Published orientations printed beside the derived tilt: the neck's
+    /// axis on the forearm's (mean, SD) and the head's on its neck (range),
+    /// in degrees; and the slabs (mm below the radius's proximal tip) in
+    /// which the neck's axis is fitted.
+    published_neck_deg: [f64; 2],
+    published_head_on_neck_deg: [f64; 2],
+    neck_window_mm: [f64; 2],
+    orientation_note: String,
+}
+
+/// The notch's measured incongruity (R15 section 4.2).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IncongruitySpec {
+    source: String,
+    sector_middles_deg: [f64; 2],
+    sector_half_widths_deg: [f64; 2],
+    sector_edge_gap_mm: f64,
+    depth_gap_mm: f64,
+    edge_factor: f64,
     note: String,
 }
 
@@ -413,6 +445,83 @@ fn fit_ulnar_head(
     Ok((centre, radius, misfit, points.len()))
 }
 
+/// The axis of the radial neck: circles fitted to the points where the
+/// radius's mesh edges cross planes square to `axis`, every 2 mm from `window[0]` to
+/// `window[1]` below the radius's proximal tip, and a line through their
+/// centres (least squares). Returns the unit direction pointing towards the
+/// elbow, the centres' mean point and the circles' mean radius.
+fn neck_axis(
+    radius: &TriangleMesh,
+    point: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    window: [f64; 2],
+) -> Result<(Vector3<f64>, Vector3<f64>, f64), BuildError> {
+    let (u, v) = plane(axis);
+    let along = |p: &Vector3<f64>| (p - point).dot(axis);
+    let tip = radius
+        .vertices()
+        .iter()
+        .map(along)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let mut centres = Vec::new();
+    let mut radii = Vec::new();
+    let mut depth = window[0];
+    while depth <= window[1] + 1e-9 {
+        let level = tip - depth * MM;
+        // Where the mesh's edges cross the slice's plane.
+        let vertices = radius.vertices();
+        let mut flat: Vec<(f64, f64)> = Vec::new();
+        for triangle in radius.triangles() {
+            for (a, b) in [(0, 1), (1, 2), (2, 0)] {
+                let (p, q) = (
+                    &vertices[triangle[a] as usize],
+                    &vertices[triangle[b] as usize],
+                );
+                let (hp, hq) = (along(p) - level, along(q) - level);
+                if hp * hq < 0.0 {
+                    let crossing = p + (q - p) * (hp / (hp - hq));
+                    let offset = crossing - point;
+                    flat.push((offset.dot(&u), offset.dot(&v)));
+                }
+            }
+        }
+        if flat.len() >= 6 {
+            if let Some(((cu, cv), r, _)) = circle(&flat) {
+                centres.push((level, cu, cv));
+                radii.push(r);
+            }
+        }
+        depth += 2.0;
+    }
+    if centres.len() < 3 {
+        return Err(BuildError::Atlas(
+            "too few slices of the radial neck to fit its axis".into(),
+        ));
+    }
+    // Least-squares slopes of the centres' two coordinates against height.
+    let n = centres.len() as f64;
+    let mean_h = centres.iter().map(|c| c.0).sum::<f64>() / n;
+    let slope = |pick: &dyn Fn(&(f64, f64, f64)) -> f64| {
+        let mean = centres.iter().map(pick).sum::<f64>() / n;
+        let top: f64 = centres
+            .iter()
+            .map(|c| (c.0 - mean_h) * (pick(c) - mean))
+            .sum();
+        let bottom: f64 = centres.iter().map(|c| (c.0 - mean_h).powi(2)).sum();
+        top / bottom
+    };
+    let (du, dv) = (slope(&|c| c.1), slope(&|c| c.2));
+    let direction = (axis + u * du + v * dv).normalize();
+    let mean_u = centres.iter().map(|c| c.1).sum::<f64>() / n;
+    let mean_v = centres.iter().map(|c| c.2).sum::<f64>() / n;
+    let through = point + axis * mean_h + u * mean_u + v * mean_v;
+    Ok((
+        direction,
+        through,
+        radii.iter().sum::<f64>() / radii.len() as f64,
+    ))
+}
+
 /// Frontal-plane angle between the upper arm and the forearm with the elbow
 /// straight (degrees, positive when the hand lies lateral of the line of the
 /// upper arm): the line from the shoulder centre to the elbow centre against
@@ -515,14 +624,31 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     // through the capitellum's centre, so that the head bears on the middle
     // of its dish, and the radius slides along the forearm's axis until the
     // dish's middle stands the clearance from the capitellum's cartilage.
-    let dish_radius = seated_spec.dish.radius_mm * MM;
-    let depth = head.depth.min(dish_radius);
+    let dish_spec = &seated_spec.dish;
+    let dish_radius = dish_spec.radius_mm * MM;
+    let atlas_depth = head.depth;
+    // The measured depth (joint round 3), set below the atlas head's top.
+    let depth = (dish_spec.depth_mm * MM).min(dish_radius);
     let rim = (dish_radius * dish_radius - (dish_radius - depth).powi(2)).sqrt();
     let half_angle = (rim / dish_radius).asin();
     let dish_layer = mean(&thickness.dish_mm)?;
     // The middle of the dish's cartilage surface, on the forearm's axis.
     let middle = head.centre + axis * (head.top - depth + dish_layer * MM);
-    let ball_centre = c.humeral.capitellum_centre;
+    // The dish is fitted with the forearm turned to `fit_rotation_deg`: as
+    // the radius sees it, the capitellum's centre is turned back about the
+    // forearm's axis by the turn from the reference pose to that rotation.
+    let pronation_reference = c
+        .arm_definition
+        .bodies
+        .iter()
+        .flat_map(|body| &body.joints)
+        .find(|joint| joint.coordinate == "forearm_pronation")
+        .map(|joint| joint.reference_angle)
+        .ok_or_else(|| BuildError::Spec("the arm has no forearm_pronation coordinate".into()))?;
+    let fit_turn = dish_spec.fit_rotation_deg.to_radians() - pronation_reference;
+    let turn_back = rotation_about(&axis, -fit_turn);
+    let capitellum = c.humeral.capitellum_centre;
+    let ball_centre = head.centre + turn_back * (capitellum - head.centre);
     let ball = c.humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let reach = ball + radial_clearance;
     // |middle + s axis - ball_centre| = reach, the root below (approaching).
@@ -545,6 +671,34 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         let offset = ball_centre - middle;
         mm((offset - axis * offset.dot(&axis)).norm())
     };
+    // In the reference pose (the atlas's supination) the capitellum's
+    // centre is where it is: the bearing point's angle from the dish's
+    // middle, seen from the dish's centre, and the least gap over the dish.
+    let reference_bearing = {
+        let towards = (capitellum - dish_centre).normalize();
+        towards.angle(&pole).to_degrees()
+    };
+    let reference_gap = {
+        let reach = c.humeral.capitellum_radius + thickness.capitellum_mm * MM;
+        sphere_cap_patch(
+            &dish_centre,
+            dish_radius,
+            &pole,
+            half_angle,
+            (spec.contact.dish_grid[0], spec.contact.dish_grid[1]),
+        )
+        .iter()
+        .map(|point| (point.position - capitellum).norm() - reach)
+        .fold(f64::INFINITY, f64::min)
+    };
+    let (neck, neck_point, neck_radius) = neck_axis(
+        &radius,
+        &(head.centre + slide),
+        &axis,
+        dish_spec.neck_window_mm,
+    )?;
+    let neck_to_forearm = neck.angle(&axis).to_degrees();
+    let dish_on_neck = (-pole).angle(&neck).to_degrees();
 
     // The seated frames.
     let mut frames = c.frames.clone();
@@ -581,6 +735,32 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         axis: list(&pole),
     });
     pair.dish_half_angle = round(half_angle);
+    // The notch's incongruity: the coronoid tip is the end of the notch
+    // that faces forward in the seated pose.
+    let gap_spec = &seated_spec.incongruity;
+    let coronoid_angle = {
+        let notch = &definition.humeroulnar;
+        let (axis, zero) = (
+            Vector3::from(notch.axis).normalize(),
+            Vector3::from(notch.zero_direction).normalize(),
+        );
+        let side = axis.cross(&zero);
+        let forward = |angle: f64| (zero * angle.cos() + side * angle.sin()).dot(&triad.anterior);
+        let [first, last] = notch.notch_angles;
+        if forward(first) > forward(last) {
+            first
+        } else {
+            last
+        }
+    };
+    definition.humeroulnar.incongruity = Some(NotchIncongruity {
+        coronoid_angle,
+        sector_middles: gap_spec.sector_middles_deg,
+        sector_half_widths: gap_spec.sector_half_widths_deg,
+        sector_edge_gap: round(gap_spec.sector_edge_gap_mm * MM),
+        depth_gap: round(gap_spec.depth_gap_mm * MM),
+        edge_factor: gap_spec.edge_factor,
+    });
     let r = motion.rotation;
     definition.seating = Some(SeatingDefinition {
         ulna: RigidMove {
@@ -590,6 +770,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         radius_slide: list(&slide),
         forearm_point: list(&frames.radial_head),
         forearm_axis: list(&axis),
+        radial_neck: Some([list(&neck_point), list(&neck)]),
     });
     definition.provenance.push(provenance(
         "seating of the forearm bones",
@@ -601,7 +782,22 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         "dish of the radial head",
         "measured",
         &seated_spec.dish.source,
-        &seated_spec.dish.note,
+        &format!("{} {}", seated_spec.dish.note, seated_spec.dish.depth_note),
+    ));
+    definition.provenance.push(provenance(
+        "tilt of the radial head's dish",
+        "derived",
+        "bodyparts3d-2009",
+        &format!(
+            "{} {}",
+            seated_spec.dish.fit_rotation_note, seated_spec.dish.orientation_note
+        ),
+    ));
+    definition.provenance.push(provenance(
+        "incongruity of the trochlear notch",
+        "measured",
+        &gap_spec.source,
+        &gap_spec.note,
     ));
     definition.provenance.push(provenance(
         "forearm rotation axis",
@@ -715,17 +911,49 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             mm(least_distance(&old_axis_point, &c.frames.forearm_axis)),
         ),
         format!(
-            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (source `{}`) as deep as the atlas dish ({:.2} mm, from the head's highest point to its lowest point facing up the forearm), so {:.2} mm across to its rim (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius). The dish's own axis is put through the capitellum's centre, {:.1}° from the forearm's axis (the capitellum's centre lies {:.2} mm off the forearm's axis): constructed, because a dish of the measured curvature on the forearm's axis would bear on its rim (R14m), and the atlas, too flat, does not show the dish's tilt.",
-            seated_spec.dish.radius_mm,
-            seated_spec.dish.source,
+            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (source `{}`), {:.2} mm deep at its cartilage from the line of its rim (measured; the atlas dish is {:.2} mm deep from the head's highest point), so {:.2} mm across to its rim and a half-angle of {:.1}° (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius) with the forearm turned to {:+.1}° (forearm_pronation; 0 is thumb-up, the reference pose is {:+.1}°).",
+            dish_spec.radius_mm,
+            dish_spec.source,
             mm(depth),
+            mm(atlas_depth),
             mm(2.0 * rim),
+            half_angle.to_degrees(),
             mm(head.radius),
             mm(slide_length),
             mm(radial_clearance),
             mm(ball),
+            dish_spec.fit_rotation_deg,
+            pronation_reference.to_degrees(),
+        ),
+        format!(
+            "Dish tilt (derived seating rule, not a measured constant): the dish's own axis faces the capitellum's centre with the forearm at {:+.1}°; it lies {:.1}° from the forearm's axis, because the capitellum's centre lies {:.2} mm off that axis. Published, beside it: radial neck axis on the forearm's axis {:.1} ± {:.1}° (`velasquezgarcia2026`, abstract), here {:.1}° (fitted to slices {:.0}-{:.0} mm below the radial tip, mean radius {:.2} mm); head on its neck {:.1}-{:.1}° (`swieszkowski2001` abstract, `luenam2021` and `kadel2020` full, R15 section 1.3), here {:.1}°. In the reference pose ({:+.1}°, the atlas's supination) the capitellum's centre is {:.1}° from the dish's middle seen from the dish's centre (the rim at {:.1}°), and the least gap over the dish is {:+.2} mm: a rigid radius rim-loads there (R15 section 2).",
+            dish_spec.fit_rotation_deg,
             contact_off_axis,
-            off_line
+            off_line,
+            dish_spec.published_neck_deg[0],
+            dish_spec.published_neck_deg[1],
+            neck_to_forearm,
+            dish_spec.neck_window_mm[0],
+            dish_spec.neck_window_mm[1],
+            mm(neck_radius),
+            dish_spec.published_head_on_neck_deg[0],
+            dish_spec.published_head_on_neck_deg[1],
+            dish_on_neck,
+            pronation_reference.to_degrees(),
+            reference_bearing,
+            half_angle.to_degrees(),
+            mm(reference_gap),
+        ),
+        format!(
+            "Notch incongruity (`eckstein1993` and `eckstein1994`, read in full, proposed for the registry by R15; R15 section 4.2): the notch's surface stands off the trochlea by the clearance plus a gap that is zero at the middles of the two contact sectors ({:.0}° and {:.0}° of the arc from the coronoid tip, 0°, to the olecranon tip, 180°), {:.2} mm at their edges (±{:.0}° and ±{:.0}°), at most {:.2} mm in the notch's depth, and {:.2} times that at its medial and lateral edges; the coronoid tip is the notch's end at {:.3} rad. On unless `ElbowOptions::congruent_notch`.",
+            gap_spec.sector_middles_deg[0],
+            gap_spec.sector_middles_deg[1],
+            gap_spec.sector_edge_gap_mm,
+            gap_spec.sector_half_widths_deg[0],
+            gap_spec.sector_half_widths_deg[1],
+            gap_spec.depth_gap_mm,
+            1.0 + gap_spec.edge_factor,
+            coronoid_angle,
         ),
         format!(
             "Ulnar variance at the wrist (rough, along the forearm axis: the distal point of the ulnar head's sphere against the most distal point of the radius within {:.0} mm of the ulnar head's centre): atlas {:+.1} mm, seated {:+.1} mm (published {:+.1} mm relaxed, `li2026druj`, abstract).",

@@ -180,6 +180,7 @@ use biomech::tissue::coupled::{
     points_away_from_nodes, Augmentation, BodyTie, CoupledError, CoupledTissue, CouplingSettings,
     LinkObstacle, NodeForces, TissueBody, TouchSurface,
 };
+use biomech::tissue::embedded_sheet::{self, EmbeddedSheet, EmbeddedSheetLaw, SheetTriangle};
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
@@ -194,8 +195,9 @@ use nalgebra::{DVector, Vector3};
 
 use crate::definition::ArmDefinition;
 use crate::tissue_definition::{
-    AttachedTo, AttachmentDefinition, InternalTendonDefinition, InternalTendonFace,
-    TissueDefinition, TissueDefinitionError, TissueMuscleDefinition,
+    AponeurosisDefinition, AttachedTo, AttachmentDefinition, FasciaDefinition,
+    InternalTendonDefinition, InternalTendonFace, TissueDefinition, TissueDefinitionError,
+    TissueMuscleDefinition,
 };
 use crate::{Arm, ArmError};
 
@@ -491,6 +493,11 @@ pub struct MuscleBody {
     pub station_of_cube: Vec<usize>,
     /// The belly law of each cube that is muscle (`None` for tendon).
     pub laws: Vec<Option<BellyFibre>>,
+    /// The thin sheets the body carries (tissue round 11), in its own
+    /// numbering of nodes: an aponeurosis in place of a slab of cubes
+    /// ([`AponeurosisDefinition::membrane`]) and the deep fascia over its
+    /// free surface ([`FasciaDefinition`]).
+    pub sheets: Vec<EmbeddedSheet>,
 }
 
 /// The line muscle's greatest isometric force: the specific tension times
@@ -665,6 +672,13 @@ impl MuscleBody {
                 }
             })?;
         // The internal tendon and the fibres onto it (step 4).
+        // A thin aponeurosis in place of the slab of tendon cubes (tissue
+        // round 11), when the definition describes one.
+        let aponeurosis = muscle
+            .internal_tendon
+            .as_ref()
+            .filter(|_| settings.internal_tendons)
+            .and_then(|tendon| tendon.aponeurosis.as_ref());
         let (regions, fibres) = match (&muscle.internal_tendon, settings.internal_tendons) {
             (Some(definition), true) => {
                 let (regions, fibres) = Self::internal_tendon(
@@ -813,7 +827,12 @@ impl MuscleBody {
             &regions,
             &station_of_cube,
             &path_lengths,
-            (fibres.as_ref(), settings.own_fibre_lengths),
+            (
+                fibres.as_ref(),
+                settings.own_fibre_lengths,
+                aponeurosis,
+                settings.spacing,
+            ),
         )
         .map_err(|source| TissueArmError::Belly {
             muscle: name.clone(),
@@ -827,6 +846,22 @@ impl MuscleBody {
         }
         facts.length_gain = regions.belly_length / line.parameters.optimal_fiber_length;
         facts.tendon_strain = Self::tendon_strain(&line, &regions);
+        let mut sheets: Vec<EmbeddedSheet> = aponeurosis
+            .filter(|a| a.membrane)
+            .map(|a| aponeurosis_sheet(a, &mesh, &lattice, &surface, &regions, field.directions()))
+            .into_iter()
+            .collect();
+        if let Some(fascia) = &muscle.fascia {
+            let shoulder = arm.body("humerus").map(|b| b.reference_origin);
+            let elbow = arm.body("ulna").map(|b| b.reference_origin);
+            if let (Some(shoulder), Some(elbow)) = (shoulder, elbow) {
+                sheets.push(fascia_sheet(
+                    fascia,
+                    (&mesh, &lattice, &surface, &regions),
+                    (shoulder, elbow),
+                ));
+            }
+        }
         Ok(Self {
             name: name.clone(),
             line,
@@ -845,6 +880,7 @@ impl MuscleBody {
             material_of_cube,
             station_of_cube,
             laws,
+            sheets,
         })
     }
 
@@ -911,7 +947,12 @@ impl MuscleBody {
         regions: &Regions,
         station_of_cube: &[usize],
         belly_lengths: &[f64],
-        (fibres, own_lengths): (Option<&FibreArrangement>, bool),
+        (fibres, own_lengths, aponeurosis, spacing): (
+            Option<&FibreArrangement>,
+            bool,
+            Option<&AponeurosisDefinition>,
+            f64,
+        ),
     ) -> Result<(Vec<Material>, Vec<usize>, Vec<Option<BellyFibre>>), BellyError> {
         let parameters = &line.parameters;
         let architecture = BellyArchitecture {
@@ -990,10 +1031,30 @@ impl MuscleBody {
         let first_internal = materials.len();
         if let Some(fibres) = fibres {
             for station in 0..count {
-                materials.push(tendon(
+                let mut material = tendon(
                     nearest(&fibres.internal_area, station),
                     parameters.tendon_strain_at_one_norm_force,
-                ));
+                );
+                // A thin aponeurosis (tissue round 11): one layer keeps the
+                // tendon curve along the muscle and spreads the sheet's
+                // stiffness across, E t, over the cube (a ground substance
+                // of shear modulus E t / 3h); a membrane leaves the layer
+                // ground substance of muscle without fibres.
+                match aponeurosis {
+                    Some(sheet) if sheet.membrane => {
+                        material = Material {
+                            shear_modulus: constants.muscle_shear_modulus.value,
+                            bulk_modulus: constants.muscle_bulk_modulus.value,
+                            fibre_law: None,
+                        };
+                    }
+                    Some(sheet) => {
+                        material.shear_modulus =
+                            sheet.across_modulus * sheet.thickness / (3.0 * spacing);
+                    }
+                    None => {}
+                }
+                materials.push(material);
             }
         }
         for (cube, law) in laws.iter().enumerate() {
@@ -1036,8 +1097,16 @@ impl MuscleBody {
                             .map(|v| Vector3::new(v[0], v[1], v[2]))
                     })
                     .collect(),
-                half_angle: AWAY_HALF_ANGLE,
-                depth: AWAY_DEPTH_CUBES * lattice.spacing(),
+                half_angle: definition
+                    .aponeurosis
+                    .as_ref()
+                    .and_then(|a| a.half_angle)
+                    .unwrap_or(AWAY_HALF_ANGLE),
+                depth: definition
+                    .aponeurosis
+                    .as_ref()
+                    .map_or(AWAY_DEPTH_CUBES, |a| a.depth_cubes)
+                    * lattice.spacing(),
             },
         };
         let start = internal_tendon::origin_set(lattice, regions, origin);
@@ -1250,6 +1319,113 @@ pub const AWAY_HALF_ANGLE: f64 = std::f64::consts::FRAC_PI_4;
 /// half active on 8 mm cubes pulled 0.36 of its line muscle, against 0.81
 /// without an internal tendon; `tests/tissue_muscles.rs`).
 pub const AWAY_DEPTH_CUBES: f64 = 1.5;
+
+/// The membrane of a thin aponeurosis ([`AponeurosisDefinition::membrane`];
+/// tissue round 11): the triangles of the body's surface with at least two
+/// corners in cubes of the internal tendon, each carried by the cubes that
+/// hold its corners, its fibres along the field from origin to insertion
+/// (`along`, one direction per cube) at its first corner. The matrix
+/// constant is the across modulus over six (the plane-stress neo-Hookean
+/// sheet's small-strain modulus is `6 C₁`), the fibres' modulus the along
+/// modulus less that, so that the sheet's modulus along is the along one.
+fn aponeurosis_sheet(
+    aponeurosis: &AponeurosisDefinition,
+    mesh: &TriangleMesh,
+    lattice: &Lattice,
+    surface: &EmbeddedSurface,
+    regions: &Regions,
+    along: &[Vector3<f64>],
+) -> EmbeddedSheet {
+    let matrix_c1 = aponeurosis.across_modulus / 6.0;
+    let law = EmbeddedSheetLaw {
+        thickness: aponeurosis.thickness,
+        matrix_c1,
+        fibre_modulus: (aponeurosis.along_modulus - 6.0 * matrix_c1).max(0.0),
+    };
+    let vertices = mesh.vertices();
+    let triangles = mesh
+        .triangles()
+        .iter()
+        .filter(|corners| {
+            corners
+                .iter()
+                .filter(|&&v| {
+                    regions.cells[surface.points[v as usize].cell] == Region::InternalTendon
+                })
+                .count()
+                >= 2
+        })
+        .filter_map(|corners| {
+            let points = corners.map(|v| &surface.points[v as usize]);
+            SheetTriangle::new(
+                corners.map(|v| vertices[v as usize]),
+                points.map(|p| lattice.cells()[p.cell].nodes),
+                points.map(|p| p.weights()),
+                &along[points[0].cell],
+                embedded_sheet::ALONG,
+            )
+        })
+        .collect();
+    EmbeddedSheet { law, triangles }
+}
+
+/// The deep fascia over a muscle's free surface ([`FasciaDefinition`];
+/// tissue round 11): the definition's triangles that lie over the belly
+/// (at least two corners in cubes of muscle or internal tendon), with two
+/// crossed families at `±crossed_angle` to the humerus's axis (`shoulder` to
+/// `elbow`), or, within `distal_reach` above the elbow's centre, one along
+/// the axis and one round it.
+fn fascia_sheet(
+    fascia: &FasciaDefinition,
+    (mesh, lattice, surface, regions): (&TriangleMesh, &Lattice, &EmbeddedSurface, &Regions),
+    (shoulder, elbow): (Vector3<f64>, Vector3<f64>),
+) -> EmbeddedSheet {
+    let axis = (elbow - shoulder).normalize();
+    let elbow_level = (elbow - shoulder).dot(&axis);
+    let vertices = mesh.vertices();
+    let belly =
+        |cell: usize| matches!(regions.cells[cell], Region::Muscle | Region::InternalTendon);
+    let triangles = fascia
+        .triangles
+        .iter()
+        .filter_map(|&t| mesh.triangles().get(t as usize))
+        .filter(|corners| {
+            corners
+                .iter()
+                .filter(|&&v| belly(surface.points[v as usize].cell))
+                .count()
+                >= 2
+        })
+        .filter_map(|corners| {
+            let points = corners.map(|v| &surface.points[v as usize]);
+            let at = corners.map(|v| vertices[v as usize]);
+            let centre = (at[0] + at[1] + at[2]) / 3.0;
+            let families = if (centre - shoulder).dot(&axis) > elbow_level - fascia.distal_reach {
+                [
+                    (0.0, fascia.distal_shares[0]),
+                    (std::f64::consts::FRAC_PI_2, fascia.distal_shares[1]),
+                ]
+            } else {
+                [(fascia.crossed_angle, 0.5), (-fascia.crossed_angle, 0.5)]
+            };
+            SheetTriangle::new(
+                at,
+                points.map(|p| lattice.cells()[p.cell].nodes),
+                points.map(|p| p.weights()),
+                &axis,
+                families,
+            )
+        })
+        .collect();
+    EmbeddedSheet {
+        law: EmbeddedSheetLaw {
+            thickness: fascia.thickness,
+            matrix_c1: fascia.matrix_c1,
+            fibre_modulus: fascia.fibre_modulus,
+        },
+        triangles,
+    }
+}
 
 /// Which muscles are kept out of each other.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1657,6 +1833,7 @@ impl TissueArm {
 
         let mut infos = Vec::new();
         let mut bodies = Vec::new();
+        let mut sheets = Vec::new();
         for (((muscle, body), distance), sheet_tied) in
             chosen.iter().zip(built).zip(distances).zip(sheet_tied)
         {
@@ -1771,6 +1948,7 @@ impl TissueArm {
                 matrix_transverse_ratio: muscle.transverse_ratio(&tissue.constants),
             });
             let start = body.lattice.nodes().to_vec();
+            sheets.push(body.sheets);
             bodies.push(TissueBody {
                 solid,
                 attachments: body.attachments,
@@ -1817,6 +1995,11 @@ impl TissueArm {
             tolerance: DEFAULT_PENETRATION_FRACTION * settings.spacing,
             max_updates: solve.max_contact_updates,
         };
+        for (index, list) in sheets.into_iter().enumerate() {
+            for sheet in list {
+                tissue.add_sheet(index, sheet)?;
+            }
+        }
         Ok(Self {
             tissue,
             bodies: infos,

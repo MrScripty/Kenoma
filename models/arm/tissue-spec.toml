@@ -527,3 +527,88 @@ value_mm = 50.0
 kind = "derived"
 source = ""
 note = "Derived (R14a section 3): a short parallel-fibred layer whose fibres run about its whole length, 45-54 mm (benes2024); the knee's articularis genus has fascicles of 59 +/- 10 mm (woodley2012, abstract, proposed id; 22 limbs of 11 donors). No fibre count."
+
+# ---------------------------------------------------------------------------
+# Tissue round 11 (R14b, reports/r14b-transverse-deformation.md; the round's
+# report reports/tissue-round11-transverse.md): brachialis's superficial
+# aponeurosis without the slab of tendon cubes. Committed, the band of cubes
+# the fibres end on is 1.5 cubes deep (8-16 mm of tendon on 8 mm cubes), and
+# about 600-5000 times too stiff in bending across the fibres (R14b section
+# 6.2). Each entry is behind its option and off in the committed definition.
+# `depth_cubes` is the depth of the band (0.5: the outermost layer only);
+# the sheet is `thickness_mm` thick, `along_modulus_mpa` along its fibres and
+# `across_modulus_mpa` across them. `membrane = false` keeps the band's cubes
+# as tendon along the muscle, with the sheet's stiffness across spread over
+# the layer; `true` makes them ground substance without fibres and embeds the
+# sheet as a membrane in the body's surface
+# (crates/biomech_arm/src/tissue_arm.rs, biomech::tissue::embedded_sheet).
+
+[[aponeuroses]]
+option = "aponeurosis_layer"
+muscle = "brachialis"
+depth_cubes = 0.5
+thickness_mm = 0.5
+along_modulus_mpa = 200.0
+across_modulus_mpa = 1.0
+membrane = false
+source = "shan2019"
+note = "R14b's first test (section 7, rank 2): the slab cut to one layer of cubes. Thickness 0.40-0.57 mm and moduli 196-323 MPa along and 0.4 (0.4-2.3) MPa across in 25 human calf aponeuroses of 13 embalmed donors (shan2019, read in full); porcine triceps 0.51-0.63 mm (grega2020); brachialis's own aponeurosis is unmeasured (R14g table 3.2). Taken: R14b's 0.5 mm, 200 MPa and 1 MPa. Constructed: the depth of one layer."
+
+[[aponeuroses]]
+option = "aponeurosis_membrane"
+muscle = "brachialis"
+depth_cubes = 0.5
+thickness_mm = 0.5
+along_modulus_mpa = 200.0
+across_modulus_mpa = 1.0
+membrane = true
+source = "shan2019"
+note = "R14b section 7, rank 2, as a membrane: the same sheet as aponeurosis_layer, embedded in the surface of the outermost layer and of the tendon of insertion; the layer's cubes are ground substance without fibres. The across modulus is the plane-stress neo-Hookean matrix's (6 C1); the along modulus is a tension-only family along the muscle without a toe."
+
+[[aponeuroses]]
+option = "aponeurosis_membrane_wide"
+muscle = "brachialis"
+depth_cubes = 0.5
+half_angle_deg = 90.0
+thickness_mm = 0.5
+along_modulus_mpa = 200.0
+across_modulus_mpa = 1.0
+membrane = true
+source = "shan2019"
+note = "As aponeurosis_membrane, the band and its sheet reaching a quarter turn either side of the direction away from the humerus (the whole outer half of each cross-section over the distal 75 mm) instead of an eighth: how far round the muscle its aponeurosis reaches is not measured (R10b, R14g table 3.2), and the committed eighth holds 12-13 cubes, a strip one or two cubes wide."
+
+# Tissue round 11 (R14b rank 3), behind its option: the brachial fascia over
+# the free surface of the flexors (the triangles of each surface further than
+# `clearance_mm` from every other muscle and every bone in the shapes as
+# written), bonded to each muscle as an embedded membrane; its continuity from
+# one muscle to the next and its sliding over them are not built. Fibres:
+# two crossed families at +/- `crossed_angle_deg` to the humerus's axis, and
+# within `distal_reach_mm` above the elbow's centre one along the axis and one
+# round it with `distal_shares` of the fibre modulus (R14g2 section 1.3). No
+# toe and no prestress.
+
+[[fascia]]
+option = "brachial_fascia"
+muscles = ["biceps_long", "biceps_short", "brachialis", "brachioradialis"]
+clearance_mm = 2.0
+thickness_mm = 0.60
+matrix_c1_mpa = 0.30
+fibre_modulus_mpa = 80.0
+crossed_angle_deg = 38.0
+distal_reach_mm = 60.0
+distal_shares = [0.6, 0.4]
+source = "bonaldi2023"
+note = "R14g table 3.2 and R14g2 section 1.3: no arm fascia has been tested; the analogue is human fascia lata (szotek2024, 36 men, 63-83 MPa along; bonaldi2023, 102 MPa, C1 0.107-0.681 MPa, geometric mean 0.30; both read in full; szotek2024 a proposed id). Thickness 0.60 mm over the anterior arm by ultrasound (pirri2021). Layers at 74-78 deg to each other (benetazzo2011, bonaldi2023), so +/-38 deg; longitudinal and circumferential laminae about the elbow (macchi2014, proposed id), shares constructed. Clearance: the contact reach of the attachments."
+
+[[fascia]]
+option = "brachial_fascia_fibres"
+muscles = ["biceps_long", "biceps_short", "brachialis", "brachioradialis"]
+clearance_mm = 2.0
+thickness_mm = 0.60
+matrix_c1_mpa = 0.01
+fibre_modulus_mpa = 80.0
+crossed_angle_deg = 38.0
+distal_reach_mm = 60.0
+distal_shares = [0.6, 0.4]
+source = "bonaldi2023"
+note = "A sensitivity case of brachial_fascia: the fascia's matrix as soft as the capsule's (C1 0.01 MPa, ligament-spec.toml) so that what it carries is its tension-only fibres; the rest as brachial_fascia."

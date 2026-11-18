@@ -16,6 +16,7 @@ pub mod direct;
 pub mod duplication;
 pub mod dynamics;
 pub mod element;
+pub mod embedded_sheet;
 pub mod extension;
 pub mod fallback;
 pub mod fibre;

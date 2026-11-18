@@ -685,3 +685,36 @@ On `worktree-agent-a5a14f331b5d3cee4` (from `190c19fe`, `feature/accurate-arm-ba
 - **Stress file version 3** (lattice, recovered nodal and raw brick stress); the player colours cut faces, recovered or raw.
 - **2 kg curl re-recorded** (version 2, load): MET, peak 110.3°, end 0.19° off, stray 1.85°, 6.92 N·m at the end, 12,609 iterations (19.1 a solve), 1,933 s steps, 2,731 s whole; folds 535 (334 near origins); **its 1 mm paired-muscle check fails** (2.96 mm at 0.00 s). Stress file 8.6 MB, not committed. Fast curl NOT MET as before (119.5° peak), 39.0 iterations a solve.
 - **Checks:** workspace 1,133 passed, 15 failed (3 of the known seven; 12 chapter-matching tests that follow the 85 mm medial head, left for the book pass); clippy clean; `./book/build.sh` built; labcheck 100/0; `sources.py check` passes.
+## 2026-11-17 — Tissue round 11: the elbow flexors across their fibres (R14b)
+
+On `worktree-agent-a2233c538b1b78d0e` (base `190c19fe`); report `reports/tissue-round11-transverse.md`.
+
+- **New:** `biomech::tissue::embedded_sheet` (incompressible membrane on surface triangles embedded in a body's cubes; `CoupledTissue::add_sheet`); `tests/transverse_shape.rs` (the Akagi flexor group supine with tissue weight, brachialis pennation against the humerus in the sagittal plane, the owner's biceps test). Variants (all off in the committed definition, which rebuilds byte for byte): `aponeurosis-layer`, `aponeurosis-membrane`, `aponeurosis-wide`, `fascia`, `fascia-fibres`, `aponeurosis-membrane-fascia`, `aponeurosis-wide-fascia`. The biceps test is the owner's (thickening ≥ 4 × widening, width −20 % to +5 %).
+- **Findings:** committed brachialis pennation against the humerus 8.5° in the atlas pose but 17° relaxed at 80–90° (herbert1995 9.0°, any angle) and 19.4° fully active (24.7°); it thins on contraction. The biceps passes the owner's test in every variant but `fascia-fibres`. The group narrows (−1 to −17 %) without thickening (Akagi +34 to +41 %); its cross-section falls 0–27 % where Akagi's rose. Supine weight changes the outline by under 1.5 mm. The committed aponeurosis band is 13 cut cubes (1.0 cm³), not an 8–16 mm slab; one layer or a membrane of the measured stiffness changes nothing. The bonded brachial fascia brings relaxed pennation to 9.3°, lets brachialis thicken, gives the relaxed outline Akagi's size and the group a thickening of +10 to +23 %, but costs 18–47 % of the active pulls; its fibres alone keep the relaxed shape, its matrix makes the thickening and costs the force.
+- **2 kg curl, `fascia`:** NOT MET: peaks at 104.1°, ends 10.9° short with the flexors saturated; largest stray 12.75°; 5,891 iterations (9.9 a solve); 0.39 mm into bone, 0.40 mm between paired muscles; folds 519 (278 near the origins) to the 104° frame. **`aponeurosis-membrane`:** met: 110.1°, 0.12° off, stray 1.91° (committed, round 12: 1.82°), 5,188 iterations (9.6 a solve), folds 446 (266).
+- **Not built:** R14b rank 4 (derived cross-fibre reinforcement); a sliding fascia sleeve (the faithful form of rank 3). No active cross-fibre stress.
+- **Checks:** workspace 1,139 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy (workspace, all targets) clean; rustfmt on changed files; `arm_builder --check` byte for byte; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed. Merged `a5b12164`.
+
+## 2026-11-17 — Joint round 3: the radial head's dish, the notch's incongruity, the radial head's play, the 90° valgus rigs
+
+On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); report `reports/joint-round3-radial-head.md`.
+
+- **Built (seated elbow only; the atlas elbow unchanged byte for byte, its curl at its pinned 0.021°, 8.693 J, 1735 steps):**
+  - the dish fitted in neutral rotation (`[seated.dish] fit_rotation_deg`), its 16° tilt reported as a derived seating rule beside the published angles (neck 8.1° here against 5.1 ± 2.2°; head on neck 8.0° against 4.2-9.8°);
+  - depth 2.0 mm (`luenam2021`);
+  - Eckstein's incongruity (`biomech_arm::elbow_incongruity`, on for the seated elbow, `ElbowOptions::congruent_notch` / `ELBOW_NOTCH=congruent` off);
+  - the radial share test with varus-valgus free;
+  - copies of the Roth and Solitro rigs in place of (b) and C4;
+  - the radial head's play (`biomech_arm::radial_play`, `ElbowOptions::radial_play`, off; `RadialPlay::r16()`: 25.8 / 57 N/mm derived, the oval head 23.95 × 21.86 mm).
+- **Results (R15 T1-T6, `tests/real_elbow_round3.rs`): all FAIL in part.**
+  - T1 passes at the seat, fails at 90°.
+  - T2: rim loading off neutral.
+  - T3: 6.0 % at 10 N, 54.7 % at 1280 N (band 55-80); merge at 640 N; centre/peak 0.32 at 640 N.
+  - T4: mean share 40 % (50-60).
+  - T5: the head travels 0.74 mm with the play (1.5-2.5).
+  - T6: 2 of 12 over 110 mm².
+  - Roth: AB-released secant 0.44 with the slides free (0.38-0.66), 1.32 with all held.
+  - Solitro: AB-cut joint gives way between 2 and 5 N·m.
+  - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
+- **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+

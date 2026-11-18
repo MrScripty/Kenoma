@@ -61,6 +61,11 @@ fn definitions() -> Result<(ArmDefinition, ElbowDefinition), Box<dyn Error>> {
 /// `capsule_lead`).
 fn grouped(options: &ElbowOptions) -> ElbowOptions {
     let mut options = options.clone();
+    // ELBOW_NOTCH=congruent leaves out the seated notch's incongruity
+    // (joint round 3).
+    if std::env::var("ELBOW_NOTCH").as_deref() == Ok("congruent") {
+        options.congruent_notch = true;
+    }
     if let Ok(groups) = std::env::var("ELBOW_GROUPS") {
         options.ligament_groups.extend(
             groups
