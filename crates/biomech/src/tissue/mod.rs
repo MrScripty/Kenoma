@@ -36,6 +36,7 @@ pub mod ordering;
 pub mod outer_faces;
 pub mod overlap;
 pub mod pointwise_volume;
+pub mod prony;
 pub mod rate;
 pub mod regions;
 pub mod rod;

@@ -43,16 +43,16 @@ use biomech::shape::map::{
 };
 use biomech::shape::sweep::{ring_surface, slice_along_x, Station};
 use biomech::spatial::rotation_about;
-use biomech::tissue::duplication::SplitLattice;
-use biomech::tissue::contact::smooth_interpolant;
 use biomech::tissue::contact::contact_pressure;
+use biomech::tissue::contact::smooth_interpolant;
+use biomech::tissue::duplication::SplitLattice;
 use biomech::tissue::dynamics::{
     BodyMass, GroupMass, Inertia, Integrator, MassMatrix, NodeMotion, Prediction, Weight,
 };
 use biomech::tissue::element::{Brick, ElementMaterial};
 use biomech::tissue::fibre_field::FibreField;
-use biomech::tissue::lattice::{trilinear_gradients, Lattice, LatticeSettings};
 use biomech::tissue::lattice::trilinear_weights;
+use biomech::tissue::lattice::{trilinear_gradients, Lattice, LatticeSettings};
 use biomech::tissue::material::{isochoric_response, FibreLaw, FibreResponse};
 use biomech::tissue::membrane::{ring_vertex_imbalance, thickness_stretch, PressedRing, SheetLaw};
 use biomech::tissue::rod::{beam_stress, rectangle, resultants};

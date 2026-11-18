@@ -31,7 +31,11 @@
 //!   change below;
 //! - weight: `Δx · ∇G = ΔG` exactly (a linear potential; any difference is
 //!   rounding, added to the numerical line);
-//! - viscous: `Δx · ∇V`, the work of the viscous force, dissipated.
+//! - viscous: `Δx · ∇V`, the work of the viscous force, dissipated;
+//! - Prony laws (round P14, [`super::super::prony`]): `Δx · ∇P = ΔB +
+//!   D_prony`, `B` the laws' stored energy (the matrix's equilibrium part,
+//!   the branches' free energy and the fibres' relaxed curve less the
+//!   body's own), `D_prony` their dissipation, quadrature included.
 //!
 //! The change of the contact's stored energy from the start,
 //! `C(x₀; s₀, q₀)`, to the end, `C(x₁; s₁, q₁)`, is split three ways, all
@@ -91,6 +95,7 @@ pub(in crate::tissue) struct Forces {
     weight: Vec<Vector3<f64>>,
     inertia: Vec<Vector3<f64>>,
     viscous: Vec<Vector3<f64>>,
+    prony: Vec<Vector3<f64>>,
 }
 
 /// What the ledger keeps of the end of a balance for the next one.
@@ -119,7 +124,8 @@ const CONTACT_PANELS: usize = 4;
 pub const LEDGER_CSV_HEADER: &str = "step,time_step,kinetic,elastic,contact,gravitational,\
 d_kinetic,d_elastic,d_contact,d_gravitational,muscle_work,bone_work_bound,\
 bone_work_contact,external_work,contact_update,contact_update_in_solve,viscous,\
-numerical,numerical_inertia,numerical_elastic,numerical_contact,newton,residual";
+numerical,numerical_inertia,numerical_elastic,numerical_contact,newton,residual,\
+prony_stored,d_prony_stored,prony";
 
 /// One balance or time step of the ledger, in joules. State values
 /// (`kinetic`, `elastic`, `contact`, `gravitational`) are at the end; the
@@ -164,6 +170,12 @@ pub struct EnergyStep {
     pub newton: f64,
     /// In − (changes + dissipation): what is not accounted for.
     pub residual: f64,
+    /// The Prony laws' stored energy at the end (round P14).
+    pub prony_stored: f64,
+    pub d_prony_stored: f64,
+    /// Energy the Prony laws dissipated: their forces' work less the
+    /// change of their stored energy.
+    pub prony: f64,
 }
 
 impl EnergyStep {
@@ -193,6 +205,9 @@ impl EnergyStep {
             numerical_contact: nan,
             newton: nan,
             residual: nan,
+            prony_stored: nan,
+            d_prony_stored: nan,
+            prony: nan,
         }
     }
 
@@ -232,6 +247,9 @@ impl EnergyStep {
             self.numerical_contact,
             self.newton,
             self.residual,
+            self.prony_stored,
+            self.d_prony_stored,
+            self.prony,
         ];
         let mut row = step.to_string();
         for value in values {
@@ -265,6 +283,9 @@ impl EnergyStep {
             sum.numerical_contact += step.numerical_contact;
             sum.newton += step.newton;
             sum.residual += step.residual;
+            sum.prony_stored = step.prony_stored;
+            sum.d_prony_stored += step.d_prony_stored;
+            sum.prony += step.prony;
         }
         sum
     }
@@ -449,6 +470,13 @@ impl CoupledTissue {
             if let Some(term) = &terms.viscous {
                 energy_of(term, x1, Some(&mut viscous))?;
             }
+            let mut prony = vec![Vector3::zeros(); size];
+            if let Some(term) = &terms.viscoelastic {
+                energy_of(term, x1, Some(&mut prony))?;
+                let (before_stored, after_stored) = self.viscoelastic_stored(group, x0, x1)?;
+                line.prony_stored += after_stored;
+                line.d_prony_stored += after_stored - before_stored;
+            }
             let then = previous.map(|list| &list[index]);
             let forces = Forces {
                 solid: mean(&solid, then.map(|f| &f.solid[..])),
@@ -457,6 +485,7 @@ impl CoupledTissue {
                 weight: mean(&weight, then.map(|f| &f.weight[..])),
                 inertia: mean(&inertia, then.map(|f| &f.inertia[..])),
                 viscous: mean(&viscous, then.map(|f| &f.viscous[..])),
+                prony: mean(&prony, then.map(|f| &f.prony[..])),
             };
             let elastic_work = work(&dx, &forces.elastic);
             line.muscle_work -= work(&dx, &forces.solid) - elastic_work;
@@ -465,12 +494,14 @@ impl CoupledTissue {
             line.numerical_inertia += work(&dx, &forces.inertia);
             line.numerical += work(&dx, &forces.weight);
             line.viscous += work(&dx, &forces.viscous);
+            line.prony += work(&dx, &forces.prony);
             for (node, (step, held)) in dx.iter().zip(&group.held).enumerate() {
                 let total = forces.solid[node]
                     + forces.contact[node]
                     + forces.weight[node]
                     + forces.inertia[node]
-                    + forces.viscous[node];
+                    + forces.viscous[node]
+                    + forces.prony[node];
                 for axis in 0..3 {
                     let piece = step[axis] * total[axis];
                     if held[axis] {
@@ -487,6 +518,7 @@ impl CoupledTissue {
                 weight,
                 inertia,
                 viscous,
+                prony,
             });
         }
         // The contact with the end's state at the start shape and pose, and
@@ -522,12 +554,15 @@ impl CoupledTissue {
         line.numerical_contact -= tissue_part;
         line.numerical_inertia -= line.d_kinetic;
         line.numerical += line.numerical_elastic + line.numerical_contact + line.numerical_inertia;
+        line.prony -= line.d_prony_stored;
         line.residual = line.work_in()
             - (line.d_kinetic
                 + line.d_elastic
                 + line.d_contact
                 + line.d_gravitational
+                + line.d_prony_stored
                 + line.viscous
+                + line.prony
                 + line.numerical);
         Ok((
             line,

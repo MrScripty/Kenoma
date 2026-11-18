@@ -342,6 +342,19 @@ impl Solid {
         self.materials.get(self.elements.get(element)?.material)
     }
 
+    /// Sets the ground substance's shear modulus of material `material` to
+    /// `shear` (Pa), and returns the old value. Zero is allowed: the
+    /// ground substance is then carried by another energy term (round P14,
+    /// [`super::prony`]). `None` when there is no such material or the
+    /// value is negative or not finite.
+    pub fn set_shear_modulus(&mut self, material: usize, shear: f64) -> Option<f64> {
+        if !(shear.is_finite() && shear >= 0.0) {
+            return None;
+        }
+        let kept = self.materials.get_mut(material)?;
+        Some(std::mem::replace(&mut kept.shear_modulus, shear))
+    }
+
     /// The smallest weight an element is given.
     pub fn min_fill(&self) -> f64 {
         self.min_fill

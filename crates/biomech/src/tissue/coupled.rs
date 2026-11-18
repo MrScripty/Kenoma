@@ -98,6 +98,7 @@ use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
 mod in_time;
 mod ledger;
+mod viscoelastic;
 pub use in_time::{ContactInTime, LaggedUpdate, LIMITED_SHARES};
 pub use ledger::{EnergyStep, LEDGER_CSV_HEADER};
 
@@ -398,6 +399,8 @@ pub struct TissueShape {
     pair_planes: Vec<Vec<HeldPlane>>,
     /// The nodes' velocities of each group, when its inertia is modelled.
     motions: Vec<Option<NodeMotion>>,
+    /// The Prony branches' state of each body that has them (round P14).
+    viscoelastic: Vec<Option<super::prony::BodyState>>,
 }
 
 /// Bodies solved together, and their shape.
@@ -414,6 +417,10 @@ struct Group {
     /// viscous term ([`CoupledTissue::set_viscosities`]); `None` between
     /// steps and while no body of the group is damped.
     viscous_start: Option<ViscousStep>,
+    /// The Prony laws' step of each body of the group, while a step or
+    /// balance is being taken and a body has them
+    /// ([`CoupledTissue::set_viscoelastic`]; round P14); `None` otherwise.
+    viscoelastic_step: Option<Vec<Option<super::prony::BodyStep>>>,
     /// Indices of the bodies, in the order of the group's node numbering.
     bodies: Vec<usize>,
     /// Index of each body's first node in the group's numbering.
@@ -509,6 +516,9 @@ pub struct CoupledTissue {
     /// How the viscous term is stepped ([`DampingOptions`]); the law as
     /// first built unless set.
     pub damping: DampingOptions,
+    /// The Prony laws of each body and their branches' state, once given
+    /// ([`Self::set_viscoelastic`]; round P14): off unless set.
+    viscoelastic: Vec<Option<viscoelastic::BodyViscoelastic>>,
     /// The energy ledger ([`EnergyStep`]): when `Some`, every balance and
     /// step that succeeds appends its line. A diagnostic: it changes no
     /// result. Off (`None`) unless set.
@@ -660,6 +670,9 @@ struct GroupTerms<'a> {
     inertia: Option<Inertia<'a>>,
     /// The viscous damping of the step being taken, when there is one.
     viscous: Option<Voigt<'a>>,
+    /// The Prony laws of the step or balance being taken, when a body has
+    /// them.
+    viscoelastic: Option<super::prony::Viscoelastic<'a>>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -965,6 +978,7 @@ impl CoupledTissue {
                     motion: None,
                     prediction: None,
                     viscous_start: None,
+                    viscoelastic_step: None,
                     bodies: Vec::new(),
                     offsets: Vec::new(),
                     x: Vec::new(),
@@ -1072,6 +1086,7 @@ impl CoupledTissue {
             masses: (0..count).map(|_| None).collect(),
             viscosities: (0..count).map(|_| None).collect(),
             damping: DampingOptions::default(),
+            viscoelastic: (0..count).map(|_| None).collect(),
             ledger: None,
             ledger_start: None,
             shared: Vec::new(),
@@ -1341,6 +1356,7 @@ impl CoupledTissue {
                 .iter()
                 .map(|group| group.motion.clone())
                 .collect(),
+            viscoelastic: self.viscoelastic_states(),
         }
     }
 
@@ -1369,6 +1385,7 @@ impl CoupledTissue {
             group.earlier.clone_from(earlier);
             group.motion = shape.motions.get(index).cloned().flatten();
         }
+        self.set_viscoelastic_states(&shape.viscoelastic);
         // The ledger's forces at the end of the last balance no longer
         // belong to this shape.
         self.ledger_start = None;
@@ -1671,6 +1688,7 @@ impl CoupledTissue {
             weight,
             inertia,
             viscous,
+            viscoelastic: self.viscoelastic_term(group),
         })
     }
 
@@ -1730,6 +1748,9 @@ impl CoupledTissue {
         }
         if let Some(viscous) = &terms.viscous {
             system.add_term(viscous);
+        }
+        if let Some(term) = &terms.viscoelastic {
+            system.add_term(term);
         }
         system
     }
@@ -1978,6 +1999,8 @@ impl CoupledTissue {
                 rates: motion.as_ref().and_then(|motion| motion.strain.clone()),
             });
         }
+        // The Prony laws' step (round P14).
+        self.begin_viscoelastic(time_step)?;
         // What the ledger needs of the start ([`EnergyStep`]).
         let kinetic_before = self.ledger.is_some().then(|| self.kinetic_of(&motions));
 
@@ -2013,6 +2036,7 @@ impl CoupledTissue {
                     group.motion = motion;
                     group.prediction = None;
                     group.viscous_start = None;
+                    group.viscoelastic_step = None;
                 }
                 self.multipliers = multipliers;
                 self.pair_multipliers = pair_multipliers;
@@ -2077,6 +2101,25 @@ impl CoupledTissue {
                 end_motion.strain = Some(StrainMotion { bodies });
             }
         }
+        // The Prony branches at the end of the step (round P14), kept once
+        // the step is done.
+        let viscoelastic_ends = match self.viscoelastic_ends(&starts, &shapes) {
+            Ok(ends) => ends,
+            Err(error) => {
+                for ((group, start), motion) in self.groups.iter_mut().zip(starts).zip(motions) {
+                    group.x = start;
+                    group.motion = motion;
+                    group.prediction = None;
+                    group.viscous_start = None;
+                    group.viscoelastic_step = None;
+                }
+                self.multipliers = multipliers;
+                self.pair_multipliers = pair_multipliers;
+                self.pair_frozen = pair_frozen;
+                self.augmentation_energy = energy_before;
+                return Err(error);
+            }
+        };
         // A ledger that cannot be made (a shape it cannot evaluate) is a
         // line of NaN: the diagnostic never fails the step.
         let line = match kinetic_before {
@@ -2116,7 +2159,11 @@ impl CoupledTissue {
         for ((group, end), start) in self.groups.iter_mut().zip(ends).zip(motions) {
             group.prediction = None;
             group.viscous_start = None;
+            group.viscoelastic_step = None;
             group.motion = if load.is_ok() { end } else { start };
+        }
+        if load.is_ok() {
+            self.finish_viscoelastic(viscoelastic_ends);
         }
         if let (Some((line, start)), Some(ledger), true) =
             (line, self.ledger.as_mut(), load.is_ok())
