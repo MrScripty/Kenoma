@@ -14,7 +14,13 @@
 # The options of tissue-spec.toml: `triceps_origins` (each head bound to the
 # humerus only over its origin), `triceps_sheets` (the heads tied through
 # their shared sheets of tendon), `articularis` (the articularis cubiti as
-# its own body).
+# its own body); tissue round 11 (R14b; report
+# docs/plans/accurate-arm-baseline/reports/tissue-round11-transverse.md):
+# `aponeurosis_layer` (brachialis's superficial aponeurosis cut from a slab
+# of 1.5 cubes to one layer, soft across), `aponeurosis_membrane` (the same
+# sheet as an embedded membrane), `aponeurosis_membrane_wide` (the membrane
+# over the outer half of each cross-section), `brachial_fascia` (the deep fascia over
+# the flexors' free surfaces, bonded, as an embedded membrane).
 
 [[variants]]
 name = "medial-85"
@@ -93,3 +99,38 @@ muscle = "triceps_medial"
 optimal_fibre_length_m = 0.085
 source = "friden2001deltoid"
 locator = "As in medial-85"
+
+[[variants]]
+name = "aponeurosis-layer"
+note = "Tissue round 11, R14b's first test: brachialis's superficial aponeurosis cut from a slab 1.5 cubes deep to the outermost layer of cubes, its ground substance carrying the measured sheet's stiffness across (1 MPa x 0.5 mm) spread over the layer; along the muscle it keeps the line model's tendon curve."
+tissue = ["aponeurosis_layer"]
+
+[[variants]]
+name = "aponeurosis-membrane"
+note = "Tissue round 11, R14b rank 2: brachialis's superficial aponeurosis as a membrane 0.5 mm thick, 200 MPa along and 1 MPa across, embedded in the surface of its outermost layer and of its tendon of insertion; the layer's cubes are ground substance without fibres."
+tissue = ["aponeurosis_membrane"]
+
+[[variants]]
+name = "fascia"
+note = "Tissue round 11, R14b rank 3 alone: the brachial fascia (0.60 mm, C1 0.30 MPa, fibres 80 MPa at +/-38 deg, longitudinal and circumferential near the elbow) bonded over the free surfaces of both heads of biceps, brachialis and brachioradialis; the aponeurosis as committed."
+tissue = ["brachial_fascia"]
+
+[[variants]]
+name = "aponeurosis-membrane-fascia"
+note = "Tissue round 11, R14b ranks 2 and 3: aponeurosis-membrane with the brachial fascia."
+tissue = ["aponeurosis_membrane", "brachial_fascia"]
+
+[[variants]]
+name = "aponeurosis-wide"
+note = "Tissue round 11: aponeurosis-membrane with the band and its sheet over the outer half of each cross-section of brachialis's distal 75 mm (a quarter turn either side of the direction away from the humerus, against the committed eighth)."
+tissue = ["aponeurosis_membrane_wide"]
+
+[[variants]]
+name = "aponeurosis-wide-fascia"
+note = "Tissue round 11: aponeurosis-wide with the brachial fascia."
+tissue = ["aponeurosis_membrane_wide", "brachial_fascia"]
+
+[[variants]]
+name = "fascia-fibres"
+note = "Tissue round 11: the brachial fascia with a matrix as soft as the capsule's (C1 0.01 MPa), to see what its fibres alone do."
+tissue = ["brachial_fascia_fibres"]

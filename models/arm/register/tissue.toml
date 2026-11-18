@@ -838,3 +838,133 @@ derivation = "analogue"
 how = "R14a section 3: fibres about as long as the layer (45-54 mm, benes2024, proposed id); the knee's articularis genus has fascicles of 59 +/- 10 mm (woodley2012, abstract, proposed id). No fibre count."
 why = "Sets its force-length range and its peak force (volume over this length)."
 evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].depth_cubes"
+value = 0.5
+unit = "cubes"
+quantity = "Depth of brachialis's band of aponeurosis cubes (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "numerical"
+how = "The outermost layer of cubes only, the thinnest band the lattice can hold (R14b section 7, rank 2); the committed slab is 1.5 cubes (tissue_arm.rs AWAY_DEPTH_CUBES)."
+why = "Where brachialis's fibres end, and how thick a layer is stiff along the muscle."
+evidence = "not applicable"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].thickness_mm"
+value = 0.5
+unit = "mm"
+quantity = "Thickness of brachialis's superficial aponeurosis (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "analogue"
+how = "R14b's 0.5 mm: human calf aponeuroses 0.40-0.57 mm (shan2019, embalmed), porcine triceps 0.51-0.63 mm (grega2020). Brachialis's own is not measured (R14g table 3.2)."
+why = "With the moduli, the sheet's stiffness per width along and across."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].along_modulus_mpa"
+value = 200.0
+unit = "MPa"
+quantity = "Modulus of brachialis's aponeurosis along its fibres (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "analogue"
+how = "R14b's 200 MPa: longitudinal 196-323 MPa in human calf aponeuroses (shan2019, embalmed elderly donors); R14g's composite is 100 MPa (44-323). Used only by the membrane; the layer keeps the line model's tendon curve along the muscle."
+why = "How much the sheet stretches along the muscle under the fibres' pull."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].across_modulus_mpa"
+value = 1.0
+unit = "MPa"
+quantity = "Modulus of brachialis's aponeurosis across its fibres, in its plane (options aponeurosis_layer, aponeurosis_membrane)"
+derivation = "analogue"
+how = "R14b's 1 MPa: transverse 0.4 (0.4-2.3) MPa (shan2019); R14g's matrix C1 = 0.185 MPa gives 6 C1 = 1.1 MPa. The layer spreads E t over its cube (shear modulus E t / 3h); the membrane takes C1 = E / 6."
+why = "How freely the muscle under the sheet widens and bows."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].clearance_mm"
+value = 2.0
+unit = "mm"
+quantity = "Distance beyond which a triangle of a flexor's surface counts as free, under the brachial fascia (option brachial_fascia)"
+derivation = "chosen"
+how = "The contact reach of the attachments (contact_reach_mm): a triangle further than it from every other muscle and bone lies on none of them."
+why = "Which part of each surface the fascia covers."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].crossed_angle_deg"
+value = 38.0
+unit = "deg"
+quantity = "Angle of the brachial fascia's crossed fibre families to the humerus's axis (option brachial_fascia)"
+derivation = "constructed"
+how = "R14g2 section 1.3: half the 74-78 degrees between adjacent layers (benetazzo2011, abstract, proposed id; bonaldi2023); no angle has been measured in the arm."
+why = "How much the fascia resists widening against lengthening."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].distal_reach_mm"
+value = 60.0
+unit = "mm"
+quantity = "Reach above the elbow's centre of the brachial fascia's longitudinal and circumferential laminae (option brachial_fascia)"
+derivation = "constructed"
+how = "R14g2 section 1.3: about 6 cm either side of the epicondyles (macchi2014, proposed id, read in full there); not measured as a length."
+why = "Where the fibre layout changes."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].distal_shares"
+value = [0.6, 0.4]
+unit = "1"
+quantity = "Shares of the fibre modulus along and round the axis in the brachial fascia near the elbow (option brachial_fascia)"
+derivation = "chosen"
+how = "R14g2 section 1.3: macchi2014 supports the two directions, not their proportions."
+why = "The fascia's stiffness round the arm near the elbow."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].fibre_modulus_mpa"
+value = 80.0
+unit = "MPa"
+quantity = "Modulus of the brachial fascia's straightened fibres (option brachial_fascia)"
+derivation = "analogue"
+how = "R14g table 3.2: human fascia lata, 63-83 MPa along the bundles (szotek2024, proposed id, 36 men), 102 MPa (bonaldi2023), composite about 80 MPa (56-192)."
+why = "The fascia's resistance to stretch along its fibres."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].matrix_c1_mpa"
+value = 0.30
+unit = "MPa"
+quantity = "Matrix constant of the brachial fascia (option brachial_fascia)"
+derivation = "analogue"
+how = "R14g table 3.2: the geometric mean of bonaldi2023's per-donor 0.107-0.681 MPa (fascia lata)."
+why = "The fascia's stiffness where its fibres are slack."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[0].thickness_mm"
+value = 0.60
+unit = "mm"
+quantity = "Thickness of the brachial fascia over the anterior arm (option brachial_fascia)"
+derivation = "direct"
+how = "0.60-0.61 mm by ultrasound over the anterior arm, 25 adults (pirri2021); 0.80 mm posteriorly (not built)."
+why = "With the moduli, the sheet's stiffness per width."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:aponeuroses[brachialis].half_angle_deg"
+value = 90.0
+unit = "deg"
+quantity = "Half the angle round brachialis that its wide aponeurosis covers (option aponeurosis_membrane_wide)"
+derivation = "constructed"
+how = "A quarter turn either side of the direction away from the humerus: the outer half of each cross-section. Not measured (R10b; R14g table 3.2); the committed band covers 45 degrees (tissue_arm.rs AWAY_HALF_ANGLE)."
+why = "How wide the sheet the fibres end on is."
+evidence = "constructed only"
+
+[[parameter]]
+key = "tissue-spec.toml:fascia[1].*"
+value = "as fascia[0], with matrix_c1_mpa 0.01"
+unit = "as fascia[0]"
+quantity = "The brachial fascia's sensitivity case with a soft matrix (option brachial_fascia_fibres)"
+derivation = "chosen"
+how = "As fascia[0] (brachial_fascia), with the matrix constant of the capsule's fabric, C1 0.01 MPa (ligament-spec.toml), in place of fascia lata's 0.30 MPa."
+why = "Separates what the fascia's matrix and its fibres each do to the flexors' shape and force."
+evidence = "constructed only"

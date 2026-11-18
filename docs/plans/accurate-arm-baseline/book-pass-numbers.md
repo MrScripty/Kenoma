@@ -352,3 +352,13 @@ Nothing changes while the `pb_wrap` group is off (the default). If it were adopt
 
 - **`book/src/joints/real-elbow.md`:117 and :169** (the posterior bundle at the end of the bend, 10.1 % at 144.6°): the wrapped sub-bands reach 13.0 % (the ignored end-of-flexion test) and 14.1 % under ±2 N·m (R14l test c). They still fail.
 - **`book/src/joints/ligaments-3d.md`:149** ("The posterior bundle is a fan"): the model's fan would be five sub-bands passing round a 9.2 mm sphere fitted to the posteromedial humerus. Without the wrap they run up to 1.9 mm through the bone from 60–85° of flexion.
+
+## From tissue round 11 (the flexors across their fibres; `reports/tissue-round11-transverse.md`)
+
+Nothing committed changes (every change is a variant). The measurements contradict or extend these sentences:
+
+- **`book/src/interfaces/thin-bending.md`:38** ("That is one or two layers of cubes, 8 to 16 mm thick"): the rule's depth is 12 mm, but on 8 mm cubes it selects 13 mostly cut cubes holding 1.0 cm³ of tissue, a strip one or two cubes wide whose outer corners follow the whole cubes beside them. The bending arithmetic of the worked example is right for a slab of that depth; the arm's band is not such a slab.
+- **`book/src/interfaces/thin-bending.md`:52** ("Whether the stiff layer is the cause has not been shown. It is the most likely candidate, and a sheet of the right thickness is the way to find out."): shown now: it is not the cause. One layer (12 cubes, soft across) and an embedded membrane of the measured stiffness (0.5 mm, 200/1 MPa) leave brachialis thinning on contraction (−5 to −7 % at 0.3 activation) and its pennation unchanged. Measured against the humerus in Herbert's sagittal plane, the committed brachialis lies at 8.5° in the atlas pose but at 17° relaxed at 80–90° (Herbert: 9.0 ± 2.0° at any angle), and at 19.4° fully active at 90°. The brachial fascia bonded over the flexors' free surfaces brings the relaxed angle to 9.3° and lets brachialis thicken (25.0 → 28.2 mm), at a cost of 18–47 % of the active pulls.
+- **`book/src/interfaces/thin-bending.md`:101** (summary bullet "the tissue arm's 8 to 16 mm brachialis aponeurosis is 600 to 5,000 times too stiff"): qualify as the rule's depth, and add that thinning it changed nothing measurable.
+- **`book/src/interfaces/thin-bending.md`:95** ("The tissue arm has neither; its one sheet, the elbow capsule, is made of bricks"): the tissue arm now has embedded membranes (`biomech::tissue::embedded_sheet`), behind variants only: the brachialis aponeurosis and the brachial fascia.
+
