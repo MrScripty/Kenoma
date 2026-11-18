@@ -827,3 +827,15 @@ On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e28996
 - **Seated curl:** stray 0.185° with the damped play (JR4 0.669°), 0.097° rigid.
 - **Atlas elbow:** cut-ligament laxity at 30° 29.23 → 29.31°; `biomech_labs` tests updated; the lab's first search now balances at every degree (P20).
 - **Checks:** workspace 1,017 passed, 4 failed (the known four); clippy clean; `./book/build.sh` built; `sources.py check` passes; labcheck 100 laboratories, 0 failed.
+
+## 2026-11-18 — Shoulder round 1: the shoulder girdle (lane E, I21)
+
+On `worktree-agent-a58370d075ca30a3b` (base `f7f60017`, merged again at `56a697bf`). Report: `reports/shoulder-round1-girdle.md`.
+
+- **Built (behind `Girdle::Rhythm`; `Girdle::Fixed` stays the default and is unchanged bit for bit):** driven joint coordinates in the multibody (`biomech::drive`, `Multibody::with_drives`); the clavicle and scapula as massless driven bones, re-posed to a measured rest and turned by r14m's composite rhythm; the humeral head carried by the scapula; 13 origins moved onto the girdle; 18 tendon slack lengths re-calibrated; a coracoacromial arch cylinder; six glenohumeral capsule lines (Veronda-Westmann and linear laws); the builder's girdle module and `[girdle]` in `spec.toml`; girdle scaling.
+- **Rest pose:** the composite (protraction 39.1, upward rotation -1.9, tilt -11.6, clavicle retraction 19.2, elevation 5.9) would leave the scapula 39-46 mm off the atlas ribs; adopted 26.2, 0.4, -13.2, 11.6, 5.7 (all within 1.3 SD), AI and TS on the ribs. The humeral head moves 39 mm (forward 25, down 30).
+- **Passes:** supraspinatus 0.47-1.47 with the girdle moving (every shoulder muscle in 0.4-1.7); glenohumeral elevation at 157° 103.8 (102, SD 8); AHD 7.4 mm at 30° (7.0, SD 1.6) and 6.1 at 120° (3.9, SD 1.8); no line in the arch in one-plane motion; capsule silent at rest; whole-arm task with the girdle: stray 0.31°, energy account 2.1e-6 J.
+- **Failures and findings:** the fixed-girdle supraspinatus test still fails (0.38, unchanged); with the girdle, Ackland 3 wrong-sign and 9 far (as fixed); abduction strength 0.21 of Holzbaur's men (0.41 fixed), adduction 1.22 (1.29): no scapular muscles; capsule 0.68 N·m at 90° ER (moore2010 3 N·m at 52°); 92 scapula vertices past a rib at rest; the arch never engages. The acromion is not corrected (3-D AHD agrees).
+- **Data:** `reference/measurements/i_shoulder_girdle_round1.csv` (Kolz static rest rows, composite, atlas, adopted, model AHD, koh2005 AC/CC/SC interim rows).
+- **Checks:** see the report's section 5 and the hand-back (workspace tests, clippy, WASM build, labcheck).
+- **Owner decisions:** girdle on by default; the rest-pose compromise; capsule zero-load from Moore or Nourissat; PB-IGHL's second taut angle.
