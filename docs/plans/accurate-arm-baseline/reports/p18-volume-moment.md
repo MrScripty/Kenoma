@@ -184,7 +184,7 @@ Each item names what this round measured that asks for it. None of them was buil
 |---|---|---|---|
 | `held_tendon_of_origin_only` | `TissueMuscleDefinition` (`biomech_arm::tissue_definition`), read in `MuscleBody::build` (`tissue_arm.rs`), written by `arm_builder --volume` (`crates/arm_builder/src/tissue.rs`) | false, absent from `tissue.json` | the same expression as before (`belly_start` is `None`): with no `TISSUE_PATH` the setup and 12 steps give 126 / 322 / 296 iterations, 19.372093° and 3.905026 N·m, P13's numbers; `arm_builder --check` passes |
 
-`models/arm/tissue-volume.json` was rebuilt (`arm_builder --volume`; one line per affected muscle, the long head's) and `arm_builder --volume --check` reproduces it, before and after merging `feature/accurate-arm-baseline` at `e95ee8ce`.
+`models/arm/tissue-volume.json` was rebuilt (`arm_builder --volume`; one line per affected muscle, the long head's) and `arm_builder --volume --check` reproduces it, before and after merging `feature/accurate-arm-baseline` at `e95ee8ce`. Merging `c016903c` changed the builder (new matrix constants, a larger triceps medial origin: 29.2 against 22.1 cm²), so `tissue-volume.json` was rebuilt again (`0bc3e72b`); every run in this report was made on the definition before that merge, and the 12-step numbers on the merged definition were not re-measured. After the merge: `arm_builder --check` and `--volume --check` pass, clippy is clean and the regression test passes.
 
 **Runs** (all `nice -n 10`, 8 threads, measure profile, one at a time; outputs kept in the session's scratch directory, not committed):
 
