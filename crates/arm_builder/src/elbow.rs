@@ -1568,7 +1568,7 @@ fn definition(
             failure_strain: ligament.medial.then_some(spec.failure_strain.medial),
             provenance: sources,
             group: None,
-            replaced_by: None,
+            replaced_by: Vec::new(),
         });
     }
 

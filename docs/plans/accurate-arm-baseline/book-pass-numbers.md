@@ -365,3 +365,10 @@ Nothing changes while the toggles are off (the default). One number changes now 
 Nothing changes while the toggles are off (the default). The measurements contradict one sentence:
 
 - **`book/src/solving/saddles.md`:91**, "The linear convergence of the repaired stiffness is the reading that remains." P11 removed the repaired stiffness from most steps and the iterations below 1 N stayed (2,543 against 2,542). P16: at the median such iteration the shape is still 1.7 mm from where its search ends; the steps are accurate in energy but move nodes 0.1–2 mm for under 1 N, and the force after a full step grows with the step's length (median contraction 0.05 below 0.1 mm, 1.7 above 1 mm). A third of them are in searches of a halved move after a failed first search; pressure updates restart 4 %; round-off of the potential plays no part. The bullet's "Only 16 % … switching" stays (P16 with `ncg,lm=100`: 12 % follow a switch).
+
+## From joint round 2 (the posterior bundle wrapped over the humerus; `reports/joint-round2-pb-wrap.md`)
+
+Nothing changes while the `pb_wrap` group is off (the default). If it were adopted on the seated elbow:
+
+- **`book/src/joints/real-elbow.md`:117 and :169** (the posterior bundle at the end of the bend, 10.1 % at 144.6°): the wrapped sub-bands reach 13.0 % (the ignored end-of-flexion test) and 14.1 % under ±2 N·m (R14l test c). They still fail.
+- **`book/src/joints/ligaments-3d.md`:149** ("The posterior bundle is a fan"): the model's fan would be five sub-bands passing round a 9.2 mm sphere fitted to the posteromedial humerus. Without the wrap they run up to 1.9 mm through the bone from 60–85° of flexion.
