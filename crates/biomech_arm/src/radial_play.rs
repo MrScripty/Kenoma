@@ -327,8 +327,7 @@ mod tests {
         let play = RadialPlay::r17();
         let back: RadialPlay = serde_json::from_str(&serde_json::to_string(&play)?)?;
         assert_eq!(back, play);
-        let round3: RadialPlay =
-            serde_json::from_str(&serde_json::to_string(&RadialPlay::r16())?)?;
+        let round3: RadialPlay = serde_json::from_str(&serde_json::to_string(&RadialPlay::r16())?)?;
         assert_eq!(round3.centre, None);
         Ok(())
     }

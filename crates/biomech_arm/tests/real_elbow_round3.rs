@@ -326,38 +326,44 @@ fn t1_dish_bearing_at_the_seat() -> TestResult {
     // the bearing point within 20° of the dish's middle. The dish's axis is
     // printed against the forearm's (published composite 9.8-12.2°, the
     // atlas expected above it; the neck's is in elbow-seated-report.md).
-    let elbow = model(&Setup::seated())?;
-    let definition = &elbow.definition;
-    let dish = definition.humeroradial.dish.as_ref().ok_or("no dish")?;
-    let forearm = Vector3::from(definition.joints[5].axis).normalize();
-    println!(
-        "T1 dish axis to the forearm axis {:.1}° (published composite 9.8-12.2°; atlas above it); half-angle (rim) {:.1}°",
+    let mut passed = true;
+    for play in plays() {
+        let label = play_name(&play);
+        let elbow = model(&Setup {
+            play,
+            ..Setup::seated()
+        })?;
+        let definition = &elbow.definition;
+        let dish = definition.humeroradial.dish.as_ref().ok_or("no dish")?;
+        let forearm = Vector3::from(definition.joints[5].axis).normalize();
+        println!(
+        "T1 {label} dish axis to the forearm axis {:.1}° (published composite 9.8-12.2°; atlas above it); half-angle (rim) {:.1}°",
         (-Vector3::from(dish.axis)).angle(&forearm).to_degrees(),
         definition.humeroradial.dish_half_angle.to_degrees()
     );
-    let reference = elbow.arm.coordinates[elbow.coordinates.flexion]
-        .reference
-        .to_degrees();
-    let mut passed = true;
-    for flexion in [reference, 90.0] {
-        let q = rest(&elbow, flexion, 0.0)?;
-        let (angle, gap) = bearing(&elbow, &q)?;
-        println!("T1 {flexion:5.1}° neutral, unloaded: bearing {angle:.1}° from the dish's middle (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
-        passed &= angle <= 20.0;
-        match balance(
-            &elbow,
-            &q,
-            &axial_free(&elbow, false),
-            &axial_loads(&elbow, 100.0),
-        )? {
-            Some(loaded) => {
-                let (angle, gap) = bearing(&elbow, &loaded)?;
-                println!("T1 {flexion:5.1}° neutral, 100 N: bearing {angle:.1}° (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
-                passed &= angle <= 20.0;
-            }
-            None => {
-                println!("T1 {flexion:5.1}° neutral, 100 N: no balance FAIL");
-                passed = false;
+        let reference = elbow.arm.coordinates[elbow.coordinates.flexion]
+            .reference
+            .to_degrees();
+        for flexion in [reference, 90.0] {
+            let q = rest(&elbow, flexion, 0.0)?;
+            let (angle, gap) = bearing(&elbow, &q)?;
+            println!("T1 {label} {flexion:5.1}° neutral, unloaded: bearing {angle:.1}° from the dish's middle (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
+            passed &= angle <= 20.0;
+            match balance(
+                &elbow,
+                &q,
+                &axial_free(&elbow, false),
+                &axial_loads(&elbow, 100.0),
+            )? {
+                Some(loaded) => {
+                    let (angle, gap) = bearing(&elbow, &loaded)?;
+                    println!("T1 {label} {flexion:5.1}° neutral, 100 N: bearing {angle:.1}° (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
+                    passed &= angle <= 20.0;
+                }
+                None => {
+                    println!("T1 {label} {flexion:5.1}° neutral, 100 N: no balance FAIL");
+                    passed = false;
+                }
             }
         }
     }

@@ -26,10 +26,10 @@ use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::radial_play::RadialPlay;
+use biomech_arm::real_elbow::ATLAS_ELBOW_JSON;
 use biomech_arm::real_elbow::{
     BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow,
 };
-use biomech_arm::real_elbow::ATLAS_ELBOW_JSON;
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
 use nalgebra::{DVector, Matrix3, Rotation3, Vector3};
@@ -175,13 +175,17 @@ fn mark(pass: bool) -> &'static str {
 #[test]
 fn the_seated_definition_carries_r17s_play_and_the_notch_outline() -> TestResult {
     let definition = seated()?;
-    let play = definition.radial_play.ok_or("the seated elbow has its play")?;
+    let play = definition
+        .radial_play
+        .ok_or("the seated elbow has its play")?;
     let r17 = RadialPlay::r17();
     let near = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1.0);
     assert!(near(play.stiffness[0], r17.stiffness[0]) && near(play.stiffness[1], r17.stiffness[1]));
     let (head, want) = (play.head.ok_or("oval")?, r17.head.ok_or("oval")?);
     assert!(near(head.long_axis_at_notch, want.long_axis_at_notch));
-    assert!(near(head.semi_axes[0], want.semi_axes[0]) && near(head.semi_axes[1], want.semi_axes[1]));
+    assert!(
+        near(head.semi_axes[0], want.semi_axes[0]) && near(head.semi_axes[1], want.semi_axes[1])
+    );
     let (centre, want) = (play.centre.ok_or("centre")?, r17.centre.ok_or("centre")?);
     assert!(near(centre.offset, want.offset) && near(centre.lateral_at, want.lateral_at));
     // On by default; `rigid_radius` leaves it out; the atlas elbow has none.
@@ -203,7 +207,11 @@ fn the_seated_definition_carries_r17s_play_and_the_notch_outline() -> TestResult
 
 /// The supinators and the pronators of the arm model.
 const SUPINATORS: [&str; 3] = ["biceps_long", "biceps_short", "supinator"];
-const PRONATORS: [&str; 3] = ["pronator_teres", "pronator_teres_ulnar", "pronator_quadratus"];
+const PRONATORS: [&str; 3] = [
+    "pronator_teres",
+    "pronator_teres_ulnar",
+    "pronator_quadratus",
+];
 
 fn tensions(elbow: &RealElbow, active: &[&str], each: f64) -> Vec<f64> {
     elbow
@@ -235,10 +243,7 @@ fn t5_head_travel_with_the_muscles_acting() -> TestResult {
     // test, which decides); baeyens2006 1.96 ± 0.24 (active, n = 3) and
     // R17's target 1.2-2.0 printed.
     let mut passed = true;
-    let radii = [
-        Radius::Play(RadialPlay::r16()),
-        Radius::Default,
-    ];
+    let radii = [Radius::Play(RadialPlay::r16()), Radius::Default];
     for radius in radii {
         let elbow = model(&Setup::seated(radius))?;
         let c = elbow.coordinates;
@@ -313,7 +318,11 @@ fn screw(
     b: &DVector<f64>,
 ) -> Result<(Vector3<f64>, Vector3<f64>, f64), Box<dyn Error>> {
     let skeleton = elbow.arm.model.skeleton();
-    let humerus = elbow.arm.body(&elbow.definition.humerus).ok_or("humerus")?.link;
+    let humerus = elbow
+        .arm
+        .body(&elbow.definition.humerus)
+        .ok_or("humerus")?
+        .link;
     let ulna = elbow.arm.body(&elbow.definition.ulna).ok_or("ulna")?.link;
     let relative = |q: &DVector<f64>| -> Result<(Matrix3<f64>, Vector3<f64>), Box<dyn Error>> {
         let k = skeleton.kinematics(q)?;
@@ -329,7 +338,9 @@ fn screw(
     let rotation = Rotation3::from_matrix_unchecked(r);
     let (axis, angle) = rotation
         .axis_angle()
-        .map_or((Vector3::x(), 0.0), |(axis, angle)| (axis.into_inner(), angle));
+        .map_or((Vector3::x(), 0.0), |(axis, angle)| {
+            (axis.into_inner(), angle)
+        });
     let perpendicular = t - axis * t.dot(&axis);
     let point = 0.5 * (perpendicular + axis.cross(&t) / (0.5 * angle).tan());
     // Back to world axes with pose b's humerus.
@@ -373,7 +384,8 @@ fn solitro(
     let capitellum = Vector3::from(elbow.definition.humeroradial.centre);
     let notch = &elbow.definition.humeroulnar;
     let trochlea = Vector3::from(notch.axis_point)
-        + Vector3::from(notch.axis).normalize() * (0.5 * (notch.notch_along[0] + notch.notch_along[1]));
+        + Vector3::from(notch.axis).normalize()
+            * (0.5 * (notch.notch_along[0] + notch.notch_along[1]));
     let humerus = elbow.arm.body(&elbow.definition.humerus).ok_or("humerus")?;
     let mut steps = Vec::new();
     let (mut q, mut previous) = (at_rest.clone(), at_rest.clone());
@@ -393,7 +405,10 @@ fn solitro(
             .iter()
             .filter(|(name, _)| name.starts_with("mcl_posterior_bundle"))
             .collect();
-        let pb_strain = pb.iter().map(|(_, b)| b.strain).fold(f64::NEG_INFINITY, f64::max);
+        let pb_strain = pb
+            .iter()
+            .map(|(_, b)| b.strain)
+            .fold(f64::NEG_INFINITY, f64::max);
         let pb_tension: f64 = pb.iter().map(|(_, b)| b.tension).sum();
         // The incremental pivot: the screw axis of this step's turn.
         let (point, axis, angle) = screw(elbow, &previous, &q)?;
@@ -432,7 +447,9 @@ fn solitro(
             pb_strain,
             pb_tension,
             pb_arm,
-            radial_force: state.humeroradial.map_or(0.0, |s| s.force_on_surface.norm()),
+            radial_force: state
+                .humeroradial
+                .map_or(0.0, |s| s.force_on_surface.norm()),
             pivot_lateral,
         });
         previous = q.clone();
@@ -451,7 +468,10 @@ fn slope(steps: &[RigStep]) -> f64 {
         steps.iter().map(|s| s.valgus).sum::<f64>() / n,
         steps.iter().map(|s| s.moment).sum::<f64>() / n,
     );
-    let top: f64 = steps.iter().map(|s| (s.valgus - mx) * (s.moment - my)).sum();
+    let top: f64 = steps
+        .iter()
+        .map(|s| (s.valgus - mx) * (s.moment - my))
+        .sum();
     let bottom: f64 = steps.iter().map(|s| (s.valgus - mx).powi(2)).sum();
     top / bottom
 }
@@ -560,7 +580,11 @@ fn gaps(
     Ok(pair
         .points
         .iter()
-        .map(|p| pair.surface.gap(&(rs.transpose() * (op + rp * p.position - os))).0)
+        .map(|p| {
+            pair.surface
+                .gap(&(rs.transpose() * (op + rp * p.position - os)))
+                .0
+        })
         .collect())
 }
 
@@ -585,7 +609,11 @@ fn t3_against_eckstein_over_the_articular_outline() -> TestResult {
             cut: vec!["mcl", "lcl"],
             groups: Vec::new(),
         })?;
-        let label = if congruent { "congruent" } else { "incongruent" };
+        let label = if congruent {
+            "congruent"
+        } else {
+            "incongruent"
+        };
         let notch = &elbow.definition.humeroulnar;
         let outline = notch.articular_cells.clone().ok_or("no outline")?;
         let pair = elbow.humeroulnar.clone();
@@ -642,7 +670,10 @@ fn t3_against_eckstein_over_the_articular_outline() -> TestResult {
             let text: Vec<String> = rows
                 .iter()
                 .map(|(t, (f, a), (fw, _))| {
-                    format!("≤{:.2} mm {f:.1} % ({a:.0} mm²; whole patch {fw:.1} %)", 1e3 * t)
+                    format!(
+                        "≤{:.2} mm {f:.1} % ({a:.0} mm²; whole patch {fw:.1} %)",
+                        1e3 * t
+                    )
                 })
                 .collect();
             let (low, high) = (rows[0].1 .0, rows[2].1 .0);
@@ -656,7 +687,10 @@ fn t3_against_eckstein_over_the_articular_outline() -> TestResult {
                 if !congruent {
                     passed &= ok;
                 }
-                format!(" bracket {low:.1}-{high:.1} % against {lo:.0}-{hi:.0} % {}", mark(ok))
+                format!(
+                    " bracket {low:.1}-{high:.1} % against {lo:.0}-{hi:.0} % {}",
+                    mark(ok)
+                )
             });
             println!("T3o {label} {force:5.0} N: {}{verdict}", text.join("; "));
         }
