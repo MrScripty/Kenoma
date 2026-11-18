@@ -20,13 +20,14 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use biomech::geometry::bvh::Bvh;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{self, BodySettings};
 use biomech_arm::tissue_definition::{
-    AttachedTo, AttachmentDefinition, Constant, InternalTendonDefinition, InternalTendonFace,
-    SurfaceDefinition, TissueBoneDefinition, TissueConstants, TissueDefinition,
+    AponeurosisDefinition, AttachedTo, AttachmentDefinition, Constant, InternalTendonDefinition,
+    InternalTendonFace, SurfaceDefinition, TissueBoneDefinition, TissueConstants, TissueDefinition,
     TissueMuscleDefinition, TissueSeptumDefinition, TISSUE_SCHEMA,
 };
 use biomech_arm::Arm;
@@ -74,6 +75,14 @@ struct TissueSpec {
     sheets: Vec<triceps::SheetSpec>,
     #[serde(default)]
     articularis: Option<triceps::ArticularisSpec>,
+    /// Tissue round 11 (R14b), each behind its option: thin aponeuroses in
+    /// place of a muscle's slab of tendon cubes.
+    #[serde(default)]
+    aponeuroses: Vec<AponeurosisSpec>,
+    /// Tissue round 11 (R14b rank 3), behind its option: the brachial fascia
+    /// over the free surfaces of the muscles named.
+    #[serde(default)]
+    fascia: Vec<FasciaSpec>,
 }
 
 mod triceps;
@@ -406,6 +415,7 @@ fn muscle_definition(
             .as_ref()
             .map(|tendon| tendon.definition(&muscle.name))
             .transpose()?,
+        fascia: None,
     })
 }
 
@@ -700,6 +710,75 @@ impl InternalTendonSpec {
             face,
             source: self.source.clone(),
             note: self.note.clone(),
+            aponeurosis: None,
+        })
+    }
+}
+
+/// A thin aponeurosis in place of a muscle's slab of tendon cubes, behind
+/// its option (tissue round 11, R14b; `tissue-spec.toml`'s `aponeuroses`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AponeurosisSpec {
+    option: String,
+    muscle: String,
+    depth_cubes: f64,
+    #[serde(default)]
+    half_angle_deg: Option<f64>,
+    thickness_mm: f64,
+    along_modulus_mpa: f64,
+    across_modulus_mpa: f64,
+    membrane: bool,
+    source: String,
+    note: String,
+}
+
+/// The brachial fascia over the muscles' free surfaces, behind its option
+/// (tissue round 11; `tissue-spec.toml`'s `fascia`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FasciaSpec {
+    option: String,
+    muscles: Vec<String>,
+    /// A triangle of a muscle's surface is fascia when its centre lies
+    /// further than this from every other muscle and every bone.
+    clearance_mm: f64,
+    thickness_mm: f64,
+    matrix_c1_mpa: f64,
+    fibre_modulus_mpa: f64,
+    crossed_angle_deg: f64,
+    distal_reach_mm: f64,
+    distal_shares: [f64; 2],
+    source: String,
+    note: String,
+}
+
+impl AponeurosisSpec {
+    fn definition(&self) -> Result<AponeurosisDefinition, BuildError> {
+        let positive = [
+            self.depth_cubes,
+            self.thickness_mm,
+            self.along_modulus_mpa,
+            self.across_modulus_mpa,
+        ];
+        if positive
+            .iter()
+            .any(|value| !(value.is_finite() && *value > 0.0))
+        {
+            return Err(BuildError::Spec(format!(
+                "tissue-spec.toml: the aponeurosis of {} behind `{}` needs positive numbers",
+                self.muscle, self.option
+            )));
+        }
+        Ok(AponeurosisDefinition {
+            depth_cubes: self.depth_cubes,
+            half_angle: self.half_angle_deg.map(f64::to_radians),
+            thickness: self.thickness_mm * 1e-3,
+            along_modulus: self.along_modulus_mpa * 1e6,
+            across_modulus: self.across_modulus_mpa * 1e6,
+            membrane: self.membrane,
+            source: self.source.clone(),
+            note: self.note.clone(),
         })
     }
 }
@@ -972,7 +1051,9 @@ fn build_from(
             .is_some_and(|g| named(&g.option))
             || spec.origin_bands.iter().any(|b| named(&b.option))
             || spec.sheets.iter().any(|s| named(&s.option))
-            || spec.articularis.as_ref().is_some_and(|a| named(&a.option));
+            || spec.articularis.as_ref().is_some_and(|a| named(&a.option))
+            || spec.aponeuroses.iter().any(|a| &a.option == name)
+            || spec.fascia.iter().any(|f| &f.option == name);
         if !known {
             return Err(BuildError::Spec(format!(
                 "tissue-spec.toml has no entry behind the option `{name}`"
@@ -1916,6 +1997,109 @@ fn build_from(
         muscles.push(definition);
     }
 
+    // Tissue round 11: thin aponeuroses in place of slabs of tendon cubes,
+    // each behind its option.
+    for aponeurosis in spec
+        .aponeuroses
+        .iter()
+        .filter(|entry| options.contains(&entry.option))
+    {
+        let tendon = muscles
+            .iter_mut()
+            .find(|m| m.name == aponeurosis.muscle)
+            .and_then(|m| m.internal_tendon.as_mut())
+            .filter(|t| matches!(t.face, InternalTendonFace::AwayFromBone { .. }))
+            .ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "tissue-spec.toml: `{}` names {}, which has no internal tendon away from a \
+                     bone",
+                    aponeurosis.option, aponeurosis.muscle
+                ))
+            })?;
+        tendon.aponeurosis = Some(aponeurosis.definition()?);
+    }
+
+    // Tissue round 11: the brachial fascia over the free surfaces, behind
+    // its option.
+    let mut fascia_notes = Vec::new();
+    for fascia in spec.fascia.iter().filter(|f| options.contains(&f.option)) {
+        let meshes: Vec<TriangleMesh> = muscles
+            .iter()
+            .map(|m| m.surface.mesh())
+            .collect::<Result<_, _>>()
+            .map_err(|error| BuildError::Atlas(format!("fascia: {error}")))?;
+        let mut others: Vec<Bvh> = Vec::new();
+        for mesh in &meshes {
+            others.push(Bvh::build(mesh).map_err(|e| BuildError::Atlas(format!("fascia: {e}")))?);
+        }
+        let mut bones = Vec::new();
+        for bone in &obstacles {
+            let mesh = bone
+                .surface
+                .mesh()
+                .map_err(|error| BuildError::Atlas(format!("fascia: {error}")))?;
+            bones.push(Bvh::build(&mesh).map_err(|e| BuildError::Atlas(format!("fascia: {e}")))?);
+        }
+        let clearance = fascia.clearance_mm * 1e-3;
+        for name in &fascia.muscles {
+            let index = muscles
+                .iter()
+                .position(|m| &m.name == name)
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "tissue-spec.toml: the fascia names {name}, not a muscle"
+                    ))
+                })?;
+            let mesh = &meshes[index];
+            let triangles: Vec<u32> = mesh
+                .triangles()
+                .iter()
+                .enumerate()
+                .filter(|(_, corners)| {
+                    let centre = corners
+                        .iter()
+                        .map(|&v| mesh.vertices()[v as usize])
+                        .sum::<Vector3<f64>>()
+                        / 3.0;
+                    others
+                        .iter()
+                        .enumerate()
+                        .filter(|(other, _)| *other != index)
+                        .map(|(_, search)| search)
+                        .chain(&bones)
+                        .all(|search| search.closest_point_within(&centre, clearance).is_none())
+                })
+                .map(|(t, _)| t as u32)
+                .collect();
+            let area: f64 = triangles
+                .iter()
+                .map(|&t| {
+                    let c = mesh.triangles()[t as usize].map(|v| mesh.vertices()[v as usize]);
+                    0.5 * (c[1] - c[0]).cross(&(c[2] - c[0])).norm()
+                })
+                .sum();
+            fascia_notes.push(format!(
+                "- {name}: {} of {} triangles, {:.1} cm², further than {} mm from every other \
+                 muscle and bone",
+                triangles.len(),
+                mesh.triangles().len(),
+                area * 1e4,
+                fascia.clearance_mm
+            ));
+            muscles[index].fascia = Some(biomech_arm::tissue_definition::FasciaDefinition {
+                triangles,
+                thickness: fascia.thickness_mm * 1e-3,
+                matrix_c1: fascia.matrix_c1_mpa * 1e6,
+                fibre_modulus: fascia.fibre_modulus_mpa * 1e6,
+                crossed_angle: fascia.crossed_angle_deg.to_radians(),
+                distal_reach: fascia.distal_reach_mm * 1e-3,
+                distal_shares: fascia.distal_shares,
+                source: fascia.source.clone(),
+                note: fascia.note.clone(),
+            });
+        }
+    }
+
     // Tissue round 12: the heads tied through their shared sheets (option
     // `triceps_sheets`), found on the shapes as written.
     let mut ties = Vec::new();
@@ -2173,6 +2357,13 @@ fn build_from(
             .chain(articularis_note.iter())
         {
             report.push_str("- ");
+            report.push_str(note);
+            report.push('\n');
+        }
+    }
+    if !fascia_notes.is_empty() {
+        report.push_str("\n## Tissue round 11: the brachial fascia\n\n");
+        for note in &fascia_notes {
             report.push_str(note);
             report.push('\n');
         }

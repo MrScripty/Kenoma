@@ -520,6 +520,9 @@ pub struct CoupledTissue {
     /// The Prony laws of each body and their branches' state, once given
     /// ([`Self::set_viscoelastic`]; round P14): off unless set.
     viscoelastic: Vec<Option<viscoelastic::BodyViscoelastic>>,
+    /// The thin sheets each body carries, once given ([`Self::add_sheet`];
+    /// tissue round 11): none unless given.
+    sheets: Vec<Vec<super::embedded_sheet::EmbeddedSheet>>,
     /// The energy ledger ([`EnergyStep`]): when `Some`, every balance and
     /// step that succeeds appends its line. A diagnostic: it changes no
     /// result. Off (`None`) unless set.
@@ -674,6 +677,8 @@ struct GroupTerms<'a> {
     /// The Prony laws of the step or balance being taken, when a body has
     /// them.
     viscoelastic: Option<super::prony::Viscoelastic<'a>>,
+    /// The sheets the group's bodies carry ([`CoupledTissue::set_sheet`]).
+    sheets: Vec<super::embedded_sheet::SheetTerm<'a>>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -1088,6 +1093,7 @@ impl CoupledTissue {
             viscosities: (0..count).map(|_| None).collect(),
             damping: DampingOptions::default(),
             viscoelastic: (0..count).map(|_| None).collect(),
+            sheets: (0..count).map(|_| Vec::new()).collect(),
             ledger: None,
             ledger_start: None,
             shared: Vec::new(),
@@ -1122,6 +1128,43 @@ impl CoupledTissue {
             .collect();
         group.mass = Some(GroupMass::new(&parts, group.x.len()));
         Ok(())
+    }
+
+    /// Gives body `body` a thin sheet embedded in its cubes
+    /// ([`super::embedded_sheet`]), numbered in the body's own nodes, beside
+    /// any it has. Its energy joins every balance and step of the body's
+    /// group. None until given.
+    pub fn add_sheet(
+        &mut self,
+        body: usize,
+        sheet: super::embedded_sheet::EmbeddedSheet,
+    ) -> Result<(), CoupledError> {
+        let count = self.bodies.len();
+        let nodes = self
+            .bodies
+            .get(body)
+            .ok_or(CoupledError::UnknownBody { body, count })?
+            .solid
+            .node_count();
+        if let Some(&node) = sheet
+            .triangles
+            .iter()
+            .flat_map(|t| t.nodes.iter().flatten())
+            .find(|&&node| node >= nodes)
+        {
+            return Err(SolidError::WrongLength {
+                expected: node + 1,
+                found: nodes,
+            }
+            .into());
+        }
+        self.sheets[body].push(sheet);
+        Ok(())
+    }
+
+    /// The sheets body `body` carries ([`Self::add_sheet`]).
+    pub fn sheets(&self, body: usize) -> &[super::embedded_sheet::EmbeddedSheet] {
+        self.sheets.get(body).map_or(&[], Vec::as_slice)
     }
 
     /// Gives body `body` a Kelvin–Voigt damping of its shape changes
@@ -1470,7 +1513,21 @@ impl CoupledTissue {
             for (slot, &body) in group.bodies.iter().enumerate() {
                 let solid = &self.bodies[body].solid;
                 let nodes = group.offsets[slot]..group.offsets[slot] + solid.node_count();
-                let own = solid.assemble(&group.x[nodes.clone()], &activations[body], None)?;
+                let mut own = solid.assemble(&group.x[nodes.clone()], &activations[body], None)?;
+                // A sheet the body carries counts as part of its solid.
+                for sheet in &self.sheets[body] {
+                    let mut gradient = vec![Vector3::zeros(); solid.node_count()];
+                    super::system::EnergyTerm::accumulate(
+                        &sheet.term(0),
+                        &group.x[nodes.clone()],
+                        &mut gradient,
+                        None,
+                        Curvature::Exact,
+                    )?;
+                    for (sum, extra) in own.gradient.iter_mut().zip(gradient) {
+                        *sum += extra;
+                    }
+                }
                 let mut obstacles = vec![vec![Vector3::zeros(); nodes.len()]; self.obstacles.len()];
                 for (owner, obstacle, forces) in &obstacle_forces {
                     if *owner == body {
@@ -1683,6 +1740,12 @@ impl CoupledTissue {
             rule: step.rule,
             geometric: self.damping.geometric_stiffness,
         });
+        let sheets = group
+            .bodies
+            .iter()
+            .zip(&group.offsets)
+            .flat_map(|(&body, &offset)| self.sheets[body].iter().map(move |s| s.term(offset)))
+            .collect();
         Ok(GroupTerms {
             obstacle,
             body: body_terms,
@@ -1690,6 +1753,7 @@ impl CoupledTissue {
             inertia,
             viscous,
             viscoelastic: self.viscoelastic_term(group),
+            sheets,
         })
     }
 
@@ -1752,6 +1816,9 @@ impl CoupledTissue {
         }
         if let Some(term) = &terms.viscoelastic {
             system.add_term(term);
+        }
+        for sheet in &terms.sheets {
+            system.add_term(sheet);
         }
         system
     }

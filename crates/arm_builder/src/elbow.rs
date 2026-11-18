@@ -1353,6 +1353,7 @@ fn definition(
         notch_grid: spec.contact.notch_grid,
         clearance: ulnar_clearance,
         cartilage: cartilage(thickness.trochlea_mm + notch_layer),
+        incongruity: None,
     };
     let ball = humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let humeroradial = HumeroradialDefinition {
@@ -1568,7 +1569,7 @@ fn definition(
             failure_strain: ligament.medial.then_some(spec.failure_strain.medial),
             provenance: sources,
             group: None,
-            replaced_by: None,
+            replaced_by: Vec::new(),
         });
     }
 

@@ -606,6 +606,37 @@ On `worktree-agent-a0f93a5d34e4f9c7c`; report `reports/joint-round-seating-ligam
 
 **Owner decisions:** in the report, section 8.
 
+## 2026-11-17 — Joint round 2: the posterior bundle wrapped over the humerus (I18), as an option; I18 not fixed
+
+On `worktree-agent-a2de8734391985ef8` (from `190c19fe`); report `reports/joint-round2-pb-wrap.md`.
+
+- **New:**
+  - `arm_builder/src/elbow/seating/pb_wrap.rs`, which writes groups `pb_wrap` and `pb_wrap_late` (sensitivity only) of the seated elbow, under `elbow-spec.toml [seated.pb_wrap]` with a register entry;
+  - `LigamentDefinition::replaced_by` is now a list (written as a single string when it holds one name);
+  - the test `posterior_bundle_fan_against_r14l` takes `PB_GROUPS`, has a recruitment test (d), and runs `@θ` bounds.
+- **Toggle:** `ELBOW_GROUPS=pb_wrap`, off by default.
+- **Bit-exact off:** every builder output is unchanged except the seated JSON and report, which only gain the new bundles. The atlas suite gives its pinned numbers; the seated suite with no groups gives the joint round's.
+- **Obstacle:** the straight sub-bands cut the humerus from 60–85°, up to 1.92 mm deep. A sphere of 9.21 mm (misfit 1.17 mm) is fitted to the bone there. The wrapped paths stay within 0.75 mm of the bone surface. The wrap lengthens the bands from 60° to 120° by 19–24 % more than the straight chords.
+- **R14l tests, `pb_wrap` (against `pb_fan`):**
+  - (a) pass;
+  - (b) 0.30 (0.32) N·m/°, FAIL;
+  - (c) 14.1 % (13.0 %), FAIL;
+  - (d) recruited at 105–135°, FAIL.
+  - Late variant: passes (c) at 7.5 % and gives (b) 0.24.
+  - Bound with every sub-band just taut at 90°: (b) 0.52, so the bundle alone cannot reach 0.9–1.3.
+- **Cut states:** `pb_wrap` alone with the AB cut at 30° gives 53.85° (a far balance); with capsule and extensor, 11.17°.
+- **Real-elbow suites:**
+  - seated with `pb_wrap`: 2 passed, 5 failed (the same five as seated off);
+  - strain survey: 112 % → 118 %;
+  - the line curl: stray 0.027°, 2123 steps against 2162, 28.2 s against 24.8 s, fibre work 9.2100 J against 9.2105 J.
+- **Checks:**
+  - workspace: 1,136 passed, 4 failed (all among the known seven);
+  - clippy: clean;
+  - `./book/build.sh`: built;
+  - labcheck: 100 laboratories, 0 failed.
+- **Found:** bash's `GROUPS` variable silently ignores `GROUPS=… cargo test` for `cut_states_against_r14l`; use `env GROUPS=…`.
+- **Owner decisions:** in the report, section 5. Not recommended on.
+
 ## 2026-11-17 — P11: why the exact stiffness is indefinite, and fallback steps as toggles; none turned on
 
 On `worktree-agent-a729c59fbfd235d86` (from `4ba8b1a4`; code `92aeffea`, report and records after it); report `reports/p11-stiffness-fallback.md`.
@@ -641,3 +672,37 @@ On `worktree-agent-a5d26d27408b047a3` (from `bf8882f0` with P11's branch merged,
 - **Toggles (12 steps, on `ncg,lm=100`):** `merit` failed (first balance not converged); `stretch`, `exact-near`, `loose=0.1` lose; `estop=1e-6` 0.69 of the turning's and 0.97 of the steps' modelled time.
 - **Whole curl, `ncg,lm=100,estop=1e-6`:** 4,257 iterations against 5,782; modelled 0.78 of `ncg,lm=100` (0.73 of off), wall 0.82; MET; from off 0.046°, 0.086 N·m, 1.0 N (within I46); 305 of 454 searches stop with up to 0.76 N (median 63 mN) unbalanced. Owner decision.
 - **Checks:** workspace 1,106 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy with `parallel` clean; rustfmt clean on changed files; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+
+## 2026-11-17 — Tissue round 11: the elbow flexors across their fibres (R14b)
+
+On `worktree-agent-a2233c538b1b78d0e` (base `190c19fe`); report `reports/tissue-round11-transverse.md`.
+
+- **New:** `biomech::tissue::embedded_sheet` (incompressible membrane on surface triangles embedded in a body's cubes; `CoupledTissue::add_sheet`); `tests/transverse_shape.rs` (the Akagi flexor group supine with tissue weight, brachialis pennation against the humerus in the sagittal plane, the owner's biceps test). Variants (all off in the committed definition, which rebuilds byte for byte): `aponeurosis-layer`, `aponeurosis-membrane`, `aponeurosis-wide`, `fascia`, `fascia-fibres`, `aponeurosis-membrane-fascia`, `aponeurosis-wide-fascia`. The biceps test is the owner's (thickening ≥ 4 × widening, width −20 % to +5 %).
+- **Findings:** committed brachialis pennation against the humerus 8.5° in the atlas pose but 17° relaxed at 80–90° (herbert1995 9.0°, any angle) and 19.4° fully active (24.7°); it thins on contraction. The biceps passes the owner's test in every variant but `fascia-fibres`. The group narrows (−1 to −17 %) without thickening (Akagi +34 to +41 %); its cross-section falls 0–27 % where Akagi's rose. Supine weight changes the outline by under 1.5 mm. The committed aponeurosis band is 13 cut cubes (1.0 cm³), not an 8–16 mm slab; one layer or a membrane of the measured stiffness changes nothing. The bonded brachial fascia brings relaxed pennation to 9.3°, lets brachialis thicken, gives the relaxed outline Akagi's size and the group a thickening of +10 to +23 %, but costs 18–47 % of the active pulls; its fibres alone keep the relaxed shape, its matrix makes the thickening and costs the force.
+- **2 kg curl, `fascia`:** NOT MET: peaks at 104.1°, ends 10.9° short with the flexors saturated; largest stray 12.75°; 5,891 iterations (9.9 a solve); 0.39 mm into bone, 0.40 mm between paired muscles; folds 519 (278 near the origins) to the 104° frame. **`aponeurosis-membrane`:** met: 110.1°, 0.12° off, stray 1.91° (committed, round 12: 1.82°), 5,188 iterations (9.6 a solve), folds 446 (266).
+- **Not built:** R14b rank 4 (derived cross-fibre reinforcement); a sliding fascia sleeve (the faithful form of rank 3). No active cross-fibre stress.
+- **Checks:** workspace 1,139 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy (workspace, all targets) clean; rustfmt on changed files; `arm_builder --check` byte for byte; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed. Merged `a5b12164`.
+
+## 2026-11-17 — Joint round 3: the radial head's dish, the notch's incongruity, the radial head's play, the 90° valgus rigs
+
+On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); report `reports/joint-round3-radial-head.md`.
+
+- **Built (seated elbow only; the atlas elbow unchanged byte for byte, its curl at its pinned 0.021°, 8.693 J, 1735 steps):**
+  - the dish fitted in neutral rotation (`[seated.dish] fit_rotation_deg`), its 16° tilt reported as a derived seating rule beside the published angles (neck 8.1° here against 5.1 ± 2.2°; head on neck 8.0° against 4.2-9.8°);
+  - depth 2.0 mm (`luenam2021`);
+  - Eckstein's incongruity (`biomech_arm::elbow_incongruity`, on for the seated elbow, `ElbowOptions::congruent_notch` / `ELBOW_NOTCH=congruent` off);
+  - the radial share test with varus-valgus free;
+  - copies of the Roth and Solitro rigs in place of (b) and C4;
+  - the radial head's play (`biomech_arm::radial_play`, `ElbowOptions::radial_play`, off; `RadialPlay::r16()`: 25.8 / 57 N/mm derived, the oval head 23.95 × 21.86 mm).
+- **Results (R15 T1-T6, `tests/real_elbow_round3.rs`): all FAIL in part.**
+  - T1 passes at the seat, fails at 90°.
+  - T2: rim loading off neutral.
+  - T3: 6.0 % at 10 N, 54.7 % at 1280 N (band 55-80); merge at 640 N; centre/peak 0.32 at 640 N.
+  - T4: mean share 40 % (50-60).
+  - T5: the head travels 0.74 mm with the play (1.5-2.5).
+  - T6: 2 of 12 over 110 mm².
+  - Roth: AB-released secant 0.44 with the slides free (0.38-0.66), 1.32 with all held.
+  - Solitro: AB-cut joint gives way between 2 and 5 N·m.
+  - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
+- **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+

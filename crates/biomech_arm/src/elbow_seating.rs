@@ -70,6 +70,11 @@ pub struct SeatingDefinition {
     /// centre) along this unit direction, which points towards the elbow.
     pub forearm_point: [f64; 3],
     pub forearm_axis: [f64; 3],
+    /// The radial neck's own axis in the seated pose (a point on it and a
+    /// unit direction towards the elbow), fixed to the radius; for reports
+    /// and tests (joint round 3), not used by the model.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radial_neck: Option<[[f64; 3]; 2]>,
 }
 
 /// Errors in applying a seating.
@@ -203,6 +208,7 @@ mod tests {
             radius_slide: [0.0, 0.004, 0.0],
             forearm_point: [0.07, 1.03, 0.23],
             forearm_axis: [0.0, 1.0, 0.0],
+            radial_neck: None,
         };
         let seated = seat_forearm(arm.clone(), &seating, "ulna", "radius")?;
         let mark = |arm: &ArmDefinition, name: &str| -> Result<Vector3<f64>, String> {

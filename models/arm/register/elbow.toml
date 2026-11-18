@@ -948,6 +948,56 @@ subjects = "83 patients (57 M, 26 F), 43 +/- 17 y"
 method = "in vivo MRI"
 
 [[parameter]]
+key = "elbow-spec.toml:seated.dish.depth_mm"
+value = 2.0
+unit = "mm"
+quantity = "Depth of the radial head's dish at its cartilage, from the line of its rims, in the seated elbow"
+derivation = "direct"
+how = "luenam2021's 2.03 +/- 0.20 mm by CT arthrography (8 elbows, read in full; not yet in the registry, proposed by R15), rounded as R15 section 6.1 recommends; swieszkowski2001, ampadiotaki2026 (abstracts) and kadel2020 (full) agree within 0.2 mm."
+why = "Joint round 3 (owner's approval of 2026-11-17): the joint round set the dish as deep as the atlas dish from the head's highest point (2.84 mm), which overstates a tilted dish's depth."
+evidence = "several sources"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.dish.fit_rotation_deg"
+value = 0.0
+unit = "deg"
+quantity = "Forearm rotation (forearm_pronation; 0 thumb-up) in which the seated radial head's dish is fitted to face the capitellum's centre"
+derivation = "chosen"
+how = "R15 section 2 and recommendation (seat pose for the dish): neutral, between geyer2025's supination (head 2.4 mm dorsal of the capitellum's centre) and pronation (0.7 mm), where the joint is more congruent; geyer2025 (full, 40 elbows) is not yet in the registry."
+why = "Joint round 3 (owner's approval of 2026-11-17): the atlas pose, supinated, is the least congruent rotation."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.dish.published_*"
+value = "neck axis on the forearm axis 5.1 +/- 2.2 deg; head on neck 4.2-9.8 deg"
+unit = "deg"
+quantity = "Published radial head orientations printed beside the seated dish's derived tilt (not used by the model)"
+derivation = "direct"
+how = "velasquezgarcia2026 (abstract); kadel2020 and luenam2021 rim-line proxies and swieszkowski2001 (abstract), as computed in R15 section 1.3; none yet in the registry."
+why = "R15 recommends relabelling the dish tilt as a derived seating rule and printing the published comparison beside it."
+evidence = "several sources"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.dish.neck_window_mm"
+value = [14.0, 22.0]
+unit = "mm"
+quantity = "Slabs in which the seated radial neck's axis is fitted, for the report"
+derivation = "numerical"
+how = "R15's window (r15_dish_axis.py), chosen from the printed slice radii."
+why = "To report the neck's axis beside the published value."
+evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.incongruity.*"
+value = "gap zero at 55 and 150 deg of the notch's arc, 0.3 mm at +/-25 and +/-20 deg from them, at most 1.0 mm, times 2.45 at the notch's edges"
+unit = "deg, mm, 1"
+quantity = "The trochlear notch's measured incongruity in the seated elbow"
+derivation = "constructed"
+how = "R15 section 4.2: magnitudes from eckstein1993 (joint space at 10 N: < 0.3 mm front and back, 1.0 mm in the depth, 2.3 / 2.6 mm at the medial / lateral edges) and eckstein1994 (contact sectors at 80 N, 30-80 and 130-170 deg), both read in full and proposed by R15 for the registry; the quadratic shape is constructed."
+why = "Joint round 3 (owner's approval of 2026-11-17, on by default for the seated elbow): a congruent notch carries the axial load and holds the radial share at 0-33 % against 50-60 %."
+evidence = "constructed only"
+
+[[parameter]]
 key = "elbow-spec.toml:seated.forearm_axis.dorsal_of_ulnar_head_mm"
 value = 1.9
 unit = "mm"
@@ -996,6 +1046,21 @@ source = "miguel2017"
 value = "52.2 N/mm for the posterior part of the medial ligament"
 subjects = "model"
 method = "finite-element model input, attributed to Regan 1991"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.pb_wrap.*"
+value = "sphere fitted to humerus vertices within 3.0 mm of the bone the straight sub-bands cut from 60 deg to the end of the range; ends kept 0.5 mm outside; late variant 7 % strained at its longest"
+unit = "mm, deg, 1"
+quantity = "The posterior-bundle sub-bands wrapped over the humerus (groups pb_wrap and pb_wrap_late of the seated elbow)"
+derivation = "constructed"
+how = "Joint round 2 (reports/joint-round2-pb-wrap.md): the fan's straight sub-bands run up to 1.9 mm through the posteromedial humerus from 60-85 deg; a least-squares sphere through the atlas mesh there (9.21 mm, misfit 1.17 mm) is the obstacle; patch, margin, sampling start and the late strain are chosen. The bundle lies on that bone as the floor of the cubital tunnel (acosta2019)."
+why = "Issue I18; R14l section 2.3 step 3: straight chords cannot meet both the 90-degree stiffness and the end-range strain, so wrap the trochlea."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "acosta2019"
+value = "the posterior bundle forms the floor of the cubital tunnel, on the posteromedial elbow"
+subjects = "cadaveric elbows (see registry)"
+method = "dissection"
 
 [[parameter]]
 key = "elbow-spec.toml:seated.extensor.*"

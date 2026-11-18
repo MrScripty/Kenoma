@@ -4,6 +4,7 @@
 //!
 //! `models/arm/elbow-seated.json` is the atlas elbow with the forearm bones
 //! moved onto the humerus; its optional groups of line bundles (`pb_fan`,
+//! `pb_wrap`, `pb_wrap_late`,
 //! `extensor`, `capsule`, `capsule_lead`) are off unless asked for. The atlas
 //! elbow (`elbow.json`) is unchanged and is printed beside it.
 //!
@@ -70,17 +71,29 @@ fn model_with(
     cut: &[&str],
     clearance: Option<f64>,
 ) -> Result<RealElbow, Box<dyn Error>> {
+    model_of(definition(which)?, groups, cut, clearance)
+}
+
+/// [`model_with`] for a given elbow definition.
+fn model_of(
+    elbow: ElbowDefinition,
+    groups: &[&str],
+    cut: &[&str],
+    clearance: Option<f64>,
+) -> Result<RealElbow, Box<dyn Error>> {
     let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     arm.gravity = [0.0; 3];
     let options = ElbowOptions {
         cut: cut.iter().map(|n| n.to_string()).collect(),
         ligament_groups: groups.iter().map(|g| g.to_string()).collect(),
         clearance,
+        // ELBOW_NOTCH=congruent leaves out the seated notch's incongruity.
+        congruent_notch: std::env::var("ELBOW_NOTCH").as_deref() == Ok("congruent"),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
         arm.holding(&HELD),
-        definition(which)?,
+        elbow,
         Tendon::Rigid,
         &options,
     )?)
@@ -168,7 +181,7 @@ fn the_seated_elbow_moves_the_forearm_and_keeps_its_groups_optional() -> TestRes
     assert!(atlas
         .ligaments
         .iter()
-        .all(|l| l.group.is_none() && l.replaced_by.is_none()));
+        .all(|l| l.group.is_none() && l.replaced_by.is_empty()));
     let seating = seated
         .seating
         .as_ref()
@@ -195,7 +208,9 @@ fn the_seated_elbow_moves_the_forearm_and_keeps_its_groups_optional() -> TestRes
         Ok(model(Which::Seated, groups, &[])?.ligaments.len())
     };
     assert_eq!(count(&[])?, atlas.ligaments.len());
-    assert_eq!(count(&["pb_fan"])?, atlas.ligaments.len() - 1 + 5);
+    for group in ["pb_fan", "pb_wrap", "pb_wrap_late"] {
+        assert_eq!(count(&[group])?, atlas.ligaments.len() - 1 + 5);
+    }
     let unknown = model(Which::Seated, &["no_such_group"], &[]).err();
     assert!(matches!(
         unknown
@@ -370,8 +385,11 @@ fn carrying_angle_against_van_roy() -> TestResult {
 type Loaded = (DVector<f64>, ElbowState);
 
 /// An axial load of `force` newtons along the forearm towards the elbow,
-/// at a point 200 mm distal of the joint on the forearm's axis, turns held
-/// and slides free (as `cartilage_layers.rs`).
+/// at a point 200 mm distal of the joint on the forearm's axis, the slides
+/// and varus-valgus free and the other turns held. Joint round 3: the
+/// cadaver experiments behind the share left varus-valgus free (markolf1998,
+/// shepard2001jbjs; R15 section 5); before it, every turn was held (as
+/// `cartilage_layers.rs`).
 fn axial(
     elbow: &RealElbow,
     rest: &DVector<f64>,
@@ -389,15 +407,15 @@ fn axial(
         }],
         ..Loads::default()
     };
-    Ok(
-        match balance(elbow, rest, &elbow.coordinates.slides, &loads)? {
-            Some(q) => {
-                let state = elbow.state(&q)?;
-                Some((q, state))
-            }
-            None => None,
-        },
-    )
+    let c = elbow.coordinates;
+    let free = [c.slides[0], c.slides[1], c.slides[2], c.valgus];
+    Ok(match balance(elbow, rest, &free, &loads)? {
+        Some(q) => {
+            let state = elbow.state(&q)?;
+            Some((q, state))
+        }
+        None => None,
+    })
 }
 
 fn radial_share(
@@ -519,15 +537,51 @@ fn strains(elbow: &RealElbow, q: &DVector<f64>) -> Result<Vec<(String, f64)>, Bo
 #[ignore = "long: run with --ignored --nocapture; the outputs are logged in docs/plans/accurate-arm-baseline/reports/joint-round-seating-ligaments.md"]
 fn posterior_bundle_fan_against_r14l() -> TestResult {
     // (a) unloaded, every sub-band slack up to 60° (camp2018, regan1991);
-    // (b) at 90° with the anterior bundle cut, valgus stiffness 0.9-1.3
-    //     N·m/° (roth2021, solitro2021, full);
+    // (b) dropped as a bundle-only criterion in joint round 3 (R16 section
+    //     3: the 0.9-1.3 N·m/° was a post-slack slope of whole cadaver
+    //     preparations, the model's a secant from rest); the 90° test is now
+    //     `valgus_rigs_at_90_against_roth_and_solitro`;
     // (c) at 145° under 2 N·m either way every sub-band below the derived
-    //     9.4 % (R14l section 2.2, derived).
-    for (label, groups) in [
-        ("single posterior bundle", &[][..]),
-        ("fan", &["pb_fan"][..]),
-    ] {
-        let elbow = model(Which::Seated, groups, &[])?;
+    //     9.4 % (R14l section 2.2, derived);
+    // (d) unloaded, every sub-band recruited (first strained, 5° steps)
+    //     between 80° and 120° (terzini2017's 80 and 100°, extended as
+    //     R14l section 2.3 recommends; constructed).
+    // PB_GROUPS picks the variants ('+'-separated, `none` for the single
+    // bundle); by default the single bundle, the fan, the wrapped fan
+    // (joint round 2) and its late sensitivity variant. A variant ending in
+    // `@θ` is a bound, not a model: every posterior sub-band's zero-load
+    // length is set to its length in the balanced rest at θ degrees, so all
+    // of them are just taut there with no pretension.
+    let variants: Vec<String> = std::env::var("PB_GROUPS")
+        .unwrap_or_else(|_| "none+pb_fan+pb_wrap+pb_wrap_late+pb_fan@90+pb_wrap@90".into())
+        .split('+')
+        .map(String::from)
+        .collect();
+    for label in &variants {
+        let (names, taut_at) = match label.split_once('@') {
+            Some((names, angle)) => (names, Some(angle.parse::<f64>()?)),
+            None => (label.as_str(), None),
+        };
+        let groups: Vec<&str> = names
+            .split(',')
+            .filter(|g| !g.is_empty() && *g != "none")
+            .collect();
+        let groups = groups.as_slice();
+        let mut seated = definition(Which::Seated)?;
+        if let Some(angle) = taut_at {
+            let elbow = model_of(seated.clone(), groups, &[], None)?;
+            let state = elbow.state(&rest(&elbow, angle)?)?;
+            for ligament in &mut seated.ligaments {
+                if let Some((_, bundle)) = state
+                    .ligaments
+                    .iter()
+                    .find(|(n, _)| *n == ligament.name && n.starts_with("mcl_posterior_bundle"))
+                {
+                    ligament.zero_load_length = bundle.length;
+                }
+            }
+        }
+        let elbow = model_of(seated.clone(), groups, &[], None)?;
         let c = elbow.coordinates;
         let posterior = |found: &[(String, f64)]| -> f64 {
             found
@@ -536,26 +590,45 @@ fn posterior_bundle_fan_against_r14l() -> TestResult {
                 .map(|(_, s)| *s)
                 .fold(f64::NEG_INFINITY, f64::max)
         };
-        // (a)
+        // (a) and (d)
         let mut q = at_flexion(&elbow, 0.0);
         let mut slack_to_60 = true;
         let mut table = String::new();
-        for angle in [10.0, 30.0, 60.0, 90.0, 120.0, 140.0] {
+        let mut recruited: Vec<(String, Option<f64>)> = Vec::new();
+        for step in 2..=28 {
+            let angle = 5.0 * f64::from(step);
             q[c.flexion] = f64::to_radians(angle);
             q = balance(&elbow, &q, &c.loose(), &Loads::default())?.ok_or("no rest")?;
-            let largest = posterior(&strains(&elbow, &q)?);
+            let found = strains(&elbow, &q)?;
+            for (band, strain) in found
+                .iter()
+                .filter(|(n, _)| n.starts_with("mcl_posterior_bundle"))
+            {
+                let taut = (*strain > 0.0).then_some(angle);
+                match recruited.iter_mut().find(|(n, _)| n == band) {
+                    Some(entry) => entry.1 = entry.1.or(taut),
+                    None => recruited.push((band.clone(), taut)),
+                }
+            }
+            let largest = posterior(&found);
             if angle <= 60.0 {
                 slack_to_60 &= largest < 0.0;
             }
-            table.push_str(&format!(" {angle:.0}° {:+.1}%", 100.0 * largest));
+            if [10.0, 30.0, 60.0, 90.0, 120.0, 140.0].contains(&angle) {
+                table.push_str(&format!(" {angle:.0}° {:+.1}%", 100.0 * largest));
+            }
         }
-        // (b)
-        let cut = model(Which::Seated, groups, &["mcl_anterior_bundle"])?;
-        let opened = valgus(&cut, 90.0, 2.0)?;
-        let stiffness = opened.map(|v| 2.0 / v);
+        let recruitment: Vec<String> = recruited
+            .iter()
+            .map(|(_, at)| at.map_or("never".into(), |a| format!("{a:.0}°")))
+            .collect();
+        let in_band = recruited
+            .iter()
+            .all(|(_, at)| at.is_some_and(|a| (80.0..=120.0).contains(&a)));
         // (c)
         let end = elbow.arm.coordinates[c.flexion].range[1].to_degrees();
         let mut worst: f64 = f64::NEG_INFINITY;
+        let mut unbalanced = 0;
         for moment in [0.0, 2.0, -2.0] {
             let loads = Loads {
                 coordinate_forces: vec![(c.valgus, moment)],
@@ -564,18 +637,23 @@ fn posterior_bundle_fan_against_r14l() -> TestResult {
             let start = rest(&elbow, 140.0)?;
             let mut at = start.clone();
             at[c.flexion] = end.to_radians();
-            if let Some(q) = balance(&elbow, &at, &c.loose(), &loads)? {
-                worst = worst.max(posterior(&strains(&elbow, &q)?));
+            match balance(&elbow, &at, &c.loose(), &loads)? {
+                Some(q) => worst = worst.max(posterior(&strains(&elbow, &q)?)),
+                None => unbalanced += 1,
             }
         }
         println!(
-            "{label}: largest posterior strain unloaded:{table}; (a) slack to 60° {}; (b) AB cut, 90°: valgus {} = {} N·m/° (0.9-1.3) {}; (c) at {end:.1}° under ±2 N·m largest strain {:.1} % (< 9.4 % derived) {}",
+            "[{label}]: largest posterior strain unloaded:{table}; (a) slack to 60° {}; (c) at {end:.1}° under ±2 N·m largest strain {:.1} % (< 9.4 % derived) {}{}; (d) recruited at {} (80-120°) {}",
             if slack_to_60 { "pass" } else { "FAIL" },
-            shown(opened),
-            stiffness.map_or("-".into(), |k| format!("{k:.2}")),
-            mark(stiffness, 0.9, 1.3),
             100.0 * worst,
-            mark(Some(worst), f64::NEG_INFINITY, 0.094)
+            mark(Some(worst), f64::NEG_INFINITY, 0.094),
+            if unbalanced > 0 {
+                format!(" ({unbalanced} of 3 loads found no balance: FAIL)")
+            } else {
+                String::new()
+            },
+            recruitment.join(", "),
+            if in_band { "pass" } else { "FAIL" }
         );
     }
     Ok(())
@@ -656,13 +734,9 @@ fn cut_states_against_r14l() -> TestResult {
                     }
                 );
             }
-            // C4: AB lost at 90°: 0.91-1.26 N·m/°.
-            let k = valgus(&ab_cut, 90.0, 2.0)?.map(|v| 2.0 / v);
-            println!(
-                "{label} C4 AB cut 90°: {} N·m/° (0.91-1.26) {}",
-                k.map_or("-".into(), |k| format!("{k:.2}")),
-                mark(k, 0.91, 1.26)
-            );
+            // C4 (AB lost at 90°) is replaced by the copies of the two
+            // cadaver rigs in `valgus_rigs_at_90_against_roth_and_solitro`
+            // (joint round 3, R16 section 3).
             // C5: whole MCL cut: finite, ≤ about 20° at 60-70°.
             let mcl_cut = model(which, &g, &["mcl"])?;
             let at_65 = valgus(&mcl_cut, 65.0, 2.0)?;

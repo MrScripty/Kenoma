@@ -3323,9 +3323,13 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
 /// the thickness of the middle 40 % of the belly forward and its width
 /// across, and the deformation of the cubes. Herbert & Gandevia 1995
 /// (`herbert1995`, read in full): brachialis 9.0 ± 2.0° relaxed whatever
-/// the elbow angle, 22–30° (24.7 ± 2.4°) fully active at 90°. Akagi et al.
-/// 2011 (`akagi2011`, abstract): on contraction the elbow flexors thicken
-/// and narrow. `TISSUE_MUSCLES` chooses the muscles (brachialis and the
+/// the elbow angle, 22–30° (24.7 ± 2.4°) fully active at 90°. The biceps
+/// test is the owner's of 2026-11-17 (R14b section 1.2, read from
+/// `zhong2008`): on contraction the long head thickens at least four times
+/// as much as it widens, with its width changing by −20 % to +5 %; Akagi et
+/// al. 2011's narrowing (`akagi2011`, read in full by R14b) is of the flexor
+/// group lying supine, measured in `tests/transverse_shape.rs` (tissue
+/// round 11). `TISSUE_MUSCLES` chooses the muscles (brachialis and the
 /// long head of biceps by default).
 #[test]
 #[ignore = "a measurement that takes minutes"]
