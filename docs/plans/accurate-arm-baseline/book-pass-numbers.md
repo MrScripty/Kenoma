@@ -521,3 +521,12 @@ The default tissue changed: the long head of biceps is bound to the humerus by i
   - Attachments free: 0.24 % → 0.40 % under 20°.
   - At 8 mm: volume −8.7 % → −8.3 %; the farthest distance 5.77 → 5.63 mm.
 - **`book/src/arm/anatomy.md`:96 and :98** (brachioradialis to the base of the styloid; the lateral and medial heads of triceps above and below the radial groove): these describe the anatomy and stand. The tissue model now follows them for brachioradialis and the lateral head.
+
+## From round P22 (the volume curl and the muscles' geometry; `reports/p22-volume-curl-and-muscle-geometry.md`)
+
+Nothing on the default path changed (no Rust, model file or chapter). These are sentences a chapter would change or gain.
+
+- **Wherever P18's failure is read as the biceps wrapping over the brachialis** (no chapter found by search; only P18's report says so): the failure, and P22's stall, are at the olecranon fossa. There the triceps medial head's distal end is pressed into the humerus and into the lateral head (P22 section 2.3).
+- **`book/src/arm/scaling.md`, "Muscle volume"** (Holzbaur's shares): a sentence could add that the atlas man's own muscles depart from those shares. The biceps is 25 % of the elbow set's volume against 18.8 ± 1.7 %, the brachialis 11.5 % against 19.1 ± 2.3 % (P22 section 3.2). Scaling the atlas therefore keeps its own proportions, not the measured ones.
+- **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
+- **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).
