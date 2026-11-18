@@ -69,21 +69,22 @@ fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
     Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
 }
 
-/// The variants of the radial head's play to run: none, then R16's ring
-/// (`RADIAL_PLAY=none` for none only).
+/// The variants of the radial head's play to run: none, R16's ring, then
+/// joint round 4's (R17's), the seated default (`RADIAL_PLAY=none` for none
+/// only, `RADIAL_PLAY=r17` for the default only).
 fn plays() -> Vec<Option<RadialPlay>> {
-    if std::env::var("RADIAL_PLAY").as_deref() == Ok("none") {
-        vec![None]
-    } else {
-        vec![None, Some(RadialPlay::r16())]
+    match std::env::var("RADIAL_PLAY").as_deref() {
+        Ok("none") => vec![None],
+        Ok("r17") => vec![Some(RadialPlay::r17())],
+        _ => vec![None, Some(RadialPlay::r16()), Some(RadialPlay::r17())],
     }
 }
 
 fn play_name(play: &Option<RadialPlay>) -> &'static str {
-    if play.is_some() {
-        "play"
-    } else {
-        "rigid"
+    match play {
+        None => "rigid",
+        Some(p) if *p == RadialPlay::r16() => "play",
+        Some(_) => "play-r17",
     }
 }
 
@@ -96,6 +97,9 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
         radial_head: setup.radial_head,
         congruent_notch: setup.congruent,
         radial_play: setup.play,
+        // Without a play asked for, the radius is rigid (joint round 4 put
+        // the play in the seated definition).
+        rigid_radius: setup.play.is_none(),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -743,7 +747,7 @@ fn t5_sagittal_radiocapitellar_offset_against_geyer() -> TestResult {
         );
             offsets.push(offset);
             if let Some(ring) = elbow.state(&q)?.annular {
-                heads.push(ring.displacement);
+                heads.push(ring.head_centre);
             }
         }
         if let [first, .., last] = heads.as_slice() {

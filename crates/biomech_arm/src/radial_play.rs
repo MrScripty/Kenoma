@@ -21,15 +21,31 @@
 //!   moves with it, and the energy's dependence on the turn gives the ring a
 //!   torque about the forearm's axis.
 //!
+//! - optionally an eccentric head ([`HeadCentre`], joint round 4): the
+//!   head's centre lies about 1 mm off the forearm's rotation axis, so it
+//!   orbits the axis as the forearm turns. Over the 157° arc
+//!   (`matsuki2010`) an offset e gives a travel of 2 e sin(78.5°) with no
+//!   stretch of the ring; 1.96 mm (`baeyens2006`) needs e = 1.00 mm and
+//!   1.17 mm (`kim2011`) 0.60 mm (R17 section 2.2, derived). The ring
+//!   follows the head round its orbit (the travel is kinematic, R17); only
+//!   the radial notch, a bony wall, holds the head's rim sideways, so the
+//!   spring's sideways rest takes up the orbit's sideways part.
+//!
 //! The slide moves the whole radius, its distal end with it: the distal
 //! radio-ulnar joint does not hold it here (a simplification, as for
 //! [`crate::real_elbow::ElbowOptions::radius_free`]).
+//!
+//! In the seated elbow the play is part of the definition
+//! ([`crate::real_elbow::ElbowDefinition::radial_play`], joint round 4, on
+//! by the owner's approval); `ElbowOptions::rigid_radius` leaves it out.
 
 use biomech::joint::{ElementError, ElementKind, ElementLoad, ForceElement, SkeletonState};
 use nalgebra::{Vector3, Vector6};
+use serde::{Deserialize, Serialize};
 
 /// The radial head's oval shape in its ring.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct OvalHead {
     /// Semi-axes of the head's rim, in metres (long, short).
     pub semi_axes: [f64; 2],
@@ -48,8 +64,20 @@ impl OvalHead {
     }
 }
 
+/// Where the radial head's centre lies off the forearm's rotation axis.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct HeadCentre {
+    /// Distance of the head's centre from the axis, in metres.
+    pub offset: f64,
+    /// The forearm rotation (the `forearm_pronation` coordinate, radians) in
+    /// which the centre lies lateral of the axis, away from the radial notch.
+    pub lateral_at: f64,
+}
+
 /// The radial head's play on the ulna.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct RadialPlay {
     /// Newtons per metre, front to back (dorsal) and sideways (lateral).
     pub stiffness: [f64; 2],
@@ -57,6 +85,10 @@ pub struct RadialPlay {
     pub range: f64,
     /// The oval head; `None` for a round one (no rest-position change).
     pub head: Option<OvalHead>,
+    /// The head's centre off the axis; `None` for a centre on the axis
+    /// (joint round 3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub centre: Option<HeadCentre>,
 }
 
 impl RadialPlay {
@@ -72,6 +104,30 @@ impl RadialPlay {
                 semi_axes: [11.975e-3, 10.93e-3],
                 long_axis_at_notch: 0.0,
             }),
+            centre: None,
+        }
+    }
+
+    /// Joint round 4 (R17; approved by the owner): R16's ring, the oval's
+    /// long axis pointing at the notch at +33.46° of pronation
+    /// (`deschrijver2019`, full, 27 adults by CT: 33.46 ± 13.91°, so it lies
+    /// 33° from the notch in neutral), and the head's centre 1.0 mm off the
+    /// axis (derived from `baeyens2006`'s 1.96 mm over `matsuki2010`'s 157°
+    /// arc), lateral of it in neutral rotation (constructed: the axis runs
+    /// between the head's centre and the radio-ulnar joint, `tay2010`,
+    /// abstract, which gives no pose). The arm builder writes the same
+    /// values into the seated definition from `[seated.radial_play]`.
+    pub fn r17() -> Self {
+        Self {
+            head: Some(OvalHead {
+                semi_axes: [11.975e-3, 10.93e-3],
+                long_axis_at_notch: 33.46_f64.to_radians(),
+            }),
+            centre: Some(HeadCentre {
+                offset: 1.0e-3,
+                lateral_at: 0.0,
+            }),
+            ..Self::r16()
         }
     }
 }
@@ -109,6 +165,10 @@ pub struct AnnularState {
     pub displacement: Vector3<f64>,
     /// Where the oval head's shape alone puts it (world axes, m).
     pub rest: Vector3<f64>,
+    /// The head centre's displacement on the ulna from its place in the
+    /// reference pose, square to the forearm's axis (world axes, m): the
+    /// head's travel. With the centre on the axis it is `displacement`.
+    pub head_centre: Vector3<f64>,
     /// The force on the radius, in newtons (world axes).
     pub force_on_radius: Vector3<f64>,
     /// The ring's torque on the radius about the forearm's axis (N·m).
@@ -143,7 +203,29 @@ impl AnnularSpring {
             }
             None => (0.0, 0.0),
         };
-        let rest = lateral * support;
+        // The head's centre off the axis: a vector fixed to the radius,
+        // which turns from `lateral` towards `axis × lateral` as the
+        // rotation grows (the sense of `turn`).
+        let (rest, slope, head_centre) = match &self.play.centre {
+            Some(centre) => {
+                let at = |phi: f64| {
+                    let t = phi - centre.lateral_at;
+                    (lateral * t.cos() + axis.cross(&lateral) * t.sin()) * centre.offset
+                };
+                let (now, then) = (at(rotation), at(self.reference_rotation));
+                // The notch holds the rim sideways: the axis stands off the
+                // notch by the oval's support less the centre's sideways
+                // offset, each from its place in the reference pose.
+                let sideways = now.dot(&lateral) - then.dot(&lateral);
+                let t = rotation - centre.lateral_at;
+                (
+                    lateral * (support - sideways),
+                    slope + centre.offset * t.sin(),
+                    displacement + now - then,
+                )
+            }
+            None => (lateral * support, slope, displacement),
+        };
         let stretch = displacement - rest;
         let [k_dorsal, k_lateral] = self.play.stiffness;
         let (s_dorsal, s_lateral) = (stretch.dot(&dorsal), stretch.dot(&lateral));
@@ -153,6 +235,7 @@ impl AnnularSpring {
         Ok(AnnularState {
             displacement,
             rest,
+            head_centre,
             force_on_radius,
             torque_on_radius,
             rotation,
@@ -229,5 +312,24 @@ mod tests {
         assert!((at(0.0) - 11.975e-3).abs() < 1e-12);
         assert!((at(90.0) - 10.93e-3).abs() < 1e-12);
         assert!((at(0.0) - at(90.0) - 1.045e-3).abs() < 1e-9);
+    }
+
+    #[test]
+    fn an_offset_centre_orbits_by_the_chord_of_its_arc() {
+        // R17 section 2.2: 2 e sin(arc/2), with 1.0 mm over 157° = 1.96 mm.
+        let e = RadialPlay::r17().centre.map_or(0.0, |c| c.offset);
+        let chord = 2.0 * e * (157.0_f64.to_radians() / 2.0).sin();
+        assert!((chord - 1.96e-3).abs() < 0.01e-3);
+    }
+
+    #[test]
+    fn the_play_reads_back_from_json() -> Result<(), serde_json::Error> {
+        let play = RadialPlay::r17();
+        let back: RadialPlay = serde_json::from_str(&serde_json::to_string(&play)?)?;
+        assert_eq!(back, play);
+        let round3: RadialPlay =
+            serde_json::from_str(&serde_json::to_string(&RadialPlay::r16())?)?;
+        assert_eq!(round3.centre, None);
+        Ok(())
     }
 }

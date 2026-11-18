@@ -66,6 +66,11 @@ fn grouped(options: &ElbowOptions) -> ElbowOptions {
     if std::env::var("ELBOW_NOTCH").as_deref() == Ok("congruent") {
         options.congruent_notch = true;
     }
+    // ELBOW_RADIUS=rigid leaves out the seated radius's play in its ring
+    // (joint round 4: on by default for the seated elbow).
+    if std::env::var("ELBOW_RADIUS").as_deref() == Ok("rigid") {
+        options.rigid_radius = true;
+    }
     if let Ok(groups) = std::env::var("ELBOW_GROUPS") {
         options.ligament_groups.extend(
             groups

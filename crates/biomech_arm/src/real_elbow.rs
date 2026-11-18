@@ -104,6 +104,13 @@ pub struct ElbowDefinition {
     /// pose. Every position of this definition is in the pose it gives.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seating: Option<SeatingDefinition>,
+    /// The radial head's play in its ring when the elbow is built from this
+    /// definition (joint round 4: written for the seated elbow, the owner's
+    /// approval); absent for a radius that only turns on the ulna.
+    /// [`ElbowOptions::rigid_radius`] leaves it out and
+    /// [`ElbowOptions::radial_play`] replaces it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radial_play: Option<RadialPlay>,
 }
 
 /// The cartilage between a pair of joint surfaces.
@@ -152,6 +159,12 @@ pub struct HumeroulnarDefinition {
     /// is the trochlea's mate.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub incongruity: Option<NotchIncongruity>,
+    /// The cells of the notch's grid (in the order of its patch points) that
+    /// lie on the ulna's own articular surface (joint round 4, R17 section
+    /// 4): the denominator of Eckstein's contact fraction. Used by tests
+    /// only; absent when not measured.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub articular_cells: Option<Vec<usize>>,
 }
 
 /// The capitellum, a ball on the humerus, and the dish of the radial head.
@@ -420,9 +433,15 @@ pub struct ElbowOptions {
     pub congruent_notch: bool,
     /// The radial head's play in its ring (joint round 3): the radius may
     /// slide on the ulna square to the forearm's axis, held by a spring
-    /// ([`crate::radial_play`]). Off by default; two coordinates are added
+    /// ([`crate::radial_play`]). `None` takes the definition's
+    /// ([`ElbowDefinition::radial_play`]: on for the seated elbow, absent
+    /// from the atlas one); two coordinates are added
     /// ([`ElbowCoordinates::radius_slides`]).
     pub radial_play: Option<RadialPlay>,
+    /// Leave out the definition's radial play (joint round 4): the radius
+    /// only turns on the ulna, as before the play was on by default.
+    /// [`ElbowOptions::radial_play`], when given, still applies.
+    pub rigid_radius: bool,
 }
 
 impl Default for ElbowOptions {
@@ -438,6 +457,7 @@ impl Default for ElbowOptions {
             ligament_groups: Vec::new(),
             congruent_notch: false,
             radial_play: None,
+            rigid_radius: false,
         }
     }
 }
@@ -694,14 +714,19 @@ impl RealElbow {
         } else {
             None
         };
-        if options.radius_free && options.radial_play.is_some() {
+        // The play asked for, else the definition's unless the radius is
+        // held rigid.
+        let radial_play = options
+            .radial_play
+            .or(elbow.radial_play.filter(|_| !options.rigid_radius));
+        if options.radius_free && radial_play.is_some() {
             return Err(ElbowError::PlayAndFree);
         }
         let mut arm = elbow.applied_to(arm)?;
         // The play's slide directions in the reference pose and the forearm
         // rotation the radius is seated in.
         let mut play_frame = None;
-        if let Some(play) = &options.radial_play {
+        if let Some(play) = &radial_play {
             let body = arm
                 .bodies
                 .iter_mut()
@@ -778,7 +803,7 @@ impl RealElbow {
                     arm.coordinate(name)
                         .ok_or_else(|| ElbowError::UnknownBody(name.into()))
                 };
-                match (&radioulnar, &options.radial_play) {
+                match (&radioulnar, &radial_play) {
                     (Some(_), _) => Some([find(RADIUS_SLIDES[0])?, find(RADIUS_SLIDES[1])?]),
                     (None, Some(_)) => {
                         Some([find(RADIAL_PLAY_SLIDES[0])?, find(RADIAL_PLAY_SLIDES[1])?])
@@ -1038,7 +1063,7 @@ impl RealElbow {
         if let Some(pair) = &radioulnar {
             elements.push(pair.clone());
         }
-        let annular = match (&options.radial_play, play_frame) {
+        let annular = match (&radial_play, play_frame) {
             (Some(play), Some((dorsal, lateral, reference_rotation))) => {
                 let point = vector(&elbow.seating.as_ref().map_or_else(
                     || {

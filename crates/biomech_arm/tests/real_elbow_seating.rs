@@ -89,6 +89,9 @@ fn model_of(
         clearance,
         // ELBOW_NOTCH=congruent leaves out the seated notch's incongruity.
         congruent_notch: std::env::var("ELBOW_NOTCH").as_deref() == Ok("congruent"),
+        // ELBOW_RADIUS=rigid leaves out the seated radius's play (joint
+        // round 4: on by default for the seated elbow).
+        rigid_radius: std::env::var("ELBOW_RADIUS").as_deref() == Ok("rigid"),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
