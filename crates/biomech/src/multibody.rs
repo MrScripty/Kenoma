@@ -7,7 +7,11 @@
 //! Body Dynamics Algorithms* (2008), tables 5.1 and 6.2, written in link
 //! coordinates.
 
+use std::sync::Arc;
+
 use nalgebra::{DMatrix, DVector, Matrix3, Matrix6, Vector3, Vector6};
+
+use crate::drive::{Drive, Driven};
 
 use crate::spatial::{
     cross_force, cross_motion, force_at_point, motion, rotation_about, spatial_inertia, Xform,
@@ -34,6 +38,8 @@ pub enum MultibodyError {
     SingularMassMatrix,
     #[error("link {link} does not exist")]
     UnknownLink { link: usize },
+    #[error("link {link} cannot be driven: its joint is fixed or already driven")]
+    NotDrivable { link: usize },
 }
 
 /// How a link moves relative to its parent.
@@ -237,8 +243,11 @@ pub fn compound_joint(first_index: usize, body: &LinkSpec, axes: &[Vector3<f64>]
 #[derive(Clone, Debug)]
 pub struct Multibody {
     links: Vec<Link>,
+    /// Every joint coordinate, driven ones (numbered last) included.
     coordinates: usize,
     gravity: Vector3<f64>,
+    /// The drives of the last `driven.len()` coordinates, in order.
+    driven: Vec<Arc<dyn Drive>>,
 }
 
 impl Multibody {
@@ -301,12 +310,13 @@ impl Multibody {
             links,
             coordinates,
             gravity,
+            driven: Vec::new(),
         })
     }
 
-    /// Number of joint coordinates.
+    /// Number of free joint coordinates (driven ones are not counted).
     pub fn coordinate_count(&self) -> usize {
-        self.coordinates
+        self.coordinates - self.driven.len()
     }
 
     pub fn link_count(&self) -> usize {
@@ -318,9 +328,14 @@ impl Multibody {
         self.links.iter().position(|link| link.name == name)
     }
 
-    /// The coordinate driven by this link's joint, if the joint moves.
+    /// The free coordinate moved by this link's joint, if the joint moves
+    /// and is not driven.
     pub fn coordinate_of(&self, link: usize) -> Option<usize> {
-        self.links.get(link).and_then(|l| l.coordinate)
+        let free = self.coordinate_count();
+        self.links
+            .get(link)
+            .and_then(|l| l.coordinate)
+            .filter(|&c| c < free)
     }
 
     pub fn gravity(&self) -> &Vector3<f64> {
@@ -328,6 +343,18 @@ impl Multibody {
     }
 
     fn check(&self, values: &DVector<f64>) -> Result<(), MultibodyError> {
+        if values.len() == self.coordinate_count() {
+            Ok(())
+        } else {
+            Err(MultibodyError::WrongLength {
+                expected: self.coordinate_count(),
+                found: values.len(),
+            })
+        }
+    }
+
+    /// Checks a vector over every joint coordinate, driven ones included.
+    fn check_full(&self, values: &DVector<f64>) -> Result<(), MultibodyError> {
         if values.len() == self.coordinates {
             Ok(())
         } else {
@@ -355,8 +382,8 @@ impl Multibody {
     }
 
     /// World pose of every link.
-    pub fn kinematics(&self, q: &DVector<f64>) -> Result<Kinematics, MultibodyError> {
-        self.check(q)?;
+    fn kinematics_full(&self, q: &DVector<f64>) -> Result<Kinematics, MultibodyError> {
+        self.check_full(q)?;
         let mut rotations: Vec<Matrix3<f64>> = Vec::with_capacity(self.links.len());
         let mut origins: Vec<Vector3<f64>> = Vec::with_capacity(self.links.len());
         for link in &self.links {
@@ -376,16 +403,16 @@ impl Multibody {
     /// `external` is either empty or holds, for every link, the spatial force
     /// applied to it in link coordinates (see [`Kinematics::force_on_link`]).
     /// Gravity is included.
-    pub fn inverse_dynamics(
+    fn inverse_dynamics_full(
         &self,
         q: &DVector<f64>,
         qd: &DVector<f64>,
         qdd: &DVector<f64>,
         external: &[Vector6<f64>],
     ) -> Result<DVector<f64>, MultibodyError> {
-        self.check(q)?;
-        self.check(qd)?;
-        self.check(qdd)?;
+        self.check_full(q)?;
+        self.check_full(qd)?;
+        self.check_full(qdd)?;
         self.check_external(external)?;
         let count = self.links.len();
         let mut transforms = Vec::with_capacity(count);
@@ -437,12 +464,12 @@ impl Multibody {
     ///
     /// `external` holds, for every link, the spatial force applied to it in
     /// link coordinates (see [`Kinematics::force_on_link`]).
-    pub fn generalized_force(
+    fn generalized_force_full(
         &self,
         q: &DVector<f64>,
         external: &[Vector6<f64>],
     ) -> Result<DVector<f64>, MultibodyError> {
-        self.check(q)?;
+        self.check_full(q)?;
         if external.len() != self.links.len() {
             return Err(MultibodyError::WrongLength {
                 expected: self.links.len(),
@@ -470,8 +497,8 @@ impl Multibody {
     }
 
     /// The joint-space mass matrix at configuration `q`.
-    pub fn mass_matrix(&self, q: &DVector<f64>) -> Result<DMatrix<f64>, MultibodyError> {
-        self.check(q)?;
+    fn mass_matrix_full(&self, q: &DVector<f64>) -> Result<DMatrix<f64>, MultibodyError> {
+        self.check_full(q)?;
         let count = self.links.len();
         let transforms: Vec<Xform> = self
             .links
@@ -517,7 +544,7 @@ impl Multibody {
         external: &[Vector6<f64>],
     ) -> Result<DVector<f64>, MultibodyError> {
         self.check(tau)?;
-        let zero = DVector::zeros(self.coordinates);
+        let zero = DVector::zeros(self.coordinate_count());
         let bias = self.inverse_dynamics(q, qd, &zero, external)?;
         let factor = self
             .mass_matrix(q)?
@@ -527,13 +554,13 @@ impl Multibody {
     }
 
     /// Kinetic energy, summed link by link (independent of [`Self::mass_matrix`]).
-    pub fn kinetic_energy(
+    fn kinetic_energy_full(
         &self,
         q: &DVector<f64>,
         qd: &DVector<f64>,
     ) -> Result<f64, MultibodyError> {
-        self.check(q)?;
-        self.check(qd)?;
+        self.check_full(q)?;
+        self.check_full(qd)?;
         let mut velocity: Vec<Vector6<f64>> = Vec::with_capacity(self.links.len());
         let mut energy = 0.0;
         for link in &self.links {
@@ -552,13 +579,13 @@ impl Multibody {
 
     /// World-frame velocity of every link (the outward pass of the dynamics
     /// algorithms, kept for inspection).
-    pub fn velocities(
+    fn velocities_full(
         &self,
         q: &DVector<f64>,
         qd: &DVector<f64>,
     ) -> Result<Velocities, MultibodyError> {
-        self.check(qd)?;
-        let kinematics = self.kinematics(q)?;
+        self.check_full(qd)?;
+        let kinematics = self.kinematics_full(q)?;
         let mut spatial: Vec<Vector6<f64>> = Vec::with_capacity(self.links.len());
         for link in &self.links {
             let x = Self::link_transform(link, q);
@@ -583,9 +610,10 @@ impl Multibody {
         link: usize,
         local: &Vector3<f64>,
     ) -> Result<DMatrix<f64>, MultibodyError> {
-        let mut jacobian = DMatrix::zeros(3, self.coordinates);
-        let mut rate = DVector::zeros(self.coordinates);
-        for column in 0..self.coordinates {
+        let free = self.coordinate_count();
+        let mut jacobian = DMatrix::zeros(3, free);
+        let mut rate = DVector::zeros(free);
+        for column in 0..free {
             rate[column] = 1.0;
             let velocity = self.velocities(q, &rate)?.point(link, local)?;
             jacobian
@@ -706,6 +734,220 @@ impl Multibody {
             inertia_about_com: -part.inertia_about_com,
         };
         self.with_mass_removed(link, &negative)
+    }
+}
+
+/// Driven coordinates ([`crate::drive`]). With no drive every public method
+/// below calls its whole-coordinate form directly, so a skeleton without
+/// drives computes exactly what it did before drives existed.
+impl Multibody {
+    /// The same skeleton with the joints of the listed links driven: each
+    /// joint's coordinate is no longer free but the drive's function of the
+    /// free ones. The free coordinates keep their order; the driven ones are
+    /// numbered after them, internally.
+    pub fn with_drives(
+        mut self,
+        drives: Vec<(usize, Arc<dyn Drive>)>,
+    ) -> Result<Self, MultibodyError> {
+        let mut is_driven = vec![false; self.links.len()];
+        for (link, _) in &drives {
+            let found = self
+                .links
+                .get(*link)
+                .ok_or(MultibodyError::UnknownLink { link: *link })?;
+            let already = self.coordinate_of(*link).is_none();
+            if found.coordinate.is_none() || already || is_driven[*link] {
+                return Err(MultibodyError::NotDrivable { link: *link });
+            }
+            is_driven[*link] = true;
+        }
+        // Renumber: free coordinates first in link order, then the new and
+        // the existing driven ones.
+        let free_before = self.coordinate_count();
+        let mut numbering = vec![None; self.coordinates];
+        let mut next = 0;
+        for (index, link) in self.links.iter().enumerate() {
+            if let Some(c) = link.coordinate {
+                if c < free_before && !is_driven[index] {
+                    numbering[c] = Some(next);
+                    next += 1;
+                }
+            }
+        }
+        let mut driven = Vec::with_capacity(self.driven.len() + drives.len());
+        for (link, drive) in drives {
+            if let Some(c) = self.links[link].coordinate {
+                numbering[c] = Some(next);
+                next += 1;
+                driven.push(drive);
+            }
+        }
+        for (old, drive) in self.driven.drain(..).enumerate() {
+            numbering[free_before + old] = Some(next);
+            next += 1;
+            driven.push(drive);
+        }
+        for link in &mut self.links {
+            link.coordinate = link.coordinate.and_then(|c| numbering[c]);
+        }
+        // The new drives come before the existing ones in `driven`, matching
+        // the numbering above.
+        self.driven = driven;
+        Ok(self)
+    }
+
+    /// Whether any joint is driven.
+    pub fn has_drives(&self) -> bool {
+        !self.driven.is_empty()
+    }
+
+    fn drives_at(&self, q: &DVector<f64>, qd: &DVector<f64>) -> Vec<Driven> {
+        self.driven.iter().map(|drive| drive.drive(q, qd)).collect()
+    }
+
+    /// Every coordinate from the free ones and the drives' values.
+    fn full(free: &DVector<f64>, driven: impl Iterator<Item = f64>) -> DVector<f64> {
+        let values: Vec<f64> = free.iter().copied().chain(driven).collect();
+        DVector::from_vec(values)
+    }
+
+    /// `Jᵀ τ`: joint forces on every coordinate as forces on the free ones.
+    fn contract(&self, full: &DVector<f64>, driven: &[Driven]) -> DVector<f64> {
+        let free = self.coordinate_count();
+        let mut tau = full.rows(0, free).into_owned();
+        for (k, d) in driven.iter().enumerate() {
+            tau.axpy(full[free + k], &d.gradient, 1.0);
+        }
+        tau
+    }
+
+    /// The configuration of every coordinate, driven ones included, at the
+    /// free coordinates `q`.
+    pub fn full_configuration(&self, q: &DVector<f64>) -> Result<DVector<f64>, MultibodyError> {
+        self.check(q)?;
+        if self.driven.is_empty() {
+            return Ok(q.clone());
+        }
+        let zero = DVector::zeros(q.len());
+        Ok(Self::full(
+            q,
+            self.drives_at(q, &zero).iter().map(|d| d.value),
+        ))
+    }
+
+    /// World pose of every link.
+    pub fn kinematics(&self, q: &DVector<f64>) -> Result<Kinematics, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.kinematics_full(q);
+        }
+        self.kinematics_full(&self.full_configuration(q)?)
+    }
+
+    /// Joint forces that produce the accelerations `qdd` at state `(q, qd)`.
+    ///
+    /// `external` is either empty or holds, for every link, the spatial force
+    /// applied to it in link coordinates (see [`Kinematics::force_on_link`]).
+    /// Gravity is included.
+    pub fn inverse_dynamics(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+        qdd: &DVector<f64>,
+        external: &[Vector6<f64>],
+    ) -> Result<DVector<f64>, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.inverse_dynamics_full(q, qd, qdd, external);
+        }
+        self.check(q)?;
+        self.check(qd)?;
+        self.check(qdd)?;
+        let driven = self.drives_at(q, qd);
+        let tau = self.inverse_dynamics_full(
+            &Self::full(q, driven.iter().map(|d| d.value)),
+            &Self::full(qd, driven.iter().map(|d| d.gradient.dot(qd))),
+            &Self::full(
+                qdd,
+                driven.iter().map(|d| d.gradient.dot(qdd) + d.curvature),
+            ),
+            external,
+        )?;
+        Ok(self.contract(&tau, &driven))
+    }
+
+    /// Joint forces equivalent to the `external` link forces alone (no gravity,
+    /// no motion): the transpose of the links' motion Jacobian applied to them.
+    ///
+    /// `external` holds, for every link, the spatial force applied to it in
+    /// link coordinates (see [`Kinematics::force_on_link`]).
+    pub fn generalized_force(
+        &self,
+        q: &DVector<f64>,
+        external: &[Vector6<f64>],
+    ) -> Result<DVector<f64>, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.generalized_force_full(q, external);
+        }
+        self.check(q)?;
+        let driven = self.drives_at(q, &DVector::zeros(q.len()));
+        let tau =
+            self.generalized_force_full(&Self::full(q, driven.iter().map(|d| d.value)), external)?;
+        Ok(self.contract(&tau, &driven))
+    }
+
+    /// The joint-space mass matrix at configuration `q`.
+    pub fn mass_matrix(&self, q: &DVector<f64>) -> Result<DMatrix<f64>, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.mass_matrix_full(q);
+        }
+        self.check(q)?;
+        let free = q.len();
+        let driven = self.drives_at(q, &DVector::zeros(free));
+        let full = self.mass_matrix_full(&Self::full(q, driven.iter().map(|d| d.value)))?;
+        let mut jacobian = DMatrix::zeros(self.coordinates, free);
+        jacobian.view_mut((0, 0), (free, free)).fill_with_identity();
+        for (k, d) in driven.iter().enumerate() {
+            jacobian
+                .row_mut(free + k)
+                .copy_from(&d.gradient.transpose());
+        }
+        Ok(jacobian.transpose() * full * jacobian)
+    }
+
+    /// Kinetic energy, summed link by link (independent of [`Self::mass_matrix`]).
+    pub fn kinetic_energy(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<f64, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.kinetic_energy_full(q, qd);
+        }
+        self.check(q)?;
+        self.check(qd)?;
+        let driven = self.drives_at(q, qd);
+        self.kinetic_energy_full(
+            &Self::full(q, driven.iter().map(|d| d.value)),
+            &Self::full(qd, driven.iter().map(|d| d.gradient.dot(qd))),
+        )
+    }
+
+    /// World-frame velocity of every link (the outward pass of the dynamics
+    /// algorithms, kept for inspection).
+    pub fn velocities(
+        &self,
+        q: &DVector<f64>,
+        qd: &DVector<f64>,
+    ) -> Result<Velocities, MultibodyError> {
+        if self.driven.is_empty() {
+            return self.velocities_full(q, qd);
+        }
+        self.check(q)?;
+        self.check(qd)?;
+        let driven = self.drives_at(q, qd);
+        self.velocities_full(
+            &Self::full(q, driven.iter().map(|d| d.value)),
+            &Self::full(qd, driven.iter().map(|d| d.gradient.dot(qd))),
+        )
     }
 }
 
