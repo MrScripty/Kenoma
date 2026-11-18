@@ -401,7 +401,11 @@
           "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
         }
       ],
-      "replaced_by": "pb_fan"
+      "replaced_by": [
+        "pb_fan",
+        "pb_wrap",
+        "pb_wrap_late"
+      ]
     },
     {
       "name": "lcl_radial",
@@ -775,6 +779,666 @@
         }
       ],
       "group": "pb_fan"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_1",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0549689771,
+            1.0452366043,
+            0.1979810353
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0187213367,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "acosta2019",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_2",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0552481796,
+            1.0432940846,
+            0.1979852761
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0177746604,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "acosta2019",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_3",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.055527382,
+            1.0413515648,
+            0.1979895168
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0175581145,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "acosta2019",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_4",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0555717178,
+            1.0394104214,
+            0.1984505603
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0190052238,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "acosta2019",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_5",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0556160536,
+            1.037469278,
+            0.1989116039
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0204842347,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "fan",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (R14l section 2.3; issue I18). The posterior bundle is triangular, its apex on the medial epicondyle and its base along the medial margin of the olecranon (gray1918, read in full), 6.9 mm wide distally (ikezu2020, read in full; 8.8 mm, Regan 1991 as quoted; 7.4 mm from camp2018, computed in R14l): base 8.0 mm, centred on the single bundle's insertion and laid along the margin square to the flexion axis, each end projected onto the ulna. Five sub-bands (a choice: no source counts them) share the single bundle's apex and its 52.2 N/mm (miguel2017) equally. Each is just taut at an angle from 80 degrees, for the sub-band that lengthens least from 60 to 140 degrees, to 120 degrees for the one that lengthens most (terzini2017's 80 and 100 degrees extended, as R14l recommends; constructed), but no shorter than its longest length from full extension to 60 degrees, so that every sub-band is slack there (camp2018: no length change from 0 to 90 degrees; regan1991: taut only when flexed; R14l's acceptance test a). Built at their taut angles alone, the two sub-bands at the base's front end were 10 and 5 % strained at full extension. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "acosta2019",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_late_1",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0549689771,
+            1.0452366043,
+            0.1979810353
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0193648148,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for. Sensitivity only, not a model input (constructed): the wrapped sub-bands with each zero-load length set so that the sub-band is late_strain (7 %, chosen: room under the derived 9.4 % for the 2 N.m loads of acceptance test c) strained unloaded at the end of the flexion range. It shows what the 90-degree stiffness (test b) becomes when test c is met by construction."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap_late"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_late_2",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0552481796,
+            1.0432940846,
+            0.1979852761
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.019217592,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for. Sensitivity only, not a model input (constructed): the wrapped sub-bands with each zero-load length set so that the sub-band is late_strain (7 %, chosen: room under the derived 9.4 % for the 2 N.m loads of acceptance test c) strained unloaded at the end of the flexion range. It shows what the 90-degree stiffness (test b) becomes when test c is met by construction."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap_late"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_late_3",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.055527382,
+            1.0413515648,
+            0.1979895168
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0191602977,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for. Sensitivity only, not a model input (constructed): the wrapped sub-bands with each zero-load length set so that the sub-band is late_strain (7 %, chosen: room under the derived 9.4 % for the 2 N.m loads of acceptance test c) strained unloaded at the end of the flexion range. It shows what the 90-degree stiffness (test b) becomes when test c is met by construction."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap_late"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_late_4",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0555717178,
+            1.0394104214,
+            0.1984505603
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0196597088,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for. Sensitivity only, not a model input (constructed): the wrapped sub-bands with each zero-load length set so that the sub-band is late_strain (7 %, chosen: room under the derived 9.4 % for the 2 N.m loads of acceptance test c) strained unloaded at the end of the flexion range. It shows what the 90-degree stiffness (test b) becomes when test c is met by construction."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap_late"
+    },
+    {
+      "name": "mcl_posterior_bundle_wrap_late_5",
+      "points": [
+        {
+          "body": "humerus",
+          "at": [
+            0.0688583,
+            1.03801,
+            0.188888
+          ]
+        },
+        {
+          "body": "ulna",
+          "at": [
+            0.0556160536,
+            1.037469278,
+            0.1989116039
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "humerus",
+          "surface": {
+            "sphere": {
+              "centre": [
+                0.0720774214,
+                1.0380149284,
+                0.2006775409
+              ],
+              "radius": 0.0092064919
+            }
+          }
+        }
+      ],
+      "stiffness": 10440.0,
+      "zero_load_length": 0.0202734795,
+      "toe_strain": 0.03,
+      "damping": 500.0,
+      "failure_strain": 0.094,
+      "provenance": [
+        {
+          "of": "wrap",
+          "kind": "constructed",
+          "source": "",
+          "note": "Constructed (joint round 2, 2026-11-17; issue I18; R14l section 2.3 step 3). The fan's five sub-bands (same apex, base, stiffness and taut-angle rule as the pb_fan group) pass round a sphere fixed to the humerus, so that they lie on the bone instead of cutting through it. Measured on the seated bones: from about 70 degrees of flexion on, the straight sub-bands run through the humerus near their origin, up to about 2 mm deep at the end of the range (the posteromedial face of the medial epicondyle and trochlea, where the posterior bundle forms the floor of the cubital tunnel, acosta2019, read in full). The sphere is fitted (least squares) to the humerus's mesh vertices within patch_mm of the points of bone that the straight sub-bands cut, from probe_from_deg to the end of the flexion range (fit and patch size chosen; a sphere because the origin lies 4 mm from the flexion axis, inside any cylinder about it that fits the trochlea). Its radius is reduced, if needed, so that the origin and every insertion position over the range lie at least margin_mm outside it (chosen). The zero-load lengths follow the fan's rule on the wrapped lengths. They replace the single posterior bundle when the group is asked for. Sensitivity only, not a model input (constructed): the wrapped sub-bands with each zero-load length set so that the sub-band is late_strain (7 %, chosen: room under the derived 9.4 % for the 2 N.m loads of acceptance test c) strained unloaded at the end of the flexion range. It shows what the 90-degree stiffness (test b) becomes when test c is met by construction."
+        },
+        {
+          "of": "toe_strain and damping",
+          "kind": "assumed",
+          "source": "rahman2018mcl",
+          "note": "Toe parameter 0.03 and a parallel damper of 0.5 N·s/mm (text after equation 5; read in full; the toe parameter is assumed there from knee literature). The same values are used by Terzini et al. 2017 (registry id terzini2017)."
+        },
+        {
+          "of": "failure_strain",
+          "kind": "derived",
+          "source": "",
+          "note": "Derived in R14l section 2.2: if both models' spring constants are Regan 1991's force per unit strain over Regan's length, the posterior bundle fails at 1.08 times the anterior bundle's strain; applied to 8.7 % (paletta2006 as quoted by looney2026) that is about 9.4 % (range 9-13 %). No failure strain of the posterior bundle has been measured."
+        }
+      ],
+      "group": "pb_wrap_late"
     },
     {
       "name": "common_extensor_origin_1",
