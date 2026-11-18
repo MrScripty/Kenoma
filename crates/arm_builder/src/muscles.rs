@@ -1086,6 +1086,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: false,
+                            friction: 0.0,
                         },
                     }
                 }
@@ -1213,6 +1214,11 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: wrap.held_by.is_some(),
+                            friction: if wrap.held_by.is_some() {
+                                spec.sheath_friction.synovial
+                            } else {
+                                0.0
+                            },
                         },
                     }
                 }
@@ -1302,6 +1308,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: Some([round(reach.0), round(reach.1)]),
                             held: false,
+                            friction: 0.0,
                         },
                     }
                 }

@@ -105,6 +105,15 @@ kind = "assumed"
 source = "degroote2016"
 note = "No measurement of these tendons is registered: brachialis and the muscles of the shoulder keep the muscle model's default, 4.9 per cent (OpenSim 4.6)."
 
+# Friction where a tendon slides in its sheath, written on the surfaces that
+# hold tendons (the wrist's retinacula and tunnels, the knuckles' pulleys).
+# Used only when tendon friction is asked for (crates/biomech_arm/src/
+# tendon_friction.rs); the model is frictionless otherwise.
+[sheath_friction]
+synovial = 0.03
+paratenon = 0.1
+note = "Composites of R18g section 2.3 (reports/r18g-tendon-sheaths.md). Synovial sheath or pulley, 0.03 (range 0.015 to 0.06): the human rig inversion of 0.044 to 0.061 (moriya2010) is an upper estimate, the review's 0.02 to 0.03 (amadio2013) and the tribometer's 0.04 to 0.05 (lin2019) bracket it, canine FDP's 0.014 to 0.016 (sun2008) is the floor. Paratenon-covered tendon on bone or a pulley, 0.1 (0.06 to 0.12): human palmaris longus 2.1 times FDP (computed in R18g). Used here for the long finger extensors over the knuckles, under the sagittal bands."
+
 # A muscle's peak force is this stress times its cross-section, and its
 # cross-section is the volume its atlas surface encloses divided by its
 # optimal fibre length.

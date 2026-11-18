@@ -29,6 +29,9 @@ pub struct Spec {
     /// The lumped grasp (stage H1 of R18e).
     #[serde(default)]
     pub grasp: Option<GraspSpec>,
+    /// Friction where tendons slide in sheaths (R18g), written on the
+    /// surfaces that hold them; used only when asked for.
+    pub sheath_friction: SheathFriction,
     /// Statements of the fibres' length in one posture, by name; each muscle
     /// names the one that applies to it.
     #[serde(default)]
@@ -139,6 +142,17 @@ pub struct BoneSpec {
 pub struct SpecificTension {
     pub pa: f64,
     pub source: String,
+    pub note: String,
+}
+
+/// Coulomb friction coefficients of tendons sliding in their sheaths.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SheathFriction {
+    /// A tendon in a synovial sheath or under a pulley.
+    pub synovial: f64,
+    /// A tendon covered by paratenon sliding on bone or a pulley.
+    pub paratenon: f64,
     pub note: String,
 }
 

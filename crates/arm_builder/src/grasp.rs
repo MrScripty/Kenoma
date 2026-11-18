@@ -70,6 +70,11 @@ pub fn build(
     frames: &Frames,
     notes: &mut Vec<String>,
 ) -> Result<Option<GraspDefinition>, BuildError> {
+    let friction = &spec.sheath_friction;
+    notes.push(format!(
+        "Sheath friction, written on the surfaces that hold tendons and used only when tendon friction is asked for: synovial sheath or pulley {}, paratenon {}. {}",
+        friction.synovial, friction.paratenon, friction.note
+    ));
     let Some(grasp) = &spec.grasp else {
         return Ok(None);
     };
@@ -170,7 +175,7 @@ pub fn build(
     ));
 
     // The long tendons over the knuckles.
-    let pulley = |radius: f64, side: &Vector3<f64>| -> Surface {
+    let pulley = |radius: f64, side: &Vector3<f64>, friction: f64| -> Surface {
         let way = axis.dot(&side.cross(&finger)).signum();
         // The turn from the hand's line to the fingers' through `side`, at
         // the drawn angle; it changes with the grasp by `way` per radian.
@@ -189,6 +194,7 @@ pub fn build(
             least_turn: round((low.min(high) + low.max(high)) / 2.0 - PI),
             ends: None,
             held: true,
+            friction,
         }
     };
     let mut tendons = Vec::new();
@@ -225,7 +231,15 @@ pub fn build(
             muscle: tendon.muscle.clone(),
             on_hand: list(&on_hand),
             on_fingers: list(&on_fingers),
-            knuckle: pulley(tendon.moment_arm_m, &side),
+            knuckle: pulley(
+                tendon.moment_arm_m,
+                &side,
+                if tendon.closes {
+                    spec.sheath_friction.synovial
+                } else {
+                    spec.sheath_friction.paratenon
+                },
+            ),
             source: tendon.source.clone(),
             note: format!(
                 "Held over the knuckles at a moment arm of {:.1} mm ({}); its first point on the hand is kept (lifted on its side to {:.0} mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least {:.0} mm beyond the knuckles' axis and as far as keeps the tendon's length. {}",
@@ -267,7 +281,7 @@ pub fn build(
         wraps: vec![WrapDefinition {
             after_point: 0,
             body: "hand".into(),
-            surface: pulley(intrinsic.moment_arm_m, &in_front),
+            surface: pulley(intrinsic.moment_arm_m, &in_front, 0.0),
         }],
         provenance: vec![Provenance {
             of: "peak_force".into(),

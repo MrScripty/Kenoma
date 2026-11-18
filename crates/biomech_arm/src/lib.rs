@@ -18,6 +18,7 @@ pub mod ligament_solids;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
+pub mod tendon_friction;
 pub mod tissue_arm;
 pub mod tissue_damping;
 pub mod tissue_defaults;
@@ -82,6 +83,8 @@ pub enum ArmError {
     UnknownLandmark(String),
     #[error("grasp: {0}")]
     Grasp(String),
+    #[error("the arm has no muscle `{0}`")]
+    UnknownMuscle(String),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
 }
@@ -296,6 +299,7 @@ pub fn path_on(
                 least_turn,
                 ends,
                 held,
+                friction: _,
             } => {
                 let point = vector(point) - body.reference_origin;
                 let axis = vector(axis).normalize();

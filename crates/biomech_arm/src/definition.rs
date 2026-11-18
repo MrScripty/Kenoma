@@ -253,6 +253,11 @@ pub enum Surface {
         ends: Option<[f64; 2]>,
         #[serde(default, skip_serializing_if = "is_false")]
         held: bool,
+        /// Coulomb friction coefficient of the sheath the tendon slides in
+        /// here (R18g). Used only when tendon friction is asked for
+        /// ([`crate::tendon_friction`]); off, the path is frictionless.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        friction: f64,
     },
 }
 

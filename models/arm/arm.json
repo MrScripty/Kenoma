@@ -1343,7 +1343,8 @@
               "radius": 0.0097665451,
               "sense": "positive",
               "least_turn": -0.9283448946,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -1433,7 +1434,8 @@
               "radius": 0.0105760442,
               "sense": "positive",
               "least_turn": -1.1061983478,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -1701,7 +1703,8 @@
               "radius": 0.013103102,
               "sense": "negative",
               "least_turn": -0.6539193938,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2066,7 +2069,8 @@
               "radius": 0.0122185208,
               "sense": "negative",
               "least_turn": -1.3302672884,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2164,7 +2168,8 @@
               "radius": 0.0122185208,
               "sense": "negative",
               "least_turn": -1.3302672884,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2262,7 +2267,8 @@
               "radius": 0.0090648885,
               "sense": "negative",
               "least_turn": -1.0940248338,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2360,7 +2366,8 @@
               "radius": 0.008305671,
               "sense": "negative",
               "least_turn": -0.9676695206,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2458,7 +2465,8 @@
               "radius": 0.0120938304,
               "sense": "positive",
               "least_turn": -0.6694283717,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2548,7 +2556,8 @@
               "radius": 0.0081506143,
               "sense": "positive",
               "least_turn": -0.316260273,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2646,7 +2655,8 @@
               "radius": 0.0119386702,
               "sense": "positive",
               "least_turn": -0.6053624698,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -2736,7 +2746,8 @@
               "radius": 0.0106070534,
               "sense": "positive",
               "least_turn": -0.4012038341,
-              "held": true
+              "held": true,
+              "friction": 0.03
             }
           }
         }
@@ -4612,7 +4623,8 @@
             "radius": 0.0124,
             "sense": "negative",
             "least_turn": -0.7853981634,
-            "held": true
+            "held": true,
+            "friction": 0.03
           }
         },
         "source": "lee2015-finger",
@@ -4645,7 +4657,8 @@
             "radius": 0.0124,
             "sense": "negative",
             "least_turn": -0.7853981634,
-            "held": true
+            "held": true,
+            "friction": 0.03
           }
         },
         "source": "lee2015-finger",
@@ -4678,7 +4691,8 @@
             "radius": 0.0115,
             "sense": "negative",
             "least_turn": -0.7853981634,
-            "held": true
+            "held": true,
+            "friction": 0.03
           }
         },
         "source": "lee2015-finger",
@@ -4711,7 +4725,8 @@
             "radius": 0.0074,
             "sense": "positive",
             "least_turn": 0.7853981634,
-            "held": true
+            "held": true,
+            "friction": 0.1
           }
         },
         "source": "lee2015-finger",
@@ -4744,7 +4759,8 @@
             "radius": 0.0074,
             "sense": "positive",
             "least_turn": 0.7853981634,
-            "held": true
+            "held": true,
+            "friction": 0.1
           }
         },
         "source": "lee2015-finger",
@@ -4777,7 +4793,8 @@
             "radius": 0.0074,
             "sense": "positive",
             "least_turn": 0.7853981634,
-            "held": true
+            "held": true,
+            "friction": 0.1
           }
         },
         "source": "lee2015-finger",
