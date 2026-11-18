@@ -8,6 +8,7 @@ url = "https://media.disneyanimation.com/uploads/production/publication_asset/18
 read = "abstract"
 verified = "2026-11-13"
 licence = "not stated in the file (author-hosted copy; copyright Disney Enterprises, Inc. on the figures)"
+licence_class = "closed"
 notes = "Read in the text of the PDF: the abstract, the 'Domain description' paragraph (a cubic background lattice whose cells are internal or external 'depending on any material overlap with the embedded deforming body'), all of section 7 'Constraints and collisions' (proxy points embedded in the lattice with forces distributed trilinearly to the cell's vertices; rigid objects queried through a level set at each proxy; for self-collision, finding the deformed hexahedra that contain a proxy, taking its material location and querying a level set stored in the undeformed configuration; a penalty spring k (xp - xs)^T M (xp - xs)/2 with M = (1 - alpha) n n^T + alpha I), and the sentence that the lattice is an axis-aligned grid of uniformly sized cells. The rest (corotational discretisation, stabilisation, multigrid) was not read. The volume, issue and date come from the Crossref record of the DOI. Used for the embedded lattice (lattice.rs) and the contact scheme (contact.rs); the modules state where they differ (filled fractions; penetration read directly from the reference level set; exact inversion of the trilinear map). No number is taken from it. R12a and R12c (2026-11-17) read further in the PDF text: section 4 and the domain counts (106,567 cells at 5.5 s a frame), and the timing and multigrid paragraphs (1-3 V-cycles per Newton update, 0.876 s per Newton iteration on the CPU; the multigrid 'does not support near incompressible materials'). Still not read in full."
 
 [choi2013-laplacian-fascicles]
@@ -17,6 +18,7 @@ url = "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0077576
 read = "abstract"
 verified = "2026-11-13"
 licence = "CC BY (stated in the article: 'an open-access article distributed under the terms of the Creative Commons Attribution License')"
+licence_class = "open"
 notes = "Read in the article's text: the abstract, the end of the Introduction and the Methods subsection 'Theoretical foundation' with the caption of Figure 1 (fascicle directions as a rotation-free and divergence-free field, hence the gradient of a solution of Laplace's equation; zero normal gradient on the surface of the muscle belly; a uniform flux imposed on the attachment areas, inflow at one balanced by outflow at the other; only the orientation of the vectors matters). The numerical workflow, results and discussion were seen only through an automatic summary (tetrahedral mesh, finite-volume solve, streamline tracing, qualitative comparison with diffusion-tensor data for the tibialis anterior). Used for the idea behind fibre_field.rs, which differs in fixing the potential (0 and 1) at the attachment nodes instead of imposing a flux; the module says so. No number is taken from it."
 
 [lsdyna-theory-r14]
@@ -25,6 +27,7 @@ url = "https://ansyshelp.ansys.com/public/Views/Secured/Doc_Assets/Release/v242/
 read = "full"
 verified = "2026-11-14"
 licence = "Copyright 1992-2023 ANSYS, Inc., all rights reserved (stated in the manual); the publicly served PDF was read and is not redistributed here"
+licence_class = "closed"
 notes = "Read in full in the PDF: section 29.3 'Penalty Method' (p. 29-2: the penalty method is used in DYNA2D/DYNA3D and in the implicit NIKE2D/NIKE3D, 'normal interface springs between all penetrating nodes and the contact surface'; the programs 'compute a unique modulus for the element in which it resides') and section 29.7.1 'Standard Penalty Formulation' (pp. 29-9 to 29-10: interface force f_s = -l k_i n_i on a penetrating slave node, eq. 29.16; k_i = f_si K_i A_i^2 / V_i for brick elements, eq. 29.18, with K_i the bulk modulus, V_i the volume and A_i the face area of the element that contains the master segment; 'f_si is a scale factor for the interface stiffness and is normally defaulted to .10'; LS-DYNA's default takes the smaller of the master and slave stiffness). The rest of the 888-page manual was not read. Used for the penalty of contact between muscles (crates/biomech_arm/src/tissue_arm.rs, pair_penalty): f K A^2/V for a cube of the lattice (A^2/V its edge h), divided by the area a contact point stands for because the contact here is a pressure, f K / h with f = 0.10 and K the muscle's bulk modulus."
 
 [nike3d-manual-1995]
@@ -33,6 +36,7 @@ url = "https://www.osti.gov/servlets/purl/110704"
 read = "full"
 verified = "2026-11-14"
 licence = "US government report, 'distribution of this document is unlimited' (title page)"
+licence_class = "unknown"
 notes = "A scanned report with no text layer; the pages named here were read as images. Read: section 2.6 'Sliding Interfaces' (pp. 2-6 to 2-8) and the start of section 4.13 'Sliding Surface Deck' with its auxiliary control card (pp. 4-82 to 4-83). Taken: NIKE3D's contact is a penalty method whose default stiffness 'depends on material and mesh properties'; 'a scale factor of less than one reduces penalty stiffness, allowing more interpenetration but (typically) leading to faster equilibrium convergence ... As a general guideline, a scale factor of 0.1 to 0.01 may be used if equilibrium convergence is slow in a contact dominated problem' (p. 2-8); the augmented Lagrangian formulation 'is applied after convergence is obtained with the standard penalty method ... After each augmentation, the time step is repeated and a new equilibrium configuration is determined. Convergence of the augmentation procedure assures the accuracy of the contact constraint to within the user specified tolerance, independent of penalty stiffness value' (p. 2-8); the augmentation may be stopped on a gap norm (p. 4-83). Blemker and Delp 2005 (blemker-delp-2005) used NIKE3D with no-friction penalty contact between neighbouring muscles. Used for the augmented Lagrangian of the contact between muscles (crates/biomech/src/tissue/coupled.rs) and as the reason a penalty below the formula of lsdyna-theory-r14 may be used with it. No number is taken from it."
 
 [badia2018-aggregated-unfitted]
@@ -42,6 +46,7 @@ url = "https://arxiv.org/abs/1709.09122"
 read = "full"
 verified = "2026-11-14"
 licence = "arXiv non-exclusive distribution licence 1.0 (the preprint, arXiv:1709.09122v1, 26 September 2017); the journal version is not open"
+licence_class = "unknown"
 notes = "Read in full in the arXiv preprint v1 (20 pages); the journal version was not read, and its volume, pages and date come from the Crossref record of the DOI. Section 2: cells of a Cartesian background mesh are interior (K inside the domain), cut or external; Algorithm 2.1 aggregates each cut cell, layer by layer through facets that meet the domain, to the touched neighbour whose aggregate holds the closest interior cell (its root); a threshold eta0 on the cell's filled fraction may let cut cells with eta_K > eta0 act as roots too (the analysis takes eta0 = 1); Lemma 2.2 bounds the aggregate size by (2 gamma_max + 1) h when every cut cell reaches an interior cell in at most gamma_max facet steps, with gamma_max = 3 in 3D when each cut cell shares a corner with an interior cell, and cells that would violate the bound are to be eliminated. Section 3: outer nodes are the nodes of active cells that belong to no interior cell; each is mapped to an owner cell containing it (chosen arbitrarily, e.g. the one in the smallest aggregate) and through it to that aggregate's root K(b); its value is the root cell's shape functions extrapolated to the node, u_b = sum over a in N(K(b)) of phi_a(x_b) u_a (equation 1), so the unknowns are the interior nodes only and the system matrix is E^T A E. Sections 5 and 6: condition number of order h^-2 independent of the cuts, optimal convergence, aggregates about 3h across in 3D; Poisson problems only, Dirichlet conditions by Nitsche's method. Used for extension.rs, which applies equation 1 to the node positions of the nonlinear solid, takes gamma_max = 2 (a measured choice the module explains), keeps bound nodes independent, and leaves free the nodes of cells no interior cell reaches; the module says where it departs from the paper. No number is taken from it."
 
 [simo-laursen-1992]
@@ -50,6 +55,7 @@ doi = "10.1016/0045-7949(92)90540-G"
 url = "https://doi.org/10.1016/0045-7949(92)90540-G"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic details checked against the Crossref record of the DOI; the article (behind the publisher's paywall) was not read in this session. Cited as the origin in contact mechanics of the augmented Lagrangian treatment of the normal contact constraint that crates/biomech/src/tissue/contact.rs (Augmented) and coupled.rs (Augmentation) implement: a pressure multiplier at each contact point, a penalty that pushes with max(0, lambda + k d), and after each balance every multiplier set to the pressure it pushed with (the Uzawa form of the method). The code is held by its own tests (crates/biomech/tests/tissue_contact.rs), not by a comparison with the paper; no number is taken from it, and friction, the paper's main subject, is not used."
 
 [shen2004-imls]
@@ -58,6 +64,7 @@ doi = "10.1145/1015706.1015816"
 url = "https://graphics.eecs.berkeley.edu/papers/Shen-IAI-2004-08/"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic details checked against the Crossref record of the DOI; the author-hosted PDF was too large for the fetch tool and was not read in this session. Cited for the family of methods behind crates/biomech/src/tissue/surface_contact.rs: an implicit surface whose value at a point is a weighted mean, over nearby surface elements, of the signed distance from each element's plane. The weight used there (a polynomial cut off at a radius), the triangle centres as samples and the fading of the contact where few samples are near are that module's choices, stated in it; no number is taken from the paper."
 
 [adamson-alexa-2003]
@@ -66,6 +73,7 @@ doi = "10.1109/smi.2003.1199627"
 url = "https://doi.org/10.1109/smi.2003.1199627"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic details checked against a Crossref search record; no open copy of this paper was found (its text was not read), so it is a lead. It was cited first, from memory, for the mean-plane form of a point-set surface that crates/biomech/src/tissue/surface_contact.rs evaluates. Checked on 2026-11-14 against the same authors' adamson-alexa-2004, read in full: that paper states the definition (its Section 3) 'as defined in [1]', their Eurographics Symposium on Geometry Processing 2003 paper 'Approximating and intersecting surfaces from points' (no open copy reached either: the course copy at Stanford failed certificate checks), and cites this paper ([2]) only for a property of its enclosing balls. The attribution has moved to adamson-alexa-2004. No number is taken from it."
 
 [adamson-alexa-2004]
@@ -74,6 +82,7 @@ doi = "10.1109/smi.2004.1314511"
 url = "https://www.cs.jhu.edu/~misha/Fall13b/Papers/Adamson04.pdf"
 read = "full"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Read in full (text of the course copy at the url; the derivations of Appendices A and B not checked). Section 3 restates the authors' point-set surface: the zero set of f(x) = n(x).(x - a(x)), 'the distance of x to a plane with normal n(x) through the weighted average of points a(x)', with a(x) = sum_i p_i theta(|p_i - x|) / sum_i theta(|p_i - x|) (Eq. 4) and theta a monotone decreasing weight of local support (a spline approximating a Gaussian); there n(x) is the direction of smallest weighted covariance of the points (Eqs. 5-6), and Section 8 notes that 'any normal computation that is smooth in the input' could be used instead. Cited for the mean-plane form that crates/biomech/src/tissue/surface_contact.rs evaluates over the triangle centres of a deformed body's surface. That module's normal is different (the weighted mean of the triangles' own unit normals, smooth in their positions), as are its weight (a polynomial cut off at a radius) and its fading where the sum of weights is small (the paper bounds a surface by the off-centre value |x - a(x)|, Section 5, not by the sum of weights, which it calls a bad idea because it depends on the sampling density); those are the module's choices. No number is taken from it."
 
 [kolluri2008-mls]
@@ -82,6 +91,7 @@ doi = "10.1145/1361192.1361195"
 url = "https://doi.org/10.1145/1361192.1361195"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic details checked against the Crossref record of the DOI; the article was not read in this session. Cited as the analysis of the implicit moving-least-squares surface f(x) = sum_i theta_i(x) (x - p_i).n_i / sum_i theta_i(x) over sample points p_i with normals n_i, the form crates/biomech/src/tissue/surface_contact.rs first evaluated over the triangle centres of a deformed body's surface (it now uses the mean-plane form of adamson-alexa-2003, and says why). Its guarantees assume a Gaussian weight and well-spaced samples, which that code does not establish; the module's own tests (crates/biomech/tests/tissue_surface_contact.rs) hold its accuracy on a flat face and its smoothness. No number is taken from it."
 
 [loy2018]
@@ -91,6 +101,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6055107/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC XML, CC BY-NC-ND). Ten fresh-frozen human glenohumeral joints (9 male, 1 female donors; 60.2 +/- 11.8 y, 47-90; no gross OA). Six-mm plugs at five zones of glenoid and humeral head; cartilage separated from bone and tested in confined compression (porous indenter, PBS, 22 C; 0.1 N tare 600 s; 5 ramps of 10 % at 0.25 um/s, 600 s holds). Equilibrium aggregate modulus at zero strain 0.319 +/- 0.118 MPa (glenoid) and 0.316 +/- 0.119 MPa (humeral head), 0.48/0.45 MPa at 16 % and 4.8/3.1 MPa at 50 % strain (Table 2, mean +/- SD); stiffening coefficient 1.54/1.04. The nearest upper-limb analogue to elbow cartilage found in full; no elbow cartilage tissue test was readable. Values in reference/measurements/i_multi_cartilage_ligament_moduli_round3.csv (data round 3)."
 
 [alfuraih2019]
@@ -100,6 +111,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6825644/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (CC BY). 77 healthy adults in three groups (young 26, 28.1 +/- 4.1 y; middle-aged 21, 48.5 +/- 5.2 y; elderly 30, 81.7 +/- 4.1 y), with height, mass, BMI and bioimpedance fat and muscle mass per group. Aixplorer SWE along fibres, biceps brachii at 90 deg elbow flexion resting on the body. Biceps shear wave velocity 1.95 (0.22), 1.85 (0.15), 1.73 (0.18) m/s (Table 3), correlated with age at r = -0.45. Shear modulus from rho c^2 is our arithmetic (rho 1000 kg/m3). Table 1's elderly sex figures are internally inconsistent (13 females printed as 56 %). Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [romano2021]
@@ -109,6 +121,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8706081/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (CC BY). Two healthy young cohorts (Protocol 2: 27, 15 M / 12 F, 26.5 +/- 3.1 y, with height, mass, BMI); right side; Canon Aplio i800, probe along fibres. In relaxed positions the SWV was biceps 1.95 (0.30), triceps 1.81 (0.42), deltoid 2.26 (0.49), extensor carpi radialis 2.51 (0.37), flexor digitorum profundus 2.30 (0.37) m/s (Table 3); with arms extended at the side all were higher (biceps 4.14 m/s). Velocities only are printed; G = rho c^2 is our arithmetic. Table 4's triceps 'Protocol 2' entry (3.22) repeats Protocol 1's value. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [zhang2023swe]
@@ -118,6 +131,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10030944/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY"
+licence_class = "open"
 notes = "Read in full (CC BY). 30 healthy volunteers (both arms, 60 sides: 32 male / 28 female sides; 32.4 +/- 8.5 y; BMI 23.3 +/- 3.5) and 54 stroke patients. Elbow extended passively by a CPM device at 2.25 deg/s from 80 deg to full extension with the shoulder flexed 90 deg; Aixplorer SWE of the biceps belly recorded as Young's modulus (E = 3 rho c^2). Healthy medians (IQR): 7.55 kPa at 81 deg rising to 19.7 kPa at 180 deg (Table 2); the unaffected arms of older patients were the same. Shear modulus (E/3) is our arithmetic. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [wei2022]
@@ -127,6 +141,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9541677/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC 3.0"
+licence_class = "non-commercial"
 notes = "Read in full (CC BY-NC). 24 healthy controls (13 M / 11 F, 62.1 +/- 10.3 y, height, mass, BMI) and 61 stroke patients; Mindray SWE of the biceps long head with the elbow extended and the arm at 45 or 90 deg from the body. Controls 3.57 +/- 0.47 and 3.85 +/- 0.65 m/s (Table 3). An extended-elbow value (fibres under tension), consistent with eby2015's extended values for the same ages; it does not bear on the slack ground-substance value except as a comparison. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [kobayashi2023]
@@ -136,6 +151,7 @@ url = "https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/34c11b6
 read = "full"
 verified = "2026-11-15"
 licence = "author's submitted manuscript in the Kyoto University repository (KURENAI); licence not stated in what was read"
+licence_class = "unknown"
 notes = "Author manuscript read in full from the Kyoto repository. 83 healthy women (46.4 +/- 16.0 y, 21-82; 158.1 +/- 5.2 cm; 52.5 +/- 7.5 kg); Aixplorer SWE, G = E/3. Upper-limb muscles (biceps, middle deltoid, supraspinatus) showed no correlation of shear modulus with age in relaxed or stretched positions (Table 2), while iliacus and rectus femoris fell with age. Bears on the shear-modulus-age finding: with eby2015 (rise only when extended and in the old), alfuraih2019 (fall) and ates2023 (rise), the direction of the age effect on slack biceps is not settled. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [ates2023]
@@ -145,6 +161,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10654699/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (CC BY), but the passive shear moduli are in figures only. 14 healthy older adults (8 F, 68.7 +/- 5.1 y, height, mass, BMI) against 14 young (7 F, 28.1 +/- 5.1 y) measured identically (zimmer2023): dominant biceps at five fixed elbow angles with EMG-checked rest. The older group's passive shear modulus was 7.9 %, 52.6 %, 42.8 % and 2.6 % higher at 60, 90, 150 and 180 deg. 40 % of the older group's rest trials exceeded 3 % EMG: resting activity is a confound for slack values in the old. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [hoshika2024]
@@ -154,6 +171,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11064689/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (CC BY-NC-ND). 22 healthy men (29 +/- 6 y, 22-44), both elbows; Aixplorer SWE of pronator teres, FDS and FCU at elbow 90 deg with the shoulder abducted 90 deg. At rest 23.3 +/- 4.2, 22.9 +/- 3.2, 22.9 +/- 3.5 kPa; under gravity valgus 35.0, 34.7, 31.9 kPa. The paper does not say whether its kPa are Young's or shear modulus (scale 0-800 kPa, the Aixplorer Young's-modulus default). Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [wang2021deltoid]
@@ -163,6 +181,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8203697/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (CC BY). 70 healthy adults (35 M / 35 F, 42.1 +/- 11.9 y, 19-70; BMI 23.2), both shoulders, standing; Aixplorer SWE of the middle deltoid. SWV 3.48 +/- 0.28 (left) and 3.66 +/- 0.32 m/s (right) with the arm hanging, 5.58-5.93 m/s in active 90 deg abduction; men higher at 0 deg. The hanging-arm posture is neither slack nor relaxed for the deltoid, so this is a comparison value, not a ground-substance value. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [ivanov2026]
@@ -172,6 +191,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=11789
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (PMC record without full text)"
+licence_class = "unknown"
 notes = "Abstract only. 40 healthy volunteers in four age bands; deltoid SWE 23.2 +/- 4.6 (anterior), 26.4 +/- 5.6 (lateral), 17.9 +/- 5.2 kPa (posterior), higher in 55+ than 18-30 y anteriorly and laterally. Lead: the full text would give the posture and the modulus type. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [ruby2021]
@@ -181,6 +201,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8154376/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (CC BY-NC). 50 patients (40 M / 10 F; median 70 y, 47-89; 173.6 +/- 9.6 cm; 81.7 +/- 12.5 kg; BMI 27.2 +/- 4.5) after aortic repair; pulse-echo speed of sound through both calves against a reflector. SoS ranged 1497.9-1572.3 m/s and fell with fat. The bulk modulus is our arithmetic (rho c^2, density assumed 1060 kg/m3). Only a measurement of the acoustic (instantaneous) compressibility of living muscle-rich tissue was found; no mechanical bulk test of human muscle. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [marsh2016]
@@ -190,6 +211,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2778
 read = "abstract"
 verified = "2026-11-15"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only (closed). Review: speed of ultrasound in skeletal and cardiac muscle is about 1.045 times that in pure water at the same temperature, little affected by direction or contraction; tendon is much faster. Lead for a muscle and tendon bulk modulus from acoustics. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [kim2025elasto]
@@ -199,6 +221,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11791484/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (CC BY-NC). 10 healthy men (28-35 y, mean 30.7; mean BMI 30 as printed), both arms; Canon Aplio 500 SWE at rest. Common extensor tendon 112.2 +/- 36.6 kPa (senior examiner) and 90.7 +/- 47.9 kPa (fellow); wrist extensor muscle 20.8 +/- 5.7 and 22.7 +/- 6.8 kPa; supraspinatus tendon 102.6 and 94.9 kPa (Table 1). The paper does not say whether kPa is Young's or shear modulus. The only readable in vivo SWE of an elbow tendon in healthy subjects with stated values. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [fontenelle2024]
@@ -208,6 +231,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11374394/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (CC BY). Seven patellar and five semitendinosus tendons from young fresh-frozen tissue-bank donors (22-35 y; 9 M / 3 F), pulled at 1 mm/min while imaged by Aixplorer SSI. Unloaded modulus 58.86 +/- 5.226 kPa (patellar) and 124.3 +/- 7.231 kPa (semitendinosus), spread type not stated; it rose linearly with stress (R 0.95). The 'shear modulus' label is the authors'; the scanner scale is the Young's-modulus default, and the tensile moduli are printed in kPa, apparently a unit error. Not an arm tendon. Values in reference/measurements/f_multi_muscle_tendon_elastography_round3.csv (data round 3)."
 
 [gupta2023]
@@ -217,4 +241,5 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10328771/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (CC BY-NC-ND). 10 healthy volunteers (31.2 +/- 4.7 y; sex counts not printed) and 16 male collegiate pitchers (20.0 +/- 1.4 y); 2D SWE of the UCL with the elbow at 15-30 deg in a Telos device at 5 N valgus. Volunteers' midsubstance SWV 4.35 +/- 1.45 m/s (repeatability coefficient 1.98 m/s); pitchers 5.40 +/- 1.65 m/s preseason, falling in season. Converting to a modulus (rho c^2, about 19 kPa) is our arithmetic and ignores guided-wave effects; registered gong2025 (5.18/4.68 m/s) and yoshikawa2022 (34.9-43.3 kPa) agree in order of magnitude. Values in reference/measurements/i_multi_cartilage_ligament_moduli_round3.csv (data round 3)."

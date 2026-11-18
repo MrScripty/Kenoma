@@ -778,6 +778,32 @@ On `worktree-agent-acf2855b4979642ff` (base `2498a1e1`). Reports R18a–R18h; no
 - **Roadmap:** Research ✓ with report ids for every R18 tissue; new section "Findings that change the build plan", every line *owner decision pending*.
 - **Checks:** `python3 tools/book/sources.py check` passes (1,893 sources); `cargo test -p biomech_labs --test labs every_lab_source_is_in_the_registry` passes.
 
+## 2026-11-18 — Records round R18: R14n licence clean-up, Brown carpal licence, Pacek, local-only hand models
+
+On `worktree-agent-ab76d5611bff72f82` (from f7f60017); owner's approval of 2026-11-18. Report: `reports/records-round-r18.md`. No model value, spec, register value or book chapter changed.
+
+- **Staging trees (R14n N604):** the 401 tracked files under `reference/_staging/` and `models/_staging/` left the index (listed in the report). The 14 SimTK licence-evidence texts moved to the committed `reference/opensim/licence-evidence/`, and `shoulder-girdle.toml` now points there. The other 387 were untracked with `git rm --cached`. A byte-checked copy of both trees is in the git-ignored `local/staging-2026-11-18/`. A checkout that merges this loses the tracked staging files from its working tree; copy them back from there if they are wanted in place.
+- **Unused transcribed rows (R14n N5-N52):**
+  - `tools/data/r14n_withdraw.py` reran R14n's classification at HEAD. Of the 882 listed rows, 14 now match text written since R14n. Read by hand, 11 were coincidences. The 3 vidt2012 Table 3 volume rows that `book/src/arm/shape-variation.md` prints stay committed, marked "cited fact".
+  - 879 rows from 40 sources moved to the git-ignored `reference/sources/extra-citations` (40 `<source>-tables` entries). The tables as they were are in `local/r14n-withdrawn-2026-11-18/`.
+  - `r14a_arithmetic.py` and `r14a2_fibre_scaling.py` read that local copy.
+- **`licence_class` (N605):**
+  - Every one of the 1,893 registry entries has one. It was filled by `tools/data/licence_class.py` using R14n's rule, with hand overrides. 13 entries also have `data_licence_class`.
+  - `sources.py` validates the field and uses it for the share-alike and non-commercial report. It now also reports rows of closed and unknown sources: 2,387 rows from 578 sources, 2,062 unclassified, warning only. The new command `sources.py licences` lists them.
+  - benoit2025 is recorded as CC BY-NC 4.0, and its 5 rows are marked cited fact.
+  - `reference/sources/README.md` and I49 are updated.
+- **DOIs (data-requests §6):** five reports corrected (R14k, R14h, R14f, R14d, R14e). tubbs2009's DOI was confirmed right; the fault is in Crossref's metadata, and the registry says so. stecco2008af is marked a conference abstract.
+- **Brown carpal database:** the SimTK "MIT Use Agreement" is the standard MIT licence text, "Copyright (c) 2019, Brown University.", with no extra conditions. The project page asks users to cite akhbari2019. Recorded in `akhbari2019` (`data_licence_class = "open"`) and in the datasets table of `data-requests.md`.
+- **Pacek:** R18g's carpal tunnel dimensions are `pacek2010ct`'s (checked against its abstract). R18g was corrected and both registry entries noted.
+- **MyoHand and ARMS:** recorded as local-only check sources, never in the public dataset, in `data-requests.md` §3 and in the notes of `myo-sim`, `mcfarland2023` and `simtk-arms-hand`. Not downloaded.
+- **Checks:**
+  - `sources.py check` passes.
+  - `every_lab_source_is_in_the_registry` passes.
+  - Tests that read the cut tables, run under `nice`:
+    - `biomech_labs`: `muscle_anatomy` 9 passed, `arm` 21 passed.
+    - `biomech_arm`: `atlas_arm` 5 passed; `atlas_forearm` 10 passed and 1 failed (the known wrist-strength failure); `muscle_dynamics` 6 passed; `ligament_solids` 3 passed; `triceps_variants` has its only test ignored.
+  - R14a2 arithmetic: 82 of 82 values match. R14a arithmetic: 51 of 52 match; the one mismatch, in its section 4, does not use the cut tables.
+
 ## 2026-11-18 — Lane G: interim vessel geometry (BodyParts3D 4.0 arm vessels repaired)
 
 On `worktree-agent-a66da78ff8420d684` (base `3d585b2f`). Owner approval of 2026-11-18. Report: `reports/vessels-geometry-interim.md`.

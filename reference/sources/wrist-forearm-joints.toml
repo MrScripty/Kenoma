@@ -13,6 +13,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3557539/"
 read = "full"
 verified = "2026-11-18"
 licence = "NIH author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 4.4 Load transmission and cartilage; 5.1 Ranges; 7.3 Bearing on wrist_strength_compared_with_measurements and others. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [stoesser2016]
@@ -22,6 +23,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5397313/"
 read = "full"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints; 9. Validation targets. Read depth as the reports record it: R18d: full."
 
 [leventhal2010]
@@ -31,6 +33,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2901240/"
 read = "full"
 verified = "2026-11-18"
 licence = "NIH author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints; 5.1 Ranges. Read depth as the reports record it: R18d: full."
 
 [akhbari2019]
@@ -39,8 +42,10 @@ doi = "10.1002/jor.24435"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7376386/"
 read = "full"
 verified = "2026-11-18"
-licence = "paper: author manuscript; data: \"MIT Use Agreement\" (text not read)"
-notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 8.2 Which simplification is justified for an arm moved by its muscles. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+licence = "paper: author manuscript (no open licence stated); data (the Brown carpal database, simtk.org/projects/carpal-database, DOI 10.18735/50S1-5A30): the MIT licence, 'Copyright (c) 2019, Brown University.', read 2026-11-18 on the SimTK downloads page https://simtk.org/frs/?group_id=1665, where SimTK labels it 'MIT Use Agreement'"
+licence_class = "unknown"
+data_licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 8.2 Which simplification is justified for an arm moved by its muscles. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv. The Brown carpal database's terms (records round R18, 2026-11-18; the data were not downloaded): the package 'BrownUniversity Carpal Dataset' carries the standard MIT licence text word for word, 'Copyright (c) 2019, Brown University.', with no added condition (no registration, non-commercial or no-redistribution clause in the licence). Its one condition is the MIT one: the copyright notice and permission notice must be included in all copies or substantial portions. The project page separately asks 'Please cite the work if you're using this database.' (cite akhbari2019). SimTK may ask for a login to download; that is the site's, not the licence's. A redistributed copy or a substantial portion must carry the notice; derived values are cited as usual."
 
 [moore2007]
 citation = "Moore DC, Crisco JJ, Trafton TG, Leventhal EL (2007). A digital database of wrist bone anatomy and carpal kinematics. J Biomech 40:2537–2542."
@@ -49,6 +54,7 @@ url = "https://doi.org/10.1016/j.jbiomech.2006.10.041"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.3 Is a single fixed centre adequate?; 8.1 What it would take. Read depth as the reports record it: R18d: abstract (agent notes). Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wolfe2000]
@@ -57,6 +63,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/11040301/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints; 8.1 What it would take; 9. Validation targets. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [crisco2005]
@@ -65,6 +72,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/16322624/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints. Read depth as the reports record it: R18d: abstract (search summary). Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kaufmann2005]
@@ -73,6 +81,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/16182048/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.2 How motion divides between the two joints. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [werner2005dtm]
@@ -82,6 +91,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1986800/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Listed in reports/r18d-wrist-druj.md (Sources) without a section citing it by id. Read depth as the reports record it: R18d: full (not used for numbers in the text)."
 
 [andreassen2026]
@@ -91,6 +101,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13465003/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.4 Load transmission and cartilage; 6.1 Intrinsic; 6.2 Extrinsic; 8.1 What it would take. Read depth as the reports record it: R18d: full."
 
 [andreassen2026data]
@@ -100,6 +111,7 @@ url = "https://doi.org/10.5281/zenodo.18166548"
 read = "abstract"
 verified = "2026-11-18"
 licence = "**CC BY 4.0** (models 10.5281/zenodo.18166610 and code 10.5281/zenodo.18166628 are CC BY-NC 4.0: numbers only)"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 13. Proposed labs. Read depth as the reports record it: R18d: record read. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [formica2012]
@@ -109,6 +121,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3424077/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 3. The proximal radioulnar joint (PRUJ), beyond the annular ligament; 4.3 Is a single fixed centre adequate?; 5.2 Passive stiffness: what resists the wrist when the muscles are relaxed; 9. Validation targets. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [rainbow2015]
@@ -118,6 +131,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4844243/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 5.3 Which ligaments limit the ends of the range; 6.2 Extrinsic. Read depth as the reports record it: R18d: full."
 
 [rainbow2012dorsal]
@@ -127,6 +141,7 @@ url = "https://doi.org/10.1016/j.jhsa.2012.04.025"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 5.3 Which ligaments limit the ends of the range; 6.2 Extrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [patterson2013]
@@ -136,6 +151,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3583201/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic; 6.2 Extrinsic. Read depth as the reports record it: R18d: full."
 
 [berger1999]
@@ -145,6 +161,7 @@ url = "https://doi.org/10.1053/jhsu.1999.0953"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [ritt1998]
@@ -154,6 +171,7 @@ url = "https://doi.org/10.1016/S0363-5023(05)80460-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract (catalogue). Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [werner2021]
@@ -163,6 +181,7 @@ url = "https://doi.org/10.1055/s-0041-1728802"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [scordino2016]
@@ -172,6 +191,7 @@ url = "https://doi.org/10.1016/j.jhsa.2016.02.010"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.1 Intrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [viegas1999]
@@ -180,6 +200,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/10357522/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 6.2 Extrinsic. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [netscher1997]
@@ -189,6 +210,7 @@ url = "https://doi.org/10.1016/s0363-5023(97)80041-x"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 7.1 What the retinacula do. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [massaki2013]
@@ -198,6 +220,7 @@ url = "https://doi.org/10.1007/s00256-013-1739-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d, R18g (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 7.1 What the retinacula do. Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum; 7.3 Build steps. Read depth as the reports record it: R18d: abstract; R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [miyamura2020]
@@ -207,6 +230,7 @@ url = "https://doi.org/10.1016/j.joca.2020.08.008"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy; 4.4 Load transmission and cartilage; 8.1 What it would take. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [palmer1984]
@@ -216,6 +240,7 @@ url = "https://doi.org/10.1097/00003086-198407000-00005"
 read = "not read"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics; 4.4 Load transmission and cartilage; 9. Validation targets. Read depth as the reports record it: R18d: as quoted. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [werner1986]
@@ -224,6 +249,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/3770570/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics; 9. Validation targets. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [short1987]
@@ -233,6 +259,7 @@ url = "https://doi.org/10.1016/s0363-5023(87)80202-2"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [harley2015]
@@ -242,6 +269,7 @@ url = "https://doi.org/10.1016/j.jhsa.2014.10.001"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.4 Load transmission and cartilage. Read depth as the reports record it: R18d: as summarised. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
 
 [ishii1998]
@@ -251,6 +279,7 @@ url = "https://doi.org/10.1016/s0363-5023(98)80003-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [nakamura1996]
@@ -260,6 +289,7 @@ url = "https://doi.org/10.1016/s0266-7681(96)80135-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [nakamura2000tfcc]
@@ -269,6 +299,7 @@ url = "https://doi.org/10.1054/jhsb.1999.0329"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [nakamura2001]
@@ -278,6 +309,7 @@ url = "https://doi.org/10.1054/jhsb.2001.0562"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [horiuchi2020]
@@ -287,6 +319,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7704228/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: full."
 
 [yi2026]
@@ -296,6 +329,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12862424/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 1.1 Anatomy; 1.2 Which limb is taut when; 1.5 Does it matter for an arm moved by its muscles?; 11. Proposed build steps. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [zhan2025]
@@ -305,6 +339,7 @@ url = "https://doi.org/10.1186/s13018-025-05618-1"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: full."
 
 [li2026druj]
@@ -314,6 +349,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13002297/"
 read = "full"
 verified = "2026-11-18"
 licence = "publisher, all rights reserved"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy; 1.3 Kinematics. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [tolat1996]
@@ -323,6 +359,7 @@ url = "https://doi.org/10.1016/s0266-7681(96)80136-7"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [crowe2020]
@@ -332,6 +369,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7655646/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 1.2 Which limb is taut when; 1.5 Does it matter for an arm moved by its muscles?; 9. Validation targets; 13. Proposed labs. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [xu2009druj]
@@ -341,6 +379,7 @@ url = "https://doi.org/10.1016/j.jhsa.2008.08.006"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [stuart2000]
@@ -350,6 +389,7 @@ url = "https://doi.org/10.1053/jhsu.2000.9418"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when; 1.5 Does it matter for an arm moved by its muscles?. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kihara1995]
@@ -359,6 +399,7 @@ url = "https://doi.org/10.1016/s0363-5023(05)80139-x"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.2 Which limb is taut when. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [gofton2004]
@@ -368,6 +409,7 @@ url = "https://doi.org/10.1016/j.jhsa.2004.01.020"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.5 Does it matter for an arm moved by its muscles?. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [teule2026]
@@ -376,6 +418,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12967434/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.3 Kinematics. Read depth as the reports record it: R18d: full."
 
 [oonk2023]
@@ -385,6 +428,7 @@ url = "https://doi.org/10.1177/17531934221142520"
 read = "abstract"
 verified = "2026-11-18"
 licence = "CC BY (Europe PMC flag)"
+licence_class = "open"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.3 Kinematics; 3. The proximal radioulnar joint (PRUJ), beyond the annular ligament. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [shiode2024]
@@ -394,6 +438,7 @@ url = "https://doi.org/10.1038/s41598-024-55956-z"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18d, R18h (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 1.3 Kinematics; 2.1 Tension and length through rotation and load; 2.2 A nonlinear rod law for the central band; 3. The proximal radioulnar joint (PRUJ), beyond the annular ligament; 9. Validation targets and others. Cited in reports/r18h-elbow-followups.md, sections: 4. T5: radial-head travel under muscle load. Read depth as the reports record it: R18d: full; R18h: full (translation results). Values in reference/measurements/i_multi_elbow_r18h.csv, i_multi_wrist_druj_r18d.csv. R18d's table gives the title as 'In vivo kinematics of the interosseous membrane during forearm rotation'; Crossref (2026-11-18) gives the title above for the same DOI, as R18h does. R18d uses it for the interosseous membrane's length change and the radius's axial travel, R18h for the radius's axial travel."
 
 [yamazaki2020tfcc]
@@ -403,6 +448,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8991837/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.1 Anatomy; 1.4 Mechanics. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [canham2015]
@@ -412,6 +458,7 @@ url = "https://doi.org/10.1016/j.jhsa.2015.03.005"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [weber2023]
@@ -421,6 +468,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10466956/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "CC BY-NC"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 1.4 Mechanics. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [rougereau2022]
@@ -430,4 +478,5 @@ url = "https://doi.org/10.1177/17531934221114301"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 2.1 Tension and length through rotation and load. Read depth as the reports record it: R18d: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

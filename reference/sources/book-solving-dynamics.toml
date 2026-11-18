@@ -12,6 +12,7 @@ url = "https://www.southampton.ac.uk/assets/centresresearch/documents/wphs/Symme
 read = "full"
 verified = "2026-11-17"
 licence = "not stated (institutional working paper, read at the University of Southampton's site)"
+licence_class = "unknown"
 notes = "Read in full (pdftotext). 21 healthy men aged 18-35, relaxed biceps brachii belly, MyotonPRO impulses. Table: frequency 14.8 (0.9) Hz, logarithmic decrement 1.06 (0.12) and 1.01 (0.10) in two sets; within-session ICC above 0.95. The oscillation includes the probe, so it is tissue and probe together (R13b section 2.3). A decrement of 1.06 is a damping ratio of 0.166 and 0.35 of the amplitude kept per period (computed with the conversion of Kenoma.Tissue.decrement_damping_ratio)."
 
 [klatt2009ismrm]
@@ -20,6 +21,7 @@ url = "https://cds.ismrm.org/protected/09MProceedings/PDFfiles/02499.pdf"
 read = "full"
 verified = "2026-11-17"
 licence = "not stated (conference abstract, one page)"
+licence_class = "unknown"
 notes = "The one-page abstract read in full (pdftotext). Quadriceps of four men, relaxed and contracted, multifrequency MR elastography at 25, 37.5, 50 and 62.5 Hz, fitted with a springpot law; the exponent alpha lies between 0.24 and 0.29 on the figure's axis, slightly higher in contraction. A springpot of exponent alpha has loss tangent tan(alpha pi/2), 0.40-0.49 here (R13b section 2.1)."
 
 [wakeling2002]
@@ -29,6 +31,7 @@ url = "https://doi.org/10.1152/japplphysiol.00142.2002"
 read = "full"
 verified = "2026-11-17"
 licence = "journal copyright; round R13b read an author-posted copy of the published version"
+licence_class = "closed"
 notes = "Record checked at Crossref 2026-11-17; full text read by round R13b (section 2.1). Leg soft-tissue compartments of 20 standing subjects on a vibrating platform: resonance near 14-16 Hz under white noise, free vibration after 10 Hz pulses at 9.2-11.5 Hz; the vibrations are 'strongly damped with typically no more than a couple of cycles', and muscle activity raises the damping."
 
 [mutungi-ranatunga-1996]
@@ -37,6 +40,7 @@ doi = "10.1113/jphysiol.1996.sp021730"
 url = "https://doi.org/10.1113/jphysiol.1996.sp021730"
 read = "abstract"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Record checked at Crossref 2026-11-17; abstract read by round R13b (section 3.1(a)). Resting rat fibre bundles at 10 degrees C: a viscoelastic relaxation time of 44 ms (slow, soleus) and 11 ms (fast, EDL), which lies inside the 5-30 Hz band of the soft tissue's wobble. A lead, not a model input."
 
 [vanloocke2008]
@@ -46,6 +50,7 @@ url = "https://orbi.umons.ac.be/bitstream/20.500.12907/14219/1/ (author's copy)"
 read = "full"
 verified = "2026-11-17"
 licence = "journal copyright; author's personal copy in the UMONS repository"
+licence_class = "closed"
 notes = "Record checked at Crossref 2026-11-17; abstract, sections 3-4 and Table 1 read by round R13b. Porcine muscle in unconfined compression, stress relaxation fitted by a five-term Prony series with time constants fixed at 0.6, 6, 30, 60 and 300 s: slow relaxation that cannot damp a vibration of about 75 ms period."
 
 [nudel2019]
@@ -54,6 +59,7 @@ doi = "10.1007/s10237-019-01138-0"
 url = "https://doi.org/10.1007/s10237-019-01138-0"
 read = "abstract"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Record checked at Crossref 2026-11-17; abstract read by round R13b (section 3.1(c)). Hydraulic permeability of muscle between 80 and 230 mm^4/(N s) under physiological loading, falling with pre-compression; R13b's estimate from it puts the drainage time over a belly's centimetres at tens of seconds or more."
 
 [brown2018-dissipative]
@@ -62,6 +68,7 @@ doi = "10.1145/3272127.3275011"
 url = "https://doi.org/10.1145/3272127.3275011"
 read = "abstract"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Record checked at Crossref 2026-11-17; abstract read by round R13b. Dissipative forces such as damping written into the incremental potential of an optimisation integrator, with the metric lagged to the step's start, as the tissue's viscous term does."
 
 [hall2006-rayleigh]
@@ -70,6 +77,7 @@ doi = "10.1002/eqe.541"
 url = "https://doi.org/10.1002/eqe.541"
 read = "registry"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Bibliographic record only (Crossref, 2026-11-17). Cited for the existence of a literature on spurious damping forces from Rayleigh damping, as its title states."
 
 [newmark-1959]
@@ -78,6 +86,7 @@ doi = "10.1061/JMCEA3.0000098"
 url = "https://doi.org/10.1061/JMCEA3.0000098"
 read = "registry"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Bibliographic record only (Crossref, 2026-11-17). The origin of the Newmark family of integrators, of which the trapezoidal rule (beta 1/4, gamma 1/2) is one member. The formulas the book uses are the code's (biomech::tissue::dynamics::Integrator) and are checked by tests and Lean statements there."
 
 [wood-bossak-zienkiewicz-1980]
@@ -86,6 +95,7 @@ doi = "10.1002/nme.1620151011"
 url = "https://doi.org/10.1002/nme.1620151011"
 read = "registry"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Bibliographic record only (Crossref, 2026-11-17). The Bossak member of the Newmark family, which weights the inertia between the two ends of the step. Its parameters in terms of the spectral radius rho_inf are the standard ones, checked by computation in round R14j (section 2.1)."
 
 [chung-hulbert-1993]
@@ -94,6 +104,7 @@ doi = "10.1115/1.2900803"
 url = "https://doi.org/10.1115/1.2900803"
 read = "registry"
 verified = "2026-11-17"
+licence_class = "unknown"
 notes = "Bibliographic record only (Crossref, 2026-11-17). The generalised-alpha family, whose member with alpha_f = 0 is Bossak's."
 
 [acary2014-energy]
@@ -102,4 +113,5 @@ url = "https://arxiv.org/abs/1410.2499"
 read = "abstract"
 verified = "2026-11-17"
 licence = "arXiv"
+licence_class = "unknown"
 notes = "Record checked at arXiv 2026-11-17. Round R14j read the abstract, introduction, the remarks of section 5 and the conclusion: no time-stepping scheme meets a contact constraint at both the position and the velocity level while also conserving energy (citing Krause and Walloth 2012); Newmark-type schemes applied directly to unilateral contact can blow up in energy or make contact velocities oscillate."
