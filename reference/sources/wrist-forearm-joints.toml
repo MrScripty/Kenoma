@@ -42,9 +42,10 @@ doi = "10.1002/jor.24435"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7376386/"
 read = "full"
 verified = "2026-11-18"
-licence = "paper: author manuscript; data: \"MIT Use Agreement\" (text not read)"
-licence_class = "open"
-notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 8.2 Which simplification is justified for an arm moved by its muscles. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv."
+licence = "paper: author manuscript (no open licence stated); data (the Brown carpal database, simtk.org/projects/carpal-database, DOI 10.18735/50S1-5A30): the MIT licence, 'Copyright (c) 2019, Brown University.', read 2026-11-18 on the SimTK downloads page https://simtk.org/frs/?group_id=1665, where SimTK labels it 'MIT Use Agreement'"
+licence_class = "unknown"
+data_licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.2 How motion divides between the two joints; 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 8.2 Which simplification is justified for an arm moved by its muscles. Read depth as the reports record it: R18d: full. Values in reference/measurements/i_multi_wrist_druj_r18d.csv. The Brown carpal database's terms (records round R18, 2026-11-18; the data were not downloaded): the package 'BrownUniversity Carpal Dataset' carries the standard MIT licence text word for word, 'Copyright (c) 2019, Brown University.', with no added condition (no registration, non-commercial or no-redistribution clause in the licence). Its one condition is the MIT one: the copyright notice and permission notice must be included in all copies or substantial portions. The project page separately asks 'Please cite the work if you're using this database.' (cite akhbari2019). SimTK may ask for a login to download; that is the site's, not the licence's. A redistributed copy or a substantial portion must carry the notice; derived values are cited as usual."
 
 [moore2007]
 citation = "Moore DC, Crisco JJ, Trafton TG, Leventhal EL (2007). A digital database of wrist bone anatomy and carpal kinematics. J Biomech 40:2537–2542."

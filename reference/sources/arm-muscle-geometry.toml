@@ -1017,5 +1017,5 @@ read = "registry"
 verified = "2026-11-16"
 licence = "Apache 2.0"
 licence_class = "open"
-notes = "README does not say how muscles are represented or which meshes are included. No fibre or volumetric muscle data seen. R18e (2026-11-18, reports/r18e-hand.md section 6) read the READMEs (models/arm/README.md, README_hand.md) and the LICENSE in full: MyoHand is derived from MoBL-ARMS and 2nd-Hand; Apache 2.0."
+notes = "README does not say how muscles are represented or which meshes are included. No fibre or volumetric muscle data seen. R18e (2026-11-18, reports/r18e-hand.md section 6) read the READMEs (models/arm/README.md, README_hand.md) and the LICENSE in full: MyoHand is derived from MoBL-ARMS and 2nd-Hand; Apache 2.0. Owner, 2026-11-18 (records round R18): MyoHand and the ARMS hand model may be downloaded later as local-only check sources, git-ignored under local/, to compare our model against; their files and values copied from them are never included in the public dataset or committed. Not downloaded yet."
 

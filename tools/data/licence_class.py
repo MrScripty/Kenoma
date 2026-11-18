@@ -52,6 +52,10 @@ OVERRIDE = {
     "gill2020": ("open", None, "CC BY 4.0, version of record (Crossref licence deposit; R14n section 7)"),
     "moromizato2016": ("open", None, "CC BY (Europe PMC, PMC5045662; R14n section 7)"),
     "benoit2025": ("non-commercial", None, "CC BY-NC 4.0, version of record (Elsevier's Crossref deposit; R14n section 7)"),
+    # Records round R18 (2026-11-18): the Brown carpal database's licence text read on SimTK; SimTK
+    # "MIT Use Agreement" labels whose text was not read are not counted as open.
+    "akhbari2019": ("unknown", "open", "author manuscript; the Brown carpal database is under the MIT licence"),
+    "simtk-hand-muscle": ("unknown", None, "SimTK label 'MIT Use Agreement', text not read"),
     # R14n section 1: article and data, code or model files under different terms.
     "chen2024-abs-eigen": ("open", None, "arXiv copy CC BY 4.0; the ACM version is under publication rights"),
     "dsem-simtk": ("unknown", "open", "models under a custom use agreement (text not shown); the shoulder database MIT"),

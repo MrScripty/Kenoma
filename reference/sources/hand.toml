@@ -104,7 +104,7 @@ read = "full"
 verified = "2026-11-18"
 licence = "author manuscript, fair-use notice; model \"Custom Use Agreement\""
 licence_class = "unknown"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.1 Architecture; 2.1 Axes and segment geometry; 2.2 Ranges of motion; 2.3 Collateral ligaments, volar plate and passive moments; 3.2 Mechanics and others. Read depth as the reports record it: R18e: full."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.1 Architecture; 2.1 Axes and segment geometry; 2.2 Ranges of motion; 2.3 Collateral ligaments, volar plate and passive moments; 3.2 Mechanics and others. Read depth as the reports record it: R18e: full. Owner, 2026-11-18 (records round R18): MyoHand and the ARMS hand model may be downloaded later as local-only check sources, git-ignored under local/, to compare our model against; their files and values copied from them are never included in the public dataset or committed. Not downloaded yet."
 
 [kozin1999]
 citation = "Kozin SH, Porter S, Clark P, Thoder JJ (1999). The contribution of the intrinsic muscles to grip and pinch strength. J Hand Surg Am 24(1):64–72."
@@ -500,7 +500,7 @@ url = "https://simtk.org/projects/hand_muscle"
 read = "abstract"
 verified = "2026-11-18"
 licence = "MIT Use Agreement (text not read)"
-licence_class = "open"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: registry. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [simtk-arms-hand]
@@ -510,7 +510,7 @@ read = "abstract"
 verified = "2026-11-18"
 licence = "Custom Use Agreement (text not read)"
 licence_class = "unknown"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: registry. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: registry. Not read in full, so its values are leads or second-hand, not acceptance targets. Owner, 2026-11-18 (records round R18): MyoHand and the ARMS hand model may be downloaded later as local-only check sources, git-ignored under local/, to compare our model against; their files and values copied from them are never included in the public dataset or committed. Not downloaded yet."
 
 [simtk-upexdyn]
 citation = "SimTK project Upper Extremity Dynamic Model (MoBL-ARMS)."

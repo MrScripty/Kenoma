@@ -868,7 +868,7 @@ read = "full"
 verified = "2026-11-18"
 licence = "not stated in the report"
 licence_class = "unknown"
-notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R18a: full. R18a suffixed the id because pacek2010 is registered for the same group's transverse carpal ligament paper (Hand 5(2):135-140). R18g section 1.2 cites carpal tunnel width, depth, length and area as `pacek2010`; those values look like this paper's (judgement; to be checked)."
+notes = "Registered from the Sources table of R18a (consolidated 2026-11-18). Cited in reports/r18a-nerves.md, sections: 1.2 Median nerve. Read depth as the reports record it: R18a: full. R18a suffixed the id because pacek2010 is registered for the same group's transverse carpal ligament paper (Hand 5(2):135-140). R18g section 1.2 cited carpal tunnel width, depth, length and area as `pacek2010`; checked 2026-11-18 (records round R18) against this paper's abstract (Europe PMC): width 19.2 +/- 1.7 mm, depth 8.3 +/- 0.9 mm, length 12.7 +/- 2.5 mm, area 134.9 +/- 23.6 mm2 in ten cadaveric silicone casts are this paper's, so R18g now cites `pacek2010ct`."
 
 [skie1990]
 citation = "Skie M, Zeiss J, Ebraheim NA, Jackson WT (1990). Carpal tunnel changes and median nerve compression during wrist flexion and extension seen by MRI. J Hand Surg Am 15(6):934–939."
