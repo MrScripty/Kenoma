@@ -27,13 +27,9 @@ lumped uncertainty of an in vivo SL measurement,,0.25,um,,,,"single session, sin
 "brachioradialis sarcomere length, relaxed",one subject,3.25,um,0.05,SEM over sarcomeres of one image,1,"elbow 17 deg flexion, pronated",Results; Fig. 2B legend,full,,sanchez2015
 "inter-arm biceps SL difference, healthy age-matched","4 healthy (3 M, 1 F, 40-53 y)",0.05,um,0.01,SEM,4,"shoulder 70 deg abduction, 10 deg flexion, elbow 130-165 deg, pronated",Results (stroke comparison),full,absolute values only in Fig. 5,sanchez2015
 "latissimus normalised fascicle length, whole muscle",anatomical position,26.6,cm,0.8,SEM,8,normalised to 2.70 um,Table 1; Results,full,range 23.3-28.9 cm; SD about 2.3 cm (our arithmetic),gerling2013
-"normalised fascicle length, thoracic region",anatomical position,23.74,cm,2.2,SD (our arithmetic from Table 1 rows),8,,Table 1 (computed),full,range 21.0-26.4,gerling2013
-"normalised fascicle length, lumbar-pelvis-costal region",anatomical position,29.36,cm,2.32,SD (our arithmetic from Table 1 rows),8,,Table 1 (computed),full,range 25.5-31.8; longer than thoracic (P < 0.001),gerling2013
-"measured fascicle length, whole",anatomical position,26.4,cm,1.0,SEM,8,fixed length,Table 1,full,,gerling2013
 "sarcomere length, whole",anatomical position,2.69,um,0.06,SEM,8,"post-mortem neutral spine, arm at the side",Table 1; Results,full,"T 2.75 (SD 0.19), LPC 2.63 (SD 0.18) (our arithmetic); not different between regions (P = 0.81)",gerling2013
 "PCSA, whole",anatomical position,5.6,cm2,0.5,SEM,8,,Table 1; Results,full,"range 3.7-8.1; thoracic 2.0 +/- 0.2 (36 %), LPC 3.6 +/- 0.3 (64 %) SEM",gerling2013
 "muscle mass, whole",anatomical position,170.4,g,15.6,SEM,8,"fixed, cleaned",Table 1,full,about 153 cm3 at 1.112 g/cm3 (our arithmetic),gerling2013
-"serial sarcomere number, whole",anatomical position,98364,sarcomeres,2806,SEM,8,,Table 1,full,,gerling2013
 "measured fascicle length, stretched",abducted 100 deg,32.2,cm,0.4,SEM,4,,Table 2; Results,full,"sarcomere length 2.64 +/- 0.04 um (SEM), near-tendon 2.38 +/- 0.03 um (n 3): sarcomeres did not lengthen with the muscle",gerling2013
 "modelled sarcomere range, spine lateral bend",,LPC 1.64-3.3; thoracic 2.41-3.21,um,,,,"Cholewicki & McGill model, from neutral",Results; Fig. 3A,full,"shoulder flexion and abduction move both regions from the plateau onto the descending limb (Fig. 3B, values not read)",gerling2013
 latissimus tendon width at humeral attachment,all,48.4,mm,11.7,SD,32,,Results; Table 1,full,"range 28.0-67.3; left 47.5, right 49.4",kwon2026

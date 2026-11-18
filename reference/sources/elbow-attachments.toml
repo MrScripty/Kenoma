@@ -25,6 +25,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4657092/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 3.0 (copyright 2015 the authors)"
+licence_class = "open"
 notes = "Not the same paper as kamineni2015 (anterior capsule footprint). Read in full (text, Tables 1-4; figures are photographs and drawings). 50 formalin-preserved cadaveric elbows (28 donors, mean age 81.3 y, range 68-92) for footprint shape; 23 elbows (11 male, 12 female elbows; the donors of the 23 are not counted) digitised with a 3D digitiser and 2 mm ball probe for size. Taken: projected length 32.2 +/- 3.6 mm (22.2-38.2), surface length 33.3 +/- 3.7 mm (22.6-40.1), projected width 9.3 +/- 2.3 mm, surface width 9.6 +/- 2.3 mm, surface area 224.5 +/- 67.1 mm2 (128.3-398.3) (Results, Table 2); males longer (surface 35.6 vs 31.2 mm, Table 3); shape proximally narrow/distally wide in 30, the reverse in 15 (Results); deep brachialis fibres attached directly to the anterior capsule in 19 specimens; the two heads attach to the ulnar tuberosity as one blended structure; most of the insertion lies medial to the olecranon-coronoid tip line (Discussion). Table 1 also quotes other studies (second-hand): Cage 1995 length 26.3 mm, width 10.3 mm proximally and 4 mm distally; Leonello 2007 length 44 mm (28-53); Ma and Chang 2011 21.79 +/- 2.70 by 4.11 +/- 1.12 mm. No distance from the joint or the flexion axis is given."
 
 [cucchi2022]
@@ -34,6 +35,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8994731/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Tables 1-2). 11 fresh-frozen cadaveric elbows (63.6 % female, age at death 73 +/- 12.9 y, transepicondylar distance 60.3 +/- 4.4 mm), extended medial approach. Taken: ulnar insertion length of brachialis, most proximal to most distal point by caliper, 27.9 +/- 2.1 mm (Results). The nerve distances of Table 1 are not taken."
 
 [leonello2007]
@@ -42,6 +44,7 @@ doi = "10.2106/JBJS.F.00343"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17545433%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). 11 cadaveric upper limbs: in all, two heads; the larger superficial head arises from the anterolateral humerus proximal to the smaller deep head, has longitudinal fibres and inserts by a thick round tendon on the ulnar tuberosity; the deep head is fan-shaped and inserts by an aponeurosis on the coronoid process; a radial nerve branch supplies the inferolateral fibres of the deep head. No numbers in the abstract; its footprint length 44 mm (28-53) is known only second-hand from kamineni2015-brachialis Table 1. Disagrees with ilayperuma2019 on which head goes to which landmark."
 
 [cage1995]
@@ -50,6 +53,7 @@ doi = "10.1097/00003086-199511000-00026"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7586820%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). 20 cadaveric elbows, attachment loci on the coronoid marked radiographically. Abstract values: brachialis musculoaponeurotic insertion onto the capsule, coronoid and proximal ulna; bony insertion 26.3 mm long, its proximal margin 11 mm distal to the coronoid tip; anterior capsule inserts 6.4 mm distal to the tip; anterior bundle of the MCL inserts 18.4 mm dorsal to the tip. The only source found that gives the distance of the brachialis footprint from a joint landmark. No SD in the abstract."
 
 [ma-chang-2011]
@@ -58,6 +62,7 @@ doi = "10.1002/ca.21083"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21322039%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 8 fresh-frozen cadaveric elbows: brachialis of a superficial and a deep head; the deep head's insertion has three units (a medial aponeurosis, a lateral aponeurosis, and muscle fibres inserted directly into the ulna); interval to the anterior bundle of the MCL 4.14 mm. Footprint length 21.79 +/- 2.70 mm and width 4.11 +/- 1.12 mm are known only second-hand (kamineni2015-brachialis Table 1)."
 
 [sanal2009]
@@ -66,6 +71,7 @@ doi = "10.2214/AJR.08.1150"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19155412%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. MRI of 13 cadaveric elbows with sections and histology, one dissection: two heads; the superficial head attaches to the ulnar tuberosity farther distal than the deep head; every part of the attachment includes a tendinous layer (not purely muscular); no direct connection to the biceps tendon or the capsule on histology. Qualitative only."
 
 [tagliafico2013]
@@ -75,6 +81,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3635801/"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated as open licence (copyright 2013 The Authors; PMC copyright notice)"
+licence_class = "closed"
 notes = "Read in full on the PMC page (text; figures are images). 3 cadaveric specimens, 30 volunteers (15 M, 15 F, 22-45 y) by ultrasound with correlative MRI, 125 patients. Taken: in cadavers the superficial head attaches to the ulnar tuberosity distal to the deep head; the deep head inserts more broadly on the tuberosity and the coronoid, medial to the superficial head's tendon; at insertion the superficial head's tendon is thick and round, the deep head elongated and aponeurotic, cross-sectional areas as printed 8.3 +/- 3.1 mm2 for the deep head and 4.8 +/- 2.2 mm2 for the tendon of the superficial head (Results, cadavers; n = 3, so the SD is over three specimens); in vivo MRI shows two distinct tendons in 25 of 30 volunteers (83 %) (Results). Bony avulsions in patients involved the deep head at the coronoid."
 
 [ilayperuma2019]
@@ -83,6 +90,7 @@ doi = "10.1007/s00276-019-02182-2"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30820647%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (truncated in the index after 'Statistically significant (P'). 240 cadaveric upper limbs, Sri Lankan adults: in all, a superficial and a deep head arising from the lateral, anterior and medial aspects of the middle and distal thirds of the humeral shaft and 'inserted onto the coronoid process and the tuberosity of ulna, respectively' - that is, superficial head to the coronoid and deep head to the tuberosity, the reverse of leonello2007, sanal2009 and tagliafico2013. Its length, width and thickness values are not in the abstract."
 
 # ---------------------------------------------------------------- biceps brachii, distal
@@ -93,6 +101,7 @@ doi = "10.1016/j.jhsa.2007.05.027"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17923307%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). 15 fresh-frozen upper limbs. Abstract values: the musculotendinous unit rotates 90 deg externally from origin to insertion; the long head inserts on the proximal and the short head on the distal part of the bicipital tuberosity; the lacertus fibrosus arises from the distal short head in all; the insertion starts on average 23 mm distal to the articular margin of the radial head; footprint length 21 mm, width 7 mm, area 108 mm2 (long head 48 mm2, short head 60 mm2). No SD in the abstract."
 
 [mazzocca2007]
@@ -101,6 +110,7 @@ doi = "10.1016/j.jse.2006.04.012"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17055747%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 178 dried radii (48 also by CT) and 18 fresh-frozen elbows dissected. Abstract values: bicipital tuberosity 22 +/- 3 mm long and 15 +/- 2 mm wide; the tendon footprint is ribbon-shaped on the most ulnar aspect of the tuberosity and occupies 63 % of its length and 13 % of its width; radial head diameter 22 +/- 3 mm; neck-shaft angle 7 +/- 3 deg; tuberosity-styloid angle 123 +/- 10 deg. The distance from the radial head to the tuberosity was measured but is not in the abstract."
 
 [forthman2008]
@@ -109,6 +119,7 @@ doi = "10.1016/j.jse.2007.11.002"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18325797%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 30 cadaver radii by CT and sectioning. Abstract values: tuberosity axis on average 65 deg (15-120) of pronation from anterior; the insertion spans a mean 59 deg arc (15-100) with its midpoint at 50 deg (-5 to 105); most tendons insert on the anterior aspect of the apex of the tuberosity; insertion width 7 mm, length 22 mm."
 
 [hutchinson2008]
@@ -117,6 +128,7 @@ doi = "10.1016/j.jse.2007.05.005"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17931901%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 20 cadaveric arms. Abstract values: radial tuberosity 24.2 x 12 mm (axial x transverse); tendon footprint 18.7 x 3.7 mm; footprint on the posterior/ulnar aspect of the tuberosity, centred about 30 deg anterior to the coronal plane with the forearm fully supinated."
 
 [cho2011]
@@ -125,6 +137,7 @@ doi = "10.1007/s00167-011-1586-x"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21698491%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 25 embalmed cadaveric specimens. Abstract values: distal tendon in two distinct, easily separated parts in 12 (48 %); footprint length 20.5 +/- 2.0 mm, width 9.7 +/- 1.3 mm, area 156.3 +/- 29.4 mm2, about 35.9 % of the tuberosity's area; in bifurcated tendons the long head inserts posterosuperiorly (71.4 +/- 11.3 mm2) and the short head anteroinferiorly (88.3 +/- 24.1 mm2)."
 
 [jarrett2012]
@@ -133,6 +146,7 @@ doi = "10.1016/j.jse.2011.04.030"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21813298%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 6 cadavers, the two bundles separated to the tuberosity and digitised; each loaded at 90 deg of elbow flexion. Abstract values: short head insertion distal and anterior to the long head, usually including the apex of the tuberosity; areas long head 59 +/- 15 mm2, short head 94 +/- 44 mm2; the short head's ratio of flexion load to biceps load 15 % higher than the long head's; long head has the larger supination moment arm in supination, the short head in neutral and pronation (values not in the abstract)."
 
 [eames2007]
@@ -141,6 +155,7 @@ doi = "10.2106/JBJS.D.02992"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17473142%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). 17 cadaver elbows: in 10 the distal tendon was in two distinct parts continuing the long and short heads, in 7 the muscle interdigitated distally; the short head inserts distal on the tuberosity (positioned as the stronger flexor), the long head further from the forearm's rotation axis (the stronger supinator); the bicipital aponeurosis has three layers and completely encircles the ulnar forearm flexors. No dimensions in the abstract."
 
 [kulshreshtha2007]
@@ -149,6 +164,7 @@ doi = "10.1097/BLO.0b013e31802f78aa"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17179788%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 74 cadaveric elbows: the distal tendon spirals predictably and has a complex fibre arrangement. No numbers in the abstract; nothing taken."
 
 [dirim2008]
@@ -157,6 +173,7 @@ doi = "10.2214/AJR.08.1048"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19020211%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. Distal tendon bifurcated in 25 % of 8 sectioned fresh-frozen elbows (confirmed histologically) and completely separable into short-head and long-head parts throughout in 41.2 % of 17 dissected; bifurcated in 11.8 % of 68 clinical MRI cases with distal biceps abnormality."
 
 [beeler2021]
@@ -166,6 +183,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8412371/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Tables 1-4). In vivo: 85 elbows of 79 patients (31 F, 54 M, 18-81 y, height 173 cm) without distal biceps pathology, 1.5 T MRI in the prone 'superman' position (arm extended overhead; elbow angle not otherwise stated), manual 3D segmentation; tendon length = external tendon from the distal myotendinous junction to the insertion on the tuberosity, summed along 5-9 spheres. Taken: mean 69 mm (text SD 6.7, Table 2 SD 8.67; range 47-92 mm); women 64 (SD 8.1), men 71 mm (SD 7.9) (Table 3); tendon length about 1.1 x inter-epicondylar distance (63 mm), 3 x radial head diameter (23 mm), 0.4 x body height (Results). The text and Table 2 disagree on the SD; both are recorded. The introduction's 'radial tuberosity moves along a radius of 5 cm relative to the centre of rotation' is an assumption of the authors, not a measurement."
 
 [benjamin1992]
@@ -173,6 +191,7 @@ citation = "Benjamin M, Newell RL, Evans EJ, Ralphs JR, Pemberton DJ (1992). The
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1506288%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (PMC1259680 exists as a scanned page set and was not read). Histology of the three entheses: most uncalcified fibrocartilage at the biceps attachment, most cortical calcified tissue and bone at the brachialis attachment; near its attachment the biceps tendon splits into superficial and deep laminae distinct from the macroscopic long- and short-head division. Qualitative; nothing numeric taken."
 
 # ---------------------------------------------------------------- bicipital aponeurosis (lacertus fibrosus)
@@ -184,6 +203,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5771790/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (English version; figures are photographs). 60 upper limbs of 30 cadavers (26 M, 4 F; 28-77 y; 15 formalin-glycerine, 15 fresh). Taken: the aponeurosis received fibres from both heads in 55 limbs, always mainly from the short head; only from the short head in 3; absent in 2; it attaches to the antebrachial fascia over the flexor-pronator group and inserts into the proximal third of the ulna; length from origin to insertion 4.5 to 6.2 cm, width 0.5 to 2.6 cm (ranges only, no means) (Abstract and Results)."
 
 [joshi2014]
@@ -193,6 +213,7 @@ url = "https://doi.org/10.5603/FM.2014.0011"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0 by the journal's editorial policy (https://journals.viamedica.pl/folia_morphologica/about/editorialPolicies, read 2026-11-16: all articles published under CC BY-NC-ND 4.0); the article's PDF itself prints only 'Copyright (c) 2014 Via Medica'"
+licence_class = "non-commercial"
 notes = "Read in full in round R10a (publisher PDF, Via Medica). 30 dissected upper limbs (16 right, 14 left) of the department's collection; preservation, age and sex not reported. Table 1 adds the SDs: width at commencement 15.74 +/- 5.50 mm right (n 16), 17.57 +/- 5.16 mm left (n 14); tendon-aponeurosis angle 21.16 +/- 6.95 and 21.78 +/- 6.55 deg. Both heads contributed in all 30 limbs; fat lay between the long head's fascial sling and its tendon in 5. Earlier (abstract) values: width at its commencement 15.74 mm (right) and 17.57 mm (left); angle between tendon and aponeurosis 21.16 deg (right) and 21.78 deg (left); the short head forms the proximal part of the aponeurosis, the fascial sheath of the long head's tendon its distal part."
 
 [balaban2023]
@@ -201,6 +222,7 @@ doi = "10.1002/ca.23876"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:35384071%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. In vivo elbow MRI of 279 patients (107 F, 172 M, 18-72 y). Abstract values: bicipital aponeurosis median thickness 0.7 mm (0.4-1.8), width 18.0 mm (6.0-34.0), length 32.0 mm (18.0-50.0); it lies immediately anterior to the brachial artery in all. Elbow angle not given in the abstract."
 
 [snoeck2014]
@@ -209,6 +231,7 @@ doi = "10.1007/s00276-013-1254-6"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24414231%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. Dissections and transverse sections of 50 cadavers: length and width of the lacertus individual and not correlated with limb dimensions; a deep layer present in all specimens. The dimensions are not in the abstract."
 
 [snoeck2021]
@@ -217,6 +240,7 @@ doi = "10.1007/s00276-021-02739-0"
 url = "https://difusion.ulb.ac.be/vufind/Record/ULB-DIPOT:oai:dipot.ulb.ac.be:2013/320835/Holdings"
 read = "full"
 verified = "2026-11-16"
+licence_class = "unknown"
 notes = "Read in full in round R10a (open copy in the ULB DI-fusion repository). 7 fresh specimens (4 M, 3 F; 65 +/- 18 y); Vicon stereophotogrammetry fused with CT, biceps loaded with 40 N. Releasing the superficial then deep lacertus lowers the biceps flexion lever arm to 72 % of intact (54 % at 40-50 % of the arc; intact 15 mm at 9 deg to 42 mm at 59 deg) and the supination lever arm at its maximum from 17 to 8 mm; supination range rises 12 +/- 2 deg (rows in k_multi_aponeuroses_origins_r10a). Earlier note (abstract): 7 fresh-frozen upper limbs, biceps lever arms intact and after release of the superficial and the deep lacertus: the lacertus increases the biceps lever arm in flexion and supination and limits elbow flexion and supination. No numbers available. Partly disagrees with miller2025, which finds the lacertus reduces the flexion moment arm beyond 80 deg."
 
 [miller2025]
@@ -226,6 +250,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4040
 read = "abstract"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0 per Elsevier's Crossref record for the version of record (https://api.crossref.org/works/10.1016/j.jbiomech.2025.112760, no embargo, read 2026-11-16); the publisher's page was not reachable (HTTP 403) and the full text was not read"
+licence_class = "non-commercial"
 notes = "Abstract only. 10 fresh-frozen specimens in an elbow simulator, tendon excursion against flexion and pronation-supination angle; lacertus intact, superficial part cut, whole lacertus and connections cut. Abstract statements: the intact lacertus increased the biceps flexion moment arm below 40 deg of flexion and decreased it above 80 deg, by more than 50 % depending on the angle; it decreased the supination moment arm at all flexion angles and made the biceps a pronator at full extension. No moment-arm values in the abstract."
 
 # ---------------------------------------------------------------- triceps brachii
@@ -236,6 +261,7 @@ doi = "10.1016/j.jse.2009.10.008"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20056450%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). 36 elbows of 23 cadavers. Abstract values: a lateral tendon expansion continuous with the anconeus fascia in all, mean width 16.8 mm; tendon proper 23.7 mm wide; olecranon 26.9 mm wide (ratio 0.88); central tendon 6.8 mm thick at insertion; medial tendon with a rolled medial edge, confluent with the central tendon; footprint dome-shaped, insertional width 20.9 mm and length 13.4 mm; olecranon tip to tendon 14.8 mm. Ranges 12.8-14.2 and 19.7-22.1 mm for length and width are quoted by wegmann2022 (second-hand)."
 
 [madsen2006]
@@ -244,6 +270,7 @@ doi = "10.1177/0363546506288752"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16735585%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 8 fresh-frozen cadaveric elbows: in all, the medial head has a separate insertion deep to the common tendon of the long and lateral heads; its muscle extends further distally and is muscular to its deep insertion, with a little tendon distally; histologically the two tendons are confluent at the olecranon. Qualitative."
 
 [windisch2006]
@@ -251,6 +278,7 @@ citation = "Windisch G, Tesch NP, Grechenig W, Peicha G (2006). The triceps brac
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16865062%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 100 cadaver specimens. Abstract values: tendon width 1.9-4.2 cm (mean 2.81); olecranon width 1.8-3.8 cm (mean 2.5); tendon wider than the olecranon in 65; medial fibres insert on the medial olecranon, lateral fibres leave it for the posterior border of the ulna as the lateral cubital retinaculum, 2.3-7.2 cm (mean 4.04 cm)."
 
 [belentani2009]
@@ -259,6 +287,7 @@ doi = "10.1007/s00256-008-0605-6"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18985338%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 12 cadaveric elbows, T1 MRI in three planes with sections and histology: bipartite appearance on MRI in all; the medial head inserts deeper and mainly muscular; histologically the three heads have one common insertion. Qualitative."
 
 [yeh2010]
@@ -267,6 +296,7 @@ doi = "10.1177/0363546509358319"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20200322%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 27 cadaveric elbows: average bony footprint of the triceps tendon 466 mm2 (no SD in the abstract; caliper length x width per wegmann2022, second-hand)."
 
 [wegmann2022]
@@ -276,6 +306,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8960582/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Tables 1-4; figures are photographs). 82 paired formalin-embalmed elbows of 41 donors (20 M, 21 F; 84 +/- 9 y). Calibrated photographs perpendicular to the olecranon tip, areas in ImageJ. Taken (Table 1, Results): bipartite footprint - superficial tendinous insertion 218.2 +/- 41.2 mm2 (124.7-343.2), deep muscular insertion 138.1 +/- 30.2 mm2 (79.9-227.5), posterior capsule insertion 159.3 +/- 30.2 mm2 (99.0-232.1); maximum proximodistal heights along the olecranon's axis capsule 7.4 +/- 1.5, deep insertion 5.5 +/- 1.3, superficial insertion 12.0 +/- 1.5 mm, the deep insertion lying between the capsule and the superficial insertion (Discussion); olecranon height 26.7 +/- 2.3 mm, width 25.3 +/- 2.4 mm; ulna 23.1 +/- 1.5 cm, radius 23.8 +/- 1.6 cm. Deep insertion larger in men (148.5 vs 128.1 mm2). Discussion quotes Barco et al. (superficial 280, deep 120, capsule 150 mm2; second-hand, not read)."
 
 [kamineni2024]
@@ -285,6 +316,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11135194/"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated as open licence (copyright 2022 The Authors; PMC copyright notice)"
+licence_class = "closed"
 notes = "Read in full on the PMC page (text and table captions; the per-specimen tables were not parsed). 22 'soft'-preserved cadaveric arms (6 M, 5 F donors, 80.5 y), footprint digitised with a 1 mm ball probe. Taken (Results): footprint crescent-shaped with three regions - a central dome-shaped tendon of the long head and muscular medial and lateral extensions (medial and lateral heads) that insert on bone with no macroscopic tendon, under a superficial aponeurosis, and never extend distal to the olecranon's bare area; total width 53.43 mm (38.2-70.3), height 16.56 mm (10.9-21.2), total area 523.98 mm2 (323.0-742.7); medial segment 274.45 mm2 (160.1-443.0), lateral 249.55 mm2 (133.9-410.2); lateral extension wider in men (30.07 vs 24.37 mm, printed 'mm2' in the Results) and larger (281.2 vs 211.56 mm2; the abstract prints 282.1). No SDs in the text."
 
 [negrao2026]
@@ -294,6 +326,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13378706/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Tables 1-5). In vivo: 44 retrospective 1.5 T elbow MRIs, 20-50 y (37.9 +/- 9.5), 22 M and 22 F, two observers. Taken: both observers classified the insertion as single in 35 (79.5 %) and as a variation in 7 (15.9 %), disagreeing in 2 (Table 2); a small distal medial-head tendon joins the common tendon but could not be resolved (Discussion). Qualitative only; no dimensions."
 
 [wahlers2026]
@@ -303,6 +336,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12925052/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Table I). 54 formalin-fixed cadaveric arms (54 % male), elbow at 90 deg during measurement, two observers. Taken (Results): free distal tendon of the long and lateral heads, olecranon tip to the most proximal visible musculotendinous junction, 40 +/- 15 mm (the deep medial head excluded because it is muscular almost to the bone); medial aponeurosis 150 +/- 17 mm and lateral aponeurosis 115 +/- 18 mm from the olecranon tip; lateral aponeurosis about 0.44 x ulna length. Authors warn that formalin fixation alters absolute lengths."
 
 [yamamoto2026]
@@ -312,6 +346,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13647519/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Tables 1-2). 18 cadaveric elbows (10 macroscopic, 3 nerve, 5 histology) and 10 elbows of 5 volunteers by ultrasound at 90 deg flexion. Taken (Table 1, caliper, n = 10): attachment widths on the olecranon, measured from proximal to distal at the tip - posterior capsule 9.4 +/- 1.6 mm, a small muscle bundle deep to the triceps (continuous with anconeus, inserting by a thin short aponeurosis proximal to the triceps) 7.6 +/- 0.9 mm, common triceps tendon 9.6 +/- 1.5 mm; at the medial edge 2.5, 3.4, 7.0 mm and at the lateral edge 2.6, 5.5, 6.2 mm. In vivo (Table 2): bundle thickness 4.1 +/- 1.0 mm pronated, 6.0 +/- 1.4 mm supinated. The order capsule, bundle, tendon from the tip is from the text and figures. R8 (2026-11-14) also took Results and Table 2: in 10 elbows of 5 volunteers at 90 deg flexion, the ultrasound distance from the deepest point of the olecranon fossa to the posterior edge of the joint capsule was 9.6 +/- 1.1 mm in maximal pronation and 8.9 +/- 1.1 mm in maximal supination (p = 0.023)."
 
 # ---------------------------------------------------------------- brachioradialis, pronator teres, ECRL
@@ -323,6 +358,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7607793/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text, Tables 1-3). 10 non-paired fresh-frozen cadaveric arms, all male, 42.2 y (28-64), elbow in full extension and supination, 3D coordinate measuring device, humeral frame from the shaft axis and the epicondyles. Taken (Table 2, mean and 95 % CI): ECRL humeral origin area 451.2 mm2 (363.5-538.8); its most proximal point 50.8 mm (45.0-56.5) from the lateral epicondyle (45.2 mm proximal, 12.9 mm posterior), its most distal point 16.9 mm (13.8-20.1) from it (4.2 mm distal, 15.6 mm anterior); ECRB 237.2 mm2, the only humeral footprint crossing the radiocapitellar joint line (by 5.9 mm); lateral epicondyle 20.8 mm (18.8-22.8) from the radiocapitellar joint line; epicondylar ridge 68.6 mm long (Results). Brachioradialis was not measured. R8 (2026-11-14) also took its ligament values (Table 3 and the Ligamentous Anatomy paragraph; rows in reference/measurements/i_elbow_ligament_geometry.csv): RCL humeral footprint 44.3 mm2, centre 6.6 mm anterior, 5.6 mm distal and 1.6 mm deep to the lateral epicondyle; LUCL humeral footprint 16.6 mm2, 7.1 mm anterior and 9.8 mm distal; LUCL ulnar footprint 13.6 mm2, 1.4 mm anterior and 2.4 mm proximal to the supinator tubercle; annular ligament ulnar attachment centre 17.3 mm proximal to the tubercle."
 
 [koh2006]
@@ -331,6 +367,7 @@ doi = "10.1016/j.jhsa.2005.08.012"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16443096%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only. 18 fresh-frozen cadaver arms, caliper and 3D digitiser. Abstract values: the brachioradialis tendon inserts on the proximal base of the first dorsal compartment 17 mm from the radial styloid tip and extends 15 mm proximally; insertion 11 mm wide; the whole tendon is firmly attached to the antebrachial fascia, which limits its excursion."
 
 [olewnik2018]
@@ -340,6 +377,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5797209/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Table 1). 50 formalin-fixed isolated upper limbs. Taken (Results): humeral head from the medial epicondyle and medial intermuscular septum in 36 (72 %), from the epicondyle only in 14; ulnar head present in 43 (86 %), always from the coronoid process; insertion on the lateral surface of the radius in all. Table 1 gives head lengths by median-nerve type, e.g. 135 (8) and 94 (7) mm for the heads labelled 'PT radial head' and 'PT ulnar head' (the first label probably means the humeral head; the paper does not say) with forearm length 293 (20) mm. No insertion dimensions."
 
 # --- Questions 2 to 4 of R7: measured moment arms in living people, muscle thickness in front of
@@ -352,6 +390,7 @@ doi = "10.1123/jab.28.1.63"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22431216%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (Human Kinetics, closed; Semantic Scholar and OpenAlex list no open copy; an Academia.edu upload was not used). 10 young men; sagittal MRI of the right arm at 50, 80 and 110 deg elbow flexion, at rest and during 20 % and 60 % MVC isometric flexion; moment arms of biceps brachii, brachialis and brachioradialis. Abstract findings: moment arms increased with contraction in most conditions, especially in flexed positions, attributed to contraction-induced thickening of the muscles; the effect of contraction intensity differed between muscles. The only in vivo, per-muscle, contracted moment-arm study of the elbow flexors found; its table is the first thing to obtain. Recorded in i_elbow_in_vivo_leverage_thickness_passive.csv (design row only, no values)."
 
 [akagi2014]
@@ -360,6 +399,7 @@ doi = "10.1123/jab.2012-0145"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24676520%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (closed). 9 young men; distal biceps tendon moment arm from sagittal MRI and elbow flexor thickness from axial MRI at seven levels, from 60 % of the acromion-to-lateral-epicondyle length to 60 mm distal to it in 10 mm steps; 80 deg flexion; rest and 60 % MVC. Only the relative thickness change at the most distal level (near the muscle-tendon junction) correlated with the relative change of the moment arm. No numbers in the abstract. Recorded as a design row in i_elbow_in_vivo_leverage_thickness_passive.csv."
 
 [sugisaki2010]
@@ -368,6 +408,7 @@ doi = "10.1016/j.jbiomech.2010.06.013"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20655050%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (the publisher page refused automated access although Semantic Scholar lists it as free to read). 18 subjects; triceps brachii moment arm from sagittal MRI at 30, 50, 70, 90 and 110 deg elbow flexion, as the perpendicular distance from the centre of the humeral pulley to the line through the centre of the triceps tendon: 1.74 +/- 0.13 cm at 110 deg rising to 2.39 +/- 0.14 cm at 30 deg; correlated with the maximal anatomical CSA of triceps at every position (r = 0.545-0.803). Taken: those values, in i_elbow_in_vivo_leverage_thickness_passive.csv. The intermediate angles are in the paper only."
 
 [sugisaki2015]
@@ -376,6 +417,7 @@ doi = "10.1123/jab.2014-0126"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25411895%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (closed; the indexed abstract has lost its comparison signs). 11 men, 12 weeks of triceps training; maximal anatomical CSA rose 33.6 +/- 11.9 %, the triceps moment arm much less than the pre-training CSA-moment arm relation predicted. Taken: the CSA change and the qualitative conclusion that bulk changes the triceps moment arm little, in i_elbow_in_vivo_leverage_thickness_passive.csv."
 
 [murata2008]
@@ -385,6 +427,7 @@ url = "https://www.jstage.jst.go.jp/article/ijshs/6/0/6_IJSHS20080338/_pdf"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated on the pages read (J-STAGE free full text, Japan Society of Physical Education, Health and Sport Sciences)"
+licence_class = "unknown"
 notes = "All seven pages read in the J-STAGE PDF (text extracted). 9 healthy men, supine, elbow 90 deg flexion, shoulder 90 deg flexion; ultrasound of the distal muscle-tendon junction of the lateral head of triceps during ramp isometric extension to MVC. Taken, in i_elbow_in_vivo_leverage_thickness_passive.csv: Table 1 (p. 165) - tendon length from the olecranon insertion to the distal muscle-tendon junction of the lateral head at rest 108 +/- 14 mm (78-125), upper-arm length 317 +/- 15 mm, tendon stiffness 83 +/- 22 N/mm (48-119), strain at MVC 8.2 +/- 1.7 %, estimated lateral-head force at MVC 502 +/- 91 N. Force was computed with an MRI moment arm at 90 deg whose value is not printed and a lateral-head PCSA share of 0.322 from Kawakami 1994."
 
 [shi2008]
@@ -394,6 +437,7 @@ url = "https://ira.lib.polyu.edu.hk/bitstream/10397/1780/1/3%202008%20IEEE%20TBM
 read = "full"
 verified = "2026-11-14"
 licence = "(c) 2008 IEEE; personal use permitted, redistribution needs IEEE permission (repository rights statement); version of record in the PolyU institutional repository"
+licence_class = "closed"
 notes = "Read in the repository PDF (text extracted); many inline numbers and Table I were lost in extraction, so only the values printed in the abstract were taken. 7 healthy men, elbow 90 deg flexion, forearm mid-prone, ramp isometric flexion to MVC; transverse ultrasound over the biceps with a stand-off gap so the tissue is not compressed, thickness measured from the biceps surface to the humerus; brachialis pennation from a longitudinal view near the elbow. Taken, in i_elbow_in_vivo_leverage_thickness_passive.csv: linear torque-to-deformation ratio 9.79 +/- 3.01 and torque-to-pennation-change ratio 2.02 +/- 0.53 (both percent per percent, abstract)."
 
 [lacourpaille2013]
@@ -403,6 +447,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3537731/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (body text; figures are plots). 12 male volunteers recruited (age, height and mass printed for the 12), 10 analysed; health status not stated; shoulder abducted 90 deg; supersonic shear imaging of each biceps head during passive stretch at 2 deg/s from 120 to 20 deg elbow flexion (0 = full extension). Taken, in i_elbow_in_vivo_leverage_thickness_passive.csv: slack angle (smallest flexion at which the shear modulus rose) 95.5 +/- 6.3 deg for the long head and 95.3 +/- 8.2 deg for the short head (Abstract; Results). The electromechanical-delay results are not used. Data round 3 (2026-11-15): the electromechanical-delay results re-read in the Europe PMC XML and tabulated in reference/measurements/e_multi_muscle_dynamics_human_round3.csv: biceps brachii evoked EMD 11.1 +/- 1.7 ms at 90 deg (10-17 ms over 50-120 deg), fascicle motion beginning 3.9 +/- 0.2 ms after the stimulus."
 
 [ellis2023]
@@ -412,6 +457,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10199310/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (body text; Figures 5-6 are plots and were not digitised). Chronic hemiparetic stroke, both arms; 1-DOF device with the shoulder abducted 90 deg; passive elbow torque at 90-150 deg included angle (90 to 30 deg flexion), zeroed at rest at 90 deg; EMG quiescence confirmed. Taken, in i_elbow_in_vivo_leverage_thickness_passive.csv: mean torque over all positions 0.82 +/- 0.88 N m in the non-paretic arm and 1.63 +/- 1.49 N m in the paretic arm (Results). Not a healthy population; used only as an order of magnitude for relaxed passive elbow torque in the mid-range."
 
 [given1995]
@@ -420,6 +466,7 @@ doi = "10.1136/jnnp.59.3.271"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7673955%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (the PMC scan, PMC486028, is served only after a browser check). Relaxed normal controls and stroke patients, slow flexion-hold-extension perturbations: the passive elbow torque-angle relation is a hysteresis loop with linear stiffness, much lower than at the ankle, independent of ramp velocity, and not different between spastic and control arms. No numbers in the abstract; a lead for a measured passive elbow torque-angle curve in healthy people."
 
 # --- Question 5 of R7: how published three-dimensional finite-element muscle models transmit
@@ -437,6 +484,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Blemker2005b.pdf"
 read = "full"
 verified = "2026-11-14"
 licence = "(c) 2005 Biomedical Engineering Society (copyright line on the article); the authors' laboratory PDF was read and is not redistributed"
+licence_class = "closed"
 notes = "Methods, Results, Discussion and Table 1 read in the laboratory PDF. Psoas, iliacus, gluteus maximus and gluteus medius of one living subject, meshed from MR images by mapping a cube-shaped hexahedral template mesh onto each muscle; tendon (internal and external) regions and origin and insertion areas identified in each mesh 'using a combination of the MR images, the reconstructed muscle and surface geometry, and knowledge of the anatomy' (Methods, mesh construction). Muscle and tendon share one transversely isotropic hyperelastic constitutive law with different constants (along- and cross-fibre shear moduli 5.0E2 Pa muscle, 5.0E4 Pa tendon; equation 11). Simulation procedure (p. 666): 'The nodes in the origin and insertion areas of the muscles were specified to attach rigidly to their corresponding bone'; bones rigid; 'a no-friction penalty contact formulation was used to prevent penetration between muscles and bones and between neighboring muscles'; quasi-static, NIKE3D. Moment arms (Evaluations): selected fibres tracked through the solution, fibre length against joint angle fitted with a fourth-order polynomial, moment arm = d(l_fiber)/d(theta) by virtual work; compared with tendon-excursion and line-model data. Shape checked against MR surfaces at 55 deg hip flexion: average surface error 1.7 (psoas), 2.0 (iliacus), 5.2 (gluteus maximus), 2.3 mm (gluteus medius) (Table 1). Results: peak hip flexion fibre moment arms psoas 2.0-3.0 cm, iliacus 2.5-5.2 cm; gluteus maximus extension 1.0-7.0 cm. Discussion: tendon-excursion data give one value per compartment and 'fall short of fully testing the models'; 3D path constrained by contact over the whole muscle boundary varied less with joint angle than experiments. Taken by this project, in r7 q5 rows: the attachment, contact and moment-arm methods and the numbers above. R12d (2026-11-17) re-read the template-mapping method (Methods, pp. 663-665): a cube template mapped slice by slice in TrueGrid, four rational quadratic Bezier fibre templates (parallel, pennate, curved, fanned), fibdir_target = phi(fibdir_template); 5-10 CPU hours a simulation (R12a)."
 
 [blemker-delp-2006]
@@ -446,6 +494,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Blemker2006.pdf"
 read = "full"
 verified = "2026-11-14"
 licence = "(c) 2005 Elsevier Ltd. All rights reserved (copyright line on the article); the authors' laboratory PDF was read and is not redistributed"
+licence_class = "closed"
 notes = "Methods read in full in the laboratory PDF; Results and Discussion skimmed. Rectus femoris and vastus intermedius with their aponeuroses, external tendons, femur, tibia and patella from MR images of one subject; external tendons and aponeuroses given the same tendon constitutive law (equation 4, 'the same values were used for the external tendons and the aponeuroses'); bones and patella rigid; 'A no-friction penalty contact formulation was used to prevent penetration between the two muscles, between the muscles and the femur, and between the patella and the femur', patella motion resolved by the solver; tibia moved by a knee kinematic model. Muscle-tendon moment arms computed from the length of a centreline path through each muscle-tendon unit, fitted with a fourth-order polynomial and differentiated (equation 5), compared with cadaver data (Buford 1997). Taken: the centreline-path moment-arm method and the identical treatment of aponeurosis and external tendon."
 
 [blemker2007jmri]
@@ -455,6 +504,7 @@ url = "https://nmbl.stanford.edu/publications/pdf/Blemker2007.pdf"
 read = "full"
 verified = "2026-11-14"
 licence = "(c) 2007 Wiley-Liss, Inc. (copyright line on the article); the authors' laboratory PDF was read and is not redistributed"
+licence_class = "closed"
 notes = "Invited review. Read: introduction, the modelling-pipeline section with Figure 1 caption (pp. 442-444), 'Imaging muscle moment arms' (p. 447) and the dynamic-imaging section with Figure 6 caption (pp. 448-449). Taken: the stated validation criteria for volumetric muscle models - (1) tissue deformations against dynamic MR, (2) moment arms against moment arms measured by dynamic MR, (3) maximum joint moments against measured joint moments - in place of the traditional comparison with cadaver tendon-excursion moment arms (Figure 1 caption); and the statement that motion inside tendon and aponeurosis cannot yet be measured by cine phase-contrast, DENSE or tagging because of tendon's short T2 (p. 449). No numbers taken."
 
 [webb2014]
@@ -464,6 +514,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=43015
 read = "full"
 verified = "2026-11-14"
 licence = "NIH author manuscript (PMC4301591): 'available for text mining. It may also be used consistent with the principles of fair use under the copyright law'; journal copyright Taylor & Francis"
+licence_class = "closed"
 notes = "Author manuscript read in full (text, Tables 1-2, figure captions). Deltoid, supraspinatus, infraspinatus, teres minor and subscapularis of one subject (26 y, 1.75 m, 80 kg) from MRI; eight-node hexahedra for muscle and tendon, bones rigid triangulated surfaces; 105,315 nodes, 87,564 elements (Table 1). Tissue interactions (Methods): 'The muscle and tendon meshes were connected using a continuous mesh with shared nodes between them. The tendon-bone interface was represented by rigidly attaching the element faces of the tendon to the bone surface.' Penalty contact (scale factor 0.1) with augmented Lagrangian; bone master in a single-pass algorithm against muscle; muscle-muscle and muscle-tendon two-pass with the deeper muscle as master. Same constitutive law for tendon with different constants; Table 2 tendon shear and bulk moduli print the element counts of Table 1 (19119, 12848, 17899), an apparent typesetting error, so no tendon constant is taken. Humerus rotations prescribed, scapula and clavicle by the de Groot and Brand regression; 10-30 % activation during abduction, 5-10 % during rotation; moment arm of each tracked fibre = dl/dtheta (central difference, 2nd-order Butterworth smoothing); compared with cadaver data (An 1984, Gatti 2007, Liu 1997, Otis 1994) and Holzbaur 2005. Results: fibre moment arms vary across each muscle (deltoid abduction +2.5 to -1.2 cm; supraspinatus 1.0-2.0 cm at 0 deg and 0.3-1.0 cm at 90 deg abduction); 3D moment arms vary less with angle than the line model's. Discussion: zero initial strain assumed everywhere; no mesh-convergence study. Taken: the attachment, contact and moment-arm methods and the numbers above (r7 q5 rows)."
 
 [rehorn-blemker-2010]
@@ -473,6 +524,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=29380
 read = "full"
 verified = "2026-11-14"
 licence = "NIH author manuscript (PMC2938014): 'available for text mining ... consistent with the principles of fair use under the copyright law'; journal copyright Elsevier"
+licence_class = "closed"
 notes = "Author manuscript read (Methods, Results, Tables 1-2). Biceps femoris long head from MRI of one subject, about 20,000 hexahedra; aponeuroses meshed as separate solid layers 'constrained to remain attached' to muscle by tied contact between coinciding nodes; muscle and tendon the same transversely isotropic law with different constants (Blemker 2005); proximal external tendon fixed at its point of origin and displacement (0-2 cm, about 40 deg of knee extension) prescribed at the distal external tendon, activation ramped 0.1 to 0.5; no bones. Measured from MRI and used as model input: proximal aponeurosis thickness about 3 mm, distal about 1 mm. Table 2: average stretches of external tendon, aponeurosis and fibres for each variation (e.g. MR-based model 1.035, 1.019, 1.005, 1.021, 1.027). Taken: aponeurosis as a stiffer solid layer tied to muscle, and the thicknesses (r7 q5 rows)."
 
 [knaus2022]
@@ -482,6 +534,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=88410
 read = "full"
 verified = "2026-11-14"
 licence = "NIH author manuscript (PMC8841064): 'available for text mining ... consistent with the principles of fair use under the copyright law'; journal copyright Elsevier"
+licence_class = "closed"
 notes = "Author manuscript: Methods (sections 2.1-2.5) and Table 1 read; Results and Discussion skimmed. Soleus of one subject; aponeuroses built as surfaces on the boundaries of the muscle shapes 'extruded to a uniform thickness' (1.5 mm, Table 1A) and meshed as solids; 'Muscle compartments and aponeurosis structures were attached rigidly by coincident nodes'; tetrahedra (71,592 elements); aponeurosis an uncoupled Mooney-Rivlin matrix with exponential-power-law fibres in the surface plane, fibre modulus ksi 500 (posterior) and 15 (anterior) in a column whose unit row is incomplete (MPa as printed for the block); fibres by Laplacian flow from inlet and outlet surfaces. Boundary conditions: the anterior aponeurosis 'fixed in regions corresponding to its attachments - the tibia and fibula - determined from MRI'; 20 mm distal displacement on the posterior aponeurosis at the muscle-tendon junction; no bones and no contact in the model. Validated against DTI fascicle changes and cine DENSE displacements in eight subjects. Taken: the representation of aponeurosis as a thin stiff solid layer fixed only over the region of bony attachment."
 
 [teran2005]
@@ -491,6 +544,7 @@ url = "https://pages.cs.wisc.edu/~sifakis/papers/muscles_tvcg_2005.pdf"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated in the author copy read (published by IEEE); not redistributed"
+licence_class = "unknown"
 notes = "Author copy read in full (sections I-IX; its layout differs from the journal pages, so locators are section numbers). Thirty upper-limb muscles from the segmented Visible Human, tetrahedral meshes embedded in a coarse BCC simulation lattice. Section III-C: missing tendon (e.g. the whole distal biceps tendon) regenerated by CSG primitives; tetrahedra labelled muscle, tendon or bone attachment; 'we rigidly attach tetrahedrons in the origin and insertion regions of each muscle mesh to their corresponding bones' as Dirichlet conditions; 'a good initial guess can be calculated by simply using a proximity threshold of the tetrahedra to a particular bone. We correct this guess by growing regions ... as well as by graphical selection' guided by anatomy texts (Fig. 3: 'Bone attachment regions are determined by proximity and from anatomy texts'). Section V: Mooney-Rivlin plus fibre term, typical constants matc1 30000 Pa muscle and 60000 Pa tendon, matc2 10000 Pa, K 60000 Pa muscle and 80000 Pa tendon, fibre tension 80000 Pa; tendon passive; fascia stiffness added as extra resistance to elongation near the muscle boundary because fascial sheaths 'keep the muscle near the underlying skeleton during motion'. Section VII: fascia model of frictionless muscle-muscle contact by links from embedded surface nodes to the closest point on neighbouring muscles (alpha 0.1, beta 0.5); without it forearm muscles separate from bone (Fig. 10). Skeleton kinematically driven; activations from an obstacle-set line model; no moment arm computed from the solid. Taken: the attachment-by-proximity-then-anatomy procedure, the fascia constraint and the constants above. R12a (2026-11-17) re-read sections V-VI: K = 60 kPa against a Mooney-Rivlin c1 of 30 kPa, so only twice c1; about 10 M high-resolution tetrahedra embedded in about 1 M BCC tetrahedra, with elements duplicated per connected piece of material for 'the concavity between the two heads of the bicep' (section VI); 4 min a frame on one Xeon. Used for: topology-preserving duplication of lattice cells."
 
 [sprenger2015thesis]
@@ -499,6 +553,7 @@ url = "https://www.imsb.uni-stuttgart.de/dokumente/PhD-Thesis/MichaelSprenger-Ph
 read = "full"
 verified = "2026-11-14"
 licence = "'All rights reserved' (copyright page of the thesis); the PDF published by the institute was read and is not redistributed"
+licence_class = "closed"
 notes = "Read: chapter 7 (Upper Limb Model: assumptions, rigid-tendon and muscle-tendon-complex models, Tables 7.1-7.2, lever-arm methods, the force wrench of section 7.5), section 9.1 where it reports reaction forces and lever arms (9.1.1-9.1.3), section 9.2.4 (equilibrium angles), chapter 10 (mechanical model and muscle model parts) and chapter 11; chapters 1-6 and 8 not read. The model behind rohrle2017: humerus, ulna and radius rigid, hinge elbow, biceps (two heads merged, fusiform) and triceps (three heads merged, bipennate) from the Visible Human male at about 60 deg flexion; quadratic Lagrange hexahedra (CMISS). Attachment (7.2.1-7.2.2): the end faces of each muscle mesh are the attachments - proximal face nodes fixed longitudinally with some central nodes fixed in all directions, 'balance between the restriction and the compliancy'; in the muscle-tendon model all distal tendon-face nodes fixed in all directions and moving with the forearm. Tendon as a strongly transversely isotropic material with a muscle-tendon transition zone; the triceps aponeurosis as 'a central line of elements' with tendon fraction gamma_M = 0.99 (homogenised); isotropic soft tissue fills the gap between tendon heads. Contact (7.3, 10): frictionless penalty contact between each muscle and the rigid humerus only; no muscle-muscle contact; no soft tissue between biceps and humerus, so contact surfaces are uncertain (ch. 10). Lever arms (7.2, eq. 7.1-7.2): tendon-displacement method dL/dtheta, and a 'vector-resulting lever arm' = distance from the elbow axis point to the line of the resultant reaction force through the point of action of the insertion face (7.5: resultant force and moment of the face tractions, point of action moved by r = M x F / F^2 to remove the bending moment). Results (9.1.3): tendon-displacement biceps lever arm 27 mm at full extension, 41 mm at 60 deg, 37 mm fully flexed, triceps about -20 mm; vector-resulting biceps lever arm 10-15 mm (about 13.5 mm with contact), roughly 2.5 times smaller, triceps -8 to -30 mm and changing sign beyond 130 deg (triceps then acts as a flexor); with these lever arms the equilibrium angle differs by about 40 deg (9.2.4). Reaction force direction deviates from the origin-insertion line by up to 40 deg (triceps wrapping the olecranon) and about 20 deg (biceps on the humerus at extension) (Fig. 9.20 text). Passive reaction forces at the prestretch chosen so the passive muscle is never in compression: triceps 365 N at 128 deg (rigid tendon) and 508.2 N at 118 deg (muscle-tendon model); muscle-bone contact forces several hundred newtons (ch. 10). No comparison of either lever arm with measured moment arms. Taken: all of the above, in r7 q5 rows."
 
 [rohrle2017]
@@ -507,6 +562,7 @@ doi = "10.1007/s10237-016-0850-x"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27837360%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed). The journal paper of the sprenger2015thesis model: humerus, ulna, radius, one-degree-of-freedom elbow, biceps and triceps as continuum muscle-tendon complexes with contact between muscles and humerus; 'capable of predicting realistic moment arms and muscle forces'; contact forces reach up to 71 % of the exerted muscle force while the change in fibre stretch is typically under 3 %. Taken: the 71 % figure as a lead (r7 q5 rows, read_depth abstract)."
 
 [avci-rohrle-2024]
@@ -516,6 +572,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11101507/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read: sections 1-2 (geometry, constitutive law, contact and boundary conditions, Table 2, pre-stretch), the results on forces (Fig. 15 text) and strains, and the limitations; the optimisation results were skimmed. Biceps, triceps, brachialis, brachioradialis and anconeus from the Visible Human, four-node tetrahedra (Table 1: 68,292; 272,313; 184,673; 61,271; 52,188 elements); muscle, transition zone and tendon by one law with different constants (Table 2: muscle C3 2e-5 MPa, C4 21; tendon C3 0.5 MPa, C4 25; transition zone by linear interpolation); fibres by a steady thermal (Laplacian) field with the muscle-tendon interfaces as inlets and outlets. Contact and boundary conditions (section 2.2.4): humerus fixed, hinge elbow through the epicondyles; 'Fixing the respective muscle nodes attaching to the respective bones is done by assuming a tight contact between the respective parts and the humerus'; distal ends in tight contact with ulna or radius; muscle-muscle and muscle-bone contact by a mortar formulation; bones rigid but given E = 1100 MPa for contact. Two non-anatomical elastic bands of 4-node shells, 1 mm thick, E 100 MPa, at the proximal humerus and the dorsal ulna 'prevent the m. brachiradialis and m. biceps brachii to bend unnaturally', standing in for fascia, retinacula and skin (section 2.1, 3). Initial angle 62.1 deg from the image pose; target range of motion 150 deg (textbook values), achieved 80.2 deg. Passive forces: triceps 16.5 N after the initial load steps, others under 5 N; triceps 35.8 N resisting full flexor activation (LS-6); brachialis 27.8 N resisting full extensor activation (LS-4); active triceps about 103 N. No moment arm computed or validated. Taken: the attachment, contact and support-band methods and the numbers above (r7 q5 rows)."
 
 [ranjan2025]
@@ -525,6 +582,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12454537/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read: methods (aponeurosis reconstruction from fibre tractography, meshing, material table, load cases) and limitations; results skimmed. Rectus femoris: the anterior aponeurosis reconstructed as a solid sub-volume and given the tendon constants (C3 0.5 MPa, C4 25, gamma = 1, no activation); load case 1 fixes the proximal tendon face and applies 5 N to the distal tendon face; isometric case fixes both tendon end faces. Limitations: contact definitions between arm muscles 'vary and are crucial' (citing Roehrle and Pullan 2007 and avci-rohrle-2024). Taken: aponeurosis as tendon material inside the mesh; nothing numeric beyond the constants."
 
 [hoffmann2020]
@@ -534,6 +592,7 @@ url = "https://hal.science/hal-02958614/document"
 read = "full"
 verified = "2026-11-14"
 licence = "accepted manuscript deposited in HAL (hal-02958614); no licence stated; journal copyright Taylor & Francis"
+licence_class = "closed"
 notes = "Accepted manuscript read: Methods, Results, Discussion and appendix Table 3 (its layout is garbled, so no material constant is taken). Supraspinatus, subscapularis, infraspinatus and deltoid of one subject (32 y, 80 kg, 1.72 m) from MRI with CT bones; tetrahedra; bones rigid; 'Muscles and tendons were connected to the humerus using a continuous mesh'; 'Nodal rigid bodies were used to rigidly attach the muscles to their respective origin on the scapula or clavicle'; a triangular surface mesh as elastic fascia around the muscles; frictionless surface-to-surface penalty contact only between pairs that may meet anatomically (Table 4); isotropic Mooney-Rivlin muscle (anisotropic runs did not converge over large motion), linear elastic tendon; passive only; explicit LS-DYNA. Moment arms (2.3): lines through the middle of the muscle volume carried by the mesh, moment arm = cross product of the vector from the glenohumeral centre to the line's first point of contact with the humeral head and the line's mean direction. Results: FE against the subject's own MRI - errors up to 31 mm in moment arm and 14.9 % in length, and up to 36.5 mm and 33.4 % beyond 90 deg abduction (Table 1); moving a footprint about 10 mm changed mean moment arms by up to 19.3 mm (subscapularis abduction, 8.7 to -11.8 mm at neutral) and 18 mm (infraspinatus), turning fibres from abductors to adductors (3.2). Mesh refinement by half changed line positions by under 0.8 cm. Taken: the attachment and moment-arm methods and the sensitivity numbers (r7 q5 rows)."
 
 [assila2024]
@@ -542,6 +601,7 @@ doi = "10.1007/s10439-024-03449-5"
 url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:38376768%20AND%20SRC:MED&resultType=core"
 read = "abstract"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Abstract only (journal closed; the HAL record has no file). The active successor of hoffmann2020: fibre-reinforced isotropic matrix with a calcium-driven activation law, driven by measured kinematics and EMG during wheelchair propulsion; lines of action of activated and passive models differed only above 30 % activation. A lead for how activation moves lines of action; nothing taken."
 
 [hardy2026]
@@ -551,6 +611,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13111909/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (author manuscript, body text; appendix and Zenodo code not read). Not a volumetric muscle model: muscle lines wrapped on bone by a shortest-path node-relaxation algorithm, optionally constrained to a deforming neo-Hookean triangle sheet (E = 1 MPa, nu = 0) with sliding elastic contact against bone. Moment arm from the 'departure point' (last line node contacting the humerus) and the line's unit vector there, recalculated as the shortest perpendicular distance to the joint centre. Verification on a 30 mm sphere: all moment arms within 0.3 mm of the radius and decomposed moment arms within 0.7 mm for constrained lines, while unconstrained lines erred by up to 17.7 mm (227 %) in elevation and 13.2 mm (46 %) in internal rotation; discontinuities arose when the departure point jumped between bony features or the sheet buckled. Taken: the departure-point definition and the verification numbers (r7 q5 rows)."
 
 [lee2009-upperbody]
@@ -559,4 +620,5 @@ doi = "10.1145/1559755.1559756"
 url = "https://dblp.org/rec/journals/tog/LeeST09.html"
 read = "registry"
 verified = "2026-11-14"
+licence_class = "unknown"
 notes = "Bibliographic record only (dblp); no open copy found. Reported (search-engine summaries, not read) to couple a 68-bone skeleton actuated by line muscles with a passive finite-element soft-tissue layer. Nothing taken."

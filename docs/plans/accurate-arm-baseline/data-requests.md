@@ -278,7 +278,7 @@ All open. Free space on the repo disk on 2026-11-17: **41 GB**. Everything below
 | low | Kolz et al. (2021) shoulder kinematics, the rest of the archive (CT meshes) | [10.5281/zenodo.4289456](https://doi.org/10.5281/zenodo.4289456) | CC BY 4.0 | 151 MB (2.3 MB of pose files already read by range requests) | The bone meshes for the 20 subjects; the IRaB and IRaM trials R14m wants analysed | 14m |
 | low | BodyParts3D 4.0: arm arteries and veins (FJ2268–FJ2373) and whole-body skin (FJ2810) | BodyParts3D release 4.0 (as already used in `local/bodyparts3d-release3`) | CC BY 4.0 | small (meshes) | Vessel channels in the filler; a skin surface | 14f |
 | medium | OrthoLoad database (Bergmann et al. 2011, J Biomech 44:1543, [10.1016/j.jbiomech.2011.02.142](https://doi.org/10.1016/j.jbiomech.2011.02.142)) | orthoload.com | free registration; reuse terms not read | not stated | Glenohumeral joint force against angle, with and without a held weight | 18c |
-| medium | Brown carpal database (Crisco lab) | simtk.org/projects/carpal-database | shown as "MIT Use Agreement"; text not read (needs a SimTK login) | not stated | Carpal bone kinematics; usable only once the agreement's text is read | 18d |
+| medium | Brown carpal database (Crisco lab; DOI 10.18735/50S1-5A30, cite `akhbari2019`) | simtk.org/projects/carpal-database (downloads: https://simtk.org/frs/?group_id=1665) | **MIT licence**, "Copyright (c) 2019, Brown University." Read 2026-11-18 on the downloads page, where SimTK labels it "MIT Use Agreement": the text is the standard MIT licence word for word, with no added condition (no registration, non-commercial or no-redistribution clause). Its only condition is the MIT one: keep the copyright and permission notice with copies or substantial portions. The project page also asks users to cite the work. Owner's rule: MIT is fine | 632 MB (the "Manuscript Version" package) | Carpal bone anatomy of 120 wrists and their motion in many postures | 18d |
 
 ---
 
@@ -308,7 +308,7 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | high | The Solitro laboratory, LSU Health Shreveport (Smidt K et al. 2020, ORS abstract) | The valgus rig's axial control mode, pivot height and fixture compliance | R18h models Solitro's rig as a closed chain; the target cannot be matched without them | 18h |
 | medium | Corresponding author, Mihata et al. 2025 (Clin Shoulder Elb) | Per-specimen ulnar nerve gliding and elongation data | Subject-level validation data for the sliding nerve lines | 18a |
 | medium | Auckland Bioengineering Institute (SPARC Physiome exposure b03, https://models.cellml.org/e/b03) | The licence of `nerve_centerlines.exf` | A second open set of nerve centrelines, beside the Apache-2.0 AnatomicMaps points | 18a |
-| medium | ARMS hand model group (W. M. Murray lab; https://simtk.org/projects/arms_hand_model) | The text of the Custom Use Agreement; whether numbers and paths may be reused in an Apache-licensed project | The only open hand model with the extensor network | 18e |
+| medium | ARMS hand model group (W. M. Murray lab; https://simtk.org/projects/arms_hand_model) | The text of the Custom Use Agreement; whether numbers and paths may be reused in an Apache-licensed project | The only open hand model with the extensor network. Until then it is a local-only check source (owner, 2026-11-18; section 3) | 18e |
 | medium | DBCLS (BodyParts3D) | Whether the atlas donor was imaged supine | Would explain the atlas girdle pose against measured resting angles (R18c section 1.2) | 18c |
 | low | Bachus lab, University of Utah (Drew et al. 2019) | The data behind Fig. 7 | Humeral cortical thickness at 20–80 % of length by sex | 18f |
 
@@ -340,11 +340,13 @@ Nothing found in the literature for these. Each line names the report with the p
 
 Literature searches still open (no measurement needed yet): a measured elbow flexion moment arm of ECRB, ECU and ED (I29c, R14k); Lam 1990's citation (R14d).
 
+**Local-only check sources (owner, 2026-11-18).** MyoHand (`myo-sim`, MyoHub's MuJoCo models, derived from MoBL-ARMS and 2nd-Hand) and the ARMS hand and wrist model (`mcfarland2023`, `simtk-arms-hand`, under a SimTK Custom Use Agreement) may be downloaded later as **local-only check sources**: kept git-ignored under `local/`, used to compare our model against, and never included in the public dataset. Neither their files nor values copied from them are committed. They are not downloaded yet. The same policy is recorded in the three registry entries' notes.
+
 ---
 
 ## 6. Corrections found while compiling
 
-The Crossref check on 2026-11-17 found these DOIs in the reports or the registry to be wrong or doubtful. The reports and the registry were not edited; whoever next touches them should fix them.
+The Crossref check on 2026-11-17 found these DOIs in the reports or the registry to be wrong or doubtful. **Applied 2026-11-18 (records round R18, `reports/records-round-r18.md`):** the five corrected DOIs now stand in R14k, R14h, R14f, R14d and R14e (the registry already had the right ones where the papers are registered); `tubbs2009`'s DOI is right: doi.org resolves it to the article (J Neurosurg 111(2), p. 336) and Europe PMC gives it for PMID 19374501, so the erratum is a fault in Crossref's metadata, noted in the registry; `stecco2008af`'s DOI is that of the meeting's abstract collection, and R14g2 now says the item is a conference abstract.
 
 | Report | Printed DOI | It resolves to | Correct DOI (Crossref) |
 |---|---|---|---|
@@ -361,5 +363,5 @@ Found while the R18 reports were consolidated into the registry (2026-11-18); th
 - **R18d `shiode2024`:** the title printed in R18d ("In vivo kinematics of the interosseous membrane during forearm rotation") is not the title Crossref gives for its DOI 10.1038/s41598-024-55956-z ("Reproduction of forearm rotation dynamic using intensity-based biplane 2D–3D registration matching method"), which R18h prints. There is one registry entry, with R18h's title.
 - **Id collisions:** R18b's `zhang2024` (a viscoelastic law for arteries, Acta Biomater) and R18c's `tubbs2007` (the interclavicular ligament, Surg Radiol Anat 29:357) name papers other than the registered `zhang2024` and `tubbs2007`. They are registered as `zhang2024artery` and `tubbs2007icl`.
 - **Same paper, two ids:** R18e's `kerkhof2017` is the registered `kerkhof2018` (DOI 10.1111/joa.12877); it was not registered again.
-- **R18g `pacek2010`:** the carpal tunnel width, depth, length and area that R18g cites under `pacek2010` (the transverse carpal ligament paper) look like the values of `pacek2010ct` (Morphological analysis of the carpal tunnel, Hand 5(1):77–81). To be checked.
+- **R18g `pacek2010`:** the carpal tunnel width, depth, length and area that R18g cites under `pacek2010` (the transverse carpal ligament paper) look like the values of `pacek2010ct` (Morphological analysis of the carpal tunnel, Hand 5(1):77–81). **Checked 2026-11-18:** they are `pacek2010ct`'s (its abstract: 19.2 ± 1.7, 8.3 ± 0.9, 12.7 ± 2.5 mm, 134.9 ± 23.6 mm², ten cadavers); R18g now cites `pacek2010ct`, and both registry entries say so.
 - **DOIs the reports did not print**, completed from a Crossref search: `sunderland1961`, `gelberman1981`, `gelberman1983`, `millesi1995`, `odriscoll1991`, `mccully2005`, `conzen2000`, `nyffeler2006`, `williams1999`, `vanderhelm1994`, `garner1999`, `malicky1996`, `harley2015`, `moro-oka1999`, `sun2006lub`, `hagberg1991`, `theobald2012` (see their registry notes).
