@@ -27,10 +27,64 @@
 use biomech::joint::contact::sphere_cap_patch;
 use biomech_arm::elbow_incongruity::NotchIncongruity;
 use biomech_arm::elbow_seating::{RigidMove, SeatingDefinition};
-use biomech_arm::real_elbow::DishDefinition;
+use biomech_arm::radial_play::{HeadCentre, OvalHead, RadialPlay};
+use biomech_arm::real_elbow::{DishDefinition, HumeroulnarDefinition};
 use nalgebra::{Matrix3, Matrix4, Vector4};
 
 use super::*;
+
+/// The cells of the notch's `along × around` grid, in the order of its
+/// patch points, that have one of the ulna's notch surface points
+/// (`samples`, in the definition's pose) within `reach` of their middle,
+/// measured along the trochlea's axis and round the arc at the sample's
+/// distance from the axis.
+fn articular_cells(
+    notch: &HumeroulnarDefinition,
+    samples: &[Vector3<f64>],
+    reach: f64,
+) -> Vec<usize> {
+    let axis = Vector3::from(notch.axis).normalize();
+    let zero = Vector3::from(notch.zero_direction).normalize();
+    let side = axis.cross(&zero);
+    let point = Vector3::from(notch.axis_point);
+    let on_notch: Vec<(f64, f64, f64)> = samples
+        .iter()
+        .map(|p| {
+            let offset = p - point;
+            let along = offset.dot(&axis);
+            let radial = offset - axis * along;
+            (along, radial.dot(&side).atan2(radial.dot(&zero)), radial.norm())
+        })
+        .collect();
+    let [s_first, s_last] = notch.notch_along;
+    let [a_first, a_last] = notch.notch_angles;
+    let [along, around] = notch.notch_grid;
+    let (ds, da) = (
+        (s_last - s_first) / along as f64,
+        (a_last - a_first) / around as f64,
+    );
+    let mut cells = Vec::new();
+    for i in 0..along {
+        let s = s_first + (i as f64 + 0.5) * ds;
+        // The arc the surface points within `reach` of this row span, widened
+        // by `reach` at each end (measured round the arc at each point's
+        // distance from the axis).
+        let (low, high) = on_notch
+            .iter()
+            .filter(|(sp, ..)| (sp - s).abs() <= reach)
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), (_, ap, r)| {
+                let widen = reach / r.max(reach);
+                (low.min(ap - widen), high.max(ap + widen))
+            });
+        for j in 0..around {
+            let a = a_first + (j as f64 + 0.5) * da;
+            if (low..=high).contains(&a) {
+                cells.push(i * around + j);
+            }
+        }
+    }
+    cells
+}
 
 mod pb_wrap;
 
@@ -44,6 +98,8 @@ pub(super) struct SeatedSpec {
     notch_note: String,
     dish: DishSpec,
     incongruity: IncongruitySpec,
+    outline: OutlineSpec,
+    radial_play: RadialPlaySpec,
     forearm_axis: ForearmAxisSpec,
     fan: FanSpec,
     pb_wrap: pb_wrap::PbWrapSpec,
@@ -86,6 +142,37 @@ struct IncongruitySpec {
     depth_gap_mm: f64,
     edge_factor: f64,
     note: String,
+}
+
+/// The notch's articular outline on its grid (joint round 4, R17 section 4).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OutlineSpec {
+    /// A cell lies on the articular surface when one of the ulna's notch
+    /// surface points lies within this distance of its middle, measured on
+    /// the notch (along the axis and round the arc).
+    reach_mm: f64,
+    note: String,
+}
+
+/// The radial head's play in its ring, on for the seated elbow (joint
+/// round 4; R16 section 2, R17 sections 1-2).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RadialPlaySpec {
+    source: String,
+    /// The load and the head's movements under it, front to back (the mean
+    /// of anterior and posterior) and sideways.
+    force_n: f64,
+    displacement_mm: [f64; 2],
+    range_mm: f64,
+    semi_axes_mm: [f64; 2],
+    long_axis_at_notch_deg: f64,
+    centre_offset_mm: f64,
+    centre_lateral_at_deg: f64,
+    note: String,
+    head_note: String,
+    centre_note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -761,6 +848,34 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         depth_gap: round(gap_spec.depth_gap_mm * MM),
         edge_factor: gap_spec.edge_factor,
     });
+    // The notch's articular outline (joint round 4): the grid cells with one
+    // of the seated ulna's notch surface points near their middle.
+    let outline = articular_cells(
+        &definition.humeroulnar,
+        &built.notch.samples,
+        seated_spec.outline.reach_mm * MM,
+    );
+    let outline_share = (
+        outline.len(),
+        definition.humeroulnar.notch_grid[0] * definition.humeroulnar.notch_grid[1],
+    );
+    definition.humeroulnar.articular_cells = Some(outline);
+    // The radial head's play in its ring, on for the seated elbow.
+    let play_spec = &seated_spec.radial_play;
+    definition.radial_play = Some(RadialPlay {
+        stiffness: play_spec
+            .displacement_mm
+            .map(|d| round(play_spec.force_n / (d * MM))),
+        range: round(play_spec.range_mm * MM),
+        head: Some(OvalHead {
+            semi_axes: play_spec.semi_axes_mm.map(|a| round(a * MM)),
+            long_axis_at_notch: round(play_spec.long_axis_at_notch_deg.to_radians()),
+        }),
+        centre: Some(HeadCentre {
+            offset: round(play_spec.centre_offset_mm * MM),
+            lateral_at: round(play_spec.centre_lateral_at_deg.to_radians()),
+        }),
+    });
     let r = motion.rotation;
     definition.seating = Some(SeatingDefinition {
         ulna: RigidMove {
@@ -798,6 +913,21 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         "measured",
         &gap_spec.source,
         &gap_spec.note,
+    ));
+    definition.provenance.push(provenance(
+        "articular outline of the trochlear notch",
+        "derived",
+        "bodyparts3d-2009",
+        &seated_spec.outline.note,
+    ));
+    definition.provenance.push(provenance(
+        "play of the radial head in its ring",
+        "derived",
+        &play_spec.source,
+        &format!(
+            "{} {} {}",
+            play_spec.note, play_spec.head_note, play_spec.centre_note
+        ),
     ));
     definition.provenance.push(provenance(
         "forearm rotation axis",
@@ -954,6 +1084,27 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             gap_spec.depth_gap_mm,
             1.0 + gap_spec.edge_factor,
             coronoid_angle,
+        ),
+        format!(
+            "Notch articular outline (joint round 4; R17 section 4, the denominator of `eckstein1994`'s contact fraction): {} of the {} cells of the notch's grid lie inside the arc spanned by the {} seated notch surface points within {:.1} mm of their row (along the axis), widened by that distance at each end; {:.0} % of the patch's area. Used by tests only.",
+            outline_share.0,
+            outline_share.1,
+            built.notch.samples.len(),
+            seated_spec.outline.reach_mm,
+            100.0 * outline_share.0 as f64 / outline_share.1.max(1) as f64,
+        ),
+        format!(
+            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (derived from `baeyens2006` and `matsuki2010`, R17; the direction constructed from `tay2010`).",
+            play_spec.force_n / play_spec.displacement_mm[0],
+            play_spec.force_n / play_spec.displacement_mm[1],
+            play_spec.force_n,
+            play_spec.displacement_mm[0],
+            play_spec.displacement_mm[1],
+            2.0 * play_spec.semi_axes_mm[0],
+            2.0 * play_spec.semi_axes_mm[1],
+            play_spec.long_axis_at_notch_deg,
+            play_spec.centre_offset_mm,
+            play_spec.centre_lateral_at_deg,
         ),
         format!(
             "Ulnar variance at the wrist (rough, along the forearm axis: the distal point of the ulnar head's sphere against the most distal point of the radius within {:.0} mm of the ulnar head's centre): atlas {:+.1} mm, seated {:+.1} mm (published {:+.1} mm relaxed, `li2026druj`, abstract).",

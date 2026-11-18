@@ -45,7 +45,7 @@ fn unit_cube(fibre_law: bool) -> Solid {
     }
 }
 
-fn matrix_law(ratio: f64) -> BodyLaw {
+fn matrix_law(ratio: f64, branches: BranchStrain) -> BodyLaw {
     BodyLaw {
         matrix: Some(MatrixLaw {
             series: PronySeries {
@@ -61,6 +61,7 @@ fn matrix_law(ratio: f64) -> BodyLaw {
             shape: MatrixShape {
                 transverse_ratio: ratio,
             },
+            branches,
         }),
         matrix_reference: vec![5230.0],
         fibre: None,
@@ -150,8 +151,10 @@ fn evaluate(
 #[test]
 fn the_force_is_the_derivative_of_the_energy_and_the_stiffness_of_the_force() {
     for (law, with_fibre) in [
-        (matrix_law(1.0), false),
-        (matrix_law(0.27), false),
+        (matrix_law(1.0, BranchStrain::Isochoric), false),
+        (matrix_law(0.27, BranchStrain::Isochoric), false),
+        (matrix_law(1.0, BranchStrain::Green), false),
+        (matrix_law(0.27, BranchStrain::Green), false),
         (fibre_law(), true),
     ] {
         let solid = unit_cube(with_fibre);
@@ -204,7 +207,11 @@ fn the_force_is_the_derivative_of_the_energy_and_the_stiffness_of_the_force() {
 
 #[test]
 fn a_rigid_motion_of_the_loaded_branches_moves_no_energy_and_no_net_force() {
-    for (law, with_fibre) in [(matrix_law(0.27), false), (fibre_law(), true)] {
+    for (law, with_fibre) in [
+        (matrix_law(0.27, BranchStrain::Isochoric), false),
+        (matrix_law(0.27, BranchStrain::Green), false),
+        (fibre_law(), true),
+    ] {
         let solid = unit_cube(with_fibre);
         let state = loaded(&law, &solid);
         let start = shape(0.2, 0.03);
@@ -322,5 +329,170 @@ fn the_anisotropic_shape_has_the_two_shear_moduli() {
         (energy(&stretch) / (1.5 * e * e) - 1.0).abs() < 1e-2,
         "{}",
         energy(&stretch)
+    );
+}
+
+#[test]
+fn the_green_branches_have_the_shapes_small_strain_moduli() {
+    // Per unit modulus, φ = ½ e : Ŝ_G(e): simple shear in a plane holding
+    // the fibre stores γ²/2, across it r γ²/2, an isochoric stretch along
+    // it (3/2) ε², as the neo-Hookean and transversely isotropic shapes do.
+    let fibre = Vector3::new(1.0, 0.0, 0.0);
+    let r = 0.27;
+    let shape = MatrixShape {
+        transverse_ratio: r,
+    };
+    let phi = |f: &Matrix3<f64>| {
+        let e = (f.transpose() * f - Matrix3::identity()) * 0.5;
+        green_unit_energy(&e, shape, &fibre)
+    };
+    let gamma = 1e-3;
+    let mut along = Matrix3::identity();
+    along[(1, 0)] = gamma;
+    let mut across = Matrix3::identity();
+    across[(1, 2)] = gamma;
+    assert!((2.0 * phi(&along) / (gamma * gamma) - 1.0).abs() < 1e-3);
+    assert!((2.0 * phi(&across) / (gamma * gamma) - r).abs() < 1e-3);
+    let e: f64 = 1e-3;
+    let l = 1.0 + e;
+    let stretch = Matrix3::from_diagonal(&Vector3::new(l, 1.0 / l.sqrt(), 1.0 / l.sqrt()));
+    assert!((phi(&stretch) / (1.5 * e * e) - 1.0).abs() < 1e-2);
+    // A dilation stores nothing in the branches.
+    assert!(phi(&(Matrix3::identity() * 1.3)).abs() < 1e-15);
+    // The branch energy inverts 𝔸: for Q = 2g 𝔸 ε it is g ε : 𝔸 : ε.
+    let mut eps = Matrix3::new(0.1, 0.03, -0.02, 0.03, -0.04, 0.05, -0.02, 0.05, -0.06);
+    eps -= Matrix3::identity() * (eps.trace() / 3.0);
+    let g = 700.0;
+    let q = green_unit_stress(&eps, shape, &fibre) * g;
+    let expected = g * green_unit_energy(&eps, shape, &fibre);
+    let found = green_branch_energy(&q, g, shape, &fibre);
+    assert!((found / expected - 1.0).abs() < 1e-12, "{found} {expected}");
+}
+
+/// Drives one brick of `law` through `shapes`, a step of `dt` each, and
+/// returns per step the work of the term's forces (the ledger's mean of the
+/// forces at the step's two ends, each with its own step's potential) and
+/// the stored energy at its end, starting from the first shape at rest.
+fn ledger_of(law: &BodyLaw, shapes: &[Vec<Vector3<f64>>], dt: f64) -> Vec<(f64, f64)> {
+    let solid = unit_cube(false);
+    let mut state = BodyState::relaxed(law);
+    let force = |state: &BodyState, start: &[Vector3<f64>], x: &[Vector3<f64>]| {
+        let step = match BodyStep::begin(law, state, &solid, start, Some(dt)) {
+            Ok(step) => step,
+            Err(error) => panic!("{error}"),
+        };
+        let mut gradient = vec![Vector3::zeros(); x.len()];
+        {
+            let term = Viscoelastic {
+                bodies: vec![ViscoelasticBody {
+                    solid: &solid,
+                    offset: 0,
+                    law,
+                    step: &step,
+                }],
+            };
+            if let Err(error) = term.accumulate(x, &mut gradient, None, Curvature::Exact) {
+                panic!("{error}");
+            }
+        }
+        (step, gradient)
+    };
+    let mut out = Vec::new();
+    let mut last: Option<Vec<Vector3<f64>>> = None;
+    for pair in shapes.windows(2) {
+        let (x0, x1) = (&pair[0], &pair[1]);
+        let (step, f1) = force(&state, x0, x1);
+        let f0 = last.clone().unwrap_or_else(|| f1.clone());
+        let mut work = 0.0;
+        for a in 0..8 {
+            work += (x1[a] - x0[a]).dot(&((f0[a] + f1[a]) * 0.5));
+        }
+        state = match advance(law, &state, &step, &solid, x0, x1) {
+            Ok(next) => next,
+            Err(error) => panic!("{error}"),
+        };
+        let stored = match stored_energy(law, &state, &solid, x1) {
+            Ok(energy) => energy,
+            Err(error) => panic!("{error}"),
+        };
+        out.push((work, stored));
+        last = Some(f1);
+    }
+    out
+}
+
+/// A brick sheared, stretched and squeezed to a fifth of its volume and
+/// back, in `n` shapes.
+fn squeezed_cycle(n: usize) -> Vec<Vec<Vector3<f64>>> {
+    (0..=n)
+        .map(|k| {
+            let s = (std::f64::consts::PI * k as f64 / (n as f64 / 2.0)).sin();
+            let squeeze = 1.0 - 0.41 * s.max(0.0);
+            (0..8)
+                .map(|a| {
+                    let p = Vector3::new(
+                        0.01 * (a & 1) as f64,
+                        0.01 * ((a >> 1) & 1) as f64,
+                        0.01 * ((a >> 2) & 1) as f64,
+                    );
+                    Vector3::new(
+                        squeeze * p.x + 0.6 * s * p.y,
+                        squeeze * p.y + 0.2 * s * p.z,
+                        (1.0 + 0.5 * s.min(0.0).abs()) * squeeze * p.z,
+                    )
+                })
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+fn the_green_branches_book_a_dissipation_that_is_never_negative_at_large_strain() {
+    // With the Green branches the stored energy is never negative and never
+    // more than the work done, and each step's work less the change of
+    // stored energy (the dissipation) is not negative beyond the
+    // quadrature's error, through shear, stretch and a squeeze to a fifth
+    // of the volume, in 5 ms steps.
+    for ratio in [1.0, 0.27] {
+        let law = matrix_law(ratio, BranchStrain::Green);
+        let lines = ledger_of(&law, &squeezed_cycle(120), 0.005);
+        let mut before = 0.0;
+        let mut work_total = 0.0;
+        let scale = lines.iter().map(|(w, _)| w.abs()).fold(0.0, f64::max);
+        let mut lowest = f64::INFINITY;
+        for (work, stored) in &lines {
+            work_total += work;
+            let dissipated = work - (stored - before);
+            lowest = lowest.min(dissipated / scale);
+            assert!(*stored >= 0.0);
+            assert!(
+                *stored <= work_total + 1e-9 * scale,
+                "{stored} {work_total}"
+            );
+            before = *stored;
+        }
+        assert!(
+            lowest > -2e-3,
+            "ratio {ratio}: lowest step's dissipation {lowest} of the largest work"
+        );
+        assert!(work_total > 0.0);
+    }
+    // Round P14's isochoric branches on the same cycle, for the record
+    // (printed, not asserted): their stored-energy estimate is not a free
+    // energy at this strain.
+    let law = matrix_law(1.0, BranchStrain::Isochoric);
+    let lines = ledger_of(&law, &squeezed_cycle(120), 0.005);
+    let scale = lines.iter().map(|(w, _)| w.abs()).fold(0.0, f64::max);
+    let (mut before, mut lowest, mut work_total, mut over) = (0.0, f64::INFINITY, 0.0, 0.0_f64);
+    for (work, stored) in &lines {
+        work_total += work;
+        lowest = lowest.min((work - (stored - before)) / scale);
+        over = over.max(stored - work_total);
+        before = *stored;
+    }
+    println!(
+        "isochoric branches: lowest step's dissipation {lowest:.3e} of the largest work; stored \
+         above the work done by up to {:.3e} of it",
+        over / scale
     );
 }

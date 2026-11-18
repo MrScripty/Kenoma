@@ -904,7 +904,7 @@ notes = "The subjects of the quoted studies are in their own records where regis
 
 [lamas2023]
 source = "lamas2023"
-tables = ["joints/ligaments", "joints/stability"]
+tables = ["joints/ligaments", "joints/stability", "i_multi_wrist_druj_r18d"]
 provenance = "primary"
 read = "full"
 n_subjects = 12

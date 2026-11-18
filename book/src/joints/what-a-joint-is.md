@@ -107,7 +107,7 @@ The lab shows the right elbow of the arm model with the hinge removed. For each 
 
 ## What this model leaves out
 
-- **The capsule.** Nothing wraps the joint. For the capsule of the elbow, one modelling group reports finding no mechanical properties in the literature ([Rahman et al. 2018, Discussion](../appendix/sources.md#rahman2018msk)). [Stage 4](real-elbow.md) shows what its absence costs.
+- **The capsule.** Nothing wraps the joint. For the capsule of the elbow, one modelling group reports finding no mechanical properties in the literature ([Rahman et al. 2018, Discussion](../appendix/sources.md#rahman2018msk)). [Stage 4](real-elbow.md) shows what its absence costs. The tissue arm, which comes later, wraps its elbow in a capsule of bricks with two families of fibres, described in [Fabrics: two families of fibres](../interfaces/fabrics.md); this joint model has none.
 - **Bone meeting bone at the ends of the range.** Nothing in the model stops the joint when it is fully bent or fully straight.
 - **Muscles and gravity.** The lab's joint is unloaded. [Stage 4](real-elbow.md) adds both.
 - **The turning of the radius.** The radius is held in the palm-forward position on the ulna.

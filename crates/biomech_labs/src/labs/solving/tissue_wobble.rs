@@ -148,7 +148,9 @@ impl Experiment {
 
     fn default_viscosity(self) -> f64 {
         match self {
-            Self::DampedWobble => 25.0,
+            // The simulator's muscle viscosity (R14c; `biomech_arm`'s
+            // `MUSCLE_VISCOSITY`).
+            Self::DampedWobble => 20.0,
             Self::Wobble | Self::Ledger => 0.0,
         }
     }

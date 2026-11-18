@@ -66,6 +66,8 @@
 
 **Loss tangent** — for a material shaken at a steady frequency, the ratio of the part of its stress that follows the rate of deformation to the part that follows the deformation; about twice a mode's damping ratio.
 
+**Maxwell element** — a spring and a damper in series, whose stress relaxes away with a time of its own when its stretch is held.
+
 **MINRES** — an iterative method for symmetric linear equations that need not be positive definite, such as a saddle-point system.
 
 **Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
@@ -79,6 +81,8 @@
 **Preconditioner** — a cheap, rough solve applied to the residual in every step of an iterative method, which reshapes the bowl into a rounder one.
 
 **Prolongation** — in multigrid, carrying a correction from a coarse level to the next finer one.
+
+**Prony series** — a law of a material built from a spring that holds when loaded slowly and a set of Maxwell elements in parallel with it, each with its own relaxation time.
 
 **Rate of convergence (of a cycle)** — the fraction of the residual one cycle of an iteration leaves.
 

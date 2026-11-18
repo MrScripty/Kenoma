@@ -62,9 +62,22 @@ use crate::BuildError;
 /// the curl and of the measurements (`crates/biomech_arm/tests`). Chosen.
 pub const RELAX_SPACING: f64 = 0.008;
 
-/// Balances over which the overlap is removed, as in the runs before
-/// (`tests/tissue_lift.rs`). Chosen.
-pub const STAGES: usize = 6;
+/// Balances over which the overlap is removed. Chosen: 9 since round P17
+/// (6, as the runs did, until then). With the medial head of triceps at
+/// 85 mm, six stages left the long head 2.60 mm inside the lateral head
+/// (its contact pressures updated back and forth between 1.1 and 2.9 mm),
+/// and the curl began with that overlap; twelve left 0.26 mm, but the
+/// curl on those shapes pressed the lateral head 1.1–1.3 mm into the
+/// humerus; nine leave 0.17 mm and the curl stays within its 1 mm checks
+/// (0.38 mm into bone, 0.39 mm between muscles).
+pub const STAGES: usize = 9;
+
+/// The stages of the model before round P17, for the tissue option
+/// [`EARLIER_STAGES_OPTION`] (variant `medial-114` rebuilds that model).
+pub const EARLIER_STAGES: usize = 6;
+
+/// The tissue option that relaxes over [`EARLIER_STAGES`].
+pub const EARLIER_STAGES_OPTION: &str = "relax_6_stages";
 
 /// The contact pressures are updated until no contact point lies deeper
 /// than this in a bone or another body, in metres. Chosen: an eighth of the
@@ -134,6 +147,8 @@ pub struct Separated {
     /// contacts measured them before relaxing, and after, in metres.
     pub contact_before: (f64, f64),
     pub contact_after: (f64, f64),
+    /// The balances the overlap was removed over.
+    pub stages: usize,
 }
 
 /// The signed distance of `point` from one closed surface (negative
@@ -308,6 +323,7 @@ pub fn relax(
     fixed: &[Vec<bool>],
     kept: &[Vec<bool>],
     atlas: &[TriangleMesh],
+    stages: usize,
 ) -> Result<Separated, BuildError> {
     let fail = |what: &str, error: &dyn std::fmt::Display| {
         BuildError::Spec(format!("relaxing the muscles' overlap: {what}: {error}"))
@@ -346,7 +362,7 @@ pub fn relax(
     let q = assembled.reference_pose();
     let resting = vec![settings.resting_activation; bodies.bodies.len()];
     let (in_bone, in_body, load) = bodies
-        .settle(skeleton, &q, &resting, STAGES)
+        .settle(skeleton, &q, &resting, stages)
         .map_err(|e| fail("the balance", &e))?;
     let contact_after = (load.deepest_in_obstacle, load.deepest_in_body);
 
@@ -453,5 +469,6 @@ pub fn relax(
         movements,
         contact_before: (in_bone, in_body),
         contact_after,
+        stages,
     })
 }

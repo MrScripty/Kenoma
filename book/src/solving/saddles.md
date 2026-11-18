@@ -82,15 +82,16 @@ The same holds on the arm, less visibly. Two ways of choosing the steps reached 
 
 ## What the arm's searches do
 
-The simulator's own measurements of its searches on the arm, through the whole curl of a 2 kg weight:
+The simulator's own measurements of its searches on the arm, through the whole curl of a 2 kg weight, with the tissue solved as it was before it was given mass and with the repaired stiffness as the cure:
 
 - **The balances are minima.** Of 38 balances probed, 36 had a positive definite exact stiffness; the other two needed a shift of under 0.1 N/m, a nearly flat direction rather than a saddle.
 - **The repaired stiffness carries most steps.** 72 % of the Newton steps used it, because the exact stiffness failed to factorise; in a later count, between 68 % and 78 % did. Most of the failures came far from a balance: 62 % of them with more than 10 N unbalanced, where the tolerance is 10 mN.
 - **The mass term of a 5 ms step would not cure them.** Added to the failed matrices, it made only 3.6 % of them positive definite: their downward curvature is far larger than 20 N/m.
 - **Shifting is not faster over the whole curl.** Over the curl's first 12 steps, a shift that starts each time from a quarter of the last one that worked was estimated, from counts of the solver's work, to take 0.74 of the time; over the whole curl it took 1.17 times as long, and reached a slightly different balance.
-- **The slow finish.** About half of the Newton steps start with less than 1 N left unbalanced. Only 16 % of them start from a shape that a contact point entering or leaving contact had just produced, so it is not the switching of contact that slows the finish. The linear convergence of the repaired stiffness is the reading that remains.
+- **The slow finish.** About half of the Newton steps start with less than 1 N left unbalanced. Only 16 % of them start from a shape that a contact point entering or leaving contact had just produced, so it is not the switching of contact that slows the finish.
+- **Nor is it the repair.** With a shift that shrinks with the unbalanced force, 100 N/m times the force as a share of the search's first, and a few conjugate-gradient iterations on the exact stiffness after it, the repaired stiffness was used in a sixth of the Newton steps instead of nearly three quarters. The curl then took 2,543 Newton steps begun below 1 N, against 2,542 with the repair: the slow finish stayed. In the middle such step the shape was still 1.7 mm from where its search ended. The steps were accurate in energy, but moved nodes 0.1 to 2 mm for less than 1 N of force, and the force left after a full step grew with the step's length. A third of them were in searches that had halved a move of the bones after a first search failed. Of these steps with the shift, 12 % followed a contact switch.
 
-So the simulator keeps the repaired stiffness by default, and the shifted step is a setting of its desktop solver.
+What the arm's searches meet near the balance is a landscape nearly flat in some directions, where a small force is worth millimetres, not a fault of the repair. So the simulator's arm now takes the shifted step with the conjugate-gradient refinement in every search, and the repaired stiffness only when the shifted matrix still fails to factorise. It also stops a search sooner than the force test alone would. Once the largest unbalanced force is below 1 N, a search may stop when the step it has just found promises to lower the potential by less than $10^{-6}$ J, provided no node is still pushed by more than 1 % of the pull of the weakest active muscle, about 0.14 to 0.5 N in the curl. Measured on twelve steps of the curl, this energy test saved a third of the Newton steps of the time steps and cost 18 % more while the arm was first turned to its starting pose, for answers within 0.0001° and 0.004 N·m of the force test's.
 
 ## Try it: a column that bows
 
@@ -117,6 +118,6 @@ The column is 48 mm tall and 12 mm square, of relaxed tissue, glued to a plate a
 - Repairing each brick always gives a downhill step and keeps the balances, but near a balance it converges only linearly.
 - Shifting the whole matrix by $\sigma$ until it factorises also gives a downhill step, and near a stable balance it becomes Newton's step again. A shift, or a time step's mass term $M/\Delta t^2$, larger than the worst downward curvature always makes the matrix positive definite.
 - Different steps can lead to different balances; one of them may be a saddle.
-- On the arm the balances are minima, the repaired stiffness carries most steps, and shifting was not faster over a whole curl.
+- On the arm the balances are minima. The slow finish near them comes from nearly flat directions, not from the repair: it stayed when a fading shift replaced the repair, which the arm now uses, with a stop on the energy a step would still gain.
 
 **Next:** each of these steps still needs its equations solved, and factorisation grows costly as the bricks get smaller; the next chapter builds an iterative solver meant to take over: [Pressure as an unknown, and multigrid](multigrid.md).

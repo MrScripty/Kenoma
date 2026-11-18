@@ -10,17 +10,27 @@
 //!   anchored there (G′(300 Hz) = 5.29 kPa against 5.23) and relaxes to
 //!   G∞ = 448 Pa, with `tan δ` 0.31–0.34 from 0.01 to 800 Hz. It scales
 //!   with each brick's own modulus as built (the series is given per unit
-//!   of [`MATRIX_REFERENCE_SHEAR`]).
-//! - `matrix-anisotropic` or `matrix-anisotropic:r`: the muscle's ground
-//!   substance transversely isotropic about the fibres, with shear modulus
-//!   `r` times the along-fibre one across the fibres
-//!   ([`biomech::tissue::prony::MatrixShape`]). `r` is
-//!   [`TRANSVERSE_RATIO`] unless given: Gennisson et al. 2010's brachialis
-//!   at rest, 1.58 ± 0.15 kPa across against 5.86 ± 0.20 kPa along (Table
-//!   1, supersonic shear imaging, n = 5; measured for brachialis, **applied
-//!   to every muscle: derived**). The along-fibre modulus stays the body's
-//!   own (`eby2015` measured along the fibres). With `matrix=prony` the
-//!   series acts on the anisotropic law.
+//!   of [`MATRIX_REFERENCE_SHEAR`]). Since round P17 its branches are linear
+//!   in the deviatoric Green strain, with an exact free energy
+//!   ([`BranchStrain::Green`]); `matrix=prony-qlv` keeps round P14's
+//!   branches ([`BranchStrain::Isochoric`]), whose stored energy fails at
+//!   finite strain.
+//! - `matrix-anisotropic`, `matrix-anisotropic:r` or
+//!   `matrix-anisotropic:uniform`: the muscle's ground substance
+//!   transversely isotropic about the fibres, with shear modulus `r` times
+//!   the along-fibre one across the fibres
+//!   ([`biomech::tissue::prony::MatrixShape`]). Without a value (round
+//!   P17), each muscle takes the ratio its tissue definition states
+//!   (`tissue-spec.toml`, labelled measured or derived there and in the
+//!   register): brachialis 0.2696, measured (Gennisson et al. 2010, Table
+//!   1, 1.58 ± 0.15 kPa across against 5.86 ± 0.20 kPa along, supersonic
+//!   shear imaging, n = 5); both heads of biceps 0.6914, derived from the
+//!   same study's wave speeds (2.27 against 2.73 m/s, Table 2); every other
+//!   muscle brachialis's, derived; [`TRANSVERSE_RATIO`] where a definition
+//!   states none. `:r` gives every muscle `r`, `:uniform` every muscle
+//!   [`TRANSVERSE_RATIO`] (round P14's `matrix-anisotropic`). The
+//!   along-fibre modulus stays the body's own (`eby2015` measured along the
+//!   fibres). With `matrix=prony` the series acts on the anisotropic law.
 //! - `tendon=prony`: R14d's five-branch Prony series on the tendon fibres'
 //!   stress (`r14d-tendon-viscoelasticity.md` section 9), the body's 1-D
 //!   tendon curve taken as the relaxed response; on the origin and
@@ -34,7 +44,9 @@
 //! (R14d section 7).
 
 use biomech::tissue::coupled::CoupledError;
-use biomech::tissue::prony::{FibreBranches, MatrixLaw, MatrixShape, PronySeries, PronyTerm};
+use biomech::tissue::prony::{
+    BranchStrain, FibreBranches, MatrixLaw, MatrixShape, PronySeries, PronyTerm,
+};
 use biomech::tissue::regions::Region;
 
 use crate::tissue_arm::TissueArm;
@@ -102,13 +114,27 @@ pub const TENDON_SLOW_SERIES: [(f64, f64); 7] = [
     (1000.0, 0.12046),
 ];
 
+/// The cross-fibre ratio of the anisotropic matrix (`matrix-anisotropic`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum TransverseRatio {
+    /// Every muscle the same ratio.
+    Uniform(f64),
+    /// Each muscle the ratio its tissue definition states
+    /// (`crate::tissue_arm::BodyInfo::matrix_transverse_ratio`), or
+    /// [`TRANSVERSE_RATIO`] where it states none.
+    PerMuscle,
+}
+
 /// Which rate-dependent laws are named.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Viscoelasticity {
-    /// `matrix=prony`.
+    /// `matrix=prony` or `matrix=prony-qlv`.
     pub matrix_prony: bool,
-    /// `matrix-anisotropic[:r]`: the cross-fibre ratio.
-    pub transverse_ratio: Option<f64>,
+    /// The matrix branches' form: Green (`matrix=prony`, round P17) or
+    /// isochoric (`matrix=prony-qlv`, round P14).
+    pub branches: BranchStrain,
+    /// `matrix-anisotropic[:r|:uniform]`: the cross-fibre ratio.
+    pub transverse_ratio: Option<TransverseRatio>,
     /// `tendon=prony`.
     pub tendon_prony: bool,
     /// `tendon-slow`.
@@ -119,7 +145,14 @@ impl Viscoelasticity {
     /// Reads one item; `Ok(false)` when it is not one of these.
     pub fn read(&mut self, item: &str) -> Result<bool, String> {
         match item.split_once('=') {
-            Some(("matrix", "prony")) => self.matrix_prony = true,
+            Some(("matrix", "prony")) => {
+                self.matrix_prony = true;
+                self.branches = BranchStrain::Green;
+            }
+            Some(("matrix", "prony-qlv")) => {
+                self.matrix_prony = true;
+                self.branches = BranchStrain::Isochoric;
+            }
             Some(("tendon", "prony")) => self.tendon_prony = true,
             Some(("matrix", other)) | Some(("tendon", other)) => {
                 return Err(format!("{item}: not a known law ({other})"))
@@ -128,8 +161,13 @@ impl Viscoelasticity {
                 self.tendon_prony = true;
                 self.tendon_slow = true;
             }
-            None if item == "matrix-anisotropic" => self.transverse_ratio = Some(TRANSVERSE_RATIO),
+            None if item == "matrix-anisotropic" => {
+                self.transverse_ratio = Some(TransverseRatio::PerMuscle)
+            }
             None => match item.split_once(':') {
+                Some(("matrix-anisotropic", "uniform")) => {
+                    self.transverse_ratio = Some(TransverseRatio::Uniform(TRANSVERSE_RATIO))
+                }
                 Some(("matrix-anisotropic", value)) => {
                     let ratio: f64 = value
                         .parse()
@@ -137,7 +175,7 @@ impl Viscoelasticity {
                     if !(ratio > 0.0 && ratio <= 1.0) {
                         return Err(format!("{item}: the ratio must be in (0, 1]"));
                     }
-                    self.transverse_ratio = Some(ratio);
+                    self.transverse_ratio = Some(TransverseRatio::Uniform(ratio));
                 }
                 _ => return Ok(false),
             },
@@ -151,8 +189,9 @@ impl Viscoelasticity {
         self.matrix_prony || self.transverse_ratio.is_some() || self.tendon_prony
     }
 
-    /// The matrix law named, if any.
-    pub fn matrix_law(&self) -> Option<MatrixLaw> {
+    /// The matrix law named, if any, for a muscle whose definition states
+    /// the cross-fibre ratio `own` ([`TransverseRatio::PerMuscle`]).
+    pub fn matrix_law(&self, own: Option<f64>) -> Option<MatrixLaw> {
         if !(self.matrix_prony || self.transverse_ratio.is_some()) {
             return None;
         }
@@ -167,8 +206,13 @@ impl Viscoelasticity {
         Some(MatrixLaw {
             series,
             shape: MatrixShape {
-                transverse_ratio: self.transverse_ratio.unwrap_or(1.0),
+                transverse_ratio: match self.transverse_ratio {
+                    None => 1.0,
+                    Some(TransverseRatio::Uniform(ratio)) => ratio,
+                    Some(TransverseRatio::PerMuscle) => own.unwrap_or(TRANSVERSE_RATIO),
+                },
             },
+            branches: self.branches,
         })
     }
 
@@ -230,13 +274,13 @@ pub fn give_viscoelasticity(
     if !options.any() {
         return Ok(());
     }
-    let (matrix, tendon) = (options.matrix_law(), options.tendon_law());
+    let tendon = options.tendon_law();
     for index in 0..bodies.bodies.len() {
+        let matrix = options.matrix_law(bodies.bodies[index].matrix_transverse_ratio);
         let regions = &bodies.bodies[index].regions;
         let muscle: Vec<bool> = regions.iter().map(|r| *r == Region::Muscle).collect();
         let tendinous: Vec<bool> = regions.iter().map(|r| *r != Region::Muscle).collect();
         let matrix = matrix
-            .clone()
             .filter(|_| muscle.iter().any(|&m| m))
             .map(|law| (law, muscle.as_slice()));
         let fibre = tendon
@@ -324,6 +368,23 @@ mod tests {
         assert!(v.read("matrix=voigt").is_err());
         assert!(v.read("matrix-anisotropic:2").is_err());
         assert!(v.matrix_prony && v.tendon_prony && v.tendon_slow);
-        assert_eq!(v.transverse_ratio, Some(0.5));
+        assert_eq!(v.transverse_ratio, Some(TransverseRatio::Uniform(0.5)));
+        assert_eq!(v.branches, BranchStrain::Green);
+        let mut w = Viscoelasticity::default();
+        assert_eq!(w.read("matrix=prony-qlv"), Ok(true));
+        assert_eq!(w.read("matrix-anisotropic"), Ok(true));
+        assert_eq!(w.branches, BranchStrain::Isochoric);
+        assert_eq!(w.transverse_ratio, Some(TransverseRatio::PerMuscle));
+        let law = w.matrix_law(Some(0.6914)).map(|l| l.shape.transverse_ratio);
+        assert_eq!(law, Some(0.6914));
+        assert_eq!(
+            w.matrix_law(None).map(|l| l.shape.transverse_ratio),
+            Some(TRANSVERSE_RATIO)
+        );
+        assert_eq!(w.read("matrix-anisotropic:uniform"), Ok(true));
+        assert_eq!(
+            w.matrix_law(Some(0.6914)).map(|l| l.shape.transverse_ratio),
+            Some(TRANSVERSE_RATIO)
+        );
     }
 }

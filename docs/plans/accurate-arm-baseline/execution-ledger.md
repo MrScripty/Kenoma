@@ -673,6 +673,18 @@ On `worktree-agent-a5d26d27408b047a3` (from `bf8882f0` with P11's branch merged,
 - **Whole curl, `ncg,lm=100,estop=1e-6`:** 4,257 iterations against 5,782; modelled 0.78 of `ncg,lm=100` (0.73 of off), wall 0.82; MET; from off 0.046°, 0.086 N·m, 1.0 N (within I46); 305 of 454 searches stop with up to 0.76 N (median 63 mN) unbalanced. Owner decision.
 - **Checks:** workspace 1,106 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy with `parallel` clean; rustfmt clean on changed files; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 
+## 2026-11-17 — P17: the researched physics as the defaults; the curl re-recorded
+
+On `worktree-agent-a5a14f331b5d3cee4` (from `190c19fe`, `feature/accurate-arm-baseline` at `a5b12164` merged); report `reports/p17-new-defaults.md`.
+
+- **Defaults** (`biomech_arm::tissue_defaults`): `gravity`, `dynamics=bossak:0.5`, `start=consistent`, `matrix=prony`, `matrix-anisotropic`, `tendon=prony`, `damping=tendon`, `voigt-rate=backward`, `ncg`, `lm=100`, `estop=1e-6`, `balance-cap=0.01`, `volume-tolerance`. Named items replace or (`-key`) drop defaults; `legacy` drops all: with `KENOMA_VARIANT=medial-114`, 28/28 dumps byte for byte the base's.
+- **Prony matrix on Green branches** (exact free energy; `matrix=prony-qlv` keeps P14's): the fast curl's ledger closes (residual 4.6e-5 J), stored energy at most 0.87 J (P14 4,300 J), dissipation 1.10 J, 281 of 282 steps positive (lowest −5.2 mJ).
+- **Per-muscle cross-fibre ratio:** brachialis 0.2696 measured, biceps 0.6914 derived, 0.2696 elsewhere derived (`tissue-spec.toml`, register).
+- **Stopping rule:** energy stop with a cap at 1 % of the smallest active pull and a force test per unit node volume. Within I46 of the strict stop on 12 steps; the volume scaling costs 4.1× the iterations (owner decision).
+- **Medial head 85 mm adopted;** `arm.json`, `tissue.json` rebuilt, `--check` passes; the rebuilt tissue starts with 2.60 mm between the triceps heads (0.63 before). Variant `medial-114` (`own_tissue`) rebuilds the old model.
+- **Stress file version 3** (lattice, recovered nodal and raw brick stress); the player colours cut faces, recovered or raw.
+- **2 kg curl re-recorded** (version 2, load): MET, peak 110.3°, end 0.19° off, stray 1.85°, 6.92 N·m at the end, 12,609 iterations (19.1 a solve), 1,933 s steps, 2,731 s whole; folds 535 (334 near origins); **its 1 mm paired-muscle check fails** (2.96 mm at 0.00 s). Stress file 8.6 MB, not committed. Fast curl NOT MET as before (119.5° peak), 39.0 iterations a solve.
+- **Checks:** workspace 1,133 passed, 15 failed (3 of the known seven; 12 chapter-matching tests that follow the 85 mm medial head, left for the book pass); clippy clean; `./book/build.sh` built; labcheck 100/0; `sources.py check` passes.
 ## 2026-11-17 — Tissue round 11: the elbow flexors across their fibres (R14b)
 
 On `worktree-agent-a2233c538b1b78d0e` (base `190c19fe`); report `reports/tissue-round11-transverse.md`.
@@ -705,6 +717,7 @@ On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); repo
   - Solitro: AB-cut joint gives way between 2 and 5 N·m.
   - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
 - **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+- **Fixes (2026-11-18):** overlap relaxed over 9 stages (0.17 mm left; option `relax_6_stages` for the old model); `volume-tolerance` off by default; `estop` kept (34 % fewer step iterations, 18 % more in the turning). Curl re-recorded: MET, stray 1.86°, 6.72 N·m, 5,318 iterations (9.3 a solve), 794 s steps / 969 s, 0.38 mm into bone, 0.39 mm between muscles (passes), folds 507.
 
 ## 2026-11-17 — P18: why the elbow moment halves on the volume's surfaces
 
@@ -718,3 +731,49 @@ On `worktree-agent-a2a2f8bc9d46b1bcb` (from `190c19fe`, merged with `feature/acc
 - **New:** `crates/biomech_arm/tests/volume_moment.rs` (body-by-body elbow moment, binding and tension along each body; a regression test for the fix).
 - **Checks:** workspace 1,137 passed, 4 failed (the known: wrist strength, the atlas 2 kg curl, supraspinatus, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 
+
+## 2026-11-18 — Joint round 4: R17 on the seated elbow
+
+On `worktree-agent-a09031bf33d8d0e02` (base `0d211167`); report `reports/joint-round4-r17.md`.
+
+- **Built (seated elbow only; `elbow.json` byte-identical):**
+  - the radial head's play **on by default** for the seated elbow, in its definition (`ElbowDefinition::radial_play`, `[seated.radial_play]`); `ElbowOptions::rigid_radius` or `ELBOW_RADIUS=rigid` turns it off;
+  - `RadialPlay::r17()`: the oval's long axis at +33.46° (`deschrijver2019`), the head's centre 1.0 mm off the axis (`HeadCentre`; derived, lateral in neutral constructed);
+  - the notch's articular outline (`articular_cells`, 584 of 640 cells, 90 %);
+  - `tests/real_elbow_round4.rs` (T5 under the muscles, Solitro with flexion free, T3 over the outline); round 3's tests now also run R17's play.
+- **Results:**
+  - T3 over the outline: **pass** (6.7–18.6 % at 10 N, 60.0–65.2 % at 1280 N).
+  - T5: 1.22 mm unloaded (Kim 1.17 ± 0.56: pass); **FAIL** under 40 and 80 N per rotator (1.76, 2.64 mm); Geyer offset change 2.96 mm **FAIL**.
+  - Solitro, AOL cut: **FAIL** in every variant. Linear to 4 N·m at 0.58–0.64 N·m/°, then the head leaves the capitellum. The pivot sits at the radiocapitellar joint, but the posterior bundle's lever is 8–19 mm (R17: 31–37), its strain 17 % and its tension 128 N at 4 N·m. With flexion free, the joint extends 50° and gives way by 3 N·m.
+  - T4 mean share 37.6 % **FAIL**. T1 loaded passes at both angles.
+  - The seated curl with the play: stray 0.669° (rigid 0.110°), 3499 steps.
+- **Checks:** workspace 1,011 passed and 5 failed, all known (wrist strength, the atlas 2 kg curl, supraspinatus, `a_muscle_held_at_both_ends_pulls…`, the `real-elbow` lab's 139°); clippy clean; `./book/build.sh` built (register entries added); labcheck 100 laboratories, 0 failed.
+
+## 2026-11-18 — Book pass after the P17 defaults
+
+On `worktree-agent-ab5eaf3fcbd8c05a7` (base `fad6e0bd`), commit `0a4d7c7f`; every item of `book-pass-numbers.md` marked there.
+
+- **Chapters re-measured on the model** (tests and labs run): anatomy, whole-arm-1d (weight curl, seven-joint runs, strength under the scaling rule with the 85 mm medial head), real-elbow (curl and lab), arm/scaling, interfaces/remeshing, trust (the calibration sweep rerun: 1.10–1.30 now pass, best 1.93 SD), thin-bending (tissue round 11).
+- **The new defaults described** in equilibrium, saddles, coupling, inertia (the re-recorded curl), damping (a Prony-series section; η 25 → 20 Pa·s, the `damped-wobble` default changed and its figures re-measured), energy-ledger (the branches' line, P15's fact), stiff-steps, fibre-speed, stored-energy, fibres (`gennisson2010` registered, `reference/sources/book-pass-p17.toml`), tendon, weight, accuracy/stress. B-part cross-links and Next lines.
+- **Model files:** `spec.toml`'s elbow-flexor operating note and `arm.json`'s five provenance notes (values unchanged; `arm_builder --check` passes).
+- **Not re-measured:** P3's line search, factor reuse and growing steps and P11/P16's counts on the new path (whole-curl runs); the sentences say they were measured without the tissue's mass. `arm/limits.md` unwritten.
+- **Checks:** workspace (all crates but `kenoma_desktop`, which passed unchanged in the run before the edits) 6 failed: the four model failures (wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`) and two exposed once their numbers were updated: the stretching-tendon whole-arm run's medial-head fibre bound (1.004 against < 1.0) and the `real-elbow` lab failing to balance at 139° when stepped back from 140° (2 kg held). `proofs/check.sh` 113 theorems OK; `./book/build.sh` built; labcheck 100 laboratories, 0 failed; clippy (`biomech_labs`, `biomech_arm`, all targets) clean; `sources.py check` passes.
+
+## 2026-11-18 — P20: the real-elbow lab at 139° stepped back from 140°
+
+On `p20-real-elbow-139` (base `0d211167`). Report: `reports/p20-real-elbow-139.md`.
+
+- **Cause:** not a tissue default (the lab's line-muscle `RealElbow` and static Levenberg–Marquardt search read no `TISSUE_PATH`); the 85 mm medial head of triceps alone (bisected with the 114 mm values: no failure). Its passive tension at 139° (33.5 N, 14.9 N before) moves the passive-only first round onto the lateral crest of the trochlea's profile, where the profile's curvature jumps (−366 m⁻¹ to 0) and the contact force steps by about 11 µJ per 1 mm step; the search stalls at 2.37 µJ, above the lab's 1 µJ. A solver stall, not a loss of balance: the same pose is found from a fresh start and from 138° (opening 0.412°, posterior bundle 8.07 %, 223.8 N); 139° lies inside the measured passive range (`cdc-normal-rom`, 144.6°).
+- **Fix:** a warm-started search that finds no balance is made again from the unloaded rest pose at that bend; unchanged wherever the first search succeeds (1 of 261 one-degree steps needed it). New test `the_real_elbow_holds_2_kg_at_every_degree_of_its_bend_both_ways`; the failing test passes unchanged.
+- **Owner's decision:** a curvature-continuous continuation of the trochlea's profile beyond its crests (a model change; not done).
+- **Checks:** workspace 1,152 passed, 4 failed (the known wrist strength, supraspinatus fibre range, atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); `biomech_labs` all pass; clippy (`biomech_labs`, all targets) clean; rustfmt clean; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+
+## 2026-11-18 — R18 consolidated into the records
+
+On `worktree-agent-acf2855b4979642ff` (base `2498a1e1`). Reports R18a–R18h; no model, spec, book or code changed.
+
+- **Registry:** 529 new entries in eight new files (`reference/sources/nerves.toml`, `vessels.toml`, `shoulder-joints.toml`, `wrist-forearm-joints.toml`, `hand.toml`, `bone-tissue.toml`, `tendon-sheaths.toml`, `elbow-followups.toml`): 500 from the R18 Sources tables (duplicates across reports merged: `main2011`, `massaki2013`, `shiode2024`) and 29 ids that R13c, R14a, R14e, R14f, R14i, R14m, R15, R16 or R17 proposed and R18 reuses. Id collisions renamed: R18b `zhang2024` → `zhang2024artery`, R18c `tubbs2007` → `tubbs2007icl`; R18e `kerkhof2017` is the registered `kerkhof2018`. Seventeen DOIs the reports did not print were completed from Crossref. Notes added (no other field changed) to six existing entries where R18 records a correction or a deeper read: `lamas2023`, `cappelletti2022`, `voycheck2010`, `kerkhof2018`, `yang2024`, `myo-sim`.
+- **Measurements:** 9 new tables, 249 rows (`k_multi_nerves_r18a`, `k_multi_vessels_r18b`, `i_multi_shoulder_joints_r18c`, `i_multi_wrist_druj_r18d`, `b_multi_intrinsic_hand_architecture_r18e`, `i_multi_extensor_hood_r18e`, `l_multi_bone_tissue_r18f`, `k_multi_tendon_sheaths_gliding_r18g`, `i_multi_elbow_r18h`), with 91 new subject records (`subjects/r18-*.toml`) and five existing records extended. Adapted: R18c's and R18d's rows (meant for `reference/joints/`) were split into one value per row in the standard measurement columns; R18h's gained the `flexion_deg` column. Licence: the closed `qian2014` and `lee2008-extensor` tables and `crowe2020`'s Table E1 are kept only as derived ranges or differences; Jacobson 1992 (through Wang 2014) only as the two rows R18e printed. Report pseudo-ids (`r18f`, `r18g`, `derived:r18h`) replaced by the sources the derivations use; R18h's model-geometry lever row left out (no source).
+- **Data requests:** 92 rows added to `data-requests.md` (5 of them merged with earlier rows: Jacobson 1992, Uchiyama 1995, Ma 2013, Bjarnegård 2010, Bank 1999; Stouthandel and Kerkhof rows extended); R18b's brachial-artery ultrasound in section 5 marked "owner: not sending now, listed only"; counts in the header; R18 corrections in section 6.
+- **Roadmap:** Research ✓ with report ids for every R18 tissue; new section "Findings that change the build plan", every line *owner decision pending*.
+- **Checks:** `python3 tools/book/sources.py check` passes (1,893 sources); `cargo test -p biomech_labs --test labs every_lab_source_is_in_the_registry` passes.

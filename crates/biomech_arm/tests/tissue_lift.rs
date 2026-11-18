@@ -61,7 +61,9 @@ use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{
     Frame, RecordedBody, RecordedLoad, Recording, RecordingHeader, RunIdentity,
 };
-use biomech_arm::tissue_stress::{BodyStress, StressBody, StressRecorder, StressRecording};
+use biomech_arm::tissue_stress::{
+    BodyStress, BrickLattice, StressBody, StressRecorder, StressRecording,
+};
 use biomech_arm::Arm;
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
@@ -203,6 +205,8 @@ fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     }
     // The tissue's damping and energy ledger, when `TISSUE_PATH` names them.
     elbow.give_tissue_damping(&common::solver::tissue_damping()?)?;
+    // The cap on what an energy stop may leave unbalanced (round P17).
+    elbow.balance_cap = common::solver::balance_cap()?;
     Ok(elbow)
 }
 
@@ -388,7 +392,8 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // The stress at each recorded frame, when `TISSUE_STRESS_OUT` asks.
     let stress_out = std::env::var("TISSUE_STRESS_OUT").ok();
     let recorder = match &stress_out {
-        Some(_) => Some(StressRecorder::new(&elbow.bodies)?),
+        // With the lattice (stress file version 3, round P17).
+        Some(_) => Some(StressRecorder::new(&elbow.bodies)?.with_lattice()),
         None => None,
     };
     let mut stresses = Vec::new();
@@ -914,7 +919,15 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         let stresses: Vec<Vec<BodyStress>> = stresses.into_iter().collect::<Result<_, _>>()?;
         // The stress file names the recording by the bytes written.
         let identity = RunIdentity::of_recording_file(&bytes)?;
-        write_stress(path, &recording, identity, stresses, stress_seconds)?;
+        let lattices = StressRecorder::lattices(&elbow.bodies)?;
+        write_stress(
+            path,
+            &recording,
+            identity,
+            stresses,
+            lattices,
+            stress_seconds,
+        )?;
     }
     println!("whole run {:.0} s", started.elapsed().as_secs_f64());
 
@@ -964,6 +977,7 @@ fn write_stress(
     recording: &Recording,
     identity: RunIdentity,
     stresses: Vec<Vec<BodyStress>>,
+    lattices: Vec<BrickLattice>,
     seconds: f64,
 ) -> TestResult {
     let bodies = recording
@@ -982,7 +996,8 @@ fn write_stress(
         times,
         stresses,
     )?
-    .for_run(identity);
+    .for_run(identity)
+    .with_lattice(lattices)?;
     let bytes = file.to_bytes()?;
     std::fs::write(path, &bytes)?;
     println!(

@@ -1,0 +1,1072 @@
+# Subject and method records for the R18 tables k_multi_nerves_r18a, k_multi_vessels_r18b and
+# k_multi_tendon_sheaths_gliding_r18g. Schema: README.md. Written when R18 was consolidated (2026-11-18)
+# from each report's rows and summaries.
+
+[ai2025]
+source = "ai2025"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 30
+subject_type = ["cadaveric fresh"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the posterior interosseous artery: emergence below the lateral epicondyle and origin diameter."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Vietnamese donors."
+
+[amadio2013]
+source = "amadio2013"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "secondary: a review quoting the primary studies"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review"]
+method_detail = "Review of tendon gliding; the friction coefficient row summarises Uchiyama 1995 and 1997."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[ankolekar2021]
+source = "ankolekar2021"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 22
+n_specimens = 44
+subject_type = ["cadaveric embalmed"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 18, female = 4 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "formalin-fixed"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the anterior interosseous nerve origin relative to the inter-epicondylar line."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[azad2022]
+source = "azad2022"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 3, female = 9, unit = "wrists" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "preserved right wrists"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Extent of the extensor retinaculum relative to the radial and ulnar styloids."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[blond2002]
+source = "blond2002"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 10, female = 0 }
+side = "not read"
+dominance = "not read"
+condition = "healthy young men"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Labelled red cell scintigraphy of upper limb blood volume drained by elevation and by Esmarch bandage."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[cappelletti2022]
+source = "cappelletti2022"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 30
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = { mean = 39, sd = 9, min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 13, female = 17 }
+side = "not read"
+dominance = "not read"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound of the arm veins supine and standing; compliance and distensibility from the hydrostatic pressure change."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[contimica2016]
+source = "contimica2016"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 16
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen arms"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the palmar cutaneous branch of the median nerve relative to the wrist crease."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[duan2022]
+source = "duan2022"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 16
+n_specimens = 30
+subject_type = ["living"]
+age_y = { mean = 60.7, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 9, female = 7 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "controls without ulnar neuropathy (the study also has patients; only control rows are used)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound of the ulnar nerve and the medial epicondyle-olecranon ligament at the cubital tunnel, elbow extended and at 90 deg."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[filius2015]
+source = "filius2015"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = { mean = 42, sd = 12, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy controls (36 % men)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "7-15 MHz ultrasound of flexor tendon excursion at the carpal tunnel inlet, full extension to fingertips on the palm."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[filius2017]
+source = "filius2017"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 4
+n_specimens = 8
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 74, sd = "not recorded", min = 57, max = 83 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "0.49 N distal weight; 2 mm/s; 20 C saline drip"
+method_class = ["joint-level cadaver test"]
+method_detail = "FDS3 pulled to full excursion through the carpal tunnel with the SSCT intact and divided; force and stiffness."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Four pairs of hands, two male pairs."
+
+[grechenig2025]
+source = "grechenig2025"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 20
+subject_type = ["cadaveric embalmed"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "Thiel-embalmed"
+method_class = ["cadaver dissection measurement"]
+method_detail = "EPL angle at Lister's tubercle in wrist and thumb positions."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[guenoun2024]
+source = "guenoun2024"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 20
+n_specimens = 40
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "High-resolution ultrasound of Achilles paratenon thickness (and 8 cadavers)."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+notes = "Achilles tendon, not the arm."
+
+[gulihar2008]
+source = "gulihar2008"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 30
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 11, female = 4 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Distance of the axillary nerve below the lateral acromion with the arm neutral and abducted."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[haladaj2018]
+source = "haladaj2018"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 120
+n_specimens = 120
+subject_type = ["cadaveric embalmed"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 65, female = 55, unit = "limbs" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "formalin"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the radial artery origin in upper limbs; distance below the intercondylar line and prevalence of a high origin."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[hayashi2013]
+source = "hayashi2013"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 18
+n_specimens = 12
+subject_type = ["animal"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "mice 15-17 weeks; saline"
+method_class = ["joint-level cadaver test"]
+method_detail = "Gliding resistance of mouse deep digital flexor tendon (wild type, Prg4 -/-, heterozygous): 5 g weight, 50 deg, 0.25 mm/s."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Animal tissue (mouse)."
+
+[heers2003]
+source = "heers2003"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = 68, sd = "not read", min = 47, max = 84 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "4.9 N load"
+method_class = ["joint-level cadaver test"]
+method_detail = "Gliding resistance of the long head of biceps in the bicipital groove by abduction angle."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[holder2021]
+source = "holder2021"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 1403
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "flow-mediated dilation reference cohort"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Brachial artery diameter by ultrasound; reference percentile equations by sex and age."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[jadidi2021]
+source = "jadidi2021"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Planar biaxial tests at 0.01/s with SHG fibre dispersion; GOH constants per specimen. One specimen (25-year-old woman) is used here."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Superficial femoral artery, not an arm vessel."
+
+[jarosz2023]
+source = "jarosz2023"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 14
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 18, max = 40 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 14, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "trained men"
+preparation = "not applicable"
+method_class = ["in vivo elastography"]
+method_detail = "MyotonPRO dynamic stiffness of rectus femoris during blood flow restriction at 80 % arterial occlusion pressure."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Thigh muscle, not the arm."
+
+[kamenskiy2017]
+source = "kamenskiy2017"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 322
+n_specimens = "not recorded"
+subject_type = ["cadaveric, preservation not reported"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Axial in situ prestretch of femoropopliteal arteries against age by regression."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Leg artery, not an arm vessel."
+
+[kline1992]
+source = "kline1992"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh-frozen"
+method_class = ["joint-level cadaver test"]
+method_detail = "Flexor tendon bowstringing and excursion after transverse carpal ligament release."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[kociolek2016]
+source = "kociolek2016"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 16
+n_specimens = 16
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Colour Doppler ultrasound with motion capture; FDS motion relative to paratenon in zone V."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[kutsumi2004]
+source = "kutsumi2004"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 15
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["joint-level cadaver test"]
+method_detail = "Gliding resistance of EPL and EDC under the extensor retinaculum in 7 wrist positions."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[kwan1992]
+source = "kwan1992"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 9
+subject_type = ["animal"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "rabbit tibial nerve in vitro; zero-load length after 5 min free hang"
+method_class = ["tensile test, tissue strips"]
+method_detail = "In situ strain with knee and ankle at 90 deg, then tension to failure at 1 cm/min."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Animal tissue (rabbit)."
+
+[lamplot2020]
+source = "lamplot2020"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen forequarters"
+method_class = ["cadaver tendon excursion", "cadaver imaging"]
+method_detail = "Fluoroscopic excursion of the long head of biceps over the shoulder range (zone 3)."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[lin2019]
+source = "lin2019"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["animal"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "chicken FDP and sheath in PBS"
+method_class = ["other"]
+method_detail = "Tribometer: friction coefficient of chicken FDP against sheath at 0.4 and 0.8 N normal load, 0.5-2 mm/s."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Animal tissue (chicken)."
+
+[main2011]
+source = "main2011"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = "not recorded"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 30, max = 65 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 5, female = 5 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; 5 N axial preload; 37 C saline"
+method_class = ["joint-level cadaver test", "model fit"]
+method_detail = "Transverse indentation of the median nerve and flexor tendons in the carpal tunnel; first-order Ogden constants by finite-element inverse fit."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[mihata2025]
+source = "mihata2025"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 66.4, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 5, female = 2 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; shoulder at 60 deg scapular abduction, 40 N muscle loads"
+method_class = ["joint-level cadaver test"]
+method_detail = "3-D digitiser on six ~1 cm ulnar nerve segments from the arcade of Struthers to the cubital tunnel, elbow extended and at 90 deg; forearm supinated, wrist extended."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[moriya2010]
+source = "moriya2010"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 60
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 80.6, sd = "not recorded", min = 61, max = 97 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 7, female = 8 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; saline"
+method_class = ["joint-level cadaver test"]
+method_detail = "Gliding resistance of FDP through the A2 pulley: 4.9 N dead weight, 50 deg arc, 2 mm/s, before repair."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[moriya2012]
+source = "moriya2012"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = 36
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 70, sd = "not recorded", min = 26, max = 91 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 6, female = 7 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; saline"
+method_class = ["joint-level cadaver test"]
+method_detail = "Peak gliding resistance of FDP through the A2 pulley on the same rig."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[nagashima2022]
+source = "nagashima2022"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 77, sd = "not recorded", min = 61, max = 95 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 5, female = 1 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["joint-level cadaver test"]
+method_detail = "Coil strain gauge (15 mm) on the ulnar nerve 2 cm above the medial epicondyle, elbow 0-125 deg in the ULNT3 position, with and without simulated valgus/varus."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[pasiphol2024]
+source = "pasiphol2024"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 44
+n_specimens = 87
+subject_type = ["cadaveric embalmed"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 22, female = 22 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "embalmed"
+method_class = ["cadaver dissection measurement"]
+method_detail = "First extensor compartment length, retinaculum thickness and septum prevalence."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Thai donors."
+
+[petrova2025]
+source = "petrova2025"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 74.2, sd = 12, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 3, female = 2 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "autopsy veins"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Uniaxial tension of basilic vein wall."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[qawasmi2025pin]
+source = "qawasmi2025pin"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 29
+subject_type = ["cadaveric fresh"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh arms"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection measurement of radial nerve division and the arcade of Frohse against the radiocapitellar joint."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[root2013]
+source = "root2013"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 28
+n_specimens = 28
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 73, sd = "not recorded", min = 52, max = 92 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 14, female = 14 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the dorsal cutaneous branch of the ulnar nerve relative to the ulnar styloid and the distal ulnar articular surface."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[samarakoon2011]
+source = "samarakoon2011"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 25
+subject_type = ["cadaveric embalmed"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "embalmed"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the superficial branch of the radial nerve in forearms; distance of emergence above the radial styloid."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Sri Lankan donors."
+
+[schnizer1979]
+source = "schnizer1979"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Forearm volume change after 30 s grip at 60 % MVC (plethysmography, as the abstract reports)."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[shah2020]
+source = "shah2020"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen"
+method_class = ["joint-level cadaver test"]
+method_detail = "Wrist simulator with Z-plasty of extensor compartments 2-5; tendon forces from 50 deg flexion to 30 deg extension."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[shoap2024]
+source = "shoap2024"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh-frozen limbs"
+method_class = ["joint-level cadaver test"]
+method_detail = "ECU subsheath extent and width; ECU travel intact and after cutting."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[singh2020mcn]
+source = "singh2020mcn"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 24
+n_specimens = 24
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 64.8, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 8, female = 16 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection of the musculocutaneous nerve and its twigs relative to the coracoid tip."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[sun2008]
+source = "sun2008"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 42
+subject_type = ["animal"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "canine tendons frozen at -20 C; saline"
+method_class = ["joint-level cadaver test"]
+method_detail = "Gliding resistance of canine FDP through the proximal pulley after enzymatic and solvent treatments."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Animal tissue (dog)."
+
+[todo1986]
+source = "todo1986"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 22
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Radionuclide (99mTc red cell) forearm blood volume and venous capacity."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[tomazin2026]
+source = "tomazin2026"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 40
+subject_type = ["living"]
+age_y = { mean = 31.9, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 7, female = 13 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Ultrasound speckle tracking of the median nerve in the distal forearm, both arms, during elbow, wrist and finger motion."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[vandoesburg2012]
+source = "vandoesburg2012"
+tables = ["k_multi_nerves_r18a"]
+provenance = "primary"
+read = "full"
+n_subjects = 29
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = { mean = 35.5, sd = "not recorded", min = 22, max = 67 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 14, female = 15 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Transverse ultrasound of median nerve and flexor tendon motion in the carpal tunnel during finger and fist motions."
+basis = "R18a report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[vandoesburg2012a]
+source = "vandoesburg2012a"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 34
+n_specimens = 34
+subject_type = ["living"]
+age_y = { mean = 34.3, sd = "not recorded", min = 22, max = 67 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 17, female = 17 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy (the study also has CTS patients)"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "15 MHz longitudinal ultrasound of SSCT thickness at three levels."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[wang2018qims]
+source = "wang2018qims"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "full"
+n_subjects = 152
+n_specimens = 304
+subject_type = ["living"]
+age_y = { mean = 48.0, sd = 14.1, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 71, female = 81 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "asymptomatic adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "9-12 MHz ultrasound of fluid in peripheral joints and bursae, including the long-head biceps sheath."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Chinese population."
+
+[yoshii2008]
+source = "yoshii2008"
+tables = ["k_multi_tendon_sheaths_gliding_r18g"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 78.3, sd = "not read", min = 45, max = 91 }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 5, female = 5 }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh-frozen"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "All FDS pulled 40 mm at 2 mm/s; tendon and SSCT motion by fluoroscopy at wrist angles."
+basis = "R18g report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[zhang2025]
+source = "zhang2025"
+tables = ["k_multi_vessels_r18b"]
+provenance = "primary"
+read = "full"
+n_subjects = 304
+n_specimens = "not recorded"
+subject_type = ["living"]
+age_y = { mean = 41.7, sd = 11.3, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 146, female = 158 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Supine B-mode and Doppler ultrasound of brachial, radial and ulnar arteries: lumen diameter and flow."
+basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."

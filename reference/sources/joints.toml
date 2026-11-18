@@ -125,7 +125,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10721496/"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0 (the article's statement in the Europe PMC XML PMC10721496; Crossref agrees; read 2026-11-16)"
-notes = "title ending completed from index record (truncated there)"
+notes = "title ending completed from index record (truncated there) R18d (2026-11-18, reports/r18d-wrist-druj.md section 1.4) read Table 1 in full and found that the paper's text means (for example G1 4.3/5.9/7.9 mm) do not match its own Table 1, and that the 70/20/10 % load split (already in reference/joints/ligaments.csv) is not explained; R18d uses Table 1 and not the split. Table 1 control rows: reference/measurements/i_multi_wrist_druj_r18d.csv."
 
 [angelis2019]
 citation = "Angelis S, Apergis E, Vynichakis G, Triantafyllou S, et al. Anatomic Characteristics of the Distal Oblique Bundle of the Interosseous Membrane of the Forearm. Cureus 2019;11:e3964."
@@ -296,7 +296,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11445982/fullTextXML"
 read = "not read"
 verified = "2026-11-13"
 licence = "not captured"
-notes = "candidate source for distal humerus dimensions"
+notes = "candidate source for distal humerus dimensions R18h (2026-11-18, reports/r18h-elbow-followups.md section 2.3) read the full text (the Table, sagittal radii); its sagittal circle radii, halved from the printed diameters, are in reference/measurements/i_multi_elbow_r18h.csv."
 
 [fisk2007thesis]
 citation = "Fisk JP. Development and Validation of a Computational Musculoskeletal Model of the Elbow Joint. MS thesis, Virginia Commonwealth University, 2007."

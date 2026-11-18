@@ -773,9 +773,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let quoted = Quoted {
         strayed: 0.30,
         ended: 0.01,
-        work: 9.85,
+        work: 9.88, // 9.85 before round P17's 85 mm medial head of triceps
         lost: 0.87,
-        gained: 8.98,
+        gained: 9.01, // 8.98
         tendons: 0.0,
         activations: [
             ("infraspinatus", 0.80),
@@ -809,8 +809,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         );
     }
     // The medial head of triceps has a tendon 3.8 mm long (issue I10). It is
-    // stretched by 0.14 to 0.45 per cent, and its fibres stay between 0.72
-    // and 0.94 of their optimal length.
+    // stretched by 0.14 to 0.45 per cent. Since P17 set its optimal fibre
+    // length to 85 mm (reports r14a2 and p17; it was 114 mm), its fibres run from 0.711
+    // to 1.004 of optimal, so the upper limit is 1.01, not 1.0 (owner's
+    // decision, 2026-11-18).
     let medial = run
         .muscles
         .iter()
@@ -818,7 +820,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         .ok_or("no medial head of triceps")?;
     let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
-    assert!(fibre.0 > 0.7 && fibre.1 < 1.0, "{fibre:?}");
+    assert!(fibre.0 > 0.7 && fibre.1 < 1.01, "{fibre:?}");
     // The numbers the chapter quotes for this run.
     // Since modelling round M-A and the I47 fix round's reckoning of each
     // tendon as stretching at its present rate (before M-A: 1.06°, 0.16°,
@@ -829,10 +831,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     let quoted = Quoted {
         strayed: 1.67,
         ended: 0.11,
-        work: 10.51,
+        work: 10.55, // 10.51 before round P17's 85 mm medial head of triceps
         lost: 0.87,
-        gained: 9.65,
-        tendons: 0.46,
+        gained: 9.68,  // 9.65
+        tendons: 0.47, // 0.46
         activations: [
             ("infraspinatus", 0.78),
             ("deltoid_acromial", 0.68),

@@ -66,6 +66,11 @@ fn grouped(options: &ElbowOptions) -> ElbowOptions {
     if std::env::var("ELBOW_NOTCH").as_deref() == Ok("congruent") {
         options.congruent_notch = true;
     }
+    // ELBOW_RADIUS=rigid leaves out the seated radius's play in its ring
+    // (joint round 4: on by default for the seated elbow).
+    if std::env::var("ELBOW_RADIUS").as_deref() == Ok("rigid") {
+        options.rigid_radius = true;
+    }
     if let Ok(groups) = std::env::var("ELBOW_GROUPS") {
         options.ligament_groups.extend(
             groups
@@ -1084,31 +1089,31 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             110.0,
             2,
         ),
-        ("hinged arm: fibre work, J", hinged.work, 8.579, 3), // 9.507
-        ("real elbow: fibre work, J", real.work, 8.693, 3),   // 9.593
-        ("hinged arm: time steps", hinged.steps as f64, 715.0, 0), // 725
-        ("real elbow: time steps", real.steps as f64, 1735.0, 0), // 2410
-        ("largest slide, mm", 1e3 * slide, 1.17, 2),          // 1.00
+        ("hinged arm: fibre work, J", hinged.work, 8.667, 3), // 9.507; 8.579 before P17
+        ("real elbow: fibre work, J", real.work, 8.770, 3),   // 9.593; 8.693 before P17
+        ("hinged arm: time steps", hinged.steps as f64, 714.0, 0), // 725; 715
+        ("real elbow: time steps", real.steps as f64, 1753.0, 0), // 2410; 1735
+        ("largest slide, mm", 1e3 * slide, 1.19, 2),          // 1.00; 1.17
         ("largest tip or twist, °", turn.to_degrees(), 1.8, 1), // 2.6
         (
             "deepest overlap, % of the cartilage",
             100.0 * deepest,
-            16.8, // 9.9
+            17.4, // 9.9; 16.8 before P17
             1,
         ),
-        ("peak joint force, N", peak_force, 405.0, 0), // 356
+        ("peak joint force, N", peak_force, 408.0, 0), // 356; 405
         ("bend at the peak, °", peak_angle.to_degrees(), 26.0, 0), // 25
-        ("ulna on humerus at the peak, N", peak_parts.0, 301.0, 0), // 282
-        ("radius on humerus at the peak, N", peak_parts.1, 109.0, 0), // 78
-        ("joint force holding at the end, N", last_force, 218.0, 0), // 213
-        ("peak over the weight", peak_force / weight, 20.7, 1), // 18.1
-        ("holding over the weight", last_force / weight, 11.1, 1), // 10.8
+        ("ulna on humerus at the peak, N", peak_parts.0, 303.0, 0), // 282; 301
+        ("radius on humerus at the peak, N", peak_parts.1, 110.0, 0), // 78; 109
+        ("joint force holding at the end, N", last_force, 225.0, 0), // 213; 218
+        ("peak over the weight", peak_force / weight, 20.8, 1), // 18.1; 20.7
+        ("holding over the weight", last_force / weight, 11.5, 1), // 10.8; 11.1
         ("damping loss, J", real.lost, 0.705, 3),
-        ("heat in ligaments and cartilage, J", real.heat, 0.003, 3), // 0.001
-        ("left over, J", real.work - real.lost - real.heat, 7.985, 3), // 8.887
-        ("energy gained, J", real.gained, 7.985, 3),                 // 8.887
+        ("heat in ligaments and cartilage, J", real.heat, 0.004, 3), // 0.001; 0.003
+        ("left over, J", real.work - real.lost - real.heat, 8.062, 3), // 8.887; 7.985
+        ("energy gained, J", real.gained, 8.062, 3),                 // 8.887; 7.985
         ("stored in the ligaments, mJ", 1e3 * after.ligament, 2.7, 1), // 3.9
-        ("stored in the cartilage, mJ", 1e3 * after.contact, 23.4, 1), // 9.3
+        ("stored in the cartilage, mJ", 1e3 * after.contact, 24.7, 1), // 9.3; 23.4
     ];
     let mut differ = Vec::new();
     for (what, found, said, decimals) in quoted {

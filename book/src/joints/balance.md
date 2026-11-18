@@ -136,7 +136,7 @@ The lab applies the torque to the elbow model with every ligament and both pairs
 
 - **Time.** The search finds where the joint settles. Its steps are steps of a calculation and say nothing about how fast the joint gets there. [Stage 4](real-elbow.md) lets the same joint move in time.
 - **A choice among many balances.** A joint that is slack everywhere is in balance over a small range of poses, and the search stops at the first one it reaches. The resting pose of an unloaded joint is therefore known only to within the joint's play.
-- **A capsule and a bony stop.** Without them a cut ligament leaves nothing to balance the load. No stiffness for the capsule of the elbow was found to give it ([Rahman et al. 2018, Discussion](../appendix/sources.md#rahman2018msk)).
+- **A capsule and a bony stop.** Without them a cut ligament leaves nothing to balance the load. No stiffness for the capsule of the elbow was found to give it ([Rahman et al. 2018, Discussion](../appendix/sources.md#rahman2018msk)). The tissue arm, which comes later, wraps its elbow in a capsule of bricks with two families of fibres, described in [Fabrics: two families of fibres](../interfaces/fabrics.md); this joint model has none.
 - **Muscles that respond.** Here the bend is held and the loads are fixed. In life the muscles change their pull as the joint gives. [Stage 4](real-elbow.md) lets muscles hold a weight.
 - **Speed for large models.** Measuring the stiffness table by nudging each freedom is affordable for five freedoms. Bodies with thousands of unknowns need the methods of [Solving many equations at once](../solving/linear-systems.md).
 
@@ -146,6 +146,6 @@ The lab applies the torque to the elbow model with every ligament and both pairs
 - Newton's method steps by the out-of-balance force divided by the stiffness. Near the answer each step roughly squares the error.
 - A slack joint has no stiffness, and a barely loaded one has too little. Added stiffness makes the step short and downhill; the simulator raises it when a step fails and lowers it when a step succeeds.
 - With five freedoms the step solves $(K + \mu I)\,\Delta = f$, with slides and turns each measured in a step of their own.
-- When a cut ligament leaves nothing to resist a load, no balance exists and the search runs away. The model's elbow has no capsule to catch it.
+- When a cut ligament leaves nothing to resist a load, no balance exists and the search runs away. This joint model's elbow has no capsule to catch it.
 
 **Next:** every piece is in place. [Stage 4](real-elbow.md) assembles the real elbow and holds it against measurement.

@@ -270,7 +270,34 @@ impl RealElbowLab {
     /// `warm` (the resting and loaded poses of a nearby bend) when given.
     /// Returns the resting pose with it, and nothing when the unloaded
     /// joint has no resting pose there.
+    ///
+    /// A search started from a nearby bend that finds no balance is made
+    /// again from the joint resting unloaded at this bend, as at a fresh
+    /// start. The search can stall where the force of the joint surfaces
+    /// is not smooth: the trochlea's fitted profile ends at the crests of
+    /// its medial flange and lateral ridge and continues beyond them as a
+    /// cone, so the push of a point of the notch that crosses a crest
+    /// changes direction there by a step. Holding 2 kg at 139°, reached
+    /// from 140°, the search stops 2.4 µJ short of balance with a point on
+    /// the lateral crest, though the joint balances there from a fresh
+    /// start (round P20). Where the first search finds a balance it is
+    /// kept, so this changes nothing else.
     fn settled(
+        &self,
+        joint: &Joint,
+        degrees: f64,
+        warm: Option<&(DVector<f64>, DVector<f64>)>,
+    ) -> Result<Option<AtBend>, LabError> {
+        let found = self.settled_from(joint, degrees, warm)?;
+        let balanced = matches!(found, Some((_, Some(_))));
+        if balanced || warm.is_none() || self.load() <= 1 {
+            return Ok(found);
+        }
+        self.settled_from(joint, degrees, None)
+    }
+
+    /// [`Self::settled`] from one start, without the second try.
+    fn settled_from(
         &self,
         joint: &Joint,
         degrees: f64,

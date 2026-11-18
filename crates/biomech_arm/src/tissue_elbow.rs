@@ -92,7 +92,9 @@ use crate::tissue_definition::TissueDefinition;
 use crate::tissue_mass::{give_mass, SegmentShare, TissueMass, TissueMassError};
 use crate::{Arm, ArmError};
 
+mod balance_cap;
 mod step_control;
+pub use balance_cap::{BalanceCap, ACTIVE, PROPOSED_FRACTION};
 pub use step_control::StepControl;
 
 /// Every joint of the arm but the elbow.
@@ -325,6 +327,10 @@ pub struct TissueElbow {
     /// Tissue solves and their iterations since the elbow was built.
     pub solves: usize,
     pub iterations: usize,
+    /// Round P17: before each tissue solve, cap what its energy stop may
+    /// leave unbalanced at a node at this share of the active muscles'
+    /// pulls ([`BalanceCap`]); `None` leaves the path's own cap.
+    pub balance_cap: Option<BalanceCap>,
     fibres: Vec<FibreState>,
     motion: Option<Motion>,
     /// The skeleton the elbow is moved with when the tissue has its own
@@ -381,6 +387,7 @@ impl TissueElbow {
             model_error: ModelErrorEstimate::default(),
             solves: 0,
             iterations: 0,
+            balance_cap: None,
             fibres: Vec::new(),
             motion: None,
             moved: None,
@@ -750,6 +757,11 @@ impl TissueElbow {
                 drive.resume(self.pose(), DVector::from_element(1, self.qd), load)?
             }
         };
+        if let Some(cap) = self.balance_cap {
+            let floor = self.bodies.tissue.settings.newton.force_tolerance;
+            self.bodies.tissue.path.newton.near.force_cap =
+                cap.cap(&self.bodies, &motion.load, &self.activations, floor);
+        }
         let shape: TissueShape = self.bodies.tissue.shape();
         let wanted = self.bodies.activations(activations);
         let stepped = drive.step(&mut self.bodies.tissue, &mut motion, &wanted, time_step);
@@ -833,26 +845,7 @@ impl TissueElbow {
     ) -> Result<ElbowSample, ElbowError> {
         let (line_moment, line_pulls) = self.line_now()?;
         let load = self.load.as_ref();
-        let pulls = self
-            .bodies
-            .bodies
-            .iter()
-            .enumerate()
-            .map(|(index, body)| {
-                load.and_then(|load| load.bodies.get(index))
-                    .map_or(0.0, |found| match body.insertion_link {
-                        Some(link) => found
-                            .attachments
-                            .iter()
-                            .filter(|entry| entry.link == link)
-                            .map(|entry| entry.force.norm())
-                            .sum(),
-                        // A body that ends on another muscle pulls through
-                        // its tie.
-                        None => found.ties.iter().map(|tie| tie.force.norm()).sum(),
-                    })
-            })
-            .collect();
+        let pulls = balance_cap::body_pulls(&self.bodies, load);
         Ok(ElbowSample {
             time,
             target,

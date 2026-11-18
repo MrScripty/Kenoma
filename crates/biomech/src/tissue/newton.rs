@@ -1132,6 +1132,12 @@ pub fn minimise_with(
     };
     // The record of the search ([`PathOptions::near`]).
     let mut observer = SearchObserver::new(path.near.observe, system);
+    // Each node's share of the force tolerance
+    // ([`NearBalanceOptions::volume_scaled`]); none unless asked.
+    let shares = path
+        .near
+        .volume_scaled
+        .map(|floor| near_balance::tolerance_shares(&system.lumped_volumes(), floor));
     for iteration in 0..=options.max_iterations {
         let (mut residual, largest) = free_residual(&state.gradient, loads, held);
         if iteration == 0 {
@@ -1158,7 +1164,11 @@ pub fn minimise_with(
             Some(_) => semismooth::residual(&constraints, x)?,
             None => 0.0,
         };
-        let balanced = largest <= options.force_tolerance && unmet <= options.force_tolerance;
+        let tested = match &shares {
+            Some(shares) => near_balance::scaled_largest(&residual, shares),
+            None => largest,
+        };
+        let balanced = tested <= options.force_tolerance && unmet <= options.force_tolerance;
         if balanced || iteration == options.max_iterations {
             counters::add(Counter::Iterations, iteration as u64);
             observer.finish(iteration, x, largest, balanced, options.force_tolerance);
@@ -1545,7 +1555,8 @@ pub fn minimise_with(
         // The energy test near the balance ([`NearBalanceOptions::energy_stop`]):
         // the step promises less than the energy asked for, and is not taken.
         if let Some(energy) = path.near.energy_stop {
-            if newton_kind && largest < near_balance::NEAR && -0.5 * slope < energy {
+            let capped = path.near.force_cap.is_none_or(|cap| largest <= cap);
+            if newton_kind && largest < near_balance::NEAR && capped && -0.5 * slope < energy {
                 counters::add(Counter::Iterations, iteration as u64);
                 observer.finish(iteration, x, largest, true, options.force_tolerance);
                 return Ok(NewtonReport {

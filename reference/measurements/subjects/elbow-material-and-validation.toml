@@ -372,7 +372,7 @@ basis = "Methods of the PMC author manuscript (PMC2819238, NCBI efetch), re-read
 
 [voycheck2010]
 source = "voycheck2010"
-tables = ["i_elbow_ligament_material"]
+tables = ["i_elbow_ligament_material", "i_multi_shoulder_joints_r18c"]
 provenance = "primary"
 read = "abstract"
 n_subjects = "not read"

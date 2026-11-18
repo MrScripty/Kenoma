@@ -37,6 +37,12 @@ struct Variant {
     /// Options of `tissue-spec.toml` turned on.
     #[serde(default)]
     tissue: Vec<String>,
+    /// Build the variant's own `tissue.json` from its arm even with no
+    /// tissue option on (round P17): the shapes made free of overlap depend
+    /// on the line muscles' fibre lengths, so a variant that restores an
+    /// earlier fibre length restores the earlier tissue only so.
+    #[serde(default)]
+    own_tissue: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -96,7 +102,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             source,
         })?;
         let options: tissue::Options = variant.tissue.iter().cloned().collect();
-        if !options.is_empty() {
+        if !options.is_empty() || variant.own_tissue {
             let extras =
                 tissue::build_variant(atlas, arm_directory, &out, &definition, &options, false)?;
             // A muscle carved to make room for a constructed body keeps the

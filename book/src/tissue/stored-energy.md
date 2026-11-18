@@ -64,7 +64,7 @@ The **neo-Hookean solid** is the material whose stored energy density is
 
 $$ W = \frac{\mu}{2}\,(I_1 - 3) $$
 
-for deformations that keep the volume. In words: **the stored energy is half a constant $\mu$ times the amount by which the sum of the squared stretch ratios exceeds its value at rest.** The constant $\mu$ is in pascals. This is the law the simulator uses for the soft material in which muscle fibres lie, which this book calls the **ground substance**. The form of the law, and the term that is added to it when the volume does change, follow [Bower 2025, section 3.5.5](../appendix/sources.md#bower-solids); the [next chapter](volume.md) is about that added term.
+for deformations that keep the volume. In words: **the stored energy is half a constant $\mu$ times the amount by which the sum of the squared stretch ratios exceeds its value at rest.** The constant $\mu$ is in pascals. This is the law the simulator uses for the soft material in which muscle fibres lie, which this book calls the **ground substance**. In the arm's muscles the law gives the shape of the energy, but its constant depends on how fast the tissue is loaded, from 448 Pa when it is held for a long time to 5.3 kPa when it is shaken at 300 Hz; the value used in this chapter, $\mu = 5.23$ kPa, is the fast one, measured with shear waves near 300 Hz. [Tissue that loses energy](../solving/damping.md) describes that dependence. The form of the law, and the term that is added to it when the volume does change, follow [Bower 2025, section 3.5.5](../appendix/sources.md#bower-solids); the [next chapter](volume.md) is about that added term.
 
 ## What the constant means
 
@@ -158,7 +158,7 @@ The neo-Hookean solid cannot do that. It has one shear modulus, the same at ever
 - **Change of volume.** The closed form assumed the volume was exactly kept. [Tissue keeps its volume](volume.md) deals with the small change there is, and with the constant that controls it.
 - **Fibres.** This solid is the same in every direction. Muscle and tendon are not. [Fibres in three dimensions](fibres.md) gives the material a direction.
 - **Stiffening with stretch.** One shear modulus serves every stretch here, against the measurements above.
-- **Loss of energy.** An elastic material gives back all the work done on it. The chapter on [tendon](../muscle/tendon.md) noted that real tendon does not. The ground substance here always does, and no later chapter changes that.
+- **Loss of energy.** An elastic material gives back all the work done on it. The chapter on [tendon](../muscle/tendon.md) noted that real tendon does not. The ground substance here always does. The arm's muscle ground substance does not: it loses about the same share of the work, a loss tangent of about 0.33, at every rate of loading from 0.01 to 800 Hz, as [Tissue that loses energy](../solving/damping.md) describes.
 - **The search for the balanced shape.** The simulator's side of the comparison was taken on trust here. [Cutting a body into bricks](elements.md) and [Finding the shape that balances](equilibrium.md) explain it.
 
 ## Summary

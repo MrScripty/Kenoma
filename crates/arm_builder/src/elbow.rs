@@ -1354,6 +1354,7 @@ fn definition(
         clearance: ulnar_clearance,
         cartilage: cartilage(thickness.trochlea_mm + notch_layer),
         incongruity: None,
+        articular_cells: None,
     };
     let ball = humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let humeroradial = HumeroradialDefinition {
@@ -1653,6 +1654,7 @@ fn definition(
             ),
         ],
         seating: None,
+        radial_play: None,
     };
     // The definition must assemble before it is written.
     RealElbow::assemble(

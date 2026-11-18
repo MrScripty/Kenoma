@@ -72,7 +72,7 @@ $$ \alpha_m = \frac{\rho_\infty - 1}{\rho_\infty + 1}, \qquad \gamma = \tfrac12 
 
 A fast vibration's energy goes as the square of its amplitude, so after $n$ steps $\rho_\infty^{2n}$ of it is left. To leave 1 % takes $n = \ln 0.01 / (2\ln\rho_\infty)$ steps: 3.3 at $\rho_\infty = 0.5$, 10.3 at 0.8, 22 at 0.9. At 5 ms steps, 0.8 forgets a kick in about 50 ms.
 
-One more detail decides the first step. The Newmark rules carry the acceleration from step to step, and the simulator starts them at rest with zero acceleration. A block let go from a bent shape is out of balance at that moment, so its true acceleration is not zero, and the first step comes out half a step late. The cure is to start from the acceleration the forces give, $M a_0 = f - \nabla E(x_0)$, a cheap solve with a lumped mass matrix.
+One more detail decides the first step. The Newmark rules carry the acceleration from step to step, and the simulator starts them at rest with zero acceleration. A block let go from a bent shape is out of balance at that moment, so its true acceleration is not zero, and the first step comes out half a step late. The cure is to start from the acceleration the forces give, $M a_0 = f - \nabla E(x_0)$, a cheap solve with a lumped mass matrix. The simulator's arm starts that way; the laboratory below starts from zero, to show the late first step.
 
 ## A worked example
 
@@ -99,6 +99,12 @@ The lab is the cube of the worked example. The top's movement is drawn on a rule
 5. **No inertia.** Choose "no inertia". The massless block is in balance at once: it is back in its unbent shape after the first step, and nothing rings.
 6. **Against the forearm.** Compare the frequency with the 13.4 Hz measured on the forearm, marked on the plot's axis.
 
+## The simulator's arm
+
+The arm built of tissue bodies is solved with all of this by default. Its tissue has weight and inertia, stepped by the Bossak rule with $\rho_\infty = 0.5$, which leaves 1 % of a kick's energy after three or four steps and keeps the resolved wobble, and each run starts from the consistent acceleration. Its muscle tissue loses energy the way the next chapter describes, its tendons too, and each step's search is the shifted search of [Steps near a saddle](saddles.md), stopped by the energy it would still gain.
+
+With those settings the arm curls 2 kg from 20° to 110° in a second and holds it. The elbow peaks at 110.5° and ends 0.29° from 110°, never more than 1.86° from the wanted path, with a joint moment of 6.72 N·m at the end. The searches took 5,318 Newton steps, 9.3 a time step, and the whole run about 16 minutes on a desktop computer. No muscle ends up more than 0.38 mm inside a bone, and no two neighbouring muscles more than 0.39 mm inside each other. The fibres did 13.97 J of work and the tissue 11.11 J on the skeleton. Set beside the same curl of a tissue without mass, damping or rate dependence, and an arm whose medial head of triceps had longer fibres, the elbow differs by up to 1.10°, its moment by up to 2.29 N·m and the muscles' pulls by up to 44.5 N, and at the end the middle of each muscle's surface lies 0.8 to 3.9 mm from where it was. Those differences are of a changed material and model, not of a changed integrator: the amplification above says the slow curl's inertia alone moves the elbow by a tenth of a degree.
+
 ## Check against measurement
 
 The forearm's soft tissue vibrated at 13.4 ± 2.2 Hz after impacts, and moved 1.7 ± 0.3 cm ([Pain and Challis 2002](../appendix/sources.md#pain2002)). The 40 mm cube rings at 10.3–10.4 Hz, 7 % below the lower edge of that spread; a 32 mm cube rings at 12.8–13.0 Hz, within it. That is the right size of frequency, not a test of the arm's bellies, whose sizes, attachments and neighbours differ. In the simulated fast curl the bellies swing by centimetres at the stop, the size of the forearm's measured movement, but under a different loading. The measured wobble also dies within about two oscillations, which the next chapter takes up.
@@ -107,7 +113,7 @@ The forearm's soft tissue vibrated at 13.4 ± 2.2 Hz after impacts, and moved 1.
 
 - **The tissue's own damping.** The cube here has none: whatever decay it shows is the integrator's. [Tissue that loses energy](damping.md) adds it.
 - **An account of where the energy goes.** [Keeping the books on energy](energy-ledger.md) builds it.
-- **Starting from the true acceleration.** The Newmark rules start from zero acceleration, which puts the first step half a step late when the tissue starts out of balance.
+- **Starting from the true acceleration, in the laboratory.** The laboratory's Newmark rules start from zero acceleration, which puts the first step half a step late when the tissue starts out of balance; the simulator's arm starts from the true one.
 - **Solving tissue and skeleton as one.** The tissue's inertial pull on the bones is computed at the pose the skeleton predicts, as in [Tissue and skeleton together](coupling.md). This is stable while the tissue carried is a small part of what the joint swings, 0.2–0.4 % at the elbow.
 - **Contact in time.** How a contact that changes during a step meets a rule that keeps energy is in [Keeping the books on energy](energy-ledger.md).
 

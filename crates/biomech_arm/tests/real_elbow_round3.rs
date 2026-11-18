@@ -69,21 +69,22 @@ fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
     Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
 }
 
-/// The variants of the radial head's play to run: none, then R16's ring
-/// (`RADIAL_PLAY=none` for none only).
+/// The variants of the radial head's play to run: none, R16's ring, then
+/// joint round 4's (R17's), the seated default (`RADIAL_PLAY=none` for none
+/// only, `RADIAL_PLAY=r17` for the default only).
 fn plays() -> Vec<Option<RadialPlay>> {
-    if std::env::var("RADIAL_PLAY").as_deref() == Ok("none") {
-        vec![None]
-    } else {
-        vec![None, Some(RadialPlay::r16())]
+    match std::env::var("RADIAL_PLAY").as_deref() {
+        Ok("none") => vec![None],
+        Ok("r17") => vec![Some(RadialPlay::r17())],
+        _ => vec![None, Some(RadialPlay::r16()), Some(RadialPlay::r17())],
     }
 }
 
 fn play_name(play: &Option<RadialPlay>) -> &'static str {
-    if play.is_some() {
-        "play"
-    } else {
-        "rigid"
+    match play {
+        None => "rigid",
+        Some(p) if *p == RadialPlay::r16() => "play",
+        Some(_) => "play-r17",
     }
 }
 
@@ -96,6 +97,9 @@ fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
         radial_head: setup.radial_head,
         congruent_notch: setup.congruent,
         radial_play: setup.play,
+        // Without a play asked for, the radius is rigid (joint round 4 put
+        // the play in the seated definition).
+        rigid_radius: setup.play.is_none(),
         ..ElbowOptions::default()
     };
     Ok(RealElbow::assemble(
@@ -322,38 +326,44 @@ fn t1_dish_bearing_at_the_seat() -> TestResult {
     // the bearing point within 20° of the dish's middle. The dish's axis is
     // printed against the forearm's (published composite 9.8-12.2°, the
     // atlas expected above it; the neck's is in elbow-seated-report.md).
-    let elbow = model(&Setup::seated())?;
-    let definition = &elbow.definition;
-    let dish = definition.humeroradial.dish.as_ref().ok_or("no dish")?;
-    let forearm = Vector3::from(definition.joints[5].axis).normalize();
-    println!(
-        "T1 dish axis to the forearm axis {:.1}° (published composite 9.8-12.2°; atlas above it); half-angle (rim) {:.1}°",
+    let mut passed = true;
+    for play in plays() {
+        let label = play_name(&play);
+        let elbow = model(&Setup {
+            play,
+            ..Setup::seated()
+        })?;
+        let definition = &elbow.definition;
+        let dish = definition.humeroradial.dish.as_ref().ok_or("no dish")?;
+        let forearm = Vector3::from(definition.joints[5].axis).normalize();
+        println!(
+        "T1 {label} dish axis to the forearm axis {:.1}° (published composite 9.8-12.2°; atlas above it); half-angle (rim) {:.1}°",
         (-Vector3::from(dish.axis)).angle(&forearm).to_degrees(),
         definition.humeroradial.dish_half_angle.to_degrees()
     );
-    let reference = elbow.arm.coordinates[elbow.coordinates.flexion]
-        .reference
-        .to_degrees();
-    let mut passed = true;
-    for flexion in [reference, 90.0] {
-        let q = rest(&elbow, flexion, 0.0)?;
-        let (angle, gap) = bearing(&elbow, &q)?;
-        println!("T1 {flexion:5.1}° neutral, unloaded: bearing {angle:.1}° from the dish's middle (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
-        passed &= angle <= 20.0;
-        match balance(
-            &elbow,
-            &q,
-            &axial_free(&elbow, false),
-            &axial_loads(&elbow, 100.0),
-        )? {
-            Some(loaded) => {
-                let (angle, gap) = bearing(&elbow, &loaded)?;
-                println!("T1 {flexion:5.1}° neutral, 100 N: bearing {angle:.1}° (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
-                passed &= angle <= 20.0;
-            }
-            None => {
-                println!("T1 {flexion:5.1}° neutral, 100 N: no balance FAIL");
-                passed = false;
+        let reference = elbow.arm.coordinates[elbow.coordinates.flexion]
+            .reference
+            .to_degrees();
+        for flexion in [reference, 90.0] {
+            let q = rest(&elbow, flexion, 0.0)?;
+            let (angle, gap) = bearing(&elbow, &q)?;
+            println!("T1 {label} {flexion:5.1}° neutral, unloaded: bearing {angle:.1}° from the dish's middle (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
+            passed &= angle <= 20.0;
+            match balance(
+                &elbow,
+                &q,
+                &axial_free(&elbow, false),
+                &axial_loads(&elbow, 100.0),
+            )? {
+                Some(loaded) => {
+                    let (angle, gap) = bearing(&elbow, &loaded)?;
+                    println!("T1 {label} {flexion:5.1}° neutral, 100 N: bearing {angle:.1}° (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
+                    passed &= angle <= 20.0;
+                }
+                None => {
+                    println!("T1 {label} {flexion:5.1}° neutral, 100 N: no balance FAIL");
+                    passed = false;
+                }
             }
         }
     }
@@ -743,7 +753,7 @@ fn t5_sagittal_radiocapitellar_offset_against_geyer() -> TestResult {
         );
             offsets.push(offset);
             if let Some(ring) = elbow.state(&q)?.annular {
-                heads.push(ring.displacement);
+                heads.push(ring.head_centre);
             }
         }
         if let [first, .., last] = heads.as_slice() {
