@@ -848,3 +848,29 @@ On `worktree-agent-a58370d075ca30a3b` (base `f7f60017`, merged again at `56a697b
 - **Data:** `reference/measurements/i_shoulder_girdle_round1.csv` (Kolz static rest rows, composite, atlas, adopted, model AHD, koh2005 AC/CC/SC interim rows).
 - **Checks:** see the report's section 5 and the hand-back (workspace tests, clippy, WASM build, labcheck).
 - **Owner decisions:** girdle on by default; the rest-pose compromise; capsule zero-load from Moore or Nourissat; PB-IGHL's second taut angle.
+
+## 2026-11-18 — Tissue round 13: anchorage on the default path (lane A1)
+
+On `worktree-agent-ab4564453e7c6294d` (base `f7f60017`, merged `9fa748ea`). Report `reports/tissue-round13-anchorage.md`. Owner approval of 2026-11-18: anchor and slide as the anatomy does.
+
+- **Step 1.** `held_tendon_of_origin_only` is written for both surfaces (`arm_builder`). The atlas long head of biceps is no longer bound at its belly's start. Over the 12 steps the moment moves 3.791 → 3.789 N·m.
+- **Step 2, the audit.** Every bound area was checked against R13a, R18f sections 5–6 and the footprint tables. The new script `tools/research/tissue13/anchorage_audit.py` and the ignored test `anchorage.rs` do the audit.
+- **Fixed and committed:**
+  - the lateral head of triceps is bound above the radial groove: round 12's band, now without its option. 17.2 cm² instead of 32.2; relaxed, it pulls 35.9 / 47.1 N at 90 / 110°, where the base pulled 88.0 / 127.7 N and the line muscle pulls 34.6 / 47.3 N;
+  - brachioradialis is bound on the base of the styloid, 17–31 mm from its tip (new landmark `radial_styloid_tip`; `koh2006` lead, `gray1918`). It was bound 3–16 mm from the tip.
+- **Tried and failed:** the medial head bound below the groove. Its freed upper part lay 8.6–12.8 mm inside the short head of biceps during the curl; the entry is left commented out in `tissue-spec.toml`.
+- **New toggle:** `BodySettings::bind_by_area` (`TISSUE_BIND=area[:share]`, new module `tissue_binding.rs`), off by default. It binds a cube's corners when the cube holds ≥ 0.1 of a cube face of footprint area. The atlas and volume paths then agree (brachialis origin 187 / 187 nodes, against 141 / 208 with the vertex rule).
+- **P21's long head of triceps** (half active, atlas pose): 0.852 on the rebuilt tissue and 0.873 with the toggle, against 0.819 at base. `a_muscle_held_at_both_ends…` passes.
+- **Rebuilt:** `tissue.json`, `tissue-volume.json`, their reports, and `recordings/elbow-curl.kenrun`.
+- **The 2 kg curl:** MET. Peak 110.3°, end 0.21° off, stray 1.56°, 6.85 N·m at the end. 4,942 iterations (8.1 a solve); 0.39 mm into bone, 0.40 mm between paired muscles; 395 folds; steps 887 s. P17: 110.5°, 0.29°, 1.86°, 6.72 N·m, 5,318 iterations. The stress file is kept locally in `tmp/runs/round13.kenstress`, not committed.
+- **The 12 steps:** 208 / 1,547 / 150 iterations, 19.396843°, 3.784106 N·m. The base gave 206 / 1,203 / 171 iterations, 19.379874°, 3.791259 N·m.
+- **Book:** items in `book-pass-numbers.md` (`inertia.md`:106).
+- **Register:** the origin footprint's key is now `footprints[brachioradialis.origin]` (in `register/tissue.toml` and `gaps.toml`). The insertion's start and length are new entries.
+- **Lab test:** `interfaces_remesh.rs` expectations updated, because the long head's relaxed surface moved (2,636 → 2,630 triangles and more; listed in `book-pass-numbers.md`).
+- **Checks** (after merging `9fa748ea`):
+  - workspace tests (measure profile): 1,174 passed and 3 failed, all known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl). `a_muscle_held_at_both_ends…` now passes, at 0.852;
+  - clippy (`biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; rustfmt on the changed files;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` passes;
+  - `./book/build.sh` built;
+  - labcheck: 100 laboratories, 0 failed.

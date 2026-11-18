@@ -168,9 +168,10 @@ pub struct TissueMuscleDefinition {
     /// tendon cubes on the origin's side of the belly), as the rule behind
     /// it means (the long head's tendon in the groove of the humerus),
     /// instead of every tendon cube it touches. Written by the builder for
-    /// the labelled volume's surfaces (`arm_builder --volume`), on which the
-    /// long head's distal tendon and internal tendon touch the humerus too;
-    /// absent (false) in `tissue.json`, whose bodies are unchanged.
+    /// every muscle with a held area, on both surfaces (round P18 for the
+    /// labelled volume's, on which the long head's distal and internal
+    /// tendons touch the humerus too; tissue round 13 for the atlas's, on
+    /// which the rule bound 6 nodes of the belly's first station).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub held_tendon_of_origin_only: bool,
     /// The tendon that runs on from the insertion into the belly (an
