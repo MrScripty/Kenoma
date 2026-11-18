@@ -606,6 +606,37 @@ On `worktree-agent-a0f93a5d34e4f9c7c`; report `reports/joint-round-seating-ligam
 
 **Owner decisions:** in the report, section 8.
 
+## 2026-11-17 — Joint round 2: the posterior bundle wrapped over the humerus (I18), as an option; I18 not fixed
+
+On `worktree-agent-a2de8734391985ef8` (from `190c19fe`); report `reports/joint-round2-pb-wrap.md`.
+
+- **New:**
+  - `arm_builder/src/elbow/seating/pb_wrap.rs`, which writes groups `pb_wrap` and `pb_wrap_late` (sensitivity only) of the seated elbow, under `elbow-spec.toml [seated.pb_wrap]` with a register entry;
+  - `LigamentDefinition::replaced_by` is now a list (written as a single string when it holds one name);
+  - the test `posterior_bundle_fan_against_r14l` takes `PB_GROUPS`, has a recruitment test (d), and runs `@θ` bounds.
+- **Toggle:** `ELBOW_GROUPS=pb_wrap`, off by default.
+- **Bit-exact off:** every builder output is unchanged except the seated JSON and report, which only gain the new bundles. The atlas suite gives its pinned numbers; the seated suite with no groups gives the joint round's.
+- **Obstacle:** the straight sub-bands cut the humerus from 60–85°, up to 1.92 mm deep. A sphere of 9.21 mm (misfit 1.17 mm) is fitted to the bone there. The wrapped paths stay within 0.75 mm of the bone surface. The wrap lengthens the bands from 60° to 120° by 19–24 % more than the straight chords.
+- **R14l tests, `pb_wrap` (against `pb_fan`):**
+  - (a) pass;
+  - (b) 0.30 (0.32) N·m/°, FAIL;
+  - (c) 14.1 % (13.0 %), FAIL;
+  - (d) recruited at 105–135°, FAIL.
+  - Late variant: passes (c) at 7.5 % and gives (b) 0.24.
+  - Bound with every sub-band just taut at 90°: (b) 0.52, so the bundle alone cannot reach 0.9–1.3.
+- **Cut states:** `pb_wrap` alone with the AB cut at 30° gives 53.85° (a far balance); with capsule and extensor, 11.17°.
+- **Real-elbow suites:**
+  - seated with `pb_wrap`: 2 passed, 5 failed (the same five as seated off);
+  - strain survey: 112 % → 118 %;
+  - the line curl: stray 0.027°, 2123 steps against 2162, 28.2 s against 24.8 s, fibre work 9.2100 J against 9.2105 J.
+- **Checks:**
+  - workspace: 1,136 passed, 4 failed (all among the known seven);
+  - clippy: clean;
+  - `./book/build.sh`: built;
+  - labcheck: 100 laboratories, 0 failed.
+- **Found:** bash's `GROUPS` variable silently ignores `GROUPS=… cargo test` for `cut_states_against_r14l`; use `env GROUPS=…`.
+- **Owner decisions:** in the report, section 5. Not recommended on.
+
 ## 2026-11-17 — P11: why the exact stiffness is indefinite, and fallback steps as toggles; none turned on
 
 On `worktree-agent-a729c59fbfd235d86` (from `4ba8b1a4`; code `92aeffea`, report and records after it); report `reports/p11-stiffness-fallback.md`.

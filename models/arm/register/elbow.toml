@@ -998,6 +998,21 @@ subjects = "model"
 method = "finite-element model input, attributed to Regan 1991"
 
 [[parameter]]
+key = "elbow-spec.toml:seated.pb_wrap.*"
+value = "sphere fitted to humerus vertices within 3.0 mm of the bone the straight sub-bands cut from 60 deg to the end of the range; ends kept 0.5 mm outside; late variant 7 % strained at its longest"
+unit = "mm, deg, 1"
+quantity = "The posterior-bundle sub-bands wrapped over the humerus (groups pb_wrap and pb_wrap_late of the seated elbow)"
+derivation = "constructed"
+how = "Joint round 2 (reports/joint-round2-pb-wrap.md): the fan's straight sub-bands run up to 1.9 mm through the posteromedial humerus from 60-85 deg; a least-squares sphere through the atlas mesh there (9.21 mm, misfit 1.17 mm) is the obstacle; patch, margin, sampling start and the late strain are chosen. The bundle lies on that bone as the floor of the cubital tunnel (acosta2019)."
+why = "Issue I18; R14l section 2.3 step 3: straight chords cannot meet both the 90-degree stiffness and the end-range strain, so wrap the trochlea."
+evidence = "constructed only"
+[[parameter.candidates]]
+source = "acosta2019"
+value = "the posterior bundle forms the floor of the cubital tunnel, on the posteromedial elbow"
+subjects = "cadaveric elbows (see registry)"
+method = "dissection"
+
+[[parameter]]
 key = "elbow-spec.toml:seated.extensor.*"
 value = "E 100 MPa, thickness 2.7 mm, width 9.1 mm, origin 4 mm anterior of the landmark, insertions 12 and 24 mm below the supinator crest"
 unit = "MPa, mm"
