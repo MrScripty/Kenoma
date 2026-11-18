@@ -12,6 +12,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6016218/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 2.1 BodyParts3D 4.0 arm vessels (FJ2262–FJ2373): what they contain; 5. Validation targets. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [rodrigueznieden2001]
@@ -21,6 +22,7 @@ url = "https://doi.org/10.1046/j.1469-7580.2001.19950547.x"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [abdu2025]
@@ -30,6 +32,7 @@ url = "https://doi.org/10.1096/fj.202502920"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [avadanei2026]
@@ -39,6 +42,7 @@ url = "https://doi.org/10.3390/diagnostics16142163"
 read = "abstract"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [solewski2021]
@@ -48,6 +52,7 @@ url = "https://doi.org/10.1002/ca.23770"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [przybycien2022]
@@ -57,6 +62,7 @@ url = "https://doi.org/10.1002/ca.23853"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [przybycien2025]
@@ -66,6 +72,7 @@ url = "https://doi.org/10.5603/fm.105743"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [li2015]
@@ -75,6 +82,7 @@ url = "https://doi.org/10.4103/1673-5374.150723"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-SA 3.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: full (table image not read)."
 
 [zhang2025]
@@ -84,6 +92,7 @@ url = "https://doi.org/10.3389/fmed.2025.1597404"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 5. Validation targets. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [kiray2013]
@@ -93,6 +102,7 @@ url = "https://doi.org/10.3944/AOTT.2013.3194"
 read = "full"
 verified = "2026-11-18"
 licence = "journal OA"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 1.2 Veins; 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: full."
 
 [kong2022]
@@ -102,6 +112,7 @@ url = "https://doi.org/10.25270/jic/21.00177"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kodaira2026]
@@ -111,6 +122,7 @@ url = "https://doi.org/10.1002/micr.70221"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ai2025]
@@ -120,6 +132,7 @@ url = "https://doi.org/10.5455/medarh.2025.79.262-266"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 1.4 Which surfaces slide and which are bound; 5. Validation targets. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [yammine2017]
@@ -129,6 +142,7 @@ url = "https://doi.org/10.1177/0268355516655670"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ibis2026]
@@ -138,6 +152,7 @@ url = "https://doi.org/10.1007/s00276-026-04026-2"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [newton2022]
@@ -147,6 +162,7 @@ url = "https://doi.org/10.7759/cureus.25105"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins; 1.4 Which surfaces slide and which are bound; 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: full."
 
 [araujo2009]
@@ -156,6 +172,7 @@ url = "https://doi.org/10.1016/j.artres.2009.10.127"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins. Read depth as the reports record it: R18b: conf-abs. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [vanloon2021]
@@ -165,6 +182,7 @@ url = "https://doi.org/10.23736/S0375-9393.21.15291-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [obrien2023]
@@ -174,6 +192,7 @@ url = "https://doi.org/10.1016/j.ajem.2023.08.027"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [granoff2023]
@@ -183,6 +202,7 @@ url = "https://doi.org/10.1097/PRS.0000000000010245"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [suami2007]
@@ -192,6 +212,7 @@ url = "https://doi.org/10.1097/01.prs.0000246516.64780.61"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [ma2019]
@@ -201,6 +222,7 @@ url = "https://doi.org/10.1016/j.aanat.2019.01.005"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [hayashi2019]
@@ -210,6 +232,7 @@ url = "https://doi.org/10.1097/GOX.0000000000002086"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: full."
 
 [modi2007]
@@ -219,6 +242,7 @@ url = "https://doi.org/10.1113/jphysiol.2007.130401"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kelly2020]
@@ -228,6 +252,7 @@ url = "https://doi.org/10.1089/lrb.2019.0041"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [athanasiou2017]
@@ -237,6 +262,7 @@ url = "https://doi.org/10.1371/journal.pone.0183222"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: full."
 
 [thompson1983]
@@ -246,6 +272,7 @@ url = "https://doi.org/10.1097/00000542-198308000-00009"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [partridge1987]
@@ -255,6 +282,7 @@ url = "https://doi.org/10.1097/00000542-198706000-00006"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [franco2008]
@@ -264,6 +292,7 @@ url = "https://doi.org/10.1016/j.rapm.2007.09.003"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [sommer2018]
@@ -273,6 +302,7 @@ url = "https://doi.org/10.1016/j.actbio.2018.05.043"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [enad2015]
@@ -282,6 +312,7 @@ url = "https://doi.org/10.3928/01477447-20150402-51"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mapes1998]
@@ -291,6 +322,7 @@ url = "https://doi.org/10.1097/00004694-199807000-00006"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [gergoudis1980]
@@ -300,6 +332,7 @@ url = "https://doi.org/10.1177/000331978003100805"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [rayan1995]
@@ -309,6 +342,7 @@ url = "https://doi.org/10.1016/s1058-2746(05)80064-3"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [stapleton2008pts]
@@ -318,6 +352,7 @@ url = "https://doi.org/10.1016/j.ptsp.2008.06.009"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements; 4.2 Diameter changes with posture, flexion and contraction; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [stapleton2008ajsm]
@@ -327,6 +362,7 @@ url = "https://doi.org/10.1177/0363546507309314"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [eiken2001]
@@ -335,6 +371,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/11346007/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [shoemaker1999]
@@ -344,6 +381,7 @@ url = "https://doi.org/10.1152/ajpregu.1999.276.5.R1434"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [jadidi2021]
@@ -352,6 +390,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8464405/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.1 Arterial wall: constitutive law and parameters; 6. Proposed representation and build steps. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [jadidi2020]
@@ -361,6 +400,7 @@ url = "https://doi.org/10.1016/j.actbio.2020.11.025"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full."
 
 [kamenskiy2017]
@@ -370,6 +410,7 @@ url = "https://doi.org/10.1007/s10237-016-0845-7"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.1 Arterial wall: constitutive law and parameters; 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [desyatova2017]
@@ -379,6 +420,7 @@ url = "https://doi.org/10.1007/s10237-017-0953-z"
 read = "abstract"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: partial. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [anttila2019]
@@ -388,6 +430,7 @@ url = "https://doi.org/10.1016/j.actbio.2019.03.053"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full."
 
 [zhang2024artery]
@@ -397,6 +440,7 @@ url = "https://doi.org/10.1016/j.actbio.2024.09.021"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full. Registered as zhang2024artery because zhang2024 is already registered for Zhang Y et al. (2024), rotator cuff architecture (J Anat 245:258); the report calls it zhang2024."
 
 [holzapfel2005]
@@ -406,6 +450,7 @@ url = "https://doi.org/10.1152/ajpheart.00934.2004"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [schulzebauer2003]
@@ -415,6 +460,7 @@ url = "https://doi.org/10.1115/1.1574331"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [chamiotclerc1998]
@@ -424,6 +470,7 @@ url = "https://doi.org/10.1016/s0008-6363(97)00267-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [bank1996]
@@ -433,6 +480,7 @@ url = "https://doi.org/10.1161/01.cir.94.12.3263"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [holder2021]
@@ -442,6 +490,7 @@ url = "https://doi.org/10.1161/HYPERTENSIONAHA.120.15754"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 3.1 Arterial wall: constitutive law and parameters; 6. Proposed representation and build steps. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [tomiyama2015]
@@ -451,6 +500,7 @@ url = "https://doi.org/10.1038/hr.2015.6"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [laurent1994]
@@ -460,6 +510,7 @@ url = "https://doi.org/10.1161/01.atv.14.7.1223"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 3.1 Arterial wall: constitutive law and parameters; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [weber1996]
@@ -469,6 +520,7 @@ url = "https://doi.org/10.1161/01.hyp.27.3.816"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kolegard2011]
@@ -478,6 +530,7 @@ url = "https://doi.org/10.1007/s00421-011-1939-7"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [petrova2025]
@@ -487,6 +540,7 @@ url = "https://doi.org/10.1007/s10237-025-02014-w"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.2 Venous wall. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [vesely2015]
@@ -496,6 +550,7 @@ url = "https://doi.org/10.1016/j.jmbbm.2015.01.023"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [hamedani2012]
@@ -505,6 +560,7 @@ url = "https://doi.org/10.1186/1475-925x-11-59"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 2.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: full."
 
 [kawano2010]
@@ -514,6 +570,7 @@ url = "https://doi.org/10.1007/s00421-010-1557-9"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [oue2019]
@@ -523,6 +580,7 @@ url = "https://doi.org/10.14814/phy2.14211"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall; 5. Validation targets. Read depth as the reports record it: R18b: full."
 
 [valdezjasso2011]
@@ -532,6 +590,7 @@ url = "https://doi.org/10.1007/s10439-010-0236-7"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full."
 
 [guala2019]
@@ -541,6 +600,7 @@ url = "https://doi.org/10.1038/s41440-018-0159-5"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mceniery2008]
@@ -550,6 +610,7 @@ url = "https://doi.org/10.1161/HYPERTENSIONAHA.107.105445"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mourad2003]
@@ -559,6 +620,7 @@ url = "https://doi.org/10.1038/sj.jhh.1001563"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [shykoff2001]
@@ -567,6 +629,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/11530971/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall; 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [vogel2020]
@@ -576,6 +639,7 @@ url = "https://doi.org/10.1016/j.ajem.2019.04.044"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [levick1978]
@@ -585,6 +649,7 @@ url = "https://doi.org/10.1113/jphysiol.1978.sp012136"
 read = "abstract"
 verified = "2026-11-18"
 licence = "PMC free"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mahy1995]
@@ -594,6 +659,7 @@ url = "https://doi.org/10.1113/jphysiol.1995.sp020725"
 read = "abstract"
 verified = "2026-11-18"
 licence = "PMC free"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wiig1983]
@@ -602,6 +668,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/6622971/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [sejersted1984]
@@ -611,6 +678,7 @@ url = "https://doi.org/10.1152/jappl.1984.56.2.287"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [sadamoto1983]
@@ -620,6 +688,7 @@ url = "https://doi.org/10.1007/BF00429076"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load; 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [vedsted2006]
@@ -629,6 +698,7 @@ url = "https://doi.org/10.1007/s00421-004-1216-0"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [todo1986]
@@ -637,6 +707,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/3712036/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.2 Venous wall; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [gizdulich1988]
@@ -646,6 +717,7 @@ url = "https://doi.org/10.1088/0143-0815/9/2/004"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [laine1998]
@@ -655,6 +727,7 @@ url = "https://doi.org/10.1161/01.cir.97.21.2146"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [trudnowski1974]
@@ -663,6 +736,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/4826961/"
 read = "not read"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: secondary quote. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [blond2000]
@@ -672,6 +746,7 @@ url = "https://doi.org/10.1080/003655100750019233"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [blond2002]
@@ -681,6 +756,7 @@ url = "https://doi.org/10.1302/0301-620x.84b4.12758"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.2 Diameter changes with posture, flexion and contraction; 4.4 Perfusion: weight and mechanics; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [peleg2017]
@@ -690,6 +766,7 @@ url = "https://doi.org/10.1097/01.REO.0000000000000054"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [schnizer1979]
@@ -699,6 +776,7 @@ url = "https://doi.org/10.1007/BF00421660"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction; 4.4 Perfusion: weight and mechanics; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [ploutzsnyder1995]
@@ -708,6 +786,7 @@ url = "https://doi.org/10.1152/ajpregu.1995.269.3.R536"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [saab2000]
@@ -717,6 +796,7 @@ url = "https://doi.org/10.1152/jappl.2000.88.1.226"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [conley1996]
@@ -726,6 +806,7 @@ url = "https://doi.org/10.1152/jappl.1996.81.4.1572"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [gallasch1997]
@@ -735,6 +816,7 @@ url = "https://doi.org/10.1007/s004210050152"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [jarosz2023]
@@ -744,6 +826,7 @@ url = "https://doi.org/10.3389/fphys.2023.1244376"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
 
 [sadeghi2019]
@@ -753,6 +836,7 @@ url = "https://doi.org/10.1016/j.jbiomech.2018.11.045"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated in the report"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.4 Perfusion: weight and mechanics; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kang2021]
@@ -762,6 +846,7 @@ url = "https://doi.org/10.1038/s41598-021-01405-0"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: full."
 
 [sleboda2019]
@@ -771,6 +856,7 @@ url = "https://doi.org/10.1242/jeb.209668"
 read = "abstract"
 verified = "2026-11-18"
 licence = "PMC free"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [pournot2016]
@@ -779,6 +865,7 @@ url = "https://www.jssm.org/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC-ND 4.0 (numbers only)"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: full. No DOI found (the journal does not register them in Crossref); the url is the journal's site as the report gives it."
 
 [bank1999]
@@ -788,6 +875,7 @@ url = "https://doi.org/10.1161/01.cir.100.1.41"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [bjarnegard2003]
@@ -797,6 +885,7 @@ url = "https://doi.org/10.1016/s0301-5629(03)00052-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [bjarnegard2010]
@@ -806,6 +895,7 @@ url = "https://doi.org/10.1152/japplphysiol.00479.2009"
 read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
+licence_class = "closed"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 3.1 Arterial wall: constitutive law and parameters; 5. Validation targets. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [granoff2022]
@@ -815,6 +905,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9674086/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "NIH author manuscript"
+licence_class = "unknown"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [park2010arterial]
@@ -824,4 +915,5 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2908573/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "CC BY"
+licence_class = "open"
 notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

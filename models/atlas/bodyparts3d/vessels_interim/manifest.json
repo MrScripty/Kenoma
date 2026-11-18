@@ -1,0 +1,1543 @@
+{
+ "schema_version": "1.0",
+ "description": "Interim arm vessel surfaces repaired from BodyParts3D release 4.0 (watertight, one piece each; cephalic vein resized to measured calibre). Not yet used by the arm volume or the solver (roadmap step 10).",
+ "generated_by": "tools/meshes/repair_bp3d_vessels.py",
+ "report": "docs/plans/accurate-arm-baseline/reports/vessels-geometry-interim.md",
+ "licence": "CC-BY-4.0 (adaptation of BodyParts3D release 4.0; see ../LICENSE-AND-ATTRIBUTION.md)",
+ "attribution": "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International",
+ "changes_notice": "Modified from the original: see `repairs` per file.",
+ "source_archive": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20130619/isa_BP3D_4.0_obj_99.zip",
+ "source_subject": {
+  "framework": "TARO Japanese adult male voxel model (nagaoka2002), hand-modelled vessels (bodyparts3d-2009; release note: 'the data may still contain many ERRORS')",
+  "sex": "male",
+  "age_y": 22,
+  "height_cm": 172.8,
+  "mass_kg": 65
+ },
+ "units": "mm; x toward the subject's left, y toward the back, z up (atlas axes)",
+ "files": [
+  {
+   "file": "FJ2268_axillary_artery.obj",
+   "atlas_file_id": "FJ2268",
+   "concept_id": "FMA22655",
+   "english_name": "Right axillary artery",
+   "kind": "artery",
+   "source_sha256": "192c0b2607e669dc89a6eadd2c11f2fff904f010e4dca81822209865df7e5752",
+   "sha256": "63e3b2b54134c7d568ddf45405ace1b91b73840713ca5837cb1b054add2cd81d",
+   "source": {
+    "vertices": 915,
+    "faces": 1826,
+    "pieces": 1,
+    "header_volume_cm3": 3.7974
+   },
+   "repairs": [
+    "0 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 915,
+    "faces": 1826,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 3.7976,
+    "area_mm2": 2416.74,
+    "equivalent_diameter_mm": 6.286,
+    "equivalent_length_mm": 122.4,
+    "centreline_length_mm": 120.9,
+    "centreline_split_rings": 52
+   }
+  },
+  {
+   "file": "FJ2271_brachial_artery.obj",
+   "atlas_file_id": "FJ2271",
+   "concept_id": "FMA22691",
+   "english_name": "Right brachial artery",
+   "kind": "artery",
+   "source_sha256": "ce5b122fcc19c637684c1de1661697b03d487f3b013e8b4313fb095f81118813",
+   "sha256": "10ce6c21e6d82c05856f4316a98585790917029766d15402df4c73337b6f5f2f",
+   "source": {
+    "vertices": 1558,
+    "faces": 3112,
+    "pieces": 1,
+    "header_volume_cm3": 6.3626
+   },
+   "repairs": [
+    "0 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 1558,
+    "faces": 3112,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 6.3626,
+    "area_mm2": 4580.59,
+    "equivalent_diameter_mm": 5.556,
+    "equivalent_length_mm": 262.4,
+    "centreline_length_mm": 268.3,
+    "centreline_split_rings": 116
+   }
+  },
+  {
+   "file": "FJ2277_deep_brachial_artery.obj",
+   "atlas_file_id": "FJ2277",
+   "concept_id": "FMA22696",
+   "english_name": "Right deep brachial artery",
+   "kind": "artery",
+   "source_sha256": "dd048b36f91cc5b0f16bc5a7bae5bca66aaaf0e3a95c1e2b5e55c397062c1647",
+   "sha256": "0829a0ac6d3502a6a6cf3307c71f4646bd17f614f11a3756a394112e29cc5f54",
+   "source": {
+    "vertices": 1175,
+    "faces": 2346,
+    "pieces": 1,
+    "header_volume_cm3": 0.6454
+   },
+   "repairs": [
+    "0 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 1175,
+    "faces": 2346,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 0.6455,
+    "area_mm2": 810.98,
+    "equivalent_diameter_mm": 3.184,
+    "equivalent_length_mm": 81.1,
+    "centreline_length_mm": 79.1,
+    "centreline_split_rings": 36
+   }
+  },
+  {
+   "file": "FJ2294_radial_artery.obj",
+   "atlas_file_id": "FJ2294",
+   "concept_id": "FMA22733",
+   "english_name": "Right radial artery",
+   "kind": "artery",
+   "source_sha256": "cca326b54b9f4e6ed4c4a8ccf258959a3a3c54aff996b894eacca20af05217d2",
+   "sha256": "01ec4f47886872728d2a2aab8daa04d2adbc443b99ce318b457f8db5389bee7f",
+   "source": {
+    "vertices": 3738,
+    "faces": 7472,
+    "pieces": 1,
+    "header_volume_cm3": 1.9948
+   },
+   "repairs": [
+    "0 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 3738,
+    "faces": 7472,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 1.9948,
+    "area_mm2": 2557.31,
+    "equivalent_diameter_mm": 3.12,
+    "equivalent_length_mm": 260.9,
+    "centreline_length_mm": 260.8,
+    "centreline_split_rings": 111
+   }
+  },
+  {
+   "file": "FJ2310_ulnar_artery.obj",
+   "atlas_file_id": "FJ2310",
+   "concept_id": "FMA22797",
+   "english_name": "Right ulnar artery",
+   "kind": "artery",
+   "source_sha256": "6bef22a74e2e6ae2d3033c4982fdb75abbadc9b255e76770211d61b3dd4796c1",
+   "sha256": "d1750e5ac978fdb054dccfb822dc892ed9188cd6952a29b4c53d51b1bcd84731",
+   "source": {
+    "vertices": 3440,
+    "faces": 6876,
+    "pieces": 1,
+    "header_volume_cm3": 1.8642
+   },
+   "repairs": [
+    "0 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 3440,
+    "faces": 6876,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 1.8641,
+    "area_mm2": 2379.7,
+    "equivalent_diameter_mm": 3.133,
+    "equivalent_length_mm": 241.7,
+    "centreline_length_mm": 242.3,
+    "centreline_split_rings": 107
+   }
+  },
+  {
+   "file": "FJ2275_common_interosseous_artery.obj",
+   "atlas_file_id": "FJ2275",
+   "concept_id": "FMA22807",
+   "english_name": "Right common interosseous artery",
+   "kind": "artery",
+   "source_sha256": "96afb03f4aa0d1a62ccb95c8b1a7094da8104f9a9cb193e02ea2706707f473ce",
+   "sha256": "7509fe474e6aaae7214f75d39e935140f1f18d262c07cf4439ce3d768d53c9d8",
+   "source": {
+    "vertices": 222,
+    "faces": 430,
+    "pieces": 1,
+    "header_volume_cm3": 0.0829
+   },
+   "repairs": [
+    "5 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 1 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 217,
+    "faces": 430,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 0.0829,
+    "area_mm2": 138.58,
+    "equivalent_diameter_mm": 2.392,
+    "equivalent_length_mm": 18.4,
+    "centreline_length_mm": 14.5,
+    "centreline_split_rings": 2
+   }
+  },
+  {
+   "file": "FJ2266_anterior_interosseous_artery.obj",
+   "atlas_file_id": "FJ2266",
+   "concept_id": "FMA22812",
+   "english_name": "Right anterior interosseous artery",
+   "kind": "artery",
+   "source_sha256": "a8b244ec1ae503c6cd71562a8b80427a49459c111dfbd5e4837d1279c7fe07bd",
+   "sha256": "c9c65a11ae7d4658a12cf99155b8ceb5a41e722da6523d990906aff7425c5076",
+   "source": {
+    "vertices": 1008,
+    "faces": 1992,
+    "pieces": 3,
+    "header_volume_cm3": 0.273
+   },
+   "repairs": [
+    "10 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 3 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 998,
+    "faces": 1992,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 0.273,
+    "area_mm2": 688.4,
+    "equivalent_diameter_mm": 1.586,
+    "equivalent_length_mm": 138.1,
+    "centreline_length_mm": 150.4,
+    "centreline_split_rings": 59
+   }
+  },
+  {
+   "file": "FJ2269_axillary_vein.obj",
+   "atlas_file_id": "FJ2269",
+   "concept_id": "FMA13330",
+   "english_name": "Right axillary vein",
+   "kind": "vein",
+   "source_sha256": "24438422321aa6665de6394aa39e79fdeabdf2bc56427a3419da4dc630546464",
+   "sha256": "44562ebbb98baf09ae190558fe44311d76ab3248c5b4fd49b7f2ba6592eaa4fd",
+   "source": {
+    "vertices": 1112,
+    "faces": 2146,
+    "pieces": 2,
+    "header_volume_cm3": 4.4905
+   },
+   "repairs": [
+    "37 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 2 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 1075,
+    "faces": 2146,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 4.4904,
+    "area_mm2": 2894.83,
+    "equivalent_diameter_mm": 6.205,
+    "equivalent_length_mm": 148.5,
+    "centreline_length_mm": 146.7,
+    "centreline_split_rings": 66
+   }
+  },
+  {
+   "file": "FJ2341_medial_brachial_vein.obj",
+   "atlas_file_id": "FJ2341",
+   "concept_id": "FMA22935",
+   "english_name": "Right medial brachial vein",
+   "kind": "vein",
+   "source_sha256": "0468a157795c7346d964d1884627464d5cfe9c4c8bcc84661aefdb2bc2d18259",
+   "sha256": "22156f4bb8272e39305d734fa54cf9b1e5a14f8a3d41d617f3a2e8b2d97a6c95",
+   "source": {
+    "vertices": 1337,
+    "faces": 2570,
+    "pieces": 7,
+    "header_volume_cm3": 4.9735
+   },
+   "repairs": [
+    "50 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 7 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 1287,
+    "faces": 2570,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 4.9735,
+    "area_mm2": 3769.98,
+    "equivalent_diameter_mm": 5.277,
+    "equivalent_length_mm": 227.4,
+    "centreline_length_mm": 231.0,
+    "centreline_split_rings": 109
+   }
+  },
+  {
+   "file": "FJ2270_basilic_vein.obj",
+   "atlas_file_id": "FJ2270",
+   "concept_id": "FMA22909",
+   "english_name": "Right basilic vein",
+   "kind": "vein",
+   "source_sha256": "9340492869064c52e522a426c4c2bdb73f0ccfc8392dee56f01a8186f6187ba5",
+   "sha256": "704383c91de48a2a3cf71aaeee6c02a251f60d14a3c83d0e951ce6616d5e01c6",
+   "source": {
+    "vertices": 9080,
+    "faces": 18150,
+    "pieces": 2,
+    "header_volume_cm3": 7.1313
+   },
+   "repairs": [
+    "3 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 2 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 9077,
+    "faces": 18150,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 7.1313,
+    "area_mm2": 6340.46,
+    "equivalent_diameter_mm": 4.499,
+    "equivalent_length_mm": 448.6,
+    "centreline_length_mm": 470.2,
+    "centreline_split_rings": 220
+   }
+  },
+  {
+   "file": "FJ2272_cephalic_vein.obj",
+   "atlas_file_id": "FJ2272",
+   "concept_id": "FMA13325",
+   "english_name": "Right cephalic vein",
+   "kind": "vein",
+   "source_sha256": "b57bd07b9e940b76500243e88b2d0f32fac59fff6ddea84419b254c82a6256f8",
+   "sha256": "b7d0488f7efe559ba3122e6cb294b8d3f2e009fc82909dcbe0e20091684f437e",
+   "source": {
+    "vertices": 11381,
+    "faces": 22622,
+    "pieces": 10,
+    "header_volume_cm3": 7.9847
+   },
+   "repairs": [
+    "68 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 10 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "scaled toward its centreline by 0.662: median cross-section diameter 4.00 mm (largest 5.00 mm) to 2.65 mm, the circle of the measured 5.5 mm2 (cappelletti2022; mukai2020 2.7 +/- 1.4 mm at the elbow); taper and course kept"
+   ],
+   "result": {
+    "vertices": 11313,
+    "faces": 22622,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 3.5221,
+    "area_mm2": 5271.29,
+    "equivalent_diameter_mm": 2.673,
+    "equivalent_length_mm": 627.8,
+    "centreline_length_mm": 626.6,
+    "centreline_split_rings": 286
+   },
+   "size_correction": {
+    "scale": 0.6622,
+    "median_before_mm": 3.9965,
+    "largest_before_mm": 5.0005,
+    "target_mm": 2.6463,
+    "sources": [
+     "cappelletti2022",
+     "mukai2020"
+    ]
+   }
+  },
+  {
+   "file": "FJ2287_median_cubital_vein.obj",
+   "atlas_file_id": "FJ2287",
+   "concept_id": "FMA22964",
+   "english_name": "Right median cubital vein",
+   "kind": "vein",
+   "source_sha256": "82a121207952ed3f38b387186dbccef17f76fd6f2e90b080dc045796430a30f4",
+   "sha256": "5ca74febe4c59b9333e3c228956a268ec20a31a1bc24d9b27c3aa54e859c170b",
+   "source": {
+    "vertices": 1253,
+    "faces": 2502,
+    "pieces": 1,
+    "header_volume_cm3": 0.7036
+   },
+   "repairs": [
+    "0 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 1253,
+    "faces": 2502,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 0.7036,
+    "area_mm2": 823.61,
+    "equivalent_diameter_mm": 3.417,
+    "equivalent_length_mm": 76.7,
+    "centreline_length_mm": 74.6,
+    "centreline_split_rings": 33
+   }
+  },
+  {
+   "file": "FJ2296_radial_vein.obj",
+   "atlas_file_id": "FJ2296",
+   "concept_id": "FMA22948",
+   "english_name": "Right radial vein",
+   "kind": "vein",
+   "source_sha256": "056273377aef9446e304ea3fd8d5587017b48ddc356b9a981af52da8cd199530",
+   "sha256": "d99aace76b75f743e8b687f260282afd03e7d67b4a3def92cb790e1dc53240f5",
+   "source": {
+    "vertices": 2713,
+    "faces": 5282,
+    "pieces": 14,
+    "header_volume_cm3": 1.1655
+   },
+   "repairs": [
+    "70 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 14 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 2643,
+    "faces": 5282,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 1.1655,
+    "area_mm2": 1758.98,
+    "equivalent_diameter_mm": 2.65,
+    "equivalent_length_mm": 211.3,
+    "centreline_length_mm": 218.1,
+    "centreline_split_rings": 104
+   }
+  },
+  {
+   "file": "FJ2312_ulnar_vein.obj",
+   "atlas_file_id": "FJ2312",
+   "concept_id": "FMA22951",
+   "english_name": "Right ulnar vein",
+   "kind": "vein",
+   "source_sha256": "025b487bc69d73be64f065f36d60a86fac60ed1717fcc158e9eaab8c8cd8787b",
+   "sha256": "cc01421f5725ae719d4c47d10df5c1bc192573eced55059e3a9040064f9be0ae",
+   "source": {
+    "vertices": 3043,
+    "faces": 6076,
+    "pieces": 1,
+    "header_volume_cm3": 1.5911
+   },
+   "repairs": [
+    "3 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 1 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 3040,
+    "faces": 6076,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 1.5911,
+    "area_mm2": 2093.32,
+    "equivalent_diameter_mm": 3.04,
+    "equivalent_length_mm": 219.2,
+    "centreline_length_mm": 225.8,
+    "centreline_split_rings": 95
+   }
+  },
+  {
+   "file": "FJ2286_median_antebrachial_vein.obj",
+   "atlas_file_id": "FJ2286",
+   "concept_id": "FMA22968",
+   "english_name": "Right median antebrachial vein",
+   "kind": "vein",
+   "source_sha256": "d7f83f57d6c7d22577bf5b5fa8c9f93dab356539dc36c509cff80395ceca75a5",
+   "sha256": "f71221688b6f215071b2a36ebe4890ec95f14dcd2303389d8b32c24777ad7691",
+   "source": {
+    "vertices": 2716,
+    "faces": 5386,
+    "pieces": 3,
+    "header_volume_cm3": 1.0858
+   },
+   "repairs": [
+    "21 vertices at the same position merged; 0 collapsed and 0 repeated faces dropped",
+    "the 3 pieces and the open edges of the source were seams of duplicated vertices; after merging the surface is one closed tube (Euler characteristic 2), every vertex kept in place",
+    "size unchanged (no measurement shows it wrong; see comparison_with_measurements)"
+   ],
+   "result": {
+    "vertices": 2695,
+    "faces": 5386,
+    "pieces": 1,
+    "closed": true,
+    "euler_characteristic": 2,
+    "crossing_face_pairs": 0,
+    "volume_cm3": 1.0858,
+    "area_mm2": 1823.41,
+    "equivalent_diameter_mm": 2.382,
+    "equivalent_length_mm": 243.7,
+    "centreline_length_mm": 240.7,
+    "centreline_split_rings": 98
+   }
+  }
+ ],
+ "junctions": [
+  {
+   "vessel": "axillary_artery",
+   "end_mm": [
+    -77.7,
+    -103.6,
+    1338.1
+   ],
+   "joins": null,
+   "nearest": "brachial_artery",
+   "gap_mm": 92.17
+  },
+  {
+   "vessel": "axillary_artery",
+   "end_mm": [
+    -149.8,
+    -82.4,
+    1258.6
+   ],
+   "joins": "brachial_artery",
+   "gap_mm": -2.85
+  },
+  {
+   "vessel": "brachial_artery",
+   "end_mm": [
+    -215.7,
+    -84.9,
+    1021.0
+   ],
+   "joins": "ulnar_artery",
+   "gap_mm": -0.95
+  },
+  {
+   "vessel": "brachial_artery",
+   "end_mm": [
+    -145.5,
+    -82.7,
+    1273.9
+   ],
+   "joins": "axillary_artery",
+   "gap_mm": -2.25
+  },
+  {
+   "vessel": "deep_brachial_artery",
+   "end_mm": [
+    -175.6,
+    -75.4,
+    1183.6
+   ],
+   "joins": "brachial_artery",
+   "gap_mm": -2.47
+  },
+  {
+   "vessel": "deep_brachial_artery",
+   "end_mm": [
+    -205.1,
+    -53.3,
+    1115.4
+   ],
+   "joins": null,
+   "nearest": "brachial_artery",
+   "gap_mm": 32.49
+  },
+  {
+   "vessel": "radial_artery",
+   "end_mm": [
+    -278.3,
+    -118.9,
+    791.9
+   ],
+   "joins": null,
+   "nearest": "ulnar_artery",
+   "gap_mm": 36.03
+  },
+  {
+   "vessel": "radial_artery",
+   "end_mm": [
+    -214.4,
+    -84.8,
+    1024.1
+   ],
+   "joins": "brachial_artery",
+   "gap_mm": -1.47
+  },
+  {
+   "vessel": "ulnar_artery",
+   "end_mm": [
+    -242.7,
+    -129.2,
+    795.4
+   ],
+   "joins": null,
+   "nearest": "radial_artery",
+   "gap_mm": 34.85
+  },
+  {
+   "vessel": "ulnar_artery",
+   "end_mm": [
+    -215.5,
+    -85.1,
+    1024.3
+   ],
+   "joins": "brachial_artery",
+   "gap_mm": -0.95
+  },
+  {
+   "vessel": "common_interosseous_artery",
+   "end_mm": [
+    -212.4,
+    -79.0,
+    998.9
+   ],
+   "joins": "ulnar_artery",
+   "gap_mm": -1.14
+  },
+  {
+   "vessel": "common_interosseous_artery",
+   "end_mm": [
+    -222.1,
+    -75.2,
+    992.4
+   ],
+   "joins": "anterior_interosseous_artery",
+   "gap_mm": -0.14
+  },
+  {
+   "vessel": "anterior_interosseous_artery",
+   "end_mm": [
+    -221.2,
+    -75.4,
+    993.2
+   ],
+   "joins": "common_interosseous_artery",
+   "gap_mm": -0.65
+  },
+  {
+   "vessel": "anterior_interosseous_artery",
+   "end_mm": [
+    -243.8,
+    -108.4,
+    851.4
+   ],
+   "joins": null,
+   "nearest": "ulnar_artery",
+   "gap_mm": 12.69
+  },
+  {
+   "vessel": "axillary_vein",
+   "end_mm": [
+    -75.8,
+    -111.2,
+    1332.6
+   ],
+   "joins": null,
+   "nearest": "cephalic_vein",
+   "gap_mm": 31.75
+  },
+  {
+   "vessel": "axillary_vein",
+   "end_mm": [
+    -156.2,
+    -92.6,
+    1233.5
+   ],
+   "joins": "basilic_vein",
+   "gap_mm": -0.1
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "end_mm": [
+    -216.7,
+    -87.0,
+    1019.0
+   ],
+   "joins": "radial_vein",
+   "gap_mm": -1.29
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "end_mm": [
+    -151.6,
+    -94.4,
+    1234.6
+   ],
+   "joins": "basilic_vein",
+   "gap_mm": -0.77
+  },
+  {
+   "vessel": "basilic_vein",
+   "end_mm": [
+    -153.6,
+    -94.8,
+    1236.9
+   ],
+   "joins": "axillary_vein",
+   "gap_mm": -2.76
+  },
+  {
+   "vessel": "basilic_vein",
+   "end_mm": [
+    -234.4,
+    -113.6,
+    789.2
+   ],
+   "joins": null,
+   "nearest": "ulnar_vein",
+   "gap_mm": 32.97
+  },
+  {
+   "vessel": "cephalic_vein",
+   "end_mm": [
+    -108.3,
+    -108.2,
+    1325.4
+   ],
+   "joins": "axillary_vein",
+   "gap_mm": -2.13
+  },
+  {
+   "vessel": "cephalic_vein",
+   "end_mm": [
+    -277.7,
+    -114.5,
+    775.0
+   ],
+   "joins": null,
+   "nearest": "basilic_vein",
+   "gap_mm": 44.18
+  },
+  {
+   "vessel": "median_cubital_vein",
+   "end_mm": [
+    -184.5,
+    -67.8,
+    1063.0
+   ],
+   "joins": "basilic_vein",
+   "gap_mm": -0.04
+  },
+  {
+   "vessel": "median_cubital_vein",
+   "end_mm": [
+    -233.6,
+    -100.3,
+    1025.4
+   ],
+   "joins": "cephalic_vein",
+   "gap_mm": 0.24
+  },
+  {
+   "vessel": "radial_vein",
+   "end_mm": [
+    -215.0,
+    -87.0,
+    1025.3
+   ],
+   "joins": "medial_brachial_vein",
+   "gap_mm": -1.3
+  },
+  {
+   "vessel": "radial_vein",
+   "end_mm": [
+    -266.2,
+    -124.9,
+    820.2
+   ],
+   "joins": null,
+   "nearest": "median_antebrachial_vein",
+   "gap_mm": 7.49
+  },
+  {
+   "vessel": "ulnar_vein",
+   "end_mm": [
+    -216.3,
+    -85.5,
+    1022.9
+   ],
+   "joins": "radial_vein",
+   "gap_mm": 0.06
+  },
+  {
+   "vessel": "ulnar_vein",
+   "end_mm": [
+    -249.4,
+    -133.5,
+    815.1
+   ],
+   "joins": null,
+   "nearest": "median_antebrachial_vein",
+   "gap_mm": 5.7
+  },
+  {
+   "vessel": "median_antebrachial_vein",
+   "end_mm": [
+    -177.3,
+    -73.6,
+    1012.6
+   ],
+   "joins": "basilic_vein",
+   "gap_mm": -1.29
+  },
+  {
+   "vessel": "median_antebrachial_vein",
+   "end_mm": [
+    -261.9,
+    -131.5,
+    817.4
+   ],
+   "joins": null,
+   "nearest": "radial_vein",
+   "gap_mm": 7.49
+  }
+ ],
+ "overlaps": [
+  {
+   "vessel": "axillary_artery",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 20.52,
+   "z_range_mm": [
+    1258.1,
+    1274.5
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "axillary_artery",
+   "share_of_vertices_pct": 10.0,
+   "z_range_mm": [
+    1259.6,
+    1274.3
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "deep_brachial_artery",
+   "share_of_vertices_pct": 0.26,
+   "z_range_mm": [
+    1180.8,
+    1180.8
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "radial_artery",
+   "share_of_vertices_pct": 3.85,
+   "z_range_mm": [
+    1020.9,
+    1023.7
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "ulnar_artery",
+   "share_of_vertices_pct": 4.36,
+   "z_range_mm": [
+    1020.6,
+    1022.6
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 3.33,
+   "z_range_mm": [
+    1021.0,
+    1058.6
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "radial_vein",
+   "share_of_vertices_pct": 1.54,
+   "z_range_mm": [
+    1021.0,
+    1023.7
+   ]
+  },
+  {
+   "vessel": "brachial_artery",
+   "inside": "ulnar_vein",
+   "share_of_vertices_pct": 5.13,
+   "z_range_mm": [
+    1020.6,
+    1023.7
+   ]
+  },
+  {
+   "vessel": "deep_brachial_artery",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 27.21,
+   "z_range_mm": [
+    1177.9,
+    1184.3
+   ]
+  },
+  {
+   "vessel": "radial_artery",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 6.84,
+   "z_range_mm": [
+    1021.0,
+    1024.4
+   ]
+  },
+  {
+   "vessel": "radial_artery",
+   "inside": "ulnar_artery",
+   "share_of_vertices_pct": 7.59,
+   "z_range_mm": [
+    1021.0,
+    1024.4
+   ]
+  },
+  {
+   "vessel": "radial_artery",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 1.18,
+   "z_range_mm": [
+    1023.1,
+    1024.3
+   ]
+  },
+  {
+   "vessel": "radial_artery",
+   "inside": "radial_vein",
+   "share_of_vertices_pct": 1.82,
+   "z_range_mm": [
+    1014.6,
+    1024.4
+   ]
+  },
+  {
+   "vessel": "radial_artery",
+   "inside": "ulnar_vein",
+   "share_of_vertices_pct": 2.14,
+   "z_range_mm": [
+    1022.9,
+    1024.4
+   ]
+  },
+  {
+   "vessel": "ulnar_artery",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 8.37,
+   "z_range_mm": [
+    1020.1,
+    1024.5
+   ]
+  },
+  {
+   "vessel": "ulnar_artery",
+   "inside": "radial_artery",
+   "share_of_vertices_pct": 11.28,
+   "z_range_mm": [
+    1021.9,
+    1024.5
+   ]
+  },
+  {
+   "vessel": "ulnar_artery",
+   "inside": "common_interosseous_artery",
+   "share_of_vertices_pct": 0.93,
+   "z_range_mm": [
+    997.5,
+    999.4
+   ]
+  },
+  {
+   "vessel": "ulnar_artery",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 3.95,
+   "z_range_mm": [
+    1021.9,
+    1024.3
+   ]
+  },
+  {
+   "vessel": "ulnar_artery",
+   "inside": "radial_vein",
+   "share_of_vertices_pct": 4.42,
+   "z_range_mm": [
+    1021.9,
+    1024.3
+   ]
+  },
+  {
+   "vessel": "ulnar_artery",
+   "inside": "ulnar_vein",
+   "share_of_vertices_pct": 11.28,
+   "z_range_mm": [
+    817.5,
+    1024.5
+   ]
+  },
+  {
+   "vessel": "common_interosseous_artery",
+   "inside": "ulnar_artery",
+   "share_of_vertices_pct": 23.64,
+   "z_range_mm": [
+    997.2,
+    999.5
+   ]
+  },
+  {
+   "vessel": "common_interosseous_artery",
+   "inside": "anterior_interosseous_artery",
+   "share_of_vertices_pct": 9.09,
+   "z_range_mm": [
+    991.7,
+    992.8
+   ]
+  },
+  {
+   "vessel": "anterior_interosseous_artery",
+   "inside": "common_interosseous_artery",
+   "share_of_vertices_pct": 10.0,
+   "z_range_mm": [
+    992.0,
+    994.0
+   ]
+  },
+  {
+   "vessel": "axillary_vein",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 4.83,
+   "z_range_mm": [
+    1232.9,
+    1236.9
+   ]
+  },
+  {
+   "vessel": "axillary_vein",
+   "inside": "basilic_vein",
+   "share_of_vertices_pct": 4.46,
+   "z_range_mm": [
+    1232.9,
+    1237.3
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 4.97,
+   "z_range_mm": [
+    1019.5,
+    1060.6
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "radial_artery",
+   "share_of_vertices_pct": 4.35,
+   "z_range_mm": [
+    1018.7,
+    1024.2
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "ulnar_artery",
+   "share_of_vertices_pct": 0.31,
+   "z_range_mm": [
+    1024.2,
+    1024.2
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "axillary_vein",
+   "share_of_vertices_pct": 2.48,
+   "z_range_mm": [
+    1233.9,
+    1234.6
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "basilic_vein",
+   "share_of_vertices_pct": 7.76,
+   "z_range_mm": [
+    1213.9,
+    1234.7
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "radial_vein",
+   "share_of_vertices_pct": 9.01,
+   "z_range_mm": [
+    1018.4,
+    1024.2
+   ]
+  },
+  {
+   "vessel": "medial_brachial_vein",
+   "inside": "ulnar_vein",
+   "share_of_vertices_pct": 9.01,
+   "z_range_mm": [
+    1018.4,
+    1024.2
+   ]
+  },
+  {
+   "vessel": "basilic_vein",
+   "inside": "axillary_vein",
+   "share_of_vertices_pct": 12.91,
+   "z_range_mm": [
+    1232.3,
+    1237.2
+   ]
+  },
+  {
+   "vessel": "basilic_vein",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 8.63,
+   "z_range_mm": [
+    1216.1,
+    1237.2
+   ]
+  },
+  {
+   "vessel": "basilic_vein",
+   "inside": "median_cubital_vein",
+   "share_of_vertices_pct": 0.09,
+   "z_range_mm": [
+    1062.1,
+    1062.2
+   ]
+  },
+  {
+   "vessel": "basilic_vein",
+   "inside": "median_antebrachial_vein",
+   "share_of_vertices_pct": 0.18,
+   "z_range_mm": [
+    1011.4,
+    1012.5
+   ]
+  },
+  {
+   "vessel": "cephalic_vein",
+   "inside": "axillary_vein",
+   "share_of_vertices_pct": 7.85,
+   "z_range_mm": [
+    1322.9,
+    1326.3
+   ]
+  },
+  {
+   "vessel": "cephalic_vein",
+   "inside": "median_cubital_vein",
+   "share_of_vertices_pct": 0.11,
+   "z_range_mm": [
+    1024.6,
+    1024.9
+   ]
+  },
+  {
+   "vessel": "median_cubital_vein",
+   "inside": "basilic_vein",
+   "share_of_vertices_pct": 11.78,
+   "z_range_mm": [
+    1060.5,
+    1063.9
+   ]
+  },
+  {
+   "vessel": "median_cubital_vein",
+   "inside": "cephalic_vein",
+   "share_of_vertices_pct": 7.64,
+   "z_range_mm": [
+    1024.6,
+    1027.3
+   ]
+  },
+  {
+   "vessel": "radial_vein",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 8.17,
+   "z_range_mm": [
+    1022.0,
+    1025.8
+   ]
+  },
+  {
+   "vessel": "radial_vein",
+   "inside": "radial_artery",
+   "share_of_vertices_pct": 5.6,
+   "z_range_mm": [
+    1017.4,
+    1025.3
+   ]
+  },
+  {
+   "vessel": "radial_vein",
+   "inside": "ulnar_artery",
+   "share_of_vertices_pct": 6.66,
+   "z_range_mm": [
+    1022.0,
+    1025.6
+   ]
+  },
+  {
+   "vessel": "radial_vein",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 18.76,
+   "z_range_mm": [
+    1018.8,
+    1025.8
+   ]
+  },
+  {
+   "vessel": "radial_vein",
+   "inside": "ulnar_vein",
+   "share_of_vertices_pct": 3.63,
+   "z_range_mm": [
+    1014.6,
+    1024.7
+   ]
+  },
+  {
+   "vessel": "ulnar_vein",
+   "inside": "brachial_artery",
+   "share_of_vertices_pct": 8.55,
+   "z_range_mm": [
+    1020.0,
+    1023.3
+   ]
+  },
+  {
+   "vessel": "ulnar_vein",
+   "inside": "radial_artery",
+   "share_of_vertices_pct": 14.74,
+   "z_range_mm": [
+    1020.4,
+    1023.3
+   ]
+  },
+  {
+   "vessel": "ulnar_vein",
+   "inside": "ulnar_artery",
+   "share_of_vertices_pct": 10.13,
+   "z_range_mm": [
+    855.2,
+    1023.3
+   ]
+  },
+  {
+   "vessel": "ulnar_vein",
+   "inside": "medial_brachial_vein",
+   "share_of_vertices_pct": 5.26,
+   "z_range_mm": [
+    1021.8,
+    1023.3
+   ]
+  },
+  {
+   "vessel": "ulnar_vein",
+   "inside": "radial_vein",
+   "share_of_vertices_pct": 5.0,
+   "z_range_mm": [
+    1022.0,
+    1023.3
+   ]
+  },
+  {
+   "vessel": "median_antebrachial_vein",
+   "inside": "basilic_vein",
+   "share_of_vertices_pct": 9.5,
+   "z_range_mm": [
+    1010.5,
+    1013.6
+   ]
+  },
+  {
+   "vessel": "median_antebrachial_vein",
+   "inside": "ulnar_vein",
+   "share_of_vertices_pct": 2.37,
+   "z_range_mm": [
+    814.7,
+    815.6
+   ]
+  }
+ ],
+ "comparison_with_measurements": [
+  {
+   "group": "diameter",
+   "what": "brachial artery, first 20 mm below its top (outer)",
+   "model": "6.84 mm",
+   "measured": "5.5 mm lumen proximal, young; + 2 x 0.40 mm wall = 6.3 mm",
+   "source": "bjarnegard2010 (abstract)",
+   "verdict": "within 6.3 +/- 0.8 mm (judgement band; abstract only)"
+  },
+  {
+   "group": "diameter",
+   "what": "brachial artery 10 mm above its lower end (outer)",
+   "model": "4.08 mm",
+   "measured": "lumen 3.6 +/- 0.6 mm 1 cm above the bifurcation (n 304, 41.7 y); + 2 x 0.40 mm wall = 4.4 +/- 0.6 mm; male 20 y 50th percentile lumen 3.80 mm (+ wall 4.6 mm)",
+   "source": "zhang2025 (full); holder2021 (full); wall from bjarnegard2010 (abstract)",
+   "verdict": "within 4.4 +/- 0.6 mm"
+  },
+  {
+   "group": "diameter",
+   "what": "radial artery 2 cm above the styloids (outer)",
+   "model": "2.65 mm",
+   "measured": "lumen 2.8 +/- 0.6 mm 2 cm above the wrist (n 304); + 2 x 0.28 mm wall = 3.36 mm",
+   "source": "zhang2025 (full); radial wall laurent1994 (abstract)",
+   "verdict": "below 3.36 +/- 0.6 mm"
+  },
+  {
+   "group": "diameter",
+   "what": "ulnar artery 2 cm above the styloids (outer)",
+   "model": "2.65 mm",
+   "measured": "lumen 2.7 +/- 0.5 mm 2 cm above the wrist (n 304); + 2 x 0.28 mm wall = 3.26 mm",
+   "source": "zhang2025 (full); radial wall laurent1994 (abstract)",
+   "verdict": "below 3.26 +/- 0.5 mm"
+  },
+  {
+   "group": "diameter",
+   "what": "deep brachial artery, first 10 mm (outer)",
+   "model": "3.42 mm",
+   "measured": "proximal 2.3 +/- 0.5 mm (n 28, living, ultrasound); + 2 x 0.28 mm wall (radial's, judgement) = 2.86 +/- 0.5 mm; origin 2.86 mm (1.74-4.22), cadaver",
+   "source": "vandepol2016 (full); przybycien2025 (abstract)",
+   "verdict": "above 2.86 +/- 0.5 mm; within the cadaver range"
+  },
+  {
+   "group": "diameter",
+   "what": "anterior interosseous artery, median (range) of stations",
+   "model": "1.44 (0.66-2.24) mm",
+   "measured": "1.59 +/- 0.05 mm proximal, 1.30 +/- 0.07 mm distal (CT angiography)",
+   "source": "kodaira2026 (abstract)",
+   "verdict": "within 1.3-1.6 mm plus a wall (lead only)"
+  },
+  {
+   "group": "diameter",
+   "what": "axillary vein, 20 mm at its upper (proximal) end",
+   "model": "6.75 mm",
+   "measured": "proximal 10.4 +/- 2.1 mm, cadaver",
+   "source": "ibis2026 (abstract)",
+   "verdict": "below 10.4 +/- 2.1 mm; not corrected: one cadaver abstract is a lead, not a model input (R18b conventions)"
+  },
+  {
+   "group": "diameter",
+   "what": "basilic vein 2-4 cm above the medial epicondyle",
+   "model": "4.80 mm",
+   "measured": "5.1 +/- 1.3 mm at rest (n 96 veins); CSA 16.9 mm2 = 4.6 mm (n 30)",
+   "source": "mahler2011 (full); cappelletti2022 (full)",
+   "verdict": "within 5.1 +/- 1.3 mm"
+  },
+  {
+   "group": "diameter",
+   "what": "cephalic vein, median of stations (after correction)",
+   "model": "2.67 mm (range 1.99-3.31)",
+   "measured": "CSA 5.5 mm2 = 2.65 mm (n 30, supine); upper arm 3.1 mm (n 12, conference abstract); cadaver lumen 1.8 mm",
+   "source": "cappelletti2022 (full); araujo2009 (conf-abs); kiray2013 (full)",
+   "verdict": "set to 2.65 mm (the correction)"
+  },
+  {
+   "group": "diameter",
+   "what": "cephalic vein at the epicondyle level (after correction)",
+   "model": "2.60 mm",
+   "measured": "maximum diameter 2.7 +/- 1.4 mm at the elbow (n 20, seated)",
+   "source": "mukai2020 (full)",
+   "verdict": "within 2.7 +/- 1.4 mm"
+  },
+  {
+   "group": "diameter",
+   "what": "median cubital vein, median of stations",
+   "model": "3.48 mm (range 3.48-3.49)",
+   "measured": "maximum diameter 4.4 +/- 1.1 mm at the elbow (n 20; veins flattened, so the area-equivalent is smaller)",
+   "source": "mukai2020 (full)",
+   "verdict": "within 4.4 +/- 1.1 mm; not corrected"
+  },
+  {
+   "group": "diameter",
+   "what": "medial brachial vein (one tube for a pair), median of stations",
+   "model": "5.29 mm (range 3.56-6.47)",
+   "measured": "about 2.8 mm each (preprint lead); a pair's area as one circle = 3.96 mm",
+   "source": "R14f lead (preprint)",
+   "verdict": "above the pair-equivalent 3.96 mm; not corrected (no measurement that can be used as model input)"
+  },
+  {
+   "group": "diameter",
+   "what": "radial vein, median of stations",
+   "model": "2.56 mm (range 1.65-3.47)",
+   "measured": "not found",
+   "source": "R18b section 1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "diameter",
+   "what": "ulnar vein, median of stations",
+   "model": "2.99 mm (range 1.70-3.96)",
+   "measured": "not found",
+   "source": "R18b section 1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "diameter",
+   "what": "median antebrachial vein, median of stations",
+   "model": "2.37 mm (range 1.64-2.97)",
+   "measured": "not found",
+   "source": "R18b section 1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "diameter",
+   "what": "common interosseous artery, median of stations",
+   "model": "2.59 mm (range 2.57-2.59)",
+   "measured": "not found",
+   "source": "R18b section 1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "diameter",
+   "what": "axillary artery, median of stations",
+   "model": "6.43 mm (range 5.96-7.07)",
+   "measured": "not found",
+   "source": "R18b section 1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "level",
+   "what": "brachial artery lower end below the epicondyle midpoint",
+   "model": "30.8 mm",
+   "measured": "radial origin 35.2 +/- 9.4 mm below the intercondylar line (120 limbs)",
+   "source": "haladaj2018 (full)",
+   "verdict": "within 35.2 +/- 9.4 mm"
+  },
+  {
+   "group": "level",
+   "what": "radial artery upper end below the epicondyle midpoint",
+   "model": "27.8 mm",
+   "measured": "35.2 +/- 9.4 mm",
+   "source": "haladaj2018 (full)",
+   "verdict": "within 35.2 +/- 9.4 mm"
+  },
+  {
+   "group": "level",
+   "what": "common interosseous artery origin below the radial head centre",
+   "model": "30.5 mm",
+   "measured": "just below the radial tuberosity (textbook; not measured)",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "level",
+   "what": "deep brachial artery origin below the humeral head centre",
+   "model": "131.1 mm",
+   "measured": "not found",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "level",
+   "what": "posterior interosseous artery emergence",
+   "model": "absent from the atlas",
+   "measured": "6.6 +/- 1.0 cm below the lateral epicondyle",
+   "source": "ai2025 (full)",
+   "verdict": "missing structure"
+  },
+  {
+   "group": "length",
+   "what": "deep brachial artery centreline",
+   "model": "79.1 mm",
+   "measured": "median 57.6 mm (25 cadavers)",
+   "source": "przybycien2025 (abstract)",
+   "verdict": "longer by 22 mm (range not given; abstract only)"
+  },
+  {
+   "group": "length",
+   "what": "common interosseous artery centreline",
+   "model": "14.5 mm",
+   "measured": "about 1 cm (textbook only)",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "length",
+   "what": "axillary artery centreline",
+   "model": "120.9 mm",
+   "measured": "not found",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "length",
+   "what": "brachial artery centreline",
+   "model": "268.3 mm",
+   "measured": "not found",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "length",
+   "what": "radial artery centreline",
+   "model": "260.8 mm",
+   "measured": "not found",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  },
+  {
+   "group": "length",
+   "what": "ulnar artery centreline",
+   "model": "242.3 mm",
+   "measured": "not found",
+   "source": "R18b 1.1",
+   "verdict": "no measurement to compare"
+  }
+ ]
+}

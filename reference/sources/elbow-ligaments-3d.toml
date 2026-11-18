@@ -21,6 +21,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7509733/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text, Tables 1-3; figures are photographs and drawings). 56 embalmed elbows of 31 Japanese donors (82 +/- 11 y; 36 male, 20 female sides); common tendon studied in 34. Classified the AB (type I separable and superficial to PB and capsule 78.6%, type II in one layer with them 21.4%), the PB (I separable 50%, IIa/IIb one edge fused 10.7%/12.5%, III inseparable from capsule 26.8%) and the flexor-pronator common tendon (I separable from AB 52.9%, II one layer 47.1%); all type II forms only in males (Table 2). Measured only type-I structures at 90 deg flexion, supinated, with calipers and a MicroScribe footprint digitiser (Table 3): AB length 21.8 +/- 3.3 mm, width proximal/middle/distal 3.9/4.8/6.5 mm, mid thickness 1.9 +/- 0.4 mm, humeral/ulnar footprint 24.8/79.9 mm2; PB length 12.6 +/- 2.2 mm, widths 4.4/4.7/6.9 mm, thickness 1.0 +/- 0.3 mm, footprints 18.7/10.8 mm2; anterior common tendon length 32.8 mm, thickness 2.4 mm; posterior common tendon 37.3 mm, 1.0 mm; shared humeral tendon attachment 106.4 mm2. Table 3 also compiles earlier studies (Morrey 1985, Regan 1991, Timmerman 1994, Cage 1995, Floris 1998, Beckett 2000, Eygendaal 2002, Gurbuz 2005, Safran 2005, Dugas 2007, Farrow 2011/2014, Otoshi 2014, Camp 2018, Frangiamore 2018, Dutton 2019); those rows are marked secondary. The Otoshi thickness entry (proximal 10.0, distal 1.1 mm) looks mis-printed."
 
 [potau2026]
@@ -30,6 +31,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13397044/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text and Table 1). Six unfixed cryopreserved human upper limbs (all male, 81-91 y) and six chimpanzee limbs. Each ligament excised and weighed (0.001 g) and its thickness measured at its central region with a calliper after removal. Human Table 1: thickness UCLA 3.3 +/- 0.7, UCLP 2.1 +/- 0.5, UCLT 1.3 +/- 0.4, RCL 2.5 +/- 0.8, LUCL 3.0 +/- 0.3, AL 2.1 +/- 0.4 mm; per-specimen masses (UCLA 0.47-0.69 g, UCLP 0.40-0.70 g, UCLT 0.10-0.25 g); MCL complex 54.7% of total ligament mass. Distinct anterior and posterior subunits of the UCLA in humans. The lateral-side values are recorded here only in these notes (other sub-task's structures). Tension was assessed qualitatively by forceps at the ends of range; no angles reported. Also used in R8 for: Read in full (text and the whole of Table 1). Six human upper limbs (all male, 81-91 y, mean 85.7, cryopreserved unfixed) and six chimpanzee limbs. Each ligament (UCL anterior/posterior/transverse, RCL, LUCL, annular) excised, weighed (0.001 g) and its thickness measured at the central region with a digital caliper. Taken for humans only (Table 1): thickness RCL 2.5 +/- 0.8, LUCL 3.0 +/- 0.3, annular 2.1 +/- 0.4 mm; individual masses of RCL, LUCL, annular ligament; qualitative tension (RCL and anterior UCL fibres taut in extension, LUCL in flexion, by forceps). Very old donors; n = 6; masses could check the volume of a modelled solid. Chimpanzee values not taken."
 
 [gong2025]
@@ -39,6 +41,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11863580/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Table 2). 13 healthy non-throwing adults (18-40 y), elbow 30 deg flexed and supinated in a Telos device, 100 N valgus, graded grip. UCL thickness measured at the most medial apex of the trochlea, perpendicular to the ligament: 1.30 +/- 0.26 mm (men 1.40, women 1.21), unchanged by load or grip; ulnohumeral gap 2.22/2.15 mm rising to about 3.0 mm under valgus; UCL shear-wave velocity 5.18 / 4.68 m/s. The Discussion explains that the pitcher series (6.15 mm, Ciccotti 2014) measure to cortical bone and more proximally, which is why their values are much larger."
 
 [solitro2021]
@@ -48,6 +51,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8178616/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text; figures are graphs). 12 fresh-frozen elbows (71.8 +/- 19.8 y, 11 M), 90 deg flexion, humeral internal-rotation torque to 5 N m in an Instron. Intact UCL-complex joint stiffness 1.52 +/- 0.51 N m/deg, unchanged by 33/66/100% transverse-ligament section; neutral zone grew 0.38/0.59/0.77 deg with TL section and to 3.69 deg after full AOL section; AOL sectioning lowered stiffness to 1.26 N m/deg. Introduction describes the TL as running from olecranon to coronoid, the AOL anterior band taut 0-60 deg and posterior band 90-120 deg (citing others). Bibliographic details from the Europe PMC record. Also used in R8 for: Twelve elbows (71.8 y), 90 deg, humeral internal-rotation torque 0.5-5 N·m opening the medial side, capsule and LCL kept. Stiffness intact 1.52 ± 0.51 N·m/deg; after TL and full AOL section 1.26 ± 0.32; neutral zone 0.38-0.77 deg with TL cuts and 3.69 ± 1.65 deg after full AOL section (Results). Rows in validation_rows.csv."
 
 [tribst2012]
@@ -57,6 +61,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3861950/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "Creative Commons Attribution Non-Commercial, version not stated in the article (Europe PMC XML PMC3861950: 'Creative Commons Attribution Non-Commercial License, which permits unrestricted non-commercial use'); SciELO's page now shows CC BY-NC 4.0, a version later than the article (read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "Read in full (text, Tables 1-2). 40 fresh cadaver elbows (22-74 y). Qualitative anatomy taken: three FDS expansions (to medial epicondyle, to the coronoid tubercle at the MCL insertion, and one reinforcing the MCL); the PB forms the floor of the ulnar canal. Sectioning under gravity valgus: no opening until the anterior band was cut; largest openings at 50-70 deg. The openings are printed in centimetres (up to 2.88), which is implausible for a joint gap; not used numerically."
 
 [acosta2019]
@@ -66,6 +71,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6447645/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Pictorial review, read in full (anatomy sections). Qualitative only: AB from inferior margin of medial epicondyle to sublime tubercle with superficial and deep layers, the superficial layer associated with deep FDS fibres; PB from posterior medial epicondyle to medial olecranon, floor of the cubital tunnel, MCL bulges superficially in flexion; transverse bundle from proximal medial olecranon to just distal to the coronoid; accessory UCL from the posterior capsule to the transverse bundle in 23% (citing others); distal AB insertion may normally lie up to 3 mm distal to the cartilage. Its 33%/54% valgus shares are quoted from Morrey and An (secondary, not used)."
 
 [barco2017]
@@ -75,6 +81,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6340860/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text, Tables I-II). Ten fresh-frozen limbs (5 pairs; 72.4 y), calliper. Posterior capsule extends from the medial to the lateral column and from its olecranon insertion to the margin of the olecranon fossa; olecranon footprint broadest centrally; area 1.5 +/- 0.3 cm2; Table II per-specimen width 17.3-25.6 mm and height 4.1-9.7 mm (means 21.9 and 6.8 mm, our arithmetic); capsule starts 0.4 +/- 0.2 cm from the olecranon tip. Triceps deep (medial head) and superficial insertions 1.2 and 2.8 cm2 (other sub-task's structure). Wegmann 2022 quotes this paper's areas; this is the first direct read."
 
 [hoshika2019]
@@ -84,6 +91,7 @@ url = "https://doi.org/10.1002/ca.23322"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY (Creative Commons Attribution License as printed; version not printed)"
+licence_class = "open"
 notes = "Read in full (text, Table 1; figures are photographs, histology and drawings) from a copy supplied by the repository owner; R8 had only the abstract. 24 elbows of 16 Japanese donors (8 M, 8 F; 83 y, 49-99), formalin-fixed; one excluded for osteophytes. 17 elbows for dissection and calliper measurement (the abstract's '10' is the count of one sub-step; six of the 17 come from three donors), 6 for histology (Masson trichrome, 5 um), 7 of the 17 for micro-CT; ICC 0.89-0.96. Two tendinous septa (PT-FDS from the anterior slope of the medial epicondyle to the anterior sublime tubercle; FDS-FCU from the posterior slope to the posterior tubercle), the medial brachialis tendon and the deep FDS and FCU aponeuroses form one complex that histology cannot separate. Table 1: capsular attachment on the sublime tubercle 6.4 +/- 0.5 mm wide at the anterior border of the complex, 6.2 +/- 0.4 at its posterior border, maximum 7.3 +/- 0.6 mm at the tubercle's tip, 3.6 +/- 0.5 mm behind the anterior border and 2.8 +/- 0.4 mm in front of the posterior border; ulnar attachment of the complex 26.4 +/- 1.3 mm long along its anterior border. The capsule reaches the articular cartilage: the bare strip is about 0-1 mm. Proximal to the joint line the capsule is separated from the complex by a synovial reflection; distal to it the two merge and insert together through fibrocartilage, the complex extending further distally. The authors read the classic anterior bundle as the separable part of this complex plus capsule."
 
 [ciccotti2014]
@@ -93,6 +101,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4131844/"
 read = "full"
 verified = "2026-11-14"
 licence = "none printed (NIH author manuscript PMC4131844; '(c) 2014 The Author(s)')"
+licence_class = "closed"
 notes = "Read in full (author manuscript: text and Tables 1-5) from a copy supplied by the repository owner; R8 had only the abstract. 368 asymptomatic professional pitchers (22.8 y, 17-34; 76% right-handed), both elbows, 2002-2012; one radiologist, 13 MHz linear probe, calipers to 0.1 mm; elbow at 30 deg in a Telos device, 150 N valgus. Measured at rest the thickness of the anterior band at its midportion (the end points of the thickness line are not described further), and the ulnohumeral gap at the anterior band at rest and under stress. Table 1: thickness 6.15 +/- 1.57 mm dominant, 4.82 +/- 1.32 nondominant. Table 2: gap at rest 3.32 +/- 0.07 / 2.94 +/- 0.12 mm, under stress 4.56 +/- 1.10 / 3.72 +/- 0.92, increase 1.24 +/- 1.04 / 0.78 +/- 0.65 mm (dominant / nondominant); thickness and stressed gap correlate weakly (r 0.17). Hypoechoic foci 28.0% vs 3.5%, calcifications 24.9% vs 1.6%. 131 pitchers scanned more than once: stressed gap 4.00 -> 4.37 mm. 12 later injured: thickness 6.84 vs 6.11 mm, not significant. The abstract's P < .02 for the stressed gap is printed as P < .003 in the Results."
 
 [nazarian2003]
@@ -102,6 +111,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1261
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 26 asymptomatic major-league pitchers, 13 MHz ultrasound, 30 deg flexion. AB thickness at rest 6.3 +/- 1.1 mm pitching vs 5.3 +/- 1.0 mm nonpitching; under stress 6.3 vs 4.8 mm; joint width at rest 2.8 vs 2.5 mm, under stress 4.2 vs 3.0 mm."
 
 [atanda2016]
@@ -111,6 +121,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2758
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 102 pitchers aged 12-18. UCL thickness 4.40 mm dominant vs 4.11 mm nondominant; 4.13 mm at 12-14 y vs 4.96 mm at 15-18 y; thickness correlated with age, weight and pitch volume."
 
 [smith2025]
@@ -120,6 +131,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4029
 read = "abstract"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0 (printed on the publisher's PDF, read 2026-11-16 from the PMC open-data copy https://pmc-oa-opendata.s3.amazonaws.com/PMC12032499.1/PMC12032499.1.pdf; Crossref agrees; the Europe PMC XML names a no-derivatives licence without the non-commercial term but links the BY-NC-ND 4.0 deed)"
+licence_class = "non-commercial"
 notes = "Abstract only (PMC12032499; Europe PMC XML returned a server error). 22 collegiate players. Thickness printed as 0.618 +/- 0.038 vs 0.581 +/- 0.047 mm (throwing vs nonthrowing), ten times below every other ultrasound series: probably centimetres. Not usable until the full text is read."
 
 [husarik2010]
@@ -129,6 +141,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2069
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 60 asymptomatic volunteers (22-51 y), 1.5 T. Median (90th percentile) thickness: anterior UCL 2.5 (3.5) mm, posterior UCL 1.0 (1.7) mm, RCL 1.9 (2.8) mm, LUCL 2.3 (3.8) mm, annular 1.0 (1.3) mm. Posterior UCL fully visible in 97%. Lateral values left to the lateral-complex sub-task (noted here only). Also used in R8 for: Abstract only; the publisher page returned HTTP 403 and was not worked around. 60 asymptomatic volunteers 22-51 y, 1.5 T MRI. Taken: median (90th percentile) thickness RCL 1.9 (2.8), lateral UCL 2.3 (3.8), annular 1.0 (1.3), anterior UCL 2.5 (3.5), posterior UCL 1.0 (1.7) mm. Where thickness was measured along each ligament is not in the abstract."
 
 [munshi2004]
@@ -138,6 +151,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1510
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 9 specimens. AB is a uniform layer of parallel collagen from the base of the medial epicondyle to the sublime tubercle, separated from the FDS tendon by a synovial layer; distal insertion 3 and 4 mm distal to the articular margin in two histology specimens."
 
 [yoshida2017]
@@ -147,6 +161,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2873
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 18 cadaveric elbows. Band directions in the lateral view 10 +/- 4 deg (anterior band) and 24 +/- 9 deg (posterior band); inclination at the medial epicondyle 61 and 67 deg; at the sublime tubercle 14 and 44 deg. The reference axes for these angles are in the full text, not read."
 
 [rausch2019]
@@ -156,6 +171,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3039
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 86 embalmed elbows. Baseline = line from the lesser sigmoid notch perpendicular to the ulnar ridge; coronoid tip 4.0 +/- 1.3 mm from it; most ventral extension of the AMCL 3.7 +/- 2.6 mm from it; horizontal distance from the ventral AMCL edge to the coronoid tip 13.7 +/- 2.5 mm."
 
 [farrow2011]
@@ -165,6 +181,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2155
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 10 fresh-frozen elbows, 100 dry ulnae, 10 CT. Ligament length 53.9 mm; ulnar soft-tissue footprint 29.2 mm; a bony MCL ridge runs distally from the sublime tubercle to just medial of the brachialis insertion, mean length 24.5 mm, present in all specimens. R3 had these numbers only second-hand via camp2018."
 
 [miyake2012]
@@ -174,6 +191,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2203
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 4 healthy elbows, CT in 5 positions, AMCL split into 9 virtual ligaments: 4 isometric (origins spread along the flexion axis in the coronal plane; medial origins to the posterior tubercle, lateral origins to its anterior part), 3 with origins proximal to the axis taut only in extension, 2 distal to the axis taut only in flexion. Length-versus-angle numbers are in the full text, not read."
 
 [armstrong2004]
@@ -183,6 +201,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1475
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 12 cadaveric elbows, gravity valgus, passive supinated flexion, electromagnetic tracking of hundreds of attachment-point pairs. Smallest length change 2.8 +/- 1.2 mm (0.7-5.2); no isometric fibre; near-isometric areas on the lateral part of the epicondylar attachment near the flexion axis. Also used in R8 for: Twelve elbows, gravity-valgus supinated passive flexion, electromagnetic tracking, hundreds of footprint points: smallest length change 2.8 ± 1.2 mm (0.7-5.2); most nearly isometric points on the lateral humeral footprint near the flexion axis."
 
 [ochi1999]
@@ -192,6 +211,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1007
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. Microdissected MCL fibre bundles; projected length of the deep middle bundle of the AOL isometric through flexion; its proximal end lies almost on the humero-ulnar axis. No numbers in the abstract."
 
 [ciccotti2009]
@@ -201,6 +221,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1927
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 10 pairs of cadaver elbows; only the resting length of the anterior portion of the AB stayed isometric through the range; native valgus laxity and coupling vs reconstructions. No numbers in the abstract."
 
 [kamineni2004]
@@ -210,6 +231,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1552
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 7 cadaveric elbows; the abstract names an electromagnetic tracking device for the strain and also strain gauges for the length changes of the anterior and posterior bands of the AB (averaged); AB strain rose with flexion angle, valgus torque (hand weight + 1.75 / 3.5 N m) and with >3 mm posteromedial olecranon resection; two ruptured after 9 mm. Strain values are in the full text, not read."
 
 [kimata2019]
@@ -219,6 +241,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3130
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 60 elbows. TL present in all and always continuous with the AOL: type I into the distal half of the AOL (73.3%), type II into the whole AOL (26.7%, commoner in women); TL fibres enter the AOL perpendicularly. Attachment coordinates of the TL ends are not in the abstract."
 
 [shukla2016]
@@ -228,6 +251,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2728
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 5 cadaveric elbows under an external-rotation moment and valgus force; after AB section the proximal joint space rose 4.2 +/- 0.6 mm at 30 deg and 2.6 +/- 0.3 mm at 60 deg without dislocation; after PB section all dislocated."
 
 [babasiz2026]
@@ -237,6 +261,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:4111
 read = "abstract"
 verified = "2026-11-14"
 licence = "CC BY (per Europe PMC record; no PMC full text found)"
+licence_class = "open"
 notes = "Abstract only. 9 fresh-frozen elbows, 3 N m varus at 30/60/90 deg, strain gauges. pMCL strain highest at 30 deg, supinated, intact coronoid: 171.72 +/- 110.5 um/m; the aMCL stayed relaxed under varus."
 
 [timmerman1994]
@@ -246,6 +271,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7810
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. The medial capsule has two collagen layers; the PB is distinct collagen bundles within the capsular layers; the AB is a similar thickening plus a superficial ligament complex. Arthroscopy sees only the anterior 20-30% of the AB and posterior 30-50% of the PB. Its thickness values (AB 4-8 mm, PB 2-3 mm) were read only second-hand in ikezu2020."
 
 [luhmann2022]
@@ -255,6 +281,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3552
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 11 elbows. RCL and anterior UCL densely packed parallel fibres; posterior UCL mixed tight and loose parallel; posterior capsule interlaced mixed fibres; anterior capsule the most elastic fibres; anterior UCL fewest. Qualitative only. Also used in R8 for: 11 human elbows; histology of anterior and posterior capsule, annular ligament, RCL and UCL anterior/posterior/transverse parts. AUCL, RCL and AL densely parallel with few elastic fibres; anterior capsule richer in elastic fibres; posterior capsule interlaced. Qualitative only. Author spelled Lühmann."
 
 [odriscoll1992]
@@ -264,6 +291,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1538
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 10 elbows. Anterior MCL arises exclusively from the anteroinferior surface of the medial epicondyle, not the condyle; only 20% of epicondylar width in the coronal plane can be removed without violating it."
 
 [otoshi2014]
@@ -273,6 +301,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2388
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 52 formalin-fixed elbows. PT, FCR, PL and FDS form an anterior common tendon attached to the medial epicondyle and joint capsule just anterior and parallel to the AOL, histologically similar to it; ulnar head of PT (92.3%) from the anterior edge of the sublime tubercle, its upper part continuous with thickened capsule anterior to the AOL. Its width/thickness values were read only second-hand in ikezu2020, where the thickness entry looks mis-printed."
 
 [davidson1995]
@@ -282,6 +311,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7778
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 11 specimens at 30, 90 and 120 deg. FCU is the predominant muscle over the MCL in most and the only one at 120 deg; FDS the other significant contributor."
 
 [shimura2016]
@@ -291,6 +321,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2703
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 17 embalmed elbows. Capsular attachment length on the coronoid 11.9 mm radial side vs 6.1 mm ulnar side; bone thickness at the tip from the capsule edge 1.9 mm, with cartilage 4.7 mm; capsule thickness 0.6/0.3 mm at the proximal attachment and 2.6/1.7 mm at the coronoid tip (2 samples). This is the primary source behind the nimura2024 coronoid numbers R3 recorded as secondary."
 
 [fukai2022]
@@ -300,6 +331,7 @@ url = "https://doi.org/10.2106/JBJS.21.01406"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text and figure labels; no tables) from a copy supplied by the repository owner; R8 had only the abstract. 25 elbows (3 bilateral pairs and 19 unilateral; 13 right) of 22 donors (12 F; 78.0 y at death, 54-99), fixed in 8 % formalin and stored in 30 % ethanol; one right elbow excluded (arthroplasty), leaving 24 elbows (12 right) of 21 donors, as the abstract counts them; 20 dissected, 4 for histology (Preparation of Cadavers, re-read 2026-11-15) (Masson trichrome, 5 um). Capsule detached whole, flattened and scanned by micro-CT at 200 um; thickness validated against callipers on wooden blocks (r2 0.9996); mean thickness read in 1 x 1 cm regions over the humeroradial joint (Fig. 6-B labels, n = 20): R1 anterior part (over capitellum and trochlea) 1.3 +/- 0.4 mm, R2 middle part = capsulo-aponeurotic membrane 4.8 +/- 1.2 mm, R3 posterior part (under the anconeus) 2.5 +/- 0.9 mm; ICC 0.87-0.94. Width of the capsular attachment on the lateral humerus (Fig. 4-B labels): 2.8 +/- 0.6 mm in front of the ECRB origin, 9.1 +/- 1.1 mm distal to the EDC/EDM origin, 3.4 +/- 1.2 mm distal to the ECU origin, 3.7 +/- 0.8 mm behind the anconeus origin. Proximal to the radial head the supinator aponeurosis and the capsule merge into one membrane; distal to the head they are separated by supinator muscle. The membrane attaches through fibrocartilage on the lateral epicondyle distal to the EDC/EDM origin, widely on the lateral coronoid (proximal and lateral to the brachialis insertion) and at the posteroproximal and posterodistal parts of the radial notch. ECRB deep aponeurosis is separated from it by loose tissue; EDC/EDM and ECU deep aponeuroses join its posterior part by dense tissue: that posterior part is what is usually called the LUCL. The radiocapitellar plica proximal to the radial head is also thick. Embalmed, elderly, Japanese donors; no mechanical testing."
 
 [hogan1994]
@@ -309,6 +341,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7932
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 53 elbows, transverse posterior ultrasound. Capsule thickness under 1 mm at 1 month-2 y, just over 1 mm at 2-15 y, approaching 2 mm at 15 y and older. Also used in R8 for: 53 asymptomatic elbows, posterior transverse ultrasound. Capsule thickness <1 mm at 1 month-2 y, just over 1 mm at 2-15 y, approaching 2 mm at and after 15 y. Only elbow capsule thickness number found."
 
 [odriscoll1990]
@@ -318,6 +351,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2363
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 13 thawed fresh-frozen elbows. Capsular capacity 23 +/- 4 ml; lowest intra-articular pressure at 80 deg; rupture at 80 +/- 42 mm Hg. Pressure-volume compliance values are in the full text, not read."
 
 [gallay1993]
@@ -327,6 +361,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8442
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. In vivo at surgery: 10 normal and 8 stiff elbows. Capacity 14 +/- 2 ml normal vs 6 +/- 3 ml stiff; stiff compliance 15% of normal; minimum pressure and maximum compliance at 70 deg."
 
 [nielsen1999]
@@ -336,6 +371,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1019
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 7 cadaveric elbows with collateral ligaments intact: sequential anterior and posterior capsule transection gave no change in laxity. Also used in R8 for: 7 cadaveric elbows with collaterals intact; sequential anterior then posterior capsule transection gave no change in laxity. Bears on how stiff a capsule solid must be."
 
 [edwards2018]
@@ -345,6 +381,7 @@ url = "https://spiral.imperial.ac.uk/server/api/core/bitstreams/e417e07c-1c98-40
 read = "full"
 verified = "2026-11-14"
 licence = "not stated in what was read"
+licence_class = "unknown"
 notes = "Abstract only. 8 cadavers, posterior drawer to 50 N at 0-90 deg; a simulated Osborne-Cotterill lesion (posterior capsule attached to the back of the capitellum) increased radial-head displacement at 30-60 deg, less than LCL section. Displacement values are in the full text. Data round 3 (2026-11-15): read in full in the accepted manuscript (Imperial Spiral, the url above). Eight fresh-frozen limbs (3 right, 5 left; 54-79 y; sex not reported), skin removed, forearm supinated; posterior pull to 50 N on the radial head at 0-90 deg, displacement from calibrated photographs. Intact 1.05 +/- 1.13, 1.12 +/- 1.23, 0.97 +/- 1.07, 1.47 +/- 1.05 mm at 0, 30, 60, 90 deg; after section of the lateral collateral complex 3.80-9.21 mm; posterior capsule release alone 0.30-4.29 mm; both 5.16-10.22 mm. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv."
 
 [wang2023capsule]
@@ -354,6 +391,7 @@ url = "https://doi.org/10.3934/mbe.2023949"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (text, Tables 1-5; Figures 2-4 are contour plots and curves, not digitised) from a copy supplied by the repository owner; R8 had only the abstract. One healthy 43-year-old man, CT 1 mm slices at 256 x 256 (Mimics, Geomagic); soft tissues (MCL anterior, posterior and transverse bundles, LUCL, capsule split into anterior and posterior parts, cartilage, muscles) built in Hypermesh 'in the anatomical position as directed by an orthopaedic surgeon'; capsule and ligament thickness not stated. All parts 8-node hexahedra: 32,725 nodes, 27,648 elements in total (per-part counts not given). Table 2: bone linear elastic E 15,000 MPa, nu 0.3; cartilage neo-Hookean C10 1.79 MPa; healthy capsule and ligaments neo-Hookean C10 1.44 MPa (the same value; no fibre term, no bulk modulus or Poisson's ratio printed); contracted capsule C10 1.66 MPa; constants attributed collectively to Buchler 2002 (shoulder FE), Quapp and Weiss 1998 (knee MCL) and Schulz 2001 (rabbit capsule). Table 1 (muscles, not ligaments): QLV passive element, density 1.06e-3 g/mm3, nu 0.495, Ci 0.991/0/34.65, Gi 0.697/1.086/0.102/0.1 MPa, beta 589.1/312.4/1/4.5e-3 1/s; Hill truss sigma_max 0.5 MPa, Lopt 1.05, shape 0.45, Vmax 0.945 m/s. Humerus fixed; ulna and radius rotate only about the flexion axis at 1 rad/s over 30-80 deg; at 80 deg traction 10/20/30/40 N split 25% ulna / 75% radius, 81.5 mm from the axis, printed moments 0.524/1.048/1.572/2.065 N m. No contact law, friction or pre-strain stated. Validation: 98-490 N on the humerus, radiohumeral contact stress compared with Takatori 2002; details deferred to Wang 2021 (wang2021). Outputs (model, not targets): healthy peak stress ulnar cartilage 0.573, aMCL 3.46, pMCL 8.11, tMCL 0.405, LUCL 2.26, capsule 11.5 MPa (Tables 3-5); anterior contracture raises posterior capsule peak about 1.3 x. Same group and probably the same CT subject as pan2019 (inference). Not the same paper as wang2023 (Med Biol Eng Comput)."
 
 [hoshika2021]
@@ -363,6 +401,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8411072/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full; MRI grading and ultrasound medial joint distance in 130 players. No ligament geometry; no rows taken."
 
 [erickson2019]
@@ -372,6 +411,7 @@ url = "https://doi.org/10.1177/2325967118825294"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (text, Tables 1-2; Figure 4 is a bar chart, not digitised) from a copy supplied by the repository owner; R8 had only the abstract. 15 fresh-frozen arms, all male, 61 y (46-69), dissected to the capsuloligamentous structures, humerus and forearm cut 20 cm from the joint. Ulnar footprint length of the UCL measured with a digital calliper from the ulnohumeral joint line distally: 33.4 +/- 3.4 mm (distal-first group) and 36.1 +/- 2.0 mm (proximal-first group), about 34 mm overall; repeatability check on 3 other cadavers 28.4 / 31.5 / 30.9 mm (SD under 0.05). Footprint split into equal thirds by length only; the AB's two bands could not be told apart distally. 5 N m valgus applied at 2 mm/s at 30, 60, 90 and 120 deg; ulnohumeral gap from optical markers. Each third was elevated subperiosteally, leaving the ligament in continuity. Distal-first (9 arms, our arithmetic): no significant gap change after releasing the distal or distal + middle thirds at any angle; releasing the proximal third as well raised the gap at 30, 60 and 90 deg but not at 120 deg. Proximal-first (6 arms): 3 failed by avulsion after the proximal third alone, 2 more after two thirds. Table 2 gives gap increases for 3 proximal-first arms (p1-p3), e.g. 4.4 / 5.3 / 7.3 mm at 30 deg with the proximal third released; its footnote says these 3 did not rupture completely, while the text says only 1 completed the protocol. 3.5 mm is the authors' clinically acceptable gap increase. Intact gaps appear only in Figure 4."
 
 [beckett2000]
@@ -381,6 +421,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1111
 read = "abstract"
 verified = "2026-11-14"
 licence = "not stated (PMC1468150; Europe PMC XML server error)"
+licence_class = "unknown"
 notes = "Abstract only: standard medial-ligament appearance in no more than half of specimens. Its lengths (AB 26.7, PB 23.2 mm) were read second-hand in ikezu2020."
 
 [chin2021]
@@ -390,6 +431,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8258984/"
 read = "not read"
 verified = "2026-11-14"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Not read (Europe PMC XML server error; PMC browser check). A search-engine summary says it paraphrases Reichel 2013, naming an anterolateral band from the lateral supracondylar ridge toward the annular ligament and an anteromedial band; that is not a read value and nothing is taken from it."
 
 [munemori2026]
@@ -399,6 +441,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13530732/fullTextXML"
 read = "not read"
 verified = "2026-11-14"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Open-access lead; Europe PMC returned no XML. May hold CT-derived UCL dimensions."
 
 # ---------------------------------------------------------------- Lateral collateral complex, annular and quadrate ligaments, proximal interosseous membrane (geometry)
@@ -410,6 +453,7 @@ url = "https://www.jstage.jst.go.jp/article/ofaj/79/2+3/79_2+3_55/_pdf/-char/en"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated (free PDF on J-STAGE)"
+licence_class = "unknown"
 notes = "Scanned PDF without a text layer; pages 56-59 were read visually from rendered page images (no OCR, no figure digitising). 71 formalin-perfused elbows from 42 Japanese cadavers, 55-94 y. Taken (p.58-59 text): LUCL types typical 20%, vestigial 66% (ends on distal margin of annular ligament, continues as intermuscular septum), absent 14%; typical LUCL 63.5 +/- 8.5 mm long, 3.3 +/- 1.2 mm wide at midpoint; vestigial 41.7 +/- 4.8 and 2.7 +/- 0.6 mm; RCL 16.9 +/- 2.9 mm long and 5.8 +/- 1.3 mm wide at 90 deg, narrowest at origin, fan-shaped onto superficial lateral annular ligament; epicondyle-to-annular distance 15.6 (0 deg), 16.8 (90 deg), 16.3 (135 deg) mm; epicondyle-to-radial-head 15.1 to 18.1 mm (0 to 90 deg). Pages 60-61 (discussion, references) not read. Fig. 4 curve not digitised."
 
 [barnes2018]
@@ -419,6 +463,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2899
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only (paywalled). 19 elbows (7 fresh-frozen, 12 embalmed). Taken: annular ligament 9.5 +/- 1.4 mm wide anteriorly; superior oblique band (15/19) 3.9 +/- 1.0 x 10.5 +/- 3.8 mm; inferior oblique band (13/19) 3.6 +/- 1.1 x 11.4 +/- 4.2 mm, inserting on anterior proximal ulna rather than supinator crest; anterior oblique band (8/19) 3.8 +/- 1.7 mm wide; three layers (LUCL/RCL, oblique bands, capsule); accessory LCL = thickening from supinator insertion to annular ligament and bicipital fossa floor. Full text would give band positions; not read."
 
 [traverso2026]
@@ -428,6 +473,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12995880/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY"
+licence_class = "open"
 notes = "Read in full. 104 elbows: retrospective CT scans of hospital patients with mature skeletons, stable elbows and intact proximal radio-ulnar joints (the authors call them healthy elbows); 50 y (16-93), 34.6 % female; axial CT at the most proximal complete radial-head cut, elbow at 45 deg by Materials and Methods (the Limitations paragraph says in extension). Taken: Beta angle (arc of radial head subtended by the radial notch margins, from head centre) 81.25 +/- 11.04 deg (range 56.5-122.95); Alpha angle (notch concavity) 139.82 +/- 10.08 deg; inverse correlation. Used to set the arc the annular ligament must cover (our arithmetic about 279 deg)."
 
 [mingo2025]
@@ -437,6 +483,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12452533/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full. 25 cadaver upper limbs (12 M, 13 F, 87.4 y). Elbow fixed at 90 deg; micrometer probe hooked between annular ligament and radial head apex; axial traction 1, 2, 3 kg in neutral, 60 deg pronation, 60 deg supination. Taken: Table 1 (distribution of displacement at 3 kg neutral) and Table 2 (mean displacement 0.1-1.4 mm by load and position; supination largest); failure at 4 kg in one pilot specimen. A compliance measure, not geometry; handed on to the material-property agent."
 
 [hayami2017]
@@ -446,6 +493,7 @@ url = "https://bmcmusculoskeletdisord.biomedcentral.com/articles/10.1186/s12891-
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full on the publisher page (Europe PMC XML empty). 5 fresh-frozen arms, elbow 90 deg, electromagnetic tracking, sequential sectioning: anterior capsule, annular ligament, quadrate ligament, proximal half of IOM. Taken: annular section -> lateral displacement (+46%); + quadrate -> posterior (+67%) and lateral (+74%) in neutral; anterior dislocation only after proximal IOM section; anatomical annular attachment just distal to the radial notch. Quotes Spinner and Wiley for quadrate check-rein behaviour (secondary)."
 
 [tada2026]
@@ -455,6 +503,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13715306/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (results and methods). 12 fresh-frozen adult limbs, humeroulnar fixed at 90 deg, simulated anterior Monteggia. Taken: radial head escaped beneath the distal margin of the intact annular ligament in 11/12; one partial tear at the capsule-annular junction. Qualitative only."
 
 [tan2015]
@@ -464,6 +513,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4354748/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY"
+licence_class = "open"
 notes = "Methods read. FE model from CT of 2 cadaveric forearms; annular ligament built as a hollow cylinder plus two cuboid arms 1.5 mm thick, Boolean-subtracted from the bones; ligament E = 50 MPa, nu = 0.3 (from literature). Model assumptions, not measurements. Results (displacement ratios) not taken. Also used in R8 for: Two cadaver forearms CT'd prone and supine. Annular ligament built as a 1.5 mm hollow cylinder plus two cuboids around the radial head contour (authors: too delicate to extract from CT); tetrahedra (ligament 10,788 / 12,878 elements); ligament E 50 MPa nu 0.3, bonded to bone; Abaqus. Displacements only, no validation."
 
 [vannitamby2025]
@@ -473,6 +523,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11784446/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Methods and discussion read (8 cadaver arms, elbow simulator, sequential section of central IOM, proximal IOM, annular and quadrate ligaments). No geometric values; nothing taken. Registered so that the read is not repeated."
 
 [stewart2009]
@@ -482,6 +533,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1993
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only; publisher page HTTP 403. 35 healthy volunteers (both elbows) plus 4 cadavers for dye confirmation. Taken: LUCL 1.2 mm thick over the radial head; 1.7 mm (women) and 1.6 mm (men) at the humeral attachment."
 
 [noriego2023]
@@ -491,6 +543,7 @@ url = "https://doi.org/10.1002/ca.23991"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0 per Wiley's Crossref record for the version of record (https://api.crossref.org/works/10.1002/ca.23991, read 2026-11-16); the article prints the Creative Commons Attribution-NonCommercial-NoDerivs License without a version; Wiley's page was not reachable (HTTP 403)"
+licence_class = "non-commercial"
 notes = "Read in full (text; figures are photographs, images and sections) from a copy supplied by the repository owner; R8 had only the abstract. 55 fresh-frozen limbs (33 R, 22 L; 74.6 y, 58-92); the LUCL was found in every specimen except one excluded for rheumatoid destruction. Measured with a digital microcalliper (0.01 mm), each twice: length 44.10 +/- 7.20 mm at 0 deg, 48.50 +/- 6.82 at 90 deg, 46.76 +/- 6.46 at 130 deg (end points not defined beyond origin and insertion); width at the ulnar insertion 14.77 +/- 7.15 mm; thickness 1.26 +/- 0.36 mm at 90 deg. Ultrasound (20 limbs, 13-5 MHz) thickness at the radial neck 1.3 +/- 0.47 mm; 1.5 T MRI 2.21 +/- 0.94 mm; no agreement between dissection and imaging values (ICC < 0.4). E12 plastinated coronal slices (10 limbs, 1.5 mm, frozen at 20 deg): LCL and common extensor tendon form one layer 3.05 +/- 1.10 mm thick at the epicondyle; LUCL insertion 1.82 +/- 0.75 mm thick; the LUCL is distinguishable from the annular ligament only distal to the middle third of the radial head. Origin meshed with the posterior RCL and the extensor tendon; course oblique distal and posterior, superficial to the posterior third of the annular ligament, inserting on the supinator crest deep to the supinator. Insertion types relative to the annular ligament: separate 36.4%, fused 40%, joined by membrane 23.6%. Tension rose with supination and fell with pronation; under varus it was greatest at 90 deg and least in full extension. Free nerve endings throughout. Martin 1958 is cited as calling these fibres the posterior accessory annular ligament."
 
 [saengsirinavin2022]
@@ -500,6 +553,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3585
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 56 cadaveric elbows. Taken: centre of LCL complex origin 3 mm anterior and 4 mm inferior to the apex of the lateral epicondyle, 4 mm deep. Sex differences in LUCL origin height and insertion position (values not in abstract)."
 
 [takigawa2005]
@@ -509,6 +563,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1575
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 26 fresh-frozen cadavers. Taken: third LUCL insertion type (broad single expansion with thin membranous fibres); in-situ strain in proximal LUCL fibres starts near 32 deg flexion and peaks at 50-60 deg; distal fibres smaller; forearm rotation has little effect. Also used in R8 for: Twenty-six cadavers: LUCL proximal-fibre strain starts near 32 deg flexion, peaks at 50-60 deg; distal fibres smaller; forearm rotation little effect; three LUCL insertion types."
 
 [imatani1999]
@@ -518,6 +573,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1063
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 15 cadavers, gross and histological cross sections. Qualitative: LUCL is a slender thickening of the posterolateral capsuloligamentous layer, adherent to supinator, extensors, their fascia and anconeus, posterior to the RCL."
 
 [wegmann2015]
@@ -527,6 +583,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2502
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 34 formalin-fixed arms. Taken: radial head diameter 21.2 +/- 2.3 mm; LCL overlays the lateral 25% (max 40%) of the posterior radial head border; medial LCL border projects 5.3 +/- 1.6 mm onto the head."
 
 [hannouche1999]
@@ -536,6 +593,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1043
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 20 specimens; anterior and medial LCL bundles share a common proximal course with the annular ligament; morphometric values not in abstract (lead for full text)."
 
 [sanal2009b]
@@ -545,6 +603,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1962
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 6 fresh cadaveric elbows, MR arthrography, sections, histology. Anterior ulnar attachment a single band; posterior attachment fenestrated in 2/6; annular ligament continuous with capsule, LCL complex and supinator. Distinct from sanal2009 (brachialis paper)."
 
 [stavinoha2020]
@@ -553,6 +612,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC72
 read = "abstract"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0 (the abstract's statement in the Europe PMC XML PMC7238828; Crossref agrees for doi 10.1177/2325967120S00264; read 2026-11-16)"
+licence_class = "non-commercial"
 doi = "10.1177/2325967120S00264"
 notes = "Meeting abstract; two elbows of one 3-year-old. Annular ligament ulnar attachments 4.5-5.3 mm from coronoid tip; LUCL origin 3.43 mm from lateral epicondyle. PAEDIATRIC; for scale checks only."
 
@@ -563,6 +623,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1533
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 12 cadaver forearms, MRI vs laser micrometer. Taken: main bundle 2.18 +/- 0.20 mm (laser), 1.86 +/- 0.25 (MRI); dorsal oblique bundle 2.93 +/- 0.77 (laser), 3.30 +/- 1.64 (MRI); thickness increases progressively proximally, more on the radial side."
 
 [nakamura1999b]
@@ -572,6 +633,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1108
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 15 fresh-frozen cadavers. IOM = tendinous part (3-10 bundles, proximal third of radius to distal quarter of ulna), thin membranous part proximal and distal, and a single dorsal oblique accessory cord (proximal quarter of ulna to middle radius); the oblique cord is palmar and separate from the IOM; IOM bends along the rotation axis in pronation and supination. Different paper from the registered nakamura1999 (Clin Biomech)."
 
 [nakamura2000]
@@ -581,6 +643,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1108
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. In vivo 3-D MRI. Membranous part deforms (wavy) in pronation; tendinous part stays straight; deformation around the dorsal oblique cord at maximum pronation; at max pronation (75 deg) radius translates 1.8 mm palmarly and rotates 4.0 deg ulnarward."
 
 [ono2024]
@@ -590,6 +653,7 @@ url = "https://doi.org/10.1589/jpts.36.739"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY-NC-ND 4.0 (the publisher's article page on J-STAGE, https://www.jstage.jst.go.jp/article/jpts/36/11/36_2024-089/_article, read 2026-11-16)"
+licence_class = "non-commercial"
 notes = "Read in full in round R10a (J-STAGE PDF; Europe PMC full-text XML was empty). 17 right forearms of 17 healthy participants (12 M, 5 F; 31.0 +/- 5.6 y; height 167.6 +/- 12.9 cm; Table 1). Neutral forearm: IOM almost flat at -159.6 deg at mid-forearm (row in k_multi_interosseous_membrane_r10a). The +/- values printed for pronation and supination are probably standard errors (judgement of round R10a). Earlier note (abstract): 17 healthy forearms, open MRI, shoulder abducted and externally rotated 90 deg. IOM angle 141.7 +/- 0.83 deg (dorsal convex, pronation) and -141.6 +/- 0.64 deg (palmar convex, supination)."
 
 [rein2020]
@@ -599,6 +663,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3251
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only. 11 cadaver forearms, six IOM parts incl. proximal oblique cord (POC) and DOAC. POC absent in 2/11; POC narrower than CB/DAB/PAB; no significant thickness differences between parts; POC and DOB richer in elastic fibres. Lengths/widths/thicknesses are in the full text (lead)."
 
 [fujita1995]
@@ -607,6 +672,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:8551
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "English abstract only. 117 forearms, 60 cadavers (mean 73 y). Main cord-like portion at 39.6-54.8% of radius and 21.9-42.1% of ulna from distal; accessory cord-like portion (57.8%) at 48.9-53.3% radius and 56.9-61.8% ulna."
 
 [farr2015]
@@ -616,6 +682,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2570
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only; central band (not proximal). 8 cadaver forearms: CB length shorter in supination than neutral; native CB angle 22 deg; transverse graft 1.6 mm shorter in supination. No row taken (outside the proximal-IOM brief); recorded as a lead."
 
 [mak2014]
@@ -625,6 +692,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2541
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Abstract only, no numbers. Review of annular ligament anatomy on MRI; lead for annular shape (funnel) and attachment descriptions."
 
 [martin1958]
@@ -633,6 +701,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1245018/"
 read = "full"
 verified = "2026-11-14"
 licence = "none printed (1958 article; free scanned copy on PMC, PMC1245018)"
+licence_class = "unknown"
 notes = "Read in full (scan with a usable text layer; pp. 473-482, Figs 1-2 drawings) from a copy supplied by the repository owner; R8 could not open it. 30 dissected superior radio-ulnar joints, 20 dried radii, 40 dried ulnae; no measurements beyond those below. The annular ligament has three strata. Inner: the joint capsule, continuous with the elbow capsule; posteriorly it is a separate 'deep band' attached just in front of the annular band and, lower down, on the floor of the bicipital fossa, so that it forms most of the lower part that grips the radial neck; its upper part is thinner. Middle: the annular band, broader and stronger posteriorly; anteriorly a single band on the anterior margin of the radial notch, which slopes downward and backward so the lower ligament meets the neck; posteriorly attached in many cases to a rough ridge 2-3 mm behind the notch (notch cartilage reaches this ridge in about half the ulnae), as a single band in half the specimens and split into 2-4 slips in the rest; posterior ulnar attachment up to 2.5 cm long in some. Outer: the lateral ligament of the elbow fanning over the band; its posterior fibres form a bundle to a tubercle on or just in front of the supinator crest about 1 cm below the notch (in most specimens; the tubercle varies from absent to a shelf); anteriorly a small ligament from the coronoid 2-3 mm in front of the lower annular band, usually a flat band about 3 mm wide, joins the lower band (present in nearly every specimen). The lowest part is a thin fibrous covering on the synovial reflection, easily detached from the neck, which twists in rotation; no fibres encircle the neck. No quadrate ligament worth the name was found (a thin fibrous layer only), contrary to spinner1970 and tubbs2006. Mid-prone: neither part tense; pronation: posterior part (especially the deep band) tense, anterior slack; supination: the reverse; attributed to the radial head's anteroposterior diameter being 1-1.5 mm greater than its transverse diameter (confirming Vallois 1926). The 'narrower below' shape is the textbook statement quoted in the introduction; the paper explains it by the sloping notch margin and the deep band, without dimensions."
 
 [fliegel2023]
@@ -641,6 +710,7 @@ url = "https://pubmed.ncbi.nlm.nih.gov/30860729/"
 read = "not read"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0 (StatPearls standard)"
+licence_class = "non-commercial"
 notes = "Not read: NCBI Bookshelf returned a browser check. A search snippet says the ring attaches to the anterior and posterior margins of the radial notch and forms about four-fifths of a circle; not used as a number."
 
 [kaplan1964]
@@ -649,6 +719,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1421
 read = "registry"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Not read; quoted in tubbs2006 as giving quadrate ligament length 12-15 mm and width 8-10 mm (secondary, recorded in the tubbs2006 row notes)."
 
 # ---------------------------------------------------------------- Ligament, capsule and cartilage material; cartilage thickness
@@ -660,6 +731,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3049
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "The only tissue-level stress-strain study of the elbow UCL found. 34 fresh cadaveric specimens; anterior and posterior bundles sectioned longitudinally, preconditioned, ramp-and-hold stress relaxation, ramp to failure with polarized-light imaging. Abstract gives medians (IQR): toe modulus AB 2.73 (1.1-5.6) vs PB 0.65 (0.44-1.5) MPa; linear modulus AB 13.77 (4.8-40.7) vs PB 1.96 (0.58-9.3) MPa. Failure stress, failure strain, cross-section and relaxation were NOT read (paywalled). Mean/SD versions and relaxation percentages are quoted in huang2023 Table 1."
 
 [huang2023]
@@ -669,6 +741,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10326149/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "8 aseptically processed knee MCL allograft strips (male, 25.9 +/- 3.4 y in Methods, 28 +/- 7 in Table 1) and 8 palmaris longus strips (male, 48 y); 20 mm gauge; preconditioning 1.5-4.5%; 5% strain held 300 s; ramp to failure 1%/s. Table 1: kMCL toe 110.4 +/- 38.2 MPa, linear 213.8 +/- 63.7 MPa, relaxation 28.0 +/- 6.5%; PL 136.6, 358.7 MPa, 43.9%. Table 1 also quotes Smith 2019 native UCL bundles as mean/SD (AB toe 3.6 +/- 3.0, linear 23.2 +/- 23.2 MPa, relaxation 34.5 +/- 8.7%; PB 1.5, 5.6 MPa, 37.7%) and Solon 2022 PL/gracilis values. Discussion: kMCL yield strain ~25%. Citation checked against the Europe PMC record."
 
 [jordan2022]
@@ -678,6 +751,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3548
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "11 pairs of cadaveric elbows. Abstract: AMCL tensile failure load in vertical elongation 595.3 +/- 201.9 N at 90 deg; middle-band max stretch 1.066 +/- 0.017 rising to 1.076 +/- 0.018 near fatigue failure; cycles to failure 3211 and 25063 at 90% and 80% of estimated failure torque. Donor ages, cross-section and stress-strain data NOT read."
 
 [jordan2019]
@@ -687,6 +761,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3108
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "8 cadaveric elbows; AMCL treated as three bands, vertical distraction at four flexion angles, retested after two longitudinal transections. Abstract: largest laxity posterior band 1.9 mm at full extension, anterior band 2.4 mm at full flexion; whole AMCL stiffest at 60 deg with ~150 N for 2% elongation. Band force-elongation curves and the four angles NOT read. Unpaywall (checked 2026-11-15) lists a hybrid open-access published version on the publisher's site; the publisher refused automated fetching (HTTP 403), so it was not read. It holds the per-band force-elongation curves of 8 elbows at four flexion angles and could be fetched by hand."
 
 [reynolds2024]
@@ -696,6 +771,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3679
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed (PMC record PMC11333415 holds abstract only)"
+licence_class = "closed"
 notes = "11 fresh-frozen cadaver arms: SWE at 4 points along the UCL anterior band at several loads and 30/60/90 deg, then optical-marker mechanical stiffness. SWE stiffness was three orders of magnitude below mechanical and uncorrelated (R2 0.004, 0.001, 0.15). Use: SWE numbers for the UCL are not tissue moduli."
 
 [yoshikawa2022]
@@ -705,6 +781,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9756359/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "35 professional baseball players (18-26 y), both arms, supine, shoulder abducted 90 deg, elbow 30 deg; Aixplorer SWE. UCL elasticity 34.9 +/- 11.6 kPa dominant vs 43.3 +/- 10.6 kPa non-dominant; thickness 6.0 +/- 1.4 vs 5.3 +/- 1.3 mm; gravity-stress gap difference 0.81 vs 0.52 mm. In vivo lead/comparison only (see reynolds2024)."
 
 [quapp1998]
@@ -714,6 +791,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1041
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "10 human cadaveric knee MCLs; punched specimens tested along and transverse to the fibres with optical strain. Abstract: longitudinal strength 38.6 +/- 4.8 MPa, ultimate strain 17.1 +/- 1.5%, tangent modulus 332.2 +/- 58.3 MPa; transverse 1.7 +/- 0.5 MPa, 11.7 +/- 0.9%, 11.0 +/- 3.6 MPa. The fitted constitutive coefficients of the three models are NOT in the abstract and were not read. Peters 2018 misquotes the transverse ultimate strain as 1.7%. Donor age 62 +/- 18 y, sex not specified, is known only second-hand from Peters 2018 Table 3 (checked 2026-11-15)."
 
 [gardiner2003]
@@ -723,6 +801,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1455
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "8 male knees, valgus at 0/30/60 deg, MCL excised for in situ strain and material tests; transversely isotropic hyperelastic FE. Abstract: R2 0.83/0.72/0.66 vs measured strains; average material properties performed as well as subject-specific (R2 0.99), average in situ strain did not (R2 0.44/0.35/0.33). Population-average coefficients read only as quoted in ellis2006 (C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa)."
 
 [gardiner2001]
@@ -732,6 +811,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1160
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "8 male cadaver knees, +/-10 N m varus-valgus at 0/30/60/90 deg, strain in 12 surface regions. Abstract qualitative (highest strain posterior near femoral insertion at extension). The full-extension in situ stretch table is read only as reproduced in dhaher2010 Table B1 (1.015-1.058)."
 
 [ellis2006]
@@ -741,6 +821,7 @@ url = "https://boisestate.edu/coen-ntm/wp-content/uploads/sites/683/2020/01/elli
 read = "full"
 verified = "2026-11-14"
 licence = "closed (Wiley); copy hosted on a university lab web page"
+licence_class = "closed"
 notes = "Subject-specific knee MCL FE (NIKE3D). Methods give the strain energy W = F1(I1~) + F2(lambda~) + K/2 (ln J)^2 with neo-Hookean matrix and piecewise exponential-linear fibre, and the population-average Gardiner coefficients C1 1.44 MPa, lambda* 1.062, C3 0.57 MPa, C4 48.0, C5 467.1 MPa; K two orders above C1. In situ strain applied from stress-free lengths measured after excision (10 min in saline). Read via pdftotext."
 
 [lujan2007]
@@ -750,6 +831,7 @@ url = "https://boisestate.edu/coen-ntm/wp-content/uploads/sites/683/2020/01/luja
 read = "full"
 verified = "2026-11-14"
 licence = "closed (ASME); copy hosted on a university lab web page"
+licence_class = "closed"
 notes = "Cadaver knees, 18 MCL marker pairs, stress-free reference after excision. Using in situ gauge lengths at 0 and 30 deg underpredicted strain by 2.7 +/- 0.1% and 1.1 +/- 0.1% (i.e. mean in situ strain). Max mid-longitudinal strain under valgus ~4.4%; quotes microtrauma onset 5.2% (Provenzano 2002, rat) and rupture ~18% (Quapp 1998). Specimens (Specimen Preparation, re-read 2026-11-15): ten fresh-frozen right knees from male donors, 56 +/- 7 y (range 18-65); one eliminated for want of a medial meniscus, so nine tested; no sign of arthritis or previous soft-tissue injury."
 
 [weiss2002]
@@ -759,6 +841,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1205
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Human MCL in simple shear along fibres. Abstract: peak load fell >40% in 30 min relaxation, unaffected by strain rate 1.3-130 %/s; transversely isotropic model with exponential matrix fitted by FE; shear modulus rose with shear strain to 1.72 +/- 0.4871 MPa. Coefficients NOT read."
 
 [bonifasilista2005]
@@ -768,6 +851,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1560
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Human MCL incremental stress relaxation and sinusoidal oscillation in longitudinal, transverse and shear modes. Abstract: at least two relaxation times; stresses 60-80% of initial after 1000 s; relaxation faster at lowest strain; dynamic stiffness rises modestly with frequency. Relaxation spectra and moduli NOT read. Its longitudinal data were refitted by dhaher2010."
 
 [pioletti1998]
@@ -777,6 +861,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9796
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Large-deformation viscoelastic law (two elastic, one viscous parameter) fitted to human cruciate ligament and patellar tendon at several strain rates. No numbers in abstract. Companion Pioletti and Rakotomanana 2000 (J Biomech 33:1729, doi 10.1016/s0021-9290(00)00128-7, abstract read) supports strain-time separability (QLV) for ACL below 16% strain and PCL below 12%."
 
 [untaroiu2005]
@@ -785,6 +870,7 @@ url = "https://media.isbweb.org/images/conf/2005/abstracts/0637.pdf"
 read = "full"
 verified = "2026-11-14"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Two-page conference abstract, one bone-MCL-bone specimen; transversely isotropic quasi-linear viscoelastic model (Weiss form + 3-term Prony) optimised with LS-Opt. Table 1: K 3.75 GPa, C1 7.85 MPa, C3 0.25 MPa, C4 60.4, C5 307.5 MPa, lambda* 1.055, S1-S3 0.15/0.026/0.348, T1-T3 100/11710/162633 ms. Peak dynamic force +15% at 0.1 mm/ms. n = 1, not peer-reviewed."
 
 [dhaher2010]
@@ -794,6 +880,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=36417
 read = "full"
 verified = "2026-11-14"
 licence = "PMC author manuscript"
+licence_class = "unknown"
 notes = "Knee FE sensitivity study. Eq. 1: W = c1(I1-3) + c2/(2c3)[exp(c3(I4-1)^2)-1] + (J-1)^2/D1 for I4 >= 1 (Limbert form). Table 2 coefficients fitted to Pioletti (ACL, PCL) and Bonifasi-Lista 2005 (MCL): MCL c1 1.0, c2 35 (SD 17.5), c3 = 0.4 c2 (units not printed). Appendix Tables B1-B3: in situ stretch at full extension for MCL (Gardiner 2001: 1.015-1.058), ACL and LCL (Pena 2006). Cartilage 12 MPa, nu 0.45; patellar tendon neo-Hookean 55.9 MPa."
 
 [henninger2019]
@@ -803,6 +890,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=74744
 read = "full"
 verified = "2026-11-14"
 licence = "PMC author manuscript"
+licence_class = "unknown"
 notes = "PORCINE MCL (n = 8 per test) refit of earlier transverse, shear and longitudinal data, with and without elastase. Four-part uncoupled strain energy: Veronda-Westmann base and elastin matrices plus Weiss piecewise exponential-linear collagen and elastic-fibre families. Tables 3-5: matrix C1 0.0003/0.0012 MPa, C2 39.2/30.0; collagen C3 0.0096 MPa, C4 67.0, C5 107.8 MPa; elastic fibre C3 0.0395, C4 43.5, C5 10.7 MPa; lambda* 1.082. Elastin bears up to 30% of longitudinal and 70% of transverse/shear stress."
 
 [moore2010]
@@ -812,6 +900,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=28192
 read = "full"
 verified = "2026-11-14"
 licence = "PMC author manuscript"
+licence_class = "unknown"
 notes = "One cadaveric shoulder: inverse-FE isotropic hypoelastic coefficients per capsular region (E 2.05-4.92 MPa, nu 0.4995; table), shell mesh of the whole capsule, validation against a 7 x 11 marker grid on the IGHL (mean strain 14.3 +/- 15.5%, peak 54.9%) at 60 deg abduction, 52 deg ER, 25 N anterior load. Continuous model matched within 5% strain; discrete band model did not. Best analogue for building the elbow capsule as one sheet."
 
 [voycheck2010]
@@ -821,6 +910,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2039
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed (PMC2886678 holds abstract only)"
+licence_class = "closed"
 notes = "Glenohumeral capsule axillary pouch and posterior capsule, inverse FE fit of a hyperelastic law (not named in abstract). C1 0.23-0.49 MPa, C2 7.2-8.2, no region or sex difference. Number of specimens and model form NOT read. R18c (2026-11-18, reports/r18c-shoulder-joints.md section 2.4) records this paper as read in full (licence given there as '© APS (PMC)'), against the abstract-only depth above; its Veronda-Westmann constants are in reference/measurements/i_multi_shoulder_joints_r18c.csv."
 
 [elkins2011]
@@ -830,6 +920,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=31605
 read = "full"
 verified = "2026-11-14"
 licence = "PMC author manuscript"
+licence_class = "unknown"
 notes = "Hip capsule as hexahedral solid (9,744 elements) with Gasser-Ogden-Holzapfel fibre model in 27 regions, fibre directions from CT-marked tubes on one cadaver; coefficients fitted to a distraction test but NOT printed in the text read. Thickness 1-6 mm (baseline 3.5 mm); 1 mm capsule gives 53% of baseline dislocation resistance. Method precedent for a solid, regionally fibre-reinforced capsule."
 
 [hewitt2001]
@@ -839,6 +930,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1139
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "10 iliofemoral and 10 ischiofemoral ligament specimens to failure. Abstract: Young's moduli 76.1-285.8 MPa by region; Poisson's ratio ~1.4; failure stress and strain values NOT in abstract."
 
 [stewart2002]
@@ -848,6 +940,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1241
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Both hips of 5 cadavers, capsule cut into 8 sectors: structural stiffness, failure load, strength, tangent modulus. No numbers in abstract. Companion Stewart, Pedersen, Callaghan, Brown 2004 Iowa Orthop J 24:1-8 (PMC1888426, scanned, abstract only) put a hyperelastic capsule in a THA FE model."
 
 [cohen2007]
@@ -857,6 +950,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1736
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed (PMC2080784 abstract only)"
+licence_class = "closed"
 notes = "37 contracture capsules vs 7 normal donor capsules: contracture capsules significantly thicker, collagen disorganised. Thickness numbers NOT in abstract."
 
 [castile2022]
@@ -866,6 +960,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3467
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Lead: same laboratory and protocol as smith2019; tendons, ligaments and capsules from human donors (which joints not stated in abstract - may include elbow UCL and capsule). No numbers in abstract. Worth obtaining for a tissue-level capsule modulus."
 
 [solon2022]
@@ -875,6 +970,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3478
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "13 PL and 11 gracilis tendons, same protocol as smith2019. Abstract says grafts have larger moduli than native UCL (no numbers). Table values quoted in huang2023 (PL toe 10.5, linear 192.2 MPa)."
 
 [galbusera2014]
@@ -884,6 +980,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4235075/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Review of knee-ligament FE: 1D models' parameters are inconsistent; for 3D solids the Weiss 1996 fibre-reinforced model (with Quapp 1998 data) is most used, Pena implemented it in ABAQUS, Limbert 2004 builds pre-strain into the law, HGO used once (Westermann 2013), Pioletti viscoelastic law. Recommends wider data sources and validation. No numeric rows taken."
 
 [peters2018]
@@ -893,6 +990,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5787350/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Review with tables of human knee cartilage compressive moduli (Table 1) and ligament tensile properties (Table 3). Rows taken as SECONDARY: Trent 1976 MCL/LCL stiffness and failure, Robinson 2005 SMCL/DMCL/PMC failure, Butler 1986 moduli, Shepherd and Seedhom 1999a 6.0-11.8 MPa, other indentation ranges. Contains a transcription error (Quapp transverse ultimate strain given as 1.7%, abstract says 11.7%)."
 
 [salinas2023]
@@ -902,6 +1000,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10601
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "5 young healthy donors (26.2 +/- 5.6 y), medial femoral condyle anterior/central/posterior. Creep indentation (flat porous 1 mm) with biphasic FE fit: aggregate modulus 777/602/379 kPa, shear modulus 442/349/223 kPa (Poisson and permeability fitted but not printed in text). Tensile E full thickness 22.9/7.0/11.6 MPa. Unconfined relaxation: instantaneous modulus at 10% 1357/767/691 kPa (printed relaxation moduli exceed these - inconsistent). Boundary friction 0.22-0.26."
 
 [keenan2009]
@@ -911,6 +1010,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=28584
 read = "full"
 verified = "2026-11-14"
 licence = "PMC author manuscript"
+licence_class = "unknown"
 notes = "One fresh-frozen human tibia, 5 creep-indentation sites (Athanasiou-type rig, 2 mm porous indenter, 0.35 N), poroelastic FE response surface. Table 3: aggregate modulus 0.48-1.58 MPa, Poisson's ratio 0.00-0.05, permeability 1.7-5.4 x 10^-15 m^4/(N s), thickness 1.14-2.70 mm. Notes Froimson 1997 found nu = 0 at 100 of 127 sites."
 
 [shepherd1997]
@@ -920,6 +1020,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9184
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "5 human knees: compressive modulus at 20 ms 4.4-27 MPa, 32-75% above the 2 s value."
 
 [shepherd1999]
@@ -929,6 +1030,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1034
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "11 sets of hip, knee and ankle. Abstract: ankle modulus > hip and knee; modulus correlates with site stress (r = 0.82). No numbers in abstract; range 6.0-11.8 MPa read as quoted in peters2018. Companion thickness paper Shepherd and Seedhom 1999 Ann Rheum Dis 58:27-34 (doi 10.1136/ard.58.1.27, abstract read): thinner cartilage is stiffer."
 
 [harris2012]
@@ -938,6 +1040,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=33489
 read = "full"
 verified = "2026-11-14"
 licence = "PMC author manuscript"
+licence_class = "unknown"
 notes = "10 normal hips, subject-specific FE. Cartilage homogeneous isotropic nearly incompressible neo-Hookean, G = 13.6 MPa, K = 1359 MPa (nu 0.495), cited to their validated earlier model; peak contact stress 7-8.7 MPa, average ~1 MPa across activities."
 
 [miyake2026]
@@ -947,6 +1050,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13341216/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "7 formalin-fixed elbows; 3D MRI cartilage models vs laser scan + hypochlorite dissolution (Miyamura method). Median thickness MRI/laser: humerus 1.15/1.25, radial head 1.15/1.03, ulna 1.06/1.05 mm; LoA within about one voxel. FE (80 N) with nearly incompressible linear elastic cartilage (values in supplementary, not read). Quotes cadaver peak pressures 0.6-1.4 MPa ulnohumeral (80-140 N) and 2.3 MPa radiocapitellar (100 N). Route to subject-specific cartilage layers."
 
 [swedberg2014thesis]
@@ -955,6 +1059,7 @@ url = "https://collections.lib.utah.edu/dl_files/58/de/58de576254256be96a72fce5e
 read = "full"
 verified = "2026-11-14"
 licence = "All rights reserved (thesis)"
+licence_class = "closed"
 notes = "Thesis behind Swedberg et al. 2014 J Biomech (PMC4179457, not read). Shows ligament/tendon Poisson's ratios far above 0.5 under fibre-direction tension (rabbit MCL data) which incompressible fibre-reinforced laws cannot reproduce; proposes a compressible law (Table 3.1 model parameters, not a measurement). No rows taken; cited in notes."
 
 [weiss2005]
@@ -964,6 +1069,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1608
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Method review for 3-D ligament FE: geometry from images, transversely isotropic constitutive models, a method to apply in situ strain, verification and validation. No numbers in abstract. Best methods reference for a solid elbow ligament; full text not reached."
 
 # ---------------------------------------------------------------- Finite-element elbow models and validation targets
@@ -975,6 +1081,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6061104/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Five CT elbow models (patients aged 65 ± 22 y). Abaqus, about 135,000 C3D8 hexahedra; cartilage built by Boolean operations at a uniform 1 mm; MCL and LCL as solid elements placed 'according to the literature' (no segmentation, no thickness stated). Table 1: ligament E 366 MPa, nu 0.499, UTS 25 MPa; cartilage E printed as 1000 MPa with nu 0.07 (suspect); cortical 18 GPa, cancellous 400 MPa. Lagrange-multiplier surface contact, mu 0.1. Muscle forces 40/20/20 N plus 20 N at ligament insertions; flexion 0-120 deg. Outputs only (radial head contact stress <= 2 MPa, MCL stress 6 MPa); no experimental validation. Rows in fe_rows.csv."
 
 [kamei2021]
@@ -984,6 +1091,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7910738/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "CT of five healthy men (27.6 y) at 90 deg flexion; Mechanical Finder; anterior bundle as truss elements (toe 0 N/mm, linear 72.3 N/mm; laxity variants), cartilage = bone offset 2 mm, E 10 MPa nu 0.49, gap elements; linear tetrahedra 2-4 mm plus 0.01 mm cortical shells; 40 N·m valgus. Spring-type contrast model; no validation. Also quotes in vivo ultrasound medial gaps from Hattori et al. (5.0 / 6.2 / 7.0 mm), recorded as secondary."
 
 [safran2025]
@@ -993,6 +1101,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12302834/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Ansys elbow with plate; ligaments and muscles as tension-only LINK180 springs (no stiffness values printed); cartilage uniform 1 mm, E 50 MPa nu 0.45, frictionless; 1.4-1.5 million SOLID187 tetrahedra. Spring-ligament contrast."
 
 [zhao2026]
@@ -1002,6 +1111,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13434131/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Coronoid-only FE with K-wires; no ligaments or capsule (stated as a limitation). Listed as a negative result for solid-ligament modelling."
 
 [szmit2020]
@@ -1010,6 +1120,7 @@ url = "https://ir.lib.uwo.ca/etd/7589"
 read = "full"
 verified = "2026-11-14"
 licence = "© author 2020 (no open licence stated); numbers from text only"
+licence_class = "closed"
 notes = "Chapter 2 describes the Western Ontario FE lineage of Willing 2013 (willing2013): ten cadaveric elbows CT'd intact and again disarticulated in air; cartilage segmented at -500 HU and bone at +250 HU; quad surface mesh 0.45 mm max edge, hexahedral cartilage mesh by custom code; cartilage nonlinear elastic with K 0.31 MPa, G 0.37 MPa derived from Schenck's aggregate modulus 0.8 MPa and nu 0.07; bone 1 mm linear tetrahedra, E = 8345 rho_app^1.5, nu 0.3; cartilage tied to bone; penalty contact; 100 N on the radius. Quotes Willing's validation (areas within 10% of casting). Native contact values are in figures only. No ligaments in this model. Chapter 3 reviews radiocapitellar Tekscan studies (Casanova, Backman, Cohn) as secondary values. PDF from uwo.scholaris.ca."
 
 [wang2021]
@@ -1019,6 +1130,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3371
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Human elbow FE model said to be validated against previous experimental data; ligament injury states over flexion; anterior bundle most stressed, posterior bundle secondary, LUCL injury raises ulnar cartilage stress. Ligament representation and constants not in abstract."
 
 [wang2023]
@@ -1028,6 +1140,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3672
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "FE elbow with joint capsule and active muscle; six capsule-injury cases during flexion. Medial posterior capsule injury: ulnar cartilage peak stress about 1.8 x intact at 60 deg; posterior capsule injuries: capsule stress 40% of intact. Capsule material and geometry not in abstract. A priority for a library request: one of very few FE elbow models with a capsule."
 
 [pan2019]
@@ -1037,6 +1150,7 @@ url = "https://doi.org/10.7507/1001-5515.201709018"
 read = "full"
 verified = "2026-11-14"
 licence = "none printed in the article PDF (PMC9929957 exists but is not in the open-access subset)"
+licence_class = "unknown"
 notes = "Read in full in Chinese (text, Table 1, figure legends) from a copy supplied by the repository owner; values recorded in English. R8 had only the abstract. One healthy Chinese man, 43 y, 175 cm, 75 kg; spiral CT of the elbow at 90 deg, forearm neutral, 1 mm slices, 256 x 256, 236 images; Mimics region growing, Geomagic smoothing. MCL anterior, posterior and third bundle (Chinese 'oblique bundle', rendered 'transverse bundle' in the English abstract) and articular cartilage built directly in Hypermesh 'according to anatomy'; ligament thickness and footprints not stated. All parts 8-node hexahedra: 31,009 nodes, 24,958 elements (bone 23,461, cartilage 905, ligaments 205). Table 1: bone E 15,000 MPa, nu 0.3; cartilage E 20 MPa, nu 0.4 (both linear elastic, isotropic); ligaments hyperelastic, LS-DYNA library material 'MATL7' with shear modulus 2.88 MPa only. Solved in LS-DYNA; contacts defined but their law and friction are not stated; no pre-strain. Validation: Takatori 2002 set-up, full extension, forearm neutral, humerus fixed, 98.06-490.3 N (10-50 kgf) on the ulnar and radial sections; peak radial-head contact stress agreed in trend only (Fig. 4, not digitised); model peaks read from the Fig. 3 contour legends 0.35 / 1.06 / 1.90 / 2.29 / 2.91 MPa at 10-50 kgf. Flexion run: humeral end nodes fixed, ulna and radius driven at 2.46 rad/s about the frontal axis from 0 to 135 deg with no external load, output every 15 deg. Model outputs: anterior bundle peak stress at most 0.76 MPa over 0-45 deg, rising beyond 45 deg to 11.02 MPa at 135 deg (Fig. 5 legend), concentrated at the humeral attachment; posterior bundle at most 0.93 MPa over 0-60 deg, 1.18-4.0 MPa beyond 60 deg; third bundle at most 0.50 MPa. Fig. 8 plots peak strains on an axis of order 1e-6, inconsistent with the stresses (probably a unit or label error). Same group as wang2021 and wang2023capsule."
 
 [kahmann2023]
@@ -1046,6 +1160,7 @@ url = "https://lirias.kuleuven.be/retrieve/df0672c0-4c13-4866-b7d2-44fc928f75c3"
 read = "full"
 verified = "2026-11-14"
 licence = "author manuscript in the KU Leuven Lirias repository (listed open access by Europe PMC); licence not printed in the manuscript"
+licence_class = "unknown"
 notes = "Read in full (author manuscript, text; figures and Table 1 not transcribed). Eight cadaveric elbows loaded axially up to 1000 N with a Tekscan 5040 sensor in both joints (calibrated to 1.27 MPa, RMSE 0.05 MPa); CT-based FE models driven by the measured displacements, penalty contact, frictionless, cartilage tied to bone. Cartilage built as a constant layer grown to touch the opposing cartilage, 0.7-1.1 mm across specimens; linear elastic with nu fixed at 0.4, E tuned to the measured stiffness over 4-16 MPa, best 6 MPa; neo-Hookean (Willing 2013) gave similar results at higher cost. Results at 1000 N: peak pressure 10.1 +/- 3.3 MPa measured, 13.7 +/- 7.8 MPa simulated, in the radiocapitellar joint in 6 of 7 specimens; radial-column share 57.2 +/- 18.2 % measured, 51.7 +/- 15.7 % simulated; contact force within 3-9 % up to 700 N and 10-12 % at 800-1000 N; pressure-map Spearman rho 0.496 on average (0.260-0.888); contact area correlated poorly to moderately. Below about 400 N contact was incomplete (radius under 50 % of the area); two specimens had no radiocapitellar contact up to 300 and 400 N. The authors attribute the errors in area, peak and load share to constant-thickness cartilage and missing soft tissues. Usable as a contact-validation target and as a second cartilage-modulus estimate (6 MPa, against R8's recommended 10 MPa with a 5-40 MPa test)."
 
 [langohr2015]
@@ -1055,6 +1170,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2572
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Fifteen CT-derived intact cadaveric elbows (Willing lineage), Abaqus, 100 N, +/-90 deg rotation, 0/45/90/135 deg flexion; native radiocapitellar contact area and peak stress computed but not printed in the abstract."
 
 [sharifikia2018]
@@ -1064,6 +1180,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2957
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Cadaver elbows on a robot with parametric virtual ligaments replacing native ones; tuned virtual ligaments restored kinematics and laxity to within 2 deg; AMCL and RCL primary soft-tissue stabilisers. Virtual-ligament parameters in the closed full text."
 
 [kork2024]
@@ -1073,6 +1190,7 @@ url = "https://doi.org/10.20944/preprints202405.1982.v1"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY (as printed; version not printed)"
+licence_class = "open"
 notes = "Read in full (Preprints.org v1, 36 pp., text and Tables 1-13; figures are screenshots) from a copy supplied by the repository owner; R8 had only the abstract. The DOI 10.21203/rs.3.rs-4761515/v1 held here before (Research Square) was not read. One healthy 28-year-old man: bones from CT, resampled to 2.5 mm voxels in Simpleware ScanIP; ligament shapes segmented from 1.5 T MRI of the same man as two masks (anterior MCL and LCL) and attached to the bones in ScanCAD; cartilage taken as the gap between opposing bones (two masks). 66,672 tetrahedra in all; minimum element quality 0.15. All materials linear elastic, isotropic, from the literature (Table 1): cortical bone 15-20 GPa, nu 0.3, yield 115-133 MPa; cancellous 500-1500 MPa, nu 0.2; cartilage 5 MPa, nu 0.49; anterior MCL 118 MPa (yield 21 MPa), posterior MCL 97 MPa (19), RCL 54 MPa (16); Poisson's ratio of the ligaments not printed. Table 3 also lists stress-strain points to strain 30 (unit not printed; read as %): anterior MCL 2 MPa at 4 to 26.9 MPa at 30, posterior MCL 0.6 to 25, RCL 0.6 to 11. Eight contact pairs with ANSYS defaults (surface-to-surface; only 'initial contact' changed); ligament attachment nodes fixed in all directions. Static, 100 substeps (20-1000). Humerus fixed; ulna-radius displaced 0.01 m with axial Fx 0-2000 N or hyperextension Fz 0-500 N; 5-90 deg, pronation and supination. Validation only qualitative against the authors' own cadaver tests (alkork2025): displacement pattern and the sites of radial head, coronoid and distal humerus fracture. Outputs: bone stress up to 192 MPa (radial head, 30 deg) and 633 MPa (distal humerus, 90 deg); displacements printed up to 0.1 m against the 0.01 m imposed, so their units are doubtful. Dislocation loads quoted from the cadaver study: 600 N hyperextension; axial 1741 N (8 F), 2935 N (2 M), 2766 N at 90 deg. Companion cadaver study: alkork2025."
 
 [takatori2002]
@@ -1082,6 +1200,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1248
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Fifteen cadaveric elbows, loads perpendicular to the radial head, pronation/neutral/supination, 0-90 deg; pressure film, tactile sensor and 3-D FE gave similar patterns (lateral in supination, medial in neutral/pronation). No numbers in abstract."
 
 [merz1997]
@@ -1091,6 +1210,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9239
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "2-D FE of the humero-ulnar joint at 90 deg (resisted extension) against casts and Fuji Prescale: >2 MPa ventrally and dorsally, <0.5 MPa in the depth of the notch (bicentric); 2.9 MPa tensile stress in ulnar subchondral bone. Supports modelling the physiological incongruity rather than congruent surfaces."
 
 [buford2012]
@@ -1100,6 +1220,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2336
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Twelve cadaver elbows, digitised MCL footprints, B-spline fibre paths in a kinematic model: two populations, anterior part stretching in flexion vs in extension. Line model."
 
 [bauer2026]
@@ -1109,6 +1230,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13678077/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Twelve limbs (71 y), gravity varus flexion-extension with Fastrak, intact then LUCL+RCL released as one sleeve (annular ligament and capsule kept). Ulnar external rotation increase in supination: 6.36 deg (95% CI 5.72-7.01) over 40-60 deg, peak 6.74 ± 1.20 at 45 deg; in pronation -0.26 deg. Intact supination-pronation difference 1.92 deg. Tables I-II give per-angle values (Table I text read; per-angle rows beyond those quoted in Results not extracted)."
 
 [kwak2021]
@@ -1118,6 +1240,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8586189/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Eight limbs (84 y), gravity varus, forearm pronated, medial column osteotomy plated. Radiocapitellar gap increase vs intact after cutting anterior 1/3, 2/3 and all of the LCL-capsular complex: 1, 2, 4 mm at 30 deg; 0, 1, 2 mm at 90 deg (Table 2, rounded to mm; SEM 0.9 mm)."
 
 [michinobu2024]
@@ -1127,6 +1250,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10878233/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "In vivo, 18 young male college players. Medial joint space at rest and under 2.5 kgf at the proximal wrist, at 90 and 30 deg flexion, both arms. Non-throwing side: 90 deg 3.8 -> 5.1 mm (laxity 1.3 ± 0.8); 30 deg 4.7 -> 5.4 mm (0.8 ± 0.6). Throwing side laxity 1.9 ± 0.7 and 1.1 ± 0.7 mm (Results). Moment arm not printed."
 
 [vantrigt2024]
@@ -1136,6 +1260,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11065662/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Fifteen pitchers (13 analysed), TELOS 0/50/100 N at 30 deg flexion, supinated, ultrasound humeroulnar gap 3.01 (0.77) to 4.24 (1.11) mm across conditions; per-condition means in a figure only. Authors convert 50/100 N to about 12.5/25 N·m (25 cm arm). Distinct from the registered vantrigt2021 review."
 
 [jo2021]
@@ -1145,6 +1270,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8260786/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Ten limbs (72.3 y) in a five-servomotor tendon-loading simulator, Tekscan 6900 in the radiocapitellar joint at 0/45/90 deg flexion and neutral/40 pronation/40 supination. Normal limbs: contact area 39-60 mm2 (Table 2), mean pressure 354-1052 kPa (Table 4), peak 549-2468 kPa (Table 5). Joint force not measured."
 
 [asik2022]
@@ -1154,6 +1280,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12462855/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Six elbows (78 y), 100 N axial compression, custom load cell in the radiocapitellar joint (capitellar cartilage shaved 1 mm; annular ligament and capsule transected). Native radiocapitellar force 38.4-74.9 N of 100 N over 0-120 deg flexion and three forearm positions, peak at 30 deg, higher in pronation (Table 1, no SD)."
 
 [alkork2025]
@@ -1163,6 +1290,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13045525/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Twenty-one human limbs (muscles excised; collateral ligaments and capsule kept). Dislocation load: hyperextension 600 ± 85 N (n=4); axial at 5-45 deg 1942 ± 610 N (n=14); 90 deg 2766 ± 198 N with humeral fracture, no dislocation (n=2). Table 8 group counts and means are internally inconsistent. Baboon data not taken. Not an FE paper despite the title search hit."
 
 [matsuura2021]
@@ -1172,6 +1300,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3256
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Ten elbows (83.7 y): AOL anterior and posterior band lengths at 0-120 deg in 15 deg steps, then tensile tests to convert to tension. AB shortens and PB lengthens with flexion, equal at 60-75 deg; tensions balance near 60 deg. Written explicitly as FE input data; a high-value library request."
 
 [ferreira2017]
@@ -1181,6 +1310,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2825
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Seven limbs in an active motion simulator with an AMCL tension transducer, 20-120 deg: tension rises 20-70 deg in the valgus position, not beyond; higher in valgus than vertical arm position; active and passive similar. Magnitudes not in abstract."
 
 [levin2004]
@@ -1190,6 +1320,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1473
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Ten arms, three valgus loads at 70 and 90 deg: UCL strain rises with load and is larger at 90 than 70 deg; resection effect not significant. Strain values in closed full text."
 
 [lee2008]
@@ -1199,6 +1330,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1929
 read = "abstract"
 verified = "2026-11-14"
 licence = "closed"
+licence_class = "closed"
 notes = "Seven elbows with capsuloligamentous structures only; varus-valgus angulation, rotation and anterior bundle length at 30/60/90 deg for 0/4/8 mm posteromedial olecranon resection. No numbers in abstract."
 
 [panero2019]
@@ -1208,6 +1340,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6784216/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Two specimens, manual surgeon manoeuvre (forces not measured), ulna deflection from the flexion plane after posterior bundle section and coronoid osteotomy (Table 2, mm). Not usable as a quantitative target because the load is unknown; kept as a lead (companion of terzini2017)."
 
 [otto2023]
@@ -1217,6 +1350,7 @@ url = "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "Twenty-one elbows (57 y), 25 N at 12 cm (3 N·m) valgus at 0-120 deg, motion capture valgus angle and gap, native vs repairs. Native values only in figures (not readable as text). Useful protocol: 5 DOF free, only flexion constrained."
 
 [urch2019]
@@ -1226,6 +1360,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6775552/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Eight matched pairs (58.5 y, men), forearm weight 0.5 N·m valgus, MicroScribe, intact / anterior bundle cut / repaired at 0-120 deg: laxity values only in figures. Load-to-failure Table 1 is for repaired constructs only (not native)."
 
 [coutinho2023]
@@ -1235,6 +1370,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10264855/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Native and reconstructed elbows under forearm weight plus 13.3 N at the wrist; Tables 1-2 give epicondyle-to-bolt distances (cm) at 0-120 deg, which the authors say cannot identify laxity because the reference point is not isometric. Not taken as a target."
 
 [dee2022]
@@ -1244,6 +1380,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8941709/fullTextXML"
 read = "full"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Ten elbows (67 y), radiocapitellar Tekscan at 45 deg, neutral, 25/50/75 N compression, intact vs defects. Intact values only in figures; Tekscan saturation about 1.57 MPa limits peak pressure. Not taken."
 
 [dodson2013]
@@ -1252,6 +1389,7 @@ url = "https://europepmc.org/article/PMC/PMC4588929"
 read = "not read"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND (record)"
+licence_class = "non-commercial"
 notes = "Meeting abstract; neither the Europe PMC XML nor the BioC service returned text. Likely contains ultrasound gap after sequential UCL sectioning - a candidate validation target."
 
 [hamsayeh2025]
@@ -1261,6 +1399,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC11
 read = "registry"
 verified = "2026-11-14"
 licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
 notes = "PMC11827382 named in the brief: it is a PORCINE KNEE study, not elbow. Not read further."
 
 # ---- Ligament stiffness and fibre lengths (data round 2, issue I40), registered 2026-11-15
@@ -1272,6 +1411,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12573587/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0 (printed on the publisher's PDF: 'This is an open access article under the CC BY-NC-ND license (http://creativecommons.org/licenses/by-nc-nd/4.0/)', read 2026-11-16 from the PMC open-data copy https://pmc-oa-opendata.s3.amazonaws.com/PMC12573587.1/PMC12573587.1.pdf; Europe PMC and Crossref agree)"
+licence_class = "non-commercial"
 notes = "Read in full (text and Tables I-III; figures are photographs and one gap trace). 16 fresh-frozen cadaveric upper extremities (77 +/- 9 y, male:female 1:3, 188 +/- 70 cm as printed, 72 +/- 24 kg, BMI 26 +/- 9; Methods, Specimen preparation), stored at -20 C, dissected to capsule and ligaments, potted, 90 deg flexion, forearm neutral; valgus by an actuator at a pivot 12.5 cm from the joint axis: 0.5 N m preload, 500 cycles 0.5-5 N m at 0.5 Hz, load to failure at 2 mm/s; Optotrak virtual points on the medial epicondyle and sublime tubercle. The native UCL was tested first in every elbow. Table I (two groups of 8): initial epicondyle-tubercle length 33.3 +/- 5.4 and 36.1 +/- 7.2 mm; elongation over the cycles 15.7 +/- 14.9 and 8.5 +/- 9.5 %; gap at cycle 0 0.7 +/- 0.3 and 0.6 +/- 0.1 mm; stiffness 0.6 +/- 0.5 and 0.4 +/- 0.2 N m/deg (torque per degree of an opening angle computed from ulnar deflection); torque at failure 9.4 +/- 3.0 and 15.1 +/- 9.4 N m; opening angle at failure -27.1 and -27.9 deg. Values in reference/measurements/i_elbow_ucl_native_joint_tests.csv. The reconstructions and the 8 knees (59 +/- 7 y) are not used. The printed height SD (70 cm) is implausible and is recorded as printed."
 
 [kholinne2018]
@@ -1281,6 +1421,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5871058/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0 (printed on the publisher's PDF, read 2026-11-16 from the PMC open-data copy https://pmc-oa-opendata.s3.amazonaws.com/PMC5871058.1/PMC5871058.1.pdf; the Europe PMC XML agrees)"
+licence_class = "non-commercial"
 notes = "Read in full (text and Tables 1-2; Figure 4's length curves not digitised). Right elbows of 5 volunteers (mean 32.4 y, no upper-limb trauma) CT-scanned once at neutral rotation; MUCL footprints registered from a cadaver pilot and the literature; over 2000 vertices per footprint randomly paired as straight fibres; the ulna rotated about a fitted capitellum-trochlea axis 0-135 deg in 1 deg steps (simulated, not imaged motion). Four fibre groups by the angle of greatest length (Table 2): longest at 0 deg 8 +/- 4 %, at 1-67 deg 10 +/- 5 %, at 68-134 deg 42 +/- 6 %, at 135 deg 40 +/- 8 % of fibres; no fibre isometric, nearly isometric fibres (length SD < 0.2 mm) arise near the rotation axis. Qualitative support for which parts of the bundle are stretched where; no strains or zero-load lengths. Values in i_elbow_ligament_fibre_length_change.csv."
 
 [kholinne2017]
@@ -1290,6 +1431,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5664239/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY (Europe PMC record)"
+licence_class = "open"
 notes = "Read in full (text and Tables 1-2; length plots in Figure 4 not digitised). 5 male volunteers, 28 y (26-31), CT at 0, 45, 90 and 135 deg in neutral rotation; straight MCL fibres between footprint vertices (extension, intermediate and flexion zones); length by simulated rotation from one scan against registered scans. Most isometric fibre (length variance < 0.1 mm) 21.76 +/- 1.4 mm long (single CT; 21.35 +/- 1.7 multiple CT); its humeral origin 18.18 +/- 3.99 mm (14-24) inferolateral and its ulnar insertion 32.24 +/- 3.31 mm (30-37) distal from the most medial point of the medial epicondyle (Table 2). Values in i_elbow_ligament_fibre_length_change.csv."
 
 # ---- Joint gap, radial load share, cartilage thickness and arm tendon strain (data round 2, issue I40), registered 2026-11-15
@@ -1301,6 +1443,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5124899/"
 read = "full"
 verified = "2026-11-15"
 licence = "© 2016 The Authors, published by the British Institute of Radiology; no open licence printed (PMC copy)"
+licence_class = "closed"
 notes = "Read in full on the PMC article page (HTML; the values taken were re-checked on the raw page text 2026-11-15). 11 consecutive patients (5 M, 6 F; mean 30 y, 13-69) referred for elbow MR arthrography for pain suspected of cartilage, collateral-ligament injury or loose bodies, no fracture on radiographs; supine, elbow fully extended at the side; axial traction 7 kg (men) or 5 kg (women). Minimum joint space width = shortest distance between the two opposing articular cartilage surfaces (or of the contrast where a surface was unclear), on intermediate-weighted coronal and sagittal images. Taken (Table 2, mean +/- SD): without traction radiocapitellar 0.23 +/- 0.32 mm, ulnohumeral 1.31 +/- 1.28 mm; with traction 0.86 +/- 0.52 and 1.48 +/- 1.57 mm (Abstract: increase 0.63 mm, p = 0.005, and 0.17 mm, p = 0.012). Medial and lateral ulnohumeral not given separately. The joint is distended by injected contrast, and the subjects are patients."
 
 [markolf2000]
@@ -1310,6 +1453,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1091
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed; Unpaywall finds no open copy)"
+licence_class = "closed"
 notes = "Abstract only. Cadaveric forearms (number not in the abstract) loaded axially through the wrist with load cells in the distal ulna and proximal radius. Valgus elbow alignment (radial head in contact with the capitellum): on average 93 % of the wrist force passed through the radius to the elbow, with no appreciable transfer through the interosseous membrane. Varus alignment (an initial gap between radial head and capitellum): the radius displaced proximally an average of 1.1 mm until radial head contact at a mean applied wrist force of 89.0 N; distal ulnar force then averaged 19 % and interosseous membrane force 54 % of the wrist force. Load-sharing percentages did not differ between 222.5 and 133.5 N and were unaffected by elbow flexion angle."
 
 [shepard2001jbjs]
@@ -1319,6 +1463,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1120
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed; Unpaywall finds no open copy)"
+licence_class = "closed"
 notes = "Abstract only. 20 fresh-frozen cadaveric forearms; miniature load cells in the proximal radius and distal ulna; wrist loaded to 133.5 N, neutral pronation-supination and radioulnar deviation, elbow flexed 90 degrees. Valgus alignment (radial head in contact with the capitellum): distal ulnar force 7.1 % and interosseous membrane force 4.0 % of the wrist force. Varus alignment, with a mean initial gap of 1.97 mm between the radial head and the capitellum: 27.9 % and 51.2 %. After radial head excision 42.4 % and 58.8 % in both alignments. Taken: the gap and the load shares (intact)."
 
 [shepard2001jor]
@@ -1328,6 +1473,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:1151
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed)"
+licence_class = "closed"
 notes = "Abstract only. 20 fresh-frozen forearms with load cells in the proximal radius and distal ulna; wrist loaded to 134 N at 90 degrees of elbow flexion, neutral rotation. Valgus alignment (radial head contacting the capitellum): distal ulna 7.1 % of the wrist force, interosseous membrane 4.4 %. Varus alignment (mean 2.0 mm gap between radial head and capitellum): distal ulna 28 %, membrane 51 %; the wrist force that closed the varus gap averaged 89 N intact (71 N after partial and 25 N after total membrane section). The same authors' JBJS paper of the same year (shepard2001jbjs) describes 20 forearms and the same set-up; whether they are the same specimens is not stated in the abstracts."
 
 [birkbeck1997]
@@ -1337,6 +1483,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9471
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed)"
+licence_class = "closed"
 notes = "Abstract only. Loads measured simultaneously in the distal and proximal radius and ulna under axial wrist load, before and after membrane transection (number of specimens not in the abstract). Average share of the total load in supination: distal radius 68 %, distal ulna 32 %, proximal radius 51 %, proximal ulna 49 %. After membrane division the proximal and distal loads in each bone became equal."
 
 [smithson2021]
@@ -1346,6 +1493,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8600677/"
 read = "full"
 verified = "2026-11-15"
 licence = "© 2020 The British Elbow & Shoulder Society; no open licence printed (PMC copy courtesy of SAGE)"
+licence_class = "closed"
 notes = "Read in full on the PMC article page (HTML; the values taken were re-checked on the raw page text 2026-11-15). Eight fresh-frozen cadaveric upper extremities (4 male, 4 female donors; age at death 53 +/- 15; 'height 66 +/- 3' without a unit as read; BMI 23.0 +/- 3.9; 4 Caucasian, 2 African-American, 2 Hispanic); thawed, skin, fat and muscle removed from humerus to wrist, humerus cut 15 cm above the elbow, hand kept, saline. 100 N axial force for 30 s at 0, 30, 60 and 90 degrees of flexion and 45 degrees supination, neutral and 45 degrees pronation (wrist extended 90 degrees). Tekscan 4041 sensors (0.178 mm) in the radiocapitellar and ulnotrochlear joints. Taken: radiocapitellar share 57.8 +/- 4.6 % (mean +/- SE), ulnotrochlear 42.2 +/- 4.6 % (p < 0.001), no significant effect of flexion or rotation (per-condition values only in Fig. 2); contact area radiocapitellar 76.0 +/- 9.7 and ulnotrochlear 77.0 +/- 11.8 mm2; radiocapitellar 81.6 +/- 9.7 mm2 in pronation against 67.5 +/- 6.8 in supination; ulnotrochlear 101.0 +/- 13.8, 80.0 +/- 10.5, 75.0 +/- 10.1, 58.8 +/- 7.4 mm2 at 0, 30, 60, 90 degrees."
 
 [france2024]
@@ -1355,6 +1503,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3814
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed)"
+licence_class = "closed"
 notes = "Abstract only. Ten cadaveric specimens, intra-articular pressure sensors in the radiocapitellar and ulnotrochlear joints, forearm fully supinated, 100 N in extension, 45 and 90 degrees of flexion; intact, 20 %, 40 % and 100 % radial head resection. Share of pressure did not change with partial resection: radiocapitellar 48.92-53.79 %, ulnotrochlear 46.21-51.08 % (range over the intact and partial-resection states; the intact value alone is not separated in the abstract). Intact peak contact pressure radiocapitellar 1,410 kPa, ulnotrochlear 1,319 kPa."
 
 [hwang2018]
@@ -1364,6 +1513,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2929
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed)"
+licence_class = "closed"
 notes = "Abstract only; no load shares printed. Ten cadaveric upper limbs, 160 N axial force during cyclic forearm rotation, force-sensitive transducer in the elbow joint. Radiocapitellar force did not differ between pronation and supination (P = .3547); radiocapitellar contact area higher and pressure lower in pronation; ulnotrochlear force, pressure and area did not differ with rotation."
 
 [giannicola2016]
@@ -1373,6 +1523,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:2641
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated in what was read (closed)"
+licence_class = "closed"
 notes = "Abstract only. High-definition MRI of 78 healthy elbows of 19 men and 20 women, mean age 28 (21-32) y, axial plane just distal to the fovea. Cartilage thickness of the radial head circumference: 1.7 mm at the articular side of the maximum diameter (point A), 0.8 mm at the medial (C) and 0.8 mm at the lateral (D) side of the minimum diameter, none measurable at the non-articular side of the maximum diameter (B). Bone diameters maximum 22.2 and minimum 21.5 mm; with cartilage 24.0 and 23.2 mm. No correlation between bone diameters and cartilage thickness. Same group as giannicola2017 (distal humerus)."
 
 [misir2021]
@@ -1382,6 +1533,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8808949/"
 read = "full"
 verified = "2026-11-15"
 licence = "© The Author(s) 2020; no open licence printed on the PMC page (courtesy of SAGE)"
+licence_class = "closed"
 notes = "Read in full on the PMC article page (HTML; the values taken were re-checked on the raw page text 2026-11-15). 180 participants (90 F, 90 M), 18-79 y, mean 45.2 +/- 18.3, without elbow disorder; 1.5 T MRI, 2 mm slices, elbow fully extended and forearm fully supinated. Cartilage thickness of trochlea and capitellum at 19 points (axial A-K, coronal a-h: medial ridge apex, medial midpoint, groove deepest point, lateral midpoint, lateral ridge apex, trochleo-capitellar groove, capitellum greatest convexity, most lateral capitellar point; axial I-K posterior). Table 1 (mean +/- SD (range), mm): axial A-H 0.56-0.72, posterior I-K 0.13-0.16; coronal a-h 0.51-0.57. Several printed SDs equal the means (0.72 +/- 0.72, 0.69 +/- 0.69), which is implausible and may be a typesetting fault; the values are recorded as printed. Table 2 gives medians by sex (men thicker at the lateral trochlear ridge apex and most lateral capitellar point, p < 0.05). Values run about half those of cadaveric laser scans (miyamura2019) and of giannicola2017's MRI, plausibly the 2 mm slices."
 
 [calkins2026]
@@ -1391,6 +1543,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13279798/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0 (printed numbers recorded with citation; text not copied)"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC full-text XML). Eight right-hand-dominant women not using hormonal contraception (23.9 +/- 4.4 y in Methods, 4.3 in the Abstract; 166.3 +/- 4.3 cm; 62.4 +/- 10.5 kg), tested in menses, follicular and luteal phases. Seated, elbow 110 degrees, forearm supinated; isometric pyramidal elbow flexion to 100 % MVC at 30 N/s; distal biceps muscle-tendon junction tracked by B-mode ultrasound (74 Hz). Tendon = radial tuberosity to distal muscle-tendon junction; tendon force = elbow flexion force x lever arm / tendon moment arm (both from surface anatomy and ultrasound at rest). Table 1: resting tendon length 79.2 +/- 5.9, 78.6 +/- 5.1, 78.8 +/- 7.6 mm; resting CSA 12.5 +/- 1.8, 14.7 +/- 3.5, 14.9 +/- 3.1 mm2; elongation 0-100 % MVC 11.3 +/- 3.0, 10.1 +/- 3.0, 9.0 +/- 3.0 mm (menses, follicular, luteal). Results: MVC (hand force) 132.1-134.5 N; stiffness 20-100 % MVC 100.3 +/- 27.6, 121.7 +/- 69.5, 110.6 +/- 59.0 N/mm; 0-20 % MVC 38.4 +/- 31.7, 43.09 +/- 35.1, 55.0 +/- 32.4 N/mm. Strain, stress and modulus by force level are only in Fig. 3. Elongation over resting length at 100 % MVC is 14.3, 12.8 and 11.4 % (our arithmetic on the means)."
 
 [anakwenze2014]
@@ -1400,6 +1553,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4555592/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 3.0"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC XML). Ten adult elbow CT scans (patients, mean 29.4 y, 19-61; sex not reported) rebuilt in 3-D in an ulnar frame. Crest 43.59 +/- 13.28 mm long; tubercle prominent in 5/10, always in the distal half of the crest, extruding 5.60 +/- 0.90 mm; 15.00 +/- 2.37 mm from the projected radial head centre to the tubercle; crest to posterior cortex 10.25 +/- 2.07 mm. The text gives the reference for the 15 mm two ways (radial head centre projection in the methods, proximal margin of the radial head in the discussion). It quotes Goren 2010 (most isometric ulnar tunnel 16-20 mm distal to the radial head's proximal margin). Bears on where the builder searches for the supinator crest apex. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [goren2010]
@@ -1409,6 +1563,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed; Unpaywall: no OA copy)"
+licence_class = "closed"
 notes = "Abstract only (closed). 13 normal cadaveric elbows, drill-hole pairs tracked by electromagnetic sensors through flexion. No truly isometric pair; most isometric ulnar site 16-20 mm distal to the proximal margin of the radial head, humeral site at 3:00-4:30 o'clock on the lateral epicondyle. Supports that the native LUCL is not isometric (shortens in extension); the full text would give the length changes for each pair, which could test the model's origin on the flexion axis. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [graham2026]
@@ -1418,6 +1573,7 @@ url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13473
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (bronze OA at the publisher per Unpaywall, but the publisher PDF and the PMC page refused automated download; the PMC XML holds the abstract only)"
+licence_class = "closed"
 notes = "Abstract only. 29 nonarthritic elbows, CT-based 3-D models: the ulnohumeral rotation centreline pierces the lateral epicondyle cortex in a consistent region that does not differ from the capitellum centre in the sagittal plane; offered as the point of rotational isometry for LUCL reconstruction. This is where the model places the lateral origins (on the flexion axis), and it lies proximal and posterior of the measured footprint centres (bernholt2020: 7.1 anterior, 9.8 mm distal of the epicondyle). The full text (distances from the fixed epicondyle point) could not be downloaded lawfully by script. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [wilps2025]
@@ -1427,6 +1583,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11963008/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC XML). Six fresh-frozen right arms (5 women, 1 man; ages not reported), whole humerus, ligaments and capsule kept; actuators drive the elbow flexors and extensors; optical tracking. Varus angle relative to full extension, at side vs 90 deg abduction (forearm weight in varus) vs abduction plus 50 N on the lateral stabilisers: at side 0.7 +/- 2.1, 3.4 +/- 3.4, 6.9 +/- 5.1, 8.9 +/- 8.0 deg; abducted 1.5 +/- 2.9, 4.3 +/- 3.3, 8.0 +/- 5.5, 10.5 +/- 7.3 deg at 30, 60, 90, 120 deg flexion. The varus moment was the forearm's weight, not stated. An intact-joint varus measurement for the lateral ligaments, though under muscle load. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [arrigoni2021b]
@@ -1436,6 +1593,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8595151/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML, CC BY). Nine fresh-frozen upper limbs (76.7 +/- 15 y; 66.7% female, 44.4% right as printed), forearm pinned neutral, humerus set so the forearm weight acts in varus. Ultrasound radiocapitellar joint-line distance: intact 2.20 +/- 0.55 (0 deg) and 2.13 +/- 0.46 mm (60 deg) under gravity; 2.63 +/- 0.81 and 3.11 +/- 0.45 mm with 0.5 kg at the hand. After releasing the anterior half of the common extensor origin 6.39 +/- 1.67 mm; adding RCL release 7.00 (IQR 5.25-7.65) mm. Moment not stated; a lever of about 0.30 m (forearm and wrist 29.6 +/- 4.3 cm) gives about 1.5 N m for the 0.5 kg (our arithmetic). An intact-joint lateral laxity under a nearly stated load; the companion AJSM 2021 paper (arrigoni2021, closed) gives varus angles. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [arrigoni2021]
@@ -1445,6 +1603,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed; Unpaywall: no OA copy)"
+licence_class = "closed"
 notes = "Abstract only (closed). Ten fresh-frozen limbs; radiographic varus angle under gravity, 0.5 kg and 1 kg at the hand, intact and after sequential releases (anterior CEO, RCL pie-crusting, RCL release). Intact varus angulation already changes with load and is linear in the applied moment. The full text is the most direct intact varus-laxity-versus-moment data found for gap 4. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [plath2023]
@@ -1454,6 +1613,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10030401/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML). Fifteen elbows of 8 male donors (66.4 +/- 13.3 y, 48-83), complete torsos, prone. Intact lateral opening at 90 deg by arthroscopic rods: humero-ulnar 4 +/- 1.23 mm (2-6), humero-radial 3.7 +/- 1.27 mm (2-7); after LUCL section 6.0/5.2, after RCL section 6.0/6.1, after complete section 8.7/8.7 mm. Stress-ultrasound opening intact 0.69 +/- 1.04 (30 deg) and 0.58 +/- 1.12 mm (90 deg), unreliable (ICC up to 0.43). Loads were manual and not quantified, so the values bound the intact joint's lateral play only qualitatively. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [biewener2019]
@@ -1463,6 +1623,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6883589/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML, CC BY). Eight fresh-frozen arms (5 F, 3 M; 81.6 +/- 9.4 y), stripped to the PRUJ and forearm ligaments, distal ulna clamped, 40 N on the proximal radius. Intact 1.5/0.7/1.6 mm (anterior/lateral/posterior); annular cut 1.8/4.1/13.9; plus oblique cord 2.9/5.7/17.5; plus proximal IOM 15.8/10.3/23.9 mm. The annular ligament holds the head posteriorly; whole-PRUJ stiffness intact is of order 25 N/mm or more in each direction (40 N over 1.5 mm; our arithmetic, includes the head's seating in the notch). A joint-level check for the ring's stiffness in the 'radius freed on the ulna' option. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [zhang2024pruj]
@@ -1472,6 +1633,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11491982/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML, CC BY). CT of 30 adults (17 M, 13 F; 25-41 y, mean 32.7) with distal humerus fractures (proximal radius and ulna intact). Mid-head cross-section: radial notch fitted by a circle of radius 17.48 +/- 2.33 mm (17.15 in the discussion) subtending 58.32 +/- 6.74 deg; head an ellipse 23.84 +/- 1.73 by 20.69 +/- 1.43 mm (printed as semi-axes, sizes those of diameters). Head curvature where it meets the notch centre: 14.72 (pronation), 9.74 (neutral), 14.58 mm (supination). Gives the notch's shape in young living adults for the ring's notch attachment. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [sircar2023]
@@ -1481,6 +1643,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10625508/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Read in full (Europe PMC XML). 113 formalin-embalmed ulnae (donors 79 y, 61-102; 43 M, 70 F in the text, 40/70 in Table 1), photographed laterally. Radial notch 15.6 +/- 2.2 mm (10.6-25.0) in the lateral view, no sex difference; coronoid height 15.8 +/- 2.0 mm; posterior notch end to the coronoid's mid-height 12.7 +/- 1.9 mm. A chord length of the notch for checking the ring's notch arc (with wegmann2019's 18 +/- 3 mm anteroposterior and 12 +/- 2 mm proximodistal on CT). Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [wegmann2019]
@@ -1490,6 +1653,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed; Unpaywall: no OA copy)"
+licence_class = "closed"
 notes = "Abstract only (closed). CT of 98 cadaveric arms (57 male; 72 +/- 14 y). Radial notch 12 +/- 2 mm proximodistal (7-16) and 18 +/- 3 mm anteroposterior (12-24), radius of curvature 15 mm, deepest 2.2 +/- 0.4 mm, rotated 33 +/- 2 deg externally. The notch's proximodistal height (12 mm) is a bound for where the annular ring attaches (model ring height 9.5 mm from barnes2018's abstract). Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [jacobson2014]
@@ -1499,6 +1663,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.7
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (Unpaywall lists a green copy at Deep Blue, University of Michigan, and CORE; both refused automated download)"
+licence_class = "unknown"
 notes = "Abstract only (a green copy exists at Deep Blue/CORE but refused scripted download). Four cadaveric elbows by sonography and dissection, 26 MR arthrograms: RCL humeral footprint length 8.4 (7.4-10.0) and 9.1 mm (6.4-12.5), 8.9 mm combined, 54% of the combined RCL and common extensor footprint. A second measure of the RCL's humeral footprint size (model origin width 5.8 mm from kim2002's midpoint width; bernholt2020 area 44.3 mm2). Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [capo2014]
@@ -1508,6 +1673,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed; Unpaywall: no OA copy)"
+licence_class = "closed"
 notes = "Abstract only (closed). Nine unpaired cadaveric elbows, 3-D digitiser: LUCL humeral footprint 136 mm2, ulnar 142 mm2, surface 532 mm2 (MCL 216, 154, 421 mm2). An order of magnitude larger than bernholt2020 and camp2019 for the same ligament; recorded to show how far published lateral footprint areas spread with definition. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [shimizu2020]
@@ -1517,6 +1683,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1
 read = "abstract"
 verified = "2026-11-15"
 licence = "not stated (closed; Unpaywall: no OA copy)"
+licence_class = "closed"
 notes = "Abstract only (closed). 50 arms of 25 Japanese cadavers; posterior oblique ligament classed I (46%), IIa (12%), IIb (14%), III (28%, not separable from the capsule). Length, width and thickness were measured but are not in the abstract; no footprint coordinates. Lead for gap 11. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
 
 [buck2010]
@@ -1526,4 +1693,5 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2904907/fullTextXML"
 read = "full"
 verified = "2026-11-15"
 licence = "CC BY-NC 2.0 (Creative Commons Attribution Noncommercial, as printed)"
+licence_class = "non-commercial"
 notes = "Read in full (Europe PMC XML). Ten fresh-frozen elbows from 9 donors (62-98 y, mean 80.2) by MR and slices, and 34 dry humeri. The UCL attaches as one broad triangle on the inferior medial epicondyle; the anterior bundle from its anterior half, the posterior part (fibres with fat) from the posterior half. Qualitative support for placing the posterior bundle origin just behind the anterior bundle's (camp2018: 5.4 +/- 0.9 mm apart); no distances. The lateral companion (Zoner 2010, AJR 195:629-636, closed) says the RCL attaches to the superior intertubercular sulcus and the lower superior tubercle, indistinguishable from the LUCL's attachment. Values in reference/measurements/i_multi_elbow_ligament_geometry_round3.csv (data round 3)."
