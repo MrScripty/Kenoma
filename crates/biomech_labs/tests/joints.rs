@@ -1095,6 +1095,31 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     Ok(())
 }
 
+#[test]
+fn the_real_elbow_holds_2_kg_at_every_degree_of_its_bend_both_ways() -> TestResult {
+    // Holding 2 kg the joint balances at every bend from 140° down to 10°
+    // and back, one degree at a time, each search started from the bend
+    // before. From 140° to 139° the first search stalls where a point of
+    // the notch crosses the lateral crest of the trochlea's profile, and
+    // the lab searches again from the joint resting at 139° (round P20).
+    let mut lab = create("real-elbow")?;
+    set_all(lab.as_mut(), &[("load", 5.0), ("flexion", 140.0)])?;
+    let bends = (0..=130)
+        .map(|k| 140.0 - f64::from(k))
+        .chain((1..=130).map(|k| 10.0 + f64::from(k)));
+    for bend in bends {
+        lab.set("flexion", bend)?;
+        let frame = lab.frame();
+        assert!(
+            !frame.notice.starts_with("No balance"),
+            "at {bend}°: {}",
+            frame.notice
+        );
+        readout(&frame, "Strain: posterior bundle")?;
+    }
+    Ok(())
+}
+
 // ------------------------------------------------ moment arms on the joint
 
 /// Every joint of the arm but the elbow is held in the atlas pose, as in the
