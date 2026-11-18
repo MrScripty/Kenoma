@@ -773,10 +773,12 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let quoted = Quoted {
         strayed: 0.30,
         ended: 0.01,
-        // 9.88 and 9.01 J before the line-model round wrist-hand held the
-        // wrist tendons under their retinacula; 9.85 and 8.98 before round
-        // P17's 85 mm medial head of triceps.
-        work: 9.90,
+        // 9.90 J with the ulna and radius sharing one centre of mass (until
+        // the line-model round wrist-hand gave each its own bone); 9.88 and
+        // 9.01 J before that round held the wrist tendons under their
+        // retinacula; 9.85 and 8.98 before round P17's 85 mm medial head of
+        // triceps.
+        work: 9.89,
         lost: 0.87,
         gained: 9.03,
         tendons: 0.0,
@@ -835,11 +837,13 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 1.67°, 0.11°, 10.55, 9.68 and 0.47 J before the line-model round
         // wrist-hand held the wrist tendons under their retinacula; 10.51,
         // 9.65 and 0.46 J before round P17's 85 mm medial head of triceps.
+        // 10.64 and 9.77 J with the ulna and radius sharing one centre of
+        // mass, before the same round gave each its own bone.
         strayed: 1.57,
         ended: 0.08,
-        work: 10.64,
+        work: 10.63,
         lost: 0.87,
-        gained: 9.77,
+        gained: 9.76,
         tendons: 0.54,
         activations: [
             ("infraspinatus", 0.78),

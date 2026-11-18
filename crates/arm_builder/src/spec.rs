@@ -100,6 +100,12 @@ pub struct Segments {
     /// that turns in pronation); the rest is carried by the ulna.
     pub radius_share_of_forearm: f64,
     pub radius_share_note: String,
+    /// The masses of the ulna and radius bones themselves, in kilograms,
+    /// which each body carries at its atlas bone's centroid with its
+    /// inertia; the rest of the forearm segment is soft tissue.
+    pub ulna_bone_mass_kg: f64,
+    pub radius_bone_mass_kg: f64,
+    pub forearm_bones_note: String,
     /// How far the centre of a held object sits in front of the palm, in metres.
     pub grip_offset_m: f64,
     pub grip_note: String,
