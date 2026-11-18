@@ -37,7 +37,7 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 | Fat: subcutaneous, axillary, elbow fat pads | ✓ r14f | ◐ volume labels | ○ | ○ | ○ | ○ |
 | Skin | ✓ r14h | ◐ volume label | ○ | ○ | ○ | ○ |
 | Nerves and neurovascular bundles | ✓ r18a | ○ | ○ | ○ | ○ | ○ |
-| Arteries, veins, lymphatics | ✓ r18b | ○ | ○ | ○ | ○ | ○ |
+| Arteries, veins, lymphatics | ✓ r18b | ◐ interim geometry (15 repaired atlas vessels) | ○ | ○ | ○ | ○ |
 
 ## Order of building
 
@@ -52,7 +52,7 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 7. **Wrist and carpus:** carpal bodies, the DRUJ/TFCC and the carpal ligaments (R18d). Waits for step 5. This addresses the wrist-strength failure.
 8. **Shoulder girdle:** moving scapula and clavicle, GH capsule, ligaments, labrum and cartilage, AC/SC (R18c); then 3-D shoulder muscles. Waits for steps 2 and 5. This addresses the supraspinatus failure.
 9. **Hand:** first the minimum needed for grip, then the intrinsic muscles, finger joints, extensor hood and pulleys (R18e). Waits for step 7.
-10. **Nerves and vessels:** first as passive tethered bodies in the filler, then pressure loads and the mass of blood (R18a, R18b). Waits for step 3.
+10. **Nerves and vessels:** first as passive tethered bodies in the filler, then pressure loads and the mass of blood (R18a, R18b). Waits for step 3. The vessel geometry is ready: 15 repaired BodyParts3D vessels with centrelines and a junction table in `models/atlas/bodyparts3d/vessels_interim/` (`reports/vessels-geometry-interim.md`, section 6 lists what this step needs: a reader, a finer grid or centreline labelling, claim rules for vessel overlaps, the channel along the centrelines).
 11. **Bone as a tissue,** where R18f shows elastic bone changes results; entheses at the attachments. Independent of the other steps.
 
 **Runs alongside:**
@@ -88,5 +88,5 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 
 - **Anatomy is not optional.** Every real part ends on by default once it is validated. A simplified form, such as the carpus as two rows moving by measured kinematics, is a stepping stone to the accurate simulation (the carpus with individual bones, ligaments and contact), never the end point.
 - **Validation against imaging.** The whole arm is eventually to be cross-checked against measured CT, MRI, X-ray and 4-D CT data: bone and muscle shapes, volumes, lengths, cross-sections, and joint and carpal kinematics. Started with R19a (carpal 4-D CT) and P22 (muscle geometry of the atlas and volume surfaces against MRI and cadaver measurements). The open datasets are listed in data-requests.md section 3.
-- **Our own meshes.** BodyParts3D is used and committed for now (CC BY 4.0, attributed). Eventually the project segments open imaging data itself (e.g. OpenArm 2.0, MULTIS, Wang 2026) with a reproducible pipeline, and replaces the BodyParts3D-derived meshes with original ones. Until then, repaired BodyParts3D vessels serve as interim geometry.
+- **Our own meshes.** BodyParts3D is used and committed for now (CC BY 4.0, attributed). Eventually the project segments open imaging data itself (e.g. OpenArm 2.0, MULTIS, Wang 2026) with a reproducible pipeline, and replaces the BodyParts3D-derived meshes with original ones. Until then, repaired BodyParts3D vessels serve as interim geometry (done 2026-11-18, lane G: `tools/meshes/repair_bp3d_vessels.py`; four size questions for the owner in its report, section 7).
 - **Default surfaces:** the switch from the atlas to the volume surfaces is to be decided on evidence: P22 compares both against measurements and makes the curl complete on the volume surfaces.
