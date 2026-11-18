@@ -43,10 +43,12 @@ use crate::cartilage_layers::{
 use crate::definition::{
     ArmDefinition, JointDefinition, JointKind, PointDefinition, Provenance, Surface, WrapDefinition,
 };
+use crate::elbow_incongruity::NotchIncongruity;
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
 };
+use crate::radial_play::{AnnularSpring, AnnularState, RadialPlay};
 use crate::{path_on, Arm, ArmError, ATLAS_ARM_JSON};
 
 /// The real elbow built from the anatomy atlas, as written to
@@ -68,6 +70,11 @@ const TURN_STEP: f64 = 0.05;
 
 /// Names of the radius's two slides on the ulna when it is freed.
 pub const RADIUS_SLIDES: [&str; 2] = ["radius_shift_to_notch", "radius_shift_across_notch"];
+
+/// Names of the radius's two slides in its ring ([`ElbowOptions::radial_play`]):
+/// towards the back of the forearm (dorsal) and towards the thumb side
+/// (lateral), square to the forearm's axis in the reference pose.
+pub const RADIAL_PLAY_SLIDES: [&str; 2] = ["radius_play_dorsal", "radius_play_lateral"];
 
 /// The elbow definition file. Positions and directions are in the world
 /// frame in the arm's reference pose, in metres.
@@ -141,6 +148,10 @@ pub struct HumeroulnarDefinition {
     /// Gap left between the two cartilage surfaces in the reference pose.
     pub clearance: f64,
     pub cartilage: CartilageDefinition,
+    /// The notch's measured incongruity (joint round 3): absent, the notch
+    /// is the trochlea's mate.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub incongruity: Option<NotchIncongruity>,
 }
 
 /// The capitellum, a ball on the humerus, and the dish of the radial head.
@@ -323,6 +334,8 @@ pub enum ElbowError {
          only: use line bundles and the elastic foundation with it"
     )]
     SeatedNeedsLines,
+    #[error("the radius is either freed on its notch or given play in its ring, not both")]
+    PlayAndFree,
 }
 
 /// What holds the elbow's bones together besides cartilage contact.
@@ -401,6 +414,15 @@ pub struct ElbowOptions {
     /// Optional groups of line bundles to put in (see
     /// [`LigamentDefinition::group`]); none by default.
     pub ligament_groups: Vec<String>,
+    /// Leave out the notch's incongruity when the definition has one
+    /// ([`HumeroulnarDefinition::incongruity`]): the notch is then the
+    /// trochlea's mate. Off by default, so a definition's incongruity acts.
+    pub congruent_notch: bool,
+    /// The radial head's play in its ring (joint round 3): the radius may
+    /// slide on the ulna square to the forearm's axis, held by a spring
+    /// ([`crate::radial_play`]). Off by default; two coordinates are added
+    /// ([`ElbowCoordinates::radius_slides`]).
+    pub radial_play: Option<RadialPlay>,
 }
 
 impl Default for ElbowOptions {
@@ -414,6 +436,8 @@ impl Default for ElbowOptions {
             radius_free: false,
             cartilage: CartilageModel::Foundation,
             ligament_groups: Vec::new(),
+            congruent_notch: false,
+            radial_play: None,
         }
     }
 }
@@ -492,6 +516,8 @@ pub struct ElbowState {
     pub humeroradial: Option<ContactState>,
     /// The radial head on the radial notch, when the radius is freed.
     pub radioulnar: Option<ContactState>,
+    /// The ring's spring, when the radius has play.
+    pub annular: Option<AnnularState>,
 }
 
 impl ElbowState {
@@ -514,6 +540,8 @@ pub struct RealElbow {
     pub humeroradial: Option<Arc<ContactPair>>,
     /// The radial head on the radial notch, when the radius is freed.
     pub radioulnar: Option<Arc<ContactPair>>,
+    /// The ring's spring, when the radius has play.
+    pub annular: Option<Arc<AnnularSpring>>,
     /// The line bundles; empty when the ligaments are bodies.
     pub ligaments: Vec<Arc<LigamentBundle>>,
     /// The ligament bodies, when the elbow is held by them.
@@ -666,7 +694,52 @@ impl RealElbow {
         } else {
             None
         };
+        if options.radius_free && options.radial_play.is_some() {
+            return Err(ElbowError::PlayAndFree);
+        }
         let mut arm = elbow.applied_to(arm)?;
+        // The play's slide directions in the reference pose and the forearm
+        // rotation the radius is seated in.
+        let mut play_frame = None;
+        if let Some(play) = &options.radial_play {
+            let body = arm
+                .bodies
+                .iter_mut()
+                .find(|body| body.name == elbow.radius)
+                .ok_or_else(|| ElbowError::UnknownBody(elbow.radius.clone()))?;
+            let axis = vector(&elbow.joints[5].axis).normalize();
+            let dorsal = {
+                let back = -vector(&elbow.joints[0].axis);
+                (back - axis * back.dot(&axis)).normalize()
+            };
+            let lateral = axis.cross(&dorsal);
+            // The thumb side is the subject's lateral one in the reference pose.
+            let lateral = if lateral.dot(&vector(&elbow.joints[2].axis)) < 0.0 {
+                -lateral
+            } else {
+                lateral
+            };
+            let slide = |name: &str, along: &Vector3<f64>| JointDefinition {
+                coordinate: name.into(),
+                kind: JointKind::Slide,
+                axis: [along.x, along.y, along.z],
+                reference_angle: 0.0,
+                range: [-play.range, play.range],
+                source: String::new(),
+            };
+            let reference_rotation = body
+                .joints
+                .iter()
+                .find(|joint| joint.kind == JointKind::Turn)
+                .map_or(0.0, |joint| joint.reference_angle);
+            play_frame = Some((dorsal, lateral, reference_rotation));
+            let mut joints = vec![
+                slide(RADIAL_PLAY_SLIDES[0], &dorsal),
+                slide(RADIAL_PLAY_SLIDES[1], &lateral),
+            ];
+            joints.append(&mut body.joints);
+            body.joints = joints;
+        }
         if let Some(joint) = &radioulnar {
             let body = arm
                 .bodies
@@ -700,15 +773,18 @@ impl RealElbow {
             flexion: index(3)?,
             valgus: index(4)?,
             axial: index(5)?,
-            radius_slides: match &radioulnar {
-                Some(_) => {
-                    let find = |name: &str| {
-                        arm.coordinate(name)
-                            .ok_or_else(|| ElbowError::UnknownBody(name.into()))
-                    };
-                    Some([find(RADIUS_SLIDES[0])?, find(RADIUS_SLIDES[1])?])
+            radius_slides: {
+                let find = |name: &str| {
+                    arm.coordinate(name)
+                        .ok_or_else(|| ElbowError::UnknownBody(name.into()))
+                };
+                match (&radioulnar, &options.radial_play) {
+                    (Some(_), _) => Some([find(RADIUS_SLIDES[0])?, find(RADIUS_SLIDES[1])?]),
+                    (None, Some(_)) => {
+                        Some([find(RADIAL_PLAY_SLIDES[0])?, find(RADIAL_PLAY_SLIDES[1])?])
+                    }
+                    (None, None) => None,
                 }
-                None => None,
             },
         };
         let body = |name: &str| {
@@ -758,13 +834,30 @@ impl RealElbow {
                 coefficients: pair.profile_coefficients.clone(),
             },
         };
-        let notch = trochlea.patch(
+        let notch_range = (
             (pair.notch_along[0], pair.notch_along[1]),
             (pair.notch_angles[0], pair.notch_angles[1]),
-            &vector(&pair.zero_direction).normalize(),
+            vector(&pair.zero_direction).normalize(),
             (pair.notch_grid[0], pair.notch_grid[1]),
             options.clearance.unwrap_or(pair.clearance),
         );
+        let notch = match (&pair.incongruity, options.congruent_notch) {
+            (Some(gap), false) => gap.patch(
+                &trochlea,
+                notch_range.0,
+                notch_range.1,
+                &notch_range.2,
+                notch_range.3,
+                notch_range.4,
+            ),
+            _ => trochlea.patch(
+                notch_range.0,
+                notch_range.1,
+                &notch_range.2,
+                notch_range.3,
+                notch_range.4,
+            ),
+        };
         let (viscous, depth) = damping(&pair.cartilage);
         let humeroulnar = Arc::new(ContactPair {
             name: "humeroulnar".into(),
@@ -945,6 +1038,36 @@ impl RealElbow {
         if let Some(pair) = &radioulnar {
             elements.push(pair.clone());
         }
+        let annular = match (&options.radial_play, play_frame) {
+            (Some(play), Some((dorsal, lateral, reference_rotation))) => {
+                let point = vector(&elbow.seating.as_ref().map_or_else(
+                    || {
+                        arm.definition
+                            .bodies
+                            .iter()
+                            .find(|body| body.name == elbow.radius)
+                            .map_or([0.0; 3], |body| body.joint_centre)
+                    },
+                    |seating| seating.forearm_point,
+                ));
+                let spring = Arc::new(AnnularSpring {
+                    name: "annular_play".into(),
+                    radius_link: radius,
+                    ulna_link: ulna,
+                    on_radius: point - radius_origin,
+                    on_ulna: point - ulna_origin,
+                    axis_in_ulna: vector(&elbow.joints[5].axis).normalize(),
+                    dorsal_in_ulna: dorsal,
+                    lateral_in_ulna: lateral,
+                    marker_in_radius: dorsal,
+                    reference_rotation,
+                    play: *play,
+                });
+                elements.push(spring.clone());
+                Some(spring)
+            }
+            _ => None,
+        };
         for ligament in &ligaments {
             elements.push(ligament.clone());
         }
@@ -959,6 +1082,7 @@ impl RealElbow {
             humeroulnar,
             humeroradial,
             radioulnar,
+            annular,
             ligaments,
             solid_ligaments: solids,
             cartilage_layers: layers,
@@ -1053,6 +1177,10 @@ impl RealElbow {
             humeroradial,
             radioulnar: match &self.radioulnar {
                 Some(pair) => Some(pair.state(&state)?),
+                None => None,
+            },
+            annular: match &self.annular {
+                Some(spring) => Some(spring.state(&state)?),
                 None => None,
             },
         })

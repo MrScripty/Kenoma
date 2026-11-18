@@ -683,3 +683,26 @@ On `worktree-agent-a2233c538b1b78d0e` (base `190c19fe`); report `reports/tissue-
 - **Not built:** R14b rank 4 (derived cross-fibre reinforcement); a sliding fascia sleeve (the faithful form of rank 3). No active cross-fibre stress.
 - **Checks:** workspace 1,139 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy (workspace, all targets) clean; rustfmt on changed files; `arm_builder --check` byte for byte; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed. Merged `a5b12164`.
 
+## 2026-11-17 — Joint round 3: the radial head's dish, the notch's incongruity, the radial head's play, the 90° valgus rigs
+
+On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); report `reports/joint-round3-radial-head.md`.
+
+- **Built (seated elbow only; the atlas elbow unchanged byte for byte, its curl at its pinned 0.021°, 8.693 J, 1735 steps):**
+  - the dish fitted in neutral rotation (`[seated.dish] fit_rotation_deg`), its 16° tilt reported as a derived seating rule beside the published angles (neck 8.1° here against 5.1 ± 2.2°; head on neck 8.0° against 4.2-9.8°);
+  - depth 2.0 mm (`luenam2021`);
+  - Eckstein's incongruity (`biomech_arm::elbow_incongruity`, on for the seated elbow, `ElbowOptions::congruent_notch` / `ELBOW_NOTCH=congruent` off);
+  - the radial share test with varus-valgus free;
+  - copies of the Roth and Solitro rigs in place of (b) and C4;
+  - the radial head's play (`biomech_arm::radial_play`, `ElbowOptions::radial_play`, off; `RadialPlay::r16()`: 25.8 / 57 N/mm derived, the oval head 23.95 × 21.86 mm).
+- **Results (R15 T1-T6, `tests/real_elbow_round3.rs`): all FAIL in part.**
+  - T1 passes at the seat, fails at 90°.
+  - T2: rim loading off neutral.
+  - T3: 6.0 % at 10 N, 54.7 % at 1280 N (band 55-80); merge at 640 N; centre/peak 0.32 at 640 N.
+  - T4: mean share 40 % (50-60).
+  - T5: the head travels 0.74 mm with the play (1.5-2.5).
+  - T6: 2 of 12 over 110 mm².
+  - Roth: AB-released secant 0.44 with the slides free (0.38-0.66), 1.32 with all held.
+  - Solitro: AB-cut joint gives way between 2 and 5 N·m.
+  - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
+- **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+

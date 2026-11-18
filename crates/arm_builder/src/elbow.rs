@@ -1353,6 +1353,7 @@ fn definition(
         notch_grid: spec.contact.notch_grid,
         clearance: ulnar_clearance,
         cartilage: cartilage(thickness.trochlea_mm + notch_layer),
+        incongruity: None,
     };
     let ball = humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let humeroradial = HumeroradialDefinition {

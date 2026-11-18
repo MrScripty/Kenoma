@@ -1,0 +1,1074 @@
+//! Joint round 3 on the seated elbow: R15's tests T1-T6
+//! (`docs/plans/accurate-arm-baseline/reports/r15-radial-head-dish.md`
+//! section 6.2), for the radial head's dish fitted in neutral rotation, the
+//! notch's measured incongruity and the radial head's optional play.
+//!
+//! The long tests are ignored; run them with
+//! `cargo test --release -p biomech_arm --test real_elbow_round3 -- --ignored --nocapture`.
+//! Each prints its table, then fails if its band is missed. The radial
+//! head's play ([`RadialPlay::r16`], R16's derived ring) is an option, off
+//! in the model by default; T2, T4 and T5 run without and with it.
+//! `RADIAL_PLAY=none` runs them without it only.
+//!
+//! Also here (joint round 3, R16 section 3): copies of the two cadaver rigs
+//! behind the 90° valgus targets (`roth2021`, `solitro2021`), replacing the
+//! posterior-bundle test (b) and C4 of `real_elbow_seating.rs`.
+
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
+mod common;
+
+use std::error::Error;
+
+use biomech::joint::contact::{ArticularSurface, ContactPair};
+use biomech::joint::statics::StaticsError;
+use biomech::model::Tendon;
+use biomech_arm::definition::ArmDefinition;
+use biomech_arm::elbow_incongruity::NotchCell;
+use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
+use biomech_arm::radial_play::RadialPlay;
+use biomech_arm::real_elbow::{
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
+};
+use biomech_arm::ATLAS_ARM_JSON;
+use common::TestResult;
+use nalgebra::{DVector, Vector3};
+
+/// Every joint but the elbow and the forearm's rotation is held in the
+/// atlas pose; the forearm's rotation is set by each test and not balanced.
+const HELD: [&str; 5] = [
+    "shoulder_flexion",
+    "shoulder_abduction",
+    "shoulder_rotation",
+    "wrist_flexion",
+    "wrist_deviation",
+];
+
+/// The atlas's supination, the reference pose of `forearm_pronation` (degrees).
+const ATLAS_ROTATION: f64 = -77.39;
+
+#[derive(Clone, Default)]
+struct Setup {
+    congruent: bool,
+    radial_head: bool,
+    cut: Vec<&'static str>,
+    groups: Vec<&'static str>,
+    play: Option<RadialPlay>,
+}
+
+impl Setup {
+    fn seated() -> Self {
+        Self {
+            radial_head: true,
+            ..Self::default()
+        }
+    }
+}
+
+fn seated() -> Result<ElbowDefinition, Box<dyn Error>> {
+    Ok(serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?)
+}
+
+/// The variants of the radial head's play to run: none, then R16's ring
+/// (`RADIAL_PLAY=none` for none only).
+fn plays() -> Vec<Option<RadialPlay>> {
+    if std::env::var("RADIAL_PLAY").as_deref() == Ok("none") {
+        vec![None]
+    } else {
+        vec![None, Some(RadialPlay::r16())]
+    }
+}
+
+fn play_name(play: &Option<RadialPlay>) -> &'static str {
+    if play.is_some() {
+        "play"
+    } else {
+        "rigid"
+    }
+}
+
+fn model(setup: &Setup) -> Result<RealElbow, Box<dyn Error>> {
+    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    arm.gravity = [0.0; 3];
+    let options = ElbowOptions {
+        cut: setup.cut.iter().map(|n| n.to_string()).collect(),
+        ligament_groups: setup.groups.iter().map(|g| g.to_string()).collect(),
+        radial_head: setup.radial_head,
+        congruent_notch: setup.congruent,
+        radial_play: setup.play,
+        ..ElbowOptions::default()
+    };
+    Ok(RealElbow::assemble(
+        arm.holding(&HELD),
+        seated()?,
+        Tendon::Rigid,
+        &options,
+    )?)
+}
+
+fn rotation_index(elbow: &RealElbow) -> Result<usize, Box<dyn Error>> {
+    Ok(elbow
+        .arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm_pronation")?)
+}
+
+/// The pose with the elbow at `flexion` and the forearm at `rotation`
+/// (degrees), the loose coordinates at zero.
+fn pose(elbow: &RealElbow, flexion: f64, rotation: f64) -> Result<DVector<f64>, Box<dyn Error>> {
+    let mut q = DVector::zeros(elbow.arm.coordinates.len());
+    q[elbow.coordinates.flexion] = flexion.to_radians();
+    q[rotation_index(elbow)?] = rotation.to_radians();
+    Ok(q)
+}
+
+fn apart(error: &ElbowError) -> bool {
+    matches!(
+        error,
+        ElbowError::Statics(StaticsError::NotConverged { .. } | StaticsError::Element(_))
+    )
+}
+
+fn balance(
+    elbow: &RealElbow,
+    start: &DVector<f64>,
+    free: &[usize],
+    loads: &Loads,
+) -> Result<Option<DVector<f64>>, Box<dyn Error>> {
+    match elbow.settle(start, free, loads) {
+        Ok(found) => Ok(Some(found.q)),
+        Err(error) if apart(&error) => Ok(None),
+        Err(error) => Err(error.into()),
+    }
+}
+
+/// The unloaded rest at `flexion` and `rotation`, reached in flexion steps of
+/// at most 15° with the loose coordinates (and the radius's play) free.
+fn rest(elbow: &RealElbow, flexion: f64, rotation: f64) -> Result<DVector<f64>, Box<dyn Error>> {
+    let c = elbow.coordinates;
+    let mut q = pose(elbow, 0.0, rotation)?;
+    let steps = (flexion / 15.0).ceil().max(1.0) as usize;
+    for step in 1..=steps {
+        q[c.flexion] = (flexion * step as f64 / steps as f64).to_radians();
+        q = balance(elbow, &q, &c.free(), &Loads::default())?.ok_or("no rest pose")?;
+    }
+    Ok(q)
+}
+
+/// An axial load along the forearm towards the elbow at a point 200 mm
+/// distal of the joint on the forearm's axis (as `real_elbow_seating.rs`).
+fn axial_loads(elbow: &RealElbow, force: f64) -> Loads {
+    let definition = &elbow.definition;
+    let axis = Vector3::from(definition.joints[5].axis).normalize();
+    let centre = Vector3::from(definition.humeroulnar.axis_point);
+    Loads {
+        body_forces: vec![BodyForce {
+            body: definition.ulna.clone(),
+            at: centre - axis * 0.2,
+            force: axis * force,
+            follows: true,
+        }],
+        ..Loads::default()
+    }
+}
+
+/// The slides, the radius's play and, when `valgus`, the varus-valgus turn.
+fn axial_free(elbow: &RealElbow, valgus: bool) -> Vec<usize> {
+    let c = elbow.coordinates;
+    let mut free = c.slides.to_vec();
+    if valgus {
+        free.push(c.valgus);
+    }
+    if let Some(slides) = c.radius_slides {
+        free.extend(slides);
+    }
+    free
+}
+
+fn radial_share(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    state: &ElbowState,
+) -> Result<f64, Box<dyn Error>> {
+    let kinematics = elbow.arm.model.skeleton().kinematics(q)?;
+    let ulna = elbow
+        .arm
+        .body(&elbow.definition.ulna)
+        .ok_or("no ulna")?
+        .link;
+    let axis =
+        kinematics.rotation(ulna)? * Vector3::from(elbow.definition.joints[5].axis).normalize();
+    let radial = state
+        .humeroradial
+        .map_or(0.0, |c| c.force_on_surface.dot(&axis));
+    let ulnar = state.humeroulnar.force_on_surface.dot(&axis);
+    Ok(radial / (radial + ulnar))
+}
+
+/// Where the capitellum bears on the dish: the angle (degrees) at the
+/// dish's sphere centre between the dish's axis and the bearing point (the
+/// overlap-weighted centre of the points in contact, or the point of least
+/// gap), and the least gap (mm). The rim is at the dish's half-angle.
+fn bearing(elbow: &RealElbow, q: &DVector<f64>) -> Result<(f64, f64), Box<dyn Error>> {
+    let pair = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+    let dish = elbow
+        .definition
+        .humeroradial
+        .dish
+        .as_ref()
+        .ok_or("the seated elbow has a dish")?;
+    let ArticularSurface::Sphere { centre, radius } = &pair.surface else {
+        return Err("the capitellum is a ball".into());
+    };
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let ball = k.point(pair.surface_link, centre)?;
+    let body = elbow
+        .arm
+        .body(&elbow.definition.radius)
+        .ok_or("no radius")?;
+    let dish_centre = k.point(
+        pair.patch_link,
+        &(Vector3::from(dish.centre) - body.reference_origin),
+    )?;
+    let dish_axis = k.rotation(pair.patch_link)? * Vector3::from(dish.axis).normalize();
+    let (mut weighted, mut weight) = (Vector3::zeros(), 0.0);
+    let (mut least, mut nearest) = (f64::INFINITY, Vector3::zeros());
+    for point in &pair.points {
+        let world = k.point(pair.patch_link, &point.position)?;
+        let gap = (world - ball).norm() - radius;
+        if gap < least {
+            least = gap;
+            nearest = world;
+        }
+        if gap < 0.0 {
+            weighted += world * (-gap * point.area);
+            weight += -gap * point.area;
+        }
+    }
+    let at = if weight > 0.0 {
+        weighted / weight
+    } else {
+        nearest
+    };
+    Ok((
+        (at - dish_centre).angle(&dish_axis).to_degrees(),
+        1e3 * least,
+    ))
+}
+
+fn mark(pass: bool) -> &'static str {
+    if pass {
+        "pass"
+    } else {
+        "FAIL"
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The definition.
+
+#[test]
+fn the_seated_notch_is_incongruent_unless_asked_and_the_play_is_off() -> TestResult {
+    let definition = seated()?;
+    let gap = definition
+        .humeroulnar
+        .incongruity
+        .as_ref()
+        .ok_or("the seated notch has its incongruity")?;
+    let incongruent = model(&Setup::seated())?;
+    let congruent = model(&Setup {
+        congruent: true,
+        ..Setup::seated()
+    })?;
+    // The congruent notch is the trochlea's mate; the incongruent one stands
+    // off it by the gap at each cell, in the same order.
+    let pair = &definition.humeroulnar;
+    let cells = gap.cells(
+        (pair.notch_along[0], pair.notch_along[1]),
+        (pair.notch_angles[0], pair.notch_angles[1]),
+        (pair.notch_grid[0], pair.notch_grid[1]),
+    );
+    assert_eq!(cells.len(), incongruent.humeroulnar.points.len());
+    for ((a, b), cell) in congruent
+        .humeroulnar
+        .points
+        .iter()
+        .zip(&incongruent.humeroulnar.points)
+        .zip(&cells)
+    {
+        assert!(((b.position - a.position).norm() - gap.gap(cell)).abs() < 1e-12);
+    }
+    assert!(incongruent.annular.is_none() && incongruent.coordinates.radius_slides.is_none());
+    // The play adds two slides and the ring's spring.
+    let with_play = model(&Setup {
+        play: Some(RadialPlay::r16()),
+        ..Setup::seated()
+    })?;
+    assert!(with_play.annular.is_some() && with_play.coordinates.radius_slides.is_some());
+    assert_eq!(
+        with_play.arm.coordinates.len(),
+        incongruent.arm.coordinates.len() + 2
+    );
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// T1 and T2: the dish's bearing.
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn t1_dish_bearing_at_the_seat() -> TestResult {
+    // R15 T1: in the fitting rotation (neutral), unloaded and at 100 N axial,
+    // the bearing point within 20° of the dish's middle. The dish's axis is
+    // printed against the forearm's (published composite 9.8-12.2°, the
+    // atlas expected above it; the neck's is in elbow-seated-report.md).
+    let elbow = model(&Setup::seated())?;
+    let definition = &elbow.definition;
+    let dish = definition.humeroradial.dish.as_ref().ok_or("no dish")?;
+    let forearm = Vector3::from(definition.joints[5].axis).normalize();
+    println!(
+        "T1 dish axis to the forearm axis {:.1}° (published composite 9.8-12.2°; atlas above it); half-angle (rim) {:.1}°",
+        (-Vector3::from(dish.axis)).angle(&forearm).to_degrees(),
+        definition.humeroradial.dish_half_angle.to_degrees()
+    );
+    let reference = elbow.arm.coordinates[elbow.coordinates.flexion]
+        .reference
+        .to_degrees();
+    let mut passed = true;
+    for flexion in [reference, 90.0] {
+        let q = rest(&elbow, flexion, 0.0)?;
+        let (angle, gap) = bearing(&elbow, &q)?;
+        println!("T1 {flexion:5.1}° neutral, unloaded: bearing {angle:.1}° from the dish's middle (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
+        passed &= angle <= 20.0;
+        match balance(
+            &elbow,
+            &q,
+            &axial_free(&elbow, false),
+            &axial_loads(&elbow, 100.0),
+        )? {
+            Some(loaded) => {
+                let (angle, gap) = bearing(&elbow, &loaded)?;
+                println!("T1 {flexion:5.1}° neutral, 100 N: bearing {angle:.1}° (≤ 20°) {}; least gap {gap:+.3} mm", mark(angle <= 20.0));
+                passed &= angle <= 20.0;
+            }
+            None => {
+                println!("T1 {flexion:5.1}° neutral, 100 N: no balance FAIL");
+                passed = false;
+            }
+        }
+    }
+    assert!(passed);
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn t2_rotation_sweep_of_the_dish() -> TestResult {
+    // R15 T2: at 30° and 90°, 100 N axial, pronation / neutral / supination:
+    // bearing point, radiocapitellar area and force. Expected: area larger in
+    // pronation (81.6 against 67.5 mm², smithson2021), force not
+    // significantly different (hwang2018). The rigid radius is expected to
+    // fail (rim loading beyond ±10°).
+    let mut passed = true;
+    for play in plays() {
+        let elbow = model(&Setup {
+            play,
+            ..Setup::seated()
+        })?;
+        let label = play_name(&play);
+        for flexion in [30.0, 90.0] {
+            let mut areas = Vec::new();
+            for rotation in [ATLAS_ROTATION, -45.0, 0.0, 45.0] {
+                let q = rest(&elbow, flexion, rotation)?;
+                let (unloaded, _) = bearing(&elbow, &q)?;
+                match balance(
+                    &elbow,
+                    &q,
+                    &axial_free(&elbow, false),
+                    &axial_loads(&elbow, 100.0),
+                )? {
+                    Some(loaded) => {
+                        let state = elbow.state(&loaded)?;
+                        let (angle, gap) = bearing(&elbow, &loaded)?;
+                        let radial = state.humeroradial.ok_or("no radial head")?;
+                        let offset = state.annular.map_or(String::new(), |a| {
+                            format!("; head displaced {:.2} mm", 1e3 * a.displacement.norm())
+                        });
+                        println!(
+                        "T2 {label} {flexion:3.0}° rotation {rotation:+6.1}°: bearing unloaded {unloaded:.1}°, at 100 N {angle:.1}° (rim {:.1}°) {}; least gap {gap:+.2} mm; radiocapitellar area {:.0} mm², force {:.1} N, peak {:.2} MPa{offset}",
+                        elbow.definition.humeroradial.dish_half_angle.to_degrees(),
+                        mark(angle <= 20.0),
+                        radial.area * 1e6,
+                        radial.force_on_surface.norm(),
+                        radial.peak_pressure * 1e-6
+                    );
+                        passed &= angle <= 20.0;
+                        areas.push((rotation, radial.area * 1e6));
+                    }
+                    None => {
+                        println!(
+                            "T2 {label} {flexion:3.0}° rotation {rotation:+6.1}°: no balance FAIL"
+                        );
+                        passed = false;
+                    }
+                }
+            }
+            let area = |r: f64| areas.iter().find(|(x, _)| *x == r).map(|(_, a)| *a);
+            if let (Some(pronated), Some(supinated)) = (area(45.0), area(-45.0)) {
+                println!(
+                "T2 {label} {flexion:3.0}°: area pronated {pronated:.0} against supinated {supinated:.0} mm² (larger in pronation) {}",
+                mark(pronated > supinated)
+            );
+                passed &= pronated > supinated;
+            }
+        }
+    }
+    assert!(passed);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// T3: Eckstein's notch test.
+
+/// The humero-ulnar pair restricted to the cells whose arc lies in `range`.
+fn sub_pair(
+    pair: &ContactPair,
+    cells: &[NotchCell],
+    keep: &dyn Fn(&NotchCell) -> bool,
+) -> ContactPair {
+    let mut sub = pair.clone();
+    sub.points = pair
+        .points
+        .iter()
+        .zip(cells)
+        .filter(|(_, cell)| keep(cell))
+        .map(|(point, _)| *point)
+        .collect();
+    sub
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn t3_notch_incongruity_against_eckstein() -> TestResult {
+    // R15 T3 (eckstein1993, eckstein1994, full): 90° flexion, radius
+    // removed, soft tissue removed (every ligament cut), load through the
+    // notch's centre along its bisector, the ulna's turns held. Bands:
+    // contact 5-20 % at 10 N; bicentric at 80 N (nothing in contact between
+    // 90° and 120° of the arc); merged at some load between 160 and 1280 N;
+    // 55-80 % at 1280 N; centre pressure below a quarter of peak at
+    // 160-640 N (merz1997, lead). The congruent notch is printed beside it.
+    let mut passed = true;
+    for congruent in [false, true] {
+        let label = if congruent {
+            "congruent "
+        } else {
+            "incongruent"
+        };
+        let elbow = model(&Setup {
+            congruent,
+            radial_head: false,
+            cut: vec!["mcl", "lcl"],
+            ..Setup::default()
+        })?;
+        assert!(elbow.ligaments.is_empty());
+        let notch = &elbow.definition.humeroulnar;
+        let gap = notch.incongruity.as_ref().ok_or("no incongruity")?;
+        let cells = gap.cells(
+            (notch.notch_along[0], notch.notch_along[1]),
+            (notch.notch_angles[0], notch.notch_angles[1]),
+            (notch.notch_grid[0], notch.notch_grid[1]),
+        );
+        let pair = &elbow.humeroulnar;
+        let total: f64 = pair.points.iter().map(|p| p.area).sum();
+        let centre = sub_pair(pair, &cells, &|c| (90.0..=120.0).contains(&c.arc));
+        let middle_line = sub_pair(pair, &cells, &|c| (95.0..=115.0).contains(&c.arc));
+        // The bisector: the notch's direction at the middle of its arc, and
+        // the trochlea's axis point at the middle of the notch's width.
+        let axis = Vector3::from(notch.axis).normalize();
+        let zero = Vector3::from(notch.zero_direction).normalize();
+        let side = axis.cross(&zero);
+        let [first, last] = notch.notch_angles;
+        let middle = 0.5 * (first + last);
+        let outward = zero * middle.cos() + side * middle.sin();
+        let at = Vector3::from(notch.axis_point)
+            + axis * (0.5 * (notch.notch_along[0] + notch.notch_along[1]));
+        let start = pose(&elbow, 90.0, ATLAS_ROTATION)?;
+        let free = elbow.coordinates.slides.to_vec();
+        let mut q = start.clone();
+        let mut merged_at = None;
+        for force in [10.0, 40.0, 80.0, 160.0, 640.0, 1280.0] {
+            let loads = Loads {
+                body_forces: vec![BodyForce {
+                    body: elbow.definition.ulna.clone(),
+                    at,
+                    force: -outward * force,
+                    follows: true,
+                }],
+                ..Loads::default()
+            };
+            let Some(found) = balance(&elbow, &q, &free, &loads)? else {
+                println!("T3 {label} {force:5.0} N: no balance FAIL");
+                passed = false;
+                continue;
+            };
+            q = found;
+            let k = elbow.arm.model.skeleton().kinematics(&q)?;
+            let state = biomech::joint::SkeletonState {
+                skeleton: elbow.arm.model.skeleton(),
+                q: &q,
+                kinematics: &k,
+                motion: None,
+            };
+            let whole = pair.state(&state)?;
+            let central = centre.state(&state)?;
+            let merged = middle_line.state(&state)?.area > 0.0;
+            if merged && merged_at.is_none() {
+                merged_at = Some(force);
+            }
+            let fraction = 100.0 * whole.area / total;
+            let mut verdict = String::new();
+            if !congruent {
+                let check = |ok: bool, what: &str, verdict: &mut String| {
+                    verdict.push_str(&format!(" {what} {}", mark(ok)));
+                    ok
+                };
+                if force == 10.0 {
+                    passed &= check((5.0..=20.0).contains(&fraction), "(5-20 %)", &mut verdict);
+                }
+                if force == 80.0 {
+                    passed &= check(
+                        central.area == 0.0,
+                        "(bicentric: 90-120° free)",
+                        &mut verdict,
+                    );
+                }
+                if force == 1280.0 {
+                    passed &= check((55.0..=80.0).contains(&fraction), "(55-80 %)", &mut verdict);
+                }
+                if (160.0..=640.0).contains(&force) {
+                    passed &= check(
+                        central.peak_pressure < 0.25 * whole.peak_pressure,
+                        "(centre < ¼ peak)",
+                        &mut verdict,
+                    );
+                }
+            }
+            println!(
+                "T3 {label} {force:5.0} N: contact {fraction:.1} % of {:.0} mm²; centre (90-120°) area {:.0} mm², pressure {:.2} MPa; peak {:.2} MPa{verdict}",
+                total * 1e6,
+                central.area * 1e6,
+                central.peak_pressure * 1e-6,
+                whole.peak_pressure * 1e-6
+            );
+        }
+        if !congruent {
+            let ok = merged_at.is_some_and(|f| (160.0..=1280.0).contains(&f));
+            println!(
+                "T3 {label}: the two contacts merge (95-115° in contact) at {} (between 160 and 1280 N) {}",
+                merged_at.map_or("no load tried".into(), |f| format!("{f:.0} N")),
+                mark(ok)
+            );
+            passed &= ok;
+        }
+    }
+    assert!(passed);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// T4 and T6: the radial share with varus-valgus free, and the ulnar area.
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn t4_radial_share_with_free_alignment_and_t6_ulnar_area() -> TestResult {
+    // R15 T4: as the cadaver experiments (markolf1998, shepard2001jbjs,
+    // smithson2021), varus-valgus free, at 0/30/60/90° and three rotations,
+    // 100 N along the forearm (and 1000 N at 0°). Band: 50-60 % in the mean,
+    // 39-75 % per condition (smithson2021, kahmann2023, asik2022). With and
+    // without the incongruity. T6: ulnotrochlear area at 100 N with the
+    // incongruity, 77 ± 33 mm² (smithson2021; band 44-110).
+    let mut passed = true;
+    for play in plays() {
+        for congruent in [false, true] {
+            let label = format!(
+                "{} {}",
+                play_name(&play),
+                if congruent {
+                    "congruent "
+                } else {
+                    "incongruent"
+                }
+            );
+            let elbow = model(&Setup {
+                congruent,
+                play,
+                ..Setup::seated()
+            })?;
+            let mut shares = Vec::new();
+            for rotation in [-45.0, 0.0, 45.0] {
+                for flexion in [0.0, 30.0, 60.0, 90.0] {
+                    let at_rest = rest(&elbow, flexion, rotation)?;
+                    let forces: &[f64] = if flexion == 0.0 {
+                        &[100.0, 1000.0]
+                    } else {
+                        &[100.0]
+                    };
+                    for force in forces {
+                        let loads = axial_loads(&elbow, *force);
+                        match balance(&elbow, &at_rest, &axial_free(&elbow, true), &loads)? {
+                            Some(q) => {
+                                let state = elbow.state(&q)?;
+                                let share = 100.0 * radial_share(&elbow, &q, &state)?;
+                                let ulnar = state.humeroulnar.area * 1e6;
+                                let turned = (q[elbow.coordinates.valgus]
+                                    - at_rest[elbow.coordinates.valgus])
+                                    .to_degrees();
+                                let t6 = if *force == 100.0 && !congruent {
+                                    let ok = (44.0..=110.0).contains(&ulnar);
+                                    passed &= ok;
+                                    format!(" T6 {}", mark(ok))
+                                } else {
+                                    String::new()
+                                };
+                                let in_band = (39.0..=75.0).contains(&share);
+                                println!(
+                                "T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: radial share {share:.1} % (39-75) {}; valgus turned {turned:+.2}°; area radiocapitellar {:.0} mm², ulnotrochlear {ulnar:.0} mm² (77 ± 33){t6}; peak {:.2} / {:.2} MPa",
+                                mark(in_band),
+                                state.humeroradial.map_or(0.0, |c| c.area * 1e6),
+                                state.humeroradial.map_or(0.0, |c| c.peak_pressure * 1e-6),
+                                state.humeroulnar.peak_pressure * 1e-6
+                            );
+                                if !congruent {
+                                    passed &= in_band;
+                                }
+                                shares.push(share);
+                            }
+                            None => {
+                                println!("T4 {label} rot {rotation:+4.0}° {flexion:3.0}° {force:5.0} N: no balance FAIL");
+                                if !congruent {
+                                    passed = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            let mean = shares.iter().sum::<f64>() / shares.len().max(1) as f64;
+            let ok = (50.0..=60.0).contains(&mean);
+            println!(
+                "T4 {label}: mean radial share {mean:.1} % (50-60) {}",
+                mark(ok)
+            );
+            if !congruent {
+                passed &= ok;
+            }
+        }
+    }
+    assert!(passed);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// T5: the radial head's sagittal offset (needs the play).
+
+/// Geyer's measure: the distance of the capitellum's centre from the
+/// proximal radius's axis in the sagittal plane, positive when the radius
+/// lies dorsal (posterior) of the centre (mm): for the radial neck's own
+/// axis (which turns with the radius) and for the forearm's rotation axis.
+fn sagittal_offset(elbow: &RealElbow, q: &DVector<f64>) -> Result<(f64, f64), Box<dyn Error>> {
+    let pair = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+    let ArticularSurface::Sphere { centre, .. } = &pair.surface else {
+        return Err("the capitellum is a ball".into());
+    };
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let ball = k.point(pair.surface_link, centre)?;
+    let body = elbow
+        .arm
+        .body(&elbow.definition.radius)
+        .ok_or("no radius")?;
+    let seating = elbow.definition.seating.as_ref().ok_or("seated")?;
+    let humerus = k.rotation(pair.surface_link)?;
+    let posterior = -(humerus * Vector3::from(elbow.definition.joints[0].axis).normalize());
+    let offset_of = |point: [f64; 3], axis: [f64; 3]| -> Result<f64, Box<dyn Error>> {
+        let at = k.point(body.link, &(Vector3::from(point) - body.reference_origin))?;
+        let along = k.rotation(body.link)? * Vector3::from(axis).normalize();
+        let offset = at - ball;
+        let across = offset - along * offset.dot(&along);
+        Ok(1e3 * across.dot(&posterior))
+    };
+    let [neck_point, neck_axis] = seating
+        .radial_neck
+        .ok_or("the seated radius has no neck axis")?;
+    Ok((
+        offset_of(neck_point, neck_axis)?,
+        offset_of(seating.forearm_point, seating.forearm_axis)?,
+    ))
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn t5_sagittal_radiocapitellar_offset_against_geyer() -> TestResult {
+    // R15 T5 (geyer2025, full, 40 elbows, unloaded MRI): in extension, 2.4
+    // mm (IQR 1.5-3.2) in supination and 0.7 mm (0.3-1.4) in pronation; the
+    // change, about 1.7 mm, is the test. Without play the radius turns about
+    // a fixed axis and the offset cannot change. RADIAL_PLAY gives a
+    // sensitivity (R16 has not given the ring's stiffness).
+    let mut passed = true;
+    for play in plays() {
+        let elbow = model(&Setup {
+            play,
+            ..Setup::seated()
+        })?;
+        let mut offsets = Vec::new();
+        let mut heads = Vec::new();
+        {
+            // The seated pose itself, unbalanced (the atlas's supination).
+            let mut q = pose(&elbow, 0.0, ATLAS_ROTATION)?;
+            q[elbow.coordinates.flexion] =
+                elbow.arm.coordinates[elbow.coordinates.flexion].reference;
+            let (offset, of_axis) = sagittal_offset(&elbow, &q)?;
+            println!("T5 {} the seated pose itself: offset of the neck's axis {offset:+.2} mm (rotation axis {of_axis:+.2} mm)", play_name(&play));
+        }
+        for (name, rotation) in [
+            ("supination", ATLAS_ROTATION),
+            ("neutral", 0.0),
+            ("pronation", 76.0),
+        ] {
+            let q = rest(&elbow, 0.0, rotation)?;
+            let (offset, of_axis) = sagittal_offset(&elbow, &q)?;
+            let (angle, gap) = bearing(&elbow, &q)?;
+            println!(
+            "T5 {} extension, {name} ({rotation:+.0}°): sagittal offset of the neck's axis {offset:+.2} mm (of the rotation axis {of_axis:+.2} mm); bearing {angle:.1}°, least gap {gap:+.2} mm",
+            play_name(&play),
+        );
+            offsets.push(offset);
+            if let Some(ring) = elbow.state(&q)?.annular {
+                heads.push(ring.displacement);
+            }
+        }
+        if let [first, .., last] = heads.as_slice() {
+            // baeyens2006 (abstract): 1.96 ± 0.24 mm from supination to
+            // pronation; galik2007 2.1 mm AP (abstract); band 1.5-2.5 (R16).
+            let travel = 1e3 * (last - first).norm();
+            let ok = (1.5..=2.5).contains(&travel);
+            println!("T5 {} head travel on the ulna supination to pronation {travel:.2} mm (1.5-2.5; baeyens2006 1.96) {}", play_name(&play), mark(ok));
+            passed &= ok;
+        }
+        let change = offsets[0] - offsets[2];
+        let ok = (0.8..=2.6).contains(&change)
+            && (1.5..=3.2).contains(&offsets[0])
+            && (0.3..=1.4).contains(&offsets[2]);
+        println!(
+        "T5 {} supination - pronation {change:+.2} mm (about 1.7; geyer2025 medians 2.4 and 0.7, IQRs 1.5-3.2 and 0.3-1.4) {}",
+        play_name(&play),
+        mark(ok)
+    );
+        passed &= ok;
+    }
+    assert!(passed);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// The radial head's play: R16's acceptance (ii).
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn radial_head_under_40_n_against_biewener() -> TestResult {
+    // R16 section 2.3 (ii), biewener2019 (full): the joint stripped to the
+    // proximal radio-ulnar joint, the distal ulna clamped, 40 N on the
+    // proximal radius moves the intact head 1.5 ± 1.08 mm anteriorly, 0.7 ±
+    // 1.28 laterally and 1.6 ± 1.57 posteriorly. Here: the radial head off
+    // the capitellum, every ligament cut, the ulna held, the radius free in
+    // its play only. Band: each mean ± 0.15 mm (R16's derived spring is
+    // these secants, so this checks the build, not the data).
+    let elbow = model(&Setup {
+        radial_head: false,
+        cut: vec!["mcl", "lcl"],
+        play: Some(RadialPlay::r16()),
+        ..Setup::default()
+    })?;
+    let free = elbow.coordinates.radius_slides.ok_or("no play")?.to_vec();
+    let start = pose(&elbow, 90.0, 0.0)?;
+    let seating = elbow.definition.seating.as_ref().ok_or("seated")?;
+    // The directions of the reference pose turned with the ulna (at 90° the
+    // forearm points forward).
+    let ulna = elbow
+        .arm
+        .body(&elbow.definition.ulna)
+        .ok_or("no ulna")?
+        .link;
+    let kinematics = elbow.arm.model.skeleton().kinematics(&start)?;
+    let turned = kinematics.rotation(ulna)?;
+    let anterior = turned * Vector3::from(elbow.definition.joints[0].axis).normalize();
+    let lateral = turned * Vector3::from(elbow.definition.joints[2].axis).normalize();
+    let mut passed = true;
+    for (name, direction, measured) in [
+        ("anterior", anterior, 1.5),
+        ("lateral", lateral, 0.7),
+        ("posterior", -anterior, 1.6),
+    ] {
+        let loads = Loads {
+            body_forces: vec![BodyForce {
+                body: elbow.definition.radius.clone(),
+                at: Vector3::from(seating.forearm_point),
+                force: direction * 40.0,
+                follows: false,
+            }],
+            ..Loads::default()
+        };
+        let q = balance(&elbow, &start, &free, &loads)?.ok_or("no balance")?;
+        let ring = elbow.state(&q)?.annular.ok_or("no ring")?;
+        let moved = 1e3 * (ring.displacement - ring.rest).dot(&direction);
+        let ok = (moved - measured).abs() <= 0.15;
+        println!(
+            "radial head, 40 N {name}: moves {moved:.2} mm (biewener2019 {measured:.1}) {}",
+            mark(ok)
+        );
+        passed &= ok;
+    }
+    assert!(passed);
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// The 90° valgus rigs (R16 section 3), replacing (b) and C4.
+
+/// The generalized force the elements put on coordinate `index` in pose `q`.
+fn element_force(elbow: &RealElbow, q: &DVector<f64>, index: usize) -> Result<f64, Box<dyn Error>> {
+    let skeleton = elbow.arm.model.skeleton();
+    let kinematics = skeleton.kinematics(q)?;
+    let state = biomech::joint::SkeletonState {
+        skeleton,
+        q,
+        kinematics: &kinematics,
+        motion: None,
+    };
+    let (forces, _) = biomech::joint::element_forces(elbow.arm.model.elements(), &state)?;
+    Ok(skeleton.generalized_force(q, &forces)?[index])
+}
+
+/// Least-squares slope of `y` against `x`.
+fn slope(points: &[(f64, f64)]) -> f64 {
+    let n = points.len() as f64;
+    let (mx, my) = (
+        points.iter().map(|p| p.0).sum::<f64>() / n,
+        points.iter().map(|p| p.1).sum::<f64>() / n,
+    );
+    let top: f64 = points.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum();
+    let bottom: f64 = points.iter().map(|p| (p.0 - mx).powi(2)).sum();
+    top / bottom
+}
+
+fn in_band(value: Option<f64>, low: f64, high: f64) -> bool {
+    value.is_some_and(|v| (low..=high).contains(&v))
+}
+
+fn shown(value: Option<f64>) -> String {
+    value.map_or_else(|| "-".into(), |v| format!("{v:.2}"))
+}
+
+/// Roth-type rig (roth2021, full; R16 section 3): forearm fully supinated
+/// and fixed, valgus imposed 0-5° from the rest at 90°, every other freedom
+/// held. Returns the torque at 5° (N·m), the secant torque(5°)/5° and the
+/// slope of the linear region (fitted over 2.5-5°, chosen), N·m/°.
+/// With `translations_free` the elbow's slides and axial turn are balanced
+/// at each imposed angle instead (the other reading of the rig).
+fn roth(elbow: &RealElbow, translations_free: bool) -> Result<(f64, f64, f64), Box<dyn Error>> {
+    let c = elbow.coordinates;
+    let rest = rest(elbow, 90.0, -85.0)?;
+    let base = element_force(elbow, &rest, c.valgus)?;
+    let mut free: Vec<usize> = c.slides.to_vec();
+    free.push(c.axial);
+    let mut curve = Vec::new();
+    let mut last = rest.clone();
+    for step in 0..=10 {
+        let angle = 0.5 * f64::from(step);
+        let mut q = if translations_free {
+            last.clone()
+        } else {
+            rest.clone()
+        };
+        q[c.valgus] = rest[c.valgus] + angle.to_radians();
+        if translations_free {
+            q = balance(elbow, &q, &free, &Loads::default())?.ok_or("no balance in the rig")?;
+            last = q.clone();
+        }
+        // The rig's torque balances the elements' generalized force.
+        curve.push((angle, -(element_force(elbow, &q, c.valgus)? - base)));
+    }
+    let at_five = curve.last().map_or(f64::NAN, |p| p.1);
+    let linear: Vec<(f64, f64)> = curve.iter().copied().filter(|p| p.0 >= 2.5).collect();
+    Ok((at_five, at_five / 5.0, slope(&linear)))
+}
+
+/// What the Solitro-type rig reads: the angle at 0.5 N·m from rest (°),
+/// the slope of moment against angle over 0.5-5 N·m and the secant at 2
+/// N·m (N·m/°), and whether flexion was free.
+type SolitroReading = (f64, f64, f64, bool);
+
+/// Solitro-type rig (solitro2021, full; R16 section 3): valgus moment 0.5
+/// to 5 N·m at 90°, the forearm at neutral rotation, the elbow's slides
+/// and axial turn free; flexion held (the rig left it free).
+fn solitro(elbow: &RealElbow) -> Result<Option<SolitroReading>, Box<dyn Error>> {
+    let c = elbow.coordinates;
+    // Flexion is held: without muscles or gravity nothing restrains it,
+    // and freed it runs 45-95° away under the cut states' load.
+    for flexion_free in [false] {
+        let mut free = c.free();
+        if flexion_free {
+            free.push(c.flexion);
+        }
+        let start = rest(elbow, 90.0, 0.0)?;
+        let Some(at_rest) = balance(elbow, &start, &free, &Loads::default())? else {
+            continue;
+        };
+        let mut q = at_rest.clone();
+        let mut curve = Vec::new();
+        let mut failed = false;
+        for step in 1..=10 {
+            let moment = 0.5 * f64::from(step);
+            let loads = Loads {
+                coordinate_forces: vec![(c.valgus, moment)],
+                ..Loads::default()
+            };
+            match balance(elbow, &q, &free, &loads)? {
+                Some(found) => q = found,
+                None => {
+                    failed = true;
+                    break;
+                }
+            }
+            curve.push(((q[c.valgus] - at_rest[c.valgus]).to_degrees(), moment));
+        }
+        if failed {
+            continue;
+        }
+        let at = |m: f64| curve.iter().find(|p| p.1 == m).map_or(f64::NAN, |p| p.0);
+        println!(
+            "  Solitro curve ({}): valgus {:.2}° at 0.5, {:.2}° at 2, {:.2}° at 5 N·m; flexion moved {:+.1}°",
+            if flexion_free { "flexion free" } else { "flexion held" },
+            at(0.5),
+            at(2.0),
+            at(5.0),
+            (q[c.flexion] - at_rest[c.flexion]).to_degrees()
+        );
+        return Ok(Some((at(0.5), slope(&curve), 2.0 / at(2.0), flexion_free)));
+    }
+    Ok(None)
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round3-radial-head.md"]
+fn valgus_rigs_at_90_against_roth_and_solitro() -> TestResult {
+    // R16 section 3. Targets, each for its own reading:
+    // Roth (displacement 0-5°, supinated, LCL and capsule kept, flexors
+    // lifted off the anterior band): intact torque at 5° 6.2-7.1 N·m, secant
+    // 1.25-1.42, slope 2.16-2.29 (band with SD 1.28-3.17); AB released
+    // secant 0.38-0.66, slope 0.91 ± 0.34 and 1.24 ± 0.65 (band 0.57-1.89).
+    // Solitro (load 0.5-5 N·m, flexor-pronator detached, transverse
+    // ligament cut, which the model lacks; capsule and lateral complex
+    // ambiguous, so run on and off): intact slope 1.52 ± 0.51; AOL cut
+    // slope 1.26 ± 0.32 (0.94-1.58), neutral zone at 0.5 N·m +3.69 ± 1.65°
+    // over intact (2.04-5.34), secant at 2 N·m ≤ 0.41 (derived).
+    // RIG_PB picks the posterior-bundle variants ('+'-separated groups,
+    // `none` for the single bundle; default none+pb_wrap).
+    let variants: Vec<String> = std::env::var("RIG_PB")
+        .unwrap_or_else(|_| "none+pb_wrap".into())
+        .split('+')
+        .map(String::from)
+        .collect();
+    let mut passed = true;
+    for variant in &variants {
+        let pb: Vec<&'static str> = variant
+            .split(',')
+            .filter(|g| !g.is_empty() && *g != "none")
+            .map(|g| &*Box::leak(g.to_string().into_boxed_str()))
+            .collect();
+        // Roth: capsule, lateral complex and the extensor origin kept.
+        let mut groups = pb.clone();
+        groups.extend(["capsule", "extensor"]);
+        for (state, cut) in [
+            ("intact", vec![]),
+            ("AB released", vec!["mcl_anterior_bundle"]),
+        ] {
+            let elbow = model(&Setup {
+                groups: groups.clone(),
+                cut: cut.clone(),
+                ..Setup::seated()
+            })?;
+            for translations_free in [false, true] {
+                let (torque, secant, tangent) = roth(&elbow, translations_free)?;
+                let reading = if translations_free {
+                    "slides free"
+                } else {
+                    "all held"
+                };
+                let intact = cut.is_empty();
+                let (secant_ok, slope_ok) = if intact {
+                    (
+                        (1.25..=1.42).contains(&secant),
+                        (1.28..=3.17).contains(&tangent),
+                    )
+                } else {
+                    (
+                        (0.38..=0.66).contains(&secant),
+                        (0.57..=1.89).contains(&tangent),
+                    )
+                };
+                println!(
+                "Roth [{variant}] {state}, {reading}: torque at 5° {torque:.2} N·m ({}); secant {secant:.2} N·m/° ({}) {}; slope 2.5-5° {tangent:.2} N·m/° ({}) {}",
+                if intact { "6.2-7.1" } else { "1.9-3.3" },
+                if intact { "1.25-1.42" } else { "0.38-0.66" },
+                mark(secant_ok),
+                if intact { "1.28-3.17" } else { "0.57-1.89" },
+                mark(slope_ok)
+            );
+                passed &= secant_ok && slope_ok;
+            }
+        }
+        // Solitro: capsule and lateral complex on, and off.
+        for (side, extra, lateral_cut) in [
+            ("capsule + LCL on", vec!["capsule"], vec![]),
+            ("capsule + LCL off", vec![], vec!["lcl"]),
+        ] {
+            let mut groups = pb.clone();
+            groups.extend(extra.iter().copied());
+            let run = |cut: &[&'static str]| -> Result<Option<SolitroReading>, Box<dyn Error>> {
+                let mut all: Vec<&'static str> = lateral_cut.clone();
+                all.extend(cut.iter().copied());
+                solitro(&model(&Setup {
+                    groups: groups.clone(),
+                    cut: all,
+                    ..Setup::seated()
+                })?)
+            };
+            let intact = run(&[])?;
+            let released = run(&["mcl_anterior_bundle"])?;
+            let flex = |r: &Option<SolitroReading>| match r {
+                Some((.., true)) => "flexion free",
+                Some((.., false)) => "flexion held",
+                None => "no balance",
+            };
+            let intact_slope = intact.map(|r| r.1);
+            let neutral_zone = intact.zip(released).map(|(i, r)| r.0 - i.0);
+            let (slope_cut, secant_cut) = (released.map(|r| r.1), released.map(|r| r.2));
+            println!(
+                "Solitro [{variant}] {side}: intact slope {} N·m/° (1.52 ± 0.51) {} [{}]; AOL cut slope {} (0.94-1.58) {}, neutral zone +{}° (2.04-5.34) {}, secant at 2 N·m {} (≤ 0.41) {} [{}]",
+                shown(intact_slope),
+                mark(in_band(intact_slope, 1.01, 2.03)),
+                flex(&intact),
+                shown(slope_cut),
+                mark(in_band(slope_cut, 0.94, 1.58)),
+                shown(neutral_zone),
+                mark(in_band(neutral_zone, 2.04, 5.34)),
+                shown(secant_cut),
+                mark(in_band(secant_cut, 0.0, 0.41)),
+                flex(&released)
+            );
+            passed &= in_band(slope_cut, 0.94, 1.58) && in_band(secant_cut, 0.0, 0.41);
+        }
+    }
+    assert!(passed);
+    Ok(())
+}
