@@ -440,7 +440,7 @@ New sources (proposed ids). Registry sources used as registered are not repeated
 |---|---|---|---|
 | Congdon & Fish 1953 (`congdon1953`) | 10.1002/ar.1091160402 | Collagen bundle patterns of the antebrachial fascia and lacertus: possibly the only mapped fibre directions of the forearm fascia | library (Wiley backfile) |
 | Ocran et al. 2025 (`ocran2025`) | 10.1016/j.jmbbm.2024.106876 | Lacertus moduli along and across, by region | corresponding author (Gordon K, Guelph); library |
-| Stecco et al. 2008, antebrachial fascia (`stecco2008af`) | 10.1002/ca.20595 | Layer counts and figures by forearm region | library |
+| Stecco et al. 2008, antebrachial fascia (`stecco2008af`) | 10.1002/ca.20595 (the BACA Winter Meeting 2007 abstracts, Clin Anat 21:193–206; the item is a conference abstract, not a paper: checked 2026-11-18) | Layer counts and figures by forearm region | library |
 | Stecco et al. 2014, crural fascia (`stecco2014`) | 10.1007/s00276-013-1152-y | Numerical along/across moduli for the only limb fascia tested both ways | library |
 | Pavan et al. 2015 and 2017 (`pavan2015`, `pavan2017`) | 10.1007/s11517-015-1308-5; 10.1007/s11517-017-1615-0 | Fitted fibre-family angles and a compartment model with radial deformation (for V-tests) | library |
 | Berlemann et al. 1998 (`berlemann1998`) | 10.1177/03635465980260031701 | Six volunteers' flexor-pronator pressures at rest and in exercise | library |

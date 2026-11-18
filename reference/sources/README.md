@@ -118,6 +118,19 @@ and single facts or a few numbers from a source's text, were kept and marked
 so; the transcribed tables that nothing used were moved to
 `reference/sources/extra-citations` by `tools/data/r11_withdraw.py`.
 
+Sources with **no open licence** (under copyright with no licence, or none
+stated, which is copyright by default) follow the same rule: single facts are
+committed as cited facts, derived values as derived, and whole transcribed
+tables stay local. Report R14n (2026-11-17,
+`docs/plans/accurate-arm-baseline/reports/r14n-closed-licence-sources.md`)
+sorted their rows; the transcribed tables nothing used were moved to
+`reference/sources/extra-citations` by `tools/data/r14n_withdraw.py` on
+2026-11-18. Every registry entry has a `licence_class`: `open`, `share-alike`,
+`non-commercial`, `closed` or `unknown` (no licence stated); an entry whose
+data, code or model files are under other terms than its article also has a
+`data_licence_class`. `tools/data/licence_class.py` fills the field for new
+entries from their `licence` text; check its result by hand.
+
 `python3 tools/book/sources.py check` reports, without failing, every
 measurement and joint table row whose source's registered `licence` is
 share-alike or non-commercial (a source whose data set alone is share-alike

@@ -13,6 +13,7 @@ url = "https://doi.org/10.1016/0021-9290(75)90075-5"
 read = "not read"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: via `morgan-bone-2018` only. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mirzaali2016]
@@ -22,6 +23,7 @@ url = "https://doi.org/10.1016/j.bone.2015.11.018"
 read = "not read"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: via `morgan-bone-2018` only. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [dong2012cortical]
@@ -31,6 +33,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3582028/"
 read = "not read"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: via `morgan-bone-2018` only. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [morgan2003]
@@ -40,6 +43,7 @@ url = "https://doi.org/10.1016/s0021-9290(03)00071-x"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 1.2 Trabecular bone and the density–modulus relations. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [knowles2020]
@@ -49,6 +53,7 @@ url = "https://doi.org/10.1002/jor.24482"
 read = "abstract"
 verified = "2026-11-18"
 licence = "stated free by the journal (not checked)"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 1.2 Trabecular bone and the density–modulus relations. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [poukalova2010]
@@ -58,6 +63,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2849904/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.2 Trabecular bone and the density–modulus relations. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [li2021hardness]
@@ -67,6 +73,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8274143/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "open (CC BY, to confirm)"
+licence_class = "open"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [tingart2003]
@@ -76,6 +83,7 @@ url = "https://doi.org/10.1302/0301-620x.85b4.12843"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [mather2013]
@@ -85,6 +93,7 @@ url = "https://doi.org/10.1016/j.jse.2012.08.018"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [shelton2018]
@@ -94,6 +103,7 @@ url = "https://doi.org/10.1177/2151459318818163"
 read = "abstract"
 verified = "2026-11-18"
 licence = "open"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [drew2019]
@@ -103,6 +113,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6767548/"
 read = "full"
 verified = "2026-11-18"
 licence = "CC BY-NC 4.0 (numbers only)"
+licence_class = "non-commercial"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: full. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [haapasalo2000]
@@ -112,6 +123,7 @@ url = "https://doi.org/10.1016/s8756-3282(00)00331-8"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kontulainen2002]
@@ -121,6 +133,7 @@ url = "https://doi.org/10.1359/jbmr.2002.17.12.2281"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Listed in reports/r18f-bone-tissue.md (Sources) without a section citing it by id. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [wehrman2026]
@@ -130,6 +143,7 @@ url = "https://doi.org/10.1002/ar.70293"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [kricun1985]
@@ -139,6 +153,7 @@ url = "https://doi.org/10.1007/BF00361188"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 2. Marrow and the bone's mass. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [cristy1981]
@@ -148,6 +163,7 @@ url = "https://doi.org/10.1088/0031-9155/26/3/003"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 2. Marrow and the bone's mass. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [mcbride2011]
@@ -157,6 +173,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3742367/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript (text-mining licence)"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 5. Periosteum and where muscle is bound to it or slides over it. Read depth as the reports record it: R18f: full. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [moore2014]
@@ -166,6 +183,7 @@ url = "https://doi.org/10.1111/joa.12133"
 read = "abstract"
 verified = "2026-11-18"
 licence = "open"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 5. Periosteum and where muscle is bound to it or slides over it. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [burr1996]
@@ -175,6 +193,7 @@ url = "https://doi.org/10.1016/8756-3282(96)00028-2"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.1 Measured in humans. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [foldhazy2005]
@@ -184,6 +203,7 @@ url = "https://doi.org/10.1302/0301-620X.87B2.14857"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.1 Measured in humans; 7. Validation targets; 12. Proposed Lean statements. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [bhatia2014]
@@ -193,6 +213,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4248607/"
 read = "full"
 verified = "2026-11-18"
 licence = "author manuscript"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 4.1 Measured in humans; 7. Validation targets; 12. Proposed Lean statements. Read depth as the reports record it: R18f: full text, read through a fetch-tool summary (lead)."
 
 [alnazer2012]
@@ -202,6 +223,7 @@ url = "https://doi.org/10.1016/j.jbiomech.2011.08.004"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 4.1 Measured in humans. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [rubin1982]
@@ -211,6 +233,7 @@ url = "https://doi.org/10.1242/jeb.101.1.187"
 read = "abstract"
 verified = "2026-11-18"
 licence = "free (JEB archive)"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 4.1 Measured in humans. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [sabick2004]
@@ -220,6 +243,7 @@ url = "https://doi.org/10.1177/0363546503259354"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.4 Torsion; 7. Validation targets. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [khalid2020]
@@ -229,6 +253,7 @@ url = "https://doi.org/10.1016/j.arthro.2019.10.034"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.4 Torsion; 7. Validation targets. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
 
 [donahue2002]
@@ -238,6 +263,7 @@ url = "https://doi.org/10.1115/1.1470171"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.6 Is a rigid bone justified, and where would elastic bone change results?; 7. Validation targets. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [benjamin2006]
@@ -247,6 +273,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2100202/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "open (free at the journal)"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 5. Periosteum and where muscle is bound to it or slides over it; 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [apostolakos2014]
@@ -255,6 +282,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4241425/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "open"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [rossetti2017]
@@ -264,6 +292,7 @@ url = "https://doi.org/10.1038/nmat4863"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [thomopoulos2003]
@@ -273,6 +302,7 @@ url = "https://doi.org/10.1016/S0736-0266(03)00057-3"
 read = "abstract"
 verified = "2026-11-18"
 licence = "publisher"
+licence_class = "closed"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [moffat2008]
@@ -282,6 +312,7 @@ url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2430342/"
 read = "abstract"
 verified = "2026-11-18"
 licence = "open"
+licence_class = "unknown"
 notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [carlan2007]
@@ -291,4 +322,5 @@ url = "https://doi.org/10.1016/j.jhsa.2006.07.001"
 read = "abstract"
 verified = "2026-11-18"
 licence = "not stated"
+licence_class = "unknown"
 notes = "Proposed in reports/r14a-triceps.md and reused by R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 5. Periosteum and where muscle is bound to it or slides over it. Read depth as the reports record it: R14a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

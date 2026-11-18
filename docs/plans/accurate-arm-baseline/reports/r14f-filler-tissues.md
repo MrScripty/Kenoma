@@ -447,7 +447,7 @@ Subject records: the atlas subject's metadata are not recorded in this report. T
 | Citation | DOI / URL | What it would give | Who to ask |
 |---|---|---|---|
 | Main EK et al. (2011), J Biomech 44:863 | 10.1016/j.jbiomech.2010.12.005 (PMC3048925 author manuscript behind a bot check) | subject data and spreads of the nerve's transverse Ogden constants | open by hand in a browser (PMC) |
-| Stouthandel MEJ et al. (2020), Anat Sci Int 95:399 | 10.1007/s12565-020-00536-0 (not checked) | median nerve stress–strain curves, fresh against Thiel | library |
+| Stouthandel MEJ et al. (2020), Anat Sci Int 95:399 | 10.1007/s12565-020-00535-1 | median nerve stress–strain curves, fresh against Thiel | library |
 | Ma Z et al. (2013), J Biomed Mater Res A 101:2718 | 10.1002/jbm.a.34573 | in vitro and in vivo ulnar and median nerve constants, in situ strain | library |
 | Barberio CG et al. (2019), Med Eng Phys | 10.1016/j.medengphy.2018.12.009 | ulnar nerve viscoelastic spectra | library, or the Birmingham repository |
 | Moore SR, Milz S, Knothe Tate ML (2014), J Anat 224:142 | 10.1111/joa.12133 (PMC3969058; Europe PMC full text returned HTTP 500) | periosteal cambium and fibrous thickness | open by hand (PMC) |
