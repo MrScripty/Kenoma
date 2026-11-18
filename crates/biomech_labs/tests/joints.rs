@@ -814,9 +814,12 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
     // Intact valgus and varus opening, and the opening with the anterior
     // bundle cut, as crates/biomech_arm/tests/real_elbow.rs prints them.
     for (bend, valgus, varus, cut) in [
-        (30.0, 2.68, -3.86, 29.23),
-        (60.0, 2.46, -3.68, 13.46),
-        (90.0, 2.28, -3.30, 8.54),
+        // Joint round 5: the trochlea's curvature ramp beyond its crests
+        // moved the cut joint at 30° from 29.23° (60°: 13.46, 90°: 8.54;
+        // varus at 60° -3.68).
+        (30.0, 2.68, -3.86, 29.31),
+        (60.0, 2.46, -3.69, 13.47),
+        (90.0, 2.28, -3.30, 8.53),
         (120.0, 1.75, -2.99, 4.29),
     ] {
         set_all(
@@ -1077,7 +1080,8 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     assert!(readout(&lab.frame(), "Strain: posterior bundle")? < 8.7);
 
     // With the anterior bundle cut the joint opens far more than measured:
-    // 29.2° at 30° against a measured gain of a few degrees.
+    // 29.3° at 30° against a measured gain of a few degrees (29.2° before
+    // joint round 5's curvature ramp).
     set_all(
         lab.as_mut(),
         &[("load", 0.0), ("cut", 1.0), ("flexion", 30.0)],
@@ -1087,7 +1091,7 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         &frame,
         "Tip of the forearm from where it rests unloaded (valgus is positive)",
     )?;
-    assert!((cut - 29.23).abs() < 0.05, "cut at 30°: {cut}°");
+    assert!((cut - 29.31).abs() < 0.05, "cut at 30°: {cut}°");
     // There the model is far outside what it is good for, and says so.
     assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
     let intact = series(&frame, "opening", "with every ligament intact")?;

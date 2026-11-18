@@ -824,3 +824,15 @@ On `worktree-agent-abc6774fc2dc111b3`; report `reports/p21-two-failures.md`. Dia
 - **Long head held at both ends (`tissue_muscles`), 0.819 against 0.85: build and discretisation.** Bisected over merges, re-extracting with fresh mtimes: 0.877 (round 8), 0.863 (M-A), **0.805 at I46 `97c02b04`**, 0.819 at HEAD. I46's code with its parent's `tissue.json` gives 0.863, so the drop comes from the relaxed surface. That surface moved 664 of 795 vertices (mean 3.6 mm) and binds the insertion with 38 nodes against 50. The belly sits about 3 mm shorter in the atlas pose, at 0.73 of optimal on the steep ascending limb. Anatomy, constants and the A7 target stand; no study gives a body-to-line ratio. Proposed: bind by footprint area (P18 item 7). Not built.
 - **Checks:** workspace (release) 1,157 passed, 4 failed (the known four), 97 ignored; clippy (`biomech`, `biomech_arm`, all targets) clean; rustfmt on the changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 - **Owner decisions:** make `stretch_from_present_pose` the default and re-measure the stretching-tendon runs and their chapters; bind attachments by area, or record the long head's 0.819 as a known disagreement under A7.
+
+## 2026-11-18 — Joint round 5: seating the elbow under valgus (R18h)
+
+On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e289962`). Report: `reports/joint-round5-seating.md`.
+
+- **Built (all on by default):** a 2 mm curvature ramp continuing the trochlea's profile beyond its crests (`Profile::ramp`, both elbows); the notch incongruity capped at 0.3 mm towards the tips (`NotchIncongruity::tip_cap`, `eckstein1993`); the large-strain cartilage law for the seated elbow (`bei2004`); a 0.5 N·s/mm damper on the annular ring (`RadialPlay::damping`, `rahman2018mcl`); Solitro's rig as a closed chain (`tests/real_elbow_round5.rs`); T5 decided unloaded and at 10 N.
+- **Finding:** the 56° give-way was the olecranon tip sinking through the linear foundation (to 140 % of the cartilage) before the posterior bundle pulled the ulna 14 mm medially. It is gone in the open chain and in the closed chain with the heavy hanging weight.
+- **Failures:** Solitro's cut slope 0.54–0.56 N·m/° (0.94–1.58; series-corrected 1.6–1.8), 10.4–10.7° at 5 N·m (4.9–10.1), posterior bundle 174–177 N (< 158.9). Closed chain with the light hanging weight gives way at 4.5 N·m. Hinge height free: no balance (the humerus falls over the elbow). Geyer 2.86 mm (0.8–2.6). T4 35.1 % (50–60). T1 at 90° under 100 N 23.9° (was 19.6°, pass). T6 7 of 12 over (was 2).
+- **Passes:** T5 1.18 / 1.17 mm (`kim2011`); T3 over the outline; intact Solitro slope 1.47–1.50.
+- **Seated curl:** stray 0.185° with the damped play (JR4 0.669°), 0.097° rigid.
+- **Atlas elbow:** cut-ligament laxity at 30° 29.23 → 29.31°; `biomech_labs` tests updated; the lab's first search now balances at every degree (P20).
+- **Checks:** workspace 1,017 passed, 4 failed (the known four); clippy clean; `./book/build.sh` built; `sources.py check` passes; labcheck 100 laboratories, 0 failed.
