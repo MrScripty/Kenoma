@@ -149,7 +149,8 @@ These sit inside R18g's 2.3–4.6 % for μ 0.03 over 43–86° of turn. The time
 - `crates/biomech_arm/tests/atlas_forearm.rs`: T-W1 test new; wrist strength, fibre range and every-study comments re-baselined (see section 1).
 - `crates/biomech_arm/tests/atlas_shoulder.rs`: quoted whole-arm numbers updated (two steps), and printed before they are checked.
 - `crates/biomech_arm/tests/grasp.rs` (6 tests), `crates/biomech_arm/tests/tendon_friction.rs` (3 tests), `crates/arm_builder/src/forearm_mass.rs` (2 unit tests).
-- Workspace, clippy, WASM build and labcheck: see the execution ledger entry.
+- Workspace: 1,135 passed, 11 failed (`kenoma_desktop`'s whole-window render test stopped after ten minutes). The four known failures remain (wrist strength now fails on ulnar deviation only). Six more fail because chapter-quoted numbers moved by a few hundredths with the held wraps (the elbow-crossing wrist muscles' slack lengths follow their operating-length rule): four `arm_part.rs` worked-example tests (elbow bending 55.82 → 55.71 N·m), the real-elbow lab at 60° (280 → 277 N) and the real-elbow curl (fibre work 8.667 → 8.686 J). They mirror chapter text or belong to the real-elbow lane, so they were left failing and listed in `book-pass-numbers.md`; the weight-curl lab's quotes, which its test keeps as model values, were updated.
+- Clippy (workspace) clean; `arm_builder --check` and `sources.py check` pass (register entries added for the 22 new spec parameters); `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 
 ## Research scripts pinned to the old arm.json
 
