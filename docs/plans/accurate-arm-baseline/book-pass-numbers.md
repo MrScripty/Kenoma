@@ -457,3 +457,12 @@ The atlas elbow, which the book's chapters and labs run, is unchanged, so nothin
   - The tie's lever is 8–19 mm, against the 31–37 mm R17 derives.
   - So the cut joint stays linear only to 4 N·m, at 0.58–0.64 N·m/° against `solitro2021`'s 1.26 ± 0.32. By 5 N·m the head is levered off the capitellum.
 - **Candidate new section** (R17 section 6, "Travel without stretch"): the 1 mm offset that gives the measured travel with no stretch of the ring is now a model fact the section can cite.
+
+## From round P22 (the volume curl and the muscles' geometry; `reports/p22-volume-curl-and-muscle-geometry.md`)
+
+Nothing on the default path changed (no Rust, model file or chapter). These are sentences a chapter would change or gain.
+
+- **Wherever P18's failure is read as the biceps wrapping over the brachialis** (no chapter found by search; only P18's report says so): the failure, and P22's stall, are at the olecranon fossa. There the triceps medial head's distal end is pressed into the humerus and into the lateral head (P22 section 2.3).
+- **`book/src/arm/scaling.md`, "Muscle volume"** (Holzbaur's shares): a sentence could add that the atlas man's own muscles depart from those shares. The biceps is 25 % of the elbow set's volume against 18.8 ± 1.7 %, the brachialis 11.5 % against 19.1 ± 2.3 % (P22 section 3.2). Scaling the atlas therefore keeps its own proportions, not the measured ones.
+- **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
+- **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).

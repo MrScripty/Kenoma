@@ -777,3 +777,25 @@ On `worktree-agent-acf2855b4979642ff` (base `2498a1e1`). Reports R18a–R18h; no
 - **Data requests:** 92 rows added to `data-requests.md` (5 of them merged with earlier rows: Jacobson 1992, Uchiyama 1995, Ma 2013, Bjarnegård 2010, Bank 1999; Stouthandel and Kerkhof rows extended); R18b's brachial-artery ultrasound in section 5 marked "owner: not sending now, listed only"; counts in the header; R18 corrections in section 6.
 - **Roadmap:** Research ✓ with report ids for every R18 tissue; new section "Findings that change the build plan", every line *owner decision pending*.
 - **Checks:** `python3 tools/book/sources.py check` passes (1,893 sources); `cargo test -p biomech_labs --test labs every_lab_source_is_in_the_registry` passes.
+
+## 2026-11-18 — P22 (lane A2): the volume curl and the muscles' geometry against measurements
+
+On `worktree-agent-a11cef1e602574f96` (base `f7f60017`, then merged with the latest `feature/accurate-arm-baseline`). Report: `reports/p22-volume-curl-and-muscle-geometry.md`. No Rust, model file or chapter changed.
+
+- **The volume curl failed.** Settings: today's defaults with `surfaces=volume`, a progress line at each step.
+  - It was normal to 88° (6,779 iterations).
+  - Then each step took 222–3,482 iterations, the tissue's kinetic energy rose to 7.8 J and the tissue's moment fell to −4.9 N·m.
+  - Stopped at 98.6° (t 0.990 s) after 1 h 34 min, 1.51 GB peak.
+- **Cause: the triceps medial head's distal end**, pressed into the humerus at the olecranon fossa and into the lateral head (to 3.5 mm). The biceps pressed at most 0.66 mm into the brachialis.
+  - P18's failure point is the same place: behind the humerus, 3.0 mm from the medial head and 22.9 mm from the biceps. It is not in front, as P18 read it.
+  - The volume's overlap rule cut the head's olecranon insertion (0.47 against 6.77 cm²; the head ends 10 mm higher than on the atlas). It left the head on capsule and fat-pad labels, which are not solver bodies.
+  - This shape is unanatomical (R14a: `wegmann2022`, `madsen2006`, `barco2017`, `wahlers2026`). A fix in the volume's rules is proposed, not built. The solver was not tuned.
+- **Geometry** (`tools/research/p22/p22_muscle_geometry.py`, 121 of 121 rows; `p22_fossa.py`, 15 of 15):
+  - The two sets differ by 1–4 % for the arm muscles and 10–54 % for the forearm muscles, which grow into the gap on the volume.
+  - Both share the atlas's elbow-flexor proportions. Shares of the elbow set against `holzbaur2007vol`: biceps +3.9 SD, brachialis −3.3, brachioradialis +2.0 / +2.4, pronator teres −3.7 / −2.7, triceps on the mean (atlas / volume where they differ).
+  - The biceps' largest section is +2.7 SD against `kobayashi2026`.
+- **Recommendation:**
+  - keep the atlas as the default;
+  - reconsider the volume after the triceps insertion fix and a completed curl;
+  - set the elbow-flexor shares from measurement on both sets (owner: choose the reference subject).
+- **Checks:** the p22 scripts pass. Clippy and `tools/book/sources.py check` were run after the merge. The workspace tests, book build and labcheck were not run (no Rust or book change). The atlas comparison curl was started and stopped before its result.

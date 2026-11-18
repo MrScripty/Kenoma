@@ -43,7 +43,7 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 
 Each step lists what it waits for. Agents work in worktrees. The lead merges in this order to avoid clashes in shared files (`tissue_arm.rs`, `arm_volume`, `coupled.rs`).
 
-1. **P18, the volume-surface moment discrepancy.** Running.
+1. **P18, the volume-surface moment discrepancy.** Done (P18, P22): the moment is explained, but the volume curl fails at the triceps medial head's insertion (P22). The atlas stays the default.
 2. **Tissue round V1 on the volume surfaces:** the sliding fascia sleeve; the aponeurosis membrane; the triceps shared sheets; the common tendon as one label; the articularis capsule ties; the filler minimum round neurovascular bundles; fascia and skin as membranes. Waits for P18.
 3. **Filler, fat and fat pads as simulated solids** (r14f, r14i). Waits for V1.
 4. **Skin and subcutaneous fat**, stage S1 (r14h), with an IPC barrier for impacts and outside contact. Waits for step 3.
@@ -73,6 +73,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - **R18c:** the atlas girdle pose is not the measured resting posture (about 24° more retracted than the measured resting angles), so the kinematic girdle should start from a re-posed scapula; an acromion and coracoid surface for the subacromial arch is proposed for the muscle lines. *Owner decision pending.*
 - **R18g:** there is no synovial sheath at the elbow (distal biceps and triceps have paratenon only); sheaths need interface laws chosen per pair of surfaces, and Coulomb friction on a tied interface is the one new law, needed later. *Owner decision pending.*
 - **R18b and R18a:** arterial vessels as rods that go slack and buckle (a calibrated GOH law with contact) and veins as compressible channels in the filler; nerves as sliding lines through tied rings, coupled one way (they read the tissue's motion and push nothing back; their force is under 3 % of the gravity moment). *Owner decision pending.*
+- **P22:** the 2 kg curl on the volume's surfaces fails at 98.6°. The cause is the triceps medial head's distal end: the volume's overlap rule cut its olecranon insertion (0.47 against 6.77 cm²), and it is pressed into the humerus at the olecranon fossa. The biceps–brachialis contact is not the cause. Tissue round V1 (step 2) should therefore start with the triceps insertion fix in the volume's rules: the medial head keeps its insertion and its deep fibres into the capsule, and the common tendon becomes one label. Then one curl on the rebuilt surfaces. On both surface sets, the atlas's elbow flexors are out of measured proportion: biceps +3.9 SD and brachialis −3.3 SD as shares of the elbow set (`holzbaur2007vol`). Scaling them to measured shares needs a choice of reference subject. *Owner decision pending.* `surfaces=atlas` stays the default.
 - **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Owner decision pending.*
 
 ## Rules carried by every round
