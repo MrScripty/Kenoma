@@ -617,3 +617,14 @@ On `worktree-agent-a729c59fbfd235d86` (from `4ba8b1a4`; code `92aeffea`, report 
   - clippy, with and without `parallel`, and fmt: clean;
   - book with WASM: built;
   - labs: 74 laboratories checked, 0 failed (two earlier runs under load 190 checked only 9 and 25 laboratories, with none failed; the run at load 20 checked all 74)..
+
+## 2026-11-17 — P16: what the iterations begun below 1 N are
+
+On `worktree-agent-a5d26d27408b047a3` (from `bf8882f0` with P11's branch merged, base `a35ed296`); report `reports/p16-near-balance.md`.
+
+- **New:** `biomech::tissue::near_balance`; `PathOptions::near`. Toggles `near` (records every iteration and search and where each search began; changes no result), `loose=F`, `estop=E`, `merit`, `exact-near`, `stretch`, all off by default.
+- **Bit-exact:** off and `near` against the base, 28/28 dumps; `ncg,lm=100,near` against `ncg,lm=100`, 28/28; the whole curl with `ncg,lm=100,near` repeats P11's counts exactly; the whole curl off writes the committed recording's frames byte for byte (only P12's version-2 header with the load differs).
+- **Finding (whole curl, `ncg,lm=100`, 2,543 iterations below 1 N):** they are not near the balance: the shape is a median 1.7 mm (90 % 9 mm) from where its search ends; the energy model along each step is accurate (median 0.97) but the force after a full step grows with its length (median contraction 0.05 under 0.1 mm, 1.7 above 1 mm; compliance 4.4 mm/N). Shares: entering 23 %, fast 6 %, contact switch 12 %, line-search cut 16 %, positive step 1 %, full step raised the force 17 %, full step slow 26 %. By origin: halved moves 33 %, pressure updates 4 %. Round-off: none.
+- **Toggles (12 steps, on `ncg,lm=100`):** `merit` failed (first balance not converged); `stretch`, `exact-near`, `loose=0.1` lose; `estop=1e-6` 0.69 of the turning's and 0.97 of the steps' modelled time.
+- **Whole curl, `ncg,lm=100,estop=1e-6`:** 4,257 iterations against 5,782; modelled 0.78 of `ncg,lm=100` (0.73 of off), wall 0.82; MET; from off 0.046°, 0.086 N·m, 1.0 N (within I46); 305 of 454 searches stop with up to 0.76 N (median 63 mN) unbalanced. Owner decision.
+- **Checks:** workspace 1,106 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy with `parallel` clean; rustfmt clean on changed files; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed.

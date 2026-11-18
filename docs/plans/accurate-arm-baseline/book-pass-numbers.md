@@ -312,3 +312,9 @@ Nothing changes while the toggles are off (the default). These sentences would c
 
 - **`book/src/tissue/equilibrium.md`:135**, "Far from balance the tissue's stiffness matrix can be of that kind. When it is, the simulator computes the step from a repaired matrix in which every brick's downward curvatures have been set to zero." **Measured:** the matrix is of that kind in 73 % of the curl's iterations (3,920 of 5,357), near the balance as well as far from it (in the first 12 steps, at 40 of the 132 iterations begun below 1 N). Its downward curvature comes mostly from the volume term's pressure in a few bricks of each body. The repair makes the steps 1.2–1.8× too short near the balance. The sentence could say "often, and not only far from balance". If `ncg,lm=100` is adopted, it would say instead that the simulator adds a small stiffness that shrinks with the unbalanced force, and repairs the matrix only if that is not enough.
 - No number quoted in the book changes.
+
+## From round P16 (the iterations begun below 1 N; `reports/p16-near-balance.md`)
+
+Nothing changes while the toggles are off (the default). The measurements contradict one sentence:
+
+- **`book/src/solving/saddles.md`:91**, "The linear convergence of the repaired stiffness is the reading that remains." P11 removed the repaired stiffness from most steps and the iterations below 1 N stayed (2,543 against 2,542). P16: at the median such iteration the shape is still 1.7 mm from where its search ends; the steps are accurate in energy but move nodes 0.1–2 mm for under 1 N, and the force after a full step grows with the step's length (median contraction 0.05 below 0.1 mm, 1.7 above 1 mm). A third of them are in searches of a halved move after a failed first search; pressure updates restart 4 %; round-off of the potential plays no part. The bullet's "Only 16 % … switching" stays (P16 with `ncg,lm=100`: 12 % follow a switch).
