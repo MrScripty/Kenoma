@@ -717,4 +717,4 @@ On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); repo
   - Solitro: AB-cut joint gives way between 2 and 5 N·m.
   - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
 - **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
-
+- **Fixes (2026-11-18):** overlap relaxed over 9 stages (0.17 mm left; option `relax_6_stages` for the old model); `volume-tolerance` off by default; `estop` kept (34 % fewer step iterations, 18 % more in the turning). Curl re-recorded: MET, stray 1.86°, 6.72 N·m, 5,318 iterations (9.3 a solve), 794 s steps / 969 s, 0.38 mm into bone, 0.39 mm between muscles (passes), folds 507.

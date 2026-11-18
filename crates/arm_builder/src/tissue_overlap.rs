@@ -62,13 +62,15 @@ use crate::BuildError;
 /// the curl and of the measurements (`crates/biomech_arm/tests`). Chosen.
 pub const RELAX_SPACING: f64 = 0.008;
 
-/// Balances over which the overlap is removed. Chosen: 12 since round P17
+/// Balances over which the overlap is removed. Chosen: 9 since round P17
 /// (6, as the runs did, until then). With the medial head of triceps at
-/// 85 mm, six stages left the long head 2.60 mm inside the lateral head,
-/// its contact pressures updated back and forth between 1.1 and 2.9 mm;
-/// twelve, the overlap removed in smaller parts, end at 0.26 mm, under
-/// [`RELAX_TOLERANCE`].
-pub const STAGES: usize = 12;
+/// 85 mm, six stages left the long head 2.60 mm inside the lateral head
+/// (its contact pressures updated back and forth between 1.1 and 2.9 mm),
+/// and the curl began with that overlap; twelve left 0.26 mm, but the
+/// curl on those shapes pressed the lateral head 1.1–1.3 mm into the
+/// humerus; nine leave 0.17 mm and the curl stays within its 1 mm checks
+/// (0.38 mm into bone, 0.39 mm between muscles).
+pub const STAGES: usize = 9;
 
 /// The stages of the model before round P17, for the tissue option
 /// [`EARLIER_STAGES_OPTION`] (variant `medial-114` rebuilds that model).

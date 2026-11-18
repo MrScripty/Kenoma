@@ -6,6 +6,8 @@ Round P17, 2026-11-17. The owner approved (2026-11-17) switching the tissue simu
 
 ## Summary
 
+**Superseded in part by section 10** (2026-11-18): the tissue is relaxed over 9 stages, `volume-tolerance` is not a default, and the curl was re-recorded: MET, stray 1.86°, 5,318 iterations, 969 s, contact checks pass.
+
 - **Built, all as toggles with `legacy` restoring the old path bit for bit** (28/28 dump files with the old model, `KENOMA_VARIANT=medial-114`):
   1. `matrix=prony` on **Green branches** with an exact finite-strain free energy (P14's form stays as `matrix=prony-qlv`). **The ledger now closes on the arm's fast curl:** residual 4.6 × 10⁻⁵ J (the unbalanced work), Prony stored energy at most 0.87 J (P14: 4,300 J), dissipation +1.10 J, positive in 281 of 282 steps (lowest −5.2 mJ; P14: −175 J).
   2. **Per-muscle cross-fibre ratio:** brachialis 0.2696 measured, biceps 0.6914 derived, 0.2696 elsewhere derived, in `tissue-spec.toml` and the register.
@@ -213,3 +215,28 @@ Registry ids: `eby2015`, `holzapfel2000`, `friden2001deltoid`, `holzbaur2005`, `
 | `gennisson2010` | Gennisson JL, Deffieux T, Macé E, Montaldo G, Fink M, Tanter M (2010). Viscoelastic and anisotropic mechanical properties of in vivo muscle tissue assessed by supersonic shear imaging. Ultrasound Med Biol 36(5):789–801. doi:10.1016/j.ultrasmedbio.2010.02.013 | full (R14c) | the cross-fibre ratios |
 | `govindjee-reese-1997` | Govindjee S, Reese S (1997). A presentation and comparison of two large deformation viscoelasticity models. J Eng Mater Technol 119(3):251–255. doi:10.1115/1.2812252 | record (not read in this round) | the context: Simo's model against a multiplicative split, near equilibrium |
 | `taylor-pister-goudreau-1970` | as P14 | record | the exact recursion |
+
+## 10. Fixes after the coordinator's review (2026-11-18)
+
+**This section supersedes sections 4–6 where they differ:** the committed recording, the defaults and the tissue are those below.
+
+**(1) The starting overlap.** `arm_builder::tissue_overlap::STAGES` 6 → **9**. With six stages the relaxation's pressure updates swung between 1.1 and 2.9 mm at the triceps long/lateral pair and stopped at 2.60 mm. Twelve stages left 0.26 mm, but the curl on those shapes pressed the lateral head 1.30 mm into the humerus (new defaults) and 1.14 mm (legacy path): both runs failed their 1 mm check. **Nine stages leave 0.17 mm** (contacts' measure; 0.21 mm at the curl's start, against 0.63 mm before P17) and the curl passes. Tissue option `relax_6_stages` keeps the old relaxation; variant `medial-114` uses it and still rebuilds the old `tissue.json` exactly. `--check` passes.
+
+**(2) The stopping rule.** `volume-tolerance` is now an option only. Re-measured on the setup and 12 steps (the 12-stage tissue, new defaults): with `estop=1e-6` and the cap, 247 / 1,177 / 176 iterations (first balance / turn / steps); without `estop`, 247 / 997 / 267. **The energy stop saves 34 % of the steps' iterations and costs 18 % in the turning** (whole run 279 s against 252 s; step 12 within 0.0001° and 0.004 N·m). The curl is dominated by its 340 steps, so `estop=1e-6` and the 1 % cap stay default (judgement).
+
+**The re-recorded 2 kg curl** (new defaults, 9-stage tissue; `models/arm/recordings/elbow-curl.kenrun`, version 2 with the load):
+
+| | Before P17 (legacy, committed) | First P17 recording (withdrawn) | **Now** |
+|---|---|---|---|
+| Claim | MET, 110.1°, 0.09° off | MET, 110.3°, 0.19° off | **MET, 110.5°, 0.29° off** |
+| Largest stray | 1.82° | 1.85° | **1.86°** |
+| Moment at the end | 7.04 N·m | 6.92 N·m | **6.72 N·m** |
+| Newton iterations (a solve) | 5,357 (10.0) | 12,609 (19.1) | **5,318 (9.3)** |
+| Steps / whole run | 828 s / 899 s | 1,933 s / 2,731 s | **794 s / 969 s** |
+| Into bone; between paired muscles | 0.40; 0.39 mm | 0.40; 2.96 mm (fails) | **0.38; 0.39 mm (passes)** |
+| Folds (near origins) | 430 (256) | 535 (334) | **507 (311)** |
+| Fibre work; on the skeleton | 14.7 J; 11.17 J | 14.10; 11.09 J | 13.97; 11.11 J |
+
+From the old recording: angle up to 1.10°, joint force 2.29 N·m, pull 44.5 N, surface medians at the end 0.8–3.9 mm (model and physics together). Stress file (version 3) 8,610,798 bytes, `tmp/runs/slow9.kenstress`, **not committed**.
+
+**How each change contributed now:** the volume scaling removed accounts for the drop from 19.1 to 9.3 iterations a solve; the 9-stage tissue removes the contact failure (the 12-stage one fails on both paths).
