@@ -1,0 +1,294 @@
+# Sources for bone as a tissue, from research round R18f (reports/r18f-bone-tissue.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[reilly1975]
+citation = "Reilly DT, Burstein AH (1975). The elastic and ultimate properties of compact bone tissue. J Biomech 8(6):393–405."
+doi = "10.1016/0021-9290(75)90075-5"
+url = "https://doi.org/10.1016/0021-9290(75)90075-5"
+read = "not read"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: via `morgan-bone-2018` only. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mirzaali2016]
+citation = "Mirzaali MJ, Schwiedrzik JJ, Thaiwichai S, et al. (2016). Mechanical properties of cortical bone and their relationships with age, gender, composition and microindentation properties in the elderly. Bone 93:196–211."
+doi = "10.1016/j.bone.2015.11.018"
+url = "https://doi.org/10.1016/j.bone.2015.11.018"
+read = "not read"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: via `morgan-bone-2018` only. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[dong2012cortical]
+citation = "Dong XN, Acuna RL, Luo Q, Wang X (2012). Orientation dependence of progressive post-yield behavior of human cortical bone in compression. J Biomech 45:2829–2834."
+doi = "10.1016/j.jbiomech.2012.08.034"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3582028/"
+read = "not read"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: via `morgan-bone-2018` only. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[morgan2003]
+citation = "Morgan EF, Bayraktar HH, Keaveny TM (2003). Trabecular bone modulus–density relationships depend on anatomic site. J Biomech 36(7):897–904."
+doi = "10.1016/s0021-9290(03)00071-x"
+url = "https://doi.org/10.1016/s0021-9290(03)00071-x"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 1.2 Trabecular bone and the density–modulus relations. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[knowles2020]
+citation = "Knowles NK, Kusins J, Columbus MP, Athwal GS, Ferreira LM (2020). Morphological and apparent-level stiffness variations between normal and osteoarthritic bone in the humeral head. J Orthop Res 38(3):503–509."
+doi = "10.1002/jor.24482"
+url = "https://doi.org/10.1002/jor.24482"
+read = "abstract"
+verified = "2026-11-18"
+licence = "stated free by the journal (not checked)"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 1.2 Trabecular bone and the density–modulus relations. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[poukalova2010]
+citation = "Poukalova M, Yakacki CM, Guldberg RE, et al. (2010). Pullout strength of suture anchors: effect of mechanical properties of trabecular bone. J Biomech 43(6):1138–1145."
+doi = "10.1016/j.jbiomech.2009.12.007"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2849904/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.2 Trabecular bone and the density–modulus relations. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[li2021hardness]
+citation = "Li S, Wang JZ, Yin B, et al. (2021). Atlas of human skeleton hardness obtained using the micro-indentation technique. Orthop Surg 13:1417–1422."
+doi = "10.1111/os.12841"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8274143/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open (CC BY, to confirm)"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.1 Cortical bone: anisotropic elasticity and strength. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[tingart2003]
+citation = "Tingart MJ, Apreleva M, von Stechow D, Zurakowski D, Warner JJ (2003). The cortical thickness of the proximal humeral diaphysis predicts bone mineral density of the proximal humerus. J Bone Joint Surg Br 85(4):611–617."
+doi = "10.1302/0301-620x.85b4.12843"
+url = "https://doi.org/10.1302/0301-620x.85b4.12843"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[mather2013]
+citation = "Mather J, MacDermid JC, Faber KJ, Athwal GS (2013). Proximal humerus cortical bone thickness correlates with bone mineral density and can clinically rule out osteoporosis. J Shoulder Elbow Surg 22(6):732–738."
+doi = "10.1016/j.jse.2012.08.018"
+url = "https://doi.org/10.1016/j.jse.2012.08.018"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[shelton2018]
+citation = "Shelton TJ, Steele AE, Saiz AM, Bachus KN, Skedros JG (2018). The circle-fit method helps make reliable cortical thickness measurements regardless of humeral length. Geriatr Orthop Surg Rehabil 9:2151459318818163."
+doi = "10.1177/2151459318818163"
+url = "https://doi.org/10.1177/2151459318818163"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[drew2019]
+citation = "Drew AJ, Tashjian RZ, Henninger HB, Bachus KN (2019). Sex and laterality differences in medullary humerus morphology. Anat Rec 302:1709–1717."
+doi = "10.1002/ar.24138"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6767548/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC 4.0 (numbers only)"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: full. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[haapasalo2000]
+citation = "Haapasalo H, Kontulainen S, Sievänen H, et al. (2000). Exercise-induced bone gain is due to enlargement in bone size without a change in volumetric bone density: a pQCT study of the upper arms of male tennis players. Bone 27(3):351–357."
+doi = "10.1016/s8756-3282(00)00331-8"
+url = "https://doi.org/10.1016/s8756-3282(00)00331-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kontulainen2002]
+citation = "Kontulainen S, Sievänen H, Kannus P, Pasanen M, Vuori I (2002). Effect of long-term impact-loading on mass, size, and estimated strength of humerus and radius of female racquet-sports players. J Bone Miner Res 17:2281–2289."
+doi = "10.1359/jbmr.2002.17.12.2281"
+url = "https://doi.org/10.1359/jbmr.2002.17.12.2281"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Listed in reports/r18f-bone-tissue.md (Sources) without a section citing it by id. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[wehrman2026]
+citation = "Wehrman GJ, Gooding AF, Sylvester AD, Steadman DW, Auerbach BM (2026). Local variation in age-related cortical expansion within and between cross-sections of distal human long bones. Anat Rec."
+doi = "10.1002/ar.70293"
+url = "https://doi.org/10.1002/ar.70293"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 1.3 Cortical thickness distributions. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kricun1985]
+citation = "Kricun ME (1985). Red-yellow marrow conversion: its effect on the location of some solitary bone lesions. Skeletal Radiol 14:10–19."
+doi = "10.1007/BF00361188"
+url = "https://doi.org/10.1007/BF00361188"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 2. Marrow and the bone's mass. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[cristy1981]
+citation = "Cristy M (1981). Active bone marrow distribution as a function of age in humans. Phys Med Biol 26:389–400."
+doi = "10.1088/0031-9155/26/3/003"
+url = "https://doi.org/10.1088/0031-9155/26/3/003"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 2. Marrow and the bone's mass. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mcbride2011]
+citation = "McBride SH, Evans SF, Knothe Tate ML (2011). Anisotropic mechanical properties of ovine femoral periosteum and the effects of cryopreservation. J Biomech 44(10):1954–1959."
+doi = "10.1016/j.jbiomech.2011.04.036"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3742367/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript (text-mining licence)"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 5. Periosteum and where muscle is bound to it or slides over it. Read depth as the reports record it: R18f: full. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[moore2014]
+citation = "Moore SR, Milz S, Knothe Tate ML (2014). Periosteal thickness and cellularity in mid-diaphyseal cross-sections from human femora and tibiae of aged donors. J Anat 224:142."
+doi = "10.1111/joa.12133"
+url = "https://doi.org/10.1111/joa.12133"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 5. Periosteum and where muscle is bound to it or slides over it. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[burr1996]
+citation = "Burr DB, Milgrom C, Fyhrie D, et al. (1996). In vivo measurement of human tibial strains during vigorous activity. Bone 18(5):405–410."
+doi = "10.1016/8756-3282(96)00028-2"
+url = "https://doi.org/10.1016/8756-3282(96)00028-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.1 Measured in humans. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[foldhazy2005]
+citation = "Földhazy Z, Arndt A, Milgrom C, Finestone A, Ekenman I (2005). Exercise-induced strain and strain rate in the distal radius. J Bone Joint Surg Br 87(2):261–266."
+doi = "10.1302/0301-620X.87B2.14857"
+url = "https://doi.org/10.1302/0301-620X.87B2.14857"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.1 Measured in humans; 7. Validation targets; 12. Proposed Lean statements. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[bhatia2014]
+citation = "Bhatia VA, Edwards WB, Troy KL (2014). Predicting surface strains at the human distal radius during an in vivo loading task: finite element model validation and application. J Biomech 47(11):2759–2765."
+doi = "10.1016/j.jbiomech.2014.04.050"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4248607/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 4.1 Measured in humans; 7. Validation targets; 12. Proposed Lean statements. Read depth as the reports record it: R18f: full text, read through a fetch-tool summary (lead)."
+
+[alnazer2012]
+citation = "Al Nazer R, Lanovaz J, Kawalilak C, Johnston JD, Kontulainen S (2012). Direct in vivo strain measurements in human bone: a systematic literature review. J Biomech 45(1):27–40."
+doi = "10.1016/j.jbiomech.2011.08.004"
+url = "https://doi.org/10.1016/j.jbiomech.2011.08.004"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 4.1 Measured in humans. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[rubin1982]
+citation = "Rubin CT, Lanyon LE (1982). Limb mechanics as a function of speed and gait: a study of functional strains in the radius and tibia of horse and dog. J Exp Biol 101:187–211."
+doi = "10.1242/jeb.101.1.187"
+url = "https://doi.org/10.1242/jeb.101.1.187"
+read = "abstract"
+verified = "2026-11-18"
+licence = "free (JEB archive)"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 4.1 Measured in humans. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sabick2004]
+citation = "Sabick MB, Torry MR, Kim YK, Hawkins RJ (2004). Humeral torque in professional baseball pitchers. Am J Sports Med 32(4):892–898."
+doi = "10.1177/0363546503259354"
+url = "https://doi.org/10.1177/0363546503259354"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.4 Torsion; 7. Validation targets. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[khalid2020]
+citation = "Khalid MA, Morris RP, Black N, Maassen NH (2020). Biomechanical evaluation of humerus fracture after subpectoral biceps tenodesis with interference screw versus unicortical button. Arthroscopy 36(5):1253–1260."
+doi = "10.1016/j.arthro.2019.10.034"
+url = "https://doi.org/10.1016/j.arthro.2019.10.034"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.4 Torsion; 7. Validation targets. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/l_multi_bone_tissue_r18f.csv."
+
+[donahue2002]
+citation = "Donahue TLH, Hull ML, Rashid MM, Jacobs CR (2002). A finite element model of the human knee joint for the study of tibio-femoral contact. J Biomech Eng 124(3):273–280."
+doi = "10.1115/1.1470171"
+url = "https://doi.org/10.1115/1.1470171"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 4.6 Is a rigid bone justified, and where would elastic bone change results?; 7. Validation targets. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[benjamin2006]
+citation = "Benjamin M, Toumi H, Ralphs JR, Bydder G, Best TM, Milz S (2006). Where tendons and ligaments meet bone: attachment sites ('entheses') in relation to exercise and/or mechanical load. J Anat 208(4):471–490."
+doi = "10.1111/j.1469-7580.2006.00540.x"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2100202/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open (free at the journal)"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: Summary; 5. Periosteum and where muscle is bound to it or slides over it; 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[apostolakos2014]
+citation = "Apostolakos J, Durant TJ, Dwyer CR, et al. (2014). The enthesis: a review of the tendon-to-bone insertion. Muscles Ligaments Tendons J 4(3):333–342."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4241425/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[rossetti2017]
+citation = "Rossetti L, Kuntz LA, Kunold E, et al. (2017). The microstructure and micromechanics of the tendon–bone insertion. Nat Mater 16:664–670."
+doi = "10.1038/nmat4863"
+url = "https://doi.org/10.1038/nmat4863"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[thomopoulos2003]
+citation = "Thomopoulos S, Williams GR, Gimbel JA, Favata M, Soslowsky LJ (2003). Variation of biomechanical, structural, and compositional properties along the tendon to bone insertion site. J Orthop Res 21(3):413–419."
+doi = "10.1016/S0736-0266(03)00057-3"
+url = "https://doi.org/10.1016/S0736-0266(03)00057-3"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[moffat2008]
+citation = "Moffat KL, Sun WH, Pena PE, et al. (2008). Characterization of the structure–function relationship at the ligament-to-bone interface. PNAS 105(23):7947–7952."
+doi = "10.1073/pnas.0712150105"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2430342/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "open"
+notes = "Registered from the Sources table of R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 6. Entheses: where muscle meets bone in our model. Read depth as the reports record it: R18f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[carlan2007]
+citation = "Carlan D, Pratt J, Patterson JM, Weiland AJ, Boyer MI, Gelberman RH (2007). The radial nerve in the brachium: an anatomic study in human cadavers. Journal of Hand Surgery (Am) 32(8):1177–1182."
+doi = "10.1016/j.jhsa.2006.07.001"
+url = "https://doi.org/10.1016/j.jhsa.2006.07.001"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated"
+notes = "Proposed in reports/r14a-triceps.md and reused by R18f (consolidated 2026-11-18). Cited in reports/r18f-bone-tissue.md, sections: 5. Periosteum and where muscle is bound to it or slides over it. Read depth as the reports record it: R14a: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

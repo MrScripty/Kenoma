@@ -851,7 +851,7 @@ basis = "Participants paragraph re-read 2026-11-15 in the Europe PMC full text (
 
 [wiegner1986]
 source = "wiegner1986"
-tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive", "joints/joint_geometry"]
+tables = ["i_elbow_body_targets", "i_elbow_in_vivo_leverage_thickness_passive", "joints/joint_geometry", "i_multi_elbow_r18h"]
 provenance = "primary"
 read = "abstract"
 n_subjects = 19

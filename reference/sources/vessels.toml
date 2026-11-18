@@ -1,0 +1,827 @@
+# Sources for the arteries, veins and lymphatics of the arm, from research round R18b (reports/r18b-vessels.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[haladaj2018]
+citation = "Haładaj R, Wysiadecki G, Dudkiewicz Z, Polguj M, Topol M (2018). The high origin of the radial artery (brachioradial artery): its anatomical variations, clinical significance, and contribution to the blood supply of the hand. BioMed Res Int 2018:1520929."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6016218/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 2.1 BodyParts3D 4.0 arm vessels (FJ2262–FJ2373): what they contain; 5. Validation targets. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[rodrigueznieden2001]
+citation = "Rodríguez-Niedenführ M et al. (2001). Variations of the arterial pattern in the upper limb revisited. J Anat 199:547–566."
+doi = "10.1046/j.1469-7580.2001.19950547.x"
+url = "https://doi.org/10.1046/j.1469-7580.2001.19950547.x"
+read = "abstract"
+verified = "2026-11-18"
+licence = "publisher"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[abdu2025]
+citation = "Abdu SM, Muhaba ES, Assefa EM (2025). Anatomical variations of the brachial artery: systematic review and meta-analysis. FASEB J 39:e71268."
+doi = "10.1096/fj.202502920"
+url = "https://doi.org/10.1096/fj.202502920"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[avadanei2026]
+citation = "Avadanei AN et al. (2026). Prevalence of limb arterial variations (meta-analysis). Diagnostics 16:2163."
+doi = "10.3390/diagnostics16142163"
+url = "https://doi.org/10.3390/diagnostics16142163"
+read = "abstract"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[solewski2021]
+citation = "Solewski B et al. (2021). The persistent median artery: meta-analysis of 10,394 subjects. Clin Anat 34:1173."
+doi = "10.1002/ca.23770"
+url = "https://doi.org/10.1002/ca.23770"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[przybycien2022]
+citation = "Przybycień W et al. (2022). The deep brachial artery: a meta-analysis. Clin Anat 35:838."
+doi = "10.1002/ca.23853"
+url = "https://doi.org/10.1002/ca.23853"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[przybycien2025]
+citation = "Przybycień W et al. (2026). A cadaveric morphometric analysis of the deep brachial artery. Folia Morphol 85."
+doi = "10.5603/fm.105743"
+url = "https://doi.org/10.5603/fm.105743"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[li2015]
+citation = "Li MX et al. (2015). Applied anatomical study of the vascularized ulnar nerve. Neural Regen Res 10:141."
+doi = "10.4103/1673-5374.150723"
+url = "https://doi.org/10.4103/1673-5374.150723"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-SA 3.0"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: full (table image not read)."
+
+[zhang2025]
+citation = "Zhang R et al. (2025). Clinical study on basal blood perfusion in the major arteries of the limbs. Front Med 12:1597404."
+doi = "10.3389/fmed.2025.1597404"
+url = "https://doi.org/10.3389/fmed.2025.1597404"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 5. Validation targets. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[kiray2013]
+citation = "Kiray A et al. (2013). Anatomical evaluation of the superficial veins of the upper extremity as graft donor source. Acta Orthop Traumatol Turc 47:405."
+doi = "10.3944/AOTT.2013.3194"
+url = "https://doi.org/10.3944/AOTT.2013.3194"
+read = "full"
+verified = "2026-11-18"
+licence = "journal OA"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 1.2 Veins; 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: full."
+
+[kong2022]
+citation = "Kong N et al. (2022). The transulnar approach: anatomy of the ulnar artery using angiography. J Invasive Cardiol 34:E164."
+doi = "10.25270/jic/21.00177"
+url = "https://doi.org/10.25270/jic/21.00177"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kodaira2026]
+citation = "Kodaira S et al. (2026). Anterior interosseous artery as a recipient vessel. Microsurgery 46:e70221."
+doi = "10.1002/micr.70221"
+url = "https://doi.org/10.1002/micr.70221"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[ai2025]
+citation = "Ai VH et al. (2025). Anatomy of the posterior interosseous artery flap in adult Vietnamese cadavers. Med Arch 79:262."
+doi = "10.5455/medarh.2025.79.262-266"
+url = "https://doi.org/10.5455/medarh.2025.79.262-266"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC 4.0"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 1.4 Which surfaces slide and which are bound; 5. Validation targets. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[yammine2017]
+citation = "Yammine K, Erić M (2017). Patterns of the superficial veins of the cubital fossa: a meta-analysis. Phlebology 32:403."
+doi = "10.1177/0268355516655670"
+url = "https://doi.org/10.1177/0268355516655670"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[ibis2026]
+citation = "İbiş EC et al. (2026). The axillary vein and its tributaries. Surg Radiol Anat 48:262."
+doi = "10.1007/s00276-026-04026-2"
+url = "https://doi.org/10.1007/s00276-026-04026-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[newton2022]
+citation = "Newton E, Iwanaga J, Dumont AS, Tubbs RS (2022). Median cubital vein traveling deep to the bicipital aponeurosis. Cureus 14:e25105."
+doi = "10.7759/cureus.25105"
+url = "https://doi.org/10.7759/cureus.25105"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins; 1.4 Which surfaces slide and which are bound; 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: full."
+
+[araujo2009]
+citation = "Araujo L, Van Canneyt K, Bode A, Planken RN, Segers P, Verdonck P (2009). Ultrasound mapping of the superficial veins in healthy subjects. Artery Res 3:168 (P9.07)."
+doi = "10.1016/j.artres.2009.10.127"
+url = "https://doi.org/10.1016/j.artres.2009.10.127"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.2 Veins. Read depth as the reports record it: R18b: conf-abs. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[vanloon2021]
+citation = "van Loon FH et al. (2021). Dilatory effect of three strategies on peripheral veins. Minerva Anestesiol 87:864."
+doi = "10.23736/S0375-9393.21.15291-5"
+url = "https://doi.org/10.23736/S0375-9393.21.15291-5"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[obrien2023]
+citation = "O'Brien K et al. (2023). Augmentation of peripheral venous diameter. Am J Emerg Med 73:75."
+doi = "10.1016/j.ajem.2023.08.027"
+url = "https://doi.org/10.1016/j.ajem.2023.08.027"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[granoff2023]
+citation = "Granoff MD et al. (2023). Variable anatomy of the lateral upper arm lymphatic channel. Plast Reconstr Surg 152:422."
+doi = "10.1097/PRS.0000000000010245"
+url = "https://doi.org/10.1097/PRS.0000000000010245"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[suami2007]
+citation = "Suami H, Taylor GI, Pan WR (2007). The lymphatic territories of the upper limb. Plast Reconstr Surg 119:1813."
+doi = "10.1097/01.prs.0000246516.64780.61"
+url = "https://doi.org/10.1097/01.prs.0000246516.64780.61"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[ma2019]
+citation = "Ma CX et al. (2019). Deep lymphatic anatomy of the upper limb. Ann Anat 223:32."
+doi = "10.1016/j.aanat.2019.01.005"
+url = "https://doi.org/10.1016/j.aanat.2019.01.005"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hayashi2019]
+citation = "Hayashi A et al. (2019). Ultra high-frequency 70 MHz ultrasonography of lymphatic vessels. PRS Global Open 7:e2086."
+doi = "10.1097/GOX.0000000000002086"
+url = "https://doi.org/10.1097/GOX.0000000000002086"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: full."
+
+[modi2007]
+citation = "Modi S et al. (2007). Human lymphatic pumping measured in healthy and lymphoedematous arms. J Physiol 583:271."
+doi = "10.1113/jphysiol.2007.130401"
+url = "https://doi.org/10.1113/jphysiol.2007.130401"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kelly2020]
+citation = "Kelly B et al. (2020). Function of upper extremity human lymphatics assessed by NIRF imaging. Lymphat Res Biol 18:226."
+doi = "10.1089/lrb.2019.0041"
+url = "https://doi.org/10.1089/lrb.2019.0041"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[athanasiou2017]
+citation = "Athanasiou D et al. (2017). The passive biomechanics of human pelvic collecting lymphatic vessels. PLoS One 12:e0183222."
+doi = "10.1371/journal.pone.0183222"
+url = "https://doi.org/10.1371/journal.pone.0183222"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R18b: full."
+
+[thompson1983]
+citation = "Thompson GE, Rorie DK (1983). Functional anatomy of the brachial plexus sheaths. Anesthesiology 59:117."
+doi = "10.1097/00000542-198308000-00009"
+url = "https://doi.org/10.1097/00000542-198308000-00009"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[partridge1987]
+citation = "Partridge BL, Katz J, Benirschke K (1987). Functional anatomy of the brachial plexus sheath. Anesthesiology 66:743."
+doi = "10.1097/00000542-198706000-00006"
+url = "https://doi.org/10.1097/00000542-198706000-00006"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[franco2008]
+citation = "Franco CD et al. (2008). Gross anatomy of the brachial plexus sheath in human cadavers. Reg Anesth Pain Med 33:64."
+doi = "10.1016/j.rapm.2007.09.003"
+url = "https://doi.org/10.1016/j.rapm.2007.09.003"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sommer2018]
+citation = "Sommer G et al. (2018). Mechanical response of human subclavian and iliac arteries to extension, inflation and torsion. Acta Biomater 75:235."
+doi = "10.1016/j.actbio.2018.05.043"
+url = "https://doi.org/10.1016/j.actbio.2018.05.043"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[enad2015]
+citation = "Enad JG, Douglas TJ, Ruland RT (2015). Proximity of arteries to the anterior ulna with changing flexion. Orthopedics 38:e253."
+doi = "10.3928/01477447-20150402-51"
+url = "https://doi.org/10.3928/01477447-20150402-51"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mapes1998]
+citation = "Mapes RC, Hennrikus WL (1998). The effect of elbow position on the radial pulse measured by Doppler. J Pediatr Orthop 18:441."
+doi = "10.1097/00004694-199807000-00006"
+url = "https://doi.org/10.1097/00004694-199807000-00006"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gergoudis1980]
+citation = "Gergoudis R, Barnes RW (1980). Thoracic outlet arterial compression: prevalence in normal persons. Angiology 31:538."
+doi = "10.1177/000331978003100805"
+url = "https://doi.org/10.1177/000331978003100805"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[rayan1995]
+citation = "Rayan GM, Jensen C (1995). Thoracic outlet syndrome: provocative examination maneuvers in a typical population. J Shoulder Elbow Surg 4:113."
+doi = "10.1016/s1058-2746(05)80064-3"
+url = "https://doi.org/10.1016/s1058-2746(05)80064-3"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[stapleton2008pts]
+citation = "Stapleton C, Herrington L, George K (2008). Sonographic evaluation of the axillary artery during simulated overhead throwing positions. Phys Ther Sport 9:126."
+doi = "10.1016/j.ptsp.2008.06.009"
+url = "https://doi.org/10.1016/j.ptsp.2008.06.009"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements; 4.2 Diameter changes with posture, flexion and contraction; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[stapleton2008ajsm]
+citation = "Stapleton CH, Herrington L, George K (2008). Anterior translation at the glenohumeral joint: a cause of axillary artery compression? Am J Sports Med 36:539."
+doi = "10.1177/0363546507309314"
+url = "https://doi.org/10.1177/0363546507309314"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[eiken2001]
+citation = "Eiken O, Kölegård R (2001). Arm pain and distension of arteries and veins. Aviat Space Environ Med 72:427."
+url = "https://pubmed.ncbi.nlm.nih.gov/11346007/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[shoemaker1999]
+citation = "Shoemaker JK, McQuillan PM, Sinoway LI (1999). Upright posture reduces forearm blood flow early in exercise. Am J Physiol 276:R1434."
+doi = "10.1152/ajpregu.1999.276.5.R1434"
+url = "https://doi.org/10.1152/ajpregu.1999.276.5.R1434"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[jadidi2021]
+citation = "Jadidi M, Sherifova S, Sommer G, Kamenskiy A, Holzapfel GA (2021). Constitutive modeling using structural information on collagen fiber direction and dispersion in human superficial femoral artery specimens of different ages. Acta Biomater."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8464405/"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.1 Arterial wall: constitutive law and parameters; 6. Proposed representation and build steps. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[jadidi2020]
+citation = "Jadidi M et al. (2021). Comparison of morphometric, structural, mechanical and physiologic characteristics of human superficial femoral and popliteal arteries. Acta Biomater 121."
+doi = "10.1016/j.actbio.2020.11.025"
+url = "https://doi.org/10.1016/j.actbio.2020.11.025"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full."
+
+[kamenskiy2017]
+citation = "Kamenskiy A et al. (2017). Constitutive description of human femoropopliteal artery aging. Biomech Model Mechanobiol 16:681."
+doi = "10.1007/s10237-016-0845-7"
+url = "https://doi.org/10.1007/s10237-016-0845-7"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.1 Arterial wall: constitutive law and parameters; 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[desyatova2017]
+citation = "Desyatova A et al. (2018). Effect of aging on stresses, deformations and hemodynamics in the femoropopliteal artery due to limb flexion. Biomech Model Mechanobiol 17:181."
+doi = "10.1007/s10237-017-0953-z"
+url = "https://doi.org/10.1007/s10237-017-0953-z"
+read = "abstract"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: partial. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[anttila2019]
+citation = "Anttila E et al. (2019). Mechanical damage characterization in human femoropopliteal arteries of different ages. Acta Biomater."
+doi = "10.1016/j.actbio.2019.03.053"
+url = "https://doi.org/10.1016/j.actbio.2019.03.053"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full."
+
+[zhang2024artery]
+citation = "Zhang W et al. (2024). A viscoelastic constitutive framework for aging muscular and elastic arteries. Acta Biomater."
+doi = "10.1016/j.actbio.2024.09.021"
+url = "https://doi.org/10.1016/j.actbio.2024.09.021"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full. Registered as zhang2024artery because zhang2024 is already registered for Zhang Y et al. (2024), rotator cuff architecture (J Anat 245:258); the report calls it zhang2024."
+
+[holzapfel2005]
+citation = "Holzapfel GA, Sommer G, Gasser TC, Regitnig P (2005). Layer-specific mechanical properties of human coronary arteries. Am J Physiol Heart 289:H2048."
+doi = "10.1152/ajpheart.00934.2004"
+url = "https://doi.org/10.1152/ajpheart.00934.2004"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[schulzebauer2003]
+citation = "Schulze-Bauer CA, Mörth C, Holzapfel GA (2003). Passive biaxial mechanical response of aged human iliac arteries. J Biomech Eng 125:395."
+doi = "10.1115/1.1574331"
+url = "https://doi.org/10.1115/1.1574331"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[chamiotclerc1998]
+citation = "Chamiot-Clerc P et al. (1998). Comparative reactivity and mechanical properties of human isolated internal mammary and radial arteries. Cardiovasc Res 37:811."
+doi = "10.1016/s0008-6363(97)00267-8"
+url = "https://doi.org/10.1016/s0008-6363(97)00267-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bank1996]
+citation = "Bank AJ et al. (1996). Contribution of collagen, elastin and smooth muscle to in vivo human brachial artery wall stress and elastic modulus. Circulation 94:3263."
+doi = "10.1161/01.cir.94.12.3263"
+url = "https://doi.org/10.1161/01.cir.94.12.3263"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[holder2021]
+citation = "Holder SM et al. (2021). Reference intervals for brachial artery flow-mediated dilation. Hypertension 77:1469."
+doi = "10.1161/HYPERTENSIONAHA.120.15754"
+url = "https://doi.org/10.1161/HYPERTENSIONAHA.120.15754"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 3.1 Arterial wall: constitutive law and parameters; 6. Proposed representation and build steps. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[tomiyama2015]
+citation = "Tomiyama Y et al. (2015). Hypertens Res."
+doi = "10.1038/hr.2015.6"
+url = "https://doi.org/10.1038/hr.2015.6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[laurent1994]
+citation = "Laurent S et al. (1994). Elastic modulus of the radial artery wall material is not increased in essential hypertension. Arterioscler Thromb 14:1223."
+doi = "10.1161/01.atv.14.7.1223"
+url = "https://doi.org/10.1161/01.atv.14.7.1223"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 3.1 Arterial wall: constitutive law and parameters; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[weber1996]
+citation = "Weber R, Stergiopulos N, Brunner HR, Hayoz D (1996). Contributions of vascular tone and structure to elastic properties of a medium-sized artery. Hypertension 27:816."
+doi = "10.1161/01.hyp.27.3.816"
+url = "https://doi.org/10.1161/01.hyp.27.3.816"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kolegard2011]
+citation = "Kölegård R, Eiken O (2011). Distensibility in human veins after 5 weeks of repeated elevations of transmural pressure. Eur J Appl Physiol."
+doi = "10.1007/s00421-011-1939-7"
+url = "https://doi.org/10.1007/s00421-011-1939-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[petrova2025]
+citation = "Petrová N, Sobotka Z, Horný L, Filip K, Urban J (2025). Nonlinear anisotropic constitutive description of the human basilic vein. Biomech Model Mechanobiol 24:2251."
+doi = "10.1007/s10237-025-02014-w"
+url = "https://doi.org/10.1007/s10237-025-02014-w"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.2 Venous wall. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[vesely2015]
+citation = "Veselý J et al. (2015). Constitutive modeling of human saphenous veins at overloading pressures. J Mech Behav Biomed Mater."
+doi = "10.1016/j.jmbbm.2015.01.023"
+url = "https://doi.org/10.1016/j.jmbbm.2015.01.023"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hamedani2012]
+citation = "Hamedani BA, Navidbakhsh M, Tafti HA (2012). Mechanical properties of human saphenous and umbilical veins. BioMed Eng OnLine 11:59."
+doi = "10.1186/1475-925x-11-59"
+url = "https://doi.org/10.1186/1475-925x-11-59"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 2.0"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: full."
+
+[kawano2010]
+citation = "Kawano H et al. (2010). Greater forearm venous compliance in resistance-trained men. Eur J Appl Physiol."
+doi = "10.1007/s00421-010-1557-9"
+url = "https://doi.org/10.1007/s00421-010-1557-9"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[oue2019]
+citation = "Oue A, Saito M, Iimura Y (2019). Physiol Rep."
+doi = "10.14814/phy2.14211"
+url = "https://doi.org/10.14814/phy2.14211"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall; 5. Validation targets. Read depth as the reports record it: R18b: full."
+
+[valdezjasso2011]
+citation = "Valdez-Jasso D et al. (2011). Linear and nonlinear viscoelastic modeling of aorta and carotid pressure–area dynamics. Ann Biomed Eng."
+doi = "10.1007/s10439-010-0236-7"
+url = "https://doi.org/10.1007/s10439-010-0236-7"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.1 Arterial wall: constitutive law and parameters. Read depth as the reports record it: R18b: full."
+
+[guala2019]
+citation = "Guala A et al. (2019). Hypertens Res 42:690."
+doi = "10.1038/s41440-018-0159-5"
+url = "https://doi.org/10.1038/s41440-018-0159-5"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mceniery2008]
+citation = "McEniery CM et al. (2008). Central pressure: variability and impact of cardiovascular risk factors (ACCT II). Hypertension 51:1476."
+doi = "10.1161/HYPERTENSIONAHA.107.105445"
+url = "https://doi.org/10.1161/HYPERTENSIONAHA.107.105445"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mourad2003]
+citation = "Mourad A et al. (2003). Arm position and blood pressure. J Hum Hypertens 17:389."
+doi = "10.1038/sj.jhh.1001563"
+url = "https://doi.org/10.1038/sj.jhh.1001563"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[shykoff2001]
+citation = "Shykoff BE et al. (2001). Diameter, pressure and compliance of dorsal hand veins. Vasc Med 6:97."
+url = "https://pubmed.ncbi.nlm.nih.gov/11530971/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall; 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[vogel2020]
+citation = "Vogel F et al. (2020). Bedside hand vein inspection for central venous pressure. Am J Emerg Med 38:247."
+doi = "10.1016/j.ajem.2019.04.044"
+url = "https://doi.org/10.1016/j.ajem.2019.04.044"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.2 Venous wall. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[levick1978]
+citation = "Levick JR, Michel CC (1978). Effects of position and skin temperature on capillary pressures. J Physiol 274:97."
+doi = "10.1113/jphysiol.1978.sp012136"
+url = "https://doi.org/10.1113/jphysiol.1978.sp012136"
+read = "abstract"
+verified = "2026-11-18"
+licence = "PMC free"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mahy1995]
+citation = "Mahy IR et al. (1995). Capillary pressure during venous pressure elevation. J Physiol 485:213."
+doi = "10.1113/jphysiol.1995.sp020725"
+url = "https://doi.org/10.1113/jphysiol.1995.sp020725"
+read = "abstract"
+verified = "2026-11-18"
+licence = "PMC free"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[wiig1983]
+citation = "Wiig H, Noddeland H (1983). Interstitial fluid pressure in human skin. Scand J Clin Lab Invest 43:255."
+url = "https://pubmed.ncbi.nlm.nih.gov/6622971/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sejersted1984]
+citation = "Sejersted OM et al. (1984). Intramuscular fluid pressure during isometric contraction. J Appl Physiol 56:287."
+doi = "10.1152/jappl.1984.56.2.287"
+url = "https://doi.org/10.1152/jappl.1984.56.2.287"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sadamoto1983]
+citation = "Sadamoto T et al. (1983). Muscle tension, blood flow, pressure and EMG. Eur J Appl Physiol 51:395."
+doi = "10.1007/BF00429076"
+url = "https://doi.org/10.1007/BF00429076"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load; 4.1 Arteries and veins in arm movements. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[vedsted2006]
+citation = "Vedsted P et al. (2006). Muscle oxygenation and pressure, dynamic against static. Eur J Appl Physiol 96:165."
+doi = "10.1007/s00421-004-1216-0"
+url = "https://doi.org/10.1007/s00421-004-1216-0"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[todo1986]
+citation = "Todo Y et al. (1986). Radionuclide forearm blood volume and flow. J Nucl Med 27:192."
+url = "https://pubmed.ncbi.nlm.nih.gov/3712036/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 3.2 Venous wall; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[gizdulich1988]
+citation = "Gizdulich P, Wesseling KH (1988). Forearm arterial pressure–volume relationships. Clin Phys Physiol Meas 9:123."
+doi = "10.1088/0143-0815/9/2/004"
+url = "https://doi.org/10.1088/0143-0815/9/2/004"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[laine1998]
+citation = "Laine H et al. (1998). Blood flow, dispersion and volume in skeletal muscle in hypertension. Circulation 97:2146."
+doi = "10.1161/01.cir.97.21.2146"
+url = "https://doi.org/10.1161/01.cir.97.21.2146"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.1 Arteries and veins in arm movements; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[trudnowski1974]
+citation = "Trudnowski RJ, Rico RC (1974). Specific gravity of blood and plasma at 4 and 37 °C. Clin Chem 20:615."
+url = "https://pubmed.ncbi.nlm.nih.gov/4826961/"
+read = "not read"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: secondary quote. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[blond2000]
+citation = "Blond L, Madsen JL (2000). Scintigraphic method for local blood volume reductions. Scand J Clin Lab Invest 60:333."
+doi = "10.1080/003655100750019233"
+url = "https://doi.org/10.1080/003655100750019233"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[blond2002]
+citation = "Blond L, Madsen JL (2002). Exsanguination of the upper limb in healthy young volunteers. J Bone Joint Surg Br 84:489."
+doi = "10.1302/0301-620x.84b4.12758"
+url = "https://doi.org/10.1302/0301-620x.84b4.12758"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.2 Diameter changes with posture, flexion and contraction; 4.4 Perfusion: weight and mechanics; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[peleg2017]
+citation = "Peleg R, Katz-Leurer M (2017). Arm position and circumference measurement. Rehabil Oncol 35:72."
+doi = "10.1097/01.REO.0000000000000054"
+url = "https://doi.org/10.1097/01.REO.0000000000000054"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[schnizer1979]
+citation = "Schnizer W et al. (1979). Intra- and extravascular volume changes after static hand grip. Eur J Appl Physiol 41:131."
+doi = "10.1007/BF00421660"
+url = "https://doi.org/10.1007/BF00421660"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.2 Diameter changes with posture, flexion and contraction; 4.4 Perfusion: weight and mechanics; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[ploutzsnyder1995]
+citation = "Ploutz-Snyder LL et al. (1995). Resistance-exercise fluid shifts. Am J Physiol 269:R536."
+doi = "10.1152/ajpregu.1995.269.3.R536"
+url = "https://doi.org/10.1152/ajpregu.1995.269.3.R536"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[saab2000]
+citation = "Saab G et al. (2000). Exercise and muscle T2. J Appl Physiol 88:226."
+doi = "10.1152/jappl.2000.88.1.226"
+url = "https://doi.org/10.1152/jappl.2000.88.1.226"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[conley1996]
+citation = "Conley MS et al. (1996). Head-down tilt and muscle cross-section and T2. J Appl Physiol 81:1572."
+doi = "10.1152/jappl.1996.81.4.1572"
+url = "https://doi.org/10.1152/jappl.1996.81.4.1572"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gallasch1997]
+citation = "Gallasch E, Kenner T (1997). Arm microvibration. Eur J Appl Physiol 75:226."
+doi = "10.1007/s004210050152"
+url = "https://doi.org/10.1007/s004210050152"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 3.3 Blood pressure as a load. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[jarosz2023]
+citation = "Jarosz J et al. (2023). Blood flow restriction and rectus femoris mechanical properties at rest. Front Physiol 14:1244376."
+doi = "10.3389/fphys.2023.1244376"
+url = "https://doi.org/10.3389/fphys.2023.1244376"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: full. Values in reference/measurements/k_multi_vessels_r18b.csv."
+
+[sadeghi2019]
+citation = "Sadeghi S et al. (2019). Shear modulus of lower-leg muscles correlates with intramuscular pressure. J Biomech 83:190."
+doi = "10.1016/j.jbiomech.2018.11.045"
+url = "https://doi.org/10.1016/j.jbiomech.2018.11.045"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated in the report"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: Summary; 4.4 Perfusion: weight and mechanics; 5. Validation targets. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kang2021]
+citation = "Kang JW et al. (2021). Porcine acute compartment syndrome and shear-wave elastography. Sci Rep 11:21889."
+doi = "10.1038/s41598-021-01405-0"
+url = "https://doi.org/10.1038/s41598-021-01405-0"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: full."
+
+[sleboda2019]
+citation = "Sleboda DA et al. (2019). Passive tension increases with intramuscular fluid volume. J Exp Biol 222:jeb209668."
+doi = "10.1242/jeb.209668"
+url = "https://doi.org/10.1242/jeb.209668"
+read = "abstract"
+verified = "2026-11-18"
+licence = "PMC free"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[pournot2016]
+citation = "Pournot H et al. (2016). Local vibration and exercise-induced muscle stiffness. J Sports Sci Med 15:142."
+url = "https://www.jssm.org/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND 4.0 (numbers only)"
+notes = "Registered from the Sources table of R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 4.4 Perfusion: weight and mechanics. Read depth as the reports record it: R18b: full. No DOI found (the journal does not register them in Crossref); the url is the journal's site as the report gives it."
+
+[bank1999]
+citation = "Bank AJ, Kaiser DR, Rajala S, Cheng A (1999). In vivo human brachial artery elastic mechanics: effects of smooth muscle relaxation. Circulation 100(1):41–47."
+doi = "10.1161/01.cir.100.1.41"
+url = "https://doi.org/10.1161/01.cir.100.1.41"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bjarnegard2003]
+citation = "Bjarnegård N, Rydén Ahlgren Å, Sandgren T, Sonesson B, Länne T (2003). Age affects proximal brachial artery stiffness; differential behavior within the length of the brachial artery? Ultrasound in Medicine & Biology 29(8):1115–1121."
+doi = "10.1016/s0301-5629(03)00052-8"
+url = "https://doi.org/10.1016/s0301-5629(03)00052-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Listed in reports/r18b-vessels.md (Sources) without a section citing it by id. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bjarnegard2010]
+citation = "Bjarnegård N, Länne T (2010). Arterial properties along the upper arm in humans: age-related effects and the consequence of anatomical location. Journal of Applied Physiology 108(1):34–41."
+doi = "10.1152/japplphysiol.00479.2009"
+url = "https://doi.org/10.1152/japplphysiol.00479.2009"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.1 Arteries; 3.1 Arterial wall: constitutive law and parameters; 5. Validation targets. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[granoff2022]
+citation = "Granoff MD, Pardo JA, Johnson AR, Fleishman A, Tillotson E, Thomson S, Lee BT, Singhal D (2022). Superficial and functional lymphatic anatomy of the upper extremity. Plastic and Reconstructive Surgery 150(6):1259–1268."
+doi = "10.1097/prs.0000000000009555"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9674086/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.3 Lymphatics. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[park2010arterial]
+citation = "Park DW, Richards MS, Rubin JM, Hamilton J, Kruger GH, Weitzel WF (2010). Arterial elasticity imaging: comparison of finite-element analysis models with high-resolution ultrasound speckle tracking. Cardiovascular Ultrasound 8:22."
+doi = "10.1186/1476-7120-8-22"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2908573/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Proposed in reports/r14f-filler-tissues.md and reused by R18b (consolidated 2026-11-18). Cited in reports/r18b-vessels.md, sections: 1.4 Which surfaces slide and which are bound. Read depth as the reports record it: R14f: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."

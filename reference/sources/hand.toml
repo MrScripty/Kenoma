@@ -1,0 +1,496 @@
+# Sources for the hand, from research round R18e (reports/r18e-hand.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[wang2014-lumbrical]
+citation = "Wang K, McGlinn EP, Chung KC (2014). A biomechanical and evolutionary perspective on the function of the lumbrical muscle. Journal of Hand Surgery (Am) 39(1):149–155."
+doi = "10.1016/j.jhsa.2013.06.029"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4155599/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH author manuscript, no reuse licence"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.1 Architecture; 1.3 Moment arms; 1.4 Attachments. Read depth as the reports record it: R18e: full (Table 1 and text). Values in reference/measurements/b_multi_intrinsic_hand_architecture_r18e.csv."
+
+[valerocuevas2003]
+citation = "Valero-Cuevas FJ, Johanson ME, Towles JD (2003). Towards a realistic biomechanical model of the thumb: the choice of kinematic description may be more critical than the solution method or the variability/uncertainty of musculoskeletal parameters. Journal of Biomechanics 36:1019–1030."
+doi = "10.1016/S0021-9290(03)00061-7"
+url = "https://valerolab.org/Papers/Valero-CuevasJOB03Thumb.pdf"
+read = "full"
+verified = "2026-11-18"
+licence = "publisher PDF on lab site"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.1 Architecture; 1.3 Moment arms; 1.4 Attachments; 2.2 Ranges of motion. Read depth as the reports record it: R18e: full (Table 1)."
+
+[valerocuevas2007]
+citation = "Valero-Cuevas FJ, Yi JW, Brown D, McNamara RV, Paul C, Lipson H (2007). The tendon network of the fingers performs anatomical computation at a macroscopic scale. IEEE Transactions on Biomedical Engineering 54(6):1161–1166."
+doi = "10.1109/TBME.2006.889200"
+url = "https://valerolab.org/usc-bbdl.github.io/Papers/04203030.pdf"
+read = "full"
+verified = "2026-11-18"
+licence = "publisher PDF on lab site"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 3.1 Anatomy; 3.2 Mechanics. Read depth as the reports record it: R18e: full."
+
+[lee2015-finger]
+citation = "Lee JH, Asakawa DS, Dennerlein JT, Jindrich DL (2015). Finger muscle attachments for an OpenSim upper-extremity model. PLoS ONE 10(4):e0121712 (correction 2022, e0267620)."
+doi = "10.1371/journal.pone.0121712"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4390324/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.3 Moment arms; 6. Existing open hand models and their licences. Read depth as the reports record it: R18e: full (Table 2, methods)."
+
+[lee2008-extensor]
+citation = "Lee SW, Chen H, Towles JD, Kamper DG (2008). Effect of finger posture on the tendon force distribution within the finger extensor mechanism. Journal of Biomechanical Engineering 130(5):051014."
+doi = "10.1115/1.2978983"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2711535/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 3.1 Anatomy; 3.2 Mechanics; 8. Proposed CSV rows. Read depth as the reports record it: R18e: full. Values in reference/measurements/i_multi_extensor_hood_r18e.csv."
+
+[qian2014]
+citation = "Qian K, Traylor K, Lee SW, Ellis B, Weiss J, Kamper D (2014). Mechanical properties vary for different regions of the finger extensor apparatus. Journal of Biomechanics 47(12):3094–3099."
+doi = "10.1016/j.jbiomech.2014.06.035"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5034858/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 3.1 Anatomy; 3.2 Mechanics; 8. Proposed CSV rows. Read depth as the reports record it: R18e: full. Values in reference/measurements/i_multi_extensor_hood_r18e.csv."
+
+[hu2014]
+citation = "Hu D, Howard D, Ren L (2014). Biomechanical analysis of the human finger extensor mechanism during isometric pressing. PLoS ONE 9(4):e94533."
+doi = "10.1371/journal.pone.0094533"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3986208/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 3.1 Anatomy; 3.2 Mechanics. Read depth as the reports record it: R18e: full (results, figures' text)."
+
+[garciaelias1991a]
+citation = "Garcia-Elias M, An KN, Berglund L, Linscheid RL, Cooney WP, Chao EY (1991). Extensor mechanism of the fingers. I. A quantitative geometric study. J Hand Surg Am 16(6):1130–1136."
+doi = "10.1016/S0363-5023(10)80079-6"
+url = "https://doi.org/10.1016/S0363-5023(10)80079-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 3.1 Anatomy. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[garciaelias1991b]
+citation = "Garcia-Elias M et al. (1991). Extensor mechanism of the fingers. II. Tensile properties of components. J Hand Surg Am 16(6):1136–1140."
+doi = "10.1016/S0363-5023(10)80080-2"
+url = "https://doi.org/10.1016/S0363-5023(10)80080-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 3.2 Mechanics. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mcfarland2023]
+citation = "McFarland DC, Binder-Markey BI, Nichols JA, Wohlman SJ, de Bruin M, Murray WM (2023). A musculoskeletal model of the hand and wrist capable of simulating functional tasks. IEEE Transactions on Biomedical Engineering 70(5):1424–1435."
+doi = "10.1109/TBME.2022.3217722"
+url = "https://simtk.org/projects/arms_hand_model"
+read = "full"
+verified = "2026-11-18"
+licence = "author manuscript, fair-use notice; model \"Custom Use Agreement\""
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.1 Architecture; 2.1 Axes and segment geometry; 2.2 Ranges of motion; 2.3 Collateral ligaments, volar plate and passive moments; 3.2 Mechanics and others. Read depth as the reports record it: R18e: full."
+
+[kozin1999]
+citation = "Kozin SH, Porter S, Clark P, Thoder JJ (1999). The contribution of the intrinsic muscles to grip and pinch strength. J Hand Surg Am 24(1):64–72."
+doi = "10.1053/jhsu.1999.jhsu24a0064"
+url = "https://doi.org/10.1053/jhsu.1999.jhsu24a0064"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 1.5 Do they matter for the arm?; 7.2 Does the hand matter mechanically for the arm?. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[koh2006b]
+citation = "Koh S, Buford WL, Andersen CR, Viegas SF (2006). Intrinsic muscle contribution to the metacarpophalangeal joint flexion moment of the middle, ring, and small fingers. J Hand Surg Am 31(7):1111–1117."
+doi = "10.1016/j.jhsa.2006.03.003"
+url = "https://doi.org/10.1016/j.jhsa.2006.03.003"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.3 Moment arms. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[buford2005]
+citation = "Buford WL Jr, Koh S, Andersen CR, Viegas SF (2005). Analysis of intrinsic–extrinsic muscle function through interactive 3-dimensional kinematic simulation and cadaver studies. J Hand Surg Am 30(6):1267–1275."
+doi = "10.1016/j.jhsa.2005.06.019"
+url = "https://doi.org/10.1016/j.jhsa.2005.06.019"
+read = "not read"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 1.3 Moment arms. Read depth as the reports record it: R18e: secondary (via `wang2014-lumbrical`). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[smutz1998]
+citation = "Smutz WP, Kongsayreepong A, Hughes RE, Niebur G, Cooney WP, An KN (1998). Mechanical advantage of the thumb muscles. Journal of Biomechanics 31(6):565–570."
+doi = "10.1016/S0021-9290(98)00043-8"
+url = "https://doi.org/10.1016/S0021-9290(98)00043-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.3 Moment arms. Read depth as the reports record it: R18e: abstract; values secondary via `valerocuevas2003`. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[an1979]
+citation = "An KN, Chao EY, Cooney WP, Linscheid RL (1979). Normative model of human hand for biomechanical analysis. Journal of Biomechanics 12(10):775–788."
+doi = "10.1016/0021-9290(79)90163-5"
+url = "https://doi.org/10.1016/0021-9290(79)90163-5"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary. Read depth as the reports record it: R18e: record (used through `lee2015-finger`). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[an1983]
+citation = "An KN, Ueba Y, Chao EY, Cooney WP, Linscheid RL (1983). Tendon excursion and moment arm of index finger muscles. Journal of Biomechanics 16(6):419–425."
+doi = "10.1016/0021-9290(83)90074-X"
+url = "https://doi.org/10.1016/0021-9290(83)90074-X"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[eladoumikdachi2002a]
+citation = "Eladoumikdachi F, Valkov PL, Thomas J, Netscher DT (2002). Anatomy of the intrinsic hand muscles revisited: part I. Interossei. Plastic and Reconstructive Surgery 110(5):1211–1224."
+doi = "10.1097/01.PRS.0000024442.72140.56"
+url = "https://doi.org/10.1097/01.PRS.0000024442.72140.56"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 1.4 Attachments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[eladoumikdachi2002b]
+citation = "Eladoumikdachi F et al. (2002). … part II. Lumbricals. Plastic and Reconstructive Surgery 110(5):1225–1231."
+doi = "10.1097/00006534-200210000-00002"
+url = "https://doi.org/10.1097/00006534-200210000-00002"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 1.4 Attachments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hollister1992]
+citation = "Hollister A, Buford WL, Myers LM, Giurintano DJ, Novick A (1992). The axes of rotation of the thumb carpometacarpal joint. Journal of Orthopaedic Research 10(3):454–460."
+doi = "10.1002/jor.1100100319"
+url = "https://doi.org/10.1002/jor.1100100319"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hollister1995]
+citation = "Hollister A, Giurintano DJ, Buford WL, Myers LM, Novick A (1995). The axes of rotation of the thumb interphalangeal and metacarpophalangeal joints. Clinical Orthopaedics and Related Research 320:188–193."
+doi = "10.1097/00003086-199511000-00031"
+url = "https://doi.org/10.1097/00003086-199511000-00031"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sircar2024]
+citation = "Sircar K, Hägermann C, Scaal M, Müller LP, Dargel J, Wegmann K (2024). Thumb metacarpophalangeal joint kinematics and elongation of the ulnar collateral ligament. J Hand Surg Am 49(1):8–14."
+doi = "10.1016/j.jhsa.2023.10.001"
+url = "https://doi.org/10.1016/j.jhsa.2023.10.001"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bain2015]
+citation = "Bain GI, Polites N, Higgs BG, Heptinstall RJ, McGrath AM (2015). The functional range of motion of the finger joints. J Hand Surg Eur 40(4):406–411."
+doi = "10.1177/1753193414533754"
+url = "https://doi.org/10.1177/1753193414533754"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.2 Ranges of motion. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hume1990]
+citation = "Hume MC, Gellman H, McKellop H, Brumfield RH (1990). Functional range of motion of the joints of the hand. J Hand Surg Am 15(2):240–243."
+doi = "10.1016/0363-5023(90)90102-W"
+url = "https://doi.org/10.1016/0363-5023(90)90102-W"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.2 Ranges of motion. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kuo2012]
+citation = "Kuo PH, Deshpande AD (2012). Muscle-tendon units provide limited contributions to the passive stiffness of the index finger metacarpophalangeal joint. Journal of Biomechanics 45(15):2531–2538."
+doi = "10.1016/j.jbiomech.2012.07.034"
+url = "https://doi.org/10.1016/j.jbiomech.2012.07.034"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[knutson2000]
+citation = "Knutson JS, Kilgore KL, Mansour JM, Crago PE (2000). Intrinsic and extrinsic contributions to the passive moment at the metacarpophalangeal joint. Journal of Biomechanics 33(12):1675–1681."
+doi = "10.1016/S0021-9290(00)00159-7"
+url = "https://doi.org/10.1016/S0021-9290(00)00159-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[bettinger1999]
+citation = "Bettinger PC, Linscheid RL, Berger RA, Cooney WP, An KN (1999). An anatomic study of the stabilizing ligaments of the trapezium and trapeziometacarpal joint. J Hand Surg Am 24(4):786–798."
+doi = "10.1053/jhsu.1999.0786"
+url = "https://doi.org/10.1053/jhsu.1999.0786"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[irismetova2026]
+citation = "Irismetova D, Tolibov M, Saloydinov S, Madatov U, Nurmatova I (2026). Why the proximal interphalangeal joint stiffens: a morphological synthesis of osseous geometry, collateral ligament mechanics and the volar plate. Morphologie 110(371):101245."
+doi = "10.1016/j.morpho.2026.101245"
+url = "https://doi.org/10.1016/j.morpho.2026.101245"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[dar2023]
+citation = "Dar QA, Avoricani A, Hayes WT, Levy KH, Wang H, Koehler SM (2023). Biomechanical comparison of 3 thumb ulnar collateral ligament repair methods. J Hand Surg Am 48(1):89.e1–89.e9."
+doi = "10.1016/j.jhsa.2021.09.028"
+url = "https://doi.org/10.1016/j.jhsa.2021.09.028"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[doyle1988]
+citation = "Doyle JR (1988). Anatomy of the finger flexor tendon sheath and pulley system. J Hand Surg Am 13(4):473–484."
+doi = "10.1016/S0363-5023(88)80082-0"
+url = "https://doi.org/10.1016/S0363-5023(88)80082-0"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 4.1 Anatomy and dimensions. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[lin1989]
+citation = "Lin GT, Amadio PC, An KN, Cooney WP (1989). Functional anatomy of the human digital flexor pulley system. J Hand Surg Am 14(6):949–956."
+doi = "10.1016/S0363-5023(89)80043-7"
+url = "https://doi.org/10.1016/S0363-5023(89)80043-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 4.1 Anatomy and dimensions. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[lin1990]
+citation = "Lin GT, Cooney WP, Amadio PC, An KN (1990). Mechanical properties of human pulleys. J Hand Surg Br 15(4):429–434."
+doi = "10.1016/0266-7681(90)90085-I"
+url = "https://doi.org/10.1016/0266-7681(90)90085-I"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 4.2 Strength and stiffness. Read depth as the reports record it: R18e: abstract; 407 N secondary via `halat2025`. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[manske1977]
+citation = "Manske PR, Lesker PA (1977). Strength of human pulleys. The Hand 9(2):147–152."
+doi = "10.1016/S0072-968X(77)80009-0"
+url = "https://doi.org/10.1016/S0072-968X(77)80009-0"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 4.2 Strength and stiffness. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[rispler1996]
+citation = "Rispler D, Greenwald D, Shumway S, Allan C, Mass D (1996). Efficiency of the flexor tendon pulley system in human cadaver hands. J Hand Surg Am 21(3):444–450."
+doi = "10.1016/S0363-5023(96)80361-3"
+url = "https://doi.org/10.1016/S0363-5023(96)80361-3"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 4.4 Bowstringing and efficiency. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[phillips1996]
+citation = "Phillips C, Mass D (1996). Mechanical analysis of the palmar aponeurosis pulley in human cadavers. J Hand Surg Am 21(2):240–244."
+doi = "10.1016/S0363-5023(96)80107-9"
+url = "https://doi.org/10.1016/S0363-5023(96)80107-9"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 4.4 Bowstringing and efficiency; 5.1 Palmar aponeurosis. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[schweizer2001]
+citation = "Schweizer A (2001). Biomechanical properties of the crimp grip position in rock climbers. Journal of Biomechanics 34(2):217–223."
+doi = "10.1016/S0021-9290(00)00184-6"
+url = "https://doi.org/10.1016/S0021-9290(00)00184-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 4.2 Strength and stiffness. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[roloff2006]
+citation = "Roloff I, Schöffl VR, Vigouroux L, Quaine F (2006). Biomechanical model for the determination of the forces acting on the finger pulley system. Journal of Biomechanics 39(5):915–923."
+doi = "10.1016/j.jbiomech.2005.01.028"
+url = "https://doi.org/10.1016/j.jbiomech.2005.01.028"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 4.4 Bowstringing and efficiency. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[halat2025]
+citation = "Halát G et al. (2025). Biomechanical evaluation of a novel V-shaped A2 pulley reconstruction technique using a free palmaris longus tendon graft tenodesis. Journal of Clinical Medicine 14(4):1092."
+doi = "10.3390/jcm14041092"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11857019/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 4.1 Anatomy and dimensions; 4.2 Strength and stiffness. Read depth as the reports record it: R18e: full (methods, validation, results)."
+
+[iruretagoiena2023]
+citation = "Iruretagoiena X, Schöffl V, Balius R, Blasi M, et al. (2023). High-resolution ultrasound tendon-to-bone distances in partial and complete finger flexor A2 pulley ruptures simulated in human cadaver dissection. Frontiers in Bioengineering and Biotechnology 11:1123857."
+doi = "10.3389/fbioe.2023.1123857"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10282126/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 4.4 Bowstringing and efficiency. Read depth as the reports record it: R18e: full."
+
+[bojsen1974]
+citation = "Bojsen-Møller F, Schmidt L (1974). The palmar aponeurosis and the central spaces of the hand. Journal of Anatomy 117(1):55–68."
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1231433/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "PMC free scan"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 5.1 Palmar aponeurosis. Read depth as the reports record it: R18e: record. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[xu2022-pa]
+citation = "Xu R, Qian Z, Wu J, Liu J, Ren L, Ren L (2022). Noninvasive in vivo study on the morphology and mechanical properties of palmar aponeurosis. Journal of Biomechanics 135:111027."
+doi = "10.1016/j.jbiomech.2022.111027"
+url = "https://doi.org/10.1016/j.jbiomech.2022.111027"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 5.1 Palmar aponeurosis. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[serina1997]
+citation = "Serina ER, Mote CD, Rempel D (1997). Force response of the fingertip pulp to repeated compression — effects of loading rate, loading angle and anthropometry. Journal of Biomechanics 30(10):1035–1040."
+doi = "10.1016/S0021-9290(97)00065-1"
+url = "https://doi.org/10.1016/S0021-9290(97)00065-1"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 5.2 The skin and soft tissue of the palm. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[pawluk1999]
+citation = "Pawluk DT, Howe RD (1999). Dynamic contact of the human fingerpad against a flat surface. Journal of Biomechanical Engineering 121(6):605–611."
+doi = "10.1115/1.2800860"
+url = "https://doi.org/10.1115/1.2800860"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 5.2 The skin and soft tissue of the palm. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sgardelis2025]
+citation = "Sgardelis P, Giddins G (2025). An anatomical study of thenar and hypothenar soft tissue thickness in men and women. J Hand Surg Eur 50:826–827."
+doi = "10.1177/17531934241286388"
+url = "https://doi.org/10.1177/17531934241286388"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 5.2 The skin and soft tissue of the palm. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[schuind1992]
+citation = "Schuind F, Garcia-Elias M, Cooney WP, An KN (1992). Flexor tendon forces: in vivo measurements. J Hand Surg Am 17(2):291–298."
+doi = "10.1016/0363-5023(92)90408-H"
+url = "https://doi.org/10.1016/0363-5023(92)90408-H"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kursa2005]
+citation = "Kursa K, Diao E, Lattanza L, Rempel D (2005). In vivo forces generated by finger flexor muscles do not depend on the rate of fingertip loading during an isometric task. Journal of Biomechanics 38(11):2288–2293."
+doi = "10.1016/j.jbiomech.2004.07.035"
+url = "https://doi.org/10.1016/j.jbiomech.2004.07.035"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 7.2 Does the hand matter mechanically for the arm?; 7.3 Stages. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kong2011]
+citation = "Kong YK, Lee KS, Kim DM, Jung MC (2011). Individual finger contribution in submaximal voluntary contraction of gripping. Ergonomics 54(11):1072–1080."
+doi = "10.1080/00140139.2011.620176"
+url = "https://doi.org/10.1080/00140139.2011.620176"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[dodds2014]
+citation = "Dodds RM, Syddall HE, Cooper R, et al. (2014). Grip strength across the life course: normative data from twelve British studies. PLoS ONE 9(12):e113637."
+doi = "10.1371/journal.pone.0113637"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4256164/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mathiowetz1985]
+citation = "Mathiowetz V, Kashman N, Volland G, Weber K, Dowe M, Rogers S (1985). Grip and pinch strength: normative data for adults. Archives of Physical Medicine and Rehabilitation 66(2):69–74."
+url = "https://pubmed.ncbi.nlm.nih.gov/3970660/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[goislard2012]
+citation = "Goislard de Monsabert B, Rossi J, Berton E, Vigouroux L (2012). Quantification of hand and forearm muscle forces during a maximal power grip task. Medicine and Science in Sports and Exercise 44(10):1906–1916."
+doi = "10.1249/MSS.0b013e31825d9612"
+url = "https://doi.org/10.1249/MSS.0b013e31825d9612"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 7.2 Does the hand matter mechanically for the arm?. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[simtk-hand-muscle]
+citation = "SimTK project \"Human hand muscle attachments for an OpenSim upper-extremity model\" (2nd-Hand), licence \"2nd_Hand_Model\" (MIT Use Agreement)."
+url = "https://simtk.org/projects/hand_muscle"
+read = "abstract"
+verified = "2026-11-18"
+licence = "MIT Use Agreement (text not read)"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: registry. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[simtk-arms-hand]
+citation = "SimTK project ARMS hand and wrist model and tutorials."
+url = "https://simtk.org/projects/arms_hand_model"
+read = "abstract"
+verified = "2026-11-18"
+licence = "Custom Use Agreement (text not read)"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: registry. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[simtk-upexdyn]
+citation = "SimTK project Upper Extremity Dynamic Model (MoBL-ARMS)."
+url = "https://simtk.org/projects/upexdyn"
+read = "abstract"
+verified = "2026-11-18"
+licence = "Creative Commons ANC Use Agreement"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: registry. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mano-licence]
+citation = "MANO model licence page, Max-Planck-Gesellschaft."
+url = "https://mano.is.tue.mpg.de/license.html"
+read = "full"
+verified = "2026-11-18"
+licence = "non-commercial scientific research only; no redistribution"
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: full (licence page)."
+
+[gangi2024]
+citation = "Gangi LR, Pagon AD, Pellicore MJ, Kroupa KR, Murphy LA, Ateshian GA, Hung CT (2024). Synovium friction properties are influenced by proteoglycan content. Journal of Biomechanics 174:112272."
+doi = "10.1016/j.jbiomech.2024.112272"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11825662/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "NIH author manuscript (licence not stated)"
+notes = "Proposed in reports/r14e-bursae.md and reused by R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 4.3 Friction. Read depth as the reports record it: R14e: partial (methods, results). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[uchiyama2008]
+citation = "Uchiyama S, Amadio PC, Berglund LJ, An KN (2008). Analysis of the gliding pattern of the canine flexor digitorum profundus tendon through the A2 pulley. Journal of Biomechanics 41(6):1281–1288."
+doi = "10.1016/j.jbiomech.2008.01.011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2390895/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+notes = "Proposed in reports/r14e-bursae.md and reused by R18e, R18g (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 4.3 Friction. Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.1 The method; 2.2 Values. Read depth as the reports record it: R14e: partial. Not read in full, so its values are leads or second-hand, not acceptance targets."

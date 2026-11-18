@@ -1,0 +1,24 @@
+quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
+cortical elastic modulus longitudinal,human femur,17.9,GPa,3.9,SD,,specimens about 1 cm,Table 1,full,cited fact: from Reilly & Burstein 1975 (reilly1975) as compiled in the review,morgan-bone-2018
+cortical elastic modulus longitudinal,human femur elderly,18.16,GPa,1.88,SD,,specimens about 1 cm,Table 1,full,cited fact: from Mirzaali 2016 (mirzaali2016) as compiled in the review,morgan-bone-2018
+cortical elastic modulus transverse,human femur,10.1,GPa,2.4,SD,,,Table 1,full,cited fact: Reilly & Burstein,morgan-bone-2018
+cortical shear modulus,human femur,3.3,GPa,0.4,SD,,,Table 1,full,cited fact: second value 6.07 +/- 0.57 GPa,morgan-bone-2018
+cortical tensile yield strain longitudinal,human femur,0.67,%,0.04,SD,,0.2 % offset,Table 1,full,cited fact,morgan-bone-2018
+cortical tensile yield stress longitudinal,human femur,71.56,MPa,10.19,SD,,0.2 % offset,Table 1,full,cited fact,morgan-bone-2018
+cortical compressive ultimate stress longitudinal,human femur,205,MPa,17.3,SD,,,Table 1,full,cited fact: second value 153.59 MPa,morgan-bone-2018
+bone tissue density,human adult,2.0,g/cm3,,none,,cortical and trabecular,section 2.2.2,full,cited fact: varies little in adults,morgan-bone-2018
+trabecular modulus-density exponent,"vertebra, tibia, trochanter, femoral neck",1.49-2.18,1,,range,142,"61 donors, 67 +/- 15 y, on-axis",Abstract,abstract,cited fact: coefficients are site-specific,morgan2003
+trabecular strain-rate exponent,human,0.06,1,,none,,modulus and strength,section 2.2.4,full,cited fact,morgan-bone-2018
+humerus proximal diaphysis cortical thickness,cadaver,4.4,mm,1.0,SD,19,radiograph at two levels,Abstract,abstract,cited fact: thicker at 70 y or younger,tingart2003
+humerus biomechanical length,male,298.3,mm,24.5,SD,43,"cadaver pairs, 18-74 y, CT",Table 1,full,cited fact: female 274.6 (21.1) mm,drew2019
+tibial midshaft peak strain vigorous activity,2 subjects,2000,microstrain,,about,2,implanted gauges; zigzag running,Abstract,abstract,cited fact: about 3 times walking,burr1996
+distal radius peak compressive strain push-ups and falls,women,1345-3146,microstrain,,median range,10,bone staple on the dorsal metaphysis,Abstract,abstract,cited fact,foldhazy2005
+distal radius strain rate falls,women,18582-45954,microstrain/s,,range,10,bone staple,Abstract,abstract,cited fact,foldhazy2005
+peak humeral axial torque pitching,professional pitchers,92,N m,16,SD,25,game situations,Abstract,abstract,cited fact: 48 % of theoretical strength,sabick2004
+humerus torsional failure torque,cadaver with tenodesis button,54.11,N m,22.01,SD,13,1 deg/s external rotation,Abstract,abstract,cited fact: 26.87 +/- 5.83 deg at failure,khalid2020
+periosteum axial modulus stiff region,sheep femur,25.67,MPa,6.87,SD,,"2 y ewes, 0.004 mm/s",Abstract,full,cited fact: toe 1.93 +/- 0.14 MPa,mcbride2011
+periosteum circumferential modulus,sheep femur,4.41,MPa,1.21,SD,,2 y ewes,Abstract,full,cited fact: no toe region,mcbride2011
+periosteum axial shrinkage on excision,sheep femur,33-47,%,,range,,by aspect,Abstract,full,"cited fact: area 44-54 %, circumferential 9-19 %",mcbride2011
+humerus bone mass (derived),BodyParts3D atlas,0.224,kg,0.196-0.252,range over parameters,1,"slab composition model on the atlas mesh, tools/research/r18f/r18f_bones.py",R18f section 2,derived,"computed here: atlas geometry (bodyparts3d-2009) with tissue density 2.0 g/cm3 (morgan-bone-2018) and judged marrow densities; not checked against a weighing",bodyparts3d-2009; morgan-bone-2018
+ulna bone mass (derived),BodyParts3D atlas,0.057,kg,,none,1,as above,R18f section 2,derived,computed here; ulna and radius together 0.096-0.133 kg over the parameters,bodyparts3d-2009; morgan-bone-2018
+radius bone mass (derived),BodyParts3D atlas,0.058,kg,,none,1,as above,R18f section 2,derived,computed here,bodyparts3d-2009; morgan-bone-2018

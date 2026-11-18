@@ -19,25 +19,25 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 | Tissue | Research | Model | Simulation | Labs | Proofs | Chapter |
 |---|---|---|---|---|---|---|
 | Rigid skeleton (thorax, humerus, ulna, radius, hand as one body) | ✓ | ✓ | ✓ | ✓ | ◐ | ✓ |
-| Bone as a tissue (cortical, trabecular, marrow, periosteum, entheses) | ▶ R18f | ○ | ○ (rigid) | ○ | ○ | ○ |
-| Scapula, clavicle, carpals as moving bodies | ▶ R18c, R18d | ◐ volume geometry | ○ | ○ | ○ | ○ |
+| Bone as a tissue (cortical, trabecular, marrow, periosteum, entheses) | ✓ r18f | ○ | ○ (rigid) | ○ | ○ | ○ |
+| Scapula, clavicle, carpals as moving bodies | ✓ r18c, r18d | ◐ volume geometry | ○ | ○ | ○ | ○ |
 | Line muscles, 45 from shoulder to wrist | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 3-D muscle, the 9 elbow muscles | ✓ | ✓ | ✓ | ◐ | ◐ | ✓ |
 | 3-D muscle, the other ~36 shoulder and forearm muscles | ✓ r14k | ◐ volume labels | ○ | ○ | ○ | ○ |
-| Hand intrinsic muscles, finger joints, extensor hood | ▶ R18e | ○ | ○ | ○ | ○ | ○ |
+| Hand intrinsic muscles, finger joints, extensor hood | ✓ r18e | ○ | ○ | ○ | ○ | ○ |
 | Tendons and aponeuroses | ✓ | ✓ | ✓ (Prony damping) | ◐ | ◐ | ✓ |
-| Tendon sheaths, paratenon, retinacula, pulleys | ▶ R18g (+ R18d, R18e) | ○ | ○ | ○ | ○ | ○ |
-| Elbow ligaments and capsule | ✓ | ✓ | ✓ (joint labs, seated elbow) | ✓ | ◐ | ✓ |
-| Elbow cartilage | ✓ | ✓ | ✓ | ✓ | ◐ | ✓ |
-| Shoulder joints: capsule, GH ligaments, labrum, cartilage, AC/SC | ▶ R18c | ○ | ○ | ○ | ○ | ○ |
-| Wrist, DRUJ, TFCC, carpal ligaments, interosseous membrane | ▶ R18d | ◐ IOM label | ○ | ○ | ○ | ○ |
+| Tendon sheaths, paratenon, retinacula, pulleys | ✓ r18g (+ r18d, r18e) | ○ | ○ | ○ | ○ | ○ |
+| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ | ✓ (joint labs, seated elbow) | ✓ | ◐ | ✓ |
+| Elbow cartilage | ✓ (+ r18h) | ✓ | ✓ | ✓ | ◐ | ✓ |
+| Shoulder joints: capsule, GH ligaments, labrum, cartilage, AC/SC | ✓ r18c | ○ | ○ | ○ | ○ | ○ |
+| Wrist, DRUJ, TFCC, carpal ligaments, interosseous membrane | ✓ r18d | ◐ IOM label | ○ | ○ | ○ | ○ |
 | Deep fascia, septa, aponeurotic sheets | ✓ r14g, r14g2 | ◐ volume label | ◐ (membrane variants; sliding sleeve queued) | ○ | ○ | ◐ |
 | Intermuscular filler (loose connective tissue) | ✓ r14f, r14i | ◐ volume label | ○ | ○ | ○ | ○ |
 | Bursae | ✓ r14e | ○ | ○ | ○ | ○ | ○ |
 | Fat: subcutaneous, axillary, elbow fat pads | ✓ r14f | ◐ volume labels | ○ | ○ | ○ | ○ |
 | Skin | ✓ r14h | ◐ volume label | ○ | ○ | ○ | ○ |
-| Nerves and neurovascular bundles | ▶ R18a | ○ | ○ | ○ | ○ | ○ |
-| Arteries, veins, lymphatics | ▶ R18b | ○ | ○ | ○ | ○ | ○ |
+| Nerves and neurovascular bundles | ✓ r18a | ○ | ○ | ○ | ○ | ○ |
+| Arteries, veins, lymphatics | ✓ r18b | ○ | ○ | ○ | ○ | ○ |
 
 ## Order of building
 
@@ -62,6 +62,18 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 - the elbow follow-ups (R18h, then a joint round 5).
 
 **For each step,** a book agent writes the chapter, labs and proofs once the model's behaviour is settled. Chapters follow the existing parts: `book/src/tissue`, `joints`, `interfaces`, `arm`.
+
+## Findings that change the build plan
+
+From research round R18 (2026-11-18). Each is a proposal from its report; none is built.
+
+- **R18d:** the failing wrist-strength test is traced to one-sided tendon wraps: with the wrist extended, the radial extensors bowstring and their moment arms grow 1.46–1.57 times, where measured moment arms stay nearly constant. A two-sided retinaculum wrap is proposed (the flexion checks re-baselined with it); the hand stays rigid. *Owner decision pending.*
+- **R18f:** the ulna and radius bodies share one centre of mass 1.6 mm from the pronation axis, while the bones' own centroids are 54 mm apart, so each needs its own mass properties. Rigid bones are justified for joint and muscle results; a post-processor for beam strain in each long bone (and a bending error budget on hand position) is proposed. *Owner decision pending.*
+- **R18e:** stage H1, one lumped grasp joint per hand closed by FDS, FDP and FPL and opened by the extensors, with a handle contact, so that a held weight loads the finger flexors and through them the wrist and elbow. *Owner decision pending.*
+- **R18c:** the atlas girdle pose is not the measured resting posture (about 24° more retracted than the measured resting angles), so the kinematic girdle should start from a re-posed scapula; an acromion and coracoid surface for the subacromial arch is proposed for the muscle lines. *Owner decision pending.*
+- **R18g:** there is no synovial sheath at the elbow (distal biceps and triceps have paratenon only); sheaths need interface laws chosen per pair of surfaces, and Coulomb friction on a tied interface is the one new law, needed later. *Owner decision pending.*
+- **R18b and R18a:** arterial vessels as rods that go slack and buckle (a calibrated GOH law with contact) and veins as compressible channels in the filler; nerves as sliding lines through tied rings, coupled one way (they read the tissue's motion and push nothing back; their force is under 3 % of the gravity moment). *Owner decision pending.*
+- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Owner decision pending.*
 
 ## Rules carried by every round
 
