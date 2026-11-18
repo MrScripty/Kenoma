@@ -1085,6 +1085,7 @@ pub fn build(
                             sense: winding.sense(),
                             least_turn: round(winding.least_turn),
                             ends: None,
+                            held: false,
                         },
                     }
                 }
@@ -1195,6 +1196,12 @@ pub fn build(
                             "wrist flexion and deviation"
                         })
                     ));
+                    if let Some(held) = &wrap.held_by {
+                        notes.push(format!(
+                            "held on the wrist cylinder on both sides by the {}: {}",
+                            held.structure, held.note
+                        ));
+                    }
                     WrapDefinition {
                         after_point,
                         body: "radius".into(),
@@ -1205,6 +1212,7 @@ pub fn build(
                             sense: winding.sense(),
                             least_turn: round(winding.least_turn),
                             ends: None,
+                            held: wrap.held_by.is_some(),
                         },
                     }
                 }
@@ -1293,6 +1301,7 @@ pub fn build(
                             sense: winding.sense(),
                             least_turn: round(winding.least_turn),
                             ends: Some([round(reach.0), round(reach.1)]),
+                            held: false,
                         },
                     }
                 }

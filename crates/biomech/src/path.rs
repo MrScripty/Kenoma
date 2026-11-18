@@ -140,6 +140,7 @@ impl MusclePath {
                 sense,
                 least_turn,
                 ends,
+                held,
             } => Obstacle::Spool {
                 point: kinematics.point(item.link, &point)?,
                 axis: rotation * axis,
@@ -147,6 +148,7 @@ impl MusclePath {
                 sense,
                 least_turn,
                 ends,
+                held,
             },
         })
     }

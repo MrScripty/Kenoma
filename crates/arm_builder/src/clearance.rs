@@ -301,6 +301,7 @@ fn world_obstacle(item: &PathWrap, kinematics: &Kinematics) -> Result<Obstacle, 
             sense,
             least_turn,
             ends,
+            held,
         } => Obstacle::Spool {
             point: point(&on_axis)?,
             axis: rotation * axis,
@@ -308,6 +309,7 @@ fn world_obstacle(item: &PathWrap, kinematics: &Kinematics) -> Result<Obstacle, 
             sense,
             least_turn,
             ends,
+            held,
         },
     })
 }

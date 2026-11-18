@@ -773,9 +773,12 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
     let quoted = Quoted {
         strayed: 0.30,
         ended: 0.01,
-        work: 9.88, // 9.85 before round P17's 85 mm medial head of triceps
+        // 9.88 and 9.01 J before the line-model round wrist-hand held the
+        // wrist tendons under their retinacula; 9.85 and 8.98 before round
+        // P17's 85 mm medial head of triceps.
+        work: 9.90,
         lost: 0.87,
-        gained: 9.01, // 8.98
+        gained: 9.03,
         tendons: 0.0,
         activations: [
             ("infraspinatus", 0.80),
@@ -829,12 +832,15 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // 0.28°, 10.52, 0.87, 9.65 and 0.47 J, 0.79, 0.68, 0.56); the chapter
     // is to follow.
     let quoted = Quoted {
-        strayed: 1.67,
-        ended: 0.11,
-        work: 10.55, // 10.51 before round P17's 85 mm medial head of triceps
+        // 1.67°, 0.11°, 10.55, 9.68 and 0.47 J before the line-model round
+        // wrist-hand held the wrist tendons under their retinacula; 10.51,
+        // 9.65 and 0.46 J before round P17's 85 mm medial head of triceps.
+        strayed: 1.57,
+        ended: 0.08,
+        work: 10.64,
         lost: 0.87,
-        gained: 9.68,  // 9.65
-        tendons: 0.47, // 0.46
+        gained: 9.77,
+        tendons: 0.54,
         activations: [
             ("infraspinatus", 0.78),
             ("deltoid_acromial", 0.68),
@@ -906,7 +912,7 @@ struct Quoted {
 fn check_quoted(run: &WholeArmRun, quoted: &Quoted) -> TestResult {
     let largest = |values: &[f64]| values.iter().fold(0.0_f64, |most, v| most.max(v.abs()));
     let round = 0.006;
-    for (what, found, said) in [
+    let found = [
         (
             "largest stray",
             largest(&run.strayed).to_degrees(),
@@ -921,7 +927,11 @@ fn check_quoted(run: &WholeArmRun, quoted: &Quoted) -> TestResult {
         ("damping loss", run.lost, quoted.lost),
         ("energy gained", run.gained, quoted.gained),
         ("tendon energy gained", run.tendon_gained, quoted.tendons),
-    ] {
+    ];
+    for (what, found, said) in &found {
+        println!("{what}: {found:.4} (quoted {said})");
+    }
+    for (what, found, said) in found {
         assert!(
             (found - said).abs() < round,
             "{what}: {found} against {said}"
@@ -937,6 +947,7 @@ fn check_quoted(run: &WholeArmRun, quoted: &Quoted) -> TestResult {
             .position(|muscle| muscle == name)
             .ok_or_else(|| format!("no muscle {name}"))?;
         let found = run.activation[muscle];
+        println!("{name}: largest activation {found:.4} (quoted {said})");
         assert!(
             (found - said).abs() < round,
             "{name}: {found} against {said}"

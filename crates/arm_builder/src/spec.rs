@@ -354,6 +354,20 @@ pub struct WrapSpec {
     /// span's first point, which fixes the way it winds.
     #[serde(default)]
     pub passes: Option<Side>,
+    /// For the wrist: the structure that holds the tendon against the bones
+    /// on both sides of the joint (the extensor retinaculum, the flexor
+    /// retinaculum, a fibro-osseous tunnel), with its sources. The path is
+    /// then held on the cylinder and does not bowstring.
+    #[serde(default)]
+    pub held_by: Option<HeldBy>,
+}
+
+/// What holds a tendon on its wrapping surface, and the evidence for it.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HeldBy {
+    pub structure: String,
+    pub note: String,
 }
 
 /// Fibre properties copied from a published table.

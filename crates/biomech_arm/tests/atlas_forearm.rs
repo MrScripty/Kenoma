@@ -380,6 +380,56 @@ fn wrist_moment_arms_compared_with_measurements() -> TestResult {
 }
 
 #[test]
+fn tendons_held_by_the_retinacula_keep_their_wrist_moment_arms() -> TestResult {
+    // Target T-W1 of R18d: measured wrist moment arms are "consistent
+    // throughout a full range of flexion–extension" (horii1993, abstract),
+    // and in the OpenSim wrist model (gonzalez1997) ECRB's changes by 2 %
+    // and ECRL's by 10 % from the straight wrist to 45° of extension. The
+    // extensors under the extensor retinaculum, FCR in its tunnel and the
+    // finger flexors under the flexor retinaculum must keep their moment
+    // arm within 10 per cent over 45° towards the side they lie on, where a
+    // free tendon would bowstring (ECRB rose 46 %, ECRL 57 % and FCR 36 %
+    // before they were held; R18d section 7.2). Palmaris longus, which runs
+    // over the flexor retinaculum, not under it, is free to bowstring.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let at = |angle: f64| pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", angle)]);
+    println!("muscle: wrist moment arm straight | at 45° towards its side (mm) | ratio");
+    let mut ratios = HashMap::new();
+    for (muscle, towards) in [
+        ("extensor_carpi_radialis_brevis", -45.0),
+        ("extensor_carpi_radialis_longus", -45.0),
+        ("extensor_digitorum", -45.0),
+        ("extensor_indicis", -45.0),
+        ("extensor_digiti_minimi", -45.0),
+        ("extensor_pollicis_longus", -45.0),
+        ("flexor_carpi_radialis", 45.0),
+        ("flexor_digitorum_superficialis", 45.0),
+        ("flexor_digitorum_superficialis_radial", 45.0),
+        ("flexor_digitorum_profundus", 45.0),
+        ("flexor_pollicis_longus", 45.0),
+        ("palmaris_longus", 45.0),
+    ] {
+        let straight = moment_arm(&arm, muscle, "wrist_flexion", &at(0.0)?)?;
+        let bent = moment_arm(&arm, muscle, "wrist_flexion", &at(towards)?)?;
+        let ratio = bent / straight;
+        println!(
+            "{muscle}: {:.1} | {:.1} | {ratio:.2}",
+            straight * 1e3,
+            bent * 1e3
+        );
+        ratios.insert(muscle, ratio);
+    }
+    for (muscle, ratio) in &ratios {
+        if *muscle == "palmaris_longus" {
+            assert!(*ratio > 1.1, "{muscle} {ratio:.2}");
+        } else {
+            assert!((0.9..=1.1).contains(ratio), "{muscle} {ratio:.2}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn forearm_rotation_moment_arms_compared_with_measurements() -> TestResult {
     let arm = Arm::atlas(Tendon::Rigid)?;
     let at = |muscle: &str, elbow: f64, pronation: f64| -> Result<f64, Box<dyn Error>> {
@@ -719,16 +769,18 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
         );
         deviations.push((model - mean) / sd);
     }
-    // Extension and radial deviation: within one and a half standard
-    // deviations of the ten men's mean.
+    // Extension within one standard deviation of the ten men's mean, radial
+    // deviation within one and a half.
     //
-    // Failing since modelling round M-A (issue I47), left failing as a
-    // measured disagreement (register finding wrist-strength-across-studies):
-    // extension peaks at 11.5 N·m at 45° of extension, +2.1 SD (8.2, +0.5,
-    // before), although with the wrist straight it is 7.4 N·m, what these
-    // men and the men of five other studies did (next test); flexion at 40°
-    // is +1.5 SD and ulnar deviation +3.8 SD, as they are against every
-    // registered study.
+    // Failing from modelling round M-A (issue I47) to the line-model round
+    // wrist-hand: extension peaked at 11.5 N·m at 45° of extension, +2.1
+    // SD, because the radial extensors' tendons ran straight across the
+    // back of the extended wrist and gained leverage (bowstringing; ECRB
+    // 11.0 mm straight, 16.1 mm at 45°, R18d section 7). The extensor
+    // retinaculum holds them (azad2022, brody2015, shah2020), and measured
+    // moment arms stay nearly constant (horii1993); held on their wrist
+    // cylinders the model's peak is 7.6 N·m at 45°, +0.3 SD, as R18d
+    // derived (7.3 to 7.9 N·m).
     assert!(deviations[1].abs() < 1.0, "extension {deviations:?}");
     assert!(deviations[2].abs() < 1.5, "radial {deviations:?}");
     // The measured extension moment was nearly constant from 30° of flexion
@@ -743,10 +795,15 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
             "extension {found:.1} N·m at {angle}°"
         );
     }
-    // Flexion. The measured moment was greatest at 40° of flexion; there the
-    // model holds what the men did. But the model's flexion moment goes on
-    // rising as the wrist extends, to a peak at full extension two standard
-    // deviations above the men's peak, where theirs fell. Its flexors are
+    // Flexion, re-baselined with extension when the flexor tendons were held
+    // in the carpal tunnel and FCR's tunnel (line-model round wrist-hand).
+    // The measured moment was greatest at 40° of flexion; there the model
+    // holds what the men did (15.7 N·m, +0.95 SD; 17.6, +1.5 SD, with the
+    // flexors free to bowstring). But the model's flexion moment goes on
+    // rising as the wrist extends, to a peak at 50° of extension about two
+    // standard deviations above the men's peak, where theirs fell. Holding
+    // the tendons did not move that peak (19.3 against 19.2 N·m): with the
+    // wrist extended the flexors were already on their cylinders. Its flexors are
     // near their optimal length with the wrist straight (the rule for
     // muscles without a measurement puts 0.94 of optimal at the middle of
     // each muscle's range) and their leverage hardly changes with wrist
@@ -761,8 +818,11 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     let (found, _) = strength(&arm, "wrist_flexion", &at_measured_peak)?;
     println!("flexion at 40° of flexion: {found:.1} N·m | {mean} ({sd})");
     assert!(((found - mean) / sd).abs() < 1.0, "{found:.1} N·m at 40°");
+    // The peak lies in extension, at 50° (it has since modelling round M-A;
+    // this check, written when the peak was at full extension, asked for
+    // more than 50° and went unchecked behind the failing extension check).
     assert!(
-        at_flexion < -50.0,
+        (-60.0..=-40.0).contains(&at_flexion),
         "the model's flexion peak is at {at_flexion}°"
     );
     assert!(
@@ -978,10 +1038,11 @@ fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
         "weighted mean difference in SDs: extension {extension:+.2}, flexion {flexion:+.2}, \
          ulnar deviation {ulnar:+.2}, radial deviation {radial:+.2}"
     );
-    // Extension with the wrist straight or a little extended is what these
-    // men did, on average: the model's peak above delp1996's lies at 45° of
-    // extension, where its extensor tendons, held by no retinaculum, gain
-    // leverage (register finding wrist-strength-across-studies).
+    // Extension with the wrist straight or a little extended is about what
+    // these men did, on average (−0.55 SD; +0.05 before the line-model round
+    // wrist-hand held the extensor tendons under their retinaculum, which
+    // took the leverage they gained by bowstringing; register finding
+    // wrist-strength-across-studies).
     assert!(extension.abs() < 1.0, "extension {extension:+.2}");
     // Flexion and ulnar deviation are above every one of these studies; a
     // known disagreement, held here so that a change is noticed (the
@@ -1024,29 +1085,26 @@ fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
             outside.insert(muscle.name.as_str(), (shortest, longest));
         }
     }
-    // Two muscles leave the range 0.4 to 1.7, both by shortening, and both
-    // cross the elbow as well as the wrist:
+    // One muscle leaves the range 0.4 to 1.7, by shortening; it crosses the
+    // elbow as well as the wrist. Extensor carpi radialis longus shortens to
+    // 0.33 of its optimal length when the elbow is fully flexed with the
+    // wrist fully extended and turned towards the thumb. Its elbow moment
+    // arm, which agrees with those measured (Murray et al. 2002), takes
+    // three quarters of its optimal fibre length over the elbow's range by
+    // itself.
     //
-    // - Extensor carpi radialis longus shortens to 0.30 of its optimal
-    //   length when the elbow is fully flexed with the wrist fully extended
-    //   and turned towards the thumb. Its elbow moment arm, which agrees
-    //   with those measured (Murray et al. 2002), takes three quarters of
-    //   its optimal fibre length over the elbow's range by itself.
-    // - Flexor carpi radialis shortens to just under 0.40 when the elbow is
-    //   fully flexed with the wrist fully flexed.
-    //
-    // Before modelling round M-A extensor carpi radialis brevis (to 0.27)
-    // and palmaris longus (0.34) did as well, and the long extensor reached
+    // Flexor carpi radialis shortened to just under 0.40 with the elbow and
+    // the wrist fully flexed until its tendon was held in its tunnel (line
+    // model round wrist-hand): free, it bowstrung in flexion and its path
+    // shortened the more. Before modelling round M-A extensor carpi
+    // radialis brevis (to 0.27) and palmaris longus (0.34) left the range
+    // as well, and the long extensor reached
     // 0.20: the round's operating lengths (the middle of a muscle's range
     // at 1.00 of optimal length, not 0.94, and the short extensor's own
     // measured 1.26 at the neutral wrist) put all of them longer.
     let mut names: Vec<&str> = outside.keys().copied().collect();
     names.sort_unstable();
-    assert_eq!(
-        names,
-        ["extensor_carpi_radialis_longus", "flexor_carpi_radialis"],
-        "{outside:?}"
-    );
+    assert_eq!(names, ["extensor_carpi_radialis_longus"], "{outside:?}");
     for (name, (shortest, longest)) in &outside {
         assert!(
             *shortest > 0.15 && *longest < 1.7,

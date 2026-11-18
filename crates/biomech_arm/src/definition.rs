@@ -233,6 +233,11 @@ pub enum Surface {
     /// bone: it reaches from the first to the second of those heights along
     /// the axis, measured from `point`, and a path that would touch it
     /// beyond an end is straight.
+    ///
+    /// With `held` the path is held on the surface on both sides, as a
+    /// retinaculum or a fibro-osseous tunnel holds a tendon at the wrist:
+    /// it does not lift off (bowstring) where a free path would, and its
+    /// moment arm about the axis stays the radius (`Obstacle::Spool`).
     Cylinder {
         point: [f64; 3],
         axis: [f64; 3],
@@ -242,11 +247,17 @@ pub enum Surface {
         least_turn: f64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         ends: Option<[f64; 2]>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        held: bool,
     },
 }
 
 fn is_zero(value: &f64) -> bool {
     *value == 0.0
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 /// Which way round a cylinder the path goes from its first point to its
