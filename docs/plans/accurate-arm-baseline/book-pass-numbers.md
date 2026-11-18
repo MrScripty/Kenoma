@@ -457,3 +457,11 @@ The atlas elbow, which the book's chapters and labs run, is unchanged, so nothin
   - The tie's lever is 8–19 mm, against the 31–37 mm R17 derives.
   - So the cut joint stays linear only to 4 N·m, at 0.58–0.64 N·m/° against `solitro2021`'s 1.26 ± 0.32. By 5 N·m the head is levered off the capitellum.
 - **Candidate new section** (R17 section 6, "Travel without stretch"): the 1 mm offset that gives the measured travel with no stretch of the ring is now a model fact the section can cite.
+
+## From round P21 (the two unexplained failures; `reports/p21-two-failures.md`)
+
+Nothing changes while `Tracking::stretch_from_present_pose` is off. If the owner makes it the default:
+
+- **`book/src/muscle/whole-arm-1d.md` line 301** ("The arm still follows its target, to within 0.22°"): becomes 0.040° on the dev build (re-measure on the lab's build). The fibre work (8.926 J) and the energy gained (8.221 J) are unchanged to three figures.
+- **Every chapter number from a stretching-tendon run that plans ahead** (whole arm in `atlas_shoulder.rs`, `real_elbow.rs`, the `weight_curl`, `reach_task` and `real_elbow` labs): re-measure. None was re-measured in P21.
+- **I47's explanation** wherever the book or the issues give the curl's stray as tendon-force lag: the cause was the controller finding the tendon's rate of stretch at the predicted pose's path length.

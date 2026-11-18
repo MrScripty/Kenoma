@@ -240,6 +240,11 @@ pub struct Command {
     pub shortfall: DVector<f64>,
 }
 
+/// What a planned-ahead reckoning knows of the present instant: the joint
+/// speeds now and, with [`Tracking::stretch_from_present_pose`], each
+/// muscle's path length and lengthening speed in the present pose.
+type Present<'a> = (&'a DVector<f64>, Option<&'a [(f64, f64)]>);
+
 /// The excitation that changes activation `a` at `rate` per second, or the
 /// nearest excitation between `floor` and 1 when that rate is out of reach.
 fn excitation_for_rate(
@@ -477,7 +482,7 @@ impl Model {
         target: &Target,
         tracking: Tracking,
         found: Option<&[PathState]>,
-        present: Option<(&DVector<f64>, Option<&[(f64, f64)]>)>,
+        present: Option<Present<'_>>,
     ) -> Result<Command, ModelError> {
         let StateParts {
             q,
@@ -631,7 +636,7 @@ impl Model {
         target: &Target,
         tracking: Tracking,
         found: Option<&[PathState]>,
-        present: Option<(&DVector<f64>, Option<&[(f64, f64)]>)>,
+        present: Option<Present<'_>>,
     ) -> Result<Command, ModelError> {
         let StateParts {
             q,
