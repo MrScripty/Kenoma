@@ -433,3 +433,20 @@ Nothing in the book changes while the seated elbow stays an option and the play 
 - **Wherever the 0.9-1.3 N·m/° target at 90° is quoted** (R14l's C4 and the posterior bundle's test b, e.g. `book/src/joints/ligaments-3d.md`), it is a post-slack slope of whole cadaver preparations (R16); like for like, the cadaver secants are 0.38-0.66 (roth2021) and ≤ 0.41 N·m/° (solitro2021). R14l's derived 17-39 N/mm of missing medial stiffness is withdrawn.
 
 **Checked, no change** (book pass P17, 0a4d7c7f): the seated elbow is not the default; no chapter quotes the 0.9–1.3 N·m/° target.
+
+## From joint round 4 (R17 on the seated elbow: the radial head's oval and centre, its travel, Solitro's rig with flexion free, Eckstein's denominator; `reports/joint-round4-r17.md`)
+
+The atlas elbow, which the book's chapters and labs run, is unchanged, so nothing in the book changes while the seated elbow is not the default elbow. If the seated elbow is adopted, the proposals above change again:
+
+- **`book/src/joints/real-elbow.md`, wherever the seated radius is described.**
+  - The radius has play in its ring by default, at `biewener2019`'s whole-joint secants of 25.8 and 57.1 N/mm.
+  - Its head is an oval whose long axis points at the notch at +33° of pronation (`deschrijver2019`).
+  - Its centre lies 1.0 mm off the forearm's axis, derived from `baeyens2006` over `matsuki2010`'s 157°.
+  - Unloaded, the head travels 1.22 mm on the ulna from supination to pronation (`kim2011`: 1.17 ± 0.56 mm). With each rotator pulling 40–80 N it travels 1.76–2.64 mm.
+- **The incongruity sentence** (joint round 3's 54.7 % at 1280 N). Over the notch's articular outline, which is Eckstein's denominator, the contact is 6.7–18.6 % at 10 N and 60.0–65.2 % at 1280 N, for contact gaps of 0–0.1 mm. Eckstein measured 10 % and 64–73 %.
+- **The seated curl's quoted numbers** (joint round 3's 0.109°, 9.193 J, 2267 steps). With the play they become 0.669°, 9.430 J and 3499 steps. The deepest overlap is 67.9 % of the cartilage, and the peak joint force is 368 N (323 N ulnar, 69 N radial).
+- **Wherever the valgus restraint after the anterior bundle is cut is discussed** (e.g. `book/src/joints/ligaments-3d.md`).
+  - In the model the radial head is the pivot, 19–26 mm lateral of the trochlea's middle (the capitellum is at 24 mm), and the posterior bundle is the tie.
+  - The tie's lever is 8–19 mm, against the 31–37 mm R17 derives.
+  - So the cut joint stays linear only to 4 N·m, at 0.58–0.64 N·m/° against `solitro2021`'s 1.26 ± 0.32. By 5 N·m the head is levered off the capitellum.
+- **Candidate new section** (R17 section 6, "Travel without stretch"): the 1 mm offset that gives the measured travel with no stretch of the ring is now a model fact the section can cite.

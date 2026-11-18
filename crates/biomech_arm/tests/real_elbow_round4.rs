@@ -309,14 +309,13 @@ fn t5_head_travel_with_the_muscles_acting() -> TestResult {
 // ---------------------------------------------------------------------------
 // Solitro's rig with flexion freed (R17 section 3).
 
+/// A screw: a point on its axis, the axis (unit), the angle (radians).
+type Screw = (Vector3<f64>, Vector3<f64>, f64);
+
 /// The finite screw of the ulna relative to the humerus from pose `a` to
 /// pose `b`: a point on its axis and the axis (world axes in pose `b`'s
 /// humerus frame turned to world), and the angle turned (radians).
-fn screw(
-    elbow: &RealElbow,
-    a: &DVector<f64>,
-    b: &DVector<f64>,
-) -> Result<(Vector3<f64>, Vector3<f64>, f64), Box<dyn Error>> {
+fn screw(elbow: &RealElbow, a: &DVector<f64>, b: &DVector<f64>) -> Result<Screw, Box<dyn Error>> {
     let skeleton = elbow.arm.model.skeleton();
     let humerus = elbow
         .arm
@@ -663,7 +662,9 @@ fn t3_against_eckstein_over_the_articular_outline() -> TestResult {
                 (100.0 * area / of, 1e6 * area)
             };
             let all: Vec<usize> = (0..pair.points.len()).collect();
-            let rows: Vec<(f64, (f64, f64), (f64, f64))> = [0.0, 0.05e-3, 0.1e-3]
+            // (threshold, (outline %, mm²), (whole patch %, mm²))
+            type Row = (f64, (f64, f64), (f64, f64));
+            let rows: Vec<Row> = [0.0, 0.05e-3, 0.1e-3]
                 .iter()
                 .map(|&t| (t, fraction(t, &outline, outlined), fraction(t, &all, whole)))
                 .collect();
@@ -677,10 +678,12 @@ fn t3_against_eckstein_over_the_articular_outline() -> TestResult {
                 })
                 .collect();
             let (low, high) = (rows[0].1 .0, rows[2].1 .0);
-            let band = match force {
-                f if f == 10.0 => Some((5.0, 20.0)),
-                f if f == 1280.0 => Some((55.0, 80.0)),
-                _ => None,
+            let band = if force == 10.0 {
+                Some((5.0, 20.0))
+            } else if force == 1280.0 {
+                Some((55.0, 80.0))
+            } else {
+                None
             };
             let verdict = band.map_or(String::new(), |(lo, hi)| {
                 let ok = high >= lo && low <= hi;
