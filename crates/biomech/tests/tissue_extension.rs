@@ -16,6 +16,7 @@ use biomech::tissue::extension::{
 };
 use biomech::tissue::fallback::{Continuation, FallbackOptions};
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
+use biomech::tissue::near_balance::NearBalanceOptions;
 use biomech::tissue::newton::{
     minimise_reusing, minimise_with, Factorisation, PathOptions, Shift, ShiftMetric,
 };
@@ -493,6 +494,16 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
         },
         ..PathOptions::default()
     })?;
+    // Round P16's record of the iterations changes nothing either.
+    let (observed, _) = solve(&PathOptions {
+        near: NearBalanceOptions {
+            observe: true,
+            ..NearBalanceOptions::default()
+        },
+        ..PathOptions::default()
+    })?;
+    let recorded = biomech::tissue::near_balance::take_iterations();
+    assert!(!recorded.is_empty());
     let failures = biomech::tissue::indefinite::take_records();
     println!(
         "{} failures of the exact stiffness examined",
@@ -503,6 +514,7 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
         .zip(&plain)
         .chain(reference.iter().zip(&probed))
         .chain(reference.iter().zip(&examined))
+        .chain(reference.iter().zip(&observed))
     {
         for axis in 0..3 {
             assert_eq!(a[axis].to_bits(), b[axis].to_bits());
@@ -582,6 +594,28 @@ fn every_path_changing_way_reaches_the_balance_of_a_twisted_bar() -> TestResult 
         }),
         fallback(continuation(ShiftMetric::Identity, 1.0)),
         fallback(continuation(ShiftMetric::LumpedMass, 1.0 / (0.005 * 0.005))),
+        // Round P16's ways near the balance.
+        PathOptions {
+            near: NearBalanceOptions {
+                force_merit: true,
+                ..NearBalanceOptions::default()
+            },
+            ..PathOptions::default()
+        },
+        PathOptions {
+            near: NearBalanceOptions {
+                stretch: true,
+                ..NearBalanceOptions::default()
+            },
+            ..PathOptions::default()
+        },
+        PathOptions {
+            near: NearBalanceOptions {
+                exact_first: true,
+                ..NearBalanceOptions::default()
+            },
+            ..fallback(continuation(ShiftMetric::Identity, 1.0))
+        },
     ] {
         let (x, iterations) = solve(&path)?;
         let apart = x

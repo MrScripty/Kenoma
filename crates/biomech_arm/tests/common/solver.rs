@@ -10,8 +10,8 @@ use biomech::tissue::coupled::{
 };
 use biomech::tissue::fallback::{self, Continuation};
 use biomech::tissue::indefinite;
-use biomech::tissue::near_balance::{self, StepKind};
 use biomech::tissue::interface::{InterfaceLaw, SharedInterfaces, Tangential};
+use biomech::tissue::near_balance::{self, StepKind};
 use biomech::tissue::newton::{LinearSolver, Shift, ShiftMetric};
 use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_damping::TissueDamping;
@@ -77,7 +77,10 @@ use biomech_arm::tissue_mass::TissueMass;
 ///   pressures will be updated after stop at F N, then one search to the
 ///   tolerance), `estop=E` (stop near the balance when a Newton step
 ///   promises less than E J), `merit` (near the balance, a Newton step must
-///   also lower the forces' sum of squares).
+///   also lower the forces' sum of squares), `exact-near` (with `lm=` or
+///   `ptc=`, try the exact stiffness first below 1 N), `stretch` (below 1 N,
+///   lengthen a shifted or positive step to the exact model's minimum along
+///   it).
 pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
     let mut path = TissuePath::default();
     let Ok(list) = std::env::var("TISSUE_PATH") else {
@@ -129,6 +132,8 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "why" => path.newton.fallback.why = true,
             None if item == "near" => path.newton.near.observe = true,
             None if item == "merit" => path.newton.near.force_merit = true,
+            None if item == "exact-near" => path.newton.near.exact_first = true,
+            None if item == "stretch" => path.newton.near.stretch = true,
             Some(("loose", force)) => path.newton.near.loose_updates = Some(force.parse()?),
             Some(("estop", energy)) => path.newton.near.energy_stop = Some(energy.parse()?),
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
@@ -686,7 +691,7 @@ pub fn near_balance(label: &str) -> Vec<String> {
             for r in &iterations {
                 let _ = writeln!(
                     out,
-                    "I,{label},{},{},{},{:e},{:e},{:e},{},{},{:e},{},{},{},{:e},{},{:e},{:e},{:e},{:e},{:e},{:e},{}",
+                    "I,{label},{},{},{},{:e},{:e},{:e},{},{},{:e},{},{},{},{:e},{},{:e},{:e},{:e},{:e},{:e},{:e},{},{:e}",
                     r.search,
                     r.origin.label(),
                     r.iteration,
@@ -708,6 +713,7 @@ pub fn near_balance(label: &str) -> Vec<String> {
                     r.change,
                     r.next_residual,
                     u8::from(r.switched_after),
+                    r.distance_to_end,
                 );
             }
             for r in &searches {
@@ -732,17 +738,22 @@ pub fn near_balance(label: &str) -> Vec<String> {
         .collect();
     let count = near.len();
     let mut lines = vec![format!(
-        "near ({label}): {} searches, {} iterations, {count} begun below {} N",
+        "near ({label}): {} searches, {} iterations, {count} begun below {} N; steps \
+         lengthened so far {}",
         searches.len(),
         iterations.len(),
-        near_balance::NEAR
+        near_balance::NEAR,
+        near_balance::stretched()
     )];
     // By where the search began.
     let mut origins: Vec<String> = searches.iter().map(|s| s.origin.label()).collect();
     origins.sort();
     origins.dedup();
     for origin in &origins {
-        let of: Vec<_> = searches.iter().filter(|s| &s.origin.label() == origin).collect();
+        let of: Vec<_> = searches
+            .iter()
+            .filter(|s| &s.origin.label() == origin)
+            .collect();
         let begun_near = of
             .iter()
             .filter(|s| s.start_residual < near_balance::NEAR)
@@ -756,7 +767,8 @@ pub fn near_balance(label: &str) -> Vec<String> {
         ));
     }
     let share = |n: usize| 100.0 * n as f64 / count.max(1) as f64;
-    let by = |f: &dyn Fn(&near_balance::IterationRecord) -> bool| near.iter().filter(|r| f(r)).count();
+    let by =
+        |f: &dyn Fn(&near_balance::IterationRecord) -> bool| near.iter().filter(|r| f(r)).count();
     for kind in [
         StepKind::Exact,
         StepKind::Shifted,
@@ -767,7 +779,10 @@ pub fn near_balance(label: &str) -> Vec<String> {
     ] {
         let n = by(&|r| r.kind == kind);
         if n > 0 {
-            lines.push(format!("near ({label}) steps {kind:?}: {n} ({:.0} %)", share(n)));
+            lines.push(format!(
+                "near ({label}) steps {kind:?}: {n} ({:.0} %)",
+                share(n)
+            ));
         }
     }
     let fast = by(&|r| r.next_residual < 0.1 * r.residual);

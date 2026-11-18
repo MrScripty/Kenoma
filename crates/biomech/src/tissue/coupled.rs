@@ -2204,9 +2204,7 @@ impl CoupledTissue {
         // again ([`SharedInterfaces::held`]).
         let repairings = self.path.interfaces.map_or(0, |choice| choice.repairings);
         for repairing in 0..repairings {
-            near_balance::set_origin(SearchOrigin::InterfaceRepair(
-                (repairing + 1).min(255) as u8,
-            ));
+            near_balance::set_origin(SearchOrigin::InterfaceRepair((repairing + 1).min(255) as u8));
             let (moved, stale) = self.hold_interfaces(&shapes)?;
             if let Some(trace) = self.trace {
                 trace(&format!(

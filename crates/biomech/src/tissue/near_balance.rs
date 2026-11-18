@@ -52,6 +52,32 @@ pub struct NearBalanceOptions {
     /// [`super::newton::MAX_HALVINGS`] the potential's line search decides
     /// alone. `false` uses the potential alone.
     pub force_merit: bool,
+    /// With [`super::fallback::FallbackOptions::continuation`], try the
+    /// exact stiffness first near the balance ([`NEAR`]), and the shifted
+    /// one only if the exact one fails to factorise. `false` shifts at
+    /// every iteration.
+    pub exact_first: bool,
+    /// Near the balance ([`NEAR`]), lengthen a step of a shifted or the
+    /// positive stiffness to the minimum of the exact stiffness's quadratic
+    /// model along it, `−gᵀd / dᵀKd`, when that is longer than the step (at
+    /// most [`STRETCH_LIMIT`] times), before the line search: the shift and
+    /// the clamp make the step too short along the soft directions.
+    pub stretch: bool,
+}
+
+/// The most a step is lengthened by [`NearBalanceOptions::stretch`].
+pub const STRETCH_LIMIT: f64 = 4.0;
+
+static STRETCHED: AtomicU64 = AtomicU64::new(0);
+
+/// Counts a step lengthened by [`NearBalanceOptions::stretch`].
+pub(crate) fn count_stretch() {
+    STRETCHED.fetch_add(1, Ordering::Relaxed);
+}
+
+/// The steps lengthened by [`NearBalanceOptions::stretch`] so far.
+pub fn stretched() -> u64 {
+    STRETCHED.load(Ordering::Relaxed)
 }
 
 /// Where a search began.
@@ -195,6 +221,9 @@ pub struct IterationRecord {
     pub next_residual: f64,
     /// Whether a contact point switched over the step.
     pub switched_after: bool,
+    /// The largest distance of a node from where the search ended, at the
+    /// iteration's start, in metres.
+    pub distance_to_end: f64,
 }
 
 impl IterationRecord {
@@ -253,6 +282,10 @@ pub(crate) struct SearchObserver {
     last_node: Option<usize>,
     /// The record of the iteration begun, before its step is known.
     current: Option<IterationRecord>,
+    /// The records of the iterations taken and the shapes they began in,
+    /// kept until the search ends.
+    done: Vec<(IterationRecord, Vec<Vector3<f64>>)>,
+    shape: Vec<Vector3<f64>>,
 }
 
 impl SearchObserver {
@@ -285,15 +318,19 @@ impl SearchObserver {
             pending: None,
             last_node: None,
             current: None,
+            done: Vec::new(),
+            shape: Vec::new(),
         }
     }
 
     /// An iteration begins at a shape whose free forces are `residual`
     /// (zero on held coordinates), largest `largest`, potential `potential`;
     /// `switched` says whether a contact point switched since the last.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn begin(
         &mut self,
         iteration: usize,
+        x: &[Vector3<f64>],
         residual: &[Vector3<f64>],
         largest: f64,
         potential: f64,
@@ -309,10 +346,9 @@ impl SearchObserver {
             record.change = potential - record.potential;
             record.next_residual = largest;
             record.switched_after = switched;
-            if let Ok(mut list) = ITERATIONS.lock() {
-                list.push(record);
-            }
+            self.done.push((record, std::mem::take(&mut self.shape)));
         }
+        self.shape = x.to_vec();
         let (mut node, mut top) = (0, -1.0);
         for (index, r) in residual.iter().enumerate() {
             let size = r.amax();
@@ -326,7 +362,11 @@ impl SearchObserver {
             origin: self.origin,
             iteration,
             residual: largest,
-            residual_norm: residual.iter().map(Vector3::norm_squared).sum::<f64>().sqrt(),
+            residual_norm: residual
+                .iter()
+                .map(Vector3::norm_squared)
+                .sum::<f64>()
+                .sqrt(),
             start_residual: self.start_residual,
             node,
             body,
@@ -343,6 +383,7 @@ impl SearchObserver {
             change: f64::NAN,
             next_residual: f64::NAN,
             switched_after: false,
+            distance_to_end: f64::NAN,
         });
         self.last_node = Some(node);
     }
@@ -380,22 +421,32 @@ impl SearchObserver {
         self.pending = Some(record);
     }
 
-    /// The search ends with the largest force `largest`.
+    /// The search ends in shape `x` with the largest force `largest`.
     pub(crate) fn finish(
         &mut self,
         iterations: usize,
+        x: &[Vector3<f64>],
         largest: f64,
-        potential: f64,
         converged: bool,
         tolerance: f64,
     ) {
         if !self.on {
             return;
         }
+        // A step taken whose end was not begun from (the search stopped
+        // without a step or failed in the line search): its change is
+        // unknown.
         if let Some(mut record) = self.pending.take() {
-            record.change = potential - record.potential;
             record.next_residual = largest;
-            if let Ok(mut list) = ITERATIONS.lock() {
+            self.done.push((record, std::mem::take(&mut self.shape)));
+        }
+        if let Ok(mut list) = ITERATIONS.lock() {
+            for (mut record, shape) in self.done.drain(..) {
+                record.distance_to_end = shape
+                    .iter()
+                    .zip(x)
+                    .map(|(a, b)| (a - b).amax())
+                    .fold(0.0, f64::max);
                 list.push(record);
             }
         }

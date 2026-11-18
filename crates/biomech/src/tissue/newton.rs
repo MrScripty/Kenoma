@@ -1147,6 +1147,7 @@ pub fn minimise_with(
         if path.near.observe {
             observer.begin(
                 iteration,
+                x,
                 &residual,
                 largest,
                 potential(state.energy, x),
@@ -1160,13 +1161,7 @@ pub fn minimise_with(
         let balanced = largest <= options.force_tolerance && unmet <= options.force_tolerance;
         if balanced || iteration == options.max_iterations {
             counters::add(Counter::Iterations, iteration as u64);
-            observer.finish(
-                iteration,
-                largest,
-                f64::NAN,
-                balanced,
-                options.force_tolerance,
-            );
+            observer.finish(iteration, x, largest, balanced, options.force_tolerance);
             if path.diagnose && assembled && largest <= options.force_tolerance {
                 probe(
                     ProbeKind::Balance,
@@ -1240,12 +1235,16 @@ pub fn minimise_with(
                 .sqrt();
             forcing.tolerance(norm, options.force_tolerance)
         };
+        // Near the balance the exact stiffness is tried before the shift
+        // that shrinks with the force ([`NearBalanceOptions::exact_first`]).
+        let exact_first =
+            continuing.is_some() && path.near.exact_first && largest < near_balance::NEAR;
         let exact = if reused.is_some() {
             reused
         } else if positive_only > 0 {
             positive_only -= 1;
             None
-        } else if adapting || continuing.is_some() {
+        } else if adapting || (continuing.is_some() && !exact_first) {
             None
         } else {
             counters::count(Counter::ExactAttempts);
@@ -1304,6 +1303,7 @@ pub fn minimise_with(
             }
             exact
         };
+        let exact_found = exact_first && exact.is_some();
         // The shifted stiffness ([`PathOptions::shift`]).
         let exact = match (exact, path.shift) {
             (None, _) if continuing.is_some() => continuing.and_then(|(continuation, size)| {
@@ -1536,7 +1536,7 @@ pub fn minimise_with(
             } else {
                 StepKind::Positive
             }
-        } else if shift_used.is_some() || continuing.is_some() {
+        } else if shift_used.is_some() || (continuing.is_some() && !exact_found) {
             StepKind::Shifted
         } else {
             StepKind::Exact
@@ -1547,7 +1547,7 @@ pub fn minimise_with(
         if let Some(energy) = path.near.energy_stop {
             if newton_kind && largest < near_balance::NEAR && -0.5 * slope < energy {
                 counters::add(Counter::Iterations, iteration as u64);
-                observer.finish(iteration, largest, f64::NAN, true, options.force_tolerance);
+                observer.finish(iteration, x, largest, true, options.force_tolerance);
                 return Ok(NewtonReport {
                     converged: true,
                     iterations: iteration,
@@ -1577,6 +1577,34 @@ pub fn minimise_with(
             }
             None => None,
         };
+        // A step whose length the exact stiffness's model along it says is
+        // too short is lengthened to that model's minimum
+        // ([`NearBalanceOptions::stretch`]).
+        if path.near.stretch
+            && largest < near_balance::NEAR
+            && assembled
+            && matches!(
+                kind,
+                StepKind::Shifted | StepKind::Positive | StepKind::PositiveCg
+            )
+        {
+            let curvature: f64 = stiffness
+                .multiply(&step)
+                .iter()
+                .zip(&step)
+                .map(|(k, d)| k.dot(d))
+                .sum();
+            if curvature > 0.0 {
+                let length = (-slope / curvature).min(near_balance::STRETCH_LIMIT);
+                if length > 1.0 {
+                    for d in &mut step {
+                        *d *= length;
+                    }
+                    slope *= length;
+                    near_balance::count_stretch();
+                }
+            }
+        }
         let trials_before = if path.near.observe {
             counters::snapshot().line_search_trials
         } else {
@@ -1615,6 +1643,7 @@ pub fn minimise_with(
         let Some((next, scale)) = accepted else {
             // No acceptable step: report the current, unconverged state.
             counters::add(Counter::Iterations, iteration as u64);
+            observer.finish(iteration, x, largest, false, options.force_tolerance);
             return Ok(NewtonReport {
                 converged: false,
                 iterations: iteration,
