@@ -28,6 +28,8 @@
 use nalgebra::{Matrix3, Vector3};
 
 use super::counters::{self, Counter, Probe, ProbeKind, StepRecord};
+use super::fallback::{self, FallbackOptions, TrustRadius};
+use super::indefinite::{self, FailureRecord};
 use super::multigrid::forcing::Forcing;
 use super::multigrid::step as multigrid_step;
 use super::semismooth::{self, Semismooth};
@@ -41,16 +43,16 @@ use super::system::{EigenFilter, KeptStiffness, System};
 const POSITIVE_SHIFT: f64 = 1e-9;
 
 /// Halvings of the step the line search tries before giving up.
-const MAX_HALVINGS: usize = 40;
+pub(super) const MAX_HALVINGS: usize = 40;
 
 /// Fraction of the decrease predicted by the slope that a step must achieve
 /// to be accepted (the Armijo condition).
-const SUFFICIENT_DECREASE: f64 = 1e-4;
+pub(super) const SUFFICIENT_DECREASE: f64 = 1e-4;
 
 /// Rounding error allowed for in the potential, as a fraction of its size:
 /// a few thousand units in the last place, for a sum over thousands of
 /// element energies that largely cancel.
-const POTENTIAL_RESOLUTION: f64 = 1e-12;
+pub(super) const POTENTIAL_RESOLUTION: f64 = 1e-12;
 
 /// When the potential cannot resolve a step, the step is accepted if the
 /// slope along it is at most this fraction of the slope at the start. A full
@@ -300,6 +302,10 @@ pub struct PathOptions {
     /// their linearised gaps close, instead of being held fixed through the
     /// search. `None` holds them fixed.
     pub semismooth: Option<Semismooth>,
+    /// Round P11. Ways of stepping where the exact stiffness is not
+    /// positive definite other than the positive stiffness alone, and their
+    /// diagnosis ([`super::fallback`]); each off by default.
+    pub fallback: FallbackOptions,
 }
 
 /// How the shift of [`PathOptions::shift`] is laid on the coordinates.
@@ -968,14 +974,19 @@ pub fn minimise_with(
     counters::count(Counter::Searches);
     // The exact stiffness with a shift added ([`PathOptions::shift`],
     // [`PathOptions::diagnose`]), and each node's lumped mass.
-    let mut shifted = if path.shift.is_some() || path.diagnose {
-        system.stiffness_pattern()
-    } else {
-        BlockMatrix::for_elements::<[usize; 0]>(0, &[])
-    };
+    let mut shifted =
+        if path.shift.is_some() || path.diagnose || path.fallback.continuation.is_some() {
+            system.stiffness_pattern()
+        } else {
+            BlockMatrix::for_elements::<[usize; 0]>(0, &[])
+        };
     let masses: Vec<f64> = if path.diagnose
         || path
             .shift
+            .is_some_and(|shift| shift.metric == ShiftMetric::LumpedMass)
+        || path
+            .fallback
+            .continuation
             .is_some_and(|shift| shift.metric == ShiftMetric::LumpedMass)
     {
         system
@@ -998,7 +1009,9 @@ pub fn minimise_with(
     let contact = path.semismooth.filter(|_| !constraints.is_empty());
     // Whether the pressures are solved for, not only watched.
     let solving = contact.filter(|options| !options.observe_only);
-    direct.keep_last(path.predictor || path.reuse > 0 || solving.is_some());
+    direct.keep_last(
+        path.predictor || path.reuse > 0 || solving.is_some() || path.fallback.uses_cg(),
+    );
     if path.predictor {
         predict(system, x, held, loads, direct, &potential)?;
     } else {
@@ -1040,8 +1053,27 @@ pub fn minimise_with(
     let mut kept_shift = 0.0;
     // The last shift that worked ([`Shift::remember`]).
     let mut last_shift = 0.0_f64;
+    // The largest unbalanced force at the search's start
+    // ([`FallbackOptions::continuation`]) and the trust radius
+    // ([`FallbackOptions::trust`]).
+    let mut search_start = 0.0;
+    let mut trust_radius = TrustRadius::default();
+    // The raise of the shift that last factorised in this search
+    // ([`FallbackOptions::continuation`]).
+    let mut continuation_boost = 1.0_f64;
+    // The fraction of the clamp that last factorised, and the matrix it is
+    // blended in ([`FallbackOptions::blend`]).
+    let mut last_blend = 0.0;
+    let mut blend_matrix = if path.fallback.blend {
+        system.stiffness_pattern()
+    } else {
+        BlockMatrix::for_elements::<[usize; 0]>(0, &[])
+    };
     for iteration in 0..=options.max_iterations {
         let (mut residual, largest) = free_residual(&state.gradient, loads, held);
+        if iteration == 0 {
+            search_start = largest;
+        }
         // How far the contact pressures miss their complementarity
         // condition ([`PathOptions::semismooth`]); zero when they are held.
         if contact.is_some() {
@@ -1097,6 +1129,23 @@ pub fn minimise_with(
         let mut new_factor = reused.is_none();
         let mut shift_used = None;
         let adapting = path.shift.is_some_and(|shift| shift.adapt) && kept_shift > 0.0;
+        // The shift that shrinks with the force
+        // ([`FallbackOptions::continuation`]), in place of the exact
+        // stiffness alone.
+        let continuing = match path.fallback.continuation {
+            Some(continuation) if assembled && reused.is_none() && positive_only == 0 => {
+                let ratio = if search_start > 0.0 {
+                    (largest / search_start).min(1.0)
+                } else {
+                    1.0
+                };
+                Some((continuation, continuation.size * ratio))
+            }
+            _ => None,
+        };
+        // The diagnosis of a failure of the exact stiffness
+        // ([`FallbackOptions::why`]), finished once the step is known.
+        let mut why: Option<FailureRecord> = None;
         // The linear tolerance of an iterative step (only the multigrid's
         // solves use it).
         let forced = if path.linear_solver == LinearSolver::Direct {
@@ -1114,7 +1163,7 @@ pub fn minimise_with(
         } else if positive_only > 0 {
             positive_only -= 1;
             None
-        } else if adapting {
+        } else if adapting || continuing.is_some() {
             None
         } else {
             counters::count(Counter::ExactAttempts);
@@ -1159,11 +1208,43 @@ pub fn minimise_with(
                         largest,
                     );
                 }
+                if path.fallback.why && assembled {
+                    why = Some(examine_failure(
+                        system,
+                        x,
+                        &kept,
+                        direct,
+                        held,
+                        largest,
+                        &mut positive_stiffness,
+                    )?);
+                }
             }
             exact
         };
         // The shifted stiffness ([`PathOptions::shift`]).
         let exact = match (exact, path.shift) {
+            (None, _) if continuing.is_some() => continuing.and_then(|(continuation, size)| {
+                let weights =
+                    (continuation.metric == ShiftMetric::LumpedMass).then_some(&masses[..]);
+                // Start from a quarter of the raise that last worked in
+                // this search, so that fewer shifts fail before one works.
+                let mut boost = (continuation_boost / SHIFT_GROWTH).max(1.0);
+                for _ in 0..fallback::CONTINUATION_TRIES {
+                    counters::count(Counter::ShiftedAttempts);
+                    shifted.clone_from(&stiffness);
+                    add_shift(&mut shifted, size * boost, weights, held);
+                    if let Some(step) = direct.step(&shifted, &downhill, held) {
+                        counters::count(Counter::ShiftedSteps);
+                        continuation_boost = boost;
+                        return Some(step);
+                    }
+                    counters::count(Counter::ShiftedFailures);
+                    boost *= SHIFT_GROWTH;
+                }
+                continuation_boost = boost;
+                None
+            }),
             (None, Some(shift)) if assembled => {
                 let weights = (shift.metric == ShiftMetric::LumpedMass).then_some(&masses[..]);
                 let mut size = if adapting {
@@ -1201,38 +1282,91 @@ pub fn minimise_with(
                 positive_steps += 1;
                 counters::count(Counter::PositiveSteps);
                 counters::count(Counter::PositiveAssemblies);
-                system.positive_stiffness_filtered(x, &kept, &mut positive_stiffness, filter)?;
-                match path.positive_shift {
-                    Some(size) => add_shift(&mut positive_stiffness, size, None, held),
-                    None => positive_stiffness
-                        .add_to_diagonal(POSITIVE_SHIFT * positive_stiffness.largest_diagonal()),
-                }
-                let solved = match path.linear_solver {
-                    LinearSolver::Multigrid => multigrid_step::step(
-                        &positive_stiffness,
-                        &downhill,
-                        held,
+                let continued = continuing.map(|(continuation, size)| {
+                    let weights =
+                        (continuation.metric == ShiftMetric::LumpedMass).then_some(&masses[..]);
+                    (size, weights)
+                });
+                // Only the most indefinite bricks clamped, while that
+                // factorises ([`FallbackOptions::partial`]).
+                let partial = if path.fallback.partial && assembled {
+                    partial_step(
+                        system,
                         x,
-                        forced,
-                        options.max_linear_iterations,
-                        true,
-                    )
-                    .map(|(step, report)| {
-                        linear_iterations += report.iterations;
-                        step
-                    })
-                    .or_else(|| direct.step(&positive_stiffness, &downhill, held)),
-                    _ => direct_step_shadowed(
+                        &kept,
                         direct,
-                        &positive_stiffness,
+                        &mut positive_stiffness,
                         &downhill,
                         held,
+                        continued,
+                    )?
+                } else {
+                    None
+                };
+                if partial.is_none() {
+                    system.positive_stiffness_filtered(
                         x,
-                        forced,
-                        options,
-                        path,
-                        true,
-                    ),
+                        &kept,
+                        &mut positive_stiffness,
+                        filter,
+                    )?;
+                    match path.positive_shift {
+                        Some(size) => add_shift(&mut positive_stiffness, size, None, held),
+                        None => positive_stiffness.add_to_diagonal(
+                            POSITIVE_SHIFT * positive_stiffness.largest_diagonal(),
+                        ),
+                    }
+                    if let Some((size, weights)) = continued {
+                        add_shift(&mut positive_stiffness, size, weights, held);
+                    }
+                }
+                // A fraction of the clamp only, while that factorises
+                // ([`FallbackOptions::blend`]).
+                let blended = if partial.is_none() && path.fallback.blend && assembled {
+                    blend_step(
+                        &stiffness,
+                        &mut positive_stiffness,
+                        &mut blend_matrix,
+                        direct,
+                        &downhill,
+                        held,
+                        &mut last_blend,
+                    )
+                } else {
+                    None
+                };
+                let solved = if partial.is_some() {
+                    partial
+                } else if blended.is_some() {
+                    blended
+                } else {
+                    match path.linear_solver {
+                        LinearSolver::Multigrid => multigrid_step::step(
+                            &positive_stiffness,
+                            &downhill,
+                            held,
+                            x,
+                            forced,
+                            options.max_linear_iterations,
+                            true,
+                        )
+                        .map(|(step, report)| {
+                            linear_iterations += report.iterations;
+                            step
+                        })
+                        .or_else(|| direct.step(&positive_stiffness, &downhill, held)),
+                        _ => direct_step_shadowed(
+                            direct,
+                            &positive_stiffness,
+                            &downhill,
+                            held,
+                            x,
+                            forced,
+                            options,
+                            path,
+                            true,
+                        ),
+                    }
                 };
                 match solved {
                     Some(step) => step,
@@ -1269,6 +1403,38 @@ pub fn minimise_with(
             residual = free_residual(&state.gradient, loads, held).0;
             downhill = residual.iter().map(|r| -r).collect();
         }
+        // The step of the positive stiffness improved by conjugate
+        // gradients on the exact one, and a direction of negative curvature
+        // ([`FallbackOptions`]).
+        let fallen_back = positive_steps > positive_before;
+        if let Some(mut record) = why.take() {
+            record.finish(&stiffness, &positive_stiffness, &step, &downhill);
+            indefinite::record(record);
+        }
+        let mut curve = None;
+        let mut trust_step = None;
+        if fallen_back
+            && new_factor
+            && assembled
+            && path.fallback.uses_cg()
+            && path.linear_solver != LinearSolver::Multigrid
+        {
+            if let Some(improved) = fallback::improve(
+                &stiffness,
+                &positive_stiffness,
+                &downhill,
+                held,
+                &step,
+                largest,
+                &path.fallback,
+                trust_radius,
+                &mut |rhs| direct.predicted(rhs),
+            ) {
+                step = improved.step;
+                curve = improved.curve;
+                trust_step = Some((improved.norm, improved.boundary));
+            }
+        }
         let mut slope: f64 = residual.iter().zip(&step).map(|(r, d)| r.dot(d)).sum();
         if slope.is_nan() || slope >= 0.0 {
             // Not a descent direction: fall back to steepest descent.
@@ -1278,16 +1444,35 @@ pub fn minimise_with(
         // The tied nodes move as the nodes they follow. The slope is
         // unchanged: the residual is zero on them.
         extension.place(&mut step);
-        let accepted = line_search(
-            system,
-            x,
-            &step,
-            slope,
-            state.energy,
-            loads,
-            &potential,
-            path.interpolate,
-        )?;
+        let curved = match curve.as_mut() {
+            Some((direction, curvature)) => {
+                extension.place(direction);
+                fallback::curvilinear_search(
+                    system,
+                    x,
+                    &step,
+                    direction,
+                    slope,
+                    *curvature,
+                    state.energy,
+                    &potential,
+                )?
+            }
+            None => None,
+        };
+        let accepted = match curved {
+            Some(accepted) => Some(accepted),
+            None => line_search(
+                system,
+                x,
+                &step,
+                slope,
+                state.energy,
+                loads,
+                &potential,
+                path.interpolate,
+            )?,
+        };
         let Some((next, scale)) = accepted else {
             // No acceptable step: report the current, unconverged state.
             counters::add(Counter::Iterations, iteration as u64);
@@ -1303,6 +1488,9 @@ pub fn minimise_with(
         x.copy_from_slice(&next);
         // Keep rounding from moving the tied nodes off their places.
         extension.place(x);
+        if let Some((norm, boundary)) = trust_step.filter(|_| path.fallback.trust) {
+            trust_radius.update(norm, boundary, scale);
+        }
         if path.diagnose {
             counters::record_step(StepRecord {
                 iteration,
@@ -1360,4 +1548,107 @@ pub fn minimise_with(
         linear_iterations,
         positive_steps,
     })
+}
+
+/// [`FallbackOptions::why`]: the diagnosis of a failure of the exact
+/// stiffness at `x`, whose bricks' stiffnesses `kept` holds: the bricks
+/// examined, and whether the exact stiffness without the terms' curvature,
+/// or without the bricks', factorises (`scratch` is overwritten).
+#[allow(clippy::too_many_arguments)]
+fn examine_failure(
+    system: &System<'_>,
+    x: &[Vector3<f64>],
+    kept: &KeptStiffness,
+    direct: &mut Direct,
+    held: &[Held],
+    largest: f64,
+    scratch: &mut BlockMatrix,
+) -> Result<FailureRecord, SolidError> {
+    let bodies = indefinite::examine(system, x, kept)?;
+    let mut factorises_as =
+        |filter: EigenFilter, terms: Curvature| -> Result<Option<bool>, SolidError> {
+            if !system.stiffness_filtered(x, kept, scratch, filter, terms)? {
+                return Ok(None);
+            }
+            scratch.add_to_diagonal(POSITIVE_SHIFT * scratch.largest_diagonal());
+            Ok(Some(direct.factorises(scratch, held)))
+        };
+    let without_term_curvature = factorises_as(EigenFilter::Keep, Curvature::Positive)?;
+    let without_brick_curvature = factorises_as(EigenFilter::Clamp, Curvature::Exact)?;
+    Ok(FailureRecord {
+        residual: largest,
+        bodies,
+        without_term_curvature,
+        without_brick_curvature,
+        ..FailureRecord::default()
+    })
+}
+
+/// [`FallbackOptions::partial`]: the step of a stiffness whose bricks are
+/// clamped only where their smallest eigenvalue is below minus each of
+/// [`fallback::PARTIAL_LADDER`]'s fractions of their mean diagonal in
+/// turn, the first that factorises; `None` when none does. `matrix` holds
+/// the stiffness used, with `continued`'s shift added.
+#[allow(clippy::too_many_arguments)]
+fn partial_step(
+    system: &System<'_>,
+    x: &[Vector3<f64>],
+    kept: &KeptStiffness,
+    direct: &mut Direct,
+    matrix: &mut BlockMatrix,
+    downhill: &[Vector3<f64>],
+    held: &[Held],
+    continued: Option<(f64, Option<&[f64]>)>,
+) -> Result<Option<Vec<Vector3<f64>>>, SolidError> {
+    for fraction in fallback::PARTIAL_LADDER {
+        if !system.stiffness_filtered(
+            x,
+            kept,
+            matrix,
+            EigenFilter::Partial(fraction),
+            Curvature::Positive,
+        )? {
+            return Ok(None);
+        }
+        matrix.add_to_diagonal(POSITIVE_SHIFT * matrix.largest_diagonal());
+        if let Some((size, weights)) = continued {
+            add_shift(matrix, size, weights, held);
+        }
+        fallback::count(fallback::Work::PartialTries);
+        if let Some(step) = direct.step(matrix, downhill, held) {
+            fallback::count(fallback::Work::PartialSteps);
+            return Ok(Some(step));
+        }
+    }
+    Ok(None)
+}
+
+/// [`FallbackOptions::blend`]: the step of `K + t (K₊ − K)`, `K` the exact
+/// stiffness and `K₊` the positive one (`positive`, with its small shift),
+/// for the smallest `t` of the ladder from [`fallback::blend_start`] up by
+/// [`fallback::BLEND_GROWTH`] that factorises; `None` when none below 1
+/// does. On success `positive` holds the blended matrix and `last` its `t`.
+fn blend_step(
+    exact: &BlockMatrix,
+    positive: &mut BlockMatrix,
+    blended: &mut BlockMatrix,
+    direct: &mut Direct,
+    downhill: &[Vector3<f64>],
+    held: &[Held],
+    last: &mut f64,
+) -> Option<Vec<Vector3<f64>>> {
+    let mut fraction = fallback::blend_start(*last);
+    while fraction < 1.0 {
+        fallback::blend(exact, positive, fraction, blended);
+        fallback::count(fallback::Work::BlendTries);
+        if let Some(step) = direct.step(blended, downhill, held) {
+            fallback::count(fallback::Work::BlendSteps);
+            std::mem::swap(positive, blended);
+            *last = fraction;
+            return Some(step);
+        }
+        fraction *= fallback::BLEND_GROWTH;
+    }
+    *last = 1.0;
+    None
 }

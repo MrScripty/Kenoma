@@ -305,3 +305,10 @@ Only if the owner makes the seated elbow the default (it is an option, `ELBOW_DE
 - **`book/src/joints/real-elbow.md`:14**, the dish: a sphere of 12.3 mm (`griswold2023`) instead of a mate of the 11.42 mm ball.
 - **`book/src/joints/balance.md`:133**, "opens 9.8° further at 60°": seated 4.73°.
 - The real-elbow curl's quoted numbers (stray 0.021°, fibre work 8.693 J, 1735 steps) → 0.027°, 9.211 J, 2162 steps.
+
+## From round P11 (the stiffness fallback; `reports/p11-stiffness-fallback.md`)
+
+Nothing changes while the toggles are off (the default). These sentences would change:
+
+- **`book/src/tissue/equilibrium.md`:135**, "Far from balance the tissue's stiffness matrix can be of that kind. When it is, the simulator computes the step from a repaired matrix in which every brick's downward curvatures have been set to zero." **Measured:** the matrix is of that kind in 73 % of the curl's iterations (3,920 of 5,357), near the balance as well as far from it (in the first 12 steps, at 40 of the 132 iterations begun below 1 N). Its downward curvature comes mostly from the volume term's pressure in a few bricks of each body. The repair makes the steps 1.2–1.8× too short near the balance. The sentence could say "often, and not only far from balance". If `ncg,lm=100` is adopted, it would say instead that the simulator adds a small stiffness that shrinks with the unbalanced force, and repairs the matrix only if that is not enough.
+- No number quoted in the book changes.

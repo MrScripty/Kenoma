@@ -259,6 +259,9 @@ fn print_switching(elbow: &TissueElbow) {
     for line in common::solver::switching(&bodies, &elbow.bodies.obstacles) {
         println!("{line}");
     }
+    for line in common::solver::why(&bodies) {
+        println!("{line}");
+    }
 }
 
 /// A summary of the multigrid's solves (`TISSUE_PATH=multigrid` or
