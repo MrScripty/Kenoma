@@ -39,13 +39,35 @@
 //! it the same fibres travel `s` times as far along their force–length curve
 //! for the same turn of the joint, which changes the torque further.
 
-use crate::definition::{ArmDefinition, Surface};
+use crate::definition::{ArmDefinition, CapsuleLaw, Surface};
 use crate::ArmError;
 
 /// The shortest tendon slack length, in metres, that a muscle is given when
 /// its path leaves less: the atlas arm's construction (`arm_builder`) and
 /// [`ArmDefinition::scaled`] both use it.
 pub const SHORTEST_TENDON: f64 = 0.001;
+
+/// A wrapping surface scaled with stature.
+fn scale_surface(surface: &mut Surface, length: f64) {
+    match surface {
+        Surface::Sphere { centre, radius } => {
+            scale3(centre, length);
+            *radius *= length;
+        }
+        Surface::Cylinder {
+            point,
+            radius,
+            ends,
+            ..
+        } => {
+            scale3(point, length);
+            *radius *= length;
+            for end in ends.iter_mut().flatten() {
+                *end *= length;
+            }
+        }
+    }
+}
 
 fn scale3(v: &mut [f64; 3], factor: f64) {
     for value in v {
@@ -85,6 +107,37 @@ impl ArmDefinition {
         for landmark in &mut self.landmarks {
             scale3(&mut landmark.at, length);
         }
+        if let Some(girdle) = &mut self.girdle {
+            scale3(&mut girdle.sternoclavicular_centre, length);
+            scale3(&mut girdle.acromioclavicular_centre, length);
+            for wrap in &mut girdle.wraps {
+                scale_surface(&mut wrap.surface, length);
+            }
+            for line in &mut girdle.capsule {
+                scale3(&mut line.glenoid, length);
+                scale3(&mut line.humerus, length);
+                scale3(&mut line.head_centre, length);
+                line.head_radius *= length;
+                line.zero_load_length *= length;
+                // A cross-section scales with length squared, a stiffness
+                // (force per elongation) with length.
+                match &mut line.law {
+                    CapsuleLaw::VerondaWestmann { area, .. } => *area *= length * length,
+                    CapsuleLaw::Linear { stiffness, .. } => *stiffness *= length,
+                }
+            }
+            for tendon in &mut girdle.tendon_slack_lengths {
+                // As every tendon below: the growth of the path at optimal
+                // fibre length goes to the tendon.
+                if let Some(muscle) = self.muscles.iter().find(|m| m.name == tendon.muscle) {
+                    let at_optimum = tendon.tendon_slack_length
+                        + muscle.optimal_fibre_length * muscle.pennation.cos();
+                    tendon.tendon_slack_length = (tendon.tendon_slack_length
+                        + (length - 1.0) * at_optimum)
+                        .max(SHORTEST_TENDON);
+                }
+            }
+        }
         for muscle in &mut self.muscles {
             // Fibres keep their length: volume over fibre length grows with
             // the volume alone.
@@ -99,24 +152,7 @@ impl ArmDefinition {
                 scale3(&mut point.at, length);
             }
             for wrap in &mut muscle.wraps {
-                match &mut wrap.surface {
-                    Surface::Sphere { centre, radius } => {
-                        scale3(centre, length);
-                        *radius *= length;
-                    }
-                    Surface::Cylinder {
-                        point,
-                        radius,
-                        ends,
-                        ..
-                    } => {
-                        scale3(point, length);
-                        *radius *= length;
-                        for end in ends.iter_mut().flatten() {
-                            *end *= length;
-                        }
-                    }
-                }
+                scale_surface(&mut wrap.surface, length);
             }
         }
         Ok(self)

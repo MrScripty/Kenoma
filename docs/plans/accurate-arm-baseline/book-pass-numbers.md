@@ -483,3 +483,16 @@ If the seated elbow is adopted, joint round 4's proposals above change again:
 - **The seated cartilage law:** the large-strain foundation (`bei2004`), which cannot be compressed through its thickness.
 - **Wherever the valgus restraint after the anterior bundle is cut is discussed** (e.g. `book/src/joints/ligaments-3d.md`): JR4's "the head is levered off the capitellum by 5 N·m" is replaced. The give-way was the olecranon tip sinking through linear cartilage; with the large-strain law the cut joint holds to 5 N·m at 0.54–0.56 N·m/° (`solitro2021` 1.26), with the posterior bundle at 174–177 N. Intact 1.47–1.50 N·m/° (1.52 measured).
 - **Candidate new sections** (R18h section 8): "Smooth to the second derivative" (the ramp and P20's stall, now a model fact) and "What a rig measures" (the closed chain: height held balances, height free does not).
+
+## From shoulder round 1 (2026-11-18)
+
+The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no quoted number changes yet. When the owner makes it the default, these sentences change (`reports/shoulder-round1-girdle.md`):
+
+- `book/src/muscle/whole-arm-1d.md:28` "The model has five rigid parts: the shoulder blade and collar bone, which are fixed in space" -> seven parts; the clavicle and scapula move with the humerus by a measured rhythm.
+- `book/src/muscle/whole-arm-1d.md:274` shoulder strength against Holzbaur's men: abduction 0.41 -> 0.21, adduction 1.29 -> 1.22 (with the reason: the scapula's muscles are absent).
+- `book/src/muscle/whole-arm-1d.md:270` the Ackland comparison: still three of the other sign (subscapularis now in abduction at 94°) and nine far (teres major in flexion replaces subscapularis).
+- `book/src/muscle/whole-arm-1d.md:322` and `book/src/arm/anatomy.md:213` "The scapula and clavicle are fixed": the girdle moves by a rhythm; what stays left out is its own muscles and its free motion on the ribs.
+- `book/src/skeleton/joints.md:108` the shoulder blade and collar bone: add the SC and AC centres and the rhythm.
+- The whole-arm run's quoted numbers (0.30°, 9.88 J, 0.87 J, 9.01 J; infraspinatus 0.80, deltoid_acromial 0.68, deltoid_clavicular 0.56) -> 0.31°, 9.90 J, 0.87 J, 9.04 J; deltoid_clavicular 0.74, infraspinatus 0.68, deltoid_acromial 0.62.
+- `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
+- New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).

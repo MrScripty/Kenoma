@@ -895,3 +895,175 @@ operating = "triceps"
 tendon = "triceps"
 published = { volume = "TRI", peak_force = ["TRImed"] }
 note = "Medial head of triceps brachii, a fleshy origin on the back of the lower humerus, to the olecranon. Its fibre length is R14a2's derived 85 mm (tissue round 12, change 1); holzbaur2005's 114 mm, copied from the lateral head, left the path from the centre of the origin almost no tendon (3.8 mm, issue I10; 25 mm at 85 mm)."
+
+# The shoulder girdle as moving bones (issue I21; shoulder round 1,
+# reports/shoulder-round1-girdle.md). Used when the arm is assembled with
+# `Girdle::Rhythm`; with `Girdle::Fixed` the clavicle and scapula stay part
+# of the thorax as drawn in the atlas.
+[girdle]
+clavicle_mesh = "FJ3362"
+scapula_mesh = "FJ3384"
+# Right ribs 1 to 9, which the scapula lies over.
+ribs = ["FJ3334", "FJ3336", "FJ3338", "FJ3340", "FJ3342", "FJ3344", "FJ3346", "FJ3347", "FJ3348"]
+# Chosen: R6's patch rule for the joint centres.
+joint_contact_mm = 4.0
+# Chosen: an origin this close to a girdle bone is on it.
+carried_reach_mm = 10.0
+# Chosen: a millimetre of AI's or TS's distance from the ribs weighs as much
+# as half a standard deviation of an angle.
+rib_weight_per_mm2 = 4.0
+flexion = "shoulder_flexion"
+abduction = "shoulder_abduction"
+# Chosen: below 10 degrees of elevation the girdle follows the square of the
+# elevation, so the rhythm is smooth where the arm hangs (R6: no measured
+# shape below 14 to 20 degrees; kolz2021's start-referenced ratios are high early).
+linear_from_deg = 10.0
+# Chosen: R6's rule that the girdle stays at rest in extension, made smooth.
+extension_scale_deg = 10.0
+# The coracoacromial arch for the lines that pass under it: a cylinder
+# from the back of the acromion's underside to the tip of the coracoid, of
+# half the acromion's thickness (9 mm, vonschroeder2001, abstract).
+arch_radius_mm = 4.5
+arch_muscles = ["supraspinatus", "infraspinatus"]
+# Chosen: the capsule meets the humerus 75 degrees of arc from the head's
+# articular centre (no measured value read; amadi2008 has the capsular
+# insertion on a plane 14.5 degrees to the articular margin, abstract).
+articular_margin_deg = 75.0
+
+# The measured resting posture: ISB angles against the thorax with the arm at
+# the side, the mean of two bone-level studies weighted by number, and the
+# pooled between-person standard deviation.
+[girdle.rest.scapula_protraction]
+mean = 39.1
+sd = 9.9
+note = "ludewig2009 Table I 41.1 (SE 2, n 12: 7 M 5 F, 29 y, bone pins, standing) and kolz2021data static arm-at-side trials 37.9 (SD 11.3, n 20: 10 M 10 F, 26 and 58 y, biplane fluoroscopy, lab frame as thorax; r14m section 3.2)"
+[girdle.rest.scapula_upward_rotation]
+mean = -1.9
+sd = 7.9
+note = "ludewig2009 5.4 (SE 1, n 12) and kolz2021data -6.3 (SD 9.5, n 20); the two disagree by 11.7 degrees, more than either spread; kolz2021's own thorax-referenced Table 1 starts lower still (-14 at 6 degrees of elevation)"
+[girdle.rest.scapula_posterior_tilt]
+mean = -11.6
+sd = 7.2
+note = "ludewig2009 -13.5 (anterior tilt 13.5, SE 2, n 12) and kolz2021data -10.4 (SD 7.4, n 20)"
+[girdle.rest.clavicle_retraction]
+mean = 19.2
+sd = 6.6
+note = "ludewig2009 19.2 (SE 2, n 11); no other bone-level measurement read"
+[girdle.rest.clavicle_elevation]
+mean = 5.9
+sd = 3.3
+note = "ludewig2009 5.9 (SE 1, n 11); no other bone-level measurement read"
+
+# r14m section 3.3's composite rhythm, degrees per degree of humerothoracic
+# elevation (the range of each is in that table).
+[girdle.rhythm]
+scapula_upward_rotation = 0.32
+scapula_protraction = 0.02
+scapula_posterior_tilt = 0.10
+clavicle_retraction = 0.15
+clavicle_elevation = 0.07
+clavicle_posterior_rotation = 0.25
+
+[[girdle.provenance]]
+of = "rhythm"
+kind = "derived"
+source = "kolz2021"
+note = "r14m section 3.3's composite (judgement): scapular upward rotation 0.32 (range 0.28-0.40; kolz2021 0.30, ludewig2009 0.29-0.32, holzbaur2005 file 0.32, robertlachaine2013 0.34 (proposed id, not in the registry), kolz2021data 0.38 upper bound); protraction 0.02 (-0.02 to 0.17); posterior tilt 0.10 (0.03-0.20); clavicle retraction 0.15 (0.12-0.24); elevation 0.07 (0.05-0.12); clavicle posterior axial rotation 0.25 (0-0.3; ludewig2009 31 degrees over the range). One rhythm for every plane of elevation (ludewig2009 measured differences between planes of up to 15 degrees); any regression rhythm misses individual angles by 6 to 21 degrees RMS (xu2016)."
+[[girdle.provenance]]
+of = "elevation"
+kind = "chosen"
+source = "stanford-va-upper-limb-model"
+note = "e = acos(cos f cos a) from the model's flexion and abduction coordinates (report R6; exact for these axes), measured from the world vertical, which leans 7.3 degrees from the atlas thorax's ISB up axis (R18c). Below 10 degrees it enters as e^2/20 degrees and flexion below zero as f exp(f/10 degrees) (R6's rule that the girdle stays at rest in extension), both chosen to keep the motion smooth."
+[[girdle.provenance]]
+of = "joint centres"
+kind = "derived"
+source = "bodyparts3d-2009"
+note = "Sternoclavicular and acromioclavicular centres: centroids of the clavicle FJ3362's vertices within 4 mm of the manubrium FJ3290 and of the scapula FJ3384 (R6's patch rule). The atlas sternoclavicular joint interpenetrates (R6); its measured space (2.2 mm, yoshida2023, abstract) is not made. ISB landmarks AI, TS, AA and the clavicle's ends by R18c's rules; thorax frame by the builder's rule (borrowed.rs)."
+[[girdle.provenance]]
+of = "mass"
+kind = "chosen"
+source = "saul2015"
+note = "The girdle carries no mass, as when it was part of the massless thorax: saul2015's 0.156 and 0.704 kg are model values, and with no girdle muscles in the model the shoulder's muscles would have to lift them. The muscles that cross the shoulder do the girdle's work of raising the arm, as in every rhythm-driven model (R6)."
+
+# Six lines of the glenohumeral capsule (R18c sections 2.3, 2.4 and 6
+# step 5). Clock positions: dekker2020 (abstract) and nourissat2024 (full),
+# 12 superior and 3 anterior. Rotation: positive is internal.
+[[girdle.capsule]]
+name = "superior_glenohumeral"
+glenoid_clock = 12.6
+humerus_clock = 1.3
+taut_deg = [{ shoulder_rotation = -40.0 }]
+stiffness_n_per_mm = 17.4
+# R18c (derived): 31.6 mm is the length at which menze2025's per-strain
+# stiffness matches boardman1996's measured 17.4 N/mm.
+length_mm = 31.6
+[[girdle.capsule.provenance]]
+of = "line"
+kind = "derived"
+source = "boardman1996"
+note = "Structural stiffness 17.4 N/mm (boardman1996, via R18c section 2.4), with the project's toe strain 0.03. Footprints at 12:30-12:45 on the glenoid and 12:55-1:40 on the humerus (dekker2020, abstract). Zero-load length chosen as its length adducted at 40 degrees of external rotation, where izumi2011 (abstract) found the coracohumeral ligament beside it starting to strain."
+
+[[girdle.capsule]]
+name = "coracohumeral"
+humerus_clock = 12.3
+taut_deg = [{ shoulder_rotation = -40.0 }]
+stiffness_n_per_mm = 36.7
+# R18c (derived), as for the superior ligament: 29.9 mm.
+length_mm = 29.9
+[[girdle.capsule.provenance]]
+of = "line"
+kind = "derived"
+source = "boardman1996"
+note = "Structural stiffness 36.7 N/mm (boardman1996, via R18c). From the lateral base of the coracoid (yang2009, abstract) to the humerus at 11:55-12:40 (dekker2020). Zero-load at 40 degrees of external rotation with the arm adducted: izumi2011 (abstract, 9 cadavers) measured strain only adducted and externally rotated, 5.7-7.9 per cent from 40 degrees to the maximum."
+
+[[girdle.capsule]]
+name = "middle_glenohumeral"
+glenoid_clock = 2.2
+humerus_clock = 2.9
+taut_deg = [{ shoulder_abduction = 45.0, shoulder_rotation = -60.0 }]
+veronda_westmann = { c1_mpa = 0.36, c2 = 4.6, width_mm = 16.4, thickness_mm = 1.8 }
+[[girdle.capsule.provenance]]
+of = "line"
+kind = "chosen"
+source = "rainis2012"
+note = "No material test of the middle glenohumeral ligament was read: the anterior band's averaged-curve Veronda-Westmann fit (C1 0.36 MPa, C2 4.6; rainis2012, full, 6 specimens 57 y), over its humeral attachment width 16.4 mm (dekker2020) and the anterior band's thickness 1.8 mm (nourissat2024). Taut posture chosen: 45 degrees of abduction and 60 degrees of external rotation (massimini2012, full: it lengthens most at maximal external rotation). Footprints dekker2020."
+
+[[girdle.capsule]]
+name = "inferior_glenohumeral_anterior"
+glenoid_clock = 3.8
+humerus_clock = 4.6
+taut_deg = [{ shoulder_abduction = 90.0, shoulder_rotation = -81.0 }, { shoulder_rotation = -97.0 }]
+veronda_westmann = { c1_mpa = 0.36, c2 = 4.6, width_mm = 14.0, thickness_mm = 1.8 }
+# nourissat2024 (full): 47 +/- 6 mm.
+length_mm = 47.0
+[[girdle.capsule.provenance]]
+of = "line"
+kind = "measured"
+source = "nourissat2024"
+note = "Averaged-curve Veronda-Westmann fit of the anterior band, C1 0.36 MPa, C2 4.6 (rainis2012, full; per-specimen 0.71 +/- 0.51, 3.2 +/- 1.8), over 14 x 1.8 mm (nourissat2024, full: 12 shoulders, 8 M 4 F, 74 y). Taut at 97 +/- 9 degrees of external rotation adducted and 81 +/- 19 abducted (nourissat2024); zero-load is the shorter of the two lengths. R18c's derived linear stiffness for comparison: 12-34 N/mm."
+
+[[girdle.capsule]]
+name = "inferior_glenohumeral_posterior"
+glenoid_clock = 8.2
+humerus_clock = 8.25
+taut_deg = [{ shoulder_abduction = 90.0, shoulder_rotation = 64.0 }]
+veronda_westmann = { c1_mpa = 0.16, c2 = 9.3, width_mm = 16.0, thickness_mm = 1.0 }
+# nourissat2024 (full): 54 +/- 7 mm.
+length_mm = 54.0
+[[girdle.capsule.provenance]]
+of = "line"
+kind = "derived"
+source = "voycheck2010"
+note = "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Taut at 64 +/- 9 degrees of internal rotation (nourissat2024), read as with the arm abducted 90 degrees; nourissat2024 also gives 87 +/- 10 degrees of abduction, which R18c does not tie to a rotation and which this geometry cannot meet with the same length (the band would be 30 mm long there), so it is not used. Zero-load is the measured length 54 mm in that posture. R18c's derived stiffness: about 12 N/mm."
+
+[[girdle.capsule]]
+name = "posterior_capsule"
+glenoid_clock = 9.5
+humerus_clock = 9.5
+taut_deg = [{ shoulder_flexion = 90.0, shoulder_rotation = 45.0 }]
+veronda_westmann = { c1_mpa = 0.34, c2 = 8.5, width_mm = 20.0, thickness_mm = 2.22 }
+[[girdle.capsule.provenance]]
+of = "line"
+kind = "derived"
+source = "voycheck2010"
+note = "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
