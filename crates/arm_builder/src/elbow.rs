@@ -81,6 +81,10 @@ struct Fit {
     capitellum_sector_deg: [f64; 2],
     trim_mm: f64,
     profile_degree: usize,
+    /// Length of the curvature ramp that continues the trochlea's profile
+    /// beyond its crests (joint round 5, R18h section 2.4).
+    profile_ramp_mm: f64,
+    profile_ramp_note: String,
     crest_margin_mm: f64,
     notch_reach_mm: f64,
     notch_facing: f64,
@@ -660,6 +664,7 @@ fn fit_humerus(
             centre: middle,
             half_width: half,
             coefficients,
+            ramp: 0.0,
         },
         trochlea_rms: rms(&errors),
         trochlea_points: errors.len(),
@@ -1344,6 +1349,7 @@ fn definition(
         profile_centre: round(humeral.profile.centre),
         profile_half_width: round(humeral.profile.half_width),
         profile_coefficients: coefficients.iter().map(|c| round(*c)).collect(),
+        profile_ramp: Some(round(spec.fit.profile_ramp_mm * MM)),
         notch_along: {
             let (first, last) = humeral.profile.range();
             [round(first), round(last)]
@@ -1621,6 +1627,12 @@ fn definition(
                      the atlas humerus. {}",
                     spec.fit.note
                 ),
+            ),
+            provenance(
+                "trochlea beyond its crests",
+                "constructed",
+                "",
+                &spec.fit.profile_ramp_note,
             ),
             provenance(
                 "joint surfaces of the ulna and radius",

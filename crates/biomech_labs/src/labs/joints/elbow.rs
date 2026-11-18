@@ -411,6 +411,7 @@ impl Drawing {
             centre: pair.profile_centre,
             half_width: pair.profile_half_width,
             coefficients: pair.profile_coefficients.clone(),
+            ramp: pair.profile_ramp.unwrap_or(0.0),
         };
         let (first, last) = profile.range();
         let helper = if axis.x.abs() < 0.9 {

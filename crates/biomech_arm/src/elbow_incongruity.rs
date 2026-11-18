@@ -48,6 +48,14 @@ pub struct NotchIncongruity {
     pub depth_gap: f64,
     /// The gap grows by `1 + edge_factor u²` towards the notch's edges.
     pub edge_factor: f64,
+    /// Largest gap, edges included, beyond the sectors' middles towards the
+    /// coronoid and olecranon tips (joint round 5, R18h section 3.3):
+    /// `eckstein1993` (read in full) found the joint space under 0.3 mm
+    /// everywhere at the front and back of the notch. Absent, the quadratic
+    /// sectors keep growing towards the tips up to `depth_gap` (joint
+    /// round 3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tip_cap: Option<f64>,
 }
 
 /// Where one patch point of the notch lies on it.
@@ -66,8 +74,15 @@ impl NotchIncongruity {
             let t = (cell.arc - self.sector_middles[k]) / self.sector_half_widths[k];
             self.sector_edge_gap * t * t
         };
-        sector(0).min(sector(1)).min(self.depth_gap)
-            * (1.0 + self.edge_factor * cell.across.powi(2))
+        let gap = sector(0).min(sector(1)).min(self.depth_gap)
+            * (1.0 + self.edge_factor * cell.across.powi(2));
+        // The gap is zero at both sectors' middles, so the cap joins the
+        // middle part continuously.
+        let [front, back] = self.sector_middles;
+        match self.tip_cap {
+            Some(cap) if cell.arc < front || cell.arc > back => gap.min(cap),
+            _ => gap,
+        }
     }
 
     /// The cells of a `along × around` grid over the notch, in the order of
@@ -162,6 +177,7 @@ mod tests {
             sector_edge_gap: 0.3e-3,
             depth_gap: 1.0e-3,
             edge_factor: 1.45,
+            tip_cap: None,
         }
     }
 
@@ -174,6 +190,33 @@ mod tests {
         // Capped at the depth in the middle; 2.45 mm at the edges.
         assert!((at(105.0, 0.0) - 1.0).abs() < 1e-9);
         assert!((at(105.0, 1.0) - 2.45).abs() < 1e-9);
+        // Uncapped, the sectors grow past their outer edges (R18h): 1.0 mm
+        // at the coronoid tip and 0.68 mm at the olecranon tip.
+        assert!((at(0.0, 0.0) - 1.0).abs() < 1e-9);
+        assert!((at(180.0, 0.0) - 0.675).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_tip_cap_holds_the_front_and_back_under_eckstein1993s_0_3_mm() {
+        let g = NotchIncongruity {
+            tip_cap: Some(0.3e-3),
+            ..r15()
+        };
+        let at = |arc: f64, across: f64| 1e3 * g.gap(&NotchCell { arc, across });
+        for arc in [0.0, 20.0, 40.0, 54.9, 150.1, 165.0, 180.0] {
+            for across in [-1.0, -0.4, 0.0, 1.0] {
+                assert!(at(arc, across) <= 0.3 + 1e-12, "{arc} {across}");
+            }
+        }
+        assert!((at(0.0, 0.0) - 0.3).abs() < 1e-9 && (at(180.0, 1.0) - 0.3).abs() < 1e-9);
+        // Unchanged between the sectors' middles, and continuous there.
+        for (arc, across) in [(80.0, 0.0), (105.0, 1.0), (130.0, 0.5), (60.0, 1.0)] {
+            assert_eq!(
+                g.gap(&NotchCell { arc, across }),
+                r15().gap(&NotchCell { arc, across })
+            );
+        }
+        assert!(at(55.0 - 1e-9, 1.0) < 1e-9 && at(150.0 + 1e-9, 1.0) < 1e-9);
     }
 
     #[test]
@@ -185,6 +228,7 @@ mod tests {
                 centre: 0.0,
                 half_width: 0.01,
                 coefficients: vec![0.01, 0.001, 0.002],
+                ramp: 0.0,
             },
         };
         let g = r15();

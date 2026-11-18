@@ -115,6 +115,7 @@
       -0.0020252644,
       -0.0001020928
     ],
+    "profile_ramp": 0.002,
     "notch_along": [
       -0.0187525,
       0.000635
@@ -549,6 +550,12 @@
       "kind": "derived",
       "source": "bodyparts3d-2009",
       "note": "One axis, a polynomial profile for the trochlea and a ball for the capitellum centred on the axis, fitted together to the surface points of the atlas humerus. Chosen. The windows pick the articular part of the lower end of the humerus and leave out the fossae above it; the trim discards points further from a first fit than the stated distance before the final fit. They were set by looking at where the surface points lie, and the fit errors are reported for what they select."
+    },
+    {
+      "of": "trochlea beyond its crests",
+      "kind": "constructed",
+      "source": "",
+      "note": "Constructed continuation (joint round 5; R18h section 2.4; owner's approval of 2026-11-18). No paper measures the trochlea's surface beyond the crests of the medial flange and the lateral ridge (R18h section 2.3). Beyond each end of the fitted range the profile's second derivative falls linearly to zero over this length, and the profile then runs straight on, so radius, slope and second derivative are continuous (before: a straight line, whose second derivative jumps to zero at the crest; that step in the contact force stalled P20's balance search at 139 degrees). R18h derives 1-2 mm. 2 mm is taken because it follows the atlas bone best: laterally the surface then curves down into the capitulotrochlear groove (bone radius 9.41 / 9.09 mm at 1 / 2 mm past the end, against the atlas's medians of 9.5 / 8.7 mm; 9.44 / 9.36 mm with the straight line), and medially the flange stays within 0.1 mm of the atlas's 12.6 mm median for 3 mm, where the atlas rolls off (R18h section 2.2; computed in joint-round5-seating.md). Laterally cartilage runs on over the groove into the capitellum (misir2021, miyamura2019); medially the cartilage's edge is unmeasured."
     },
     {
       "of": "joint surfaces of the ulna and radius",
