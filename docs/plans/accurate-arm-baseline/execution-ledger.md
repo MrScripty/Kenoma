@@ -836,3 +836,13 @@ On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e28996
 - **Seated curl:** stray 0.185° with the damped play (JR4 0.669°), 0.097° rigid.
 - **Atlas elbow:** cut-ligament laxity at 30° 29.23 → 29.31°; `biomech_labs` tests updated; the lab's first search now balances at every degree (P20).
 - **Checks:** workspace 1,017 passed, 4 failed (the known four); clippy clean; `./book/build.sh` built; `sources.py check` passes; labcheck 100 laboratories, 0 failed.
+
+## 2026-11-18 — Line-model round wrist-hand (lane C: R18d, R18f, R18e, R18g)
+
+On `worktree-agent-a8373950843d1f1dd` (base `f7f60017`, merged with `9fa748ea`). Report: `reports/line-model-round-wrist-hand.md`. Commits `299f4986`, `5ec8b4f7`, `caf3f36e`, `e8684a28`, then the records.
+
+- **Retinacula (default):** held wrist wraps for the tendons under the extensor retinaculum (compartments 2–5), FCR and the carpal tunnel; ECU, APL, EPB left free (their free paths match `garland2018`; held at their radii they had half). Extension peak 11.5 → 7.6 N·m (+2.1 → +0.3 SD); flexion at 40° 17.6 → 15.7 N·m (+0.95 SD). `wrist_strength_compared_with_measurements` still fails, on ulnar deviation (+3.8 SD, outside 1.5–3.0): failing at the base too, behind the extension failure, and outside this round. New test T-W1 (held moment arms within 3 % over 45°).
+- **Forearm masses (default):** each forearm body carries its atlas bone (R18f masses) and its share of the segment less the bones; centres 0 → 6.1 mm apart; the segment's totals kept exactly.
+- **Grasp H1 (option, `ArmDefinition::with_grasp`):** fingers body on the knuckles' axis; FDS, FDP close and ED, EI, EDM open over held knuckle pulleys (`lee2015-finger`); lumped interossei 6.71 cm² (`jacobson1992`); handle contact, μ 0.29 (`mcfarland2023`). Grip 341 N (−0.46 SD); 26 % weaker flexed; tenodesis; a 2 kg curl held by friction, no slip, FDS + FDP 58–119 N. Not met: FDP:FDS (0.98 against 1.6), FPL (no thumb). Off by default (owner and lead decision).
+- **Tendon friction (option, off):** capstan factor per sheathed wrap, μ 0.03 / 0.1; wrist ±0.2–2.4 %, grip ±4.5 %; bit-exact off; static only.
+- **Weight-holding tests:** whole-arm quoted numbers re-recorded (rigid 9.89 / 9.03 J; stretching 1.57°, 0.08°, 10.63, 9.76, 0.54 J); atlas curl stray 0.20° → 0.22° (still failing).

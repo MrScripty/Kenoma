@@ -6395,3 +6395,267 @@ value = "Keep 5.5 cm. Read shoulder_fibre_lengths_over_the_ranges_of_motion (fai
 basis = "Chosen: the fibre length is the n-weighted mean of three measured series; the shortest length is reached only where the fixed blade makes the glenohumeral joint go beyond its range."
 population = "ward2006cuff (10 cadaver shoulders), mathewson2014 (12), zhang2024 (20 living adults, DTI); shoulder rhythm from ludewig2009 and kolz2021 (living adults, bone pins and imaging)."
 changes = "shoulder_fibre_lengths_over_the_ranges_of_motion (atlas_shoulder.rs)."
+
+# ---------------------------------------------------------------------------
+# Line-model round wrist-hand (2026-11-18; reports/line-model-round-wrist-hand.md):
+# the forearm bones' own masses, sheath friction, and the lumped grasp (H1).
+
+[[parameter]]
+key = "spec.toml:segments.ulna_bone_mass_kg"
+value = 0.0571
+unit = "kg"
+quantity = "Mass of the ulna bone itself (cortex, trabecular ends, marrow), carried by the ulna body at the atlas bone's centroid"
+derivation = "constructed"
+how = "R18f section 2: the closed atlas surface filled in 100 slabs with cortex of measured thickness, yellow marrow in the shaft and trabecular bone (BV/TV 0.15) with marrow in the ends; central value of tools/research/r18f/r18f_bones.py (0.096 to 0.133 kg for the pair with every composition parameter at its low or high end)."
+why = "No wet weight of a human ulna is registered; the slab model is built from measured densities and thicknesses on the subject's own bone."
+evidence = "constructed only"
+sensitivity = "Places each forearm body's centre (6.1 mm apart, line-model round wrist-hand); the segment's totals are unchanged."
+
+[[parameter.candidates]]
+source = "morgan-bone-2018"
+value = "cortical bone properties used for the cortex"
+subjects = "human femoral cortical bone (review tables)"
+method = "review of mechanical and density measurements"
+used = true
+note = "Through R18f; the other densities and thicknesses are R18f's judgements with ranges."
+
+[[parameter]]
+key = "spec.toml:segments.radius_bone_mass_kg"
+value = 0.0584
+unit = "kg"
+quantity = "Mass of the radius bone itself, carried by the radius body at the atlas bone's centroid"
+derivation = "constructed"
+how = "As the ulna's (R18f section 2, slab model, central value)."
+why = "As the ulna's."
+evidence = "constructed only"
+
+[[parameter.candidates]]
+source = "morgan-bone-2018"
+value = "cortical bone properties used for the cortex"
+subjects = "human femoral cortical bone (review tables)"
+method = "review of mechanical and density measurements"
+used = true
+
+[[parameter]]
+key = "spec.toml:sheath_friction.synovial"
+value = 0.03
+unit = "1"
+quantity = "Coulomb friction coefficient of a tendon in a synovial sheath or under a pulley (used only with the tendon friction option)"
+derivation = "pooled"
+how = "R18g section 2.3 composite: the human rig inversion 0.044 to 0.061 (moriya2010) is an upper estimate; the review's 0.02 to 0.03 (amadio2013) and a tribometer's 0.04 to 0.05 (lin2019) bracket it; canine FDP 0.014 to 0.016 (sun2008) is the floor. Range 0.015 to 0.06."
+why = "The middle of the human measurements once the rig's arc is accounted for."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "moriya2010"
+value = "0.044 to 0.061 (inverted through the capstan relation, R18g)"
+subjects = "human cadaver flexor tendons"
+method = "gliding resistance rig"
+
+[[parameter.candidates]]
+source = "amadio2013"
+value = "0.02 to 0.03"
+subjects = "review of human tendon-pulley friction"
+method = "review"
+used = true
+
+[[parameter.candidates]]
+source = "sun2008"
+value = "0.014 to 0.016"
+subjects = "canine FDP"
+method = "gliding resistance rig"
+
+[[parameter]]
+key = "spec.toml:sheath_friction.paratenon"
+value = 0.1
+unit = "1"
+quantity = "Coulomb friction coefficient of a paratenon-covered tendon on bone or a pulley (used only with the tendon friction option)"
+derivation = "analogue"
+how = "R18g section 2.3: human palmaris longus (extrasynovial) 2.1 times FDP in the same rig, carried onto the synovial value; range 0.06 to 0.12."
+why = "The one human comparison of extrasynovial with intrasynovial tendon read."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "moriya2010"
+value = "palmaris longus 2.1 times FDP (computed in R18g)"
+subjects = "human cadaver tendons"
+method = "gliding resistance rig"
+used = true
+
+[[parameter]]
+key = "spec.toml:grasp.tendons*"
+value = 0.0
+unit = "m"
+quantity = "Moment arms of the long finger tendons at the knuckles (FDS 12.4, FDP 11.5, extensors 7.4 mm), lumped over the four fingers"
+derivation = "direct"
+how = "Index finger MCP flexion moment arms, mean over 0 to 90 degrees, lee2015-finger Table 2 (from an1979's attachments, checked against an1983); EI and EDM take the extensor's, as tendons of the same hood (judgement)."
+why = "The only full-text moment-arm set for the MCP read; the index stands for the lumped fingers."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "lee2015-finger"
+value = "FDS 12.4, FDP 11.5, extensor -7.4, dorsal interosseus 6.6 mm"
+subjects = "index finger model from an1979's cadaver attachments (7 specimens in an1983)"
+method = "partial-velocity moment arms over 0 to 90 degrees"
+used = true
+
+[[parameter]]
+key = "spec.toml:grasp.intrinsic.pcsa_m2"
+value = 6.71e-4
+unit = "m2"
+quantity = "Summed PCSA of the seven interossei, the lumped intrinsic actuator's cross-section"
+derivation = "direct"
+how = "jacobson1992's cadaver PCSA through wang2014-lumbrical's Table 1, summed over the seven interossei (R18e section 1.1); not the atlas volumes, 0.22 to 0.38 of cadaver masses."
+why = "The largest cadaver series with interosseous PCSA; read second-hand."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "jacobson1992"
+value = "seven interossei 6.71 cm2 summed (R18e)"
+subjects = "fresh cadaver hands, about 9 per muscle"
+method = "dissection, PCSA from mass and fibre length"
+used = true
+note = "Second-hand through wang2014-lumbrical."
+
+[[parameter]]
+key = "spec.toml:grasp.intrinsic.moment_arm_m"
+value = 0.0066
+unit = "m"
+quantity = "MCP flexion moment arm of the lumped interossei"
+derivation = "direct"
+how = "The dorsal interosseus's index MCP flexion moment arm, lee2015-finger Table 2."
+why = "The interosseus that dominates the summed PCSA; one source."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "lee2015-finger"
+value = "dorsal interosseus 6.6 mm, palmar 2.0 mm"
+subjects = "index finger model from an1979"
+method = "partial-velocity moment arms"
+used = true
+
+[[parameter]]
+key = "spec.toml:grasp.intrinsic.optimal_fibre_length_m"
+value = 0.025
+unit = "m"
+quantity = "Optimal fibre length of the lumped interossei"
+derivation = "constructed"
+how = "R18e section 7.4's lumped value, about 25 mm, from the interossei rows of jacobson1992 (via wang2014-lumbrical) and mirakhorlo2016 (16.9 to 39.6 mm)."
+why = "A representative length of the summed muscles."
+evidence = "constructed only"
+
+[[parameter.candidates]]
+source = "mirakhorlo2016"
+value = "interossei optimum fibre 16.9 to 39.6 mm"
+subjects = "one woman, 87 y"
+method = "dissection, laser diffraction"
+
+[[parameter]]
+key = "spec.toml:grasp.intrinsic.origin_m"
+value = 0.035
+unit = "m"
+quantity = "Where the lumped interossei arise, before the knuckles' axis along the hand"
+derivation = "chosen"
+how = "About the middle of the metacarpals (the atlas's 57 to 71 mm, R18e section 2.1)."
+why = "Only the moment arm at the knuckles acts on the grasp; the origin sets the path length."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:grasp.intrinsic.insertion_m"
+value = 0.015
+unit = "m"
+quantity = "Where the lumped interossei end, beyond the knuckles' axis along the fingers"
+derivation = "chosen"
+how = "The base of the proximal phalanx (R18e section 1.4)."
+why = "As the origin."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:grasp.closure_deg"
+value = 61.0
+unit = "deg"
+quantity = "Flexion at the knuckles at which the fingers meet the handle"
+derivation = "direct"
+how = "The functional MCP flexion posture over 11 activities of daily living, hume1990."
+why = "The measured posture of everyday grasping."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "hume1990"
+value = "MCP 61, PIP 60, DIP 39 deg"
+subjects = "11 activities of daily living, electrogoniometer"
+method = "electrogoniometry"
+used = true
+
+[[parameter.candidates]]
+source = "bain2015"
+value = "MCP 19 to 71 deg over 20 tasks"
+subjects = "10 volunteers"
+method = "computerised electrogoniometer"
+
+[[parameter]]
+key = "spec.toml:grasp.range_deg"
+value = [0.0, 90.0]
+unit = "deg"
+quantity = "Range of the lumped grasp (flexion at the knuckles)"
+derivation = "chosen"
+how = "Straight to 90 degrees; the functional range 19 to 71 (bain2015) lies within it."
+why = "Hyperextension is left out of the lumped fingers."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:grasp.handle_diameter_m"
+value = 0.048
+unit = "m"
+quantity = "Diameter of the handle held in the grasp"
+derivation = "chosen"
+how = "The dynamometer handle of the ARMS hand model's grip simulation (mcfarland2023, as R18e reads it)."
+why = "The handle the grip-strength comparison was simulated with."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:grasp.friction"
+value = 0.29
+unit = "1"
+quantity = "Coulomb friction coefficient of skin on the handle"
+derivation = "direct"
+how = "mcfarland2023 Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013 (secondary; R18e section 5.2)."
+why = "The one value read; its primaries are not registered."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "mcfarland2023"
+value = "skin-dynamometer friction 0.29"
+subjects = "model parameter from earlier skin studies"
+method = "secondary"
+used = true
+
+[[parameter]]
+key = "spec.toml:grasp.contact_stiffness"
+value = 2.0e5
+unit = "N/m"
+quantity = "Normal stiffness of the handle contact (palm and finger pads)"
+derivation = "chosen"
+how = "200 N/mm: the fingers sink 2 mm into the handle at the mean measured grip of 402 N; no measured pad stiffness against a handle was found (R18e section 5.2)."
+why = "Stiff against the muscles so that the squeeze follows the flexors' force."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:grasp.tendon_end_m"
+value = 0.025
+unit = "m"
+quantity = "Least distance along the fingers from the knuckles' axis at which the long tendons end on the lumped fingers"
+derivation = "numerical"
+how = "Each tendon's end is moved further along until its length is kept; 25 mm is where the search starts and its floor."
+why = "Only the pulley's radius acts on the grasp; this point keeps the tendon's length."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:grasp.tendon_clear_m"
+value = 0.002
+unit = "m"
+quantity = "Clearance outside the knuckle pulley to which a tendon's first point on the hand is lifted when the atlas puts it within"
+derivation = "numerical"
+how = "2 mm."
+why = "A path point inside a wrapping surface is an error."
+evidence = "not applicable"
