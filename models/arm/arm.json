@@ -4436,9 +4436,9 @@
     },
     {
       "name": "triceps_medial",
-      "peak_force": 285.8459534003,
-      "optimal_fibre_length": 0.114,
-      "tendon_slack_length": 0.0037765182,
+      "peak_force": 383.3698669134,
+      "optimal_fibre_length": 0.085,
+      "tendon_slack_length": 0.025048137,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4486,8 +4486,8 @@
         {
           "of": "optimal_fibre_length, pennation",
           "kind": "measured",
-          "source": "holzbaur2005",
-          "note": "Table 1, TRImed, which copies the 11.4 cm and 9 degrees holzbaur2005 gives the lateral head: COPIED, no measured medial head registered (murray2000 measured none; ruggiero2016's one donor of 104 years is too old and too few to set it); register finding triceps-medial-copied"
+          "source": "friden2001deltoid",
+          "note": "DERIVED, not a measurement, adopted 2026-11-17 (round P17, owner's approval of tissue round 12's change 1): R14a2, reports/r14a2-triceps-fibre-scaling.md, replacing R14a section 2.5; register finding triceps-medial-copied: 85 mm (range 70 to 100 mm) at the model's 2.7 micrometres, from same-study ratios of the medial head to the lateral and long heads (composites 0.89 and 0.89; ruggiero2016, friden2001deltoid, li2016tong, akima2020) applied to the model's lateral head (89.7 mm, murray2000) and long head, with Akima's panoramic ultrasound; no body-size scaling (son2024, murray2000). Pennation 9 degrees: holzbaur2005, Table 1, TRImed (copied from the lateral head). Before: holzbaur2005's 114 mm, copied from the lateral head (variant medial-114 of models/arm/variants.toml rebuilds it)"
         },
         {
           "of": "peak_force",
@@ -4499,7 +4499,7 @@
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1480. Medial head of triceps brachii, a fleshy origin on the back of the lower humerus, to the olecranon. The source gives this head the lateral head's fibre length; with it the path from the centre of the origin leaves almost no tendon."
+          "note": "Atlas surface FJ1480. Medial head of triceps brachii, a fleshy origin on the back of the lower humerus, to the olecranon. Its fibre length is R14a2's derived 85 mm (tissue round 12, change 1); holzbaur2005's 114 mm, copied from the lateral head, left the path from the centre of the origin almost no tendon (3.8 mm, issue I10; 25 mm at 85 mm)."
         },
         {
           "of": "tendon_slack_length",

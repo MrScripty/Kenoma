@@ -673,6 +673,18 @@ On `worktree-agent-a5d26d27408b047a3` (from `bf8882f0` with P11's branch merged,
 - **Whole curl, `ncg,lm=100,estop=1e-6`:** 4,257 iterations against 5,782; modelled 0.78 of `ncg,lm=100` (0.73 of off), wall 0.82; MET; from off 0.046°, 0.086 N·m, 1.0 N (within I46); 305 of 454 searches stop with up to 0.76 N (median 63 mN) unbalanced. Owner decision.
 - **Checks:** workspace 1,106 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy with `parallel` clean; rustfmt clean on changed files; wasm32 check and `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 
+## 2026-11-17 — P17: the researched physics as the defaults; the curl re-recorded
+
+On `worktree-agent-a5a14f331b5d3cee4` (from `190c19fe`, `feature/accurate-arm-baseline` at `a5b12164` merged); report `reports/p17-new-defaults.md`.
+
+- **Defaults** (`biomech_arm::tissue_defaults`): `gravity`, `dynamics=bossak:0.5`, `start=consistent`, `matrix=prony`, `matrix-anisotropic`, `tendon=prony`, `damping=tendon`, `voigt-rate=backward`, `ncg`, `lm=100`, `estop=1e-6`, `balance-cap=0.01`, `volume-tolerance`. Named items replace or (`-key`) drop defaults; `legacy` drops all: with `KENOMA_VARIANT=medial-114`, 28/28 dumps byte for byte the base's.
+- **Prony matrix on Green branches** (exact free energy; `matrix=prony-qlv` keeps P14's): the fast curl's ledger closes (residual 4.6e-5 J), stored energy at most 0.87 J (P14 4,300 J), dissipation 1.10 J, 281 of 282 steps positive (lowest −5.2 mJ).
+- **Per-muscle cross-fibre ratio:** brachialis 0.2696 measured, biceps 0.6914 derived, 0.2696 elsewhere derived (`tissue-spec.toml`, register).
+- **Stopping rule:** energy stop with a cap at 1 % of the smallest active pull and a force test per unit node volume. Within I46 of the strict stop on 12 steps; the volume scaling costs 4.1× the iterations (owner decision).
+- **Medial head 85 mm adopted;** `arm.json`, `tissue.json` rebuilt, `--check` passes; the rebuilt tissue starts with 2.60 mm between the triceps heads (0.63 before). Variant `medial-114` (`own_tissue`) rebuilds the old model.
+- **Stress file version 3** (lattice, recovered nodal and raw brick stress); the player colours cut faces, recovered or raw.
+- **2 kg curl re-recorded** (version 2, load): MET, peak 110.3°, end 0.19° off, stray 1.85°, 6.92 N·m at the end, 12,609 iterations (19.1 a solve), 1,933 s steps, 2,731 s whole; folds 535 (334 near origins); **its 1 mm paired-muscle check fails** (2.96 mm at 0.00 s). Stress file 8.6 MB, not committed. Fast curl NOT MET as before (119.5° peak), 39.0 iterations a solve.
+- **Checks:** workspace 1,133 passed, 15 failed (3 of the known seven; 12 chapter-matching tests that follow the 85 mm medial head, left for the book pass); clippy clean; `./book/build.sh` built; labcheck 100/0; `sources.py check` passes.
 ## 2026-11-17 — Tissue round 11: the elbow flexors across their fibres (R14b)
 
 On `worktree-agent-a2233c538b1b78d0e` (base `190c19fe`); report `reports/tissue-round11-transverse.md`.
@@ -705,4 +717,4 @@ On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); repo
   - Solitro: AB-cut joint gives way between 2 and 5 N·m.
   - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
 - **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
-
+- **Fixes (2026-11-18):** overlap relaxed over 9 stages (0.17 mm left; option `relax_6_stages` for the old model); `volume-tolerance` off by default; `estop` kept (34 % fewer step iterations, 18 % more in the turning). Curl re-recorded: MET, stray 1.86°, 6.72 N·m, 5,318 iterations (9.3 a solve), 794 s steps / 969 s, 0.38 mm into bone, 0.39 mm between muscles (passes), folds 507.

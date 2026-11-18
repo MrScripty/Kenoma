@@ -5945,12 +5945,12 @@ note = "Second-hand from murray2000 Table 3."
 
 [[parameter]]
 key = "spec.toml:muscles[triceps_medial].fibres.optimal_fibre_length_m"
-value = 0.114
+value = 0.085
 unit = "m"
 quantity = "Optimal fibre length of triceps medial"
 derivation = "analogue"
-how = "holzbaur2005's TRImed, 11.4 cm, which copies its lateral head: COPIED, kept in modelling round M-A (2026-11-16) as finding triceps-medial-copied proposes until a medial-head series is read; the lateral head itself now takes murray2000's 9.0 cm. UNSUPPORTED since research round R14a (2026-11-17): 114 mm lies outside every direct value of the medial head (64.5 mm friden2001deltoid, 88 mm li2016tong, 32 mm ruggiero2016) except Langenderfer 2004's 14.5 cm as quoted by li2016tong, which is probably a belly length (R14a section 2.1). R14a's composite was 75 mm (range 60-95 mm; section 2.5); R14a2 (reports/r14a2-triceps-fibre-scaling.md) replaces it with a derived 85 mm (range 70-100 mm) from same-study head ratios and Akima's panoramic ultrasound, with no body-size scaling. Tissue round 12 measures it as the variants medial-85, medial-70 and medial-100 of models/arm/variants.toml. The value stays until the owner adopts one."
-why = "holzbaur2005 is the one table of every arm muscle on a common sarcomere length that the strength fit of saul2015 (specific tension) was made with."
+how = "ADOPTED 2026-11-17 in round P17 (the owner approved tissue round 12's change 1): R14a2's derived 85 mm (range 70-100 mm; reports/r14a2-triceps-fibre-scaling.md), from same-study ratios of the medial head to the lateral and long heads (composites 0.89 and 0.89; ruggiero2016, friden2001deltoid, li2016tong, akima2020) applied to the model's lateral head (89.7 mm, murray2000) and long head, with Akima's panoramic ultrasound and no body-size scaling. Before: holzbaur2005's TRImed, 11.4 cm, which copies its lateral head (finding triceps-medial-copied; UNSUPPORTED since R14a: outside every direct value of the medial head, 64.5 mm friden2001deltoid, 88 mm li2016tong, 32 mm ruggiero2016, except Langenderfer 2004's 14.5 cm as quoted by li2016tong, probably a belly length). Tissue round 12 measured 85 mm as the variant medial-85 (extension strength +1.6-2.3 N m against Frey-Law 2012, the curl unchanged within its noise); medial-70 and medial-100 are its range; medial-114 rebuilds the old value."
+why = "No direct measurement of a living medial head's optimal fibre length is registered; the same-study ratios carry the head's relation to the measured lateral and long heads onto the model's own (R14a2), and 114 mm was a copy of another head."
 evidence = "analogue only"
 sensitivity = "Peak force is volume over optimal fibre length times specific tension (build-report.md, Muscle strength), so the muscle's force varies inversely with this value; it also scales the fibre-length range over the joints' motion."
 
@@ -5960,7 +5960,6 @@ value = "TRImed: 11.4 cm (Table 1; architecture from Murray et al. 2000)"
 subjects = "model parameters for a 50th-percentile man; fibre lengths from the cadaver study named in Table 1's footnote, renormalised to 2.7 um sarcomere length"
 method = "model parameters as published"
 cohort = "holzbaur2005"
-used = true
 
 [[parameter.candidates]]
 source = "saul2015"
@@ -5989,6 +5988,7 @@ source = "friden2001deltoid"
 value = "triceps medial head fibre bundle length 64.5 +/- 3.8 mm (lateral head 66.5 +/- 5.4, long head 85.3 +/- 9.5 mm); normalisation to sarcomere length and SD or SEM not stated in the abstract"
 subjects = "10 fresh cadaver specimens, high-pressure formaldehyde perfusion; sex and age not in the abstract"
 method = "cadaver muscle architecture (microdissection)"
+used = true
 note = "Abstract only (R14a section 2.1). Its lateral head is 28-31 % shorter than murray2000's, so taken as a ratio (0.97) rather than absolutely."
 
 [[parameter.candidates]]

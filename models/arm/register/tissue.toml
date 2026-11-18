@@ -840,6 +840,46 @@ why = "Sets its force-length range and its peak force (volume over this length).
 evidence = "analogue only"
 
 [[parameter]]
+key = "tissue-spec.toml:constants.matrix_transverse_ratio.value"
+value = 0.2696
+unit = "1"
+quantity = "Cross-fibre over along-fibre shear modulus of the relaxed ground substance, for muscles without their own (anisotropic matrix law, round P17)"
+derivation = "analogue"
+how = "Brachialis's measured ratio (gennisson2010, proposed id, Table 1: 1.58 / 5.86 kPa at rest; our arithmetic 0.2696) applied to every muscle that states none: LABELLED DERIVED in tissue-spec.toml."
+why = "Shear-wave elastography gives the along-fibre modulus the model's 5.23 kPa is (eby2015); only Gennisson 2010 among the sources read measured across the fibres in an arm muscle (R14c section 2). Read only with TISSUE_PATH matrix-anisotropic, a default since round P17."
+evidence = "analogue only"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[brachialis].matrix_transverse_ratio.value"
+value = 0.2696
+unit = "1"
+quantity = "Brachialis: cross-fibre over along-fibre shear modulus of the relaxed ground substance (round P17)"
+derivation = "direct"
+how = "gennisson2010 (proposed id, full; R14c section 2), Table 1: supersonic shear imaging of brachialis at rest, elbow at 90 deg, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along the fibres, n = 5; their ratio, our arithmetic: LABELLED MEASURED in tissue-spec.toml."
+why = "The one arm muscle whose across-fibre modulus is measured; the same study's wave speeds (1.23 against 3.11 m/s, Table 2) would give 0.16, so the conversion from speed to modulus is uncertain (R14c)."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_long].matrix_transverse_ratio.value"
+value = 0.6914
+unit = "1"
+quantity = "Biceps long head: cross-fibre over along-fibre shear modulus of the relaxed ground substance (round P17)"
+derivation = "direct"
+how = "gennisson2010 (proposed id, full; R14c section 2, P14 section 3.2), Table 2: passive biceps at 90 deg, shear-wave group velocity 2.27 m/s across against 2.73 m/s along; the squared ratio of the speeds, our arithmetic (2.27/2.73)^2 = 0.6914: LABELLED DERIVED in tissue-spec.toml (from measured speeds, not measured moduli)."
+why = "The only cross-fibre measurement of biceps in the sources read; brachialis's 0.27 would be an analogue."
+evidence = "one source"
+
+[[parameter]]
+key = "tissue-spec.toml:muscles[biceps_short].matrix_transverse_ratio.value"
+value = 0.6914
+unit = "1"
+quantity = "Biceps short head: cross-fibre over along-fibre shear modulus of the relaxed ground substance (round P17)"
+derivation = "analogue"
+how = "The long head's ratio (gennisson2010's biceps wave speeds), taken for the short head, which the study did not measure apart: LABELLED DERIVED in tissue-spec.toml."
+why = "Same muscle, same imaging window in the study; no measurement of the short head alone."
+evidence = "analogue only"
+
+[[parameter]]
 key = "tissue-spec.toml:aponeuroses[brachialis].depth_cubes"
 value = 0.5
 unit = "cubes"

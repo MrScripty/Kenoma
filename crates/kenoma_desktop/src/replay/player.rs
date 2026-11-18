@@ -13,6 +13,7 @@ use egui_plot::{Legend, Line, Plot, PlotPoints, VLine};
 use glam::{Mat4, Vec2, Vec3};
 
 use super::geometry::{nearest_hit, pointer_ray, CutPlane, Hit};
+use super::inside::{self, Inside};
 use super::playback::{Playback, SPEEDS};
 use super::run::{LoadInfo, ReplayRun};
 use super::section::{self, Cap, Clipped};
@@ -109,6 +110,9 @@ pub struct DisplaySettings {
     pub muscle_opacity: f32,
     pub bone_opacity: f32,
     pub cut: Option<Cut>,
+    /// What a muscle's cut face shows when the stress file holds the
+    /// stress inside (version 3): the recovered or the raw stress.
+    pub inside: Inside,
 }
 
 /// What lies under the pointer.
@@ -127,6 +131,7 @@ struct DrawKey {
     cut: Option<CutPlane>,
     colouring: Colouring,
     scale: Option<ColourScale>,
+    inside: Inside,
 }
 
 /// One surface as it is drawn now.
@@ -144,6 +149,9 @@ struct DrawnSurface {
     cap: Option<MeshId>,
     cap_positions: Vec<[f32; 3]>,
     cap_triangles: Vec<[u32; 3]>,
+    /// Whether the cut face is coloured by the stress inside (its vertex
+    /// colours set), rather than drawn in one shade.
+    cap_coloured: bool,
 }
 
 /// The meshes the player keeps in its viewport's renderer.
@@ -158,6 +166,14 @@ struct Uploaded {
 
 /// How much darker than its surface a cut face is drawn.
 const CUT_FACE_SHADE: f32 = 0.72;
+
+/// Longest edge of a cut face's triangles when it is coloured by the stress
+/// inside, in metres: a quarter of the 8 mm bricks, so that each brick a
+/// face crosses holds several of its points.
+const CUT_FACE_EDGE: f32 = 0.002;
+
+/// Most times a cut face's triangles are split in four.
+const CUT_FACE_LEVELS: usize = 6;
 
 /// Whether a cut left a surface of `vertices` vertices and `triangles`
 /// triangles as it was (the plane missed it, or it lies wholly on the kept
@@ -219,6 +235,7 @@ impl ReplayPlayer {
             muscle_opacity: 1.0,
             bone_opacity: 1.0,
             cut: None,
+            inside: Inside::default(),
         };
         Self {
             playback: Playback::new(run.frames.len(), run.frame_interval),
@@ -403,6 +420,7 @@ impl ReplayPlayer {
             cut: self.cut_plane(),
             colouring: self.settings.colouring,
             scale: scale.as_ref().map(|(scale, _, _)| *scale),
+            inside: self.settings.inside,
         };
         if self.uploaded.is_none() {
             self.uploaded = Some(self.upload_all()?);
@@ -448,7 +466,12 @@ impl ReplayPlayer {
                 scene.mesh(*id, Mat4::IDENTITY, muscle_colour);
             }
             if let (Some(cap), false) = (drawn.cap, drawn.cap_triangles.is_empty()) {
-                scene.mesh(cap, Mat4::IDENTITY, muscle_face);
+                let face = if drawn.cap_coloured {
+                    muscle_colour
+                } else {
+                    muscle_face
+                };
+                scene.mesh(cap, Mat4::IDENTITY, face);
             }
         }
         if self.settings.bones_visible {
@@ -556,6 +579,18 @@ impl ReplayPlayer {
             .as_ref()
             .and_then(|u| u.drawn.as_ref())
             .map(|d| d.cut);
+        // The stress inside, for the cut faces: its channel, the factor to
+        // the unit shown, and the track (version 3 files only).
+        let inside_track = match (self.settings.colouring, self.run.stress.as_ref(), scale) {
+            (Colouring::Stress(channel), Some(stress), Some(_)) => {
+                stress.channels.get(channel).and_then(|info| {
+                    let volume = stress.volume.as_ref()?;
+                    let index = volume.channel_of(&info.key)?;
+                    Some((volume, index, (1.0 / unit_factor(&info.unit)) as f32))
+                })
+            }
+            _ => None,
+        };
         let Some(uploaded) = self.uploaded.as_mut() else {
             return Ok(());
         };
@@ -603,7 +638,41 @@ impl ReplayPlayer {
                     };
                 }
                 Some((clipped, plane)) => {
-                    let cap = section::cap(&clipped, plane);
+                    let mut cap = section::cap(&clipped, plane);
+                    // The cut face coloured by the stress inside, when the
+                    // file holds it: split finely, each point valued where
+                    // it lies among the frame's bricks.
+                    let face_colours = inside_track.and_then(|(volume, channel, factor)| {
+                        let locator = volume.locator(frame, index)?;
+                        let (positions, triangles) = inside::subdivide(
+                            &cap.positions,
+                            &cap.triangles,
+                            CUT_FACE_EDGE,
+                            CUT_FACE_LEVELS,
+                        );
+                        let values: Vec<f32> = positions
+                            .iter()
+                            .map(|p| {
+                                locator
+                                    .find(*p)
+                                    .and_then(|place| locator.value(place, channel, key.inside))
+                                    .map_or(f32::NAN, |v| v * factor)
+                            })
+                            .collect();
+                        cap = Cap {
+                            positions,
+                            triangles,
+                        };
+                        // A point no brick holds (none should) is grey.
+                        colour_of(&values).map(|mut colours| {
+                            for (colour, value) in colours.iter_mut().zip(&values) {
+                                if !value.is_finite() {
+                                    *colour = [0.5, 0.5, 0.5, 1.0];
+                                }
+                            }
+                            colours
+                        })
+                    });
                     if !clipped.triangles.is_empty() {
                         renderer.replace_mesh(
                             id,
@@ -618,6 +687,12 @@ impl ReplayPlayer {
                         renderer.set_mesh_colors(id, &colours.unwrap_or_else(white))?;
                     }
                     upload_cap(renderer, drawn, cap)?;
+                    drawn.cap_coloured = false;
+                    if let (Some(id), false) = (drawn.cap, drawn.cap_triangles.is_empty()) {
+                        let white = || vec![[1.0; 4]; drawn.cap_positions.len()];
+                        drawn.cap_coloured = face_colours.is_some();
+                        renderer.set_mesh_colors(id, &face_colours.unwrap_or_else(white))?;
+                    }
                     drawn.triangles = clipped.triangles;
                     drawn.values = clipped.values;
                     drawn.positions = Some(clipped.positions);
@@ -769,10 +844,8 @@ impl ReplayPlayer {
             Some(body) => {
                 let name = muscle_label(self.run.muscles.get(body).map_or("", |m| m.name.as_str()));
                 if face {
-                    return Some(Pointed {
-                        what: format!("{name}: cut face (the stress inside is not recorded)"),
-                        value: None,
-                    });
+                    let point = origin + direction * hit.distance;
+                    return Some(self.inside_at(body, &name, point.to_array()));
                 }
                 let value = self.scale().and_then(|(_, _, unit)| {
                     let drawn = uploaded.muscle_drawn.get(body)?;
@@ -1179,6 +1252,54 @@ impl ReplayPlayer {
             });
     }
 
+    /// What the cut face of muscle `body` (named `name`) holds at `point`:
+    /// the recovered and the raw stress there, when the stress file holds
+    /// the stress inside; the value shown is the one the face shows.
+    fn inside_at(&self, body: usize, name: &str, point: [f32; 3]) -> Pointed {
+        let frame = self.playback.frame();
+        let found = match (self.settings.colouring, self.run.stress.as_ref()) {
+            (Colouring::Stress(channel), Some(stress)) => {
+                stress.channels.get(channel).and_then(|info| {
+                    let volume = stress.volume.as_ref()?;
+                    let index = volume.channel_of(&info.key)?;
+                    let locator = volume.locator(frame, body)?;
+                    let place = locator.find(point)?;
+                    let factor = 1.0 / unit_factor(&info.unit);
+                    let unit = unit_shown(&info.unit).to_owned();
+                    let of = |inside| {
+                        locator
+                            .value(place, index, inside)
+                            .map(|v| f64::from(v) * factor)
+                    };
+                    Some((of(Inside::Recovered)?, of(Inside::Raw)?, place.brick, unit))
+                })
+            }
+            _ => None,
+        };
+        match found {
+            Some((recovered, raw, brick, unit)) => Pointed {
+                what: format!(
+                    "{name}: cut face, brick {brick}: recovered {recovered:.3} {unit}, raw \
+                     {raw:.3} {unit}"
+                ),
+                value: Some((
+                    match self.settings.inside {
+                        Inside::Recovered => recovered,
+                        Inside::Raw => raw,
+                    },
+                    unit,
+                )),
+            },
+            None => Pointed {
+                what: match self.run.stress.as_ref().and_then(|s| s.volume.as_ref()) {
+                    Some(_) => format!("{name}: cut face (this quantity is not recorded inside)"),
+                    None => format!("{name}: cut face (the stress inside is not recorded)"),
+                },
+                value: None,
+            },
+        }
+    }
+
     fn cut_controls(&mut self, ui: &mut egui::Ui) {
         ui.strong("Cut");
         let mut on = self.settings.cut.is_some();
@@ -1198,15 +1319,43 @@ impl ReplayPlayer {
                 }
                 ui.add(egui::Slider::new(&mut cut.at, 0.0..=1.0).text("position across the arm"));
                 ui.checkbox(&mut cut.flip, "Remove the other side");
-                ui.label(
-                    RichText::new(
-                        "Each surface is cut at the plane and its cut face filled, a shade darker \
-                         than the surface. The face shows the section's shape only: the stress \
-                         file holds the stress at the surfaces' vertices, not inside them.",
-                    )
-                    .small()
-                    .weak(),
-                );
+                let volume = self.run.stress.as_ref().and_then(|s| s.volume.as_ref());
+                match volume {
+                    Some(volume) => {
+                        ui.label("The muscles' cut faces show the stress inside:");
+                        for (inside, label) in Inside::ALL {
+                            ui.radio_value(&mut self.settings.inside, inside, label);
+                        }
+                        let how = match self.settings.inside {
+                            Inside::Recovered => &volume.nodal,
+                            Inside::Raw => &volume.raw,
+                        };
+                        ui.label(
+                            RichText::new(format!(
+                                "Each surface is cut at the plane and its cut face filled. With a \
+                                 stress quantity chosen, a muscle's face is coloured by {how}. \
+                                 Pointing at a face reads both values there. The contact \
+                                 pressures are not recorded inside; their faces stay a shade \
+                                 darker than the surface, as do the bones'."
+                            ))
+                            .small()
+                            .weak(),
+                        );
+                    }
+                    None => {
+                        ui.label(
+                            RichText::new(
+                                "Each surface is cut at the plane and its cut face filled, a \
+                                 shade darker than the surface. The face shows the section's \
+                                 shape only: this stress file holds the stress at the surfaces' \
+                                 vertices, not inside them (a version 3 file, written by runs \
+                                 since round P17, does).",
+                            )
+                            .small()
+                            .weak(),
+                        );
+                    }
+                }
             }
         }
     }

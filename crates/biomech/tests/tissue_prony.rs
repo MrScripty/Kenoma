@@ -30,8 +30,8 @@ use biomech::tissue::dynamics::{InertiaOptions, Integrator, MassMatrix, TissueDy
 use biomech::tissue::fibre::TendonFibre;
 use biomech::tissue::material::FibreLaw;
 use biomech::tissue::prony::{
-    advance, BodyLaw, BodyState, BodyStep, FibreBranches, MatrixLaw, MatrixShape, PronySeries,
-    PronyTerm, Viscoelastic, ViscoelasticBody,
+    advance, BodyLaw, BodyState, BodyStep, BranchStrain, FibreBranches, MatrixLaw, MatrixShape,
+    PronySeries, PronyTerm, Viscoelastic, ViscoelasticBody,
 };
 use biomech::tissue::solid::{Curvature, Element, Material, NewtonOptions, Solid};
 use biomech::tissue::system::EnergyTerm;
@@ -46,6 +46,10 @@ const SHEAR: f64 = 5230.0;
 const DENSITY: f64 = 1060.0;
 
 /// R14c's matrix series (section 6.3) per unit of 5230 Pa.
+/// The matrix branches' form under test: round P17's Green branches, the
+/// default (`BranchStrain::Isochoric`, round P14's, is unchanged code).
+const BRANCHES: BranchStrain = BranchStrain::Green;
+
 fn matrix_series() -> PronySeries {
     PronySeries {
         equilibrium: 448.0 / SHEAR,
@@ -271,6 +275,7 @@ fn matrix_law() -> BodyLaw {
         matrix: Some(MatrixLaw {
             series: matrix_series(),
             shape: MatrixShape::ISOTROPIC,
+            branches: BRANCHES,
         }),
         matrix_reference: vec![SHEAR],
         fibre: None,
@@ -691,6 +696,7 @@ fn block_with(shape: MatrixShape, fibre: Vector3<f64>) -> Result<CoupledTissue, 
             MatrixLaw {
                 series: matrix_series(),
                 shape,
+                branches: BRANCHES,
             },
             &vec![true; bricks],
         )),
@@ -899,6 +905,7 @@ fn the_anisotropic_matrix_rings_slower_when_it_shears_across_the_fibres() -> Tes
                 shape: MatrixShape {
                     transverse_ratio: ratio,
                 },
+                branches: BRANCHES,
             },
             &vec![true; bricks],
         )),
@@ -944,6 +951,11 @@ fn the_ledger_books_the_prony_dissipation_and_closes() -> TestResult {
     // branches' own relaxation, which a hold shows alike.
     let turning = skeleton(Joint::Revolute { axis: Vector3::z() })?;
     let mut tissue = block()?;
+    // The line is the term's own forces' work over 16 mm moves, which at a
+    // balance of the default 1e-7 N is of order 1e-9 J whatever the law
+    // (round P17: the Green branches stop at 1e-12 J there, P14's at 4e-17
+    // J); solved to 1e-11 N the rotation's own share is what is left.
+    tissue.settings.newton.force_tolerance = 1e-11;
     tissue.ledger = Some(Vec::new());
     tissue.hold(&turning, &at(0.0), &[vec![0.0]])?;
     for step in 1..=4 {
@@ -951,8 +963,9 @@ fn the_ledger_books_the_prony_dissipation_and_closes() -> TestResult {
     }
     let total = EnergyStep::total(&tissue.ledger.take().unwrap_or_default());
     println!(
-        "rigid rotation by 2 rad: Prony {:.2e} J, stored {:.2e} J",
-        total.prony, total.prony_stored
+        "rigid rotation by 2 rad: Prony {:.2e} J, stored {:.2e} J, newton {:.2e} J, numerical \
+         {:.2e} J",
+        total.prony, total.prony_stored, total.newton, total.numerical
     );
     assert!(total.prony.abs() < 1e-14 && total.prony_stored.abs() < 1e-14);
     Ok(())
@@ -1143,6 +1156,7 @@ fn an_indentation_held_relaxes_by_the_ratio_palevski_measured() -> TestResult {
             MatrixLaw {
                 series: matrix_series(),
                 shape: MatrixShape::ISOTROPIC,
+                branches: BRANCHES,
             },
             &vec![true; bricks],
         )),

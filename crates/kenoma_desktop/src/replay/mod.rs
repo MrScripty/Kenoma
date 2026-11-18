@@ -18,10 +18,13 @@
 //! - [`player`] — the interface.
 //! - [`section`] — cutting a closed surface exactly at the cut plane and
 //!   filling the cut face.
+//! - [`inside`] — the stress inside the bodies (stress file version 3): the
+//!   values a cut face shows, recovered or raw.
 //! - [`open`] — the dialog that chooses the files, drawn in the window;
 //!   `native_dialog` — the desktop's own, beside it.
 
 pub mod geometry;
+pub mod inside;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod native_dialog;
 pub mod open;

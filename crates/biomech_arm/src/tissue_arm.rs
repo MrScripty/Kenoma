@@ -1505,6 +1505,11 @@ pub struct BodyInfo {
     /// Direction of the field from origin to insertion in each cube: along
     /// the muscle, and along an internal tendon where there is one.
     pub line_directions: Vec<Vector3<f64>>,
+    /// The ground substance's cross-fibre over along-fibre shear modulus the
+    /// definition states for this muscle
+    /// ([`TissueMuscleDefinition::transverse_ratio`]), for the anisotropic
+    /// matrix law; `None` when it states none.
+    pub matrix_transverse_ratio: Option<f64>,
 }
 
 /// Iterations allowed to each solve that removes the starting overlap. With
@@ -1940,6 +1945,7 @@ impl TissueArm {
                 belly_stations,
                 stations: body.stations,
                 line_directions: field.directions().to_vec(),
+                matrix_transverse_ratio: muscle.transverse_ratio(&tissue.constants),
             });
             let start = body.lattice.nodes().to_vec();
             sheets.push(body.sheets);

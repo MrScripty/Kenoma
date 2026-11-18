@@ -63,6 +63,47 @@ pub struct NearBalanceOptions {
     /// most [`STRETCH_LIMIT`] times), before the line search: the shift and
     /// the clamp make the step too short along the soft directions.
     pub stretch: bool,
+    /// Round P17: the energy stop ([`Self::energy_stop`]) is taken only
+    /// while no free node's unbalanced force exceeds this many newtons; the
+    /// caller states it as a share of the active muscles' pulls
+    /// (`biomech_arm::tissue_elbow::BalanceCap`). `None`: no cap.
+    pub force_cap: Option<f64>,
+    /// Round P17: the force test scaled by each node's lumped tissue volume,
+    /// a test of the unbalanced force per unit volume. A node passes when
+    /// its force is at most the search's tolerance times its volume over
+    /// the largest node volume of the system (a whole cube's), the ratio
+    /// taken no smaller than this floor; interior nodes keep the tolerance,
+    /// nodes of partly filled cubes are held to their share of it. `None`:
+    /// the same force tolerance at every node.
+    pub volume_scaled: Option<f64>,
+}
+
+/// Each node's share of the force tolerance under
+/// [`NearBalanceOptions::volume_scaled`] with floor `floor`: its lumped
+/// volume over the largest, at least `floor` (and at most 1).
+pub fn tolerance_shares(volumes: &[f64], floor: f64) -> Vec<f64> {
+    let largest = volumes.iter().copied().fold(0.0_f64, f64::max);
+    volumes
+        .iter()
+        .map(|&volume| {
+            if largest > 0.0 {
+                (volume / largest).clamp(floor, 1.0)
+            } else {
+                1.0
+            }
+        })
+        .collect()
+}
+
+/// The largest unbalanced force at the free coordinates of `residual`
+/// divided by each node's share of the tolerance ([`tolerance_shares`]):
+/// the search is balanced when this is at most the tolerance.
+pub fn scaled_largest(residual: &[Vector3<f64>], shares: &[f64]) -> f64 {
+    residual
+        .iter()
+        .zip(shares)
+        .map(|(r, share)| r.amax() / share)
+        .fold(0.0, f64::max)
 }
 
 /// The most a step is lengthened by [`NearBalanceOptions::stretch`].

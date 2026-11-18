@@ -119,7 +119,9 @@ fn scaling_to_the_same_person_changes_nothing_and_bad_sizes_are_errors() -> Test
             .find(|muscle| muscle.name == name)
             .map(|muscle| muscle.tendon_slack_length)
     };
-    for name in ["pronator_quadratus", "supinator", "triceps_medial"] {
+    // (The medial head of triceps left this list in round P17: with 85 mm
+    // fibres its tendon is 25 mm, and 0.9 of the stature leaves it 14 mm.)
+    for name in ["pronator_quadratus", "supinator"] {
         assert_eq!(tendon(name), Some(biomech_arm::SHORTEST_TENDON), "{name}");
     }
     assert!(matches!(
