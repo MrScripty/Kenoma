@@ -4515,5 +4515,555 @@
         }
       ]
     }
-  ]
+  ],
+  "girdle": {
+    "thorax_axes": [
+      [
+        0.9918172981,
+        0.1276643097,
+        0.0005208002
+      ],
+      [
+        -0.1276603525,
+        0.9917338753,
+        0.0129133619
+      ],
+      [
+        0.0011320802,
+        -0.0128741813,
+        0.9999164834
+      ]
+    ],
+    "sternoclavicular_centre": [
+      0.1364843115,
+      1.3146977049,
+      0.0166038098
+    ],
+    "acromioclavicular_centre": [
+      0.0648809556,
+      1.3460616667,
+      0.1419171667
+    ],
+    "clavicle": {
+      "meshes": [
+        "FJ3362"
+      ],
+      "atlas_angles": [
+        -0.3707106128,
+        -0.2898587789,
+        0.0
+      ],
+      "rest_angles": [
+        -0.2024581932,
+        -0.0994837674,
+        0.0
+      ],
+      "rhythm": [
+        -0.15,
+        -0.07,
+        0.25
+      ]
+    },
+    "scapula": {
+      "meshes": [
+        "FJ3384"
+      ],
+      "atlas_angles": [
+        0.2709366215,
+        -0.2989676013,
+        -0.2506175383
+      ],
+      "rest_angles": [
+        0.457276264,
+        -0.006981317,
+        -0.2303834613
+      ],
+      "rhythm": [
+        0.02,
+        -0.32,
+        0.1
+      ]
+    },
+    "flexion": "shoulder_flexion",
+    "abduction": "shoulder_abduction",
+    "rest_flexion": -0.0228239761,
+    "rest_abduction": 0.1917272054,
+    "linear_from": 0.1745329252,
+    "extension_scale": 0.1745329252,
+    "carried": [
+      {
+        "muscle": "biceps_long",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "biceps_short",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "deltoid_clavicular",
+        "point": 0,
+        "bone": "clavicle"
+      },
+      {
+        "muscle": "deltoid_acromial",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "deltoid_spinal",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "supraspinatus",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "infraspinatus",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "teres_minor",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "subscapularis",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "teres_major",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "pectoralis_major_clavicular",
+        "point": 0,
+        "bone": "clavicle"
+      },
+      {
+        "muscle": "coracobrachialis",
+        "point": 0,
+        "bone": "scapula"
+      },
+      {
+        "muscle": "triceps_long",
+        "point": 0,
+        "bone": "scapula"
+      }
+    ],
+    "tendon_slack_lengths": [
+      {
+        "muscle": "biceps_long",
+        "tendon_slack_length": 0.2223787767,
+        "note": "The fixed-girdle value 215.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+7.3 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+      },
+      {
+        "muscle": "biceps_short",
+        "tendon_slack_length": 0.1742629518,
+        "note": "The fixed-girdle value 168.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+5.3 mm), so that the fibres keep the operating length of the calibration (`elbow_flexors`)."
+      },
+      {
+        "muscle": "deltoid_clavicular",
+        "tendon_slack_length": 0.0616829518,
+        "note": "The fixed-girdle value 62.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-1.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "deltoid_acromial",
+        "tendon_slack_length": 0.0372495531,
+        "note": "The fixed-girdle value 37.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "deltoid_spinal",
+        "tendon_slack_length": 0.0730692709,
+        "note": "The fixed-girdle value 72.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "supraspinatus",
+        "tendon_slack_length": 0.0265061355,
+        "note": "The fixed-girdle value 33.9 mm changed by the change the moving girdle makes to its length in the calibration pose (-7.4 mm), so that the fibres keep the operating length of the calibration (`supraspinatus`)."
+      },
+      {
+        "muscle": "infraspinatus",
+        "tendon_slack_length": 0.0250711633,
+        "note": "The fixed-girdle value 27.6 mm changed by the change the moving girdle makes to its length in the calibration pose (-2.6 mm), so that the fibres keep the operating length of the calibration (`infraspinatus`)."
+      },
+      {
+        "muscle": "teres_minor",
+        "tendon_slack_length": 0.0210594217,
+        "note": "The fixed-girdle value 18.8 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.2 mm), so that the fibres keep the operating length of the calibration (`teres_minor`)."
+      },
+      {
+        "muscle": "subscapularis",
+        "tendon_slack_length": 0.0507122365,
+        "note": "The fixed-girdle value 48.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+2.7 mm), so that the fibres keep the operating length of the calibration (`subscapularis`)."
+      },
+      {
+        "muscle": "teres_major",
+        "tendon_slack_length": 0.0376345847,
+        "note": "The fixed-girdle value 36.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+1.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "pectoralis_major_clavicular",
+        "tendon_slack_length": 0.0183788319,
+        "note": "The fixed-girdle value 21.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "pectoralis_major_sternocostal",
+        "tendon_slack_length": 0.0900350486,
+        "note": "The fixed-girdle value 95.4 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-5.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "pectoralis_major_abdominal",
+        "tendon_slack_length": 0.1294153402,
+        "note": "The fixed-girdle value 146.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-17.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "coracobrachialis",
+        "tendon_slack_length": 0.0679229666,
+        "note": "The fixed-girdle value 59.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+8.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "latissimus_dorsi_superior",
+        "tendon_slack_length": 0.0339830693,
+        "note": "The fixed-girdle value 37.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "latissimus_dorsi_middle",
+        "tendon_slack_length": 0.0386753973,
+        "note": "The fixed-girdle value 44.3 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-5.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "latissimus_dorsi_inferior",
+        "tendon_slack_length": 0.0525118719,
+        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-10.7 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+      },
+      {
+        "muscle": "triceps_long",
+        "tendon_slack_length": 0.1623635659,
+        "note": "The fixed-girdle value 154.0 mm changed by the change the moving girdle makes to its length in the calibration pose (+8.4 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
+      }
+    ],
+    "wraps": [
+      {
+        "muscle": "supraspinatus",
+        "after_point": 0,
+        "surface": {
+          "cylinder": {
+            "point": [
+              0.0349199245,
+              1.3496643889,
+              0.1592670954
+            ],
+            "axis": [
+              0.9833771265,
+              -0.1239808326,
+              -0.1326581329
+            ],
+            "radius": 0.0045,
+            "sense": "shortest",
+            "ends": [
+              0.0,
+              0.0736404153
+            ]
+          }
+        }
+      },
+      {
+        "muscle": "infraspinatus",
+        "after_point": 0,
+        "surface": {
+          "cylinder": {
+            "point": [
+              0.0349199245,
+              1.3496643889,
+              0.1592670954
+            ],
+            "axis": [
+              0.9833771265,
+              -0.1239808326,
+              -0.1326581329
+            ],
+            "radius": 0.0045,
+            "sense": "shortest",
+            "ends": [
+              0.0,
+              0.0736404153
+            ]
+          }
+        }
+      }
+    ],
+    "capsule": [
+      {
+        "name": "superior_glenohumeral",
+        "glenoid": [
+          0.0728542216,
+          1.323456132,
+          0.1369504708
+        ],
+        "humerus": [
+          0.0888739382,
+          1.3263394786,
+          0.148334521
+        ],
+        "head_centre": [
+          0.0755013737,
+          1.3147194006,
+          0.164417474
+        ],
+        "head_radius": 0.0229272454,
+        "zero_load_length": 0.0316,
+        "law": {
+          "linear": {
+            "stiffness": 17400.0,
+            "toe_strain": 0.03
+          }
+        },
+        "provenance": [
+          {
+            "of": "line",
+            "kind": "derived",
+            "source": "boardman1996",
+            "note": "Structural stiffness 17.4 N/mm (boardman1996, via R18c section 2.4), with the project's toe strain 0.03. Footprints at 12:30-12:45 on the glenoid and 12:55-1:40 on the humerus (dekker2020, abstract). Zero-load length chosen as its length adducted at 40 degrees of external rotation, where izumi2011 (abstract) found the coracohumeral ligament beside it starting to strain."
+          }
+        ]
+      },
+      {
+        "name": "coracohumeral",
+        "glenoid": [
+          0.095003,
+          1.32238,
+          0.136351
+        ],
+        "humerus": [
+          0.0822603034,
+          1.3357625227,
+          0.1552513978
+        ],
+        "head_centre": [
+          0.0755013737,
+          1.3147194006,
+          0.164417474
+        ],
+        "head_radius": 0.0229272454,
+        "zero_load_length": 0.0299,
+        "law": {
+          "linear": {
+            "stiffness": 36700.0,
+            "toe_strain": 0.03
+          }
+        },
+        "provenance": [
+          {
+            "of": "line",
+            "kind": "derived",
+            "source": "boardman1996",
+            "note": "Structural stiffness 36.7 N/mm (boardman1996, via R18c). From the lateral base of the coracoid (yang2009, abstract) to the humerus at 11:55-12:40 (dekker2020). Zero-load at 40 degrees of external rotation with the arm adducted: izumi2011 (abstract, 9 cadavers) measured strain only adducted and externally rotated, 5.7-7.9 per cent from 40 degrees to the maximum."
+          }
+        ]
+      },
+      {
+        "name": "middle_glenohumeral",
+        "glenoid": [
+          0.078561871,
+          1.3130485223,
+          0.1369929429
+        ],
+        "humerus": [
+          0.0945284259,
+          1.3087390091,
+          0.1511993322
+        ],
+        "head_centre": [
+          0.0755013737,
+          1.3147194006,
+          0.164417474
+        ],
+        "head_radius": 0.0229272454,
+        "zero_load_length": 0.0472381797,
+        "law": {
+          "veronda_westmann": {
+            "c1": 360000.0,
+            "c2": 4.6,
+            "area": 0.00002952
+          }
+        },
+        "provenance": [
+          {
+            "of": "line",
+            "kind": "chosen",
+            "source": "rainis2012",
+            "note": "No material test of the middle glenohumeral ligament was read: the anterior band's averaged-curve Veronda-Westmann fit (C1 0.36 MPa, C2 4.6; rainis2012, full, 6 specimens 57 y), over its humeral attachment width 16.4 mm (dekker2020) and the anterior band's thickness 1.8 mm (nourissat2024). Taut posture chosen: 45 degrees of abduction and 60 degrees of external rotation (massimini2012, full: it lengthens most at maximal external rotation). Footprints dekker2020."
+          }
+        ]
+      },
+      {
+        "name": "inferior_glenohumeral_anterior",
+        "glenoid": [
+          0.0763678519,
+          1.3004649885,
+          0.140746303
+        ],
+        "humerus": [
+          0.0762696289,
+          1.2975326729,
+          0.1477880048
+        ],
+        "head_centre": [
+          0.0755013737,
+          1.3147194006,
+          0.164417474
+        ],
+        "head_radius": 0.0229272454,
+        "zero_load_length": 0.0396537088,
+        "law": {
+          "veronda_westmann": {
+            "c1": 360000.0,
+            "c2": 4.6,
+            "area": 0.0000252
+          }
+        },
+        "provenance": [
+          {
+            "of": "line",
+            "kind": "measured",
+            "source": "nourissat2024",
+            "note": "Averaged-curve Veronda-Westmann fit of the anterior band, C1 0.36 MPa, C2 4.6 (rainis2012, full; per-specimen 0.71 +/- 0.51, 3.2 +/- 1.8), over 14 x 1.8 mm (nourissat2024, full: 12 shoulders, 8 M 4 F, 74 y). Taut at 97 +/- 9 degrees of external rotation adducted and 81 +/- 19 abducted (nourissat2024); zero-load is the shorter of the two lengths. R18c's derived linear stiffness for comparison: 12-34 N/mm."
+          }
+        ]
+      },
+      {
+        "name": "inferior_glenohumeral_posterior",
+        "glenoid": [
+          0.0546803374,
+          1.3064721384,
+          0.1482085105
+        ],
+        "humerus": [
+          0.0540946262,
+          1.3118407226,
+          0.1747120088
+        ],
+        "head_centre": [
+          0.0755013737,
+          1.3147194006,
+          0.164417474
+        ],
+        "head_radius": 0.0229272454,
+        "zero_load_length": 0.054,
+        "law": {
+          "veronda_westmann": {
+            "c1": 160000.0,
+            "c2": 9.3,
+            "area": 0.000016
+          }
+        },
+        "provenance": [
+          {
+            "of": "line",
+            "kind": "derived",
+            "source": "voycheck2010",
+            "note": "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Taut at 64 +/- 9 degrees of internal rotation (nourissat2024), read as with the arm abducted 90 degrees; nourissat2024 also gives 87 +/- 10 degrees of abduction, which R18c does not tie to a rotation and which this geometry cannot meet with the same length (the band would be 30 mm long there), so it is not used. Zero-load is the measured length 54 mm in that posture. R18c's derived stiffness: about 12 N/mm."
+          }
+        ]
+      },
+      {
+        "name": "posterior_capsule",
+        "glenoid": [
+          0.0558536545,
+          1.3169397676,
+          0.1453515732
+        ],
+        "humerus": [
+          0.0537815694,
+          1.3247537784,
+          0.1641446488
+        ],
+        "head_centre": [
+          0.0755013737,
+          1.3147194006,
+          0.164417474
+        ],
+        "head_radius": 0.0229272454,
+        "zero_load_length": 0.0370839478,
+        "law": {
+          "veronda_westmann": {
+            "c1": 340000.0,
+            "c2": 8.5,
+            "area": 0.0000444
+          }
+        },
+        "provenance": [
+          {
+            "of": "line",
+            "kind": "derived",
+            "source": "voycheck2010",
+            "note": "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
+          }
+        ]
+      }
+    ],
+    "provenance": [
+      {
+        "of": "rhythm",
+        "kind": "derived",
+        "source": "kolz2021",
+        "note": "r14m section 3.3's composite (judgement): scapular upward rotation 0.32 (range 0.28-0.40; kolz2021 0.30, ludewig2009 0.29-0.32, holzbaur2005 file 0.32, robertlachaine2013 0.34 (proposed id, not in the registry), kolz2021data 0.38 upper bound); protraction 0.02 (-0.02 to 0.17); posterior tilt 0.10 (0.03-0.20); clavicle retraction 0.15 (0.12-0.24); elevation 0.07 (0.05-0.12); clavicle posterior axial rotation 0.25 (0-0.3; ludewig2009 31 degrees over the range). One rhythm for every plane of elevation (ludewig2009 measured differences between planes of up to 15 degrees); any regression rhythm misses individual angles by 6 to 21 degrees RMS (xu2016)."
+      },
+      {
+        "of": "elevation",
+        "kind": "chosen",
+        "source": "stanford-va-upper-limb-model",
+        "note": "e = acos(cos f cos a) from the model's flexion and abduction coordinates (report R6; exact for these axes), measured from the world vertical, which leans 7.3 degrees from the atlas thorax's ISB up axis (R18c). Below 10 degrees it enters as e^2/20 degrees and flexion below zero as f exp(f/10 degrees) (R6's rule that the girdle stays at rest in extension), both chosen to keep the motion smooth."
+      },
+      {
+        "of": "joint centres",
+        "kind": "derived",
+        "source": "bodyparts3d-2009",
+        "note": "Sternoclavicular and acromioclavicular centres: centroids of the clavicle FJ3362's vertices within 4 mm of the manubrium FJ3290 and of the scapula FJ3384 (R6's patch rule). The atlas sternoclavicular joint interpenetrates (R6); its measured space (2.2 mm, yoshida2023, abstract) is not made. ISB landmarks AI, TS, AA and the clavicle's ends by R18c's rules; thorax frame by the builder's rule (borrowed.rs)."
+      },
+      {
+        "of": "mass",
+        "kind": "chosen",
+        "source": "saul2015",
+        "note": "The girdle carries no mass, as when it was part of the massless thorax: saul2015's 0.156 and 0.704 kg are model values, and with no girdle muscles in the model the shoulder's muscles would have to lift them. The muscles that cross the shoulder do the girdle's work of raising the arm, as in every rhythm-driven model (R6)."
+      },
+      {
+        "of": "rest scapular protraction",
+        "kind": "derived",
+        "source": "",
+        "note": "Atlas 15.5°; measured composite 39.1° (SD 9.9): ludewig2009 Table I 41.1 (SE 2, n 12: 7 M 5 F, 29 y, bone pins, standing) and kolz2021data static arm-at-side trials 37.9 (SD 11.3, n 20: 10 M 10 F, 26 and 58 y, biplane fluoroscopy, lab frame as thorax; r14m section 3.2); adopted 26.2°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      },
+      {
+        "of": "rest scapular upward rotation",
+        "kind": "derived",
+        "source": "",
+        "note": "Atlas 17.1°; measured composite -1.9° (SD 7.9): ludewig2009 5.4 (SE 1, n 12) and kolz2021data -6.3 (SD 9.5, n 20); the two disagree by 11.7 degrees, more than either spread; kolz2021's own thorax-referenced Table 1 starts lower still (-14 at 6 degrees of elevation); adopted 0.4°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      },
+      {
+        "of": "rest scapular posterior tilt",
+        "kind": "derived",
+        "source": "",
+        "note": "Atlas -14.4°; measured composite -11.6° (SD 7.2): ludewig2009 -13.5 (anterior tilt 13.5, SE 2, n 12) and kolz2021data -10.4 (SD 7.4, n 20); adopted -13.2°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      },
+      {
+        "of": "rest clavicle retraction",
+        "kind": "derived",
+        "source": "",
+        "note": "Atlas 21.2°; measured composite 19.2° (SD 6.6): ludewig2009 19.2 (SE 2, n 11); no other bone-level measurement read; adopted 11.6°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      },
+      {
+        "of": "rest clavicle elevation",
+        "kind": "derived",
+        "source": "",
+        "note": "Atlas 16.6°; measured composite 5.9° (SD 3.3): ludewig2009 5.9 (SE 1, n 11); no other bone-level measurement read; adopted 5.7°, the posture nearest the composite at which the scapula's AI and TS keep their atlas distances from the ribs."
+      }
+    ]
+  }
 }

@@ -458,6 +458,70 @@ The atlas elbow, which the book's chapters and labs run, is unchanged, so nothin
   - So the cut joint stays linear only to 4 N·m, at 0.58–0.64 N·m/° against `solitro2021`'s 1.26 ± 0.32. By 5 N·m the head is levered off the capitellum.
 - **Candidate new section** (R17 section 6, "Travel without stretch"): the 1 mm offset that gives the measured travel with no stretch of the ring is now a model fact the section can cite.
 
+## From round P21 (the two unexplained failures; `reports/p21-two-failures.md`)
+
+Nothing changes while `Tracking::stretch_from_present_pose` is off. If the owner makes it the default:
+
+- **`book/src/muscle/whole-arm-1d.md` line 301** ("The arm still follows its target, to within 0.22°"): becomes 0.040° on the dev build (re-measure on the lab's build). The fibre work (8.926 J) and the energy gained (8.221 J) are unchanged to three figures.
+- **Every chapter number from a stretching-tendon run that plans ahead** (whole arm in `atlas_shoulder.rs`, `real_elbow.rs`, the `weight_curl`, `reach_task` and `real_elbow` labs): re-measure. None was re-measured in P21.
+- **I47's explanation** wherever the book or the issues give the curl's stray as tendon-force lag: the cause was the controller finding the tendon's rate of stretch at the predicted pose's path length.
+
+## From joint round 5 (seating under valgus; `reports/joint-round5-seating.md`)
+
+The atlas elbow, which the chapters and labs run, changes only by the trochlea's curvature ramp beyond its crests:
+
+- **`book/src/joints/real-elbow.md`:42** ("At 30° it tips 29.2°"): 29.3°.
+- **`book/src/joints/real-elbow.md`:90–92** (anterior bundle cut): 29.23° → 29.31°, 13.46° → 13.47°, 8.54° → 8.53° (the gains 26.6°, 11.0°, 6.3° unchanged).
+- **`book/src/joints/real-elbow.md`:41 and :76, `book/src/joints/balance.md`:122** (varus at 60°, 3.68°): 3.69°.
+- **Wherever P20's stall at 139° is described** (if a chapter quotes it): the profile's second derivative is now continuous beyond the crests (a 2 mm ramp), and the lab's first search balances at every degree.
+
+If the seated elbow is adopted, joint round 4's proposals above change again:
+
+- **The seated curl's quoted numbers** (JR4's 0.669°, 9.430 J, 3499 steps): 0.185°, 9.369 J, 2755 steps; deepest overlap 62.9 %; peak joint force 354 N (253 ulnar, 120 radial); the ring is damped like the other ligaments (0.5 N·s/mm, `rahman2018mcl`).
+- **The radial head's travel** (JR4's 1.22 mm unloaded, 1.76–2.64 mm at 40–80 N): 1.18 mm unloaded and 1.17 mm at 10 N against `kim2011`; 1.59 and 2.44 mm at 40 and 80 N, leads beside `galik2007`'s 2.1 mm.
+- **The incongruity sentence:** at most 0.3 mm towards the notch's tips (`eckstein1993`); over the outline 4.2–14.8 % at 10 N and 57.3–62.8 % at 1280 N.
+- **The seated cartilage law:** the large-strain foundation (`bei2004`), which cannot be compressed through its thickness.
+- **Wherever the valgus restraint after the anterior bundle is cut is discussed** (e.g. `book/src/joints/ligaments-3d.md`): JR4's "the head is levered off the capitellum by 5 N·m" is replaced. The give-way was the olecranon tip sinking through linear cartilage; with the large-strain law the cut joint holds to 5 N·m at 0.54–0.56 N·m/° (`solitro2021` 1.26), with the posterior bundle at 174–177 N. Intact 1.47–1.50 N·m/° (1.52 measured).
+- **Candidate new sections** (R18h section 8): "Smooth to the second derivative" (the ramp and P20's stall, now a model fact) and "What a rig measures" (the closed chain: height held balances, height free does not).
+
+## From shoulder round 1 (2026-11-18)
+
+The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no quoted number changes yet. When the owner makes it the default, these sentences change (`reports/shoulder-round1-girdle.md`):
+
+- `book/src/muscle/whole-arm-1d.md:28` "The model has five rigid parts: the shoulder blade and collar bone, which are fixed in space" -> seven parts; the clavicle and scapula move with the humerus by a measured rhythm.
+- `book/src/muscle/whole-arm-1d.md:274` shoulder strength against Holzbaur's men: abduction 0.41 -> 0.21, adduction 1.29 -> 1.22 (with the reason: the scapula's muscles are absent).
+- `book/src/muscle/whole-arm-1d.md:270` the Ackland comparison: still three of the other sign (subscapularis now in abduction at 94°) and nine far (teres major in flexion replaces subscapularis).
+- `book/src/muscle/whole-arm-1d.md:322` and `book/src/arm/anatomy.md:213` "The scapula and clavicle are fixed": the girdle moves by a rhythm; what stays left out is its own muscles and its free motion on the ribs.
+- `book/src/skeleton/joints.md:108` the shoulder blade and collar bone: add the SC and AC centres and the rhythm.
+- The whole-arm run's quoted numbers (0.30°, 9.88 J, 0.87 J, 9.01 J; infraspinatus 0.80, deltoid_acromial 0.68, deltoid_clavicular 0.56) -> 0.31°, 9.90 J, 0.87 J, 9.04 J; deltoid_clavicular 0.74, infraspinatus 0.68, deltoid_acromial 0.62.
+- `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
+- New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).
+
+## From tissue round 13 (the tissue bodies' anchorage on the default path; `reports/tissue-round13-anchorage.md`)
+
+The default tissue changed: the long head of biceps is bound to the humerus by its tendon of origin only, the lateral head of triceps only above the radial groove, and brachioradialis on the base of the styloid. The 2 kg curl was re-recorded.
+
+- **`book/src/solving/inertia.md`:106** (the curl). The current text reads: "peaks at 110.5° and ends 0.29° from 110°, never more than 1.86° from the wanted path, with a joint moment of 6.72 N·m at the end. The searches took 5,318 Newton steps, 9.3 a time step, and the whole run about 16 minutes … No muscle ends up more than 0.38 mm inside a bone, and no two neighbouring muscles more than 0.39 mm inside each other. The fibres did 13.97 J of work and the tissue 11.11 J on the skeleton". The new values:
+  - the elbow peaks at 110.3° and ends 0.21° off;
+  - it is never more than 1.56° from the path, with 6.85 N·m at the end;
+  - the searches took 4,942 Newton steps, 8.1 a time step, about 19.5 minutes at a load of 10;
+  - 0.39 mm into bone, and 0.40 mm between neighbours;
+  - the fibres did 12.90 J of work, and the tissue 11.10 J on the skeleton.
+
+  The comparison sentence after it (up to 1.10°, 2.29 N·m, 44.5 N, 0.8–3.9 mm) compares with the recording from before P17. Re-measure it against this recording, or drop it.
+- **`book/src/tissue/attachment.md`** (being written): where the bodies are anchored and where they slide, taken from the report's table in section 2.2. Points to include:
+  - the brachioradialis insertion now cites `koh2006` (a lead) and `gray1918`;
+  - the lateral head's origin is above the radial groove (`carlan2007`).
+- **`book/src/interfaces/remeshing.md`:71, :79, :80, :103 and the steps after them.** The remeshing laboratory remeshes the long head's surface as `tissue.json` writes it, and the overlap relaxation moved that surface. The numbers below are from `interfaces_remesh.rs`, whose expectations were updated.
+  - At 4 mm with five iterations: 2,636 → **2,630** triangles (1,315 corners). The longest edge is 6.26 → 6.25 mm; the median edge (4.05 mm) and the median smallest angle (52.3°) are unchanged.
+  - Thin triangles: 1.3 % → 1.29 %. The farthest distance between the surfaces is 2.06 → 2.64 mm.
+  - Volume: −2.4 % → −2.5 %, and the restoring offset 0.126 → 0.132 mm, so "almost exactly the sag of a 4 mm chord" needs re-reading. The insertion's area changes by −11.3 % → −11.4 %.
+  - One iteration: 5,386 → 5,400 triangles, median edge 3.17 → 3.16 mm, 19.7 % → 19.4 % under 20°. Ten iterations: 2,536 → 2,538 triangles, 1.50 % → 1.26 % under 20°.
+  - The atlas surface: area 189.3 → 189.1 cm²; the ideal count 2,732 → 2,730; the longest edge 49.32 → 49.30 mm; under 10° 50.7 % → 50.4 %; under 20° 78.5 % (unchanged).
+  - Attachments free: 0.24 % → 0.40 % under 20°.
+  - At 8 mm: volume −8.7 % → −8.3 %; the farthest distance 5.77 → 5.63 mm.
+- **`book/src/arm/anatomy.md`:96 and :98** (brachioradialis to the base of the styloid; the lateral and medial heads of triceps above and below the radial groove): these describe the anatomy and stand. The tissue model now follows them for brachioradialis and the lateral head.
+
 ## From round P22 (the volume curl and the muscles' geometry; `reports/p22-volume-curl-and-muscle-geometry.md`)
 
 Nothing on the default path changed (no Rust, model file or chapter). These are sentences a chapter would change or gain.

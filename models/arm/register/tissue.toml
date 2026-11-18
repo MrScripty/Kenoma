@@ -355,7 +355,7 @@ method = "cadaver dissection measurement"
 used = true
 
 [[parameter]]
-key = "tissue-spec.toml:footprints[brachioradialis].start.value_mm"
+key = "tissue-spec.toml:footprints[brachioradialis.origin].start.value_mm"
 value = 45.2
 unit = "mm"
 quantity = "Start of the brachioradialis origin above the lateral epicondyle"
@@ -398,10 +398,50 @@ subjects = "5 fresh-frozen cadaveric arms (1 M, 4 F), 78 y (59-88)"
 method = "joint-level cadaver test"
 note = "R10b: much of the muscle's pull reaches the radius through fascia and periosteum proximal to its bony footprint, so a body bound only at its bony ends misses a load path (R10a's fascia)."
 
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachioradialis].start.value_mm"
+value = 17.0
+unit = "mm"
+quantity = "Start of the brachioradialis insertion, proximal to the radial styloid tip along the radius's axis"
+derivation = "direct"
+how = "Koh et al. 2006 (abstract): the insertion lies on the proximal base of the first dorsal compartment, 17 mm from the radial styloid tip. Chosen from a lead, as the brachialis's start is from cage1995 (tissue round 13)."
+why = "The far 15 mm of contact bound before lay 3-16 mm from the tip, on the styloid process itself; Gray 1918 inserts the tendon on the base of the styloid."
+evidence = "one source"
+[[parameter.candidates]]
+source = "koh2006"
+cohort = "koh2006"
+value = "insertion 17 mm from the radial styloid tip, extending 15 mm proximally, 11 mm wide"
+subjects = "18 fresh-frozen cadaver arms (abstract only)"
+method = "cadaver dissection measurement (calliper and 3-D digitiser)"
+used = true
+[[parameter.candidates]]
+source = "gray1918"
+cohort = "gray1918"
+value = "a flat tendon inserted into the lateral side of the base of the styloid process"
+subjects = "not applicable (textbook)"
+method = "textbook description"
+
+[[parameter]]
+key = "tissue-spec.toml:footprints[brachioradialis].length.value_mm"
+value = 15.0
+unit = "mm"
+quantity = "Length of the brachioradialis insertion along the radius's axis"
+derivation = "direct"
+how = "Koh et al. 2006 (abstract): the insertion extends 15 mm proximally from its start. Chosen from a lead (tissue round 13)."
+why = "With the start, it spans 17-32 mm from the styloid tip (our arithmetic)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "koh2006"
+cohort = "koh2006"
+value = "insertion extends 15 mm proximally"
+subjects = "18 fresh-frozen cadaver arms (abstract only)"
+method = "cadaver dissection measurement (calliper and 3-D digitiser)"
+used = true
+
 [[finding]]
 id = "brachioradialis-origin-upper-end"
 kind = "evidence argues for another value"
-parameters = ["tissue-spec.toml:footprints[brachioradialis].start.value_mm"]
+parameters = ["tissue-spec.toml:footprints[brachioradialis.origin].start.value_mm"]
 text = "The brachioradialis body is bound from 45.2 mm above the lateral epicondyle (the ECRL's upper end, bernholt2020) to the upper end of the atlas's contact with the humerus, 96.3 mm above it (tissue-report.md). No source measures the origin directly (R7, R10b), but two read in full bound its upper end lower: the lateral supracondylar ridge is 68.6 mm long (bernholt2020, 10 male arms), and park2019's origin, 81.8 +/- 14.9 mm below the deltoid tuberosity (17 arms), falls 55-72 mm above the epicondyle on the atlas humerus (our arithmetic). Gray 1918 puts the rest of the origin on the lateral intermuscular septum, which is not bone. The upper 27 mm of the present binding (69 to 96 mm) is the fifth of the muscle nearest its origin where issue I44 counts most of brachioradialis' surface folds."
 [finding.proposal]
 status = "proposal for the owner and a later modelling round; no model value is changed by it"

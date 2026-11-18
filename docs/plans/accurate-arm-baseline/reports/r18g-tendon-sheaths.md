@@ -141,7 +141,7 @@ Their septa run from the retinaculum's supratendinous layer to the radius. An in
 | Visceral synovium and SSCT | Synovium a continuous membrane forming the bursa's dorsal wall; SSCT bundles parallel to the tendon, linked by finer fibres; in CTS the links are lost | SEM | abstract | `ettema2006sem` |
 | SSCT thickness next to FDS3, healthy | 0.46–0.50 mm at three levels (CTS 0.60–0.63) | 34 healthy (17 M, 17 F; 34.3 y, 22–67), 15 MHz | full | `vandoesburg2012a` |
 | Carpal tunnel at the pisiform, healthy | 157.1 ± 26.7 mm² | 38 volunteers (76 hands; 86.8 % F; 48.4 ± 9.2 y), 1.5 T | full | `huang2025ct` (CC BY 4.0) |
-| Tunnel width, depth, length, area | 19.2 ± 1.7, 8.3 ± 0.9, 12.7 ± 2.5 mm; 134.9 ± 23.6 mm² | 10 cadavers, silicone casts | abstract | `pacek2010` |
+| Tunnel width, depth, length, area | 19.2 ± 1.7, 8.3 ± 0.9, 12.7 ± 2.5 mm; 134.9 ± 23.6 mm² | 10 cadavers, silicone casts | abstract | `pacek2010ct` |
 | TCL compressive properties | thickness 1.9 ± 0.6 mm (centre); Ogden μ 96.7 ± 59.0 kPa, α 15.5–18.0 | 8 fresh-frozen (4 M, 4 F; 72 ± 13.7 y) | full | `main2012` |
 | Flexor tendon transverse compression | Ogden μ 33.1 kPa (superficial), 35.5 kPa (deep) | 10 fresh-frozen forearms (5 M, 5 F; 30–65 y) | partial | `main2011` |
 | Tendon bend through the tunnel | the bend angle is 50–65 % of the wrist angle (R² 0.81–0.96); smallest radius 82–127 mm (means) under a 10 N pinch | 3 healthy men, MRI | abstract | `keir1999` |
@@ -268,7 +268,7 @@ No open segmentation of any tendon sheath or of the extensor retinaculum was fou
 
 ### 2.4 The SSCT as an interface (*derived*; computed here)
 
-The area is **assumed**: a 5 mm tendon's circumference over 12.7 mm (the tunnel length, `pacek2010`) to 25 mm (the SSCT beyond it), giving 199–393 mm².
+The area is **assumed**: a 5 mm tendon's circumference over 12.7 mm (the tunnel length, `pacek2010ct`) to 25 mm (the SSCT beyond it), giving 199–393 mm².
 
 | Quantity | From `filius2017` | Over 393 mm² | Over 199 mm² |
 |---|---|---|---|
@@ -552,7 +552,7 @@ Subject metadata for `subjects/connective-tissue.toml` (proposed, not written):
 
 ## Sources
 
-Registry ids used: `uchiyama1995`, `osamura2007`, `filius2014`, `palmer1985`, `guimberteau2025`, `taleisnik1984`, `klein1999`, `iwamoto2006`, `pacek2010`, `garner2000-obstacle-set`, `holzbaur2005`, `sueda2008`, `horii1993`, `gonzalez1997`, `athwal2007`, `eames2007`, `mazzocca2007`, `keener2010`, `balaban2023`, `snoeck2014`, `miller2025`, `sugisaki2010`, `bodyparts3d-licence`. Ids proposed by R14e or R14i and still to be added: `uchiyama2008`, `wang2018qims`, `rainer1985` (R14e); `vanhees2012`, `yoshii2008` (R14i).
+Registry ids used: `uchiyama1995`, `osamura2007`, `filius2014`, `palmer1985`, `guimberteau2025`, `taleisnik1984`, `klein1999`, `iwamoto2006`, `pacek2010ct`, `garner2000-obstacle-set`, `holzbaur2005`, `sueda2008`, `horii1993`, `gonzalez1997`, `athwal2007`, `eames2007`, `mazzocca2007`, `keener2010`, `balaban2023`, `snoeck2014`, `miller2025`, `sugisaki2010`, `bodyparts3d-licence`. Ids proposed by R14e or R14i and still to be added: `uchiyama2008`, `wang2018qims`, `rainer1985` (R14e); `vanhees2012`, `yoshii2008` (R14i).
 
 New sources. **F** full, **P** partial, **A** abstract, **R** record.
 

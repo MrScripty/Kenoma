@@ -26,7 +26,7 @@ import p22_muscle_geometry as g  # noqa: E402  (its own checks run only as a scr
 POINTS = {"P18 failure": (61.0, 1058.0, 212.0), "stall, medial head in humerus": (63.2, 1041.7, 216.2)}
 EXPECT = {
     ("P18 failure", "atlas", "humerus"): "3.2", ("P18 failure", "atlas", "triceps_medial"): "6.1",
-    ("P18 failure", "atlas", "brachialis"): "11.6", ("P18 failure", "atlas", "biceps_long"): "28.4",
+    ("P18 failure", "atlas", "brachialis"): "11.4", ("P18 failure", "atlas", "biceps_long"): "28.0",
     ("P18 failure", "volume", "humerus"): "1.2", ("P18 failure", "volume", "triceps_medial"): "3.0",
     ("P18 failure", "volume", "brachialis"): "9.2", ("P18 failure", "volume", "biceps_long"): "22.9",
     ("stall, medial head in humerus", "volume", "humerus"): "2.2",

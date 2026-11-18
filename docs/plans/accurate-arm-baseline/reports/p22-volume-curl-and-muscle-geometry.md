@@ -29,7 +29,7 @@ Round P22 (lane A2), written on 2026-11-18, on branch `worktree-agent-a11cef1e60
 - **Test:** `tissue_lift.rs`, `measure_the_tissue_elbow_curling_a_two_kilogram_weight`.
 - **Settings:** `TISSUE_PATH=surfaces=volume` over today's defaults (`gravity, dynamics=bossak:0.5, start=consistent, matrix=prony, matrix-anisotropic, tendon=prony, damping=tendon, voigt-rate=backward, ncg, lm=100, estop=1e-6, balance-cap=0.01`). `TISSUE_VERBOSE=1` printed a progress line at every step, and `TISSUE_TRACE=1` a line for every search.
 - **Machine:** measure profile, 8 threads, `nice -n 10`, under `timeout`.
-- **Model:** the committed model and `tissue-volume.json` as merged at `f7f60017`.
+- **Model:** the committed model and `tissue-volume.json` as merged at `f7f60017`. Tissue round 13 (`4225193e`, merged afterwards) changed the anchorage on both definitions (the long head by its tendon of origin only, the lateral head of triceps above the radial groove, brachioradialis on the styloid base) and 6 lines of `tissue-volume.json`. It did not change the triceps medial head's insertion (still 0.47 cm² on the volume, `p22_fossa.py`). The curl was not repeated on the merged files.
 
 ### 2.2 What it did
 
@@ -64,7 +64,7 @@ Every contact deeper than 1 mm appears at 88.6° or later, and all but one of th
 
 - **P18's failure point** (61, 1058, 212) mm. The humerus does not move in the curl, so this is the same point of the bone at every angle.
   - Nearest vertices on the volume: humerus 1.2 mm, triceps medial 3.0 mm, brachialis 9.2 mm, biceps long 22.9 mm.
-  - On the atlas: humerus 3.2, triceps medial 6.1, brachialis 11.6, biceps long 28.4 mm.
+  - On the atlas (after tissue round 13): humerus 3.2, triceps medial 6.1, brachialis 11.4, biceps long 28.0 mm.
   - Along the line from back to front through it (y 1058, z 212), the volume puts the medial head at x 48–58 mm, the humerus at 62–70, the brachialis at 71–84 and the biceps at 84–89 (x points forward).
   - The point lies just behind the bone, in the olecranon fossa. The stall's deepest contact with the humerus, (63.2, 1041.7, 216.2) mm, is 2.2 mm from a humerus vertex, at the same fossa.
 - **The medial head's distal end:**
@@ -139,9 +139,9 @@ Each item is sourced in R14a. A curl on the rebuilt surfaces decides whether it 
 | biceps | muscle extent, axial slices ≥ 10 % (mm) | 176.0 | 180.0 | 270.0 ± 26.0 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y; by radius length) | 0.990 | -3.55 | -3.39 |
 | biceps_long | PCSA = V / L₀ (cm²) | 8.2 | 8.5 | 2.5 ± 1.1 (murray2000, cadaver, n 6 (of 5 F, 5 M), adult, not scaled) | 1.000 | +5.21 | +5.47 |
 | biceps_long | largest ACSA, axial (cm²) | 7.82 | 8.16 | no measurement registered |  | — | — |
-| biceps_long | muscle extent along its own axis ≥ 10 % (mm) | 176 | 180 | 216 ± 45 (murray2000, cadaver, n 6 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -0.86 | -0.77 |
+| biceps_long | muscle extent along its own axis ≥ 10 % (mm) | 178 | 180 | 216 ± 45 (murray2000, cadaver, n 6 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -0.82 | -0.77 |
 | biceps_long | muscle-tendon length, origin to insertion (mm) | 384 | 388 | not like for like: murray2000 optimal muscle 216 + tendon 229 = 445 (tendon includes the aponeuroses beside the belly) |  | — | — |
-| biceps_long | belly, builder's rule ≥ 25 % (mm) | 148 | 154 | (the model's own rule; no measurement) |  | — | — |
+| biceps_long | belly, builder's rule ≥ 25 % (mm) | 150 | 154 | (the model's own rule; no measurement) |  | — | — |
 | biceps_short | PCSA = V / L₀ (cm²) | 5.6 | 5.8 | 2.1 ± 0.6 (murray2000, cadaver, n 8 (of 5 F, 5 M), adult, not scaled) | 1.000 | +5.84 | +6.23 |
 | biceps_short | largest ACSA, axial (cm²) | 6.48 | 6.71 | no measurement registered |  | — | — |
 | biceps_short | muscle extent along its own axis ≥ 10 % (mm) | 174 | 176 | 234 ± 42 (murray2000, cadaver, n 8 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -1.40 | -1.35 |
@@ -153,7 +153,7 @@ Each item is sourced in R14a. A curl on the rebuilt surfaces decides whether it 
 | brachialis | share of the elbow set's volume, both heads of PT (%) | 11.5 | 11.2 | 14.7 ± 2.7 (vidt2012 men, n 10, 75.6 y; SD over the set's mean; size free) | 1.000 | -1.23 | -1.33 |
 | brachialis | PCSA = V / L₀ (cm²) | 8.9 | 9.1 | 14.4 ± 5.9 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y) | 0.939 | -0.83 | -0.80 |
 | brachialis | PCSA = V / L₀ (cm²) | 8.9 | 9.1 | 5.4 ± 1.3 (murray2000, cadaver, n 9 (of 5 F, 5 M), adult, not scaled) | 1.000 | +2.71 | +2.83 |
-| brachialis | largest ACSA, axial (cm²) | 7.09 | 7.38 | 8.30 ± 2.60 (kobayashi2026, MRI, n 21 (11 F, 10 M), young, not scaled) | 1.000 | -0.46 | -0.35 |
+| brachialis | largest ACSA, axial (cm²) | 7.08 | 7.38 | 8.30 ± 2.60 (kobayashi2026, MRI, n 21 (11 F, 10 M), young, not scaled) | 1.000 | -0.47 | -0.35 |
 | brachialis | place of the largest ACSA (% of extent from the top) | 56 | 57 | 56 ± 5 (kobayashi2026, MRI, n 21 (11 F, 10 M), young; ± reading error) | 1.000 | +0.08 | +0.17 |
 | brachialis | muscle extent, axial slices ≥ 10 % (mm) | 188.0 | 190.0 | 223.0 ± 21.0 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y; by radius length) | 0.990 | -1.58 | -1.48 |
 | brachialis | muscle extent along its own axis ≥ 10 % (mm) | 188 | 168 | 212 ± 29 (murray2000, cadaver, n 9 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -0.79 | -1.48 |
@@ -165,11 +165,11 @@ Each item is sourced in R14a. A curl on the rebuilt surfaces decides whether it 
 | brachioradialis | share of the elbow set's volume, both heads of PT (%) | 11.8 | 12.5 | 7.2 ± 1.2 (vidt2012 men, n 10, 75.6 y; SD over the set's mean; size free) | 1.000 | +3.79 | +4.32 |
 | brachioradialis | PCSA = V / L₀ (cm²) | 4.6 | 5.0 | 3.9 ± 1.8 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y) | 0.939 | +0.54 | +0.80 |
 | brachioradialis | PCSA = V / L₀ (cm²) | 4.6 | 5.0 | 1.2 ± 0.6 (murray2000, cadaver, n 10 (of 5 F, 5 M), adult, not scaled) | 1.000 | +5.62 | +6.36 |
-| brachioradialis | largest ACSA, axial (cm²) | 6.28 | 7.20 | 5.60 ± 1.70 (kobayashi2026, MRI, n 21 (11 F, 10 M), young, not scaled) | 1.000 | +0.40 | +0.94 |
-| brachioradialis | place of the largest ACSA (% of extent from the top) | 52 | 47 | 57 ± 4 (kobayashi2026, MRI, n 21 (11 F, 10 M), young; ± reading error) | 1.000 | -1.30 | -2.61 |
-| brachioradialis | muscle extent, axial slices ≥ 10 % (mm) | 224.0 | 232.0 | 235.0 ± 25.0 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y; by radius length) | 0.990 | -0.35 | -0.03 |
-| brachioradialis | muscle extent along its own axis ≥ 10 % (mm) | 226 | 232 | 260 ± 47 (murray2000, cadaver, n 10 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -0.69 | -0.56 |
-| brachioradialis | muscle-tendon length, origin to insertion (mm) | 332 | 329 | not like for like: murray2000 optimal muscle 260 + tendon 169 = 429 (tendon includes the aponeuroses beside the belly) |  | — | — |
+| brachioradialis | largest ACSA, axial (cm²) | 6.27 | 7.20 | 5.60 ± 1.70 (kobayashi2026, MRI, n 21 (11 F, 10 M), young, not scaled) | 1.000 | +0.40 | +0.94 |
+| brachioradialis | place of the largest ACSA (% of extent from the top) | 51 | 47 | 57 ± 4 (kobayashi2026, MRI, n 21 (11 F, 10 M), young; ± reading error) | 1.000 | -1.42 | -2.61 |
+| brachioradialis | muscle extent, axial slices ≥ 10 % (mm) | 226.0 | 232.0 | 235.0 ± 25.0 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y; by radius length) | 0.990 | -0.27 | -0.03 |
+| brachioradialis | muscle extent along its own axis ≥ 10 % (mm) | 224 | 232 | 260 ± 47 (murray2000, cadaver, n 10 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -0.74 | -0.56 |
+| brachioradialis | muscle-tendon length, origin to insertion (mm) | 316 | 314 | not like for like: murray2000 optimal muscle 260 + tendon 169 = 429 (tendon includes the aponeuroses beside the belly) |  | — | — |
 | brachioradialis | belly, builder's rule ≥ 25 % (mm) | 164 | 168 | (the model's own rule; no measurement) |  | — | — |
 | pronator_teres | volume (cm³) | 12.1 | 15.5 | 38.4 ± 17.2 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y) | 0.939 | -1.48 | -1.27 |
 | pronator_teres | volume (cm³) | 12.1 | 15.5 | 41.2 ± 13.7 (vidt2012 men, MRI, n 10 M, 75.6 y) | 0.802 | -1.90 | -1.59 |
@@ -195,26 +195,26 @@ Each item is sourced in R14a. A curl on the rebuilt surfaces decides whether it 
 | triceps | share of the elbow set's volume, both heads of PT (%) | 48.9 | 47.9 | 48.7 ± 2.3 (holzbaur2007vol volume fractions, n 10; size free) | 1.000 | +0.09 | -0.34 |
 | triceps | share of the elbow set's volume, both heads of PT (%) | 48.9 | 47.9 | 48.9 ± 7.1 (vidt2012 men, n 10, 75.6 y; SD over the set's mean; size free) | 1.000 | -0.01 | -0.15 |
 | triceps | PCSA = V / L₀ (cm²) | 31.9 | 32.5 | 40.0 ± 15.4 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y) | 0.939 | -0.39 | -0.35 |
-| triceps | largest ACSA, axial (cm²) | 21.97 | 22.71 | no measurement registered |  | — | — |
+| triceps | largest ACSA, axial (cm²) | 21.96 | 22.71 | no measurement registered |  | — | — |
 | triceps | muscle extent, axial slices ≥ 10 % (mm) | 244.0 | 238.0 | 270.0 ± 32.0 (holzbaur2007vol, MRI, n 10 (5 F, 5 M), 28.6 y; by radius length) | 0.990 | -0.74 | -0.93 |
 | triceps_long | PCSA = V / L₀ (cm²) | 9.9 | 10.2 | 4.3 ± 1.8 (murray2000, cadaver, n 9 (of 5 F, 5 M), adult, not scaled) | 1.000 | +3.14 | +3.30 |
-| triceps_long | largest ACSA, axial (cm²) | 9.64 | 9.98 | no measurement registered |  | — | — |
+| triceps_long | largest ACSA, axial (cm²) | 9.63 | 9.98 | no measurement registered |  | — | — |
 | triceps_long | muscle extent along its own axis ≥ 10 % (mm) | 244 | 228 | 356 ± 76 (murray2000, cadaver, n 9 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -1.45 | -1.66 |
 | triceps_long | muscle-tendon length, origin to insertion (mm) | 270 | 270 | not like for like: murray2000 optimal muscle 356 + tendon 217 = 573 (tendon includes the aponeuroses beside the belly) |  | — | — |
 | triceps_long | belly, builder's rule ≥ 25 % (mm) | 184 | 184 | (the model's own rule; no measurement) |  | — | — |
 | triceps_lateral | PCSA = V / L₀ (cm²) | 14.4 | 14.6 | 10.5 ± 5.2 (murray2000, cadaver, n 8 (of 5 F, 5 M), adult, not scaled) | 1.000 | +0.76 | +0.79 |
 | triceps_lateral | largest ACSA, axial (cm²) | 9.92 | 10.32 | no measurement registered |  | — | — |
-| triceps_lateral | muscle extent along its own axis ≥ 10 % (mm) | 202 | 206 | 291 ± 52 (murray2000, cadaver, n 8 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -1.69 | -1.61 |
-| triceps_lateral | muscle-tendon length, origin to insertion (mm) | 198 | 190 | not like for like: murray2000 optimal muscle 291 + tendon 187 = 478 (tendon includes the aponeuroses beside the belly) |  | — | — |
+| triceps_lateral | muscle extent along its own axis ≥ 10 % (mm) | 206 | 206 | 291 ± 52 (murray2000, cadaver, n 8 (of 5 F, 5 M), adult; optimal muscle length; by radius length) | 0.994 | -1.61 | -1.61 |
+| triceps_lateral | muscle-tendon length, origin to insertion (mm) | 227 | 223 | not like for like: murray2000 optimal muscle 291 + tendon 187 = 478 (tendon includes the aponeuroses beside the belly) |  | — | — |
 | triceps_lateral | belly, builder's rule ≥ 25 % (mm) | 166 | 170 | (the model's own rule; no measurement) |  | — | — |
-| triceps_medial | largest ACSA, axial (cm²) | 4.81 | 5.38 | no measurement registered |  | — | — |
+| triceps_medial | largest ACSA, axial (cm²) | 4.80 | 5.38 | no measurement registered |  | — | — |
 | triceps_medial | muscle-tendon length (mm) | 167 | 144 | no measurement registered |  | — | — |
 | triceps_medial | belly, builder's rule ≥ 25 % (mm) | 178 | 170 | (the model's own rule; no measurement) |  | — | — |
 
 Reading the table:
 - **Whole volumes are inside one SD almost everywhere, on both sets**, because Holzbaur's SDs (half the mean) mix women and men. The size-free shares are sharper: **biceps +3.9 SD, brachialis −3.3, brachioradialis +2.0 to +2.4, pronator teres −2.7 to −3.7 against young adults; triceps on the mean.** Against Vidt's old men the signs are the same, smaller for biceps (+0.3), brachialis (−1.2) and pronator teres (−1.2 to −1.6) and larger for brachioradialis (+3.8 to +4.3) (their SD is approximate: the per-muscle SD over the set's mean, which includes the men's size spread).
 - **The atlas (BodyParts3D, built on TARO) draws a biceps 2.2 times its brachialis** (169.5 against 76.7 cm³); Holzbaur's young adults have them equal (143.7 and 143.7 cm³), Vidt's men 1.6 to 1. The biceps' largest section, 14.1 cm², is twice Kobayashi's mean (+2.7 SD, a cohort half women); the brachialis' is at −0.4 SD. The volume rebuild inherits this from the atlas: it changes each by 1–4 %.
-- **Places of the largest section** agree with Kobayashi for biceps and brachialis on both sets (within 0.7 SD); the brachioradialis' lies 5 (atlas) and 10 (volume) points above Kobayashi's 57 % (−1.3 and −2.6 by his reading error): the volume grew it in the proximal forearm.
+- **Places of the largest section** agree with Kobayashi for biceps and brachialis on both sets (within 0.7 SD); the brachioradialis' lies 6 (atlas) and 10 (volume) points above Kobayashi's 57 % (−1.4 and −2.6 by his reading error): the volume grew it in the proximal forearm.
 - **Extents** are short of Holzbaur's muscle lengths everywhere (−0.4 to −1.6 SD), and the biceps group by −3.4 to −3.6 SD (176–180 against 267 mm). Each head alone is within 0.9–1.4 SD of Murray's optimal muscle length. The atlas puts both heads' bellies at one level; Holzbaur's 27 cm is close to the long head's whole course below the groove, so the definition (not recorded) may include tendon. **Indicative, not a finding.**
 - **Muscle–tendon lengths are not scored**: Murray's "tendon length" includes the aponeuroses beside the belly (his brachialis carries 11.6 cm of tendon on a muscle with almost no free tendon), so muscle plus tendon overshoots the path from origin to insertion. No registered study gives origin-to-insertion lengths for these muscles.
 - **PCSA** follows volume (same fibre lengths): biceps +1.9 to +2.1 against Holzbaur's MRI PCSA, brachialis −0.8, pronator teres −1.4 to −1.8, the rest within 1 SD. Against Murray's cadaver PCSA nearly everything is high, as expected of embalmed older tissue.
@@ -260,7 +260,7 @@ Reading the table:
 |---|---|---|
 | biceps (both heads) | atlas, narrowly | both oversized against the brachialis (share +3.9 SD); the volume adds 4 % |
 | brachialis | volume, narrowly | both undersized (share −3.3 SD); the volume adds 2 % |
-| brachioradialis | atlas | the volume's growth makes it larger (share +2.4 against +2.0) and moves its largest section proximally (−2.6 SD against −1.3) |
+| brachioradialis | atlas | the volume's growth makes it larger (share +2.4 against +2.0) and moves its largest section proximally (−2.6 SD against −1.4) |
 | pronator teres | volume | the atlas's is small (share −3.7, both heads); the volume's growth brings it to −2.7 |
 | ECRL | volume | −0.3 against −0.6 SD |
 | triceps (three heads) | atlas | volumes and share equal; the volume's medial head lost its insertion (0.47 against 6.78 cm²) and ends 1 cm above the olecranon (section 2.3) |
@@ -300,7 +300,7 @@ Reading the table:
 | whole 2 kg curl, atlas, same binary | defaults | stopped before its result (handed back early); no result | — | — |
 
 - **No Rust, model file or book changed.** The workspace tests, the book build and labcheck were therefore not run. Clippy and `python3 tools/book/sources.py check` were run after merging the base (execution ledger).
-- `python3 -I tools/research/p22/p22_muscle_geometry.py`: every table row above matches.
+- `python3 -I tools/research/p22/p22_muscle_geometry.py`: every table row above matches. The tables are computed on the files as merged with tissue round 13. On the atlas this changed some lengths and sections by up to 29 mm and 0.01 cm² from the pre-merge files, and no conclusion. The script reads the vidt2012, holzbaur2007vol and murray2000 rows that R14n withdrew from the git-ignored `local/r14n-withdrawn-2026-11-18/`, as R14a2's script does. Without that local copy it cannot run.
 - `python3 -I tools/research/p22/p22_fossa.py`: 15 of 15.
 
 ## Sources

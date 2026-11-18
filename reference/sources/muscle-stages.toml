@@ -8,6 +8,7 @@ url = "https://raw.githubusercontent.com/opensim-org/opensim-core/4.6/OpenSim/Ac
 read = "full"
 verified = "2026-11-13"
 licence = "Apache-2.0 (stated in the file header)"
+licence_class = "open"
 notes = "The class comment and property declarations of the muscle model the simulator follows: tendon strain of 0.049 at one normalised force ('rather than 0.0474'), passive fibre strain of 0.6 at one normalised force, activation and deactivation time constants of 0.015 s and 0.060 s, the smoothing value 0.1 of the published model, the statement that the curve parameters were adjusted so that the active force-length curve passes through (1, 1) and the force-velocity curve through (-1, 0) and (0, 1), the non-zero passive fibre force at optimal fibre length, and the use of normalised tendon force as the state of a stretchy tendon. The same file is one of those covered by the entry opensim-core-4.6."
 
 [driscoll-braun-fnc-stiffness]
@@ -16,6 +17,7 @@ url = "https://fncbook.com/stiffness"
 read = "full"
 verified = "2026-11-13"
 licence = "not stated on the page"
+licence_class = "unknown"
 notes = "Section 11.4: a problem is called stiff when its time step is dictated by stability rather than accuracy; stiffness is a matter of degree. Subsections 11.4.1-11.4.2: the growth of a small disturbance of a solution is governed by the Jacobian, and its eigenvalues multiplied by the time step must lie in the solver's stability region. Subsection 11.4.3 (Observation 11.4.2): one over the size of an eigenvalue is a characteristic timescale, and any explicit integrator imposes a time step in proportion to the shortest one. Subsection 11.4.4: with an A-stable method the step can be chosen for accuracy alone. Only this section was read."
 
 [piagkou2024]
@@ -25,4 +27,5 @@ url = "https://europepmc.org/articles/PMC10995034"
 read = "full"
 verified = "2026-11-16"
 licence = "CC BY 4.0 (stated in the article)"
+licence_class = "open"
 notes = "Read in full in the Europe PMC full-text XML of PMC10995034: introduction, case description, Table 1, discussion, limitations and conclusion; the figures only through their captions. Taken, from the introduction's account of the usual anatomy, which it draws from its reference 1: the anterior compartment of the arm holds the biceps brachii, the coracobrachialis and the brachialis; the brachialis arises from the front of the lower half of the humerus, is inserted into the coronoid process and the tuberosity of the ulna, lies beneath the biceps, and is the primary flexor of the forearm. The case itself, one 84-year-old male donor with a four-headed brachialis on both sides, is a variant and is not used."

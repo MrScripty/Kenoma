@@ -393,6 +393,7 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         centre: pair.profile_centre,
         half_width: pair.profile_half_width,
         coefficients,
+        ramp: pair.profile_ramp.unwrap_or(0.0),
     };
     let (s_first, s_last) = (pair.notch_along[0], pair.notch_along[1]);
     let rows = ((s_last - s_first) / h).ceil().max(2.0) as usize + 1;

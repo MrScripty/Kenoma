@@ -50,6 +50,17 @@
 //! and within 0.003° in a hold of 2 s. With the tendon at its present rate
 //! the reckoning stays exact in a held pose, where that rate is zero.
 //!
+//! When planning ahead (below), that present rate is found by default with
+//! the path's length in the pose predicted one horizon ahead, beside the
+//! present speed, activation and tendon force: the fibre length it is
+//! solved at is short or long by the path's travel over the horizon. In the
+//! atlas arm's 2 kg curl with stretching tendons the muscles then delivered
+//! up to 0.36 N·m less than reckoned in the fastest part of the lift, and
+//! the elbow strayed 0.22° (0.10° and 0.50° with horizons of 10 and 40 ms).
+//! [`Tracking::stretch_from_present_pose`] finds the rate in the present
+//! pose, as the present state defines it: the same curl strays 0.040°
+//! (report P21). It is off by default under the owner's toggle rule.
+//!
 //! # Planning for the end of the activation horizon
 //!
 //! Step 3 asks each activation `a` to change at `(a* − a)/T`, where `a*` is
@@ -173,6 +184,13 @@ pub struct Tracking {
     /// slack length and still (see the module's notes). Ignored with rigid
     /// tendons.
     pub tendons_as_stretched: bool,
+    /// Whether, when planning ahead with tendons reckoned as stretched,
+    /// each tendon's present rate of stretch is found in the present pose
+    /// (the path's present length and lengthening speed) rather than with
+    /// the path's length in the pose predicted one horizon ahead. Off by
+    /// default (owner's toggle rule); see the module's notes and
+    /// `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`.
+    pub stretch_from_present_pose: bool,
 }
 
 impl Tracking {
@@ -184,6 +202,7 @@ impl Tracking {
             activation_horizon,
             minimum_activation: 0.01,
             tendons_as_stretched: false,
+            stretch_from_present_pose: false,
         }
     }
 
@@ -193,6 +212,16 @@ impl Tracking {
     pub fn with_tendons_as_stretched(self) -> Self {
         Self {
             tendons_as_stretched: true,
+            ..self
+        }
+    }
+
+    /// The same tracking, with each tendon's present rate of stretch found
+    /// in the present pose when planning ahead (see
+    /// [`Tracking::stretch_from_present_pose`]).
+    pub fn with_stretch_from_present_pose(self) -> Self {
+        Self {
+            stretch_from_present_pose: true,
             ..self
         }
     }
@@ -210,6 +239,11 @@ pub struct Command {
     /// The part of those joint forces that is beyond the muscles' strength.
     pub shortfall: DVector<f64>,
 }
+
+/// What a planned-ahead reckoning knows of the present instant: the joint
+/// speeds now and, with [`Tracking::stretch_from_present_pose`], each
+/// muscle's path length and lengthening speed in the present pose.
+type Present<'a> = (&'a DVector<f64>, Option<&'a [(f64, f64)]>);
 
 /// The excitation that changes activation `a` at `rate` per second, or the
 /// nearest excitation between `floor` and 1 when that rate is out of reach.
@@ -245,17 +279,16 @@ impl Model {
     /// tendons as stretched and they stretch, the path's speed less the
     /// tendon's present rate of stretch (see
     /// [`Tracking::tendons_as_stretched`]). `present` is the path's
-    /// lengthening speed and the muscle's activation now, from which that
-    /// rate is found; a muscle whose state gives no fibre speed (no
-    /// activation) is taken to hold its tendon still.
+    /// length, its lengthening speed and the muscle's activation now, from
+    /// which that rate is found; a muscle whose state gives no fibre speed
+    /// (no activation) is taken to hold its tendon still.
     fn reckoned_velocity(
         &self,
         index: usize,
-        length: f64,
         velocity: f64,
         tendon_forces: &[f64],
         tracking: Tracking,
-        present: (f64, f64),
+        present: (f64, f64, f64),
     ) -> f64 {
         let (Some(muscle), Some(&force)) = (self.muscles().get(index), tendon_forces.get(index))
         else {
@@ -264,7 +297,7 @@ impl Model {
         if !tracking.tendons_as_stretched {
             return velocity;
         }
-        let (present_velocity, present_activation) = present;
+        let (length, present_velocity, present_activation) = present;
         // The tendon's lengthening speed now: the path's less the fibres'
         // along it.
         let stretching = muscle
@@ -345,7 +378,46 @@ impl Model {
     ) -> Result<Command, ModelError> {
         let predicted = self.predicted(state, target, ahead)?;
         let present = self.unpack(state)?.qd;
-        self.track_with(&predicted, ahead, tracking, None, Some(&present))
+        let paths_now = self.present_paths(state, tracking, None)?;
+        self.track_with(
+            &predicted,
+            ahead,
+            tracking,
+            None,
+            Some((&present, paths_now.as_deref())),
+        )
+    }
+
+    /// Each muscle's path length and lengthening speed in the pose of
+    /// `state`, when `tracking` asks for the tendons' present rates of
+    /// stretch to be found there ([`Tracking::stretch_from_present_pose`])
+    /// and the tendons stretch; `None` otherwise.
+    fn present_paths(
+        &self,
+        state: &DVector<f64>,
+        tracking: Tracking,
+        found: Option<&[PathState]>,
+    ) -> Result<Option<Vec<(f64, f64)>>, ModelError> {
+        let StateParts {
+            q,
+            qd,
+            tendon_forces,
+            ..
+        } = self.unpack(state)?;
+        if !(tracking.stretch_from_present_pose
+            && tracking.tendons_as_stretched
+            && !tendon_forces.is_empty())
+        {
+            return Ok(None);
+        }
+        let paths = self.paths_in(&q, found)?;
+        (0..self.muscles().len())
+            .map(|index| {
+                let path = self.path(&paths, index, &q)?;
+                Ok((path.length, -path.moment_arms.dot(&qd)))
+            })
+            .collect::<Result<Vec<_>, ModelError>>()
+            .map(Some)
     }
 
     /// `state` moved on with the target from `target` to `ahead`, keeping
@@ -410,7 +482,7 @@ impl Model {
         target: &Target,
         tracking: Tracking,
         found: Option<&[PathState]>,
-        present: Option<&DVector<f64>>,
+        present: Option<Present<'_>>,
     ) -> Result<Command, ModelError> {
         let StateParts {
             q,
@@ -434,18 +506,18 @@ impl Model {
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
         let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
-        let present = present.unwrap_or(&qd);
+        let (present, paths_now) = present.unwrap_or((&qd, None));
         let mut capacity = DMatrix::zeros(n, muscles.len());
         let mut passive = DVector::zeros(n);
         for index in 0..muscles.len() {
             let path = self.path(&paths, index, &q)?;
             let velocity = -path.moment_arms.dot(&qd);
-            let now = (
-                -path.moment_arms.dot(present),
-                activations.get(index).copied().unwrap_or(floor),
-            );
-            let velocity =
-                self.reckoned_velocity(index, path.length, velocity, tendon_forces, tracking, now);
+            let activation_now = activations.get(index).copied().unwrap_or(floor);
+            let now = match paths_now.and_then(|paths| paths.get(index)) {
+                Some(&(length, speed)) => (length, speed, activation_now),
+                None => (path.length, -path.moment_arms.dot(present), activation_now),
+            };
+            let velocity = self.reckoned_velocity(index, velocity, tendon_forces, tracking, now);
             let force = |activation: f64| {
                 self.tracked_force(
                     index,
@@ -543,7 +615,15 @@ impl Model {
     ) -> Result<Command, ModelError> {
         let predicted = self.predicted_coordinates(state, tracked, target, ahead)?;
         let present = self.unpack(state)?.qd;
-        self.track_coordinates_with(&predicted, tracked, ahead, tracking, None, Some(&present))
+        let paths_now = self.present_paths(state, tracking, None)?;
+        self.track_coordinates_with(
+            &predicted,
+            tracked,
+            ahead,
+            tracking,
+            None,
+            Some((&present, paths_now.as_deref())),
+        )
     }
 
     /// [`Model::track_coordinates`], with the muscles' paths in the state's
@@ -556,7 +636,7 @@ impl Model {
         target: &Target,
         tracking: Tracking,
         found: Option<&[PathState]>,
-        present: Option<&DVector<f64>>,
+        present: Option<Present<'_>>,
     ) -> Result<Command, ModelError> {
         let StateParts {
             q,
@@ -595,18 +675,18 @@ impl Model {
         let floor = tracking.minimum_activation.clamp(0.0, 1.0);
         let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
-        let present = present.unwrap_or(&qd);
+        let (present, paths_now) = present.unwrap_or((&qd, None));
         let mut capacity = DMatrix::zeros(k, muscles.len());
         let mut passive = DVector::zeros(n);
         for index in 0..muscles.len() {
             let path = self.path(&paths, index, &q)?;
             let velocity = -path.moment_arms.dot(&qd);
-            let now = (
-                -path.moment_arms.dot(present),
-                activations.get(index).copied().unwrap_or(floor),
-            );
-            let velocity =
-                self.reckoned_velocity(index, path.length, velocity, tendon_forces, tracking, now);
+            let activation_now = activations.get(index).copied().unwrap_or(floor);
+            let now = match paths_now.and_then(|paths| paths.get(index)) {
+                Some(&(length, speed)) => (length, speed, activation_now),
+                None => (path.length, -path.moment_arms.dot(present), activation_now),
+            };
+            let velocity = self.reckoned_velocity(index, velocity, tendon_forces, tracking, now);
             let force = |activation: f64| {
                 self.tracked_force(
                     index,
@@ -678,8 +758,15 @@ impl PathMemo<'_> {
         let model = self.model();
         let predicted = model.predicted(state, target, ahead)?;
         let present = model.unpack(state)?.qd;
+        let paths_now = model.present_paths(state, tracking, None)?;
         let found = self.paths_of(&predicted);
-        model.track_with(&predicted, ahead, tracking, found, Some(&present))
+        model.track_with(
+            &predicted,
+            ahead,
+            tracking,
+            found,
+            Some((&present, paths_now.as_deref())),
+        )
     }
 
     /// [`Model::track_coordinates`], with the paths of the state's pose
@@ -709,8 +796,16 @@ impl PathMemo<'_> {
         let model = self.model();
         let predicted = model.predicted_coordinates(state, tracked, target, ahead)?;
         let present = model.unpack(state)?.qd;
+        let paths_now = model.present_paths(state, tracking, None)?;
         let found = self.paths_of(&predicted);
-        model.track_coordinates_with(&predicted, tracked, ahead, tracking, found, Some(&present))
+        model.track_coordinates_with(
+            &predicted,
+            tracked,
+            ahead,
+            tracking,
+            found,
+            Some((&present, paths_now.as_deref())),
+        )
     }
 }
 

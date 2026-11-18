@@ -39,13 +39,24 @@ use super::{add_wrench, ElementError, ElementKind, ElementLoad, ForceElement, Sk
 /// A profile `r(s)`: radius as a polynomial of position along an axis.
 ///
 /// `r = Σ cₖ uᵏ` with `u = (s − centre) / half_width`. The polynomial is
-/// used for `|u| ≤ 1`; beyond each end the profile continues as a straight
-/// line with the slope it has there, so radius and slope are continuous.
+/// used for `|u| ≤ 1`. Beyond each end the profile continues:
+///
+/// - with `ramp` zero, as a straight line with the slope it has there, so
+///   radius and slope are continuous but the second derivative drops to zero
+///   at the end (a step);
+/// - with `ramp` > 0, as a curvature ramp: over a distance `ramp` beyond the
+///   end the second derivative falls linearly from its value at the end to
+///   zero, and the profile then runs straight on. Radius, slope and second
+///   derivative are then all continuous (C²). With `x` the distance past the
+///   end and `l = ramp`, `r = r₀ + r₁ x + r₂ (x²/2 − x³/(6 l))` for `x ≤ l`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Profile {
     pub centre: f64,
     pub half_width: f64,
     pub coefficients: Vec<f64>,
+    /// Length of the curvature ramp beyond each end, in the units of `s`;
+    /// zero for the straight continuation.
+    pub ramp: f64,
 }
 
 impl Profile {
@@ -66,6 +77,27 @@ impl Profile {
                 d1 / self.half_width,
                 d2 / (self.half_width * self.half_width),
             )
+        } else if self.ramp > 0.0 {
+            let (r1, r2) = (
+                d1 / self.half_width,
+                d2 / (self.half_width * self.half_width),
+            );
+            // Signed distance past the end, and the side (+1 beyond the
+            // upper end, −1 beyond the lower one).
+            let (x, side) = ((raw - u) * self.half_width, u.signum());
+            let l = self.ramp;
+            if x.abs() < l {
+                (
+                    r + r1 * x + r2 * (0.5 * x * x - side * x * x * x / (6.0 * l)),
+                    r1 + r2 * (x - side * 0.5 * x * x / l),
+                    r2 * (1.0 - side * x / l),
+                )
+            } else {
+                // The ramp's end, then straight on.
+                let at = side * l;
+                let (r_end, slope_end) = (r + r1 * at + r2 * l * l / 3.0, r1 + side * r2 * 0.5 * l);
+                (r_end + slope_end * (x - at), slope_end, 0.0)
+            }
         } else {
             (r + d1 * (raw - u), d1 / self.half_width, 0.0)
         }
@@ -442,6 +474,7 @@ mod tests {
                 centre: 0.001,
                 half_width: 0.012,
                 coefficients: vec![0.008, 0.0005, 0.004, -0.0003, -0.001],
+                ramp: 0.0,
             },
         }
     }
@@ -462,6 +495,48 @@ mod tests {
         let (beyond, slope_beyond, curvature) = profile.at(0.02);
         assert!((beyond - (end + slope * 0.007)).abs() < 1e-15);
         assert_eq!((slope_beyond, curvature), (slope, 0.0));
+    }
+
+    #[test]
+    fn a_curvature_ramp_continues_the_profile_smoothly_to_the_second_derivative() {
+        let plain = spool().profile;
+        let profile = Profile {
+            ramp: 0.0015,
+            ..plain.clone()
+        };
+        let (low, high) = profile.range();
+        let h = 1e-7;
+        for end in [low, high] {
+            // C² at the end: the ramp meets the polynomial.
+            let inside = profile.at(end - (end - plain.centre).signum() * 1e-12);
+            let outside = profile.at(end + (end - plain.centre).signum() * 1e-12);
+            assert!((inside.0 - outside.0).abs() < 1e-12);
+            assert!((inside.1 - outside.1).abs() < 1e-10);
+            assert!((inside.2 - outside.2).abs() < 1e-6 * inside.2.abs().max(1.0));
+            let side = (end - plain.centre).signum();
+            // Off the ramp's end, where the second derivative has a corner.
+            for x in [0.0003, 0.0011, 0.0014, 0.0016, 0.0021, 0.004] {
+                let s = end + side * x;
+                let (_, slope, curvature) = profile.at(s);
+                let (before, slope_before, _) = profile.at(s - h);
+                let (after, slope_after, _) = profile.at(s + h);
+                assert!(((after - before) / (2.0 * h) - slope).abs() < 1e-8, "{s}");
+                let numeric = (slope_after - slope_before) / (2.0 * h);
+                assert!(
+                    (numeric - curvature).abs() < 1e-5 * curvature.abs().max(1.0),
+                    "{s}: {numeric} against {curvature}"
+                );
+            }
+            // The second derivative falls linearly to zero over the ramp.
+            let (_, _, k0) = profile.at(end);
+            let (_, _, k_half) = profile.at(end + side * 0.00075);
+            assert!((k_half - 0.5 * k0).abs() < 1e-9 * k0.abs().max(1.0));
+            assert_eq!(profile.at(end + side * 0.002).2, 0.0);
+        }
+        // Inside the range the profile is unchanged.
+        for s in [-0.009, 0.0, 0.0125] {
+            assert_eq!(profile.at(s), plain.at(s));
+        }
     }
 
     #[test]
@@ -510,6 +585,7 @@ mod tests {
                 centre: 0.0,
                 half_width: 0.01,
                 coefficients: vec![0.01, 0.004],
+                ramp: 0.0,
             },
         };
         let surface = ArticularSurface::Revolution(cone.clone());

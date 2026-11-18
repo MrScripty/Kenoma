@@ -19,6 +19,7 @@ mod borrowed;
 mod cartilage;
 mod clearance;
 mod elbow;
+mod girdle;
 mod ligaments;
 mod look;
 mod muscles;
@@ -181,7 +182,7 @@ fn arm_definition(
     atlas: &atlas::Atlas,
     spec: &spec::Spec,
 ) -> Result<(ArmDefinition, skeleton::Skeleton, muscles::Built), BuildError> {
-    let skeleton = skeleton::build(atlas, spec)?;
+    let mut skeleton = skeleton::build(atlas, spec)?;
     let mut definition = ArmDefinition {
         schema: SCHEMA,
         name: spec.name.clone(),
@@ -201,9 +202,15 @@ fn arm_definition(
         bodies: skeleton.bodies.clone(),
         landmarks: skeleton.landmarks.clone(),
         muscles: Vec::new(),
+        girdle: None,
     };
     let mut built = muscles::build(atlas, spec, &definition, &skeleton.frames)?;
     definition.muscles = std::mem::take(&mut built.muscles);
+    if let Some(found) = &spec.girdle {
+        let (girdle, notes) = girdle::build(atlas, spec, found, &definition)?;
+        definition.girdle = Some(girdle);
+        skeleton.notes.extend(notes);
+    }
     Ok((definition, skeleton, built))
 }
 

@@ -148,6 +148,7 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok("own") => settings.own_fibre_lengths = true,
         _ => {}
     }
+    settings.bind_by_area = common::bind_by_area();
     settings
 }
 

@@ -83,7 +83,7 @@ wanted = "Coordinates of the posterior bundle's ulnar footprint relative to the 
 [[gap]]
 rank = 12
 evidence = "one source"
-parameters = ["tissue-spec.toml:contact_reach_mm", "tissue-spec.toml:tendon_end_mm", "tissue-spec.toml:footprints[brachialis].start.value_mm", "tissue-spec.toml:footprints[brachioradialis].start.value_mm"]
+parameters = ["tissue-spec.toml:contact_reach_mm", "tissue-spec.toml:tendon_end_mm", "tissue-spec.toml:footprints[brachialis].start.value_mm", "tissue-spec.toml:footprints[brachioradialis.origin].start.value_mm"]
 dependence = "Where the solid muscles are bound to bone: bound over the ECRL's origin, brachioradialis turned the elbow toward extension (I36); the brachialis start rests on one abstract (cage1995). Data round 3: park2019 (17 arms) puts the brachioradialis origin 81.8 +/- 14.9 mm distal to the deltoid tuberosity (not referenced to the epicondyle); the brachialis insertion is 10.1 and 12.1 mm from the coronoid tip in two abstracts (ablove2006, weber2009), agreeing with cage1995. R10b (reports/r10b-muscle-geometry.md): still no direct measurement of the brachioradialis origin; its upper end is bounded by the supracondylar ridge's 68.6 mm (bernholt2020) and park2019's point, 55-72 mm above the epicondyle on the atlas humerus (finding brachioradialis-origin-upper-end); tirrell2013 shows much of its pull reaching the radius through fascia proximal to the insertion."
 wanted = "The brachioradialis origin measured in its own right; the brachialis insertion's distance from the coronoid tip in a full text."
 

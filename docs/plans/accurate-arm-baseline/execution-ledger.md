@@ -778,6 +778,103 @@ On `worktree-agent-acf2855b4979642ff` (base `2498a1e1`). Reports R18a–R18h; no
 - **Roadmap:** Research ✓ with report ids for every R18 tissue; new section "Findings that change the build plan", every line *owner decision pending*.
 - **Checks:** `python3 tools/book/sources.py check` passes (1,893 sources); `cargo test -p biomech_labs --test labs every_lab_source_is_in_the_registry` passes.
 
+## 2026-11-18 — Records round R18: R14n licence clean-up, Brown carpal licence, Pacek, local-only hand models
+
+On `worktree-agent-ab76d5611bff72f82` (from f7f60017); owner's approval of 2026-11-18. Report: `reports/records-round-r18.md`. No model value, spec, register value or book chapter changed.
+
+- **Staging trees (R14n N604):** the 401 tracked files under `reference/_staging/` and `models/_staging/` left the index (listed in the report). The 14 SimTK licence-evidence texts moved to the committed `reference/opensim/licence-evidence/`, and `shoulder-girdle.toml` now points there. The other 387 were untracked with `git rm --cached`. A byte-checked copy of both trees is in the git-ignored `local/staging-2026-11-18/`. A checkout that merges this loses the tracked staging files from its working tree; copy them back from there if they are wanted in place.
+- **Unused transcribed rows (R14n N5-N52):**
+  - `tools/data/r14n_withdraw.py` reran R14n's classification at HEAD. Of the 882 listed rows, 14 now match text written since R14n. Read by hand, 11 were coincidences. The 3 vidt2012 Table 3 volume rows that `book/src/arm/shape-variation.md` prints stay committed, marked "cited fact".
+  - 879 rows from 40 sources moved to the git-ignored `reference/sources/extra-citations` (40 `<source>-tables` entries). The tables as they were are in `local/r14n-withdrawn-2026-11-18/`.
+  - `r14a_arithmetic.py` and `r14a2_fibre_scaling.py` read that local copy.
+- **`licence_class` (N605):**
+  - Every one of the 1,893 registry entries has one. It was filled by `tools/data/licence_class.py` using R14n's rule, with hand overrides. 13 entries also have `data_licence_class`.
+  - `sources.py` validates the field and uses it for the share-alike and non-commercial report. It now also reports rows of closed and unknown sources: 2,387 rows from 578 sources, 2,062 unclassified, warning only. The new command `sources.py licences` lists them.
+  - benoit2025 is recorded as CC BY-NC 4.0, and its 5 rows are marked cited fact.
+  - `reference/sources/README.md` and I49 are updated.
+- **DOIs (data-requests §6):** five reports corrected (R14k, R14h, R14f, R14d, R14e). tubbs2009's DOI was confirmed right; the fault is in Crossref's metadata, and the registry says so. stecco2008af is marked a conference abstract.
+- **Brown carpal database:** the SimTK "MIT Use Agreement" is the standard MIT licence text, "Copyright (c) 2019, Brown University.", with no extra conditions. The project page asks users to cite akhbari2019. Recorded in `akhbari2019` (`data_licence_class = "open"`) and in the datasets table of `data-requests.md`.
+- **Pacek:** R18g's carpal tunnel dimensions are `pacek2010ct`'s (checked against its abstract). R18g was corrected and both registry entries noted.
+- **MyoHand and ARMS:** recorded as local-only check sources, never in the public dataset, in `data-requests.md` §3 and in the notes of `myo-sim`, `mcfarland2023` and `simtk-arms-hand`. Not downloaded.
+- **Checks:**
+  - `sources.py check` passes.
+  - `every_lab_source_is_in_the_registry` passes.
+  - Tests that read the cut tables, run under `nice`:
+    - `biomech_labs`: `muscle_anatomy` 9 passed, `arm` 21 passed.
+    - `biomech_arm`: `atlas_arm` 5 passed; `atlas_forearm` 10 passed and 1 failed (the known wrist-strength failure); `muscle_dynamics` 6 passed; `ligament_solids` 3 passed; `triceps_variants` has its only test ignored.
+  - R14a2 arithmetic: 82 of 82 values match. R14a arithmetic: 51 of 52 match; the one mismatch, in its section 4, does not use the cut tables.
+
+## 2026-11-18 — Lane G: interim vessel geometry (BodyParts3D 4.0 arm vessels repaired)
+
+On `worktree-agent-a66da78ff8420d684` (base `3d585b2f`). Owner approval of 2026-11-18. Report: `reports/vessels-geometry-interim.md`.
+
+- **Built:** `tools/meshes/repair_bp3d_vessels.py` (standard-library Python; inputs sha256-pinned; `--check` regenerates and compares byte for byte) and `models/atlas/bodyparts3d/vessels_interim/`: 15 surfaces (axillary, brachial, deep brachial, radial, ulnar, common and anterior interosseous arteries; axillary, medial brachial, basilic, cephalic, median cubital, radial, ulnar, median antebrachial veins), `manifest.json` (source FJ ids and sha256, repairs, results, source subject, junctions, overlaps, comparison with measurements) and `centrelines.json`. Licence record row added (CC BY 4.0, attributed, changes listed); atlas README line.
+- **Finding:** the open edges and extra pieces R18b counted (cephalic 10, radial vein 14) are all seams of duplicated vertices; merging exact duplicates closes every one of the 15 files with no vertex moved. R18b's 18 mm cephalic "flare" is an artefact of its horizontal slicing; perpendicular cuts find at most 5.0 mm.
+- **Correction:** cephalic vein scaled toward its centreline by 0.662 (median 4.00 → 2.65 mm, the circle of 5.5 mm², `cappelletti2022`; 2.60 mm at the elbow against 2.7 ± 1.4, `mukai2020`). No other size changed.
+- **Against measurements:** within: brachial (both ends), basilic, median cubital, cephalic, bifurcation level (30.8 mm against 35.2 ± 9.4, `haladaj2018`). Below about 1.2 SD: radial and ulnar outer 2.65 mm 2 cm above the wrist (`zhang2025`). Above: deep brachial outer 3.42 mm and length 79 mm (median 57.6, abstract). Lead-only mismatches: axillary vein (cadaver abstract), medial brachial vein (preprint). Posterior interosseous artery absent. Along-course overlaps: ulnar vein inside the ulnar artery (z 818–1024), medial brachial vein with the brachial artery (z 1020–1061).
+- **Not done (by design):** no arm-volume labels, no solver change (roadmap step 10; report section 6 lists what it needs). No bifurcation trim, no sex/age brachial rescale, no second vena comitans (reasons in the report).
+- **Checks:** `repair_bp3d_vessels.py --check`: all 17 files match on a second run; every surface one closed manifold piece, Euler characteristic 2, no crossing triangles; `python3 tools/book/sources.py check` passes (1,893 sources). No Rust, book or lab file changed, so the workspace tests, clippy, the WASM build and labcheck were not re-run.
+- **Owner decisions:** radial/ulnar distal taper; deep brachial size and length; axillary vein calibre; single venae comitantes (report section 7).
+
+## 2026-11-18 — P21 (lane D): the two unexplained failing tests diagnosed
+
+On `worktree-agent-abc6774fc2dc111b3`; report `reports/p21-two-failures.md`. Diagnosis only: no default changed, no tolerance loosened.
+
+- **2 kg curl (`atlas_lift`), 0.22° against 0.1°: the controller is wrong.** The recorded cause (tendon-force lag) is not it. Asking further ahead makes the stray worse, and the stray grows with the activation horizon (0.10°, 0.22°, 0.50° at 10, 20, 40 ms). It peaks at 0.6 s, the fastest part of the lift, where the muscles deliver up to 0.36 N·m less than reckoned. `reckoned_velocity` (`task.rs`) solved for the tendon's present rate of stretch with the path length of the pose predicted one horizon ahead. Built: `Tracking::stretch_from_present_pose` (off, bit-exact when off). With it the curl strays 0.040°. A new test holds it to the unchanged assertions.
+- **Long head held at both ends (`tissue_muscles`), 0.819 against 0.85: build and discretisation.** Bisected over merges, re-extracting with fresh mtimes: 0.877 (round 8), 0.863 (M-A), **0.805 at I46 `97c02b04`**, 0.819 at HEAD. I46's code with its parent's `tissue.json` gives 0.863, so the drop comes from the relaxed surface. That surface moved 664 of 795 vertices (mean 3.6 mm) and binds the insertion with 38 nodes against 50. The belly sits about 3 mm shorter in the atlas pose, at 0.73 of optimal on the steep ascending limb. Anatomy, constants and the A7 target stand; no study gives a body-to-line ratio. Proposed: bind by footprint area (P18 item 7). Not built.
+- **Checks:** workspace (release) 1,157 passed, 4 failed (the known four), 97 ignored; clippy (`biomech`, `biomech_arm`, all targets) clean; rustfmt on the changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+- **Owner decisions:** make `stretch_from_present_pose` the default and re-measure the stretching-tendon runs and their chapters; bind attachments by area, or record the long head's 0.819 as a known disagreement under A7.
+
+## 2026-11-18 — Joint round 5: seating the elbow under valgus (R18h)
+
+On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e289962`). Report: `reports/joint-round5-seating.md`.
+
+- **Built (all on by default):** a 2 mm curvature ramp continuing the trochlea's profile beyond its crests (`Profile::ramp`, both elbows); the notch incongruity capped at 0.3 mm towards the tips (`NotchIncongruity::tip_cap`, `eckstein1993`); the large-strain cartilage law for the seated elbow (`bei2004`); a 0.5 N·s/mm damper on the annular ring (`RadialPlay::damping`, `rahman2018mcl`); Solitro's rig as a closed chain (`tests/real_elbow_round5.rs`); T5 decided unloaded and at 10 N.
+- **Finding:** the 56° give-way was the olecranon tip sinking through the linear foundation (to 140 % of the cartilage) before the posterior bundle pulled the ulna 14 mm medially. It is gone in the open chain and in the closed chain with the heavy hanging weight.
+- **Failures:** Solitro's cut slope 0.54–0.56 N·m/° (0.94–1.58; series-corrected 1.6–1.8), 10.4–10.7° at 5 N·m (4.9–10.1), posterior bundle 174–177 N (< 158.9). Closed chain with the light hanging weight gives way at 4.5 N·m. Hinge height free: no balance (the humerus falls over the elbow). Geyer 2.86 mm (0.8–2.6). T4 35.1 % (50–60). T1 at 90° under 100 N 23.9° (was 19.6°, pass). T6 7 of 12 over (was 2).
+- **Passes:** T5 1.18 / 1.17 mm (`kim2011`); T3 over the outline; intact Solitro slope 1.47–1.50.
+- **Seated curl:** stray 0.185° with the damped play (JR4 0.669°), 0.097° rigid.
+- **Atlas elbow:** cut-ligament laxity at 30° 29.23 → 29.31°; `biomech_labs` tests updated; the lab's first search now balances at every degree (P20).
+- **Checks:** workspace 1,017 passed, 4 failed (the known four); clippy clean; `./book/build.sh` built; `sources.py check` passes; labcheck 100 laboratories, 0 failed.
+
+## 2026-11-18 — Shoulder round 1: the shoulder girdle (lane E, I21)
+
+On `worktree-agent-a58370d075ca30a3b` (base `f7f60017`, merged again at `56a697bf`). Report: `reports/shoulder-round1-girdle.md`.
+
+- **Built (behind `Girdle::Rhythm`; `Girdle::Fixed` stays the default and is unchanged bit for bit):** driven joint coordinates in the multibody (`biomech::drive`, `Multibody::with_drives`); the clavicle and scapula as massless driven bones, re-posed to a measured rest and turned by r14m's composite rhythm; the humeral head carried by the scapula; 13 origins moved onto the girdle; 18 tendon slack lengths re-calibrated; a coracoacromial arch cylinder; six glenohumeral capsule lines (Veronda-Westmann and linear laws); the builder's girdle module and `[girdle]` in `spec.toml`; girdle scaling.
+- **Rest pose:** the composite (protraction 39.1, upward rotation -1.9, tilt -11.6, clavicle retraction 19.2, elevation 5.9) would leave the scapula 39-46 mm off the atlas ribs; adopted 26.2, 0.4, -13.2, 11.6, 5.7 (all within 1.3 SD), AI and TS on the ribs. The humeral head moves 39 mm (forward 25, down 30).
+- **Passes:** supraspinatus 0.47-1.47 with the girdle moving (every shoulder muscle in 0.4-1.7); glenohumeral elevation at 157° 103.8 (102, SD 8); AHD 7.4 mm at 30° (7.0, SD 1.6) and 6.1 at 120° (3.9, SD 1.8); no line in the arch in one-plane motion; capsule silent at rest; whole-arm task with the girdle: stray 0.31°, energy account 2.1e-6 J.
+- **Failures and findings:** the fixed-girdle supraspinatus test still fails (0.38, unchanged); with the girdle, Ackland 3 wrong-sign and 9 far (as fixed); abduction strength 0.21 of Holzbaur's men (0.41 fixed), adduction 1.22 (1.29): no scapular muscles; capsule 0.68 N·m at 90° ER (moore2010 3 N·m at 52°); 92 scapula vertices past a rib at rest; the arch never engages. The acromion is not corrected (3-D AHD agrees).
+- **Data:** `reference/measurements/i_shoulder_girdle_round1.csv` (Kolz static rest rows, composite, atlas, adopted, model AHD, koh2005 AC/CC/SC interim rows).
+- **Checks:** see the report's section 5 and the hand-back (workspace tests, clippy, WASM build, labcheck).
+- **Owner decisions:** girdle on by default; the rest-pose compromise; capsule zero-load from Moore or Nourissat; PB-IGHL's second taut angle.
+
+## 2026-11-18 — Tissue round 13: anchorage on the default path (lane A1)
+
+On `worktree-agent-ab4564453e7c6294d` (base `f7f60017`, merged `9fa748ea`). Report `reports/tissue-round13-anchorage.md`. Owner approval of 2026-11-18: anchor and slide as the anatomy does.
+
+- **Step 1.** `held_tendon_of_origin_only` is written for both surfaces (`arm_builder`). The atlas long head of biceps is no longer bound at its belly's start. Over the 12 steps the moment moves 3.791 → 3.789 N·m.
+- **Step 2, the audit.** Every bound area was checked against R13a, R18f sections 5–6 and the footprint tables. The new script `tools/research/tissue13/anchorage_audit.py` and the ignored test `anchorage.rs` do the audit.
+- **Fixed and committed:**
+  - the lateral head of triceps is bound above the radial groove: round 12's band, now without its option. 17.2 cm² instead of 32.2; relaxed, it pulls 35.9 / 47.1 N at 90 / 110°, where the base pulled 88.0 / 127.7 N and the line muscle pulls 34.6 / 47.3 N;
+  - brachioradialis is bound on the base of the styloid, 17–31 mm from its tip (new landmark `radial_styloid_tip`; `koh2006` lead, `gray1918`). It was bound 3–16 mm from the tip.
+- **Tried and failed:** the medial head bound below the groove. Its freed upper part lay 8.6–12.8 mm inside the short head of biceps during the curl; the entry is left commented out in `tissue-spec.toml`.
+- **New toggle:** `BodySettings::bind_by_area` (`TISSUE_BIND=area[:share]`, new module `tissue_binding.rs`), off by default. It binds a cube's corners when the cube holds ≥ 0.1 of a cube face of footprint area. The atlas and volume paths then agree (brachialis origin 187 / 187 nodes, against 141 / 208 with the vertex rule).
+- **P21's long head of triceps** (half active, atlas pose): 0.852 on the rebuilt tissue and 0.873 with the toggle, against 0.819 at base. `a_muscle_held_at_both_ends…` passes.
+- **Rebuilt:** `tissue.json`, `tissue-volume.json`, their reports, and `recordings/elbow-curl.kenrun`.
+- **The 2 kg curl:** MET. Peak 110.3°, end 0.21° off, stray 1.56°, 6.85 N·m at the end. 4,942 iterations (8.1 a solve); 0.39 mm into bone, 0.40 mm between paired muscles; 395 folds; steps 887 s. P17: 110.5°, 0.29°, 1.86°, 6.72 N·m, 5,318 iterations. The stress file is kept locally in `tmp/runs/round13.kenstress`, not committed.
+- **The 12 steps:** 208 / 1,547 / 150 iterations, 19.396843°, 3.784106 N·m. The base gave 206 / 1,203 / 171 iterations, 19.379874°, 3.791259 N·m.
+- **Book:** items in `book-pass-numbers.md` (`inertia.md`:106).
+- **Register:** the origin footprint's key is now `footprints[brachioradialis.origin]` (in `register/tissue.toml` and `gaps.toml`). The insertion's start and length are new entries.
+- **Lab test:** `interfaces_remesh.rs` expectations updated, because the long head's relaxed surface moved (2,636 → 2,630 triangles and more; listed in `book-pass-numbers.md`).
+- **Checks** (after merging `9fa748ea`):
+  - workspace tests (measure profile): 1,174 passed and 3 failed, all known (wrist strength, supraspinatus fibre range, the atlas 2 kg curl). `a_muscle_held_at_both_ends…` now passes, at 0.852;
+  - clippy (`biomech_arm`, `arm_builder`, `biomech_labs`, all targets) clean; rustfmt on the changed files;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` passes;
+  - `./book/build.sh` built;
+  - labcheck: 100 laboratories, 0 failed.
+
 ## 2026-11-18 — P22 (lane A2): the volume curl and the muscles' geometry against measurements
 
 On `worktree-agent-a11cef1e602574f96` (base `f7f60017`, then merged with the latest `feature/accurate-arm-baseline`). Report: `reports/p22-volume-curl-and-muscle-geometry.md`. No Rust, model file or chapter changed.

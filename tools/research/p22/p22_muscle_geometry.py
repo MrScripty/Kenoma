@@ -67,8 +67,23 @@ def load(rel):
         return json.load(f)
 
 
+# R14n withdrew rows of closed sources (vidt2012's tables 1 and 3, holzbaur2007vol's and murray2000's
+# specimen rows) to the git-ignored local copy `local/r14n-withdrawn-2026-11-18/` (as
+# tools/research/r14a2 reads them): the full tables are read from there when present ($KENOMA_LOCAL,
+# else local/ in this checkout, else the main checkout's local/ seen from a worktree under
+# .claude/worktrees/); without them the script cannot reproduce the Vidt and size-factor values.
+_LOCALS = [os.environ.get("KENOMA_LOCAL", ""), os.path.join(ROOT, "local"),
+           os.path.normpath(os.path.join(ROOT, "..", "..", "..", "local"))]
+
+
 def rows(rel):
-    with open(os.path.join(ROOT, rel), newline="") as f:
+    path = os.path.join(ROOT, rel)
+    for base in _LOCALS:
+        local = os.path.join(base, "r14n-withdrawn-2026-11-18", rel) if base else ""
+        if local and os.path.isfile(local):
+            path = local
+            break
+    with open(path, newline="") as f:
         return list(csv.DictReader(f))
 
 
