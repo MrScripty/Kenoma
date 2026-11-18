@@ -24,7 +24,7 @@ The defaults (`DEFAULT_ITEMS`): `gravity`, `dynamics=bossak:0.5`, `start=consist
 
 ## 2. Step 1: a free energy for the Prony matrix
 
-**Why P14's estimate failed.** P14's branches evolve as `Q̇ + Q/τ = g Ṡ̂` with `Ŝ = 2∂ψ̂/∂C` of the neo-Hookean shape. For a nonlinear `ψ̂` this evolution has no free energy whose dissipation is never negative (Govindjee and Reese 1997 show that Simo's linear evolution is consistent at finite strain only for a quadratic branch energy). P14's `tr(CQCQ)/(4g)` is a small-strain estimate. On a brick sheared, stretched and squeezed to a fifth of its volume in 5 ms steps (new unit test), the isochoric branches book a step's dissipation of **−0.25** of the largest step's work.
+**Why P14's estimate failed.** P14's branches evolve as `Q̇ + Q/τ = g Ṡ̂` with `Ŝ = 2∂ψ̂/∂C` of the neo-Hookean shape. For a nonlinear `ψ̂` no free energy is known for this evolution whose dissipation is never negative; Govindjee and Reese 1997 (recorded, not read in this round) compare Simo's model with a multiplicative one and treat it as valid near equilibrium, and a branch energy quadratic in a strain makes the linear evolution an exact Maxwell element (derived here, below). P14's `tr(CQCQ)/(4g)` is a small-strain estimate. On a brick sheared, stretched and squeezed to a fifth of its volume in 5 ms steps (new unit test), the isochoric branches book a step's dissipation of **−0.25** of the largest step's work.
 
 **The fix.** Each branch is linear in the deviatoric Green strain `ε = dev E` (reference-frame deviator): `Qᵢ = 2gᵢ 𝔸 : (ε − εᵥ,ᵢ)`, with `𝔸` the matrix shape's small-strain form (`φ = |dev E|² − (1 − r)|T(E)|²`, `T` the transverse-shear projection about the fibre: shear modulus 1 in planes holding the fibre, `r` across them, the isotropic stiffness for an isochoric stretch along them, as `MatrixShape`). Then:
 
@@ -112,5 +112,5 @@ Registry ids: `eby2015`, `holzapfel2000`, `friden2001deltoid`, `holzbaur2005`, `
 | Proposed id | Citation | Read depth | Used for |
 |---|---|---|---|
 | `gennisson2010` | Gennisson JL, Deffieux T, Macé E, Montaldo G, Fink M, Tanter M (2010). Viscoelastic and anisotropic mechanical properties of in vivo muscle tissue assessed by supersonic shear imaging. Ultrasound Med Biol 36(5):789–801. doi:10.1016/j.ultrasmedbio.2010.02.013 | full (R14c) | the cross-fibre ratios |
-| `govindjee-reese-1997` | Govindjee S, Reese S (1997). A presentation and comparison of two large deformation viscoelasticity models. J Eng Mater Technol 119(3):251–255. doi:10.1115/1.2812252 | record (not read in this round) | Simo's linear evolution is consistent at finite strain only with a quadratic branch energy |
+| `govindjee-reese-1997` | Govindjee S, Reese S (1997). A presentation and comparison of two large deformation viscoelasticity models. J Eng Mater Technol 119(3):251–255. doi:10.1115/1.2812252 | record (not read in this round) | the context: Simo's model against a multiplicative split, near equilibrium |
 | `taylor-pister-goudreau-1970` | as P14 | record | the exact recursion |

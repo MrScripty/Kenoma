@@ -294,9 +294,10 @@ fn unit_stress(
 ///   shape's small-strain form ([`green_unit_stress`]). Its free energy
 ///   `gᵢ (ε − εᵥ,ᵢ) : 𝔸 : (ε − εᵥ,ᵢ) = Qᵢ : 𝔸⁻¹ : Qᵢ / (4 gᵢ)` is exact at any
 ///   strain, never negative, and its dissipation `Qᵢ : 𝔸⁻¹ : Qᵢ / (2 gᵢ τᵢ)`
-///   never negative (a quadratic branch energy is the case in which Simo's
-///   linear evolution equation is thermodynamically consistent at finite
-///   strain: Govindjee and Reese 1997; Holzapfel 2000 section 6.10). At
+///   never negative (with a branch energy quadratic in a strain, Simo's
+///   linear evolution equation is an exact Maxwell element in that strain;
+///   round P17, `docs/plans/accurate-arm-baseline/reports/p17-new-defaults.md`
+///   section 2). At
 ///   small strain it is the isochoric form exactly (`Ŝ ≈ 2 dev ε`), so the
 ///   spectrum of R14c is kept. The equilibrium part stays `μ∞ ψ̂(F)`.
 /// - [`BranchStrain::Isochoric`]: round P14's form, `Q̇ᵢ + Qᵢ/τᵢ = gᵢ Ṡ̂`
