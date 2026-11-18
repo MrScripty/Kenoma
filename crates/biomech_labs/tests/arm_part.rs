@@ -340,7 +340,7 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
     quoted(
         &frame,
         "Negative side: torque of all, fully active",
-        "−32.39",
+        "−34.26", // −32.39 before round P17's 85 mm medial head of triceps
     )?;
 
     // The same numbers worked out from the model file: the path's moment
@@ -844,22 +844,22 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     // before it 1.004 and 1.112, 62.46, 0.799, 33.13 and 0.532).
     quoted(&frame, "Every optimal fibre length ×", "1.000")?;
     quoted(&frame, "Every maximum isometric force ×", "1.117")?;
-    quoted(&frame, "Elbow: bending: model at its own size", "55.92")?;
-    quoted(&frame, "Elbow: bending: model", "62.55")?;
+    quoted(&frame, "Elbow: bending: model at its own size", "55.82")?; // 55.92 before P17
+    quoted(&frame, "Elbow: bending: model", "62.43")?;
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "0.800")?;
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.798")?;
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
-        "29.67",
+        "31.55", // 29.67 before P17
     )?;
-    quoted(&frame, "Elbow: straightening: model", "33.25")?;
-    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.534")?;
+    quoted(&frame, "Elbow: straightening: model", "35.37")?;
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.568")?;
     // The chapter's estimate by hand, the model's torque at its own size
-    // times body mass times stature: 62.71 and 33.27 N·m.
+    // times body mass times stature: 62.60 and 35.38 N·m.
     for (name, own, estimate) in [
-        ("Elbow: bending", 55.92, "62.71"),
-        ("Elbow: straightening", 29.67, "33.27"),
+        ("Elbow: bending", 55.82, "62.60"),
+        ("Elbow: straightening", 31.55, "35.38"),
     ] {
         let by_hand = own * 1.117 * 1.004;
         assert_eq!(format!("{by_hand:.2}"), estimate, "{name}");
@@ -1022,8 +1022,8 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // Step 3: M1 and M4 weigh the same; M4 is 5 cm taller, and the model
     // holds 1 per cent more for him (62.46 N·m for both with fibre lengths
     // scaled with stature, when stature dropped out).
-    quoted(&men[0], "Elbow: bending: model", "62.55")?;
-    quoted(&men[3], "Elbow: bending: model", "63.15")?;
+    quoted(&men[0], "Elbow: bending: model", "62.43")?;
+    quoted(&men[3], "Elbow: bending: model", "63.02")?;
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     let gain =
         readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
@@ -1032,7 +1032,7 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
     // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "63.15")?;
+    quoted(&f5, "Elbow: bending: model", "63.02")?;
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
     assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.08"); // 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.
@@ -1061,20 +1061,20 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         assert!((readout(&f5, motion)? - m4).abs() < 1e-9, "{name}");
     }
     // Step 6: muscle volume with stature cubed.
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.064")?; // 1.057 before the ruling
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.062")?; // 1.057 before the ruling, 1.064 before P17
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.872")?; // 0.867
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "0.871")?; // 0.867; 0.872
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.899", // 0.889
+        "0.897", // 0.889; 0.899
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "0.795", // 0.786
+        "0.793", // 0.786; 0.795
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.
@@ -1149,9 +1149,11 @@ fn the_tendons_and_forces_the_anatomy_chapter_singles_out() -> TestResult {
             "{name}"
         );
     }
-    // The medial head of triceps is left a tendon of a few millimetres.
+    // The medial head of triceps, with its derived 85 mm fibres (round P17,
+    // R14a2), has a tendon of 25.0 mm, as the chapter says (a few
+    // millimetres with the 114 mm fibres before).
     let medial = parameters("triceps_medial")?.tendon_slack_length;
-    assert!(medial > 0.002 && medial < 0.006, "{medial}");
+    assert!((medial - 0.0250).abs() < 0.00005, "{medial}");
     // The middle part of pectoralis major has the largest force of any path.
     let strongest = arm
         .model

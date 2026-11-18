@@ -10,7 +10,7 @@ By the end you will be able to say what a smoother and a coarse level do, explai
 
 Halve the size of the bricks and a body has eight times as many corners. Assembling its equations, which visits each brick once, costs about eight times as much. Factorising them does not. On a block of muscle 40 × 40 × 200 mm, with the arm's muscle material, the simulator's factorisation took 65 to 100 times as long for each halving of the brick, its work growing as the number of unknowns to the power 2.2 to 2.3. The cause is [fill-in](linear-systems.md): in a body that extends in all three directions, every corner has many neighbours that are eliminated after it, and elimination ties them all together.
 
-For the whole 2 kg curl of the arm, which takes about 17 minutes with bricks of 8 mm, the same growth projects about 5 hours with bricks of 4 mm, 21 hours with 3 mm and about two weeks with 2 mm. At 2 mm the factor of that block alone fills 2.0 GB.
+For the whole 2 kg curl of the arm, which takes about 16 minutes with bricks of 8 mm, the same growth projects about 5 hours with bricks of 4 mm, 21 hours with 3 mm and about two weeks with 2 mm. At 2 mm the factor of that block alone fills 2.0 GB.
 
 An iterative method touches the matrix only to multiply it by a list of numbers, and each such product costs work in proportion to the number of unknowns. If the number of iterations stayed the same as the bricks shrank, the whole solve would cost in proportion to the unknowns too. Conjugate gradients with the corner-by-corner preconditioner do not manage that: their iterations grow as the bricks shrink, and they grow again as the tissue gets harder to squeeze ([Solving many equations at once](linear-systems.md)).
 

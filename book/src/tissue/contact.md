@@ -147,7 +147,7 @@ $$ \mathbf{f}_b = -\,N_b\,\mathbf{f} $$
 
 In words: **whatever pushes the point of $A$ out pushes the brick of $B$ back, corner by corner, with the same force reversed.** The weights add up to 1, so the two bodies push on each other equally. In the simulator's check on two blocks pressed together, the contact forces on all the nodes of both added up to nothing, and so did their turning effects, to within the rounding of the arithmetic.
 
-The points of $A$ are tested against $B$, and the points of $B$ against $A$, so that neither body's skin is favoured. Two equal blocks, one on the other under 8 N, carried exactly that weight across their faces, and the pile shortened as one bar of twice the height would, plus the overlap, to within 1 %.
+The points of $A$ are tested against $B$, and the points of $B$ against $A$, so that neither body's skin is favoured. This two-way reading of points against the other body's surface has a fault on surfaces whose triangles do not match, which [Surfaces that touch everywhere](../interfaces/surface-contact.md) shows by the patch test. Two equal blocks, one on the other under 8 N, carried exactly that weight across their faces, and the pile shortened as one bar of twice the height would, plus the overlap, to within 1 %.
 
 ## Shapes that overlap before anything is solved
 
@@ -179,11 +179,11 @@ No measured contact pressure or contact force between tissues was read for this 
 
 ## What this model leaves out
 
-- **Friction.** The push is always square to the surface. Muscles slide over each other and over bone with nothing to hold them back, and no chapter of this book adds friction between tissues.
-- **Everything between the points.** Only the points are tested: the corners of the skin's triangles and, where they have been added, the triangles' middles. A sharp edge of one body can pass between the points of another's skin and never be noticed.
+- **Friction.** The push is always square to the surface. Muscles slide over each other and over bone with nothing to hold them back. [Stuck, sliding, or free to part](../interfaces/interface-laws.md) adds the bounded shear of the loose tissue between muscles, and says why the friction of dry surfaces does not describe it.
+- **Everything between the points.** Only the points are tested: the corners of the skin's triangles and, where they have been added, the triangles' middles. A sharp edge of one body can pass between the points of another's skin and never be noticed. [Surfaces that touch everywhere](../interfaces/surface-contact.md) tests the whole surface, and [Even triangles](../interfaces/remeshing.md) gives it triangles of one size.
 - **Points on the outside of the other body's lattice.** A point is tested only when it lies in a brick of the other body. Where two bodies end flush with each other, as the two cylinders do, the points on that shared end lie on the outer faces of the other body's bricks, and rounding decides whether they are found. The laboratory reads its cylinders' heights at the middle of their length for that reason.
 - **A body against itself.** A muscle folded over on itself would pass through itself; a body's points are not tested against its own bricks.
-- **A little overlap, always.** A penalty carries pressure only by letting something in. The overlap can be made small and cannot be made nothing.
+- **A little overlap, always.** A penalty carries pressure only by letting something in. The overlap can be made small and cannot be made nothing. [Barriers that never let surfaces cross](../interfaces/barriers.md) removes it, by an augmented Lagrangian and by a barrier.
 - **Bone that is moved by the push.** The obstacles here stood still. A muscle pressing on a bone also pushes the bone, and a bone that moves takes its distance grid along. [Tissue and skeleton together](../solving/coupling.md) is about solving the two together.
 
 ## Summary
