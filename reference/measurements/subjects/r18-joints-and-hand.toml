@@ -1,0 +1,758 @@
+# Subject and method records for the R18 tables i_multi_shoulder_joints_r18c, i_multi_wrist_druj_r18d,
+# i_multi_elbow_r18h, b_multi_intrinsic_hand_architecture_r18e and i_multi_extensor_hood_r18e.
+# Schema: README.md. Written when R18 was consolidated (2026-11-18) from each report's rows and summaries.
+
+[akhbari2019]
+source = "akhbari2019"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 90
+n_specimens = 120
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 43, female = 47 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy adults"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "CT of wrists in 1215 positions; relative motion of the distal carpal row."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[berger1999]
+source = "berger1999"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 24
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Bone-ligament-bone tension of the scapholunate interosseous ligament regions."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[bodyparts3d-2009]
+source = "bodyparts3d-2009"
+tables = ["i_multi_shoulder_joints_r18c", "k_multi_vessels_r18b", "l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 1
+subject_type = ["model"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 1, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Measurements computed by this project on the BodyParts3D 4.0 male atlas meshes (tools/research/r18b, r18c, r18f scripts)."
+basis = "R18b, R18c, R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "The atlas is hand-modelled from one male subject's data (TARO); the values are of the atlas, not of a population."
+
+[crowe2020]
+source = "crowe2020"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 14
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 6, female = 1 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "MRI bone models with biplane fluoroscopy; straight-line lengths of the radioulnar ligaments through rotation."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[eastman2022]
+source = "eastman2022"
+tables = ["i_multi_elbow_r18h"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 25
+n_specimens = 50
+subject_type = ["living"]
+age_y = { mean = 7.5, sd = 1.6, min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "children after unilateral distal humerus fracture; both arms"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Force transducer pad and motion capture; minimum torque to reach passive end range."
+basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[formica2012]
+source = "formica2012"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 30, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 7, female = 3 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Wrist robot at 0.1-0.2 rad/s with EMG under 1 % MVC; passive stiffness of the wrist and forearm by direction."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[giphart2013]
+source = "giphart2013"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["living"]
+age_y = { mean = 29, sd = 6, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 8, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Biplane fluoroscopy with CT bone models; glenohumeral translation in abduction, flexion and scaption (5 subjects for abduction)."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[graichen1999]
+source = "graichen1999"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "Open MRI of the acromiohumeral distance during abduction."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[harris2000]
+source = "harris2000"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 7
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh-frozen"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Uniaxial tension of the intact coracoclavicular complex at 25 mm/min."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[kaufmann2005]
+source = "kaufmann2005"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh-frozen"
+method_class = ["joint-level cadaver test", "cadaver imaging"]
+method_detail = "Tendon-driven wrist simulator with CT; midcarpal share of deviation."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[kodek2003]
+source = "kodek2003"
+tables = ["i_multi_elbow_r18h"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["living"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 25, max = 39 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 6, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy, right-handed"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry"]
+method_detail = "Industrial robot moving the elbow slowly (<= 0.3 rad/s), EMG-silent, sagittal plane, shoulder fixed at five angles."
+basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Body mass 64-77 kg (range only); not entered as a mean."
+
+[koh2005]
+source = "koh2005"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = 23
+n_specimens = 83
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 47, max = 95 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 13, female = 10 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Bone-ligament-bone tension of AC, CC and SC ligaments at 0.1 %/s from 33 shoulders."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[lee2008-extensor]
+source = "lee2008-extensor"
+tables = ["i_multi_extensor_hood_r18e"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 2, female = 3 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen hands; index finger"
+method_class = ["joint-level cadaver test"]
+method_detail = "11.8 N on EDC or EIP; slip forces solved from fingertip force and moment in nine finger postures."
+basis = "R18e report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[leejt2014]
+source = "leejt2014"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 53, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 4, female = 7 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["cadaver dissection measurement"]
+method_detail = "3-D coordinate measuring device on the sternoclavicular and costoclavicular ligament footprints."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[li2026druj]
+source = "li2026druj"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 38
+n_specimens = 38
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "normal wrists"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "4-D CT of the DRUJ; radii of curvature of the ulnar head and sigmoid notch."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[massaki2013]
+source = "massaki2013"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 10
+subject_type = ["cadaveric fresh"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "fresh cadaver arms"
+method_class = ["cadaver imaging"]
+method_detail = "MRI after tenography; extensor retinaculum width and thickness in neutral and dorsiflexion."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[massimini2012]
+source = "massimini2012"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = 5
+subject_type = ["living"]
+age_y = { mean = 26, sd = 4, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 5, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "Dual fluoroscopy and MRI; IGHL insertion-to-insertion length in abduction with external rotation."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[miyamura2020]
+source = "miyamura2020"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 17
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver imaging"]
+method_detail = "Laser scan of the distal radius before and after dissolving the cartilage."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[momma2018]
+source = "momma2018"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 9
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = 83, sd = "not recorded", min = 59, max = 98 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "formalin"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Calliper measurement of the capsular attachment widths."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Japanese donors."
+
+[nourissat2024]
+source = "nourissat2024"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 74, sd = "not recorded", min = 64, max = 78 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 8, female = 4 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen"
+method_class = ["cadaver dissection measurement"]
+method_detail = "Dissection and calliper measurement of the IGHL bands; goniometer at the angle each became taut."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[pediatric2024]
+source = "pediatric2024"
+tables = ["i_multi_elbow_r18h"]
+provenance = "primary"
+read = "full"
+n_subjects = 1
+n_specimens = 2
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 3, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 1, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; elbow extended"
+method_class = ["joint-level cadaver test"]
+method_detail = "Axial traction (Instron 5944, 10 mm/s) to annular ligament subluxation of the radial head."
+basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[qian2014]
+source = "qian2014"
+tables = ["i_multi_extensor_hood_r18e"]
+provenance = "primary"
+read = "full"
+n_subjects = 19
+n_specimens = 19
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; punched dog-bone samples 10 x 2 mm along the fibres"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Strips of 19 extensor hoods (9 index, 10 middle fingers) to failure at 0.5 mm/s; clamp and local modulus by region."
+basis = "R18e report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Age and sex not available in the paper."
+
+[rainbow2012]
+source = "rainbow2012"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 12
+n_specimens = 12
+subject_type = ["living"]
+age_y = { mean = 25, sd = 4, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 6, female = 6 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "CT in neutral, extreme flexion and extreme extension under 98 N; carpal bone rotations by registration."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[rainis2012]
+source = "rainis2012"
+tables = ["i_multi_shoulder_joints_r18c"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 6
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 57, sd = 8, min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 4, female = 2 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["tensile test, tissue strips", "model fit"]
+method_detail = "Uniaxial tension of anterior band IGHL samples (20 x 15 mm) at 10 mm/min; Veronda-Westmann fit."
+basis = "R18c report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[ritt1998]
+source = "ritt1998"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 12
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, bone-ligament-bone"]
+method_detail = "Bone-ligament-bone tension of the lunotriquetral interosseous ligament regions."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[shiode2024]
+source = "shiode2024"
+tables = ["i_multi_elbow_r18h", "i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 36.9, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 10, female = 0 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "healthy volunteers"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "Biplane fluoroscopy with intensity-based 2D-3D registration to CT; radius and IOM kinematics in unloaded active rotation."
+basis = "R18d, R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[vannitamby2025]
+source = "vannitamby2025"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 8
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 73, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen; 90 deg flexion"
+method_class = ["joint-level cadaver test"]
+method_detail = "Radiocapitellar contact under a 2:1 biceps:triceps load, intact and after cutting restraints."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[verbruggen2007]
+source = "verbruggen2007"
+tables = ["i_multi_elbow_r18h"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 16
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen humeri, PMMA-potted ends"
+method_class = ["joint-level cadaver test"]
+method_detail = "Torsion: 4 sinusoidal cycles 0.5-6.5 N m at 0.1 Hz on intact humeri before nailing."
+basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[wang2014-lumbrical]
+source = "wang2014-lumbrical"
+tables = ["b_multi_intrinsic_hand_architecture_r18e"]
+provenance = "secondary: wang2014-lumbrical reporting the specimens of jacobson1992"
+read = "full"
+n_subjects = 9
+n_specimens = 180
+subject_type = ["cadaveric fresh"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh cadaver hands (as Wang reports Jacobson)"
+method_class = ["literature compilation", "cadaver muscle architecture"]
+method_detail = "Wang 2014 Table 1 reprints Jacobson et al. 1992's intrinsic muscle architecture (180 muscles of 20 types); n per muscle inferred from Jacobson's abstract."
+basis = "R18e report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Provenance is secondary: the subjects are Jacobson 1992's, read through Wang 2014."
+
+[wolfe2000]
+source = "wolfe2000"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 20
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 5, female = 5 }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo kinematics", "in vivo imaging"]
+method_detail = "CT of both wrists in active flexion and extension; carpal rotations."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[yamazaki2020tfcc]
+source = "yamazaki2020tfcc"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 6
+n_specimens = 12
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 78, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 3, female = 3 }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "forceps grip at 5 mm/min"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Tension of TFCC parts gripped in forceps; tensile modulus by part."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[yang2024]
+source = "yang2024"
+tables = ["i_multi_elbow_r18h"]
+provenance = "primary"
+read = "not read"
+n_subjects = 80
+n_specimens = 80
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "adults"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "CT with Mimics; circles fitted in sagittal planes of the distal humerus."
+basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+notes = "Northern Chinese population."
+
+[yi2026]
+source = "yi2026"
+tables = ["i_multi_wrist_druj_r18d"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 11
+subject_type = ["cadaveric fresh-frozen"]
+age_y = { mean = 69, sd = "not recorded", min = "not recorded", max = "not recorded" }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = { male = 5, female = 3, unit = "donors" }
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "fresh-frozen"
+method_class = ["cadaver imaging"]
+method_detail = "3-D scan and 3 T MRI of the DRUJ; foveal footprint of the deep radioulnar ligament and TFC disc thickness."
+basis = "R18d report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[zhao2022]
+source = "zhao2022"
+tables = ["i_multi_elbow_r18h"]
+provenance = "primary"
+read = "full"
+n_subjects = 106
+n_specimens = 106
+subject_type = ["living"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "nonpathologic elbows"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "model fit"]
+method_detail = "CT statistical shape model of the distal humerus."
+basis = "R18h report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Chinese population."

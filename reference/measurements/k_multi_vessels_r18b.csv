@@ -1,0 +1,18 @@
+quantity,group,value,unit,spread,spread_type,n,condition,locator,read_depth,note,source_id
+"radial artery origin below intercondylar line","cadaver limbs",35.2,mm,9.4,SD,120,"formalin; 65 M 55 F; ages not given","Results",full,"cited fact: M 39.1 +/- 8.4; F 31.3 +/- 8.9; range 19.8-52.9 mm",haladaj2018
+"high origin of radial artery, prevalence","cadaver limbs",9.2,%,,none,120,"formalin","Results",full,"cited fact: axillary 1.67 %, brachial 7.5 %",haladaj2018
+"brachial artery lumen 1 cm above bifurcation","healthy adults",3.6,mm,0.6,SD,304,"146 M 158 F; 41.7 +/- 11.3 y; supine B-mode","Table",full,"cited fact: flow 74.9 +/- 22.5 mL/min",zhang2025
+"radial artery lumen 2 cm above wrist","healthy adults",2.8,mm,0.6,SD,304,"as above","Table",full,"cited fact: flow 36.8 +/- 13.5 mL/min",zhang2025
+"ulnar artery lumen 2 cm above wrist","healthy adults",2.7,mm,0.5,SD,304,"as above","Table",full,"cited fact: flow 35.7 +/- 12.6 mL/min",zhang2025
+"brachial lumen 50th percentile, male 20 y","healthy adults",3.80,mm,,none,1403,"FMD reference cohort","reference equation",full,"cited fact: 50th percentile from the paper's reference equation, as R18b gives it; male 80 y 4.84; female 20 y 3.22, 80 y 3.37 mm",holder2021
+"posterior interosseous artery emergence below lateral epicondyle","cadaver forearms",6.6,cm,1.0,SD,30,"15 fresh Vietnamese cadavers","Results",full,"cited fact: origin diameter 1.4 +/- 0.2 mm",ai2025
+"cephalic vein CSA, supine","healthy adults",5.5,mm2,,not stated (median?),30,"13 M 17 F; 39 +/- 9 y; B-mode","Results",full,"cited fact: standing 7.8 mm2; distensibility 57.5 %/100 mmHg; the statistic is not clear in R18b",cappelletti2022
+"basilic vein CSA, supine","healthy adults",16.9,mm2,,not stated (median?),30,"as above","Results",full,"cited fact: standing 21.5 mm2; distensibility 54.0 %/100 mmHg",cappelletti2022
+"basilic vein initial modulus, circumferential","autopsy veins",2.13,MPa,3.10,SD,5,"74.2 +/- 12 y; 2 F 3 M; uniaxial","Table",full,"cited fact: E at about 100 kPa 9.27 +/- 5.35 MPa",petrova2025
+"SFA GOH k2, 25 y F","femoral artery",3.54,1,,none,1,"planar biaxial 0.01/s; SHG dispersion","Table 2",full,"cited fact: c 15.28 kPa, k1 11.59 kPa, alpha 49 deg from circumferential, kip 0.12, kop 0.39 (one specimen of the table)",jadidi2021
+"FPA axial in situ prestretch vs age, intercept","femoropopliteal artery",1.592,1,,none,322,"regression lambda_z = -0.006749 age + 1.592","Results",full,"cited fact: 1.53 at 11-20 y to 1.10 at 71-80 y",kamenskiy2017
+"forearm blood volume","forearm",8.54,ml/100 ml,2.04,SD,22,"99mTc red cells","Abstract",abstract,"cited fact: venous capacity 4.54 +/- 1.23",todo1986
+"limb blood volume drained by 5 s elevation","upper limb",44,%,,median,10,"healthy young men; labelled red cells","Abstract",abstract,"cited fact: 30 s 46 %; Esmarch bandage 69 %",blond2002
+"forearm volume increase after 30 s grip at 60 % MVC","forearm",3.03,ml/100 ml,0.65,not stated (SD?),,"not given in R18b","Abstract",abstract,"cited fact: about half extravascular at 2 min",schnizer1979
+"rectus femoris dynamic stiffness at 80 % AOP cuff, 4 min","thigh muscle",418.6,N/m,63.9,SD,14,"trained men 18-40 y; MyotonPRO; rest 278.3 +/- 15.7","Table",full,"cited fact: back to 280.1 at 30 s after release",jarosz2023
+"atlas brachial artery end below epicondyle midpoint","BodyParts3D 4.0",31.3,mm,,none,1,"FJ2271 against landmarks.json","tools/research/r18b/r18b_bp3d_vessels.py",full,"computed here; TARO-based hand-modelled atlas",bodyparts3d-2009

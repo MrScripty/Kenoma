@@ -94,7 +94,7 @@ basis = "Abstract, Europe PMC, 2026-11-16."
 
 [chahla2018]
 source = "chahla2018"
-tables = ["i_multi_arm_muscle_footprints_r10b"]
+tables = ["i_multi_arm_muscle_footprints_r10b", "i_multi_shoulder_joints_r18c"]
 provenance = "primary"
 read = "full"
 n_subjects = 10

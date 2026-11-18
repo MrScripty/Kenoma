@@ -1,0 +1,201 @@
+# Subject and method records for the R18 table l_multi_bone_tissue_r18f. Schema: README.md.
+# Written when R18 was consolidated (2026-11-18) from the report's rows and summary.
+
+[burr1996]
+source = "burr1996"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 2
+n_specimens = 2
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Strain gauges implanted on the tibial midshaft during walking and zigzag running."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[drew2019]
+source = "drew2019"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = 43
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = "not recorded", sd = "not recorded", min = 18, max = 74 }
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not recorded"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "not recorded"
+method_class = ["cadaver imaging"]
+method_detail = "CT of cadaver humerus pairs; biomechanical length by sex."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[foldhazy2005]
+source = "foldhazy2005"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 0, female = 10 }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["other"]
+method_detail = "Bone staple strain transducer on the dorsal distal radial metaphysis during push-ups and simulated falls."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[khalid2020]
+source = "khalid2020"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 13
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "humeri with a tenodesis button"
+method_class = ["joint-level cadaver test"]
+method_detail = "Torsion to failure at 1 deg/s in external rotation."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[mcbride2011]
+source = "mcbride2011"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "full"
+n_subjects = "not recorded"
+n_specimens = "not recorded"
+subject_type = ["animal"]
+age_y = "not recorded"
+height_m = "not recorded"
+body_mass_kg = "not recorded"
+bmi = "not recorded"
+body_fat_percent = "not recorded"
+sex = "not applicable"
+side = "not recorded"
+dominance = "not recorded"
+condition = "not recorded"
+preparation = "sheep femur periosteum from 2-year-old ewes; 0.004 mm/s"
+method_class = ["tensile test, tissue strips"]
+method_detail = "Uniaxial tension of periosteum along and around the bone; shrinkage on excision."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+notes = "Animal tissue (sheep)."
+
+[morgan-bone-2018]
+source = "morgan-bone-2018"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "secondary: a review quoting the primary studies"
+read = "full"
+n_subjects = "not applicable"
+n_specimens = "not applicable"
+subject_type = ["compilation"]
+age_y = "not applicable"
+height_m = "not applicable"
+body_mass_kg = "not applicable"
+bmi = "not applicable"
+body_fat_percent = "not applicable"
+sex = "not applicable"
+side = "not applicable"
+dominance = "not applicable"
+condition = "not applicable"
+preparation = "not applicable"
+method_class = ["review", "literature compilation"]
+method_detail = "Review; Table 1 compiles cortical bone properties from primary studies (Reilly & Burstein 1975; Mirzaali 2016)."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+[morgan2003]
+source = "morgan2003"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 61
+n_specimens = 142
+subject_type = ["cadaveric, preservation not read"]
+age_y = { mean = 67, sd = 15, min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["tensile test, tissue strips"]
+method_detail = "On-axis mechanical tests of trabecular cores from four sites; modulus-density power laws."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[sabick2004]
+source = "sabick2004"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 25
+n_specimens = 25
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "professional baseball pitchers"
+preparation = "not applicable"
+method_class = ["in vivo kinematics"]
+method_detail = "Motion analysis in game situations; peak humeral axial torque by inverse dynamics."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."
+
+[tingart2003]
+source = "tingart2003"
+tables = ["l_multi_bone_tissue_r18f"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = 19
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not read"
+method_class = ["cadaver imaging"]
+method_detail = "Radiographic cortical thickness at two levels of the proximal humeral diaphysis against BMD."
+basis = "R18f report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not read'."

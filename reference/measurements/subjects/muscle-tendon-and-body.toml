@@ -1731,7 +1731,7 @@ basis = "Methods, Tables 1-2 and discussion read 2026-11-15 in the Europe PMC fu
 
 [mirakhorlo2016]
 source = "mirakhorlo2016"
-tables = ["b_mirakhorlo2016_table2_forearm_muscle_architecture"]
+tables = ["b_mirakhorlo2016_table2_forearm_muscle_architecture", "b_multi_intrinsic_hand_architecture_r18e"]
 provenance = "primary"
 read = "full"
 n_subjects = 1

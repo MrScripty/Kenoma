@@ -764,7 +764,7 @@ doi = "10.1111/joa.12877"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6183001/"
 read = "abstract"
 verified = "2026-11-16"
-notes = "Europe PMC XML returned HTTP 500; read through a WebFetch summary with verbatim quotes, so depth recorded as abstract. One un-embalmed fresh-frozen left forearm and hand of a 60-y man; 7 T MRI (0.38 mm) and CT; manual segmentation of muscle volumes, muscle pathways, bones and cartilage; dissection-derived muscle and tendon parameters (volume, mass, length, PA, PCSA, tendon length) in tables. DICOM and ASCII STL 'can be downloaded at http://www.morphosource.org under project number P419'. No data licence stated in the text read; MorphoSource blocked our fetcher, so the media licence is not verified. Re-used by shang2026."
+notes = "Europe PMC XML returned HTTP 500; read through a WebFetch summary with verbatim quotes, so depth recorded as abstract. One un-embalmed fresh-frozen left forearm and hand of a 60-y man; 7 T MRI (0.38 mm) and CT; manual segmentation of muscle volumes, muscle pathways, bones and cartilage; dissection-derived muscle and tendon parameters (volume, mass, length, PA, PCSA, tendon length) in tables. DICOM and ASCII STL 'can be downloaded at http://www.morphosource.org under project number P419'. No data licence stated in the text read; MorphoSource blocked our fetcher, so the media licence is not verified. Re-used by shang2026. R18e (2026-11-18, reports/r18e-hand.md section 1.1) cites the same paper as `kerkhof2017` and read it in the KU Leuven thesis-chapter version: Table 1 is column-shifted in the deposited PDF's text and was not used, and the printed 'difference (%)' column of Table 3 does not follow from its volumes (R18e recomputes 11.4, 8.0, -7.3, 14.6, -2.4 and 4.8 %). The id kerkhof2018 is kept; kerkhof2017 was not registered."
 
 [fukuda2024]
 citation = "Fukuda N, Konda S, Umehara J, Hirashima M (2024). Efficient musculoskeletal annotation using free-form deformation. Scientific Reports 14. PMC11239816."
@@ -909,5 +909,5 @@ url = "https://raw.githubusercontent.com/MyoHub/myo_sim/main/README.md"
 read = "registry"
 verified = "2026-11-16"
 licence = "Apache 2.0"
-notes = "README does not say how muscles are represented or which meshes are included. No fibre or volumetric muscle data seen."
+notes = "README does not say how muscles are represented or which meshes are included. No fibre or volumetric muscle data seen. R18e (2026-11-18, reports/r18e-hand.md section 6) read the READMEs (models/arm/README.md, README_hand.md) and the LICENSE in full: MyoHand is derived from MoBL-ARMS and 2nd-Hand; Apache 2.0."
 

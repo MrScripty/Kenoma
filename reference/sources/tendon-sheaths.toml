@@ -1,0 +1,802 @@
+# Sources for tendon sheaths, paratenon and gliding, from research round R18g (reports/r18g-tendon-sheaths.md),
+# registered when R18 was consolidated on 2026-11-18. Format: see reference/sources/README.md.
+# Entries come from the report's Sources table; ids proposed by earlier reports and reused here
+# are included with their earlier citation. A source used by several R18 reports is entered
+# once, in the file of the first report that lists it. Read depth is as the report records it:
+# 'partial' and search snippets are entered as abstract, and values read only through another
+# paper as not read.
+
+[amadio2013]
+citation = "Amadio PC (2013). Gliding resistance and modifications of gliding surface of tendon: clinical perspectives. Hand Clinics 29(2):159–166."
+doi = "10.1016/j.hcl.2013.02.001"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3662633/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[moriya2010]
+citation = "Moriya T et al. (2010). Effect of core suture technique and type on the gliding resistance during cyclic motion following flexor tendon repair. J Orthop Res 28(11):1475–1481."
+doi = "10.1002/jor.21177"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3906802/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[moriya2012]
+citation = "Moriya T et al. (2012). J Hand Surg Am 37(8):1634–1638."
+doi = "10.1016/j.jhsa.2012.05.018"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3898674/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.1 The method; 2.2 Values; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[moriya2011]
+citation = "Moriya T et al. (2011). The effect of temperature, velocity and load on gliding resistance. J Biomech 44:1414–1416."
+doi = "10.1016/j.jbiomech.2011.01.011"
+url = "https://doi.org/10.1016/j.jbiomech.2011.01.011"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values; 2.3 Composite; 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[silva2009]
+citation = "Silva JM et al. (2009). J Hand Surg Am 34(1):87–92."
+doi = "10.1016/j.jhsa.2008.09.020"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2796445/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Listed in reports/r18g-tendon-sheaths.md (Sources) without a section citing it by id. Read depth as the reports record it: R18g: F (method; quotes Tanaka 2004)."
+
+[zhao2011]
+citation = "Zhao C et al. (2011). Effect of carpal tunnel pressure on flexor tendon gliding resistance. J Orthop Res 29(1):58–61."
+doi = "10.1002/jor.21213"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2966530/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.1 The method; 2.2 Values. Read depth as the reports record it: R18g: F."
+
+[filius2017]
+citation = "Filius A et al. (2017). Delineation of the mechanisms of tendon gliding resistance within the carpal tunnel. Clin Biomech 41:48–53."
+doi = "10.1016/j.clinbiomech.2016.12.001"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5280089/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 0. Starting point; 2.2 Values; 2.3 Composite; 2.4 The SSCT as an interface; 6. Validation targets and others. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[sun2008]
+citation = "Sun Y et al. (2008). Surface treatments and flexor tendon gliding resistance (canine). J Orthop Res 26(9):1225–1229."
+doi = "10.1002/jor.20624"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3898936/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.1 The method; 2.2 Values; 3. Synovial fluid and lubrication in sheaths; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[taguchi2009]
+citation = "Taguchi M et al. (2009). Lubricin and HA surface modification of human extrasynovial tendon. J Hand Surg Am 34(7):1276–1281."
+doi = "10.1016/j.jhsa.2009.04.011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2730995/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.1 The method; 2.2 Values; 2.3 Composite. Read depth as the reports record it: R18g: F."
+
+[taguchi2008]
+citation = "Taguchi M et al. (2008). JBJS Am 90(1):129–135."
+doi = "10.2106/JBJS.G.00045"
+url = "https://doi.org/10.2106/JBJS.G.00045"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.3 Composite. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[taguchi2006]
+citation = "Taguchi M et al. (2006). J Hand Surg Am 31(1):113–117."
+doi = "10.1016/j.jhsa.2005.09.002"
+url = "https://doi.org/10.1016/j.jhsa.2005.09.002"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hayashi2013]
+citation = "Hayashi M et al. (2013). The effect of lubricin on the gliding resistance of mouse intrasynovial tendon. PLoS One 8(12):e83836."
+doi = "10.1371/journal.pone.0083836"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3862798/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 3. Synovial fluid and lubrication in sheaths; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[lin2019]
+citation = "Lin W, Mashiah R, Seror J, Kadar A, Dolkart O, Pritsch T, Goldberg R, Klein J (2019). Lipid–hyaluronan synergy strongly reduces intrasynovial tissue boundary friction. Acta Biomaterialia 83:314–321."
+doi = "10.1016/j.actbio.2018.11.015"
+url = "https://doi.org/10.1016/j.actbio.2018.11.015"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC (manuscript)"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values; 3. Synovial fluid and lubrication in sheaths; 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[uchiyama1997a]
+citation = "Uchiyama S, Amadio PC, Ishikawa J, An KN (1997). Boundary lubrication between the tendon and the pulley in the finger. JBJS Am 79(2):213–218."
+url = "https://pubmed.ncbi.nlm.nih.gov/9052542/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[uchiyama1997b]
+citation = "Uchiyama S, Amadio PC, Coert JH, Berglund LJ, An KN (1997). Gliding resistance of extrasynovial and intrasynovial tendons through the A2 pulley. JBJS Am 79(2):219–224."
+doi = "10.2106/00004623-199702000-00009"
+url = "https://doi.org/10.2106/00004623-199702000-00009"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values. Read depth as the reports record it: R18g: A (value as quoted by `taguchi2009`). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[tanaka2006pl]
+citation = "Tanaka T et al. (2006). J Orthop Res 24(7):1555–1561."
+doi = "10.1002/jor.20205"
+url = "https://doi.org/10.1002/jor.20205"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[tanaka2006edm]
+citation = "Tanaka T et al. (2006). EDM and EDC gliding resistance. J Orthop Res 24(4):757–762."
+doi = "10.1002/jor.20109"
+url = "https://doi.org/10.1002/jor.20109"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kutsumi2004]
+citation = "Kutsumi K et al. (2004). J Hand Surg Am 29(2):220–224."
+doi = "10.1016/j.jhsa.2003.10.022"
+url = "https://doi.org/10.1016/j.jhsa.2003.10.022"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[kutsumi2005]
+citation = "Kutsumi K et al. (2005). Gliding resistance of APL and EPB in the first compartment. J Orthop Res 23(2):243–248."
+doi = "10.1016/j.orthres.2004.06.014"
+url = "https://doi.org/10.1016/j.orthres.2004.06.014"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kutsumi2006]
+citation = "Kutsumi K et al. (2006). Plast Reconstr Surg 118(6):1423–1428."
+doi = "10.1097/01.prs.0000239595.97189.54"
+url = "https://doi.org/10.1097/01.prs.0000239595.97189.54"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[domire2009]
+citation = "Domire ZJ et al. (2009). Clin Biomech 24(10):807–811."
+doi = "10.1016/j.clinbiomech.2009.08.001"
+url = "https://doi.org/10.1016/j.clinbiomech.2009.08.001"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[zhao2007ct]
+citation = "Zhao C et al. (2007). Gliding characteristics between flexor tendons and surrounding tissues in the carpal tunnel. J Orthop Res 25(2):185–190."
+doi = "10.1002/jor.20321"
+url = "https://doi.org/10.1002/jor.20321"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Listed in reports/r18g-tendon-sheaths.md (Sources) without a section citing it by id. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kociolek2015]
+citation = "Kociolek AM, Tat J, Keir PJ (2015). J Biomech 48(3):449–455."
+doi = "10.1016/j.jbiomech.2014.12.029"
+url = "https://doi.org/10.1016/j.jbiomech.2014.12.029"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values; 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kociolek2016]
+citation = "Kociolek AM, Keir PJ (2016). Relative motion between FDS tendon and paratenon in zone V. J Orthop Res 34(7):1248–1255."
+doi = "10.1002/jor.23133"
+url = "https://doi.org/10.1002/jor.23133"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 1.4 Paratenon. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[moro-oka1999]
+citation = "Moro-oka T, Miura H, Higaki H, et al. (1999). A new friction tester of the flexor tendon. J Biomech 32(10):1131-1134."
+doi = "10.1016/S0021-9290(99)00084-6"
+url = "https://doi.org/10.1016/S0021-9290(99)00084-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[schweizer2003]
+citation = "Schweizer A et al. (2003). In vivo tendon–pulley friction in climbers. J Biomech 36(1):63–71."
+doi = "10.1016/s0021-9290(02)00242-7"
+url = "https://doi.org/10.1016/s0021-9290(02)00242-7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.2 Values; 5.2 Simplifications that are justified; 6. Validation targets; 7.1 How sheaths fit the contact and interface framework. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[heers2003]
+citation = "Heers G et al. (2003). Gliding properties of the long head of the biceps brachii. J Orthop Res 21(1):162–166."
+doi = "10.1016/S0736-0266(02)00103-1"
+url = "https://doi.org/10.1016/S0736-0266(02)00103-1"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 2.2 Values; 7.1 How sheaths fit the contact and interface framework. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[sun2006lub]
+citation = "Sun Y, Berger EJ, Zhao C, et al. (2006). Expression and mapping of lubricin in canine flexor tendon. J Orthop Res 24(9):1861-1868."
+doi = "10.1002/jor.20239"
+url = "https://doi.org/10.1002/jor.20239"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[rees2002]
+citation = "Rees SG et al. (2002). Matrix Biol 21(7):593–602."
+doi = "10.1016/s0945-053x(02)00056-2"
+url = "https://doi.org/10.1016/s0945-053x(02)00056-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hagberg1992]
+citation = "Hagberg L et al. (1992). J Hand Surg Br 17(2):167–171."
+doi = "10.1016/0266-7681(92)90081-c"
+url = "https://doi.org/10.1016/0266-7681(92)90081-c"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[hagberg1991]
+citation = "Hagberg L, Tengblad A, Gerdin B (1991). Elimination of exogenously injected sodium hyaluronate from rabbit flexor tendon sheaths. J Orthop Res 9(6):792-797."
+doi = "10.1002/jor.1100090604"
+url = "https://doi.org/10.1002/jor.1100090604"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[theobald2012]
+citation = "Theobald PS, Dowson D, Khan IM, et al. (2012). Tribological characteristics of healthy tendon. J Biomech 45(11):1972-1978."
+doi = "10.1016/j.jbiomech.2012.05.005"
+url = "https://doi.org/10.1016/j.jbiomech.2012.05.005"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. The report printed no DOI (or an incomplete citation); the DOI and citation were completed from a Crossref bibliographic search on 2026-11-18."
+
+[rotem2026]
+citation = "Rotem G et al. (2026). Hyaluronic acid and friction in the first extensor compartment. J Wrist Surg 15:179–183."
+doi = "10.1055/a-2662-1374"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13002296/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "Thieme"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[yoshii2009us]
+citation = "Yoshii Y et al. (2009). Speckle tracking of flexor tendon and SSCT. Ultrasound Med Biol 35(12):1973–1981."
+doi = "10.1016/j.ultrasmedbio.2009.07.004"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2789985/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel; 6. Validation targets. Read depth as the reports record it: R18g: F."
+
+[vandoesburg2012a]
+citation = "van Doesburg MHM et al. (2012). SSCT thickness by sonography. J Ultrasound Med 31(1):31–36."
+doi = "10.7863/jum.2012.31.1.31"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3898668/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[vandoesburg2012b]
+citation = "van Doesburg MHM, Yoshii Y et al. (2012). J Ultrasound Med 31(7):1091–1098."
+doi = "10.7863/jum.2012.31.7.1091"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3898937/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel; 6. Validation targets. Read depth as the reports record it: R18g: F."
+
+[filius2015]
+citation = "Filius A, Thoreson AR et al. (2015). J Orthop Res 33(4):483–487."
+doi = "10.1002/jor.22804"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5168720/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[ettema2006sem]
+citation = "Ettema AM et al. (2006). Plast Reconstr Surg 118(6):1413–1422."
+doi = "10.1097/01.prs.0000239593.55293.c7"
+url = "https://doi.org/10.1097/01.prs.0000239593.55293.c7"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[aguiar2006]
+citation = "Aguiar RO et al. (2006). Radial and ulnar bursae of the wrist. Skeletal Radiol 35(11):828–832."
+doi = "10.1007/s00256-006-0143-z"
+url = "https://doi.org/10.1007/s00256-006-0143-z"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[huang2025ct]
+citation = "Huang YT, Chen CJ, Wang YW, Horng YS (2025). Diagnostics 15(10):1205."
+doi = "10.3390/diagnostics15101205"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12110005/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel. Read depth as the reports record it: R18g: F."
+
+[main2012]
+citation = "Main EK et al. (2012). Compressive behaviour of the TCL. J Biomech 45(7):1180–1185."
+doi = "10.1016/j.jbiomech.2012.01.048"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3327765/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel; 7.1 How sheaths fit the contact and interface framework. Read depth as the reports record it: R18g: F."
+
+[keir1999]
+citation = "Keir PJ, Wells RP (1999). Flexor tendon geometry in the carpal tunnel. Clin Biomech 14(9):635–645."
+doi = "10.1016/s0268-0033(99)00012-1"
+url = "https://doi.org/10.1016/s0268-0033(99)00012-1"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel; 4. How sheaths and retinacula constrain the path; 5.4 Turn angles in the model; 6. Validation targets; 7.3 Build steps. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[martin2013]
+citation = "Martin JR et al. (2013). Clin Biomech 28(2):157–163."
+doi = "10.1016/j.clinbiomech.2012.11.004"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3609902/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH manuscript"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.2 The flexor sheaths in the carpal tunnel. Read depth as the reports record it: R18g: F."
+
+[kline1992]
+citation = "Kline SC, Moore JR (1992). The transverse carpal ligament: an important component of the digital flexor pulley. JBJS Am 74(10):1478–1485."
+url = "https://pubmed.ncbi.nlm.nih.gov/1469007/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 4. How sheaths and retinacula constrain the path; 6. Validation targets. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[kiritsis1995]
+citation = "Kiritsis PG, Kline SC (1995). J Hand Surg Am 20(2):173–180."
+doi = "10.1016/S0363-5023(05)80003-6"
+url = "https://doi.org/10.1016/S0363-5023(05)80003-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 4. How sheaths and retinacula constrain the path; 6. Validation targets. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[richman1989]
+citation = "Richman JA et al. (1989). J Hand Surg Am 14(5):852–857."
+doi = "10.1016/s0363-5023(89)80089-9"
+url = "https://doi.org/10.1016/s0363-5023(89)80089-9"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[brody2015]
+citation = "Brody MJ, Merrell GA (2015). J Hand Surg Am 40(12):2388–2392."
+doi = "10.1016/j.jhsa.2015.07.033"
+url = "https://doi.org/10.1016/j.jhsa.2015.07.033"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[shah2020]
+citation = "Shah DS et al. (2020). Extensor retinaculum excision and wrist tendon forces. J Hand Surg Eur 45(9):986–988."
+doi = "10.1177/1753193420928781"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7583437/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 4. How sheaths and retinacula constrain the path; 6. Validation targets. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[gupta2021]
+citation = "Gupta A et al. (2021). Ann Med Surg 70:102863."
+doi = "10.1016/j.amsu.2021.102863"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8455358/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: F."
+
+[azad2022]
+citation = "Azad A, Mathews SD, Lee SK, Posner MA (2022). Bull Hosp Jt Dis 80(2):168–170."
+url = "https://pubmed.ncbi.nlm.nih.gov/35643478/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum; 7.3 Build steps. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[pasiphol2024]
+citation = "Pasiphol K et al. (2024). Anat Cell Biol 57(2):246–255."
+doi = "10.5115/acb.24.011"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11184434/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum; 7.3 Build steps; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[coskun2023]
+citation = "Coşkun O, Ok F et al. (2023). Anat Cell Biol 56(3):328–333."
+doi = "10.5115/acb.23.008"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10520861/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: F."
+
+[chang2017]
+citation = "Chang CY et al. (2017). Skeletal Radiol 46(8):1047–1056."
+doi = "10.1007/s00256-017-2639-0"
+url = "https://doi.org/10.1007/s00256-017-2639-0"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[mahakkanukrauh2000]
+citation = "Mahakkanukrauh P, Mahakkanukrauh C (2000). Clin Anat 13(3):195–198."
+url = "https://pubmed.ncbi.nlm.nih.gov/10797626/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[gonzalez1995]
+citation = "Gonzalez MH et al. (1995). J Hand Surg Am 20(4):657–660."
+doi = "10.1016/S0363-5023(05)80286-2"
+url = "https://doi.org/10.1016/S0363-5023(05)80286-2"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sugiura2019]
+citation = "Sugiura S et al. (2019). J Hand Surg Eur 44(8):805–809."
+doi = "10.1177/1753193419838204"
+url = "https://doi.org/10.1177/1753193419838204"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[grechenig2025]
+citation = "Grechenig P et al. (2025). Course of the EPL tendon. Wien Med Wochenschr 175:44–49."
+doi = "10.1007/s10354-024-01052-w"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11775041/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum; 5.4 Turn angles in the model; 6. Validation targets; 7.3 Build steps; 8. Proposed measurement rows. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[pichler2009]
+citation = "Pichler W et al. (2009). J Hand Surg Eur 34(5):598–602."
+doi = "10.1177/1753193409101471"
+url = "https://doi.org/10.1177/1753193409101471"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[shoap2024]
+citation = "Shoap SC et al. (2024). ECU groove morphology and tendon instability. Hand 19(3):400–406."
+doi = "10.1177/15589447221105539"
+url = "https://doi.org/10.1177/15589447221105539"
+read = "abstract"
+verified = "2026-11-18"
+licence = "not stated"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 0. Starting point; 1.1 The six dorsal compartments and the extensor retinaculum; 6. Validation targets; 7.3 Build steps. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[petchprapa2016]
+citation = "Petchprapa CN, Meraj S, Jain N (2016). Skeletal Radiol 45(6):805–812."
+doi = "10.1007/s00256-016-2352-4"
+url = "https://doi.org/10.1007/s00256-016-2352-4"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum; 6. Validation targets. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kohyama2017]
+citation = "Kohyama S et al. (2017). J Hand Surg Asian Pac 22(3):281–285."
+doi = "10.1142/S0218810417500307"
+url = "https://doi.org/10.1142/S0218810417500307"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[timins1996]
+citation = "Timins ME et al. (1996). Radiographics 16(5):987–995."
+doi = "10.1148/radiographics.16.5.8888385"
+url = "https://doi.org/10.1148/radiographics.16.5.8888385"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.1 The six dorsal compartments and the extensor retinaculum. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[taylor2015]
+citation = "Taylor SA et al. (2015). The bicipital tunnel. J Shoulder Elbow Surg 24(4):511–519."
+doi = "10.1016/j.jse.2014.09.026"
+url = "https://doi.org/10.1016/j.jse.2014.09.026"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[keigo2026]
+citation = "Keigo S et al. (2026). Clin Anat 39:923–930."
+doi = "10.1002/ca.70069"
+url = "https://doi.org/10.1002/ca.70069"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[neviaser2018]
+citation = "Neviaser AS et al. (2018). J Shoulder Elbow Surg 27(7):1172–1177."
+doi = "10.1016/j.jse.2018.01.007"
+url = "https://doi.org/10.1016/j.jse.2018.01.007"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[radosevic2025]
+citation = "Radošević D et al. (2025). Colomb Med 56(3):e2016728."
+doi = "10.25100/cm.v56i3.6728"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13082209/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: F."
+
+[rajani2013]
+citation = "Rajani S, Man S (2013). ISRN Anat 2013:243780."
+doi = "10.5402/2013/243780"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4392950/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: F."
+
+[vandeurzen2021]
+citation = "van Deurzen DFP et al. (2021). Clin Anat 34(2):199–208."
+doi = "10.1002/ca.23610"
+url = "https://doi.org/10.1002/ca.23610"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[khan2020thl]
+citation = "Khan R, Satyapal KS, Naidoo N, Lazarus L (2020). Folia Morphol 79(2):359–365."
+doi = "10.5603/FM.a2019.0075"
+url = "https://doi.org/10.5603/FM.a2019.0075"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove; 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[ahmad2007]
+citation = "Ahmad CS et al. (2007). Arthroscopy 23(5):537–541."
+doi = "10.1016/j.arthro.2006.12.030"
+url = "https://doi.org/10.1016/j.arthro.2006.12.030"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[lamplot2020]
+citation = "Lamplot JD et al. (2020). Physiologic LHB tendon excursion. Orthop J Sports Med 8(10):2325967120957417."
+doi = "10.1177/2325967120957417"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7557685/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove; 5.1 By motion; 6. Validation targets; 8. Proposed measurement rows; 12. Proposed Lean statements. Read depth as the reports record it: R18g: F. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[mcgahan2013]
+citation = "McGahan PJ et al. (2013). J Shoulder Elbow Surg 22(5):658–665."
+doi = "10.1016/j.jse.2012.07.003"
+url = "https://doi.org/10.1016/j.jse.2012.07.003"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[braun2010]
+citation = "Braun S et al. (2010). Am J Sports Med 38(5):1015–1024."
+doi = "10.1177/0363546509355142"
+url = "https://doi.org/10.1177/0363546509355142"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove; 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[arslan1999]
+citation = "Arslan G et al. (1999). J Clin Ultrasound 27(6):335–339."
+url = "https://pubmed.ncbi.nlm.nih.gov/10395129/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[kolts1994]
+citation = "Kolts I et al. (1994). Ann Anat 176(1):75–80."
+doi = "10.1016/s0940-9602(11)80420-6"
+url = "https://doi.org/10.1016/s0940-9602(11)80420-6"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.3 The long head of biceps in the bicipital groove. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[guenoun2024]
+citation = "Guenoun D et al. (2024). Surg Radiol Anat 46:1379–1386."
+doi = "10.1007/s00276-024-03415-9"
+url = "https://doi.org/10.1007/s00276-024-03415-9"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 1.4 Paratenon. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[stecco2014para]
+citation = "Stecco C et al. (2014). The paratendineous tissues. Surg Radiol Anat 36(6):561–572."
+doi = "10.1007/s00276-013-1244-8"
+url = "https://doi.org/10.1007/s00276-013-1244-8"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 1.4 Paratenon. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[ricci2024]
+citation = "Ricci V et al. (2024). Foot Ankle Surg 30(4):313–318."
+doi = "10.1016/j.fas.2024.01.005"
+url = "https://doi.org/10.1016/j.fas.2024.01.005"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.4 Paratenon. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[guimberteau2010jhse]
+citation = "Guimberteau JC et al. (2010). The microvacuolar system. J Hand Surg Eur 35(8):614–622."
+doi = "10.1177/1753193410374412"
+url = "https://doi.org/10.1177/1753193410374412"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.4 Paratenon. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[stewart2007]
+citation = "Stewart DA et al. (2007). Vincula. J Hand Surg Am 32(8):1190–1194."
+doi = "10.1016/j.jhsa.2007.05.017"
+url = "https://doi.org/10.1016/j.jhsa.2007.05.017"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.4 Paratenon. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[koch1995]
+citation = "Koch S, Tillmann B (1995). The distal tendon of the biceps brachii. Ann Anat 177(5):467–474."
+doi = "10.1016/S0940-9602(11)80155-X"
+url = "https://doi.org/10.1016/S0940-9602(11)80155-X"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.5 The elbow: distal biceps and triceps. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[sellon2014]
+citation = "Sellon JL et al. (2014). J Ultrasound Med 33(8):1461–1474."
+doi = "10.7863/ultra.33.8.1461"
+url = "https://doi.org/10.7863/ultra.33.8.1461"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 1.5 The elbow: distal biceps and triceps. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[schmidt2019]
+citation = "Schmidt CC et al. (2019). JSES Open Access 3(3):225–231."
+doi = "10.1016/j.jses.2019.06.001"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6835028/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.5 The elbow: distal biceps and triceps. Read depth as the reports record it: R18g: F."
+
+[akamatsu2020]
+citation = "Akamatsu FE et al. (2020). Is there something new regarding triceps insertion? Acta Cir Bras 35(10):e202001007."
+doi = "10.1590/s0102-865020200100000007"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7709896/"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY 4.0"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 1.5 The elbow: distal biceps and triceps; 7.1 How sheaths fit the contact and interface framework. Read depth as the reports record it: R18g: F."
+
+[glenday2021]
+citation = "Glenday JD et al. (2021). Comput Methods Biomech Biomed Engin 24(9):973–984."
+doi = "10.1080/10255842.2020.1862094"
+url = "https://doi.org/10.1080/10255842.2020.1862094"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Registered from the Sources table of R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 4. How sheaths and retinacula constrain the path. Read depth as the reports record it: R18g: A. Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[rainer1985]
+citation = "Rainer F, Ribitsch V (1985). Viskoelastische Eigenschaften normaler menschlicher Synovia und ihre Bedeutung für die Biomechanik. Zeitschrift für Rheumatologie 44(3):114–119."
+url = "https://pubmed.ncbi.nlm.nih.gov/4060903/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "closed"
+notes = "Proposed in reports/r14e-bursae.md and reused by R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 3. Synovial fluid and lubrication in sheaths. Read depth as the reports record it: R14e: abstract (English). Not read in full, so its values are leads or second-hand, not acceptance targets."
+
+[wang2018qims]
+citation = "Wang L, Xiang X, Tang Y, Yang Y, Qiu L (2018). Sonographic appearance of fluid in peripheral joints and bursae of healthy asymptomatic Chinese population. Quantitative Imaging in Medicine and Surgery 8(8):781–787."
+doi = "10.21037/qims.2018.09.10"
+url = "https://doi.org/10.21037/qims.2018.09.10"
+read = "full"
+verified = "2026-11-18"
+licence = "CC BY-NC-ND 4.0"
+notes = "Proposed in reports/r14e-bursae.md and reused by R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 1.3 The long head of biceps in the bicipital groove; 6. Validation targets; 8. Proposed measurement rows. Read depth as the reports record it: R14e: full (text, Tables 1, 2, S1). Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[vanhees2012]
+citation = "Vanhees M, Morizaki Y, Thoreson AR, Larson D, Zhao C, An KN, Amadio PC (2012). The effect of displacement on the mechanical properties of human cadaver subsynovial connective tissue. Journal of Orthopaedic Research 30(11):1732–1737."
+doi = "10.1002/jor.22143"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3417089/"
+read = "full"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+notes = "Proposed in reports/r14i-intermuscular-sliding.md and reused by R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: 2.4 The SSCT as an interface. Read depth as the reports record it: R14i: full (methods, results, table 1, discussion opening)."
+
+[yoshii2008]
+citation = "Yoshii Y, Zhao C, Henderson J, Zhao KD, Zobitz ME, An KN, Amadio PC (2008). Effects of carpal tunnel release on the relative motion of tendon, nerve, and subsynovial connective tissue in a human cadaver model. Clinical Biomechanics 23(9)."
+doi = "10.1016/j.clinbiomech.2008.06.006"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2828934/"
+read = "abstract"
+verified = "2026-11-18"
+licence = "NIH author manuscript"
+notes = "Proposed in reports/r14i-intermuscular-sliding.md and reused by R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 0. Starting point; 1.2 The flexor sheaths in the carpal tunnel; 6. Validation targets; 8. Proposed measurement rows; 11. Proposed labs. Read depth as the reports record it: R14i: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
