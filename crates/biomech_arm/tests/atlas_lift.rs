@@ -17,6 +17,25 @@ const LOAD: f64 = 2.0;
 
 #[test]
 fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
+    // With rigid tendons the reckoning of tendons as stretched changes
+    // nothing.
+    let tracking = Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched();
+    curl(tracking, &[Tendon::Rigid, Tendon::Stretchy])
+}
+
+/// The same curl with each tendon's present rate of stretch found in the
+/// present pose ([`Tracking::stretch_from_present_pose`], off by default).
+/// With stretching tendons it strays 0.040° where the default strays 0.22°
+/// (report P21, `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`).
+#[test]
+fn the_atlas_arm_curls_two_kilograms_with_the_stretch_found_in_the_present_pose() -> TestResult {
+    let tracking = Tracking::critically_damped(20.0, 0.02)
+        .with_tendons_as_stretched()
+        .with_stretch_from_present_pose();
+    curl(tracking, &[Tendon::Stretchy])
+}
+
+fn curl(tracking: Tracking, tendons: &[Tendon]) -> TestResult {
     // Every joint but the elbow is held in the atlas pose: upper arm hanging,
     // forearm supinated, as when curling a dumbbell.
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
@@ -33,10 +52,7 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
     let from = DVector::from_element(1, 20.0_f64.to_radians());
     let to = DVector::from_element(1, 110.0_f64.to_radians());
     let (duration, hold) = (1.0, 0.5);
-    // With rigid tendons the reckoning of tendons as stretched changes
-    // nothing.
-    let tracking = Tracking::critically_damped(20.0, 0.02).with_tendons_as_stretched();
-    for tendon in [Tendon::Rigid, Tendon::Stretchy] {
+    for &tendon in tendons {
         let arm = Arm::assemble(definition.clone(), tendon)?;
         assert_eq!(arm.coordinates.len(), 1);
         let model = arm.model.with_damping(DVector::from_element(1, 0.2))?;
@@ -117,6 +133,18 @@ fn the_atlas_arm_curls_a_two_kilogram_weight() -> TestResult {
         // published curve 0.110° and a correction of 30 s⁻¹ 0.118°. The controller does not reckon with
         // that lag; planning the tendon forces is work for a controller
         // round.
+        //
+        // Report P21 (2026-11-18) found otherwise: 0.22° today, the arm
+        // falls behind from 0.4 to 0.8 s (0.22° at 0.6 s, the fastest part
+        // of the lift), where the muscles deliver up to 0.36 N·m less than
+        // the controller reckoned a horizon earlier. Asking for activations
+        // further ahead makes it worse, and the stray grows with the
+        // horizon (0.10°, 0.22°, 0.50° at 10, 20, 40 ms), so it is not a
+        // lag. The controller found each tendon's present rate of stretch
+        // with the path's length in the pose predicted one horizon ahead,
+        // not the present one; found in the present pose
+        // (`with_stretch_from_present_pose`, the test below) the curl strays
+        // 0.040°.
         assert!(
             largest_error.to_degrees() < 0.1,
             "{tendon:?}: strayed {:.2}° from the target motion",

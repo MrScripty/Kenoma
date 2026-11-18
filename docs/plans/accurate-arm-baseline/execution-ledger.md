@@ -816,6 +816,15 @@ On `worktree-agent-a66da78ff8420d684` (base `3d585b2f`). Owner approval of 2026-
 - **Checks:** `repair_bp3d_vessels.py --check`: all 17 files match on a second run; every surface one closed manifold piece, Euler characteristic 2, no crossing triangles; `python3 tools/book/sources.py check` passes (1,893 sources). No Rust, book or lab file changed, so the workspace tests, clippy, the WASM build and labcheck were not re-run.
 - **Owner decisions:** radial/ulnar distal taper; deep brachial size and length; axillary vein calibre; single venae comitantes (report section 7).
 
+## 2026-11-18 — P21 (lane D): the two unexplained failing tests diagnosed
+
+On `worktree-agent-abc6774fc2dc111b3`; report `reports/p21-two-failures.md`. Diagnosis only: no default changed, no tolerance loosened.
+
+- **2 kg curl (`atlas_lift`), 0.22° against 0.1°: the controller is wrong.** The recorded cause (tendon-force lag) is not it. Asking further ahead makes the stray worse, and the stray grows with the activation horizon (0.10°, 0.22°, 0.50° at 10, 20, 40 ms). It peaks at 0.6 s, the fastest part of the lift, where the muscles deliver up to 0.36 N·m less than reckoned. `reckoned_velocity` (`task.rs`) solved for the tendon's present rate of stretch with the path length of the pose predicted one horizon ahead. Built: `Tracking::stretch_from_present_pose` (off, bit-exact when off). With it the curl strays 0.040°. A new test holds it to the unchanged assertions.
+- **Long head held at both ends (`tissue_muscles`), 0.819 against 0.85: build and discretisation.** Bisected over merges, re-extracting with fresh mtimes: 0.877 (round 8), 0.863 (M-A), **0.805 at I46 `97c02b04`**, 0.819 at HEAD. I46's code with its parent's `tissue.json` gives 0.863, so the drop comes from the relaxed surface. That surface moved 664 of 795 vertices (mean 3.6 mm) and binds the insertion with 38 nodes against 50. The belly sits about 3 mm shorter in the atlas pose, at 0.73 of optimal on the steep ascending limb. Anatomy, constants and the A7 target stand; no study gives a body-to-line ratio. Proposed: bind by footprint area (P18 item 7). Not built.
+- **Checks:** workspace (release) 1,157 passed, 4 failed (the known four), 97 ignored; clippy (`biomech`, `biomech_arm`, all targets) clean; rustfmt on the changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
+- **Owner decisions:** make `stretch_from_present_pose` the default and re-measure the stretching-tendon runs and their chapters; bind attachments by area, or record the long head's 0.819 as a known disagreement under A7.
+
 ## 2026-11-18 — Joint round 5: seating the elbow under valgus (R18h)
 
 On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e289962`). Report: `reports/joint-round5-seating.md`.
