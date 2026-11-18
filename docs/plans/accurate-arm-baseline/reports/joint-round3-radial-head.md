@@ -18,7 +18,7 @@ Written on 2026-11-17 by one delegated implementation task, on branch `worktree-
 **Bit-exactness.**
 - `cargo run -p arm_builder` changed only `elbow-seated.json` and `elbow-seated-report.md`. `elbow.json` carries no incongruity: the field is skipped when absent.
 - With `radial_play` off and `congruent_notch` false, the atlas elbow takes exactly the code path it took before. The congruent path calls the old `Revolution::patch` unchanged.
-- The atlas `real_elbow.rs` suite gives its pinned numbers (section 6).
+- The atlas `real_elbow.rs` suite gives its pinned numbers (section 4).
 
 **Other code changes.**
 - `SeatingDefinition::radial_neck` is a new optional field: the radial neck's own axis, fitted by the builder. It is used only by reports and tests (T5).
@@ -35,7 +35,7 @@ From `elbow-seated-report.md`:
   - Neck axis on the forearm's axis: 8.1° here, fitted to edge crossings 14–22 mm below the tip (R15 had 8.3°). Published: 5.1 ± 2.2° (`velasquezgarcia2026`, abstract).
   - Head on its neck: **8.0°** here, inside the published 4.2–9.8°. The supinated fit gave 15.2° (R15).
   - So the neutral fit brings the dish's orientation on the radius into the published range. **(judgement)** That supports Geyer's congruence finding as the right seat.
-- **In the atlas's supination (the reference pose).** The capitellum's centre is 73.7° from the dish's middle, and the least gap over the dish is −1.73 mm: the rim cuts into the capitellum. Every test that holds the forearm in the atlas pose now rim-loads (section 6).
+- **In the atlas's supination (the reference pose).** The capitellum's centre is 73.7° from the dish's middle, and the least gap over the dish is −1.73 mm: the rim cuts into the capitellum. Every test that holds the forearm in the atlas pose now rim-loads (section 4).
 
 ### 1.2 The incongruity (item 3)
 
@@ -258,7 +258,16 @@ The curl runs, but the rim-loaded supinated dish pushes the forearm 2 mm and tip
 | `biewener2019` | existing | ring stiffness |
 | `roth2021`, `solitro2021` | existing | rigs |
 
-## 6. For the owner
+## 6. Checks
+
+- **`arm_builder`:** rebuilt. Only `elbow-seated.json` and `elbow-seated-report.md` change.
+- **Workspace (release, `--no-fail-fast`, after merging the base with R16):** 1,143 passed and 4 failed. All four are among the known seven: wrist strength, supraspinatus, the atlas 2 kg curl stray, and `a_muscle_held_at_both_ends_pulls…`.
+- **clippy** (`biomech_arm`, `arm_builder`, all targets): clean.
+- **rustfmt:** run on the changed files, which changed only lines this round wrote.
+- **`./book/build.sh`** (WASM and the sources check): built. The check asks that a spec `source` be a registered id. So `[seated.incongruity] source` is empty, and Eckstein's papers are named in the note until the registry has them.
+- **labcheck:** 100 laboratories, 0 failed.
+
+## 7. For the owner
 
 1. **The neutral seat makes the rigid radius rim-load in the atlas's supination**, which is where every held-forearm test and the curl run. It breaks one seated check that used to pass: `the_joint_stays_congruent…` overlaps by 0.37 of the thickness. Alternatives:
    - keep it, and run the seated tests in neutral rotation;

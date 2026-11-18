@@ -945,8 +945,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             mm(reference_gap),
         ),
         format!(
-            "Notch incongruity (source `{}`, R15 section 4.2): the notch's surface stands off the trochlea by the clearance plus a gap that is zero at the middles of the two contact sectors ({:.0}° and {:.0}° of the arc from the coronoid tip, 0°, to the olecranon tip, 180°), {:.2} mm at their edges (±{:.0}° and ±{:.0}°), at most {:.2} mm in the notch's depth, and {:.2} times that at its medial and lateral edges; the coronoid tip is the notch's end at {:.3} rad. On unless `ElbowOptions::congruent_notch`.",
-            gap_spec.source,
+            "Notch incongruity (`eckstein1993` and `eckstein1994`, read in full, proposed for the registry by R15; R15 section 4.2): the notch's surface stands off the trochlea by the clearance plus a gap that is zero at the middles of the two contact sectors ({:.0}° and {:.0}° of the arc from the coronoid tip, 0°, to the olecranon tip, 180°), {:.2} mm at their edges (±{:.0}° and ±{:.0}°), at most {:.2} mm in the notch's depth, and {:.2} times that at its medial and lateral edges; the coronoid tip is the notch's end at {:.3} rad. On unless `ElbowOptions::congruent_notch`.",
             gap_spec.sector_middles_deg[0],
             gap_spec.sector_middles_deg[1],
             gap_spec.sector_edge_gap_mm,

@@ -979,7 +979,7 @@ evidence = "several sources"
 
 [[parameter]]
 key = "elbow-spec.toml:seated.dish.neck_window_mm"
-value = "14 to 22 mm below the radius's proximal tip"
+value = [14.0, 22.0]
 unit = "mm"
 quantity = "Slabs in which the seated radial neck's axis is fitted, for the report"
 derivation = "numerical"

@@ -2151,7 +2151,7 @@
     {
       "of": "incongruity of the trochlear notch",
       "kind": "measured",
-      "source": "eckstein1993",
+      "source": "",
       "note": "Measured magnitudes, constructed shape (joint round 3; R15 section 4.2; owner's approval of 2026-11-17: on by default for the seated elbow). The notch is deeper than the trochlea: at 10 N and 90 degrees the joint space of 8 formalin-fixed specimens with divided cartilage is under 0.3 mm at the front and back of the notch, about 1.0 mm in the centre of its depth, 2.3 mm at its medial and 2.6 mm at its lateral edge (eckstein1993, read in full; 15 specimens, 60-93 y, polyether casts); at 80 N the contacts lie at 30-80 and 130-170 degrees of the arc from the coronoid tip (0) to the olecranon tip (180) and merge at 640 N (eckstein1993) to 1280 N (eckstein1994, read in full, 16 elbows: about 10 % of the notch in contact at 10 N, 64-73 % at 1280 N). The gap g = min(0.3 ((t - 55)/25)^2, 0.3 ((t - 150)/20)^2, 1.0) mm x (1 + 1.45 u^2), t the arc in degrees and u across the notch from -1 to 1, is zero at the middles of the 80 N sectors, 0.3 mm at their edges, capped at the centre's 1.0 mm, and 2.45 mm (the mean of 2.3 and 2.6) at the edges. It is added to the clearance of the notch's surface. The specimens were old and fixed; Eckstein argues fixation and youth would make the true incongruity larger. The arc is mapped linearly onto the model's notch from its coronoid end to its olecranon end."
     },
     {

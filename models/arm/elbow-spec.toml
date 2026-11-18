@@ -255,7 +255,7 @@ neck_window_mm = [14.0, 22.0]
 orientation_note = "Printed beside the derived tilt, not used: the radial neck's axis lies 5.1 +/- 2.2 degrees from the forearm's rotation axis (velasquezgarcia2026, abstract, 20 forearms, CT); the head tilts 4.2-9.8 degrees on its neck (kadel2020 and luenam2021 rim-line proxies, computed in R15; swieszkowski2001's 9.5 and 2.5 degrees combined, abstract). The neck's axis is fitted here to circles through the radius's surface points in 1 mm slabs from 14 to 22 mm below its proximal tip (R15's window; chosen)."
 
 [seated.incongruity]
-source = "eckstein1993"
+source = ""
 sector_middles_deg = [55.0, 150.0]
 sector_half_widths_deg = [25.0, 20.0]
 sector_edge_gap_mm = 0.3

@@ -704,5 +704,5 @@ On `worktree-agent-a53d57c1531b79ccf` (base `96e4e28d`, R16 at `13cfc748`); repo
   - Roth: AB-released secant 0.44 with the slides free (0.38-0.66), 1.32 with all held.
   - Solitro: AB-cut joint gives way between 2 and 5 N·m.
   - Seated suite: a new failure (overlap 0.365 of the thickness, the supinated rim); curl stray 0.109°.
-- **Checks:** see the report's section 7.
+- **Checks:** workspace 1,143 passed, 4 failed (of the known seven: wrist strength, supraspinatus, the atlas 2 kg curl, `a_muscle_held_at_both_ends_pulls…`); clippy clean; rustfmt on changed files; `./book/build.sh` built; labcheck 100 laboratories, 0 failed.
 
