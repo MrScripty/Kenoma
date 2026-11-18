@@ -229,7 +229,7 @@ The tissue curl (`tissue_lift.rs`) does not read the seated elbow, so it was not
   - the atlas 2 kg curl;
   - supraspinatus (`shoulder_fibre_lengths…`);
   - `a_muscle_held_at_both_ends_pulls…`;
-  - the `real-elbow` lab's 139° balance (`biomech_labs` `joints.rs`, recorded by the P17 book pass; it uses the atlas elbow, which this round does not change).
+  - the `real-elbow` lab's 139° balance (`biomech_labs` `joints.rs`, recorded by the P17 book pass; it uses the atlas elbow, which this round does not change). After merging `feature/accurate-arm-baseline` at `50154bce` (P20), `joints.rs` passes (19 of 19).
 - **clippy** (`biomech_arm`, `arm_builder`, `biomech_labs`, all targets): clean.
 - **rustfmt:** run on the changed test and source files.
 - **`./book/build.sh`:** built. The register gained `seated.outline.reach_mm` and `seated.radial_play.*` (`models/arm/register/elbow.toml`), and `sources.py check` passes.
