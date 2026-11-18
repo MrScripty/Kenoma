@@ -552,6 +552,29 @@ fn measure_the_flexor_group_as_the_experiments_did() -> TestResult {
                 started.elapsed().as_secs_f64()
             );
             let sites = outline(&frame, &bodies);
+            // `TRANSVERSE_PROFILE`: each body's section area from 30 % to
+            // 95 % of the upper arm's length, to see where volume goes.
+            if std::env::var("TRANSVERSE_PROFILE").is_ok() {
+                for step in 6..=19 {
+                    let share = f64::from(step) * 0.05;
+                    let level = frame.top + share * frame.length;
+                    let areas: Vec<String> = bodies
+                        .bodies
+                        .iter()
+                        .enumerate()
+                        .map(|(i, info)| {
+                            let positions = bodies.tissue.surface_positions(i);
+                            let (_, a) = section(&frame, &positions, &info.triangles, level);
+                            format!("{:.1}", a * 1e4)
+                        })
+                        .collect();
+                    println!(
+                        "|   profile {:.0} % | areas {} cm² |",
+                        share * 100.0,
+                        areas.join(", ")
+                    );
+                }
+            }
             for (site, (thick, wide, area)) in SITES.iter().zip(&sites) {
                 println!(
                     "|   site +{:.0} cm | group thickness {:.2} cm, width {:.2} cm, cross-section \
