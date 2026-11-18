@@ -338,7 +338,7 @@ subscapularis belly median thickness,atlas subject,7.99,mm,5.34,p10,1,"minor ext
 | Lieber R. L. et al. 1992, Architecture of selected muscles of the arm and forearm, J Hand Surg Am 17:787–798 (`lieber1992`) | 10.1016/0363-5023(92)90444-T | 21 forearm muscles, 154 specimens: the main forearm composite | library |
 | Jacobson M. D. et al. 1992, Architectural design of the human intrinsic hand muscles, J Hand Surg Am 17:804–809 (`jacobson1992`) | 10.1016/0363-5023(92)90446-V | APL, EPB values | library |
 | Langenderfer J. et al. 2004, Clin Biomech 19:664–670 (`langenderfer2004`) | 10.1016/j.clinbiomech.2004.04.009 | shoulder architecture behind Holzbaur's deltoid, cuff, pectoralis and latissimus values | library |
-| Bogduk N., Johnson G., Spalding D. 1998, Clin Biomech 13:377–385 (`bogduk1998`) | 10.1016/S0268-0033(98)00097-3 | latissimus fascicle-by-fascicle attachments and lengths: the origin line for B5 | library |
+| Bogduk N., Johnson G., Spalding D. 1998, Clin Biomech 13:377–385 (`bogduk1998`) | 10.1016/S0268-0033(98)00102-8 | latissimus fascicle-by-fascicle attachments and lengths: the origin line for B5 | library |
 | Fung L. et al. 2009, Clin Anat 22:500–508 (`fung2009`) | 10.1002/ca.20784 | pectoralis segment architecture for B4 | library; or the Agur lab |
 | Leijnse J. N. et al. 2008 (`leijnse2008`) | PMC2666142 (not fetchable to us) | deltoid internal tendon architecture | manual download by the owner |
 | `dragisic2025`, `kacena-merrell2026` | (registry) | medial and lateral epicondyle footprints for B1 and B2 | library |

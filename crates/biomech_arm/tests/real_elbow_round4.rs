@@ -230,7 +230,7 @@ fn tensions(elbow: &RealElbow, active: &[&str], each: f64) -> Vec<f64> {
 }
 
 #[test]
-#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round4-r17.md"]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joint-round4-r17.md and joint-round5-seating.md"]
 fn t5_head_travel_with_the_muscles_acting() -> TestResult {
     // The head's centre on the ulna, supination (the atlas's -77°) to
     // pronation (+76°), the elbow extended, the forearm's rotation held (as
@@ -240,8 +240,12 @@ fn t5_head_travel_with_the_muscles_acting() -> TestResult {
     // neutral; 0, 10, 40 and 80 N each (the range of simulated muscle loads
     // in gordon2006, 10-80 N for biceps and pronator teres; chosen within
     // it). Bands: kim2011 1.17 ± 0.56 mm (static, n = 12; the like-for-like
-    // test, which decides); baeyens2006 1.96 ± 0.24 (active, n = 3) and
-    // R17's target 1.2-2.0 printed.
+    // test); baeyens2006 1.96 ± 0.24 (active, n = 3) and R17's target
+    // 1.2-2.0 printed. Joint round 5 (R18h section 4; the owner's decision
+    // of 2026-11-18): kim2011's CT positions were held and nearly unloaded,
+    // so only the unloaded and 10 N runs decide; 40 and 80 N are printed
+    // beside galik2007's 2.1 mm (abstract; tendon-actuated, loads not read)
+    // as leads, not failures.
     let mut passed = true;
     let radii = [Radius::Play(RadialPlay::r16()), Radius::Default];
     for radius in radii {
@@ -289,14 +293,23 @@ fn t5_head_travel_with_the_muscles_acting() -> TestResult {
             if let [first, .., last] = heads.as_slice() {
                 let travel = 1e3 * (last - first).norm();
                 let kim = (0.61..=1.73).contains(&travel);
+                let deciding = each <= 10.0;
                 println!(
-                    "T5m {} {each:3.0} N: travel supination to pronation {travel:.2} mm; kim2011 1.17 ± 0.56 {}; baeyens2006 1.96 ± 0.24 {}; R17 target 1.2-2.0 {}",
+                    "T5m {} {each:3.0} N: travel supination to pronation {travel:.2} mm; {}; baeyens2006 1.96 ± 0.24 {}; R17 target 1.2-2.0 {}",
                     radius.name(),
-                    mark(kim),
+                    if deciding {
+                        format!("kim2011 1.17 ± 0.56 (deciding) {}", mark(kim))
+                    } else {
+                        format!(
+                            "lead, not decided: galik2007 2.1 mm under tendon loads not read ({:+.2} mm), kim2011 band {}",
+                            travel - 2.1,
+                            if kim { "inside" } else { "outside" }
+                        )
+                    },
                     mark((1.72..=2.20).contains(&travel)),
                     mark((1.2..=2.0).contains(&travel)),
                 );
-                if each > 0.0 && radius == Radius::Default {
+                if deciding && radius == Radius::Default {
                     passed &= kim;
                 }
             }

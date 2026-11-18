@@ -777,3 +777,53 @@ On `worktree-agent-acf2855b4979642ff` (base `2498a1e1`). Reports R18a–R18h; no
 - **Data requests:** 92 rows added to `data-requests.md` (5 of them merged with earlier rows: Jacobson 1992, Uchiyama 1995, Ma 2013, Bjarnegård 2010, Bank 1999; Stouthandel and Kerkhof rows extended); R18b's brachial-artery ultrasound in section 5 marked "owner: not sending now, listed only"; counts in the header; R18 corrections in section 6.
 - **Roadmap:** Research ✓ with report ids for every R18 tissue; new section "Findings that change the build plan", every line *owner decision pending*.
 - **Checks:** `python3 tools/book/sources.py check` passes (1,893 sources); `cargo test -p biomech_labs --test labs every_lab_source_is_in_the_registry` passes.
+
+## 2026-11-18 — Records round R18: R14n licence clean-up, Brown carpal licence, Pacek, local-only hand models
+
+On `worktree-agent-ab76d5611bff72f82` (from f7f60017); owner's approval of 2026-11-18. Report: `reports/records-round-r18.md`. No model value, spec, register value or book chapter changed.
+
+- **Staging trees (R14n N604):** the 401 tracked files under `reference/_staging/` and `models/_staging/` left the index (listed in the report). The 14 SimTK licence-evidence texts moved to the committed `reference/opensim/licence-evidence/`, and `shoulder-girdle.toml` now points there. The other 387 were untracked with `git rm --cached`. A byte-checked copy of both trees is in the git-ignored `local/staging-2026-11-18/`. A checkout that merges this loses the tracked staging files from its working tree; copy them back from there if they are wanted in place.
+- **Unused transcribed rows (R14n N5-N52):**
+  - `tools/data/r14n_withdraw.py` reran R14n's classification at HEAD. Of the 882 listed rows, 14 now match text written since R14n. Read by hand, 11 were coincidences. The 3 vidt2012 Table 3 volume rows that `book/src/arm/shape-variation.md` prints stay committed, marked "cited fact".
+  - 879 rows from 40 sources moved to the git-ignored `reference/sources/extra-citations` (40 `<source>-tables` entries). The tables as they were are in `local/r14n-withdrawn-2026-11-18/`.
+  - `r14a_arithmetic.py` and `r14a2_fibre_scaling.py` read that local copy.
+- **`licence_class` (N605):**
+  - Every one of the 1,893 registry entries has one. It was filled by `tools/data/licence_class.py` using R14n's rule, with hand overrides. 13 entries also have `data_licence_class`.
+  - `sources.py` validates the field and uses it for the share-alike and non-commercial report. It now also reports rows of closed and unknown sources: 2,387 rows from 578 sources, 2,062 unclassified, warning only. The new command `sources.py licences` lists them.
+  - benoit2025 is recorded as CC BY-NC 4.0, and its 5 rows are marked cited fact.
+  - `reference/sources/README.md` and I49 are updated.
+- **DOIs (data-requests §6):** five reports corrected (R14k, R14h, R14f, R14d, R14e). tubbs2009's DOI was confirmed right; the fault is in Crossref's metadata, and the registry says so. stecco2008af is marked a conference abstract.
+- **Brown carpal database:** the SimTK "MIT Use Agreement" is the standard MIT licence text, "Copyright (c) 2019, Brown University.", with no extra conditions. The project page asks users to cite akhbari2019. Recorded in `akhbari2019` (`data_licence_class = "open"`) and in the datasets table of `data-requests.md`.
+- **Pacek:** R18g's carpal tunnel dimensions are `pacek2010ct`'s (checked against its abstract). R18g was corrected and both registry entries noted.
+- **MyoHand and ARMS:** recorded as local-only check sources, never in the public dataset, in `data-requests.md` §3 and in the notes of `myo-sim`, `mcfarland2023` and `simtk-arms-hand`. Not downloaded.
+- **Checks:**
+  - `sources.py check` passes.
+  - `every_lab_source_is_in_the_registry` passes.
+  - Tests that read the cut tables, run under `nice`:
+    - `biomech_labs`: `muscle_anatomy` 9 passed, `arm` 21 passed.
+    - `biomech_arm`: `atlas_arm` 5 passed; `atlas_forearm` 10 passed and 1 failed (the known wrist-strength failure); `muscle_dynamics` 6 passed; `ligament_solids` 3 passed; `triceps_variants` has its only test ignored.
+  - R14a2 arithmetic: 82 of 82 values match. R14a arithmetic: 51 of 52 match; the one mismatch, in its section 4, does not use the cut tables.
+
+## 2026-11-18 — Lane G: interim vessel geometry (BodyParts3D 4.0 arm vessels repaired)
+
+On `worktree-agent-a66da78ff8420d684` (base `3d585b2f`). Owner approval of 2026-11-18. Report: `reports/vessels-geometry-interim.md`.
+
+- **Built:** `tools/meshes/repair_bp3d_vessels.py` (standard-library Python; inputs sha256-pinned; `--check` regenerates and compares byte for byte) and `models/atlas/bodyparts3d/vessels_interim/`: 15 surfaces (axillary, brachial, deep brachial, radial, ulnar, common and anterior interosseous arteries; axillary, medial brachial, basilic, cephalic, median cubital, radial, ulnar, median antebrachial veins), `manifest.json` (source FJ ids and sha256, repairs, results, source subject, junctions, overlaps, comparison with measurements) and `centrelines.json`. Licence record row added (CC BY 4.0, attributed, changes listed); atlas README line.
+- **Finding:** the open edges and extra pieces R18b counted (cephalic 10, radial vein 14) are all seams of duplicated vertices; merging exact duplicates closes every one of the 15 files with no vertex moved. R18b's 18 mm cephalic "flare" is an artefact of its horizontal slicing; perpendicular cuts find at most 5.0 mm.
+- **Correction:** cephalic vein scaled toward its centreline by 0.662 (median 4.00 → 2.65 mm, the circle of 5.5 mm², `cappelletti2022`; 2.60 mm at the elbow against 2.7 ± 1.4, `mukai2020`). No other size changed.
+- **Against measurements:** within: brachial (both ends), basilic, median cubital, cephalic, bifurcation level (30.8 mm against 35.2 ± 9.4, `haladaj2018`). Below about 1.2 SD: radial and ulnar outer 2.65 mm 2 cm above the wrist (`zhang2025`). Above: deep brachial outer 3.42 mm and length 79 mm (median 57.6, abstract). Lead-only mismatches: axillary vein (cadaver abstract), medial brachial vein (preprint). Posterior interosseous artery absent. Along-course overlaps: ulnar vein inside the ulnar artery (z 818–1024), medial brachial vein with the brachial artery (z 1020–1061).
+- **Not done (by design):** no arm-volume labels, no solver change (roadmap step 10; report section 6 lists what it needs). No bifurcation trim, no sex/age brachial rescale, no second vena comitans (reasons in the report).
+- **Checks:** `repair_bp3d_vessels.py --check`: all 17 files match on a second run; every surface one closed manifold piece, Euler characteristic 2, no crossing triangles; `python3 tools/book/sources.py check` passes (1,893 sources). No Rust, book or lab file changed, so the workspace tests, clippy, the WASM build and labcheck were not re-run.
+- **Owner decisions:** radial/ulnar distal taper; deep brachial size and length; axillary vein calibre; single venae comitantes (report section 7).
+
+## 2026-11-18 — Joint round 5: seating the elbow under valgus (R18h)
+
+On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e289962`). Report: `reports/joint-round5-seating.md`.
+
+- **Built (all on by default):** a 2 mm curvature ramp continuing the trochlea's profile beyond its crests (`Profile::ramp`, both elbows); the notch incongruity capped at 0.3 mm towards the tips (`NotchIncongruity::tip_cap`, `eckstein1993`); the large-strain cartilage law for the seated elbow (`bei2004`); a 0.5 N·s/mm damper on the annular ring (`RadialPlay::damping`, `rahman2018mcl`); Solitro's rig as a closed chain (`tests/real_elbow_round5.rs`); T5 decided unloaded and at 10 N.
+- **Finding:** the 56° give-way was the olecranon tip sinking through the linear foundation (to 140 % of the cartilage) before the posterior bundle pulled the ulna 14 mm medially. It is gone in the open chain and in the closed chain with the heavy hanging weight.
+- **Failures:** Solitro's cut slope 0.54–0.56 N·m/° (0.94–1.58; series-corrected 1.6–1.8), 10.4–10.7° at 5 N·m (4.9–10.1), posterior bundle 174–177 N (< 158.9). Closed chain with the light hanging weight gives way at 4.5 N·m. Hinge height free: no balance (the humerus falls over the elbow). Geyer 2.86 mm (0.8–2.6). T4 35.1 % (50–60). T1 at 90° under 100 N 23.9° (was 19.6°, pass). T6 7 of 12 over (was 2).
+- **Passes:** T5 1.18 / 1.17 mm (`kim2011`); T3 over the outline; intact Solitro slope 1.47–1.50.
+- **Seated curl:** stray 0.185° with the damped play (JR4 0.669°), 0.097° rigid.
+- **Atlas elbow:** cut-ligament laxity at 30° 29.23 → 29.31°; `biomech_labs` tests updated; the lab's first search now balances at every degree (P20).
+- **Checks:** workspace 1,017 passed, 4 failed (the known four); clippy clean; `./book/build.sh` built; `sources.py check` passes; labcheck 100 laboratories, 0 failed.

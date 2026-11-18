@@ -53,14 +53,26 @@ FILES = {
     "reference/measurements/b_ruggiero2016_table2_upper_limb_architecture.csv": "14f439a1f9320498966f21893694c1ebf7ee77a5a4c98362477dc69113c41ceb",
     "models/arm/arm.json": "289aca6ff930cdc01538eda66a02369845274bd79fe390c380c6507aff9b6994",
 }
+# R14n withdrew three of Murray 2000's ten specimen rows (lines 2, 3 and 9) to the git-ignored local
+# copy on 2026-11-18 (tools/data/r14n_withdraw.py). The full table is read from that copy when it is
+# present ($KENOMA_LOCAL, default local/); without it the committed seven rows are read and the
+# specimen statistics of section 2.1 no longer match the report.
+WITHDRAWN = os.path.join(os.environ.get("KENOMA_LOCAL", os.path.join(ROOT, "local")), "r14n-withdrawn-2026-11-18")
+
+
+def path(rel):
+    local = os.path.join(WITHDRAWN, rel)
+    return local if os.path.isfile(local) else os.path.join(ROOT, rel)
+
+
 for rel, want in FILES.items():
-    with open(os.path.join(ROOT, rel), "rb") as fh:
+    with open(path(rel), "rb") as fh:
         got = hashlib.sha256(fh.read()).hexdigest()
     print("sha256", got, rel, "" if got == want else "(CHANGED since the report: values below may move)")
 
 
 def rows(rel):
-    with open(os.path.join(ROOT, rel), newline="", encoding="utf-8") as fh:
+    with open(path(rel), newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
 

@@ -14,6 +14,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8980741/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY"
+licence_class = "open"
 notes = "Eight cadaver elbows with skin and muscles kept, upper arm potted, forearm held in neutral rotation, valgus load through a wire on the ulna 20 cm from the elbow: 2 N·m preload, ten cycles, then 2 N·m held for 60 s; valgus angle by motion capture. Table 2, intact ligament: 4.76 (SD 1.86), 3.70 (0.95), 2.52 (0.80) and 1.17 (0.70) degrees at 30, 60, 90 and 120 degrees of flexion. The position the angle is measured from is not stated. No cut state was measured (the other two columns are reconstructions)."
 
 [looney2026]
@@ -23,6 +24,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12835519/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Review; its values are second-hand. Table 3, intact column, under 'Paletta et al': strain at maximal moment 0.087 (SD 0.042) mm/mm, 10 elbows; the table's reference number for that row points to an unrelated paper, and the values match the abstract of Paletta et al. 2006 (paletta2006). Also intact valgus opening angles of several studies (Duggan 2011: 1.35 (1.15) degrees at 90 degrees under 1.75 N·m and 3.67 (1.57) under 5.25 N·m). Data round 2 (2026-11-15): the whole Intact column of Table 3 is transcribed in reference/measurements/i_elbow_ucl_native_joint_tests.csv (24 rows, secondary; record looney2026-native-compiled): Ahmad 2003 42.81 +/- 11.6 N/mm and 34.29 +/- 6.9 N m; Armstrong 2005 142.5 +/- 39.4 N; Bernholt 2019 4 +/- 0.8 N m/deg and 36.9 +/- 10.1 N m; Ruland 2008 2.0 (1.8-2.2) N m/deg and 23.6 (20.7-26.3) N m; McGraw 2013 21 +/- 4.5 N/mm and 35 +/- 7.3 N m (n 20; vantrigt2021 prints 21.0 +/- 9.0 N/mm, 35.0 +/- 14.0 N m, n 10); ultimate torques 14.9-36.9 N m in nine studies. The review gives no donor ages."
 
 [paletta2006]
@@ -30,6 +32,7 @@ citation = "Paletta GA, Klepps SJ, Difelice GS, Allen T, Brodt MD, Burns ME, Sil
 doi = "10.1177/0363546506289340"
 read = "abstract"
 verified = "2026-11-13"
+licence_class = "unknown"
 notes = "Abstract: valgus moment to failure at 30 degrees of flexion; strain at maximal moment measured with two cameras tracking markers either side of the ligament; native ligament failed at 18.8 N·m. The strain value itself (0.087) was read in looney2026."
 
 [andrews2001]
@@ -37,6 +40,7 @@ citation = "Andrews JR, Heggland EJ, Fleisig GS, Zheng N. Relationship of ulnar 
 doi = "10.1177/03635465010290060801"
 read = "abstract"
 verified = "2026-11-13"
+licence_class = "unknown"
 notes = "Abstract: strain gauge on the anterior bundle of five elbows under valgus stress; average strain to failure 11.96 % (SD 6.51 %) at a load of 347.71 N (SD 46.42)."
 
 [huffman2023]
@@ -46,6 +50,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9893366/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Sixteen elbows (donors aged 74 to 87), 90 degrees of flexion, forearm supinated, flexor-pronator mass detached, valgus rotation at 1 deg/s to 5 N·m. Strain of the intact anterior bundle at 5 N·m, from the distance between its insertions: 8.1 % (SD 5.7) and 6.4 % (SD 3.9) in the two groups. Table 1: intact toe stiffness 0.83 (SD 0.38) and 0.81 (0.30) N·m/deg, elastic stiffness 1.60 (0.49) and 1.64 (0.35) N·m/deg."
 
 [roth2021]
@@ -55,6 +60,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8076780/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
 notes = "Twenty elbows at 90 degrees of flexion, forearm supinated, valgus rotation cycled between 0 and 5 degrees, pressure sensor in the ulnohumeral joint. Table 1, intact (two groups of ten): torque 6.23 (SD 1.30) and 7.11 (3.15) N·m; torsional stiffness 2.29 (0.57) and 2.16 (0.88) N·m/deg; contact area 68 (38) and 68 (29) mm²; peak pressure 1.59 (1.11) and 1.54 (1.07) MPa. After release of the anterior band from the sublime tubercle: 1.90 (0.54) and 3.31 (1.82) N·m."
 
 [varadarajan2019]
@@ -64,6 +70,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8282162/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
 notes = "Humero-ulnar joint reaction force used to test elbow replacements, computed from the load and motion profile of Kincaid and An 2013 (not read) for a weight held in the hand through a flexion cycle; the peak comes at about 10 degrees of flexion. Table 1: a 100 N weight in the hand gives a peak of 1511 N; 133 N gives 2014 N. A model result, not a measurement."
 
 [meijering2023]
@@ -73,6 +80,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9847152/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY 4.0"
+licence_class = "open"
 notes = "Review. Bone-on-bone contact force of 450 N for a cyclic flexion and extension task with a 2.3 kg weight in the hand, attributed to King et al. 2019 (king2019); push-ups 275 to 441 N. The review notes that none of the studies says between which bones the force was calculated."
 
 [king2019]
@@ -80,6 +88,7 @@ citation = "King EA, Favre P, Eldemerdash A, Bischoff JE, Palmer M, Lawton JN. P
 doi = "10.1016/j.jhsa.2018.04.022"
 read = "abstract"
 verified = "2026-11-13"
+licence_class = "unknown"
 notes = "Abstract: elbow loads for flexion and extension with a 2.3 kg weight in the hand were applied to models of three elbow replacements; it prints no force. The 450 N quoted for it was read in meijering2023."
 
 [jackson2016]
@@ -87,6 +96,7 @@ citation = "Jackson TJ, Jarrell SE, Adamson GJ, Chung KC, Lee TQ. Biomechanical 
 doi = "10.1007/s00167-014-3482-7"
 read = "abstract"
 verified = "2026-11-13"
+licence_class = "unknown"
 notes = "Abstract: strain of the two bands of the anterior bundle tracked through flexion in six elbows. The posterior band's strain rose linearly with flexion; the anterior band's changed little (an isometric pattern). No numbers in the abstract."
 
 [heijink2016]
@@ -96,6 +106,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4930458/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "Creative Commons Attribution"
+licence_class = "open"
 notes = "Review. States that the ulnohumeral contact force may be as much as twenty times the external load on the hand and wrist, citing Amis, Dowson and Wright 1980 (not read); the sentence concerns extending the elbow against the triceps."
 
 [dehaan2011]
@@ -105,6 +116,7 @@ url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3104563/fullTextXML"
 read = "full"
 verified = "2026-11-13"
 licence = "CC BY-NC 3.0"
+licence_class = "non-commercial"
 notes = "Review. Axial load on the hand with the elbow extended: 57 % crosses the radiohumeral and 43 % the ulnohumeral joint (attributed to Halls and Travill 1964, not read; seven limbs). With the elbow in valgus the ulnohumeral share falls to 3 %, in varus it rises to 93 % (attributed to Markolf et al. 1998, markolf1998, whose abstract gives 11.8 % for the proximal ulna in valgus)."
 
 [chadwick2000]
@@ -112,4 +124,5 @@ citation = "Chadwick EK, Nicol AC. Elbow and wrist joint contact forces during o
 doi = "10.1016/s0021-9290(99)00184-0"
 read = "abstract"
 verified = "2026-11-13"
+licence_class = "unknown"
 notes = "Abstract: humero-ulnar forces of up to 1600 N and humero-radial forces of up to 800 N for moderate activity (a model). The hand load and flexion angle are not in the abstract."

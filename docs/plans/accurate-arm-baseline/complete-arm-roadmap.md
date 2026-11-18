@@ -27,8 +27,8 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 | Hand intrinsic muscles, finger joints, extensor hood | ✓ r18e | ○ | ○ | ○ | ○ | ○ |
 | Tendons and aponeuroses | ✓ | ✓ | ✓ (Prony damping) | ◐ | ◐ | ✓ |
 | Tendon sheaths, paratenon, retinacula, pulleys | ✓ r18g (+ r18d, r18e) | ○ | ○ | ○ | ○ | ○ |
-| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ | ✓ (joint labs, seated elbow) | ✓ | ◐ | ✓ |
-| Elbow cartilage | ✓ (+ r18h) | ✓ | ✓ | ✓ | ◐ | ✓ |
+| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ (joint round 5: ring damper) | ✓ (joint labs, seated elbow; valgus after the anterior bundle is cut still fails, 0.55 against 1.26 N·m/°) | ✓ | ◐ | ✓ |
+| Elbow cartilage | ✓ (+ r18h) | ✓ (joint round 5: trochlear ramp, notch tip cap, seated large-strain law) | ✓ | ✓ | ◐ | ✓ |
 | Shoulder joints: capsule, GH ligaments, labrum, cartilage, AC/SC | ✓ r18c | ○ | ○ | ○ | ○ | ○ |
 | Wrist, DRUJ, TFCC, carpal ligaments, interosseous membrane | ✓ r18d | ◐ IOM label | ○ | ○ | ○ | ○ |
 | Deep fascia, septa, aponeurotic sheets | ✓ r14g, r14g2 | ◐ volume label | ◐ (membrane variants; sliding sleeve queued) | ○ | ○ | ◐ |
@@ -37,7 +37,7 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 | Fat: subcutaneous, axillary, elbow fat pads | ✓ r14f | ◐ volume labels | ○ | ○ | ○ | ○ |
 | Skin | ✓ r14h | ◐ volume label | ○ | ○ | ○ | ○ |
 | Nerves and neurovascular bundles | ✓ r18a | ○ | ○ | ○ | ○ | ○ |
-| Arteries, veins, lymphatics | ✓ r18b | ○ | ○ | ○ | ○ | ○ |
+| Arteries, veins, lymphatics | ✓ r18b | ◐ interim geometry (15 repaired atlas vessels) | ○ | ○ | ○ | ○ |
 
 ## Order of building
 
@@ -52,14 +52,14 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 7. **Wrist and carpus:** carpal bodies, the DRUJ/TFCC and the carpal ligaments (R18d). Waits for step 5. This addresses the wrist-strength failure.
 8. **Shoulder girdle:** moving scapula and clavicle, GH capsule, ligaments, labrum and cartilage, AC/SC (R18c); then 3-D shoulder muscles. Waits for steps 2 and 5. This addresses the supraspinatus failure.
 9. **Hand:** first the minimum needed for grip, then the intrinsic muscles, finger joints, extensor hood and pulleys (R18e). Waits for step 7.
-10. **Nerves and vessels:** first as passive tethered bodies in the filler, then pressure loads and the mass of blood (R18a, R18b). Waits for step 3.
+10. **Nerves and vessels:** first as passive tethered bodies in the filler, then pressure loads and the mass of blood (R18a, R18b). Waits for step 3. The vessel geometry is ready: 15 repaired BodyParts3D vessels with centrelines and a junction table in `models/atlas/bodyparts3d/vessels_interim/` (`reports/vessels-geometry-interim.md`, section 6 lists what this step needs: a reader, a finer grid or centreline labelling, claim rules for vessel overlaps, the channel along the centrelines).
 11. **Bone as a tissue,** where R18f shows elastic bone changes results; entheses at the attachments. Independent of the other steps.
 
 **Runs alongside:**
 - the solver round on halved-move searches;
 - the re-timing of the P3/P11/P16 figures;
 - the stress viewer republished from the new recording;
-- the elbow follow-ups (R18h, then a joint round 5).
+- the elbow follow-ups: joint round 5 done (`reports/joint-round5-seating.md`); next, research on the notch's arc and tip geometry and the trochlea's cartilage thickness map.
 
 **For each step,** a book agent writes the chapter, labs and proofs once the model's behaviour is settled. Chapters follow the existing parts: `book/src/tissue`, `joints`, `interfaces`, `arm`.
 
@@ -73,7 +73,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - **R18c:** the atlas girdle pose is not the measured resting posture (about 24° more retracted than the measured resting angles), so the kinematic girdle should start from a re-posed scapula; an acromion and coracoid surface for the subacromial arch is proposed for the muscle lines. *Owner decision pending.*
 - **R18g:** there is no synovial sheath at the elbow (distal biceps and triceps have paratenon only); sheaths need interface laws chosen per pair of surfaces, and Coulomb friction on a tied interface is the one new law, needed later. *Owner decision pending.*
 - **R18b and R18a:** arterial vessels as rods that go slack and buckle (a calibrated GOH law with contact) and veins as compressible channels in the filler; nerves as sliding lines through tied rings, coupled one way (they read the tissue's motion and push nothing back; their force is under 3 % of the gravity moment). *Owner decision pending.*
-- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Owner decision pending.*
+- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Approved 2026-11-18; built in joint round 5. Cut-joint slope still fails; atlas large-strain law pending.*
 
 ## Rules carried by every round
 
@@ -83,3 +83,10 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - Research scripts are reproducible, in `tools/research/<round>/`.
 - GPL-licensed tools may be used offline; only their outputs are committed. Prefer Apache-compatible tools.
 - Licence rules for sources are in `docs/plans/accurate-arm-baseline/data-requests.md` and the memory notes.
+
+## Owner decisions, 2026-11-18
+
+- **Anatomy is not optional.** Every real part ends on by default once it is validated. A simplified form, such as the carpus as two rows moving by measured kinematics, is a stepping stone to the accurate simulation (the carpus with individual bones, ligaments and contact), never the end point.
+- **Validation against imaging.** The whole arm is eventually to be cross-checked against measured CT, MRI, X-ray and 4-D CT data: bone and muscle shapes, volumes, lengths, cross-sections, and joint and carpal kinematics. Started with R19a (carpal 4-D CT) and P22 (muscle geometry of the atlas and volume surfaces against MRI and cadaver measurements). The open datasets are listed in data-requests.md section 3.
+- **Our own meshes.** BodyParts3D is used and committed for now (CC BY 4.0, attributed). Eventually the project segments open imaging data itself (e.g. OpenArm 2.0, MULTIS, Wang 2026) with a reproducible pipeline, and replaces the BodyParts3D-derived meshes with original ones. Until then, repaired BodyParts3D vessels serve as interim geometry (done 2026-11-18, lane G: `tools/meshes/repair_bp3d_vessels.py`; four size questions for the owner in its report, section 7).
+- **Default surfaces:** the switch from the atlas to the volume surfaces is to be decided on evidence: P22 compares both against measurements and makes the curl complete on the volume surfaces.
