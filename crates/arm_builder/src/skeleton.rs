@@ -62,14 +62,14 @@ fn across(v: &Vector3<f64>, axis: &Vector3<f64>) -> Vector3<f64> {
 
 /// The angle from `from` to `to` about the unit vector `axis` by the
 /// right-hand rule, using the parts of both that are perpendicular to it.
-fn angle_about(axis: &Vector3<f64>, from: &Vector3<f64>, to: &Vector3<f64>) -> f64 {
+pub(crate) fn angle_about(axis: &Vector3<f64>, from: &Vector3<f64>, to: &Vector3<f64>) -> f64 {
     let (a, b) = (across(from, axis), across(to, axis));
     axis.dot(&a.cross(&b)).atan2(a.dot(&b))
 }
 
 /// Mean position of the vertices whose distance along `direction`, measured
 /// back from the vertex furthest along it, lies between `near` and `far`.
-fn end_centre(
+pub(crate) fn end_centre(
     mesh: &TriangleMesh,
     direction: &Vector3<f64>,
     (near, far): (f64, f64),

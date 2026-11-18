@@ -212,6 +212,44 @@ flexor_retinaculum = { files = ["FJ1471"], body = "hand" }
 pronator_quadratus = { files = ["FJ1503"], body = "radius" }
 
 # ---------------------------------------------------------------------------
+# The lumped grasp (stage H1 of R18e, reports/r18e-hand.md section 7): the
+# four fingers as one body that turns on the hand about the knuckles' axis,
+# closed by the long finger flexors and the lumped interossei, opened by the
+# long finger extensors, holding a handle by contact with friction. Added to
+# the arm by `ArmDefinition::with_grasp` (crates/biomech_arm/src/grasp.rs).
+
+[grasp]
+metacarpals = ["FJ3352", "FJ3354", "FJ3356", "FJ3358"]
+phalanges = [
+    "FJ3322", "FJ3325", "FJ3326", "FJ3323",
+    "FJ3303", "FJ3306", "FJ3292", "FJ3304",
+    "FJ3193", "FJ3196", "FJ3197", "FJ3194",
+]
+proximal_phalanges = ["FJ3322", "FJ3325", "FJ3326", "FJ3323"]
+mass_note = "Derived. The hand segment's mass (deleva1996) is divided between the hand and the fingers as the atlas bones' volumes divide: the phalanges of the second to fifth digits against all the bones drawn with the hand. This assumes the soft tissue divides as the bone does, which no registered source measures; the fingers' inertia is their bones' at uniform density, scaled to that mass, so it is too small by about the soft tissue's spread (judgement). The hand and fingers together keep the segment's mass, centre and inertia."
+range_deg = [0.0, 90.0]
+range_note = "Chosen. Flexion at the knuckles, lumped over the four fingers, from straight to 90 degrees; the functional range measured in 20 tasks is 19 to 71 degrees (bain2015, abstract) and the posture of daily activities 61 degrees (hume1990, abstract). Hyperextension is left out."
+closure_deg = 61.0
+closure_note = "The fingers meet the handle at 61 degrees of flexion at the knuckles, the functional flexion posture measured over 11 activities of daily living (hume1990, abstract)."
+tendon_end_m = 0.025
+tendon_clear_m = 0.002
+tendons = [
+    { muscle = "flexor_digitorum_superficialis", moment_arm_m = 0.0124, closes = true, source = "lee2015-finger", note = "Index finger MCP flexion moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2, from the attachments of an1979), taken for the lumped fingers (judgement). Held by the A1 and A2 pulleys and the palmar plate." },
+    { muscle = "flexor_digitorum_superficialis_radial", moment_arm_m = 0.0124, closes = true, source = "lee2015-finger", note = "As the humero-ulnar head, whose tendons it joins." },
+    { muscle = "flexor_digitorum_profundus", moment_arm_m = 0.0115, closes = true, source = "lee2015-finger", note = "Index finger MCP flexion moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2), taken for the lumped fingers (judgement)." },
+    { muscle = "extensor_digitorum", moment_arm_m = 0.0074, closes = false, source = "lee2015-finger", note = "Index finger MCP extension moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2), taken for the lumped fingers (judgement); held centred over the knuckle by the sagittal bands." },
+    { muscle = "extensor_indicis", moment_arm_m = 0.0074, closes = false, source = "lee2015-finger", note = "As extensor digitorum, into whose hood it inserts (judgement)." },
+    { muscle = "extensor_digiti_minimi", moment_arm_m = 0.0074, closes = false, source = "lee2015-finger", note = "As extensor digitorum, into whose hood it inserts (judgement)." },
+]
+intrinsic = { name = "interossei", pcsa_m2 = 6.71e-4, optimal_fibre_length_m = 0.025, moment_arm_m = 0.0066, origin_m = 0.035, insertion_m = 0.015, tendon = "forearm", source = "jacobson1992", note = "The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out." }
+handle_diameter_m = 0.048
+handle_note = "Chosen. A cylinder 48 mm across, the size of the dynamometer handle in the ARMS hand model's grip simulation (mcfarland2023, as R18e section 7.4 reads it), centred at the grip landmark and lying across the palm along the knuckles' axis."
+friction = 0.29
+friction_note = "Skin on the dynamometer handle, as the ARMS hand model uses it (mcfarland2023, Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013; secondary, R18e section 5.2)."
+contact_stiffness = 2.0e5
+contact_note = "Chosen. No measurement of the palm and finger pads' stiffness against a handle was found (R18e section 5.2). 200 N/mm lets the fingers sink 2 mm into the handle at the mean measured grip of 402 N, stiff against the muscles' own compliance; damped critically on the fingers' inertia about the knuckles."
+
+# ---------------------------------------------------------------------------
 # A model that paths are borrowed from for a muscle the atlas does not draw.
 # Its bony landmarks, which it carries as markers in the frames of its
 # thorax and humerus, are copied from its model file (data table

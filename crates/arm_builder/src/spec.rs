@@ -26,6 +26,9 @@ pub struct Spec {
     /// it, in millimetres.
     pub contact_reach_mm: f64,
     pub specific_tension: SpecificTension,
+    /// The lumped grasp (stage H1 of R18e).
+    #[serde(default)]
+    pub grasp: Option<GraspSpec>,
     /// Statements of the fibres' length in one posture, by name; each muscle
     /// names the one that applies to it.
     #[serde(default)]
@@ -135,6 +138,72 @@ pub struct BoneSpec {
 #[serde(deny_unknown_fields)]
 pub struct SpecificTension {
     pub pa: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// The lumped grasp: the four fingers as one body on the knuckles.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraspSpec {
+    /// Atlas files of the second to fifth metacarpals, whose heads place
+    /// the grasp's axis.
+    pub metacarpals: Vec<String>,
+    /// Atlas files of the fingers' phalanges (second to fifth digits).
+    pub phalanges: Vec<String>,
+    /// Of those, the proximal phalanges (they give the knuckles' angle as
+    /// drawn).
+    pub proximal_phalanges: Vec<String>,
+    pub mass_note: String,
+    /// Flexion at the knuckles, degrees: the range and where the fingers
+    /// meet the handle.
+    pub range_deg: [f64; 2],
+    pub range_note: String,
+    pub closure_deg: f64,
+    pub closure_note: String,
+    /// Where the long tendons end on the fingers, along the fingers from
+    /// the knuckles' axis, in metres.
+    pub tendon_end_m: f64,
+    /// A long tendon's first point on the hand is lifted on its side to this
+    /// far outside its pulley at the knuckles, in metres, if the atlas puts
+    /// it within.
+    pub tendon_clear_m: f64,
+    pub tendons: Vec<GraspTendonSpec>,
+    pub intrinsic: IntrinsicSpec,
+    pub handle_diameter_m: f64,
+    pub handle_note: String,
+    pub friction: f64,
+    pub friction_note: String,
+    /// Normal stiffness of the handle contact, N/m.
+    pub contact_stiffness: f64,
+    pub contact_note: String,
+}
+
+/// One long tendon's moment arm at the knuckles.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraspTendonSpec {
+    pub muscle: String,
+    pub moment_arm_m: f64,
+    /// True for a flexor (it passes in front of the knuckles).
+    pub closes: bool,
+    pub source: String,
+    pub note: String,
+}
+
+/// The intrinsic muscles of the fingers lumped into one.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntrinsicSpec {
+    pub name: String,
+    pub pcsa_m2: f64,
+    pub optimal_fibre_length_m: f64,
+    pub moment_arm_m: f64,
+    /// Where it arises, before the knuckles' axis along the hand, and where
+    /// it ends on the fingers, in metres.
+    pub origin_m: f64,
+    pub insertion_m: f64,
+    pub tendon: String,
     pub source: String,
     pub note: String,
 }

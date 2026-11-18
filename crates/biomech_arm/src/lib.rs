@@ -13,6 +13,7 @@ pub mod cartilage_layers;
 pub mod definition;
 pub mod elbow_incongruity;
 pub mod elbow_seating;
+pub mod grasp;
 pub mod ligament_solids;
 pub mod radial_play;
 pub mod real_elbow;
@@ -79,6 +80,8 @@ pub enum ArmError {
     Path { muscle: String, source: PathError },
     #[error("the arm has no landmark `{0}`")]
     UnknownLandmark(String),
+    #[error("grasp: {0}")]
+    Grasp(String),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
 }
@@ -342,21 +345,33 @@ impl ArmDefinition {
 
     /// The same arm with a point mass (kilograms) fixed at a landmark, for
     /// example a weight held at `grip`.
-    pub fn carrying(mut self, landmark: &str, mass: f64) -> Result<Self, ArmError> {
+    pub fn carrying(self, landmark: &str, mass: f64) -> Result<Self, ArmError> {
         let mark = self
             .landmarks
             .iter()
             .find(|mark| mark.name == landmark)
             .ok_or_else(|| ArmError::UnknownLandmark(landmark.into()))?;
-        let at = vector(&mark.at);
-        let owner = mark.body.clone();
+        let (owner, at) = (mark.body.clone(), vector(&mark.at));
+        self.carrying_at(&owner, &at, mass)
+    }
+
+    /// The same arm with a point mass (kilograms) fixed to `owner` at `at`
+    /// (reference pose, world).
+    pub fn carrying_at(
+        mut self,
+        owner: &str,
+        at: &Vector3<f64>,
+        mass: f64,
+    ) -> Result<Self, ArmError> {
+        let at = *at;
+        let landmark = owner;
         let body = self
             .bodies
             .iter_mut()
             .find(|body| body.name == owner)
             .ok_or_else(|| ArmError::UnknownBody {
                 owner: landmark.into(),
-                body: owner.clone(),
+                body: owner.into(),
             })?;
         let load = positive(landmark, "the carried mass", mass)?;
         let total = body.mass + load;

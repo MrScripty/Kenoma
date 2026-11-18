@@ -4526,5 +4526,370 @@
         }
       ]
     }
-  ]
+  ],
+  "grasp": {
+    "joint_centre": [
+      0.1367671104,
+      0.7285983608,
+      0.2574397613
+    ],
+    "joint": {
+      "coordinate": "grasp",
+      "axis": [
+        -0.1067490906,
+        0.1006829846,
+        0.9891751959
+      ],
+      "reference_angle": 0.2759981117,
+      "range": [
+        0.0,
+        1.5707963268
+      ],
+      "source": "Chosen. Flexion at the knuckles, lumped over the four fingers, from straight to 90 degrees; the functional range measured in 20 tasks is 19 to 71 degrees (bain2015, abstract) and the posture of daily activities 61 degrees (hume1990, abstract). Hyperextension is left out."
+    },
+    "mass": 0.1122894781,
+    "centre_of_mass": [
+      0.1539306508,
+      0.6998789025,
+      0.2644197166
+    ],
+    "inertia": [
+      [
+        0.0001060682,
+        0.0000251561,
+        -9.069e-7
+      ],
+      [
+        0.0000251561,
+        0.0000856294,
+        0.0000169511
+      ],
+      [
+        -9.069e-7,
+        0.0000169511,
+        0.0000589918
+      ]
+    ],
+    "meshes": [
+      "FJ3322",
+      "FJ3325",
+      "FJ3326",
+      "FJ3323",
+      "FJ3303",
+      "FJ3306",
+      "FJ3292",
+      "FJ3304",
+      "FJ3193",
+      "FJ3196",
+      "FJ3197",
+      "FJ3194"
+    ],
+    "tendons": [
+      {
+        "muscle": "flexor_digitorum_superficialis",
+        "on_hand": [
+          0.1330413379,
+          0.7947365769,
+          0.251829206
+        ],
+        "on_fingers": [
+          0.1590350427,
+          0.7126494047,
+          0.2629896009
+        ],
+        "knuckle": {
+          "cylinder": {
+            "point": [
+              0.1367671104,
+              0.7285983608,
+              0.2574397613
+            ],
+            "axis": [
+              -0.1067490906,
+              0.1006829846,
+              0.9891751959
+            ],
+            "radius": 0.0124,
+            "sense": "negative",
+            "least_turn": -0.7853981634,
+            "held": true
+          }
+        },
+        "source": "lee2015-finger",
+        "note": "Held over the knuckles at a moment arm of 12.4 mm (flexes); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. Index finger MCP flexion moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2, from the attachments of an1979), taken for the lumped fingers (judgement). Held by the A1 and A2 pulleys and the palmar plate."
+      },
+      {
+        "muscle": "flexor_digitorum_superficialis_radial",
+        "on_hand": [
+          0.1330413379,
+          0.7947365769,
+          0.251829206
+        ],
+        "on_fingers": [
+          0.1590350427,
+          0.7126494047,
+          0.2629896009
+        ],
+        "knuckle": {
+          "cylinder": {
+            "point": [
+              0.1367671104,
+              0.7285983608,
+              0.2574397613
+            ],
+            "axis": [
+              -0.1067490906,
+              0.1006829846,
+              0.9891751959
+            ],
+            "radius": 0.0124,
+            "sense": "negative",
+            "least_turn": -0.7853981634,
+            "held": true
+          }
+        },
+        "source": "lee2015-finger",
+        "note": "Held over the knuckles at a moment arm of 12.4 mm (flexes); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. As the humero-ulnar head, whose tendons it joins."
+      },
+      {
+        "muscle": "flexor_digitorum_profundus",
+        "on_hand": [
+          0.1298012591,
+          0.794076494,
+          0.2519445641
+        ],
+        "on_fingers": [
+          0.1581996643,
+          0.7122662368,
+          0.263336282
+        ],
+        "knuckle": {
+          "cylinder": {
+            "point": [
+              0.1367671104,
+              0.7285983608,
+              0.2574397613
+            ],
+            "axis": [
+              -0.1067490906,
+              0.1006829846,
+              0.9891751959
+            ],
+            "radius": 0.0115,
+            "sense": "negative",
+            "least_turn": -0.7853981634,
+            "held": true
+          }
+        },
+        "source": "lee2015-finger",
+        "note": "Held over the knuckles at a moment arm of 11.5 mm (flexes); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. Index finger MCP flexion moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2), taken for the lumped fingers (judgement)."
+      },
+      {
+        "muscle": "extensor_digitorum",
+        "on_hand": [
+          0.1301566599,
+          0.7219176624,
+          0.257019012
+        ],
+        "on_fingers": [
+          0.1417826669,
+          0.7031577452,
+          0.2601831332
+        ],
+        "knuckle": {
+          "cylinder": {
+            "point": [
+              0.1367671104,
+              0.7285983608,
+              0.2574397613
+            ],
+            "axis": [
+              -0.1067490906,
+              0.1006829846,
+              0.9891751959
+            ],
+            "radius": 0.0074,
+            "sense": "positive",
+            "least_turn": 0.7853981634,
+            "held": true
+          }
+        },
+        "source": "lee2015-finger",
+        "note": "Held over the knuckles at a moment arm of 7.4 mm (extends); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. Index finger MCP extension moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2), taken for the lumped fingers (judgement); held centred over the knuckle by the sagittal bands."
+      },
+      {
+        "muscle": "extensor_indicis",
+        "on_hand": [
+          0.1270013914,
+          0.7249228715,
+          0.283607876
+        ],
+        "on_fingers": [
+          0.1389067994,
+          0.7058701891,
+          0.2868319484
+        ],
+        "knuckle": {
+          "cylinder": {
+            "point": [
+              0.1367671104,
+              0.7285983608,
+              0.2574397613
+            ],
+            "axis": [
+              -0.1067490906,
+              0.1006829846,
+              0.9891751959
+            ],
+            "radius": 0.0074,
+            "sense": "positive",
+            "least_turn": 0.7853981634,
+            "held": true
+          }
+        },
+        "source": "lee2015-finger",
+        "note": "Held over the knuckles at a moment arm of 7.4 mm (extends); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. As extensor digitorum, into whose hood it inserts (judgement)."
+      },
+      {
+        "muscle": "extensor_digiti_minimi",
+        "on_hand": [
+          0.1309881919,
+          0.7223890784,
+          0.2294515964
+        ],
+        "on_fingers": [
+          0.1446980171,
+          0.7004080621,
+          0.2331684564
+        ],
+        "knuckle": {
+          "cylinder": {
+            "point": [
+              0.1367671104,
+              0.7285983608,
+              0.2574397613
+            ],
+            "axis": [
+              -0.1067490906,
+              0.1006829846,
+              0.9891751959
+            ],
+            "radius": 0.0074,
+            "sense": "positive",
+            "least_turn": 0.7853981634,
+            "held": true
+          }
+        },
+        "source": "lee2015-finger",
+        "note": "Held over the knuckles at a moment arm of 7.4 mm (extends); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. As extensor digitorum, into whose hood it inserts (judgement)."
+      }
+    ],
+    "intrinsic": {
+      "name": "interossei",
+      "peak_force": 340.868,
+      "optimal_fibre_length": 0.025,
+      "tendon_slack_length": 0.025,
+      "pennation": 0.0,
+      "tendon_strain_at_peak_force": 0.04,
+      "points": [
+        {
+          "body": "hand",
+          "at": [
+            0.1355050334,
+            0.7657136729,
+            0.2535257873
+          ]
+        },
+        {
+          "body": "fingers",
+          "at": [
+            0.1494839069,
+            0.7185433527,
+            0.2598355701
+          ]
+        }
+      ],
+      "wraps": [
+        {
+          "after_point": 0,
+          "body": "hand",
+          "surface": {
+            "cylinder": {
+              "point": [
+                0.1367671104,
+                0.7285983608,
+                0.2574397613
+              ],
+              "axis": [
+                -0.1067490906,
+                0.1006829846,
+                0.9891751959
+              ],
+              "radius": 0.0066,
+              "sense": "negative",
+              "least_turn": -0.7853981634,
+              "held": true
+            }
+          }
+        }
+      ],
+      "provenance": [
+        {
+          "of": "peak_force",
+          "kind": "derived",
+          "source": "jacobson1992",
+          "note": "Cadaver PCSA of the seven interossei summed, 6.71 cm² times 50.800000000000004 N/cm² (saul2015) = 341 N. The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out."
+        }
+      ]
+    },
+    "handle": {
+      "centre": [
+        0.1574558386,
+        0.7684422111,
+        0.2563580507
+      ],
+      "normal": [
+        0.9732531942,
+        0.1857912155,
+        -0.1351289909
+      ],
+      "radius": 0.024,
+      "closure": 1.0646508437,
+      "friction": 0.29,
+      "stiffness": 200000.0,
+      "damping": 367.7643490719
+    },
+    "provenance": [
+      {
+        "of": "mass",
+        "kind": "derived",
+        "source": "deleva1996",
+        "note": "Derived. The hand segment's mass (deleva1996) is divided between the hand and the fingers as the atlas bones' volumes divide: the phalanges of the second to fifth digits against all the bones drawn with the hand. This assumes the soft tissue divides as the bone does, which no registered source measures; the fingers' inertia is their bones' at uniform density, scaled to that mass, so it is too small by about the soft tissue's spread (judgement). The hand and fingers together keep the segment's mass, centre and inertia."
+      },
+      {
+        "of": "closure",
+        "kind": "measured",
+        "source": "hume1990",
+        "note": "The fingers meet the handle at 61 degrees of flexion at the knuckles, the functional flexion posture measured over 11 activities of daily living (hume1990, abstract)."
+      },
+      {
+        "of": "handle",
+        "kind": "chosen",
+        "source": "mcfarland2023",
+        "note": "Chosen. A cylinder 48 mm across, the size of the dynamometer handle in the ARMS hand model's grip simulation (mcfarland2023, as R18e section 7.4 reads it), centred at the grip landmark and lying across the palm along the knuckles' axis."
+      },
+      {
+        "of": "friction",
+        "kind": "measured",
+        "source": "mcfarland2023",
+        "note": "Skin on the dynamometer handle, as the ARMS hand model uses it (mcfarland2023, Table I, citing Tomlinson 2007, Li 2012 and Pawlaczyk 2013; secondary, R18e section 5.2)."
+      },
+      {
+        "of": "contact",
+        "kind": "chosen",
+        "source": "",
+        "note": "Chosen. No measurement of the palm and finger pads' stiffness against a handle was found (R18e section 5.2). 200 N/mm lets the fingers sink 2 mm into the handle at the mean measured grip of 402 N, stiff against the muscles' own compliance; damped critically on the fingers' inertia about the knuckles."
+      }
+    ]
+  }
 }

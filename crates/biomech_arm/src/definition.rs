@@ -33,6 +33,10 @@ pub struct ArmDefinition {
     #[serde(default)]
     pub landmarks: Vec<LandmarkDefinition>,
     pub muscles: Vec<MuscleDefinition>,
+    /// The lumped grasp (stage H1 of R18e), added to the arm by
+    /// [`ArmDefinition::with_grasp`]; see [`crate::grasp`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grasp: Option<crate::grasp::GraspDefinition>,
 }
 
 /// A named point fixed to a body.
