@@ -105,14 +105,14 @@ licence_class = "open"
 notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: Summary; 4.4 Load transmission and cartilage; 6.1 Intrinsic; 6.2 Extrinsic; 8.1 What it would take. Read depth as the reports record it: R18d: full."
 
 [andreassen2026data]
-citation = "Same authors (2026). Rapid Personalized Computational Modeling of the Wrist – Data (bones and 4DCT kinematics, 3 participants)."
+citation = "Andreassen TE, Trentadue TP, Thoreson AR, An KN, Kakar S, Zhao KD (2026). Rapid Personalized Computational Modeling of the Wrist – Data (bones and 4DCT kinematics, 3 participants)."
 doi = "10.5281/zenodo.18166548"
 url = "https://doi.org/10.5281/zenodo.18166548"
-read = "abstract"
+read = "full"
 verified = "2026-11-18"
-licence = "**CC BY 4.0** (models 10.5281/zenodo.18166610 and code 10.5281/zenodo.18166628 are CC BY-NC 4.0: numbers only)"
-licence_class = "non-commercial"
-notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 13. Proposed labs. Read depth as the reports record it: R18d: record read. Not read in full, so its values are leads or second-hand, not acceptance targets."
+licence = "**CC BY 4.0** for this data record (README \"Licensing\" and Zenodo metadata; record 18353473); the separate model and code records (10.5281/zenodo.18166610, 10.5281/zenodo.18166628) carry a more restrictive licence and are not used)"
+licence_class = "open"
+notes = "Registered from the Sources table of R18d (consolidated 2026-11-18). Cited in reports/r18d-wrist-druj.md, sections: 4.3 Is a single fixed centre adequate?; 8.1 What it would take; 13. Proposed labs. Read depth as the reports record it: R18d: record read. R19a (2026-11-18) downloaded record 18353473 and analysed it in full: data are CC BY 4.0 and may be used; see reports/r19a-carpal-kinematics.md."
 
 [formica2012]
 citation = "Formica D, Charles SK, Zollo L, Guglielmelli E, Hogan N, Krebs HI (2012). The passive stiffness of the wrist and forearm. J Neurophysiol 108(4):1158–1166."
