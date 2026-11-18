@@ -53,6 +53,16 @@ pub enum Obstacle {
     /// surface between the ends. A path that would touch the surface beyond
     /// an end, or that has an end point inside the cylinder's continuation
     /// beyond an end, is left straight.
+    ///
+    /// With `held` (and a fixed sense) the cord is held on the surface on
+    /// both sides, as a retinaculum holds a tendon against the bones of the
+    /// wrist: where a free cord would lift off and run straight across the
+    /// concave side of a bending joint (bowstring), the held cord keeps its
+    /// distance from the axis, so that its moment arm about the axis stays
+    /// the radius. The length then falls by the radius times the turn, as
+    /// for a cord on a pulley; the surface part has a negative length, the
+    /// turn by which the two tangent points have passed each other, and the
+    /// cord leaves the surface towards the second point along a tangent.
     Spool {
         point: Vector3<f64>,
         axis: Vector3<f64>,
@@ -60,6 +70,7 @@ pub enum Obstacle {
         sense: Sense,
         least_turn: f64,
         ends: Option<(f64, f64)>,
+        held: bool,
     },
 }
 
@@ -93,14 +104,16 @@ pub struct Wrapped {
 /// With a fixed sense the turn from `p` to `s` is taken in the full turn
 /// that starts at `least_turn`: zero means `s` is never behind `p`; a
 /// negative value lets `s` fall that far behind `p`, where the path is
-/// straight, before it counts as a full turn ahead.
+/// straight, before it counts as a full turn ahead. With `held` (a fixed
+/// sense only) the path stays on the circle where it would have lifted off,
+/// and the arc returned is negative (see [`Obstacle::Spool`]).
 fn around_circle(
     dp: f64,
     ds: f64,
     phi_s: f64,
     r: f64,
-    sense: Sense,
-    least_turn: f64,
+    (sense, least_turn): (Sense, f64),
+    held: bool,
 ) -> Option<(f64, f64, f64)> {
     let (alpha_p, alpha_s) = ((r / dp).acos(), (r / ds).acos());
     let counter = phi_s.rem_euclid(TAU);
@@ -126,7 +139,11 @@ fn around_circle(
         least_turn + (travel - least_turn).rem_euclid(TAU)
     };
     let arc = travel - alpha_p - alpha_s;
-    (arc > 0.0).then_some((direction, direction * alpha_p, arc))
+    (arc > 0.0 || (held && sense != Sense::Shortest)).then_some((
+        direction,
+        direction * alpha_p,
+        arc,
+    ))
 }
 
 fn samples(arc: f64) -> usize {
@@ -169,7 +186,7 @@ pub fn wrap(
             };
             let phi_s = b.dot(&e2).atan2(b.dot(&e1));
             let Some((_, first_angle, arc)) =
-                around_circle(dp, ds, phi_s, radius, Sense::Positive, 0.0)
+                around_circle(dp, ds, phi_s, radius, (Sense::Positive, 0.0), false)
             else {
                 return Ok(None);
             };
@@ -189,7 +206,7 @@ pub fn wrap(
             axis,
             radius,
             sense,
-        } => around_cylinder(p, s, &point, &axis, radius, (sense, 0.0), None),
+        } => around_cylinder(p, s, &point, &axis, radius, (sense, 0.0), None, false),
         Obstacle::Spool {
             point,
             axis,
@@ -197,23 +214,27 @@ pub fn wrap(
             sense,
             least_turn,
             ends,
-        } => around_cylinder(p, s, &point, &axis, radius, (sense, least_turn), ends),
+            held,
+        } => around_cylinder(p, s, &point, &axis, radius, (sense, least_turn), ends, held),
     }
 }
 
 /// The path round a cylinder through `point` along `axis`, winding in the
 /// sense given with the turn counted from `least_turn`; with `ends` the
 /// cylinder reaches only between those heights along the axis, and a path
-/// that would touch it beyond either end is left straight (see
+/// that would touch it beyond either end is left straight; with `held` the
+/// path stays on the surface where it would lift off (see
 /// [`Obstacle::Spool`]).
+#[allow(clippy::too_many_arguments)]
 fn around_cylinder(
     p: &Vector3<f64>,
     s: &Vector3<f64>,
     point: &Vector3<f64>,
     axis: &Vector3<f64>,
     radius: f64,
-    (sense, least_turn): (Sense, f64),
+    winding: (Sense, f64),
     ends: Option<(f64, f64)>,
+    held: bool,
 ) -> Result<Option<Wrapped>, WrapError> {
     let (a, b) = (p - point, s - point);
     let (zp, zs) = (a.dot(axis), b.dot(axis));
@@ -234,8 +255,7 @@ fn around_cylinder(
     let e1 = a_flat / dp;
     let e2 = axis.cross(&e1);
     let phi_s = b_flat.dot(&e2).atan2(b_flat.dot(&e1));
-    let Some((direction, first_angle, arc)) =
-        around_circle(dp, ds, phi_s, radius, sense, least_turn)
+    let Some((direction, first_angle, arc)) = around_circle(dp, ds, phi_s, radius, winding, held)
     else {
         return Ok(None);
     };
@@ -426,6 +446,7 @@ mod tests {
             sense: Sense::Positive,
             least_turn,
             ends: None,
+            held: false,
         };
         let rod = spool(-1.0);
         let cylinder = Obstacle::Cylinder {
@@ -477,6 +498,7 @@ mod tests {
             sense: Sense::Shortest,
             least_turn: 0.0,
             ends: Some((from, to)),
+            held: false,
         };
         let cylinder = Obstacle::Cylinder {
             point: Vector3::zeros(),
@@ -501,6 +523,68 @@ mod tests {
             wrap(&within, &s, &rod(-0.01, 0.06)),
             Err(WrapError::PointInside)
         );
+    }
+
+    #[test]
+    fn a_held_cord_keeps_its_moment_arm_where_a_free_cord_bowstrings() {
+        // A cord from a point fixed to one body round a cylinder about the
+        // hinge axis to a point on a second body that turns about that axis.
+        // Free, it lifts off as the hinge bends towards the cord's side and
+        // its moment arm grows; held, the length changes by the radius per
+        // radian over the whole range, the moment arm of an ideal pulley.
+        let (r, d) = (0.01, 0.025);
+        let spool = |held: bool| Obstacle::Spool {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Positive,
+            least_turn: -1.5,
+            ends: None,
+            held,
+        };
+        let p = Vector3::new(d, 0.0, 0.0);
+        let at = |phi: f64| Vector3::new(d * phi.cos(), d * phi.sin(), 0.0);
+        let arm = |obstacle: &Obstacle, phi: f64| {
+            let h = 1e-6;
+            (total(&p, &at(phi + h), obstacle) - total(&p, &at(phi - h), obstacle)) / (2.0 * h)
+        };
+        let reach = 2.0 * (r / d).acos();
+        // Wound, the two agree.
+        for phi in [reach + 0.2, 3.5] {
+            assert_eq!(
+                wrap(&p, &at(phi), &spool(true)),
+                wrap(&p, &at(phi), &spool(false))
+            );
+            assert!((arm(&spool(true), phi) - r).abs() < 1e-8);
+        }
+        // Past lift-off the free cord is straight, and its moment arm is the
+        // distance from the axis to the chord, larger than the radius.
+        for phi in [reach - 0.6, reach - 0.2] {
+            assert_eq!(wrap(&p, &at(phi), &spool(false)), Ok(None));
+            let chord = d * (phi / 2.0).cos();
+            assert!((arm(&spool(false), phi) - chord).abs() < 1e-8);
+            assert!(chord > r);
+            assert!((arm(&spool(true), phi) - r).abs() < 1e-8, "at {phi} rad");
+            let held = match wrap(&p, &at(phi), &spool(true)) {
+                Ok(Some(found)) => found,
+                other => panic!("expected the held cord on the surface, got {other:?}"),
+            };
+            assert!(held.arc_length < 0.0);
+            // It leaves the surface along a tangent towards the second point.
+            assert!((held.second - at(phi)).dot(&held.second).abs() < 1e-14);
+            assert!((held.second.norm() - r).abs() < 1e-14);
+        }
+        // A cord on a cylinder with no fixed sense is never held.
+        let shortest = Obstacle::Spool {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: r,
+            sense: Sense::Shortest,
+            least_turn: 0.0,
+            ends: None,
+            held: true,
+        };
+        assert_eq!(wrap(&p, &at(reach - 0.2), &shortest), Ok(None));
     }
 
     fn total_around(p: &Vector3<f64>, s: &Vector3<f64>, obstacles: &[Obstacle]) -> f64 {

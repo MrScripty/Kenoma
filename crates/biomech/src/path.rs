@@ -75,6 +75,18 @@ pub struct UnitTension {
     pub forces: Vec<Vector6<f64>>,
 }
 
+/// Friction where a tendon slides in its sheaths (R18g; an option, off
+/// unless asked for): see [`MusclePath::unit_tension_forces_sliding`].
+#[derive(Clone, Copy, Debug)]
+pub struct Sliding<'a> {
+    /// Coulomb friction coefficient of each wrap, in the order of the
+    /// path's wraps; a missing entry is frictionless.
+    pub friction: &'a [f64],
+    /// Direction of sliding in [−1, 1]: +1 for the tendon sliding towards
+    /// the origin (shortening), −1 away from it (lengthening).
+    pub direction: f64,
+}
+
 /// Length and leverage of a path in one skeleton pose.
 #[derive(Clone, Debug)]
 pub struct PathState {
@@ -140,6 +152,7 @@ impl MusclePath {
                 sense,
                 least_turn,
                 ends,
+                held,
             } => Obstacle::Spool {
                 point: kinematics.point(item.link, &point)?,
                 axis: rotation * axis,
@@ -147,6 +160,7 @@ impl MusclePath {
                 sense,
                 least_turn,
                 ends,
+                held,
             },
         })
     }
@@ -161,6 +175,24 @@ impl MusclePath {
         skeleton: &Multibody,
         kinematics: &Kinematics,
     ) -> Result<UnitTension, PathError> {
+        self.unit_tension_forces_sliding(skeleton, kinematics, None)
+    }
+
+    /// As [`Self::unit_tension_forces`], with the tension at the origin's
+    /// end of the path (the muscle's) and friction where the path turns
+    /// round a sheathed surface: past each wrap the tension is multiplied
+    /// by `exp(−μ θ s)`, with μ the wrap's friction coefficient, θ the
+    /// angle the path turns through there and `s` in [−1, 1] the direction
+    /// of sliding, positive when the tendon slides towards the origin (the
+    /// muscle shortening; the capstan relation, R18g). The forces are then
+    /// no longer the derivative of the length: friction takes work.
+    /// `None`, or every μ zero, gives [`Self::unit_tension_forces`] exactly.
+    pub fn unit_tension_forces_sliding(
+        &self,
+        skeleton: &Multibody,
+        kinematics: &Kinematics,
+        sliding: Option<Sliding<'_>>,
+    ) -> Result<UnitTension, PathError> {
         let world: Vec<Vector3<f64>> = self
             .points
             .iter()
@@ -171,10 +203,12 @@ impl MusclePath {
         let mut polyline = vec![world[0]];
         // A straight piece from `from` (on link `a`) to `to` (on link `b`):
         // unit tension pulls each end towards the other.
+        let mut tension = 1.0;
         let mut straight = |from: &Vector3<f64>,
                             a: usize,
                             to: &Vector3<f64>,
-                            b: usize|
+                            b: usize,
+                            tension: f64|
          -> Result<f64, PathError> {
             let span = to - from;
             let distance = span.norm();
@@ -182,47 +216,68 @@ impl MusclePath {
                 return Err(PathError::CoincidentPoints);
             }
             let towards = span / distance;
-            forces[a] += kinematics.force_on_link(a, &towards, from)?;
-            forces[b] += kinematics.force_on_link(b, &(-towards), to)?;
+            let pull = if tension == 1.0 {
+                towards
+            } else {
+                towards * tension
+            };
+            forces[a] += kinematics.force_on_link(a, &pull, from)?;
+            forces[b] += kinematics.force_on_link(b, &(-pull), to)?;
             Ok(distance)
         };
         for index in 0..world.len() - 1 {
             let (a, b) = (self.points[index].link, self.points[index + 1].link);
             let (from, to) = (world[index], world[index + 1]);
-            let mut here = self.wraps.iter().filter(|item| item.after_point == index);
-            let wrapped: Vec<_> = match (here.next(), here.next()) {
-                (None, _) => Vec::new(),
-                (Some(item), None) => wrap(&from, &to, &Self::world_obstacle(item, kinematics)?)?
-                    .map(|found| (item.link, found))
+            let items: Vec<(usize, &PathWrap)> = self
+                .wraps
+                .iter()
+                .enumerate()
+                .filter(|(_, item)| item.after_point == index)
+                .collect();
+            let wrapped: Vec<_> = match items.as_slice() {
+                [] => Vec::new(),
+                [(number, item)] => wrap(&from, &to, &Self::world_obstacle(item, kinematics)?)?
+                    .map(|found| (*number, item.link, found))
                     .into_iter()
                     .collect(),
-                (Some(_), Some(_)) => {
-                    let items: Vec<&PathWrap> = self
-                        .wraps
+                several => {
+                    let obstacles = several
                         .iter()
-                        .filter(|item| item.after_point == index)
-                        .collect();
-                    let obstacles = items
-                        .iter()
-                        .map(|item| Self::world_obstacle(item, kinematics))
+                        .map(|(_, item)| Self::world_obstacle(item, kinematics))
                         .collect::<Result<Vec<_>, _>>()?;
-                    items
+                    several
                         .iter()
                         .zip(wrap_sequence(&from, &to, &obstacles)?)
-                        .filter_map(|(item, found)| found.map(|found| (item.link, found)))
+                        .filter_map(|((number, item), found)| {
+                            found.map(|found| (*number, item.link, found))
+                        })
                         .collect()
                 }
             };
             // Each surface carries the path between its two tangent points;
             // the obstacle's link feels the two tangent pulls.
             let (mut at, mut link) = (from, a);
-            for (surface_link, found) in wrapped {
-                length += straight(&at, link, &found.first, surface_link)?;
+            for (position, (number, surface_link, found)) in wrapped.iter().enumerate() {
+                length += straight(&at, link, &found.first, *surface_link, tension)?;
                 length += found.arc_length;
-                polyline.extend(found.arc);
-                (at, link) = (found.second, surface_link);
+                if let Some(sliding) = &sliding {
+                    let friction = sliding.friction.get(*number).copied().unwrap_or(0.0);
+                    if friction != 0.0 {
+                        let next = wrapped
+                            .get(position + 1)
+                            .map_or(to, |(_, _, after)| after.first);
+                        let (into, out) = (
+                            (found.first - at).normalize(),
+                            (next - found.second).normalize(),
+                        );
+                        let turn = into.dot(&out).clamp(-1.0, 1.0).acos();
+                        tension *= (-friction * turn * sliding.direction).exp();
+                    }
+                }
+                polyline.extend(found.arc.iter().copied());
+                (at, link) = (found.second, *surface_link);
             }
-            length += straight(&at, link, &to, b)?;
+            length += straight(&at, link, &to, b, tension)?;
             polyline.push(to);
         }
         Ok(UnitTension {

@@ -14,11 +14,13 @@ pub mod cartilage_layers;
 pub mod definition;
 pub mod elbow_incongruity;
 pub mod elbow_seating;
+pub mod grasp;
 pub mod girdle;
 pub mod ligament_solids;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
+pub mod tendon_friction;
 pub mod tissue_arm;
 pub mod tissue_binding;
 pub mod tissue_damping;
@@ -84,6 +86,10 @@ pub enum ArmError {
     Path { muscle: String, source: PathError },
     #[error("the arm has no landmark `{0}`")]
     UnknownLandmark(String),
+    #[error("grasp: {0}")]
+    Grasp(String),
+    #[error("the arm has no muscle `{0}`")]
+    UnknownMuscle(String),
     #[error(transparent)]
     Skeleton(#[from] MultibodyError),
     #[error("the girdle: {0}")]
@@ -299,11 +305,13 @@ pub fn path_on(
                 sense,
                 least_turn,
                 ends,
+                held,
+                friction: _,
             } => {
                 let point = vector(point) - body.reference_origin;
                 let axis = vector(axis).normalize();
                 let radius = positive(owner, "a wrapping cylinder's radius", *radius)?;
-                if *least_turn == 0.0 && ends.is_none() {
+                if *least_turn == 0.0 && ends.is_none() && !*held {
                     Obstacle::Cylinder {
                         point,
                         axis,
@@ -318,6 +326,7 @@ pub fn path_on(
                         sense: turn(sense),
                         least_turn: *least_turn,
                         ends: ends.map(|[low, high]| (low, high)),
+                        held: *held,
                     }
                 }
             }
@@ -347,21 +356,33 @@ impl ArmDefinition {
 
     /// The same arm with a point mass (kilograms) fixed at a landmark, for
     /// example a weight held at `grip`.
-    pub fn carrying(mut self, landmark: &str, mass: f64) -> Result<Self, ArmError> {
+    pub fn carrying(self, landmark: &str, mass: f64) -> Result<Self, ArmError> {
         let mark = self
             .landmarks
             .iter()
             .find(|mark| mark.name == landmark)
             .ok_or_else(|| ArmError::UnknownLandmark(landmark.into()))?;
-        let at = vector(&mark.at);
-        let owner = mark.body.clone();
+        let (owner, at) = (mark.body.clone(), vector(&mark.at));
+        self.carrying_at(&owner, &at, mass)
+    }
+
+    /// The same arm with a point mass (kilograms) fixed to `owner` at `at`
+    /// (reference pose, world).
+    pub fn carrying_at(
+        mut self,
+        owner: &str,
+        at: &Vector3<f64>,
+        mass: f64,
+    ) -> Result<Self, ArmError> {
+        let at = *at;
+        let landmark = owner;
         let body = self
             .bodies
             .iter_mut()
             .find(|body| body.name == owner)
             .ok_or_else(|| ArmError::UnknownBody {
                 owner: landmark.into(),
-                body: owner.clone(),
+                body: owner.into(),
             })?;
         let load = positive(landmark, "the carried mass", mass)?;
         let total = body.mass + load;

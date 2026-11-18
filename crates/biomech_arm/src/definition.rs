@@ -33,6 +33,10 @@ pub struct ArmDefinition {
     #[serde(default)]
     pub landmarks: Vec<LandmarkDefinition>,
     pub muscles: Vec<MuscleDefinition>,
+    /// The lumped grasp (stage H1 of R18e), added to the arm by
+    /// [`ArmDefinition::with_grasp`]; see [`crate::grasp`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grasp: Option<crate::grasp::GraspDefinition>,
     /// The shoulder girdle as moving bones, used when the arm is assembled
     /// with [`crate::Girdle::Rhythm`] ([`crate::girdle`]). Without it, or
     /// assembled with [`crate::Girdle::Fixed`], the collar bone and
@@ -362,6 +366,11 @@ pub enum Surface {
     /// bone: it reaches from the first to the second of those heights along
     /// the axis, measured from `point`, and a path that would touch it
     /// beyond an end is straight.
+    ///
+    /// With `held` the path is held on the surface on both sides, as a
+    /// retinaculum or a fibro-osseous tunnel holds a tendon at the wrist:
+    /// it does not lift off (bowstring) where a free path would, and its
+    /// moment arm about the axis stays the radius (`Obstacle::Spool`).
     Cylinder {
         point: [f64; 3],
         axis: [f64; 3],
@@ -371,11 +380,22 @@ pub enum Surface {
         least_turn: f64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         ends: Option<[f64; 2]>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        held: bool,
+        /// Coulomb friction coefficient of the sheath the tendon slides in
+        /// here (R18g). Used only when tendon friction is asked for
+        /// ([`crate::tendon_friction`]); off, the path is frictionless.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        friction: f64,
     },
 }
 
 fn is_zero(value: &f64) -> bool {
     *value == 0.0
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 /// Which way round a cylinder the path goes from its first point to its

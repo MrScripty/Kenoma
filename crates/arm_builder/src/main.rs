@@ -19,6 +19,8 @@ mod borrowed;
 mod cartilage;
 mod clearance;
 mod elbow;
+mod forearm_mass;
+mod grasp;
 mod girdle;
 mod ligaments;
 mod look;
@@ -202,10 +204,18 @@ fn arm_definition(
         bodies: skeleton.bodies.clone(),
         landmarks: skeleton.landmarks.clone(),
         muscles: Vec::new(),
+        grasp: None,
         girdle: None,
     };
     let mut built = muscles::build(atlas, spec, &definition, &skeleton.frames)?;
     definition.muscles = std::mem::take(&mut built.muscles);
+    definition.grasp = grasp::build(
+        atlas,
+        spec,
+        &definition,
+        &skeleton.frames,
+        &mut skeleton.notes,
+    )?;
     if let Some(found) = &spec.girdle {
         let (girdle, notes) = girdle::build(atlas, spec, found, &definition)?;
         definition.girdle = Some(girdle);

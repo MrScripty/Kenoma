@@ -29,6 +29,12 @@ pub struct Spec {
     /// it, in millimetres.
     pub contact_reach_mm: f64,
     pub specific_tension: SpecificTension,
+    /// The lumped grasp (stage H1 of R18e).
+    #[serde(default)]
+    pub grasp: Option<GraspSpec>,
+    /// Friction where tendons slide in sheaths (R18g), written on the
+    /// surfaces that hold them; used only when asked for.
+    pub sheath_friction: SheathFriction,
     /// Statements of the fibres' length in one posture, by name; each muscle
     /// names the one that applies to it.
     #[serde(default)]
@@ -103,6 +109,12 @@ pub struct Segments {
     /// that turns in pronation); the rest is carried by the ulna.
     pub radius_share_of_forearm: f64,
     pub radius_share_note: String,
+    /// The masses of the ulna and radius bones themselves, in kilograms,
+    /// which each body carries at its atlas bone's centroid with its
+    /// inertia; the rest of the forearm segment is soft tissue.
+    pub ulna_bone_mass_kg: f64,
+    pub radius_bone_mass_kg: f64,
+    pub forearm_bones_note: String,
     /// How far the centre of a held object sits in front of the palm, in metres.
     pub grip_offset_m: f64,
     pub grip_note: String,
@@ -132,6 +144,83 @@ pub struct BoneSpec {
 #[serde(deny_unknown_fields)]
 pub struct SpecificTension {
     pub pa: f64,
+    pub source: String,
+    pub note: String,
+}
+
+/// Coulomb friction coefficients of tendons sliding in their sheaths.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SheathFriction {
+    /// A tendon in a synovial sheath or under a pulley.
+    pub synovial: f64,
+    /// A tendon covered by paratenon sliding on bone or a pulley.
+    pub paratenon: f64,
+    pub note: String,
+}
+
+/// The lumped grasp: the four fingers as one body on the knuckles.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraspSpec {
+    /// Atlas files of the second to fifth metacarpals, whose heads place
+    /// the grasp's axis.
+    pub metacarpals: Vec<String>,
+    /// Atlas files of the fingers' phalanges (second to fifth digits).
+    pub phalanges: Vec<String>,
+    /// Of those, the proximal phalanges (they give the knuckles' angle as
+    /// drawn).
+    pub proximal_phalanges: Vec<String>,
+    pub mass_note: String,
+    /// Flexion at the knuckles, degrees: the range and where the fingers
+    /// meet the handle.
+    pub range_deg: [f64; 2],
+    pub range_note: String,
+    pub closure_deg: f64,
+    pub closure_note: String,
+    /// Where the long tendons end on the fingers, along the fingers from
+    /// the knuckles' axis, in metres.
+    pub tendon_end_m: f64,
+    /// A long tendon's first point on the hand is lifted on its side to this
+    /// far outside its pulley at the knuckles, in metres, if the atlas puts
+    /// it within.
+    pub tendon_clear_m: f64,
+    pub tendons: Vec<GraspTendonSpec>,
+    pub intrinsic: IntrinsicSpec,
+    pub handle_diameter_m: f64,
+    pub handle_note: String,
+    pub friction: f64,
+    pub friction_note: String,
+    /// Normal stiffness of the handle contact, N/m.
+    pub contact_stiffness: f64,
+    pub contact_note: String,
+}
+
+/// One long tendon's moment arm at the knuckles.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraspTendonSpec {
+    pub muscle: String,
+    pub moment_arm_m: f64,
+    /// True for a flexor (it passes in front of the knuckles).
+    pub closes: bool,
+    pub source: String,
+    pub note: String,
+}
+
+/// The intrinsic muscles of the fingers lumped into one.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IntrinsicSpec {
+    pub name: String,
+    pub pcsa_m2: f64,
+    pub optimal_fibre_length_m: f64,
+    pub moment_arm_m: f64,
+    /// Where it arises, before the knuckles' axis along the hand, and where
+    /// it ends on the fingers, in metres.
+    pub origin_m: f64,
+    pub insertion_m: f64,
+    pub tendon: String,
     pub source: String,
     pub note: String,
 }
@@ -357,6 +446,20 @@ pub struct WrapSpec {
     /// span's first point, which fixes the way it winds.
     #[serde(default)]
     pub passes: Option<Side>,
+    /// For the wrist: the structure that holds the tendon against the bones
+    /// on both sides of the joint (the extensor retinaculum, the flexor
+    /// retinaculum, a fibro-osseous tunnel), with its sources. The path is
+    /// then held on the cylinder and does not bowstring.
+    #[serde(default)]
+    pub held_by: Option<HeldBy>,
+}
+
+/// What holds a tendon on its wrapping surface, and the evidence for it.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HeldBy {
+    pub structure: String,
+    pub note: String,
 }
 
 /// Fibre properties copied from a published table.

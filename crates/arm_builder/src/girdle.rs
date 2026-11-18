@@ -745,6 +745,8 @@ pub fn build(
                 sense: WrapSense::Shortest,
                 least_turn: 0.0,
                 ends: Some([0.0, round(arch.length)]),
+                held: false,
+                friction: 0.0,
             },
         });
     }

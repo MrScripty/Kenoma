@@ -62,14 +62,14 @@ fn across(v: &Vector3<f64>, axis: &Vector3<f64>) -> Vector3<f64> {
 
 /// The angle from `from` to `to` about the unit vector `axis` by the
 /// right-hand rule, using the parts of both that are perpendicular to it.
-fn angle_about(axis: &Vector3<f64>, from: &Vector3<f64>, to: &Vector3<f64>) -> f64 {
+pub(crate) fn angle_about(axis: &Vector3<f64>, from: &Vector3<f64>, to: &Vector3<f64>) -> f64 {
     let (a, b) = (across(from, axis), across(to, axis));
     axis.dot(&a.cross(&b)).atan2(a.dot(&b))
 }
 
 /// Mean position of the vertices whose distance along `direction`, measured
 /// back from the vertex furthest along it, lies between `near` and `far`.
-fn end_centre(
+pub(crate) fn end_centre(
     mesh: &TriangleMesh,
     direction: &Vector3<f64>,
     (near, far): (f64, f64),
@@ -239,15 +239,24 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
     };
     let radius_share = spec.segments.radius_share_of_forearm;
     let upper = segment(&upper_arm, mass, 1.0, &shoulder, &elbow, &elbow_axis);
-    let ulna_part = segment(
-        &forearm,
-        mass,
-        1.0 - radius_share,
-        &elbow,
-        &wrist,
-        &elbow_axis,
-    );
-    let radius_part = segment(&forearm, mass, radius_share, &elbow, &wrist, &elbow_axis);
+    // Each forearm body carries its own bone and its share of the soft
+    // tissue (crate::forearm_mass).
+    let bone_mesh = |body: &str| -> Result<TriangleMesh, BuildError> {
+        match meshes(body).as_slice() {
+            [one] => atlas.mesh(one),
+            _ => Err(BuildError::Spec(format!(
+                "the {body} body needs exactly one atlas bone surface"
+            ))),
+        }
+    };
+    let [ulna_part, radius_part] = crate::forearm_mass::split(
+        &segment(&forearm, mass, 1.0, &elbow, &wrist, &elbow_axis),
+        [
+            (spec.segments.ulna_bone_mass_kg, &bone_mesh("ulna")?),
+            (spec.segments.radius_bone_mass_kg, &bone_mesh("radius")?),
+        ],
+        radius_share,
+    )?;
     let hand = segment(
         &groups.hand,
         mass,
@@ -416,6 +425,17 @@ pub fn build(atlas: &Atlas, spec: &Spec) -> Result<Skeleton, BuildError> {
         spec.segments.forearm_com_note
     ));
     notes.push(format!("Forearm mass: {}", spec.segments.radius_share_note));
+    notes.push(format!(
+        "Forearm bones: {} Ulna body: centre of mass ({:.1}, {:.1}, {:.1}) mm; radius body: ({:.1}, {:.1}, {:.1}) mm, {:.1} mm apart.",
+        spec.segments.forearm_bones_note,
+        ulna_part.1.x * 1e3,
+        ulna_part.1.y * 1e3,
+        ulna_part.1.z * 1e3,
+        radius_part.1.x * 1e3,
+        radius_part.1.y * 1e3,
+        radius_part.1.z * 1e3,
+        (ulna_part.1 - radius_part.1).norm() * 1e3
+    ));
     notes.push(format!("Grip: {}", spec.segments.grip_note));
     for (name, coordinate) in &spec.coordinates {
         if !coordinate.note.is_empty() {
