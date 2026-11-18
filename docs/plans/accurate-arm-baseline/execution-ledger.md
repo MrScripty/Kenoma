@@ -815,3 +815,15 @@ On `worktree-agent-a66da78ff8420d684` (base `3d585b2f`). Owner approval of 2026-
 - **Not done (by design):** no arm-volume labels, no solver change (roadmap step 10; report section 6 lists what it needs). No bifurcation trim, no sex/age brachial rescale, no second vena comitans (reasons in the report).
 - **Checks:** `repair_bp3d_vessels.py --check`: all 17 files match on a second run; every surface one closed manifold piece, Euler characteristic 2, no crossing triangles; `python3 tools/book/sources.py check` passes (1,893 sources). No Rust, book or lab file changed, so the workspace tests, clippy, the WASM build and labcheck were not re-run.
 - **Owner decisions:** radial/ulnar distal taper; deep brachial size and length; axillary vein calibre; single venae comitantes (report section 7).
+
+## 2026-11-18 — Joint round 5: seating the elbow under valgus (R18h)
+
+On `worktree-agent-a0eccc4cfca3f647a` (base `f7f60017`, merged again at `1e289962`). Report: `reports/joint-round5-seating.md`.
+
+- **Built (all on by default):** a 2 mm curvature ramp continuing the trochlea's profile beyond its crests (`Profile::ramp`, both elbows); the notch incongruity capped at 0.3 mm towards the tips (`NotchIncongruity::tip_cap`, `eckstein1993`); the large-strain cartilage law for the seated elbow (`bei2004`); a 0.5 N·s/mm damper on the annular ring (`RadialPlay::damping`, `rahman2018mcl`); Solitro's rig as a closed chain (`tests/real_elbow_round5.rs`); T5 decided unloaded and at 10 N.
+- **Finding:** the 56° give-way was the olecranon tip sinking through the linear foundation (to 140 % of the cartilage) before the posterior bundle pulled the ulna 14 mm medially. It is gone in the open chain and in the closed chain with the heavy hanging weight.
+- **Failures:** Solitro's cut slope 0.54–0.56 N·m/° (0.94–1.58; series-corrected 1.6–1.8), 10.4–10.7° at 5 N·m (4.9–10.1), posterior bundle 174–177 N (< 158.9). Closed chain with the light hanging weight gives way at 4.5 N·m. Hinge height free: no balance (the humerus falls over the elbow). Geyer 2.86 mm (0.8–2.6). T4 35.1 % (50–60). T1 at 90° under 100 N 23.9° (was 19.6°, pass). T6 7 of 12 over (was 2).
+- **Passes:** T5 1.18 / 1.17 mm (`kim2011`); T3 over the outline; intact Solitro slope 1.47–1.50.
+- **Seated curl:** stray 0.185° with the damped play (JR4 0.669°), 0.097° rigid.
+- **Atlas elbow:** cut-ligament laxity at 30° 29.23 → 29.31°; `biomech_labs` tests updated; the lab's first search now balances at every degree (P20).
+- **Checks:** workspace 1,017 passed, 4 failed (the known four); clippy clean; `./book/build.sh` built; `sources.py check` passes; labcheck 100 laboratories, 0 failed.

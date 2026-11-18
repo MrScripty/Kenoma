@@ -27,8 +27,8 @@ Status key: ✓ done · ◐ partial · ○ not started · ▶ running now.
 | Hand intrinsic muscles, finger joints, extensor hood | ✓ r18e | ○ | ○ | ○ | ○ | ○ |
 | Tendons and aponeuroses | ✓ | ✓ | ✓ (Prony damping) | ◐ | ◐ | ✓ |
 | Tendon sheaths, paratenon, retinacula, pulleys | ✓ r18g (+ r18d, r18e) | ○ | ○ | ○ | ○ | ○ |
-| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ | ✓ (joint labs, seated elbow) | ✓ | ◐ | ✓ |
-| Elbow cartilage | ✓ (+ r18h) | ✓ | ✓ | ✓ | ◐ | ✓ |
+| Elbow ligaments and capsule | ✓ (+ r18h) | ✓ (joint round 5: ring damper) | ✓ (joint labs, seated elbow; valgus after the anterior bundle is cut still fails, 0.55 against 1.26 N·m/°) | ✓ | ◐ | ✓ |
+| Elbow cartilage | ✓ (+ r18h) | ✓ (joint round 5: trochlear ramp, notch tip cap, seated large-strain law) | ✓ | ✓ | ◐ | ✓ |
 | Shoulder joints: capsule, GH ligaments, labrum, cartilage, AC/SC | ✓ r18c | ○ | ○ | ○ | ○ | ○ |
 | Wrist, DRUJ, TFCC, carpal ligaments, interosseous membrane | ✓ r18d | ◐ IOM label | ○ | ○ | ○ | ○ |
 | Deep fascia, septa, aponeurotic sheets | ✓ r14g, r14g2 | ◐ volume label | ◐ (membrane variants; sliding sleeve queued) | ○ | ○ | ◐ |
@@ -59,7 +59,7 @@ Each step lists what it waits for. Agents work in worktrees. The lead merges in 
 - the solver round on halved-move searches;
 - the re-timing of the P3/P11/P16 figures;
 - the stress viewer republished from the new recording;
-- the elbow follow-ups (R18h, then a joint round 5).
+- the elbow follow-ups: joint round 5 done (`reports/joint-round5-seating.md`); next, research on the notch's arc and tip geometry and the trochlea's cartilage thickness map.
 
 **For each step,** a book agent writes the chapter, labs and proofs once the model's behaviour is settled. Chapters follow the existing parts: `book/src/tissue`, `joints`, `interfaces`, `arm`.
 
@@ -73,7 +73,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - **R18c:** the atlas girdle pose is not the measured resting posture (about 24° more retracted than the measured resting angles), so the kinematic girdle should start from a re-posed scapula; an acromion and coracoid surface for the subacromial arch is proposed for the muscle lines. *Owner decision pending.*
 - **R18g:** there is no synovial sheath at the elbow (distal biceps and triceps have paratenon only); sheaths need interface laws chosen per pair of surfaces, and Coulomb friction on a tied interface is the one new law, needed later. *Owner decision pending.*
 - **R18b and R18a:** arterial vessels as rods that go slack and buckle (a calibrated GOH law with contact) and veins as compressible channels in the filler; nerves as sliding lines through tied rings, coupled one way (they read the tissue's motion and push nothing back; their force is under 3 % of the gravity moment). *Owner decision pending.*
-- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Owner decision pending.*
+- **R18h:** a curvature ramp to continue the trochlea's profile beyond its crests; a 0.3 mm cap on the constructed notch incongruity beyond its sector edges (`eckstein1993`); the valgus failure retargeted from the posterior bundle to joint seating; Solitro's rig modelled as a closed chain. *Approved 2026-11-18; built in joint round 5. Cut-joint slope still fails; atlas large-strain law pending.*
 
 ## Rules carried by every round
 

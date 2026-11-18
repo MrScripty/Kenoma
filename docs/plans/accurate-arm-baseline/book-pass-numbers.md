@@ -457,3 +457,21 @@ The atlas elbow, which the book's chapters and labs run, is unchanged, so nothin
   - The tie's lever is 8–19 mm, against the 31–37 mm R17 derives.
   - So the cut joint stays linear only to 4 N·m, at 0.58–0.64 N·m/° against `solitro2021`'s 1.26 ± 0.32. By 5 N·m the head is levered off the capitellum.
 - **Candidate new section** (R17 section 6, "Travel without stretch"): the 1 mm offset that gives the measured travel with no stretch of the ring is now a model fact the section can cite.
+
+## From joint round 5 (seating under valgus; `reports/joint-round5-seating.md`)
+
+The atlas elbow, which the chapters and labs run, changes only by the trochlea's curvature ramp beyond its crests:
+
+- **`book/src/joints/real-elbow.md`:42** ("At 30° it tips 29.2°"): 29.3°.
+- **`book/src/joints/real-elbow.md`:90–92** (anterior bundle cut): 29.23° → 29.31°, 13.46° → 13.47°, 8.54° → 8.53° (the gains 26.6°, 11.0°, 6.3° unchanged).
+- **`book/src/joints/real-elbow.md`:41 and :76, `book/src/joints/balance.md`:122** (varus at 60°, 3.68°): 3.69°.
+- **Wherever P20's stall at 139° is described** (if a chapter quotes it): the profile's second derivative is now continuous beyond the crests (a 2 mm ramp), and the lab's first search balances at every degree.
+
+If the seated elbow is adopted, joint round 4's proposals above change again:
+
+- **The seated curl's quoted numbers** (JR4's 0.669°, 9.430 J, 3499 steps): 0.185°, 9.369 J, 2755 steps; deepest overlap 62.9 %; peak joint force 354 N (253 ulnar, 120 radial); the ring is damped like the other ligaments (0.5 N·s/mm, `rahman2018mcl`).
+- **The radial head's travel** (JR4's 1.22 mm unloaded, 1.76–2.64 mm at 40–80 N): 1.18 mm unloaded and 1.17 mm at 10 N against `kim2011`; 1.59 and 2.44 mm at 40 and 80 N, leads beside `galik2007`'s 2.1 mm.
+- **The incongruity sentence:** at most 0.3 mm towards the notch's tips (`eckstein1993`); over the outline 4.2–14.8 % at 10 N and 57.3–62.8 % at 1280 N.
+- **The seated cartilage law:** the large-strain foundation (`bei2004`), which cannot be compressed through its thickness.
+- **Wherever the valgus restraint after the anterior bundle is cut is discussed** (e.g. `book/src/joints/ligaments-3d.md`): JR4's "the head is levered off the capitellum by 5 N·m" is replaced. The give-way was the olecranon tip sinking through linear cartilage; with the large-strain law the cut joint holds to 5 N·m at 0.54–0.56 N·m/° (`solitro2021` 1.26), with the posterior bundle at 174–177 N. Intact 1.47–1.50 N·m/° (1.52 measured).
+- **Candidate new sections** (R18h section 8): "Smooth to the second derivative" (the ramp and P20's stall, now a model fact) and "What a rig measures" (the closed chain: height held balances, height free does not).

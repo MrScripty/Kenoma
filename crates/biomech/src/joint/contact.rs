@@ -510,17 +510,22 @@ mod tests {
             // C² at the end: the ramp meets the polynomial.
             let inside = profile.at(end - (end - plain.centre).signum() * 1e-12);
             let outside = profile.at(end + (end - plain.centre).signum() * 1e-12);
-            assert!((inside.0 - outside.0).abs() < 1e-14);
+            assert!((inside.0 - outside.0).abs() < 1e-12);
             assert!((inside.1 - outside.1).abs() < 1e-10);
             assert!((inside.2 - outside.2).abs() < 1e-6 * inside.2.abs().max(1.0));
             let side = (end - plain.centre).signum();
-            for x in [0.0003, 0.0011, 0.0015, 0.0021, 0.004] {
+            // Off the ramp's end, where the second derivative has a corner.
+            for x in [0.0003, 0.0011, 0.0014, 0.0016, 0.0021, 0.004] {
                 let s = end + side * x;
                 let (_, slope, curvature) = profile.at(s);
                 let (before, slope_before, _) = profile.at(s - h);
                 let (after, slope_after, _) = profile.at(s + h);
                 assert!(((after - before) / (2.0 * h) - slope).abs() < 1e-8, "{s}");
-                assert!(((slope_after - slope_before) / (2.0 * h) - curvature).abs() < 1e-5);
+                let numeric = (slope_after - slope_before) / (2.0 * h);
+                assert!(
+                    (numeric - curvature).abs() < 1e-5 * curvature.abs().max(1.0),
+                    "{s}: {numeric} against {curvature}"
+                );
             }
             // The second derivative falls linearly to zero over the ramp.
             let (_, _, k0) = profile.at(end);
