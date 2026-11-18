@@ -108,6 +108,8 @@ There is no direct check, because activation cannot be measured: it is a number 
 
 **Twitches.** A single stimulus to a human muscle produces a pulse of force called a twitch. In studies of the ankle muscles of young adults, the force took 55 to 146 ms to reach its peak and a further 55 to 123 ms to fall by half; a model with 15 ms and 50 ms, given a 5 ms pulse, produced 50 to 88 ms and 73 to 87 ms ([Thelen 2003, Table 3](../appendix/sources.md#thelen2003), which quotes the measurements from earlier studies not read for this book). The model twitches are in the measured range but toward its fast end. A twitch also includes the time the fibres take to stretch the tendon, which is the subject of [Balancing fibre against tendon](fibre-tendon-balance.md), so it does not test activation alone.
 
+The arm of the later parts uses that test the other way round. It keeps 15 ms for switching on and sets the time for switching off so that an evoked twitch of its biceps, with the elbow at a right angle, falls from its peak to half in 76.9 ms: the time measured in evoked twitches of young adults' elbow muscles, pooled by number of people ([Arney et al. 2025](../appendix/sources.md#arney2025); [Zoughaib et al. 2026](../appendix/sources.md#zoughaib2026)). That takes 85 ms, where the published model it starts from has 60 ms. Since the twitch includes the tendon's recoil, the 85 ms stands for more than activation alone.
+
 ## What this model leaves out
 
 - **Fatigue.** A real muscle that keeps working tires, and experimenters rest a muscle for minutes between contractions to keep fatigue out of their results ([Seiberl et al. 2015, Methods](../appendix/sources.md#seiberl2015)). Here the same excitation gives the same activation for ever. No chapter of this book adds fatigue.
@@ -119,7 +121,7 @@ There is no direct check, because activation cannot be measured: it is a number 
 
 - A nerve signal reaches the filaments through a chain: action potential, calcium release, calcium binding, calcium pumped away. Release is quick; pumping is slow.
 - The simulator keeps two numbers: excitation, the signal, and activation, the share of the fibre's force that is switched on.
-- Activation chases excitation with a time constant of about 15 ms when rising and 50 to 60 ms when falling. These values are assumed, not measured.
+- Activation chases excitation with a time constant of about 15 ms when rising and 50 to 60 ms when falling. These published values are assumed, not measured; the arm of later parts fits its falling one, 85 ms, to measured twitches.
 - The simulator blends the rising and falling rules with a smooth switch; how sharp the switch is changes the result noticeably.
 
 **Next:** activation, length and speed are combined into one force: [The fibre as a force generator](hill-model.md).

@@ -840,13 +840,14 @@ pub fn build(
     arm: &ArmDefinition,
     check: bool,
 ) -> Result<(), BuildError> {
-    build_variant(
+    build_from(
         atlas,
         arm_directory,
         arm_directory,
         arm,
         &Options::new(),
         check,
+        &Surfaces::Atlas,
     )
     .map(|_| ())
 }
@@ -869,6 +870,95 @@ pub fn build_variant(
     arm: &ArmDefinition,
     options: &Options,
     check: bool,
+) -> Result<TissueExtras, BuildError> {
+    build_from(
+        atlas,
+        arm_directory,
+        out_directory,
+        arm,
+        options,
+        check,
+        &Surfaces::Atlas,
+    )
+}
+
+/// Where the muscles' and the obstacles' surfaces come from.
+enum Surfaces {
+    /// The atlas's own surfaces, free tendons thinned and the overlaps
+    /// relaxed away (`tissue.json`, the default).
+    Atlas,
+    /// The shared surfaces of the labelled volume
+    /// (`models/arm/volume/arm-surfaces.json`, round P13): neighbours share
+    /// their vertices where they meet, so they are written as built, neither
+    /// thinned nor relaxed (`tissue-volume.json`).
+    Volume(arm_volume::file::SurfaceFile),
+}
+
+/// The volume's shared surfaces of the bodies it was built for.
+const VOLUME_SURFACES: &str = "volume/arm-surfaces.json";
+
+/// Builds `tissue-volume.json` and its report from the labelled volume's
+/// shared surfaces (`cargo run -p arm_builder -- --volume`).
+pub fn build_volume(
+    atlas: &Atlas,
+    arm_directory: &Path,
+    arm: &ArmDefinition,
+    check: bool,
+) -> Result<(), BuildError> {
+    let file =
+        arm_volume::file::SurfaceFile::from_json(&read(&arm_directory.join(VOLUME_SURFACES))?)
+            .map_err(|error| BuildError::Atlas(error.to_string()))?;
+    build_from(
+        atlas,
+        arm_directory,
+        arm_directory,
+        arm,
+        &Options::new(),
+        check,
+        &Surfaces::Volume(file),
+    )
+    .map(|_| ())
+}
+
+impl Surfaces {
+    /// The surface of the bone or muscle `name` (atlas file `file`), in the
+    /// world frame as written.
+    fn mesh(&self, atlas: &Atlas, name: &str, file: &str) -> Result<TriangleMesh, BuildError> {
+        match self {
+            Surfaces::Volume(volume) if volume.bodies.iter().any(|b| b == name) => {
+                let (vertices, triangles) = volume
+                    .body(name)
+                    .ok_or_else(|| BuildError::Atlas(format!("the volume has no `{name}`")))?;
+                let mesh = TriangleMesh::new(
+                    vertices
+                        .iter()
+                        .map(|v| Vector3::new(v[0], v[1], v[2]))
+                        .collect(),
+                    triangles,
+                )
+                .map_err(|error| {
+                    BuildError::Atlas(format!("volume surface of `{name}`: {error}"))
+                })?;
+                as_written(&mesh, name)
+            }
+            _ => as_written(&atlas.mesh(file)?, name),
+        }
+    }
+
+    fn is_volume(&self) -> bool {
+        matches!(self, Surfaces::Volume(_))
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_from(
+    atlas: &Atlas,
+    arm_directory: &Path,
+    out_directory: &Path,
+    arm: &ArmDefinition,
+    options: &Options,
+    check: bool,
+    source: &Surfaces,
 ) -> Result<TissueExtras, BuildError> {
     let mut extras = TissueExtras::default();
     let mut spec: TissueSpec = toml::from_str(&read(&arm_directory.join("tissue-spec.toml"))?)?;
@@ -906,7 +996,7 @@ pub fn build_variant(
                 bone.name, bone.body
             )));
         }
-        let mesh = as_written(&atlas.mesh(&bone.file)?, &bone.name)?;
+        let mesh = source.mesh(atlas, &bone.name, &bone.file)?;
         if bone.obstacle {
             obstacles.push(TissueBoneDefinition {
                 name: bone.name.clone(),
@@ -1097,7 +1187,7 @@ pub fn build_variant(
         // The line muscles count only the largest connected part of an atlas
         // surface as the muscle (the atlas's polygon reduction left specks
         // beside some surfaces); the body is built on that part alone.
-        let whole = Surface::new(as_written(&atlas.mesh(&muscle.surface)?, &muscle.name)?);
+        let whole = Surface::new(source.mesh(atlas, &muscle.name, &muscle.surface)?);
         let mesh = main_part(&whole)
             .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", muscle.name)))?;
         as_targets.insert(&muscle.name, Bone::new(&muscle.name, vec![mesh.clone()])?);
@@ -1591,7 +1681,10 @@ pub fn build_variant(
     let mut tendon_notes = Vec::new();
     let mut built_surfaces: Vec<Surface> = Vec::with_capacity(surfaces.len());
     for ((muscle, surface), fixed) in spec.muscles.iter().zip(&surfaces).zip(&fixed) {
-        let Some(tendon) = spec.tendons.iter().find(|t| t.muscle == muscle.name) else {
+        let tendon = spec.tendons.iter().find(|t| t.muscle == muscle.name);
+        // The volume's surfaces share their vertices with their neighbours:
+        // a thinned tendon would leave a gap beside it.
+        let Some(tendon) = tendon.filter(|_| !source.is_volume()) else {
             built_surfaces.push(Surface::new(surface.mesh.clone()));
             continue;
         };
@@ -1661,7 +1754,45 @@ pub fn build_variant(
         ties: Vec::new(),
     };
     let atlas_meshes: Vec<TriangleMesh> = surfaces.iter().map(|s| s.mesh.clone()).collect();
-    let separated = tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes)?;
+    let separated = if source.is_volume() {
+        // Free of overlap by construction: measured, not moved.
+        let meshes: Vec<TriangleMesh> = built_surfaces.iter().map(|s| s.mesh.clone()).collect();
+        let bone_meshes_kept: Vec<TriangleMesh> = obstacles
+            .iter()
+            .map(|o| o.surface.mesh())
+            .collect::<Result<_, _>>()
+            .map_err(|error| BuildError::Atlas(format!("an obstacle: {error}")))?;
+        let deepest = tissue_overlap::deepest(&meshes, &fixed, &bone_meshes_kept)?;
+        let worst = deepest
+            .iter()
+            .fold((0.0_f64, 0.0_f64), |w, d| (w.0.max(d.0), w.1.max(d.1)));
+        tissue_overlap::Separated {
+            movements: meshes
+                .iter()
+                .zip(&deepest)
+                .map(|(mesh, &(in_bone, in_muscle))| tissue_overlap::Movement {
+                    moved: 0,
+                    moved_area: 0.0,
+                    largest: 0.0,
+                    largest_vertex: 0,
+                    mean_moved: 0.0,
+                    rms: 0.0,
+                    volume_before: mesh.signed_volume(),
+                    volume_after: mesh.signed_volume(),
+                    ends_drift: 0.0,
+                    in_bone_before: in_bone,
+                    in_muscle_before: in_muscle,
+                    in_bone_after: in_bone,
+                    in_muscle_after: in_muscle,
+                })
+                .collect(),
+            meshes,
+            contact_before: worst,
+            contact_after: worst,
+        }
+    } else {
+        tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes)?
+    };
     let mut separation_notes = Vec::new();
 
     let mut muscles = Vec::new();
@@ -2053,10 +2184,24 @@ pub fn build_variant(
         &tissue_arm::body_report(arm, &definition, REPORT_SPACING)
             .map_err(|error| BuildError::Spec(format!("the tissue bodies: {error}")))?,
     );
-    emit(&out_directory.join("tissue.json"), &json, check)?;
-    emit(&out_directory.join("tissue-report.md"), &report, check)?;
+    let (json_name, report_name) = if source.is_volume() {
+        report = report.replacen(
+            "Written by `cargo run -p arm_builder`.",
+            "Written by `cargo run -p arm_builder -- --volume` from the labelled volume's shared \
+             surfaces (`models/arm/volume/arm-surfaces.json`, built by `crates/arm_volume`; round \
+             P13). The bones and muscles of the builder are taken from it; neighbours share \
+             their vertices where they meet, so no tendon is thinned and no overlap is relaxed \
+             (the section on overlap below measures the surfaces as written).",
+            1,
+        );
+        ("tissue-volume.json", "tissue-volume-report.md")
+    } else {
+        ("tissue.json", "tissue-report.md")
+    };
+    emit(&out_directory.join(json_name), &json, check)?;
+    emit(&out_directory.join(report_name), &report, check)?;
     if !check {
-        println!("tissue.json: {} bytes", json.len());
+        println!("{json_name}: {} bytes", json.len());
     }
     Ok(extras)
 }

@@ -11,6 +11,14 @@ Nothing was built. No code, spec, register, chapter, plan, issue, ledger or data
 - "Computed here": this project's arithmetic.
 - **(judgement)**: a reading of the evidence that no single source states.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §2.1, triceps lateral head fascicle renormalised to 2.7 µm | 9.6 cm | 9.0 cm (9.3 × 2.7/2.8; the inverse ratio was used) | `tools/research/r13/r13a_arithmetic.py` |
+
 ## Summary
 
 1. **The 114 mm "medial head" fibre length is not a measurement of the medial head.** Murray 2000 (re-read in full this round, Methods p. 943) studied "triceps brachii (TRI, long and lateral heads)". Its lateral-head PCSA "includes the combined masses of the medial and lateral heads". Holzbaur 2005 gives TRImed the same architecture as TRIlat (11.4 cm, 9°). The tissue arm fits the medial head's conduction ratio to that number. The only direct value read is from one cadaver: 32 ± 15 mm optimal fascicle length (`ruggiero2016`, full, 104-year-old woman). Fitting the medial head to 114 mm has no data behind it.

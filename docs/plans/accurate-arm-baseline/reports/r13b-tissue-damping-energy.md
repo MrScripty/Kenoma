@@ -15,6 +15,14 @@ Research round R13, topic b, 2026-11-17. The owner asked whether the tissue's da
 - No full text of Khassetarash et al. 2015 (damping ratios by vibration mode) could be obtained; abstract only.
 - The HAL copies of Laursen & Chawla 1997, Armero & Petocz 1998, Hauret & Le Tallec 2006, Khenous, Laborde & Renard 2008 and Krenk 2006 are open access, but the HAL server's bot protection refused them. Only the abstracts of Laursen & Chawla, Laursen & Love and Deuflhard et al. were read. What section 6 says about the other contact schemes is **not read** and is marked so.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| summary 1, amplitude kept per period at ζ = 0.15 | 0.38 | 0.39 (0.3855; rounding) | `tools/research/r13/r13b_damping.py` |
+
 ## 1. Summary
 
 1. **Is there a source for the arm's damping? Partly.** There is no measured damping ratio for the whole arm compartment.

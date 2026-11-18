@@ -1,27 +1,51 @@
 //! Scaling the arm to a person of another height and body mass.
 //!
-//! The scaled person is assumed to be the same shape, only larger or
-//! smaller, and to carry any extra mass in the same proportions:
+//! Only what measurement shows to follow body size is scaled; optimal fibre
+//! length is not:
 //!
-//! - every length (bone, muscle path, wrapping surface, optimal fibre
-//!   length, tendon slack length) scales with stature, by `s`;
+//! - every length fixed to the bones (joint centres, centres of mass,
+//!   landmarks, path points, wrapping surfaces) scales with stature, by `s`,
+//!   so every muscle–tendon path length and moment arm scales by `s`
+//!   (proportional scaling of body segments, de Leva 1996);
 //! - every mass scales with body mass, by `m`, so rotational inertia scales
-//!   by `m s²`;
-//! - muscle volume scales with body mass, so a muscle's cross-section
-//!   (volume over fibre length) and with it its peak force scale by `m / s`.
+//!   by `m s²` (de Leva 1996);
+//! - **optimal fibre length does not change.** In 34 legs no muscle's
+//!   sarcomere-normalised fibre length correlated with body mass or with the
+//!   length of the femur or tibia, and the authors advise models not to scale
+//!   fibre length with body size (Son, Ward & Lieber 2024); in ten arms
+//!   fascicle length followed bone length only in brachioradialis and
+//!   extensor carpi radialis longus (Murray et al. 2000). The pennation angle
+//!   at optimal length is kept with it;
+//! - muscle volume scales with body mass, by `m`, as the segment masses do.
+//!   Each muscle kept a nearly constant share of total arm muscle volume in
+//!   ten adults (Holzbaur et al. 2007), but how total volume follows body
+//!   size is less certain: in those ten it followed stature more closely
+//!   than body weight, and in the leg muscle mass grew as body mass to the
+//!   power 1.30 (Son et al. 2024). Peak force is volume over fibre length
+//!   times a fixed specific tension, so with the fibres unchanged it scales
+//!   by `m`;
+//! - tendon slack length takes up the rest of the scaled path. It is set so
+//!   that each muscle's fibres reach their optimal length at the same joint
+//!   angles as before: the path at that pose is `s` times as long and the
+//!   fibres are not, so the tendon becomes `s (l_ts + l_0 cos α_0) − l_0 cos
+//!   α_0`. This is derived, not measured: no study registered measures how
+//!   tendon length follows body size. Where it would leave less tendon than
+//!   [`SHORTEST_TENDON`] (in a small person, a muscle that is nearly all
+//!   fibre), the tendon is that length, as in the atlas arm's own
+//!   construction, and the fibres sit a little short of optimal there.
 //!
-//! Joint torque is force times lever, so strength scales with body mass
-//! alone. Fibre lengths scale with their paths, so every muscle works on the
-//! same part of its force–length curve at the same joint angles.
-//!
-//! These are the assumptions of proportional scaling of body segments (de
-//! Leva 1996). For muscle they are a first approximation: among the ten
-//! adults measured by Holzbaur et al. (2007) each muscle kept a constant
-//! share of total muscle volume, but total volume followed height and body
-//! mass only loosely.
+//! Joint torque is force times lever. Near the pose where its fibres are at
+//! optimal length a muscle's torque therefore grows by about `m s`; away from
+//! it the same fibres travel `s` times as far along their force–length curve
+//! for the same turn of the joint, which changes the torque further.
 
 use crate::definition::{ArmDefinition, Surface};
 use crate::ArmError;
+
+/// The shortest tendon slack length, in metres, that a muscle is given when
+/// its path leaves less: the atlas arm's construction (`arm_builder`) and
+/// [`ArmDefinition::scaled`] both use it.
+pub const SHORTEST_TENDON: f64 = 0.001;
 
 fn scale3(v: &mut [f64; 3], factor: f64) {
     for value in v {
@@ -47,7 +71,7 @@ impl ArmDefinition {
         self.subject.stature_m = stature_m;
         self.subject.body_mass_kg = body_mass_kg;
         self.subject.description = format!(
-            "{} Scaled in proportion to a stature of {stature_m} m and a body mass of {body_mass_kg} kg.",
+            "{} Scaled to a stature of {stature_m} m and a body mass of {body_mass_kg} kg, optimal fibre lengths kept.",
             self.subject.description
         );
         for body in &mut self.bodies {
@@ -62,9 +86,15 @@ impl ArmDefinition {
             scale3(&mut landmark.at, length);
         }
         for muscle in &mut self.muscles {
-            muscle.peak_force *= mass / length;
-            muscle.optimal_fibre_length *= length;
-            muscle.tendon_slack_length *= length;
+            // Fibres keep their length: volume over fibre length grows with
+            // the volume alone.
+            muscle.peak_force *= mass;
+            let fibres_along_path = muscle.optimal_fibre_length * muscle.pennation.cos();
+            // The path at the pose of optimal fibre length grows by
+            // `(length - 1)` times its atlas length, all of it tendon.
+            let at_optimum = muscle.tendon_slack_length + fibres_along_path;
+            muscle.tendon_slack_length =
+                (muscle.tendon_slack_length + (length - 1.0) * at_optimum).max(SHORTEST_TENDON);
             for point in &mut muscle.points {
                 scale3(&mut point.at, length);
             }

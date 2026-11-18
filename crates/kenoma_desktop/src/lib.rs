@@ -25,9 +25,12 @@
 //! - [`gpu`], [`headless`] — a device without a window, and screenshots of
 //!   the viewport or the whole workbench made with it.
 //! - [`cli`] — the command line.
+//! - [`fonts`] — egui's fonts with DejaVu Sans after them for the symbols
+//!   they lack.
 
 pub mod app;
 pub mod cli;
+pub mod fonts;
 pub mod gpu;
 pub mod headless;
 pub mod lab_scene;

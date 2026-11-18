@@ -94,7 +94,7 @@ $$ E_\text{brick} = \sum_{g=1}^{8} W_\text{shape}(F_g)\,V_g \;+\; U(\theta)\,\su
 
 In words: the shape energy is still added up over the eight sample points, and the volume energy is the brick's reference volume times $U$ of its mean volume ratio.
 
-A bent brick, with a little too much volume on one side and a little too little on the other, has a mean volume ratio as good as 1 and pays next to nothing. A brick that really has grown or shrunk pays in full. For the bar, the 384 conditions become 48, against the same 324 free coordinates. The simulator's bricks all work this way. Textbooks describe the method as replacing the volume ratio by its average over the element ([Bower 2025, section 8.6.3](../appendix/sources.md#bower-solids)).
+A bent brick, with a little too much volume on one side and a little too little on the other, has a mean volume ratio as good as 1 and pays next to nothing. A brick that really has grown or shrunk pays in full. For the bar, the 384 conditions become 48, against the same 324 free coordinates. The simulator's bricks all work this way. Textbooks describe the method as replacing the volume ratio by its average over the element ([Bower 2025, section 8.6.3](../appendix/sources.md#bower-solids)). One consequence shows in pictures of the stress: the pressure, which comes from $U(\theta)$, is one number for each whole brick, so a picture that colours the corners must average it from the bricks around each corner.
 
 ## A yardstick for bending
 

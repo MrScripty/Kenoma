@@ -338,10 +338,10 @@ notes = "R12a read the abstract: a nodally integrated tetrahedron that needs sta
 citation = "Thoutireddy P, Molinari JF, Repetto EA, Ortiz M (2002). Tetrahedral composite finite elements. International Journal for Numerical Methods in Engineering 53(6):1337-1351."
 doi = "10.1002/nme.337"
 url = "https://doi.org/10.1002/nme.337"
-read = "not read"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Named by R12a: the composite 10-node tetrahedron, locking-free. Not read; nothing taken."
+notes = "The abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). A composite 'CT3D' tetrahedron of 12 four-node tetrahedra coupled to a linear assumed deformation over the whole composite element, minimising the volume constraints per element; it passes the patch test on distorted meshes, converges at rates comparable to linear simplicial elements that are kept as the near-incompressible limit is approached, and satisfied the Babuska-Brezzi condition on a regular mesh. A lead."
 
 [wriggers2016-inextensible]
 citation = "Wriggers P, Schröder J, Auricchio F (2016). Finite element formulations for large strain anisotropic material with inextensible fibers. Advanced Modeling and Simulation in Engineering Sciences 3:25."
@@ -414,10 +414,10 @@ notes = "Named by R12a as the cut finite element family to which the lattice bel
 citation = "Belytschko T, Lu YY, Gu L (1994). Element-free Galerkin methods. International Journal for Numerical Methods in Engineering 37(2):229-256."
 doi = "10.1002/nme.1620370205"
 url = "https://doi.org/10.1002/nme.1620370205"
-read = "not read"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Named by R12a as the origin of element-free Galerkin; the method was judged to bring no advantage over embedded finite elements here. Not read; nothing taken."
+notes = "The abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). Element-free Galerkin: moving least-squares interpolants built from nodal data alone give continuous trial and test functions; in the paper's examples (elasticity and heat conduction) the method shows no volumetric locking and can converge faster than finite elements. Named as the origin of the method; R12a judged it to bring no advantage over embedded finite elements here."
 
 [chen2000-rkpm]
 citation = "Chen JS, Yoon S, Wang HP, Liu WK (2000). An improved reproducing kernel particle method for nearly incompressible finite elasticity. Computer Methods in Applied Mechanics and Engineering 181(1-3):117-145."
@@ -959,7 +959,7 @@ url = "https://math.ucdavis.edu/~jteran/papers/ZSTB10.pdf"
 read = "abstract"
 verified = "2026-11-17"
 licence = "author copy; ACM copyright"
-notes = "Beyond the abstract, R12c read section 4 (augmentation with a pressure unknown, distributive smoothing), section 7 (corotated elasticity), section 8 (dynamics) and section 9.1 of the author copy. On embedded, irregular bodies on a uniform lattice the V-cycle reduced residuals by 0.26-0.28 per cycle even for highly incompressible material, independent of resolution, against 0.9 at nu 0.49 without the augmentation; 'the effect of inertia actually improves the conditioning' (section 8). Used for: the case that an iterative solver needs pressure as an unknown, and for the inertia shift."
+notes = "Beyond the abstract, R12c read section 4 (augmentation with a pressure unknown, distributive smoothing), section 7 (corotated elasticity), section 8 (dynamics) and section 9.1 of the author copy. On embedded, irregular bodies on a uniform lattice the V-cycle reduced residuals by 0.26-0.28 per cycle even for highly incompressible material, independent of resolution, against 0.9 at nu 0.49 without the augmentation; 'the effect of inertia actually improves the conditioning' (section 8). Used for: the case that an iterative solver needs pressure as an unknown, and for the inertia shift. Book round B2b (2026-11-17) also read section 2.2 of the author copy: a smoother (Gauss-Seidel or Jacobi) quickly removes the high-frequency part of the error and then stagnates; error that persists looks higher-frequency on a coarser discretisation, so a multilevel solver reaches a constant rate; its parts are the operator at several resolutions, a smoother at each, prolongation and restriction, and an exact solver on the coarsest level. And section 4.1: as nu -> 0.5 the dominant term (mu + lambda) grad div is rank deficient, any divergence-free field is in its null space, and such perturbations can be oscillatory errors the multigrid can neither smooth nor correct from a coarser grid; the cure is to reformulate with a pressure p = -(lambda/mu) div phi, adapted from mixed variational formulations. Section 3: the components of the deformation are stored on the faces of the grid cells (a staggered discretisation), which avoids grid-scale oscillations for near-incompressible materials."
 
 [karabelas2022]
 citation = "Karabelas E, Gsell MAF, Plank G, Haase G, Augustin CM (2022). An accurate, robust, and efficient finite element framework with applications to anisotropic, nearly and fully incompressible elasticity. Computer Methods in Applied Mechanics and Engineering 394:114887."
@@ -1015,34 +1015,34 @@ url = "http://mmacklin.com/xpbd.pdf"
 read = "abstract"
 verified = "2026-11-17"
 licence = "author copy; ACM copyright"
-notes = "Beyond the abstract, R12c read sections 3-4 and 6. The method takes K approximately M, 'which omits the geometric stiffness and constraint Hessian terms, and introduces a local error on the order of O(dt^2)', and assumes g(x_i, lambda_i) = 0, small only when constraint gradients change slowly; 'XPBD does not converge faster than PBD, simply that behavior remains consistent at different iteration counts' (section 6). Used for: why XPBD is not a reference solver."
+notes = "Beyond the abstract, R12c read sections 3-4 and 6. The method takes K approximately M, 'which omits the geometric stiffness and constraint Hessian terms, and introduces a local error on the order of O(dt^2)', and assumes g(x_i, lambda_i) = 0, small only when constraint gradients change slowly; 'XPBD does not converge faster than PBD, simply that behavior remains consistent at different iteration counts' (section 6). Used for: why XPBD is not a reference solver. Book round B2b (2026-11-17) also read section 1, section 4.1 and section 6 of the author copy: in position-based dynamics 'constraints become arbitrarily stiff as the iteration count increases, or as the time step decreases', and its effects of iteration count are non-linear (section 1); the XPBD update is a Gauss-Seidel solution of its linear system, one constraint at a time (section 4.1); Gauss-Seidel and Jacobi converge linearly (figure 3); hanging cloth under PBD becomes progressively stiffer and more heavily damped as the iteration count rises from 20 to 160, while XPBD's behaviour is consistent (section 6, figure 6)."
 
 [macklin2019-small-steps]
 citation = "Macklin M, Storey K, Lu M, Terdiman P, Chentanez N, Jeschke S, Müller M (2019). Small steps in physics simulation. Proceedings of the ACM SIGGRAPH/Eurographics Symposium on Computer Animation (SCA '19), article 2."
 doi = "10.1145/3309486.3340247"
 url = "https://doi.org/10.1145/3309486.3340247"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). Many substeps of one iteration each, effectively explicit dynamics. Nothing taken beyond naming the method."
+notes = "Bibliographic record checked (R12c). Abstract read from the OpenAlex record in book round B2b (2026-11-17): one large time step with n constraint-solver iterations is less effective than n substeps of length dt/n with one XPBD iteration each; constraint error and damping are reduced against a large-step implicit integrator, and the method is more stable than an explicit integrator over a wider range of stiffness. Used for: that the method trades iterations for substeps of a dynamic simulation; it does not solve for a static balance."
 
 [bouaziz2014-pd]
 citation = "Bouaziz S, Martin S, Liu T, Kavan L, Pauly M (2014). Projective dynamics: fusing constraint projections for fast simulation. ACM Transactions on Graphics 33(4):154."
 doi = "10.1145/2601097.2601116"
 url = "https://doi.org/10.1145/2601097.2601116"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). Projective dynamics: a local projection per element alternated with a global solve of a constant matrix, for energies that are weighted squared distances to constraint sets. Nothing taken beyond naming the method; the fibre and active laws are not of that form."
+notes = "Bibliographic record checked (R12c). Abstract read from the Crossref record in book round B2b (2026-11-17): implicit time integration with 'specially designed energy potentials that can be solved efficiently using an alternating optimization approach', a bridge between nodal finite elements and position-based dynamics, compared with Newton-based and position-based solvers. The description of the alternation as a local projection per element and a global solve of a constant matrix is R12c's, not read in the paper. The fibre and active laws are not of the restricted form."
 
 [overby2017-admm-pd]
 citation = "Overby M, Brown GE, Li J, Narain R (2017). ADMM projective dynamics: fast simulation of hyperelastic models with dynamic constraints. IEEE Transactions on Visualization and Computer Graphics 23(10):2222-2234."
 doi = "10.1109/TVCG.2017.2730875"
 url = "https://doi.org/10.1109/TVCG.2017.2730875"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). ADMM splitting for general hyperelastic energies. Nothing taken beyond naming the method."
+notes = "Bibliographic record checked (R12c). Abstract read from the OpenAlex record in book round B2b (2026-11-17): ADMM applied to implicit time integration of elastic bodies, closely related to projective dynamics, but permitting nonlinear constitutive models and hard constraints while keeping a constant, prefactored system matrix. No convergence rate or accuracy figure taken."
 
 # ---------------------------------------------------------------- Stress recovery and error indicators
 
@@ -1050,46 +1050,46 @@ notes = "Bibliographic record checked (R12c). ADMM splitting for general hyperel
 citation = "Zienkiewicz OC, Zhu JZ (1987). A simple error estimator and adaptive procedure for practical engineering analysis. International Journal for Numerical Methods in Engineering 24(2):337-357."
 doi = "10.1002/nme.1620240206"
 url = "https://doi.org/10.1002/nme.1620240206"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). The Zienkiewicz-Zhu error indicator, the norm of the difference between recovered and raw stress per element. Nothing taken beyond naming the method."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found (publisher copy only). The abstract: an error estimator 'reasonably accurate' and so simple to evaluate that it 'can be readily implemented in existing finite element codes'; it estimates the global energy-norm error well and gives a good evaluation of local errors, so it can drive adaptive refinement or guide mesh redesign, and estimates other than the energy norm have been used, for example for a set accuracy of stresses. Used for: naming the indicator (the difference between recovered and raw stress, element by element) that tissue::stress reports. Its formula in the code is the project's; nothing beyond the abstract is taken."
 
 [zienkiewicz-zhu-1992a]
 citation = "Zienkiewicz OC, Zhu JZ (1992). The superconvergent patch recovery and a posteriori error estimates. Part 1: The recovery technique. International Journal for Numerical Methods in Engineering 33(7):1331-1364."
 doi = "10.1002/nme.1620330702"
 url = "https://doi.org/10.1002/nme.1620330702"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c; R12a named it as zienkiewicz-zhu-1992, merged here). Superconvergent patch recovery: a low-order polynomial fitted by least squares to the sample-point stresses of the patch around each node. Its claim of one order more accuracy on regular meshes is taken from the title and abstract record only, a lead to be read before the book relies on it."
+notes = "Bibliographic record checked (R12c; R12a named it as zienkiewicz-zhu-1992, merged here); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found. The abstract: a general recovery technique for the derivatives (stresses) of finite element solutions at nodes, simple and cheap; tested on linear, quadratic and cubic elements in one and two dimensions; recovered nodal derivatives are superconvergent, one order more accurate for linear and cubic elements and two orders for quadratic ones (O(h^4) for the quadratic triangle); global L2 projection was also superconvergent at nodes for linear elements but not for quadratic ones. The abstract does not describe the fit itself; the description of a least-squares polynomial fit over the patch of elements round a node is R12a's and R12c's, and the code's. Used for: patch recovery in tissue::stress; the orders are the abstract's claims for one- and two-dimensional tests, not measured on this model."
 
 [zienkiewicz-zhu-1992b]
 citation = "Zienkiewicz OC, Zhu JZ (1992). The superconvergent patch recovery and a posteriori error estimates. Part 2: Error estimates and adaptivity. International Journal for Numerical Methods in Engineering 33(7):1365-1382."
 doi = "10.1002/nme.1620330703"
 url = "https://doi.org/10.1002/nme.1620330703"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). The error estimate built on patch recovery, said to become asymptotically exact under refinement; a lead to be read before use."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found. The abstract: a theorem shows how the effectivity index of the Zienkiewicz-Zhu estimator (estimated over true error) depends on the convergence rate of the recovered solution, and that with superconvergent recovery it tends to one; numerical tests on various elements, and adaptive refinement examples. Used for: why a recovered stress makes a usable error map. Nothing beyond the abstract is taken."
 
 [barlow1976]
 citation = "Barlow J (1976). Optimal stress locations in finite element models. International Journal for Numerical Methods in Engineering 10(2):243-251."
 doi = "10.1002/nme.1620100202"
 url = "https://doi.org/10.1002/nme.1620100202"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). Points inside an element where gradients are more accurate than elsewhere; R12c's judgement that brick centres are such points on a uniform lattice is to be checked. Nothing else taken."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17); no lawful full text was found. The abstract says only: 'The existence of optimal points for calculating accurate stresses within finite element models is discussed. A method for locating such points is proposed and applied to several popular finite elements.' Which points they are for which element was not read; that they coincide with reduced Gauss points is a later paper's summary (seen in a search result), not taken. Used for: naming the idea of optimal stress points."
 
 [sani1981]
 citation = "Sani RL, Gresho PM, Lee RL, Griffiths DF (1981). The cause and cure (?) of the spurious pressures generated by certain FEM solutions of the incompressible Navier-Stokes equations: Part 1. International Journal for Numerical Methods in Fluids 1(1):17-43."
 doi = "10.1002/fld.1650010104"
 url = "https://doi.org/10.1002/fld.1650010104"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record checked (R12c). The checkerboard pressure mode of Q1/P0 elements. Nothing taken beyond naming the effect; R12c computed that nodal averaging cancels it on a uniform lattice."
+notes = "Bibliographic record checked (R12c); the abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). The abstract: spurious pressures with 'ostensibly acceptable velocities' from certain finite element solutions of the incompressible Navier-Stokes equations are explained through pressure modes, physical and spurious, in mixed and penalty methods; pressure filtering schemes that recover useful pressures are developed for two elements in two dimensions and one in three. The abstract does not name the elements; that the checkerboard is the spurious mode of the four- and eight-node element with a constant pressure is R12c's account. Used for: naming the checkerboard and that filtering can recover a usable pressure."
 
 # ---------------------------------------------------------------- Densities and intramuscular pressure
 
@@ -1115,10 +1115,10 @@ notes = "Bibliographic record checked (R12c): the standard radiological compilat
 citation = "Körner L, Parker P, Almström C, Andersson GBJ, Herberts P, Kadefors R, Palmerud G, Zetterberg C (1984). Relation of intramuscular pressure to the force output and myoelectric signal of skeletal muscle. Journal of Orthopaedic Research 2(3):289-296."
 doi = "10.1002/jor.1100020311"
 url = "https://doi.org/10.1002/jor.1100020311"
-read = "registry"
+read = "abstract"
 verified = "2026-11-17"
 licence = "publisher"
-notes = "Bibliographic record and a search summary only (R12c): intramuscular pressure rises with force and is well correlated with it in biceps. A lead for checking recovered pressure against measurement."
+notes = "The abstract read in the Crossref record for the book's part 'How good is the answer?' (2026-11-17). Biceps brachii during static isometric contractions in 26 arms of 23 subjects: intramuscular pressure (wick catheters or infusion) and EMG rose nearly linearly with the load at the wrist (correlation above 0.96), with regression coefficients varying considerably between people and between measuring points in one person; the authors present indirect evidence that intramuscular pressure estimates isolated muscle force under isometric static conditions. A lead for checking recovered pressure against measurement; the model's pressure is not the fluid pressure a catheter measures."
 
 [korner1984-emg]
 citation = "Körner L, Parker P, Almström C, Herberts P, Kadefors R (1984). The relation between spectral changes of the myoelectric signal and the intramuscular pressure of human skeletal muscle. European Journal of Applied Physiology and Occupational Physiology 52(2):202-206."

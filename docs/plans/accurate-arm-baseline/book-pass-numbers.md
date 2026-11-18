@@ -2,6 +2,8 @@
 
 Collected from the reports of modelling rounds M-A and M-B and the I47 fix round (2026-11-16). Each value is old → new. Two tests that read the chapters (`every_path_is_in_the_chapter_tables…`, `fit_to_person_shows_each_persons_measurement…`) fail until these are applied. Re-measure before writing: later rounds may move them again.
 
+**Book pass B1 (2026-11-17, commit 97c5e03c).** Every item below was re-measured on the model at `4ba8b1a4` and applied, or checked and left, as its **Done** line says. The values written into the chapters are the model's as the labs and tests print them (the lab readouts, `biomech_arm`'s `atlas_*`, `real_elbow` and `muscle_dynamics` tests and `models/arm/spec.toml`'s findings); where they differ from the list's values, the chapters follow the re-measurement. Both chapter-table tests pass. Sentences that will change again when the tissue's weight, inertia and damping become the defaults are gathered at the end, under "Re-check after the defaults change".
+
 ## From the I47 fix round
 
 **`book/src/arm/anatomy.md`** tables (fibre cm; force N):
@@ -22,6 +24,8 @@ Collected from the reports of modelling rounds M-A and M-B and the I47 fix round
 
 Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 N·m → 377.0 N, 17.14 N·m).
 
+**Done** (97c5e03c): the tables; :66 (forces by the volume rule from holzbaur2007vol; the lowest bundle's 63 mm tendon, kwon2026 and lin2025); :62 teres major (fibres bounded by the MRI muscle length, a 37 mm tendon in place of 1 mm); :50 (fibre lengths from the table or, for a few muscles, from pooled studies); the worked example (biceps long 377.0 N and 17.14 N·m, brachioradialis 228.4 and 11.74, brachialis 441.5 and 11.85; brachioradialis now gives "almost as much" torque as brachialis, not more); step 1's totals (64.12 and −29.26 → 69.26 and −32.39 N·m).
+
 **`book/src/arm/scaling.md`** table, columns raise sideways / pull down / elbow bend / elbow straighten / wrist to palm / wrist back, new (old):
 
 - M1 0.35 (0.34) / 1.28 (1.35) / 0.80 (0.71) / 0.53 (0.49) / 0.94 (0.84) / 0.58 (0.49)
@@ -33,6 +37,8 @@ Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 
 - Mean: pull down 1.25 (1.32), elbow bend 0.89 (0.79), elbow straighten 0.63 (0.57), wrist to palm 0.98 (0.88), wrist back 0.67 (0.57); raise sideways unchanged.
 - Also :75–77 and :90 (49.85, 55.68, 0.712 → 55.92, …, 0.799) and :95, :110 ("five of the six columns"; elbow bending now has M2 above 1.0).
 
+**Done** (97c5e03c): both tables; the worked example (55.92, 62.46, 0.799; 29.67, 33.13, 0.532; "eight tenths … a little over half"); steps 1–4 (62.46 N·m; 0.33 to 0.54; F5 2.06 times); step 6 (1.057 → 0.867; mean 0.889 → 0.786); :110 (four of six columns, M5 in wrist flexion and M2 in elbow flexion on the other side); "for every man but M2"; the summary ("four of six directions").
+
 **`book/src/muscle/whole-arm-1d.md`**
 - Step 7 (≈ line 300): 10 kg → 9 kg; biceps long fully on for a third of the lift; no muscle fully on in the hold (brachioradialis ends at 0.59); 39.52 → 34.84 J; 9.0 → 9.9 N·m.
 - Stretching-tendon paragraph: "with every tendon reckoned at its slack length … the wrist ends 8.2° from its target" → the run leaves the wrist's range at about 1.3 s and stops; "no joint strays more than 1.06° … within 0.16° … 11.70 J … 10.83 J … 0.69 J … 0.68 J" → 1.67°, 0.11°, fibres 10.51 J, damping 0.87 J, gained 9.65 J, tendons 0.46 J; extra work over the rigid run's 9.85 J is 0.66 J.
@@ -40,23 +46,43 @@ Also :66 (latissimus forces from Seth → volume rule) and :176 (331.0 N, 15.04 
 - Step 6 stretching: largest distance 0.21°, fibre work 8.83 J, energy gained 8.13 J.
 - From M-A: :88 latissimus forces; :108 brachioradialis on 2.80 µm, 1.39 → on 2.7 µm, 1.40; :109 the 0.94 rule → 1.00 (leg evidence); :110 "1.04 to 1.23 passes, … uses 1.13" → 1.23; :130–142 worked example (331.0 N, 15.04 N·m, 79 %); :212–241 strength tables (flexion at 15° −2.02 SD; Holzbaur ratios 0.89 / 0.63); :272 "0.40 … 1.32" → 0.40 … 1.25; :325 lowest latissimus tendon 1 mm → 63 mm; :337.
 
+**Done** (97c5e03c): every item above, and with them, re-measured: :88 (latissimus by the volume rule, the 63 mm tendon); :94 (the eight muscles whose fibres are not the table's: anconeus, ECU, EPB, APL from benoit2025, supraspinatus and subscapularis pooled, triceps lateral from murray2000, teres major bounded); :108 (brachioradialis pooled 3.78 µm over 2.7, 1.40; ECRB now lieber1997acta and cromie2013, 1.26, in place of lieber1994's 3.0 µm); :109 (ward2009's 2.70 µm, 1.00); :110 (no value from 1.00 to 1.30 passes, best 2.02 SD low for 1.18–1.24, 1.23 used, adkins2021pnas and sanchez2015); the worked example (slack 215.03 mm, 0.8575, f_l 0.8948, f_p 0.0070, 377.0 N, 17.14 N·m, 90 %); whole-arm steps 1, 2 (1.180 of optimal, 373.4 N, 7.84 N·m: about the same force, not more) and 5 (0.778); the strength tables, the elbow-strength steps 1, 2 and 4 and the bending and straightening paragraphs; the Holzbaur ratios (0.89, 0.63, at most 0.81); the wrist strength table (11.5, 11.9, 17.9, 17.6 N·m) and its paragraph (flexion no longer agrees; 19.2 N·m at 50° of extension); the forearm fibre lengths (only ECRL 0.30 and FCR just under 0.40 leave the range); the cuff sarcomere ranges (1.44–3.23, 2.35–3.85, 2.13–3.71, 1.66–3.62 µm); the weight-curl worked example and steps 1–7 (10.45 J, 2.95 J, 8.58 J, −2.58 J, 7.87 J, activations 0.08 / 0.31 / 0.17 / 0.18 / 0.16 / 0.16, 1.07 J, 9.30 J, 1.43 J, 0.62°, 0.90, 0.21°, 8.83 J, 8.13 J, 9 kg, 34.84 J, 0.59, 9.9 N·m); the energy check (8.58 J); the seven-joint runs; "three very short tendons"; the summary. Not re-measured: :312's 5.8°, 4.3° and 2.7° with the activations asked for at the present instant (no test runs that variant now; the tests' doc comment still gives those values).
+
 **`book/src/solving/coupling.md`** (≈ lines 130, 155): "between 17 and 42 Newton steps" → between 25 and 42.
+
+**Done** (97c5e03c): both places.
 
 **`book/src/muscle/load-sharing.md`** (≈ line 146): "The tendon is held at that length for the instant" → add "and taken to go on stretching at its present rate". Also ≈ line 207: the heaviest weight is now 9 kg.
 
+**Done** (97c5e03c): line 146. Line 207 checked and left: it is the Arm26 `reach-task` lab, whose load still runs to 12 kg (its test, `muscle_leverage.rs`, still quotes 9 kg, 10 kg and 12 kg); the 9 kg limit is the `weight-curl` lab's, in `whole-arm-1d.md`.
+
 **`book/src/solving/trust.md`** (≈ line 93): 48.6 / 63.6 / 30.7 N·m, "never more than 1.9 SD", "1.13 … the middle" → re-measure; flexion at 15° is now −2.02 SD.
+
+**Done** (97c5e03c): extension 0.4 to 1.3 SD and 35.1 N·m at 40°; flexion 47.7 / 65.2 / 29.2 N·m, −2.02 SD at 15°; 1.23, and that no value passes.
 
 **`book/src/muscle/activation.md`** (≈ line 122): "These values are assumed, not measured" → deactivation 85 ms is fitted to measured twitches.
 
+**Done** (97c5e03c): a paragraph after "Twitches" (85 ms fitted so a biceps twitch relaxes to half in 76.9 ms, arney2025 and zoughaib2026) and the summary line.
+
 **`book/src/skeleton/scaling.md`:33 and `skeleton/rigid-body.md`:111**: the arm now uses centres of mass 50.1 % and 42.9 %, not de Leva's 57.72 / 45.74 %.
+
+**Done** (97c5e03c): `skeleton/scaling.md`'s table and worked example are de Leva's and its lab's, so they stay; a paragraph in its "Check against measurement" gives chambers2011's and ae1992's centres and the arm's 50.1 % and 42.9 %. `rigid-body.md`:111 checked and left: it quotes de Leva's measurement and points to `scaling.md`.
 
 ## From round M-B (cartilage 6 MPa, ν 0.4)
 
 **`book/src/joints/real-elbow.md`**: "0.7 MPa and a Poisson's ratio of 0.495" → 6 MPa and 0.4; the laxity, varus, cut and congruence tables, the curl's numbers (now measured with M-A and M-B together: fibre work 8.693 J, 1735 steps, slide 1.17 mm, tip 1.8°, deepest overlap 16.8 %, peak 405 N at 26°, 301 and 109 N, holding 218 N, 20.7 and 11.1 times the weight, heat 0.003 J, left over 7.985 J, ligaments 2.7 mJ, cartilage 23.4 mJ), the lab's holding forces (217.6 / 276.7 / 301.6 N), and the posterior-bundle strain at 140° (8.41 %). See the M-B report section in `models/arm/ligament-solid-report.md`.
 
+**Done** (97c5e03c), from the `real-elbow` lab and `real_elbow.rs` run on this code (the congruence numbers differ from the M-B report's, which were measured before M-A): the cartilage; the worked example (2.46°, 8.47 %, 10.9 mm, 40.3 N, 1.92 N·m, 96 %); lab steps 1–7 (16.1 N; 1.3° at 130°; varus 12.2 % / 3.6 % / 3.68° and the overlap notice; 9.1 % at 140°; cut 13.5° and 29.2°; hanging 14.2 and 2.1 N; 160.2 / 11.2 N, 1.33 MPa, 274 mm²; holding 277 N, fourteen times, 212–303 N, and at 140° 8.4 % with no warning); the congruence table (3.83° and 1.13 mm hanging, 2.11° and 0.51 mm, 2.73° and 0.62 mm; single steps 6.3°); 1.8 mm for the fourteen moment arms; the laxity, cut and strain tables; the mean 2.29°; the gaps (1.39°, 2.22°, 2.82°); the stiffness (1.76 / 2.28 / 2.76 / 3.19°, 0.88, 1.71 to 0.76, 2.2 N·m/°); without the radial head 6.9 / 5.9 / 5.0 / 4.3°; the failure-strain paragraphs (98 %, valgus about 143° and 9.2 %, unloaded 8.4 %, holding short of the mark); overlaps 7.0 / 10.7 / 13.0 / 16.8 % and the varus case past the quarter (29.4 %); pressure and area (156–160 N, 1.31–1.33 MPa, 270–274 mm², "just below the measured range", 0.63 MPa over 55 mm², 2.3° at 60°); the curl and energy tables and text; the cartilage's source in "leaves out"; the summary.
+
 **`book/src/joints/contact.md`**: E = 0.7 MPa, ν = 0.495, S = 23.6 MPa → 6 MPa, 0.4, S = 12.86 MPa; "12.6 / 12.8 MPa per mm" → about 6.9 MPa per mm.
 
+**Done** (97c5e03c): kahmann2023's 6 MPa and 0.4, S = 12.86 MPa, 6.88 and 6.95 MPa/mm; rahman2018mcl's values kept as the other elbow model's; the models comparison (four models within a factor of two and a half); "leaves out" and the summary. The worked example of a ball in a 0.7 MPa layer is the lab's and stays.
+
 **`book/src/joints/what-a-joint-is.md`**: steps 3 and 6 were measured with the old cartilage; re-measure.
+
+**Done** (97c5e03c), from the `six-freedoms` lab: step 1 (−1.55 N·m, 26.9 mJ), step 2 (3.0 and 0.2 mJ), step 3 (0.38 mm, 581 N, 92.5 mJ), step 4 (21 N, twenty-five times), step 5 (7.8 N), step 6 (12.4 N·m, eight times, 713 N), step 7 (below 18 mJ, 92 mJ), and the laxity paragraph (1.55 N·m).
+
+**Found in this pass, not listed: `book/src/joints/balance.md`**, the `joint-balance` lab after M-B. **Done** (97c5e03c): step 1 (1.44° and 1.84°, 8 steps, 2.46°, 40.4 N, 16.1 N), step 2 (the residual's course), step 3 (3.65°, 1.18° more, 73.7 N), step 4 (3.68°, 39.2 N), step 5 (10 steps, 13.5°, 105 N), step 6 (25 steps), step 7 (1.39°, 2.22°, 2.82°, 0.8°), and the checks (2.46°, 1.3 SD, 11.0°).
 
 ## From round P4 (multigrid, `reports/p4-multigrid.md`)
 
@@ -72,12 +98,16 @@ The multigrid is a toggle and off by default, so no sentence of the book is wron
   With the pressure kept as an unknown (MINRES), the count stays at 67–107 for κ/μ from 500 to 16,700. These numbers are for a teaching sentence that the multigrid also slows as tissue gets harder to squeeze, unless the pressure is solved for.
 - **`book/src/tissue/elements.md` or `volume.md`, if it describes the mean-dilatation brick:** the brick's condensed pressure can be kept as an unknown without changing the element or its answer (P4 section 2.4).
 
+**Checked, no change** (B1): the toggle is off, so every sentence is still right. The optional teaching sentences are new material for whoever extends `linear-systems.md` and `elements.md`, and are left to them.
+
 ## From round P6 (stress display)
 
 No sentence of the book states a number this round changed. Proposed additions, for the chapter writer:
 
 - **New lab `stress-inside`** ("The stress inside a muscle", `crates/biomech_labs/src/labs/tissue/stress_inside.rs`) is in the lab list but in no chapter. r12c §7 proposes a section "Reading stress out of a body" after `book/src/tissue/stored-energy.md` (where `stress-stretch` is) or after `elements.md`: stress at sample points, averaging to corners, patch recovery, why a cell-constant pressure alternates, and checking a stress picture by the force through a cut (the lab's readouts give that check: 52.9–56.1 N through the planes against 54.05 N on the clamp).
 - **`book/src/tissue/elements.md`** (the brick with mean dilatation): one sentence could say that the pressure is one number per brick and that pictures average it to the corners (`reports/p6-stress-display.md` §1.1).
+
+**Done** (97c5e03c): the sentence in `elements.md`, after "One volume ratio for each brick". **Not done:** the section and the lab's placement are a new section of a chapter, not a number change; B1 wrote no new chapter material. They remain for the chapter writer.
 
 ## From round P3 (solver speed-ups as toggles, 2026-11-17)
 
@@ -89,11 +119,15 @@ No default changed, so no number the book quotes has moved. Sentences the pass m
 - **`book/src/solving/stiff-steps.md`:195** ("A rule can keep both for several steps and renew them only when Newton's method starts to struggle"): reusing the factor for up to three steps was measured on the arm and lost (P3.6).
 - **`book/src/solving/coupling.md`:130** (each search costs more the further the step goes): the curl with growing steps, P3.8.
 
+**Done** (97c5e03c): all five, each as a sentence or two after the one named (the report's P3.4 gives 72–90 %, used in place of 73–90 %; reuse cost 1.21 times; growing steps 22 % fewer steps, 13 % more iterations, 1.17 times the cost). The summary line :184 is unchanged. These numbers were measured on the tissue curl and are listed again under "Re-check after the defaults change".
+
 ## From tissue round 10 (2026-11-17)
 
 No number the book quotes changed. One statement is now out of date:
 
 **`book/src/tissue/bodies-from-surfaces.md`** (line 211, "Tendon inside the belly"): "No chapter of this book adds internal tendon." The tissue arm now builds internal tendons for the biceps, brachialis, brachioradialis and ECRL, with fibres running onto them in a field fitted to the measured fibre length (`crates/biomech/src/tissue/internal_tendon.rs`, `FibreField::solve_along`; `reports/tissue-round10-fibre-fields.md`). The muscle-body table of `models/arm/tissue-report.md` changed for those muscles (fibre paths, mean fibre angles, muscle volume), if a chapter is written from it.
+
+**Done** (97c5e03c): the "leaves out" item now says what the tissue arm adds and where the fit falls short (short head of biceps, brachioradialis). No chapter is written from `tissue-report.md`'s muscle-body table; the chapter's own numbers are the `fibre-field` lab's and did not change.
 
 ## From round P5 (the tissue's weight and inertia; `reports/p5-tissue-dynamics.md`)
 
@@ -104,15 +138,23 @@ Nothing changes while the toggles are off (the default). If the owner turns weig
 - **`book/src/solving/stiff-steps.md`**: the tissue's own integrator (trapezoidal / Bossak / backward Euler) and backward Euler's numerical damping of a 10–14 Hz wobble (0.365 of the amplitude a period at 5 ms on the 40 mm block) belong beside TR-BDF2.
 - **`book/src/tissue/fibre-speed.md`** :39 "the step is still a search for the lowest point of an energy": with inertia the energy gains `½ c (x − x̂)ᵀ M (x − x̂)`.
 
+**Checked, no change** (B1): the toggles are still off, so each sentence is right today. All four are listed under "Re-check after the defaults change".
+
 ## From round P8 (replay player; `reports/p8-replay-player.md`)
 
 No number changes. Proposed additions to **`book/src/appendix/build.md`**:
 
 - :14, the `crates/kenoma_desktop` row: "The desktop application, which draws the same laboratories natively and replays recorded tissue runs with their stress."
 - The task table after :49: "Replay a recorded tissue run | `cargo run --release -p kenoma_desktop -- --replay models/arm/recordings/elbow-curl.kenrun`".
+
+**Done** (97c5e03c): both.
+
 ## From round P7 (semismooth contact and switching counts; `reports/p7-semismooth-contact.md`)
 
 Nothing changes while the toggles are off (the default), and no chapter quotes P3's reading that the iterations spent below 1 N come from contact switching. If a chapter is written on the solver's cost, it should give P7's count instead: only 403 of the 2,542 iterations taken below 1 N in the 2 kg curl (16 %) follow a contact switch. If `semismooth` were turned on by default, **`book/src/tissue/contact.md`** :61–65 and :193 (the penalty sized for a twentieth of a brick at the largest pressure; "too soft a penalty and the bodies sink") would describe only the search's matrix, because the gaps of pressed points would close exactly.
+
+**Checked, no change** (B1): the toggle is off, and B1's additions to `equilibrium.md` do not say where the near-balance iterations come from.
+
 ## From round P9 (the tissue's damping and energy ledger; `reports/p9-tissue-damping.md`)
 
 Nothing changes while the toggles are off (the default). If `damping=voigt` is turned on by default with inertia, these sentences change:
@@ -121,6 +163,7 @@ Nothing changes while the toggles are off (the default). If `damping=voigt` is t
 - **`book/src/tissue/fibre-speed.md`:29**, "the passive part pulls the same whether the fibre is moving or not". This stays true of the fibres. Beside it belongs the ground substance's new stress, in proportion to its rate of shape change (Kelvin–Voigt, η = 25 Pa·s).
 - **`book/src/solving/stiff-steps.md`**: backward Euler's numerical damping of the wobble (P5) now adds to a material damping. With η = 25 Pa·s, the 32 mm block keeps 0.150 / 0.082 / 0.028 of its amplitude per period at 2.5 / 5 / 10 ms under backward Euler. Under Bossak 0.5 it keeps 0.29–0.31 at every step.
 
+**Checked, no change** (B1): the toggles are still off. All three are listed under "Re-check after the defaults change".
 
 ## From round P10 (shared-surface interfaces; `reports/p10-shared-interfaces.md`)
 
@@ -139,3 +182,149 @@ Nothing changes while the variants are not adopted. If the owner adopts the medi
 - **`book/src/muscle/whole-arm-1d.md`:325**, "The tendon slack length of the medial head of triceps comes out at 3.8 mm. The table gives this head the fibre length of the lateral head, 114 mm": 25.0 mm, from a derived 85 mm (R14a2); the medial head leaves the list of near-rigid tendons (four remain).
 - Elbow extension strength as the build report quotes it (35.6, 35.1, 35.4, 38.3 and 39.4 N·m against Frey-Law 2012; 0.63 of Holzbaur 2007's men) becomes 37.2, 37.0, 37.7, 40.6 and 41.4 N·m and 0.665, wherever a chapter quotes it.
 - If `triceps_origins` were adopted, `book/src/arm/anatomy.md`:98's "the lateral head and the medial head start on the back of the humerus, above and below the groove of the radial nerve" would become true of the tissue model too; no chapter sentence states the present fibre-span rule. It is not recommended (the report's section 3).
+**Checked, no change** (B1): off and not recommended; nothing to apply.
+
+## Re-check after the defaults change
+
+The owner has agreed that the tissue's weight, inertia and damping become the defaults once the research on damping values is in. Then the committed 2 kg tissue curl is re-recorded and these sentences have to be re-measured or rewritten. Line numbers are those after B1.
+
+Measured on the 2 kg tissue curl as committed (written in B1; re-measure on the new recording):
+
+- **`book/src/tissue/equilibrium.md`:135**: the exact matrix unusable in 72 to 90 % of the Newton steps, nearly two thirds of the failures above 10 N; 36 of 38 balances strict minima, two flat to within 0.1 N/m (P3.4). The mass term adds to the stiffness and will move all of these.
+- **`book/src/tissue/equilibrium.md`:133**: the interpolating line search took more Newton steps than halving (P3.6).
+- **`book/src/solving/linear-systems.md`:35**: nested dissection 2.1 to 3.8 times the factor's entries and 5.8 times the time (P3.7).
+- **`book/src/solving/stiff-steps.md`:195**: reusing the factor for three steps cost 1.21 times as much (P3.6).
+- **`book/src/solving/coupling.md`:130**: growing steps, 22 % fewer steps, 13 % more Newton steps, 1.17 times the cost (P3.8).
+- **`book/src/appendix/build.md`**, the replay row: the file name of the committed recording (`models/arm/recordings/elbow-curl.kenrun`); keep it if the new recording replaces it under the same name.
+
+Written for a tissue without mass, inertia or damping (P5, P9; rewrite when the defaults change):
+
+- **`book/src/solving/coupling.md`** :3, :17, :29, :140, and the four lines of the step (P5 and P9 above).
+- **`book/src/tissue/equilibrium.md`** :23 and :174 (P5 above).
+- **`book/src/tissue/fibre-speed.md`** :29 and :39 (P5 and P9 above).
+- **`book/src/solving/stiff-steps.md`**: the tissue's own integrator and the numerical and material damping of the wobble (P5 and P9 above).
+
+No other number in the existing chapters comes from the tissue curl's recording: the arm chapters' curls are the line-muscle `weight-curl` lab and the line-muscle real elbow, which the tissue defaults do not touch.
+## From book round B2b (chapters C3 `solving/multigrid.md` and C5 `solving/fast-methods.md`)
+
+Sentences in chapters this round does not own that the two new chapters make stale or that should now point to them:
+
+- **`book/src/solving/linear-systems.md`, "What this model leaves out", first item:** "The simulator has none; where iteration would be slow it factorises." The simulator now has a smoothed-aggregation multigrid preconditioner (off by default); the item could point to [Pressure as an unknown, and multigrid](multigrid.md) instead.
+- **`book/src/solving/linear-systems.md`, "Bodies too large to factorise":** "The bodies of this book are far smaller." The multigrid chapter gives the measured crossover (block: between 3 and 2 mm; arm: est. 2.5–3 mm) and could be linked here.
+- **`book/src/solving/linear-systems.md`, last line ("Next")** leads to `coupling.md`; with the new chapters it should lead to the next chapter in SUMMARY.md (C2 `saddles.md` if present, otherwise `multigrid.md`).
+- **`book/src/solving/trust.md`, last line ("Next")** leads to `arm/anatomy.md`; it should now lead to `fast-methods.md`, which itself leads to `arm/anatomy.md`.
+- **`book/src/solving/multigrid.md`, last line,** leads to `coupling.md`; if C4 `inertia.md` or C2 `saddles.md` are placed differently from r12-synthesis's layout, adjust it.
+- **The 2 kg curl's whole-run time (about 17 minutes at 8 mm, `multigrid.md`, "Why the factorisation runs out")** is R12c's 16.6 min (commit `ec145f38`); if the curl is re-timed after P5–P10, update it there.
+## From book part B5, "Shapes from numbers" (C21–C24)
+
+The new part sits after "Solving"; the part "How good is the answer?" was not on this base, so the lead places the two when both are merged. Sentences in chapters this part does not own that should change:
+
+- **`book/src/solving/trust.md`:154**, "Next: … the book turns to the thing itself: [the arm, piece by piece]": the next chapter is now [A muscle from a few numbers](../shapes/swept-sections.md) (or the first chapter of whichever new part follows "Solving").
+- **`book/src/arm/scaling.md`:160**, "Next: [What the model leaves out](limits.md)": the next chapter is now [One muscle, many people](shape-variation.md).
+- **`book/src/tissue/bodies-from-surfaces.md`:211**, "No chapter of this book adds internal tendon": [Coordinates that live in the muscle](../shapes/muscle-coordinates.md) now treats internal tendon as a sheet in muscle coordinates, and the potential that ends on it and conducts along the muscle (round 10's `FibreField::solve_along`); round 10's internal tendons are also in the arm's spec.
+- **`book/src/arm/limits.md`** (not yet written): should list that no muscle is shaped to a person and no arm muscle has a shape model (C24), and that the swept and O-grid muscles are built but not solved (C23).
+
+## From round P12 (replay player follow-ups; `reports/p12-replay-followups.md`)
+
+No number or sentence of the book changes: the book does not describe the recording or stress file formats or the player's cut and dialogs. If P8's proposed additions to **`book/src/appendix/build.md`** are made, the `crates/kenoma_desktop` row could add "opened with its own or the desktop's file dialog".
+## From the scaling-rule change (owner's ruling 2026-11-17; `reports/scaling-rule-change.md`)
+
+`ArmDefinition::scaled` no longer scales optimal fibre lengths with stature (`son2024`, `murray2000`): peak force now grows with body mass alone (× μ, not μ/λ), tendon slack lengths take up the growth of the path (derived; floor 1 mm), and torque near each muscle's optimum grows by about μλ, so **stature no longer drops out of strength**. `arm/scaling.md` is rewritten to match (and its "Next" now leads to `shape-variation.md`, B5's item above). Sentences elsewhere that assume the old rule, with the new values as the labs print them (re-measure before writing):
+
+- **`book/src/muscle/whole-arm-1d.md`:193–201**, the proportional-scaling table and the sentence after it. Row 1 must drop "fibre and tendon lengths" (fibres unchanged; tendons take up the growth of the path); maximum isometric force × 1.254 (not 1.254 ÷ 1.047 = 1.197); joint torque ≈ 1.254 × 1.047 = 1.313 near each muscle's optimum, less elsewhere. :201 "Fibres and paths grow together … does not depend on stature" is now false: the fibres keep their length, and strength grows with body mass and, through leverage, with stature. :203's caution on the volume rule stands; it could cite `son2024` (leg muscle mass ∝ body mass^1.3).
+- **whole-arm-1d.md elbow-strength steps:** step 1, 64.69 → 65.20 N·m (+0.35 → +0.39 SD) and 38.26 → 39.92 N·m (−1.07 → −0.93 SD); step 2, the fall to the model's own size is now 51.59 ÷ 65.20 = 0.791, not 65 ÷ 81.5 = 0.798 (moving the body mass alone, at one stature, still scales in proportion to it); step 3 "no torque changes" is false: at 1.6 m and 81.5 kg the model bends with 63.83 N·m at 90°; step 4's shares at 15° and 110° to re-measure.
+- **whole-arm-1d.md strength tables (≈ :214–228)**, columns "Model at 1.801 m, 81.5 kg" and "Difference": bending 15° 29.2 → 30.3 (−2.02 → −1.93 SD), 40° 47.7 → 49.5 (−1.02 → −0.91), 65° 65.2 → 67.1 (+0.17 → +0.32), 90° 64.7 → 65.2 (+0.35 → +0.39), 110° 54.0 → 54.9 (−0.17 → −0.11); straightening 15° 35.6 → 35.7 (−0.41 → −0.40), 40° 35.1 → 36.0 (−1.05 → −0.99), 65° 35.4 → 36.5 (−1.28 → −1.20), 90° 38.3 → 39.9 (−1.07 → −0.93), 110° 39.4 → 41.3 (−0.56 → −0.38). The "own size" column is unchanged.
+- **whole-arm-1d.md "Bending" and "Straightening" paragraphs (≈ :230–236):** "within a fifth of a standard deviation … at 65° and 110°" → at 110° only (65° is +0.32); "2.02 standard deviations below the mean at 15°, outside the band the calibration asked for" → 1.93, inside it (the brachialis calibration was done under the old rule; report, choice 5); "0.41 to 1.28" → 0.38 to 1.20; "between 35.1 and 39.4 N·m" → 35.7 and 41.3.
+- **whole-arm-1d.md:241** (five more men): 0.89 → 0.90, 0.63 → 0.64, "no more than 0.81" → 0.83 (M3).
+- **whole-arm-1d.md:272** (shoulder): 0.40 → 0.41, 1.25 → 1.29.
+- **whole-arm-1d.md:328** ("scaling to another size assumes the same shape") stands; it could add that fibre lengths are kept at every size.
+- **whole-arm-1d.md:336** (summary): "within two standard deviations … at four of five angles … and 2.02 below it near the straight arm" → at all five angles, 1.93 below near the straight arm; "0.41 to 1.28" → 0.38 to 1.20.
+- **`book/src/solving/trust.md`:93**: "between 0.4 and 1.3 standard deviations: at 40° it gives 35.1 N·m" → between 0.4 and 1.2; 36.0 N·m. Its flexion sentence (47.7 / 65.2 / 29.2 N·m, −2.02 SD at 15°, "1.23, and that no value passes") → 49.5 / 67.1 / 30.3 N·m, −1.93 SD; whether any value now passes needs the calibration sweep rerun.
+- **Wrist (`whole-arm-1d.md`:250–260)**: the wrist table and paragraph use the unscaled model (`wrist_strength_compared_with_measurements`) and do not change. Holzbaur's five men (`wrist_strength_compared_with_each_man_of_holzbaur_2007`): flexion mean ratio 0.98 → 1.01, extension 0.67 → 0.69, if any chapter quotes them.
+- **Model files:** `models/arm/spec.toml` findings and `models/arm/build-report.md` "Strength." item are updated in this round (the rule, and the σ refit 49.6 (SE 3.7) under it). Not updated: the elbow flexors' `tendon_slack_length` provenance in `models/arm/arm.json` (and the operating rule in the spec), which describes a calibration "with the model scaled to the size of the 30 men" under the old rule; the ignored sweep `sweep_the_elbow_flexors_operating_length_against_frey_law_2012` in `muscle_dynamics.rs` would give the new result. `reports/r14a2-triceps-fibre-scaling.md` section 2.3 ("This is the owner's decision; it is not changed here") is now decided.
+- **`book/src/appendix/glossary/muscle.md`:169**, "Proportional scaling — … multiplying every length by one number": the arm's scaling now keeps optimal fibre lengths; the entry could say so or point to `arm/scaling.md` (the arm glossary's "Stature ratio" and "Body-mass ratio" are updated in this round).
+- **`book/src/arm/shape-variation.md`:61** ("At the same fibre length … 1.874 times as strong") is about volume, not body size; it stands.
+
+## From book round B3a (part "Surfaces, sheets and tendons", chapters C6–C9)
+
+Sentences in chapters this round does not own, which the new part makes out of date:
+
+- **`book/src/tissue/contact.md`:182**, "no chapter of this book adds friction between tissues": `interfaces/interface-laws.md` now teaches the bounded shear of loose tissue and why Coulomb friction is not used; the item should point there.
+- **`book/src/tissue/contact.md`:183**, "Everything between the points": should point to `interfaces/surface-contact.md` (the patch test, Gauss points and segments) and `interfaces/remeshing.md`.
+- **`book/src/tissue/contact.md`:186**, "A little overlap, always": should point to `interfaces/barriers.md` (the augmented Lagrangian and the barrier).
+- **`book/src/tissue/contact.md`:150** ("The points of A are tested against B, and the points of B against A"): this is two-pass node-to-segment reading, which `interfaces/surface-contact.md` shows fails the patch test on meshes that do not match; a pointer would help.
+
+## From book task B3b ("Surfaces, sheets and tendons", C10–C14)
+
+Sentences elsewhere that the new chapters bear on (not changed here):
+
+- **`book/src/tissue/elements.md`**, "What this model leaves out", first bullet (the 5.5 % shortfall from straight edges): could point on to `interfaces/thin-bending.md`, where the same straight-edge stiffness becomes shear locking of a brick one through a sheet (6.1 % of beam theory at 8 times as long as thick, lab `thin-brick-locking`).
+- **`book/src/joints/what-a-joint-is.md`:110**, **`joints/real-elbow.md`:170, :183**, **`joints/balance.md`:139, :149** ("Nothing wraps the joint", "no capsule"): true of the joint model of that part; the tissue arm has a fabric capsule of bricks (`biomech_arm::ligament_solids`, `[capsule.fabric]`), now described in `interfaces/fabrics.md`. A forward pointer would avoid the appearance of contradiction.
+- **`book/src/muscle/tendon.md`**, "What this model leaves out": a pointer to `interfaces/rods.md` and `interfaces/tendon-volumes.md` for a tendon's cross-section.
+- **`book/src/tissue/bodies-from-surfaces.md`** (fibre field): the internal-tendon re-solve of round 10 (`tissue::internal_tendon`) is described in `interfaces/tendon-volumes.md`; the fibre-field chapter could mention that the field is solved again with the internal tendon at value 1.
+- No number quoted elsewhere in the book changes.
+
+## From book part "How good is the answer?" (B4, 2026-11-17)
+
+No number in another chapter changed. Sentences elsewhere that could now point to the new part:
+
+- **`book/src/tissue/elements.md`, "A brick that must keep its volume locks"** ("Making the bricks smaller helps only a little, because the count of conditions grows as fast as the count of coordinates"): the count is now proved (`Kenoma.Elements.conditionRatio_limits`): clamped on one face, conditions per free coordinate are `8/3 · m/(m+1) · k/(k+1)`, which *rises* towards 8/3 as the bricks across multiply (1.19 at two across, 1.71 at four); one per brick rises only to 1/3. The sentence could link `accuracy/higher-order.md` and the proofs appendix section "How good is the answer?".
+- **`book/src/tissue/elements.md`, "What this model leaves out", first bullet ("The last few percent")**: could link `accuracy/convergence.md` (order of convergence, Richardson) and `accuracy/higher-order.md` (shear locking of straight-edged bricks).
+- **`book/src/solving/trust.md`, "A worked example: halving the step"**: the same idea in space is `accuracy/convergence.md`; a one-line forward link would fit.
+- **`book/src/tissue/stored-energy.md`**: P6's proposed section "Reading stress out of a body" is now the chapter `accuracy/stress.md`, which embeds `stress-inside`; the P6 proposal above is done.
+- **Lab `stress-inside`'s summary** says the pressure "can alternate from brick to brick; averaging it to the corners removes that": now proved (`Kenoma.Stress.nodal_average_checkerboard`).
+- **`book/src/arm/limits.md`**, if it lists what is unconverged: the arm has been solved statically at 8 and 6 mm only (P6 §2), not on the three sizes an order needs; `accuracy/convergence.md` says so.
+
+## From book part B2a (weight, steps near a saddle, two pieces in one brick, fill-in; 2026-11-17)
+
+New: `tissue/weight.md`, `solving/saddles.md`, the section "Two pieces in one brick" in `tissue/bodies-from-surfaces.md` and "Fill-in in three dimensions" in `solving/linear-systems.md`. Sentences elsewhere that should follow them (not edited here: other chapters' owners):
+
+- **`book/src/tissue/equilibrium.md`** :135, the paragraph on the repaired matrix ("One new difficulty has no counterpart on a curve…"), and the leaves-out item "More than one valley": both can point to [Steps near a saddle](../solving/saddles.md), which measures the repair's linear finish and the balance a path reaches.
+- **`book/src/tissue/equilibrium.md`** :23 and :174, and **`book/src/solving/coupling.md`** :3, :17, :29 and :140 ("no mass"): the tissue can now have weight (the chapter "Tissue that has weight"); the statements stay true of a weightless tissue but should say so. Listed under P5 as well.
+- **`book/src/tissue/weight.md`**, leaves-out item "Inertia": points to `solving/stiff-steps.md` because `solving/inertia.md` (C4) is not written; point it to C4 when it is. The same chapter's `sag-and-jiggle` laboratory has only the gravity preset; C4's motion preset belongs to the same laboratory (`crates/biomech_labs/src/labs/tissue/sag.rs`).
+- **`book/src/solving/saddles.md`**, "Next": leads to `coupling.md`; when C3 (`solving/multigrid.md`) is written it comes between them and the sentence should lead there.
+- **`r12-synthesis.md` (c), S2**: names the `matrix-order` laboratory for fill-in, but that laboratory is about the order of two matrix products (`math/matrices.md`), not elimination order; S2 has no laboratory.
+- If cell duplication (R12a step 1) is built into the arm's lattice builder, `tissue/bodies-from-surfaces.md` ("The lattices of the arm's muscles in this book are built without it…" and the leaves-out item "Separate pieces in the arm's bricks") changes, and the measured share of extra nodes replaces the 5–15 % estimate.
+
+## From book task B2c (the chapters on inertia, damping and the energy ledger)
+
+New chapters `book/src/solving/inertia.md`, `damping.md` and `energy-ledger.md` sit between `coupling.md` and `trust.md`. Sentences elsewhere that should change:
+
+- **`book/src/solving/coupling.md`**, the closing "**Next:**" line points to `trust.md`; it should lead to [When tissue's own inertia matters](inertia.md). Its leaves-out item "**The muscle's own mass.** The tissue has none. In the arm its mass is counted in the bones'" should point to `inertia.md`.
+- **`book/src/solving/stiff-steps.md`**, leaves-out item "**Fast motion that should be kept.**": the tissue's own integrators (backward Euler, trapezoidal, Bossak) are in `inertia.md` and can be linked there.
+- **`book/src/tissue/fibre-speed.md`:29** ("the passive part pulls the same whether the fibre is moving or not") can link to `damping.md` for the ground substance's viscous stress.
+- The damping value (η = 25 Pa·s; ζ 0.15–0.25 composite) is stated in `damping.md` as provisional. When R14c settles it, `damping.md` (sections "How much tissue loses", "The viscous law", the worked example, the table) and the default of the `damped-wobble` lab (`crates/biomech_labs/src/labs/solving/tissue_wobble.rs`, `Experiment::default_viscosity`) change together.
+
+### Integration note (B2c damping value, 2026-11-17)
+
+- **`book/src/solving/damping.md`** keeps η = 25 Pa·s. R14c (`reports/r14c-rate-dependent-tissue.md`, item 5) now recommends η = 20 Pa·s (range 16–30), ζ = 0.16 at 13.4 Hz, but the chapter's worked example (ζ = 0.190 from the block's 12.43 Hz ring), its rate-rule table, the lab's steps (η = 0 and η = 50) and its "what the lab shows" figures (12.4–12.7 Hz, ζ ≈ 0.19) were measured with 25 Pa·s, the simulator's current value. Changing the text alone would make those numbers wrong. If the owner adopts 20 Pa·s (R14c's open decision (b)), change the simulator's value and the lab's default, rerun `tissue-wobble`/`damped-wobble`, and update lines 53, 81–83, 103 and 118 of `damping.md` with the new measurements and a citation of R14c.
+## From round P15 (lagged contact and a consistent start; `reports/p15-lagged-contact.md`)
+
+Nothing changes while the toggles are off (the default). If `contact=lagged` were adopted:
+- **`book/src/tissue/contact.md`**: the augmented-Lagrangian passage ("after a balance is found every λ is set to the pressure it pushed with", then the balance sought again) would hold only for balances without a time step. Within a step the pressures would be fixed and updated between steps.
+- A chapter on energy (R13b's proposed "Energy is the referee") should state P15's fact: an update of the contact pressures at a fixed shape always raises the stored energy (k d² a penetrating point), so a contact that "never creates energy" cannot update its pressures.
+- P9's figure of 1.74 J of contact updates on the fast curl, if quoted, becomes 0.151 J against 0.047 J in-solve at 0.22 s with lagged contact (more, not less).
+
+## From the joint round (seating, ligament groups; 2026-11-17)
+
+Only if the owner makes the seated elbow the default (it is an option, `ELBOW_DEFINITION=seated`; nothing in the book changes while it stays off):
+
+- **`book/src/joints/real-elbow.md`:90**, the 30° row: anterior bundle cut 28.37° → 9.12° (further opening 25.8° → 6.37°; today's atlas base gives 29.23°/26.55°); the 60/90/120° rows 13.46/8.54/4.29° → 7.12/4.86/1.91°; intact 2.68/2.46/2.28/1.75° → 2.75/2.39/2.24/1.25°.
+- **`book/src/joints/real-elbow.md`:167**, "The joint surfaces of the ulna and radius are constructed … not seated": the seated elbow moves the ulna 2.48 mm and 6.19° and slides the radius 1.47 mm; the notch stays a congruent mate, the dish a 12.3 mm sphere tilted 16° (constructed).
+- **`book/src/joints/real-elbow.md`:14**, the dish: a sphere of 12.3 mm (`griswold2023`) instead of a mate of the 11.42 mm ball.
+- **`book/src/joints/balance.md`:133**, "opens 9.8° further at 60°": seated 4.73°.
+- The real-elbow curl's quoted numbers (stray 0.021°, fibre work 8.693 J, 1735 steps) → 0.027°, 9.211 J, 2162 steps.
+
+## From round P11 (the stiffness fallback; `reports/p11-stiffness-fallback.md`)
+
+Nothing changes while the toggles are off (the default). These sentences would change:
+
+- **`book/src/tissue/equilibrium.md`:135**, "Far from balance the tissue's stiffness matrix can be of that kind. When it is, the simulator computes the step from a repaired matrix in which every brick's downward curvatures have been set to zero." **Measured:** the matrix is of that kind in 73 % of the curl's iterations (3,920 of 5,357), near the balance as well as far from it (in the first 12 steps, at 40 of the 132 iterations begun below 1 N). Its downward curvature comes mostly from the volume term's pressure in a few bricks of each body. The repair makes the steps 1.2–1.8× too short near the balance. The sentence could say "often, and not only far from balance". If `ncg,lm=100` is adopted, it would say instead that the simulator adds a small stiffness that shrinks with the unbalanced force, and repairs the matrix only if that is not enough.
+- No number quoted in the book changes.
+## From round P13 (labelled volume and shared surfaces; `reports/p13-arm-volume-pipeline.md`)
+
+Nothing changes while `surfaces=volume` is off (the default). If the volume's surfaces are adopted for the tissue bodies, these sentences change:
+
+- **`book/src/tissue/bodies-from-surfaces.md`:110**, "the atlas's surface of the long head of the right biceps, 1,416 triangles … it encloses the same 95.46 cm³": the shared surface has 13,504 triangles of about 2 mm (smallest angle 41.6° on average against 13.6°) and encloses 98.8 cm³ (its voxels 95.6 cm³).
+- **`book/src/tissue/contact.md`:154**, "The atlas was drawn, not solved, and its bodies overlap. The surfaces of the long head of the biceps and of the brachialis beneath it lie up to 2.1 mm inside each other…": on the volume's surfaces neighbours meet on one surface with the same vertices; the deepest point of any muscle inside a bone or another muscle is 0.00 mm, so the offset that forgives the start's overlap has nothing to forgive.
+- A chapter on what fills a limb (R14f section 6, "When an atlas has holes") would quote: at mid-arm the atlas's convex hull leaves 7.2 cm² empty, a 5 mm closing of the muscles and bones only 1.85 cm² (4.3 % of 42.8 cm²), under R14f's 2.1–3.9 cm² of real filler.

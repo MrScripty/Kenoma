@@ -4,6 +4,16 @@ Analysis round, 2026-11-17, on `feature/accurate-arm-baseline` at 5f0b1479, for 
 
 Conventions as in R10a and R11: "computed here" marks a number this round worked out; **(judgement)** marks an opinion rather than a finding. This round reads the repository and the registry, not papers. The only external records read were licence records: Crossref licence deposits and Europe PMC metadata, both read in full, section 7. The legal points in section 3 are **(judgement)**, not legal advice. They are there so that the owner can apply the owner's own rule. They are not offered as a reading of the law.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §4, kept transcribed rows read by a test | 426 | 381 | `tools/research/r14/r14n_closed_sources.py` |
+| §4, same group, register/spec/book matches | 316 | 361 (row total 742 unchanged) | `tools/research/r14/r14n_closed_sources.py` |
+| ettema1998 rows | 414 | 415 | `tools/research/r14/r14n_closed_sources.py` |
+
 ## The answer
 
 R11 dealt with share-alike (SA) and non-commercial (NC) sources. A source with **no open licence** is closed in a stricter sense: it is under ordinary copyright, all rights reserved, or its licence is unknown, and when a licence is unknown, copyright is the default. Most of the registry is in this group. Of 1,346 registry entries, 943 have no open licence by their `licence` field (314 closed, 616 unknown, 13 mixed). For comparison, 148 are SA/NC and 255 are open (CC BY, CC0, public domain, or permissive software licences).

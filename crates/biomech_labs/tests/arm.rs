@@ -958,14 +958,27 @@ fn elbow_strength_plots_the_models_strength_at_both_sizes() -> TestResult {
     let own = Arm::atlas(Tendon::Rigid)?;
     let scaled = Arm::assemble(atlas_definition()?.scaled(stature, mass)?, Tendon::Rigid)?;
     let ratio = mass / own.definition.subject.body_mass_kg;
+    // The men's stature at the model's own body mass.
+    let tall = Arm::assemble(
+        atlas_definition()?.scaled(stature, own.definition.subject.body_mass_kg)?,
+        Tendon::Rigid,
+    )?;
     for (angle, _, _) in measured_torques("flexion")? {
         lab.set("elbow", angle)?;
         let frame = lab.frame();
         let (flexion, extension) = elbow_strength(&scaled, &measured_posture(&scaled, angle)?)?;
         let (own_flexion, own_extension) = elbow_strength(&own, &measured_posture(&own, angle)?)?;
-        for (name, direction, model, model_own) in [
-            ("flexion", "Bending", flexion, own_flexion),
-            ("extension", "Straightening", extension, own_extension),
+        let (tall_flexion, tall_extension) =
+            elbow_strength(&tall, &measured_posture(&tall, angle)?)?;
+        for (name, direction, model, model_own, model_tall) in [
+            ("flexion", "Bending", flexion, own_flexion, tall_flexion),
+            (
+                "extension",
+                "Straightening",
+                extension,
+                own_extension,
+                tall_extension,
+            ),
         ] {
             let close = |found: f64, expected: f64| (found - expected).abs() < 1e-9 * expected;
             // Readouts and both plotted curves are the model's own numbers.
@@ -988,15 +1001,24 @@ fn elbow_strength_plots_the_models_strength_at_both_sizes() -> TestResult {
                 cursor[0] == angle && close(cursor[1], model),
                 "{name} {angle}°"
             );
-            // Scaled in proportion, joint strength grows with body mass alone.
-            assert!((model / model_own - ratio).abs() < 1e-9, "{name} {angle}°");
+            // Body mass enters only through muscle volume, and so peak force:
+            // at one stature, strength is in proportion to body mass. Stature
+            // changes it too (owner's ruling of 2026-11-17: the fibres keep
+            // their length while the paths and moment arms grow), by an amount
+            // that depends on the angle: checked at 90° below.
+            assert!(close(model, ratio * model_tall), "{name} {angle}°");
         }
     }
-    // Stature alone does not change strength; body mass alone changes it in proportion.
+    // Stature alone changes strength; at one stature, body mass changes it
+    // in proportion.
     lab.set("elbow", 90.0)?;
-    let before = readout(&lab.frame(), "Bending: largest torque")?;
+    let at_measured_stature = readout(&lab.frame(), "Bending: largest torque")?;
     lab.set("stature", 1.6)?;
-    assert!((readout(&lab.frame(), "Bending: largest torque")? - before).abs() < 1e-9 * before);
+    let before = readout(&lab.frame(), "Bending: largest torque")?;
+    assert!(
+        before < 0.99 * at_measured_stature,
+        "{before} {at_measured_stature}"
+    );
     lab.set("mass", 0.75 * mass)?;
     assert!(
         (readout(&lab.frame(), "Bending: largest torque")? - 0.75 * before).abs() < 1e-9 * before

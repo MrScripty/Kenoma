@@ -14,7 +14,7 @@ use std::error::Error;
 use std::path::PathBuf;
 
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::tissue_definition::{TissueDefinition, ATLAS_TISSUE_JSON};
+use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::ATLAS_ARM_JSON;
 
 /// The directory of the variant `KENOMA_VARIANT` names, if any.
@@ -60,12 +60,39 @@ pub fn arm_definition() -> Result<ArmDefinition, Box<dyn Error>> {
     Ok(serde_json::from_str(&arm_json()?)?)
 }
 
-/// The tissue definition: the variant's or the committed one.
+/// The tissue definition: the variant's, when it has one; otherwise the one
+/// `TISSUE_PATH` names (`solver::tissue_definition`: the committed atlas
+/// surfaces, or with `surfaces=volume` the labelled volume's).
 pub fn tissue() -> Result<TissueDefinition, Box<dyn Error>> {
-    Ok(TissueDefinition::from_json(&text(
-        "tissue.json",
-        ATLAS_TISSUE_JSON,
-    )?)?)
+    if let Some(directory) = directory() {
+        let path = directory.join("tissue.json");
+        if path.exists() {
+            let text = std::fs::read_to_string(&path)
+                .map_err(|error| format!("{}: {error}", path.display()))?;
+            return Ok(TissueDefinition::from_json(&text)?);
+        }
+        if !directory.is_dir() {
+            return Err(format!(
+                "KENOMA_VARIANT names {}, which has not been built (cargo run -p arm_builder -- \
+                 --variants)",
+                directory.display()
+            )
+            .into());
+        }
+    }
+    super::solver::tissue_definition()
+}
+
+/// The variant's tissue definition, or the committed atlas one (not the
+/// surfaces `TISSUE_PATH` names): the line model the curl is compared with.
+pub fn atlas_tissue() -> Result<TissueDefinition, Box<dyn Error>> {
+    match directory()
+        .map(|d| d.join("tissue.json"))
+        .filter(|p| p.exists())
+    {
+        Some(_) => tissue(),
+        None => Ok(TissueDefinition::atlas()?),
+    }
 }
 
 /// The variant's name, for the logs ("committed" when none is named).

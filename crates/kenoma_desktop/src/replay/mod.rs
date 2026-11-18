@@ -16,13 +16,19 @@
 //! - [`playback`] — which frame is shown and how it moves on.
 //! - [`geometry`] — the cut plane and finding the point under the pointer.
 //! - [`player`] — the interface.
-//! - [`open`] — the dialog that chooses the files.
+//! - [`section`] — cutting a closed surface exactly at the cut plane and
+//!   filling the cut face.
+//! - [`open`] — the dialog that chooses the files, drawn in the window;
+//!   `native_dialog` — the desktop's own, beside it.
 
 pub mod geometry;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native_dialog;
 pub mod open;
 pub mod playback;
 pub mod player;
 pub mod run;
+pub mod section;
 pub mod stress;
 
 pub use open::{DialogOutcome, OpenDialog};

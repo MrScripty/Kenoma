@@ -8,12 +8,20 @@
 //! opened; the player only looks values up. The files are read as untrusted
 //! input: each is checked against the other and against the model this
 //! build carries, and a mismatch is refused with the reason, not drawn.
+//!
+//! A stress file of format version 2 names the recording it was written
+//! with ([`biomech_arm::tissue_recording::RunIdentity`]: the recording's
+//! format version and the SHA-256 of its bytes); one that names another
+//! recording is refused. A version 1 stress file names none: it opens, after
+//! the checks of muscles, vertex counts and frame times, with a warning.
+//! A recording of version 2 states the load the arm carried; one of version
+//! 1 does not, and the player says so.
 
 use std::path::{Path, PathBuf};
 
 use biomech::model::Tendon;
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::tissue_recording::{Recording, RecordingError};
+use biomech_arm::tissue_recording::{RecordedLoad, Recording, RecordingError, RunIdentity};
 use biomech_arm::tissue_stress::{StressHeader, StressRecording, TissueStressError};
 use biomech_arm::Arm;
 use glam::{Mat3, Mat4, Vec3};
@@ -84,6 +92,17 @@ pub struct BoneTrack {
     pub poses: Vec<Mat4>,
 }
 
+/// What the recording says about the load the arm carried.
+#[derive(Clone, Debug, PartialEq)]
+pub enum LoadInfo {
+    /// A version 1 recording: the load is named only in its description.
+    NotRecorded,
+    /// A version 2 recording that carried nothing.
+    None,
+    /// The load the run carried.
+    Held(RecordedLoad),
+}
+
 /// A run, ready to replay.
 #[derive(Debug)]
 pub struct ReplayRun {
@@ -95,13 +114,24 @@ pub struct ReplayRun {
     /// What was recorded, in the recording's own words.
     pub description: String,
     pub coordinates: Vec<String>,
+    /// The recording's format version.
+    pub recording_version: u32,
+    /// The recording's identity, as a stress file names it.
+    pub identity: RunIdentity,
+    /// The load the arm carried, as far as the recording states it.
+    pub load: LoadInfo,
+    /// What the reader should know about the files that did not stop them
+    /// opening (for example, a stress file that does not name its run).
+    pub warnings: Vec<String>,
     pub frame_interval: f64,
     pub lattice_spacing: f64,
     pub frames: Vec<RunFrame>,
     pub muscles: Vec<MuscleTrack>,
     pub bones: Vec<BoneTrack>,
-    /// Where the landmark `grip` is in each frame (the held weight's place),
-    /// when the arm has that landmark.
+    /// Where the held weight is in each frame: at the landmark the
+    /// recording's load names, or, in a recording that does not state its
+    /// load, at the landmark `grip`, when the arm has it. `None` when the
+    /// run carried nothing.
     pub grip: Option<Vec<Vec3>>,
     pub stress: Option<StressTrack>,
     /// The smallest box holding every muscle and bone vertex in every frame.
@@ -148,7 +178,14 @@ impl ReplayRun {
         tissue: &TissueDefinition,
     ) -> Result<Self, ReplayError> {
         let recording = Recording::from_bytes(run)?;
+        let identity = RunIdentity::of_recording_file(run)?;
         let header = &recording.header;
+        let load = match (&header.load, recording.load_recorded()) {
+            (_, false) => LoadInfo::NotRecorded,
+            (None, true) => LoadInfo::None,
+            (Some(load), true) => LoadInfo::Held(load.clone()),
+        };
+        let mut warnings = Vec::new();
         if header.arm != tissue.arm {
             return Err(ReplayError::NotThisModel(format!(
                 "the recording is of `{}`, the tissue definition of `{}`",
@@ -203,11 +240,47 @@ impl ReplayRun {
             })
             .collect();
 
-        let (bones, grip) = place_bones(tissue, &header.coordinates, &frames)?;
+        let landmark = match &load {
+            LoadInfo::NotRecorded => Some("grip"),
+            LoadInfo::None => None,
+            LoadInfo::Held(load) => Some(load.landmark.as_str()),
+        };
+        let (bones, grip) = place_bones(tissue, &header.coordinates, &frames, landmark)?;
+        if let (LoadInfo::Held(load), None) = (&load, &grip) {
+            warnings.push(format!(
+                "The recording's load is held at the landmark `{}`, which the arm this build \
+                 carries does not have: the weight is not drawn.",
+                load.landmark
+            ));
+        }
 
-        let stress = stress
-            .map(|bytes| StressTrack::new(read_stress(bytes)?, &recording))
-            .transpose()?;
+        let stress = match stress {
+            Some(bytes) => {
+                let file = read_stress(bytes)?;
+                match &file.header.run {
+                    Some(theirs) if *theirs != identity => {
+                        return Err(ReplayError::NotThisRun(format!(
+                            "it was written with the version {} recording whose SHA-256 begins \
+                             {}, and this recording (version {}) begins {}",
+                            theirs.recording_version,
+                            theirs.short(),
+                            identity.recording_version,
+                            identity.short()
+                        )));
+                    }
+                    Some(_) => {}
+                    None => warnings.push(
+                        "The stress file does not name the run it was written with (it was \
+                         written before stress files did): it was matched to this recording \
+                         only by its muscles, vertex counts and frame times, so it may belong \
+                         to another run of the same model."
+                            .to_owned(),
+                    ),
+                }
+                Some(StressTrack::new(file, &recording)?)
+            }
+            None => None,
+        };
 
         let mut low = Vec3::splat(f32::INFINITY);
         let mut high = Vec3::splat(f32::NEG_INFINITY);
@@ -236,6 +309,10 @@ impl ReplayRun {
             arm: header.arm.clone(),
             description: header.description.clone(),
             coordinates: header.coordinates.clone(),
+            recording_version: recording.version,
+            identity,
+            load,
+            warnings,
             frame_interval: header.frame_interval,
             lattice_spacing: header.lattice_spacing,
             frames,
@@ -269,7 +346,7 @@ fn read_stress(bytes: &[u8]) -> Result<StressRecording, ReplayError> {
             .map(u32::from_le_bytes)
     };
     let version = word(8).ok_or(TissueStressError::NotAStressFile)?;
-    if version != biomech_arm::tissue_stress::STRESS_VERSION {
+    if !biomech_arm::tissue_stress::READ_VERSIONS.contains(&version) {
         return Err(TissueStressError::Version { found: version }.into());
     }
     let length = word(12).ok_or(TissueStressError::NotAStressFile)? as usize;
@@ -306,7 +383,8 @@ fn read_stress(bytes: &[u8]) -> Result<StressRecording, ReplayError> {
     }
 }
 
-/// The bones of the arm placed in every frame, and where the grip is.
+/// The bones of the arm placed in every frame, and where the landmark
+/// `landmark` (the held weight's) is.
 ///
 /// The arm is the atlas arm with every joint held at its atlas angle except
 /// the recorded coordinates, as the tissue runs are made
@@ -318,6 +396,7 @@ fn place_bones(
     tissue: &TissueDefinition,
     coordinates: &[String],
     frames: &[RunFrame],
+    landmark: Option<&str>,
 ) -> Result<(Vec<BoneTrack>, Option<Vec<Vec3>>), ReplayError> {
     let model =
         |what: &str, error: &dyn std::fmt::Display| ReplayError::Model(format!("{what}: {error}"));
@@ -429,11 +508,13 @@ fn place_bones(
         });
     }
 
-    let grip = arm
-        .definition
-        .landmarks
-        .iter()
-        .find(|mark| mark.name == "grip")
+    let grip = landmark
+        .and_then(|name| {
+            arm.definition
+                .landmarks
+                .iter()
+                .find(|mark| mark.name == name)
+        })
         .and_then(|mark| {
             let body = arm.body(&mark.body)?;
             let at = nalgebra::Vector3::from(mark.at);

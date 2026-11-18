@@ -1,0 +1,291 @@
+//! The laboratory of the chapter "Even triangles". Its readouts must
+//! reproduce the chapter's worked example and steps, and the remeshing must
+//! agree with an independent answer: a sphere, whose surface, volume and
+//! distance are known exactly.
+
+#![allow(clippy::indexing_slicing)] // see the biomech crate root
+
+use std::error::Error;
+use std::f64::consts::PI;
+
+use biomech::geometry::mesh::TriangleMesh;
+use biomech::geometry::remesh::{hausdorff_distance, remesh, smallest_angles, Options};
+use biomech_labs::view::Frame;
+use biomech_labs::{create, Lab};
+use nalgebra::Vector3;
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+fn readout(frame: &Frame, label: &str) -> Result<f64, String> {
+    frame
+        .readouts
+        .iter()
+        .find(|r| r.label == label)
+        .map(|r| r.value)
+        .ok_or_else(|| format!("no readout named {label}"))
+}
+
+/// A ball of radius `radius` as `rings` rings of `segments` vertices
+/// between two poles: the triangles at the poles are long and thin, as
+/// the atlas's are.
+fn globe(radius: f64, rings: usize, segments: usize) -> Result<TriangleMesh, Box<dyn Error>> {
+    let mut vertices = vec![Vector3::new(0.0, 0.0, radius)];
+    for ring in 1..rings {
+        let theta = PI * ring as f64 / rings as f64;
+        for s in 0..segments {
+            let phi = 2.0 * PI * s as f64 / segments as f64;
+            vertices.push(
+                Vector3::new(
+                    theta.sin() * phi.cos(),
+                    theta.sin() * phi.sin(),
+                    theta.cos(),
+                ) * radius,
+            );
+        }
+    }
+    vertices.push(Vector3::new(0.0, 0.0, -radius));
+    let south = (vertices.len() - 1) as u32;
+    let at = |ring: usize, s: usize| (1 + (ring - 1) * segments + s % segments) as u32;
+    let mut triangles = Vec::new();
+    for s in 0..segments {
+        triangles.push([0, at(1, s), at(1, s + 1)]);
+        triangles.push([south, at(rings - 1, s + 1), at(rings - 1, s)]);
+    }
+    for ring in 1..rings - 1 {
+        for s in 0..segments {
+            triangles.push([at(ring, s), at(ring + 1, s), at(ring + 1, s + 1)]);
+            triangles.push([at(ring, s), at(ring + 1, s + 1), at(ring, s + 1)]);
+        }
+    }
+    let mesh = TriangleMesh::new(vertices, triangles)?;
+    Ok(if mesh.signed_volume() < 0.0 {
+        mesh.flipped()
+    } else {
+        mesh
+    })
+}
+
+/// Remeshing a ball drawn with slivers at its poles: the new surface is
+/// closed, its corners lie on the old surface and so within the old
+/// surface's sag of the true ball, its volume stays within the sag of the
+/// ball's, and the slivers are gone. All of this is checked against the
+/// ball itself, not against the remesher's own measures.
+#[test]
+fn remeshing_a_ball_keeps_it_round_and_removes_its_slivers() -> TestResult {
+    let radius = 0.02;
+    let globe = globe(radius, 24, 48)?;
+    let options = Options {
+        target_edge: 0.003,
+        keep_regions: false,
+    };
+    let surfaces = remesh(&globe, &[], options, 6)?;
+    let (ball, _) = surfaces.last().ok_or("no surface")?;
+    assert!(ball.topology().is_closed_and_oriented());
+    // The globe's own facets stand off the ball by at most the sag of its
+    // longest edge, L²/8R; every corner of the remeshed ball lies on them.
+    let longest = biomech::geometry::remesh::edge_lengths(&globe)
+        .last()
+        .copied()
+        .ok_or("no edges")?;
+    let sag = longest * longest / (8.0 * radius);
+    for v in ball.vertices() {
+        let r = v.norm();
+        assert!(r <= radius + 1e-12 && r >= radius - sag - 1e-12, "{r}");
+    }
+    let exact = 4.0 / 3.0 * PI * radius.powi(3);
+    let new_edge = biomech::geometry::remesh::edge_lengths(ball)
+        .last()
+        .copied()
+        .ok_or("no edges")?;
+    // Corners no further out than R enclose no more than the ball. A
+    // triangle with corners at least r₀ from the centre and sides of at
+    // most e has a circumradius of at most e/√3, so its plane passes at
+    // least √(r₀² − e²/3) from the centre, and the surface encloses the
+    // ball of that radius.
+    let r0 = radius - sag;
+    let least = 4.0 / 3.0 * PI * (r0 * r0 - new_edge * new_edge / 3.0).powf(1.5);
+    let volume = ball.signed_volume();
+    assert!(
+        volume <= exact && volume >= least,
+        "{volume} not in {least}..{exact}"
+    );
+    let slivers = |mesh: &TriangleMesh| {
+        smallest_angles(mesh).iter().filter(|&&a| a < 20.0).count() as f64
+            / mesh.triangles().len() as f64
+    };
+    assert!(slivers(&globe) > 0.04, "the globe has slivers at its poles");
+    assert!(slivers(ball) < 0.01, "{}", slivers(ball));
+    let edges = biomech::geometry::remesh::edge_lengths(ball);
+    let median = biomech::geometry::remesh::percentile(&edges, 0.5);
+    assert!(median > 0.6 * 0.003 && median < 1.2 * 0.003, "{median}");
+    assert!(hausdorff_distance(ball, &globe)? < 2.0 * sag + 1e-9);
+    Ok(())
+}
+
+fn near(value: f64, expected: f64, tolerance: f64, what: &str) {
+    assert!(
+        (value - expected).abs() <= tolerance,
+        "{what}: {value}, expected {expected} ± {tolerance}"
+    );
+}
+
+/// The chapter's worked example and the steps of its "Try it" section,
+/// read from the laboratory's readouts.
+#[test]
+fn the_laboratory_reproduces_the_chapter() -> TestResult {
+    let mut lab = create("remesh")?;
+    // At rest the laboratory shows its default: 4 mm, five iterations,
+    // the attachments kept.
+    let frame = lab.frame();
+    near(readout(&frame, "Iteration shown")?, 5.0, 0.0, "iteration");
+    let triangles = readout(&frame, "Triangles")?;
+    near(triangles, 2634.0, 0.0, "triangles");
+    near(readout(&frame, "Median edge")?, 4.05, 0.005, "median edge");
+    near(
+        readout(&frame, "Longest edge")?,
+        6.20,
+        0.005,
+        "longest edge",
+    );
+    near(
+        readout(&frame, "Median smallest angle")?,
+        52.6,
+        0.05,
+        "median angle",
+    );
+    near(
+        readout(&frame, "Triangles with smallest angle under 20°")?,
+        1.29,
+        0.005,
+        "under 20°",
+    );
+    near(
+        readout(
+            &frame,
+            "Farthest distance between the new and the atlas surface",
+        )?,
+        2.25,
+        0.005,
+        "distance",
+    );
+    near(readout(&frame, "Change of volume")?, -2.51, 0.005, "volume");
+    near(
+        readout(
+            &frame,
+            "Offset of the whole surface that would restore the volume",
+        )?,
+        0.133,
+        0.0005,
+        "offset",
+    );
+    near(
+        readout(&frame, "Change of the area of the insertion on the radius")?,
+        -11.5,
+        0.05,
+        "insertion",
+    );
+    // The worked example: a surface of 189.8 cm² in equilateral triangles
+    // of side 4 mm needs area ÷ (√3/4 × 16 mm²) triangles. The remeshed
+    // surface comes within 5 % of that count.
+    let mut atlas = create("remesh")?;
+    atlas.set("iterations", 0.0)?;
+    let first = atlas.frame();
+    near(
+        readout(&first, "Triangles")?,
+        1416.0,
+        0.0,
+        "atlas triangles",
+    );
+    near(
+        readout(&first, "Longest edge")?,
+        49.33,
+        0.005,
+        "atlas longest edge",
+    );
+    near(
+        readout(&first, "Triangles with smallest angle under 10°")?,
+        50.8,
+        0.05,
+        "atlas under 10°",
+    );
+    near(
+        readout(&first, "Triangles with smallest angle under 20°")?,
+        78.4,
+        0.05,
+        "atlas under 20°",
+    );
+    let area = 100.0 * readout(&first, "Area of the surface")?; // mm²
+    near(area, 18_982.0, 1.0, "atlas area");
+    let ideal = area / (3f64.sqrt() / 4.0 * 16.0);
+    near(ideal, 2740.0, 1.0, "ideal count");
+    assert!((triangles - ideal).abs() < 0.05 * ideal);
+    // Step 3: with the boundaries free the insertion's triangles are lost.
+    lab.set("attachments", 1.0)?;
+    let free = lab.frame();
+    near(
+        readout(&free, "Change of the area of the insertion on the radius")?,
+        -100.0,
+        1e-9,
+        "insertion, free",
+    );
+    near(
+        readout(&free, "Triangles with smallest angle under 20°")?,
+        0.32,
+        0.005,
+        "free under 20°",
+    );
+    // Step 4: on 8 mm triangles the thin tendons are lost.
+    lab.set("attachments", 0.0)?;
+    lab.set("edge", 8.0)?;
+    let coarse = lab.frame();
+    near(
+        readout(&coarse, "Change of volume")?,
+        -9.2,
+        0.05,
+        "volume at 8 mm",
+    );
+    near(
+        readout(
+            &coarse,
+            "Farthest distance between the new and the atlas surface",
+        )?,
+        5.84,
+        0.005,
+        "distance at 8 mm",
+    );
+    Ok(())
+}
+
+fn print_all(lab: &dyn Lab) {
+    for r in lab.frame().readouts {
+        println!("{}: {} {}", r.label, r.value, r.unit);
+    }
+}
+
+/// Prints the readouts for the settings the chapter uses (run by hand with
+/// `--ignored --nocapture`).
+#[test]
+#[ignore = "a measurement for the chapter, printed"]
+fn measure_the_remeshing_for_the_chapter() -> TestResult {
+    let mut lab = create("remesh")?;
+    for (edge, iterations, attachments) in [
+        (4.0, 0.0, 0.0),
+        (4.0, 1.0, 0.0),
+        (4.0, 5.0, 0.0),
+        (4.0, 10.0, 0.0),
+        (4.0, 5.0, 1.0),
+        (3.0, 5.0, 0.0),
+        (8.0, 5.0, 0.0),
+    ] {
+        let start = std::time::Instant::now();
+        lab.set("edge", edge)?;
+        lab.set("iterations", iterations)?;
+        lab.set("attachments", attachments)?;
+        println!(
+            "== edge {edge} iterations {iterations} attachments {attachments} ({:?} for three rebuilds)",
+            start.elapsed()
+        );
+        print_all(lab.as_ref());
+    }
+    Ok(())
+}

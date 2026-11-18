@@ -11,6 +11,7 @@
 
 pub mod cartilage_layers;
 pub mod definition;
+pub mod elbow_seating;
 pub mod ligament_solids;
 pub mod real_elbow;
 mod scaling;
@@ -21,6 +22,9 @@ pub mod tissue_elbow;
 pub mod tissue_mass;
 pub mod tissue_recording;
 pub mod tissue_stress;
+pub mod tissue_surfaces;
+
+pub use scaling::SHORTEST_TENDON;
 
 use biomech::model::{Model, Muscle, Tendon};
 use biomech::multibody::{Joint, Kinematics, LinkSpec, Multibody, MultibodyError};

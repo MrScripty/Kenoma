@@ -1,0 +1,105 @@
+# Sources of the book's chapters on the tissue's inertia, its damping and its
+# energy ledger (solving/inertia.md, solving/damping.md,
+# solving/energy-ledger.md), registered 2026-11-17. Records were checked
+# against Crossref or arXiv on that date; where a full text was read, the
+# entry says where. Round R13b
+# (docs/plans/accurate-arm-baseline/reports/r13b-tissue-damping-energy.md)
+# and R14j (r14j-integrator-contact-numerics.md) proposed most of these ids.
+
+[mooney2013]
+citation = "Mooney K, Warner M, Stokes M (2013). Symmetry and within-session reliability of mechanical properties of biceps brachii muscles in healthy young adult males using the MyotonPRO device. Working Papers in the Health Sciences 1(3), University of Southampton, ISSN 2051-6266."
+url = "https://www.southampton.ac.uk/assets/centresresearch/documents/wphs/Symmetry%20and%20withinsession%20reliability.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "not stated (institutional working paper, read at the University of Southampton's site)"
+notes = "Read in full (pdftotext). 21 healthy men aged 18-35, relaxed biceps brachii belly, MyotonPRO impulses. Table: frequency 14.8 (0.9) Hz, logarithmic decrement 1.06 (0.12) and 1.01 (0.10) in two sets; within-session ICC above 0.95. The oscillation includes the probe, so it is tissue and probe together (R13b section 2.3). A decrement of 1.06 is a damping ratio of 0.166 and 0.35 of the amplitude kept per period (computed with the conversion of Kenoma.Tissue.decrement_damping_ratio)."
+
+[klatt2009ismrm]
+citation = "Klatt D, Hamhaber U, Papazoglou S, Rettig K, Nuzha H, Braun J, Sack I (2009). Multifrequency MR elastography on human thigh muscle in relaxation and in contraction. Proceedings of the International Society for Magnetic Resonance in Medicine 17:2499."
+url = "https://cds.ismrm.org/protected/09MProceedings/PDFfiles/02499.pdf"
+read = "full"
+verified = "2026-11-17"
+licence = "not stated (conference abstract, one page)"
+notes = "The one-page abstract read in full (pdftotext). Quadriceps of four men, relaxed and contracted, multifrequency MR elastography at 25, 37.5, 50 and 62.5 Hz, fitted with a springpot law; the exponent alpha lies between 0.24 and 0.29 on the figure's axis, slightly higher in contraction. A springpot of exponent alpha has loss tangent tan(alpha pi/2), 0.40-0.49 here (R13b section 2.1)."
+
+[wakeling2002]
+citation = "Wakeling JM, Nigg BM, Rozitis AI (2002). Muscle activity damps the soft tissue resonance that occurs in response to pulsed and continuous vibrations. Journal of Applied Physiology 93(3):1093-1103."
+doi = "10.1152/japplphysiol.00142.2002"
+url = "https://doi.org/10.1152/japplphysiol.00142.2002"
+read = "full"
+verified = "2026-11-17"
+licence = "journal copyright; round R13b read an author-posted copy of the published version"
+notes = "Record checked at Crossref 2026-11-17; full text read by round R13b (section 2.1). Leg soft-tissue compartments of 20 standing subjects on a vibrating platform: resonance near 14-16 Hz under white noise, free vibration after 10 Hz pulses at 9.2-11.5 Hz; the vibrations are 'strongly damped with typically no more than a couple of cycles', and muscle activity raises the damping."
+
+[mutungi-ranatunga-1996]
+citation = "Mutungi G, Ranatunga KW (1996). The viscous, viscoelastic and elastic characteristics of resting fast and slow mammalian (rat) muscle fibres. Journal of Physiology 496(3):827-836."
+doi = "10.1113/jphysiol.1996.sp021730"
+url = "https://doi.org/10.1113/jphysiol.1996.sp021730"
+read = "abstract"
+verified = "2026-11-17"
+notes = "Record checked at Crossref 2026-11-17; abstract read by round R13b (section 3.1(a)). Resting rat fibre bundles at 10 degrees C: a viscoelastic relaxation time of 44 ms (slow, soleus) and 11 ms (fast, EDL), which lies inside the 5-30 Hz band of the soft tissue's wobble. A lead, not a model input."
+
+[vanloocke2008]
+citation = "Van Loocke M, Lyons CG, Simms CK (2008). Viscoelastic properties of passive skeletal muscle in compression: stress-relaxation behaviour and constitutive modelling. Journal of Biomechanics 41(7):1555-1566."
+doi = "10.1016/j.jbiomech.2008.02.007"
+url = "https://orbi.umons.ac.be/bitstream/20.500.12907/14219/1/ (author's copy)"
+read = "full"
+verified = "2026-11-17"
+licence = "journal copyright; author's personal copy in the UMONS repository"
+notes = "Record checked at Crossref 2026-11-17; abstract, sections 3-4 and Table 1 read by round R13b. Porcine muscle in unconfined compression, stress relaxation fitted by a five-term Prony series with time constants fixed at 0.6, 6, 30, 60 and 300 s: slow relaxation that cannot damp a vibration of about 75 ms period."
+
+[nudel2019]
+citation = "Nudel I, Hadas O, deBotton G (2019). Experimental study of muscle permeability under various loading conditions. Biomechanics and Modeling in Mechanobiology 18(4):1189-1195."
+doi = "10.1007/s10237-019-01138-0"
+url = "https://doi.org/10.1007/s10237-019-01138-0"
+read = "abstract"
+verified = "2026-11-17"
+notes = "Record checked at Crossref 2026-11-17; abstract read by round R13b (section 3.1(c)). Hydraulic permeability of muscle between 80 and 230 mm^4/(N s) under physiological loading, falling with pre-compression; R13b's estimate from it puts the drainage time over a belly's centimetres at tens of seconds or more."
+
+[brown2018-dissipative]
+citation = "Brown GE, Overby M, Forootaninia Z, Narain R (2018). Accurate dissipative forces in optimization integrators. ACM Transactions on Graphics 37(6):282."
+doi = "10.1145/3272127.3275011"
+url = "https://doi.org/10.1145/3272127.3275011"
+read = "abstract"
+verified = "2026-11-17"
+notes = "Record checked at Crossref 2026-11-17; abstract read by round R13b. Dissipative forces such as damping written into the incremental potential of an optimisation integrator, with the metric lagged to the step's start, as the tissue's viscous term does."
+
+[hall2006-rayleigh]
+citation = "Hall JF (2006). Problems encountered from the use (or misuse) of Rayleigh damping. Earthquake Engineering & Structural Dynamics 35(5):525-545."
+doi = "10.1002/eqe.541"
+url = "https://doi.org/10.1002/eqe.541"
+read = "registry"
+verified = "2026-11-17"
+notes = "Bibliographic record only (Crossref, 2026-11-17). Cited for the existence of a literature on spurious damping forces from Rayleigh damping, as its title states."
+
+[newmark-1959]
+citation = "Newmark NM (1959). A method of computation for structural dynamics. Journal of the Engineering Mechanics Division (ASCE) 85(3):67-94."
+doi = "10.1061/JMCEA3.0000098"
+url = "https://doi.org/10.1061/JMCEA3.0000098"
+read = "registry"
+verified = "2026-11-17"
+notes = "Bibliographic record only (Crossref, 2026-11-17). The origin of the Newmark family of integrators, of which the trapezoidal rule (beta 1/4, gamma 1/2) is one member. The formulas the book uses are the code's (biomech::tissue::dynamics::Integrator) and are checked by tests and Lean statements there."
+
+[wood-bossak-zienkiewicz-1980]
+citation = "Wood WL, Bossak M, Zienkiewicz OC (1980). An alpha modification of Newmark's method. International Journal for Numerical Methods in Engineering 15(10):1562-1566."
+doi = "10.1002/nme.1620151011"
+url = "https://doi.org/10.1002/nme.1620151011"
+read = "registry"
+verified = "2026-11-17"
+notes = "Bibliographic record only (Crossref, 2026-11-17). The Bossak member of the Newmark family, which weights the inertia between the two ends of the step. Its parameters in terms of the spectral radius rho_inf are the standard ones, checked by computation in round R14j (section 2.1)."
+
+[chung-hulbert-1993]
+citation = "Chung J, Hulbert GM (1993). A time integration algorithm for structural dynamics with improved numerical dissipation: the generalized-alpha method. Journal of Applied Mechanics 60(2):371-375."
+doi = "10.1115/1.2900803"
+url = "https://doi.org/10.1115/1.2900803"
+read = "registry"
+verified = "2026-11-17"
+notes = "Bibliographic record only (Crossref, 2026-11-17). The generalised-alpha family, whose member with alpha_f = 0 is Bossak's."
+
+[acary2014-energy]
+citation = "Acary V (2014). Energy conservation and dissipation properties of time-integration methods for the nonsmooth elastodynamics with contact. INRIA research report RR-8602; arXiv:1410.2499."
+url = "https://arxiv.org/abs/1410.2499"
+read = "abstract"
+verified = "2026-11-17"
+licence = "arXiv"
+notes = "Record checked at arXiv 2026-11-17. Round R14j read the abstract, introduction, the remarks of section 5 and the conclusion: no time-stepping scheme meets a contact constraint at both the position and the velocity level while also conserving energy (citing Krause and Walloth 2012); Newmark-type schemes applied directly to unilateral contact can blow up in energy or make contact velocities oscillate."

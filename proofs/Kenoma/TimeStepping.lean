@@ -441,6 +441,23 @@ theorem trapezoidal_damped_energy (m c k h x0 v0 a0 x1 v1 a1 : ℝ)
   subst hx hv
   linear_combination (h * (2 * v0 + h / 2 * (a0 + a1)) / 4) * (e0 + e1)
 
+/-- **Backward Euler with a damper loses the damper's work and more of its
+own.** With `x₁ = x₀ + h v₁` and `m (v₁ − v₀) = −h (c v₁ + k x₁)`, one step of
+length `h` lowers the energy `m v²/2 + k x²/2` by exactly
+`c h v₁² + m (v₁ − v₀)²/2 + k (x₁ − x₀)²/2`: the damper's work at the end
+speed, and on top of it a loss made by the rule alone. The energy ledger books
+the first part as viscous and the rest as numerical (chapter "Keeping the books
+on energy"). Rust items: `tissue::dynamics::Integrator::BackwardEuler` with
+`tissue::viscosity::RateRule::Backward`, and the ledger's
+`EnergyStep::numerical`. -/
+theorem backwardEuler_damped_energy (m c k h x0 v0 x1 v1 : ℝ)
+    (hx : x1 = x0 + h * v1)
+    (hv : m * (v1 - v0) = -h * (c * v1 + k * x1)) :
+    (m * v1 ^ 2 / 2 + k * x1 ^ 2 / 2) - (m * v0 ^ 2 / 2 + k * x0 ^ 2 / 2)
+      = -(c * h * v1 ^ 2) - (m * (v1 - v0) ^ 2 / 2 + k * (x1 - x0) ^ 2 / 2) := by
+  subst hx
+  linear_combination v1 * hv
+
 end
 
 end Kenoma.TimeStepping

@@ -387,16 +387,27 @@ impl Lab for FitToPersonLab {
             "deleva1996",
             "Proportional scaling of body segments to another stature and body mass.",
         );
+        cite(
+            &mut sources,
+            "son2024",
+            "In 34 legs no muscle's fibre length followed body mass or bone length: fibre lengths are not scaled.",
+        );
+        cite(
+            &mut sources,
+            "murray2000",
+            "In ten arms fascicle length followed bone length only in brachioradialis and ECRL.",
+        );
         Description {
             name: "fit-to-person".into(),
             title: "One man's arm made another person's size".into(),
             summary: format!(
                 "The arm model is of one man, {} m and {} kg. Choose a person whose strength was \
-                 measured: the model is scaled in proportion to that person's stature, with its \
-                 muscle volume grown either with body mass or with stature cubed, and the \
-                 largest torque it can hold in six motions is set beside the person's. Playing \
-                 the lab shows each of the ten people in turn. Scaling keeps the atlas man's shape: no person's own bones, muscles or attachments \
-                 enter.",
+                 measured: the model's bones, muscle paths and moment arms are scaled to that \
+                 person's stature, its muscle volume is grown either with body mass or with \
+                 stature cubed, its optimal fibre lengths are left as they are, and the largest \
+                 torque it can hold in six motions is set beside the person's. Playing the lab \
+                 shows each of the ten people in turn. Scaling keeps the atlas man's shape: no \
+                 person's own bones, muscles or attachments enter.",
                 subject.stature_m, subject.body_mass_kg
             ),
             controls: self.panel.controls(),
@@ -462,11 +473,10 @@ impl Lab for FitToPersonLab {
         readouts.push(readout("Body mass", person.body_mass, "kg"));
         readouts.push(readout("Every length ×", length, ""));
         readouts.push(readout("Every muscle volume ×", volume, ""));
-        readouts.push(readout(
-            "Every maximum isometric force ×",
-            volume / length,
-            "",
-        ));
+        // Optimal fibre length does not follow body size (Son, Ward &
+        // Lieber 2024), so the force grows with the volume alone.
+        readouts.push(readout("Every optimal fibre length ×", 1.0, ""));
+        readouts.push(readout("Every maximum isometric force ×", volume, ""));
         let model = self.model_for(index);
         for (((motion, model), measured), own) in MOTIONS
             .iter()

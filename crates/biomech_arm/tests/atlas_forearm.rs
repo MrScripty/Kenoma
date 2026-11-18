@@ -817,8 +817,10 @@ fn wrist_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     let mean = |ratios: &[f64]| ratios.iter().sum::<f64>() / ratios.len() as f64;
     let (flexion, extension) = (mean(&flexion_ratios), mean(&extension_ratios));
     println!("mean ratio of model to measured: flexion {flexion:.2}, extension {extension:.2}");
-    // In flexion the model holds about nine tenths of what these men did.
-    assert!((0.75..=1.0).contains(&flexion), "flexion {flexion:.2}");
+    // In flexion the model holds about what these men did: 1.01 of it on
+    // average with fibre lengths left unchanged by scaling (owner's ruling of
+    // 2026-11-17), 0.98 when they were scaled with stature.
+    assert!((0.9..=1.1).contains(&flexion), "flexion {flexion:.2}");
     // In extension it holds little more than half, although it matches the
     // ten men of the other study above: these five were twice as strong in
     // wrist extension as those ten (14.0 against 7.1 N·m). The test holds

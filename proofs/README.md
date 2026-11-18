@@ -45,10 +45,18 @@ explicitly (`Kenoma.Muscle.activeTerm`).
 | `Kenoma/Muscle.lean` | Muscle curves, activation dynamics, pennation, fibre–tendon balance |
 | `Kenoma/Ligament.lean` | Ligament force law |
 | `Kenoma/Path.lean` | Path length, moment arms, wrapping |
-| `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems; the tissue integrators (backward Euler, trapezoidal), the step as a minimisation, and the damped trapezoidal step's energy loss |
+| `Kenoma/TimeStepping.lean` | Euler rules, Runge–Kutta 4, Dormand–Prince, TR-BDF2 on linear test problems; the tissue integrators (backward Euler, trapezoidal), the step as a minimisation, and the damped trapezoidal and backward Euler steps' energy loss |
 | `Kenoma/Control.lean` | Least-effort load sharing and its box-constrained solver |
-| `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance |
+| `Kenoma/Tissue.lean` | Isochoric neo-Hookean law, volumetric energy, uniaxial benchmarks; the Kelvin–Voigt damping's sign and rigid-motion invariance; decrement and damping ratio |
 | `Kenoma/Rigid.lean` | Double-pendulum mass matrix, pendulum energy |
+| `Kenoma/Shape.lean` | Area of a Fourier section, Cavalieri's rule, fibres pushed forward through a parametrisation, the Bernstein test for a brick's Jacobian, the discrete maximum principle |
+| `Kenoma/Interfaces.lean` | An embedded point's force and moment shared among its carriers; the penalty and tie energies; nodal forces of a uniform pressure by segment integration; the IPC barrier's derivatives, clamp, growth and convexity; the step cut below the time of impact |
+| `Kenoma/Sheets.lean` | Incompressible membrane thickness and matrix stress, Laplace's law for a ring of sides, beam-theory recovery of a rod's stress |
+| `Kenoma/Convergence.lean` | The order of convergence read from three answers; Richardson extrapolation |
+| `Kenoma/Stress.lean` | Symmetry of the Cauchy stress, fibre stress between the principal stresses, von Mises without pressure, the nodal average and the checkerboard, patch fits |
+| `Kenoma/Elements.lean` | Quadratic weights, the mean volume ratio, counting volume conditions, ties at a 2:1 edge, the quadratic B-spline |
+| `Kenoma/Lattice.lean` | Trilinear weights (sum to one, carry affine motions), the weight of a cut brick shared among its corners, copies of a brick for each piece of its material |
+| `Kenoma/Newton.lean` | A mass term or shift larger than the worst downward curvature makes the stiffness positive definite |
 | `claims.toml` | The registry: one entry per theorem |
 | `check.sh` | Clean build and audit of every registered theorem |
 | `install_toolchain.sh` | Installs the pinned Lean release into `.tools/` |

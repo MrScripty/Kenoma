@@ -59,6 +59,8 @@ pub enum TissueDefinitionError {
     UnknownMuscle { owner: String, muscle: String },
     #[error("`{owner}` names the bone `{bone}`, which is not defined")]
     UnknownBone { owner: String, bone: String },
+    #[error("the tissue definition cannot be read: {0}")]
+    Unreadable(String),
 }
 
 /// A constant with its unit and where it comes from.

@@ -12,6 +12,17 @@ Collected on 2026-11-17 by one delegated literature task (research round R14, ba
 - **Derived**: a value no source gives, obtained from sourced values plus a stated model assumption. It is a candidate model input and must be labelled so.
 - **(judgement)**: a reading of the evidence that no single source states.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| LUCL length at 130° relative to 90° | −3.6 % | −3.5 % (46.8/48.5) | `tools/research/r14/r14l_arithmetic.py` |
+| derived medial stiffness at 90° (r = 40–50 mm rule) | 17–39 N/mm | 14–39 N/mm | `tools/research/r14/r14l_arithmetic.py` |
+| I19 target total | 6.4–12.2° | 6.4–12.1° (4.76 + 7.37) | `tools/research/r14/r14l_arithmetic.py` |
+| missing secant stiffness | 0.087 N·m/° | 0.086 N·m/° (rounding) | `tools/research/r14/r14l_arithmetic.py` |
+
 ## Summary
 
 1. **The lateral ligaments' stiffness has no primary measurement anywhere that can be read.** All lateral ligament stiffness values in use (radial collateral 15.5 or 46.5 N/mm, lateral ulnar collateral 57.0, annular 28.5 N/mm) come from two models, `miguel2017` and `terzini2017`, which both trace them to Regan 1991. Regan's abstract names no lateral value. No tensile test of a native lateral ulnar collateral, radial collateral or annular ligament was found in any open text. No failure strain was found for any of them. The two "native LUCL" studies found are not usable: one used embalmed arms twisted to about 245° (`wimoonchart2026`); the other reports a bone or gauge strain of about 0.04 % (`ott2023`).

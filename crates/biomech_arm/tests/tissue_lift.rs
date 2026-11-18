@@ -58,7 +58,9 @@ use biomech_arm::tissue_elbow::{
     line_curl, CurlPlan, ElbowSample, ElbowSettings, LineSample, TissueElbow, HELD_JOINTS,
 };
 use biomech_arm::tissue_mass::TissueMass;
-use biomech_arm::tissue_recording::{Frame, RecordedBody, Recording, RecordingHeader};
+use biomech_arm::tissue_recording::{
+    Frame, RecordedBody, RecordedLoad, Recording, RecordingHeader, RunIdentity,
+};
 use biomech_arm::tissue_stress::{BodyStress, StressBody, StressRecorder, StressRecording};
 use biomech_arm::Arm;
 use common::TestResult;
@@ -114,8 +116,8 @@ fn peak_memory_megabytes() -> f64 {
 /// The tissue elbow with its nine bodies, kept out of the bones; see the top
 /// of the file for muscle against muscle.
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
-    // The committed model, or the variant `KENOMA_VARIANT` names
-    // (`common::variant`).
+    // The committed model, the variant `KENOMA_VARIANT` names
+    // (`common::variant`), or the surfaces `TISSUE_PATH` names.
     let tissue = common::variant::tissue()?;
     let definition: ArmDefinition = common::variant::arm_definition()?;
     println!("model: {}", common::variant::name());
@@ -231,7 +233,7 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
 /// The line model the tissue elbow is compared with: the nine muscles that
 /// have bodies, on the same skeleton with the same weight.
 fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
-    let tissue = common::variant::tissue()?;
+    let tissue = common::variant::atlas_tissue()?;
     let definition: ArmDefinition = common::variant::arm_definition()?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
     let definition = line_definition(&definition, &tissue, &names)?
@@ -569,6 +571,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     for line in common::solver::switching(&names, &elbow.bodies.obstacles) {
         println!("curl's {line}");
     }
+    for line in common::solver::why(&names) {
+        println!("{line}");
+    }
     for line in common::solver::diagnosis() {
         println!("{line}");
     }
@@ -866,6 +871,13 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             frames: 0,
             origin: [0.0; 3],
             step: 0.0,
+            // The weight held at the grip, as `TissueElbow::new` adds it
+            // (`ArmDefinition::carrying`); no other external force.
+            load: Some(RecordedLoad::held_at(
+                &elbow.arm.definition,
+                "grip",
+                elbow.settings.load,
+            )?),
         },
         frames,
     )?;
@@ -896,7 +908,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     }
     if let Some(path) = &stress_out {
         let stresses: Vec<Vec<BodyStress>> = stresses.into_iter().collect::<Result<_, _>>()?;
-        write_stress(path, &recording, stresses, stress_seconds)?;
+        // The stress file names the recording by the bytes written.
+        let identity = RunIdentity::of_recording_file(&bytes)?;
+        write_stress(path, &recording, identity, stresses, stress_seconds)?;
     }
     println!("whole run {:.0} s", started.elapsed().as_secs_f64());
 
@@ -944,6 +958,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
 fn write_stress(
     path: &str,
     recording: &Recording,
+    identity: RunIdentity,
     stresses: Vec<Vec<BodyStress>>,
     seconds: f64,
 ) -> TestResult {
@@ -962,7 +977,8 @@ fn write_stress(
         bodies,
         times,
         stresses,
-    )?;
+    )?
+    .for_run(identity);
     let bytes = file.to_bytes()?;
     std::fs::write(path, &bytes)?;
     println!(

@@ -12,6 +12,14 @@ Research round of 2026-11-17, base commit `5f0b1479`. It builds on R13a (`r13a-d
 
 Registry ids are used where they exist. Ids marked *(R13a)* were proposed in R13a and are not yet in the registry. Ids marked *(new)* are proposed in the Sources table at the end.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §2.4, working range at 64.5 mm | 0.62–1.40 | 0.61–1.39 | `tools/research/r14/r14a_arithmetic.py` |
+
 ## Summary
 
 1. **The three heads are joined through shared tendon sheets, not glued to each other along their whole length.** Their fibres end on two sheets of tendon:

@@ -18,12 +18,17 @@ mod lattice_view;
 mod lattice_volume;
 mod newton;
 mod newton_line;
+mod sag;
 mod shortening;
 mod speed;
+mod split_brick;
 mod stress;
 mod stress_inside;
-mod surfaces;
+mod stress_recovery;
+pub(crate) mod surfaces;
 mod tendon;
+
+pub(crate) mod sheets;
 
 use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::solid::{equilibrium, Material, NewtonOptions, NewtonReport};
@@ -44,12 +49,15 @@ pub(crate) const NAMES: &[&str] = &[
     "newton-one-variable",
     "newton-steps",
     "lattice-from-surface",
+    "split-brick",
     "fibre-field",
     "falling-side-block",
     "shortening-block",
     "ball-contact",
     "cylinder-squeeze",
     "stress-inside",
+    "stress-recovery",
+    "sag-and-jiggle",
 ];
 
 pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
@@ -66,12 +74,15 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "newton-one-variable" => Some(boxed(newton_line::NewtonLineLab::new())),
         "newton-steps" => Some(boxed(newton::NewtonLab::new())),
         "lattice-from-surface" => Some(boxed(lattice_volume::LatticeVolumeLab::new())),
+        "split-brick" => Some(boxed(split_brick::SplitBrickLab::new())),
         "fibre-field" => Some(boxed(fibre_field::FibreFieldLab::new())),
         "falling-side-block" => Some(boxed(falling_side::FallingSideLab::new())),
         "shortening-block" => Some(boxed(shortening::ShorteningLab::new())),
         "ball-contact" => Some(boxed(ball_contact::BallContactLab::new())),
         "cylinder-squeeze" => Some(boxed(cylinder_squeeze::CylinderSqueezeLab::new())),
         "stress-inside" => Some(boxed(stress_inside::StressInsideLab::new())),
+        "stress-recovery" => Some(boxed(stress_recovery::StressRecoveryLab::new())),
+        "sag-and-jiggle" => Some(boxed(sag::SagLab::new())),
         _ => None,
     }
 }

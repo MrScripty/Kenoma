@@ -15,6 +15,14 @@ Research round R14, topic j, 2026-11-17, base commit `5f0b1479`. It builds on P5
 - Chung & Hulbert 1993, Wood, Bossak & Zienkiewicz 1980, Hilber, Hughes & Taylor 1977 and Hilber & Hughes 1978 were not read. Their parameter formulas are the standard ones; the script checks the property they are chosen for (spectral radius → ρ∞ at infinite frequency, second order), so nothing here rests on the papers' text.
 - IPC's barrier-stiffness algorithm is in its supplement, which was not read.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| §2.3 check, undamped 10.4 Hz block at 5 ms, Bossak 0.5 / 0.8 | 0.985 / 0.997 | 0.986 / 0.996 | `tools/research/r14/r14j_integrator_spectrum.py` |
+
 ## 1. Summary
 
 **ρ∞ (how much the integrator damps what it cannot resolve).**

@@ -18,6 +18,16 @@ Nothing was built or run. No code, spec, register, chapter, plan, issue, ledger 
 - "Derived": a value no source gives. It is obtained from simulation plus measured values and must be labelled as such wherever it is used.
 - **(judgement)**: a reading of the evidence that no single source states.
 
+## Corrections (reproducibility check, 2026-11-17)
+
+A rerun of this report's "computed here" arithmetic (`reports/reproducibility-r13-r14.md`) gives the values below. The text that follows is kept as written; read these values in place of the printed ones.
+
+| Where | Printed | Recomputed | Checked by |
+|---|---|---|---|
+| akagi2011 group cross-section change | +7 % to 0 (summary: 0–7 %) | 0 to +9 % (largest +9.1 % at 2 cm) | `tools/research/r14/r14b_arithmetic.py` |
+| OpenArm load change, subjects pooled | 6 (Sub3–Sub10) | 7 (3, 4, 5, 6, 7, 9, 10) | `tools/research/r14/r14b_openarm_load.py` |
+| OpenArm load change, p5 thickness SD | 5.5 | 5.4 | `tools/research/r14/r14b_openarm_load.py` |
+
 ## Summary
 
 1. **The biceps "narrowing" target was misread. It applies to the elbow flexors as a group, lying supine.** `akagi2011` was read in full this round (J-STAGE PDF; previously abstract only).

@@ -42,7 +42,6 @@ use biomech_arm::real_elbow::{
     ATLAS_ELBOW_JSON,
 };
 use biomech_arm::tissue_arm::{BodySettings, Contact, MuscleContact, SolveSettings};
-use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{CurlPlan, ElbowError, ElbowSettings, TissueElbow};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::Recording;
@@ -143,7 +142,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         Ok(text) => text.parse()?,
         Err(_) => 0.008,
     };
-    let tissue = TissueDefinition::atlas()?;
+    let tissue = common::solver::tissue_definition()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let mut elbow = TissueElbow::new(
         &definition,
@@ -185,6 +184,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     );
     let work = report_work(&work);
     print_switching(&elbow);
+    print_interfaces(&elbow)?;
     dump_elbow("settled", &elbow)?;
     if std::env::var("SOLVER_STOP").is_ok_and(|phase| phase == "first") {
         print_multigrid_log();
@@ -246,9 +246,60 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     );
     report_work(&work);
     print_switching(&elbow);
+    print_interfaces(&elbow)?;
     print_multigrid_log();
     // The energy ledger, when `TISSUE_PATH` names `ledger`.
     common::solver::write_ledger(&elbow.bodies.tissue)?;
+    Ok(())
+}
+
+/// Per permanent interface (`TISSUE_PATH=interfaces=…`, round P10): the
+/// rest gaps as paired (round P13: zero on shared surfaces) and, in the
+/// present shape, the largest slip, pressure and change of gap.
+fn print_interfaces(elbow: &TissueElbow) -> TestResult {
+    let tissue = &elbow.bodies.tissue;
+    let name = |i: usize| {
+        elbow
+            .bodies
+            .bodies
+            .get(i)
+            .map_or_else(|| format!("body {i}"), |b| b.name.clone())
+    };
+    for (a, b, gaps) in tissue.interface_rest_gaps() {
+        let area: f64 = gaps.iter().map(|g| g.1).sum();
+        let within = |limit: f64| {
+            gaps.iter()
+                .filter(|g| g.0.abs() <= limit)
+                .map(|g| g.1)
+                .sum::<f64>()
+                / area.max(1e-30)
+        };
+        let largest = gaps.iter().map(|g| g.0.abs()).fold(0.0, f64::max);
+        println!(
+            "interface {} / {}: {} points, {:.1} cm²; rest gap within 1 µm on {:.1} % of the area, \
+             within 0.1 mm on {:.1} %, largest {:.3} mm",
+            name(a),
+            name(b),
+            gaps.len(),
+            area * 1e4,
+            100.0 * within(1e-6),
+            100.0 * within(1e-4),
+            largest * 1e3
+        );
+    }
+    for (a, b, tractions) in tissue.interface_tractions()? {
+        let most = |f: &dyn Fn(&biomech::tissue::interface::InterfaceTraction) -> f64| {
+            tractions.iter().map(f).fold(0.0, f64::max)
+        };
+        println!(
+            "interface {} / {} now: largest slip {:.2} mm, pressure {:.0} Pa, |g − g₀| {:.3} mm",
+            name(a),
+            name(b),
+            most(&|t| t.slip.norm()) * 1e3,
+            most(&|t| t.pressure.abs()),
+            most(&|t| t.gap.abs()) * 1e3
+        );
+    }
     Ok(())
 }
 
@@ -257,6 +308,9 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
 fn print_switching(elbow: &TissueElbow) {
     let bodies: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
     for line in common::solver::switching(&bodies, &elbow.bodies.obstacles) {
+        println!("{line}");
+    }
+    for line in common::solver::why(&bodies) {
         println!("{line}");
     }
 }

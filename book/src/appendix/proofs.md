@@ -112,6 +112,7 @@ Proofs: [TimeStepping.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs
 - **The trapezoidal rule keeps the swing's energy exactly**, for every step size. It adds no damping of its own.
 - **A step of tissue with mass is a search for the lowest point of an energy whose answer obeys Newton's second law.** For one coordinate on a spring of stiffness $k$, $\tfrac12 c(x - \hat x)^2 + \tfrac12 kx^2$ is least where $c(x - \hat x) + kx = 0$. *Used for:* this is why the tissue's step with inertia can use the same search for balance as the step without.
 - **With a damper, the trapezoidal rule loses exactly the damper's work and nothing more.** For mass $m$, damper $c$ and spring $k$, one step of length $h$ lowers the energy by $c\,h\,\bar v^2$, with $\bar v$ the mean of the speeds at the two ends of the step. *Used for:* the energy ledger books the damper's work as the tissue's viscous loss; with this rule nothing is left over for the integrator.
+- **With a damper, backward Euler loses the damper's work and more.** One step lowers the energy by $c\,h\,v_1^2 + \tfrac12 m(v_1 - v_0)^2 + \tfrac12 k(x_1 - x_0)^2$, with $v_0$ and $v_1$ the speeds and $x_0$ and $x_1$ the positions at the two ends of the step. The first term is the damper's work; the other two are lost by the rule alone. *Used for:* the energy ledger books the two parts separately, as viscous and numerical; see [keeping the books on energy](../solving/energy-ledger.md).
 - **The faster a motion should die away, the more completely one TR-BDF2 step removes it.** The multiplier tends to zero as the decay rate grows. *Used for:* stiff systems, such as a muscle on a stiff tendon, where a rule without this property must take tiny steps or ring.
 
 ## Sharing load between muscles
@@ -146,6 +147,66 @@ Proofs: [Tissue.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenom
 - **The stress the code computes for the ground substance is exactly the rate at which its energy changes with each entry of $F$.** *Used for:* the solver finds the resting shape by following forces downhill in energy, which works only if force and energy agree.
 - **The viscous damping of the ground substance never puts energy in.** The quantity it charges for a rate of shape change, $\operatorname{tr}(M^2) - (\operatorname{tr} M)^2/3$ for a symmetric matrix $M$, is never negative. *Used for:* the tissue's damping can only remove energy.
 - **A rigid turn leaves the strain as it was**: $(QF)^\mathsf{T}(QF) = F^\mathsf{T}F$ for a rotation $Q$. *Used for:* the damping is built on this strain, so a piece of tissue carried round by a bone without changing shape is never damped.
+- **A decay per period and a damping ratio are one number.** A swing with damping ratio $\zeta$ between 0 and 1 shrinks each period by the factor $e^{-\delta}$ with $\delta = 2\pi\zeta/\sqrt{1 - \zeta^2}$, and $\delta/\sqrt{4\pi^2 + \delta^2}$ gives $\zeta$ back exactly. *Used for:* turning a measured decay into the damping ratio the tissue's viscosity is compared with; see [tissue that loses energy](../solving/damping.md).
+
+## Surfaces that touch, join and slide
+
+A point of a body's surface is carried by the corners of the brick that holds it, with **weights** that say how much each corner counts. Two surfaces in contact are tested at **readings**, places on one surface where the gap to the other is read. The chapters [Surfaces that touch everywhere](../interfaces/surface-contact.md), [Stuck, sliding, or free to part](../interfaces/interface-laws.md) and [Barriers that never let surfaces cross](../interfaces/barriers.md) introduce them.
+
+Proofs: [Interfaces.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Interfaces.lean)
+
+**Sharing a point's force among the corners**
+
+- **The eight weights of a point in a brick add up to one**, wherever the point lies in the brick.
+- **A force shared among the corners by those weights adds back up to the whole force**, and **the corners' shares turn the body exactly as the whole force would** at the point. *Used for:* contact and ties push on corners, not on the points themselves, and neither adds nor removes any push or twist by doing so.
+
+**Penalties and ties**
+
+- **The penalty energy $\tfrac12 kA\max(0,-g)^2$ has a slope at every gap, and its force $kA\max(0,-g)$ is minus that slope**, including at the gap of zero where a point first touches. The force does not jump there; only its rate of change does. *Used for:* Newton's method needs the force to be the exact slope of the energy it minimises.
+- **A tie's energy $\tfrac12 kA|x_a-x_b|^2$ is never negative, is zero exactly when the two tied points coincide, and does not change when both move together.** *Used for:* a tie resists only the separation of what it joins, never a motion of the two as one.
+
+**A uniform pressure across a face**
+
+- **However the readings are placed, the forces a uniform pressure gives the nodes add up to the pressure times the area the readings stand for**, provided each reading's interpolation weights add up to one. *Used for:* the contact patch test: every way of placing readings carries the right total force, so a way that fails the test fails it by how the force is spread, not by how much there is.
+- **The Gauss points of a segment cut into pieces stand for exactly the segment's length.**
+
+**The barrier**
+
+- **The slope and the curvature the code uses for the barrier $b(d) = -(d-\hat d)^2\ln(d/\hat d)$ are its true first and second derivatives.**
+- **The barrier, its slope and its curvature are all zero at the reach $\hat d$, and all three are continuous**, so the barrier switched off beyond $\hat d$ joins zero without a jump in value, slope or curvature. *Used for:* Newton's method meets no kink as two surfaces come within reach.
+- **The barrier grows without limit as the distance falls to zero**, so no finite energy brings two surfaces into touch.
+- **Inside its reach the barrier falls as the distance grows and curves upwards**: it pushes harder the nearer the surfaces come, and has no negative curvature to trouble the search.
+
+**A step that never crosses**
+
+- **A step cut short of its time of impact keeps the distance positive all along it.** If the distance between two surfaces changes in a straight line over a step, from $d_0 > 0$ to $d_1 \le 0$, every fraction of the step below $d_0/(d_0-d_1)$ keeps it positive; and a distance positive at both ends is positive in between. *Used for:* the barrier's search never takes a step that would carry a surface through another, so the barrier is never asked for its value at a crossing.
+
+## How good is the answer?
+
+The chapters of the part [How good is the answer?](../accuracy/convergence.md) rely on facts about orders of convergence, stresses, and the weights and ties of elements.
+
+Proofs: [Convergence.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Convergence.lean), [Stress.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Stress.lean), [Elements.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Elements.lean)
+
+**Order of convergence**
+
+- **If an answer's error is exactly a constant times the brick size to a power $p$, three answers on sizes $h$, $h/r$ and $h/r^2$ give $p$ back**: it is the logarithm of the ratio of their two differences divided by the logarithm of $r$. *Used for:* reading the order of a method from its own answers.
+- **Under the same condition, Richardson extrapolation gives the exact answer**: the last answer plus its last change divided by $r^p - 1$.
+
+**Stress**
+
+- **The Cauchy stress of the ground substance and the fibres is symmetric** for every deformation: the nominal stress has the form $\alpha F + \beta F\mathbf a\mathbf a^{\mathsf T} + \gamma F^{-\mathsf T}$, and that times $F^{\mathsf T}$ is symmetric.
+- **The normal stress along any direction, a fibre's included, lies between the smallest and the largest principal stress.**
+- **von Mises stress does not change when a pressure is added**: it cannot see the pressure.
+- **Averaging a checkerboard of brick pressures to an interior node of a regular lattice gives exactly zero.** *Used for:* pictures of pressure averaged to the corners show no checkerboard.
+- **A weighted least-squares fit returns exactly any field its basis can represent**, when the points determine the fit. *Used for:* patch recovery reproduces a linear stress at every node.
+
+**Elements**
+
+- **The weights of the nine-node square and of the 27-node brick add up to 1 and carry a uniform deformation exactly.**
+- **A brick's mean volume ratio lies between the volume ratios of its sample points; and a mean of 1 does not need any point to keep its volume.** *Used for:* why one volume ratio per brick lets a brick bend.
+- **On a block clamped on one face, keeping the volume at eight sample points of every brick puts conditions on the free coordinates in a ratio that rises to 8/3 as the bricks across become more numerous; with one condition per brick, to 1/3.** *Used for:* why smaller bricks do not cure locking.
+- **With the middle node of a large square's edge tied to the mean of its ends, the small squares' edges follow the large one exactly**, and a uniform deformation is carried on both sides. *Used for:* a refined mesh stays in one piece.
+- **The three weights of a uniform quadratic B-spline are never negative and add up to 1**, so the spline lies within its control values. *Used for:* the smooth distance used for deep contact.
 
 ## Rigid skeleton
 
@@ -154,3 +215,45 @@ Proofs: [Rigid.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma
 - **The mass matrix of two swinging links gives their true energy of motion.** For two point masses on rods, the kinetic energy worked out from the speeds of the two masses equals the one the matrix gives, at every pose.
 - **That mass matrix can always be inverted.** For positive masses and rod lengths it is positive definite at every angle, with determinant $m_2 l_1^2 l_2^2 (m_1 + m_2\sin^2 q_2)$. *Used for:* finding accelerations from forces means solving with this matrix, and the method used works exactly when the matrix has this property.
 - **A swinging weight that obeys the simulator's equation of motion keeps its energy.** *Used for:* any change in the energy of a simulated swing is therefore error made by the stepping rule, which is what the time-stepping laboratory measures.
+
+## Lattice of bricks
+
+A body is laid on a lattice of bricks, and every point of it is carried by the eight corners of its brick, each with a weight that depends on where the point lies in the brick ([A muscle from its surface](../tissue/bodies-from-surfaces.md)).
+
+Proofs: [Lattice.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Lattice.lean)
+
+- **The eight weights add up to one at every point.** *Used for:* a point's mass or force, shared among the corners, is handed out exactly once.
+- **The weights carry every affine motion exactly.** When every corner of a brick is moved by one stretch, shear, turn and shift, every point the brick carries is moved by the same one.
+- **A brick's weight, shared among its corners, adds up to its weight**, whatever its sample points and however its tissue lies in it; for a brick filled to the fraction $\phi$, the corner loads add up to $\rho g \phi V$. *Used for:* the tissue's weight in [Tissue that has weight](../tissue/weight.md), where only the filled part of a cut brick weighs.
+- **Copies of a brick, one for each piece of its material, hold what the brick held:** their filled fractions add up to the brick's. *Used for:* giving two pieces of tissue in one brick their own copies, in [A muscle from its surface](../tissue/bodies-from-surfaces.md), adds no tissue and loses none.
+- **A copy of a brick moves its points as the brick would** when every node, copies included, is moved by one affine motion.
+
+## Steps near a saddle
+
+Proofs: [Newton.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Newton.lean)
+
+- **A mass term larger than the worst downward curvature makes the stiffness positive definite.** If a symmetric stiffness $K$ curves downward by at most $c$ along any direction, and every node's mass is at least $m$, then $K + M/\Delta t^2$ is positive definite whenever $m/\Delta t^2 > c$. The same holds for a shift $\sigma$ larger than $c$. *Used for:* the shifted Newton step and the time step's mass term of [Steps near a saddle](../solving/saddles.md), whose factorisation then succeeds. Whether the arm's matrices have a small enough $c$ for a 5 ms step is a measurement, not a proof: for most of the failed factorisations measured, they do not.
+
+## Shapes from numbers
+
+A muscle can be described by a few numbers: a cross-section at each place along an axis, written as a Fourier series, and a map from a unit cube onto the muscle whose Jacobian carries fibres drawn in the cube into it. The chapters [A muscle from a few numbers](../shapes/swept-sections.md), [Coordinates that live in the muscle](../shapes/muscle-coordinates.md) and [Meshes that follow the muscle](../shapes/conforming-meshes.md) introduce them.
+
+Proofs: [Shape.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Shape.lean)
+
+- **The area of a section whose radius is a Fourier series is $\pi a_0^2 + \tfrac{\pi}{2}\sum(a_k^2 + b_k^2)$**, for any number of harmonics: half the integral of the radius squared over a whole turn. *Used for:* the area of every fitted section, and so the volume of a swept muscle.
+- **Cavalieri's rule: a body's volume is the integral along an axis of the areas of its sections square to it.** *Used for:* the volume of a swept shape and of a sliced surface, which the simulator takes by the midpoint rule.
+- **A fibre pushed through a map whose Jacobian determinant is not zero is never the zero arrow**, so its direction is always defined.
+- **A fibre drawn along a face of the cube is carried onto the image of that face**: fibres that start on a muscle's surface stay on it.
+- **If all 27 Bernstein coefficients of a brick's Jacobian determinant are positive, the determinant is positive everywhere in the brick.** *Used for:* certifying the bricks of a mesh before the solver is given them. Positive values at the eight corners alone do not suffice, which a brick in the chapter shows.
+- **A potential whose values are each a weighted mean of their neighbours', with weights never negative, stays between its smallest and largest boundary values**, as long as every part of the body is joined to the boundary. *Used for:* the fibre potential stays between 0 and 1. The potential that conducts more along a direction does not have weights of this kind and is not covered.
+
+## Sheets and rods
+
+A thin sheet of tissue is described by its stretches in its own plane, and a sleeve of it round a pressed body is in balance by Laplace's law. A tendon described as a rod gives back a stress across its section from its force and moment. See [sheets that only pull](../interfaces/membranes.md) and [rods](../interfaces/rods.md).
+
+Proofs: [Sheets.lean](https://github.com/MrScripty/Kenoma/blob/main/proofs/Kenoma/Sheets.lean)
+
+- **A sheet that keeps its volume has its thickness fixed by its two stretches in the plane**: if $\lambda_1\lambda_2\lambda_3 = 1$, then $\lambda_3 = 1/(\lambda_1\lambda_2)$. *Used for:* the sheet law needs no unknown for the thickness.
+- **With that thickness put into the energy, the sheet's stress is the solid's stress with its faces free.** The slope of $t_0 C_1(\lambda_1^2 + \lambda_2^2 + \lambda_3^2 - 3)$ with $\lambda_1$ is $2t_0C_1(\lambda_1 - \lambda_3^2/\lambda_1)$, and $\lambda_1$ times it is $t_0 \cdot 2C_1(\lambda_1^2 - \lambda_3^2)$. *Used for:* the sheet law's slope is the one the code returns.
+- **A ring of straight sides pressed from inside balances exactly when its tension is the pressure times the distance from its centre to the middle of a side**, $T = p\,r\cos(\pi/N)$ for $N \ge 2$ sides. *Used for:* the check that the sleeve laboratory's balanced ring meets Laplace's law.
+- **Beam theory's stress across a rectangular section integrates back to the force and moment it was made from**, when heights are measured from the centre. *Used for:* the laboratory that compares a tendon slice's stress with a rod's builds beam theory's line from the slice's own force and moment; this guarantees the two carry the same resultants.
