@@ -83,23 +83,22 @@ fn link_names(elbow: &TissueElbow) -> Vec<String> {
 }
 
 #[test]
-fn the_volume_binds_the_long_head_to_the_humerus_only_by_its_tendon_of_origin() -> TestResult {
+fn both_surfaces_bind_the_long_head_to_the_humerus_only_by_its_tendon_of_origin() -> TestResult {
     // Round P18: on the volume's surfaces the long head of biceps touches
     // the humerus with its internal and distal tendons as well; bound there,
     // they took 117 of the 190 N of its belly off before the radius after
-    // the curl's first 12 steps. Its definition now binds only the tendon of
-    // origin, as the rule behind `held_on` means; the atlas's definition
-    // keeps its binding as it was.
+    // the curl's first 12 steps. Its definition binds only the tendon of
+    // origin, as the rule behind `held_on` means. Tissue round 13 (owner,
+    // 2026-11-18): the atlas's definition too, where the rule bound 6 nodes
+    // of the belly's first station to the humerus.
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
-    for (surfaces, wanted) in [(TissueSurfaces::Volume, true), (TissueSurfaces::Atlas, false)] {
+    for surfaces in [TissueSurfaces::Volume, TissueSurfaces::Atlas] {
         let tissue = surfaces.definition()?;
         let muscle = tissue.muscle("biceps_long").ok_or("no long head")?;
-        assert_eq!(muscle.held_tendon_of_origin_only, wanted, "{surfaces:?}");
-        if !wanted {
-            continue;
-        }
-        let line = biomech_arm::tissue_arm::line_definition(&definition, &tissue, &["biceps_long"])?
-            .holding(&biomech_arm::tissue_elbow::HELD_JOINTS);
+        assert!(muscle.held_tendon_of_origin_only, "{surfaces:?}");
+        let line =
+            biomech_arm::tissue_arm::line_definition(&definition, &tissue, &["biceps_long"])?
+                .holding(&biomech_arm::tissue_elbow::HELD_JOINTS);
         let arm = biomech_arm::Arm::assemble(line, biomech::model::Tendon::Rigid)?;
         let body = biomech_arm::tissue_arm::MuscleBody::build(
             &arm,

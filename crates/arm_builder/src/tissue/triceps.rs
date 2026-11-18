@@ -84,6 +84,11 @@ pub struct OriginBandSpec {
     /// Places on the bone the head lies on but is not bound to.
     #[serde(default)]
     pub gaps: Vec<GapSpec>,
+    /// Tissue round 13: whether the builder's fibre-span cut (the vertices
+    /// nearer the insertion than the line muscle's fibres are long are left
+    /// free) still applies after the band, in place of a lowest level.
+    #[serde(default)]
+    pub fibre_span: bool,
 }
 
 /// A gap in an origin: levels from `start` to `start + length` up the
@@ -311,11 +316,14 @@ pub fn band_origin(
         Side::Below => "below",
     };
     let mut note = format!(
-        "**{}** (option `{}`): bound {:.1} of {:.1} cm² of its contact with the humerus, {side} \
+        "**{}** ({}): bound {:.1} of {:.1} cm² of its contact with the humerus, {side} \
          the radial groove; left free: {:.1} cm² on the strip along the groove, {:.1} cm² on the \
          other side of it, {:.1} cm² where no humerus lies at its level",
         band.muscle,
-        band.option.as_deref().unwrap_or(""),
+        band.option.as_deref().map_or_else(
+            || "committed".to_string(),
+            |option| format!("option `{option}`")
+        ),
         kept_area * 1e4,
         total * 1e4,
         strip * 1e4,

@@ -269,6 +269,12 @@ pub struct BodySettings {
     /// their path's change of length, as without one (step 5). Off in
     /// [`Self::with_spacing`] (step 5 gives the reason).
     pub own_fibre_lengths: bool,
+    /// Tissue round 13: bind an attachment on bone by the area of its
+    /// footprint in each cube (the corners of every cube holding at least
+    /// this share of a cube face of it, [`crate::tissue_binding`]) instead
+    /// of by the cubes its vertices fall in. `None` (the default in
+    /// [`Self::with_spacing`]) builds the bodies as before.
+    pub bind_by_area: Option<f64>,
 }
 
 impl BodySettings {
@@ -286,6 +292,7 @@ impl BodySettings {
             fibres: true,
             internal_tendons: true,
             own_fibre_lengths: false,
+            bind_by_area: None,
         }
     }
 }
@@ -645,8 +652,20 @@ impl MuscleBody {
                 muscle: name.clone(),
             });
         }
-        let origin = nodes_of_vertices(&lattice, &surface, &muscle.origin.vertices);
-        let insertion = nodes_of_vertices(&lattice, &surface, &muscle.insertion.vertices);
+        // An end on bone is bound by area when the settings ask (tissue
+        // round 13); an end on another muscle is tied through the cubes
+        // its vertices fall in, as before.
+        let bind = |end: &crate::tissue_definition::AttachmentDefinition| match (
+            settings.bind_by_area,
+            &end.on,
+        ) {
+            (Some(share), AttachedTo::Bone { .. }) => {
+                crate::tissue_binding::nodes_by_area(&lattice, &mesh, &end.vertices, share)
+            }
+            _ => nodes_of_vertices(&lattice, &surface, &end.vertices),
+        };
+        let origin = bind(&muscle.origin);
+        let insertion = bind(&muscle.insertion);
         let field_error = |source| TissueArmError::FibreField {
             muscle: name.clone(),
             source,
@@ -771,7 +790,13 @@ impl MuscleBody {
                         })
                 })
                 .collect();
-            for node in nodes_of_vertices(&lattice, &surface, &tendon) {
+            let held_nodes = match settings.bind_by_area {
+                Some(share) => {
+                    crate::tissue_binding::nodes_by_area(&lattice, &mesh, &tendon, share)
+                }
+                None => nodes_of_vertices(&lattice, &surface, &tendon),
+            };
+            for node in held_nodes {
                 if attachments.iter().all(|bound| bound.node != node) {
                     attachments.push(Attachment {
                         node,

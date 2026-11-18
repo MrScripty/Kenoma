@@ -508,3 +508,37 @@ The girdle is built behind `Girdle::Rhythm` and is not yet the default, so no qu
 - The whole-arm run's quoted numbers (0.30°, 9.88 J, 0.87 J, 9.01 J; infraspinatus 0.80, deltoid_acromial 0.68, deltoid_clavicular 0.56) -> 0.31°, 9.90 J, 0.87 J, 9.04 J; deltoid_clavicular 0.74, infraspinatus 0.68, deltoid_acromial 0.62.
 - `models/arm/spec.toml` findings ("The shoulder is a ball joint ... the shoulder blade and collar bone are fixed to the trunk"; shoulder strength) when the default changes.
 - New sections R18c proposes, now with a model to describe: "How the atlas was posed" (the rest-pose fit against the ribs) and "Ligaments that only work at the ends" (the capsule lines).
+
+## From tissue round 13 (the tissue bodies' anchorage on the default path; `reports/tissue-round13-anchorage.md`)
+
+The default tissue changed: the long head of biceps is bound to the humerus by its tendon of origin only, the lateral head of triceps only above the radial groove, and brachioradialis on the base of the styloid. The 2 kg curl was re-recorded.
+
+- **`book/src/solving/inertia.md`:106** (the curl). The current text reads: "peaks at 110.5° and ends 0.29° from 110°, never more than 1.86° from the wanted path, with a joint moment of 6.72 N·m at the end. The searches took 5,318 Newton steps, 9.3 a time step, and the whole run about 16 minutes … No muscle ends up more than 0.38 mm inside a bone, and no two neighbouring muscles more than 0.39 mm inside each other. The fibres did 13.97 J of work and the tissue 11.11 J on the skeleton". The new values:
+  - the elbow peaks at 110.3° and ends 0.21° off;
+  - it is never more than 1.56° from the path, with 6.85 N·m at the end;
+  - the searches took 4,942 Newton steps, 8.1 a time step, about 19.5 minutes at a load of 10;
+  - 0.39 mm into bone, and 0.40 mm between neighbours;
+  - the fibres did 12.90 J of work, and the tissue 11.10 J on the skeleton.
+
+  The comparison sentence after it (up to 1.10°, 2.29 N·m, 44.5 N, 0.8–3.9 mm) compares with the recording from before P17. Re-measure it against this recording, or drop it.
+- **`book/src/tissue/attachment.md`** (being written): where the bodies are anchored and where they slide, taken from the report's table in section 2.2. Points to include:
+  - the brachioradialis insertion now cites `koh2006` (a lead) and `gray1918`;
+  - the lateral head's origin is above the radial groove (`carlan2007`).
+- **`book/src/interfaces/remeshing.md`:71, :79, :80, :103 and the steps after them.** The remeshing laboratory remeshes the long head's surface as `tissue.json` writes it, and the overlap relaxation moved that surface. The numbers below are from `interfaces_remesh.rs`, whose expectations were updated.
+  - At 4 mm with five iterations: 2,636 → **2,630** triangles (1,315 corners). The longest edge is 6.26 → 6.25 mm; the median edge (4.05 mm) and the median smallest angle (52.3°) are unchanged.
+  - Thin triangles: 1.3 % → 1.29 %. The farthest distance between the surfaces is 2.06 → 2.64 mm.
+  - Volume: −2.4 % → −2.5 %, and the restoring offset 0.126 → 0.132 mm, so "almost exactly the sag of a 4 mm chord" needs re-reading. The insertion's area changes by −11.3 % → −11.4 %.
+  - One iteration: 5,386 → 5,400 triangles, median edge 3.17 → 3.16 mm, 19.7 % → 19.4 % under 20°. Ten iterations: 2,536 → 2,538 triangles, 1.50 % → 1.26 % under 20°.
+  - The atlas surface: area 189.3 → 189.1 cm²; the ideal count 2,732 → 2,730; the longest edge 49.32 → 49.30 mm; under 10° 50.7 % → 50.4 %; under 20° 78.5 % (unchanged).
+  - Attachments free: 0.24 % → 0.40 % under 20°.
+  - At 8 mm: volume −8.7 % → −8.3 %; the farthest distance 5.77 → 5.63 mm.
+- **`book/src/arm/anatomy.md`:96 and :98** (brachioradialis to the base of the styloid; the lateral and medial heads of triceps above and below the radial groove): these describe the anatomy and stand. The tissue model now follows them for brachioradialis and the lateral head.
+
+## From round P22 (the volume curl and the muscles' geometry; `reports/p22-volume-curl-and-muscle-geometry.md`)
+
+Nothing on the default path changed (no Rust, model file or chapter). These are sentences a chapter would change or gain.
+
+- **Wherever P18's failure is read as the biceps wrapping over the brachialis** (no chapter found by search; only P18's report says so): the failure, and P22's stall, are at the olecranon fossa. There the triceps medial head's distal end is pressed into the humerus and into the lateral head (P22 section 2.3).
+- **`book/src/arm/scaling.md`, "Muscle volume"** (Holzbaur's shares): a sentence could add that the atlas man's own muscles depart from those shares. The biceps is 25 % of the elbow set's volume against 18.8 ± 1.7 %, the brachialis 11.5 % against 19.1 ± 2.3 % (P22 section 3.2). Scaling the atlas therefore keeps its own proportions, not the measured ones.
+- **`book/src/arm/anatomy.md`:94, "Brachialis … lies under biceps"**: stands. If the chapter gives sizes: the atlas's biceps is 2.2 times its brachialis by volume, where living young adults have them equal (`holzbaur2007vol`) and older men 1.6 to 1 (`vidt2012`).
+- **A future chapter on the labelled volume** (add to P13's list): where the atlas draws a muscle's insertion end inside bone, the overlap rule (bone, then ligament, wins) cuts that end back. The triceps medial head lost its olecranon insertion this way (0.47 against 6.77 cm²).

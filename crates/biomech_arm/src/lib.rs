@@ -22,6 +22,7 @@ pub mod real_elbow;
 mod scaling;
 pub mod tendon_friction;
 pub mod tissue_arm;
+pub mod tissue_binding;
 pub mod tissue_damping;
 pub mod tissue_defaults;
 pub mod tissue_definition;
